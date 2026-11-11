@@ -32,3 +32,12 @@
 - **Answer Secrecy**: Verified on production API (`workers/api/tests/api.test.ts` and live edge test).
 - **Anonymous Player Playability**: Verified (localStorage UUID token generation in `apps/web`).
 - **Automated Replenishment**: Verified (`packages/puzzle-engine/src/replenisher.ts`).
+
+---
+
+## 3. Pending Objectives for Next Session (Sprint 02 Backlog / TODO)
+> **Tech Stack Note:** Use **Framer Motion** (`framer-motion`) and relevant lightweight OSS libraries.
+
+- [ ] **Motion (`framer-motion`)**: Animated clue reveals, guess feedback, and success/failure modal & state transitions.
+- [ ] **CSS Animations**: Flipping guess tiles, subtle button press/hover feedback, and 00:00 UTC countdown effects.
+- [ ] **Explicit Game-State Layer**: Small, deterministic game-state layer with explicit states for `loading`, `playing`, `won`, `lost`, and `expired`.
