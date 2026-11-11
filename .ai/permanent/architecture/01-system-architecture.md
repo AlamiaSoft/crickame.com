@@ -22,12 +22,15 @@ flowchart TD
 
     subgraph Backend ["Serverless Backend (Cloudflare Workers)"]
         HonoAPI["Cloudflare Workers API (Hono Framework)"]
-        CronTrigger["Workers Cron Trigger (00:00 UTC Daily Puzzle Release)"]
+        CronTrigger["Workers Cron Trigger (00:00 UTC Daily Puzzle Release & Replenishment)"]
         GameEngine["Game Engine (Scoring, Guess Evaluation, Hint Reveal)"]
-        AdminAPI["Admin API (Puzzle Authoring, Scheduling, Verification)"]
+        ContentPipeline["Automated Content Generator (Template Engine + Uniqueness Validator)"]
+        AdminAPI["Admin API (Exception Handling, Queue Oversight, Overrides)"]
 
         HonoAPI --> GameEngine
         CronTrigger --> GameEngine
+        CronTrigger --> ContentPipeline
+        ContentPipeline --> D1
         HonoAPI --> AdminAPI
     end
 
@@ -82,19 +85,20 @@ flowchart TD
 crickame.com/
 ├── apps/
 │   ├── web/                 # PWA frontend (React, Vite, TypeScript, Tailwind, Workbox)
-│   └── admin/               # Puzzle editorial & verification dashboard
+│   └── admin/               # Exception handling & queue oversight dashboard
 ├── workers/
-│   └── api/                 # Cloudflare Workers API (Hono, D1 client)
+│   └── api/                 # Cloudflare Workers API (Hono, D1 client, Cron replenishment)
 ├── packages/
 │   ├── shared/              # Shared types, DTOs, API contracts, constants
 │   ├── game-engine/         # Pure logic: scoring algorithms, fuzzy guess matching, streak calculation
+│   ├── puzzle-engine/       # Domain-neutral automated puzzle generator, template runner & uniqueness checker
 │   ├── puzzle-schema/       # Zod schemas for multi-format puzzles and validation
-│   └── content/             # 30+ seed puzzle JSON datasets and verification metadata
+│   └── content/             # Structured cricket knowledge base + templates + 30+ day queue
 ├── database/
 │   ├── migrations/          # Versioned D1 SQL migration files
-│   └── seeds/               # Seed scripts for initial datasets
+│   └── seeds/               # Seed scripts for initial knowledge base & emergency fallback
 └── tests/
-    ├── unit/                # Unit tests for game engine & schemas
+    ├── unit/                # Unit tests for game engine, template generator & schemas
     ├── integration/         # D1 + Workers API integration tests (Miniflare)
     ├── e2e/                 # Playwright mobile/desktop browser tests
     └── security/            # Anti-cheat, payload inspection, and rate limit tests

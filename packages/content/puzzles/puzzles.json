@@ -1,0 +1,602 @@
+[
+  {
+    "id": "crickiq-2026-11-12",
+    "schema_version": 1,
+    "category": "cricketer",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-12",
+    "question": "I am the only batter in international cricket history to score 100 international centuries.",
+    "correct_answer": "Sachin Tendulkar",
+    "accepted_variants": ["Tendulkar", "Sachin", "sachin r tendulkar", "master blaster", "little master"],
+    "progressive_hints": [
+      { "order": 1, "text": "I made my international Test debut at the age of 16 against Pakistan in Karachi." },
+      { "order": 2, "text": "I was the first male batter to score a double century in Men's One Day Internationals (Gwalior, 2010)." },
+      { "order": 3, "text": "I represented Mumbai in the Ranji Trophy and Mumbai Indians in the IPL." },
+      { "order": 4, "text": "I finished my Test career with exactly 200 Test caps and 15,921 runs." },
+      { "order": 5, "text": "My nickname is 'The Little Master'." }
+    ],
+    "explanation": "Sachin Tendulkar scored 51 Test centuries and 49 ODI centuries, completing his historic 100th international century against Bangladesh in 2012.",
+    "source_notes": "Wisden Cricketers' Almanack & ESPNcricinfo Records Archive",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-13",
+    "schema_version": 1,
+    "category": "bowler",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-13",
+    "question": "I am the highest wicket-taker in the history of international cricket with over 1,300 wickets across formats.",
+    "correct_answer": "Muttiah Muralitharan",
+    "accepted_variants": ["Muralitharan", "Murali", "Muttiah Muralidaran", "Muralidaran"],
+    "progressive_hints": [
+      { "order": 1, "text": "I bowled off-spin with an unconventional, highly wrist-driven bowling action." },
+      { "order": 2, "text": "I took exactly 800 Test wickets, claiming my 800th wicket with my final ball in Test cricket." },
+      { "order": 3, "text": "I was a key member of Sri Lanka's 1996 Cricket World Cup winning squad." },
+      { "order": 4, "text": "I took 67 five-wicket hauls in Test matches, the most by any bowler." },
+      { "order": 5, "text": "My famous signature delivery was the 'Doosra'." }
+    ],
+    "explanation": "Muttiah Muralitharan took 800 Test wickets and 534 ODI wickets for Sri Lanka, standing as the all-time leading wicket-taker in both formats.",
+    "source_notes": "ICC Historical Bowling Records",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-14",
+    "schema_version": 1,
+    "category": "match",
+    "difficulty": "hard",
+    "scheduled_date": "2026-11-14",
+    "question": "Which historic match featured a target of 434 chased down with one ball to spare in Johannesburg?",
+    "correct_answer": "South Africa vs Australia 2006",
+    "accepted_variants": ["438 match", "438 game", "South Africa v Australia 2006", "The 438 Game", "SA vs AUS 2006", "Australia vs South Africa 2006"],
+    "progressive_hints": [
+      { "order": 1, "text": "This 5th ODI match took place at the New Wanderers Stadium on March 12, 2006." },
+      { "order": 2, "text": "Ricky Ponting scored an imperious 164 off 105 balls to help his team post 434/4." },
+      { "order": 3, "text": "Herschelle Gibbs answered with an explosive 175 off 111 balls for the chasing side." },
+      { "order": 4, "text": "Mark Boucher struck the winning boundary off Brett Lee with one wicket and one ball remaining." },
+      { "order": 5, "text": "The final score for the winning team was 438/9, breaking all previous world records." }
+    ],
+    "explanation": "The 5th ODI at Johannesburg in 2006 is universally hailed as the greatest ODI ever played, where South Africa chased 434 to win the series 3-2.",
+    "source_notes": "Cricsheet match archive / Wisden match report",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-15",
+    "schema_version": 1,
+    "category": "cricketer",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-15",
+    "question": "I captained Pakistan to their first ever ICC Men's Cricket World Cup victory in Melbourne in 1992.",
+    "correct_answer": "Imran Khan",
+    "accepted_variants": ["Imran", "Imran Khan Niazi", "Kaptaan"],
+    "progressive_hints": [
+      { "order": 1, "text": "I was one of the legendary 'Four Great All-Rounders' of the 1980s alongside Botham, Dev, and Hadlee." },
+      { "order": 2, "text": "I took 362 Test wickets and scored 3,807 Test runs with reverse-swing and aggressive batting." },
+      { "order": 3, "text": "I famously rallied my team with the 'Cornered Tigers' speech during the 1992 World Cup." },
+      { "order": 4, "text": "I scored 72 runs in the 1992 Final against England batting at number three." },
+      { "order": 5, "text": "I later founded the Shaukat Khanum Memorial Cancer Hospital." }
+    ],
+    "explanation": "Imran Khan led Pakistan from the brink of elimination to lift the 1992 Benson & Hedges World Cup trophy at the Melbourne Cricket Ground.",
+    "source_notes": "ICC World Cup 1992 archives",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-16",
+    "schema_version": 1,
+    "category": "record",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-16",
+    "question": "What is the highest individual score by a batter in a single Men's Test match innings?",
+    "correct_answer": "400 not out",
+    "accepted_variants": ["400*", "400", "Brian Lara 400", "400 runs", "four hundred"],
+    "progressive_hints": [
+      { "order": 1, "text": "This record was set at the Antigua Recreation Ground in St John's in April 2004." },
+      { "order": 2, "text": "The batter reclaimed this world record just six months after Matthew Hayden had scored 380 against Zimbabwe." },
+      { "order": 3, "text": "The opposition bowling attack featured Steve Harmison, Matthew Hoggard, and Andrew Flintoff." },
+      { "order": 4, "text": "The milestone was reached with a sweep boundary for four off Gareth Batty." },
+      { "order": 5, "text": "The legendary West Indian left-hander Brian Charles Lara scored this quadruple century." }
+    ],
+    "explanation": "Brian Lara scored 400 not out against England in 2004, remaining the only batsman in Test history to record a quadruple century.",
+    "source_notes": "Wisden Test Match Records 2004",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-17",
+    "schema_version": 1,
+    "category": "bowler",
+    "difficulty": "easy",
+    "scheduled_date": "2026-11-17",
+    "question": "Known as the 'Rawalpindi Express', I bowled the fastest officially recorded ball in cricket history.",
+    "correct_answer": "Shoaib Akhtar",
+    "accepted_variants": ["Akhtar", "Shoaib", "Rawalpindi Express"],
+    "progressive_hints": [
+      { "order": 1, "text": "My peak delivery was clocked at 161.3 km/h (100.23 mph) during the 2003 Cricket World Cup." },
+      { "order": 2, "text": "I bowled this historic 100 mph delivery against Nick Knight of England at Newlands." },
+      { "order": 3, "text": "I famously dismissed Rahul Dravid and Sachin Tendulkar on consecutive deliveries at Eden Gardens in 1999." },
+      { "order": 4, "text": "I played domestic cricket for KRL and county cricket for Durham and Somerset." },
+      { "order": 5, "text": "My trademark celebration was running with outstretched arms imitating an airplane." }
+    ],
+    "explanation": "Shoaib Akhtar broke the 100 mph barrier at the 2003 ICC Cricket World Cup in Cape Town, cementing his nickname as the Rawalpindi Express.",
+    "source_notes": "ICC Speed Gun Official Records 2003",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-18",
+    "schema_version": 1,
+    "category": "moment",
+    "difficulty": "hard",
+    "scheduled_date": "2026-11-18",
+    "question": "Which match featured Shane Warne's iconic 'Ball of the Century' dismissing Mike Gatting?",
+    "correct_answer": "1993 Ashes 1st Test at Old Trafford",
+    "accepted_variants": ["Ball of the century 1993", "Old Trafford 1993", "Ashes 1993 1st Test", "1993 Old Trafford Test", "1993 Ashes Old Trafford"],
+    "progressive_hints": [
+      { "order": 1, "text": "This match took place on June 4, 1993, in Manchester, England." },
+      { "order": 2, "text": "It was the leg-spinner's very first delivery in an Ashes Test match in England." },
+      { "order": 3, "text": "The ball pitched outside leg stump and spun violently across the batsman to clip off-stump." },
+      { "order": 4, "text": "The bewildered English batsman stared at the pitch in complete disbelief." },
+      { "order": 5, "text": "Commentator Richie Benaud memorably described the delivery as Gatting walked off." }
+    ],
+    "explanation": "Shane Warne bowled Mike Gatting with his first Ashes delivery at Old Trafford in 1993, turning roughly 90 degrees and rejuvenating the art of leg spin.",
+    "source_notes": "Wisden Almanack 1994 & MCC Heritage",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-19",
+    "schema_version": 1,
+    "category": "cricketer",
+    "difficulty": "easy",
+    "scheduled_date": "2026-11-19",
+    "question": "Known as 'Captain Cool', I hit the iconic six to win the 2011 ICC Cricket World Cup for India.",
+    "correct_answer": "MS Dhoni",
+    "accepted_variants": ["Dhoni", "Mahendra Singh Dhoni", "Mahi", "Thala"],
+    "progressive_hints": [
+      { "order": 1, "text": "I am the only captain in cricket history to win all three white-ball ICC trophies (T20 WC, ODI WC, Champions Trophy)." },
+      { "order": 2, "text": "I promoted myself ahead of Yuvraj Singh in the 2011 World Cup final to score an unbeaten 91." },
+      { "order": 3, "text": "I led Chennai Super Kings (CSK) to multiple IPL championships." },
+      { "order": 4, "text": "I was renowned for lightning-quick stumpings and inventing the helicopter shot." },
+      { "order": 5, "text": "I wore jersey number 7 throughout my international career." }
+    ],
+    "explanation": "MS Dhoni struck Nuwan Kulasekara over long-on for six at the Wankhede Stadium to seal India's second World Cup title in 2011.",
+    "source_notes": "ICC Tournament Archives",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-20",
+    "schema_version": 1,
+    "category": "bowler",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-20",
+    "question": "Known as the 'Sultan of Swing', I pioneered reverse swing bowling and took over 900 international wickets.",
+    "correct_answer": "Wasim Akram",
+    "accepted_variants": ["Wasim", "Akram", "Sultan of Swing"],
+    "progressive_hints": [
+      { "order": 1, "text": "I bowled left-arm fast with a remarkably quick arm action and lethal yorkers." },
+      { "order": 2, "text": "I took two wickets in two balls (Allan Lamb and Chris Lewis) to turn the 1992 World Cup Final." },
+      { "order": 3, "text": "I was the first bowler in cricket history to take 500 ODI wickets." },
+      { "order": 4, "text": "I also scored an unbeaten 257 in a Test match batting at number 8 against Zimbabwe." },
+      { "order": 5, "text": "I formed the deadliest pace duo in cricket history alongside Waqar Younis." }
+    ],
+    "explanation": "Wasim Akram took 414 Test wickets and 502 ODI wickets for Pakistan, widely regarded as the greatest left-arm fast bowler of all time.",
+    "source_notes": "Wisden Cricketers of the Century",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-21",
+    "schema_version": 1,
+    "category": "record",
+    "difficulty": "easy",
+    "scheduled_date": "2026-11-21",
+    "question": "What is Sir Donald Bradman's legendary career batting average in Test cricket?",
+    "correct_answer": "99.94",
+    "accepted_variants": ["99.94 average", "99.9", "99.94 runs"],
+    "progressive_hints": [
+      { "order": 1, "text": "He played 52 Test matches for Australia between 1928 and 1948." },
+      { "order": 2, "text": "He needed just 4 runs in his final innings at The Oval to finish with an average of exactly 100." },
+      { "order": 3, "text": "He was bowled for a second-ball duck by leg-spinner Eric Hollies in that final innings." },
+      { "order": 4, "text": "He scored 6,996 runs in 80 Test innings with 29 centuries." },
+      { "order": 5, "text": "The Australian Broadcasting Corporation's postal address is PO Box 9994 in honor of this number." }
+    ],
+    "explanation": "Sir Donald Bradman finished his Test career with a batting average of 99.94, statistically the greatest achievement in modern sports.",
+    "source_notes": "Wisden Historical Test Batting Records",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-22",
+    "schema_version": 1,
+    "category": "team",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-22",
+    "question": "Which international team went undefeated for an astonishing 27 consecutive Test matches between 1982 and 1984?",
+    "correct_answer": "West Indies",
+    "accepted_variants": ["Windies", "West Indies cricket team", "The West Indies"],
+    "progressive_hints": [
+      { "order": 1, "text": "This team featured a terrifying four-pronged pace battery (Holding, Marshall, Garner, Croft/Roberts)." },
+      { "order": 2, "text": "They were captained during this dominant era by Clive Lloyd." },
+      { "order": 3, "text": "Their batting lineup was anchored by Sir Viv Richards and Gordon Greenidge." },
+      { "order": 4, "text": "They famously subjected England to two 'Blackwash' 5-0 series sweeps in 1984 and 1985-86." },
+      { "order": 5, "text": "They won the first two Cricket World Cups in 1975 and 1979." }
+    ],
+    "explanation": "Clive Lloyd's West Indies team dominated world cricket with unprecedented pace bowling and fearless batting throughout the late 1970s and 1980s.",
+    "source_notes": "Fire in Babylon Documentary & Wisden Records",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-23",
+    "schema_version": 1,
+    "category": "cricketer",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-23",
+    "question": "I am known as 'Mr. 360' for my ability to hit boundaries to all parts of the ground.",
+    "correct_answer": "AB de Villiers",
+    "accepted_variants": ["de Villiers", "abd", "ab de villiers", "Abraham Benjamin de Villiers"],
+    "progressive_hints": [
+      { "order": 1, "text": "I hold the record for the fastest ODI century in history, off just 31 deliveries." },
+      { "order": 2, "text": "I scored that 31-ball ton against the West Indies at the Wanderers Stadium in 2015." },
+      { "order": 3, "text": "I formed a celebrated IPL batting partnership with Virat Kohli at Royal Challengers Bangalore." },
+      { "order": 4, "text": "I represented South Africa across all three international formats as a batter and wicketkeeper." },
+      { "order": 5, "text": "I could also block for 220 balls for 33 runs when saving a Test match in Adelaide." }
+    ],
+    "explanation": "AB de Villiers rewrote white-ball batting with his 31-ball hundred in Johannesburg, showcasing 360-degree shot-making alongside elite Test grit.",
+    "source_notes": "ICC Fastest Centuries Archive",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-24",
+    "schema_version": 1,
+    "category": "pvp",
+    "difficulty": "hard",
+    "scheduled_date": "2026-11-24",
+    "question": "Which Australian fast bowler dismissed England's Michael Atherton 19 times in Test cricket?",
+    "correct_answer": "Glenn McGrath",
+    "accepted_variants": ["McGrath", "Pigeon", "Glenn Donald McGrath"],
+    "progressive_hints": [
+      { "order": 1, "text": "I was known as 'Pigeon' and celebrated for relentless line and length on the corridor of uncertainty." },
+      { "order": 2, "text": "I took 563 Test wickets, the most by an Australian fast bowler." },
+      { "order": 3, "text": "My bunny Atherton fell to me 19 times in 34 innings, the highest bowler-batsman dismissal tally in Test history." },
+      { "order": 4, "text": "I famously predicted 5-0 Ashes series whitewashes before every campaign." },
+      { "order": 5, "text": "I took 21 wickets at the 2007 Cricket World Cup to win Player of the Tournament." }
+    ],
+    "explanation": "Glenn McGrath dismissed Mike Atherton 19 times in Tests, an unmatched head-to-head dominance in modern Test cricket.",
+    "source_notes": "Wisden Test Head-to-Head Records",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-25",
+    "schema_version": 1,
+    "category": "bowler",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-25",
+    "question": "Known as 'The Toe Crusher', I took 373 Test wickets and was the fastest bowler to 300 ODI wickets.",
+    "correct_answer": "Waqar Younis",
+    "accepted_variants": ["Waqar", "Younis", "Burewala Express"],
+    "progressive_hints": [
+      { "order": 1, "text": "I was famous for in-swinging yorkers delivered with a slingy round-arm action." },
+      { "order": 2, "text": "I made my Test debut alongside Sachin Tendulkar in Karachi in November 1989." },
+      { "order": 3, "text": "My strike rate of 43.4 in Test cricket is one of the best in modern history." },
+      { "order": 4, "text": "I took 13 five-wicket hauls in ODIs, a world record that stood for decades." },
+      { "order": 5, "text": "I was hailed as the 'Burewala Express'." }
+    ],
+    "explanation": "Waqar Younis was devastating with reverse swing and fast dipping yorkers, teaming with Wasim Akram in the legendary 'Two Ws' partnership.",
+    "source_notes": "ICC Hall of Fame Records",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-26",
+    "schema_version": 1,
+    "category": "match",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-26",
+    "question": "Which historic ODI featured the 'Tied Semi-Final' between Australia and South Africa?",
+    "correct_answer": "1999 World Cup Semi-Final at Edgbaston",
+    "accepted_variants": ["1999 World Cup Semi Final", "1999 semi final", "Australia vs South Africa 1999", "Edgbaston 1999", "1999 tied semi final"],
+    "progressive_hints": [
+      { "order": 1, "text": "This thriller took place at Edgbaston, Birmingham, on June 17, 1999." },
+      { "order": 2, "text": "Shane Warne bowled an electrifying spell of 4/29 to dismiss Gibbs, Kirsten, and Cronje." },
+      { "order": 3, "text": "Lance Klusener smashed consecutive boundaries in the final over off Damien Fleming to level the scores." },
+      { "order": 4, "text": "A disastrous run-out mix-up occurred between Klusener and Allan Donald with two balls remaining." },
+      { "order": 5, "text": "Australia advanced to the final due to their higher finish in the Super Six stage." }
+    ],
+    "explanation": "The 1999 World Cup semi-final at Edgbaston ended in a dramatic tie after Allan Donald was run out, sending Steve Waugh's Australia to the final.",
+    "source_notes": "Wisden Cricket Monthly & BBC Sport Archives",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-27",
+    "schema_version": 1,
+    "category": "cricketer",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-27",
+    "question": "I am the only cricket player to hit a six off the final ball of an ICC tournament to win, doing so at Lord's.",
+    "correct_answer": "Ben Stokes",
+    "accepted_variants": ["Stokes", "Benjamin Andrew Stokes"],
+    "progressive_hints": [
+      { "order": 1, "text": "I was born in Christchurch, New Zealand, but captain England's Test team." },
+      { "order": 2, "text": "I scored 84 not out in the 2019 World Cup Final against New Zealand, including a lucky deflection off my bat for four overthrows." },
+      { "order": 3, "text": "I produced an astounding 135 not out at Headingley in the 2019 Ashes, sharing a 76-run last-wicket stand with Jack Leach." },
+      { "order": 4, "text": "I hit the winning runs in the 2022 ICC Men's T20 World Cup Final against Pakistan in Melbourne." },
+      { "order": 5, "text": "I pioneered the aggressive 'Bazball' philosophy alongside coach Brendon McCullum." }
+    ],
+    "explanation": "Ben Stokes produced epic match-winning heroics in the 2019 World Cup Final, the 2019 Headingley Ashes Test, and the 2022 T20 World Cup Final.",
+    "source_notes": "Wisden Cricketer of the Year 2020",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-28",
+    "schema_version": 1,
+    "category": "bowler",
+    "difficulty": "easy",
+    "scheduled_date": "2026-11-28",
+    "question": "Known as the 'Yorker King', I bowl with an unorthodox hyperextended arm action for India.",
+    "correct_answer": "Jasprit Bumrah",
+    "accepted_variants": ["Bumrah", "Jasprit Jasbirsingh Bumrah", "Boom Boom"],
+    "progressive_hints": [
+      { "order": 1, "text": "I was discovered by John Wright and Mumbai Indians in 2013." },
+      { "order": 2, "text": "I have taken five-wicket hauls in Tests across South Africa, England, Australia, and the West Indies." },
+      { "order": 3, "text": "I was named Player of the Tournament in India's victorious 2024 ICC Men's T20 World Cup campaign." },
+      { "order": 4, "text": "I scored 35 runs in a single Test over off Stuart Broad at Edgbaston in 2022, breaking Brian Lara's world record." },
+      { "order": 5, "text": "My short run-up and release point make my 145 km/h bouncers and yorkers uniquely deceptive." }
+    ],
+    "explanation": "Jasprit Bumrah is universally regarded as the premier multi-format fast bowler of his era, leading India to ICC T20 World Cup victory in 2024.",
+    "source_notes": "ICC Men's Player Rankings & Wisden Records",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-29",
+    "schema_version": 1,
+    "category": "record",
+    "difficulty": "easy",
+    "scheduled_date": "2026-11-29",
+    "question": "What is the highest individual score in Men's One Day International cricket history?",
+    "correct_answer": "264",
+    "accepted_variants": ["264 runs", "Rohit Sharma 264", "264 vs Sri Lanka"],
+    "progressive_hints": [
+      { "order": 1, "text": "This monumental innings was played at Eden Gardens, Kolkata, on November 13, 2014." },
+      { "order": 2, "text": "The batter faced 173 deliveries, smashing 33 fours and 9 sixes." },
+      { "order": 3, "text": "He was dropped on just 4 runs by Thisara Perera at third man." },
+      { "order": 4, "text": "The entire opposition team (Sri Lanka) was bowled out for 251, 13 runs fewer than his solo score." },
+      { "order": 5, "text": "The batter is Indian opening superstar Rohit 'Hitman' Sharma." }
+    ],
+    "explanation": "Rohit Sharma scored 264 against Sri Lanka in 2014, the highest individual score in ODI history, and is the only player with three ODI double centuries.",
+    "source_notes": "BCCI & ICC Record Archives",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-11-30",
+    "schema_version": 1,
+    "category": "cricketer",
+    "difficulty": "medium",
+    "scheduled_date": "2026-11-30",
+    "question": "Known as 'The Universe Boss', I hit the first ever century in Men's T20 Internationals.",
+    "correct_answer": "Chris Gayle",
+    "accepted_variants": ["Gayle", "Christopher Henry Gayle", "Universe Boss"],
+    "progressive_hints": [
+      { "order": 1, "text": "I scored 117 off 57 balls in the opening match of the inaugural 2007 ICC World Twenty20 in Johannesburg." },
+      { "order": 2, "text": "I scored a blistering 175 not out off 66 balls for Royal Challengers Bangalore against Pune Warriors India in the 2013 IPL." },
+      { "order": 3, "text": "I am one of only four players to score two Test triple centuries (317 vs SA, 333 vs SL)." },
+      { "order": 4, "text": "I hit the first six off the first ball of a Test match in cricket history." },
+      { "order": 5, "text": "I helped West Indies win two ICC T20 World Cup trophies in 2012 and 2016." }
+    ],
+    "explanation": "Chris Gayle transformed T20 batting with his immense power, scoring over 14,000 T20 runs with 22 centuries across domestic leagues.",
+    "source_notes": "ESPNCricinfo T20 Records",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-01",
+    "schema_version": 1,
+    "category": "bowler",
+    "difficulty": "hard",
+    "scheduled_date": "2026-12-01",
+    "question": "I am the only bowler in Test cricket history to take 19 wickets in a single Test match.",
+    "correct_answer": "Jim Laker",
+    "accepted_variants": ["Laker", "James Charles Laker"],
+    "progressive_hints": [
+      { "order": 1, "text": "This bowling performance (19 for 90) occurred during the 4th Ashes Test at Old Trafford in July 1956." },
+      { "order": 2, "text": "I took 9 for 37 in the first innings and all 10 for 53 in the second innings." },
+      { "order": 3, "text": "I was an off-spin bowler representing Surrey and England." },
+      { "order": 4, "text": "My spin partner Tony Lock took the only other Australian wicket in the entire match." },
+      { "order": 5, "text": "The match is famously remembered simply as 'Laker's Match'." }
+    ],
+    "explanation": "Jim Laker's match figures of 19 wickets for 90 runs in 1956 against Australia remain the ultimate single-match bowling record in Test history.",
+    "source_notes": "Wisden Test Records Archive",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-02",
+    "schema_version": 1,
+    "category": "moment",
+    "difficulty": "medium",
+    "scheduled_date": "2026-12-02",
+    "question": "Which historic moment saw Yuvraj Singh hit six sixes in an over off Stuart Broad?",
+    "correct_answer": "2007 T20 World Cup India vs England",
+    "accepted_variants": ["Six sixes 2007", "Yuvraj six sixes", "Durban 2007", "India v England 2007 T20", "2007 World Twenty20 Kingsmead"],
+    "progressive_hints": [
+      { "order": 1, "text": "This explosive over happened at Kingsmead, Durban, on September 19, 2007." },
+      { "order": 2, "text": "It was triggered by a heated verbal argument between Yuvraj Singh and Andrew Flintoff just before the over." },
+      { "order": 3, "text": "The 19th over of the innings went: over mid-wicket, square leg, extra cover, backward point, mid-wicket, and wide long-on." },
+      { "order": 4, "text": "Yuvraj reached his half-century off just 12 balls, the fastest fifty in international cricket history." },
+      { "order": 5, "text": "The unfortunate bowler was 21-year-old Stuart Broad." }
+    ],
+    "explanation": "Yuvraj Singh's 6 sixes in Durban remains one of the most electric moments in cricket lore, powering India to victory and the inaugural T20 title.",
+    "source_notes": "ICC T20 World Cup 2007 Archive",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-03",
+    "schema_version": 1,
+    "category": "cricketer",
+    "difficulty": "medium",
+    "scheduled_date": "2026-12-03",
+    "question": "Known as 'King Kohli', I have scored 50 ODI centuries, the most in cricket history.",
+    "correct_answer": "Virat Kohli",
+    "accepted_variants": ["Kohli", "Cheeku", "King Kohli"],
+    "progressive_hints": [
+      { "order": 1, "text": "I led India to victory in the 2008 ICC Under-19 Cricket World Cup in Malaysia." },
+      { "order": 2, "text": "I broke Sachin Tendulkar's record of 49 ODI centuries during the 2023 World Cup semi-final against New Zealand." },
+      { "order": 3, "text": "I was named Player of the Tournament in two ICC T20 World Cups (2014, 2016) and the 2023 ODI World Cup." },
+      { "order": 4, "text": "I hit 973 runs with 4 centuries in a single IPL season (2016) for Royal Challengers Bangalore." },
+      { "order": 5, "text": "I scored 76 in the 2024 T20 World Cup final and was awarded Player of the Match." }
+    ],
+    "explanation": "Virat Kohli's relentless chasing record and 50 ODI centuries make him arguably the greatest One Day International batsman in cricket history.",
+    "source_notes": "ICC Batting Milestone Records 2023",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-04",
+    "schema_version": 1,
+    "category": "bowler",
+    "difficulty": "medium",
+    "scheduled_date": "2026-12-04",
+    "question": "I am England's all-time leading Test wicket-taker and the only fast bowler with over 700 Test wickets.",
+    "correct_answer": "James Anderson",
+    "accepted_variants": ["Anderson", "Jimmy Anderson", "James Michael Anderson"],
+    "progressive_hints": [
+      { "order": 1, "text": "I played 188 Test matches between 2003 and 2024, the second-most in cricket history." },
+      { "order": 2, "text": "I mastered the wobble-seam and outswinger under overcast English skies." },
+      { "order": 3, "text": "I took my 700th Test wicket in Dharamsala against India in March 2024." },
+      { "order": 4, "text": "My longtime new-ball bowling partner was Stuart Broad." },
+      { "order": 5, "text": "I bowled my final Test delivery at Lord's in July 2024 against the West Indies." }
+    ],
+    "explanation": "Jimmy Anderson claimed 704 Test wickets across an extraordinary 21-year international career for England.",
+    "source_notes": "England and Wales Cricket Board (ECB) Archive",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-05",
+    "schema_version": 1,
+    "category": "match",
+    "difficulty": "hard",
+    "scheduled_date": "2026-12-05",
+    "question": "Which Test match featured VVS Laxman's 281 and Rahul Dravid's 180 following-on at Eden Gardens?",
+    "correct_answer": "2001 Kolkata Test India vs Australia",
+    "accepted_variants": ["Kolkata 2001", "Eden Gardens 2001", "India vs Australia 2001 2nd Test", "2001 India Australia Kolkata", "2001 Kolkata Test"],
+    "progressive_hints": [
+      { "order": 1, "text": "Australia arrived in Kolkata having won 16 consecutive Test matches, a world record." },
+      { "order": 2, "text": "Steve Waugh enforced the follow-on after India was bowled out for 171 in their first innings." },
+      { "order": 3, "text": "VVS Laxman (281) and Rahul Dravid (180) batted through the entire fourth day without losing a single wicket." },
+      { "order": 4, "text": "Harbhajan Singh took a historic hat-trick in the first innings and six wickets on the final day." },
+      { "order": 5, "text": "India won by 171 runs, becoming only the third team in Test history to win after following on." }
+    ],
+    "explanation": "The 2001 Kolkata Test is celebrated as one of the greatest comebacks in sports history, halting Australia's 16-match winning juggernaut.",
+    "source_notes": "Wisden Test Matches of the Century",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-06",
+    "schema_version": 1,
+    "category": "pvp",
+    "difficulty": "medium",
+    "scheduled_date": "2026-12-06",
+    "question": "Which Indian off-spinner dismissed Australia's Ricky Ponting 10 times in just 14 Test matches?",
+    "correct_answer": "Harbhajan Singh",
+    "accepted_variants": ["Harbhajan", "Bhajji", "Turbanator"],
+    "progressive_hints": [
+      { "order": 1, "text": "I was nicknamed 'The Turbanator' by the Australian media." },
+      { "order": 2, "text": "I took 32 wickets in the legendary 2001 home series against Australia." },
+      { "order": 3, "text": "Ponting averaged only 22.30 against India during my peak years." },
+      { "order": 4, "text": "I was the first Indian bowler to take a Test match hat-trick (Kolkata, 2001)." },
+      { "order": 5, "text": "I finished my Test career with 417 wickets." }
+    ],
+    "explanation": "Harbhajan Singh's doosra and bounce repeatedly undid Ricky Ponting, dismissing him 10 times and restricting one of the game's greatest batters.",
+    "source_notes": "BCCI Statistics & Head to Head Records",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-07",
+    "schema_version": 1,
+    "category": "team",
+    "difficulty": "medium",
+    "scheduled_date": "2026-12-07",
+    "question": "Which national team stunned world cricket by winning the 1996 Cricket World Cup as underdogs?",
+    "correct_answer": "Sri Lanka",
+    "accepted_variants": ["Sri Lanka cricket team", "The Lions"],
+    "progressive_hints": [
+      { "order": 1, "text": "They were captained by the visionary and calm Arjuna Ranatunga." },
+      { "order": 2, "text": "Openers Sanath Jayasuriya and Romesh Kaluwitharana revolutionized ODI batting in the first 15 overs." },
+      { "order": 3, "text": "Aravinda de Silva scored a match-winning 107 not out and took 3 wickets in the final." },
+      { "order": 4, "text": "They defeated Mark Taylor's Australia by 7 wickets in the final at Gaddafi Stadium, Lahore." },
+      { "order": 5, "text": "Their bowling attack was anchored by Muttiah Muralitharan and Chaminda Vaas." }
+    ],
+    "explanation": "Sri Lanka's aggressive pinch-hitting strategy in the 1996 World Cup revolutionized ODI batting and brought the island nation its maiden World Cup.",
+    "source_notes": "ICC 1996 World Cup Official Record",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-08",
+    "schema_version": 1,
+    "category": "cricketer",
+    "difficulty": "medium",
+    "scheduled_date": "2026-12-08",
+    "question": "Known as 'Boom Boom', I once held the record for the fastest ODI century off 37 balls.",
+    "correct_answer": "Shahid Afridi",
+    "accepted_variants": ["Afridi", "Sahibzada Mohammad Shahid Khan Afridi", "Lala", "Boom Boom Afridi"],
+    "progressive_hints": [
+      { "order": 1, "text": "I scored that 37-ball hundred in Nairobi against Sri Lanka in 1996 in my very first international innings." },
+      { "order": 2, "text": "I used a bat borrowed from Waqar Younis, which originally belonged to Sachin Tendulkar." },
+      { "order": 3, "text": "I hit 351 sixes in One Day Internationals, one of the highest tallies in cricket history." },
+      { "order": 4, "text": "I evolved into a world-class leg-spinner, taking 395 ODI wickets and 48 Test wickets." },
+      { "order": 5, "text": "I was Player of the Tournament at the 2007 T20 World Cup and Player of the Final in 2009." }
+    ],
+    "explanation": "Shahid Afridi's 37-ball century stood as a world record for over 17 years until broken by Corey Anderson and AB de Villiers.",
+    "source_notes": "PCB & ICC Record Archives",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-09",
+    "schema_version": 1,
+    "category": "record",
+    "difficulty": "hard",
+    "scheduled_date": "2026-12-09",
+    "question": "Who scored an astonishing 149 off 44 balls against West Indies, including the fastest century in ODI history?",
+    "correct_answer": "AB de Villiers",
+    "accepted_variants": ["de Villiers", "abd", "ab de villiers"],
+    "progressive_hints": [
+      { "order": 1, "text": "The match was played in pink jerseys to raise breast cancer awareness at the Wanderers in 2015." },
+      { "order": 2, "text": "He broke Sanath Jayasuriya's record for the fastest 50 (off 16 balls)." },
+      { "order": 3, "text": "He reached his century off just 31 deliveries, beating Corey Anderson's 36-ball mark." },
+      { "order": 4, "text": "He struck 16 sixes in the innings, tying the then-world record." },
+      { "order": 5, "text": "He walked out to bat in the 39th over following a 247-run opening stand." }
+    ],
+    "explanation": "AB de Villiers scored 149 runs off 44 balls on January 18, 2015, establishing the fastest 50 (16 balls), fastest 100 (31 balls), and fastest 150 in ODI history.",
+    "source_notes": "Wisden ODI Records 2015",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-10",
+    "schema_version": 1,
+    "category": "bowler",
+    "difficulty": "medium",
+    "scheduled_date": "2026-12-10",
+    "question": "I am Afghanistan's superstar leg-spinner and the fastest bowler to reach 100 T20I wickets.",
+    "correct_answer": "Rashid Khan",
+    "accepted_variants": ["Rashid", "Rashid Khan Arman"],
+    "progressive_hints": [
+      { "order": 1, "text": "I bowl leg-spin with a rapid arm action, relying heavily on a devastating googly." },
+      { "order": 2, "text": "I made my international debut on my 17th birthday against Zimbabwe in 2015." },
+      { "order": 3, "text": "I have taken over 600 T20 wickets globally, playing in the IPL, BBL, PSL, and CPL." },
+      { "order": 4, "text": "I led Afghanistan to their historic first ICC Men's T20 World Cup semi-final in 2024." },
+      { "order": 5, "text": "I captain Gujarat Titans in the IPL when Hardik Pandya was absent." }
+    ],
+    "explanation": "Rashid Khan is the definitive global T20 spin icon, leading Afghanistan's meteoric rise into an international cricket powerhouse.",
+    "source_notes": "ICC T20 Player Rankings",
+    "status": "published"
+  },
+  {
+    "id": "crickiq-2026-12-11",
+    "schema_version": 1,
+    "category": "moment",
+    "difficulty": "medium",
+    "scheduled_date": "2026-12-11",
+    "question": "Which match concluded with Carlos Brathwaite hitting 4 consecutive sixes off Ben Stokes?",
+    "correct_answer": "2016 World T20 Final West Indies vs England",
+    "accepted_variants": ["2016 T20 World Cup Final", "2016 World T20 Final", "Eden Gardens 2016", "Remember the name", "West Indies vs England 2016"],
+    "progressive_hints": [
+      { "order": 1, "text": "This heart-stopping final occurred at Eden Gardens, Kolkata, on April 3, 2016." },
+      { "order": 2, "text": "West Indies needed 19 runs off the final over bowled by Ben Stokes." },
+      { "order": 3, "text": "The batter struck four consecutive sixes over deep backward square leg, long-on, long-off, and deep mid-wicket." },
+      { "order": 4, "text": "Commentator Ian Bishop screamed the immortal line: 'Carlos Brathwaite, remember the name!'" },
+      { "order": 5, "text": "This victory made West Indies the first team to win two ICC Men's T20 World Cups." }
+    ],
+    "explanation": "Carlos Brathwaite's four consecutive sixes in the final over at Eden Gardens completed an astonishing victory for the West Indies in 2016.",
+    "source_notes": "ICC World Twenty20 2016 Official Report",
+    "status": "published"
+  }
+]

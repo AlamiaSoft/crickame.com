@@ -24,6 +24,7 @@ out/
 build/
 .wrangler/
 .mf/
+*.tsbuildinfo
 
 # Testing & coverage
 coverage/

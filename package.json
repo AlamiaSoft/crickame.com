@@ -1,0 +1,25 @@
+{
+  "name": "crickiq-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CrickIQ: The Daily Wicket - Monorepo for mobile-first cricket trivia PWA",
+  "scripts": {
+    "build": "pnpm --filter \"@crickiq/*\" --filter \"workers/*\" --filter \"apps/*\" run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . --ext .ts,.tsx",
+    "typecheck": "tsc -b --force",
+    "dev:web": "pnpm --filter @crickiq/web dev",
+    "dev:admin": "pnpm --filter @crickiq/admin dev",
+    "dev:api": "pnpm --filter @crickiq/api dev",
+    "dev": "pnpm --parallel --filter @crickiq/web --filter @crickiq/api dev",
+    "db:migrate:local": "wrangler d1 migrations apply crickiq-db --local --cwd workers/api"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "packageManager": "pnpm@10.28.1"
+}

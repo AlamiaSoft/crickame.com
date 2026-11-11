@@ -1,0 +1,107 @@
+import { PUZZLE_CATEGORIES } from './constants';
+
+export type PuzzleCategory = (typeof PUZZLE_CATEGORIES)[number];
+export type Difficulty = 'easy' | 'medium' | 'hard';
+export type PuzzleStatus = 'draft' | 'scheduled' | 'published';
+export type ResultStatus = 'WON' | 'LOST';
+
+export interface ProgressiveHint {
+  order: number;
+  text: string;
+}
+
+/** Full internal puzzle definition (Contains server-side secrets) */
+export interface PuzzleRecord {
+  id: string;
+  schema_version: number;
+  category: PuzzleCategory;
+  difficulty: Difficulty;
+  scheduled_date: string; // YYYY-MM-DD (UTC)
+  question: string;
+  correct_answer: string;
+  accepted_variants: string[];
+  progressive_hints: ProgressiveHint[];
+  explanation: string;
+  source_notes: string;
+  status: PuzzleStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Sanitized Public Puzzle Payload (NO answers or future hints!) */
+export interface PublicPuzzleDTO {
+  id: string;
+  category: PuzzleCategory;
+  categoryLabel: string;
+  difficulty: Difficulty;
+  scheduledDate: string;
+  question: string;
+  revealedHints: ProgressiveHint[];
+  totalHints: number;
+  attemptsCount: number;
+  maxAttempts: number;
+  isCompleted: boolean;
+}
+
+/** Guess attempt submission */
+export interface AttemptRequestDTO {
+  guess: string;
+  timeTakenSeconds?: number;
+}
+
+/** Terminal result details returned ONLY after solve or 6 failed attempts */
+export interface TerminalResultDTO {
+  status: ResultStatus;
+  correctAnswer: string;
+  explanation: string;
+  sourceNotes?: string;
+  score: number;
+  attemptsCount: number;
+  timeTakenSeconds: number;
+  shareGrid: string;
+  streak: {
+    current: number;
+    max: number;
+  };
+}
+
+/** Response for guess submission */
+export interface AttemptResponseDTO {
+  isCorrect: boolean;
+  attemptsUsed: number;
+  attemptsLeft: number;
+  unlockedHint?: ProgressiveHint;
+  terminalResult?: TerminalResultDTO;
+}
+
+/** Player streaks & stats */
+export interface PlayerStatsDTO {
+  playerId: string;
+  currentStreak: number;
+  maxStreak: number;
+  totalPlayed: number;
+  totalWins: number;
+  winRate: number; // percentage 0-100
+  guessDistribution: Record<number, number>; // { 1: count, 2: count, ... }
+  lastPlayedDate: string | null;
+}
+
+/** Global Leaderboard entry */
+export interface LeaderboardEntryDTO {
+  rank: number;
+  playerId: string;
+  nickname: string;
+  score: number;
+  attemptsCount: number;
+  timeTakenSeconds: number;
+}
+
+/** Friend Challenge Payload */
+export interface ChallengeDTO {
+  code: string;
+  puzzleId: string;
+  puzzleDate: string;
+  category: PuzzleCategory;
+  creatorScore: number;
+  creatorAttempts: number;
+}

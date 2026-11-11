@@ -1,0 +1,17 @@
+name = "crickiq-api"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+APP_DOMAIN = "crickame.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "crickiq-db"
+database_id = "local-crickiq-db-id"
+migrations_dir = "../../database/migrations"
+
+[triggers]
+crons = ["0 0 * * *"] # 00:00 UTC daily puzzle release

@@ -1,46 +1,65 @@
 # 03 - Content & Puzzle Specification
 
-## 1. Multi-Format Extensibility
-CrickIQ avoids monotony by rotating between multiple distinct puzzle formats rather than a single static trivia style.
+## 1. Automated Content Generation Architecture
+Per ADR-004 and `docs/rnd/review-0.1.md`, CrickIQ does not rely on daily human authoring or expensive/unreliable runtime LLM calls. Content is generated deterministically through an automated pipeline backed by a verified knowledge base.
 
-### The 7 Core Launch Categories
-1. **Guess the Cricketer**: Clues detail international caps, domestic teams, batting/bowling style, signature records.
-2. **Guess the Bowler**: Clues focus on bowling actions, career-best bowling figures, famous dismissals, and economy records.
-3. **Identify the Match**: Clues describe venue, tournament, memorable turning points, scorecard snippets, and iconic commentary moments.
-4. **Cricket Records**: Puzzles centered around statistical anomalies, rare double centuries, fastest fifties, or hat-tricks.
-5. **Player-versus-Player (PVP) Comparisons**: Identifying head-to-head records (e.g. bowler who dismissed a batter most times in Test cricket).
-6. **Historical Cricket Moments**: Iconic World Cup moments, tied tests, super overs, or revolutionary tactical shifts.
-7. **Guess the Team**: Identifying historic squads, tournament winners, or underdog franchise XI lineups.
+```mermaid
+flowchart LR
+    KB["Structured Cricket Knowledge Base (Players, Records, Matches, Figures)"]
+    Templates["Reusable Puzzle Templates (Deterministic Pattern Assemblers)"]
+    Generator["Puzzle Generation Engine (Selects Entity + Assembles Progressive Clues)"]
+    Validator["Automated Validation Engine (Uniqueness, Clue Accuracy, Difficulty)"]
+    Queue["30-Day Auto-Replenishing Queue (D1 Scheduled Puzzles)"]
+    Admin["Exception-Only Admin Dashboard (Health, Overrides, Fallback)"]
 
----
-
-## 2. Universal Puzzle Schema Contract
-Every puzzle in `packages/content/` and Cloudflare D1 must strictly validate against the following contract:
-
-```typescript
-interface Puzzle {
-  id: string;                         // UUID or slug (e.g., "crickiq-2026-11-12")
-  schema_version: number;             // e.g. 1
-  category: PuzzleCategory;          // Enum (cricketer, bowler, match, record, pvp, moment, team)
-  difficulty: "easy" | "medium" | "hard";
-  scheduled_date: string;             // UTC release date: "YYYY-MM-DD"
-  question: string;                   // The primary mystery premise
-  correct_answer: string;             // Canonical answer string
-  accepted_variants: string[];        // Phonetic variants, nicknames, abbreviated names
-  progressive_hints: Array<{
-    order: number;                    // 1 through 5
-    text: string;                     // Progressive clue text
-  }>;
-  explanation: string;                // Post-game educational context / trivia snippet
-  source_notes: string;               // Verified historical source/citation (e.g. Cricsheet, Wisden)
-  status: "draft" | "scheduled" | "published";
-  created_at: string;
-  updated_at: string;
-}
+    KB --> Generator
+    Templates --> Generator
+    Generator --> Validator
+    Validator -->|Pass| Queue
+    Validator -->|Fail| Generator
+    Queue --> Admin
 ```
 
 ---
 
-## 3. Seed Dataset Requirements
-- **Launch Requirement**: A minimum of **30 verified initial puzzles** curated and verified prior to launch, providing an uninterrupted month of daily gameplay.
-- **Verification Rule**: All historical statistics, dates, and match facts must be cross-checked against reliable, open cricket databases (e.g., Cricsheet archives, historical encyclopedias). No hallucinated or unverified trivia is permitted.
+## 2. Structured Knowledge Base
+The knowledge base (`packages/content/data/`) contains structured, verified factual records:
+- **Players**: Career stats, debut year, nationality, batting style, domestic clubs, famous milestones, nicknames.
+- **Bowlers**: Bowling action, career-best bowling figures (Test, ODI, T20), iconic dismissals, strike rates.
+- **Historic Matches**: Date, venue, opposition, turning points, match records, final scorecards.
+- **Records**: Specific record holders, numbers, tournament achievements.
+
+---
+
+## 3. Template-Driven Generation Patterns
+Templates define reusable patterns for question and hint assembly. Examples:
+- `Template: Cricketer Career Arc`:
+  - Question: Mystery player premise based on primary milestone.
+  - Hint 1: Debut match & age.
+  - Hint 2: Signature career statistic or World Cup performance.
+  - Hint 3: Domestic team & franchise.
+  - Hint 4: Test/ODI caps & total runs/wickets.
+  - Hint 5: Well-known nickname or signature shot/delivery.
+- `Template: Bowling Feat`:
+  - Question: Specific bowling figures in a memorable match.
+  - Progressive clues narrowing country, bowling style, dismissals.
+- `Template: Historic Chase / Match`:
+  - Question: Target chased or legendary score.
+  - Clues detailing venue, batting hero, final over drama.
+
+---
+
+## 4. Automated Validation Gates
+Before any generated puzzle enters the scheduled queue, it must satisfy automated validation:
+1. **Uniqueness**: The combination of clues must uniquely resolve to exactly one entity in the knowledge base.
+2. **Progressive Difficulty Ordering**: Clue 1 must be the broadest; Clue 5 must be the most giveaway/specific.
+3. **Absence of Duplicates**: No identical entity or premise may be scheduled within a rolling 60-day window.
+4. **Factual Consistency**: All template interpolations are checked against verified database records.
+
+---
+
+## 5. Queue Inventory & Emergency Fallback
+- **Target Inventory**: The system automatically maintains at least **30 days of verified puzzles scheduled ahead**.
+- **Auto-Replenish Threshold**: When scheduled inventory falls below 14 days, the auto-replenishment cron triggers to generate the next batch.
+- **Evergreen Fallback Queue**: A curated collection of 15+ timeless, evergreen puzzles is pre-loaded into D1 to ensure the daily game never fails even if generation encounters an anomaly.
+- **Admin Role**: Admin uses the dashboard strictly for **exception handling** (viewing inventory health, swapping a puzzle, or overriding a scheduled entry).
