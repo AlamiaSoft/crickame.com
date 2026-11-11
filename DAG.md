@@ -10,9 +10,9 @@ This living document tracks the execution progress of the dependency-driven deve
 
 | Status | Count | Nodes |
 |---|:---:|---|
-| ✅ **Completed** | 10 | `D0`, `D1`, `D2A`, `D2B`, `D2C`, `D2D`, `D3`, `D4A`, `D4B`, `D5`, `D6A`, `D6B` |
-| 🔄 **In Progress** | 1 | `D6C` |
-| ⏳ **Pending** | 2 | `D7`, `D8` |
+| ✅ **Completed** | 11 | `D0`, `D1`, `D2A`, `D2B`, `D2C`, `D2D`, `D3`, `D4A`, `D4B`, `D5`, `D6A`, `D6B`, `D6C` |
+| 🔄 **In Progress** | 1 | `D7` |
+| ⏳ **Pending** | 1 | `D8` |
 
 ---
 
@@ -67,7 +67,7 @@ flowchart TD
 | **D5** | Monetization-Ready Architecture | D4A, D4B | ✅ **DONE** | D1 `subscriptions` entitlement schema (`is_premium`, `ad_free_until`) and non-intrusive ad placement architecture without blocking MVP with payment gateways. |
 | **D6A** | Automated Unit & Integration Tests | D5 | ✅ **DONE** | 21 Vitest tests across engine, schemas, seed content, and API routes; 100% passing. |
 | **D6B** | Security & Anti-Cheat Validation | D5 | ✅ **DONE** | Automated tests asserting that answers and variants are NEVER leaked in pre-completion payloads. |
-| **D6C** | Mobile & Performance Audit | D5 | 🔄 **IN PROGRESS** | Mobile viewport checks, PWA manifest verification, asset optimizations. |
+| **D6C** | Mobile & Performance Audit | D5 | ✅ **DONE** | Tested on mobile viewport (390x844), verified touch interactions, progressive hint reveals, victory modal, WhatsApp sharing, and 1v1 challenges. |
 | **D7** | Production Cloudflare Deployment | D6A, D6B, D6C | ⏳ PENDING | Cloudflare Pages & Workers deployment setup for `crickame.com`. |
 | **D8** | Launch Acceptance & Sign-off | D7 | ⏳ PENDING | 100% pass on 12 non-negotiable MVP criteria; full end-to-end player run verification. |
 
