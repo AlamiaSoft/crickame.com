@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Alamia Skills System & AI / Agent caches
+Alamia-Skills-System/
+.alamia/
+.codegraph/
+.agents/skills/
+.agents/skills.json
+
+# Raw prompt briefs / initial instructions
+Instructions.txt
+instructions.txt
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Production builds & Cloudflare local state
+dist/
+out/
+build/
+.wrangler/
+.mf/
+
+# Testing & coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Python cache (if any scripts run)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

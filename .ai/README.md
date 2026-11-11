@@ -1,0 +1,48 @@
+# AI Knowledge Base Master Index
+
+Welcome to the canonical AI knowledge base for CrickIQ (`crickame.com`). This system preserves architectural intent, design invariants, domain knowledge, and execution tracking across agent pair-programming sessions.
+
+## The AI Bootstrap Read Order
+If you are an AI Agent entering a fresh conversation, you **must** read the following documents in order before inspecting the source code:
+
+1. [README.md](file:///e:/Alamia/crickame.com/.ai/README.md) (Master Index & Project Overview)
+2. [00-current-state.md](file:///e:/Alamia/crickame.com/.ai/transient/sprint/00-current-state.md) (Active sprint, DAG phase, and pending objectives)
+3. [01-system-architecture.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/01-system-architecture.md) (System topology, boundaries, and data flow)
+4. [02-game-rules-and-mechanics.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/02-game-rules-and-mechanics.md) (Daily loop, attempts, scoring, streaks, and challenges)
+5. [03-content-and-puzzle-specification.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/03-content-and-puzzle-specification.md) (7 categories, Zod schema, and 30+ seed puzzle rules)
+6. [04-monetization-and-operations.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/04-monetization-and-operations.md) (Free-tier cost model and post-MVP monetization roadmap)
+7. [repository.md](file:///e:/Alamia/crickame.com/.ai/indexes/repository.md) (Mapping concepts to code directories)
+8. [01-coding-standards.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/01-coding-standards.md) (TypeScript standards, patterns, and testing discipline)
+9. [02-quality-gates-and-acceptance-criteria.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/02-quality-gates-and-acceptance-criteria.md) (The 12 completion criteria and CI gates)
+10. Only then may you inspect or modify source code.
+
+---
+
+## Project Overview: CrickIQ ("The Daily Wicket")
+- **Domain:** Global cricket trivia, puzzles, and social competition PWA (`crickame.com`).
+- **Core Loop:** Wordle-inspired daily cricket puzzle released at 00:00 UTC with max 6 attempts, 5 progressive hints, anonymous player identities, spoiler-free WhatsApp sharing grids, and friend challenge links.
+- **Strict Constraints:**
+  1. Zero paid external API dependencies.
+  2. Free-tier-first Cloudflare infrastructure (Workers, D1, Pages, Turnstile).
+  3. Strict server-side answer validation (never leak answers in frontend network payloads).
+  4. Anonymous-first player identity (no registration barrier).
+  5. 30+ verified seed puzzles across 7 varied categories.
+
+---
+
+## Directory Structure
+
+### Permanent Knowledge (Lives for Years)
+* **[permanent/architecture/](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/)**: System topology, game rules, content schemas, and monetization.
+* **[permanent/adr/](file:///e:/Alamia/crickame.com/.ai/permanent/adr/)**: Architecture Decision Records (ADR-001, ADR-002, ADR-003).
+* **[permanent/glossary/](file:///e:/Alamia/crickame.com/.ai/permanent/glossary/)**: Canonical glossary of cricket and game terms.
+* **[permanent/standards/](file:///e:/Alamia/crickame.com/.ai/permanent/standards/)**: Coding conventions, security rules, and quality gates.
+
+### Transient Knowledge (Lives for Days)
+* **[transient/sprint/](file:///e:/Alamia/crickame.com/.ai/transient/sprint/)**: Active sprint status, current DAG milestone, and active objectives.
+* **[transient/handoffs/](file:///e:/Alamia/crickame.com/.ai/transient/handoffs/)**: Session handoffs summarizing the immediate delta between agent runs.
+* **[transient/backlog/](file:///e:/Alamia/crickame.com/.ai/transient/backlog/)**: DAG-task backlog from D0 to D8.
+
+### History & Indexes
+* **[indexes/repository.md](file:///e:/Alamia/crickame.com/.ai/indexes/repository.md)**: Maps domain concepts to workspace directories and ADRs.
+* **[lessons/](file:///e:/Alamia/crickame.com/.ai/lessons/)**: Lessons learned, edge cases discovered, and operational notes.
