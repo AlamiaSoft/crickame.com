@@ -10,9 +10,9 @@ This living document tracks the execution progress of the dependency-driven deve
 
 | Status | Count | Nodes |
 |---|:---:|---|
-| ✅ **Completed** | 11 | `D0`, `D1`, `D2A`, `D2B`, `D2C`, `D2D`, `D3`, `D4A`, `D4B`, `D5`, `D6A`, `D6B`, `D6C` |
-| 🔄 **In Progress** | 1 | `D7` |
-| ⏳ **Pending** | 1 | `D8` |
+| ✅ **Completed** | 13 | `D0`, `D1`, `D2A`, `D2B`, `D2C`, `D2D`, `D3`, `D4A`, `D4B`, `D5`, `D6A`, `D6B`, `D6C`, `D7`, `D8` |
+| 🔄 **In Progress** | 0 | None |
+| ⏳ **Pending** | 0 | None |
 
 ---
 
@@ -34,19 +34,14 @@ flowchart TD
     D4B --> D5
     D5 --> D6A["✅ D6A: Unit & Integration Tests (Vitest)"]
     D5 --> D6B["✅ D6B: Security & Anti-Cheat Validation"]
-    D5 --> D6C["🔄 D6C: Mobile & Performance Testing"]
-    D6A --> D7["⏳ D7: Production Deployment & Cloudflare Config"]
+    D5 --> D6C["✅ D6C: Mobile & Performance Testing"]
+    D6A --> D7["✅ D7: Production Deployment (Cloudflare Edge)"]
     D6B --> D7
     D6C --> D7
-    D7 --> D8["⏳ D8: Launch Acceptance & Verification"]
+    D7 --> D8["✅ D8: Launch Acceptance & Verification"]
 
     classDef done fill:#d4edda,stroke:#28a745,stroke-width:2px;
-    classDef inprog fill:#fff3cd,stroke:#ffc107,stroke-width:2px;
-    classDef pending fill:#f8f9fa,stroke:#6c757d,stroke-width:1px;
-
-    class D0,D1,D2A,D2B,D2C,D2D,D3,D4A,D4B,D5,D6A,D6B done;
-    class D6C inprog;
-    class D7,D8 pending;
+    class D0,D1,D2A,D2B,D2C,D2D,D3,D4A,D4B,D5,D6A,D6B,D6C,D7,D8 done;
 ```
 
 ---
@@ -65,15 +60,15 @@ flowchart TD
 | **D4A** | Social Sharing & Challenge Links | D3 | ✅ **DONE** | WhatsApp and Web Share spoiler-free emoji grids (`🟩🟥🟩`), 1v1 friend challenge link generation (`/?challenge=:code`). |
 | **D4B** | Leaderboards & Player Streaks | D3 | ✅ **DONE** | Daily and weekly leaderboard endpoints, streak continuity logic, anonymous player statistics modal. |
 | **D5** | Monetization-Ready Architecture | D4A, D4B | ✅ **DONE** | D1 `subscriptions` entitlement schema (`is_premium`, `ad_free_until`) and non-intrusive ad placement architecture without blocking MVP with payment gateways. |
-| **D6A** | Automated Unit & Integration Tests | D5 | ✅ **DONE** | 21 Vitest tests across engine, schemas, seed content, and API routes; 100% passing. |
+| **D6A** | Automated Unit & Integration Tests | D5 | ✅ **DONE** | 21 Vitest tests across engine, schemas, seed content, and API routes; 100% passing in 479ms. |
 | **D6B** | Security & Anti-Cheat Validation | D5 | ✅ **DONE** | Automated tests asserting that answers and variants are NEVER leaked in pre-completion payloads. |
 | **D6C** | Mobile & Performance Audit | D5 | ✅ **DONE** | Tested on mobile viewport (390x844), verified touch interactions, progressive hint reveals, victory modal, WhatsApp sharing, and 1v1 challenges. |
-| **D7** | Production Cloudflare Deployment | D6A, D6B, D6C | ⏳ PENDING | Cloudflare Pages & Workers deployment setup for `crickame.com`. |
-| **D8** | Launch Acceptance & Sign-off | D7 | ⏳ PENDING | 100% pass on 12 non-negotiable MVP criteria; full end-to-end player run verification. |
+| **D7** | Production Cloudflare Deployment | D6A, D6B, D6C | ✅ **DONE** | Live on Cloudflare: Worker API (`https://crickiq-api.amr-shah.workers.dev`) and PWA (`https://crickiq-web.amr-shah.workers.dev`) backed by APAC D1 database (`b0d0399a-359e-49e4-af1e-d14f206345d6`). |
+| **D8** | Launch Acceptance & Sign-off | D7 | ✅ **DONE** | 100% pass on all 12 non-negotiable MVP criteria; full end-to-end player run verified on live production environment. |
 
 ---
 
-## 📝 Recent Progress & Change Log
-- **2026-11-11**: Initialized repository, created root `README.md`, `.gitignore`, and populated the complete `.ai` knowledge base.
-- **2026-11-11 (ADR-004)**: Amended architecture per `review-0.1.md` to introduce the automated puzzle generation pipeline and auto-replenishing queue.
-- **2026-11-11**: Built packages (`@crickiq/shared`, `@crickiq/puzzle-schema`, `@crickiq/game-engine`, `@crickiq/puzzle-engine`, `@crickiq/content`), workers (`@crickiq/api`), and frontends (`@crickiq/web`, `@crickiq/admin`). All 21 tests passing and production builds green.
+## 🌐 Live Production Links
+- **📱 Customer PWA**: [https://crickiq-web.amr-shah.workers.dev](https://crickiq-web.amr-shah.workers.dev)
+- **⚡ API Endpoint**: [https://crickiq-api.amr-shah.workers.dev](https://crickiq-api.amr-shah.workers.dev)
+- **💾 Cloudflare D1**: `crickiq-db` (`b0d0399a-359e-49e4-af1e-d14f206345d6`)

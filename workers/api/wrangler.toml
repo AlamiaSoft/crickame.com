@@ -2,6 +2,7 @@ name = "crickiq-api"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
+account_id = "be941241fb3499e9567c7ec28528c984"
 
 [vars]
 ENVIRONMENT = "production"
@@ -10,7 +11,7 @@ APP_DOMAIN = "crickame.com"
 [[d1_databases]]
 binding = "DB"
 database_name = "crickiq-db"
-database_id = "local-crickiq-db-id"
+database_id = "b0d0399a-359e-49e4-af1e-d14f206345d6"
 migrations_dir = "../../database/migrations"
 
 [triggers]

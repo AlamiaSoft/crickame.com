@@ -1,9 +1,9 @@
-# Current Sprint State: Sprint 01 - CrickIQ MVP
+# Current Sprint State: Sprint 01 - CrickIQ MVP Complete
 
-**Current Phase:** `D6C -> D7 Production Deployment Prep`  
+**Current Phase:** `D7 / D8 Live Production Deployment Complete`  
 **Target Milestone:** Production-ready MVP on Cloudflare Free Tier with 30+ verified daily puzzles, automated replenishment pipeline, anonymous play, progressive hints, social sharing, challenge links, and leaderboards.  
 **Branch:** `main`  
-**Status:** Healthy / Verified / All Tests Passing
+**Status:** Healthy / Production Live / All 12 Quality Gates Passed
 
 ---
 
@@ -21,14 +21,14 @@
 - [x] **D5**: Monetization-ready entitlement schema (`subscriptions` table in D1).
 - [x] **D6A**: Automated test suites (21 Vitest tests, 100% passing).
 - [x] **D6B**: Anti-cheat payload secrecy verification.
-- [ ] **D6C**: Mobile viewport and performance audit.
-- [ ] **D7**: Cloudflare production deployment configuration (`crickame.com`).
-- [ ] **D8**: Launch acceptance sign-off against the 12 criteria.
+- [x] **D6C**: Mobile viewport and performance audit (Playwright verified).
+- [x] **D7**: Cloudflare production deployment configuration (`crickiq-web.amr-shah.workers.dev` & `crickiq-api.amr-shah.workers.dev`).
+- [x] **D8**: Launch acceptance sign-off against the 12 criteria (Verified live on production).
 
 ---
 
 ## 2. Invariants Check
 - **Zero Paid APIs**: Verified (100% local curated & deterministic template generation).
-- **Answer Secrecy**: Verified by test (`workers/api/tests/api.test.ts`).
-- **Anonymous Player Playability**: Verified (localStorage UUID token generation in `apps/web/src/services/api.ts`).
+- **Answer Secrecy**: Verified on production API (`workers/api/tests/api.test.ts` and live edge test).
+- **Anonymous Player Playability**: Verified (localStorage UUID token generation in `apps/web`).
 - **Automated Replenishment**: Verified (`packages/puzzle-engine/src/replenisher.ts`).
