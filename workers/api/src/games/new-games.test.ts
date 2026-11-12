@@ -17,22 +17,23 @@ describe('Minefield',()=>{
   });
   it('toggles flags and rejects revealing flagged cells',()=>{
     const config=createDailyMinefield('2026-11-12'),state=MinefieldAdapter.createInitialState(config,context);
-    const flagged=MinefieldAdapter.applyCommand(state,{type:'flag',cell:0},config,context);
+    const flagged=MinefieldAdapter.applyCommand(state,{type:'flag',cell:1},config,context);
     expect(flagged.accepted).toBe(true);
-    expect(MinefieldAdapter.applyCommand(flagged.state,{type:'reveal',cell:0},config,context).accepted).toBe(false);
+    expect(MinefieldAdapter.applyCommand(flagged.state,{type:'reveal',cell:1},config,context).accepted).toBe(false);
   });
 });
 describe('CodeBreak',()=>{
   it('generates a deterministic code and scores duplicate symbols correctly',()=>{
     const a=createDailyCodeBreak('2026-11-12'),b=createDailyCodeBreak('2026-11-12');
     expect(a.secret).toBe(b.secret);
-    expect(scoreCodeBreakGuess('AABC','ADAA')).toEqual({exact:2,misplaced:1});
+    expect(scoreCodeBreakGuess('AABC','ADAA')).toEqual({exact:1,misplaced:1});
   });
   it('rejects malformed and repeated guesses',()=>{
     const config=createDailyCodeBreak('2026-11-12'),state=CodeBreakAdapter.createInitialState(config,context);
     expect(CodeBreakAdapter.applyCommand(state,{type:'guess',value:'XBCD'},config,context).accepted).toBe(false);
-    const first=CodeBreakAdapter.applyCommand(state,{type:'guess',value:'AAAA'},config,context);
+    const wrong=config.secret.split('').map(s=>config.symbols[(config.symbols.indexOf(s)+1)%config.symbols.length]).join('');
+    const first=CodeBreakAdapter.applyCommand(state,{type:'guess',value:wrong},config,context);
     expect(first.accepted).toBe(true);
-    expect(CodeBreakAdapter.applyCommand(first.state,{type:'guess',value:'AAAA'},config,context).accepted).toBe(false);
+    expect(CodeBreakAdapter.applyCommand(first.state,{type:'guess',value:wrong},config,context).accepted).toBe(false);
   });
 });
