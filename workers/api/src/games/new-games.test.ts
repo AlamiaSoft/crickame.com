@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { createDailyMinefield, minefieldLayout, MinefieldAdapter } from './minefield';
+import { createDailyCodeBreak, scoreCodeBreakGuess, CodeBreakAdapter } from './codebreak';
+
+const context = {sessionId:'session_123',playerId:'player_12345',challengeDate:'2026-11-12',now:'2026-11-12T12:00:00.000Z',startedAt:'2026-11-12T11:59:00.000Z'};
+
+describe('Minefield',()=>{
+  it('generates a deterministic daily board without exposing mines in public config',()=>{
+    const a=createDailyMinefield('2026-11-12'),b=createDailyMinefield('2026-11-12');
+    expect(a).toEqual(b); expect(minefieldLayout(a)).toHaveLength(a.mineCount);
+    expect(JSON.stringify(a)).not.toContain('mines');
+  });
+  it('rejects invalid cell coordinates and keeps inputs immutable',()=>{
+    const config=createDailyMinefield('2026-11-12'),state=MinefieldAdapter.createInitialState(config,context);
+    const result=MinefieldAdapter.applyCommand(state,{type:'reveal',cell:999},config,context);
+    expect(result.accepted).toBe(false); expect(state.revealed).toEqual([]);
+  });
+  it('toggles flags and rejects revealing flagged cells',()=>{
+    const config=createDailyMinefield('2026-11-12'),state=MinefieldAdapter.createInitialState(config,context);
+    const flagged=MinefieldAdapter.applyCommand(state,{type:'flag',cell:0},config,context);
+    expect(flagged.accepted).toBe(true);
+    expect(MinefieldAdapter.applyCommand(flagged.state,{type:'reveal',cell:0},config,context).accepted).toBe(false);
+  });
+});
+describe('CodeBreak',()=>{
+  it('generates a deterministic code and scores duplicate symbols correctly',()=>{
+    const a=createDailyCodeBreak('2026-11-12'),b=createDailyCodeBreak('2026-11-12');
+    expect(a.secret).toBe(b.secret);
+    expect(scoreCodeBreakGuess('AABC','ADAA')).toEqual({exact:2,misplaced:1});
+  });
+  it('rejects malformed and repeated guesses',()=>{
+    const config=createDailyCodeBreak('2026-11-12'),state=CodeBreakAdapter.createInitialState(config,context);
+    expect(CodeBreakAdapter.applyCommand(state,{type:'guess',value:'XBCD'},config,context).accepted).toBe(false);
+    const first=CodeBreakAdapter.applyCommand(state,{type:'guess',value:'AAAA'},config,context);
+    expect(first.accepted).toBe(true);
+    expect(CodeBreakAdapter.applyCommand(first.state,{type:'guess',value:'AAAA'},config,context).accepted).toBe(false);
+  });
+});
