@@ -22,8 +22,13 @@ One ranked session per player/game/UTC challenge date.
 - `challenge_date` canonical UTC date.
 - `status`: active, completed, abandoned.
 - `started_at`, `completed_at`.
+- `state_json` and monotonically increasing `revision` for resumable, validated progress.
 - `duration_seconds`, `score`, `result_json`.
 - unique constraint on `(game_id, player_id, challenge_date)`.
+
+### game_player_stats
+
+Per-game player totals and streaks, updated by D1 triggers on session creation and the one-way active → completed transition. Tracks current/max streak, last completed UTC date and started/completed session totals.
 
 ### game_events
 
@@ -52,11 +57,23 @@ Returns today's public challenge. The Worker chooses date using UTC server time.
 
 Creates or resumes the unique daily session for the player. Returns session ID, status, server start timestamp and any persisted result.
 
+### `GET /api/games/sessions/:sessionId`
+
+Returns the caller's own persisted session state, revision and canonical result. Player ownership is mandatory.
+
+### `PUT /api/games/sessions/:sessionId/state`
+
+Persists an incomplete state after adapter `validateProgress`. Requires the expected revision; stale writes receive 409 with the current server revision/state. State JSON is size-bounded and session ownership is enforced.
+
 ### `POST /api/games/sessions/:sessionId/complete`
 
 Accepts only the game's proposed terminal state. The Worker resolves the session owner and canonical challenge config, validates the state using the adapter, derives elapsed time, computes score and conditionally marks the session completed.
 
 A completed session returns its stored result on retries. A different player cannot complete or inspect another player's session.
+
+### `GET /api/games/:slug/stats`
+
+Returns the caller's per-game streak and session totals. Stats are updated atomically by the session-completion trigger.
 
 ### `GET /api/games/:slug/leaderboard?date=YYYY-MM-DD`
 

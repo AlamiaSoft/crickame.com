@@ -59,16 +59,17 @@ function adjacent(a: number, b: number, size: number): boolean {
   return Math.abs(Math.floor(a / size) - Math.floor(b / size)) + Math.abs((a % size) - (b % size)) === 1;
 }
 
-export function validateGridLockPath(puzzle: GridLockPuzzle, path: number[]): { valid: boolean; errors: string[] } {
+export function validateGridLockPath(puzzle: GridLockPuzzle, path: number[], requireComplete = true): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
   const totalCells = puzzle.size * puzzle.size;
   const blocked = new Set(puzzle.blockedCells);
   const playableCells = totalCells - blocked.size;
-  if (!Array.isArray(path) || path.length !== playableCells) {
-    return { valid: false, errors: [`Path must visit all ${playableCells} playable cells exactly once.`] };
+  if (!Array.isArray(path) || path.length > playableCells || (requireComplete && path.length !== playableCells) || (!requireComplete && path.length < 1)) {
+    return { valid: false, errors: [requireComplete ? `Path must visit all ${playableCells} playable cells exactly once.` : 'Path must contain at least the starting cell and cannot exceed the board size.'] };
   }
   if (path[0] !== puzzle.startCell) errors.push('Path must begin at checkpoint 1.');
-  if (path[path.length - 1] !== puzzle.endCell) errors.push('Path must finish at the final checkpoint.');
+  if (requireComplete && path[path.length - 1] !== puzzle.endCell) errors.push('Path must finish at the final checkpoint.');
+  if (!requireComplete && path.includes(puzzle.endCell) && path.length !== playableCells) errors.push('The final checkpoint can only be reached after every playable cell is filled.');
   const seen = new Set<number>();
   for (let index = 0; index < path.length; index += 1) {
     const cell = path[index]!;
@@ -91,8 +92,12 @@ export function validateGridLockPath(puzzle: GridLockPuzzle, path: number[]): { 
       break;
     }
   }
-  if (checkpointCursor !== puzzle.checkpoints.length) errors.push('Not all numbered checkpoints were visited in order.');
+  if (requireComplete && checkpointCursor !== puzzle.checkpoints.length) errors.push('Not all numbered checkpoints were visited in order.');
   return { valid: errors.length === 0, errors: Array.from(new Set(errors)) };
+}
+
+export function validateGridLockProgress(puzzle: GridLockPuzzle, path: number[]): { valid: boolean; errors: string[] } {
+  return validateGridLockPath(puzzle, path, false);
 }
 
 export function calculateGridLockScore(elapsedSeconds: number): number {
@@ -121,6 +126,7 @@ export const GridLockAdapter: GameAdapter<GridLockPuzzle, GridLockState, GridLoc
     const nextState = { path: [...state.path, cell] };
     return { accepted: true, state: nextState, complete: nextState.path.length === puzzle.size * puzzle.size && cell === puzzle.endCell };
   },
+  validateProgress: (state, puzzle) => validateGridLockProgress(puzzle, state.path),
   validateCompletion: (state, puzzle) => validateGridLockPath(puzzle, state.path),
   calculateScore: (_state, _puzzle, context: GameContext) => {
     const start = Date.parse(context.startedAt || context.now);

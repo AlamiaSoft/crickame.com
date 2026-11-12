@@ -600,11 +600,13 @@ app.get('/api/admin/games/analytics', async (c) => {
   const summary = await db.prepare(`
     SELECT g.id AS gameId, g.name, g.status,
            COUNT(s.id) AS sessionsStarted,
-           SUM(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END) AS sessionsCompleted,
-           SUM(CASE WHEN s.status = 'abandoned' THEN 1 ELSE 0 END) AS sessionsAbandoned,
+           COALESCE(SUM(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END), 0) AS sessionsCompleted,
+           COALESCE(SUM(CASE WHEN s.status = 'abandoned' THEN 1 ELSE 0 END), 0) AS sessionsAbandoned,
            COUNT(DISTINCT s.player_id) AS uniquePlayers,
            ROUND(AVG(CASE WHEN s.status = 'completed' THEN s.duration_seconds END), 1) AS averageDurationSeconds,
-           MAX(s.created_at) AS lastSessionAt
+           MAX(s.created_at) AS lastSessionAt,
+           (SELECT COALESCE(MAX(current_streak), 0) FROM game_player_stats gps WHERE gps.game_id = g.id) AS bestCurrentStreak,
+           (SELECT COALESCE(MAX(max_streak), 0) FROM game_player_stats gps WHERE gps.game_id = g.id) AS recordStreak
       FROM games g
       LEFT JOIN game_sessions s ON s.game_id = g.id
      GROUP BY g.id, g.name, g.status

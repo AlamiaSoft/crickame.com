@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateGridLockScore, createDailyGridLockPuzzle, validateGridLockPath } from '../src/games/gridlock';
+import { calculateGridLockScore, createDailyGridLockPuzzle, validateGridLockPath, validateGridLockProgress } from '../src/games/gridlock';
 
 function expectedRoute(date: string, size: number): number[] {
   const base: number[] = [];
@@ -31,6 +31,17 @@ describe('GridLock daily challenge', () => {
       expect(validateGridLockPath(puzzle, route).valid).toBe(true);
       expect(puzzle.checkpoints).toEqual(route.filter((_, index) => index % 4 === 0));
     }
+  });
+
+  it('accepts valid partial progress and rejects invalid partial progress', () => {
+    const date = '2026-11-12';
+    const puzzle = createDailyGridLockPuzzle(date);
+    const route = expectedRoute(date, puzzle.size);
+    expect(validateGridLockProgress(puzzle, route.slice(0, 12)).valid).toBe(true);
+    expect(validateGridLockProgress(puzzle, route.slice(0, 0)).valid).toBe(false);
+    const invalid = [...route.slice(0, 12)];
+    invalid[5] = invalid[2]!;
+    expect(validateGridLockProgress(puzzle, invalid).valid).toBe(false);
   });
 
   it('rejects repeated, diagonal, incomplete and out-of-order paths', () => {

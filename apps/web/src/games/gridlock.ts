@@ -23,6 +23,8 @@ const resetButton = document.getElementById('gridlock-reset') as HTMLButtonEleme
 const resultPanel = document.getElementById('gridlock-result')!;
 let challenge: Challenge;
 let sessionId = '';
+let stateRevision = 0;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let path: number[] = [];
 let startedAt = '';
 let completed = false;
@@ -37,6 +39,23 @@ function storageKey() { return `crickiq_gridlock_${challenge.date}`; }
 function isAdjacent(a: number, b: number) {
   const size = challenge.size;
   return Math.abs(Math.floor(a / size) - Math.floor(b / size)) + Math.abs((a % size) - (b % size)) === 1;
+}
+function validLocalProgress(candidate: number[]) {
+  if (!Array.isArray(candidate) || candidate.length < 1 || candidate.length > challenge.size * challenge.size) return false;
+  if (candidate[0] !== challenge.startCell || new Set(candidate).size !== candidate.length) return false;
+  let checkpointCursor = 0;
+  for (let index = 0; index < candidate.length; index += 1) {
+    const cell = candidate[index]!;
+    if (!Number.isInteger(cell) || cell < 0 || cell >= challenge.size * challenge.size || challenge.blockedCells.includes(cell)) return false;
+    if (index > 0 && !isAdjacent(candidate[index - 1]!, cell)) return false;
+    const checkpoint = challenge.checkpoints.indexOf(cell);
+    if (checkpoint >= 0) {
+      if (checkpoint !== checkpointCursor) return false;
+      checkpointCursor += 1;
+    }
+    if (cell === challenge.endCell && candidate.length !== challenge.size * challenge.size) return false;
+  }
+  return true;
 }
 function checkpointNumber(cell: number) {
   const index = challenge.checkpoints.indexOf(cell);
@@ -102,6 +121,10 @@ function addCell(cell: number) {
     setStatus('That cell is blocked.', 'error');
     return;
   }
+  if (cell === challenge.endCell && path.length + 1 !== challenge.size * challenge.size) {
+    setStatus('Save the final checkpoint for your last move.', 'error');
+    return;
+  }
   const checkpoint = checkpointNumber(cell);
   if (checkpoint !== null && checkpoint !== nextCheckpointIndex() + 1) {
     setStatus('Visit the numbered checkpoints in order.', 'error');
@@ -115,9 +138,35 @@ function addCell(cell: number) {
 }
 function saveProgress() {
   localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path }));
+  if (!sessionId || completed) return;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { void persistStateNow(); }, 450);
+}
+async function persistStateNow() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  if (!sessionId || completed) return false;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(API_BASE + '/api/games/sessions/' + encodeURIComponent(sessionId) + '/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
+        body: JSON.stringify({ state: { path }, revision: stateRevision })
+      });
+      const data = await response.json();
+      if (response.ok) { stateRevision = Number(data.revision); return true; }
+      if (response.status === 409 && Number.isInteger(data.revision) && attempt === 0) {
+        stateRevision = Number(data.revision);
+        continue;
+      }
+      return false;
+    } catch { return false; }
+  }
+  return false;
 }
 async function completeGame() {
   if (completed) return;
+  await persistStateNow();
   completed = true;
   renderBoard();
   setStatus('Checking your route…');
@@ -207,6 +256,7 @@ async function boot() {
     const session = await sessionResponse.json();
     if (!sessionResponse.ok) throw new Error(session.error || 'Unable to start a ranked session.');
     sessionId = session.sessionId;
+    stateRevision = Number(session.revision || 0);
     startedAt = session.startedAt;
     window.CrickIQAnalytics?.track('game_viewed', { game_id: 'gridlock', challenge_date: challenge.date });
     window.CrickIQAnalytics?.track('game_session_started', { game_id: 'gridlock', challenge_date: challenge.date });
@@ -219,7 +269,10 @@ async function boot() {
       setStatus('You have already cleared today’s board.', 'success');
     } else {
       const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');
-      path = Array.isArray(saved?.path) && saved.sessionId === sessionId ? saved.path : [challenge.startCell];
+      const serverPath = Array.isArray(session.state?.path) ? session.state.path : [challenge.startCell];
+      const localPath = Array.isArray(saved?.path) && saved.sessionId === sessionId ? saved.path : null;
+      path = localPath && localPath.length > serverPath.length && validLocalProgress(localPath) ? localPath : serverPath;
+      if (!validLocalProgress(path)) path = [challenge.startCell];
       if (path[0] !== challenge.startCell || path.length > challenge.size * challenge.size) path = [challenge.startCell];
       renderBoard();
       setStatus('Connect the checkpoints. Every cell must be used.');
@@ -227,9 +280,21 @@ async function boot() {
     undoButton.disabled = completed || path.length <= 1;
     resetButton.disabled = completed || path.length <= 1;
     loadLeaderboard();
+    loadPlayerStats();
   } catch (error) {
     board.innerHTML = '<p class="gridlock-loading">Unable to load today’s puzzle.</p>';
     setStatus(error instanceof Error ? error.message : 'Unable to load challenge.', 'error');
   }
 }
 boot();
+
+async function loadPlayerStats() {
+  const streakEl = document.getElementById('gridlock-streak');
+  if (!streakEl) return;
+  try {
+    const response = await fetch(API_BASE + '/api/games/gridlock/stats', { headers: { 'X-Player-ID': playerId! } });
+    if (!response.ok) return;
+    const data = await response.json();
+    streakEl.textContent = String(data.stats?.currentStreak ?? 0);
+  } catch { /* Stats are supplementary to the canonical result. */ }
+}

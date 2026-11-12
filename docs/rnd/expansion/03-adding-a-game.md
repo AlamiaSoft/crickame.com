@@ -30,6 +30,7 @@ Implement `GameAdapter<TConfig, TState, TCommand>` in a game-specific module. Th
 - Validate terminal state against the canonical challenge config.
 - Calculate score from server-owned context only.
 - Return actionable validation errors that do not reveal hidden answers.
+- Implement optional `validateProgress` when resumable client state is persisted; validate partial state separately from terminal completion.
 
 Do not put game-specific conditionals into `GameRegistry` or the generic runtime.
 

@@ -39,6 +39,7 @@ Per game:
 - Score distribution.
 - Unique players and returning players.
 - Leaderboard participation.
+- Current and maximum per-game player streaks.
 - Validation rejection rate.
 - Challenge availability and generation failures.
 

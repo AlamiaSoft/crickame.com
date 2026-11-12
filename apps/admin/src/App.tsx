@@ -46,9 +46,12 @@ export const App: React.FC = () => {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   // Operational Console State
-  const [activeTab, setActiveTab] = useState<'analytics' | 'players' | 'puzzles' | 'sponsors' | 'competitions' | 'logs'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'players' | 'puzzles' | 'sponsors' | 'competitions' | 'logs' | 'games'>('analytics');
   const [analytics, setAnalytics] = useState<any>(null);
   const [players, setPlayers] = useState<any[]>([]);
+  const [gameCatalogue, setGameCatalogue] = useState<any[]>([]);
+  const [gameAnalytics, setGameAnalytics] = useState<any>(null);
+  const [updatingGameId, setUpdatingGameId] = useState<string | null>(null);
   const [playerFilter, setPlayerFilter] = useState<'linked' | 'real' | 'test' | 'all'>('linked');
   const [playerSearchQuery, setPlayerSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -134,12 +137,14 @@ export const App: React.FC = () => {
         'Content-Type': 'application/json'
       };
 
-      const [overviewRes, puzzlesRes, logsRes, analyticsRes, playersRes] = await Promise.all([
+      const [overviewRes, puzzlesRes, logsRes, analyticsRes, playersRes, gamesRes, gameAnalyticsRes] = await Promise.all([
         fetch(`${API_BASE}/api/admin/overview`, { headers }),
         fetch(`${API_BASE}/api/admin/puzzles`, { headers }),
         fetch(`${API_BASE}/api/admin/logs?limit=30`, { headers }),
         fetch(`${API_BASE}/api/admin/analytics`, { headers }),
-        fetch(`${API_BASE}/api/admin/players?limit=200`, { headers })
+        fetch(`${API_BASE}/api/admin/players?limit=200`, { headers }),
+        fetch(`${API_BASE}/api/admin/games`, { headers }),
+        fetch(`${API_BASE}/api/admin/games/analytics`, { headers })
       ]);
 
       if (playersRes && playersRes.ok) {
@@ -151,8 +156,16 @@ export const App: React.FC = () => {
         const aData = await analyticsRes.json();
         setAnalytics(aData);
       }
+      if (gamesRes?.ok) {
+        const gamesData = await gamesRes.json();
+        setGameCatalogue(gamesData.games || []);
+      }
+      if (gameAnalyticsRes?.ok) {
+        const gameAnalyticsData = await gameAnalyticsRes.json();
+        setGameAnalytics(gameAnalyticsData);
+      }
 
-      if (overviewRes.status === 401 || puzzlesRes.status === 401 || logsRes.status === 401) {
+      if (overviewRes.status === 401 || puzzlesRes.status === 401 || logsRes.status === 401 || gamesRes.status === 401 || gameAnalyticsRes.status === 401) {
         // Token expired or invalid
         sessionStorage.removeItem('crickiq_admin_token');
         localStorage.removeItem('crickiq_admin_token');
@@ -258,6 +271,31 @@ export const App: React.FC = () => {
     setPuzzles([]);
     setOverview(null);
     setReplenishNotice(null);
+  };
+
+  const handleGameStatusChange = async (game: any) => {
+    if (!token || !game?.id) return;
+    const nextStatus = game.status === 'active' ? 'disabled' : 'active';
+    setUpdatingGameId(game.id);
+    setReplenishNotice(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/games/${encodeURIComponent(game.id)}/status`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setReplenishNotice(data.error || 'Unable to update game status.');
+      } else {
+        setReplenishNotice(`${game.name} is now ${nextStatus}.`);
+      }
+      await loadAdminData(token);
+    } catch (error: any) {
+      setReplenishNotice(`Game status update failed: ${error.message}`);
+    } finally {
+      setUpdatingGameId(null);
+    }
   };
 
   // Real backend queue replenishment
@@ -600,6 +638,15 @@ export const App: React.FC = () => {
               }`}
             >
               Weekly Blitz & Prizes
+            </button>
+            <button
+              onClick={() => setActiveTab('games')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 ${
+                activeTab === 'games' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5" />
+              Games
             </button>
             <button
               onClick={() => setActiveTab('logs')}
@@ -1579,6 +1626,102 @@ export const App: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* Multi-game registry, activation controls and real D1 engagement metrics */}
+        {activeTab === 'games' && (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-white">Games Platform</h2>
+                <p className="text-xs text-slate-400">Allow-listed game adapters, operational status and persisted player activity.</p>
+              </div>
+              <button onClick={() => token && loadAdminData(token)} disabled={isLoadingData}
+                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">
+                <RefreshCw className={`w-3.5 h-3.5 inline mr-1 ${isLoadingData ? 'animate-spin' : ''}`} /> Refresh
+              </button>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[
+                { label: 'Registered games', value: gameCatalogue.length },
+                { label: 'Active games', value: gameCatalogue.filter((g: any) => g.status === 'active').length },
+                { label: 'Sessions started', value: (gameAnalytics?.games || []).reduce((n: number, g: any) => n + Number(g.sessionsStarted || 0), 0) },
+                { label: 'Sessions completed', value: (gameAnalytics?.games || []).reduce((n: number, g: any) => n + Number(g.sessionsCompleted || 0), 0) }
+              ].map((metric) => (
+                <div key={metric.label} className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                  <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">{metric.label}</p>
+                  <p className="text-2xl font-bold text-white mt-2">{metric.value}</p>
+                </div>
+              ))}
+            </div>
+            {gameCatalogue.length === 0 ? (
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">
+                No registered games found. Apply migration 0006 and refresh this view.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                {gameCatalogue.map((game: any) => {
+                  const metrics = (gameAnalytics?.games || []).find((item: any) => item.gameId === game.id) || {};
+                  const completionRate = Number(metrics.sessionsStarted || 0) > 0
+                    ? Math.round((Number(metrics.sessionsCompleted || 0) / Number(metrics.sessionsStarted)) * 100)
+                    : 0;
+                  return (
+                    <article key={game.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-base font-bold text-white">{game.name}</h3>
+                            <span className="text-[9px] uppercase tracking-wider text-slate-400 bg-slate-800 px-2 py-1 rounded-full">{game.mode}</span>
+                          </div>
+                          <p className="text-xs text-slate-400 mt-1">{game.description}</p>
+                          <p className="text-[10px] text-slate-500 font-mono mt-2">{game.slug} · v{game.version} · contract {game.contractVersion}</p>
+                        </div>
+                        <span className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full border ${game.status === 'active' ? 'text-emerald-400 bg-emerald-950/50 border-emerald-800' : 'text-amber-300 bg-amber-950/40 border-amber-800'}`}>{game.status}</span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {[
+                          ['Started', metrics.sessionsStarted ?? 0],
+                          ['Completed', metrics.sessionsCompleted ?? 0],
+                          ['Players', metrics.uniquePlayers ?? 0],
+                          ['Completion', `${completionRate}%`],
+                          ['Best current streak', metrics.bestCurrentStreak ?? 0],
+                          ['Streak record', metrics.recordStreak ?? 0]
+                        ].map(([label, value]) => (
+                          <div key={String(label)} className="rounded-lg bg-slate-950/70 p-3">
+                            <p className="text-[9px] uppercase text-slate-500">{label}</p>
+                            <p className="text-lg font-bold text-slate-100 mt-1">{value}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex items-center justify-between border-t border-slate-800 pt-3">
+                        <span className="text-[10px] text-slate-500">Avg solve time: {metrics.averageDurationSeconds == null ? '—' : `${metrics.averageDurationSeconds}s`}</span>
+                        <button onClick={() => handleGameStatusChange(game)} disabled={updatingGameId === game.id}
+                          className={`px-3 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 ${game.status === 'active' ? 'bg-rose-950 text-rose-300 border border-rose-900' : 'bg-emerald-700 hover:bg-emerald-600 text-white'}`}>
+                          {updatingGameId === game.id ? 'Saving…' : game.status === 'active' ? 'Disable game' : 'Activate game'}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <h3 className="text-sm font-bold text-white mb-3">Daily game activity · last 30 days</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead><tr className="text-slate-500 border-b border-slate-800"><th className="py-2 pr-3">Date</th><th className="py-2 pr-3">Game</th><th className="py-2 pr-3">Players</th><th className="py-2 pr-3">Started</th><th className="py-2">Completed</th></tr></thead>
+                  <tbody>
+                    {(gameAnalytics?.daily || []).map((row: any, index: number) => (
+                      <tr key={`${row.gameId}-${row.date}-${index}`} className="border-b border-slate-800/60 text-slate-300">
+                        <td className="py-2 pr-3 font-mono">{row.date}</td><td className="py-2 pr-3">{row.gameId}</td><td className="py-2 pr-3">{row.uniquePlayers}</td><td className="py-2 pr-3">{row.sessionsStarted}</td><td className="py-2">{row.sessionsCompleted}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {!gameAnalytics?.daily?.length && <p className="text-xs text-slate-500 mt-2">No daily game activity recorded yet.</p>}
             </div>
           </div>
         )}

@@ -59,6 +59,8 @@
 - [ ] Invalid path is rejected.
 - [ ] Repeated completion returns the same result.
 - [ ] Daily leaderboard includes completed result.
+- [ ] In-progress state survives reload and a second device using the same player identity.
+- [ ] Per-game streak increments once on completion and does not double-increment on retries.
 - [ ] Admin can disable the game.
 - [ ] Admin analytics counts actual D1 rows only.
 - [ ] PWA direct navigation and refresh work.

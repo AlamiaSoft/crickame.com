@@ -55,6 +55,10 @@ export function dispatchRuntimeCommand<TConfig, TState, TCommand>(
   }
   const transition = adapter.applyCommand(session.state, command, config, context);
   if (!transition.accepted) throw new Error(transition.reason || 'Game command rejected.');
+  if (adapter.validateProgress) {
+    const validation = adapter.validateProgress(transition.state, config, context);
+    if (!validation.valid) throw new Error(validation.errors.join(' '));
+  }
   return {
     ...session,
     state: transition.state,

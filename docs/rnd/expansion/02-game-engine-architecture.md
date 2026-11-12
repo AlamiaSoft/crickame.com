@@ -86,7 +86,7 @@ A runtime session carries:
 - Session ID, game ID and game version.
 - Player ID and challenge date.
 - Lifecycle status: active, completed or abandoned.
-- Current state and monotonically increasing revision.
+- Current state and monotonically increasing revision. The Worker persists `state_json` and uses compare-and-swap on `revision` when saving progress.
 - Server-created start/completion timestamps.
 
 Runtime transitions must be pure and deterministic. A command is accepted only for an active session. Completion is a separate operation and must call adapter validation before scoring.
@@ -96,7 +96,7 @@ Runtime transitions must be pure and deterministic. A command is accepted only f
 1. **Discover:** registry + persisted game status.
 2. **Challenge:** retrieve the public daily config; never expose private answer material.
 3. **Start/resume:** create or return the unique player/game/date session.
-4. **Play:** client renders state and applies optimistic UI commands; server remains authoritative for final validation.
+4. **Play:** client renders state and applies optimistic UI commands; a debounced state endpoint persists validated progress using optimistic revision checks. Server remains authoritative for final validation.
 5. **Complete:** server loads canonical challenge config, validates submitted state, derives elapsed time from server timestamps and computes score.
 6. **Persist:** conditional state transition from active to completed; unique constraints prevent duplicate ranked results.
 7. **Compete:** leaderboard queries canonical completed sessions.
@@ -117,7 +117,7 @@ Runtime transitions must be pure and deterministic. A command is accepted only f
 
 ## Persistence boundary
 
-The engine is pure TypeScript and does not import Hono, Cloudflare types, D1, React or browser APIs. The Worker translates HTTP payloads to adapter inputs and persists outputs. This keeps unit tests fast and permits reuse by admin tooling, offline validation and future runtimes.
+The engine is pure TypeScript and does not import Hono, Cloudflare types, D1, React or browser APIs. Adapters may optionally expose `validateProgress` for safe persistence of incomplete client state. The Worker translates HTTP payloads to adapter inputs and persists outputs. This keeps unit tests fast and permits reuse by admin tooling, offline validation and future runtimes.
 
 ## Scaling decision
 

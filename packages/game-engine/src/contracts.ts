@@ -39,6 +39,8 @@ export interface GameAdapter<TConfig = unknown, TState = unknown, TCommand = unk
   readonly manifest: GameManifest;
   createInitialState(config: TConfig, context: GameContext): TState;
   applyCommand(state: TState, command: TCommand, config: TConfig, context: GameContext): GameTransition<TState>;
+  /** Validate a persisted in-progress state; omit only when the game has no client-persisted state. */
+  validateProgress?(state: TState, config: TConfig, context: GameContext): GameValidationResult;
   validateCompletion(state: TState, config: TConfig, context: GameContext): GameValidationResult;
   calculateScore(state: TState, config: TConfig, context: GameContext): number;
 }
