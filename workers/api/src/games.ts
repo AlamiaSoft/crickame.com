@@ -1,10 +1,29 @@
 import { Hono } from 'hono';
 import { GameRegistry, evaluateRuntimeCompletion, type GameContext, type RuntimeSession } from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
-import { createDailyGridLockPuzzle, GridLockAdapter, validateGridLockProgress, type GridLockState } from './games/gridlock';
+import { createDailyGridLockPuzzle, GridLockAdapter } from './games/gridlock';
+import { createDailyMinefield, MinefieldAdapter } from './games/minefield';
+import { createDailyCodeBreak, CodeBreakAdapter } from './games/codebreak';
 
 const registry = new GameRegistry();
 registry.register(GridLockAdapter);
+registry.register(MinefieldAdapter);
+registry.register(CodeBreakAdapter);
+
+const challengeFactories: Record<string, (date: string) => any> = {
+  gridlock: createDailyGridLockPuzzle,
+  minefield: createDailyMinefield,
+  codebreak: createDailyCodeBreak
+};
+function createDailyChallenge(gameId: string, date: string): any {
+  const factory = challengeFactories[gameId];
+  if (!factory) throw new Error('Challenge generator is not registered.');
+  return factory(date);
+}
+function validateProgress(adapter: any, state: unknown, config: unknown, context: GameContext) {
+  if (!adapter.validateProgress) return { valid: true, errors: [] as string[] };
+  return adapter.validateProgress(state, config, context);
+}
 
 export const gamesRouter = new Hono<{ Bindings: Env }>();
 
@@ -27,7 +46,7 @@ gamesRouter.get('/:slug/daily', async (c) => {
   if (!adapter) return c.json({ error: 'Game not found' }, 404);
   if (!(await isEnabled(c.env?.DB, adapter.manifest.id))) return c.json({ error: 'Game is unavailable' }, 404);
   const date = getTodayUTCDate();
-  return c.json({ game: adapter.manifest, challenge: createDailyGridLockPuzzle(date) });
+  return c.json({ game: adapter.manifest, challenge: createDailyChallenge(adapter.manifest.id, date) });
 });
 
 gamesRouter.post('/:slug/sessions', async (c) => {
@@ -41,7 +60,7 @@ gamesRouter.post('/:slug/sessions', async (c) => {
   await ensurePlayer(playerId, db);
   const date = getTodayUTCDate();
   const now = new Date().toISOString();
-  const challenge = createDailyGridLockPuzzle(date);
+  const challenge = createDailyChallenge(adapter.manifest.id, date);
   const newSessionId = crypto.randomUUID();
   const context: GameContext = { sessionId: newSessionId, playerId, challengeDate: date, now };
   const initialState = adapter.createInitialState(challenge, context);
@@ -59,7 +78,7 @@ gamesRouter.post('/:slug/sessions', async (c) => {
   }
   return c.json({
     sessionId: session.id, status: session.status, startedAt: session.started_at,
-    state: session.state_json ? JSON.parse(session.state_json) : { path: [challenge.startCell] },
+    state: session.state_json ? JSON.parse(session.state_json) : adapter.createInitialState(challenge, context),
     revision: Number(session.revision || 0),
     result: session.result_json ? JSON.parse(session.result_json) : null
   }, 201);
@@ -101,13 +120,14 @@ gamesRouter.put('/sessions/:sessionId/state', async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const state = body.state;
   const expectedRevision = Number(body.revision);
-  if (!state || !Array.isArray(state.path) || state.path.length > 25 || !Number.isInteger(expectedRevision) || expectedRevision < 0) {
+  if (!state || typeof state !== 'object' || Array.isArray(state) || !Number.isInteger(expectedRevision) || expectedRevision < 0) {
     return c.json({ error: 'State payload or revision is invalid.' }, 400);
   }
   const stateJson = JSON.stringify(state);
   if (stateJson.length > 4096) return c.json({ error: 'State payload is too large.' }, 413);
-  const challenge = createDailyGridLockPuzzle(session.challenge_date);
-  const validation = validateGridLockProgress(challenge, state.path);
+  const challenge = createDailyChallenge(session.game_id, session.challenge_date);
+  const context: GameContext = { sessionId, playerId, challengeDate: session.challenge_date, now: new Date().toISOString(), startedAt: session.started_at };
+  const validation = validateProgress(adapter, state, challenge, context);
   if (!validation.valid) return c.json({ error: 'Progress does not satisfy game rules.', details: validation.errors }, 422);
   const now = new Date().toISOString();
   const updated = await db.prepare(`UPDATE game_sessions
@@ -142,24 +162,24 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   const contentLength = Number(c.req.header('content-length') || 0);
   if (contentLength > 8192) return c.json({ error: 'Completion payload is too large.' }, 413);
   const body = await c.req.json().catch(() => ({}));
-  const path = Array.isArray(body.path) ? body.path : [];
-  if (path.length > 25 || path.some((cell: unknown) => !Number.isInteger(cell))) return c.json({ error: 'Path payload is invalid.' }, 400);
-  const challenge = createDailyGridLockPuzzle(session.challenge_date);
+  const submittedState = body.state && typeof body.state === 'object' ? body.state : (Array.isArray(body.path) ? { path: body.path } : null);
+  if (!submittedState || JSON.stringify(submittedState).length > 4096) return c.json({ error: 'Completion state is invalid or too large.' }, 400);
+  const challenge = createDailyChallenge(session.game_id, session.challenge_date);
   const startedAt = Date.parse(session.started_at);
   if (!Number.isFinite(startedAt)) return c.json({ error: 'Session timestamp is invalid.' }, 500);
   const completedAt = new Date().toISOString();
   const elapsedSeconds = Math.max(0, Math.min(86400, Math.floor((Date.now() - startedAt) / 1000)));
   const context: GameContext = { sessionId, playerId, challengeDate: session.challenge_date, now: completedAt, startedAt: session.started_at };
-  const runtimeSession: RuntimeSession<GridLockState> = {
+  const runtimeSession: RuntimeSession<any> = {
     id: session.id, gameId: session.game_id, gameVersion: session.game_version,
     playerId, challengeDate: session.challenge_date, status: 'active',
     revision: Number(session.revision || 0), completionReady: true,
-    state: { path }, startedAt: session.started_at, completedAt: null
+    state: submittedState, startedAt: session.started_at, completedAt: null
   };
   const evaluation = evaluateRuntimeCompletion(adapter, runtimeSession, challenge, context);
   if (!evaluation.valid) return c.json({ error: 'Path does not satisfy game rules.', details: evaluation.errors }, 422);
   const score = evaluation.score ?? 0;
-  const result = { gameId: session.game_id, challengeDate: session.challenge_date, score, durationSeconds: elapsedSeconds, completedAt, cellsVisited: path.length };
+  const result = { gameId: session.game_id, challengeDate: session.challenge_date, score, durationSeconds: elapsedSeconds, completedAt };
   const resultJson = JSON.stringify(result);
   const update = db.prepare(`UPDATE game_sessions SET status = 'completed', completed_at = ?, duration_seconds = ?, score = ?, result_json = ?, updated_at = ? WHERE id = ? AND player_id = ? AND status = 'active'`)
     .bind(completedAt, elapsedSeconds, score, resultJson, completedAt, sessionId, playerId);
