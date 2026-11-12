@@ -43,7 +43,7 @@ Add game-specific tables only where a normalized relationship or query pattern r
 
 ## API
 
-All player endpoints use the existing `X-Player-ID` anonymous-first identity header.
+All player endpoints use the existing `X-Player-ID` anonymous-first identity header. This preserves CrickIQ's current identity model but is not cryptographic proof of identity: anonymous IDs are client-held and can be spoofed by a determined attacker. Do not attach cash prizes or sensitive entitlements to anonymous-only leaderboard positions. For prize-bearing competition, require a signed server-issued player credential or a verified linked account.
 
 ### `GET /api/games`
 

@@ -95,6 +95,8 @@ gamesRouter.put('/sessions/:sessionId/state', async (c) => {
   if (session.status !== 'active') return c.json({ error: 'Only active sessions can be updated.' }, 409);
   const adapter = registry.getById(session.game_id);
   if (!adapter) return c.json({ error: 'Game is unavailable.' }, 404);
+  const contentLength = Number(c.req.header('content-length') || 0);
+  if (contentLength > 8192) return c.json({ error: 'State payload is too large.' }, 413);
   const body = await c.req.json().catch(() => ({}));
   const state = body.state;
   const expectedRevision = Number(body.revision);
@@ -135,6 +137,8 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   if (session.status !== 'active') return c.json({ error: 'Game session is not active.' }, 409);
   const adapter = registry.getById(session.game_id);
   if (!adapter) return c.json({ error: 'Game is unavailable.' }, 404);
+  const contentLength = Number(c.req.header('content-length') || 0);
+  if (contentLength > 8192) return c.json({ error: 'Completion payload is too large.' }, 413);
   const body = await c.req.json().catch(() => ({}));
   const path = Array.isArray(body.path) ? body.path : [];
   if (path.length > 25 || path.some((cell: unknown) => !Number.isInteger(cell))) return c.json({ error: 'Path payload is invalid.' }, 400);

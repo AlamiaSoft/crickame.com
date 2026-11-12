@@ -26,7 +26,6 @@ let sessionId = '';
 let stateRevision = 0;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let path: number[] = [];
-let startedAt = '';
 let completed = false;
 let pointerDrawing = false;
 let lastResult: Result | null = null;
@@ -100,6 +99,23 @@ function renderBoard() {
   undoButton.disabled = completed || path.length <= 1;
   resetButton.disabled = completed || path.length <= 1;
 }
+  board.addEventListener('keydown', (event) => {
+    const keyToDelta: Record<string, number> = {
+      ArrowUp: -challenge.size, ArrowDown: challenge.size, ArrowLeft: -1, ArrowRight: 1
+    };
+    const delta = keyToDelta[event.key];
+    if (delta === undefined || completed) return;
+    const activeCell = Number((document.activeElement as HTMLElement).dataset.cell);
+    if (!Number.isInteger(activeCell)) return;
+    const nextCell = activeCell + delta;
+    if (nextCell < 0 || nextCell >= challenge.size * challenge.size) return;
+    if ((event.key === 'ArrowLeft' && activeCell % challenge.size === 0) ||
+        (event.key === 'ArrowRight' && activeCell % challenge.size === challenge.size - 1)) return;
+    event.preventDefault();
+    const nextButton = board.querySelector(`[data-cell="${nextCell}"]`) as HTMLButtonElement | null;
+    nextButton?.focus();
+    addCell(nextCell);
+  });
 function addCell(cell: number) {
   if (completed || !Number.isInteger(cell)) return;
   const existingIndex = path.indexOf(cell);
@@ -257,7 +273,6 @@ async function boot() {
     if (!sessionResponse.ok) throw new Error(session.error || 'Unable to start a ranked session.');
     sessionId = session.sessionId;
     stateRevision = Number(session.revision || 0);
-    startedAt = session.startedAt;
     window.CrickIQAnalytics?.track('game_viewed', { game_id: 'gridlock', challenge_date: challenge.date });
     window.CrickIQAnalytics?.track('game_session_started', { game_id: 'gridlock', challenge_date: challenge.date });
     if (session.status === 'completed' && session.result) {
