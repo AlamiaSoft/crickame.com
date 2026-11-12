@@ -252,7 +252,7 @@ gamesRouter.get('/:slug/leaderboard', async (c) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return c.json({ error: 'Invalid date.' }, 400);
   const rows = await db.prepare(`SELECT p.nickname, s.score, s.duration_seconds AS durationSeconds, s.completed_at AS completedAt
     FROM game_sessions s JOIN players p ON p.id = s.player_id
-    WHERE s.game_id = ? AND s.challenge_date = ? AND s.status = 'completed'
+    WHERE s.game_id = ? AND s.challenge_date = ? AND s.status = 'completed' AND s.score > 0
     ORDER BY s.score DESC, s.duration_seconds ASC, s.completed_at ASC LIMIT 20`)
     .bind(adapter.manifest.id, date).all<any>();
   return c.json({ date, entries: rows.results || [] });
