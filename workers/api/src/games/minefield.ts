@@ -5,7 +5,7 @@ export interface MinefieldConfig {
   mineCount: number; difficulty: 'easy' | 'medium' | 'hard'; seed: number;
 }
 export interface MinefieldState { revealed: number[]; flagged: number[]; clues: Record<string, number>; status: 'playing' | 'won' | 'lost'; }
-export type MinefieldCommand = { type: 'reveal'; cell: number } | { type: 'flag'; cell: number } | { type: 'reset' };
+export type MinefieldCommand = { type: 'reveal'; cell: number } | { type: 'flag'; cell: number };
 
 export const MINEFIELD_MANIFEST: GameManifest = {
   id: 'minefield', slug: 'minefield', name: 'Minefield',
@@ -62,7 +62,6 @@ export const MinefieldAdapter: GameAdapter<MinefieldConfig, MinefieldState, Mine
   createInitialState: (config) => ({revealed:[0], flagged:[], clues:{'0':adjacentMineCount(config,minefieldLayout(config),0)}, status:'playing'}),
   applyCommand: (state, command, config) => {
     if (state.status !== 'playing') return {accepted:false,state,complete:false,reason:'This board is already finished.'};
-    if (command.type === 'reset') return {accepted:true,state:{revealed:[],flagged:[],clues:{},status:'playing'},complete:false};
     const cell = command.cell, total = config.rows * config.columns;
     if (!Number.isInteger(cell) || cell < 0 || cell >= total) return {accepted:false,state,complete:false,reason:'Cell is outside the board.'};
     if (command.type === 'flag') {
@@ -93,6 +92,8 @@ export const MinefieldAdapter: GameAdapter<MinefieldConfig, MinefieldState, Mine
     const base = validateMinefieldState(config,state,true);
     if (!base.valid) return base;
     const mines = minefieldLayout(config);
+    const safeRevealed = state.revealed.filter(cell => !mines.includes(cell));
+    if (Object.keys(state.clues).length !== safeRevealed.length || safeRevealed.some(cell => state.clues[String(cell)] !== adjacentMineCount(config,mines,cell))) return {valid:false,errors:['Minefield clue data is invalid.']};
     if (state.status === 'won' && (state.revealed.some(cell=>mines.includes(cell)) || state.revealed.length !== config.rows*config.columns-config.mineCount)) return {valid:false,errors:['Not all safe cells have been revealed.']};
     if (state.status === 'lost' && !state.revealed.some(cell=>mines.includes(cell))) return {valid:false,errors:['The loss state is not valid.']};
     return base;
