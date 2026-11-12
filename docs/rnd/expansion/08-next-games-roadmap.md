@@ -1,6 +1,6 @@
 # Next Games Roadmap
 
-**Status:** Proposed backlog — not implemented  
+**Status:** Implementation in progress on `feat/minefield-codebreak` — not merged or deployed.  
 **Platform status:** Generic games expansion and GridLock have been merged into `main` and deployed to Cloudflare (owner-confirmed, 12 November 2026).
 
 ## Objective
@@ -52,7 +52,7 @@ A fast logic game where players infer a hidden sequence from structured clues (e
 1. **Minefield first:** validate a grid-based deduction mechanic and strengthen reusable grid-game patterns.
 2. **CodeBreak second:** validate a non-grid, clue-driven game adapter and ensure the engine is not accidentally coupled to GridLock's board model.
 
-Each game should be delivered as its own feature branch/PR, locally reviewed, tested against the deployed platform contract, and released independently. Do not bundle both games into one large change.
+Minefield and CodeBreak are being implemented together on the owner-requested dedicated review branch. Both remain `draft` in the migration until reviewed and explicitly enabled. No production deployment is part of this work.
 
 ## Acceptance criteria for each game
 
