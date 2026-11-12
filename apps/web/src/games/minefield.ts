@@ -1,7 +1,7 @@
 export {};
 type Config={id:string;date:string;rows:number;columns:number;mineCount:number};type State={revealed:number[];flagged:number[];clues:Record<string,number>;status:'playing'|'won'|'lost'};type Result={score:number;durationSeconds:number;completedAt:string};
 const API=location.hostname==='localhost'||location.hostname==='127.0.0.1'?'http://127.0.0.1:8787':'https://crickiq-api.amr-shah.workers.dev';let player=localStorage.getItem('crickiq_player_id');if(!player){player='player_'+crypto.randomUUID().replace(/-/g,'');localStorage.setItem('crickiq_player_id',player)}
-const board=document.getElementById('minefield-board')!,status=document.getElementById('game-status')!,progress=document.getElementById('game-progress')!,mode=document.getElementById('minefield-mode') as HTMLButtonElement,resultPanel=document.getElementById('game-result')!,form=document.getElementById('codebreak-form');
+const board=document.getElementById('minefield-board')!,status=document.getElementById('game-status')!,progress=document.getElementById('game-progress')!,mode=document.getElementById('minefield-mode') as HTMLButtonElement,resultPanel=document.getElementById('game-result')!;
 let config:Config,state:State,sessionId='',flagMode=false,finished=false,result:Result|null=null;
 function say(t:string,k=''){status.textContent=t;status.className='puzzle-status '+k}
 async function request(path:string,init:RequestInit={}){const r=await fetch(API+'/api/games'+path,{...init,headers:{'Content-Type':'application/json','X-Player-ID':player!,...(init.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d}
