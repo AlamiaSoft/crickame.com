@@ -1,6 +1,6 @@
 # Next Games Roadmap
 
-**Status:** Implementation in progress on `feat/minefield-codebreak` — not merged or deployed.  
+**Status:** Implemented on `feat/minefield-codebreak` in draft PR #2 — not merged or deployed.  
 **Platform status:** Generic games expansion and GridLock have been merged into `main` and deployed to Cloudflare (owner-confirmed, 12 November 2026).
 
 ## Objective
