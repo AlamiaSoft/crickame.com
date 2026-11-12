@@ -7,13 +7,13 @@ const context = {sessionId:'session_123',playerId:'player_12345',challengeDate:'
 describe('Minefield',()=>{
   it('generates a deterministic daily board without exposing mines in public config',()=>{
     const a=createDailyMinefield('2026-11-12'),b=createDailyMinefield('2026-11-12');
-    expect(a).toEqual(b); expect(minefieldLayout(a)).toHaveLength(a.mineCount);
+    expect(a).toEqual(b); expect(minefieldLayout(a)).toHaveLength(a.mineCount); expect(minefieldLayout(a)).not.toContain(0);
     expect(JSON.stringify(a)).not.toContain('mines');
   });
   it('rejects invalid cell coordinates and keeps inputs immutable',()=>{
     const config=createDailyMinefield('2026-11-12'),state=MinefieldAdapter.createInitialState(config,context);
     const result=MinefieldAdapter.applyCommand(state,{type:'reveal',cell:999},config,context);
-    expect(result.accepted).toBe(false); expect(state.revealed).toEqual([]);
+    expect(result.accepted).toBe(false); expect(state.revealed).toEqual([0]);
   });
   it('toggles flags and rejects revealing flagged cells',()=>{
     const config=createDailyMinefield('2026-11-12'),state=MinefieldAdapter.createInitialState(config,context);
