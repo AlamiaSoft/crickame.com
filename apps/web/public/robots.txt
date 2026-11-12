@@ -1,0 +1,21 @@
+# CrickIQ Robots Configuration
+# https://crickame.com
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /play.html
+Allow: /trivia.html
+Allow: /ranks.html
+Allow: /duels.html
+Allow: /stats.html
+Allow: /assets/
+Allow: /manifest.json
+
+# Disallow internal administrative and private endpoints
+Disallow: /admin/
+Disallow: /admin.html
+Disallow: /api/admin/
+Disallow: /api/admin/*
+Disallow: /dev-dist/
+
+Sitemap: https://crickame.com/sitemap.xml

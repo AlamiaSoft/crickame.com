@@ -574,6 +574,7 @@
 
       const data = await res.json();
       if (data.success && data.player) {
+        window.CrickIQAnalytics?.trackGoogleLinked(data.recovered);
         if (data.player.id) {
           localStorage.setItem('crickiq_player_id', data.player.id);
         }

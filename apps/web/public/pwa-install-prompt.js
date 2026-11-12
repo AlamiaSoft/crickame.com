@@ -218,6 +218,7 @@
             const { outcome } = await deferredPrompt.userChoice;
             console.log('[CrickIQ PWA] User prompt outcome:', outcome);
             if (outcome === 'accepted') {
+              window.CrickIQAnalytics?.trackPwaInstallAccepted();
               hideInstallAlert();
             }
           } catch (err) {

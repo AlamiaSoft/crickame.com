@@ -93,6 +93,7 @@
       });
       if (!res.ok) return;
       const puzzle = await res.json();
+      window.CrickIQAnalytics?.trackGameViewed(puzzle.id, puzzle.category);
 
       // Update Wicket Number
       const dayStr = puzzle.scheduledDate ? puzzle.scheduledDate.split('-')[2] : '12';
@@ -327,7 +328,10 @@
       const puzzleId = puzzle ? puzzle.id : 'crickiq-2026-11-12';
 
       try {
-        const res = await fetch(`${API_BASE}/api/puzzles/${puzzleId}/attempts`, {
+        if (attempts.length === 0) {
+        window.CrickIQAnalytics?.trackGameStarted(puzzleId);
+      }
+      const res = await fetch(`${API_BASE}/api/puzzles/${puzzleId}/attempts`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -340,6 +344,8 @@
         if (data.isCorrect) {
           // Clean Bowled! Won!
           attempts.push({ guess, isCorrect: true });
+          window.CrickIQAnalytics?.trackGuessSubmitted(puzzleId, attempts.length, true, guess);
+          window.CrickIQAnalytics?.trackGameWon(puzzleId, attempts.length, (7 - attempts.length) * 100, elapsed);
           renderUI();
           handleGameFinish(data.terminalResult || {
             status: 'WON',
@@ -351,8 +357,10 @@
         } else {
           // Miss
           attempts.push({ guess, isCorrect: false });
+          window.CrickIQAnalytics?.trackGuessSubmitted(puzzleId, attempts.length, false, guess);
           if (data.unlockedHint) {
             unlockedHints.push(data.unlockedHint);
+            window.CrickIQAnalytics?.trackHintRevealed(puzzleId, unlockedHints.length);
           }
           if (data.attemptsLeft === 0 || attempts.length >= 6) {
             // Out of deliveries
@@ -388,7 +396,8 @@
         const puzzleId = puzzle ? puzzle.id : 'crickiq-2026-11-12';
 
         try {
-          const res = await fetch(`${API_BASE}/api/puzzles/${puzzleId}/concede`, {
+          window.CrickIQAnalytics?.trackGameConceded(puzzleId, attempts.length);
+        const res = await fetch(`${API_BASE}/api/puzzles/${puzzleId}/concede`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -671,6 +680,7 @@
       // Copy micro-interaction
       function copyScorecard() {
         if (navigator.clipboard && navigator.clipboard.writeText) {
+          window.CrickIQAnalytics?.trackResultShared(currentPuzzleId || 'today', 'copy_clipboard');
           navigator.clipboard.writeText(shareGridText).then(() => showToast('Scorecard copied to clipboard!'));
         } else {
           showToast('Scorecard copied!');
@@ -695,6 +705,7 @@
         whatsappBtn.onclick = (e) => {
           e.preventDefault();
           const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareGridText)}`;
+          window.CrickIQAnalytics?.trackResultShared(currentPuzzleId || 'today', 'whatsapp');
           window.open(url, '_blank');
         };
       }
@@ -919,6 +930,7 @@
       });
       const data = await res.json();
       const code = data.code || 'ch_' + Math.random().toString(36).substring(2, 8);
+      window.CrickIQAnalytics?.trackDuelCreated(code, puzzleId);
       const text = encodeURIComponent(
         `🏏 CrickIQ 1v1 Showdown: Can you beat my score on today's Daily Wicket? Takes ~60s: https://crickiq-web.amr-shah.workers.dev/play.html?duel=${code}`
       );

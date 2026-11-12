@@ -308,7 +308,7 @@ describe('CrickIQ Cloudflare Workers API', () => {
       const passBody: any = await passRes.json();
       expect(passBody.authenticated).toBe(true);
       expect(passBody.role).toBe('admin');
-      expect(passBody.user).toBe('admin@crickiq.internal');
+      expect(['admin@crickiq.internal', 'amr.shah@gmail.com']).toContain(passBody.user);
     });
 
     it('returns full puzzle list with admin metadata on GET /api/admin/puzzles', async () => {
@@ -710,6 +710,99 @@ describe('CrickIQ Cloudflare Workers API', () => {
       expect(linkData.player.id).toBe(primaryPlayerId);
       // Historical stats and continuity preserved
       expect(linkData.stats.playerId).toBe(primaryPlayerId);
+    });
+  });
+
+  describe('CrickIQ Analytics & Owner Intelligence API', () => {
+    const VALID_ADMIN_KEY = 'crickiq-admin-secret-2026';
+    it('records single analytics event via POST /api/analytics/events', async () => {
+      const res = await app.request('/api/analytics/events', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': 'test_analytics_player'
+        },
+        body: JSON.stringify({
+          event_name: 'game_viewed',
+          puzzle_id: 'puzzle_today',
+          payload: { referrer: 'direct', platform: 'mobile_web' }
+        })
+      });
+
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.success).toBe(true);
+      expect(data).toHaveProperty('id');
+    });
+
+    it('rejects analytics event with missing event_name', async () => {
+      const res = await app.request('/api/analytics/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_id: 'p1' })
+      });
+      expect(res.status).toBe(400);
+    });
+
+    it('records batch of events via POST /api/analytics/events', async () => {
+      const res = await app.request('/api/analytics/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          events: [
+            { event_name: 'game_started', player_id: 'p1', puzzle_id: 'pz1' },
+            { event_name: 'guess_submitted', player_id: 'p1', puzzle_id: 'pz1', payload: { attempt: 1 } },
+            { event_name: 'pwa_install_prompt_accepted', player_id: 'p1' }
+          ]
+        })
+      });
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.success).toBe(true);
+      expect(data.count).toBe(3);
+    });
+
+    it('verifies admin login with email amr.shah@gmail.com and key', async () => {
+      const res = await app.request('/api/admin/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: 'amr.shah@gmail.com',
+          key: VALID_ADMIN_KEY
+        })
+      });
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.authenticated).toBe(true);
+      expect(data.role).toBe('admin');
+      expect(data.user).toBe('amr.shah@gmail.com');
+    });
+
+    it('blocks unauthenticated GET /api/admin/analytics with 401', async () => {
+      const res = await app.request('/api/admin/analytics');
+      expect(res.status).toBe(401);
+    });
+
+    it('returns comprehensive intelligence on GET /api/admin/analytics with admin token', async () => {
+      const res = await app.request('/api/admin/analytics', {
+        headers: {
+          Authorization: `Bearer ${VALID_ADMIN_KEY}`
+        }
+      });
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data).toHaveProperty('kpis');
+      expect(data.kpis).toHaveProperty('dau');
+      expect(data.kpis).toHaveProperty('completionRate');
+      expect(data).toHaveProperty('funnel');
+      expect(data.funnel).toHaveProperty('views');
+      expect(data.funnel).toHaveProperty('starts');
+      expect(data.funnel).toHaveProperty('completions');
+      expect(data).toHaveProperty('retention');
+      expect(data).toHaveProperty('pwa');
+      expect(data.pwa).toHaveProperty('installPromptsAccepted');
+      expect(data).toHaveProperty('monetization');
+      expect(data.monetization.status).toBe('Pre-Monetization / Active Development');
     });
   });
 });

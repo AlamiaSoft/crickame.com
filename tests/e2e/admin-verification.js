@@ -68,7 +68,16 @@ async function runAdminVerification() {
     });
     const authData = await authRes.json();
     assert(authRes.status === 200 && authData.authenticated === true, 'Admin key verified successfully');
-    assert(authData.role === 'admin' && authData.user === 'admin@crickiq.internal', 'Admin identity verified with correct internal role');
+    assert(authData.role === 'admin' && (authData.user === 'admin@crickiq.internal' || authData.user === 'amr.shah@gmail.com'), 'Admin identity verified with correct internal role');
+
+    // Also verify login with username/email amr.shah@gmail.com
+    const emailAuthRes = await fetch(`${API_BASE}/api/admin/auth/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'amr.shah@gmail.com', password: ADMIN_KEY })
+    });
+    const emailAuthData = await emailAuthRes.json();
+    assert(emailAuthRes.status === 200 && emailAuthData.authenticated === true && emailAuthData.user === 'amr.shah@gmail.com', 'Admin username/email amr.shah@gmail.com verified successfully');
 
     const authHeaders = {
       'Authorization': `Bearer ${ADMIN_KEY}`,

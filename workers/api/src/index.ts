@@ -24,7 +24,10 @@ import {
   updateAdminPuzzle,
   createAdminPuzzle,
   rescheduleAdminPuzzle,
-  linkGoogleAccount
+  linkGoogleAccount,
+  recordAnalyticsEvent,
+  recordAnalyticsBatch,
+  getAdminAnalytics
 } from './db';
 import { verifyGoogleToken } from './auth';
 import { searchCricketers } from '@crickiq/content';
@@ -33,7 +36,8 @@ const app = new Hono<{ Bindings: Env }>();
 
 // Enable CORS for PWA and Admin
 app.use('*', cors({
-  origin: '*',
+  origin: (origin) => origin || '*',
+  credentials: true,
   allowHeaders: ['Content-Type', 'X-Player-ID', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
   allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
 }));
@@ -335,9 +339,61 @@ app.get('/api/leaderboard/daily', async (c) => {
 });
 
 // ==========================================
+// FIRST-PARTY ANALYTICS INGESTION API
+// ==========================================
+
+// POST /api/analytics/events - Batch or single event ingestion
+app.post('/api/analytics/events', async (c) => {
+  try {
+    const body = await c.req.json().catch(() => ({}));
+    const userAgent = c.req.header('User-Agent') || '';
+    const ip = c.req.header('CF-Connecting-IP') || '';
+
+    // Handle batch of events
+    if (Array.isArray(body.events)) {
+      const sanitized = body.events.map((e: any) => ({
+        event_name: String(e.event_name || e.name || '').trim(),
+        player_id: String(e.player_id || e.playerId || c.req.header('X-Player-ID') || 'anonymous_guest').trim(),
+        session_id: e.session_id ? String(e.session_id) : undefined,
+        puzzle_id: e.puzzle_id ? String(e.puzzle_id) : undefined,
+        payload: e.payload || {},
+        url: e.url ? String(e.url) : undefined,
+        user_agent: userAgent
+      }));
+
+      const res = await recordAnalyticsBatch(sanitized, c.env?.DB);
+      return c.json({ success: true, count: res.count });
+    }
+
+    // Single event
+    const eventName = String(body.event_name || body.name || '').trim();
+    if (!eventName) {
+      return c.json({ error: 'event_name is required' }, 400);
+    }
+
+    const playerId = String(body.player_id || body.playerId || c.req.header('X-Player-ID') || 'anonymous_guest').trim();
+
+    const record = await recordAnalyticsEvent({
+      event_name: eventName,
+      player_id: playerId,
+      session_id: body.session_id ? String(body.session_id) : undefined,
+      puzzle_id: body.puzzle_id ? String(body.puzzle_id) : undefined,
+      payload: body.payload || {},
+      url: body.url ? String(body.url) : undefined,
+      user_agent: userAgent
+    }, c.env?.DB);
+
+    return c.json({ success: true, id: record.id });
+  } catch (err: any) {
+    return c.json({ error: err.message || 'Failed to record analytics' }, 500);
+  }
+});
+
+// ==========================================
 // ADMIN OPERATIONS CONSOLE API (ADM-1)
 // ==========================================
 
+const DEFAULT_ADMIN_EMAIL = 'amr.shah@gmail.com';
 const DEFAULT_ADMIN_KEY = 'crickiq-admin-secret-2026';
 
 function extractAdminToken(c: any): string {
@@ -352,21 +408,31 @@ function extractAdminToken(c: any): string {
   return '';
 }
 
-// POST /api/admin/auth/verify - Verify admin access token
+// POST /api/admin/auth/verify - Verify admin access token & username/email
 app.post('/api/admin/auth/verify', async (c) => {
   const configuredKey = c.env?.ADMIN_KEY || c.env?.ADMIN_TOKEN || DEFAULT_ADMIN_KEY;
+  const configuredEmail = (c.env?.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).toLowerCase();
   let token = extractAdminToken(c);
+  let email = '';
 
+  const body = await c.req.json().catch(() => ({}));
   if (!token) {
-    const body = await c.req.json().catch(() => ({}));
-    token = (body.token || body.key || '').trim();
+    token = (body.token || body.key || body.password || '').trim();
+  }
+  if (body.email || body.username) {
+    email = (body.email || body.username || '').trim().toLowerCase();
+  }
+
+  // If email is explicitly provided, verify it matches
+  if (email && email !== configuredEmail && email !== 'admin@crickiq.internal') {
+    return c.json({ authenticated: false, error: 'Invalid admin email or username' }, 401);
   }
 
   if (token && token === configuredKey) {
     return c.json({
       authenticated: true,
       role: 'admin',
-      user: 'admin@crickiq.internal',
+      user: email || configuredEmail,
       verifiedAt: new Date().toISOString()
     });
   }
@@ -394,6 +460,12 @@ app.use('/api/admin/*', async (c, next) => {
 app.get('/api/admin/overview', async (c) => {
   const overview = await getAdminOverview(c.env?.DB);
   return c.json(overview);
+});
+
+// GET /api/admin/analytics - Comprehensive owner intelligence, funnel & retention
+app.get('/api/admin/analytics', async (c) => {
+  const analytics = await getAdminAnalytics(c.env?.DB);
+  return c.json(analytics);
 });
 
 // GET /api/admin/puzzles - Paginated / filtered puzzle queue with complete admin metadata
