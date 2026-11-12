@@ -103,7 +103,7 @@ async function runAdminVerification() {
     // 5. Editorial Authoring & Calendar Conflict Guard (ADM-4)
     // -------------------------------------------------------------
     console.log(`\n--- 5. Editorial Content Authoring & Collision Guard ---`);
-    const uniqueYear = 2028;
+    const uniqueYear = 2028 + Math.floor(Math.random() * 50);
     const testDate = `${uniqueYear}-01-${String(Math.floor(Math.random() * 20 + 10)).padStart(2, '0')}`;
 
     const createRes = await fetch(`${API_BASE}/api/admin/puzzles`, {
@@ -165,7 +165,7 @@ async function runAdminVerification() {
     assert(patchRes.status === 200 && patched.difficulty === 'hard', 'PATCH /api/admin/puzzles/:id updates difficulty and hints');
     assert(patched.progressive_hints.length === 3, 'Hints stack updated atomically in database');
 
-    const rescheduledDate = `${uniqueYear}-02-15`;
+    const rescheduledDate = `${uniqueYear}-02-${String(Math.floor(Math.random() * 20 + 10)).padStart(2, '0')}`;
     const rescheduleRes = await fetch(`${API_BASE}/api/admin/puzzles/${created.id}/reschedule`, {
       method: 'POST',
       headers: authHeaders,

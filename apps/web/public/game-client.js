@@ -59,23 +59,29 @@
   // Route dispatcher
   const path = window.location.pathname.replace(/\/$/, '') || '/';
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function initScreen() {
     updateHeaderStreak();
 
-    if (path === '' || path === '/' || path.endsWith('/index.html')) {
+    if (path === '' || path === '/' || path.endsWith('/index.html') || path.endsWith('/index')) {
       hydrateHomeScreen();
-    } else if (path.endsWith('/play.html')) {
+    } else if (path.endsWith('/play.html') || path.endsWith('/play')) {
       hydratePlayScreen();
-    } else if (path.endsWith('/results.html')) {
+    } else if (path.endsWith('/results.html') || path.endsWith('/results')) {
       hydrateResultsScreen();
-    } else if (path.endsWith('/ranks.html')) {
+    } else if (path.endsWith('/ranks.html') || path.endsWith('/ranks')) {
       hydrateRanksScreen();
-    } else if (path.endsWith('/duels.html')) {
+    } else if (path.endsWith('/duels.html') || path.endsWith('/duels')) {
       hydrateDuelsScreen();
-    } else if (path.endsWith('/stats.html')) {
+    } else if (path.endsWith('/stats.html') || path.endsWith('/stats')) {
       hydrateStatsScreen();
     }
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScreen);
+  } else {
+    initScreen();
+  }
 
   // ==========================================
   // 1. SCREEN A: HOME SCREEN HYDRATION
@@ -852,6 +858,36 @@
         }
       }
     });
+
+    // Dynamic Player Profile & Google Identity Sync (AUTH-3)
+    function updateProfileCard() {
+      const googleSub = localStorage.getItem('crickiq_google_sub');
+      const nickname = localStorage.getItem('crickiq_player_nickname') || 'Anonymous Cricketer';
+      const email = localStorage.getItem('crickiq_player_email');
+      const avatar = localStorage.getItem('crickiq_player_avatar');
+
+      const nameEl = document.getElementById('profile-player-name') || document.querySelector('.font-headline-md.uppercase.text-primary.truncate');
+      if (nameEl) {
+        nameEl.textContent = nickname;
+      }
+
+      if (avatar) {
+        document.querySelectorAll('img[alt="Profile Avatar"], header img[alt="Profile"]').forEach((img) => {
+          img.src = avatar;
+        });
+      }
+
+      const tierEl = document.getElementById('profile-player-tier') || document.querySelector('.font-label-mono.text-label-mono.text-secondary.uppercase.tracking-wider');
+      if (tierEl) {
+        if (googleSub) {
+          tierEl.textContent = `Google Verified • ${email || 'Cloud Synced'}`;
+        } else {
+          tierEl.textContent = 'Device Guest • Cloud Backup Available';
+        }
+      }
+    }
+    updateProfileCard();
+    window.addEventListener('crickiq-auth-changed', updateProfileCard);
   }
 
   // Helper to generate dynamic WhatsApp challenge URL

@@ -54,11 +54,11 @@
 - [x] **ADM-4 (P1)**: Editorial Content Management, Hint Editing & Rescheduling (Implemented `/api/admin/puzzles/:id`, date conflict guard, and UI authoring modal).
 - [x] **ADM-5 (P0)**: Admin E2E Verification & Operation Hardening Gate (25/25 automated tests passing; verified live in browser).
 
-### Epic AUTH: Anonymous-First Identity & Google Sign-In Account Linking
+### Epic AUTH: Anonymous-First Identity & Google Sign-In Account Linking (Completed)
 - [x] **AUTH-1 (P0)**: D1 Schema Migration `0004_player_identities.sql` (mapped to internal `player_id`, conditional unique index, `ensurePlayer` / `linkGoogleAccount` / `getPlayerByGoogleSub`).
 - [x] **AUTH-2 (P0)**: Google OAuth Token Verification & Account Linking API (`POST /api/auth/google`, Scenarios A/B/C, 61/61 unit tests, 52/52 live E2E assertions).
-- [ ] **AUTH-3 (P1)**: Web Frontend Google Identity Services Integration (Non-intrusive One Tap & Drawer).
-- [ ] **AUTH-4 (P0)**: Cross-Device Continuity & Streak Preservation E2E Verification Gate.
+- [x] **AUTH-3 (P1)**: Web Frontend Google Identity Services Integration (Non-intrusive One Tap & Drawer, clean canonical URLs fix).
+- [x] **AUTH-4 (P0)**: Cross-Device Continuity & Streak Preservation E2E Verification Gate (15/15 assertions passing against live edge).
 
 - [x] **R0**: Dedicated branch creation & test baseline (`audit/crickiq-product-ux-gameplay`).
 - [x] **R1 (P0)**: Dynamic Gameplay Engine Hydration on `play.html` & `results.html` (re-coupled live `/api/puzzles/daily`, autocomplete search, 6 attempts, progressive hints, and dynamic scorecard; stripped out frozen Turn-3 mockups).

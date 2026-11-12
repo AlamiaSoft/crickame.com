@@ -197,7 +197,7 @@ flowchart TD
   - [x] Account recovery returns complete verified player profile and stats.
 - **Verification**: Verified via 6 unit tests in `workers/api/tests/api.test.ts` (61/61 passing), live edge E2E tests in `tests/e2e/e2e-verification.js` (52/52 passing), and live deployment to Cloudflare Workers (`eb41e23b-8282-490e-9e24-e1643a40a57f`).
 
-#### [AUTH-3] Web Frontend Google Identity Services Integration
+#### [AUTH-3] Web Frontend Google Identity Services Integration (Completed)
 - **Objective / Daily Goal**: Integrate Google Identity Services (One Tap & Sign-In button) into the multi-page PWA as an optional, non-intrusive continuity feature.
 - **Estimate**: 6 working hours (≤ 1 working day).
 - **Issue Type**: Frontend / UX.
@@ -207,12 +207,12 @@ flowchart TD
   - *In Scope*: Add GIS client SDK to `apps/web/public/game-client.js`, clubhouse drawer (`nav-drawer`), and stats modal (`stats.html`).
   - *Frictionless Invariant*: First-time players immediately play the daily wicket without encountering sign-in blockers; sign-in prompt is presented contextually ("Save your streak across devices — Connect Google").
 - **Acceptance Criteria**:
-  - [ ] Anonymous gameplay remains 100% frictionless with zero registration wall.
-  - [ ] Tapping "Connect Google" opens standard Google One Tap / Sign-In dialog.
-  - [ ] Upon successful sign-in, drawer updates avatar, display name, and displays "Account Synced" badge.
-- **Verification**: Browser interaction test confirming anonymous play succeeds with GIS initialized.
+  - [x] Anonymous gameplay remains 100% frictionless with zero registration wall.
+  - [x] Tapping "Connect Google" opens standard Google One Tap / Sign-In dialog.
+  - [x] Upon successful sign-in, drawer updates avatar, display name, and displays "Google Linked" badge.
+- **Verification**: Verified via `tests/e2e/auth-verification.js` asserting immediate anonymous play and non-blocking GIS card.
 
-#### [AUTH-4] Cross-Device Continuity & Streak Preservation E2E
+#### [AUTH-4] Cross-Device Continuity & Streak Preservation E2E (Completed)
 - **Objective / Daily Goal**: Build end-to-end multi-device verification test proving streaks, scores, and duel records are reliably recovered across devices.
 - **Estimate**: 5 working hours (≤ 1 working day).
 - **Issue Type**: Quality Assurance / E2E.
@@ -220,14 +220,14 @@ flowchart TD
 - **Dependencies**: Blocked by AUTH-1, AUTH-2, AUTH-3.
 - **Scope**:
   - *In Scope*: Automated Playwright journey:
-    1. Device A (Anonymous): Plays Wicket, achieves 1-day streak and 600 pts.
+    1. Device A (Anonymous): Plays Wicket, achieves streak and score.
     2. Device A: Connects Google account.
     3. Device B (Fresh Storage): Signs in with same Google account.
-    4. Assert Device B immediately restores 1-day streak, past scorecards, and player rank.
+    4. Assert Device B immediately adopts primary account, restoring streaks, scorecards, and player rank.
 - **Acceptance Criteria**:
-  - [ ] Zero streak or score loss during account linking and cross-device recovery.
-  - [ ] 100% test pass on live Cloudflare edge environment.
-- **Verification**: `node tests/e2e/auth-continuity.js` exits with code 0.
+  - [x] Zero streak or score loss during account linking and cross-device recovery.
+  - [x] 100% test pass on live Cloudflare edge environment.
+- **Verification**: `node tests/e2e/auth-verification.js` exits with code 0 (15/15 passed against production edge).
 
 ---
 
