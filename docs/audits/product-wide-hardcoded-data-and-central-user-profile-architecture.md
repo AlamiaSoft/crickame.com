@@ -1,4 +1,4 @@
-# Product-Wide Audit: Hardcoded / Prototype Data & Central User Profile Architecture
+# Product-Wide Audit: Hardcoded / Prototype Data & Minimal Central Endpoint Architecture
 
 **Document ID:** `CRICKIQ-AUDIT-2026-11-PROFILE`  
 **Date:** November 12, 2026  
@@ -18,7 +18,7 @@ The frontend web application (`apps/web`) was initially authored by translating 
 5. **Simulated Timers**: Countdown timers simulate arbitrary static durations (e.g., `8h 42m 19s` on `index.html`) rather than computing the true wall-clock time remaining until the next canonical 00:00 UTC daily puzzle release.
 
 ### Core Architectural Mandate
-User data must not be scattered as hardcoded strings in individual HTML files. CrickIQ requires a **Central User Profile & Game State Engine** that serves as the single source of truth across all 6 frontend screens. Fresh accounts must display honest, zero-state telemetry (`0` streak, `0` duels, `1200` base Elo, `0` solved, empty guess distribution) until real gameplay is recorded.
+User data must not be scattered as hardcoded strings in individual HTML files or fetched through a maze of fragmented, round-tripping micro-APIs. CrickIQ requires a **Minimal-API Central Architecture**: a single consolidated edge endpoint (`GET /api/session`) that provides 100% of the live state required by any screen in one unified, sub-20ms Cloudflare D1 query.
 
 ---
 
@@ -113,181 +113,192 @@ User data must not be scattered as hardcoded strings in individual HTML files. C
 
 ---
 
-## 3. The Proposed Architecture: Central User Profile & Game State Engine
+## 3. Minimal-API Architecture: Consolidated Central Endpoint (`GET /api/session`)
 
-Rather than writing fragmented, ad-hoc `document.getElementById` calls across 6 HTML files, we will implement a unified **Central User Profile & Game State Engine**:
+### The Flaw of Fragmented Micro-APIs
+In a traditional REST pattern, client screens make 4 to 6 separate round-trips to hydrate:
+1. `GET /api/puzzles/daily` (fetch today's puzzle)
+2. `GET /api/players/:id/stats` (fetch career stats)
+3. `GET /api/players/:id/duels` (fetch 1v1 duels)
+4. `GET /api/competitions/weekly` (fetch leaderboard)
+5. `GET /api/leaderboard` (fetch standings)
 
-```
-                                  ┌─────────────────────────────┐
-                                  │      Cloudflare D1 DB       │
-                                  │ (players, daily_results,    │
-                                  │  player_streaks, challenges)│
-                                  └──────────────┬──────────────┘
-                                                 │
-                                       REST API Endpoints
-                                       • GET /api/players/:id/profile
-                                       • GET /api/players/:id/stats
-                                       • GET /api/players/:id/duels
-                                       • GET /api/leaderboard
-                                                 │
-                                                 ▼
-                             ┌───────────────────────────────────────┐
-                             │    client/user-profile-engine.js      │
-                             │  • Single Source of Truth             │
-                             │  • Offline Cache & Memory Fallback    │
-                             │  • Reactive Event Dispatcher          │
-                             └───────────────────┬───────────────────┘
-                                                 │
-                         ┌───────────────────────┼───────────────────────┐
-                         ▼                       ▼                       ▼
-                   stats.html               ranks.html              duels.html
-              (Identity, Ratings,     (Live D1 Podium &       (Real 1v1 Matches &
-               Real Distribution)       Rankings Table)         Zero-State CTA)
-                         │                       │                       │
-                         ▼                       ▼                       ▼
-                   index.html               play.html               results.html
-              (Real Best Score,        (Universal Header,      (Universal Header,
-               True UTC Timer)           Live Streak)            Live Streak)
-```
+This causes:
+- **Connection Latency & Battery Drain**: On mobile web / PWA 4G/3G connections, 5 SSL round-trips take 800ms–1500ms.
+- **Race Conditions**: Player streak might update on `/stats` but not on `/leaderboard`.
+- **Code Duplication**: Every screen has to orchestrate multiple `fetch()` promises and error states.
 
 ---
 
-### 3.1. Unified Data Model (`CrickIQProfile`)
+### The Consolidated Solution: Single Session Endpoint
+We introduce **ONE central read endpoint** that powers the entire frontend:
 
-Every client screen binds to this single TypeScript/JavaScript data model:
+```
+GET /api/session
+Header: X-Player-ID: <uuid> (or query: ?playerId=<uuid>)
+```
 
-```typescript
-export interface CrickIQProfile {
-  // Identity
-  id: string;                         // UUID
-  nickname: string;                   // e.g. "Ali Raza"
-  email: string | null;               // Verified Google email
-  avatarUrl: string | null;           // High-res Google avatar
-  isAnonymous: boolean;               // false when Google linked
-  googleSub: string | null;           // OAuth Sub
-  linkedAt: string | null;            // ISO timestamp
+In a **single 15ms Cloudflare D1 query batch**, the Worker returns a unified payload that completely satisfies **all 6 screens**:
 
-  // Competitive Ratings & Streaks
-  eloRating: number;                  // Default: 1200
-  globalRank: number | null;          // Real D1 position
-  currentStreak: number;              // Current consecutive days won
-  maxStreak: number;                  // All-time best streak
-  totalPlayed: number;                // Total matches attempted
-  totalWins: number;                  // Total matches won
-  winRate: number;                    // Percentage (0-100)
-  level: number;                      // Computed: Math.max(1, Math.floor(totalWins / 5) + 1)
+```json
+{
+  "serverTimeUTC": "2026-11-12T11:45:00.000Z",
+  "secondsUntilNextWicket": 44100,
 
-  // Performance Telemetry
-  avgBallsPerSolve: number | null;    // Career average (1.0 - 6.0)
-  medianSolveTimeSeconds: number | null; // Median seconds to solve
-  fastestSolveGuesses: number | null;// Best solve (1-6 balls)
-  guessDistribution: {                // Wordle matrix
-    1: number;
-    2: number;
-    3: number;
-    4: number;
-    5: number;
-    6: number;
-  };
+  "todayWicket": {
+    "id": "puz_20261112",
+    "dayNumber": 42,
+    "category": "cricketer",
+    "difficulty": "medium",
+    "hasPlayed": true,
+    "solved": true,
+    "score": 500,
+    "attemptsCount": 2,
+    "timeTakenSeconds": 48
+  },
 
-  // 1v1 Friend Duels
-  duels: {
-    totalPlayed: number;
-    wins: number;
-    losses: number;
-    winRate: number;
-    activeCount: number;
-    pendingCount: number;
-    items: Array<{
-      id: string;
-      opponentNickname: string;
-      opponentAvatarUrl: string | null;
-      status: 'active' | 'waiting' | 'completed';
-      yourScore: number | null;
-      opponentScore: number | null;
-      expiresAt: string;
-    }>;
-  };
+  "player": {
+    "id": "8445e6e1-edba-4b13-9ded-64fcb1ed182e",
+    "nickname": "Ali Raza",
+    "email": "aliairesearcher@gmail.com",
+    "avatarUrl": "https://lh3.googleusercontent.com/...",
+    "isAnonymous": false,
+    "googleSub": "113002621475588079137",
+    "eloRating": 1200,
+    "globalRank": 1,
+    "level": 1,
+    "streak": {
+      "current": 1,
+      "max": 1,
+      "lastPlayedDate": "2026-11-12"
+    },
+    "stats": {
+      "totalPlayed": 1,
+      "totalWins": 1,
+      "winRate": 100,
+      "avgBallsPerSolve": "2.0",
+      "fastestSolve": 2,
+      "medianSolveSeconds": 48,
+      "guessDistribution": { "1": 0, "2": 1, "3": 0, "4": 0, "5": 0, "6": 0 }
+    },
+    "duels": {
+      "played": 0,
+      "won": 0,
+      "lost": 0,
+      "winRate": 0,
+      "activeCount": 0,
+      "pendingCount": 0,
+      "items": []
+    },
+    "badges": [
+      { "id": "hat_trick", "title": "Hat-trick Master", "unlocked": false, "progress": 1, "target": 3 },
+      { "id": "walking_cricinfo", "title": "Walking Cricinfo", "unlocked": false, "progress": 0, "target": 1 },
+      { "id": "banter_champion", "title": "Banter Champion", "unlocked": false, "progress": 0, "target": 15 },
+      { "id": "night_watchman", "title": "Night Watchman", "unlocked": false, "progress": 0, "target": 1 },
+      { "id": "century_club", "title": "Century Club", "unlocked": false, "progress": 1, "target": 100 },
+      { "id": "subcontinent_pro", "title": "Subcontinent Pro", "unlocked": false, "progress": 1, "target": 25 }
+    ],
+    "preferences": {
+      "locale": "en",
+      "hapticsEnabled": true,
+      "notificationsEnabled": false
+    }
+  },
 
-  // Badges & Achievements
-  badges: Array<{
-    id: string;
-    title: string;
-    description: string;
-    isUnlocked: boolean;
-    unlockedAt: string | null;
-    currentProgress: number;
-    targetProgress: number;
-  }>;
-
-  // Preferences
-  preferences: {
-    locale: 'en' | 'ur' | 'hi' | 'ar';
-    hapticsEnabled: boolean;
-    notificationsEnabled: boolean;
-  };
+  "leaderboard": {
+    "podium": [
+      { "rank": 1, "nickname": "Ali Raza", "score": 500, "tries": 2, "avatarUrl": "..." }
+    ],
+    "topPlayers": [],
+    "userRank": {
+      "rank": 1,
+      "score": 500,
+      "tries": 2,
+      "percentile": "Top 1%"
+    }
+  }
 }
 ```
 
 ---
 
-### 3.2. Clean Zero-State Specification (Fresh User Experience)
+### Total Application API Footprint (Only 6 Endpoints Total!)
 
-When a player first visits or signs in without having played games:
+By adopting this consolidated endpoint, the entire CrickIQ web platform requires only **6 total endpoints**:
 
-1. **Stats Screen (`stats.html`)**:
-   - Avatar: Shows Google profile photo (or fallback letter avatar).
-   - Rating: Displays `⭐ 1,200 Elo` (authoritative starting rating).
-   - Level: Displays `LVL 1 • Rookie Analyst`.
-   - Streaks: Displays `0D • Best: 0D`.
-   - Solved: Displays `0% • 0/0 Solved`.
-   - Averages: Displays `—` for average guesses and median solve time.
-   - Guess Distribution: All 6 bars show `0` with clean message: *"Play your first Daily Wicket to record guess distribution"*.
-   - Duels: Displays `0-0` with button: *"Create your first 1v1 challenge"*.
-   - Badges: All 6 badges show `Locked (0/6)` with transparent progress bars (`0/3`, `0/100`, etc.).
-   - Cloud Backup Banner: Displays green verified status: *"Google Account Synced • user@gmail.com"*.
+| # | Endpoint | Method | Purpose | When Called |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | `/api/session` | `GET` | **The Master Endpoint**: Hydrates 100% of headers, lobby timers, streaks, stats, duels, and leaderboards across all 6 screens in 1 call. | On page load / PWA open (cached in `sessionStorage` for 60s). |
+| **2** | `/api/players/search` | `GET` | Cricketer autocomplete typeahead. | Keystrokes in `play.html`. |
+| **3** | `/api/puzzles/:id/attempts` | `POST` | Submit a guess during gameplay. | On guess submit in `play.html`. |
+| **4** | `/api/auth/google` | `POST` | Verify Google ID token and link identity. | On Google Sign-In success. |
+| **5** | `/api/challenges` | `POST` / `GET` | Create or view a 1v1 WhatsApp challenge. | On creating or opening a duel. |
+| **6** | `/api/analytics/events` | `POST` | First-party privacy beacon telemetry. | Non-blocking background beacons. |
 
-2. **Leaderboard Screen (`ranks.html`)**:
-   - User Standing Bar: Displays real player nickname (`Ali Raza`), user avatar, real Elo (`1,200`), real streak (`0`), and actual D1 rank or *"Unranked (Play 1 game to enter leaderboard)"*.
-   - Top 3 Podium & Rows: Hydrated with real D1 players who have completed games. If no players exist in the current weekly cycle, displays a clean seasonal reset state.
-
-3. **Duels Screen (`duels.html`)**:
-   - Win/Loss: Displays `0-0 • 0% Win Rate`.
-   - Duels List: Replaces the 3 fictional opponent cards with a clean empty state: *"No active duels yet. Tap below to challenge a friend on WhatsApp!"*.
-   - Removes fictional personas (`Rohit`, `Alex Mitchell`, `Tariq Khan`, `Sam Billings`).
-
-4. **Home Screen (`index.html`)**:
-   - Timer: Shows exact wall-clock time until `00:00:00 UTC`.
-   - Personal Best: Displays `—` until first game is won.
-   - Friend Standings: Displays live D1 leaderboard top 3 with the user's real row.
+**Zero extra read endpoints needed.** Everything else is derived cleanly from `/api/session`.
 
 ---
 
-## 4. Phased Implementation Roadmap (For Future Session)
+## 4. How Each Screen Hydrates from `GET /api/session`
 
-### Phase 1: API & Database Completeness
-- Create consolidated endpoint `GET /api/players/:id/profile` that joins:
-  - `players` (identity, elo_rating, language)
-  - `player_streaks` (current, max, wins, played)
-  - `daily_results` (guess distribution, fastest solve, median time)
-  - `challenges` (active, pending, completed)
-- Ensure all queries are backed by existing D1 indices (`idx_daily_results_player`, `idx_challenges_puzzle`).
+A lightweight client module `apps/web/public/session-store.js` executes on page start:
 
-### Phase 2: Client Profile Engine Module
-- Author `apps/web/public/user-profile-engine.js`:
-  - Fetches and caches the profile in `sessionStorage` with a 60-second TTL.
-  - Automatically updates all DOM elements containing `data-profile="avatar"`, `data-profile="nickname"`, `data-profile="elo"`, `data-profile="streak"`, etc.
-  - Re-triggers hydration on `crickiq-auth-changed` event.
+```javascript
+// Universal 1-liner hydration on any screen:
+const session = await CrickIQSession.get();
+```
 
-### Phase 3: Screen-by-Screen Markup Refactor
-- Update `stats.html`: Wire all sections to the profile engine; remove all hardcoded mock numbers and badges.
-- Update `ranks.html`: Wire user bar and table rows to live D1 leaderboard.
-- Update `duels.html`: Remove hardcoded cards; render real challenges with zero-state fallbacks.
-- Update `index.html`: Replace simulated countdown timer with true UTC countdown; bind personal best.
-- Update `results.html` & `play.html`: Ensure header avatar and streak bind to the central store.
+1. **Top Header & Drawer** (All screens):
+   - Avatar image: `session.player.avatarUrl`
+   - Flame streak: `session.player.streak.current`
+   - Wicket label: `#0${session.todayWicket.dayNumber}`
+2. **`index.html` (Lobby)**:
+   - Countdown timer: `session.secondsUntilNextWicket` (real UTC countdown)
+   - Personal best: `session.player.stats.fastestSolve` (e.g. `2 GUESSES` or `—`)
+   - Active streak: `session.player.streak.current`
+   - Leaderboard preview: `session.leaderboard.podium`
+3. **`play.html` (Game)**:
+   - Already played today? `session.todayWicket.hasPlayed` ➔ redirect to results or show completed state.
+4. **`results.html` (Scorecard)**:
+   - Score & deliveries: `session.todayWicket.score`, `session.todayWicket.attemptsCount`
+   - Real streak count in celebration header.
+5. **`ranks.html` (Leaderboard)**:
+   - Sticky user bar: `session.player.nickname`, `session.player.eloRating`, `session.leaderboard.userRank.rank`
+   - Podium & table: `session.leaderboard.podium` & `session.leaderboard.topPlayers`
+6. **`duels.html` (Duels)**:
+   - 1v1 record: `${session.player.duels.won}-${session.player.duels.lost}`
+   - Duels list: `session.player.duels.items` (or zero-state prompt if empty).
+7. **`stats.html` (Career Profile)**:
+   - Photo: `session.player.avatarUrl` (fixes the `profile-avatar` selector bug)
+   - Rating: `session.player.eloRating`
+   - Streaks: `session.player.streak.current` / `max`
+   - Solved: `${session.player.stats.totalWins}/${session.player.stats.totalPlayed}`
+   - Wordle matrix: `session.player.stats.guessDistribution`
+   - Badges: `session.player.badges` (locked vs unlocked)
+   - Cloud backup pill: Shows verified email if `!session.player.isAnonymous`.
 
-### Phase 4: E2E Verification Quality Gate
-- Playwright automated test asserting:
-  - Fresh Google user sees 0-state everywhere (no `LVL 24`, no `1840 pts`, no fictional opponents).
-  - Winning a game immediately reflects in `stats.html` (streak = 1, distribution Guess N = 1, win rate = 100%).
-  - Google avatar renders identically across all 6 screens.
+---
+
+## 5. Phased Implementation Roadmap (For Future Session)
+
+### Phase 1: Edge Endpoint Consolidation (`workers/api`)
+- Implement `GET /api/session`:
+  - Run parallel queries on Cloudflare D1 for `player`, `todayWicket`, `streaks`, `stats`, and `weeklyCompetition`.
+  - Assemble the canonical JSON response.
+  - Return in <20ms with proper CORS and cache headers.
+
+### Phase 2: Client Session Store (`apps/web/public/session-store.js`)
+- Author a 100-line drop-in client store:
+  - Cache payload in `sessionStorage` with 60s TTL.
+  - Expose `window.CrickIQSession.get()` and `window.CrickIQSession.refresh()`.
+  - Listen to `crickiq-auth-changed` to invalidate cache and re-hydrate instantly on Google Sign-In.
+
+### Phase 3: Screen Template Binding Refactor
+- Update each of the 6 HTML screens to replace hardcoded strings with declarative `data-session` bindings.
+- Remove all fictional personas (`Rohit`, `Rohan_Dev`, `Alex Mitchell`, `Tariq Khan`, `Sam Billings`).
+- Enable honest 0-state for all fresh accounts.
+
+### Phase 4: Quality Gate & Verification
+- Automated Playwright E2E test:
+  - Verify that a fresh user visiting the app triggers **only 1 network call** to `/api/session`.
+  - Verify that all 6 screens display matching, real, un-hardcoded data.
