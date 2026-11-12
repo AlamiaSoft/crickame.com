@@ -20,7 +20,10 @@ import {
   getAdminOverview,
   getAdminPuzzles,
   replenishAdminQueue,
-  getAdminPipelineLogs
+  getAdminPipelineLogs,
+  updateAdminPuzzle,
+  createAdminPuzzle,
+  rescheduleAdminPuzzle
 } from './db';
 import { searchCricketers } from '@crickiq/content';
 
@@ -347,6 +350,56 @@ app.get('/api/admin/puzzles', async (c) => {
     total: puzzles.length,
     retrievedAt: new Date().toISOString()
   });
+});
+
+// GET /api/admin/puzzles/:id - Fetch single puzzle with full hints and aliases
+app.get('/api/admin/puzzles/:id', async (c) => {
+  const id = c.req.param('id');
+  const puzzle = await getPuzzleById(id, c.env?.DB);
+  if (!puzzle) {
+    return c.json({ error: `Puzzle not found: ${id}` }, 404);
+  }
+  return c.json(puzzle);
+});
+
+// POST /api/admin/puzzles - Author a new puzzle
+app.post('/api/admin/puzzles', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  try {
+    const created = await createAdminPuzzle(body, c.env?.DB);
+    return c.json(created, 201);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+});
+
+// PATCH /api/admin/puzzles/:id - Update puzzle editorial details, hints, or status
+app.patch('/api/admin/puzzles/:id', async (c) => {
+  const id = c.req.param('id');
+  const body = await c.req.json().catch(() => ({}));
+  try {
+    const updated = await updateAdminPuzzle(id, body, c.env?.DB);
+    return c.json(updated);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+});
+
+// POST /api/admin/puzzles/:id/reschedule - Reschedule puzzle to a different calendar date
+app.post('/api/admin/puzzles/:id/reschedule', async (c) => {
+  const id = c.req.param('id');
+  const body = await c.req.json().catch(() => ({}));
+  const newDate = (body.newDate || body.scheduled_date || '').trim();
+  if (!newDate) {
+    return c.json({ error: 'Missing newDate in request body' }, 400);
+  }
+
+  try {
+    const rescheduled = await rescheduleAdminPuzzle(id, newDate, c.env?.DB);
+    return c.json(rescheduled);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
 });
 
 // POST /api/admin/replenish - Trigger queue verification & replenishment with audit logging

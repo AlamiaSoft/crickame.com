@@ -190,6 +190,85 @@ async function runE2ETests() {
     assert(logsRes.status === 200 && Array.isArray(logsData.logs) && logsData.logs.length > 0, 'GET /api/admin/logs returns persisted pipeline audit records');
     assert(logsData.logs[0].id === replenishData.logId, 'Most recent pipeline log matches newly executed replenishment run');
 
+    // 10. Editorial Content Management & Rescheduling (ADM-4)
+    // Fetch single puzzle details
+    const singlePuzzleRes = await fetch(`${API_BASE}/api/admin/puzzles/crickiq-2026-11-12`, {
+      headers: { Authorization: `Bearer ${adminKey}` }
+    });
+    const singlePuzzle = await singlePuzzleRes.json();
+    assert(singlePuzzleRes.status === 200 && singlePuzzle.id === 'crickiq-2026-11-12', 'GET /api/admin/puzzles/:id retrieves single puzzle record');
+
+    // Author brand new wicket via POST /api/admin/puzzles
+    const testDate = `2027-06-${Math.floor(Math.random() * 20 + 10)}`;
+    const authorRes = await fetch(`${API_BASE}/api/admin/puzzles`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminKey}`
+      },
+      body: JSON.stringify({
+        scheduled_date: testDate,
+        category: 'bowler',
+        difficulty: 'medium',
+        question: 'E2E test bowling premise',
+        correct_answer: 'Shoaib Akhtar',
+        accepted_variants: ['Akhtar', 'Rawalpindi Express'],
+        progressive_hints: [
+          { order: 1, text: 'Clocked at 161.3 km/h in Cape Town 2003.' }
+        ],
+        explanation: 'The fastest recorded delivery in international cricket history.',
+        source_notes: 'ICC Official Speed Radar Record',
+        status: 'scheduled'
+      })
+    });
+    const authoredPuzzle = await authorRes.json();
+    assert(authorRes.status === 201 && authoredPuzzle.id === `crickiq-${testDate}`, 'POST /api/admin/puzzles creates new wicket');
+
+    // Duplicate date collision rejection
+    const collisionRes = await fetch(`${API_BASE}/api/admin/puzzles`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminKey}`
+      },
+      body: JSON.stringify({
+        scheduled_date: testDate, // Same date as above
+        category: 'cricketer',
+        difficulty: 'easy',
+        question: 'Duplicate test',
+        correct_answer: 'Inzamam-ul-Haq'
+      })
+    });
+    assert(collisionRes.status === 400, 'Duplicate date collision is rejected with 400');
+
+    // Update editorial details via PATCH /api/admin/puzzles/:id
+    const patchRes = await fetch(`${API_BASE}/api/admin/puzzles/${authoredPuzzle.id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminKey}`
+      },
+      body: JSON.stringify({
+        difficulty: 'hard',
+        explanation: 'Updated explanation for Rawalpindi Express.'
+      })
+    });
+    const patchedPuzzle = await patchRes.json();
+    assert(patchRes.status === 200 && patchedPuzzle.difficulty === 'hard', 'PATCH /api/admin/puzzles/:id updates editorial fields');
+
+    // Reschedule puzzle to a different calendar date via POST /api/admin/puzzles/:id/reschedule
+    const rescheduledDate = `2027-07-${Math.floor(Math.random() * 20 + 10)}`;
+    const rescheduleRes = await fetch(`${API_BASE}/api/admin/puzzles/${authoredPuzzle.id}/reschedule`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminKey}`
+      },
+      body: JSON.stringify({ newDate: rescheduledDate })
+    });
+    const rescheduledData = await rescheduleRes.json();
+    assert(rescheduleRes.status === 200 && rescheduledData.scheduled_date === rescheduledDate, 'POST /api/admin/puzzles/:id/reschedule shifts date');
+
   } catch (err) {
     console.error('Fatal E2E error:', err);
     failed++;

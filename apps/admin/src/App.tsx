@@ -15,7 +15,9 @@ import {
   AlertTriangle,
   Server,
   History,
-  Clock
+  Clock,
+  Pencil,
+  Plus
 } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
@@ -50,6 +52,26 @@ export const App: React.FC = () => {
   const [isReplenishing, setIsReplenishing] = useState(false);
   const [replenishNotice, setReplenishNotice] = useState<string | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(false);
+
+  // Editorial Authoring & Rescheduling State (ADM-4)
+  const [editingPuzzle, setEditingPuzzle] = useState<PuzzleRecord | null>(null);
+  const [isCreatingNew, setIsCreatingNew] = useState(false);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [editorError, setEditorError] = useState('');
+
+  const [editForm, setEditForm] = useState({
+    scheduled_date: '',
+    category: 'cricketer',
+    difficulty: 'medium' as 'easy' | 'medium' | 'hard',
+    status: 'scheduled' as 'draft' | 'scheduled' | 'published',
+    question: '',
+    correct_answer: '',
+    accepted_variants: '',
+    hints: ['', '', '', '', ''],
+    explanation: '',
+    source_notes: ''
+  });
 
   // Mock sponsors state
   const [sponsors] = useState([
@@ -229,6 +251,146 @@ export const App: React.FC = () => {
       setReplenishNotice(`Replenishment network error: ${err.message}`);
     } finally {
       setIsReplenishing(false);
+    }
+  };
+
+  // Open editor to edit existing wicket
+  const openEditModal = (p: PuzzleRecord) => {
+    setEditingPuzzle(p);
+    setIsCreatingNew(false);
+    setEditorError('');
+    const hintArray = ['', '', '', '', ''];
+    (p.progressive_hints || []).forEach((h) => {
+      if (h.order >= 1 && h.order <= 5) {
+        hintArray[h.order - 1] = h.text;
+      }
+    });
+    setEditForm({
+      scheduled_date: p.scheduled_date,
+      category: p.category,
+      difficulty: (p.difficulty as any) || 'medium',
+      status: (p.status as any) || 'scheduled',
+      question: p.question,
+      correct_answer: p.correct_answer,
+      accepted_variants: (p.accepted_variants || []).join(', '),
+      hints: hintArray,
+      explanation: p.explanation || '',
+      source_notes: p.source_notes || ''
+    });
+    setIsEditorOpen(true);
+  };
+
+  // Open editor to author a brand new wicket
+  const openCreateModal = () => {
+    setEditingPuzzle(null);
+    setIsCreatingNew(true);
+    setEditorError('');
+
+    // Suggest next available date
+    const lastDate = puzzles.length > 0 ? puzzles[puzzles.length - 1]?.scheduled_date : '';
+    let nextDate = '';
+    if (lastDate) {
+      const d = new Date(`${lastDate}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + 1);
+      nextDate = d.toISOString().split('T')[0]!;
+    } else {
+      const tomorrow = new Date();
+      tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+      nextDate = tomorrow.toISOString().split('T')[0]!;
+    }
+
+    setEditForm({
+      scheduled_date: nextDate,
+      category: 'cricketer',
+      difficulty: 'medium',
+      status: 'scheduled',
+      question: '',
+      correct_answer: '',
+      accepted_variants: '',
+      hints: ['', '', '', '', ''],
+      explanation: '',
+      source_notes: 'Wisden / ESPNcricinfo verified record'
+    });
+    setIsEditorOpen(true);
+  };
+
+  // Save changes via PATCH or POST
+  const handleSaveEditor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+
+    if (!editForm.scheduled_date.trim()) {
+      setEditorError('Scheduled date is required.');
+      return;
+    }
+    if (!editForm.correct_answer.trim()) {
+      setEditorError('Correct answer is required.');
+      return;
+    }
+    if (!editForm.question.trim()) {
+      setEditorError('Question premise is required.');
+      return;
+    }
+
+    setIsSaving(true);
+    setEditorError('');
+
+    const variants = editForm.accepted_variants
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!variants.includes(editForm.correct_answer.trim())) {
+      variants.unshift(editForm.correct_answer.trim());
+    }
+
+    const progressive_hints = editForm.hints
+      .map((text, idx) => ({ order: idx + 1, text: text.trim() }))
+      .filter((h) => h.text.length > 0);
+
+    const payload = {
+      scheduled_date: editForm.scheduled_date.trim(),
+      category: editForm.category,
+      difficulty: editForm.difficulty,
+      status: editForm.status,
+      question: editForm.question.trim(),
+      correct_answer: editForm.correct_answer.trim(),
+      accepted_variants: variants,
+      progressive_hints,
+      explanation: editForm.explanation.trim() || `Historical wicket record for ${editForm.correct_answer.trim()}`,
+      source_notes: editForm.source_notes.trim() || 'Wisden / ESPNcricinfo verified record'
+    };
+
+    try {
+      const url = isCreatingNew
+        ? `${API_BASE}/api/admin/puzzles`
+        : `${API_BASE}/api/admin/puzzles/${editingPuzzle?.id}`;
+      const method = isCreatingNew ? 'POST' : 'PATCH';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        setIsEditorOpen(false);
+        setReplenishNotice(
+          isCreatingNew
+            ? `Successfully created and scheduled wicket for ${payload.scheduled_date} (${payload.correct_answer}).`
+            : `Successfully updated wicket for ${payload.scheduled_date} (${payload.correct_answer}).`
+        );
+        await loadAdminData(token);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setEditorError(data.error || 'Failed to save changes.');
+      }
+    } catch (err: any) {
+      setEditorError(`Network error: ${err.message}`);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -486,15 +648,26 @@ export const App: React.FC = () => {
                 </p>
               </div>
 
-              <div className="relative">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
-                <input
-                  type="text"
-                  value={filterText}
-                  onChange={(e) => setFilterText(e.target.value)}
-                  placeholder="Search date, answer, or question..."
-                  className="bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500 w-64"
-                />
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={openCreateModal}
+                  className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition shadow shadow-emerald-950"
+                  title="Create and schedule a new wicket"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  New Wicket
+                </button>
+
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
+                  <input
+                    type="text"
+                    value={filterText}
+                    onChange={(e) => setFilterText(e.target.value)}
+                    placeholder="Search date, answer, or question..."
+                    className="bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500 w-64"
+                  />
+                </div>
               </div>
             </div>
 
@@ -543,13 +716,22 @@ export const App: React.FC = () => {
                           </span>
                         </td>
                         <td className="py-3 px-3 text-right">
-                          <button
-                            onClick={() => setSelectedPuzzle(p)}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-                            title="Inspect Puzzle & Progressive Hints"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => openEditModal(p)}
+                              className="p-1.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/30 text-emerald-400 transition"
+                              title="Edit Wicket & Hints"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => setSelectedPuzzle(p)}
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                              title="Inspect Puzzle & Progressive Hints"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -801,6 +983,212 @@ export const App: React.FC = () => {
             >
               Close Inspector
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Editorial Content Management & Rescheduling Modal (ADM-4) */}
+      {isEditorOpen && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl p-6 space-y-4 shadow-2xl my-8">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <span className="text-[10px] text-emerald-400 uppercase font-mono font-bold">
+                  {isCreatingNew ? 'Editorial Authoring' : `Editing Wicket • ${editForm.scheduled_date}`}
+                </span>
+                <h3 className="font-bold text-lg text-white">
+                  {isCreatingNew ? 'Author New Daily Wicket' : (editForm.correct_answer || 'Edit Wicket Details')}
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsEditorOpen(false)}
+                className="text-slate-400 hover:text-white text-lg font-bold p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            {editorError && (
+              <div className="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                <span>{editorError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEditor} className="space-y-4 text-xs">
+              {/* Row 1: Core Scheduling Metadata */}
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">Scheduled Date (UTC)</label>
+                  <input
+                    type="date"
+                    value={editForm.scheduled_date}
+                    onChange={(e) => setEditForm({ ...editForm, scheduled_date: e.target.value })}
+                    required
+                    className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">Category</label>
+                  <select
+                    value={editForm.category}
+                    onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                    className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white capitalize outline-none focus:border-emerald-500"
+                  >
+                    <option value="cricketer">Cricketer</option>
+                    <option value="bowler">Bowler</option>
+                    <option value="record">Record</option>
+                    <option value="moment">Moment</option>
+                    <option value="match">Match</option>
+                    <option value="captain">Captain</option>
+                    <option value="team">Team</option>
+                    <option value="venue">Venue</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">Difficulty</label>
+                  <select
+                    value={editForm.difficulty}
+                    onChange={(e) => setEditForm({ ...editForm, difficulty: e.target.value as any })}
+                    className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white capitalize outline-none focus:border-emerald-500"
+                  >
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">Status</label>
+                  <select
+                    value={editForm.status}
+                    onChange={(e) => setEditForm({ ...editForm, status: e.target.value as any })}
+                    className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white capitalize outline-none focus:border-emerald-500"
+                  >
+                    <option value="published">Published</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 2: Correct Answer & Aliases */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">Correct Answer</label>
+                  <input
+                    type="text"
+                    value={editForm.correct_answer}
+                    onChange={(e) => setEditForm({ ...editForm, correct_answer: e.target.value })}
+                    placeholder="e.g. Babar Azam"
+                    required
+                    className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-semibold outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">Accepted Aliases (Comma Separated)</label>
+                  <input
+                    type="text"
+                    value={editForm.accepted_variants}
+                    onChange={(e) => setEditForm({ ...editForm, accepted_variants: e.target.value })}
+                    placeholder="e.g. Babar, King Babar, Bobby"
+                    className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              {/* Row 3: Question Premise */}
+              <div>
+                <label className="text-[10px] font-semibold text-slate-400 uppercase">Question Premise</label>
+                <textarea
+                  value={editForm.question}
+                  onChange={(e) => setEditForm({ ...editForm, question: e.target.value })}
+                  placeholder="Premise clue presented before any guesses..."
+                  rows={2}
+                  required
+                  className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl p-3 text-white outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              {/* Row 4: Progressive Hints (Clues 1 to 5) */}
+              <div className="space-y-2">
+                <label className="text-[10px] font-semibold text-slate-400 uppercase">Progressive Clues (Unlocked on misses)</label>
+                {editForm.hints.map((hintText, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="w-16 shrink-0 text-amber-400 font-bold text-[10px] uppercase font-mono">
+                      Clue #{idx + 1}:
+                    </span>
+                    <input
+                      type="text"
+                      value={hintText}
+                      onChange={(e) => {
+                        const newHints = [...editForm.hints];
+                        newHints[idx] = e.target.value;
+                        setEditForm({ ...editForm, hints: newHints });
+                      }}
+                      placeholder={`Progressive clue unlocked on miss #${idx + 1}...`}
+                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-slate-200 outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Row 5: Explanation & Source Citation */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">Post-Game Explanation</label>
+                  <textarea
+                    value={editForm.explanation}
+                    onChange={(e) => setEditForm({ ...editForm, explanation: e.target.value })}
+                    placeholder="Historical context shown on the results scorecard..."
+                    rows={2}
+                    className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase">Source & Citation Record</label>
+                  <textarea
+                    value={editForm.source_notes}
+                    onChange={(e) => setEditForm({ ...editForm, source_notes: e.target.value })}
+                    placeholder="e.g. Wisden Almanack, ESPNcricinfo Statsguru..."
+                    rows={2}
+                    className="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-300 outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              {/* Form Buttons */}
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsEditorOpen(false)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-2 transition disabled:opacity-60 shadow shadow-emerald-950"
+                >
+                  {isSaving ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      Saving Changes...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      {isCreatingNew ? 'Create & Schedule' : 'Save Changes'}
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

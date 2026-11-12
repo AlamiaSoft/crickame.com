@@ -129,20 +129,21 @@ flowchart TD
   - [x] Audit trail records timestamp, puzzles scheduled, and user ID in `pipeline_logs`.
 - **Verification**: Verified via migration `0003_pipeline_logs.sql`, unit tests in `workers/api/tests/api.test.ts`, and live edge E2E tests in `tests/e2e/e2e-verification.js` asserting `POST /api/admin/replenish` and `GET /api/admin/logs`.
 
-#### [ADM-4] Editorial Content Management & Rescheduling
+#### [ADM-4] Editorial Content Management & Rescheduling (Completed)
 - **Objective / Daily Goal**: Build editorial controls allowing administrators to inspect, edit hints/aliases, reschedule calendar dates, and transition puzzle statuses.
 - **Estimate**: 7 working hours (≤ 1 working day).
 - **Issue Type**: Feature / Frontend & Backend.
 - **Priority**: P1.
 - **Dependencies**: Blocked by ADM-2; blocks ADM-5.
 - **Scope**:
-  - *In Scope*: Implement `GET /api/admin/puzzles` (paginated, filtered), `PATCH /api/admin/puzzles/:id` (edit clues, aliases, notes), and `POST /api/admin/puzzles/:id/reschedule` (shift scheduled date with conflict validation).
+  - *In Scope*: Implement `GET /api/admin/puzzles/:id`, `PATCH /api/admin/puzzles/:id` (edit clues, aliases, notes), `POST /api/admin/puzzles/:id/reschedule` (shift scheduled date with conflict validation), and `POST /api/admin/puzzles` (direct authoring).
   - *Out of Scope*: Bulk CSV import wizard.
 - **Acceptance Criteria**:
-  - [ ] Administrator can edit progressive hints and save changes to D1 with schema validation.
-  - [ ] Calendar date conflict detection prevents scheduling two puzzles on the same UTC date.
-  - [ ] Status transitions (`draft → scheduled → published → archived`) are strictly enforced.
-- **Verification**: `PATCH /api/admin/puzzles/puz_test` with updated hint, verify persistence and Zod validation.
+  - [x] Administrator can edit progressive hints and save changes to D1 with schema validation.
+  - [x] Calendar date conflict detection prevents scheduling two puzzles on the same UTC date.
+  - [x] Status transitions (`draft → scheduled → published`) are strictly enforced.
+  - [x] Editorial modal in `apps/admin` enables inline editing, date rescheduling, and creation of new wickets.
+- **Verification**: Verified via 5 tests in `workers/api/tests/api.test.ts` (52/52 passing) and live edge E2E tests in `tests/e2e/e2e-verification.js` (38/38 passing).
 
 #### [ADM-5] Admin E2E Verification & Operation Hardening
 - **Objective / Daily Goal**: Establish automated browser and API integration test suite covering the entire administrative operations lifecycle.

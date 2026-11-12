@@ -372,5 +372,114 @@ describe('CrickIQ Cloudflare Workers API', () => {
       expect(latest).toHaveProperty('duration_ms');
       expect(latest).toHaveProperty('triggered_by');
     });
+
+    describe('Editorial Content Management & Rescheduling (ADM-4)', () => {
+      it('fetches single puzzle via GET /api/admin/puzzles/:id', async () => {
+        const res = await app.request('/api/admin/puzzles/crickiq-2026-11-12', {
+          headers: { Authorization: `Bearer ${VALID_ADMIN_KEY}` }
+        });
+        expect(res.status).toBe(200);
+        const body: any = await res.json();
+        expect(body.id).toBe('crickiq-2026-11-12');
+        expect(body.correct_answer).toBe('Sachin Tendulkar');
+        expect(Array.isArray(body.progressive_hints)).toBe(true);
+      });
+
+      it('creates a new wicket via POST /api/admin/puzzles', async () => {
+        const newPuzzle = {
+          scheduled_date: '2026-12-31',
+          category: 'captain',
+          difficulty: 'hard',
+          question: 'I captained Australia through an era of unrivaled dominance winning consecutive World Cups undefeated.',
+          correct_answer: 'Ricky Ponting',
+          accepted_variants: ['Ponting', 'Punter'],
+          progressive_hints: [
+            { order: 1, text: 'I made my Test debut at the WACA in 1995.' },
+            { order: 2, text: 'I scored 140 not out in the 2003 World Cup Final against India.' }
+          ],
+          explanation: 'Ricky Ponting is the most successful captain in international cricket history.',
+          source_notes: 'Wisden Captaincy Records',
+          status: 'scheduled'
+        };
+
+        const res = await app.request('/api/admin/puzzles', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${VALID_ADMIN_KEY}`
+          },
+          body: JSON.stringify(newPuzzle)
+        });
+
+        expect(res.status).toBe(201);
+        const body: any = await res.json();
+        expect(body.id).toBe('crickiq-2026-12-31');
+        expect(body.correct_answer).toBe('Ricky Ponting');
+        expect(body.progressive_hints.length).toBe(2);
+      });
+
+      it('rejects creating a puzzle on an already scheduled date with conflict message', async () => {
+        const duplicateDatePuzzle = {
+          scheduled_date: '2026-12-31', // Already created above
+          category: 'bowler',
+          difficulty: 'medium',
+          question: 'Test question',
+          correct_answer: 'Shane Warne'
+        };
+
+        const res = await app.request('/api/admin/puzzles', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${VALID_ADMIN_KEY}`
+          },
+          body: JSON.stringify(duplicateDatePuzzle)
+        });
+
+        expect(res.status).toBe(400);
+        const body: any = await res.json();
+        expect(body.error).toContain('already scheduled');
+      });
+
+      it('updates existing puzzle via PATCH /api/admin/puzzles/:id', async () => {
+        const res = await app.request('/api/admin/puzzles/crickiq-2026-12-31', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${VALID_ADMIN_KEY}`
+          },
+          body: JSON.stringify({
+            difficulty: 'easy',
+            explanation: 'Updated historical explanation for Ricky Ponting.',
+            progressive_hints: [
+              { order: 1, text: 'Updated clue #1' },
+              { order: 2, text: 'Updated clue #2' },
+              { order: 3, text: 'Updated clue #3' }
+            ]
+          })
+        });
+
+        expect(res.status).toBe(200);
+        const body: any = await res.json();
+        expect(body.difficulty).toBe('easy');
+        expect(body.explanation).toContain('Updated historical explanation');
+        expect(body.progressive_hints.length).toBe(3);
+      });
+
+      it('reschedules puzzle via POST /api/admin/puzzles/:id/reschedule', async () => {
+        const res = await app.request('/api/admin/puzzles/crickiq-2026-12-31/reschedule', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${VALID_ADMIN_KEY}`
+          },
+          body: JSON.stringify({ newDate: '2027-01-01' })
+        });
+
+        expect(res.status).toBe(200);
+        const body: any = await res.json();
+        expect(body.scheduled_date).toBe('2027-01-01');
+      });
+    });
   });
 });

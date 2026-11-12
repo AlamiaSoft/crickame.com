@@ -87,6 +87,7 @@ class InMemoryStore {
     lastSolvedAt: string | null;
   }> = new Map();
   pipelineLogs: PipelineLogRecord[] = [];
+  customPuzzles: Map<string, PuzzleRecord> = new Map();
 }
 
 const memoryStore = new InMemoryStore();
@@ -166,6 +167,9 @@ export async function getPuzzleByScheduledDate(dateStr: string, db?: D1Database)
   }
 
   // Fallback to static seed datasets
+  for (const p of memoryStore.customPuzzles.values()) {
+    if (p.scheduled_date === dateStr) return p;
+  }
   const found = SEED_PUZZLES.find((p) => p.scheduled_date === dateStr);
   return found ?? SEED_PUZZLES[0] ?? null;
 }
@@ -208,6 +212,9 @@ export async function getPuzzleById(id: string, db?: D1Database): Promise<Puzzle
       // Fallback
     }
   }
+
+  const custom = memoryStore.customPuzzles.get(id);
+  if (custom) return custom;
 
   const found = SEED_PUZZLES.find((p) => p.id === id);
   return found ?? null;
@@ -1402,4 +1409,251 @@ export async function getAdminPipelineLogs(limit: number = 20, db?: D1Database):
   }
 
   return memoryStore.pipelineLogs.slice(0, limit);
+}
+
+/**
+ * Updates an existing puzzle's editorial metadata, hints, aliases, or scheduled date.
+ * Validates date conflicts against existing calendar schedule.
+ */
+export async function updateAdminPuzzle(
+  id: string,
+  updates: {
+    question?: string;
+    correct_answer?: string;
+    accepted_variants?: string[];
+    progressive_hints?: { order: number; text: string }[];
+    explanation?: string;
+    source_notes?: string;
+    category?: string;
+    difficulty?: 'easy' | 'medium' | 'hard';
+    status?: 'draft' | 'scheduled' | 'published';
+    scheduled_date?: string;
+  },
+  db?: D1Database
+): Promise<PuzzleRecord> {
+  const existing = await getPuzzleById(id, db);
+  if (!existing) {
+    throw new Error(`Puzzle not found: ${id}`);
+  }
+
+  // Validate scheduled_date conflict if date is changing
+  if (updates.scheduled_date && updates.scheduled_date !== existing.scheduled_date) {
+    if (db) {
+      const conflict = await db
+        .prepare('SELECT id FROM puzzles WHERE scheduled_date = ? AND id != ? LIMIT 1')
+        .bind(updates.scheduled_date, id)
+        .first<any>();
+      if (conflict) {
+        throw new Error(`Date ${updates.scheduled_date} is already scheduled for puzzle ${conflict.id}`);
+      }
+    } else {
+      for (const p of memoryStore.customPuzzles.values()) {
+        if (p.scheduled_date === updates.scheduled_date && p.id !== id) {
+          throw new Error(`Date ${updates.scheduled_date} is already scheduled for puzzle ${p.id}`);
+        }
+      }
+      const seedConflict = SEED_PUZZLES.find((sp) => sp.scheduled_date === updates.scheduled_date && sp.id !== id);
+      if (seedConflict) {
+        throw new Error(`Date ${updates.scheduled_date} is already scheduled for puzzle ${seedConflict.id}`);
+      }
+    }
+  }
+
+  const category = updates.category ?? existing.category;
+  const difficulty = updates.difficulty ?? existing.difficulty;
+  const scheduled_date = updates.scheduled_date ?? existing.scheduled_date;
+  const question = updates.question ?? existing.question;
+  const correct_answer = updates.correct_answer ?? existing.correct_answer;
+  const accepted_variants = updates.accepted_variants ?? existing.accepted_variants;
+  const progressive_hints = updates.progressive_hints ?? existing.progressive_hints;
+  const explanation = updates.explanation ?? existing.explanation;
+  const source_notes = updates.source_notes ?? existing.source_notes;
+  const status = updates.status ?? existing.status;
+  const now = new Date().toISOString();
+
+  if (db) {
+    try {
+      await db
+        .prepare(`
+          UPDATE puzzles
+          SET category = ?, difficulty = ?, scheduled_date = ?, question = ?,
+              correct_answer = ?, accepted_variants = ?, explanation = ?,
+              source_notes = ?, status = ?, updated_at = ?
+          WHERE id = ?
+        `)
+        .bind(
+          category,
+          difficulty,
+          scheduled_date,
+          question,
+          correct_answer,
+          JSON.stringify(accepted_variants),
+          explanation,
+          source_notes,
+          status,
+          now,
+          id
+        )
+        .run();
+
+      // If progressive_hints were updated, replace them in puzzle_hints table
+      if (updates.progressive_hints && updates.progressive_hints.length > 0) {
+        await db.prepare('DELETE FROM puzzle_hints WHERE puzzle_id = ?').bind(id).run();
+        for (const h of progressive_hints) {
+          await db
+            .prepare(
+              'INSERT INTO puzzle_hints (id, puzzle_id, hint_order, hint_text, created_at) VALUES (?, ?, ?, ?, ?)'
+            )
+            .bind(`${id}_hint_${h.order}`, id, h.order, h.text, now)
+            .run();
+        }
+      }
+    } catch (err: any) {
+      throw new Error(`Failed to update puzzle in database: ${err.message}`);
+    }
+  }
+
+  const updatedRecord: PuzzleRecord = {
+    id,
+    schema_version: existing.schema_version,
+    category,
+    difficulty,
+    scheduled_date,
+    question,
+    correct_answer,
+    accepted_variants,
+    progressive_hints,
+    explanation,
+    source_notes,
+    status,
+    created_at: existing.created_at,
+    updated_at: now
+  };
+
+  memoryStore.customPuzzles.set(id, updatedRecord);
+  return updatedRecord;
+}
+
+/**
+ * Creates and schedules a new daily puzzle directly via editorial console.
+ */
+export async function createAdminPuzzle(
+  puzzle: {
+    scheduled_date: string;
+    category: string;
+    difficulty: 'easy' | 'medium' | 'hard';
+    question: string;
+    correct_answer: string;
+    accepted_variants?: string[];
+    progressive_hints?: { order: number; text: string }[];
+    explanation?: string;
+    source_notes?: string;
+    status?: 'draft' | 'scheduled' | 'published';
+  },
+  db?: D1Database
+): Promise<PuzzleRecord> {
+  if (!puzzle.question?.trim()) throw new Error('Question premise is required');
+  if (!puzzle.correct_answer?.trim()) throw new Error('Correct answer is required');
+  if (!puzzle.scheduled_date?.trim()) throw new Error('Scheduled date is required');
+
+  const id = `crickiq-${puzzle.scheduled_date}`;
+
+  if (db) {
+    const conflict = await db
+      .prepare('SELECT id FROM puzzles WHERE scheduled_date = ? LIMIT 1')
+      .bind(puzzle.scheduled_date)
+      .first<any>();
+    if (conflict) {
+      throw new Error(`Date ${puzzle.scheduled_date} is already scheduled for puzzle ${conflict.id}`);
+    }
+  } else {
+    for (const p of memoryStore.customPuzzles.values()) {
+      if (p.scheduled_date === puzzle.scheduled_date) {
+        throw new Error(`Date ${puzzle.scheduled_date} is already scheduled for puzzle ${p.id}`);
+      }
+    }
+    const seedConflict = SEED_PUZZLES.find((sp) => sp.scheduled_date === puzzle.scheduled_date);
+    if (seedConflict) {
+      throw new Error(`Date ${puzzle.scheduled_date} is already scheduled for puzzle ${seedConflict.id}`);
+    }
+  }
+
+  const now = new Date().toISOString();
+  const variants = puzzle.accepted_variants && puzzle.accepted_variants.length > 0
+    ? puzzle.accepted_variants
+    : [puzzle.correct_answer];
+  const hints = puzzle.progressive_hints || [];
+  const status = puzzle.status || 'scheduled';
+  const explanation = puzzle.explanation || `Editorial puzzle for ${puzzle.correct_answer}`;
+  const source_notes = puzzle.source_notes || 'Wisden / ESPNcricinfo verified record';
+
+  if (db) {
+    try {
+      await db
+        .prepare(`
+          INSERT INTO puzzles (
+            id, schema_version, category, difficulty, scheduled_date,
+            question, correct_answer, accepted_variants, explanation,
+            source_notes, status, created_at, updated_at
+          ) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+        .bind(
+          id,
+          puzzle.category,
+          puzzle.difficulty,
+          puzzle.scheduled_date,
+          puzzle.question,
+          puzzle.correct_answer,
+          JSON.stringify(variants),
+          explanation,
+          source_notes,
+          status,
+          now,
+          now
+        )
+        .run();
+
+      for (const h of hints) {
+        await db
+          .prepare(
+            'INSERT INTO puzzle_hints (id, puzzle_id, hint_order, hint_text, created_at) VALUES (?, ?, ?, ?, ?)'
+          )
+          .bind(`${id}_hint_${h.order}`, id, h.order, h.text, now)
+          .run();
+      }
+    } catch (err: any) {
+      throw new Error(`Failed to create puzzle in database: ${err.message}`);
+    }
+  }
+
+  const record: PuzzleRecord = {
+    id,
+    schema_version: 1,
+    category: puzzle.category,
+    difficulty: puzzle.difficulty,
+    scheduled_date: puzzle.scheduled_date,
+    question: puzzle.question,
+    correct_answer: puzzle.correct_answer,
+    accepted_variants: variants,
+    progressive_hints: hints,
+    explanation,
+    source_notes,
+    status,
+    created_at: now,
+    updated_at: now
+  };
+
+  memoryStore.customPuzzles.set(id, record);
+  return record;
+}
+
+/**
+ * Reschedules a puzzle to a new calendar date.
+ */
+export async function rescheduleAdminPuzzle(
+  id: string,
+  newDate: string,
+  db?: D1Database
+): Promise<PuzzleRecord> {
+  return updateAdminPuzzle(id, { scheduled_date: newDate }, db);
 }
