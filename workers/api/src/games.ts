@@ -211,7 +211,7 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   const evaluation = evaluateRuntimeCompletion(adapter, runtimeSession, challenge, context);
   if (!evaluation.valid) return c.json({ error: 'Path does not satisfy game rules.', details: evaluation.errors }, 422);
   const score = evaluation.score ?? 0;
-  const result = { gameId: session.game_id, challengeDate: session.challenge_date, score, durationSeconds: elapsedSeconds, completedAt };
+  const result = { gameId: session.game_id, challengeDate: session.challenge_date, status: (submittedState as any).status || 'completed', score, durationSeconds: elapsedSeconds, completedAt };
   const resultJson = JSON.stringify(result);
   const update = db.prepare(`UPDATE game_sessions SET status = 'completed', completed_at = ?, duration_seconds = ?, score = ?, result_json = ?, updated_at = ? WHERE id = ? AND player_id = ? AND status = 'active'`)
     .bind(completedAt, elapsedSeconds, score, resultJson, completedAt, sessionId, playerId);
