@@ -3,7 +3,7 @@ import type { GameAdapter, GameContext, GameManifest } from '@crickiq/game-engin
 export interface CodeBreakConfig { id:string; schemaVersion:number; date:string; length:number; symbols:string[]; maxAttempts:number; allowRepeats:boolean; secret:string; difficulty:'easy'|'medium'|'hard'; }
 export interface CodeBreakGuess { value:string; exact:number; misplaced:number; }
 export interface CodeBreakState { guesses:CodeBreakGuess[]; status:'playing'|'won'|'lost'; }
-export type CodeBreakCommand = {type:'guess'; value:string} | {type:'reset'};
+export type CodeBreakCommand = {type:'guess'; value:string};
 
 export const CODEBREAK_MANIFEST:GameManifest = {
   id:'codebreak',slug:'codebreak',name:'CodeBreak',
@@ -43,7 +43,6 @@ export const CodeBreakAdapter:GameAdapter<CodeBreakConfig,CodeBreakState,CodeBre
   createInitialState:()=>({guesses:[],status:'playing'}),
   applyCommand:(state,command,config)=>{
     if(state.status!=='playing') return {accepted:false,state,complete:false,reason:'This challenge is already finished.'};
-    if(command.type==='reset') return {accepted:true,state:{guesses:[],status:'playing'},complete:false};
     const value=(command.value||'').toUpperCase();
     if(value.length!==config.length||[...value].some(s=>!config.symbols.includes(s))) return {accepted:false,state,complete:false,reason:'Enter a valid sequence using the available symbols.'};
     if(!config.allowRepeats&&new Set(value).size!==value.length) return {accepted:false,state,complete:false,reason:'Repeated symbols are not allowed.'};
@@ -62,6 +61,7 @@ export const CodeBreakAdapter:GameAdapter<CodeBreakConfig,CodeBreakState,CodeBre
   },
   validateCompletion:(state,config)=>{
     const base=validateCodeBreakState(config,state,true);if(!base.valid)return base;
+    for(const guess of state.guesses){const actual=scoreCodeBreakGuess(config.secret,guess.value);if(actual.exact!==guess.exact||actual.misplaced!==guess.misplaced)return {valid:false,errors:['Guess feedback does not match the challenge.']};}
     const last=state.guesses[state.guesses.length-1];
     if(state.status==='won'&&(!last||last.value!==config.secret)) return {valid:false,errors:['The submitted guesses do not crack the daily code.']};
     if(state.status==='lost'&&(state.guesses.length!==config.maxAttempts||last?.value===config.secret)) return {valid:false,errors:['The loss state is not valid.']};
