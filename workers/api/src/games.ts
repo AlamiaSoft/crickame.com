@@ -92,6 +92,7 @@ gamesRouter.put('/sessions/:sessionId/state', async (c) => {
   const session = await db.prepare('SELECT * FROM game_sessions WHERE id = ? LIMIT 1').bind(sessionId).first<any>();
   if (!session) return c.json({ error: 'Game session not found.' }, 404);
   if (session.player_id !== playerId) return c.json({ error: 'Session does not belong to this player.' }, 403);
+  if (session.challenge_date !== getTodayUTCDate()) return c.json({ error: 'This daily challenge has expired.' }, 410);
   if (session.status !== 'active') return c.json({ error: 'Only active sessions can be updated.' }, 409);
   const adapter = registry.getById(session.game_id);
   if (!adapter) return c.json({ error: 'Game is unavailable.' }, 404);
@@ -134,6 +135,7 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   if (!session) return c.json({ error: 'Game session not found.' }, 404);
   if (session.player_id !== playerId) return c.json({ error: 'Session does not belong to this player.' }, 403);
   if (session.status === 'completed' && session.result_json) return c.json({ result: JSON.parse(session.result_json), idempotent: true });
+  if (session.challenge_date !== getTodayUTCDate()) return c.json({ error: 'This daily challenge has expired.' }, 410);
   if (session.status !== 'active') return c.json({ error: 'Game session is not active.' }, 409);
   const adapter = registry.getById(session.game_id);
   if (!adapter) return c.json({ error: 'Game is unavailable.' }, 404);

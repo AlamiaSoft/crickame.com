@@ -67,7 +67,7 @@ Persists an incomplete state after adapter `validateProgress`. Requires the expe
 
 ### `POST /api/games/sessions/:sessionId/complete`
 
-Accepts only the game's proposed terminal state. The Worker resolves the session owner and canonical challenge config, validates the state using the adapter, derives elapsed time, computes score and conditionally marks the session completed.
+Accepts only the game's proposed terminal state. The Worker resolves the session owner and canonical challenge config, rejects sessions after the UTC challenge date expires, validates the state using the adapter, derives elapsed time, computes score and conditionally marks the session completed.
 
 A completed session returns its stored result on retries. A different player cannot complete or inspect another player's session.
 
