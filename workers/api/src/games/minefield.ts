@@ -33,7 +33,7 @@ export function createDailyMinefield(date: string): MinefieldConfig {
 }
 export function minefieldLayout(config: MinefieldConfig): number[] {
   const total = config.rows * config.columns;
-  const values = Array.from({length: total}, (_, i) => i);
+  const values = Array.from({length: total-1}, (_, i) => i+1);
   const rng = random(config.seed);
   for (let i = values.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [values[i], values[j]] = [values[j]!, values[i]!]; }
   return values.slice(0, config.mineCount).sort((a,b) => a-b);
@@ -59,7 +59,7 @@ export function validateMinefieldState(config: MinefieldConfig, state: Minefield
 }
 export const MinefieldAdapter: GameAdapter<MinefieldConfig, MinefieldState, MinefieldCommand> = {
   manifest: MINEFIELD_MANIFEST,
-  createInitialState: () => ({revealed:[], flagged:[], clues:{}, status:'playing'}),
+  createInitialState: (config) => ({revealed:[0], flagged:[], clues:{'0':adjacentMineCount(config,minefieldLayout(config),0)}, status:'playing'}),
   applyCommand: (state, command, config) => {
     if (state.status !== 'playing') return {accepted:false,state,complete:false,reason:'This board is already finished.'};
     if (command.type === 'reset') return {accepted:true,state:{revealed:[],flagged:[],clues:{},status:'playing'},complete:false};
@@ -83,6 +83,8 @@ export const MinefieldAdapter: GameAdapter<MinefieldConfig, MinefieldState, Mine
     const base = validateMinefieldState(config,state,false);
     if (!base.valid) return base;
     const mines = minefieldLayout(config);
+    const safeRevealed = state.revealed.filter(cell => !mines.includes(cell));
+    if (Object.keys(state.clues).length !== safeRevealed.length || safeRevealed.some(cell => state.clues[String(cell)] !== adjacentMineCount(config,mines,cell))) return {valid:false,errors:['Minefield clue data is invalid.']};
     if (state.status === 'playing' && state.revealed.some(cell=>mines.includes(cell))) return {valid:false,errors:['A revealed cell cannot contain a mine while the game is active.']};
     if (state.status === 'lost' && !state.revealed.some(cell=>mines.includes(cell))) return {valid:false,errors:['A lost game must reveal a mine.']};
     return base;
