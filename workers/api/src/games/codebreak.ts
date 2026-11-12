@@ -33,7 +33,7 @@ export function validateCodeBreakState(config:CodeBreakConfig,state:CodeBreakSta
   for(const guess of state.guesses) if(typeof guess.value!=='string'||guess.value.length!==config.length||[...guess.value].some(s=>!config.symbols.includes(s))||!Number.isInteger(guess.exact)||!Number.isInteger(guess.misplaced)) errors.push('A guess is malformed.');
   if(state.guesses.some(g=>g.exact+g.misplaced>config.length)) errors.push('Clue counts are impossible.');
   if(!['playing','won','lost'].includes(state.status)) errors.push('Invalid game status.');
-  if(complete&&state.status!=='won') errors.push('The code has not been cracked.');
+  if(complete&&state.status==='playing') errors.push('The challenge is not finished.');
   return {valid:errors.length===0,errors};
 }
 export const CodeBreakAdapter:GameAdapter<CodeBreakConfig,CodeBreakState,CodeBreakCommand>={
@@ -49,7 +49,7 @@ export const CodeBreakAdapter:GameAdapter<CodeBreakConfig,CodeBreakState,CodeBre
     const clue=scoreCodeBreakGuess(config.secret,value),won=clue.exact===config.length;
     const guesses=[...state.guesses,{value, ...clue}];
     const lost=!won&&guesses.length>=config.maxAttempts;
-    return {accepted:true,state:{guesses,status:won?'won':lost?'lost':'playing'},complete:won};
+    return {accepted:true,state:{guesses,status:won?'won':lost?'lost':'playing'},complete:won||lost};
   },
   validateProgress:(state,config)=>{
     const base=validateCodeBreakState(config,state,false); if(!base.valid)return base;
@@ -63,6 +63,6 @@ export const CodeBreakAdapter:GameAdapter<CodeBreakConfig,CodeBreakState,CodeBre
   },
   calculateScore:(state,_config,context:GameContext)=>{
     const seconds=Math.max(0,Math.min(86400,(Date.parse(context.now)-Date.parse(context.startedAt||context.now))/1000));
-    return Math.max(100,1000-state.guesses.length*60-Math.floor(seconds)*2);
+    return state.status==='lost' ? 0 : Math.max(100,1000-state.guesses.length*60-Math.floor(seconds)*2);
   }
 };
