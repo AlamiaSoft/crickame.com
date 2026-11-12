@@ -39,6 +39,7 @@
           <button id="close-rules-btn" class="w-8 h-8 rounded-full bg-[#1a2027] hover:bg-[#242a32] text-[#8e9379] hover:text-white flex items-center justify-center transition-colors">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
+          </div>
         </div>
 
         <div class="flex flex-col gap-3.5 my-4 font-body-md text-[13px] text-[#c4c9ac] leading-relaxed">
@@ -466,7 +467,8 @@
             <span class="font-label-sm-mono text-[9px] text-[#8e9379]">Optional</span>
           </div>
           <p class="font-body-md text-[11px] text-[#c4c9ac] leading-tight">Preserve your streaks &amp; duels across devices.</p>
-          <button id="drawer-google-signin-btn" type="button" class="flex items-center justify-center gap-2 w-full py-1.5 px-3 rounded-lg bg-white hover:bg-slate-100 text-[#1f1f1f] font-headline-md text-[13px] font-bold transition-all shadow-sm active:scale-98">
+          <div id="drawer-gsi-button" class="w-full flex justify-center min-h-[40px]">
+            <button id="drawer-google-signin-btn" type="button" class="flex items-center justify-center gap-2 w-full py-1.5 px-3 rounded-lg bg-white hover:bg-slate-100 text-[#1f1f1f] font-headline-md text-[13px] font-bold transition-all shadow-sm active:scale-98">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
               <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -479,6 +481,7 @@
       `;
       const signinBtn = document.getElementById('drawer-google-signin-btn');
       if (signinBtn) signinBtn.onclick = window.triggerGoogleSignIn;
+      renderGoogleButton();
     }
   }
 
@@ -495,18 +498,40 @@
     document.head.appendChild(script);
   }
 
+  function renderGoogleButton() {
+    const container = document.getElementById('drawer-gsi-button');
+    if (container && window.google?.accounts?.id?.renderButton) {
+      try {
+        container.innerHTML = '';
+        window.google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          type: 'standard',
+          shape: 'rectangular',
+          text: 'signin_with',
+          logo_alignment: 'left',
+          width: 280
+        });
+      } catch (err) {
+        console.warn('[CrickIQ GSI] renderButton warning:', err);
+      }
+    }
+  }
+
   function initGoogleAuth() {
     if (!window.google?.accounts?.id) return;
-    const clientId = window.CRICKIQ_GOOGLE_CLIENT_ID || '1043825700511-mock-crickiq.apps.googleusercontent.com';
+    const clientId = window.CRICKIQ_GOOGLE_CLIENT_ID || '55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com';
     try {
       window.google.accounts.id.initialize({
         client_id: clientId,
         callback: window.handleGoogleCredentialResponse,
         auto_select: false,
-        cancel_on_tap_outside: true
+        cancel_on_tap_outside: true,
+        use_fedcm_for_prompt: true
       });
-    } catch {
-      // Ignored
+      renderGoogleButton();
+    } catch (err) {
+      console.warn('[CrickIQ GSI] Init warning:', err);
     }
   }
 
