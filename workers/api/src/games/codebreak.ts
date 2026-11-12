@@ -18,7 +18,7 @@ export function createDailyCodeBreak(date:string):CodeBreakConfig {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date) throw new Error('Invalid UTC challenge date.');
   const symbols=['A','B','C','D','E','F'],length=4,seed=hash('codebreak:'+date),rng=random(seed);
   const secret=Array.from({length},()=>symbols[Math.floor(rng()*symbols.length)]!).join('');
-  return {id:'codebreak-'+date,schemaVersion:1,date,length,symbols,maxAttempts:8,allowRepeats:true,secret,difficulty:'medium'};
+  const config={id:'codebreak-'+date,schemaVersion:1,date,length,symbols,maxAttempts:8,allowRepeats:true,difficulty:'medium' as const} as CodeBreakConfig;\n  Object.defineProperty(config,'secret',{value:secret,enumerable:false,writable:false});\n  return config;
 }
 export function scoreCodeBreakGuess(secret:string,guess:string) {
   let exact=0; const remainingSecret:string[]=[],remainingGuess:string[]=[];
