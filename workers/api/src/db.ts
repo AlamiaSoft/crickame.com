@@ -31,7 +31,13 @@ export interface PlayerRecord {
   nickname: string;
   preferredLanguage: string;
   eloRating: number;
+  isAnonymous: boolean;
+  googleSub?: string | null;
+  email?: string | null;
+  avatarUrl?: string | null;
+  linkedAt?: string | null;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface PipelineLogRecord {
@@ -259,16 +265,47 @@ export async function getActiveSponsorForPuzzle(puzzleId: string, scheduledDate:
 }
 
 /**
- * Ensures player exists in store.
+ * Ensures player exists in store (loading existing identity from D1 if present).
  */
 export async function ensurePlayer(playerId: string, db?: D1Database): Promise<PlayerRecord> {
   let player = memoryStore.players.get(playerId);
+
+  if (db) {
+    try {
+      const row = await db.prepare('SELECT * FROM players WHERE id = ? LIMIT 1').bind(playerId).first<any>();
+      if (row) {
+        player = {
+          id: row.id,
+          nickname: row.nickname,
+          preferredLanguage: row.preferred_language || 'en',
+          eloRating: row.elo_rating || 1200,
+          isAnonymous: row.is_anonymous === 1,
+          googleSub: row.google_sub || null,
+          email: row.email || null,
+          avatarUrl: row.avatar_url || null,
+          linkedAt: row.linked_at || null,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at
+        };
+        memoryStore.players.set(playerId, player);
+        return player;
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
   if (!player) {
     player = {
       id: playerId,
       nickname: `Player_${playerId.slice(0, 5)}`,
       preferredLanguage: 'en',
       eloRating: 1200,
+      isAnonymous: true,
+      googleSub: null,
+      email: null,
+      avatarUrl: null,
+      linkedAt: null,
       createdAt: new Date().toISOString()
     };
     memoryStore.players.set(playerId, player);
@@ -283,6 +320,106 @@ export async function ensurePlayer(playerId: string, db?: D1Database): Promise<P
         .run();
     } catch {
       // Ignore
+    }
+  }
+
+  return player;
+}
+
+/**
+ * Looks up player by Google subject identifier.
+ */
+export async function getPlayerByGoogleSub(googleSub: string, db?: D1Database): Promise<PlayerRecord | null> {
+  if (db) {
+    try {
+      const row = await db
+        .prepare('SELECT * FROM players WHERE google_sub = ? LIMIT 1')
+        .bind(googleSub)
+        .first<any>();
+      if (row) {
+        return {
+          id: row.id,
+          nickname: row.nickname,
+          preferredLanguage: row.preferred_language || 'en',
+          eloRating: row.elo_rating || 1200,
+          isAnonymous: row.is_anonymous === 1,
+          googleSub: row.google_sub,
+          email: row.email,
+          avatarUrl: row.avatar_url,
+          linkedAt: row.linked_at,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at
+        };
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  for (const p of memoryStore.players.values()) {
+    if (p.googleSub === googleSub) return p;
+  }
+  return null;
+}
+
+/**
+ * Links a Google account identity to an existing player profile.
+ * Preserves the internal player ID as the foreign key invariant for all gameplay history.
+ */
+export async function linkGoogleAccount(
+  playerId: string,
+  profile: {
+    googleSub: string;
+    email?: string;
+    avatarUrl?: string;
+    nickname?: string;
+  },
+  db?: D1Database
+): Promise<PlayerRecord> {
+  const existingWithGoogle = await getPlayerByGoogleSub(profile.googleSub, db);
+
+  // If another player already linked this Google identity on another device,
+  // return that primary player so the client can switch identity for cross-device continuity.
+  if (existingWithGoogle && existingWithGoogle.id !== playerId) {
+    return existingWithGoogle;
+  }
+
+  const player = await ensurePlayer(playerId, db);
+  const now = new Date().toISOString();
+
+  player.googleSub = profile.googleSub;
+  if (profile.email) player.email = profile.email;
+  if (profile.avatarUrl) player.avatarUrl = profile.avatarUrl;
+  if (profile.nickname && (!player.nickname || player.nickname.startsWith('Player_'))) {
+    player.nickname = profile.nickname.slice(0, 30);
+  }
+  player.isAnonymous = false;
+  player.linkedAt = now;
+  player.updatedAt = now;
+
+  memoryStore.players.set(playerId, player);
+
+  if (db) {
+    try {
+      await db
+        .prepare(`
+          UPDATE players
+          SET google_sub = ?, email = ?, avatar_url = ?, is_anonymous = 0,
+              nickname = ?, linked_at = ?, updated_at = ?
+          WHERE id = ?
+        `)
+        .bind(
+          player.googleSub,
+          player.email,
+          player.avatarUrl,
+          player.nickname,
+          player.linkedAt,
+          now,
+          playerId
+        )
+        .run();
+    } catch (err: any) {
+      throw new Error(`Failed to link Google account in database: ${err.message}`);
     }
   }
 
@@ -594,32 +731,7 @@ export async function submitGuessAttempt(
  * Retrieves player stats.
  */
 export async function getPlayerStats(playerId: string, db?: D1Database) {
-  let player = memoryStore.players.get(playerId);
-  if (!player && db) {
-    try {
-      const row = await db.prepare('SELECT * FROM players WHERE id = ?').bind(playerId).first<any>();
-      if (row) {
-        player = {
-          id: row.id,
-          nickname: row.nickname,
-          preferredLanguage: row.preferred_language || 'en',
-          eloRating: row.elo_rating || 1200,
-          createdAt: row.created_at
-        };
-        memoryStore.players.set(playerId, player);
-      }
-    } catch {
-      // Fallback
-    }
-  }
-
-  const finalPlayer = player ?? {
-    id: playerId,
-    nickname: `Player_${playerId.slice(0, 5)}`,
-    preferredLanguage: 'en',
-    eloRating: 1200,
-    createdAt: new Date().toISOString()
-  };
+  const finalPlayer = await ensurePlayer(playerId, db);
 
   const streak = memoryStore.streaks.get(playerId) ?? {
     current: 0,
@@ -644,6 +756,11 @@ export async function getPlayerStats(playerId: string, db?: D1Database) {
     nickname: finalPlayer.nickname,
     preferredLanguage: finalPlayer.preferredLanguage,
     eloRating: finalPlayer.eloRating,
+    isAnonymous: finalPlayer.isAnonymous,
+    googleSub: finalPlayer.googleSub || null,
+    email: finalPlayer.email || null,
+    avatarUrl: finalPlayer.avatarUrl || null,
+    linkedAt: finalPlayer.linkedAt || null,
     currentStreak: streak.current,
     maxStreak: streak.max,
     totalPlayed: streak.played,

@@ -55,7 +55,7 @@
 - [x] **ADM-5 (P0)**: Admin E2E Verification & Operation Hardening Gate (25/25 automated tests passing; verified live in browser).
 
 ### Epic AUTH: Anonymous-First Identity & Google Sign-In Account Linking
-- [ ] **AUTH-1 (P0)**: D1 Schema Migration `0003_player_identities.sql` (mapped to internal `player_id`).
+- [x] **AUTH-1 (P0)**: D1 Schema Migration `0004_player_identities.sql` (mapped to internal `player_id`, conditional unique index, `ensurePlayer` / `linkGoogleAccount` / `getPlayerByGoogleSub`).
 - [ ] **AUTH-2 (P0)**: Google OAuth Token Verification & Account Linking API (`POST /api/auth/google`).
 - [ ] **AUTH-3 (P1)**: Web Frontend Google Identity Services Integration (Non-intrusive One Tap & Drawer).
 - [ ] **AUTH-4 (P0)**: Cross-Device Continuity & Streak Preservation E2E Verification Gate.

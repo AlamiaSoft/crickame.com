@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import app from '../src/index';
+import { ensurePlayer, getPlayerByGoogleSub, linkGoogleAccount } from '../src/db';
 
 describe('CrickIQ Cloudflare Workers API', () => {
   it('responds with 200 on /health', async () => {
@@ -480,6 +481,75 @@ describe('CrickIQ Cloudflare Workers API', () => {
         const body: any = await res.json();
         expect(body.scheduled_date).toBe('2027-01-01');
       });
+    });
+  });
+
+  describe('Anonymous-First Identity & Google Identity Schema (AUTH-1)', () => {
+    it('creates anonymous player by default with isAnonymous: true and null googleSub', async () => {
+      const anonId = `anon_${Date.now()}`;
+      const player = await ensurePlayer(anonId);
+      expect(player.id).toBe(anonId);
+      expect(player.isAnonymous).toBe(true);
+      expect(player.googleSub).toBeNull();
+      expect(player.email).toBeNull();
+      expect(player.linkedAt).toBeNull();
+
+      // Verify stats API exposes identity fields
+      const res = await app.request(`/api/players/${anonId}/stats`);
+      expect(res.status).toBe(200);
+      const stats: any = await res.json();
+      expect(stats.playerId).toBe(anonId);
+      expect(stats.isAnonymous).toBe(true);
+      expect(stats.googleSub).toBeNull();
+    });
+
+    it('links Google identity while preserving internal playerId primary key', async () => {
+      const playerId = `player_to_link_${Date.now()}`;
+      const googleSub = `google_sub_${Date.now()}`;
+      const email = 'cricketer@gmail.com';
+      const avatarUrl = 'https://lh3.googleusercontent.com/a/avatar123';
+
+      const linked = await linkGoogleAccount(playerId, {
+        googleSub,
+        email,
+        avatarUrl,
+        nickname: 'ShahidAfridiFan'
+      });
+
+      expect(linked.id).toBe(playerId); // Invariant: internal playerId preserved!
+      expect(linked.googleSub).toBe(googleSub);
+      expect(linked.email).toBe(email);
+      expect(linked.avatarUrl).toBe(avatarUrl);
+      expect(linked.isAnonymous).toBe(false);
+      expect(linked.linkedAt).toBeDefined();
+
+      // Lookup by Google Sub
+      const lookup = await getPlayerByGoogleSub(googleSub);
+      expect(lookup).toBeDefined();
+      expect(lookup?.id).toBe(playerId);
+      expect(lookup?.isAnonymous).toBe(false);
+    });
+
+    it('handles cross-device recovery: returns existing linked player when googleSub matches', async () => {
+      const primaryPlayerId = `primary_device_${Date.now()}`;
+      const secondDeviceId = `second_device_${Date.now()}`;
+      const sharedGoogleSub = `google_user_shared_${Date.now()}`;
+
+      // 1. Link on primary device
+      await linkGoogleAccount(primaryPlayerId, {
+        googleSub: sharedGoogleSub,
+        email: 'shared@gmail.com'
+      });
+
+      // 2. Second device attempts to link the same Google account
+      const recovered = await linkGoogleAccount(secondDeviceId, {
+        googleSub: sharedGoogleSub,
+        email: 'shared@gmail.com'
+      });
+
+      // Must return primary device's playerId so client seamlessly recovers history
+      expect(recovered.id).toBe(primaryPlayerId);
+      expect(recovered.googleSub).toBe(sharedGoogleSub);
     });
   });
 });

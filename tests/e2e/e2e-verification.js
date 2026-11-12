@@ -269,6 +269,14 @@ async function runE2ETests() {
     const rescheduledData = await rescheduleRes.json();
     assert(rescheduleRes.status === 200 && rescheduledData.scheduled_date === rescheduledDate, 'POST /api/admin/puzzles/:id/reschedule shifts date');
 
+    // 11. Anonymous-First Identity Schema & Google Sub Mapping (AUTH-1)
+    const statsRes = await fetch(`${API_BASE}/api/players/${testPlayerId}/stats`);
+    const stats = await statsRes.json();
+    assert(statsRes.status === 200 && stats.playerId === testPlayerId, 'Player stats returns 200 with correct playerId');
+    assert(stats.isAnonymous === true, 'Anonymous player has isAnonymous: true by default');
+    assert(stats.googleSub === null, 'Anonymous player has googleSub: null before linking');
+    assert(stats.linkedAt === null, 'Anonymous player has linkedAt: null before linking');
+
   } catch (err) {
     console.error('Fatal E2E error:', err);
     failed++;

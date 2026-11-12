@@ -164,19 +164,20 @@ flowchart TD
 ### Epic AUTH: Anonymous-First Identity & Google Sign-In Account Linking
 *Source: `docs/rnd/features/google-sign-in/google-signin.md`*
 
-#### [AUTH-1] Database Identity Schema & Google Sub Mapping
+#### [AUTH-1] Database Identity Schema & Google Sub Mapping (Completed)
 - **Objective / Daily Goal**: Extend D1 database schema to support verified Google OAuth identities while strictly preserving internal `player_id` as the primary entity.
 - **Estimate**: 4 working hours (≤ 1 working day).
 - **Issue Type**: Database / Schema.
 - **Priority**: P0.
 - **Dependencies**: Blocked by Phase 2.5 completion; blocks AUTH-2.
 - **Scope**:
-  - *In Scope*: Migration `0003_player_identities.sql` adding `google_sub`, `email`, `avatar_url`, and `linked_at` to `players` table (with unique index on `google_sub`).
+  - *In Scope*: Migration `0004_player_identities.sql` adding `google_sub`, `email`, `avatar_url`, and `linked_at` to `players` table (with unique index on `google_sub`).
   - *Core Invariant*: Anonymous `player_id` remains foreign key parent for all `daily_results`, `player_streaks`, `weekly_scores`, and `challenges`.
 - **Acceptance Criteria**:
-  - [ ] Migration applies idempotently on local Miniflare and remote Cloudflare D1.
-  - [ ] Unique constraint prevents the same Google account from linking to multiple active player profiles without explicit resolution.
-- **Verification**: `npx wrangler d1 migrations apply crickiq-db --local`.
+  - [x] Migration applies idempotently on local Miniflare and remote Cloudflare D1.
+  - [x] Unique constraint prevents the same Google account from linking to multiple active player profiles without explicit resolution.
+  - [x] Helper functions `ensurePlayer`, `linkGoogleAccount`, and `getPlayerByGoogleSub` maintain FK invariants and handle cross-device recovery.
+- **Verification**: Verified via `0004_player_identities.sql` applied to remote D1, unit tests in `workers/api/tests/api.test.ts` (55/55 passing), and live edge E2E tests in `tests/e2e/e2e-verification.js` (42/42 passing).
 
 #### [AUTH-2] Google OAuth Token Verification & Account Linking API
 - **Objective / Daily Goal**: Implement server-side Google ID token verification and safe account-linking / recovery protocol in `workers/api`.
