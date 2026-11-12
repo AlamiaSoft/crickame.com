@@ -33,6 +33,7 @@ import {
 } from './db';
 import { verifyGoogleToken } from './auth';
 import { searchCricketers } from '@crickiq/content';
+import { gamesRouter } from './games';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -43,6 +44,9 @@ app.use('*', cors({
   allowHeaders: ['Content-Type', 'X-Player-ID', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
   allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
 }));
+
+// Multi-game platform routes (GridLock and future registered games)
+app.route('/api/games', gamesRouter);
 
 // Health check
 app.get('/health', (c) => {
@@ -566,6 +570,70 @@ app.get('/api/admin/logs', async (c) => {
     total: logs.length,
     retrievedAt: new Date().toISOString()
   });
+});
+
+
+// ==========================================
+// MULTI-GAME PLATFORM ADMINISTRATION
+// ==========================================
+
+app.get('/api/admin/games', async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: 'Database unavailable' }, 503);
+  const rows = await db.prepare(
+    'SELECT id, slug, name, description, version, contract_version AS contractVersion, mode, status, display_order AS displayOrder, created_at AS createdAt, updated_at AS updatedAt FROM games ORDER BY display_order, name'
+  ).all();
+  return c.json({ games: rows.results || [] });
+});
+
+app.patch('/api/admin/games/:id/status', async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: 'Database unavailable' }, 503);
+  const id = c.req.param('id');
+  const body = await c.req.json().catch(() => ({}));
+  const status = body.status;
+  if (!['draft', 'active', 'disabled'].includes(status)) {
+    return c.json({ error: 'Status must be draft, active or disabled.' }, 400);
+  }
+  const now = new Date().toISOString();
+  const result = await db.prepare('UPDATE games SET status = ?, updated_at = ? WHERE id = ?')
+    .bind(status, now, id).run();
+  if (!(result.meta?.changes || 0)) return c.json({ error: 'Game not found.' }, 404);
+  return c.json({ success: true, id, status, updatedAt: now });
+});
+
+app.get('/api/admin/games/analytics', async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: 'Database unavailable' }, 503);
+  const summary = await db.prepare(`
+    SELECT g.id AS gameId, g.name, g.status,
+           COUNT(s.id) AS sessionsStarted,
+           COALESCE(SUM(CASE WHEN s.status = 'completed' THEN 1 ELSE 0 END), 0) AS sessionsCompleted,
+           COALESCE(SUM(CASE WHEN s.status = 'abandoned' THEN 1 ELSE 0 END), 0) AS sessionsAbandoned,
+           COUNT(DISTINCT s.player_id) AS uniquePlayers,
+           ROUND(AVG(CASE WHEN s.status = 'completed' THEN s.duration_seconds END), 1) AS averageDurationSeconds,
+           MAX(s.created_at) AS lastSessionAt,
+           (SELECT COALESCE(MAX(current_streak), 0) FROM game_player_stats gps WHERE gps.game_id = g.id) AS bestCurrentStreak,
+           (SELECT COALESCE(MAX(max_streak), 0) FROM game_player_stats gps WHERE gps.game_id = g.id) AS recordStreak,
+           (SELECT COUNT(*) FROM analytics_events ae WHERE ae.event_name = 'game_viewed' AND CASE WHEN json_valid(ae.payload) THEN json_extract(ae.payload, '$.game_id') ELSE NULL END = g.id) AS gameViews,
+           (SELECT COUNT(*) FROM analytics_events ae WHERE ae.event_name = 'game_shared' AND CASE WHEN json_valid(ae.payload) THEN json_extract(ae.payload, '$.game_id') ELSE NULL END = g.id) AS gameShares
+      FROM games g
+      LEFT JOIN game_sessions s ON s.game_id = g.id
+     GROUP BY g.id, g.name, g.status
+     ORDER BY g.display_order, g.name
+  `).all();
+  const daily = await db.prepare(`
+    SELECT game_id AS gameId, challenge_date AS date,
+           COUNT(*) AS sessionsStarted,
+           SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS sessionsCompleted,
+           COUNT(DISTINCT player_id) AS uniquePlayers,
+           (SELECT COUNT(*) FROM analytics_events ae WHERE ae.event_name = 'game_viewed' AND CASE WHEN json_valid(ae.payload) THEN json_extract(ae.payload, '$.game_id') ELSE NULL END = game_sessions.game_id AND substr(ae.created_at, 1, 10) = game_sessions.challenge_date) AS gameViews
+      FROM game_sessions
+     WHERE challenge_date >= date('now', '-29 days')
+     GROUP BY game_id, challenge_date
+     ORDER BY challenge_date DESC
+  `).all();
+  return c.json({ games: summary.results || [], daily: daily.results || [], generatedAt: new Date().toISOString() });
 });
 
 export default app;

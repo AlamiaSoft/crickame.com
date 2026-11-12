@@ -134,7 +134,9 @@ export default defineConfig({
         ranks: resolve(__dirname, 'ranks.html'),
         duels: resolve(__dirname, 'duels.html'),
         stats: resolve(__dirname, 'stats.html'),
-        trivia: resolve(__dirname, 'trivia.html')
+        trivia: resolve(__dirname, 'trivia.html'),
+        games: resolve(__dirname, 'games.html'),
+        gridlock: resolve(__dirname, 'gridlock.html')
       }
     }
   }

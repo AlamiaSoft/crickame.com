@@ -146,6 +146,14 @@
             </div>
           </a>
 
+          <a href="/games.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#161c23] hover:text-white transition-colors" data-match="/games.html">
+            <span class="material-symbols-outlined text-[#c3f400] text-[20px]">extension</span>
+            <div class="flex flex-col">
+              <span class="font-body-md text-[13px] font-medium">Daily Games</span>
+              <span class="font-label-sm-mono text-[9px] text-[#8e9379]">Logic puzzles beyond cricket</span>
+            </div>
+          </a>
+
           <a href="/" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#161c23] hover:text-white transition-colors" data-match="/">
             <span class="material-symbols-outlined text-[#99d3b2] text-[20px]">home</span>
             <div class="flex flex-col">

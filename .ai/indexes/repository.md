@@ -11,7 +11,10 @@ This document maps high-level game and business concepts to their planned source
 | **PWA Frontend Application** | `apps/web/` | `apps/web/src/components/` | [.ai/permanent/architecture/01-system-architecture.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/01-system-architecture.md#2-system-topology) |
 | **Puzzle Editorial Admin** | `apps/admin/` | `apps/admin/src/` | [.ai/permanent/architecture/01-system-architecture.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/01-system-architecture.md#4-component-boundaries--monorepo-structure) |
 | **Serverless API & Routing** | `workers/api/` | `workers/api/src/routes/` | [ADR-001](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-001-zero-paid-api-cloudflare-free-tier.md) |
-| **Game Rules & Scoring Engine** | `packages/game-engine/` | `tests/unit/game-engine/` | [.ai/permanent/standards/01-coding-standards.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/01-coding-standards.md#3-security--anti-cheat-invariants) |
+| **Cricket Rules & Scoring Helpers** | `packages/game-engine/` | `packages/game-engine/tests/` | [.ai/permanent/standards/01-coding-standards.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/01-coding-standards.md#3-security--anti-cheat-invariants) |
+| **Generic Game Contracts / Registry / Runtime** | `packages/game-engine/src/contracts.ts`, `registry.ts`, `runtime.ts` | `packages/game-engine/tests/runtime.test.ts` | [Multi-game expansion architecture](../../docs/rnd/expansion/02-game-engine-architecture.md) |
+| **GridLock Adapter & Daily Game API** | `workers/api/src/games/`, `workers/api/src/games.ts` | `workers/api/tests/games.test.ts` | [GridLock specification](../../docs/rnd/expansion/04-gridlock-specification.md) |
+| **Games Lobby & GridLock PWA** | `apps/web/games.html`, `apps/web/gridlock.html`, `apps/web/src/games/` | `tests/e2e/` | [Adding a game](../../docs/rnd/expansion/03-adding-a-game.md) |
 | **Multi-Format Puzzle Schemas** | `packages/puzzle-schema/` | `tests/unit/puzzle-schema/` | [ADR-002](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-002-server-side-validation-puzzle-payloads.md) |
 | **Contract DTOs & Types** | `packages/shared/` | `packages/shared/src/types/` | [.ai/permanent/architecture/01-system-architecture.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/01-system-architecture.md#4-component-boundaries--monorepo-structure) |
 | **Curated 30+ Seed Puzzles** | `packages/content/` | `packages/content/puzzles/` | [Instructions.txt](file:///e:/Alamia/crickame.com/Instructions.txt) |
@@ -33,6 +36,9 @@ This document maps high-level game and business concepts to their planned source
 | `challenges` | Cloudflare D1 | Primary Key: `challenge_code`. Associates creator score with friend replay. |
 | `referrals` | Cloudflare D1 | Attribution tracking for viral loops and growth attribution. |
 | `subscriptions` | Cloudflare D1 | Future-ready entitlement flag (`is_premium`, `ad_free_until`). |
+| `games` | Cloudflare D1 | Operational registry metadata; executable adapters remain allow-listed in code. |
+| `game_sessions` | Cloudflare D1 | Unique `(game_id, player_id, challenge_date)` ranked session; canonical result and server timestamps. |
+| `game_events` | Cloudflare D1 | Append-only game lifecycle events for owner analytics and operations. |
 
 ---
 

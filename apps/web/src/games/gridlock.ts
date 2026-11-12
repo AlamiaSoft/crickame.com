@@ -1,0 +1,326 @@
+export {};
+type Challenge = {
+  id: string; date: string; size: number; startCell: number; endCell: number;
+  checkpoints: number[]; blockedCells: number[]; difficulty: string;
+};
+type Result = { score: number; durationSeconds: number; completedAt: string; cellsVisited: number };
+
+const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://127.0.0.1:8787'
+  : 'https://crickiq-api.amr-shah.workers.dev';
+const PLAYER_KEY = 'crickiq_player_id';
+let playerId = localStorage.getItem(PLAYER_KEY);
+if (!playerId) {
+  playerId = `player_${crypto.randomUUID().replace(/-/g, '')}`;
+  localStorage.setItem(PLAYER_KEY, playerId);
+}
+
+const board = document.getElementById('gridlock-board')!;
+const statusEl = document.getElementById('gridlock-status')!;
+const progressEl = document.getElementById('gridlock-progress')!;
+const undoButton = document.getElementById('gridlock-undo') as HTMLButtonElement;
+const resetButton = document.getElementById('gridlock-reset') as HTMLButtonElement;
+const resultPanel = document.getElementById('gridlock-result')!;
+let challenge: Challenge;
+let sessionId = '';
+let stateRevision = 0;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let path: number[] = [];
+let completed = false;
+let pointerDrawing = false;
+let lastResult: Result | null = null;
+
+function setStatus(message: string, kind: 'normal' | 'error' | 'success' = 'normal') {
+  statusEl.textContent = message;
+  statusEl.className = `gridlock-status ${kind === 'error' ? 'is-error' : kind === 'success' ? 'is-success' : ''}`;
+}
+function storageKey() { return `crickiq_gridlock_${challenge.date}`; }
+function isAdjacent(a: number, b: number) {
+  const size = challenge.size;
+  return Math.abs(Math.floor(a / size) - Math.floor(b / size)) + Math.abs((a % size) - (b % size)) === 1;
+}
+function validLocalProgress(candidate: number[]) {
+  if (!Array.isArray(candidate) || candidate.length < 1 || candidate.length > challenge.size * challenge.size) return false;
+  if (candidate[0] !== challenge.startCell || new Set(candidate).size !== candidate.length) return false;
+  let checkpointCursor = 0;
+  for (let index = 0; index < candidate.length; index += 1) {
+    const cell = candidate[index]!;
+    if (!Number.isInteger(cell) || cell < 0 || cell >= challenge.size * challenge.size || challenge.blockedCells.includes(cell)) return false;
+    if (index > 0 && !isAdjacent(candidate[index - 1]!, cell)) return false;
+    const checkpoint = challenge.checkpoints.indexOf(cell);
+    if (checkpoint >= 0) {
+      if (checkpoint !== checkpointCursor) return false;
+      checkpointCursor += 1;
+    }
+    if (cell === challenge.endCell && candidate.length !== challenge.size * challenge.size) return false;
+  }
+  return true;
+}
+function checkpointNumber(cell: number) {
+  const index = challenge.checkpoints.indexOf(cell);
+  return index < 0 ? null : index + 1;
+}
+function nextCheckpointIndex() {
+  const visited = new Set(path);
+  return challenge.checkpoints.findIndex((cell) => !visited.has(cell));
+}
+function renderBoard() {
+  const preserveFocus = board.contains(document.activeElement);
+  board.replaceChildren();
+  const visited = new Map(path.map((cell, index) => [cell, index]));
+  for (let cell = 0; cell < challenge.size * challenge.size; cell += 1) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'gridlock-cell';
+    button.dataset.cell = String(cell);
+    button.setAttribute('aria-label', checkpointNumber(cell) ? `Checkpoint ${checkpointNumber(cell)}` : `Cell ${cell + 1}`);
+    const step = visited.get(cell);
+    const checkpoint = checkpointNumber(cell);
+    button.textContent = checkpoint ? String(checkpoint) : step !== undefined ? String(step + 1) : '';
+    if (checkpoint !== null) button.classList.add('is-checkpoint');
+    if (step !== undefined) button.classList.add('is-visited');
+    if (step === path.length - 1) button.classList.add('is-current');
+    if (cell === challenge.startCell) button.classList.add('is-start');
+    if (challenge.blockedCells.includes(cell)) {
+      button.disabled = true;
+      button.classList.add('is-blocked');
+    }
+    button.addEventListener('click', () => addCell(cell));
+    board.appendChild(button);
+  }
+  progressEl.textContent = `${path.length} / ${challenge.size * challenge.size} CELLS`;
+  undoButton.disabled = completed || path.length <= 1;
+  resetButton.disabled = completed || path.length <= 1;
+  if (preserveFocus) (board.querySelector('[data-cell="' + path[path.length - 1] + '"]') as HTMLButtonElement | null)?.focus({ preventScroll: true });
+}
+  board.addEventListener('keydown', (event) => {
+    const keyToDelta: Record<string, number> = {
+      ArrowUp: -challenge.size, ArrowDown: challenge.size, ArrowLeft: -1, ArrowRight: 1
+    };
+    const delta = keyToDelta[event.key];
+    if (delta === undefined || completed) return;
+    const activeCell = Number((document.activeElement as HTMLElement).dataset.cell);
+    if (!Number.isInteger(activeCell)) return;
+    const nextCell = activeCell + delta;
+    if (nextCell < 0 || nextCell >= challenge.size * challenge.size) return;
+    if ((event.key === 'ArrowLeft' && activeCell % challenge.size === 0) ||
+        (event.key === 'ArrowRight' && activeCell % challenge.size === challenge.size - 1)) return;
+    event.preventDefault();
+    const nextButton = board.querySelector(`[data-cell="${nextCell}"]`) as HTMLButtonElement | null;
+    nextButton?.focus();
+    addCell(nextCell);
+  });
+function addCell(cell: number) {
+  if (completed || !Number.isInteger(cell)) return;
+  const existingIndex = path.indexOf(cell);
+  if (existingIndex >= 0) {
+    if (existingIndex < path.length - 1) {
+      path = path.slice(0, existingIndex + 1);
+      saveProgress();
+      renderBoard();
+      setStatus('Path shortened. Continue from here.');
+    }
+    return;
+  }
+  const last = path[path.length - 1];
+  if (last === undefined || !isAdjacent(last, cell)) {
+    setStatus('Choose a cell directly above, below, left or right.', 'error');
+    return;
+  }
+  if (challenge.blockedCells.includes(cell)) {
+    setStatus('That cell is blocked.', 'error');
+    return;
+  }
+  if (cell === challenge.endCell && path.length + 1 !== challenge.size * challenge.size) {
+    setStatus('Save the final checkpoint for your last move.', 'error');
+    return;
+  }
+  const checkpoint = checkpointNumber(cell);
+  if (checkpoint !== null && checkpoint !== nextCheckpointIndex() + 1) {
+    setStatus('Visit the numbered checkpoints in order.', 'error');
+    return;
+  }
+  path.push(cell);
+  saveProgress();
+  renderBoard();
+  if (path.length === challenge.size * challenge.size) completeGame();
+  else setStatus(`Good. ${challenge.size * challenge.size - path.length} cells left.`);
+}
+function saveProgress() {
+  localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path }));
+  if (!sessionId || completed) return;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { void persistStateNow(); }, 450);
+}
+async function persistStateNow() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  if (!sessionId || completed) return false;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(API_BASE + '/api/games/sessions/' + encodeURIComponent(sessionId) + '/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
+        body: JSON.stringify({ state: { path }, revision: stateRevision })
+      });
+      const data = await response.json();
+      if (response.ok) { stateRevision = Number(data.revision); return true; }
+      if (response.status === 409 && Number.isInteger(data.revision) && attempt === 0) {
+        stateRevision = Number(data.revision);
+        continue;
+      }
+      return false;
+    } catch { return false; }
+  }
+  return false;
+}
+async function completeGame() {
+  if (completed) return;
+  await persistStateNow();
+  completed = true;
+  renderBoard();
+  setStatus('Checking your route…');
+  try {
+    const response = await fetch(`${API_BASE}/api/games/sessions/${encodeURIComponent(sessionId)}/complete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
+      body: JSON.stringify({ path })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      completed = false;
+      renderBoard();
+      setStatus(data.details?.join(' ') || data.error || 'The route was not accepted. Try again.', 'error');
+      return;
+    }
+    lastResult = data.result;
+    localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path, result: lastResult }));
+    showResult(lastResult!);
+    window.CrickIQAnalytics?.track('game_session_completed', { game_id: 'gridlock', score: lastResult!.score, duration_seconds: lastResult!.durationSeconds });
+    setStatus('Board cleared. Your result is saved.', 'success');
+    loadLeaderboard();
+  } catch {
+    completed = false;
+    renderBoard();
+    setStatus('Could not reach the server. Your path is saved; retry when connected.', 'error');
+  }
+}
+function showResult(result: Result) {
+  resultPanel.removeAttribute('hidden');
+  document.getElementById('gridlock-score')!.textContent = String(result.score);
+  document.getElementById('gridlock-time')!.textContent = formatTime(result.durationSeconds);
+  (document.getElementById('gridlock-share') as HTMLButtonElement).onclick = shareResult;
+}
+function formatTime(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+async function shareResult() {
+  if (!lastResult) return;
+  const message = `CrickIQ GridLock · ${challenge.date}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve today's board? https://crickame.com/gridlock.html`;
+  try {
+    const nativeShare = (navigator as unknown as { share?: (data: ShareData) => Promise<void> }).share;
+    if (typeof nativeShare === 'function') await nativeShare.call(navigator, { title: 'CrickIQ GridLock', text: message, url: 'https://crickame.com/gridlock.html' });
+    else await navigator.clipboard.writeText(message);
+    window.CrickIQAnalytics?.track('game_shared', { game_id: 'gridlock', channel: typeof nativeShare === 'function' ? 'native' : 'clipboard' });
+  } catch { /* User dismissed share sheet. */ }
+}
+async function loadLeaderboard() {
+  const list = document.getElementById('gridlock-leaderboard')!;
+  try {
+    const response = await fetch(`${API_BASE}/api/games/gridlock/leaderboard?date=${encodeURIComponent(challenge.date)}`);
+    const data = await response.json();
+    list.replaceChildren();
+    (data.entries || []).forEach((entry: any) => {
+      const item = document.createElement('li');
+      item.textContent = `${entry.nickname || 'Player'} — ${entry.score} pts `;
+      const detail = document.createElement('span');
+      detail.textContent = `· ${formatTime(entry.durationSeconds || 0)}`;
+      item.appendChild(detail);
+      list.appendChild(item);
+    });
+    if (!list.children.length) list.textContent = 'Be the first to clear today’s board.';
+  } catch {
+    list.textContent = 'Leaderboard unavailable.';
+  }
+}
+async function boot() {
+  board.addEventListener('pointerdown', (event) => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-cell]');
+    if (!target) return;
+    event.preventDefault();
+    pointerDrawing = true;
+    board.setPointerCapture(event.pointerId);
+    addCell(Number(target.dataset.cell));
+  });
+  board.addEventListener('pointermove', (event) => {
+    if (!pointerDrawing) return;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-cell]');
+    if (target && board.contains(target)) addCell(Number(target.dataset.cell));
+  });
+  const stopDrawing = (event: PointerEvent) => {
+    pointerDrawing = false;
+    if (board.hasPointerCapture(event.pointerId)) board.releasePointerCapture(event.pointerId);
+  };
+  board.addEventListener('pointerup', stopDrawing);
+  board.addEventListener('pointercancel', stopDrawing);
+  undoButton.addEventListener('click', () => {
+    if (path.length > 1 && !completed) { path.pop(); saveProgress(); renderBoard(); setStatus('Last step undone.'); }
+  });
+  resetButton.addEventListener('click', () => {
+    if (!completed) { path = [challenge.startCell]; saveProgress(); renderBoard(); setStatus('Path reset. Start again at checkpoint 1.'); }
+  });
+  try {
+    const response = await fetch(`${API_BASE}/api/games/gridlock/daily`);
+    if (!response.ok) throw new Error('Today’s GridLock challenge is unavailable.');
+    const data = await response.json();
+    challenge = data.challenge;
+    document.getElementById('gridlock-date')!.textContent = `DAILY BOARD · ${challenge.date}`;
+    const sessionResponse = await fetch(`${API_BASE}/api/games/gridlock/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
+      body: JSON.stringify({})
+    });
+    const session = await sessionResponse.json();
+    if (!sessionResponse.ok) throw new Error(session.error || 'Unable to start a ranked session.');
+    sessionId = session.sessionId;
+    stateRevision = Number(session.revision || 0);
+    window.CrickIQAnalytics?.track('game_viewed', { game_id: 'gridlock', challenge_date: challenge.date });
+    window.CrickIQAnalytics?.track('game_session_started', { game_id: 'gridlock', challenge_date: challenge.date });
+    if (session.status === 'completed' && session.result) {
+      lastResult = session.result;
+      path = [challenge.startCell];
+      completed = true;
+      renderBoard();
+      showResult(lastResult!);
+      setStatus('You have already cleared today’s board.', 'success');
+    } else {
+      const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');
+      const serverPath = Array.isArray(session.state?.path) ? session.state.path : [challenge.startCell];
+      const localPath = Array.isArray(saved?.path) && saved.sessionId === sessionId ? saved.path : null;
+      path = localPath && localPath.length > serverPath.length && validLocalProgress(localPath) ? localPath : serverPath;
+      if (!validLocalProgress(path)) path = [challenge.startCell];
+      if (path[0] !== challenge.startCell || path.length > challenge.size * challenge.size) path = [challenge.startCell];
+      renderBoard();
+      setStatus('Connect the checkpoints. Every cell must be used.');
+    }
+    undoButton.disabled = completed || path.length <= 1;
+    resetButton.disabled = completed || path.length <= 1;
+    loadLeaderboard();
+    loadPlayerStats();
+  } catch (error) {
+    board.innerHTML = '<p class="gridlock-loading">Unable to load today’s puzzle.</p>';
+    setStatus(error instanceof Error ? error.message : 'Unable to load challenge.', 'error');
+  }
+}
+boot();
+
+async function loadPlayerStats() {
+  const streakEl = document.getElementById('gridlock-streak');
+  if (!streakEl) return;
+  try {
+    const response = await fetch(API_BASE + '/api/games/gridlock/stats', { headers: { 'X-Player-ID': playerId! } });
+    if (!response.ok) return;
+    const data = await response.json();
+    streakEl.textContent = String(data.stats?.currentStreak ?? 0);
+  } catch { /* Stats are supplementary to the canonical result. */ }
+}

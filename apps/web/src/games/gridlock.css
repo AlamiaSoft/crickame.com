@@ -1,0 +1,35 @@
+.gridlock-shell{max-width:620px;margin:0 auto;padding:22px 18px 70px}
+.gridlock-back{color:#95a2ab;text-decoration:none;font-size:12px}
+.gridlock-heading{text-align:center;padding:24px 0 20px}
+.gridlock-heading h1{font-size:48px;line-height:1;font-weight:950;letter-spacing:-.06em;margin:0;color:#f5f7f8}
+.gridlock-heading h1 span{color:#c3f400}
+.gridlock-heading>p:last-child{color:#9aa7b0;font-size:13px;margin:10px 0 0}
+.gridlock-panel{padding:16px;border:1px solid #303b44;border-radius:18px;background:#151e26;box-shadow:0 18px 50px #0005}
+.gridlock-meta{display:flex;justify-content:space-between;gap:8px;color:#9aa7b0;font:700 10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:14px}
+.gridlock-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;touch-action:none;user-select:none}
+.gridlock-cell{position:relative;aspect-ratio:1;border:1px solid #3b4851;border-radius:10px;background:#202b34;color:#e7edf0;font:800 clamp(15px,4vw,22px) ui-monospace,monospace;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}
+.gridlock-cell:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gridlock-cell.is-checkpoint{border-color:#b5d800;color:#c3f400;background:#2b351b}
+.gridlock-cell.is-visited{background:#a6c900;color:#10160a;border-color:#d7ff24}
+.gridlock-cell.is-current{box-shadow:0 0 0 3px #eaff82,0 0 22px #c3f46688;z-index:1}
+.gridlock-cell.is-start:after{content:'START';position:absolute;bottom:4px;font:700 7px ui-monospace,monospace;letter-spacing:.08em}
+.gridlock-actions{display:flex;gap:10px;margin-top:14px}
+.gridlock-actions button,.gridlock-result button{flex:1;border:1px solid #43505a;border-radius:10px;padding:11px;background:#202b34;color:#e8eef1;font:700 12px ui-monospace,monospace}
+.gridlock-actions button:disabled{opacity:.35;cursor:not-allowed}
+.gridlock-actions button:last-child{color:#c3f400}
+.gridlock-status{min-height:20px;margin:13px 0 0;text-align:center;color:#aab7bf;font-size:12px}
+.gridlock-status.is-error{color:#ff9a8c}.gridlock-status.is-success{color:#c3f400}
+.gridlock-loading{grid-column:1/-1;text-align:center;color:#9aa7b0;padding:50px 10px}
+.gridlock-howto,.gridlock-leaderboard{margin-top:22px;padding:18px;border:1px solid #29343c;border-radius:16px;background:#121a21}
+.gridlock-howto ol{padding-left:20px;color:#abb6bd;font-size:13px;line-height:1.8}
+.gridlock-howto p{color:#87949d;font-size:12px}
+.gridlock-result{margin-top:16px;padding:20px;border:1px solid #829f00;border-radius:16px;background:#202a16;text-align:center}
+.gridlock-result h2{font-size:25px;font-weight:900;margin:0 0 18px}
+.gridlock-result-stats{display:flex;justify-content:center;gap:42px;margin-bottom:18px}
+.gridlock-result-stats div{display:flex;flex-direction:column;gap:3px}
+.gridlock-result-stats strong{font:900 30px ui-monospace,monospace;color:#d9ff45}
+.gridlock-result-stats span{font:700 9px ui-monospace,monospace;color:#9eae76;letter-spacing:.14em}
+.gridlock-result button{max-width:240px;background:#c3f400;color:#101600;border:0}
+.gridlock-leaderboard ol{padding-left:24px;color:#c7d0d6;font-size:12px;line-height:2}
+.gridlock-leaderboard li span{color:#93a1aa}
+@media(max-width:360px){.gridlock-shell{padding-left:12px;padding-right:12px}.gridlock-panel{padding:11px}.gridlock-board{gap:5px}.gridlock-cell{border-radius:7px}}

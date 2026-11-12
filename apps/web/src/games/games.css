@@ -1,0 +1,23 @@
+.games-header{height:64px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:0 max(18px,calc((100vw - 900px)/2));background:#0b1016ed;border-bottom:1px solid #29323a;backdrop-filter:blur(14px)}
+.games-header button{width:36px;height:36px;border:1px solid #39434b;border-radius:10px;background:#171f27;color:#dfe7ec;font-size:18px}
+.games-brand{display:flex;align-items:center;gap:8px;color:#f4f7f8;font-weight:900;letter-spacing:.14em;text-decoration:none;font-size:14px}
+.games-header-label{margin-left:auto;color:#c3f400;font:700 10px ui-monospace,monospace;letter-spacing:.16em;text-decoration:none}
+.games-shell{max-width:900px;margin:0 auto;padding:42px 20px 80px}
+.games-intro{padding:30px 0 48px;border-bottom:1px solid #27313a}
+.games-eyebrow{color:#a8c900;font:700 10px ui-monospace,monospace;letter-spacing:.2em;margin:0 0 12px}
+.games-intro h1{font-size:clamp(38px,7vw,64px);line-height:.98;letter-spacing:-.05em;font-weight:900;margin:0;max-width:650px}
+.games-intro h1 span{color:#c3f400}
+.games-intro>p:last-child{color:#9aa7b0;font-size:15px;margin-top:18px}
+.games-section-heading{display:flex;justify-content:space-between;align-items:end;margin:34px 0 18px}
+.games-section-heading h2,.gridlock-leaderboard h2,.gridlock-howto h2{font-size:22px;font-weight:800;margin:0;color:#f0f4f6}
+.games-date{font:600 10px ui-monospace,monospace;color:#7e8a94}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.game-card{display:flex;flex-direction:column;min-height:210px;padding:22px;border:1px solid #303b44;border-radius:18px;background:linear-gradient(145deg,#1b252d,#111820);text-decoration:none;color:#e7edf0;transition:transform .18s,border-color .18s}
+.game-card:hover{transform:translateY(-3px);border-color:#a8c900}
+.game-card-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#29331a;color:#c3f400;font-size:23px}
+.game-card h3{font-size:23px;font-weight:850;margin:18px 0 6px}
+.game-card p{color:#9aa7b0;font-size:13px;line-height:1.55;margin:0}
+.game-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:22px;color:#c3f400;font:700 10px ui-monospace,monospace;letter-spacing:.1em}
+.games-loading{padding:24px;color:#84919b;border:1px dashed #39434b;border-radius:14px}
+.games-back-link{display:inline-block;margin-top:36px;color:#aab6be;text-decoration:none;font-size:13px}
+@media(max-width:480px){.games-shell{padding:24px 16px 60px}.games-intro{padding:22px 0 34px}.games-section-heading{align-items:start;gap:10px;flex-direction:column}.games-header{padding:0 14px}}
