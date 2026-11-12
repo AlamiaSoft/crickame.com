@@ -62,7 +62,9 @@ export const CodeBreakAdapter:GameAdapter<CodeBreakConfig,CodeBreakState,CodeBre
   },
   validateCompletion:(state,config)=>{
     const base=validateCodeBreakState(config,state,true);if(!base.valid)return base;
-    const last=state.guesses[state.guesses.length-1]; if(!last||last.value!==config.secret)return {valid:false,errors:['The submitted guesses do not crack the daily code.']};
+    const last=state.guesses[state.guesses.length-1];
+    if(state.status==='won'&&(!last||last.value!==config.secret)) return {valid:false,errors:['The submitted guesses do not crack the daily code.']};
+    if(state.status==='lost'&&(state.guesses.length!==config.maxAttempts||last?.value===config.secret)) return {valid:false,errors:['The loss state is not valid.']};
     return base;
   },
   calculateScore:(state,_config,context:GameContext)=>{
