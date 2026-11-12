@@ -1,3 +1,4 @@
+export {};
 type Challenge = {
   id: string; date: string; size: number; startCell: number; endCell: number;
   checkpoints: number[]; blockedCells: number[]; difficulty: string;
@@ -158,9 +159,10 @@ async function shareResult() {
   if (!lastResult) return;
   const message = `CrickIQ GridLock · ${challenge.date}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve today's board? https://crickame.com/gridlock.html`;
   try {
-    if (navigator.share) await navigator.share({ title: 'CrickIQ GridLock', text: message, url: 'https://crickame.com/gridlock.html' });
+    const nativeShare = (navigator as unknown as { share?: (data: ShareData) => Promise<void> }).share;
+    if (typeof nativeShare === 'function') await nativeShare.call(navigator, { title: 'CrickIQ GridLock', text: message, url: 'https://crickame.com/gridlock.html' });
     else await navigator.clipboard.writeText(message);
-    window.CrickIQAnalytics?.track('game_shared', { game_id: 'gridlock', channel: navigator.share ? 'native' : 'clipboard' });
+    window.CrickIQAnalytics?.track('game_shared', { game_id: 'gridlock', channel: typeof nativeShare === 'function' ? 'native' : 'clipboard' });
   } catch { /* User dismissed share sheet. */ }
 }
 async function loadLeaderboard() {
@@ -169,7 +171,7 @@ async function loadLeaderboard() {
     const response = await fetch(`${API_BASE}/api/games/gridlock/leaderboard?date=${encodeURIComponent(challenge.date)}`);
     const data = await response.json();
     list.replaceChildren();
-    (data.entries || []).forEach((entry: any, index: number) => {
+    (data.entries || []).forEach((entry: any) => {
       const item = document.createElement('li');
       item.textContent = `${entry.nickname || 'Player'} — ${entry.score} pts `;
       const detail = document.createElement('span');
@@ -213,7 +215,7 @@ async function boot() {
       path = [challenge.startCell];
       completed = true;
       renderBoard();
-      showResult(lastResult);
+      showResult(lastResult!);
       setStatus('You have already cleared today’s board.', 'success');
     } else {
       const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');

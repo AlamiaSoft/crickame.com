@@ -1,7 +1,9 @@
+export {};
 const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://127.0.0.1:8787'
   : 'https://crickiq-api.amr-shah.workers.dev';
 
+type GameCard = { id: string; slug: string; name: string; description: string; estimatedMinutes?: number };
 const grid = document.getElementById('games-grid');
 const dateLabel = document.getElementById('games-date');
 if (dateLabel) dateLabel.textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase();
@@ -13,7 +15,7 @@ async function loadGames() {
     const response = await fetch(`${API_BASE}/api/games`);
     if (!response.ok) throw new Error('Games catalogue is unavailable.');
     const data = await response.json();
-    const games = Array.isArray(data.games) ? data.games : [];
+    const games: GameCard[] = Array.isArray(data.games) ? data.games as GameCard[] : [];
     grid.replaceChildren();
     if (!games.length) {
       grid.textContent = 'No games are available right now. Please check back soon.';
