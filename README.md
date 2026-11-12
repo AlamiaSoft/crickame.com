@@ -1,6 +1,6 @@
 # CrickIQ: The Daily Wicket 🏏
 
-> **A global, mobile-first cricket trivia and social competition Progressive Web App (PWA).**  
+> **A global, mobile-first daily cricket puzzle and logic-games Progressive Web App (PWA).**
 > Play the daily cricket puzzle, unlock progressive hints, build winning streaks, and challenge friends — with zero signup friction.
 
 ---
@@ -25,7 +25,7 @@ Every day at **00:00:00 UTC**, a new mystery cricket puzzle drops globally. Fans
 - 📱 **Frictionless Social Virality**:
   - **Spoiler-Free Share Grids**: Share colored emoji matrices (`🟩🟥🟩`) directly to WhatsApp and mobile clipboards without spoiling the puzzle.
   - **1v1 Challenge Links**: Challenge friends via `/challenge/:code` where they play the exact same puzzle to beat your score.
-- 📈 **Streaks & Leaderboards**: Compete on daily and weekly global leaderboards while keeping your daily streak alive.
+- 📈 **Streaks & Leaderboards**: Compete on daily and weekly global leaderboards while keeping your daily streak alive.\n- 🧠 **Daily Games**: A shared Games lobby begins with GridLock, a numbered path-logic challenge. Future games plug into a reusable registry and runtime without replacing cricket rules.
 
 ---
 
@@ -72,9 +72,9 @@ crickame.com/
 │   └── api/                     # Serverless Cloudflare Workers API (Hono)
 ├── packages/
 │   ├── shared/                  # Common DTOs, API contracts, and types
-│   ├── game-engine/             # Scoring algorithms, fuzzy matching, streak logic
+│   ├── game-engine/             # Cricket helpers + generic game contracts, registry and runtime
 │   ├── puzzle-schema/           # Zod validation schemas for all puzzle types
-│   └── content/                 # Curated 30+ verified seed daily puzzles
+│   └── content/                 # Curated 30+ verified seed daily puzzles\n│   └── ...                      # Future game adapters remain isolated by game
 ├── database/
 │   ├── migrations/              # Versioned D1 SQL migration scripts
 │   └── seeds/                   # Seed files for initial content rollout
@@ -82,7 +82,7 @@ crickame.com/
 │   ├── unit/                    # Fast unit tests for pure game logic
 │   ├── integration/             # Workers + D1 API integration tests
 │   └── e2e/                     # Playwright mobile viewport journeys
-└── .ai/                         # Canonical AI architectural knowledge base
+├── docs/rnd/expansion/          # Multi-game platform, engine and GridLock implementation guide\n└── .ai/                         # Canonical AI architectural knowledge base
 ```
 
 ---

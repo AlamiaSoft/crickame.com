@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e141b">
+  <title>Daily Games — CrickIQ</title>
+  <meta name="description" content="Take a break with CrickIQ's daily logic and puzzle games. A new challenge every day.">
+  <link rel="canonical" href="https://crickame.com/games.html">
+  <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/games/games.css">
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="min-h-screen bg-[#0e141b] text-[#dde3ed]">
+  <header class="games-header">
+    <button id="menu-drawer-btn" type="button" aria-label="Open menu" onclick="window.toggleNavDrawer?.()">☰</button>
+    <a href="/" class="games-brand"><img src="/assets/brand.png" alt="" width="30" height="30"><span>CRICKIQ</span></a>
+    <span class="games-header-label">DAILY GAMES</span>
+  </header>
+  <main class="games-shell">
+    <section class="games-intro">
+      <p class="games-eyebrow">THE DAILY MIND GYM</p>
+      <h1>Play something<br><span>that makes you think.</span></h1>
+      <p>Fresh daily puzzles. Simple rules. A little harder than they look.</p>
+    </section>
+    <section aria-labelledby="games-heading">
+      <div class="games-section-heading">
+        <div><p class="games-eyebrow">YOUR DAILY RITUAL</p><h2 id="games-heading">Available games</h2></div>
+        <span id="games-date" class="games-date"></span>
+      </div>
+      <div id="games-grid" class="games-grid" aria-live="polite">
+        <div class="games-loading">Loading today's games…</div>
+      </div>
+    </section>
+    <a class="games-back-link" href="/">← Back to CrickIQ</a>
+  </main>
+  <script src="/drawer-menu.js"></script>
+  <script type="module" src="/src/games/lobby.ts"></script>
+</body>
+</html>
