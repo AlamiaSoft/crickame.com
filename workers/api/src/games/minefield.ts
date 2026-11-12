@@ -27,7 +27,7 @@ export function createDailyMinefield(date: string): MinefieldConfig {
   const parsed = new Date(date + 'T00:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0,10) !== date) throw new Error('Invalid UTC challenge date.');
   const seed = hash('minefield:' + date);
-  return { id: 'minefield-' + date, schemaVersion: 1, date, rows: 8, columns: 8, mineCount: 10, difficulty: 'medium', seed };
+  const config = { id: 'minefield-' + date, schemaVersion: 1, date, rows: 8, columns: 8, mineCount: 10, difficulty: 'medium' as const } as MinefieldConfig;\n  Object.defineProperty(config, 'seed', { value: seed, enumerable: false, writable: false });\n  return config;
 }
 export function minefieldLayout(config: MinefieldConfig): number[] {
   const total = config.rows * config.columns;
