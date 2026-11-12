@@ -58,7 +58,7 @@
 <!-- 1. Profile Header & Identity Dossier -->
 <section class="flex flex-col gap-space-md">
 <!-- Cloud Backup Alert Pill (Guest Protection) -->
-<div class="flex items-center justify-between px-space-md py-space-xs rounded-xl bg-secondary-container/70 shadow-sm">
+<div id="profile-cloud-backup-pill" class="flex items-center justify-between px-space-md py-space-xs rounded-xl bg-secondary-container/70 shadow-sm">
 <div class="flex items-center gap-space-sm min-w-0">
 <span class="material-symbols-outlined text-primary-container text-[18px] shrink-0">cloud_sync</span>
 <div class="flex flex-col min-w-0">
@@ -78,12 +78,12 @@
 <!-- Player Avatar with Baggy Green / Elite Rim -->
 <div class="relative shrink-0">
 <div class="w-18 h-18 rounded-full p-1 bg-surface-container-highest shadow-md">
-<img class="w-16 h-16 rounded-full object-cover" data-alt="Portrait photo of a focused modern cricket enthusiast wearing a vintage deep green cricket cap and athletic dark training jersey under dramatic night floodlights in high contrast" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPuhZGURfSL-Fqv8HvTciv7D3v8M7r7xwNVXlsXAoQ9c7A7n-K5FP8p5Jxh3zrfK7qjp8lkEqcB0TbI7NX1UX6XSk6A7UEMJdhsb9N0MqaADinggc2Vyf-y0VQVbqfoRichqZxV6Wo64uOMPJug_SfTqnLc_azWHRDz0FSVhVG7f0IEPMRDC7PnJoNswjtG2LybY96Le0NAvUgbAtSjKLmhXGn3eVOe6a__-Q_azQ"/>
+<img id="profile-avatar" alt="Profile Avatar" class="w-16 h-16 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPuhZGURfSL-Fqv8HvTciv7D3v8M7r7xwNVXlsXAoQ9c7A7n-K5FP8p5Jxh3zrfK7qjp8lkEqcB0TbI7NX1UX6XSk6A7UEMJdhsb9N0MqaADinggc2Vyf-y0VQVbqfoRichqZxV6Wo64uOMPJug_SfTqnLc_azWHRDz0FSVhVG7f0IEPMRDC7PnJoNswjtG2LybY96Le0NAvUgbAtSjKLmhXGn3eVOe6a__-Q_azQ"/>
 </div>
 <!-- Level Badge Pill -->
 <div class="absolute -bottom-1.5 inset-x-0 mx-auto w-max px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm-mono font-bold text-[9px] shadow-sm flex items-center gap-0.5">
 <span class="material-symbols-outlined text-[10px] leading-none" style="font-variation-settings: 'FILL' 1;">military_tech</span>
-<span>LVL 24</span>
+<span id="profile-level-badge">LVL 1</span>
 </div>
 </div>
 <!-- Name, National Flag & Tier -->
@@ -96,7 +96,7 @@
 <span id="profile-player-tier" class="font-label-mono text-label-mono text-secondary uppercase tracking-wider">Guest • Device Only</span>
 <div class="flex items-center gap-space-xs mt-1">
 <span class="font-label-sm-mono text-[10px] text-on-surface-variant">Global ELO Rank:</span>
-<span class="font-label-mono text-label-mono font-bold text-primary-container">#1,402 (Top 4%)</span>
+<span id="profile-elo-rank" class="font-label-mono text-label-mono font-bold text-primary-container">Elo: 1200 (Unranked)</span>
 </div>
 </div>
 </div>
@@ -105,23 +105,23 @@
 <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
 <div class="flex items-center gap-1 text-primary-container">
 <span class="material-symbols-outlined text-[14px]">bolt</span>
-<span class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">1,840</span>
+<span id="profile-rating-pts" class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">1,200</span>
 </div>
 <span class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">Rating Pts</span>
 </div>
 <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
 <div class="flex items-center gap-1 text-primary-container">
 <span class="material-symbols-outlined text-[14px] text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-<span class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">15D</span>
+<span id="profile-streak-current" class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">0D</span>
 </div>
-<span class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">Best: 28D</span>
+<span id="profile-streak-best" class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">Best: 0D</span>
 </div>
 <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
 <div class="flex items-center gap-1 text-primary-container">
 <span class="material-symbols-outlined text-[14px]">sports_cricket</span>
-<span class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">94%</span>
+<span id="profile-win-rate" class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">0%</span>
 </div>
-<span class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">47/50 Solved</span>
+<span id="profile-solved-count" class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">0/0 Solved</span>
 </div>
 </div>
 </div>
@@ -144,11 +144,11 @@
 <span class="px-1.5 py-0.5 rounded bg-secondary-container font-label-sm-mono text-[9px] font-bold text-secondary">ELITE</span>
 </div>
 <div class="flex items-baseline gap-1 my-1">
-<span class="font-stat-display text-stat-display font-extrabold text-primary leading-none">3.2</span>
+<span id="profile-avg-guesses" class="font-stat-display text-stat-display font-extrabold text-primary leading-none">—</span>
 <span class="font-label-mono text-label-mono text-on-surface-variant">guesses/solve</span>
 </div>
 <div class="w-full bg-surface-container-lowest rounded-full h-1.5 overflow-hidden">
-<div class="bg-primary-container h-full rounded-full" style="width: 78%"></div>
+<div id="profile-avg-bar" class="bg-primary-container h-full rounded-full" style="width: 0%"></div>
 </div>
 </div>
 <!-- Speed Index -->
@@ -158,7 +158,7 @@
 <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm-mono text-[9px] font-bold">FAST</span>
 </div>
 <div class="flex items-baseline gap-1 my-1">
-<span class="font-stat-display text-stat-display font-extrabold text-primary-fixed-dim leading-none">52s</span>
+<span id="profile-solve-speed" class="font-stat-display text-stat-display font-extrabold text-primary-fixed-dim leading-none">—</span>
 <span class="font-label-mono text-label-mono text-on-surface-variant">median</span>
 </div>
 <span class="font-body-sm text-[11px] text-on-surface-variant leading-tight">Median completion time</span>
@@ -167,19 +167,19 @@
 <div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-high shadow-md">
 <div class="flex items-center justify-between">
 <span class="font-label-sm-mono text-label-sm-mono uppercase text-on-surface-variant">WhatsApp Duels</span>
-<span class="font-label-mono text-label-mono text-primary font-bold">75% WR</span>
+<span id="profile-duels-rate" class="font-label-mono text-label-mono text-primary font-bold">0% WR</span>
 </div>
 <div class="flex items-baseline gap-1.5 my-1">
-<span class="font-stat-display text-stat-display font-extrabold text-primary leading-none">18-6</span>
-<span class="font-label-sm-mono text-[10px] text-secondary font-bold">+4 streak</span>
+<span id="profile-duels-record" class="font-stat-display text-stat-display font-extrabold text-primary leading-none">0-0</span>
+<span id="profile-duels-sub" class="font-label-sm-mono text-[10px] text-secondary font-bold">No duels played</span>
 </div>
-<span class="font-body-sm text-[11px] text-on-surface-variant leading-tight">24 matches completed</span>
+<span id="profile-duels-total" class="font-body-sm text-[11px] text-on-surface-variant leading-tight">0 matches completed</span>
 </div>
 <!-- Pundit Match Predictions -->
 <div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-high shadow-md">
 <div class="flex items-center justify-between">
 <span class="font-label-sm-mono text-label-sm-mono uppercase text-on-surface-variant">Prediction ELO</span>
-<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-secondary font-label-sm-mono text-[9px] font-bold">TOP 1%</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-secondary font-label-sm-mono text-[9px] font-bold">COMING SOON</span>
 </div>
 <div class="flex items-baseline gap-1 my-1">
 <span class="font-stat-display text-stat-display font-extrabold text-primary leading-none">1,420</span>
@@ -196,38 +196,34 @@
 <span class="material-symbols-outlined text-primary-container text-body-md">bar_chart</span>
 <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Guesses to Win</span>
 </div>
-<span class="font-label-sm-mono text-[11px] text-on-surface-variant">Most Common: <strong class="text-primary-container font-mono">Guess 3</strong></span>
+<span id="profile-guess-mode" class="font-label-sm-mono text-[11px] text-on-surface-variant">Play Daily Wickets to build distribution</span>
 </div>
 <!-- Distribution Bars -->
-<div class="flex flex-col gap-1.5 mt-1 font-label-mono">
+<div class="flex flex-col gap-1.5 mt-1 font-label-mono" id="profile-guess-distribution">
 <!-- Ball 1 -->
 <div class="flex items-center gap-space-sm text-body-sm">
 <span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 1</span>
 <div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 12%">
-            2
-          </div>
+<div id="dist-bar-1" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
+<span id="dist-val-1">0</span>
+</div>
 </div>
 </div>
 <!-- Ball 2 -->
 <div class="flex items-center gap-space-sm text-body-sm">
 <span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 2</span>
 <div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 44%">
-            9
-          </div>
+<div id="dist-bar-2" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
+<span id="dist-val-2">0</span>
 </div>
 </div>
-<!-- Ball 3 (Peak Highlighted) -->
+</div>
+<!-- Ball 3 -->
 <div class="flex items-center gap-space-sm text-body-sm">
-<span class="w-16 text-primary-container font-bold text-right font-label-mono text-[11px]">Guess 3</span>
+<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 3</span>
 <div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div class="bg-primary-container text-on-primary-container h-full rounded px-2 flex items-center justify-between font-extrabold text-[12px] shadow-[0_0_12px_rgba(195,244,0,0.3)]" style="width: 100%">
-<span class="flex items-center gap-0.5 text-[10px]">
-<span class="material-symbols-outlined text-[13px] leading-none">radar</span>
-<span>MOST COMMON</span>
-</span>
-<span>21</span>
+<div id="dist-bar-3" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
+<span id="dist-val-3">0</span>
 </div>
 </div>
 </div>
@@ -235,27 +231,27 @@
 <div class="flex items-center gap-space-sm text-body-sm">
 <span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 4</span>
 <div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 39%">
-            8
-          </div>
+<div id="dist-bar-4" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
+<span id="dist-val-4">0</span>
+</div>
 </div>
 </div>
 <!-- Ball 5 -->
 <div class="flex items-center gap-space-sm text-body-sm">
 <span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 5</span>
 <div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 20%">
-            4
-          </div>
+<div id="dist-bar-5" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
+<span id="dist-val-5">0</span>
 </div>
 </div>
-<!-- Ball 6 (Tail End) -->
+</div>
+<!-- Ball 6 -->
 <div class="flex items-center gap-space-sm text-body-sm">
 <span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 6</span>
 <div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 15%">
-            3
-          </div>
+<div id="dist-bar-6" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
+<span id="dist-val-6">0</span>
+</div>
 </div>
 </div>
 </div>
@@ -332,7 +328,7 @@
 <span class="material-symbols-outlined text-primary-container text-body-md" style="font-variation-settings: 'FILL' 1;">trophy</span>
 <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Honor Cabinet</span>
 </div>
-<span class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">4 / 6 Unlocked</span>
+<span id="profile-badges-summary" class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">0 / 6 Unlocked</span>
 </div>
 <div class="grid grid-cols-2 gap-space-sm">
 <!-- Badge 1: Hat-trick Master (UNLOCKED) -->
@@ -341,7 +337,7 @@
 <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-[0_0_10px_rgba(195,244,0,0.25)]">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">military_tech</span>
 </div>
-<span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase">Done</span>
+<span id="badge-pill-hat_trick" class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-bold uppercase">0/3</span>
 </div>
 <div class="flex flex-col min-w-0 mt-1">
 <span class="font-title-md text-[15px] font-bold text-primary leading-tight">Hat-trick Master</span>
@@ -354,7 +350,7 @@
 <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-[0_0_10px_rgba(195,244,0,0.25)]">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
 </div>
-<span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase">Done</span>
+<span id="badge-pill-walking_cricinfo" class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-bold uppercase">0/1</span>
 </div>
 <div class="flex flex-col min-w-0 mt-1">
 <span class="font-title-md text-[15px] font-bold text-primary leading-tight">Walking Cricinfo</span>
@@ -367,7 +363,7 @@
 <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-[0_0_10px_rgba(195,244,0,0.25)]">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">swords</span>
 </div>
-<span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase">Done</span>
+<span id="badge-pill-banter_champion" class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-bold uppercase">0/15</span>
 </div>
 <div class="flex flex-col min-w-0 mt-1">
 <span class="font-title-md text-[15px] font-bold text-primary leading-tight">Banter Champion</span>
@@ -380,7 +376,7 @@
 <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-[0_0_10px_rgba(195,244,0,0.25)]">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bedtime</span>
 </div>
-<span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase">Done</span>
+<span id="badge-pill-night_watchman" class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-bold uppercase">0/1</span>
 </div>
 <div class="flex flex-col min-w-0 mt-1">
 <span class="font-title-md text-[15px] font-bold text-primary leading-tight">Night Watchman</span>
@@ -394,7 +390,7 @@
 <div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
 <span class="material-symbols-outlined text-[20px]">sports_score</span>
 </div>
-<span class="font-label-sm-mono text-[10px] text-on-surface-variant font-bold">50 / 100</span>
+<span id="badge-pill-century_club" class="font-label-sm-mono text-[10px] text-on-surface-variant font-bold">0 / 100</span>
 </div>
 <span class="font-title-md text-[15px] font-bold text-primary leading-tight block">Century Club</span>
 <span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Complete 100 Daily Wickets.</span>
@@ -410,7 +406,7 @@
 <div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
 <span class="material-symbols-outlined text-[20px]">travel_explore</span>
 </div>
-<span class="font-label-sm-mono text-[10px] text-on-surface-variant font-bold">22 / 25</span>
+<span id="badge-pill-subcontinent_pro" class="font-label-sm-mono text-[10px] text-on-surface-variant font-bold">0 / 25</span>
 </div>
 <span class="font-title-md text-[15px] font-bold text-primary leading-tight block">Subcontinent Pro</span>
 <span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Identify 25 IND/PAK/SL/BAN legends.</span>
@@ -496,11 +492,11 @@
 </div>
 <!-- Danger / Data Export Actions -->
 <div class="flex items-center justify-between pt-space-sm mt-1">
-<button class="font-label-sm-mono text-label-sm-mono text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
+<button id="btn-export-stats" class="font-label-sm-mono text-label-sm-mono text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 cursor-pointer">
 <span class="material-symbols-outlined text-[14px]">download</span>
 <span>Export Stats JSON</span>
 </button>
-<button class="font-label-sm-mono text-label-sm-mono text-error hover:underline flex items-center gap-1">
+<button id="btn-reset-streak" class="font-label-sm-mono text-label-sm-mono text-error hover:underline flex items-center gap-1 cursor-pointer">
 <span class="material-symbols-outlined text-[14px]">restart_alt</span>
 <span>Reset Local Streak</span>
 </button>
@@ -617,6 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="/drawer-menu.js"></script>
+<script src="/session-store.js"></script>
 <script src="/game-client.js"></script>
 <script src="/pwa-install-prompt.js"></script>
 </body></html>

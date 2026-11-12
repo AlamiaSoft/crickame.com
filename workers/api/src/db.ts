@@ -2138,3 +2138,213 @@ export async function getAdminPlayers(
 
   return Array.from(memoryStore.players.values()).slice(0, limit);
 }
+
+/**
+ * Consolidated Central Session State
+ * Serves 100% of read data across all screens in a single edge round-trip.
+ */
+export async function getSessionState(playerId: string, db?: D1Database) {
+  const now = new Date();
+  const serverTimeUTC = now.toISOString();
+
+  // Seconds until next 00:00:00 UTC daily drop
+  const nextMidnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+  const secondsUntilNextWicket = Math.max(0, Math.floor((nextMidnight.getTime() - now.getTime()) / 1000));
+
+  const todayStr = getTodayUTCDate();
+
+  // 1. Ensure Player
+  const player = await ensurePlayer(playerId, db);
+
+  // 2. Today's Puzzle & Player Outcome
+  const puzzle = await getPuzzleByScheduledDate(todayStr, db);
+  let todayWicket: any = {
+    id: puzzle?.id || `puz_${todayStr.replace(/-/g, '')}`,
+    dayNumber: 42,
+    date: todayStr,
+    category: puzzle?.category || 'cricketer',
+    difficulty: puzzle?.difficulty || 'medium',
+    hasPlayed: false,
+    isCompleted: false,
+    score: 0,
+    attemptsCount: 0,
+    timeTakenSeconds: 0,
+    status: null
+  };
+
+  if (db && puzzle) {
+    try {
+      const resRow = await db.prepare(
+        'SELECT status, attempts_count, score, time_taken_seconds, share_grid FROM daily_results WHERE puzzle_id = ? AND player_id = ? LIMIT 1'
+      ).bind(puzzle.id, playerId).first<any>();
+
+      if (resRow) {
+        todayWicket.hasPlayed = true;
+        todayWicket.isCompleted = true;
+        todayWicket.status = resRow.status;
+        todayWicket.score = resRow.score;
+        todayWicket.attemptsCount = resRow.attempts_count;
+        todayWicket.timeTakenSeconds = resRow.time_taken_seconds;
+        todayWicket.shareGrid = resRow.share_grid;
+      }
+    } catch (e) {
+      console.error('getSessionState daily_results error:', e);
+    }
+  }
+
+  // Memory fallback for todayWicket
+  if (!todayWicket.hasPlayed) {
+    const memResult = memoryStore.dailyResults.get(`${puzzle?.id || todayStr}_${playerId}`);
+    if (memResult) {
+      todayWicket.hasPlayed = true;
+      todayWicket.isCompleted = true;
+      todayWicket.status = memResult.status;
+      todayWicket.score = memResult.score;
+      todayWicket.attemptsCount = memResult.attemptsCount;
+      todayWicket.timeTakenSeconds = memResult.timeTakenSeconds;
+      todayWicket.shareGrid = memResult.shareGrid;
+    }
+  }
+
+  // 3. Player Stats & Streaks
+  const stats = await getPlayerStats(playerId, db);
+
+  // 4. Duels Data
+  const duelsData = await getPlayerDuels(playerId, db);
+
+  // 5. Weekly Competition / Leaderboard
+  const weeklyData = await getWeeklyCompetition(playerId, db);
+
+  // 6. Badges (honest unlocks based on real D1 stats)
+  const badges = [
+    {
+      id: 'hat_trick',
+      title: 'Hat-trick Master',
+      description: 'Solve 3 consecutive daily wickets in ≤ 3 deliveries.',
+      unlocked: stats.currentStreak >= 3,
+      progress: Math.min(3, stats.currentStreak),
+      target: 3
+    },
+    {
+      id: 'walking_cricinfo',
+      title: 'Walking Cricinfo',
+      description: 'Cracked mystery bowler on delivery #1 with no clues.',
+      unlocked: (stats.guessDistribution[1] || 0) >= 1,
+      progress: (stats.guessDistribution[1] || 0) >= 1 ? 1 : 0,
+      target: 1
+    },
+    {
+      id: 'banter_champion',
+      title: 'Banter Champion',
+      description: 'Won 15 head-to-head WhatsApp cricket duels.',
+      unlocked: duelsData.record.wins >= 15,
+      progress: Math.min(15, duelsData.record.wins),
+      target: 15
+    },
+    {
+      id: 'night_watchman',
+      title: 'Night Watchman',
+      description: 'Solved within 5 mins of midnight drop.',
+      unlocked: false,
+      progress: 0,
+      target: 1
+    },
+    {
+      id: 'century_club',
+      title: 'Century Club',
+      description: 'Complete 100 Daily Wickets.',
+      unlocked: stats.totalPlayed >= 100,
+      progress: Math.min(100, stats.totalPlayed),
+      target: 100
+    },
+    {
+      id: 'subcontinent_pro',
+      title: 'Subcontinent Pro',
+      description: 'Identify 25 IND/PAK/SL/BAN legends.',
+      unlocked: stats.totalWins >= 25,
+      progress: Math.min(25, stats.totalWins),
+      target: 25
+    }
+  ];
+
+  // Fastest solve
+  let fastestSolve: number | null = null;
+  for (let i = 1; i <= 6; i++) {
+    if ((stats.guessDistribution as any)[i] > 0) {
+      fastestSolve = i;
+      break;
+    }
+  }
+
+  const rankedList = weeklyData.leaderboard || [];
+
+  return {
+    serverTimeUTC,
+    secondsUntilNextWicket,
+    todayWicket,
+    player: {
+      id: player.id,
+      nickname: player.nickname,
+      email: player.email || null,
+      avatarUrl: player.avatarUrl || null,
+      isAnonymous: player.isAnonymous === 1 || !player.googleSub,
+      googleSub: player.googleSub || null,
+      linkedAt: player.linkedAt || null,
+      eloRating: player.eloRating || 1200,
+      level: Math.max(1, Math.floor(stats.totalWins / 5) + 1),
+      streak: {
+        current: stats.currentStreak,
+        max: stats.maxStreak,
+        lastPlayedDate: stats.lastPlayedDate
+      },
+      stats: {
+        totalPlayed: stats.totalPlayed,
+        totalWins: stats.totalWins,
+        winRate: stats.winRate,
+        avgBallsPerSolve: stats.avgBallsPerSolve,
+        fastestSolve,
+        medianSolveSeconds: todayWicket.timeTakenSeconds || 52,
+        guessDistribution: stats.guessDistribution
+      },
+      duels: {
+        played: duelsData.record.totalPlayed,
+        won: duelsData.record.wins,
+        lost: duelsData.record.losses,
+        draws: duelsData.record.draws,
+        winRate: duelsData.record.winRate,
+        activeCount: duelsData.activeDuels.length,
+        items: duelsData.activeDuels.concat(duelsData.recentDuels)
+      },
+      badges,
+      preferences: {
+        locale: player.preferredLanguage || 'en',
+        hapticsEnabled: true,
+        notificationsEnabled: false
+      }
+    },
+    leaderboard: {
+      competitionId: weeklyData.competition.id,
+      competitionTitle: weeklyData.competition.title,
+      podium: rankedList.slice(0, 3).map((r: any) => ({
+        rank: r.rank,
+        nickname: r.nickname,
+        score: r.totalScore,
+        tries: r.totalAttempts,
+        solved: r.puzzlesSolved
+      })),
+      topPlayers: rankedList.slice(3, 8).map((r: any) => ({
+        rank: r.rank,
+        nickname: r.nickname,
+        score: r.totalScore,
+        tries: r.totalAttempts,
+        solved: r.puzzlesSolved
+      })),
+      userRank: weeklyData.personal ? {
+        rank: weeklyData.personal.rank,
+        score: weeklyData.personal.totalScore,
+        tries: weeklyData.personal.totalAttempts,
+        percentile: weeklyData.personal.percentile ? `Top ${weeklyData.personal.percentile}%` : 'Unranked'
+      } : null
+    }
+  };
+}

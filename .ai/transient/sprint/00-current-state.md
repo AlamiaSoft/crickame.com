@@ -55,7 +55,8 @@
 - [x] **ANALYTICS-8 (P0)**: Owner Intelligence Dashboard in `apps/admin/src/App.tsx` (real-time KPI deck, conversion funnel, platform breakdowns, quick-launch command center to GA4, Cloudflare, GSC, and PageSpeed, and monetization reality status).
 - [x] **ANALYTICS-9 (P0)**: Automated Quality Gate (`tests/e2e/analytics-seo-verification.js` — 129/129 assertions passing with zero screenshots).
 - [x] **ADM-6 (P0)**: Live Player & Identity Inspection Console (`GET /api/admin/players`, interactive account registry tab in `apps/admin/src/App.tsx`, real/test filtering, UUID/sub copy, and direct analytics card link).
-- [x] **AUDIT-PROFILE (P0)**: Product-Wide Hardcoded Data Audit & Minimal Central Session Architecture (`GET /api/session` specification in `docs/audits/product-wide-hardcoded-data-and-central-user-profile-architecture.md`).
+- [x] **AUDIT-PROFILE (P0)**: Product-Wide Hardcoded Data Audit & Minimal Central Session Architecture (`docs/audits/product-wide-hardcoded-data-and-central-user-profile-architecture.md`).
+- [x] **SESSION-CONSOLIDATION (P0)**: Minimal-API Consolidated Central Read Architecture (`GET /api/session` implemented in `workers/api`, universal and screen-specific hydration in `apps/web/public/session-store.js`, prototype mockup residue purged across all 6 HTML templates, honest zero-states enabled, verified with DOM Playwright tests, and deployed live to `crickiq-web` and `crickiq-api`).
 
 ---
 

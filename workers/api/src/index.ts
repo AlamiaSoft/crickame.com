@@ -28,7 +28,8 @@ import {
   recordAnalyticsEvent,
   recordAnalyticsBatch,
   getAdminAnalytics,
-  getAdminPlayers
+  getAdminPlayers,
+  getSessionState
 } from './db';
 import { verifyGoogleToken } from './auth';
 import { searchCricketers } from '@crickiq/content';
@@ -51,6 +52,13 @@ app.get('/health', (c) => {
     version: '1.1.0',
     timeUTC: new Date().toISOString()
   });
+});
+
+// GET /api/session - Consolidated central read endpoint powering 100% of client screens
+app.get('/api/session', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || c.req.query('playerId') || 'guest_' + Math.random().toString(36).substring(2, 8);
+  const session = await getSessionState(playerId, c.env?.DB);
+  return c.json(session);
 });
 
 // GET /api/players/search?q=... - Zero latency cricketer autocomplete

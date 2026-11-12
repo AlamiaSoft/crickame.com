@@ -73,27 +73,27 @@
 <div class="grid grid-cols-2 gap-space-xs p-space-sm rounded-xl bg-surface-container-low shadow-sm">
 <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container text-center">
 <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase tracking-wider">Active Duels</span>
-<span class="font-stat-display text-headline-md text-primary leading-tight mt-0.5">3</span>
+<span id="duels-active-count" class="font-stat-display text-headline-md text-primary leading-tight mt-0.5">0</span>
 <span class="font-label-sm-mono text-[9px] text-primary-container font-bold">In progress</span>
 </div>
 <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container text-center">
 <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase tracking-wider">1v1 Record</span>
-<span class="font-stat-display text-headline-md text-secondary-fixed leading-tight mt-0.5">18-6</span>
-<span class="font-label-sm-mono text-[9px] text-on-secondary-container font-bold">75% Win rate</span>
+<span id="duels-record" class="font-stat-display text-headline-md text-secondary-fixed leading-tight mt-0.5">0-0</span>
+<span id="duels-win-rate" class="font-label-sm-mono text-[9px] text-on-secondary-container font-bold">0% Win rate</span>
 </div>
 </div>
 <!-- Segmented Filter Pills -->
 <div class="flex items-center gap-1.5 w-full max-w-full overflow-x-auto pb-1 no-scrollbar">
 <button class="filter-tab px-3 py-1.5 rounded-full bg-primary-container text-on-primary font-label-mono text-label-mono font-bold flex items-center gap-1 whitespace-nowrap shadow-sm transition-all" onclick="setDuelTab(this, 'active')">
 <span>Active Duels</span>
-<span class="px-1.5 py-0.2 rounded-full bg-on-primary text-primary-container text-[10px]">3</span>
+<span id="duels-tab-active-count" class="px-1.5 py-0.2 rounded-full bg-on-primary text-primary-container text-[10px]">0</span>
 </button>
 <button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium flex items-center gap-1 whitespace-nowrap transition-all" onclick="setDuelTab(this, 'pending')">
 <span>Pending</span>
-<span class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant text-[10px]">2</span>
+<span id="duels-tab-pending-count" class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant text-[10px]">0</span>
 </button>
 <button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-all" onclick="setDuelTab(this, 'completed')">
-<span>Completed (24)</span>
+<span id="duels-tab-completed-count">Completed (0)</span>
 </button>
 <button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-bright text-secondary font-label-mono text-label-mono font-semibold flex items-center gap-1 whitespace-nowrap transition-all" onclick="triggerCreateCustom()">
 <span class="material-symbols-outlined text-[14px]">add</span>
@@ -144,6 +144,7 @@ Challenge any friend via link. Pick today's Daily Wicket or a 5-ball speed shoot
 </div>
 <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">3 IN PROGRESS</span>
 </div>
+<div id="active-duels-container" class="flex flex-col gap-space-sm">
 <!-- DUEL CARD 1: Urgent / Your Turn -->
 <div class="flex flex-col p-space-md rounded-xl bg-surface-container-low shadow-lg gap-space-sm relative overflow-hidden">
 <div class="flex items-center justify-between">
@@ -287,6 +288,7 @@ Challenge any friend via link. Pick today's Daily Wicket or a 5-ball speed shoot
 <button class="col-span-1 py-2 px-2 rounded-lg bg-surface-container-highest hover:bg-surface-bright text-on-surface-variant font-headline-md text-headline-md uppercase tracking-wider flex items-center justify-center transition-colors" onclick="declineDuel(this)">
 <span>DECLINE</span>
 </button>
+</div>
 </div>
 </div>
 <!-- WhatsApp Locker Room Groups (Group Chat Hub) -->
@@ -538,6 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="/drawer-menu.js"></script>
+<script src="/session-store.js"></script>
 <script src="/game-client.js"></script>
 <script src="/pwa-install-prompt.js"></script>
 </body></html>

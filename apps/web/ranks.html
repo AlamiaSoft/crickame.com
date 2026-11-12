@@ -59,11 +59,11 @@
 <div class="flex items-center gap-space-xs mt-space-sm w-full max-w-full overflow-x-auto pb-1 scrollbar-none">
 <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-mono text-label-mono font-bold shadow-sm whitespace-nowrap" type="button">
 <span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">public</span>
-<span>Global (28.4k)</span>
+<span>Global</span>
 </button>
 <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-colors" type="button">
 <span class="material-symbols-outlined text-sm leading-none">group</span>
-<span>Friends (8)</span>
+<span>Friends</span>
 </button>
 <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-colors" type="button">
 <span class="text-xs">🇮🇳</span>
@@ -87,29 +87,29 @@
 <div class="flex items-center gap-2.5 min-w-0">
 <div class="flex flex-col items-center justify-center w-9 h-9 rounded-lg bg-surface-container-lowest shadow-inner shrink-0">
 <span class="font-label-sm-mono text-label-sm-mono text-secondary uppercase leading-none">Rank</span>
-<span class="font-stat-display text-headline-md text-primary-container leading-none font-extrabold">#142</span>
+<span id="user-sticky-rank" class="font-stat-display text-headline-md text-primary-container leading-none font-extrabold">#1</span>
 </div>
 <div class="relative shrink-0">
-<img class="w-10 h-10 rounded-full object-cover shadow-md" data-alt="Close up athletic portrait of a passionate Indian cricket enthusiast wearing dark sports apparel, floodlight rim lighting in emerald and charcoal stadium setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUkQTaFCuVHX1b0Miy6lLAme4YPGIWiD_l2k29YV2tjUjLL0Gwp1WybqlEfrad8URdR_YE_GEMB1Z5nh0TENiXevt89rEmfRZE-jagGQG70Q_ew8bOPb-vBzH6I6JiZjeWmhn36mqDx3EpkLqdxJ-D6T4xB4j6UOumox41kdldfK6v4Qtm8n03W9lvA0EIfzrBDDJDXBR9RnAjdO10Ry2D5bnFcDeSbtYjUDCI79U"/>
+<img id="user-sticky-avatar" alt="Profile Avatar" class="w-10 h-10 rounded-full object-cover shadow-md" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUkQTaFCuVHX1b0Miy6lLAme4YPGIWiD_l2k29YV2tjUjLL0Gwp1WybqlEfrad8URdR_YE_GEMB1Z5nh0TENiXevt89rEmfRZE-jagGQG70Q_ew8bOPb-vBzH6I6JiZjeWmhn36mqDx3EpkLqdxJ-D6T4xB4j6UOumox41kdldfK6v4Qtm8n03W9lvA0EIfzrBDDJDXBR9RnAjdO10Ry2D5bnFcDeSbtYjUDCI79U"/>
 <span class="absolute -bottom-1 -right-1 text-xs leading-none bg-surface-container-lowest rounded-full p-0.5 shadow">🇮🇳</span>
 </div>
 <div class="flex flex-col min-w-0">
 <div class="flex items-center gap-1.5">
-<span class="font-title-md text-body-md text-primary font-bold truncate">You (Rohan_Dev)</span>
-<span class="px-1.5 py-0.2 rounded bg-primary-container text-on-primary-container font-label-sm-mono text-label-sm-mono font-bold uppercase tracking-wider">TOP 4%</span>
+<span id="user-sticky-name" class="font-title-md text-body-md text-primary font-bold truncate">You (Player)</span>
+<span id="user-sticky-percentile" class="px-1.5 py-0.2 rounded bg-primary-container text-on-primary-container font-label-sm-mono text-label-sm-mono font-bold uppercase tracking-wider">Top 10%</span>
 </div>
-<span class="font-label-sm-mono text-label-sm-mono text-secondary-fixed">Solved today in 2 tries</span>
+<span id="user-sticky-status" class="font-label-sm-mono text-label-sm-mono text-secondary-fixed">Unplayed today</span>
 </div>
 </div>
 <!-- Right: Telemetry Metrics -->
 <div class="flex items-center gap-3 shrink-0 text-right">
 <div class="flex flex-col">
-<span class="font-stat-display text-headline-md text-primary font-bold leading-none">1,840</span>
+<span id="user-sticky-score" class="font-stat-display text-headline-md text-primary font-bold leading-none">1,200</span>
 <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
 </div>
 <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-lowest/80 shadow-inner">
 <span class="material-symbols-outlined text-primary-container text-sm leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-<span class="font-label-mono text-label-mono text-primary-container font-bold">15</span>
+<span id="user-sticky-streak" class="font-label-mono text-label-mono text-primary-container font-bold">0</span>
 </div>
 </div>
 </div>
@@ -528,6 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="/drawer-menu.js"></script>
+<script src="/session-store.js"></script>
 <script src="/game-client.js"></script>
 <script src="/pwa-install-prompt.js"></script>
 </body></html>

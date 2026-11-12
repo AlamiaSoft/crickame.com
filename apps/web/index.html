@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="relative z-10 flex items-center justify-between gap-space-xs flex-wrap">
 <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shadow-[0_0_14px_rgba(195,244,0,0.35)]">
 <span class="material-symbols-outlined text-body-sm leading-none" style="font-variation-settings: 'FILL' 1;">sports_cricket</span>
-<span class="font-label-mono text-label-mono font-bold tracking-wider uppercase">TODAY'S WICKET #042</span>
+<span id="home-wicket-label" class="font-label-mono text-label-mono font-bold tracking-wider uppercase">TODAY'S WICKET #042</span>
 </div>
 <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant">
 <span class="material-symbols-outlined text-body-sm leading-none text-secondary">hourglass_top</span>
@@ -106,12 +106,12 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="relative z-10 grid grid-cols-3 gap-space-xs text-center">
 <div class="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
 <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Category</span>
-<span class="font-body-sm text-body-sm font-semibold text-on-surface mt-0.5 truncate w-full">Test Legends</span>
+<span id="home-category" class="font-body-sm text-body-sm font-semibold text-on-surface mt-0.5 truncate w-full">Cricketer</span>
 </div>
 <div class="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
 <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Difficulty</span>
 <div class="flex items-center gap-0.5 mt-0.5 text-primary-container">
-<span class="font-label-sm-mono text-label-sm-mono font-bold">MED</span>
+<span id="home-difficulty" class="font-label-sm-mono text-label-sm-mono font-bold">MED</span>
 <span class="material-symbols-outlined text-[13px] leading-none" style="font-variation-settings: 'FILL' 1;">speed</span>
 </div>
 </div>
@@ -162,7 +162,7 @@ Takes ~60 seconds • 6 progressive hints
 </div>
 <div class="my-space-xs">
 <div class="flex items-baseline gap-1">
-<span class="font-stat-display text-stat-display text-primary leading-none" id="home-best-display">2</span>
+<span class="font-stat-display text-stat-display text-primary leading-none" id="home-best-display">—</span>
 <span class="font-headline-md text-headline-md text-on-surface-variant leading-none">GUESSES</span>
 </div>
 </div>
@@ -184,7 +184,7 @@ Takes ~60 seconds • 6 progressive hints
         <span class="material-symbols-outlined text-[14px] leading-none">chevron_right</span>
 </a>
 </div>
-<div class="flex flex-col gap-1.5 mt-1">
+<div id="home-leaderboard-preview" class="flex flex-col gap-1.5 mt-1">
 <!-- Friend 1 -->
 <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container">
 <div class="flex items-center gap-space-sm min-w-0">
@@ -305,6 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="/drawer-menu.js"></script>
+<script src="/session-store.js"></script>
 <script src="/game-client.js"></script>
 <script src="/pwa-install-prompt.js"></script>
 </body></html>
