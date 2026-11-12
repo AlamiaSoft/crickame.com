@@ -7,6 +7,7 @@ account_id = "be941241fb3499e9567c7ec28528c984"
 [vars]
 ENVIRONMENT = "production"
 APP_DOMAIN = "crickame.com"
+ADMIN_KEY = "crickiq-admin-secret-2026"
 
 [[d1_databases]]
 binding = "DB"

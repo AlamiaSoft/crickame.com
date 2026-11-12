@@ -125,6 +125,43 @@ async function runE2ETests() {
     assert(leaderboard[0].totalScore <= 700 && leaderboard[0].totalScore % 10 === 0, 'Weekly score respects max 700 point scale without time bonus inflation');
     assert(leaderboard[0].totalScore >= leaderboard[1].totalScore, 'Weekly standings are sorted descending by score / tie-breakers');
 
+    // 8. Admin Operations Console & Auth Gateway (ADM-1)
+    const adminKey = 'crickiq-admin-secret-2026';
+    
+    // Unauthenticated access blocked with 401
+    const unauthRes = await fetch(`${API_BASE}/api/admin/overview`);
+    assert(unauthRes.status === 401, 'Unauthenticated request to /api/admin/overview blocked with 401');
+
+    // Invalid admin key blocked with 401
+    const badKeyRes = await fetch(`${API_BASE}/api/admin/overview`, {
+      headers: { Authorization: 'Bearer invalid_secret_token_xyz' }
+    });
+    assert(badKeyRes.status === 401, 'Invalid admin token to /api/admin/overview blocked with 401');
+
+    // Token verification endpoint
+    const verifyRes = await fetch(`${API_BASE}/api/admin/auth/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: adminKey })
+    });
+    const verifyData = await verifyRes.json();
+    assert(verifyRes.status === 200 && verifyData.authenticated === true, 'Admin key verified via POST /api/admin/auth/verify');
+
+    // Authenticated overview endpoint
+    const overviewRes = await fetch(`${API_BASE}/api/admin/overview`, {
+      headers: { Authorization: `Bearer ${adminKey}` }
+    });
+    const overview = await overviewRes.json();
+    assert(overviewRes.status === 200 && overview.totalInventory > 0, 'Admin overview returns real queue inventory and health');
+    assert(typeof overview.verifiedCoverageDays === 'number', 'Admin overview provides verified future coverage days');
+
+    // Authenticated puzzles endpoint
+    const adminPuzzlesRes = await fetch(`${API_BASE}/api/admin/puzzles`, {
+      headers: { Authorization: `Bearer ${adminKey}` }
+    });
+    const adminPuzzles = await adminPuzzlesRes.json();
+    assert(adminPuzzlesRes.status === 200 && Array.isArray(adminPuzzles.puzzles) && adminPuzzles.puzzles.length > 0, 'Admin receives complete puzzle records with editorial metadata');
+
   } catch (err) {
     console.error('Fatal E2E error:', err);
     failed++;

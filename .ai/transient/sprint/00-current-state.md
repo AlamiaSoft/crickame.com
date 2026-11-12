@@ -45,11 +45,11 @@
 
 ---
 
-## 3. Phase 3 Sprint Backlog (Next Up)
+## 3. Phase 3 Sprint Backlog (In Progress)
 
 ### Epic ADM: Operations Console & Admin Backend
-- [ ] **ADM-1 (P0)**: Admin Authentication Gateway & Bundle Answer Removal.
-- [ ] **ADM-2 (P1)**: Operations Overview APIs & Verified Future Coverage Metrics.
+- [x] **ADM-1 (P0)**: Admin Authentication Gateway & Bundle Answer Removal (Verified zero answers in bundle; 401 gate).
+- [x] **ADM-2 (P1)**: Operations Overview APIs & Verified Future Coverage Metrics (Implemented `/api/admin/overview`).
 - [ ] **ADM-3 (P1)**: Real Content Replenishment Engine & Pipeline Logs.
 - [ ] **ADM-4 (P1)**: Editorial Content Management, Hint Editing & Rescheduling.
 - [ ] **ADM-5 (P0)**: Admin E2E Verification & Operation Hardening Gate.

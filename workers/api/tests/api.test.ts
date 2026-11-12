@@ -238,4 +238,107 @@ describe('CrickIQ Cloudflare Workers API', () => {
     expect(body.terminalResult.correctAnswer).toBe('Sachin Tendulkar');
     expect(body.terminalResult.score).toBe(0);
   });
+
+  describe('Admin Operations Console & Auth Gateway (ADM-1)', () => {
+    const VALID_ADMIN_KEY = 'crickiq-admin-secret-2026';
+
+    it('blocks unauthenticated requests to /api/admin/overview with 401 Unauthorized', async () => {
+      const res = await app.request('/api/admin/overview');
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      expect(body.error).toContain('Unauthorized');
+    });
+
+    it('blocks requests with invalid admin token with 401 Unauthorized', async () => {
+      const res = await app.request('/api/admin/overview', {
+        headers: {
+          Authorization: 'Bearer invalid_wrong_token_12345'
+        }
+      });
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      expect(body.error).toContain('Unauthorized');
+    });
+
+    it('allows requests with valid admin Bearer token to /api/admin/overview and returns real metrics', async () => {
+      const res = await app.request('/api/admin/overview', {
+        headers: {
+          Authorization: `Bearer ${VALID_ADMIN_KEY}`
+        }
+      });
+      expect(res.status).toBe(200);
+      const body: any = await res.json();
+      expect(body).toHaveProperty('totalInventory');
+      expect(body).toHaveProperty('verifiedCoverageDays');
+      expect(body).toHaveProperty('queueHealth');
+      expect(typeof body.verifiedCoverageDays).toBe('number');
+      expect(body.totalInventory).toBeGreaterThan(0);
+    });
+
+    it('supports authentication via X-Admin-Key header', async () => {
+      const res = await app.request('/api/admin/overview', {
+        headers: {
+          'X-Admin-Key': VALID_ADMIN_KEY
+        }
+      });
+      expect(res.status).toBe(200);
+      const body: any = await res.json();
+      expect(body.totalInventory).toBeGreaterThan(0);
+    });
+
+    it('verifies admin token via POST /api/admin/auth/verify', async () => {
+      // 1. Invalid token
+      const failRes = await app.request('/api/admin/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: 'wrong_secret' })
+      });
+      expect(failRes.status).toBe(401);
+      const failBody: any = await failRes.json();
+      expect(failBody.authenticated).toBe(false);
+
+      // 2. Valid token in body
+      const passRes = await app.request('/api/admin/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: VALID_ADMIN_KEY })
+      });
+      expect(passRes.status).toBe(200);
+      const passBody: any = await passRes.json();
+      expect(passBody.authenticated).toBe(true);
+      expect(passBody.role).toBe('admin');
+      expect(passBody.user).toBe('admin@crickiq.internal');
+    });
+
+    it('returns full puzzle list with admin metadata on GET /api/admin/puzzles', async () => {
+      const res = await app.request('/api/admin/puzzles', {
+        headers: {
+          Authorization: `Bearer ${VALID_ADMIN_KEY}`
+        }
+      });
+      expect(res.status).toBe(200);
+      const body: any = await res.json();
+      expect(body).toHaveProperty('puzzles');
+      expect(Array.isArray(body.puzzles)).toBe(true);
+      expect(body.puzzles.length).toBeGreaterThan(0);
+      // Admin sees correct_answer and progressive hints
+      const first = body.puzzles[0];
+      expect(first).toHaveProperty('correct_answer');
+      expect(first).toHaveProperty('progressive_hints');
+    });
+
+    it('triggers queue replenishment via POST /api/admin/replenish', async () => {
+      const res = await app.request('/api/admin/replenish', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${VALID_ADMIN_KEY}`
+        }
+      });
+      expect(res.status).toBe(200);
+      const body: any = await res.json();
+      expect(body.status).toBe('success');
+      expect(body).toHaveProperty('verifiedCoverageDays');
+      expect(body).toHaveProperty('message');
+    });
+  });
 });

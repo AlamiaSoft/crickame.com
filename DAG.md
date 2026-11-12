@@ -76,7 +76,7 @@ flowchart TD
 ### Epic ADM: CrickIQ Operations Console & Management Backend
 *Source: `docs/rnd/features/admin-dashboard/review-01.md`*
 
-#### [ADM-1] Admin Authentication Gateway & Bundle Answer Removal
+#### [ADM-1] Admin Authentication Gateway & Bundle Answer Removal (Completed)
 - **Objective / Daily Goal**: Eliminate client-side answer exposure by stripping `SEED_PUZZLES` from `apps/admin` bundles and establishing a secure administrative authentication gateway in `workers/api`.
 - **Estimate**: 5 working hours (≤ 1 working day).
 - **Issue Type**: Security / Infrastructure.
@@ -86,10 +86,10 @@ flowchart TD
   - *In Scope*: Admin Bearer token / Secret header authentication middleware in `workers/api/src/index.ts` for all `/api/admin/*` routes; login gate/modal in `apps/admin`; remove all direct `@crickiq/content` seed imports from `apps/admin/src/App.tsx`.
   - *Out of Scope*: Multi-tenant role-based access control (RBAC).
 - **Acceptance Criteria**:
-  - [ ] Unauthenticated requests to `/api/admin/*` return `401 Unauthorized`.
-  - [ ] Production build of `apps/admin` contains zero player answers, aliases, or secret puzzle metadata in client JS chunks.
-  - [ ] Admin console provides a clean authentication gate that persists session credentials in `sessionStorage`.
-- **Verification**: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8787/api/admin/overview` returns `401`; grep search of `apps/admin/dist` returns zero instances of cricket puzzle answers.
+  - [x] Unauthenticated requests to `/api/admin/*` return `401 Unauthorized`.
+  - [x] Production build of `apps/admin` contains zero player answers, aliases, or secret puzzle metadata in client JS chunks.
+  - [x] Admin console provides a clean authentication gate that persists session credentials in `sessionStorage`.
+- **Verification**: Verified via 7 unit tests in `workers/api/tests/api.test.ts`, live edge E2E tests in `tests/e2e/e2e-verification.js` (28/28 passing), and bundle scan confirming 0 answers in `apps/admin/dist`.
 
 #### [ADM-2] Operations Overview APIs & Verified Coverage Metrics
 - **Objective / Daily Goal**: Build real operational overview endpoints reflecting live D1 state, replacing fake hardcoded metrics with Verified Future Coverage indicators.

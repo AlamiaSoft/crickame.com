@@ -16,7 +16,10 @@ import {
   playChallenge,
   getPlayerDuels,
   getWeeklyCompetition,
-  ensurePlayer
+  ensurePlayer,
+  getAdminOverview,
+  getAdminPuzzles,
+  replenishAdminQueue
 } from './db';
 import { searchCricketers } from '@crickiq/content';
 
@@ -25,8 +28,8 @@ const app = new Hono<{ Bindings: Env }>();
 // Enable CORS for PWA and Admin
 app.use('*', cors({
   origin: '*',
-  allowHeaders: ['Content-Type', 'X-Player-ID', 'Accept-Language'],
-  allowMethods: ['GET', 'POST', 'PATCH', 'OPTIONS']
+  allowHeaders: ['Content-Type', 'X-Player-ID', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
+  allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
 }));
 
 // Health check
@@ -268,6 +271,87 @@ app.get('/api/leaderboard/daily', async (c) => {
       { rank: 5, nickname: 'DoosraWizard', score: 440, attemptsCount: 3, timeTakenSeconds: 22 }
     ]
   });
+});
+
+// ==========================================
+// ADMIN OPERATIONS CONSOLE API (ADM-1)
+// ==========================================
+
+const DEFAULT_ADMIN_KEY = 'crickiq-admin-secret-2026';
+
+function extractAdminToken(c: any): string {
+  const authHeader = c.req.header('Authorization');
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  const xAdminKey = c.req.header('X-Admin-Key');
+  if (xAdminKey) {
+    return xAdminKey.trim();
+  }
+  return '';
+}
+
+// POST /api/admin/auth/verify - Verify admin access token
+app.post('/api/admin/auth/verify', async (c) => {
+  const configuredKey = c.env?.ADMIN_KEY || c.env?.ADMIN_TOKEN || DEFAULT_ADMIN_KEY;
+  let token = extractAdminToken(c);
+
+  if (!token) {
+    const body = await c.req.json().catch(() => ({}));
+    token = (body.token || body.key || '').trim();
+  }
+
+  if (token && token === configuredKey) {
+    return c.json({
+      authenticated: true,
+      role: 'admin',
+      user: 'admin@crickiq.internal',
+      verifiedAt: new Date().toISOString()
+    });
+  }
+
+  return c.json({ authenticated: false, error: 'Invalid admin credentials' }, 401);
+});
+
+// Admin Authentication Guard Middleware
+app.use('/api/admin/*', async (c, next) => {
+  if (c.req.path === '/api/admin/auth/verify') {
+    return next();
+  }
+
+  const configuredKey = c.env?.ADMIN_KEY || c.env?.ADMIN_TOKEN || DEFAULT_ADMIN_KEY;
+  const token = extractAdminToken(c);
+
+  if (!token || token !== configuredKey) {
+    return c.json({ error: 'Unauthorized: Valid admin authentication token required' }, 401);
+  }
+
+  return next();
+});
+
+// GET /api/admin/overview - Real queue metrics, coverage and health
+app.get('/api/admin/overview', async (c) => {
+  const overview = await getAdminOverview(c.env?.DB);
+  return c.json(overview);
+});
+
+// GET /api/admin/puzzles - Paginated / filtered puzzle queue with complete admin metadata
+app.get('/api/admin/puzzles', async (c) => {
+  const status = c.req.query('status') || undefined;
+  const q = c.req.query('q') || undefined;
+  const puzzles = await getAdminPuzzles({ status, query: q }, c.env?.DB);
+
+  return c.json({
+    puzzles,
+    total: puzzles.length,
+    retrievedAt: new Date().toISOString()
+  });
+});
+
+// POST /api/admin/replenish - Trigger queue verification & replenishment
+app.post('/api/admin/replenish', async (c) => {
+  const result = await replenishAdminQueue(c.env?.DB);
+  return c.json(result);
 });
 
 export default app;
