@@ -1,7 +1,6 @@
 # CrickIQ Platform Expansion
 
-**Status:** Implementation specification + first vertical slice  
-**Branch:** `feat/games-platform-gridlock`  
+**Status:** Generic game platform and GridLock merged into `main` and deployed to Cloudflare (owner-confirmed, 12 November 2026).  
 **Product direction:** One CrickIQ domain, multiple independent daily-play experiences.
 
 ## Decision
@@ -36,7 +35,7 @@ The first non-cricket game is **GridLock**, an original path-logic game inspired
 | [04-gridlock-specification.md](./04-gridlock-specification.md) | GridLock rules, validation, scoring and UX |
 | [05-data-model-and-api.md](./05-data-model-and-api.md) | D1 schema, API contracts, security and idempotency |
 | [06-admin-analytics-and-operations.md](./06-admin-analytics-and-operations.md) | Owner KPIs, operations, game controls and observability |
-| [07-release-and-acceptance.md](./07-release-and-acceptance.md) | Release gates, test matrix and deployment checklist |
+| [07-release-and-acceptance.md](./07-release-and-acceptance.md) | Release gates, test matrix and deployment checklist |\n| [08-next-games-roadmap.md](./08-next-games-roadmap.md) | Proposed Minefield and CodeBreak additions |
 
 ## Non-goals
 
