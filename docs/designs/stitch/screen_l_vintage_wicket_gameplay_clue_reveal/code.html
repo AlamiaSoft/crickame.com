@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#0e141b;color:#dde3ed;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface": "#0e141b", "on-tertiary-fixed-variant": "#005322", "on-primary-fixed": "#161e00", "surface-tint": "#abd600", "surface-bright": "#343a41", "on-secondary-container": "#8bc5a4", "surface-container-low": "#161c23", "error": "#ffb4ab", "tertiary": "#ffffff", "error-container": "#93000a", "surface-container-lowest": "#090f15", "on-primary": "#283500", "secondary-fixed": "#b4f0cd", "on-primary-container": "#556d00", "on-background": "#dde3ed", "inverse-primary": "#506600", "on-secondary-fixed-variant": "#165037", "primary-fixed": "#c3f400", "surface-container-high": "#242a32", "background": "#0e141b", "tertiary-container": "#66ff8e", "on-error-container": "#ffdad6", "primary-container": "#c3f400", "surface-container": "#1a2027", "primary": "#ffffff", "surface-variant": "#2f353d", "surface-container-highest": "#2f353d", "secondary": "#99d3b2", "secondary-container": "#195339", "primary-fixed-dim": "#abd600", "inverse-surface": "#dde3ed", "on-surface-variant": "#c4c9ac", "on-tertiary-fixed": "#002109", "on-surface": "#dde3ed", "tertiary-fixed-dim": "#3de273", "tertiary-fixed": "#66ff8e", "on-tertiary": "#003915", "secondary-fixed-dim": "#99d3b2", "surface-dim": "#0e141b", "on-secondary-fixed": "#002113", "on-error": "#690005", "on-secondary": "#003823", "on-tertiary-container": "#007433", "outline-variant": "#444933", "outline": "#8e9379", "inverse-on-surface": "#2b3139", "on-primary-fixed-variant": "#3c4d00" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-lg": "1.5rem", "gutter": "0.75rem", "space-sm": "0.5rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-desktop": "2rem", "space-xs": "0.25rem", "margin": "1rem", "gutter-desktop": "1.25rem" }, fontFamily: { "headline-xl": ["Barlow Condensed"], "headline-md": ["Barlow Condensed"], "label-mono": ["JetBrains Mono"], "body-md": ["Outfit"], "headline-lg-mobile": ["Barlow Condensed"], "headline-xl-mobile": ["Barlow Condensed"], "stat-display": ["Barlow Condensed"], "headline-lg": ["Barlow Condensed"], "body-sm": ["Outfit"], "title-md": ["Outfit"], "label-sm-mono": ["JetBrains Mono"], "body-lg": ["Outfit"] }, fontSize: { "headline-xl": ["48px", { "lineHeight": "52px", "letterSpacing": "0.02em", "fontWeight": "800" }], "headline-md": ["24px", { "lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "700" }], "label-mono": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-lg-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "0.02em", "fontWeight": "700" }], "headline-xl-mobile": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "800" }], "stat-display": ["40px", { "lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "800" }], "headline-lg": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "label-sm-mono": ["10px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]"><div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-2"><button aria-label="Open Menu" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface transition-colors" id="menu-drawer-btn" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[20px]">menu</span></button><div class="flex items-center gap-space-sm"><img alt="CrickIQ Brand Logo" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrB_1n2vuhjRphhi1YM0aWqzGAdgnStbd4kRdvuXEnLYuAI05KocmVLm6UKyUIoQLk1nv3MerkutKhWZgN77lnRkvNUpG52-IwB9Pk-mhxW9iSKDwuor_zlbU261c8SvcHfO4tTZaq1rZVwSgr8HwkWDsQ97h4Wqyy6F4jkOpRPn6qmssDLh8YGrk6w1mlpe4_7GrUum0l_5uSDx4wK-ry179kmRpNyTfa6Dk96Hi14"/><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-md text-[18px] tracking-wider uppercase text-primary leading-none" id="brand-title">CRICKIQ</span></div><span class="font-label-sm-mono text-[9px] text-secondary uppercase tracking-widest" id="daily-wicket-label">DAILY WICKET #042</span></div></div></div><div class="flex items-center gap-1.5"><button class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 transition-colors text-on-surface select-none" id="lang-toggle-btn" onclick="cycleLanguage()"><span class="material-symbols-outlined text-[14px] text-primary-container leading-none">translate</span><span class="font-label-sm-mono text-label-sm-mono font-bold text-primary-fixed" id="current-lang-code">EN</span></button><div class="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]"><span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span><span class="font-label-mono text-label-mono text-primary-container font-bold">14</span></div><a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="#"><img alt="Profile" class="w-7 h-7 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"/></a></div></div></header><main class="flex flex-col relative w-full max-w-md mx-auto px-margin pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-6 select-none">
+<!-- Retro Broadcast Stadium Amber/Floodlight Ambient Atmosphere Glow -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 w-96 h-64 bg-primary-container/10 rounded-full blur-3xl opacity-60"></div>
+<div class="absolute top-80 right-0 w-64 h-64 bg-secondary-container/20 rounded-full blur-3xl opacity-40"></div>
+</div>
+<!-- Main Game Canvas Container -->
+<div class="relative z-10 flex flex-col gap-3">
+<!-- Vintage Header Strip & Difficulty Deck -->
+<div class="flex flex-col bg-surface-container-low rounded-xl p-3 shadow-md">
+<div class="flex items-center justify-between gap-2 mb-2">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm-mono font-bold uppercase tracking-wider text-[10px]">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+            Vintage Replay
+          </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm-mono font-bold text-[10px]">
+            #018 ARCHIVE
+          </span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-on-primary-fixed-variant text-primary-fixed font-label-sm-mono font-extrabold text-[9px] tracking-widest shadow-sm">
+            VIP PASS
+          </span>
+</div>
+<!-- Diabolic Difficulty Stars -->
+<div class="flex items-center gap-1 bg-surface-container-highest/80 px-2 py-0.5 rounded-full">
+<span class="font-label-sm-mono text-[9px] text-error font-bold tracking-widest uppercase">DIABOLIC</span>
+<div class="flex text-primary-fixed text-[11px] leading-none">
+<span class="material-symbols-outlined text-[12px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[12px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[12px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[12px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[12px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+</div>
+<!-- Match Metadata Context -->
+<div class="flex items-start justify-between gap-3">
+<div class="flex flex-col min-w-0">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile uppercase text-primary tracking-wide leading-tight truncate">
+            1992 World Cup Final
+          </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[13px] text-secondary">stadium</span>
+            Melbourne Cricket Ground (MCG) • Over 35.1
+          </p>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Ball Over</span>
+<span class="font-stat-display text-primary-container text-[24px] leading-none font-extrabold tracking-wider">3.1</span>
+</div>
+</div>
+<!-- Objective micro-bar -->
+<div class="mt-2.5 pt-2 flex items-center gap-2 bg-surface-container/70 rounded-lg px-2.5 py-1.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">psychology</span>
+<span class="font-body-sm text-[11px] text-on-surface leading-tight">
+          Target: Deduce <strong class="text-primary-container font-semibold">Bowler</strong>, <strong class="text-primary-container font-semibold">Batter</strong> &amp; <strong class="text-primary-container font-semibold">Dismissal</strong> from delivery telemetry.
+        </span>
+</div>
+</div>
+<!-- 6-Ball Over Matrix (Attempts Tracker) -->
+<div class="flex flex-col bg-surface-container-low rounded-xl p-3 shadow-md">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-primary-container">sports_cricket</span>
+          The Over Matrix (Guesses Left: 4/6)
+        </span>
+<span class="font-label-sm-mono text-primary-fixed text-[11px] font-bold">BALL 3 ACTIVE</span>
+</div>
+<div class="grid grid-cols-6 gap-1.5">
+<!-- Ball 1: Waqar (Missed) -->
+<div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-highest text-center">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant font-bold">BALL 1</span>
+<div class="w-7 h-7 rounded-full bg-error-container text-error flex items-center justify-center my-1 shadow-sm font-headline-md text-[14px]">
+            DOT
+          </div>
+<span class="font-label-sm-mono text-[8px] text-on-surface-variant truncate w-full">Waqar</span>
+</div>
+<!-- Ball 2: Aaqib (Near Miss) -->
+<div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-highest text-center">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant font-bold">BALL 2</span>
+<div class="w-7 h-7 rounded-full bg-on-secondary-fixed-variant text-secondary-fixed flex items-center justify-center my-1 shadow-sm font-headline-md text-[14px]">
+            1 RUN
+          </div>
+<span class="font-label-sm-mono text-[8px] text-on-surface-variant truncate w-full">Aaqib</span>
+</div>
+<!-- Ball 3: Current Target -->
+<div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-high ring-2 ring-primary-container shadow-lg shadow-primary-container/10 text-center relative overflow-hidden">
+<div class="absolute inset-0 bg-primary-container/10 animate-pulse"></div>
+<span class="font-label-sm-mono text-[9px] text-primary-container font-extrabold z-10">BALL 3</span>
+<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary font-headline-md text-[14px] flex items-center justify-center my-1 shadow-sm font-bold z-10">
+            ?
+          </div>
+<span class="font-label-sm-mono text-[8px] text-primary-container font-bold truncate w-full z-10">ARMED</span>
+</div>
+<!-- Ball 4: Locked -->
+<div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest/60 text-center opacity-70">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant font-medium">BALL 4</span>
+<div class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center my-1">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+</div>
+<span class="font-label-sm-mono text-[8px] text-on-surface-variant">Clue 4</span>
+</div>
+<!-- Ball 5: Locked -->
+<div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest/60 text-center opacity-70">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant font-medium">BALL 5</span>
+<div class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center my-1">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+</div>
+<span class="font-label-sm-mono text-[8px] text-on-surface-variant">Audio</span>
+</div>
+<!-- Ball 6: Locked Final -->
+<div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest/60 text-center opacity-70">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant font-medium">BALL 6</span>
+<div class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center my-1">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+</div>
+<span class="font-label-sm-mono text-[8px] text-on-surface-variant">Final</span>
+</div>
+</div>
+</div>
+<!-- Active Deduction Clues Matrix (Progressive Cards) -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-mono text-label-mono uppercase tracking-wider text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">radar</span>
+          Telemetry &amp; Forensic Pitch Clues
+        </span>
+<span class="font-label-sm-mono text-on-surface-variant text-[10px]">3 REVEALED / 2 CONCEALED</span>
+</div>
+<!-- Clue 1: Match Situation (Revealed) -->
+<div class="bg-surface-container rounded-xl p-3 flex flex-col gap-1.5 shadow-sm transition-all">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-md bg-secondary-container text-secondary flex items-center justify-center font-label-sm-mono text-[10px] font-bold">01</span>
+<span class="font-label-mono text-[11px] uppercase tracking-wider text-on-surface font-semibold">Match Situation Telemetry</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[16px]">check_circle</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+          ODI World Cup Final, England chasing 250 for glory. Scoreboard frozen at <span class="font-headline-md text-primary-container text-[16px]">141/4</span> with 87,182 partisan spectators roaring under Melbourne floodlights.
+        </p>
+</div>
+<!-- Clue 2: Delivery Speed & Action (Revealed) -->
+<div class="bg-surface-container rounded-xl p-3 flex flex-col gap-1.5 shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-5 h-5 rounded-md bg-secondary-container text-secondary flex items-center justify-center font-label-sm-mono text-[10px] font-bold">02</span>
+<span class="font-label-mono text-[11px] uppercase tracking-wider text-on-surface font-semibold">Pace Telemetry &amp; Seam Axis</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[16px]">check_circle</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-0.5">
+<div class="bg-surface-container-high rounded-lg p-2 flex flex-col">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant uppercase">Release Velocity</span>
+<span class="font-headline-md text-[20px] text-primary-fixed leading-tight">142.4 KM/H</span>
+</div>
+<div class="bg-surface-container-high rounded-lg p-2 flex flex-col">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant uppercase">Bowling Stance</span>
+<span class="font-headline-md text-[20px] text-tertiary-fixed leading-tight">LEFT-ARM OVER</span>
+</div>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant leading-tight">
+          Sublime late reverse-swing tailing viciously inward from off-stump vector towards middle &amp; leg.
+        </p>
+</div>
+<!-- Clue 3: Hawkeye Deep Telemetry Modal Trigger Card (VIP Armed) -->
+<div class="relative bg-surface-container-high rounded-xl p-3.5 shadow-xl ring-1 ring-primary-container/40 overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-28 h-28 bg-primary-container/15 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-md bg-primary-container text-on-primary flex items-center justify-center font-label-sm-mono text-[10px] font-extrabold">03</span>
+<span class="font-label-mono text-[11px] uppercase tracking-wider text-primary font-bold">Hawkeye Pitch Seam Clue</span>
+<span class="px-1.5 py-0.2 rounded bg-secondary-container text-primary-container font-label-sm-mono text-[9px] font-black uppercase">ARMED</span>
+</div>
+<button class="flex items-center gap-1 text-primary-container font-label-sm-mono text-[11px] font-bold hover:underline" onclick="toggleTelemetryModal()">
+<span>EXPAND</span>
+<span class="material-symbols-outlined text-[14px]">open_in_full</span>
+</button>
+</div>
+<div class="bg-surface-container-lowest/80 rounded-lg p-2.5 flex items-center gap-3">
+<!-- Mini Pitch Diagram Glyph -->
+<div class="shrink-0 w-12 h-14 bg-surface-container-highest rounded flex flex-col items-center justify-center relative overflow-hidden py-1">
+<div class="w-6 h-0.5 bg-outline-variant mb-1"></div>
+<!-- Stumps -->
+<div class="flex gap-0.5 justify-center">
+<span class="w-0.5 h-3 bg-secondary-fixed"></span>
+<span class="w-0.5 h-3 bg-secondary-fixed"></span>
+<span class="w-0.5 h-3 bg-error animate-ping"></span>
+</div>
+<!-- Deviation vector line -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" viewbox="0 0 48 56">
+<path d="M 28 50 Q 32 28 26 12" fill="none" stroke="#c3f400" stroke-dasharray="2,2" stroke-width="1.8"></path>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-md text-primary text-[15px] leading-tight">Sharp In-Cutter • 4.8° Seam Deviation</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">
+              Pitched 6.2m on good length, breached the batter's forward defensive gate to uproot off-stump cleanly.
+            </p>
+</div>
+</div>
+<button class="w-full mt-2 py-2 px-3 rounded-lg bg-surface-bright hover:bg-surface-container-highest text-primary font-label-mono text-[11px] uppercase font-bold tracking-wider flex items-center justify-center gap-1.5 transition-colors" onclick="toggleTelemetryModal()">
+<span class="material-symbols-outlined text-[16px] text-primary-container">model_training</span>
+          Inspect Interactive Pitch Heatmap &amp; Speedometer
+        </button>
+</div>
+<!-- Clue 4: Career Stat (Locked) -->
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between opacity-80 shadow-sm">
+<div class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-md bg-surface-container-highest text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-mono text-[11px] uppercase tracking-wider text-on-surface-variant">Clue 4 • Bowler Career Landmark</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">Unlocks automatically on Ball 4 or spend 1 Shield</span>
+</div>
+</div>
+<button class="px-2 py-1 rounded bg-surface-container text-primary-fixed font-label-sm-mono text-[10px] font-bold uppercase shrink-0">
+          UNLOCK
+        </button>
+</div>
+<!-- Clue 5: Commentary Soundbite (Locked) -->
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between opacity-60 shadow-sm">
+<div class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-md bg-surface-container-highest text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-mono text-[11px] uppercase tracking-wider text-on-surface-variant">Clue 5 • Audio Commentary Archive</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">"What a magnificent delivery! England in absolute tatters!"</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">volume_off</span>
+</div>
+</div>
+<!-- Wordle-Style Deduction Feedback History (Previous Balls) -->
+<div class="flex flex-col bg-surface-container-low rounded-xl p-3 shadow-md gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-mono text-label-mono uppercase tracking-wider text-on-surface-variant">
+          Deduction Feedback Matrix
+        </span>
+<span class="font-label-sm-mono text-[10px] text-secondary font-bold">2/6 FIRED</span>
+</div>
+<!-- Ball 1 Feedback Row -->
+<div class="flex flex-col bg-surface-container rounded-lg p-2.5 gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-sm-mono text-[10px] font-bold text-on-surface-variant">#1</span>
+<span class="font-headline-md text-primary text-[16px] tracking-wide">Waqar Younis</span>
+</div>
+<span class="font-label-sm-mono text-[10px] text-error font-bold uppercase">OUT (INCORRECT)</span>
+</div>
+<div class="grid grid-cols-4 gap-1 text-center font-label-sm-mono text-[9px] uppercase font-bold">
+<div class="p-1 rounded bg-secondary-container text-primary-container">PAK ✔</div>
+<div class="p-1 rounded bg-error-container text-error">RIGHT-ARM ✘</div>
+<div class="p-1 rounded bg-secondary-container text-primary-container">1990s ✔</div>
+<div class="p-1 rounded bg-secondary-container text-primary-container">140+ KMH ✔</div>
+</div>
+</div>
+<!-- Ball 2 Feedback Row -->
+<div class="flex flex-col bg-surface-container rounded-lg p-2.5 gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-sm-mono text-[10px] font-bold text-on-surface-variant">#2</span>
+<span class="font-headline-md text-primary text-[16px] tracking-wide">Aaqib Javed</span>
+</div>
+<span class="font-label-sm-mono text-[10px] text-secondary font-bold uppercase">PARTIAL MISS</span>
+</div>
+<div class="grid grid-cols-4 gap-1 text-center font-label-sm-mono text-[9px] uppercase font-bold">
+<div class="p-1 rounded bg-secondary-container text-primary-container">PAK ✔</div>
+<div class="p-1 rounded bg-error-container text-error">RIGHT-ARM ✘</div>
+<div class="p-1 rounded bg-secondary-container text-primary-container">MCG '92 ✔</div>
+<div class="p-1 rounded bg-error-container text-error">135 KMH ✘</div>
+</div>
+</div>
+</div>
+<!-- Active Autocomplete Input Crease -->
+<div class="flex flex-col bg-surface-container-high rounded-xl p-3 shadow-xl gap-2 relative">
+<label class="font-label-mono text-label-mono uppercase tracking-wider text-primary flex items-center justify-between" for="player-guess-input">
+<span>Ball 3 Bowler Guess</span>
+<span class="font-label-sm-mono text-secondary lowercase">search archive roster</span>
+</label>
+<div class="relative">
+<div class="flex items-center bg-surface-container-lowest rounded-lg px-3 py-2.5 ring-2 ring-primary-container">
+<span class="material-symbols-outlined text-primary-container mr-2 text-[20px]">sports_cricket</span>
+<input autocomplete="off" class="bg-transparent text-primary font-body-lg text-body-lg focus:outline-none w-full placeholder:text-on-surface-variant" id="player-guess-input" placeholder="Type player name..." type="text" value="Wasim Ak"/>
+<button class="text-on-surface-variant hover:text-primary ml-1" onclick="document.getElementById('player-guess-input').value='';">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+</button>
+</div>
+<!-- Autocomplete Floating Dropdown Menu -->
+<div class="mt-1.5 flex flex-col bg-surface-container-lowest rounded-xl p-1 shadow-2xl z-30">
+<div class="p-1 text-[9px] font-label-sm-mono text-on-surface-variant uppercase px-2">Matched Archival Bowlers</div>
+<!-- Option 1 (Target Match) -->
+<button class="w-full flex items-center justify-between p-2 rounded-lg bg-surface-container text-left hover:bg-surface-bright transition-colors group" onclick="selectPlayer('Wasim Akram', 'PAK • Left-Arm Fast • 1984-2003')">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-secondary-container text-primary-container flex items-center justify-center font-label-sm-mono text-[9px] font-black">PK</span>
+<div class="flex flex-col">
+<span class="font-headline-md text-primary group-hover:text-primary-container text-[16px] leading-tight">Wasim Akram</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">PAK • Left-Arm Fast (Round the wicket master)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary-container text-[18px]">verified</span>
+</button>
+<!-- Option 2 -->
+<button class="w-full flex items-center justify-between p-2 rounded-lg hover:bg-surface-container text-left transition-colors opacity-50" onclick="selectPlayer('Waqar Younis', 'PAK • Right-Arm Fast • 1989-2003')">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-label-sm-mono text-[9px]">PK</span>
+<div class="flex flex-col">
+<span class="font-headline-md text-on-surface text-[15px] leading-tight">Waqar Younis (Already Tried)</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">Right-Arm Fast (Missed on Ball 1)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">history</span>
+</button>
+<!-- Option 3 -->
+<button class="w-full flex items-center justify-between p-2 rounded-lg hover:bg-surface-container text-left transition-colors" onclick="selectPlayer('Wasim Raja', 'PAK • Legbreak / All-Rounder • 1973-1985')">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-label-sm-mono text-[9px]">PK</span>
+<div class="flex flex-col">
+<span class="font-headline-md text-on-surface text-[15px] leading-tight">Wasim Raja</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">PAK • Leg-Spin (Pace mismatch &lt; 120 km/h)</span>
+</div>
+</div>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant">SPIN</span>
+</button>
+</div>
+</div>
+<!-- Tactical Lifelines & Powers Ribbon -->
+<div class="flex items-center justify-between gap-1.5 pt-1">
+<button class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary text-[10px] font-label-sm-mono uppercase tracking-wider font-bold">
+<span class="material-symbols-outlined text-[14px] text-secondary">shield</span>
+          Shield Armed
+        </button>
+<button class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-primary text-[10px] font-label-sm-mono uppercase tracking-wider font-bold" onclick="toggleTelemetryModal()">
+<span class="material-symbols-outlined text-[14px] text-primary-container">speed</span>
+          Hawkeye (Used)
+        </button>
+<button class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-secondary-container text-secondary font-label-sm-mono text-[10px] uppercase tracking-wider font-extrabold" onclick="shareLockerRoom()">
+<span class="material-symbols-outlined text-[14px]">share</span>
+          Ask WhatsApp
+        </button>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-2 mt-1">
+<button class="w-full py-3 px-4 rounded-xl bg-primary-container hover:bg-primary-fixed-dim text-on-primary-container font-headline-md text-headline-md uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-transform" onclick="triggerBallSubmit()">
+<span class="material-symbols-outlined text-[24px]">sports_baseball</span>
+<span>SUBMIT GUESS (BALL 3)</span>
+</button>
+<button class="w-full py-2 px-3 rounded-lg bg-transparent hover:bg-surface-container text-on-surface-variant font-label-mono text-label-mono uppercase tracking-widest text-center transition-colors" onclick="surrenderArchive()">
+          Surrender &amp; Reveal Archival Scorecard
+        </button>
+</div>
+</div>
+</div>
+<!-- Deep Inspection / Clue Reveal Modal (Hawkeye & Trajectory Overlay) -->
+<div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-surface-container-lowest/80 backdrop-blur-md transition-opacity duration-200" id="telemetry-modal">
+<div class="w-full max-w-md bg-surface-container-high rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl flex flex-col gap-3 max-h-[795px] overflow-y-auto ring-1 ring-primary-container/30">
+<!-- Modal Header -->
+<div class="flex items-center justify-between pb-2">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-headline-md text-headline-md uppercase text-primary leading-tight">1992 MCG Hawkeye Telemetry</h3>
+<span class="font-label-sm-mono text-primary-container font-bold uppercase tracking-widest text-[10px]">Ball 35.1 Forensic Recreation</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-bright" onclick="toggleTelemetryModal()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Vector Visual Pitch Trajectory Card -->
+<div class="bg-surface-container-lowest rounded-xl p-3 flex flex-col items-center justify-center relative overflow-hidden">
+<div class="w-full flex items-center justify-between mb-2">
+<span class="font-label-sm-mono text-secondary text-[10px] uppercase font-bold tracking-widest">Pitch Seam &amp; Swing Radar</span>
+<span class="font-label-sm-mono text-primary-container text-[10px] font-mono">142.4 km/h • 4.8° IN-DEV</span>
+</div>
+<!-- Pitch Vector SVG Diagram -->
+<div class="w-full h-44 relative bg-surface-container-high/40 rounded-lg flex items-center justify-center overflow-hidden">
+<svg class="w-full h-full" viewbox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+<!-- Cricket Pitch Turf Strip -->
+<rect fill="#141c24" height="160" rx="4" width="120" x="100" y="10"></rect>
+<!-- Bowling Crease -->
+<line stroke="#444933" stroke-width="1.5" x1="100" x2="220" y1="150" y2="150"></line>
+<line stroke="#444933" stroke-width="1.5" x1="100" x2="220" y1="30" y2="30"></line>
+<!-- Popping Crease Return Marks -->
+<line stroke="#8e9379" stroke-width="1" x1="110" x2="110" y1="140" y2="160"></line>
+<line stroke="#8e9379" stroke-width="1" x1="210" x2="210" y1="140" y2="160"></line>
+<!-- Stumps (Striker End Top) -->
+<rect fill="#c3f400" height="7" rx="1" width="3" x="154" y="24"></rect>
+<rect fill="#c3f400" height="7" rx="1" width="3" x="159" y="24"></rect>
+<!-- Off-Stump Cartwheeling (Red / Disturbed) -->
+<g transform="translate(165, 18) rotate(35)">
+<rect fill="#ffb4ab" height="8" rx="1" width="3" x="0" y="0"></rect>
+</g>
+<circle cx="166" cy="22" fill="#ffb4ab" opacity="0.6" r="3"></circle>
+<!-- Pitch Mark / Seam Impact Location -->
+<ellipse cx="172" cy="75" fill="#c3f400" fill-opacity="0.25" rx="8" ry="4" stroke="#c3f400" stroke-dasharray="3,2" stroke-width="1.5"></ellipse>
+<text fill="#c3f400" font-family="JetBrains Mono" font-size="8" font-weight="700" x="185" y="78">PITCH (6.2m)</text>
+<!-- Delivery Trajectory Curve (Severe Reverse Swing from Left-Arm Angle) -->
+<!-- Bowler releases from left-arm wide crease (x=115, y=155) -->
+<!-- Swings out slightly towards 172, pitches, cuts sharp in towards off-stump 164 -->
+<path d="M 118 152 Q 182 110 172 75 T 164 26" fill="none" stroke="#c3f400" stroke-linecap="round" stroke-width="3"></path>
+<!-- Release Point Dot -->
+<circle cx="118" cy="152" fill="#c3f400" r="4"></circle>
+<text fill="#dde3ed" font-family="JetBrains Mono" font-size="7" font-weight="600" x="126" y="155">Left-Arm Release</text>
+<!-- Batter Position Shadow (Bowled through gate) -->
+<ellipse cx="152" cy="40" fill="#343a41" opacity="0.8" rx="9" ry="5"></ellipse>
+<text fill="#8e9379" font-family="Outfit" font-size="8" x="120" y="42">Batter Gate</text>
+</svg>
+</div>
+<div class="w-full flex items-center justify-around mt-3 pt-2 bg-surface-container rounded-lg p-2">
+<div class="flex flex-col items-center">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant uppercase">Dismissal Mode</span>
+<span class="font-headline-md text-primary text-[15px]">BOWLED (OFF-STUMP)</span>
+</div>
+<div class="w-px h-6 bg-surface-variant"></div>
+<div class="flex flex-col items-center">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant uppercase">Batter Stance</span>
+<span class="font-headline-md text-secondary text-[15px]">RHB • ALLAN LAMB</span>
+</div>
+<div class="w-px h-6 bg-surface-variant"></div>
+<div class="flex flex-col items-center">
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant uppercase">Ball Drift</span>
+<span class="font-headline-md text-primary-fixed text-[15px]">+18.2 CM</span>
+</div>
+</div>
+</div>
+<!-- Telemetry Insights Narrative -->
+<div class="flex flex-col gap-1.5 p-3 rounded-xl bg-surface-container">
+<span class="font-label-mono text-label-mono text-primary uppercase font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary-container">info</span>
+          Forensic Match Log
+        </span>
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+          "The greatest twin deliveries in World Cup history. Coming round the wicket, the Pakistani sultan of swing angled this ball into Allan Lamb, pitching on a length outside off before jaggedly snapping back to hit the top of the off-pole."
+        </p>
+</div>
+<!-- Modal Bottom Actions -->
+<div class="flex items-center gap-2 pt-1">
+<button class="flex-1 py-3 rounded-xl bg-primary-container hover:bg-primary-fixed-dim text-on-primary-container font-headline-md text-headline-md uppercase tracking-wider shadow-lg flex items-center justify-center gap-2" onclick="confirmWasimFromModal()">
+<span class="material-symbols-outlined text-[20px]">thumb_up</span>
+<span>SELECT WASIM AKRAM</span>
+</button>
+<button class="px-4 py-3 rounded-xl bg-surface-container text-on-surface font-label-mono text-label-mono uppercase tracking-wider" onclick="toggleTelemetryModal()">
+          BACK
+        </button>
+</div>
+</div>
+</div>
+<!-- Toast Notification Container -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-secondary-container text-on-secondary-container px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 font-label-mono text-[12px] uppercase font-bold transition-all duration-300 opacity-0 pointer-events-none -translate-y-4" id="game-toast">
+<span class="material-symbols-outlined text-primary-container text-[18px]">verified</span>
+<span id="game-toast-text">Player Selected</span>
+</div>
+</div>
+<script>
+  function toggleTelemetryModal() {
+    const modal = document.getElementById('telemetry-modal');
+    if (!modal) return;
+    if (modal.classList.contains('hidden')) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    } else {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('game-toast');
+    const toastText = document.getElementById('game-toast-text');
+    if (!toast || !toastText) return;
+    toastText.textContent = msg;
+    toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    setTimeout(() => {
+      toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+    }, 2400);
+  }
+
+  function selectPlayer(name, role) {
+    const input = document.getElementById('player-guess-input');
+    if (input) {
+      input.value = name;
+      showToast(`Armed: ${name}`);
+    }
+  }
+
+  function confirmWasimFromModal() {
+    selectPlayer('Wasim Akram', 'PAK');
+    toggleTelemetryModal();
+  }
+
+  function triggerBallSubmit() {
+    const input = document.getElementById('player-guess-input');
+    const val = input ? input.value.trim().toLowerCase() : '';
+    if (val.includes('wasim') || val.includes('akram')) {
+      showToast('WICKET CASTLED! Wasim Akram (Ball 3 Correct)');
+      setTimeout(() => {
+        alert('VICTORY! 🏆\n\nYou solved Vintage Wicket #018 in 3 Balls!\nBowler: Wasim Akram\nBatter: Allan Lamb (Bowled)\nMatch: 1992 World Cup Final\nStreak protected (+250 IQ Points)!');
+      }, 300);
+    } else {
+      showToast('DOT BALL! Try Left-Arm Pakistani Pace Legends.');
+    }
+  }
+
+  function shareLockerRoom() {
+    const shareText = "🏏 CrickIQ Vintage #018 (1992 Final)\nBall 1: Waqar ❌\nBall 2: Aaqib ⚠️\nBall 3: Left-arm 142 km/h In-cutter... Can you deduce this bowler?";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareText);
+      showToast('Copied WhatsApp Telemetry Clue!');
+    } else {
+      showToast('Teaser ready for WhatsApp groups!');
+    }
+  }
+
+  function surrenderArchive() {
+    if (confirm('Surrender this vintage attempt? This will break your archive win-rate multiplier.')) {
+      showToast('Archive card revealed: Wasim Akram bowled Allan Lamb.');
+    }
+  }
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]" data-active-classes="text-primary-container font-semibold"><div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter"><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="play" href="#"><span class="material-symbols-outlined text-headline-md">sports_cricket</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="leaderboard" href="#"><span class="material-symbols-outlined text-headline-md">trophy</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="#"><span class="material-symbols-outlined text-headline-md">swords</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="#"><span class="material-symbols-outlined text-headline-md">account_circle</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span></a></div></nav>
+<div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity" id="drawer-backdrop" onclick="toggleNavDrawer()"></div><aside class="fixed top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] bg-surface-container-low border-r border-outline-variant/30 flex flex-col justify-between p-space-md shadow-2xl transition-transform -translate-x-full duration-300 overflow-y-auto" id="nav-drawer"><div class="flex flex-col gap-space-md"><div class="flex items-center justify-between pb-2 border-b border-outline-variant/30"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary-container text-headline-md">sports_cricket</span><span class="font-headline-md text-headline-md tracking-wider text-primary uppercase">CrickIQ</span></div><button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[18px]">close</span></button></div><div class="flex flex-col gap-1"><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest text-on-surface-variant px-1 mb-1">Menu</span><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-primary-container text-[20px]">sports_cricket</span><span class="font-body-md font-semibold">Daily Wicket</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">trophy</span><span class="font-body-md">Friend Leaderboard</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">query_stats</span><span class="font-body-md">Match Predictions</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">group</span><span class="font-body-md">WhatsApp Groups</span></a></div><div class="flex flex-col gap-2 pt-2 border-t border-outline-variant/30"><div class="flex items-center justify-between px-1"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary-container text-[18px]">translate</span><span class="font-label-mono text-label-mono uppercase font-bold text-on-surface">Language Settings</span></div><span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-secondary-container text-secondary font-bold uppercase">RTL Ready</span></div><div class="grid grid-cols-2 gap-1.5 mt-1"><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-primary-container text-left transition-colors" data-lang="en" onclick="setLanguage('en')"><span class="font-body-sm font-bold text-primary">English</span><span class="font-label-sm-mono text-[10px] text-on-surface-variant">LTR (Default)</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-right transition-colors" data-lang="ur" onclick="setLanguage('ur')"><div class="flex items-center justify-between w-full"><span class="font-label-sm-mono text-[9px] px-1 rounded bg-secondary-container/80 text-secondary font-bold">RTL</span><span class="font-body-sm font-bold text-primary">اردو</span></div><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Urdu</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-left transition-colors" data-lang="hi" onclick="setLanguage('hi')"><span class="font-body-sm font-bold text-primary">हिन्दी</span><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Hindi (LTR)</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-right transition-colors" data-lang="ar" onclick="setLanguage('ar')"><div class="flex items-center justify-between w-full"><span class="font-label-sm-mono text-[9px] px-1 rounded bg-secondary-container/80 text-secondary font-bold">RTL</span><span class="font-body-sm font-bold text-primary">العربية</span></div><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Arabic</span></button></div></div></div><div class="flex flex-col gap-2 pt-3 border-t border-outline-variant/30"><div class="flex items-center justify-between px-1"><span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Streak: 14 Days</span><span class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">Rank #2</span></div><p class="font-label-sm-mono text-[10px] text-on-surface-variant px-1">CrickIQ v1.4 • Cricket Trivia Engine</p></div></aside><script>const languages = [ { code: 'EN', id: 'en', dir: 'ltr', name: 'English', brand: 'CRICKIQ', wicket: 'DAILY WICKET #042', badge: 'TODAY\'S WICKET #042', teaser: 'WHO IS THE MYSTERY BOWLER?', cta: 'PLAY TODAY\'S WICKET', subCta: 'Takes ~60 seconds • Guess via 6 stats clues' }, { code: 'اردو', id: 'ur', dir: 'rtl', name: 'اردو', brand: 'کرک آئی کیو', wicket: 'روزانہ وکٹ #042', badge: 'آج کا چیلنج وکٹ #042', teaser: 'یہ پراسرار باؤلر کون ہے؟', cta: 'آج کی وکٹ کھیلیں', subCta: 'صرف 60 سیکنڈز • 6 اشاروں سے پہچانیں' }, { code: 'हिन्दी', id: 'hi', dir: 'ltr', name: 'हिन्दी', brand: 'क्रिकआईक्यू', wicket: 'दैनिक विकेट #042', badge: 'आज का विकेट #042', teaser: 'रहस्यमयी गेंदबाज़ कौन है?', cta: 'आज का विकेट खेलें', subCta: 'लगभग 60 सेकंड • 6 सुरागों से पहचानें' }, { code: 'العربية', id: 'ar', dir: 'rtl', name: 'العربية', brand: 'كريك آي كيو', wicket: 'ويكيت اليوم #042', badge: 'ويكيت اليوم #042', teaser: 'من هو الرامي الغامض؟', cta: 'العب ويكيت اليوم', subCta: 'حوالي 60 ثانية • خمن عبر 6 إحصائيات' } ]; let currentLangIdx = 0; function applyLanguage(item) { document.documentElement.setAttribute('dir', item.dir); document.documentElement.setAttribute('lang', item.id); const codeEl = document.getElementById('current-lang-code'); if (codeEl) codeEl.textContent = item.code; const brandEl = document.getElementById('brand-title'); if (brandEl) brandEl.textContent = item.brand; const wicketEl = document.getElementById('daily-wicket-label'); if (wicketEl) wicketEl.textContent = item.wicket; const badgeSpan = document.querySelector('section span.font-label-mono.tracking-wider'); if (badgeSpan) badgeSpan.textContent = item.badge; const teaserSpan = document.querySelector('section span.font-headline-md.text-primary.tracking-wide'); if (teaserSpan) teaserSpan.textContent = item.teaser; const ctaSpan = document.querySelector('a[data-path="play"] span.font-headline-md'); if (ctaSpan) ctaSpan.textContent = item.cta; const ctaSub = document.querySelector('a[data-path="play"] span.font-label-sm-mono'); if (ctaSub) ctaSub.textContent = item.subCta; document.querySelectorAll('.lang-option').forEach(btn => { const matches = btn.getAttribute('data-lang') === item.id; btn.classList.toggle('border-primary-container', matches); btn.classList.toggle('border-outline-variant/30', !matches); }); } function cycleLanguage() { currentLangIdx = (currentLangIdx + 1) % languages.length; applyLanguage(languages[currentLangIdx]); } function setLanguage(langId) { const idx = languages.findIndex(l => l.id === langId); if (idx !== -1) { currentLangIdx = idx; applyLanguage(languages[idx]); } toggleNavDrawer(); } function toggleNavDrawer() { const drawer = document.getElementById('nav-drawer'); const backdrop = document.getElementById('drawer-backdrop'); if (!drawer || !backdrop) return; const isOpen = !drawer.classList.contains('-translate-x-full'); if (isOpen) { drawer.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); } else { drawer.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); } }</script></body></html>

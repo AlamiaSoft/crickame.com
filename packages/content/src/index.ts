@@ -3,6 +3,7 @@ import { PuzzleRecord } from '@crickiq/shared';
 import { PuzzleRecordSchema } from '@crickiq/puzzle-schema';
 
 export const SEED_PUZZLES: PuzzleRecord[] = puzzlesData as unknown as PuzzleRecord[];
+export * from './cricketers';
 
 /**
  * Validates the entire seed dataset against the canonical Zod schema.

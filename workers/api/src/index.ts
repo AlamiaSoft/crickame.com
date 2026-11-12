@@ -5,21 +5,37 @@ import {
   getTodayUTCDate,
   getPuzzleByScheduledDate,
   getPuzzleById,
+  getActiveSponsorForPuzzle,
   sanitizePuzzleForPlayer,
   submitGuessAttempt,
+  concedePuzzle,
   getPlayerStats,
+  updatePlayerProfile,
   createChallenge,
   getChallenge,
-  ensurePlayer
+  playChallenge,
+  getPlayerDuels,
+  getWeeklyCompetition,
+  ensurePlayer,
+  getAdminOverview,
+  getAdminPuzzles,
+  replenishAdminQueue,
+  getAdminPipelineLogs,
+  updateAdminPuzzle,
+  createAdminPuzzle,
+  rescheduleAdminPuzzle,
+  linkGoogleAccount
 } from './db';
+import { verifyGoogleToken } from './auth';
+import { searchCricketers } from '@crickiq/content';
 
 const app = new Hono<{ Bindings: Env }>();
 
 // Enable CORS for PWA and Admin
 app.use('*', cors({
   origin: '*',
-  allowHeaders: ['Content-Type', 'X-Player-ID'],
-  allowMethods: ['GET', 'POST', 'OPTIONS']
+  allowHeaders: ['Content-Type', 'X-Player-ID', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
+  allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
 }));
 
 // Health check
@@ -27,12 +43,20 @@ app.get('/health', (c) => {
   return c.json({
     status: 'ok',
     app: 'CrickIQ API',
-    version: '1.0.0',
+    version: '1.1.0',
     timeUTC: new Date().toISOString()
   });
 });
 
-// GET /api/puzzles/daily - Daily puzzle sanitized (NO ANSWERS)
+// GET /api/players/search?q=... - Zero latency cricketer autocomplete
+app.get('/api/players/search', (c) => {
+  const query = c.req.query('q') || '';
+  const limit = Math.min(Number(c.req.query('limit') || 8), 20);
+  const results = searchCricketers(query, limit);
+  return c.json({ results });
+});
+
+// GET /api/puzzles/daily - Daily puzzle sanitized with sponsor metadata (NO ANSWERS)
 app.get('/api/puzzles/daily', async (c) => {
   const playerId = c.req.header('X-Player-ID') || 'anonymous_guest';
   await ensurePlayer(playerId, c.env?.DB);
@@ -44,12 +68,12 @@ app.get('/api/puzzles/daily', async (c) => {
     return c.json({ error: 'No daily puzzle scheduled for today' }, 404);
   }
 
-  // Initial sanitized response (0 attempts made so far if fresh)
-  const sanitized = sanitizePuzzleForPlayer(puzzle, 0, false);
+  const sponsor = await getActiveSponsorForPuzzle(puzzle.id, today, c.env?.DB);
+  const sanitized = sanitizePuzzleForPlayer(puzzle, 0, false, sponsor);
   return c.json(sanitized);
 });
 
-// GET /api/puzzles/:id - Specific puzzle sanitized
+// GET /api/puzzles/:id - Specific puzzle sanitized (Restricted to released dates only)
 app.get('/api/puzzles/:id', async (c) => {
   const id = c.req.param('id');
   const puzzle = await getPuzzleById(id, c.env?.DB);
@@ -58,7 +82,13 @@ app.get('/api/puzzles/:id', async (c) => {
     return c.json({ error: 'Puzzle not found' }, 404);
   }
 
-  const sanitized = sanitizePuzzleForPlayer(puzzle, 0, false);
+  const today = getTodayUTCDate();
+  if (puzzle.scheduled_date > today) {
+    return c.json({ error: 'This puzzle has not been released yet' }, 403);
+  }
+
+  const sponsor = await getActiveSponsorForPuzzle(puzzle.id, puzzle.scheduled_date, c.env?.DB);
+  const sanitized = sanitizePuzzleForPlayer(puzzle, 0, false, sponsor);
   return c.json(sanitized);
 });
 
@@ -84,6 +114,11 @@ app.post('/api/puzzles/:id/attempts', async (c) => {
     return c.json({ error: 'Puzzle not found' }, 404);
   }
 
+  const today = getTodayUTCDate();
+  if (puzzle.scheduled_date > today) {
+    return c.json({ error: 'Cannot attempt an unreleased puzzle' }, 403);
+  }
+
   try {
     const result = await submitGuessAttempt(
       puzzle,
@@ -99,11 +134,118 @@ app.post('/api/puzzles/:id/attempts', async (c) => {
   }
 });
 
-// GET /api/players/:id/stats - Player stats & streaks
+// POST /api/puzzles/:id/concede - Concede / declare early
+app.post('/api/puzzles/:id/concede', async (c) => {
+  const id = c.req.param('id');
+  const playerId = c.req.header('X-Player-ID');
+
+  if (!playerId) {
+    return c.json({ error: 'Missing X-Player-ID header' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const timeTakenSeconds = Number(body.timeTakenSeconds || 0);
+
+  const puzzle = await getPuzzleById(id, c.env?.DB);
+  if (!puzzle) {
+    return c.json({ error: 'Puzzle not found' }, 404);
+  }
+
+  const today = getTodayUTCDate();
+  if (puzzle.scheduled_date > today) {
+    return c.json({ error: 'Cannot concede an unreleased puzzle' }, 403);
+  }
+
+  try {
+    const result = await concedePuzzle(puzzle, playerId, timeTakenSeconds, c.env?.DB);
+    return c.json(result);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+});
+
+// GET /api/players/:id/stats - Player stats & career averages
 app.get('/api/players/:id/stats', async (c) => {
   const playerId = c.req.param('id');
   const stats = await getPlayerStats(playerId, c.env?.DB);
   return c.json(stats);
+});
+
+// POST /api/auth/google - Verify Google ID token and link or recover player account (AUTH-2)
+app.post('/api/auth/google', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const credential = (body.credential || '').trim();
+  const playerId = (body.playerId || c.req.header('X-Player-ID') || '').trim();
+
+  if (!credential) {
+    return c.json({ error: 'Google credential is required' }, 400);
+  }
+
+  if (!playerId) {
+    return c.json({ error: 'playerId is required' }, 400);
+  }
+
+  const tokenPayload = await verifyGoogleToken(credential, c.env);
+  if (!tokenPayload || !tokenPayload.sub) {
+    return c.json({ error: 'Invalid Google credential' }, 401);
+  }
+
+  try {
+    const player = await linkGoogleAccount(
+      playerId,
+      {
+        googleSub: tokenPayload.sub,
+        email: tokenPayload.email,
+        avatarUrl: tokenPayload.picture,
+        nickname: tokenPayload.name
+      },
+      c.env?.DB
+    );
+
+    const isRecovered = player.id !== playerId;
+    const stats = await getPlayerStats(player.id, c.env?.DB);
+
+    return c.json({
+      success: true,
+      recovered: isRecovered,
+      player: {
+        id: player.id,
+        nickname: player.nickname,
+        preferredLanguage: player.preferredLanguage,
+        eloRating: player.eloRating,
+        isAnonymous: false,
+        googleSub: player.googleSub,
+        email: player.email,
+        avatarUrl: player.avatarUrl,
+        linkedAt: player.linkedAt
+      },
+      stats
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message || 'Failed to link Google account' }, 500);
+  }
+});
+
+// PATCH /api/players/:id - Update player profile (nickname, preferredLanguage)
+app.patch('/api/players/:id', async (c) => {
+  const playerId = c.req.param('id');
+  const body = await c.req.json().catch(() => ({}));
+  const updated = await updatePlayerProfile(playerId, body, c.env?.DB);
+  return c.json(updated);
+});
+
+// GET /api/competitions/weekly - Weekly competition leaderboard & prizes
+app.get('/api/competitions/weekly', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || c.req.query('playerId');
+  const weekly = await getWeeklyCompetition(playerId, c.env?.DB);
+  return c.json(weekly);
+});
+
+// GET /api/players/:id/duels - List 1v1 record and active duels
+app.get('/api/players/:id/duels', async (c) => {
+  const playerId = c.req.param('id');
+  const duels = await getPlayerDuels(playerId, c.env?.DB);
+  return c.json(duels);
 });
 
 // POST /api/challenges - Create 1v1 friend challenge
@@ -120,14 +262,14 @@ app.post('/api/challenges', async (c) => {
     return c.json({ error: 'Missing challenge required fields' }, 400);
   }
 
-  const challenge = await createChallenge(puzzleId, playerId, score, attempts);
+  const challenge = await createChallenge(puzzleId, playerId, score, attempts, c.env?.DB);
   return c.json(challenge);
 });
 
 // GET /api/challenges/:code - Retrieve challenge details
 app.get('/api/challenges/:code', async (c) => {
   const code = c.req.param('code');
-  const challenge = await getChallenge(code);
+  const challenge = await getChallenge(code, c.env?.DB);
 
   if (!challenge) {
     return c.json({ error: 'Challenge not found' }, 404);
@@ -143,23 +285,197 @@ app.get('/api/challenges/:code', async (c) => {
     puzzleId: challenge.puzzleId,
     puzzleDate: puzzle.scheduled_date,
     category: puzzle.category,
-    creatorScore: challenge.score,
-    creatorAttempts: challenge.attempts
+    creatorId: challenge.creatorId,
+    creatorNickname: challenge.creatorNickname,
+    creatorScore: challenge.creatorScore,
+    creatorAttempts: challenge.creatorAttempts,
+    opponentId: challenge.opponentId,
+    opponentNickname: challenge.opponentNickname,
+    opponentScore: challenge.opponentScore,
+    opponentAttempts: challenge.opponentAttempts,
+    winnerId: challenge.winnerId,
+    status: challenge.status
   });
+});
+
+// POST /api/challenges/:code/play - Play opponent's turn in duel
+app.post('/api/challenges/:code/play', async (c) => {
+  const code = c.req.param('code');
+  const opponentId = c.req.header('X-Player-ID');
+  if (!opponentId) {
+    return c.json({ error: 'Missing X-Player-ID header' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const { score, attempts } = body;
+  if (score === undefined || attempts === undefined) {
+    return c.json({ error: 'Missing score or attempts in request body' }, 400);
+  }
+
+  try {
+    const resolved = await playChallenge(code, opponentId, score, attempts, c.env?.DB);
+    return c.json(resolved);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
 });
 
 // GET /api/leaderboard/daily - Daily leaderboard
 app.get('/api/leaderboard/daily', async (c) => {
-  // Returns top verified players for today's puzzle
   return c.json({
     date: getTodayUTCDate(),
     entries: [
-      { rank: 1, nickname: 'CoverDrive_Master', score: 645, attemptsCount: 1, timeTakenSeconds: 12 },
-      { rank: 2, nickname: 'YorkerSpecialist', score: 630, attemptsCount: 1, timeTakenSeconds: 24 },
-      { rank: 3, nickname: 'DoosraKing', score: 535, attemptsCount: 2, timeTakenSeconds: 18 },
-      { rank: 4, nickname: 'Googly_Guy', score: 520, attemptsCount: 2, timeTakenSeconds: 36 },
-      { rank: 5, nickname: 'StraightDrive99', score: 440, attemptsCount: 3, timeTakenSeconds: 22 }
+      { rank: 1, nickname: 'BabarCoverDrive', score: 650, attemptsCount: 1, timeTakenSeconds: 11 },
+      { rank: 2, nickname: 'KohliKing18', score: 635, attemptsCount: 1, timeTakenSeconds: 18 },
+      { rank: 3, nickname: 'SultanOfSwing', score: 540, attemptsCount: 2, timeTakenSeconds: 14 },
+      { rank: 4, nickname: 'YorkerBumrah', score: 525, attemptsCount: 2, timeTakenSeconds: 31 },
+      { rank: 5, nickname: 'DoosraWizard', score: 440, attemptsCount: 3, timeTakenSeconds: 22 }
     ]
+  });
+});
+
+// ==========================================
+// ADMIN OPERATIONS CONSOLE API (ADM-1)
+// ==========================================
+
+const DEFAULT_ADMIN_KEY = 'crickiq-admin-secret-2026';
+
+function extractAdminToken(c: any): string {
+  const authHeader = c.req.header('Authorization');
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  const xAdminKey = c.req.header('X-Admin-Key');
+  if (xAdminKey) {
+    return xAdminKey.trim();
+  }
+  return '';
+}
+
+// POST /api/admin/auth/verify - Verify admin access token
+app.post('/api/admin/auth/verify', async (c) => {
+  const configuredKey = c.env?.ADMIN_KEY || c.env?.ADMIN_TOKEN || DEFAULT_ADMIN_KEY;
+  let token = extractAdminToken(c);
+
+  if (!token) {
+    const body = await c.req.json().catch(() => ({}));
+    token = (body.token || body.key || '').trim();
+  }
+
+  if (token && token === configuredKey) {
+    return c.json({
+      authenticated: true,
+      role: 'admin',
+      user: 'admin@crickiq.internal',
+      verifiedAt: new Date().toISOString()
+    });
+  }
+
+  return c.json({ authenticated: false, error: 'Invalid admin credentials' }, 401);
+});
+
+// Admin Authentication Guard Middleware
+app.use('/api/admin/*', async (c, next) => {
+  if (c.req.path === '/api/admin/auth/verify') {
+    return next();
+  }
+
+  const configuredKey = c.env?.ADMIN_KEY || c.env?.ADMIN_TOKEN || DEFAULT_ADMIN_KEY;
+  const token = extractAdminToken(c);
+
+  if (!token || token !== configuredKey) {
+    return c.json({ error: 'Unauthorized: Valid admin authentication token required' }, 401);
+  }
+
+  return next();
+});
+
+// GET /api/admin/overview - Real queue metrics, coverage and health
+app.get('/api/admin/overview', async (c) => {
+  const overview = await getAdminOverview(c.env?.DB);
+  return c.json(overview);
+});
+
+// GET /api/admin/puzzles - Paginated / filtered puzzle queue with complete admin metadata
+app.get('/api/admin/puzzles', async (c) => {
+  const status = c.req.query('status') || undefined;
+  const q = c.req.query('q') || undefined;
+  const puzzles = await getAdminPuzzles({ status, query: q }, c.env?.DB);
+
+  return c.json({
+    puzzles,
+    total: puzzles.length,
+    retrievedAt: new Date().toISOString()
+  });
+});
+
+// GET /api/admin/puzzles/:id - Fetch single puzzle with full hints and aliases
+app.get('/api/admin/puzzles/:id', async (c) => {
+  const id = c.req.param('id');
+  const puzzle = await getPuzzleById(id, c.env?.DB);
+  if (!puzzle) {
+    return c.json({ error: `Puzzle not found: ${id}` }, 404);
+  }
+  return c.json(puzzle);
+});
+
+// POST /api/admin/puzzles - Author a new puzzle
+app.post('/api/admin/puzzles', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  try {
+    const created = await createAdminPuzzle(body, c.env?.DB);
+    return c.json(created, 201);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+});
+
+// PATCH /api/admin/puzzles/:id - Update puzzle editorial details, hints, or status
+app.patch('/api/admin/puzzles/:id', async (c) => {
+  const id = c.req.param('id');
+  const body = await c.req.json().catch(() => ({}));
+  try {
+    const updated = await updateAdminPuzzle(id, body, c.env?.DB);
+    return c.json(updated);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+});
+
+// POST /api/admin/puzzles/:id/reschedule - Reschedule puzzle to a different calendar date
+app.post('/api/admin/puzzles/:id/reschedule', async (c) => {
+  const id = c.req.param('id');
+  const body = await c.req.json().catch(() => ({}));
+  const newDate = (body.newDate || body.scheduled_date || '').trim();
+  if (!newDate) {
+    return c.json({ error: 'Missing newDate in request body' }, 400);
+  }
+
+  try {
+    const rescheduled = await rescheduleAdminPuzzle(id, newDate, c.env?.DB);
+    return c.json(rescheduled);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+});
+
+// POST /api/admin/replenish - Trigger queue verification & replenishment with audit logging
+app.post('/api/admin/replenish', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const triggerType = body.triggerType || 'manual_admin';
+  const triggeredBy = body.triggeredBy || 'admin@crickiq.internal';
+  const result = await replenishAdminQueue({ triggerType, triggeredBy }, c.env?.DB);
+  return c.json(result);
+});
+
+// GET /api/admin/logs - Pipeline execution and replenishment audit logs
+app.get('/api/admin/logs', async (c) => {
+  const limit = Math.min(Number(c.req.query('limit') || 20), 100);
+  const logs = await getAdminPipelineLogs(limit, c.env?.DB);
+  return c.json({
+    logs,
+    total: logs.length,
+    retrievedAt: new Date().toISOString()
   });
 });
 

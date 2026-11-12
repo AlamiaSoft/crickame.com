@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#0e141b;color:#dde3ed;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface": "#0e141b", "on-tertiary-fixed-variant": "#005322", "on-primary-fixed": "#161e00", "surface-tint": "#abd600", "surface-bright": "#343a41", "on-secondary-container": "#8bc5a4", "surface-container-low": "#161c23", "error": "#ffb4ab", "tertiary": "#ffffff", "error-container": "#93000a", "surface-container-lowest": "#090f15", "on-primary": "#283500", "secondary-fixed": "#b4f0cd", "on-primary-container": "#556d00", "on-background": "#dde3ed", "inverse-primary": "#506600", "on-secondary-fixed-variant": "#165037", "primary-fixed": "#c3f400", "surface-container-high": "#242a32", "background": "#0e141b", "tertiary-container": "#66ff8e", "on-error-container": "#ffdad6", "primary-container": "#c3f400", "surface-container": "#1a2027", "primary": "#ffffff", "surface-variant": "#2f353d", "surface-container-highest": "#2f353d", "secondary": "#99d3b2", "secondary-container": "#195339", "primary-fixed-dim": "#abd600", "inverse-surface": "#dde3ed", "on-surface-variant": "#c4c9ac", "on-tertiary-fixed": "#002109", "on-surface": "#dde3ed", "tertiary-fixed-dim": "#3de273", "tertiary-fixed": "#66ff8e", "on-tertiary": "#003915", "secondary-fixed-dim": "#99d3b2", "surface-dim": "#0e141b", "on-secondary-fixed": "#002113", "on-error": "#690005", "on-secondary": "#003823", "on-tertiary-container": "#007433", "outline-variant": "#444933", "outline": "#8e9379", "inverse-on-surface": "#2b3139", "on-primary-fixed-variant": "#3c4d00" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-lg": "1.5rem", "gutter": "0.75rem", "space-sm": "0.5rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-desktop": "2rem", "space-xs": "0.25rem", "margin": "1rem", "gutter-desktop": "1.25rem" }, fontFamily: { "headline-xl": ["Barlow Condensed"], "headline-md": ["Barlow Condensed"], "label-mono": ["JetBrains Mono"], "body-md": ["Outfit"], "headline-lg-mobile": ["Barlow Condensed"], "headline-xl-mobile": ["Barlow Condensed"], "stat-display": ["Barlow Condensed"], "headline-lg": ["Barlow Condensed"], "body-sm": ["Outfit"], "title-md": ["Outfit"], "label-sm-mono": ["JetBrains Mono"], "body-lg": ["Outfit"] }, fontSize: { "headline-xl": ["48px", { "lineHeight": "52px", "letterSpacing": "0.02em", "fontWeight": "800" }], "headline-md": ["24px", { "lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "700" }], "label-mono": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-lg-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "0.02em", "fontWeight": "700" }], "headline-xl-mobile": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "800" }], "stat-display": ["40px", { "lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "800" }], "headline-lg": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "label-sm-mono": ["10px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]"><div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-2"><button aria-label="Open Menu" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface transition-colors" id="menu-drawer-btn" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[20px]">menu</span></button><div class="flex items-center gap-space-sm"><img alt="CrickIQ Brand Logo" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrB_1n2vuhjRphhi1YM0aWqzGAdgnStbd4kRdvuXEnLYuAI05KocmVLm6UKyUIoQLk1nv3MerkutKhWZgN77lnRkvNUpG52-IwB9Pk-mhxW9iSKDwuor_zlbU261c8SvcHfO4tTZaq1rZVwSgr8HwkWDsQ97h4Wqyy6F4jkOpRPn6qmssDLh8YGrk6w1mlpe4_7GrUum0l_5uSDx4wK-ry179kmRpNyTfa6Dk96Hi14"/><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-md text-[18px] tracking-wider uppercase text-primary leading-none" id="brand-title">CRICKIQ</span></div><span class="font-label-sm-mono text-[9px] text-secondary uppercase tracking-widest" id="daily-wicket-label">DAILY WICKET #042</span></div></div></div><div class="flex items-center gap-1.5"><button class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 transition-colors text-on-surface select-none" id="lang-toggle-btn" onclick="cycleLanguage()"><span class="material-symbols-outlined text-[14px] text-primary-container leading-none">translate</span><span class="font-label-sm-mono text-label-sm-mono font-bold text-primary-fixed" id="current-lang-code">EN</span></button><div class="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]"><span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span><span class="font-label-mono text-label-mono text-primary-container font-bold">14</span></div><a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="#"><img alt="Profile" class="w-7 h-7 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"/></a></div></div></header><main class="flex flex-col relative w-full max-w-md mx-auto px-margin pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-8 space-y-space-md">
+<!-- Top VIP Hero & Vault Banner -->
+<section class="relative overflow-hidden rounded-xl bg-surface-container p-space-md shadow-xl">
+<div class="absolute -right-12 -top-12 w-48 h-48 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute right-0 bottom-0 opacity-10 pointer-events-none pr-space-sm pb-space-xs">
+<span class="material-symbols-outlined text-[110px] text-primary-container leading-none">history_edu</span>
+</div>
+<div class="relative z-10 flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-primary-container text-label-sm-mono font-label-sm-mono font-bold uppercase tracking-wider shadow-sm">
+<span class="material-symbols-outlined text-[14px]">lock_open_right</span>
+          Pavilion Vault • 524 Wickets
+        </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-secondary text-label-sm-mono font-label-sm-mono font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary-container">workspace_premium</span>
+          VIP UNLOCKED #12,419
+        </span>
+</div>
+<div class="flex flex-col">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile uppercase text-primary tracking-wide">
+          The Vintage Archive
+        </h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Relive five decades of legendary deliveries, World Cup clinchers, and unplayable spells.
+        </p>
+</div>
+<!-- Quick Telemetry Micro-Strip -->
+<div class="grid grid-cols-4 gap-space-xs pt-space-xs">
+<div class="flex flex-col p-2 rounded-lg bg-surface-container-low text-center">
+<span class="font-headline-md text-headline-md text-primary-container leading-none">148</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase mt-1">Solved</span>
+</div>
+<div class="flex flex-col p-2 rounded-lg bg-surface-container-low text-center">
+<span class="font-headline-md text-headline-md text-primary leading-none">3.4</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase mt-1">Avg Balls</span>
+</div>
+<div class="flex flex-col p-2 rounded-lg bg-surface-container-low text-center">
+<span class="font-headline-md text-headline-md text-secondary leading-none">42</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase mt-1">Perfect 1B</span>
+</div>
+<div class="flex flex-col p-2 rounded-lg bg-surface-container-low text-center">
+<span class="font-headline-md text-headline-md text-primary-container leading-none">12d</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase mt-1">Vault Strk</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Search & Filter Controls -->
+<section class="flex flex-col space-y-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-surface-container-high text-on-surface font-body-md text-body-md pl-10 pr-9 py-2.5 rounded-lg placeholder:text-on-surface-variant/70 focus:outline-none focus:bg-surface-bright transition-all" id="vault-search-input" placeholder="Search bowler, venue, year, or Wicket #..." type="text"/>
+<button aria-label="Clear Search" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors" id="clear-search-btn" onclick="document.getElementById('vault-search-input').value=''; filterVault();">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<button aria-label="Filter and Sort" class="flex items-center justify-center p-2.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-primary transition-colors shadow-sm" onclick="toggleFilterSortSheet()">
+<span class="material-symbols-outlined text-[20px] text-primary-container">tune</span>
+</button>
+</div>
+<!-- Era & Tournament Carousel -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-0.5">
+<button class="era-pill active shrink-0 px-3 py-1.5 rounded-full font-label-mono text-label-mono uppercase transition-colors bg-primary-container text-on-primary-container font-bold" onclick="setEraFilter(this, 'all')">
+        All Eras (524)
+      </button>
+<button class="era-pill shrink-0 px-3 py-1.5 rounded-full font-label-mono text-label-mono uppercase transition-colors bg-surface-container-high text-on-surface-variant hover:text-primary" onclick="setEraFilter(this, '90s')">
+        90s Reverse Swing (78)
+      </button>
+<button class="era-pill shrink-0 px-3 py-1.5 rounded-full font-label-mono text-label-mono uppercase transition-colors bg-surface-container-high text-on-surface-variant hover:text-primary" onclick="setEraFilter(this, 'ashes')">
+        2005 Ashes Lore (32)
+      </button>
+<button class="era-pill shrink-0 px-3 py-1.5 rounded-full font-label-mono text-label-mono uppercase transition-colors bg-surface-container-high text-on-surface-variant hover:text-primary" onclick="setEraFilter(this, 'wc')">
+        '99 &amp; '03 World Cups (64)
+      </button>
+<button class="era-pill shrink-0 px-3 py-1.5 rounded-full font-label-mono text-label-mono uppercase transition-colors bg-surface-container-high text-on-surface-variant hover:text-primary" onclick="setEraFilter(this, 'windies')">
+        70s-80s Windies (45)
+      </button>
+<button class="era-pill shrink-0 px-3 py-1.5 rounded-full font-label-mono text-label-mono uppercase transition-colors bg-surface-container-high text-on-surface-variant hover:text-primary" onclick="setEraFilter(this, 'ipl')">
+        IPL Thrillers (88)
+      </button>
+<button class="era-pill shrink-0 px-3 py-1.5 rounded-full font-label-mono text-label-mono uppercase transition-colors bg-surface-container-high text-on-surface-variant hover:text-primary" onclick="setEraFilter(this, 'spin')">
+        Subcontinent Spin (95)
+      </button>
+</div>
+<!-- Status Tabs -->
+<div class="flex items-center gap-space-xs border-b border-surface-variant pb-2 overflow-x-auto no-scrollbar">
+<button class="status-tab active px-2.5 py-1 text-label-mono font-label-mono uppercase text-primary-container font-bold transition-colors" onclick="setStatusTab(this, 'all')">
+        All (524)
+      </button>
+<button class="status-tab px-2.5 py-1 text-label-mono font-label-mono uppercase text-on-surface-variant hover:text-on-surface transition-colors" onclick="setStatusTab(this, 'unsolved')">
+        Unsolved (376)
+      </button>
+<button class="status-tab px-2.5 py-1 text-label-mono font-label-mono uppercase text-on-surface-variant hover:text-on-surface transition-colors" onclick="setStatusTab(this, 'solved')">
+        Solved (148)
+      </button>
+<button class="status-tab px-2.5 py-1 text-label-mono font-label-mono uppercase text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1" onclick="setStatusTab(this, 'bookmarked')">
+<span class="material-symbols-outlined text-[13px]">bookmark</span> 14
+      </button>
+<button class="status-tab px-2.5 py-1 text-label-mono font-label-mono uppercase text-on-surface-variant hover:text-on-surface transition-colors" onclick="setStatusTab(this, 'curated')">
+        Curated Drops
+      </button>
+</div>
+</section>
+<!-- Spotlight Pick of the Week Card -->
+<section class="relative overflow-hidden rounded-xl bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low p-space-md shadow-xl">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-[18px]">verified</span>
+<span class="font-label-mono text-label-mono uppercase text-primary-container font-bold tracking-wider">Vault Pick of the Week</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-error font-bold uppercase px-2 py-0.5 rounded bg-error-container/40">
+        Diabolic ★★★★★
+      </span>
+</div>
+<div class="flex flex-col space-y-1">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-primary tracking-wide">
+          Wicket #018 • Wasim Akram
+        </h2>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">MCG • 1992</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        1992 World Cup Final: Two unplayable back-to-back thunderbolts that sealed global glory in Melbourne.
+      </p>
+</div>
+<!-- Sneak Peek Tags -->
+<div class="flex flex-wrap items-center gap-1.5 py-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-surface-bright text-on-surface text-label-sm-mono font-label-sm-mono">
+        Left-Arm Fast
+      </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-bright text-on-surface text-label-sm-mono font-label-sm-mono">
+        In-swinger to Allan Lamb
+      </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-bright text-on-surface text-label-sm-mono font-label-sm-mono">
+        Over 35.1
+      </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/70 text-secondary text-label-sm-mono font-label-sm-mono">
+        22% Global Solve Rate
+      </span>
+</div>
+<!-- Action Bar -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<div class="flex -space-x-1.5">
+<img class="w-6 h-6 rounded-full object-cover" data-alt="Close up action portrait of an international cricket bowler celebrating under stadium floodlights with fierce expression and sweat on brow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9pg_m10HvFDelez6eHQrgoIbRhQQ9I8dWNhW0Y8ajahdYw7a2ueR8ODxHL0Q6F1SezwdeLpM_dMs8S5X4bLsQvqJxFqTyD-eDUcAfbyGCCcAKubEoZCFhRlk-1ielvtGs9oIcUITu8qh5zuxeZ94LkNixcN2gJ7-C1FqwKgYBs7GLf10EdHOP98JkoHvJkVE0yA_fQOnFTz_KSeKK0xFu4WbM61baa5epoS3NMQs"/>
+<img class="w-6 h-6 rounded-full object-cover" data-alt="Candid photograph of a smiling cricket fan wearing retro jersey in full packed stadium stands holding vintage scorecard" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7-6wigZDzu1KVscZhBbKHoJUrWsqK-f3dh9zoHz7rDPqeXDK8IBQCrvuK19r297oh8bH4hbJ4T7uXwrJLpyX7DJruQ5Ewt85WKmvkP2ZYESy6oSvN7vZzRGuYOdf6tMxupFAc-Q-f_97NlYlQxgPyJi8KjNOOJ9lJdec09wofLUUedjkyteCl2atS1rkAqu01pMAwXJXPVvvTrFZQPRqb17aUdDCamP-qQRKwObc"/>
+<span class="flex items-center justify-center w-6 h-6 rounded-full bg-surface-bright text-label-sm-mono font-label-sm-mono text-on-surface font-bold">
+            +8k
+          </span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Tackled this week</span>
+</div>
+<button class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-on-primary-container font-headline-md text-[16px] uppercase tracking-wider font-bold shadow-[0_0_16px_rgba(195,244,0,0.3)] hover:brightness-110 active:scale-95 transition-all">
+<span>Play Retro #018</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Wicket Catalog Grid -->
+<section class="flex flex-col space-y-space-sm" id="archive-catalog">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-[18px]">collections_bookmark</span>
+<h3 class="font-headline-md text-headline-md uppercase text-primary tracking-wide">
+          Historical Wicket Log
+        </h3>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant" id="match-count-indicator">
+        Showing 6 of 524
+      </span>
+</div>
+<!-- Item 1: Shane Warne 1993 (Solved) -->
+<article class="p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-all flex flex-col space-y-space-xs shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-sm-mono text-label-sm-mono px-2 py-0.5 rounded bg-secondary-container text-secondary font-bold uppercase">
+              Wicket #041
+            </span>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+              Solved in 2 Balls
+            </span>
+</div>
+<h4 class="font-title-md text-title-md text-primary mt-1">
+            Shane Warne • 'Ball of the Century'
+          </h4>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+            Mike Gatting Clean Bowled • Old Trafford, 1993
+          </span>
+</div>
+<button class="text-on-surface-variant hover:text-primary-container transition-colors" title="Bookmark Match">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-variant/40">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Grid Telemetry:</span>
+<div class="flex items-center gap-1">
+<span class="w-4 h-4 rounded-sm bg-surface-bright flex items-center justify-center text-[10px]">🟨</span>
+<span class="w-4 h-4 rounded-sm bg-secondary-container flex items-center justify-center text-[10px]">🎯</span>
+</div>
+</div>
+<button class="flex items-center gap-1 font-label-mono text-label-mono text-primary-container font-semibold hover:underline">
+<span class="material-symbols-outlined text-[15px]">visibility</span>
+          Review Clues
+        </button>
+</div>
+</article>
+<!-- Item 2: Brett Lee 2002 (Solved) -->
+<article class="p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-all flex flex-col space-y-space-xs shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-sm-mono text-label-sm-mono px-2 py-0.5 rounded bg-secondary-container text-secondary font-bold uppercase">
+              Wicket #040
+            </span>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+              Solved in 3 Balls
+            </span>
+</div>
+<h4 class="font-title-md text-title-md text-primary mt-1">
+            Brett Lee • 160.7 km/h Thunderbolt
+          </h4>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+            WACA Ground Perth • 2002 Classic Spell
+          </span>
+</div>
+<button class="text-on-surface-variant hover:text-primary-container transition-colors" title="Bookmark Match">
+<span class="material-symbols-outlined text-[20px]">bookmark_border</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-variant/40">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Grid Telemetry:</span>
+<div class="flex items-center gap-1">
+<span class="w-4 h-4 rounded-sm bg-error-container/60 flex items-center justify-center text-[10px]">❌</span>
+<span class="w-4 h-4 rounded-sm bg-surface-bright flex items-center justify-center text-[10px]">🟨</span>
+<span class="w-4 h-4 rounded-sm bg-secondary-container flex items-center justify-center text-[10px]">🎯</span>
+</div>
+</div>
+<button class="flex items-center gap-1 font-label-mono text-label-mono text-primary-container font-semibold hover:underline">
+<span class="material-symbols-outlined text-[15px]">replay</span>
+          Replay Delivery
+        </button>
+</div>
+</article>
+<!-- Item 3: Anil Kumble 1999 (Unsolved) -->
+<article class="p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-all flex flex-col space-y-space-xs shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-sm-mono text-label-sm-mono px-2 py-0.5 rounded bg-surface-container-high text-primary-container font-bold uppercase">
+              Wicket #039
+            </span>
+<span class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+              Streak Shield Protected
+            </span>
+</div>
+<h4 class="font-title-md text-title-md text-primary mt-1">
+            Anil Kumble • Perfect 10-Wicket Haul
+          </h4>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+            Feroz Shah Kotla • 1999 Historic Test 4th Innings
+          </span>
+</div>
+<button class="text-on-surface-variant hover:text-primary-container transition-colors" title="Bookmark Match">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-variant/40">
+<div class="flex items-center gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant text-label-sm-mono font-label-sm-mono">
+            Leg-Break
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant text-label-sm-mono font-label-sm-mono">
+            India vs Pak
+          </span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-mono text-label-mono font-bold uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all shadow-[0_0_12px_rgba(195,244,0,0.2)]">
+          Play Now
+        </button>
+</div>
+</article>
+<!-- Item 4: Curtly Ambrose 1993 (Unsolved) -->
+<article class="p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-all flex flex-col space-y-space-xs shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-sm-mono text-label-sm-mono px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-bold uppercase">
+              Wicket #038
+            </span>
+<span class="font-label-sm-mono text-label-sm-mono text-error font-bold uppercase">
+              Difficulty: Hard
+            </span>
+</div>
+<h4 class="font-title-md text-title-md text-primary mt-1">
+            Curtly Ambrose • 7 Runs for 1 Wicket Spell
+          </h4>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+            WACA Perth • 1993 Series Decider
+          </span>
+</div>
+<button class="text-on-surface-variant hover:text-primary-container transition-colors" title="Bookmark Match">
+<span class="material-symbols-outlined text-[20px]">bookmark_border</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-variant/40">
+<div class="flex items-center gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant text-label-sm-mono font-label-sm-mono">
+            Caribbean Pace
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant text-label-sm-mono font-label-sm-mono">
+            Bounce
+          </span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-bright text-primary hover:bg-primary-container hover:text-on-primary-container font-label-mono text-label-mono font-bold uppercase tracking-wider transition-all">
+          Attempt #038
+        </button>
+</div>
+</article>
+<!-- Item 5: Lasith Malinga 2007 (Solved) -->
+<article class="p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-all flex flex-col space-y-space-xs shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-sm-mono text-label-sm-mono px-2 py-0.5 rounded bg-secondary-container text-secondary font-bold uppercase">
+              Wicket #037
+            </span>
+<span class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+              Perfect 1-Ball Solve!
+            </span>
+</div>
+<h4 class="font-title-md text-title-md text-primary mt-1">
+            Lasith Malinga • 4 Wickets in 4 Balls
+          </h4>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+            Providence Stadium Guyana • 2007 World Cup
+          </span>
+</div>
+<button class="text-on-surface-variant hover:text-primary-container transition-colors" title="Bookmark Match">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-variant/40">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-secondary text-label-sm-mono font-label-sm-mono font-bold">
+            ⚡ Walking Cricinfo Badge
+          </span>
+</div>
+<button class="flex items-center gap-1 font-label-mono text-label-mono text-secondary font-semibold hover:underline">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+          Stats Card
+        </button>
+</div>
+</article>
+<!-- Item 6: Shoaib Akhtar 1999 (Unsolved) -->
+<article class="p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-all flex flex-col space-y-space-xs shadow-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-sm-mono text-label-sm-mono px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-bold uppercase">
+              Wicket #036
+            </span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+              100,000 Spectators Silenced
+            </span>
+</div>
+<h4 class="font-title-md text-title-md text-primary mt-1">
+            Shoaib Akhtar • Twin Yorkers to Dravid &amp; Sachin
+          </h4>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+            Eden Gardens Kolkata • 1999 Asian Test Championship
+          </span>
+</div>
+<button class="text-on-surface-variant hover:text-primary-container transition-colors" title="Bookmark Match">
+<span class="material-symbols-outlined text-[20px]">bookmark_border</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-variant/40">
+<div class="flex items-center gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant text-label-sm-mono font-label-sm-mono">
+            152 km/h
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant text-label-sm-mono font-label-sm-mono">
+            Middle Stump Castled
+          </span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-bright text-primary hover:bg-primary-container hover:text-on-primary-container font-label-mono text-label-mono font-bold uppercase tracking-wider transition-all">
+          Attempt #036
+        </button>
+</div>
+</article>
+</section>
+<!-- Load More Trigger Button -->
+<div class="flex flex-col items-center justify-center pt-2">
+<button class="w-full py-3 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-mono text-label-mono uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">keyboard_double_arrow_down</span>
+      Load 20 More Vault Wickets
+    </button>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant mt-2">
+      518 historical deliveries remaining in VIP repository
+    </span>
+</div>
+<!-- WhatsApp Retro Duel Engine -->
+<section class="p-space-md rounded-xl bg-gradient-to-r from-secondary-container via-surface-container-high to-surface-container shadow-xl flex flex-col space-y-space-sm relative overflow-hidden">
+<div class="flex items-center gap-2">
+<div class="w-9 h-9 rounded-full bg-[#25D366] flex items-center justify-center text-white shadow-lg shrink-0">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-primary uppercase leading-tight">
+          Challenge WhatsApp Group
+        </span>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary">
+          Settle pub debates with uncrackable cricket trivia
+        </span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+      Pick any vintage wicket from the archive and generate an encrypted duel card. See who in your group identifies the delivery first!
+    </p>
+<button class="w-full py-3 px-4 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white font-headline-md text-[18px] uppercase tracking-wider font-bold flex items-center justify-center gap-2 shadow-lg active:scale-98 transition-all" onclick="shareVintageChallenge()">
+<span class="material-symbols-outlined text-[20px]">sports_cricket</span>
+      Challenge Friends with Retro Duel
+    </button>
+</section>
+<!-- Filter & Sort Flyout Modal / Drawer (Inline component) -->
+<div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex-col justify-end transition-opacity p-space-md" id="filter-sort-sheet">
+<div class="bg-surface-container-low rounded-t-2xl p-space-md max-w-md mx-auto w-full flex flex-col space-y-space-md shadow-2xl">
+<div class="flex items-center justify-between pb-2 border-b border-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]">tune</span>
+<span class="font-headline-md text-headline-md uppercase text-primary">Sort &amp; Filter Vault</span>
+</div>
+<button class="p-1 rounded-full hover:bg-surface-bright text-on-surface-variant" onclick="toggleFilterSortSheet()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Sort Options -->
+<div class="flex flex-col space-y-1.5">
+<label class="font-label-mono text-label-mono uppercase text-on-surface-variant font-bold">Sort Order</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="p-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-mono text-label-mono uppercase font-bold text-left">
+            Newest First
+          </button>
+<button class="p-2.5 rounded-lg bg-surface-container-high text-on-surface font-label-mono text-label-mono uppercase font-semibold text-left">
+            Hardest (Lowest %)
+          </button>
+<button class="p-2.5 rounded-lg bg-surface-container-high text-on-surface font-label-mono text-label-mono uppercase font-semibold text-left">
+            Fastest Solves
+          </button>
+<button class="p-2.5 rounded-lg bg-surface-container-high text-on-surface font-label-mono text-label-mono uppercase font-semibold text-left">
+            Oldest Wickets
+          </button>
+</div>
+</div>
+<!-- Decade Filters -->
+<div class="flex flex-col space-y-1.5">
+<label class="font-label-mono text-label-mono uppercase text-on-surface-variant font-bold">Decade Focus</label>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-3 py-1 rounded bg-surface-bright text-primary font-label-mono text-label-mono cursor-pointer">1970s</span>
+<span class="px-3 py-1 rounded bg-surface-bright text-primary font-label-mono text-label-mono cursor-pointer">1980s</span>
+<span class="px-3 py-1 rounded bg-primary-container text-on-primary-container font-bold font-label-mono text-label-mono cursor-pointer">1990s</span>
+<span class="px-3 py-1 rounded bg-surface-bright text-primary font-label-mono text-label-mono cursor-pointer">2000s</span>
+<span class="px-3 py-1 rounded bg-surface-bright text-primary font-label-mono text-label-mono cursor-pointer">2010s</span>
+<span class="px-3 py-1 rounded bg-surface-bright text-primary font-label-mono text-label-mono cursor-pointer">2020s</span>
+</div>
+</div>
+<!-- Apply & Reset CTAs -->
+<div class="flex items-center gap-2 pt-2">
+<button class="w-1/3 py-2.5 rounded-lg bg-surface-bright text-on-surface font-label-mono text-label-mono uppercase font-bold" onclick="toggleFilterSortSheet()">
+          Reset
+        </button>
+<button class="w-2/3 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-headline-md text-[16px] uppercase font-bold tracking-wide" onclick="toggleFilterSortSheet()">
+          Apply Filters
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function toggleFilterSortSheet() {
+    const sheet = document.getElementById('filter-sort-sheet');
+    if (!sheet) return;
+    if (sheet.classList.contains('hidden')) {
+      sheet.classList.remove('hidden');
+      sheet.classList.add('flex');
+    } else {
+      sheet.classList.add('hidden');
+      sheet.classList.remove('flex');
+    }
+  }
+
+  function setEraFilter(btn, era) {
+    document.querySelectorAll('.era-pill').forEach(el => {
+      el.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-bold');
+      el.classList.add('bg-surface-container-high', 'text-on-surface-variant');
+    });
+    btn.classList.add('bg-primary-container', 'text-on-primary-container', 'font-bold');
+    btn.classList.remove('bg-surface-container-high', 'text-on-surface-variant');
+  }
+
+  function setStatusTab(btn, status) {
+    document.querySelectorAll('.status-tab').forEach(el => {
+      el.classList.remove('text-primary-container', 'font-bold');
+      el.classList.add('text-on-surface-variant');
+    });
+    btn.classList.add('text-primary-container', 'font-bold');
+    btn.classList.remove('text-on-surface-variant');
+  }
+
+  function filterVault() {
+    const input = document.getElementById('vault-search-input');
+    const term = (input ? input.value : '').toLowerCase();
+    const articles = document.querySelectorAll('#archive-catalog article');
+    let visibleCount = 0;
+
+    articles.forEach(art => {
+      const text = art.innerText.toLowerCase();
+      if (!term || text.includes(term)) {
+        art.style.display = 'flex';
+        visibleCount++;
+      } else {
+        art.style.display = 'none';
+      }
+    });
+
+    const indicator = document.getElementById('match-count-indicator');
+    if (indicator) {
+      indicator.textContent = `Showing ${visibleCount} of 524`;
+    }
+  }
+
+  const searchInputEl = document.getElementById('vault-search-input');
+  if (searchInputEl) {
+    searchInputEl.addEventListener('input', filterVault);
+  }
+
+  function shareVintageChallenge() {
+    const shareText = encodeURIComponent("🏏 *CRICKIQ RETRO DUEL*\nCan you guess this legendary World Cup spell from 1992?\n\nClues:\n1. 🏟️ MCG Melbourne\n2. 🇵🇰 Left-arm reverse swinging fire\n3. ⚡ Allan Lamb clean bowled\n\nTest your cricket intellect in the Vault: https://crickiq.app/archive/018");
+    window.open(`https://api.whatsapp.com/send?text=${shareText}`, '_blank');
+  }
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]" data-active-classes="text-primary-container font-semibold"><div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter"><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="play" href="#"><span class="material-symbols-outlined text-headline-md">sports_cricket</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="leaderboard" href="#"><span class="material-symbols-outlined text-headline-md">trophy</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="#"><span class="material-symbols-outlined text-headline-md">swords</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="#"><span class="material-symbols-outlined text-headline-md">account_circle</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span></a></div></nav>
+<div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity" id="drawer-backdrop" onclick="toggleNavDrawer()"></div><aside class="fixed top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] bg-surface-container-low border-r border-outline-variant/30 flex flex-col justify-between p-space-md shadow-2xl transition-transform -translate-x-full duration-300 overflow-y-auto" id="nav-drawer"><div class="flex flex-col gap-space-md"><div class="flex items-center justify-between pb-2 border-b border-outline-variant/30"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary-container text-headline-md">sports_cricket</span><span class="font-headline-md text-headline-md tracking-wider text-primary uppercase">CrickIQ</span></div><button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[18px]">close</span></button></div><div class="flex flex-col gap-1"><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest text-on-surface-variant px-1 mb-1">Menu</span><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-primary-container text-[20px]">sports_cricket</span><span class="font-body-md font-semibold">Daily Wicket</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">trophy</span><span class="font-body-md">Friend Leaderboard</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">query_stats</span><span class="font-body-md">Match Predictions</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">group</span><span class="font-body-md">WhatsApp Groups</span></a></div><div class="flex flex-col gap-2 pt-2 border-t border-outline-variant/30"><div class="flex items-center justify-between px-1"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary-container text-[18px]">translate</span><span class="font-label-mono text-label-mono uppercase font-bold text-on-surface">Language Settings</span></div><span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-secondary-container text-secondary font-bold uppercase">RTL Ready</span></div><div class="grid grid-cols-2 gap-1.5 mt-1"><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-primary-container text-left transition-colors" data-lang="en" onclick="setLanguage('en')"><span class="font-body-sm font-bold text-primary">English</span><span class="font-label-sm-mono text-[10px] text-on-surface-variant">LTR (Default)</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-right transition-colors" data-lang="ur" onclick="setLanguage('ur')"><div class="flex items-center justify-between w-full"><span class="font-label-sm-mono text-[9px] px-1 rounded bg-secondary-container/80 text-secondary font-bold">RTL</span><span class="font-body-sm font-bold text-primary">اردو</span></div><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Urdu</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-left transition-colors" data-lang="hi" onclick="setLanguage('hi')"><span class="font-body-sm font-bold text-primary">हिन्दी</span><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Hindi (LTR)</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-right transition-colors" data-lang="ar" onclick="setLanguage('ar')"><div class="flex items-center justify-between w-full"><span class="font-label-sm-mono text-[9px] px-1 rounded bg-secondary-container/80 text-secondary font-bold">RTL</span><span class="font-body-sm font-bold text-primary">العربية</span></div><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Arabic</span></button></div></div></div><div class="flex flex-col gap-2 pt-3 border-t border-outline-variant/30"><div class="flex items-center justify-between px-1"><span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Streak: 14 Days</span><span class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">Rank #2</span></div><p class="font-label-sm-mono text-[10px] text-on-surface-variant px-1">CrickIQ v1.4 • Cricket Trivia Engine</p></div></aside><script>const languages = [ { code: 'EN', id: 'en', dir: 'ltr', name: 'English', brand: 'CRICKIQ', wicket: 'DAILY WICKET #042', badge: 'TODAY\'S WICKET #042', teaser: 'WHO IS THE MYSTERY BOWLER?', cta: 'PLAY TODAY\'S WICKET', subCta: 'Takes ~60 seconds • Guess via 6 stats clues' }, { code: 'اردو', id: 'ur', dir: 'rtl', name: 'اردو', brand: 'کرک آئی کیو', wicket: 'روزانہ وکٹ #042', badge: 'آج کا چیلنج وکٹ #042', teaser: 'یہ پراسرار باؤلر کون ہے؟', cta: 'آج کی وکٹ کھیلیں', subCta: 'صرف 60 سیکنڈز • 6 اشاروں سے پہچانیں' }, { code: 'हिन्दी', id: 'hi', dir: 'ltr', name: 'हिन्दी', brand: 'क्रिकआईक्यू', wicket: 'दैनिक विकेट #042', badge: 'आज का विकेट #042', teaser: 'रहस्यमयी गेंदबाज़ कौन है?', cta: 'आज का विकेट खेलें', subCta: 'लगभग 60 सेकंड • 6 सुरागों से पहचानें' }, { code: 'العربية', id: 'ar', dir: 'rtl', name: 'العربية', brand: 'كريك آي كيو', wicket: 'ويكيت اليوم #042', badge: 'ويكيت اليوم #042', teaser: 'من هو الرامي الغامض؟', cta: 'العب ويكيت اليوم', subCta: 'حوالي 60 ثانية • خمن عبر 6 إحصائيات' } ]; let currentLangIdx = 0; function applyLanguage(item) { document.documentElement.setAttribute('dir', item.dir); document.documentElement.setAttribute('lang', item.id); const codeEl = document.getElementById('current-lang-code'); if (codeEl) codeEl.textContent = item.code; const brandEl = document.getElementById('brand-title'); if (brandEl) brandEl.textContent = item.brand; const wicketEl = document.getElementById('daily-wicket-label'); if (wicketEl) wicketEl.textContent = item.wicket; const badgeSpan = document.querySelector('section span.font-label-mono.tracking-wider'); if (badgeSpan) badgeSpan.textContent = item.badge; const teaserSpan = document.querySelector('section span.font-headline-md.text-primary.tracking-wide'); if (teaserSpan) teaserSpan.textContent = item.teaser; const ctaSpan = document.querySelector('a[data-path="play"] span.font-headline-md'); if (ctaSpan) ctaSpan.textContent = item.cta; const ctaSub = document.querySelector('a[data-path="play"] span.font-label-sm-mono'); if (ctaSub) ctaSub.textContent = item.subCta; document.querySelectorAll('.lang-option').forEach(btn => { const matches = btn.getAttribute('data-lang') === item.id; btn.classList.toggle('border-primary-container', matches); btn.classList.toggle('border-outline-variant/30', !matches); }); } function cycleLanguage() { currentLangIdx = (currentLangIdx + 1) % languages.length; applyLanguage(languages[currentLangIdx]); } function setLanguage(langId) { const idx = languages.findIndex(l => l.id === langId); if (idx !== -1) { currentLangIdx = idx; applyLanguage(languages[idx]); } toggleNavDrawer(); } function toggleNavDrawer() { const drawer = document.getElementById('nav-drawer'); const backdrop = document.getElementById('drawer-backdrop'); if (!drawer || !backdrop) return; const isOpen = !drawer.classList.contains('-translate-x-full'); if (isOpen) { drawer.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); } else { drawer.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); } }</script></body></html>

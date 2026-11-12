@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>html,body{width:100%;margin:0;padding:0;background-color:#0e141b;color:#dde3ed;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}::-webkit-scrollbar{display:none;}</style><link rel="stylesheet" href="/src/index.css" /><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]"><div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-2"><button aria-label="Open Menu" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface transition-colors" id="menu-drawer-btn" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[20px]">menu</span></button><div class="flex items-center gap-space-sm"><img alt="CrickIQ Brand Logo" class="h-7 w-auto object-contain" src="/assets/brand.png"/><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-md text-[18px] tracking-wider uppercase text-primary leading-none" id="brand-title">CRICKIQ</span></div><span class="font-label-sm-mono text-[9px] text-secondary uppercase tracking-widest" id="daily-wicket-label">DAILY WICKET #042</span></div></div></div><div class="flex items-center gap-1.5"><button class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 transition-colors text-on-surface select-none" id="lang-toggle-btn" onclick="cycleLanguage()"><span class="material-symbols-outlined text-[14px] text-primary-container leading-none">translate</span><span class="font-label-sm-mono text-label-sm-mono font-bold text-primary-fixed" id="current-lang-code">EN</span></button><div class="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]"><span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span><span class="font-label-mono text-label-mono text-primary-container font-bold">14</span></div><a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html"><img alt="Profile" class="w-7 h-7 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"/></a></div></div></header><main class="flex flex-col relative w-full max-w-md mx-auto px-margin pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-6 gap-space-lg">
+<!-- Active Tab Override Sync Indicator for Bottom Bar (Visual Harmony) -->
+<div class="hidden" data-tab="profile" id="tab-identifier"></div>
+<!-- 1. Profile Header & Identity Dossier -->
+<section class="flex flex-col gap-space-md">
+<!-- Cloud Backup Alert Pill (Guest Protection) -->
+<div class="flex items-center justify-between px-space-md py-space-xs rounded-xl bg-secondary-container/70 shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-primary-container text-[18px] shrink-0">cloud_sync</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm font-semibold text-primary truncate leading-tight">Guest Account #1489 Active</span>
+<span class="font-label-sm-mono text-on-secondary-container text-[10px]">15-day streak vulnerable to cache clears</span>
+</div>
+</div>
+<button class="px-space-sm py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm-mono font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95">
+        Sync Cloud
+      </button>
+</div>
+<!-- Identity Card -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-high p-space-md shadow-xl flex flex-col gap-space-md">
+<!-- Ambient Pitch Floodlight Glow -->
+<div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-primary-container/10 blur-2xl pointer-events-none"></div>
+<div class="flex items-center gap-space-md relative z-10">
+<!-- Player Avatar with Baggy Green / Elite Rim -->
+<div class="relative shrink-0">
+<div class="w-18 h-18 rounded-full p-1 bg-surface-container-highest shadow-md">
+<img class="w-16 h-16 rounded-full object-cover" data-alt="Portrait photo of a focused modern cricket enthusiast wearing a vintage deep green cricket cap and athletic dark training jersey under dramatic night floodlights in high contrast" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPuhZGURfSL-Fqv8HvTciv7D3v8M7r7xwNVXlsXAoQ9c7A7n-K5FP8p5Jxh3zrfK7qjp8lkEqcB0TbI7NX1UX6XSk6A7UEMJdhsb9N0MqaADinggc2Vyf-y0VQVbqfoRichqZxV6Wo64uOMPJug_SfTqnLc_azWHRDz0FSVhVG7f0IEPMRDC7PnJoNswjtG2LybY96Le0NAvUgbAtSjKLmhXGn3eVOe6a__-Q_azQ"/>
+</div>
+<!-- Level Badge Pill -->
+<div class="absolute -bottom-1.5 inset-x-0 mx-auto w-max px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm-mono font-bold text-[9px] shadow-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px] leading-none" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span>LVL 24</span>
+</div>
+</div>
+<!-- Name, National Flag & Tier -->
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-1.5">
+<span id="profile-player-name" class="font-headline-md text-headline-md uppercase text-primary tracking-wide truncate">Player</span>
+<span class="text-[16px] leading-none shrink-0" title="ICC">🏏</span>
+<span id="profile-verified-badge" class="material-symbols-outlined text-primary-container text-[16px] shrink-0" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span id="profile-player-tier" class="font-label-mono text-label-mono text-secondary uppercase tracking-wider">Guest • Device Only</span>
+<div class="flex items-center gap-space-xs mt-1">
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant">Global ELO Rank:</span>
+<span class="font-label-mono text-label-mono font-bold text-primary-container">#1,402 (Top 4%)</span>
+</div>
+</div>
+</div>
+<!-- Quick Metrics Ribbon -->
+<div class="grid grid-cols-3 gap-space-xs pt-space-xs">
+<div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-1 text-primary-container">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+<span class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">1,840</span>
+</div>
+<span class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">Rating Pts</span>
+</div>
+<div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-1 text-primary-container">
+<span class="material-symbols-outlined text-[14px] text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">15D</span>
+</div>
+<span class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">Best: 28D</span>
+</div>
+<div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-1 text-primary-container">
+<span class="material-symbols-outlined text-[14px]">sports_cricket</span>
+<span class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">94%</span>
+</div>
+<span class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">47/50 Solved</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. Career Performance & Averages -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-body-md">analytics</span>
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Career Stats</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary">All-Time Official</span>
+</div>
+<!-- Stats Bento Grid -->
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Avg Delivery Metric -->
+<div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-high shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-label-sm-mono text-label-sm-mono uppercase text-on-surface-variant">Average Guesses</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container font-label-sm-mono text-[9px] font-bold text-secondary">ELITE</span>
+</div>
+<div class="flex items-baseline gap-1 my-1">
+<span class="font-stat-display text-stat-display font-extrabold text-primary leading-none">3.2</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">guesses/solve</span>
+</div>
+<div class="w-full bg-surface-container-lowest rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 78%"></div>
+</div>
+</div>
+<!-- Speed Index -->
+<div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-high shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-label-sm-mono text-label-sm-mono uppercase text-on-surface-variant">Solve Speed</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm-mono text-[9px] font-bold">FAST</span>
+</div>
+<div class="flex items-baseline gap-1 my-1">
+<span class="font-stat-display text-stat-display font-extrabold text-primary-fixed-dim leading-none">52s</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">median</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant leading-tight">Median completion time</span>
+</div>
+<!-- H2H Duel Record -->
+<div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-high shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-label-sm-mono text-label-sm-mono uppercase text-on-surface-variant">WhatsApp Duels</span>
+<span class="font-label-mono text-label-mono text-primary font-bold">75% WR</span>
+</div>
+<div class="flex items-baseline gap-1.5 my-1">
+<span class="font-stat-display text-stat-display font-extrabold text-primary leading-none">18-6</span>
+<span class="font-label-sm-mono text-[10px] text-secondary font-bold">+4 streak</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant leading-tight">24 matches completed</span>
+</div>
+<!-- Pundit Match Predictions -->
+<div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-high shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-label-sm-mono text-label-sm-mono uppercase text-on-surface-variant">Prediction ELO</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-secondary font-label-sm-mono text-[9px] font-bold">TOP 1%</span>
+</div>
+<div class="flex items-baseline gap-1 my-1">
+<span class="font-stat-display text-stat-display font-extrabold text-primary leading-none">1,420</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">pts</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant leading-tight">IPL &amp; Ashes daily picks</span>
+</div>
+</div>
+</section>
+<!-- 3. Guess Distribution Matrix (Wordle-Style Balls Matrix) -->
+<section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-body-md">bar_chart</span>
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Guesses to Win</span>
+</div>
+<span class="font-label-sm-mono text-[11px] text-on-surface-variant">Most Common: <strong class="text-primary-container font-mono">Guess 3</strong></span>
+</div>
+<!-- Distribution Bars -->
+<div class="flex flex-col gap-1.5 mt-1 font-label-mono">
+<!-- Ball 1 -->
+<div class="flex items-center gap-space-sm text-body-sm">
+<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 1</span>
+<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
+<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 12%">
+            2
+          </div>
+</div>
+</div>
+<!-- Ball 2 -->
+<div class="flex items-center gap-space-sm text-body-sm">
+<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 2</span>
+<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
+<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 44%">
+            9
+          </div>
+</div>
+</div>
+<!-- Ball 3 (Peak Highlighted) -->
+<div class="flex items-center gap-space-sm text-body-sm">
+<span class="w-16 text-primary-container font-bold text-right font-label-mono text-[11px]">Guess 3</span>
+<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
+<div class="bg-primary-container text-on-primary-container h-full rounded px-2 flex items-center justify-between font-extrabold text-[12px] shadow-[0_0_12px_rgba(195,244,0,0.3)]" style="width: 100%">
+<span class="flex items-center gap-0.5 text-[10px]">
+<span class="material-symbols-outlined text-[13px] leading-none">radar</span>
+<span>MOST COMMON</span>
+</span>
+<span>21</span>
+</div>
+</div>
+</div>
+<!-- Ball 4 -->
+<div class="flex items-center gap-space-sm text-body-sm">
+<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 4</span>
+<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
+<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 39%">
+            8
+          </div>
+</div>
+</div>
+<!-- Ball 5 -->
+<div class="flex items-center gap-space-sm text-body-sm">
+<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 5</span>
+<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
+<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 20%">
+            4
+          </div>
+</div>
+</div>
+<!-- Ball 6 (Tail End) -->
+<div class="flex items-center gap-space-sm text-body-sm">
+<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 6</span>
+<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
+<div class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 15%">
+            3
+          </div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Cricket Knowledge Wagon Wheel & Era Breakdown -->
+<section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-body-md">pie_chart</span>
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Knowledge Wheel</span>
+</div>
+<span class="font-label-sm-mono text-[10px] text-secondary font-bold uppercase">Era Radar</span>
+</div>
+<!-- Wagon Wheel Diagnostic Progress List -->
+<div class="flex flex-col gap-space-sm mt-1">
+<!-- 90s-00s Pace Bowlers -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-[16px]">sports_baseball</span>
+<span class="font-title-md text-[14px] text-primary font-medium">90s &amp; 00s Fast Bowlers</span>
+</div>
+<span class="font-label-mono text-label-mono font-bold text-primary-container">98% • Master</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 98%"></div>
+</div>
+</div>
+<!-- Subcontinent Spinners -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">psychology</span>
+<span class="font-title-md text-[14px] text-primary font-medium">Subcontinent Spin Legends</span>
+</div>
+<span class="font-label-mono text-label-mono font-bold text-secondary">92% • Specialist</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 92%"></div>
+</div>
+</div>
+<!-- Modern T20 Franchise Stars -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">electric_bolt</span>
+<span class="font-title-md text-[14px] text-primary font-medium">Modern Franchise Circuit (IPL/BBL)</span>
+</div>
+<span class="font-label-mono text-label-mono font-bold text-on-surface">85% • Proficient</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div class="bg-surface-variant h-full rounded-full" style="width: 85%"></div>
+</div>
+</div>
+<!-- Ashes Lore & 80s Legends -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">history_edu</span>
+<span class="font-title-md text-[14px] text-primary font-medium">Ashes Lore &amp; 1980s Icons</span>
+</div>
+<span class="font-label-mono text-label-mono font-bold text-on-surface-variant">78% • Seasoned</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div class="bg-surface-container-highest h-full rounded-full" style="width: 78%"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Trophy Cabinet & Honor Badges -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-body-md" style="font-variation-settings: 'FILL' 1;">trophy</span>
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Honor Cabinet</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">4 / 6 Unlocked</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Badge 1: Hat-trick Master (UNLOCKED) -->
+<div class="flex flex-col gap-space-xs p-space-md rounded-xl bg-surface-container-high shadow-md relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-[0_0_10px_rgba(195,244,0,0.25)]">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+</div>
+<span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase">Done</span>
+</div>
+<div class="flex flex-col min-w-0 mt-1">
+<span class="font-title-md text-[15px] font-bold text-primary leading-tight">Hat-trick Master</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Solved 3 consecutive days in ≤ 3 deliveries.</span>
+</div>
+</div>
+<!-- Badge 2: Walking Cricinfo (UNLOCKED) -->
+<div class="flex flex-col gap-space-xs p-space-md rounded-xl bg-surface-container-high shadow-md relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-[0_0_10px_rgba(195,244,0,0.25)]">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase">Done</span>
+</div>
+<div class="flex flex-col min-w-0 mt-1">
+<span class="font-title-md text-[15px] font-bold text-primary leading-tight">Walking Cricinfo</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Cracked mystery bowler on delivery #1 with no clues.</span>
+</div>
+</div>
+<!-- Badge 3: Banter Champion (UNLOCKED) -->
+<div class="flex flex-col gap-space-xs p-space-md rounded-xl bg-surface-container-high shadow-md relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-[0_0_10px_rgba(195,244,0,0.25)]">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">swords</span>
+</div>
+<span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase">Done</span>
+</div>
+<div class="flex flex-col min-w-0 mt-1">
+<span class="font-title-md text-[15px] font-bold text-primary leading-tight">Banter Champion</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Won 15 head-to-head WhatsApp cricket duels.</span>
+</div>
+</div>
+<!-- Badge 4: Night Watchman (UNLOCKED) -->
+<div class="flex flex-col gap-space-xs p-space-md rounded-xl bg-surface-container-high shadow-md relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-[0_0_10px_rgba(195,244,0,0.25)]">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bedtime</span>
+</div>
+<span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase">Done</span>
+</div>
+<div class="flex flex-col min-w-0 mt-1">
+<span class="font-title-md text-[15px] font-bold text-primary leading-tight">Night Watchman</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Solved within 5 mins of midnight drop.</span>
+</div>
+</div>
+<!-- Badge 5: Century Club (IN PROGRESS) -->
+<div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-low shadow-sm opacity-90">
+<div>
+<div class="flex items-center justify-between mb-1">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">sports_score</span>
+</div>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant font-bold">50 / 100</span>
+</div>
+<span class="font-title-md text-[15px] font-bold text-primary leading-tight block">Century Club</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Complete 100 Daily Wickets.</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden mt-2">
+<div class="bg-secondary h-full rounded-full" style="width: 50%"></div>
+</div>
+</div>
+<!-- Badge 6: Subcontinent Whisperer (IN PROGRESS) -->
+<div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-low shadow-sm opacity-90">
+<div>
+<div class="flex items-center justify-between mb-1">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">travel_explore</span>
+</div>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant font-bold">22 / 25</span>
+</div>
+<span class="font-title-md text-[15px] font-bold text-primary leading-tight block">Subcontinent Pro</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Identify 25 IND/PAK/SL/BAN legends.</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden mt-2">
+<div class="bg-primary-container h-full rounded-full" style="width: 88%"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Social Dossier Sharing & WhatsApp League Hub -->
+<section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[#25D366] text-body-md">share</span>
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">League Card &amp; Dossier</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary">Verified Share</span>
+</div>
+<!-- Connected WhatsApp League Mini-Tile -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md font-semibold text-primary truncate">Gully Cricketers League</span>
+<span class="font-label-sm-mono text-on-surface-variant text-[10px]">Rank #2 of 14 • 4 pts behind leader</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+</div>
+<!-- WhatsApp Share CTA -->
+<button class="w-full h-12 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.98] transition-transform text-white font-headline-md tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#25D366]/20 uppercase">
+<span class="material-symbols-outlined text-[20px]">send</span>
+<span>Share Career Card to WhatsApp</span>
+</button>
+</section>
+<!-- 7. Account Preferences, Toggles & Settings -->
+<section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-body-md">settings</span>
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Preferences &amp; System</span>
+</div>
+<!-- Settings Row: Audio & Haptics -->
+<div class="flex items-center justify-between py-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">vibration</span>
+<div class="flex flex-col">
+<span class="font-body-md text-primary font-medium">Haptic Feedback &amp; Sound FX</span>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant">Bat thud on reveal, buzzer on dot ball</span>
+</div>
+</div>
+<button class="w-12 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors" id="haptics-toggle" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-surface-variant'); this.querySelector('div').classList.toggle('translate-x-0'); this.querySelector('div').classList.toggle('-translate-x-6');">
+<div class="w-5 h-5 rounded-full bg-surface shadow-md transform transition-transform"></div>
+</button>
+</div>
+<!-- Settings Row: Instant Wicket Notifications -->
+<div class="flex items-center justify-between py-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">notifications_active</span>
+<div class="flex flex-col">
+<span class="font-body-md text-primary font-medium">Midnight Wicket Alert</span>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant">Instant drop ping at 00:00 local time</span>
+</div>
+</div>
+<button class="w-12 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors" id="notify-toggle" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-surface-variant'); this.querySelector('div').classList.toggle('translate-x-0'); this.querySelector('div').classList.toggle('-translate-x-6');">
+<div class="w-5 h-5 rounded-full bg-surface shadow-md transform transition-transform"></div>
+</button>
+</div>
+<!-- Quick Language Picker Grid with RTL Support Indicator -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm-mono text-label-sm-mono uppercase text-on-surface-variant">Interface Language</span>
+<span class="font-label-sm-mono text-[9px] text-secondary font-bold uppercase">4 Locales Available</span>
+</div>
+<div class="grid grid-cols-4 gap-1.5 mt-1 font-label-mono text-center">
+<button class="py-2 rounded-lg bg-primary-container text-on-primary-container font-bold text-label-mono shadow-sm" onclick="setLanguage('en')">EN</button>
+<button class="py-2 rounded-lg bg-surface-container hover:bg-surface-container-highest text-primary font-bold text-label-mono" onclick="setLanguage('ur')">اردو</button>
+<button class="py-2 rounded-lg bg-surface-container hover:bg-surface-container-highest text-primary font-bold text-label-mono" onclick="setLanguage('hi')">हिन्दी</button>
+<button class="py-2 rounded-lg bg-surface-container hover:bg-surface-container-highest text-primary font-bold text-label-mono" onclick="setLanguage('ar')">عربي</button>
+</div>
+</div>
+<!-- Danger / Data Export Actions -->
+<div class="flex items-center justify-between pt-space-sm mt-1">
+<button class="font-label-sm-mono text-label-sm-mono text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">download</span>
+<span>Export Stats JSON</span>
+</button>
+<button class="font-label-sm-mono text-label-sm-mono text-error hover:underline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">restart_alt</span>
+<span>Reset Local Streak</span>
+</button>
+</div>
+</section>
+<!-- Footer Micro Telemetry Meta -->
+<div class="flex flex-col items-center justify-center gap-1 text-center py-space-xs">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm-mono text-[10px]">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+<span>CrickIQ Telemetry Engine v1.4.2 • Build 928</span>
+</div>
+<span class="font-label-sm-mono text-[9px] text-on-surface-variant/60">Strict Fair-Play Anti-Tamper Certified</span>
+</div>
+</div>
+<script>
+window.toggleNavDrawer = function() {
+  const drawer = document.getElementById('nav-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  if (!drawer || !backdrop) return;
+  const isOpen = !drawer.classList.contains('-translate-x-full');
+  if (isOpen) {
+    drawer.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  } else {
+    drawer.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-drawer-btn');
+  if (menuBtn) {
+    menuBtn.onclick = window.toggleNavDrawer;
+  }
+});
+
+  // Ensure the bottom navigation bar reflects the Stats / Profile tab as active
+  (function syncActiveNav() {
+    const bottomNav = document.querySelector('nav[data-active-classes]');
+    if (!bottomNav) return;
+    const navLinks = bottomNav.querySelectorAll('a[data-path]');
+    navLinks.forEach(link => {
+      const isProfile = link.getAttribute('data-path') === 'profile';
+      if (isProfile) {
+        link.classList.remove('text-on-surface-variant');
+        link.classList.add('text-primary-container', 'font-semibold');
+      } else {
+        link.classList.remove('text-primary-container', 'font-semibold');
+        link.classList.add('text-on-surface-variant');
+      }
+    });
+  })();
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]" data-active-classes="text-primary-container font-semibold"><div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter"><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="play" href="/play.html"><span class="material-symbols-outlined text-headline-md">sports_cricket</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="leaderboard" href="/ranks.html"><span class="material-symbols-outlined text-headline-md">trophy</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="/duels.html"><span class="material-symbols-outlined text-headline-md">swords</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="/stats.html"><span class="material-symbols-outlined text-headline-md">account_circle</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span></a></div></nav>
+<div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity" id="drawer-backdrop" onclick="toggleNavDrawer()"></div><aside class="fixed top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] bg-surface-container-low border-r border-outline-variant/30 flex flex-col justify-between p-space-md shadow-2xl transition-transform -translate-x-full duration-300 overflow-y-auto" id="nav-drawer"><div class="flex flex-col gap-space-md"><div class="flex items-center justify-between pb-2 border-b border-outline-variant/30"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary-container text-headline-md">sports_cricket</span><span class="font-headline-md text-headline-md tracking-wider text-primary uppercase">CrickIQ</span></div><button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[18px]">close</span></button></div><div class="flex flex-col gap-1"><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest text-on-surface-variant px-1 mb-1">Menu</span><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-primary-container text-[20px]">sports_cricket</span><span class="font-body-md font-semibold">Daily Wicket</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">trophy</span><span class="font-body-md">Friend Leaderboard</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">query_stats</span><span class="font-body-md">Match Predictions</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">group</span><span class="font-body-md">WhatsApp Groups</span></a></div><div class="flex flex-col gap-2 pt-2 border-t border-outline-variant/30"><div class="flex items-center justify-between px-1"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary-container text-[18px]">translate</span><span class="font-label-mono text-label-mono uppercase font-bold text-on-surface">Language Settings</span></div><span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-secondary-container text-secondary font-bold uppercase">RTL Ready</span></div><div class="grid grid-cols-2 gap-1.5 mt-1"><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-primary-container text-left transition-colors" data-lang="en" onclick="setLanguage('en')"><span class="font-body-sm font-bold text-primary">English</span><span class="font-label-sm-mono text-[10px] text-on-surface-variant">LTR (Default)</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-right transition-colors" data-lang="ur" onclick="setLanguage('ur')"><div class="flex items-center justify-between w-full"><span class="font-label-sm-mono text-[9px] px-1 rounded bg-secondary-container/80 text-secondary font-bold">RTL</span><span class="font-body-sm font-bold text-primary">اردو</span></div><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Urdu</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-left transition-colors" data-lang="hi" onclick="setLanguage('hi')"><span class="font-body-sm font-bold text-primary">हिन्दी</span><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Hindi (LTR)</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-right transition-colors" data-lang="ar" onclick="setLanguage('ar')"><div class="flex items-center justify-between w-full"><span class="font-label-sm-mono text-[9px] px-1 rounded bg-secondary-container/80 text-secondary font-bold">RTL</span><span class="font-body-sm font-bold text-primary">العربية</span></div><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Arabic</span></button></div></div></div><div class="flex flex-col gap-2 pt-3 border-t border-outline-variant/30"><div class="flex items-center justify-between px-1"><span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Streak: 14 Days</span><span class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">Rank #2</span></div><p class="font-label-sm-mono text-[10px] text-on-surface-variant px-1">CrickIQ v1.4 • Cricket Trivia Engine</p></div></aside><script>
+window.toggleNavDrawer = function() {
+  const drawer = document.getElementById('nav-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  if (!drawer || !backdrop) return;
+  const isOpen = !drawer.classList.contains('-translate-x-full');
+  if (isOpen) {
+    drawer.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  } else {
+    drawer.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-drawer-btn');
+  if (menuBtn) {
+    menuBtn.onclick = window.toggleNavDrawer;
+  }
+});
+const languages = [ { code: 'EN', id: 'en', dir: 'ltr', name: 'English', brand: 'CRICKIQ', wicket: 'DAILY WICKET #042', badge: 'TODAY\'S WICKET #042', teaser: 'WHO IS THE MYSTERY BOWLER?', cta: 'PLAY TODAY\'S WICKET', subCta: 'Takes ~60 seconds • Guess via 6 stats clues' }, { code: 'اردو', id: 'ur', dir: 'rtl', name: 'اردو', brand: 'کرک آئی کیو', wicket: 'روزانہ وکٹ #042', badge: 'آج کا چیلنج وکٹ #042', teaser: 'یہ پراسرار باؤلر کون ہے؟', cta: 'آج کی وکٹ کھیلیں', subCta: 'صرف 60 سیکنڈز • 6 اشاروں سے پہچانیں' }, { code: 'हिन्दी', id: 'hi', dir: 'ltr', name: 'हिन्दी', brand: 'क्रिकआईक्यू', wicket: 'दैनिक विकेट #042', badge: 'आज का विकेट #042', teaser: 'रहस्यमयी गेंदबाज़ कौन है?', cta: 'आज का विकेट खेलें', subCta: 'लगभग 60 सेकंड • 6 सुरागों से पहचानें' }, { code: 'العربية', id: 'ar', dir: 'rtl', name: 'العربية', brand: 'كريك آي كيو', wicket: 'ويكيت اليوم #042', badge: 'ويكيت اليوم #042', teaser: 'من هو الرامي الغامض؟', cta: 'العب ويكيت اليوم', subCta: 'حوالي 60 ثانية • خمن عبر 6 إحصائيات' } ]; let currentLangIdx = 0; function applyLanguage(item) { document.documentElement.setAttribute('dir', item.dir); document.documentElement.setAttribute('lang', item.id); const codeEl = document.getElementById('current-lang-code'); if (codeEl) codeEl.textContent = item.code; const brandEl = document.getElementById('brand-title'); if (brandEl) brandEl.textContent = item.brand; const wicketEl = document.getElementById('daily-wicket-label'); if (wicketEl) wicketEl.textContent = item.wicket; const badgeSpan = document.querySelector('section span.font-label-mono.tracking-wider'); if (badgeSpan) badgeSpan.textContent = item.badge; const teaserSpan = document.querySelector('section span.font-headline-md.text-primary.tracking-wide'); if (teaserSpan) teaserSpan.textContent = item.teaser; const ctaSpan = document.querySelector('a[data-path="play"] span.font-headline-md'); if (ctaSpan) ctaSpan.textContent = item.cta; const ctaSub = document.querySelector('a[data-path="play"] span.font-label-sm-mono'); if (ctaSub) ctaSub.textContent = item.subCta; document.querySelectorAll('.lang-option').forEach(btn => { const matches = btn.getAttribute('data-lang') === item.id; btn.classList.toggle('border-primary-container', matches); btn.classList.toggle('border-outline-variant/30', !matches); }); } function cycleLanguage() { currentLangIdx = (currentLangIdx + 1) % languages.length; applyLanguage(languages[currentLangIdx]); } function setLanguage(langId) { const idx = languages.findIndex(l => l.id === langId); if (idx !== -1) { currentLangIdx = idx; applyLanguage(languages[idx]); } toggleNavDrawer(); } function toggleNavDrawer() { const drawer = document.getElementById('nav-drawer'); const backdrop = document.getElementById('drawer-backdrop'); if (!drawer || !backdrop) return; const isOpen = !drawer.classList.contains('-translate-x-full'); if (isOpen) { drawer.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); } else { drawer.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); } }</script><script>
+window.toggleNavDrawer = function() {
+  const drawer = document.getElementById('nav-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  if (!drawer || !backdrop) return;
+  const isOpen = !drawer.classList.contains('-translate-x-full');
+  if (isOpen) {
+    drawer.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  } else {
+    drawer.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-drawer-btn');
+  if (menuBtn) {
+    menuBtn.onclick = window.toggleNavDrawer;
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const map = {
+    'play': '/play.html',
+    'leaderboard': '/ranks.html',
+    'challenges': '/duels.html',
+    'profile': '/stats.html',
+    'home': '/',
+    'results': '/results.html',
+    'rules': '#',
+    'predictor': '/duels.html',
+    'premium': '#'
+  };
+  document.querySelectorAll('a[data-path]').forEach(el => {
+    const p = el.getAttribute('data-path');
+    if (map[p]) el.setAttribute('href', map[p]);
+  });
+  document.querySelectorAll('header img[alt*="Logo"], header #brand-title').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', () => window.location.href = '/');
+  });
+});
+</script>
+<script src="/drawer-menu.js"></script>
+<script src="/game-client.js"></script>
+<script src="/pwa-install-prompt.js"></script>
+</body></html>
+
+
+
+
+

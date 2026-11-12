@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>html,body{width:100%;margin:0;padding:0;background-color:#0e141b;color:#dde3ed;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}::-webkit-scrollbar{display:none;}#drawer-toggle:checked ~ #nav-drawer{transform:translateX(0);}#drawer-toggle:checked ~ #drawer-backdrop{opacity:1;pointer-events:auto;}</style><link rel="stylesheet" href="/src/index.css" /><style>body { min-height: max(884px, 100dvh); }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container">
+<header class="fixed top-0 inset-x-0 z-40 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]"><div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-space-sm"><button id="menu-drawer-btn" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface transition-colors cursor-pointer" aria-label="Open Menu"><span class="material-symbols-outlined text-[20px]">menu</span></button><div class="flex items-center gap-space-xs"><img alt="CrickIQ Brand Logo" class="h-7 w-auto object-contain" src="/assets/brand.png"/><div class="flex flex-col"><span class="font-headline-md text-headline-md tracking-wider uppercase text-primary leading-none">CRICKIQ</span><span class="font-label-sm-mono text-label-sm-mono text-secondary uppercase tracking-widest">DAILY WICKET #042</span></div></div></div><div class="flex items-center gap-gutter"><div class="flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]"><span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span><span class="font-label-mono text-label-mono text-primary-container font-bold">14</span></div><a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"/></a></div></div></header><main class="flex flex-col relative w-full max-w-md mx-auto px-margin pt-16 pb-24 bg-surface min-h-screen overflow-x-hidden"><div class="flex flex-col w-full pb-6 space-y-space-md min-w-0">
+<!-- Dynamic Atmospheric Glow Header (No duplicated main heading) -->
+<div class="relative w-full pt-1 min-w-0">
+<!-- Timeframe Segmented Control -->
+<div class="bg-surface-container-lowest p-1 rounded-xl flex items-center justify-between shadow-inner">
+<button class="flex-1 py-2 rounded-lg bg-surface-container-high text-primary-fixed font-headline-md text-body-md tracking-wider uppercase text-center shadow-md transition-all" type="button">
+        Daily #042
+      </button>
+<button class="flex-1 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-headline-md text-body-md tracking-wider uppercase text-center transition-all" type="button">
+        Weekly Blitz
+      </button>
+<button class="flex-1 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-headline-md text-body-md tracking-wider uppercase text-center transition-all" type="button">
+        All-Time
+      </button>
+</div>
+<!-- Cohort Filter Pills with micro-counters -->
+<div class="flex items-center gap-space-xs mt-space-sm w-full max-w-full overflow-x-auto pb-1 scrollbar-none">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-mono text-label-mono font-bold shadow-sm whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">public</span>
+<span>Global (28.4k)</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-colors" type="button">
+<span class="material-symbols-outlined text-sm leading-none">group</span>
+<span>Friends (8)</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-colors" type="button">
+<span class="text-xs">🇮🇳</span>
+<span>India</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-colors" type="button">
+<span class="text-xs">🇦🇺</span>
+<span>Australia</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-colors" type="button">
+<span class="text-xs">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+<span>England</span>
+</button>
+</div>
+</div>
+<!-- User's Personal Sticky Standing Bar (Elevated Turf Ground) -->
+<div class="relative w-full rounded-xl bg-gradient-to-r from-secondary-container via-surface-container-high to-surface-container p-3.5 shadow-xl overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-primary-container/10 blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between gap-space-sm relative z-10">
+<!-- Left: Rank & Avatar -->
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="flex flex-col items-center justify-center w-9 h-9 rounded-lg bg-surface-container-lowest shadow-inner shrink-0">
+<span class="font-label-sm-mono text-label-sm-mono text-secondary uppercase leading-none">Rank</span>
+<span class="font-stat-display text-headline-md text-primary-container leading-none font-extrabold">#142</span>
+</div>
+<div class="relative shrink-0">
+<img class="w-10 h-10 rounded-full object-cover shadow-md" data-alt="Close up athletic portrait of a passionate Indian cricket enthusiast wearing dark sports apparel, floodlight rim lighting in emerald and charcoal stadium setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUkQTaFCuVHX1b0Miy6lLAme4YPGIWiD_l2k29YV2tjUjLL0Gwp1WybqlEfrad8URdR_YE_GEMB1Z5nh0TENiXevt89rEmfRZE-jagGQG70Q_ew8bOPb-vBzH6I6JiZjeWmhn36mqDx3EpkLqdxJ-D6T4xB4j6UOumox41kdldfK6v4Qtm8n03W9lvA0EIfzrBDDJDXBR9RnAjdO10Ry2D5bnFcDeSbtYjUDCI79U"/>
+<span class="absolute -bottom-1 -right-1 text-xs leading-none bg-surface-container-lowest rounded-full p-0.5 shadow">🇮🇳</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-body-md text-primary font-bold truncate">You (Rohan_Dev)</span>
+<span class="px-1.5 py-0.2 rounded bg-primary-container text-on-primary-container font-label-sm-mono text-label-sm-mono font-bold uppercase tracking-wider">TOP 4%</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary-fixed">Solved today in 2 tries</span>
+</div>
+</div>
+<!-- Right: Telemetry Metrics -->
+<div class="flex items-center gap-3 shrink-0 text-right">
+<div class="flex flex-col">
+<span class="font-stat-display text-headline-md text-primary font-bold leading-none">1,840</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+</div>
+<div class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-lowest/80 shadow-inner">
+<span class="material-symbols-outlined text-primary-container text-sm leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label-mono text-label-mono text-primary-container font-bold">15</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Top 3 Championship Podium Area -->
+<div class="relative w-full rounded-2xl bg-surface-container-lowest/70 p-3 pt-4 shadow-lg overflow-hidden">
+<!-- Ambient Floodlight Cone -->
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-32 bg-primary-container/15 blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between px-1 mb-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-base leading-none">military_tech</span>
+<span class="font-headline-md text-body-md tracking-wider uppercase text-on-surface font-bold">Weekly Podium</span>
+</div>
+<button id="open-rules-btn" class="flex items-center gap-1 text-primary-container hover:underline font-label-sm-mono text-label-sm-mono uppercase tracking-wider cursor-pointer">
+<span class="material-symbols-outlined text-xs leading-none">help_outline</span>
+<span>Scoring Rules</span>
+</button>
+</div>
+<!-- Podium Columns: 2 - 1 - 3 Stack -->
+<div class="grid grid-cols-3 gap-2 items-end pt-2 pb-1">
+<!-- Rank #2 - Silver (Australia) -->
+<div class="flex flex-col items-center">
+<div class="relative mb-1 flex flex-col items-center">
+<div class="w-11 h-11 rounded-full overflow-hidden shadow-md bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Athletic Australian cricket fan with sun visor and green jersey, dramatic stadium night backlight with soft golden rim light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3DpI7VfG68zo-zilVQuwmVjqZP07_ebHF_yTbc04H2Vj8xUNqtY9ar9LxVIEK0yukRwnRr65m4EbHGocgSpn_l26cFzIWNIvvG312Qz2FbDgGQ548Al6Ge5HHquB5R-2c-bkppxJr0Qq2tGNdyLmxA5yJ5GcXpLMZq7AQqBtIFjjd16m58ZSIPrh9viVM6Zyj0o6g6MPTOB0MgUPfCtGx42TzLW6fdH9XK6FZA-k"/>
+</div>
+<span class="absolute -bottom-1 -right-1 text-xs">🇦🇺</span>
+<div class="w-5 h-5 rounded-full bg-surface-bright text-primary flex items-center justify-center text-xs font-bold font-headline-md shadow -mt-2 z-10">2</div>
+</div>
+<span id="podium-rank-2-name" class="font-title-md text-body-sm text-primary font-bold truncate max-w-full text-center">KohliKing18</span>
+<span id="podium-rank-2-score" class="font-stat-display text-headline-md text-on-surface leading-none mt-0.5">680 pts</span>
+<span id="podium-rank-2-streak" class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase mt-0.5">7 SOLVED</span>
+<!-- Silver Pedestal Riser -->
+<div class="w-full h-14 mt-1.5 rounded-t-xl bg-gradient-to-t from-surface-container-high to-surface-container flex flex-col items-center justify-center shadow-inner">
+<span id="podium-rank-2-attempts" class="font-label-mono text-label-mono text-secondary font-bold text-xs">13 tries</span>
+<span class="font-label-sm-mono text-[9px] text-outline uppercase tracking-wider">total</span>
+</div>
+</div>
+<!-- Rank #1 - Gold Centerpiece (India) -->
+<div class="flex flex-col items-center relative -top-1">
+<div class="flex items-center justify-center w-6 h-6 rounded-full bg-primary-container text-on-primary-container shadow-[0_0_12px_rgba(195,244,0,0.4)] mb-1">
+<span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">trophy</span>
+</div>
+<div class="relative mb-1 flex flex-col items-center">
+<div class="w-13 h-13 rounded-full overflow-hidden shadow-xl bg-primary-container/20 p-0.5">
+<img class="w-12 h-12 rounded-full object-cover" data-alt="Young Indian cricket tactical analyst with sharp gaze, wearing premium deep charcoal team hoodie under illuminated cricket stadium floodlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPKmEgfacLVY539vPCq-xD36uGm5u56LGbaWGc5AQftSaBCAXua7RIY9MqJBuZF1pVUSahO_UTJk3xiuxRbpc5cOor9O3R2fIHUXx2qSPgR2Fcht0IYAisfq9GEIk8scDHnR3poJgEnEOFu8Wd5t5sV-tuo4VD11JewGQkVA9to0KbBEnLMLLBvJqH6fxuTiq71ldqUqEQyHDe4H7SqPkx9hUANqTkfxrGmNVSJm8"/>
+</div>
+<span class="absolute -bottom-1 -right-1 text-xs">🇮🇳</span>
+<div class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold font-headline-md text-xs shadow -mt-2 z-10">1</div>
+</div>
+<span id="podium-rank-1-name" class="font-title-md text-body-md text-primary font-extrabold truncate max-w-full text-center">BabarCoverDrive</span>
+<span id="podium-rank-1-score" class="font-stat-display text-headline-lg-mobile text-primary-container leading-none mt-0.5">700 pts</span>
+<div class="flex items-center gap-0.5 mt-0.5">
+<span class="material-symbols-outlined text-primary-container text-xs leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span id="podium-rank-1-streak" class="font-label-mono text-label-mono text-primary font-bold text-xs">7 SOLVED</span>
+</div>
+<!-- Gold Pedestal Riser -->
+<div class="w-full h-20 mt-1.5 rounded-t-xl bg-gradient-to-t from-secondary-container via-surface-container-high to-surface-container flex flex-col items-center justify-center shadow-lg relative overflow-hidden">
+<div class="absolute inset-x-0 top-0 h-1 bg-primary-container"></div>
+<span id="podium-rank-1-attempts" class="font-label-mono text-label-mono text-primary-container font-extrabold text-xs">11 tries</span>
+<span class="font-label-sm-mono text-[9px] text-secondary uppercase tracking-wider">TOTAL</span>
+<span class="mt-0.5 px-1.5 py-0.2 rounded bg-surface-container-lowest/70 font-label-sm-mono text-[9px] text-primary-container font-semibold">Weekly Gold</span>
+</div>
+</div>
+<!-- Rank #3 - Bronze (England) -->
+<div class="flex flex-col items-center">
+<div class="relative mb-1 flex flex-col items-center">
+<div class="w-11 h-11 rounded-full overflow-hidden shadow-md bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="British cricket fan with retro bucket hat and team scarf, evening game backdrop with emerald lights and soft stadium glow." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3LmE5uOLFv2FAIqnRDcXcf2WGjIsBwBRBJwrV-v7aKYWsC2vX7DYQqj7MsHi2A4R7ziLVZzxoixISYTi5Cj5R1Vhenk2UoFs9xxA69BQbRhkf4eSQii654pdMtQp8b58uR0dWrAgBVSAvg4d1i1-5S4rmOG57w_z3JUA5D7dZfmqcFBU4kFQJJhsI5Xf0PdTpYIcEl7SVtaQ04ZMpMFqV4QY-TPH88uQZ26psRnk"/>
+</div>
+<span class="absolute -bottom-1 -right-1 text-xs">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+<div class="w-5 h-5 rounded-full bg-outline-variant text-primary flex items-center justify-center text-xs font-bold font-headline-md shadow -mt-2 z-10">3</div>
+</div>
+<span id="podium-rank-3-name" class="font-title-md text-body-sm text-primary font-bold truncate max-w-full text-center">SultanOfSwing</span>
+<span id="podium-rank-3-score" class="font-stat-display text-headline-md text-on-surface leading-none mt-0.5">670 pts</span>
+<span id="podium-rank-3-streak" class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase mt-0.5">7 SOLVED</span>
+<!-- Bronze Pedestal Riser -->
+<div class="w-full h-10 mt-1.5 rounded-t-xl bg-gradient-to-t from-surface-container-high to-surface-container flex flex-col items-center justify-center shadow-inner">
+<span id="podium-rank-3-attempts" class="font-label-mono text-label-mono text-secondary font-bold text-xs">14 tries</span>
+<span class="font-label-sm-mono text-[9px] text-outline uppercase tracking-wider">total</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Social Competition / WhatsApp Invite Interactive Banner -->
+<div class="relative w-full rounded-xl bg-gradient-to-br from-surface-container-low via-secondary-container/40 to-surface-container p-4 shadow-md overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-base leading-none">forum</span>
+<span class="font-headline-md text-headline-md text-primary tracking-wide uppercase leading-tight">Friend Leagues</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          Create a private league for your cricket group chat. Compete daily and settle weekend banter with automated scorecards.
+        </p>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container-lowest flex items-center justify-center text-primary-container shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-headline-md">shield_with_heart</span>
+</div>
+</div>
+<div class="mt-3 flex items-center gap-2">
+<button class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-primary-container text-on-primary-container font-headline-md text-body-md tracking-wider uppercase font-bold shadow-md hover:opacity-95 transition-opacity" type="button">
+<span class="material-symbols-outlined text-lg leading-none" style="font-variation-settings: 'FILL' 1;">sports_cricket</span>
+<span>Create Friend League</span>
+</button>
+<button aria-label="Share League on WhatsApp" class="w-10 h-10 rounded-lg bg-[#25D366]/20 hover:bg-[#25D366]/30 text-[#25D366] flex items-center justify-center transition-colors shrink-0 shadow-sm" type="button">
+<span class="material-symbols-outlined text-title-md">share</span>
+</button>
+</div>
+</div>
+<!-- Ranked Leaderboard High-Density List -->
+<div class="space-y-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest text-outline">Top Players (#4 - #8)</span>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+        Live Ranks
+      </span>
+</div>
+<!-- Leaderboard Table Container -->
+<div id="leaderboard-table-rows" class="space-y-1.5">
+<!-- Row 4: YorkerBumrah -->
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#4</span>
+<div class="relative shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Headshot of Australian male cricket fan wearing dark training athletic shirt, high key dusk floodlight ambiance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDQPPjAb2T7i78dFFKZA2jiI_FbhQ6gCSyiMMZpbuWuZfIFZgt8tZDI15je_YIbjrIjTNfvjZq11LqoJpd3Q9vIZ0qcoCfzdaVsDLPLIwJtEWVdLasPjJqpCls7YiuavMYrf-SnNEIEr63Zr1NQIkOx9NEMy1TvP01gwMYmat1Lvy2u4CFIfbSMc4smPmEJRWU2GKnz_29buzJgB3Uxb1XUBbAuO3JM2nU-6FhZvs"/>
+<span class="absolute -bottom-1 -right-1 text-xs">🇮🇳</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-primary font-semibold truncate">YorkerBumrah</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">6 Solved • 12 Tries</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="flex flex-col text-right w-16">
+<span class="font-stat-display text-headline-md text-primary leading-none">610</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+</div>
+</div>
+</div>
+<!-- Row 5: DoosraWizard -->
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#5</span>
+<div class="relative shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Pakistani young man cricket enthusiast with athletic jacket, floodlit night pitch background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6IK5NGEWykJ9JsEGKq2VV3a3kznwyx35ZOFqFzjpp6iC296E8ha-W2VDs2I0E-w2G3If8iXkswv7yYvsL98IgekesEFYd-FGwhmxsySygC53QsywSYFxHXWpKymdjsa8hxVxCwQcUHmWJML0pKislXP9vg08lO9xZj7qcAG-JeK8aXubkktBdVEioFdruzQ8Pd6Ia2CbCPxkr0dZxdZi4xRg0Eus_gP_tNl3hXEk"/>
+<span class="absolute -bottom-1 -right-1 text-xs">🇵🇰</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-primary font-semibold truncate">DoosraWizard</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">6 Solved • 15 Tries</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="flex flex-col text-right w-16">
+<span class="font-stat-display text-headline-md text-primary leading-none">590</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-primary font-semibold truncate">Tariq Khan</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">3 Tries</span>
+<span class="font-label-sm-mono text-label-sm-mono text-outline">96.8% Acc</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-lowest">
+<span class="material-symbols-outlined text-primary-container text-xs leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label-mono text-label-sm-mono text-primary-container font-bold">19</span>
+</div>
+<div class="flex flex-col text-right w-14">
+<span class="font-stat-display text-headline-md text-primary leading-none">2,790</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+</div>
+</div>
+</div>
+<!-- Row 6: Sam Billings Fan -->
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#6</span>
+<div class="relative shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Young English cricket enthusiast smiling in sports polo, dusk illumination with stadium floodlights in distance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLGCfy45kPP4tB_REdSW8kYTLKWNgMTCPe8SXTeq_gmEMovTXhak3q882bk-JeGGJ-UeD_SEQiG6bqX1eu2IOsurG-ProUUm_XdFoCQVFycpMl5Q8-cID4S891eIG7g-K2iV4mTMLlJsDYjUTSJVTNzGnZzUbXq8_EsJ4HTes_ihaKtqnXfDNoA80ss0MoqowJOD5P7F26rvLqlnZZBUYObNXDdIADHtVeSK91Daw"/>
+<span class="absolute -bottom-1 -right-1 text-xs">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-primary font-semibold truncate">Sam Billings</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">3 Tries</span>
+<span class="font-label-sm-mono text-label-sm-mono text-outline">95.2% Acc</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-lowest">
+<span class="material-symbols-outlined text-primary-container text-xs leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label-mono text-label-sm-mono text-primary-container font-bold">14</span>
+</div>
+<div class="flex flex-col text-right w-14">
+<span class="font-stat-display text-headline-md text-primary leading-none">2,650</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+</div>
+</div>
+</div>
+<!-- Row 7: Shakib_Tactics -->
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#7</span>
+<div class="relative shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Bangladeshi cricket follower with focused tactical gaze, deep emerald and charcoal athletic theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzI90-TlnfmjAr1Qw1No_BdkuinO8QEv_iAlscv3HNpInVURi2d7UpA7Sp1V5ga4NJZm21w1-v50sTczA1OMqQEzVhgLSVyTk3vnmByFLoo06vKskw0UYvDB7iBMm_CaCZxqFwIIPjyWDHEssK_-Mv7LfYhNMW5WquyNn5lYG2hGvTTuGnoMyeuOmOTjwfSOR06YxxXUK9gCKQOdjIFdh99aLHOA-NGWeNSbZaTAA"/>
+<span class="absolute -bottom-1 -right-1 text-xs">🇧🇩</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-primary font-semibold truncate">Shakib_Tactics</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">4 Tries</span>
+<span class="font-label-sm-mono text-label-sm-mono text-outline">94.0% Acc</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-lowest">
+<span class="material-symbols-outlined text-primary-container text-xs leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label-mono text-label-sm-mono text-primary-container font-bold">11</span>
+</div>
+<div class="flex flex-col text-right w-14">
+<span class="font-stat-display text-headline-md text-primary leading-none">2,580</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+</div>
+</div>
+</div>
+<!-- Row 8: DevonConway -->
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#8</span>
+<div class="relative shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="New Zealand sports fan wearing black cricket supporter cap, moody stadium stadium floodlights background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7l7hUgCVJI2QJ2WUpsgVZhDNhRYWwA6p8iUPleQr9ajHgujpLiXhi6VdOlBqsxZ2ljjizKxCJA3y9hk_navJcRsax6nRk_Z-2RK7mcds7apI0hYjcVJa2bq-TP2k0hS8cpTTqrZb7Iwqym3Z7-PEfs3P4BJABt-00Xb_q-pvkEVcQeWz6kwy6cmSVS0APmqYzYxni2FLuB16Ww2AcZBMDCnzXc-hN9abeUjipPrA"/>
+<span class="absolute -bottom-1 -right-1 text-xs">🇳🇿</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-primary font-semibold truncate">DevonConway</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">4 Tries</span>
+<span class="font-label-sm-mono text-label-sm-mono text-outline">93.5% Acc</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-lowest">
+<span class="material-symbols-outlined text-primary-container text-xs leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label-mono text-label-sm-mono text-primary-container font-bold">16</span>
+</div>
+<div class="flex flex-col text-right w-14">
+<span class="font-stat-display text-headline-md text-primary leading-none">2,510</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Expansion CTA / Info Chip -->
+<div class="pt-2 text-center">
+<button class="w-full py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span>Load Next 50 Contenders</span>
+<span class="material-symbols-outlined text-base">expand_more</span>
+</button>
+<p class="mt-2 font-label-sm-mono text-label-sm-mono text-outline uppercase tracking-wider">
+        Ratings calibrated via ICC Matchday Elo • Updated every 5 mins
+      </p>
+</div>
+</div>
+</div></main>
+
+<!-- Rules of Play & Scoring Modal -->
+<div id="rules-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-container-lowest/80 backdrop-blur-md hidden">
+  <div class="relative w-full max-w-md max-h-[85vh] bg-surface-container-low border border-surface-variant/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between px-5 py-4 border-b border-surface-variant/30 bg-surface-container-lowest/60">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary-container text-xl">menu_book</span>
+        <h3 class="font-headline-md text-headline-md text-primary tracking-wide uppercase">Rules &amp; Scoring System</h3>
+      </div>
+      <button id="close-rules-btn" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors">
+        <span class="material-symbols-outlined text-base">close</span>
+      </button>
+    </div>
+
+    <!-- Modal Content -->
+    <div class="overflow-y-auto p-5 space-y-5 text-on-surface font-body-md text-body-sm leading-relaxed">
+      <!-- Intro Notice -->
+      <div class="p-3 rounded-xl bg-secondary-container/40 border border-secondary/20">
+        <p class="text-secondary font-medium">
+          CrickIQ operates two intentionally distinct scoring systems to guarantee complete fairness between rapid personal duels and global weekly championships.
+        </p>
+      </div>
+
+      <!-- System 1: Daily Match Score -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="material-symbols-outlined text-primary-container text-base">sports_cricket</span>
+          <h4 class="font-headline-md text-body-md text-primary font-bold uppercase tracking-wider">1. Daily Score (0 – 650 PTS)</h4>
+        </div>
+        <p class="text-on-surface-variant mb-2">
+          Used on your Daily Scorecard and for 1v1 Friend Duels. Combines deduction accuracy with completion speed:
+        </p>
+        <div class="grid grid-cols-2 gap-1.5 font-label-mono text-label-sm-mono">
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 1</span><span class="text-primary-container font-bold">600 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 2</span><span class="text-primary-container font-bold">500 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 3</span><span class="text-primary-container font-bold">400 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 4</span><span class="text-primary-container font-bold">300 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 5</span><span class="text-primary-container font-bold">200 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 6</span><span class="text-primary-container font-bold">100 pts</span></div>
+        </div>
+        <p class="mt-2 text-xs text-secondary-fixed">
+          ⚡ <strong>Speed Bonus:</strong> Up to +50 points if completed within 60 seconds (breaks head-to-head duel ties).
+        </p>
+      </div>
+
+      <!-- System 2: Weekly Championship -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="material-symbols-outlined text-primary-container text-base">trophy</span>
+          <h4 class="font-headline-md text-body-md text-primary font-bold uppercase tracking-wider">2. Weekly Blitz Score (0 – 700 PTS)</h4>
+        </div>
+        <p class="text-on-surface-variant mb-2">
+          Runs Monday 00:00 UTC to Sunday 23:59 UTC. Rewards consistent cricket knowledge without latency bias:
+        </p>
+        <div class="grid grid-cols-2 gap-1.5 font-label-mono text-label-sm-mono">
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 1</span><span class="text-primary font-bold">100 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 2</span><span class="text-primary font-bold">90 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 3</span><span class="text-primary font-bold">80 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 4</span><span class="text-primary font-bold">70 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 5</span><span class="text-primary font-bold">60 pts</span></div>
+          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 6</span><span class="text-primary font-bold">50 pts</span></div>
+        </div>
+        <p class="mt-2 text-xs text-outline">
+          * Unsolved or Conceded = 0 points. Maximum weekly total = 700 points (7 days × 100). No speed bonus is applied, ensuring players on mobile 3G/4G have equal footing.
+        </p>
+      </div>
+
+      <!-- Section 3: Deterministic Tie-Breakers -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="material-symbols-outlined text-primary-container text-base">balance</span>
+          <h4 class="font-headline-md text-body-md text-primary font-bold uppercase tracking-wider">3. Tie-Breaker Hierarchy</h4>
+        </div>
+        <p class="text-on-surface-variant mb-2">
+          If two or more players finish with identical weekly scores, ranks are determined strictly in this order:
+        </p>
+        <ol class="space-y-1.5 list-decimal list-inside text-xs font-medium text-on-surface">
+          <li><strong>Total Weekly Score:</strong> Highest score wins.</li>
+          <li><strong>Puzzles Solved:</strong> Player who solved more daily puzzles wins.</li>
+          <li><strong>Fewer Total Attempts:</strong> Player with fewer combined attempts across solved puzzles wins.</li>
+          <li><strong>Cumulative Time:</strong> Player with lower total elapsed solve seconds wins.</li>
+          <li><strong>Server Timestamp:</strong> Player who achieved the score earlier in the competition window wins (authoritative Cloudflare edge clock).</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="p-4 border-t border-surface-variant/30 bg-surface-container-lowest/60">
+      <button id="dismiss-rules-btn" class="w-full py-2.5 rounded-xl bg-primary-container text-on-primary-container font-headline-md text-body-md uppercase tracking-wider font-bold shadow-md hover:opacity-95 transition-opacity">
+        Understood &amp; Back to Leaderboard
+      </button>
+    </div>
+  </div>
+</div>
+
+<nav class="fixed bottom-0 inset-x-0 z-40 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]" data-active-classes="text-primary-container font-semibold"><div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter"><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="play" href="/play.html"><span class="material-symbols-outlined text-headline-md">sports_cricket</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] transition-colors text-primary-container font-semibold" data-path="leaderboard" href="/ranks.html"><span class="material-symbols-outlined text-headline-md">trophy</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="/duels.html"><span class="material-symbols-outlined text-headline-md">swords</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="/stats.html"><span class="material-symbols-outlined text-headline-md">account_circle</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span></a></div></nav><script>
+window.toggleNavDrawer = function() {
+  const drawer = document.getElementById('nav-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  if (!drawer || !backdrop) return;
+  const isOpen = !drawer.classList.contains('-translate-x-full');
+  if (isOpen) {
+    drawer.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  } else {
+    drawer.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-drawer-btn');
+  if (menuBtn) {
+    menuBtn.onclick = window.toggleNavDrawer;
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const map = {
+    'play': '/play.html',
+    'leaderboard': '/ranks.html',
+    'challenges': '/duels.html',
+    'profile': '/stats.html',
+    'home': '/',
+    'results': '/results.html',
+    'rules': '#',
+    'predictor': '/duels.html',
+    'premium': '#'
+  };
+  document.querySelectorAll('a[data-path]').forEach(el => {
+    const p = el.getAttribute('data-path');
+    if (map[p]) el.setAttribute('href', map[p]);
+  });
+  document.querySelectorAll('header img[alt*="Logo"], header #brand-title').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', () => window.location.href = '/');
+  });
+});
+</script>
+<script src="/drawer-menu.js"></script>
+<script src="/game-client.js"></script>
+<script src="/pwa-install-prompt.js"></script>
+</body></html>
+
+
+
+
+
