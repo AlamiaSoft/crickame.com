@@ -606,7 +606,9 @@ app.get('/api/admin/games/analytics', async (c) => {
            ROUND(AVG(CASE WHEN s.status = 'completed' THEN s.duration_seconds END), 1) AS averageDurationSeconds,
            MAX(s.created_at) AS lastSessionAt,
            (SELECT COALESCE(MAX(current_streak), 0) FROM game_player_stats gps WHERE gps.game_id = g.id) AS bestCurrentStreak,
-           (SELECT COALESCE(MAX(max_streak), 0) FROM game_player_stats gps WHERE gps.game_id = g.id) AS recordStreak
+           (SELECT COALESCE(MAX(max_streak), 0) FROM game_player_stats gps WHERE gps.game_id = g.id) AS recordStreak,
+           (SELECT COUNT(*) FROM analytics_events ae WHERE ae.event_name = 'game_viewed' AND CASE WHEN json_valid(ae.payload) THEN json_extract(ae.payload, '$.game_id') ELSE NULL END = g.id) AS gameViews,
+           (SELECT COUNT(*) FROM analytics_events ae WHERE ae.event_name = 'game_shared' AND CASE WHEN json_valid(ae.payload) THEN json_extract(ae.payload, '$.game_id') ELSE NULL END = g.id) AS gameShares
       FROM games g
       LEFT JOIN game_sessions s ON s.game_id = g.id
      GROUP BY g.id, g.name, g.status
@@ -616,7 +618,8 @@ app.get('/api/admin/games/analytics', async (c) => {
     SELECT game_id AS gameId, challenge_date AS date,
            COUNT(*) AS sessionsStarted,
            SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS sessionsCompleted,
-           COUNT(DISTINCT player_id) AS uniquePlayers
+           COUNT(DISTINCT player_id) AS uniquePlayers,
+           (SELECT COUNT(*) FROM analytics_events ae WHERE ae.event_name = 'game_viewed' AND CASE WHEN json_valid(ae.payload) THEN json_extract(ae.payload, '$.game_id') ELSE NULL END = game_sessions.game_id AND substr(ae.created_at, 1, 10) = game_sessions.challenge_date) AS gameViews
       FROM game_sessions
      WHERE challenge_date >= date('now', '-29 days')
      GROUP BY game_id, challenge_date

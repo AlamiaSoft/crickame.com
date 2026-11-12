@@ -1648,7 +1648,9 @@ export const App: React.FC = () => {
                 { label: 'Registered games', value: gameCatalogue.length },
                 { label: 'Active games', value: gameCatalogue.filter((g: any) => g.status === 'active').length },
                 { label: 'Sessions started', value: (gameAnalytics?.games || []).reduce((n: number, g: any) => n + Number(g.sessionsStarted || 0), 0) },
-                { label: 'Sessions completed', value: (gameAnalytics?.games || []).reduce((n: number, g: any) => n + Number(g.sessionsCompleted || 0), 0) }
+                { label: 'Sessions completed', value: (gameAnalytics?.games || []).reduce((n: number, g: any) => n + Number(g.sessionsCompleted || 0), 0) },
+                { label: 'Game views', value: (gameAnalytics?.games || []).reduce((n: number, g: any) => n + Number(g.gameViews || 0), 0) },
+                { label: 'Shares', value: (gameAnalytics?.games || []).reduce((n: number, g: any) => n + Number(g.gameShares || 0), 0) }
               ].map((metric) => (
                 <div key={metric.label} className="bg-slate-900 border border-slate-800 rounded-xl p-4">
                   <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">{metric.label}</p>
@@ -1680,8 +1682,10 @@ export const App: React.FC = () => {
                         </div>
                         <span className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full border ${game.status === 'active' ? 'text-emerald-400 bg-emerald-950/50 border-emerald-800' : 'text-amber-300 bg-amber-950/40 border-amber-800'}`}>{game.status}</span>
                       </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {[
+                          ['Views', metrics.gameViews ?? 0],
+                          ['Shares', metrics.gameShares ?? 0],
                           ['Started', metrics.sessionsStarted ?? 0],
                           ['Completed', metrics.sessionsCompleted ?? 0],
                           ['Players', metrics.uniquePlayers ?? 0],
@@ -1711,11 +1715,11 @@ export const App: React.FC = () => {
               <h3 className="text-sm font-bold text-white mb-3">Daily game activity · last 30 days</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead><tr className="text-slate-500 border-b border-slate-800"><th className="py-2 pr-3">Date</th><th className="py-2 pr-3">Game</th><th className="py-2 pr-3">Players</th><th className="py-2 pr-3">Started</th><th className="py-2">Completed</th></tr></thead>
+                  <thead><tr className="text-slate-500 border-b border-slate-800"><th className="py-2 pr-3">Date</th><th className="py-2 pr-3">Game</th><th className="py-2 pr-3">Views</th><th className="py-2 pr-3">Players</th><th className="py-2 pr-3">Started</th><th className="py-2">Completed</th></tr></thead>
                   <tbody>
                     {(gameAnalytics?.daily || []).map((row: any, index: number) => (
                       <tr key={`${row.gameId}-${row.date}-${index}`} className="border-b border-slate-800/60 text-slate-300">
-                        <td className="py-2 pr-3 font-mono">{row.date}</td><td className="py-2 pr-3">{row.gameId}</td><td className="py-2 pr-3">{row.uniquePlayers}</td><td className="py-2 pr-3">{row.sessionsStarted}</td><td className="py-2">{row.sessionsCompleted}</td>
+                        <td className="py-2 pr-3 font-mono">{row.date}</td><td className="py-2 pr-3">{row.gameId}</td><td className="py-2 pr-3">{row.gameViews ?? 0}</td><td className="py-2 pr-3">{row.uniquePlayers}</td><td className="py-2 pr-3">{row.sessionsStarted}</td><td className="py-2">{row.sessionsCompleted}</td>
                       </tr>
                     ))}
                   </tbody>
