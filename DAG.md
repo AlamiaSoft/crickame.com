@@ -145,7 +145,7 @@ flowchart TD
   - [x] Editorial modal in `apps/admin` enables inline editing, date rescheduling, and creation of new wickets.
 - **Verification**: Verified via 5 tests in `workers/api/tests/api.test.ts` (52/52 passing) and live edge E2E tests in `tests/e2e/e2e-verification.js` (38/38 passing).
 
-#### [ADM-5] Admin E2E Verification & Operation Hardening
+#### [ADM-5] Admin E2E Verification & Operation Hardening (Completed)
 - **Objective / Daily Goal**: Establish automated browser and API integration test suite covering the entire administrative operations lifecycle.
 - **Estimate**: 5 working hours (≤ 1 working day).
 - **Issue Type**: Quality Assurance / E2E.
@@ -154,9 +154,10 @@ flowchart TD
 - **Scope**:
   - *In Scope*: Playwright tests for `apps/admin`: unauthenticated redirect/block, admin login, overview KPI rendering, queue inspection, editorial edit, and replenishment trigger.
 - **Acceptance Criteria**:
-  - [ ] 100% of admin operations verified through headless browser checks without console errors.
-  - [ ] Zero secret leaks detected in network inspection.
-- **Verification**: `node tests/e2e/admin-verification.js` exits with code 0.
+  - [x] 100% of admin operations verified through headless browser checks without console errors.
+  - [x] Zero secret leaks detected in network inspection.
+  - [x] Full operational lifecycle verified in automated E2E test suite.
+- **Verification**: `node tests/e2e/admin-verification.js` exits with code 0 (25/25 passed). All 5 ADM epic tasks verified end-to-end.
 
 ---
 
