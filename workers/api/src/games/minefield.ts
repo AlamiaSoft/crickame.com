@@ -80,7 +80,7 @@ export const MinefieldAdapter: GameAdapter<MinefieldConfig, MinefieldState, Mine
     const base = validateMinefieldState(config,state,false);
     if (!base.valid) return base;
     const mines = minefieldLayout(config);
-    if (state.revealed.some(cell=>mines.includes(cell))) return {valid:false,errors:['A revealed cell cannot contain a mine in a valid progress state.']};
+    if (state.status === 'playing' && state.revealed.some(cell=>mines.includes(cell))) return {valid:false,errors:['A revealed cell cannot contain a mine while the game is active.']};\n    if (state.status === 'lost' && !state.revealed.some(cell=>mines.includes(cell))) return {valid:false,errors:['A lost game must reveal a mine.']};
     return base;
   },
   validateCompletion: (state,config) => {
