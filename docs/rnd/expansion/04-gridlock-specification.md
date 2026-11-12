@@ -32,7 +32,7 @@ Public challenge fields:
 
 Cell indexes are row-major: `index = row * size + column`. Public config contains no private answer or precomputed solution path. The server validates the submitted route against the rules.
 
-The initial daily generator uses a deterministic, date-derived rotation/reflection of a valid serpentine Hamiltonian route to place checkpoints. The route itself is not returned. Generator output must be covered by tests for all transforms and representative dates.
+The initial daily generator uses a deterministic, date-seeded dihedral transform of a valid serpentine Hamiltonian route and varies the number/positions of interior checkpoints. This gives daily variation without risking an unsolvable generated board. The construction route itself is never returned. Generator output must be covered by tests for all eight board symmetries and representative dates.
 
 ## Completion and score
 

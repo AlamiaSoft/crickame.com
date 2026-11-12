@@ -7,13 +7,17 @@ function expectedRoute(date: string, size: number): number[] {
     if (row % 2 === 0) for (let col = 0; col < size; col += 1) base.push(row * size + col);
     else for (let col = size - 1; col >= 0; col -= 1) base.push(row * size + col);
   }
-  const day = Math.floor((Date.parse(`${date}T00:00:00Z`) - Date.UTC(2020, 0, 1)) / 86400000);
-  const transform = ((day % 4) + 4) % 4;
+  const seed = date.split('').reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261) || 1;
+  const transform = seed % 8;
   return base.map((cell) => {
     const row = Math.floor(cell / size), col = cell % size;
     if (transform === 1) return col * size + size - 1 - row;
     if (transform === 2) return (size - 1 - row) * size + size - 1 - col;
     if (transform === 3) return (size - 1 - col) * size + row;
+    if (transform === 4) return row * size + size - 1 - col;
+    if (transform === 5) return (size - 1 - row) * size + col;
+    if (transform === 6) return col * size + row;
+    if (transform === 7) return (size - 1 - col) * size + size - 1 - row;
     return cell;
   });
 }
@@ -23,14 +27,26 @@ describe('GridLock daily challenge', () => {
     expect(createDailyGridLockPuzzle('2026-11-12')).toEqual(createDailyGridLockPuzzle('2026-11-12'));
   });
 
-  it('generates valid checkpoint routes across all four board transforms', () => {
+  it('generates valid, varied checkpoint routes across all eight board symmetries', () => {
+    const transforms = new Set<number>();
+    const checkpointPatterns = new Set<string>();
     for (let day = 0; day < 12; day += 1) {
       const date = new Date(Date.UTC(2026, 10, 1 + day)).toISOString().slice(0, 10);
       const puzzle = createDailyGridLockPuzzle(date);
+      const seed = date.split('').reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261) || 1;
+      transforms.add(seed % 8);
       const route = expectedRoute(date, puzzle.size);
+      checkpointPatterns.add(puzzle.checkpoints.join(','));
       expect(validateGridLockPath(puzzle, route).valid).toBe(true);
-      expect(puzzle.checkpoints).toEqual(route.filter((_, index) => index % 4 === 0));
+      expect(puzzle.checkpoints[0]).toBe(route[0]);
+      expect(puzzle.checkpoints[puzzle.checkpoints.length - 1]).toBe(route[route.length - 1]);
+      const checkpointPositions = puzzle.checkpoints.map((cell) => route.indexOf(cell));
+      expect(checkpointPositions.every((position, index) => index === 0 || position > checkpointPositions[index - 1]!)).toBe(true);
+      expect(puzzle.checkpoints.length).toBeGreaterThanOrEqual(6);
+      expect(puzzle.checkpoints.length).toBeLessThanOrEqual(8);
     }
+    expect(transforms.size).toBe(8);
+    expect(checkpointPatterns.size).toBe(12);
   });
 
   it('accepts valid partial progress and rejects invalid partial progress', () => {

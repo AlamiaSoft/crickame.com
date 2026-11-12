@@ -18,7 +18,7 @@ export const GRIDLOCK_MANIFEST: GameManifest = {
   id: 'gridlock', slug: 'gridlock', name: 'GridLock',
   description: 'Trace one continuous path, connect checkpoints in order and fill the board.',
   version: '1.0.0', contractVersion: 1, status: 'active', mode: 'daily',
-  difficulty: ['medium'], estimatedMinutes: 3
+  difficulty: ['easy', 'medium', 'hard'], estimatedMinutes: 3
 };
 
 function baseSnake(size: number): number[] {
@@ -31,27 +31,62 @@ function baseSnake(size: number): number[] {
 }
 function transformCell(cell: number, size: number, transform: number): number {
   const row = Math.floor(cell / size), col = cell % size;
-  if (transform === 1) return col * size + (size - 1 - row);
-  if (transform === 2) return (size - 1 - row) * size + (size - 1 - col);
-  if (transform === 3) return (size - 1 - col) * size + row;
-  return cell;
+  let nextRow = row;
+  let nextCol = col;
+  switch (transform) {
+    case 1: nextRow = col; nextCol = size - 1 - row; break;
+    case 2: nextRow = size - 1 - row; nextCol = size - 1 - col; break;
+    case 3: nextRow = size - 1 - col; nextCol = row; break;
+    case 4: nextCol = size - 1 - col; break;
+    case 5: nextRow = size - 1 - row; break;
+    case 6: nextRow = col; nextCol = row; break;
+    case 7: nextRow = size - 1 - col; nextCol = size - 1 - row; break;
+  }
+  return nextRow * size + nextCol;
 }
 
-/** Deterministic daily challenge. The construction route is never returned. */
+function hashDate(date: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < date.length; index += 1) {
+    hash = Math.imul(hash ^ date.charCodeAt(index), 16777619) >>> 0;
+  }
+  return hash || 1;
+}
+
+/** Deterministic daily challenge with date-seeded board symmetry and checkpoint placement. */
 export function createDailyGridLockPuzzle(date: string): GridLockPuzzle {
   const parsed = new Date(`${date}T00:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
     throw new Error('Challenge date must be a valid YYYY-MM-DD UTC date.');
   }
   const size = 5;
-  const dayNumber = Math.floor((parsed.getTime() - Date.UTC(2020, 0, 1)) / 86400000);
-  const transform = ((dayNumber % 4) + 4) % 4;
+  const seed = hashDate(date);
+  const transform = seed % 8;
   const route = baseSnake(size).map((cell) => transformCell(cell, size, transform));
+
+  // Select 4–6 interior checkpoints from the valid Hamiltonian route.
+  // The spacing constraint avoids trivially clustered checkpoint labels.
+  const interiorCount = 4 + (seed % 3);
+  const candidates = Array.from({ length: size * size - 4 }, (_, index) => index + 2);
+  let randomState = seed;
+  for (let index = candidates.length - 1; index > 0; index -= 1) {
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+    const swapIndex = randomState % (index + 1);
+    [candidates[index], candidates[swapIndex]] = [candidates[swapIndex]!, candidates[index]!];
+  }
+  const positions = [0, size * size - 1];
+  for (const candidate of candidates) {
+    if (positions.length >= interiorCount + 2) break;
+    if (positions.every((position) => Math.abs(position - candidate) >= 2)) positions.push(candidate);
+  }
+  positions.sort((a, b) => a - b);
+  const checkpoints = positions.map((position) => route[position]!);
+
   return {
     id: `gridlock-${date}`, schemaVersion: 1, date, size,
     startCell: route[0]!, endCell: route[route.length - 1]!,
-    checkpoints: route.filter((_, index) => index % 4 === 0),
-    blockedCells: [], difficulty: 'medium'
+    checkpoints, blockedCells: [],
+    difficulty: interiorCount === 4 ? 'easy' : interiorCount === 5 ? 'medium' : 'hard'
   };
 }
 
