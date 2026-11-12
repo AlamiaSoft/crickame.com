@@ -102,6 +102,38 @@ gamesRouter.get('/sessions/:sessionId', async (c) => {
   });
 });
 
+gamesRouter.post('/sessions/:sessionId/command', async (c) => {
+  const db = c.env?.DB;
+  if (!db) return c.json({ error: 'Game persistence is unavailable' }, 503);
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) return c.json({ error: 'A valid player identity is required.' }, 400);
+  const sessionId = c.req.param('sessionId');
+  const session = await db.prepare('SELECT * FROM game_sessions WHERE id = ? LIMIT 1').bind(sessionId).first<any>();
+  if (!session) return c.json({ error: 'Game session not found.' }, 404);
+  if (session.player_id !== playerId) return c.json({ error: 'Session does not belong to this player.' }, 403);
+  if (session.challenge_date !== getTodayUTCDate()) return c.json({ error: 'This daily challenge has expired.' }, 410);
+  if (session.status !== 'active') return c.json({ error: 'Only active sessions accept commands.' }, 409);
+  const adapter = registry.getById(session.game_id);
+  if (!adapter) return c.json({ error: 'Game is unavailable.' }, 404);
+  const body = await c.req.json().catch(() => ({}));
+  if (!body.command || typeof body.command !== 'object' || JSON.stringify(body).length > 2048) return c.json({ error: 'Command payload is invalid.' }, 400);
+  const config = createDailyChallenge(session.game_id, session.challenge_date);
+  const now = new Date().toISOString();
+  const context: GameContext = { sessionId, playerId, challengeDate: session.challenge_date, now, startedAt: session.started_at };
+  const currentState = JSON.parse(session.state_json || '{}');
+  let transition: any;
+  try { transition = adapter.applyCommand(currentState, body.command, config, context); }
+  catch { return c.json({ error: 'Command could not be applied.' }, 422); }
+  if (!transition?.accepted) return c.json({ error: transition?.reason || 'Command rejected.' }, 422);
+  const validation = validateProgress(adapter, transition.state, config, context);
+  if (!validation.valid) return c.json({ error: 'Command produced an invalid state.', details: validation.errors }, 422);
+  const expectedRevision = Number(session.revision || 0);
+  const updated = await db.prepare("UPDATE game_sessions SET state_json = ?, revision = revision + 1, updated_at = ? WHERE id = ? AND player_id = ? AND status = 'active' AND revision = ?")
+    .bind(JSON.stringify(transition.state), now, sessionId, playerId, expectedRevision).run();
+  if (!(updated.meta?.changes || 0)) return c.json({ error: 'Session changed; reload the latest state.' }, 409);
+  return c.json({ state: transition.state, revision: expectedRevision + 1, complete: !!transition.complete });
+});
+
 gamesRouter.put('/sessions/:sessionId/state', async (c) => {
   const db = c.env?.DB;
   if (!db) return c.json({ error: 'Game persistence is unavailable' }, 503);
