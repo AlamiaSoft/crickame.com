@@ -54,6 +54,8 @@
 - [x] **ANALYTICS-7 (P1)**: Cricket Trivia & SEO Hub (`apps/web/trivia.html` with semantic headings, structured content, and live match CTAs).
 - [x] **ANALYTICS-8 (P0)**: Owner Intelligence Dashboard in `apps/admin/src/App.tsx` (real-time KPI deck, conversion funnel, platform breakdowns, quick-launch command center to GA4, Cloudflare, GSC, and PageSpeed, and monetization reality status).
 - [x] **ANALYTICS-9 (P0)**: Automated Quality Gate (`tests/e2e/analytics-seo-verification.js` — 129/129 assertions passing with zero screenshots).
+- [x] **ADM-6 (P0)**: Live Player & Identity Inspection Console (`GET /api/admin/players`, interactive account registry tab in `apps/admin/src/App.tsx`, real/test filtering, UUID/sub copy, and direct analytics card link).
+- [x] **AUDIT-PROFILE (P0)**: Product-Wide Hardcoded Data Audit & Minimal Central Session Architecture (`GET /api/session` specification in `docs/audits/product-wide-hardcoded-data-and-central-user-profile-architecture.md`).
 
 ---
 
