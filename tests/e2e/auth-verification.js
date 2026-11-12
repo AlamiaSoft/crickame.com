@@ -13,7 +13,7 @@
 import { chromium } from '../../apps/web/node_modules/playwright/index.mjs';
 
 const WEB_BASE = process.env.WEB_BASE || 'http://127.0.0.1:3000';
-const API_BASE = process.env.API_BASE || 'https://crickiq-api.amr-shah.workers.dev';
+const API_BASE = process.env.API_BASE || 'http://127.0.0.1:8787';
 
 async function runAuthVerification() {
   console.log('🏏 [CrickIQ Auth Gate] Starting Google Sign-In & Continuity Verification...\n');
@@ -30,8 +30,15 @@ async function runAuthVerification() {
     }
   }
 
-  const browser = await chromium.launch({ headless: true, channel: 'chrome' });
+  const browser = await chromium.launch({
+    headless: true,
+    channel: 'chrome',
+    args: ['--disable-quic']
+  });
   const contextA = await browser.newContext();
+  await contextA.addInitScript((api) => {
+    window.CRICKIQ_API_BASE = api;
+  }, API_BASE);
   const pageA = await contextA.newPage();
   pageA.on('console', msg => console.log('PAGE A LOG:', msg.text()));
   pageA.on('pageerror', err => console.error('PAGE A ERR:', err));
@@ -123,6 +130,9 @@ async function runAuthVerification() {
     // ----------------------------------------------------
     // Open a completely fresh browser context (Device B) with clean storage
     const contextB = await browser.newContext();
+    await contextB.addInitScript((api) => {
+      window.CRICKIQ_API_BASE = api;
+    }, API_BASE);
     const pageB = await contextB.newPage();
     pageB.on('console', msg => console.log('PAGE B LOG:', msg.text()));
     pageB.on('pageerror', err => console.error('PAGE B ERR:', err));

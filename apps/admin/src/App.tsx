@@ -8,19 +8,17 @@ import {
   Search,
   Eye,
   Activity,
-  DollarSign,
   Lock,
   LogOut,
   Key,
   AlertTriangle,
   Server,
   History,
-  Clock,
   Pencil,
   Plus
 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta as any).env?.VITE_API_URL || '';
 
 export const App: React.FC = () => {
   // Authentication State
@@ -542,7 +540,7 @@ export const App: React.FC = () => {
             title="Verify next 30 days and generate missing daily puzzles"
           >
             <RefreshCw className={`w-4 h-4 ${isReplenishing ? 'animate-spin' : ''}`} />
-            Run Auto-Replenishment
+            Replenish Queue Inventory
           </button>
 
           <button
@@ -589,13 +587,13 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          {/* Card 2: Verified Future Coverage */}
+          {/* Card 2: Verified Calendar Coverage */}
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-3">
             <div className="p-3 bg-blue-950/60 border border-blue-500/30 text-blue-400 rounded-xl">
               <Activity className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 uppercase font-semibold">Verified Future Coverage</span>
+              <span className="text-[10px] text-slate-400 uppercase font-semibold">Verified Calendar Coverage</span>
               <p className="text-2xl font-bold text-blue-400">
                 {overview?.verifiedCoverageDays ?? (isLoadingData ? '...' : 0)} Days
               </p>

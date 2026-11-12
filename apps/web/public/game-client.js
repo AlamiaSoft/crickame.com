@@ -416,13 +416,13 @@
 
       // HUD text
       if (attemptCounterEl) {
-        attemptCounterEl.textContent = `GUESS ${Math.min(6, turn + 1)} OF 6`;
+        attemptCounterEl.textContent = `Guess ${Math.min(6, turn + 1)} of 6`;
       }
       if (inputStepLabelEl) {
-        inputStepLabelEl.textContent = `ENTER YOUR ${turn + 1}${getOrdinal(turn + 1)} GUESS`;
+        inputStepLabelEl.textContent = `Guess ${Math.min(6, turn + 1)} of 6`;
       }
       if (subAttemptsBadgeEl) {
-        subAttemptsBadgeEl.textContent = `${left} attempt${left === 1 ? '' : 's'} left`;
+        subAttemptsBadgeEl.textContent = `${left} guess${left === 1 ? '' : 'es'} left`;
       }
       if (deliveriesRemainingEl) {
         deliveriesRemainingEl.textContent = `${left} guess${left === 1 ? '' : 'es'} remaining`;
@@ -447,7 +447,7 @@
             <div class="rounded-xl bg-[#161c23] border border-[#c3f400]/40 p-3 shadow-md transition-all animate-fadeIn">
               <div class="flex items-center gap-1.5 mb-1">
                 <span class="material-symbols-outlined text-[#c3f400] text-[16px]">lightbulb</span>
-                <span class="font-['JetBrains_Mono'] text-[10px] font-bold text-[#c3f400] uppercase tracking-wider">HINT #${h.order} UNLOCKED</span>
+                <span class="font-['JetBrains_Mono'] text-[10px] font-bold text-[#c3f400] uppercase tracking-wider">Hint ${h.order}</span>
               </div>
               <p class="font-['Outfit'] text-[13px] text-white leading-snug">${h.text}</p>
             </div>
@@ -473,7 +473,7 @@
                 <span class="font-['Outfit'] text-[14px] font-bold text-white">${a.guess}</span>
               </div>
               <span class="font-['JetBrains_Mono'] text-[10px] px-2 py-0.5 rounded font-bold uppercase ${a.isCorrect ? 'bg-[#195339] text-[#c3f400]' : 'bg-[#93000a]/30 text-[#ffb4ab]'}">
-                ${a.isCorrect ? 'CLEAN BOWLED 🎯' : 'INCORRECT GUESS'}
+                ${a.isCorrect ? 'Correct' : 'Incorrect'}
               </span>
             </div>
           `).join('');
@@ -486,24 +486,24 @@
         chips.forEach((chip, idx) => {
           const ball = attempts[idx];
           if (ball) {
-            chip.className = `flex flex-col items-center justify-center p-1 rounded-lg ${
+            chip.className = `flex flex-col items-center justify-center py-2 px-1 rounded-lg ${
               ball.isCorrect ? 'bg-[#c3f400] text-[#161e00]' : 'bg-[#93000a] text-white'
             }`;
             chip.innerHTML = `
-              <span class="material-symbols-outlined text-[16px]">${ball.isCorrect ? 'check' : 'close'}</span>
-              <span class="font-['JetBrains_Mono'] text-[9px] font-bold">${ball.isCorrect ? 'W' : '•'}</span>
+              <span class="font-['JetBrains_Mono'] text-[11px] font-bold">${idx + 1}</span>
+              <span class="material-symbols-outlined text-[14px] mt-0.5">${ball.isCorrect ? 'check' : 'close'}</span>
             `;
           } else if (idx === attempts.length) {
-            chip.className = 'flex flex-col items-center justify-center p-1 rounded-lg bg-[#242a32] text-[#c3f400] ring-1 ring-[#c3f400]';
+            chip.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-[#242a32] text-[#c3f400] ring-1 ring-[#c3f400]';
             chip.innerHTML = `
-              <span class="font-['JetBrains_Mono'] text-[10px] font-bold">0.${idx + 1}</span>
-              <span class="font-['JetBrains_Mono'] text-[8px] uppercase">NOW</span>
+              <span class="font-['JetBrains_Mono'] text-[11px] font-bold">${idx + 1}</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#c3f400] mt-1.5"></span>
             `;
           } else {
-            chip.className = 'flex flex-col items-center justify-center p-1 rounded-lg bg-[#161c23] text-[#8e9379]';
+            chip.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-[#161c23] text-[#8e9379]';
             chip.innerHTML = `
-              <span class="font-['JetBrains_Mono'] text-[10px]">0.${idx + 1}</span>
-              <span class="font-['JetBrains_Mono'] text-[8px] uppercase opacity-60">WAIT</span>
+              <span class="font-['JetBrains_Mono'] text-[11px]">${idx + 1}</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#444933]/40 mt-1.5"></span>
             `;
           }
         });
@@ -584,14 +584,14 @@
           const isDone = localStorage.getItem(`${COMPLETED_PREFIX}${puzzle.id}`);
           if (!isDone) {
             // Player hasn't played today
-            if (outcomeTitleEl) outcomeTitleEl.textContent = 'TODAY\'S WICKET ACTIVE';
-            if (outcomeSubtitleEl) outcomeSubtitleEl.textContent = 'You haven\'t bowled today\'s over yet! Tap below to play.';
-            if (outcomeBadgeEl) outcomeBadgeEl.textContent = 'OVER UNPLAYED';
+            if (outcomeTitleEl) outcomeTitleEl.textContent = "Today's Wicket";
+            if (outcomeSubtitleEl) outcomeSubtitleEl.textContent = "You haven't played today yet. Tap below to begin.";
+            if (outcomeBadgeEl) outcomeBadgeEl.textContent = 'Unplayed';
             if (cricketerNameEl) cricketerNameEl.textContent = 'Mystery Legend';
             if (cricketerStoryEl) cricketerStoryEl.textContent = puzzle.question;
-            if (shareGridPre) shareGridPre.textContent = 'Deliver 6 balls to unlock today\'s scorecard!';
+            if (shareGridPre) shareGridPre.textContent = "Guess today's mystery cricketer to unlock your scorecard.";
             if (whatsappBtn) {
-              whatsappBtn.innerHTML = `<span>PLAY TODAY'S WICKET 🏏</span>`;
+              whatsappBtn.innerHTML = `<span>Play today's wicket</span>`;
               whatsappBtn.onclick = () => window.location.href = '/play.html';
             }
             return;
@@ -609,7 +609,7 @@
 
       // 1. Outcome Banner & Colors
       if (outcomeTitleEl) {
-        outcomeTitleEl.textContent = isWon ? 'CLEAN BOWLED! 🎯' : 'OUT OF DELIVERIES!';
+        outcomeTitleEl.textContent = isWon ? 'Clean bowled!' : 'Better luck tomorrow!';
         outcomeTitleEl.className = `font-headline-xl-mobile text-headline-xl-mobile uppercase tracking-tight ${
           isWon ? 'text-[#c3f400]' : 'text-[#ffb4ab]'
         } mt-1`;
@@ -617,12 +617,12 @@
 
       if (outcomeSubtitleEl) {
         outcomeSubtitleEl.textContent = isWon
-          ? `You read the pitch masterfully. Solved in ${result.attemptsCount} of 6 deliveries!`
-          : `The mystery cricketer was ${result.correctAnswer}. New wicket drops tomorrow!`;
+          ? `You solved today's mystery cricketer in ${result.attemptsCount} of 6 guesses.`
+          : `The mystery cricketer was ${result.correctAnswer}. A new wicket drops at midnight UTC.`;
       }
 
       if (outcomeBadgeEl) {
-        outcomeBadgeEl.textContent = isWon ? 'WICKET CLEAN BOWLED! 🎯' : 'INNINGS COMPLETED';
+        outcomeBadgeEl.textContent = isWon ? 'Wicket solved' : 'Innings complete';
         outcomeBadgeEl.className = `font-label-mono text-label-mono tracking-widest uppercase font-bold ${
           isWon ? 'text-[#c3f400]' : 'text-[#ffdad6]'
         }`;
@@ -848,11 +848,23 @@
     document.querySelectorAll('*').forEach((el) => {
       if (el.children.length === 0) {
         if (el.textContent.includes('Career Telemetry')) {
-          el.textContent = el.textContent.replace('Career Telemetry', 'Your Career Stats');
+          el.textContent = el.textContent.replace('Career Telemetry', 'Career Stats');
+        } else if (el.textContent.includes('Delivery Breakdown')) {
+          el.textContent = el.textContent.replace('Delivery Breakdown', 'Guesses to Win');
+        } else if (el.textContent.includes('Faster than 91% of cricket heads')) {
+          el.textContent = 'Median solve time';
+        } else if (el.textContent.includes('Avg Delivery')) {
+          el.textContent = 'Average Guesses';
+        } else if (el.textContent.includes('balls/solve')) {
+          el.textContent = 'guesses/solve';
+        } else if (el.textContent.includes('SWEET SPOT')) {
+          el.textContent = 'Most frequent';
+        } else if (el.textContent.includes('Modal Ball: Ball 3')) {
+          el.textContent = 'Most Common: Guess 3';
         } else if (el.textContent.includes('6-BALL SWEET SPOT')) {
-          el.textContent = 'DELIVERIES TO WIN';
+          el.textContent = 'Guesses to Win';
         } else if (el.textContent.includes('Telemetry Engine')) {
-          el.textContent = 'CrickIQ • The Daily Cricket Ritual';
+          el.textContent = 'CrickIQ • Daily Cricket Ritual';
         } else if (el.textContent.includes('Strict Fair-Play Anti-Tamper Certified')) {
           el.textContent = 'Official Verified Quiz Engine';
         }

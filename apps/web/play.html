@@ -64,10 +64,10 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-space-xs">
           <span class="inline-block w-2 h-2 rounded-full bg-primary-container animate-pulse" id="attempt-indicator-badge"></span>
-          <span class="font-label-mono text-label-mono text-primary uppercase tracking-wider" id="attempt-counter-text">GUESS 1 OF 6</span>
+          <span class="font-label-mono text-label-mono text-primary font-bold tracking-wider" id="attempt-counter-text">Guess 1 of 6</span>
         </div>
-        <button class="font-label-mono text-label-mono text-on-surface-variant hover:text-error transition-colors flex items-center gap-1" id="giveup-trigger">
-          <span>Give Up &amp; Reveal</span>
+        <button class="font-label-mono text-label-mono text-on-surface-variant hover:text-error transition-colors flex items-center gap-1 cursor-pointer" id="giveup-trigger">
+          <span>Reveal answer</span>
           <span class="material-symbols-outlined text-body-sm">flag</span>
         </button>
       </div>
@@ -75,34 +75,34 @@
       <!-- 6-Ball Over Tracker Matrix -->
       <div class="grid grid-cols-6 gap-space-xs pt-1" id="over-tracker-grid">
         <!-- Ball 1: Active -->
-        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-high text-primary-container ring-1 ring-primary-container">
+        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-high text-primary-container ring-1 ring-primary-container">
           <span class="font-label-mono text-label-mono font-bold">1</span>
-          <span class="font-label-sm-mono text-[9px] uppercase">NOW</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-primary-container mt-1"></span>
         </div>
         <!-- Ball 2: Pending -->
-        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
           <span class="font-label-mono text-label-mono">2</span>
-          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
         </div>
         <!-- Ball 3: Pending -->
-        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
           <span class="font-label-mono text-label-mono">3</span>
-          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
         </div>
         <!-- Ball 4: Pending -->
-        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
           <span class="font-label-mono text-label-mono">4</span>
-          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
         </div>
         <!-- Ball 5: Pending -->
-        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
           <span class="font-label-mono text-label-mono">5</span>
-          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
         </div>
         <!-- Ball 6: Pending -->
-        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
           <span class="font-label-mono text-label-mono">6</span>
-          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
         </div>
       </div>
     </section>
@@ -180,9 +180,9 @@
       <div class="flex items-center justify-between">
         <label class="font-label-mono text-label-mono text-primary flex items-center gap-1.5" for="player-input">
           <span class="material-symbols-outlined text-primary-container text-body-md">sports_cricket</span>
-          <span id="input-step-label">ENTER YOUR 1ST GUESS</span>
+          <span id="input-step-label">Guess 1 of 6</span>
         </label>
-        <span class="font-label-sm-mono text-label-sm-mono text-secondary" id="sub-attempts-badge">6 attempts left</span>
+        <span class="font-label-sm-mono text-label-sm-mono text-secondary" id="sub-attempts-badge">6 guesses left</span>
       </div>
 
       <!-- Autocomplete Input Box -->
@@ -190,7 +190,7 @@
         <div class="flex items-center w-full bg-surface-container-high rounded-xl px-space-md py-3 shadow-inner">
           <span class="material-symbols-outlined text-primary-container mr-space-sm">search</span>
           <input autocomplete="off" class="bg-transparent text-primary placeholder-on-surface-variant font-body-lg text-body-lg w-full focus:outline-none" id="player-input" placeholder="Search cricketer name (e.g. Tendulkar, Akram...)" type="text">
-          <button class="text-on-surface-variant hover:text-primary transition-colors" id="clear-input-btn" type="button">
+          <button class="text-on-surface-variant hover:text-primary transition-colors cursor-pointer" id="clear-input-btn" type="button">
             <span class="material-symbols-outlined text-body-md">cancel</span>
           </button>
         </div>
@@ -200,13 +200,13 @@
       </div>
 
       <!-- Tactile Primary Guess Submission Button -->
-      <button class="w-full mt-1 py-3.5 px-space-md rounded-xl bg-primary-container hover:bg-primary-fixed-dim active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(195,244,0,0.25)]" id="submit-guess-btn" type="button">
-        <span class="font-headline-md text-headline-md uppercase text-on-primary-container tracking-wider font-extrabold">SUBMIT GUESS 🎯</span>
+      <button class="w-full mt-1 py-3.5 px-space-md rounded-xl bg-primary-container hover:bg-primary-fixed-dim active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(0,0,0,0.4)] border border-[#c3f400]/60 cursor-pointer" id="submit-guess-btn" type="button">
+        <span class="font-headline-md text-headline-md uppercase text-on-primary-container tracking-wider font-extrabold">Submit guess</span>
       </button>
 
       <!-- Give up quick trigger -->
-      <button class="w-full mt-1 py-2 text-center font-label-mono text-label-sm-mono text-outline hover:text-error uppercase tracking-wider transition-colors flex items-center justify-center gap-1" id="concede-game-btn" type="button">
-        <span class="material-symbols-outlined text-body-sm">flag</span> Give Up &amp; Reveal Answer
+      <button class="w-full mt-1 py-2 text-center font-label-mono text-label-sm-mono text-outline hover:text-error uppercase tracking-wider transition-colors flex items-center justify-center gap-1 cursor-pointer" id="concede-game-btn" type="button">
+        <span class="material-symbols-outlined text-body-sm">flag</span> Reveal answer
       </button>
     </section>
 
@@ -242,17 +242,17 @@
       <div class="bg-surface-container p-space-lg rounded-xl max-w-sm w-full flex flex-col gap-space-md shadow-2xl">
         <div class="flex items-center gap-space-sm text-error">
           <span class="material-symbols-outlined text-headline-md">warning</span>
-          <h4 class="font-headline-md text-headline-md text-primary uppercase">Give Up on Today's Puzzle?</h4>
+          <h4 class="font-headline-md text-headline-md text-primary uppercase">Give up on today's wicket?</h4>
         </div>
         <p class="font-body-md text-body-md text-on-surface-variant">
           Giving up will immediately reveal the mystery cricketer and trivia context. Today's match score will be 0 and your daily streak will reset to 0.
         </p>
         <div class="flex items-center gap-space-sm">
-          <button class="flex-1 py-2.5 rounded-lg bg-surface-container-high text-on-surface font-label-mono text-label-mono uppercase font-semibold" id="cancel-concede-btn" type="button">
-            Keep Guessing
+          <button class="flex-1 py-2.5 rounded-lg bg-surface-container-high text-on-surface font-label-mono text-label-mono uppercase font-semibold cursor-pointer" id="cancel-concede-btn" type="button">
+            Keep guessing
           </button>
-          <button class="flex-1 py-2.5 rounded-lg bg-error-container text-on-error-container font-label-mono text-label-mono uppercase font-bold" id="confirm-concede-btn" type="button">
-            Reveal Answer
+          <button class="flex-1 py-2.5 rounded-lg bg-error-container text-on-error-container font-label-mono text-label-mono uppercase font-bold cursor-pointer" id="confirm-concede-btn" type="button">
+            Reveal answer
           </button>
         </div>
       </div>

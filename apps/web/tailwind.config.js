@@ -66,6 +66,12 @@ export default {
         "full": "9999px"
       },
       spacing: {
+        "9": "2.25rem",
+        "11": "2.75rem",
+        "13": "3.25rem",
+        "14": "3.5rem",
+        "15": "3.75rem",
+        "18": "4.5rem",
         "space-lg": "1.5rem",
         "gutter": "0.75rem",
         "space-sm": "0.5rem",

@@ -34,7 +34,7 @@
         <div class="flex items-center justify-between pb-3 border-b border-[#444933]/40">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-[#c3f400] text-[24px]">menu_book</span>
-            <span class="font-headline-md text-[22px] font-extrabold uppercase text-white tracking-wide">HOW TO PLAY CRICKIQ</span>
+            <span class="font-headline-md text-[20px] font-extrabold uppercase text-white tracking-wide">How to Play CrickIQ</span>
           </div>
           <button id="close-rules-btn" class="w-8 h-8 rounded-full bg-[#1a2027] hover:bg-[#242a32] text-[#8e9379] hover:text-white flex items-center justify-center transition-colors">
             <span class="material-symbols-outlined text-[18px]">close</span>
@@ -83,8 +83,8 @@
           </div>
         </div>
 
-        <button id="got-it-rules-btn" class="w-full py-2.5 rounded-xl bg-[#c3f400] text-[#161e00] font-headline-md text-[18px] font-extrabold uppercase tracking-wider transition-transform active:scale-95 shadow-[0_4px_16px_rgba(195,244,0,0.35)]">
-          UNDERSTOOD, LET'S PLAY!
+        <button id="got-it-rules-btn" class="w-full py-2.5 rounded-xl bg-[#c3f400] text-[#161e00] font-headline-md text-[17px] font-extrabold uppercase tracking-wider transition-transform active:scale-95 shadow-[0_4px_16px_rgba(195,244,0,0.35)] cursor-pointer">
+          Got It, Let's Play
         </button>
       </div>
     </div>
