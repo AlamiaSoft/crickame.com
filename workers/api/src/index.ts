@@ -27,7 +27,8 @@ import {
   linkGoogleAccount,
   recordAnalyticsEvent,
   recordAnalyticsBatch,
-  getAdminAnalytics
+  getAdminAnalytics,
+  getAdminPlayers
 } from './db';
 import { verifyGoogleToken } from './auth';
 import { searchCricketers } from '@crickiq/content';
@@ -460,6 +461,14 @@ app.use('/api/admin/*', async (c, next) => {
 app.get('/api/admin/overview', async (c) => {
   const overview = await getAdminOverview(c.env?.DB);
   return c.json(overview);
+});
+
+// GET /api/admin/players - List players and linked Google accounts
+app.get('/api/admin/players', async (c) => {
+  const filter = (c.req.query('filter') || 'all') as any;
+  const limit = Math.min(Number(c.req.query('limit') || 100), 200);
+  const players = await getAdminPlayers({ filter, limit }, c.env?.DB);
+  return c.json({ players });
 });
 
 // GET /api/admin/analytics - Comprehensive owner intelligence, funnel & retention

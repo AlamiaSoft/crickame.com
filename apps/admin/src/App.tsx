@@ -25,7 +25,11 @@ import {
   ExternalLink,
   Globe,
   Mail,
-  Zap
+  Zap,
+  Copy,
+  Check,
+  UserCheck,
+  ShieldCheck
 } from 'lucide-react';
 
 const API_BASE = (import.meta as any).env?.VITE_API_URL || '';
@@ -42,8 +46,18 @@ export const App: React.FC = () => {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   // Operational Console State
-  const [activeTab, setActiveTab] = useState<'analytics' | 'puzzles' | 'sponsors' | 'competitions' | 'logs'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'players' | 'puzzles' | 'sponsors' | 'competitions' | 'logs'>('analytics');
   const [analytics, setAnalytics] = useState<any>(null);
+  const [players, setPlayers] = useState<any[]>([]);
+  const [playerFilter, setPlayerFilter] = useState<'linked' | 'real' | 'test' | 'all'>('linked');
+  const [playerSearchQuery, setPlayerSearchQuery] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const copyToClipboard = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
   const [puzzles, setPuzzles] = useState<PuzzleRecord[]>([]);
   const [pipelineLogs, setPipelineLogs] = useState<any[]>([]);
   const [overview, setOverview] = useState<{
@@ -120,12 +134,18 @@ export const App: React.FC = () => {
         'Content-Type': 'application/json'
       };
 
-      const [overviewRes, puzzlesRes, logsRes, analyticsRes] = await Promise.all([
+      const [overviewRes, puzzlesRes, logsRes, analyticsRes, playersRes] = await Promise.all([
         fetch(`${API_BASE}/api/admin/overview`, { headers }),
         fetch(`${API_BASE}/api/admin/puzzles`, { headers }),
         fetch(`${API_BASE}/api/admin/logs?limit=30`, { headers }),
-        fetch(`${API_BASE}/api/admin/analytics`, { headers })
+        fetch(`${API_BASE}/api/admin/analytics`, { headers }),
+        fetch(`${API_BASE}/api/admin/players?limit=200`, { headers })
       ]);
+
+      if (playersRes && playersRes.ok) {
+        const playersData = await playersRes.json();
+        setPlayers(playersData.players || []);
+      }
 
       if (analyticsRes && analyticsRes.ok) {
         const aData = await analyticsRes.json();
@@ -544,6 +564,20 @@ export const App: React.FC = () => {
               Owner Analytics
             </button>
             <button
+              onClick={() => setActiveTab('players')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 ${
+                activeTab === 'players' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              Players & Identities
+              {players.filter((p: any) => !p.is_anonymous || p.google_sub).length > 0 && (
+                <span className="ml-1 px-1.5 py-0.5 bg-emerald-950 text-emerald-400 text-[10px] rounded-full border border-emerald-500/30">
+                  {players.filter((p: any) => !p.is_anonymous || p.google_sub).length}
+                </span>
+              )}
+            </button>
+            <button
               onClick={() => setActiveTab('puzzles')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition ${
                 activeTab === 'puzzles' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
@@ -860,9 +894,23 @@ export const App: React.FC = () => {
                     <span className="text-slate-400">Anonymous UUIDs</span>
                     <span className="font-mono text-white font-semibold">{analytics?.identity?.anonymousCount ?? 1}</span>
                   </div>
-                  <div className="flex justify-between py-1 border-b border-slate-800">
-                    <span className="text-slate-400">Google Linked Accounts</span>
-                    <span className="font-mono text-emerald-400 font-semibold">{analytics?.identity?.googleLinkedCount ?? 0}</span>
+                  <div
+                    onClick={() => { setActiveTab('players'); setPlayerFilter('linked'); }}
+                    className="flex justify-between items-center py-1.5 border-b border-slate-800 cursor-pointer hover:bg-slate-800/60 px-2 -mx-2 rounded-lg transition group"
+                    title="Click to view all 19 Google Linked Accounts"
+                  >
+                    <span className="text-slate-300 group-hover:text-emerald-400 transition flex items-center gap-1.5">
+                      <span>Google Linked Accounts</span>
+                      <ExternalLink className="w-3 h-3 text-slate-500 group-hover:text-emerald-400" />
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-emerald-400 font-bold">
+                        {analytics?.identity?.googleLinkedCount ?? players.filter((p: any) => !p.is_anonymous || p.google_sub).length}
+                      </span>
+                      <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-semibold group-hover:bg-emerald-600 group-hover:text-white transition">
+                        View Accounts →
+                      </span>
+                    </div>
                   </div>
                   <div className="flex justify-between py-1">
                     <span className="text-slate-400">Primary Languages</span>
@@ -1025,7 +1073,310 @@ export const App: React.FC = () => {
           </div>
         )}
 
-                {/* Tab 1: Puzzles List */}
+                {/* Tab: Players & Identity Registry */}
+        {activeTab === 'players' && (() => {
+          const linkedCount = players.filter((p: any) => !p.is_anonymous || p.google_sub).length;
+          const realCount = players.filter((p: any) => p.email && !p.email.includes('example.com') && !p.email.includes('.internal')).length;
+          const testCount = players.filter((p: any) => p.email && (p.email.includes('example.com') || p.email.includes('.internal'))).length;
+
+          const filteredPlayers = players.filter((p: any) => {
+            const query = playerSearchQuery.toLowerCase().trim();
+            if (query) {
+              const matchName = (p.nickname || '').toLowerCase().includes(query);
+              const matchEmail = (p.email || '').toLowerCase().includes(query);
+              const matchSub = (p.google_sub || '').toLowerCase().includes(query);
+              const matchId = (p.id || '').toLowerCase().includes(query);
+              if (!matchName && !matchEmail && !matchSub && !matchId) return false;
+            }
+
+            const isTest = p.email && (p.email.includes('example.com') || p.email.includes('.internal'));
+            const isLinked = !p.is_anonymous || p.google_sub;
+            if (playerFilter === 'linked') return isLinked;
+            if (playerFilter === 'real') return isLinked && !isTest;
+            if (playerFilter === 'test') return isLinked && isTest;
+            return true;
+          });
+
+          return (
+            <div className="space-y-6">
+              {/* Header Deck */}
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                      <UserCheck className="w-5 h-5 text-emerald-400" />
+                      Player & Identity Registry
+                    </h2>
+                    <span className="text-xs bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-semibold">
+                      {linkedCount} Google Linked Accounts
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
+                    Authoritative D1 registry of verified Google OAuth accounts, internal player UUIDs, E2E verification profiles, and live Elo ratings.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center gap-3">
+                    <div>
+                      <span className="text-slate-400 block text-[10px] uppercase">Real Users</span>
+                      <span className="font-bold text-emerald-400 text-sm">{realCount}</span>
+                    </div>
+                    <div className="w-px h-6 bg-slate-800" />
+                    <div>
+                      <span className="text-slate-400 block text-[10px] uppercase">E2E Tests</span>
+                      <span className="font-bold text-amber-400 text-sm">{testCount}</span>
+                    </div>
+                    <div className="w-px h-6 bg-slate-800" />
+                    <div>
+                      <span className="text-slate-400 block text-[10px] uppercase">Total Records</span>
+                      <span className="font-bold text-white text-sm">{players.length}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => token && loadAdminData(token)}
+                    disabled={isLoadingData}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isLoadingData ? 'animate-spin' : ''}`} />
+                    Refresh
+                  </button>
+                </div>
+              </div>
+
+              {/* Filters & Search Toolbar */}
+              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs overflow-x-auto">
+                  <button
+                    onClick={() => setPlayerFilter('linked')}
+                    className={`px-3 py-1.5 rounded-lg font-semibold transition whitespace-nowrap ${
+                      playerFilter === 'linked' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    All Linked ({linkedCount})
+                  </button>
+                  <button
+                    onClick={() => setPlayerFilter('real')}
+                    className={`px-3 py-1.5 rounded-lg font-semibold transition whitespace-nowrap ${
+                      playerFilter === 'real' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    ⭐ Real Accounts ({realCount})
+                  </button>
+                  <button
+                    onClick={() => setPlayerFilter('test')}
+                    className={`px-3 py-1.5 rounded-lg font-semibold transition whitespace-nowrap ${
+                      playerFilter === 'test' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    E2E Test Accounts ({testCount})
+                  </button>
+                  <button
+                    onClick={() => setPlayerFilter('all')}
+                    className={`px-3 py-1.5 rounded-lg font-semibold transition whitespace-nowrap ${
+                      playerFilter === 'all' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    All Records ({players.length})
+                  </button>
+                </div>
+
+                <div className="relative flex-1 max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={playerSearchQuery}
+                    onChange={(e) => setPlayerSearchQuery(e.target.value)}
+                    placeholder="Search by nickname, email, or Google ID..."
+                    className="w-full bg-slate-900 border border-slate-800 focus:border-emerald-500 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 outline-none transition"
+                  />
+                </div>
+              </div>
+
+              {/* Accounts Table */}
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider bg-slate-950/50">
+                        <th className="py-3.5 px-4">Player / Nickname</th>
+                        <th className="py-3.5 px-4">Verified Google Email</th>
+                        <th className="py-3.5 px-4">Account Type</th>
+                        <th className="py-3.5 px-4">Google Sub ID</th>
+                        <th className="py-3.5 px-4">Elo Rating</th>
+                        <th className="py-3.5 px-4">Linked Date (UTC)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60 font-sans">
+                      {isLoadingData ? (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-slate-400 text-xs">
+                            <div className="flex flex-col items-center justify-center gap-2">
+                              <RefreshCw className="w-5 h-5 animate-spin text-emerald-400" />
+                              <span>Loading player identity records from Edge D1...</span>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : filteredPlayers.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-slate-500 text-xs">
+                            No matching player records found.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredPlayers.map((p: any) => {
+                          const isReal = p.email && !p.email.includes('example.com') && !p.email.includes('.internal');
+                          const dateStr = p.linked_at || p.created_at || '';
+                          const formattedDate = dateStr ? new Date(dateStr).toLocaleString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            timeZone: 'UTC',
+                            timeZoneName: 'short'
+                          }) : '—';
+
+                          return (
+                            <tr key={p.id} className="hover:bg-slate-800/40 transition">
+                              {/* 1. Nickname & Avatar */}
+                              <td className="py-3.5 px-4">
+                                <div className="flex items-center gap-3">
+                                  {p.avatar_url ? (
+                                    <img
+                                      src={p.avatar_url}
+                                      alt={p.nickname}
+                                      className="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0"
+                                      referrerPolicy="no-referrer"
+                                    />
+                                  ) : (
+                                    <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-slate-300 shrink-0">
+                                      {(p.nickname || 'P')[0]?.toUpperCase()}
+                                    </div>
+                                  )}
+                                  <div className="min-w-0">
+                                    <p className="font-bold text-white truncate max-w-[160px] flex items-center gap-1.5">
+                                      {p.nickname || 'Anonymous'}
+                                      {isReal && (
+                                        <span title="Real Verified User" className="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+                                      )}
+                                    </p>
+                                    <div className="flex items-center gap-1 mt-0.5">
+                                      <span className="font-mono text-[10px] text-slate-500 truncate max-w-[120px]">
+                                        {p.id}
+                                      </span>
+                                      <button
+                                        onClick={() => copyToClipboard(p.id, `id-${p.id}`)}
+                                        className="text-slate-500 hover:text-slate-300 transition"
+                                        title="Copy Internal UUID"
+                                      >
+                                        {copiedId === `id-${p.id}` ? (
+                                          <Check className="w-3 h-3 text-emerald-400" />
+                                        ) : (
+                                          <Copy className="w-3 h-3" />
+                                        )}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+
+                              {/* 2. Email */}
+                              <td className="py-3.5 px-4">
+                                {p.email ? (
+                                  <div className="space-y-0.5">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="font-mono text-slate-200 text-xs font-medium">
+                                        {p.email}
+                                      </span>
+                                      <button
+                                        onClick={() => copyToClipboard(p.email, `email-${p.id}`)}
+                                        className="text-slate-500 hover:text-slate-300 transition"
+                                        title="Copy Email"
+                                      >
+                                        {copiedId === `email-${p.id}` ? (
+                                          <Check className="w-3 h-3 text-emerald-400" />
+                                        ) : (
+                                          <Copy className="w-3 h-3" />
+                                        )}
+                                      </button>
+                                    </div>
+                                    <span className="text-[10px] text-slate-400 block font-mono">
+                                      Lang: {(p.preferred_language || 'en').toUpperCase()}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="text-slate-500 italic">No email attached</span>
+                                )}
+                              </td>
+
+                              {/* 3. Account Type */}
+                              <td className="py-3.5 px-4">
+                                {isReal ? (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
+                                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                                    Real Google User
+                                  </span>
+                                ) : p.email ? (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700">
+                                    E2E Test Account
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-500">
+                                    Anonymous Guest
+                                  </span>
+                                )}
+                              </td>
+
+                              {/* 4. Google Sub ID */}
+                              <td className="py-3.5 px-4 font-mono text-[11px]">
+                                {p.google_sub ? (
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-slate-300 truncate max-w-[140px]" title={p.google_sub}>
+                                      {p.google_sub}
+                                    </span>
+                                    <button
+                                      onClick={() => copyToClipboard(p.google_sub, `sub-${p.id}`)}
+                                      className="text-slate-500 hover:text-slate-300 transition"
+                                      title="Copy Google Sub ID"
+                                    >
+                                      {copiedId === `sub-${p.id}` ? (
+                                        <Check className="w-3 h-3 text-emerald-400" />
+                                      ) : (
+                                        <Copy className="w-3 h-3" />
+                                      )}
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-slate-600 font-sans italic">—</span>
+                                )}
+                              </td>
+
+                              {/* 5. Elo Rating */}
+                              <td className="py-3.5 px-4">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-950/60 border border-blue-500/30 text-blue-300 font-mono text-xs font-semibold">
+                                  ⭐ {p.elo_rating || 1200}
+                                </span>
+                              </td>
+
+                              {/* 6. Linked Date */}
+                              <td className="py-3.5 px-4 text-slate-300 font-mono text-[11px]">
+                                {formattedDate}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Tab 1: Puzzles List */}
         {activeTab === 'puzzles' && (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

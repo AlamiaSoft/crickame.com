@@ -2111,3 +2111,30 @@ export async function getAdminAnalytics(db?: D1Database) {
     }
   };
 }
+
+/**
+ * Fetches players list with identity metadata for the Admin Console.
+ */
+export async function getAdminPlayers(
+  options: { filter?: 'all' | 'linked' | 'anonymous'; limit?: number } = {},
+  db?: D1Database
+) {
+  const limit = options.limit || 100;
+  if (db) {
+    try {
+      let sql = 'SELECT id, nickname, preferred_language, elo_rating, is_anonymous, google_sub, email, avatar_url, linked_at, created_at FROM players';
+      if (options.filter === 'linked') {
+        sql += ' WHERE is_anonymous = 0 OR google_sub IS NOT NULL';
+      } else if (options.filter === 'anonymous') {
+        sql += ' WHERE is_anonymous = 1 AND google_sub IS NULL';
+      }
+      sql += ' ORDER BY CASE WHEN linked_at IS NOT NULL THEN linked_at ELSE created_at END DESC LIMIT ?';
+      const rows = await db.prepare(sql).bind(limit).all();
+      return rows.results || [];
+    } catch (err) {
+      console.error('getAdminPlayers D1 error:', err);
+    }
+  }
+
+  return Array.from(memoryStore.players.values()).slice(0, limit);
+}
