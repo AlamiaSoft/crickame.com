@@ -91,3 +91,23 @@ flowchart TD
 ### [D8] Launch Acceptance & Final Verification
 - **Deliverables**: Complete manual and automated E2E run-through on production URL, operational documentation, and production readiness sign-off.
 - **Dependencies**: D7
+- **Status**: **Completed** (MVP & Stitch Suite live on edge).
+
+---
+
+## Phase 3 Roadmap & Identity Work Packages
+
+### [EPIC-ADM] CrickIQ Operations Console & Management Backend
+*Source: `docs/rnd/features/admin-dashboard/review-01.md`*
+- **ADM-1 (P0)**: Admin Authentication Gateway & Bundle Answer Removal (`apps/admin` + `workers/api`).
+- **ADM-2 (P1)**: Operations Overview APIs & Verified Future Coverage Metrics.
+- **ADM-3 (P1)**: Real Content Replenishment Engine & Pipeline Audit Logs (`POST /api/admin/replenish`).
+- **ADM-4 (P1)**: Editorial Content Management, Hint Editing & Rescheduling.
+- **ADM-5 (P0)**: Admin E2E Verification & Operation Hardening Gate.
+
+### [EPIC-AUTH] Anonymous-First Identity & Google Sign-In Account Linking
+*Source: `docs/rnd/features/google-sign-in/google-signin.md`*
+- **AUTH-1 (P0)**: D1 Schema Migration `0003_player_identities.sql` (mapped to internal `player_id`).
+- **AUTH-2 (P0)**: Google OAuth Token Verification & Account Linking API (`POST /api/auth/google`).
+- **AUTH-3 (P1)**: Web Frontend Google Identity Services Integration (Non-intrusive One Tap & Drawer).
+- **AUTH-4 (P0)**: Cross-Device Continuity & Streak Preservation E2E Verification Gate.

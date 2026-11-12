@@ -1,0 +1,67 @@
+{
+  "projectId": "1555416034990208730",
+  "projectUrl": "https://stitch.google.com/projects/1555416034990208730",
+  "title": "CrickIQ: The Daily Wicket",
+  "deviceType": "MOBILE",
+  "lastSyncTime": "2026-11-11T14:58:30.000Z",
+  "colorMode": "DARK",
+  "fonts": {
+    "headline": "Barlow Condensed",
+    "body": "Outfit",
+    "mono": "JetBrains Mono"
+  },
+  "colors": {
+    "surface": "#0e141b",
+    "surfaceContainer": "#1a2027",
+    "surfaceContainerLow": "#161c23",
+    "surfaceContainerLowest": "#090f15",
+    "surfaceBright": "#343a41",
+    "primary": "#ccff00",
+    "primaryContainer": "#c3f400",
+    "secondary": "#134e35",
+    "secondaryContainer": "#195339",
+    "tertiary": "#25d366",
+    "onSurface": "#dde3ed",
+    "onSurfaceVariant": "#c4c9ac",
+    "error": "#ffb4ab",
+    "errorContainer": "#93000a"
+  },
+  "screens": {
+    "screen_a_simplified": {
+      "id": "77e1ef1ca4b14e9abb26e7d0116f8bf0",
+      "label": "Screen A: Home / Daily Wicket (Simplified)",
+      "width": 390,
+      "height": 884
+    },
+    "screen_b_simplified": {
+      "id": "62e9abfbb21c47558ad0990d2b07fefa",
+      "label": "Screen B: Daily Puzzle Gameplay (Simplified)",
+      "width": 390,
+      "height": 884
+    },
+    "screen_c_simplified": {
+      "id": "524d8bcc09414cf49b7b207960c60894",
+      "label": "Screen C: Game Completed / Results (Simplified)",
+      "width": 390,
+      "height": 1088
+    },
+    "screen_d_simplified": {
+      "id": "3b234e61d21842198134c7289c07f973",
+      "label": "Screen D: Leaderboard (Simplified)",
+      "width": 390,
+      "height": 1092
+    },
+    "screen_e_simplified": {
+      "id": "4614f2f73dc549548c799f90ffaf0e81",
+      "label": "Screen E: Duels & Challenges (Simplified)",
+      "width": 390,
+      "height": 984
+    },
+    "screen_f_simplified": {
+      "id": "5434828a99b345b5be616cc5a368454c",
+      "label": "Screen F: User Profile & Stats (Simplified)",
+      "width": 390,
+      "height": 1060
+    }
+  }
+}

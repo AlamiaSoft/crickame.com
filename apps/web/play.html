@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+  <meta content="mobile_tab" name="shell-type">
+  <title>CrickIQ - The Daily Wicket</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html,body{width:100%;margin:0;padding:0;background-color:#0e141b;color:#dde3ed;}
+    body{overscroll-behavior-y:none;}
+    .pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}
+    .pt-safe{padding-top:env(safe-area-inset-top,0px);}
+    main>:first-child{margin-top:0!important;}
+    main>:last-child{margin-bottom:0!important;}
+    ::-webkit-scrollbar{display:none;}
+  </style>
+  <link rel="stylesheet" href="/src/index.css" />
+</head>
+<body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container">
+
+<!-- Universal Top Navigation Bar -->
+<header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
+  <div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-gutter">
+    <div class="flex items-center gap-space-xs">
+      <button aria-label="Open Menu Drawer" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors cursor-pointer" id="menu-drawer-btn">
+        <span class="material-symbols-outlined text-body-lg">menu</span>
+      </button>
+      <div class="flex items-center gap-space-xs cursor-pointer" onclick="window.location.href='/'">
+        <img alt="CrickIQ Brand Logo" class="h-8 w-auto object-contain" src="/assets/brand.png">
+        <div class="flex flex-col">
+          <span class="font-headline-md text-headline-md tracking-wider uppercase text-primary leading-none">CRICKIQ</span>
+          <span class="font-label-sm-mono text-label-sm-mono text-secondary uppercase tracking-widest" id="header-wicket-text">DAILY WICKET</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-space-xs">
+      <div class="flex items-center bg-surface-container-high rounded-full p-0.5 shadow-sm text-label-sm-mono font-label-sm-mono" id="lang-switcher-pill">
+        <button class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-bold transition-all" data-lang="en" data-dir="ltr">EN</button>
+        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="ur" data-dir="rtl">اردو</button>
+        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="hi" data-dir="ltr">हि</button>
+        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="ar" data-dir="rtl">عر</button>
+      </div>
+      <div class="flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]">
+        <span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span>
+        <span class="font-label-mono text-label-mono text-primary-container font-bold" id="header-streak-count">0</span>
+      </div>
+      <a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html">
+        <img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI">
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Main Game Canvas -->
+<main class="flex flex-col relative w-full max-w-md mx-auto px-margin pt-20 pb-24 bg-surface min-h-screen">
+  <div class="flex flex-col w-full gap-space-md">
+
+    <!-- HUD Round & Over Tracker Section -->
+    <section class="bg-surface-container-low/90 backdrop-blur-md rounded-xl p-space-md shadow-md flex flex-col gap-space-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-space-xs">
+          <span class="inline-block w-2 h-2 rounded-full bg-primary-container animate-pulse" id="attempt-indicator-badge"></span>
+          <span class="font-label-mono text-label-mono text-primary uppercase tracking-wider" id="attempt-counter-text">GUESS 1 OF 6</span>
+        </div>
+        <button class="font-label-mono text-label-mono text-on-surface-variant hover:text-error transition-colors flex items-center gap-1" id="giveup-trigger">
+          <span>Give Up &amp; Reveal</span>
+          <span class="material-symbols-outlined text-body-sm">flag</span>
+        </button>
+      </div>
+
+      <!-- 6-Ball Over Tracker Matrix -->
+      <div class="grid grid-cols-6 gap-space-xs pt-1" id="over-tracker-grid">
+        <!-- Ball 1: Active -->
+        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-high text-primary-container ring-1 ring-primary-container">
+          <span class="font-label-mono text-label-mono font-bold">1</span>
+          <span class="font-label-sm-mono text-[9px] uppercase">NOW</span>
+        </div>
+        <!-- Ball 2: Pending -->
+        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+          <span class="font-label-mono text-label-mono">2</span>
+          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+        </div>
+        <!-- Ball 3: Pending -->
+        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+          <span class="font-label-mono text-label-mono">3</span>
+          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+        </div>
+        <!-- Ball 4: Pending -->
+        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+          <span class="font-label-mono text-label-mono">4</span>
+          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+        </div>
+        <!-- Ball 5: Pending -->
+        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+          <span class="font-label-mono text-label-mono">5</span>
+          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+        </div>
+        <!-- Ball 6: Pending -->
+        <div class="flex flex-col items-center justify-center p-1 rounded-lg bg-surface-container-lowest text-outline">
+          <span class="font-label-mono text-label-mono">6</span>
+          <span class="font-label-sm-mono text-[9px] uppercase opacity-60">WAIT</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mystery Question Box (Dynamic from API) -->
+    <section class="bg-surface-container-low rounded-xl p-space-md shadow-md flex flex-col gap-space-md relative overflow-hidden" id="mystery-question-box">
+      <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-primary-container/10 blur-2xl pointer-events-none"></div>
+      
+      <div class="flex items-start gap-space-md">
+        <div class="relative w-14 h-14 rounded-xl bg-surface-container-high flex-shrink-0 flex items-center justify-center overflow-hidden shadow-sm">
+          <span class="material-symbols-outlined text-primary-container text-headline-md">sports_cricket</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-1 text-secondary">
+            <span class="material-symbols-outlined text-body-sm">radar</span>
+            <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest" id="puzzle-category-badge">MYSTERY CRICKETER</span>
+          </div>
+          <h2 class="font-headline-lg text-headline-lg uppercase text-primary tracking-wide leading-tight mt-0.5" id="mystery-headline">THE DAILY WICKET</h2>
+          <span class="font-body-sm text-body-sm text-on-surface-variant" id="puzzle-date-label">Today's Daily Challenge</span>
+        </div>
+      </div>
+
+      <!-- Live Question Premise -->
+      <div class="p-space-sm rounded-lg bg-surface-container/80 border border-outline-variant/30 text-primary">
+        <p class="font-body-lg text-body-lg italic font-medium leading-relaxed" id="mystery-question-text">
+          Loading today's mystery question...
+        </p>
+      </div>
+
+      <!-- Sponsor Callout (Optional) -->
+      <div class="hidden items-center justify-between p-2 rounded-lg bg-secondary-container/30 text-secondary text-body-sm" id="sponsor-banner">
+        <span class="font-label-sm-mono text-label-sm-mono" id="sponsor-text">Sponsored by Partner</span>
+        <span class="material-symbols-outlined text-body-sm">verified</span>
+      </div>
+    </section>
+
+    <!-- Progressive Hints Stack (Revealed on Misses) -->
+    <section class="bg-surface-container-low rounded-xl p-space-md shadow-md flex flex-col gap-space-sm">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-primary-container text-body-md">lightbulb</span>
+          <span class="font-label-mono text-label-mono text-primary uppercase tracking-wider font-bold">Hints</span>
+        </div>
+        <span class="font-label-sm-mono text-label-sm-mono text-secondary" id="hints-count-badge">0 / 5 Unlocked</span>
+      </div>
+
+      <div class="flex flex-col gap-space-xs" id="hints-stack">
+        <!-- Initial Turn-0 State -->
+        <div class="p-3 rounded-lg bg-surface-container-high/40 text-on-surface-variant text-center font-body-sm border border-outline-variant/20">
+          Submit your first guess to unlock Hint #1 (up to 5 hints available).
+        </div>
+      </div>
+    </section>
+
+    <!-- Previous Guesses Log -->
+    <section class="bg-surface-container-low rounded-xl p-space-md shadow-md flex flex-col gap-space-xs">
+      <div class="flex items-center justify-between px-1 mb-1">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-secondary text-body-md">history</span>
+          <span class="font-label-mono text-label-mono text-secondary uppercase tracking-wider font-bold" id="deliveries-log-title">Previous Guesses (0/6)</span>
+        </div>
+        <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant" id="deliveries-remaining-text">6 guesses remaining</span>
+      </div>
+
+      <div class="flex flex-col gap-2" id="deliveries-log">
+        <!-- Initial Turn-0 State -->
+        <div class="p-3 text-center text-body-sm text-outline italic rounded-lg bg-surface-container/40">
+          No guesses submitted yet. Search for a cricketer below to take your first guess!
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Guess Input & Autocomplete -->
+    <section class="bg-surface-container-low rounded-xl p-space-md shadow-md flex flex-col gap-space-sm relative">
+      <div class="flex items-center justify-between">
+        <label class="font-label-mono text-label-mono text-primary flex items-center gap-1.5" for="player-input">
+          <span class="material-symbols-outlined text-primary-container text-body-md">sports_cricket</span>
+          <span id="input-step-label">ENTER YOUR 1ST GUESS</span>
+        </label>
+        <span class="font-label-sm-mono text-label-sm-mono text-secondary" id="sub-attempts-badge">6 attempts left</span>
+      </div>
+
+      <!-- Autocomplete Input Box -->
+      <div class="relative w-full">
+        <div class="flex items-center w-full bg-surface-container-high rounded-xl px-space-md py-3 shadow-inner">
+          <span class="material-symbols-outlined text-primary-container mr-space-sm">search</span>
+          <input autocomplete="off" class="bg-transparent text-primary placeholder-on-surface-variant font-body-lg text-body-lg w-full focus:outline-none" id="player-input" placeholder="Search cricketer name (e.g. Tendulkar, Akram...)" type="text">
+          <button class="text-on-surface-variant hover:text-primary transition-colors" id="clear-input-btn" type="button">
+            <span class="material-symbols-outlined text-body-md">cancel</span>
+          </button>
+        </div>
+
+        <!-- Live Autocomplete Suggestions Dropdown -->
+        <div class="mt-2 w-full bg-surface-container rounded-xl shadow-xl overflow-hidden flex flex-col z-20" id="autocomplete-list"></div>
+      </div>
+
+      <!-- Tactile Primary Guess Submission Button -->
+      <button class="w-full mt-1 py-3.5 px-space-md rounded-xl bg-primary-container hover:bg-primary-fixed-dim active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(195,244,0,0.25)]" id="submit-guess-btn" type="button">
+        <span class="font-headline-md text-headline-md uppercase text-on-primary-container tracking-wider font-extrabold">SUBMIT GUESS 🎯</span>
+      </button>
+
+      <!-- Give up quick trigger -->
+      <button class="w-full mt-1 py-2 text-center font-label-mono text-label-sm-mono text-outline hover:text-error uppercase tracking-wider transition-colors flex items-center justify-center gap-1" id="concede-game-btn" type="button">
+        <span class="material-symbols-outlined text-body-sm">flag</span> Give Up &amp; Reveal Answer
+      </button>
+    </section>
+
+    <!-- Plain-English Rules & Scoring Guide -->
+    <section class="bg-surface-container-low/60 rounded-xl p-space-md flex flex-col gap-space-sm">
+      <div class="flex items-start gap-space-sm">
+        <span class="material-symbols-outlined text-secondary text-body-lg mt-0.5">help</span>
+        <div class="flex flex-col min-w-0">
+          <h3 class="font-title-md text-title-md text-primary font-semibold">How to Play</h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-relaxed">
+            You have <strong class="text-primary font-semibold">6 guesses</strong> to identify today's mystery cricketer. Each incorrect guess unlocks a new hint. Solve in fewer guesses to score higher points and grow your daily streak!
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-space-xs pt-1">
+        <div class="p-space-xs rounded bg-surface-container flex flex-col items-center text-center">
+          <span class="font-headline-md text-headline-md text-primary-container leading-none">600</span>
+          <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant mt-0.5">1st Guess Ace</span>
+        </div>
+        <div class="p-space-xs rounded bg-surface-container flex flex-col items-center text-center">
+          <span class="font-headline-md text-headline-md text-secondary leading-none">5 Hints</span>
+          <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant mt-0.5">Progressive</span>
+        </div>
+        <div class="p-space-xs rounded bg-surface-container flex flex-col items-center text-center">
+          <span class="font-headline-md text-headline-md text-primary leading-none">00:00</span>
+          <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant mt-0.5">UTC Midnight</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concede Innings Modal Dialog -->
+    <div class="hidden fixed inset-0 z-50 bg-surface-container-lowest/80 backdrop-blur-sm flex items-center justify-center p-space-md" id="concede-modal">
+      <div class="bg-surface-container p-space-lg rounded-xl max-w-sm w-full flex flex-col gap-space-md shadow-2xl">
+        <div class="flex items-center gap-space-sm text-error">
+          <span class="material-symbols-outlined text-headline-md">warning</span>
+          <h4 class="font-headline-md text-headline-md text-primary uppercase">Give Up on Today's Puzzle?</h4>
+        </div>
+        <p class="font-body-md text-body-md text-on-surface-variant">
+          Giving up will immediately reveal the mystery cricketer and trivia context. Today's match score will be 0 and your daily streak will reset to 0.
+        </p>
+        <div class="flex items-center gap-space-sm">
+          <button class="flex-1 py-2.5 rounded-lg bg-surface-container-high text-on-surface font-label-mono text-label-mono uppercase font-semibold" id="cancel-concede-btn" type="button">
+            Keep Guessing
+          </button>
+          <button class="flex-1 py-2.5 rounded-lg bg-error-container text-on-error-container font-label-mono text-label-mono uppercase font-bold" id="confirm-concede-btn" type="button">
+            Reveal Answer
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]">
+  <div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter">
+    <a aria-current="page" class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] transition-colors text-primary-container font-semibold" data-path="play" href="/play.html">
+      <span class="material-symbols-outlined text-headline-md">sports_cricket</span>
+      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span>
+    </a>
+    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="leaderboard" href="/ranks.html">
+      <span class="material-symbols-outlined text-headline-md">trophy</span>
+      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span>
+    </a>
+    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="/duels.html">
+      <span class="material-symbols-outlined text-headline-md">swords</span>
+      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span>
+    </a>
+    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="/stats.html">
+      <span class="material-symbols-outlined text-headline-md">account_circle</span>
+      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span>
+    </a>
+  </div>
+</nav>
+
+<script src="/drawer-menu.js"></script>
+<script src="/game-client.js"></script>
+<script src="/pwa-install-prompt.js"></script>
+</body>
+</html>

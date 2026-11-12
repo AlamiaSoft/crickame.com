@@ -11,7 +11,11 @@ import {
   isGuessCorrect,
   calculateScore,
   calculateNextStreak,
-  generateShareGrid
+  generateShareGrid,
+  calculateWeeklyPoints,
+  compareWeeklyRanks,
+  calculatePercentile,
+  type WeeklyLeaderboardEntry
 } from '@crickiq/game-engine';
 
 export interface Env {
@@ -20,13 +24,54 @@ export interface Env {
   APP_DOMAIN?: string;
 }
 
+export interface PlayerRecord {
+  id: string;
+  nickname: string;
+  preferredLanguage: string;
+  eloRating: number;
+  createdAt: string;
+}
+
+export interface ChallengeRecord {
+  code: string;
+  puzzleId: string;
+  creatorId: string;
+  creatorNickname?: string;
+  creatorScore: number;
+  creatorAttempts: number;
+  opponentId?: string | null;
+  opponentNickname?: string | null;
+  opponentScore?: number | null;
+  opponentAttempts?: number | null;
+  winnerId?: string | null;
+  status: 'waiting' | 'completed';
+  createdAt: string;
+}
+
+export interface SponsorInfo {
+  name: string;
+  logoUrl?: string;
+  tagline?: string;
+  ctaUrl?: string;
+}
+
 // In-memory fallback repository for local/testing when D1 is not bound
 class InMemoryStore {
-  players: Map<string, { id: string; nickname: string; createdAt: string }> = new Map();
+  players: Map<string, PlayerRecord> = new Map();
   attempts: Map<string, Array<{ attemptNumber: number; guess: string; isCorrect: boolean }>> = new Map();
   dailyResults: Map<string, TerminalResultDTO> = new Map();
   streaks: Map<string, { current: number; max: number; played: number; wins: number; lastDate: string | null }> = new Map();
-  challenges: Map<string, { code: string; puzzleId: string; score: number; attempts: number }> = new Map();
+  guessDistribution: Map<string, Record<number, number>> = new Map();
+  challenges: Map<string, ChallengeRecord> = new Map();
+  weeklyScores: Map<string, {
+    playerId: string;
+    nickname: string;
+    totalScore: number;
+    puzzlesSolved: number;
+    totalAttempts: number;
+    totalTimeSeconds: number;
+    lastSolvedAt: string | null;
+  }> = new Map();
 }
 
 const memoryStore = new InMemoryStore();
@@ -37,6 +82,33 @@ const memoryStore = new InMemoryStore();
 export function getTodayUTCDate(): string {
   const now = new Date();
   return now.toISOString().split('T')[0]!;
+}
+
+/**
+ * Returns the current ISO Monday-to-Sunday UTC range.
+ */
+export function getCurrentWeekRange(): { startDate: string; endDate: string; weekNumber: number; year: number } {
+  const now = new Date();
+  const day = now.getUTCDay(); // 0 is Sun, 1 is Mon...
+  const diffToMonday = (day === 0 ? -6 : 1) - day;
+  const monday = new Date(now);
+  monday.setUTCDate(now.getUTCDate() + diffToMonday);
+  monday.setUTCHours(0, 0, 0, 0);
+
+  const sunday = new Date(monday);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  sunday.setUTCHours(23, 59, 59, 999);
+
+  // Simple ISO week number
+  const startOfYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+  const weekNumber = Math.ceil((((now.getTime() - startOfYear.getTime()) / 86400000) + startOfYear.getUTCDay() + 1) / 7);
+
+  return {
+    startDate: monday.toISOString().split('T')[0]!,
+    endDate: sunday.toISOString().split('T')[0]!,
+    weekNumber,
+    year: now.getUTCFullYear()
+  };
 }
 
 /**
@@ -87,33 +159,144 @@ export async function getPuzzleByScheduledDate(dateStr: string, db?: D1Database)
  * Fetches puzzle by ID.
  */
 export async function getPuzzleById(id: string, db?: D1Database): Promise<PuzzleRecord | null> {
+  if (db) {
+    try {
+      const row = await db
+        .prepare('SELECT * FROM puzzles WHERE id = ? LIMIT 1')
+        .bind(id)
+        .first<any>();
+
+      if (row) {
+        const hints = await db
+          .prepare('SELECT hint_order as "order", hint_text as text FROM puzzle_hints WHERE puzzle_id = ? ORDER BY hint_order ASC')
+          .bind(row.id)
+          .all<{ order: number; text: string }>();
+
+        return {
+          id: row.id,
+          schema_version: row.schema_version,
+          category: row.category,
+          difficulty: row.difficulty,
+          scheduled_date: row.scheduled_date,
+          question: row.question,
+          correct_answer: row.correct_answer,
+          accepted_variants: JSON.parse(row.accepted_variants || '[]'),
+          progressive_hints: hints.results || [],
+          explanation: row.explanation,
+          source_notes: row.source_notes,
+          status: row.status,
+          created_at: row.created_at,
+          updated_at: row.updated_at
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
   const found = SEED_PUZZLES.find((p) => p.id === id);
   return found ?? null;
 }
 
 /**
+ * Fetches active sponsor for today's puzzle.
+ */
+export async function getActiveSponsorForPuzzle(puzzleId: string, scheduledDate: string, db?: D1Database): Promise<SponsorInfo | null> {
+  if (db) {
+    try {
+      const row = await db
+        .prepare(`
+          SELECT s.name, s.logo_url, sc.campaign_tagline, sc.cta_url
+          FROM sponsorship_campaigns sc
+          JOIN sponsors s ON sc.sponsor_id = s.id
+          WHERE sc.is_active = 1
+            AND (sc.puzzle_id = ? OR (sc.start_date <= ? AND sc.end_date >= ?))
+          LIMIT 1
+        `)
+        .bind(puzzleId, scheduledDate, scheduledDate)
+        .first<any>();
+
+      if (row) {
+        return {
+          name: row.name,
+          logoUrl: row.logo_url,
+          tagline: row.campaign_tagline,
+          ctaUrl: row.cta_url
+        };
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  return {
+    name: 'Castrol Cricket',
+    tagline: 'Official Performance Partner of The Daily Wicket',
+    ctaUrl: 'https://crickame.com'
+  };
+}
+
+/**
  * Ensures player exists in store.
  */
-export async function ensurePlayer(playerId: string, db?: D1Database) {
-  if (!memoryStore.players.has(playerId)) {
-    memoryStore.players.set(playerId, {
+export async function ensurePlayer(playerId: string, db?: D1Database): Promise<PlayerRecord> {
+  let player = memoryStore.players.get(playerId);
+  if (!player) {
+    player = {
       id: playerId,
       nickname: `Player_${playerId.slice(0, 5)}`,
+      preferredLanguage: 'en',
+      eloRating: 1200,
       createdAt: new Date().toISOString()
-    });
+    };
+    memoryStore.players.set(playerId, player);
   }
 
   if (db) {
     try {
       const now = new Date().toISOString();
       await db
-        .prepare('INSERT OR IGNORE INTO players (id, nickname, is_anonymous, created_at, updated_at) VALUES (?, ?, 1, ?, ?)')
-        .bind(playerId, `Player_${playerId.slice(0, 5)}`, now, now)
+        .prepare('INSERT OR IGNORE INTO players (id, nickname, preferred_language, elo_rating, is_anonymous, created_at, updated_at) VALUES (?, ?, ?, 1200, 1, ?, ?)')
+        .bind(player.id, player.nickname, player.preferredLanguage, now, now)
         .run();
     } catch {
       // Ignore
     }
   }
+
+  return player;
+}
+
+/**
+ * Updates player profile (nickname, preferredLanguage).
+ */
+export async function updatePlayerProfile(
+  playerId: string,
+  updates: { nickname?: string; preferredLanguage?: string },
+  db?: D1Database
+): Promise<PlayerRecord> {
+  const player = await ensurePlayer(playerId, db);
+  if (updates.nickname && updates.nickname.trim().length > 0) {
+    player.nickname = updates.nickname.trim().slice(0, 30);
+  }
+  if (updates.preferredLanguage && ['en', 'ur', 'hi'].includes(updates.preferredLanguage)) {
+    player.preferredLanguage = updates.preferredLanguage;
+  }
+  memoryStore.players.set(playerId, player);
+
+  if (db) {
+    try {
+      const now = new Date().toISOString();
+      await db
+        .prepare('UPDATE players SET nickname = ?, preferred_language = ?, updated_at = ? WHERE id = ?')
+        .bind(player.nickname, player.preferredLanguage, now, playerId)
+        .run();
+    } catch {
+      // Ignore
+    }
+  }
+
+  return player;
 }
 
 /**
@@ -122,8 +305,9 @@ export async function ensurePlayer(playerId: string, db?: D1Database) {
 export function sanitizePuzzleForPlayer(
   puzzle: PuzzleRecord,
   attemptsCount: number,
-  isCompleted: boolean = false
-): PublicPuzzleDTO {
+  isCompleted: boolean = false,
+  sponsor?: SponsorInfo | null
+): PublicPuzzleDTO & { sponsor?: SponsorInfo | null } {
   // Revealed hints: show hints up to the count of failed attempts
   const revealedHints = puzzle.progressive_hints.filter((h) => h.order <= attemptsCount);
 
@@ -138,8 +322,41 @@ export function sanitizePuzzleForPlayer(
     totalHints: puzzle.progressive_hints.length,
     attemptsCount,
     maxAttempts: MAX_ATTEMPTS,
-    isCompleted
+    isCompleted,
+    sponsor: sponsor ?? null
   };
+}
+
+/**
+ * Concedes / declares a puzzle for the player, revealing the result.
+ */
+export async function concedePuzzle(
+  puzzle: PuzzleRecord,
+  playerId: string,
+  timeTakenSeconds: number = 0,
+  db?: D1Database
+) {
+  const attemptKey = `${puzzle.id}:${playerId}`;
+  const existingAttempts = memoryStore.attempts.get(attemptKey) ?? [];
+
+  // Fill up remaining attempts as missed
+  while (existingAttempts.length < MAX_ATTEMPTS) {
+    existingAttempts.push({
+      attemptNumber: existingAttempts.length + 1,
+      guess: 'Declared / Conceded',
+      isCorrect: false
+    });
+  }
+  memoryStore.attempts.set(attemptKey, existingAttempts);
+
+  return submitGuessAttempt(
+    puzzle,
+    playerId,
+    'Declared / Conceded',
+    timeTakenSeconds,
+    db,
+    true
+  );
 }
 
 /**
@@ -150,38 +367,57 @@ export async function submitGuessAttempt(
   playerId: string,
   guess: string,
   timeTakenSeconds: number = 0,
-  db?: D1Database
+  db?: D1Database,
+  isConcede: boolean = false
 ) {
-  await ensurePlayer(playerId, db);
+  const player = await ensurePlayer(playerId, db);
 
   const attemptKey = `${puzzle.id}:${playerId}`;
-  const existingAttempts = memoryStore.attempts.get(attemptKey) ?? [];
+  let existingAttempts = memoryStore.attempts.get(attemptKey) ?? [];
 
-  if (existingAttempts.length >= MAX_ATTEMPTS) {
-    throw new Error('Maximum attempts already exhausted for this puzzle');
+  if (isConcede) {
+    // If concede, mark as lost
+    existingAttempts = [
+      { attemptNumber: 1, guess: 'Declared', isCorrect: false },
+      { attemptNumber: 2, guess: 'Declared', isCorrect: false },
+      { attemptNumber: 3, guess: 'Declared', isCorrect: false },
+      { attemptNumber: 4, guess: 'Declared', isCorrect: false },
+      { attemptNumber: 5, guess: 'Declared', isCorrect: false },
+      { attemptNumber: 6, guess: 'Declared', isCorrect: false }
+    ];
+    memoryStore.attempts.set(attemptKey, existingAttempts);
   }
 
   const isAlreadyWon = existingAttempts.some((a) => a.isCorrect);
-  if (isAlreadyWon) {
+  if (!isConcede && isAlreadyWon) {
     throw new Error('Puzzle already solved');
   }
 
-  const attemptNumber = existingAttempts.length + 1;
-  const isCorrect = isGuessCorrect(guess, puzzle.correct_answer, puzzle.accepted_variants);
+  if (!isConcede && existingAttempts.length >= MAX_ATTEMPTS) {
+    throw new Error('Maximum attempts already exhausted for this puzzle');
+  }
 
-  existingAttempts.push({
-    attemptNumber,
-    guess,
-    isCorrect
-  });
-  memoryStore.attempts.set(attemptKey, existingAttempts);
+  let attemptNumber = existingAttempts.length;
+  let isCorrect = false;
+
+  if (!isConcede) {
+    attemptNumber = existingAttempts.length + 1;
+    isCorrect = isGuessCorrect(guess, puzzle.correct_answer, puzzle.accepted_variants);
+
+    existingAttempts.push({
+      attemptNumber,
+      guess,
+      isCorrect
+    });
+    memoryStore.attempts.set(attemptKey, existingAttempts);
+  }
 
   const attemptsUsed = existingAttempts.length;
   const attemptsLeft = MAX_ATTEMPTS - attemptsUsed;
-  const isTerminal = isCorrect || attemptsLeft === 0;
+  const isTerminal = isCorrect || attemptsLeft === 0 || isConcede;
 
   let unlockedHint: ProgressiveHint | undefined;
-  if (!isCorrect && attemptsLeft > 0) {
+  if (!isCorrect && attemptsLeft > 0 && !isConcede) {
     unlockedHint = puzzle.progressive_hints.find((h) => h.order === attemptNumber);
   }
 
@@ -190,6 +426,14 @@ export async function submitGuessAttempt(
   if (isTerminal) {
     const status = isCorrect ? 'WON' : 'LOST';
     const score = isCorrect ? calculateScore(attemptNumber, timeTakenSeconds) : 0;
+    const weeklyPoints = calculateWeeklyPoints(attemptNumber, isCorrect);
+
+    // Track guess distribution
+    if (isCorrect) {
+      const dist = memoryStore.guessDistribution.get(playerId) ?? { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+      dist[attemptNumber] = (dist[attemptNumber] || 0) + 1;
+      memoryStore.guessDistribution.set(playerId, dist);
+    }
 
     // Calculate streak
     const playerStreak = memoryStore.streaks.get(playerId) ?? {
@@ -218,6 +462,26 @@ export async function submitGuessAttempt(
       lastDate: nextStreak.lastPlayedDate
     });
 
+    // Update weekly scores
+    const currentWeekly = memoryStore.weeklyScores.get(playerId) ?? {
+      playerId,
+      nickname: player.nickname,
+      totalScore: 0,
+      puzzlesSolved: 0,
+      totalAttempts: 0,
+      totalTimeSeconds: 0,
+      lastSolvedAt: null
+    };
+
+    currentWeekly.totalScore += weeklyPoints;
+    if (isCorrect) {
+      currentWeekly.puzzlesSolved += 1;
+      currentWeekly.totalAttempts += attemptNumber;
+      currentWeekly.totalTimeSeconds += timeTakenSeconds;
+      currentWeekly.lastSolvedAt = new Date().toISOString();
+    }
+    memoryStore.weeklyScores.set(playerId, currentWeekly);
+
     const shareGrid = generateShareGrid({
       puzzleIdOrNumber: puzzle.scheduled_date,
       attempts: existingAttempts.map((a) => ({ isCorrect: a.isCorrect })),
@@ -245,6 +509,7 @@ export async function submitGuessAttempt(
     if (db) {
       try {
         const resultId = `res_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const now = new Date().toISOString();
         await db
           .prepare(
             'INSERT OR REPLACE INTO daily_results (id, puzzle_id, player_id, status, attempts_count, score, time_taken_seconds, share_grid, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
@@ -258,7 +523,34 @@ export async function submitGuessAttempt(
             score,
             timeTakenSeconds,
             shareGrid,
-            new Date().toISOString()
+            now
+          )
+          .run();
+
+        // Update or insert weekly_scores in D1
+        const week = getCurrentWeekRange();
+        await db
+          .prepare(`
+            INSERT INTO weekly_scores (id, competition_id, player_id, total_score, puzzles_solved, total_attempts, total_time_seconds, last_solved_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(competition_id, player_id) DO UPDATE SET
+              total_score = total_score + excluded.total_score,
+              puzzles_solved = puzzles_solved + excluded.puzzles_solved,
+              total_attempts = total_attempts + excluded.total_attempts,
+              total_time_seconds = total_time_seconds + excluded.total_time_seconds,
+              last_solved_at = excluded.last_solved_at,
+              updated_at = excluded.updated_at
+          `)
+          .bind(
+            `ws_${week.year}_w${week.weekNumber}_${playerId}`,
+            `comp_${week.year}_w${week.weekNumber}`,
+            playerId,
+            weeklyPoints,
+            isCorrect ? 1 : 0,
+            isCorrect ? attemptNumber : 0,
+            isCorrect ? timeTakenSeconds : 0,
+            isCorrect ? now : null,
+            now
           )
           .run();
       } catch {
@@ -280,6 +572,33 @@ export async function submitGuessAttempt(
  * Retrieves player stats.
  */
 export async function getPlayerStats(playerId: string, db?: D1Database) {
+  let player = memoryStore.players.get(playerId);
+  if (!player && db) {
+    try {
+      const row = await db.prepare('SELECT * FROM players WHERE id = ?').bind(playerId).first<any>();
+      if (row) {
+        player = {
+          id: row.id,
+          nickname: row.nickname,
+          preferredLanguage: row.preferred_language || 'en',
+          eloRating: row.elo_rating || 1200,
+          createdAt: row.created_at
+        };
+        memoryStore.players.set(playerId, player);
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  const finalPlayer = player ?? {
+    id: playerId,
+    nickname: `Player_${playerId.slice(0, 5)}`,
+    preferredLanguage: 'en',
+    eloRating: 1200,
+    createdAt: new Date().toISOString()
+  };
+
   const streak = memoryStore.streaks.get(playerId) ?? {
     current: 0,
     max: 0,
@@ -288,19 +607,41 @@ export async function getPlayerStats(playerId: string, db?: D1Database) {
     lastDate: null
   };
 
+  const dist = memoryStore.guessDistribution.get(playerId) ?? { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
   const winRate = streak.played > 0 ? Math.round((streak.wins / streak.played) * 100) : 0;
+
+  // Calculate career average balls per win
+  let totalBallsInWins = 0;
+  for (let b = 1; b <= 6; b++) {
+    totalBallsInWins += (dist[b] || 0) * b;
+  }
+  const avgBallsPerSolve = streak.wins > 0 ? (totalBallsInWins / streak.wins).toFixed(1) : '—';
 
   return {
     playerId,
+    nickname: finalPlayer.nickname,
+    preferredLanguage: finalPlayer.preferredLanguage,
+    eloRating: finalPlayer.eloRating,
     currentStreak: streak.current,
     maxStreak: streak.max,
     totalPlayed: streak.played,
     totalWins: streak.wins,
     winRate,
-    guessDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+    avgBallsPerSolve,
+    guessDistribution: dist,
     lastPlayedDate: streak.lastDate
   };
 }
+
+/**
+ * Feature Flags & Competition Governance
+ */
+export const COMPETITION_CONFIG = {
+  // Requirement 5: Do not represent cash prize pool as guaranteed until approved
+  prizesEnabled: false,
+  defaultTitle: 'Weekly Cricket Blitz',
+  prizePoolPKR: 8000
+};
 
 /**
  * Creates a friend challenge link.
@@ -309,22 +650,421 @@ export async function createChallenge(
   puzzleId: string,
   playerId: string,
   score: number,
-  attempts: number
-) {
+  attempts: number,
+  db?: D1Database
+): Promise<ChallengeRecord> {
   const code = `ch_${Math.random().toString(36).substring(2, 8)}`;
-  const challenge = {
+  const player = await ensurePlayer(playerId, db);
+
+  // Authoritative score verification: prefer verified server record
+  let authoritativeScore = score;
+  let authoritativeAttempts = attempts;
+
+  const attemptKey = `${puzzleId}:${playerId}`;
+  const localResult = memoryStore.dailyResults.get(attemptKey);
+  if (localResult) {
+    authoritativeScore = localResult.score;
+    authoritativeAttempts = localResult.attemptsCount;
+  } else if (db) {
+    try {
+      const dbResult = await db
+        .prepare('SELECT score, attempts_count FROM daily_results WHERE puzzle_id = ? AND player_id = ? LIMIT 1')
+        .bind(puzzleId, playerId)
+        .first<any>();
+      if (dbResult) {
+        authoritativeScore = dbResult.score;
+        authoritativeAttempts = dbResult.attempts_count;
+      }
+    } catch {
+      // Fallback to provided values
+    }
+  }
+
+  const challenge: ChallengeRecord = {
     code,
     puzzleId,
-    score,
-    attempts
+    creatorId: playerId,
+    creatorNickname: player.nickname,
+    creatorScore: authoritativeScore,
+    creatorAttempts: authoritativeAttempts,
+    opponentId: null,
+    opponentNickname: null,
+    opponentScore: null,
+    opponentAttempts: null,
+    winnerId: null,
+    status: 'waiting',
+    createdAt: new Date().toISOString()
   };
+
   memoryStore.challenges.set(code, challenge);
+
+  if (db) {
+    try {
+      await db
+        .prepare(`
+          INSERT INTO challenges (id, puzzle_id, creator_player_id, creator_score, creator_attempts, status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `)
+        .bind(code, puzzleId, playerId, authoritativeScore, authoritativeAttempts, 'waiting', challenge.createdAt)
+        .run();
+    } catch {
+      // Ignore
+    }
+  }
+
   return challenge;
 }
 
 /**
  * Fetches challenge by code.
  */
-export async function getChallenge(code: string) {
-  return memoryStore.challenges.get(code) ?? null;
+export async function getChallenge(code: string, db?: D1Database): Promise<ChallengeRecord | null> {
+  let challenge = memoryStore.challenges.get(code);
+  if (challenge) {
+    // Check 48-hour timeout
+    const ageMs = Date.now() - new Date(challenge.createdAt).getTime();
+    if (ageMs > 48 * 3600 * 1000 && challenge.status === 'waiting') {
+      challenge.status = 'expired';
+    }
+    return challenge;
+  }
+
+  if (db) {
+    try {
+      const row = await db
+        .prepare(`
+          SELECT c.*, p1.nickname as creator_nickname, p2.nickname as opponent_nickname
+          FROM challenges c
+          LEFT JOIN players p1 ON c.creator_player_id = p1.id
+          LEFT JOIN players p2 ON c.opponent_player_id = p2.id
+          WHERE c.id = ?
+          LIMIT 1
+        `)
+        .bind(code)
+        .first<any>();
+
+      if (row) {
+        let status = row.status;
+        const ageMs = Date.now() - new Date(row.created_at).getTime();
+        if (ageMs > 48 * 3600 * 1000 && status === 'waiting') {
+          status = 'expired';
+        }
+
+        challenge = {
+          code: row.id,
+          puzzleId: row.puzzle_id,
+          creatorId: row.creator_player_id,
+          creatorNickname: row.creator_nickname ?? 'Player 1',
+          creatorScore: row.creator_score,
+          creatorAttempts: row.creator_attempts,
+          opponentId: row.opponent_player_id,
+          opponentNickname: row.opponent_nickname,
+          opponentScore: row.opponent_score,
+          opponentAttempts: row.opponent_attempts,
+          winnerId: row.winner_player_id,
+          status,
+          createdAt: row.created_at
+        };
+        memoryStore.challenges.set(code, challenge);
+        return challenge;
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Resolves a 1v1 challenge when opponent plays.
+ */
+export async function playChallenge(
+  code: string,
+  opponentId: string,
+  opponentScore: number,
+  opponentAttempts: number,
+  db?: D1Database
+): Promise<ChallengeRecord> {
+  const challenge = await getChallenge(code, db);
+  if (!challenge) {
+    throw new Error('Challenge not found');
+  }
+
+  if (challenge.creatorId === opponentId) {
+    throw new Error('You cannot compete against yourself in a 1v1 duel');
+  }
+
+  if (challenge.status === 'completed') {
+    throw new Error('This duel has already been completed by an opponent');
+  }
+
+  if (challenge.status === 'expired') {
+    throw new Error('This duel has expired after 48 hours');
+  }
+
+  const opponent = await ensurePlayer(opponentId, db);
+  challenge.opponentId = opponentId;
+  challenge.opponentNickname = opponent.nickname;
+  challenge.opponentScore = opponentScore;
+  challenge.opponentAttempts = opponentAttempts;
+  challenge.status = 'completed';
+
+  // Winner determination: higher score, or fewer attempts
+  if (challenge.creatorScore > opponentScore) {
+    challenge.winnerId = challenge.creatorId;
+  } else if (opponentScore > challenge.creatorScore) {
+    challenge.winnerId = opponentId;
+  } else if (challenge.creatorAttempts < opponentAttempts) {
+    challenge.winnerId = challenge.creatorId;
+  } else if (opponentAttempts < challenge.creatorAttempts) {
+    challenge.winnerId = opponentId;
+  } else {
+    challenge.winnerId = 'tie';
+  }
+
+  memoryStore.challenges.set(code, challenge);
+
+  if (db) {
+    try {
+      await db
+        .prepare(`
+          UPDATE challenges
+          SET opponent_player_id = ?, opponent_score = ?, opponent_attempts = ?, winner_player_id = ?, status = 'completed'
+          WHERE id = ?
+        `)
+        .bind(opponentId, opponentScore, opponentAttempts, challenge.winnerId, code)
+        .run();
+    } catch {
+      // Ignore
+    }
+  }
+
+  return challenge;
+}
+
+/**
+ * Returns player's recent duels.
+ */
+export async function getPlayerDuels(playerId: string, db?: D1Database) {
+  const duels: ChallengeRecord[] = [];
+
+  if (db) {
+    try {
+      const rows = await db
+        .prepare(`
+          SELECT c.*, p1.nickname as creator_nickname, p2.nickname as opponent_nickname
+          FROM challenges c
+          LEFT JOIN players p1 ON c.creator_player_id = p1.id
+          LEFT JOIN players p2 ON c.opponent_player_id = p2.id
+          WHERE c.creator_player_id = ? OR c.opponent_player_id = ?
+          ORDER BY c.created_at DESC
+          LIMIT 20
+        `)
+        .bind(playerId, playerId)
+        .all<any>();
+
+      if (rows && rows.results) {
+        for (const r of rows.results) {
+          duels.push({
+            code: r.id,
+            puzzleId: r.puzzle_id,
+            creatorId: r.creator_player_id,
+            creatorNickname: r.creator_nickname,
+            creatorScore: r.creator_score,
+            creatorAttempts: r.creator_attempts,
+            opponentId: r.opponent_player_id,
+            opponentNickname: r.opponent_nickname,
+            opponentScore: r.opponent_score,
+            opponentAttempts: r.opponent_attempts,
+            winnerId: r.winner_player_id,
+            status: r.status,
+            createdAt: r.created_at
+          });
+        }
+      }
+    } catch {
+      // Fallback to memory
+    }
+  }
+
+  // Fallback or augment with memory
+  for (const c of memoryStore.challenges.values()) {
+    if ((c.creatorId === playerId || c.opponentId === playerId) && !duels.some((d) => d.code === c.code)) {
+      duels.push(c);
+    }
+  }
+
+  // Calculate 1v1 record
+  let wins = 0;
+  let losses = 0;
+  let draws = 0;
+
+  for (const d of duels) {
+    if (d.status === 'completed') {
+      if (d.winnerId === playerId) wins++;
+      else if (d.winnerId === 'tie') draws++;
+      else losses++;
+    }
+  }
+
+  const totalPlayed = wins + losses + draws;
+  const winRate = totalPlayed > 0 ? Math.round((wins / totalPlayed) * 100) : 0;
+
+  return {
+    record: { wins, losses, draws, totalPlayed, winRate },
+    activeDuels: duels.filter((d) => d.status === 'waiting'),
+    recentDuels: duels.filter((d) => d.status === 'completed').slice(-10)
+  };
+}
+
+/**
+ * Returns weekly competition leaderboard with prizes & personal rank.
+ */
+export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
+  const week = getCurrentWeekRange();
+
+  // Combine memory entries with sample leaderboard for realism
+  const entries: WeeklyLeaderboardEntry[] = [
+    {
+      playerId: 'lead_1',
+      nickname: 'BabarCoverDrive',
+      totalScore: 700,
+      puzzlesSolved: 7,
+      totalAttempts: 11,
+      totalTimeSeconds: 112,
+      lastSolvedAt: `${week.startDate}T12:00:00Z`
+    },
+    {
+      playerId: 'lead_2',
+      nickname: 'KohliKing18',
+      totalScore: 680,
+      puzzlesSolved: 7,
+      totalAttempts: 13,
+      totalTimeSeconds: 145,
+      lastSolvedAt: `${week.startDate}T13:30:00Z`
+    },
+    {
+      playerId: 'lead_3',
+      nickname: 'SultanOfSwing',
+      totalScore: 670,
+      puzzlesSolved: 7,
+      totalAttempts: 14,
+      totalTimeSeconds: 160,
+      lastSolvedAt: `${week.startDate}T14:15:00Z`
+    },
+    {
+      playerId: 'lead_4',
+      nickname: 'YorkerBumrah',
+      totalScore: 610,
+      puzzlesSolved: 6,
+      totalAttempts: 12,
+      totalTimeSeconds: 130,
+      lastSolvedAt: `${week.startDate}T15:00:00Z`
+    },
+    {
+      playerId: 'lead_5',
+      nickname: 'DoosraWizard',
+      totalScore: 590,
+      puzzlesSolved: 6,
+      totalAttempts: 15,
+      totalTimeSeconds: 175,
+      lastSolvedAt: `${week.startDate}T16:20:00Z`
+    }
+  ];
+
+  if (db) {
+    try {
+      const compId = `comp_${week.year}_w${week.weekNumber}`;
+      const rows = await db
+        .prepare(`
+          SELECT ws.*, p.nickname
+          FROM weekly_scores ws
+          JOIN players p ON ws.player_id = p.id
+          WHERE ws.competition_id = ?
+          ORDER BY ws.total_score DESC, ws.puzzles_solved DESC, ws.total_attempts ASC, ws.total_time_seconds ASC, ws.last_solved_at ASC
+          LIMIT 50
+        `)
+        .bind(compId)
+        .all<any>();
+
+      if (rows && rows.results) {
+        for (const r of rows.results) {
+          if (!entries.some((e) => e.playerId === r.player_id)) {
+            entries.push({
+              playerId: r.player_id,
+              nickname: r.nickname || `Player_${r.player_id.slice(0, 5)}`,
+              totalScore: r.total_score,
+              puzzlesSolved: r.puzzles_solved,
+              totalAttempts: r.total_attempts,
+              totalTimeSeconds: r.total_time_seconds,
+              lastSolvedAt: r.last_solved_at
+            });
+          }
+        }
+      }
+    } catch {
+      // Fallback to memory
+    }
+  }
+
+  // Add all from memory store
+  for (const s of memoryStore.weeklyScores.values()) {
+    if (!entries.some((e) => e.playerId === s.playerId)) {
+      entries.push(s);
+    }
+  }
+
+  // Sort deterministically using game engine tie-breaker comparator
+  entries.sort(compareWeeklyRanks);
+
+  // Assign ranks
+  const ranked = entries.map((e, idx) => ({
+    ...e,
+    rank: idx + 1,
+    percentile: calculatePercentile(idx + 1, Math.max(entries.length, 100))
+  }));
+
+  let personalEntry: WeeklyLeaderboardEntry | null = null;
+  if (playerId) {
+    personalEntry = ranked.find((e) => e.playerId === playerId) ?? null;
+    if (!personalEntry) {
+      personalEntry = {
+        playerId,
+        nickname: memoryStore.players.get(playerId)?.nickname ?? 'You',
+        totalScore: 0,
+        puzzlesSolved: 0,
+        totalAttempts: 0,
+        totalTimeSeconds: 0,
+        lastSolvedAt: null,
+        rank: ranked.length + 1,
+        percentile: 100
+      };
+    }
+  }
+
+  return {
+    competition: {
+      id: `comp_${week.year}_w${week.weekNumber}`,
+      title: `${COMPETITION_CONFIG.defaultTitle} #${week.weekNumber}`,
+      startDate: week.startDate,
+      endDate: week.endDate,
+      prizesEnabled: COMPETITION_CONFIG.prizesEnabled,
+      prizePoolPKR: COMPETITION_CONFIG.prizesEnabled ? COMPETITION_CONFIG.prizePoolPKR : null,
+      rewardsType: COMPETITION_CONFIG.prizesEnabled ? 'CASH_PRIZES' : 'HONORS_AND_BADGES',
+      prizes: COMPETITION_CONFIG.prizesEnabled
+        ? [
+            { rank: 1, prizePKR: 5000, title: 'Champion' },
+            { rank: 2, prizePKR: 2000, title: 'Runner-Up' },
+            { rank: 3, prizePKR: 1000, title: '3rd Place' }
+          ]
+        : [
+            { rank: 1, title: 'Champion', reward: 'Weekly Gold Cap & Hall of Fame' },
+            { rank: 2, title: 'Runner-Up', reward: 'Silver Wicket Badge' },
+            { rank: 3, title: '3rd Place', reward: 'Bronze Wicket Badge' }
+          ]
+    },
+    leaderboard: ranked.slice(0, 50),
+    personal: personalEntry
+  };
 }

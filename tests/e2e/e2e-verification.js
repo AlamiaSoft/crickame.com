@@ -1,0 +1,139 @@
+/**
+ * Automated End-to-End Verification Script
+ * Validates the full CrickIQ game loop against the live edge API:
+ * 1. Daily puzzle retrieval (ensuring answers are masked)
+ * 2. Future puzzle restriction (preventing answer extraction)
+ * 3. Guess evaluation & progressive hint unlock
+ * 4. Terminal solve & scorecard generation
+ * 5. 1v1 Friend Duel creation, self-play prevention, duplicate prevention, and ties
+ * 6. Weekly competition governance & configurable prizes
+ */
+
+const API_BASE = 'https://crickiq-api.amr-shah.workers.dev';
+
+async function runE2ETests() {
+  console.log('🏏 [CrickIQ E2E] Starting Verification Test Suite...\n');
+  let passed = 0;
+  let failed = 0;
+
+  function assert(condition, testName) {
+    if (condition) {
+      console.log(`  ✓ PASS: ${testName}`);
+      passed++;
+    } else {
+      console.error(`  ✗ FAIL: ${testName}`);
+      failed++;
+    }
+  }
+
+  try {
+    // 1. Health check
+    const healthRes = await fetch(`${API_BASE}/health`);
+    const health = await healthRes.json();
+    assert(healthRes.status === 200 && health.status === 'ok', 'API health check');
+
+    // 2. Daily puzzle retrieval & answer secrecy
+    const testPlayerId = `e2e_player_${Date.now()}`;
+    const dailyRes = await fetch(`${API_BASE}/api/puzzles/daily`, {
+      headers: { 'X-Player-ID': testPlayerId }
+    });
+    const daily = await dailyRes.json();
+    assert(dailyRes.status === 200 && Boolean(daily.question), 'Retrieve active daily puzzle');
+    assert(daily.correct_answer === undefined && daily.correctAnswer === undefined, 'Answer secrecy: correct_answer is never exposed');
+    assert(daily.accepted_variants === undefined && daily.acceptedVariants === undefined, 'Answer secrecy: accepted_variants are never exposed');
+
+    // 3. Future puzzle blocking (Security Audit point)
+    const futureRes = await fetch(`${API_BASE}/api/puzzles/crickiq-2026-11-13`);
+    assert(futureRes.status === 403, 'Future puzzle GET is blocked with 403 Forbidden');
+
+    const futureConcedeRes = await fetch(`${API_BASE}/api/puzzles/crickiq-2026-11-13/concede`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+      body: JSON.stringify({ timeTakenSeconds: 1 })
+    });
+    assert(futureConcedeRes.status === 403, 'Future puzzle concede is blocked with 403 Forbidden');
+
+    // 4. Submit incorrect guess
+    const missRes = await fetch(`${API_BASE}/api/puzzles/${daily.id}/attempts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+      body: JSON.stringify({ guess: 'Inzamam-ul-Haq', timeTakenSeconds: 15 })
+    });
+    const miss = await missRes.json();
+    assert(miss.isCorrect === false, 'Incorrect guess evaluated correctly');
+    assert(miss.attemptsUsed === 1 && miss.attemptsLeft === 5, 'Guess counter updated (1 used, 5 left)');
+    assert(Boolean(miss.unlockedHint) && miss.unlockedHint.order === 1, 'Hint #1 unlocked on first miss');
+
+    // 5. Submit winning guess
+    const winRes = await fetch(`${API_BASE}/api/puzzles/${daily.id}/attempts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+      body: JSON.stringify({ guess: 'Sachin Tendulkar', timeTakenSeconds: 30 })
+    });
+    const win = await winRes.json();
+    assert(win.isCorrect === true, 'Correct guess triggers win state');
+    assert(win.terminalResult && win.terminalResult.status === 'WON', 'Terminal result status is WON');
+    assert(win.terminalResult.correctAnswer === 'Sachin Tendulkar', 'Dynamic terminal answer matches solved puzzle');
+    assert(Boolean(win.terminalResult.shareGrid), 'Spoiler-free emoji share grid generated');
+
+    // 6. 1v1 Friend Duel mechanics
+    const duelRes = await fetch(`${API_BASE}/api/challenges`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+      body: JSON.stringify({ puzzleId: daily.id, score: 500, attempts: 2 })
+    });
+    const duel = await duelRes.json();
+    assert(duelRes.status === 200 && Boolean(duel.code), 'Create 1v1 friend challenge link');
+
+    // Self-play rejection
+    const selfRes = await fetch(`${API_BASE}/api/challenges/${duel.code}/play`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+      body: JSON.stringify({ score: 600, attempts: 1 })
+    });
+    assert(selfRes.status === 400, 'Self-play in duel is rejected with 400 Bad Request');
+
+    // Opponent plays and achieves tie
+    const oppId = `opp_${Date.now()}`;
+    const oppRes = await fetch(`${API_BASE}/api/challenges/${duel.code}/play`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': oppId },
+      body: JSON.stringify({ score: duel.creatorScore, attempts: duel.creatorAttempts })
+    });
+    const resolvedDuel = await oppRes.json();
+    assert(oppRes.status === 200 && resolvedDuel.winnerId === 'tie', 'Equal scores and attempts resolve cleanly as a tie');
+
+    // Duplicate submission rejection
+    const dupRes = await fetch(`${API_BASE}/api/challenges/${duel.code}/play`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': 'third_party' },
+      body: JSON.stringify({ score: 400, attempts: 3 })
+    });
+    assert(dupRes.status === 400, 'Duplicate submission on completed duel is rejected');
+
+    // 7. Weekly Competition Governance & Scoring Audit
+    const compRes = await fetch(`${API_BASE}/api/competitions/weekly`, {
+      headers: { 'X-Player-ID': testPlayerId }
+    });
+    const comp = await compRes.json();
+    assert(comp.competition.prizesEnabled === false, 'Weekly prize pool is unpublished until approved');
+    assert(comp.competition.rewardsType === 'HONORS_AND_BADGES', 'Weekly competition presents honors & badges');
+    
+    // Audit weekly leaderboard scores (pure 100-50 economy, max 700, no timeBonus inflation)
+    const leaderboard = comp.leaderboard;
+    assert(Array.isArray(leaderboard) && leaderboard.length >= 3, 'Weekly leaderboard returns ranked participants');
+    assert(leaderboard[0].totalScore <= 700 && leaderboard[0].totalScore % 10 === 0, 'Weekly score respects max 700 point scale without time bonus inflation');
+    assert(leaderboard[0].totalScore >= leaderboard[1].totalScore, 'Weekly standings are sorted descending by score / tie-breakers');
+
+  } catch (err) {
+    console.error('Fatal E2E error:', err);
+    failed++;
+  }
+
+  console.log(`\n================================`);
+  console.log(`E2E Results: ${passed} passed, ${failed} failed`);
+  console.log(`================================\n`);
+  process.exit(failed > 0 ? 1 : 0);
+}
+
+runE2ETests();

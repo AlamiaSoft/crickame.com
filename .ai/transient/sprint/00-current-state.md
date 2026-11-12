@@ -1,34 +1,80 @@
-# Current Sprint State: Sprint 01 - CrickIQ MVP Complete
+# Current Sprint State: Sprint 02 - Stitch UI Suite, Multilingual & Sponsored Competition Engine
 
-**Current Phase:** `D7 / D8 Live Production Deployment Complete`  
-**Target Milestone:** Production-ready MVP on Cloudflare Free Tier with 30+ verified daily puzzles, automated replenishment pipeline, anonymous play, progressive hints, social sharing, challenge links, and leaderboards.  
+**Current Phase:** `Phase 2 Complete / Live Production Edge Deployed`  
+**Target Milestone:** Google Stitch Design Suite integration (Screens A–F), authentic brand & hero assets, Multilingual Normalization (EN, Urdu with RTL, Hindi), Sponsored Puzzles & Weekly Competition Engine (`ADR-005`, `ADR-006`), Cloudflare Workers & D1 Edge Production.  
 **Branch:** `main`  
-**Status:** Healthy / Production Live / All 12 Quality Gates Passed
+**Status:** Healthy / Production Live / All Phase 2 DAG Nodes Complete
 
 ---
 
-## 1. Work Package Status (In Dependency Order)
+## 1. Phase 2 Work Package Status
 
-- [x] **D0**: Product specification & game rules defined in `.ai/`.
-- [x] **D1**: Monorepo foundation established (`pnpm` workspaces, root configs, D1 migrations).
-- [x] **D2A**: Mobile-first PWA frontend implemented (`apps/web`).
-- [x] **D2B**: Cloudflare Workers API & D1 endpoints implemented (`workers/api`).
-- [x] **D2C**: Automated Content Generation & Validation Pipeline (`packages/puzzle-engine`, `packages/content`).
-- [x] **D2D**: Exception-handling & queue oversight dashboard (`apps/admin`).
-- [x] **D3**: Core daily game engine & scoring rules (`packages/game-engine`).
-- [x] **D4A**: Spoiler-free share grids (WhatsApp/Web Share) & 1v1 friend challenge links (`/?challenge=code`).
-- [x] **D4B**: Player streaks & leaderboard endpoints.
-- [x] **D5**: Monetization-ready entitlement schema (`subscriptions` table in D1).
-- [x] **D6A**: Automated test suites (21 Vitest tests, 100% passing).
-- [x] **D6B**: Anti-cheat payload secrecy verification.
-- [x] **D6C**: Mobile viewport and performance audit (Playwright verified).
-- [x] **D7**: Cloudflare production deployment configuration (`crickiq-web.amr-shah.workers.dev` & `crickiq-api.amr-shah.workers.dev`).
-- [x] **D8**: Launch acceptance sign-off against the 12 criteria (Verified live on production).
+- [x] **M0**: Product specification & ADRs (`ADR-005` Sponsored Puzzles & Weekly Rewards, `ADR-006` Multilingual & RTL Architecture).
+- [x] **M1**: D1 Schema Expansion (`0002_sponsorships_and_competitions.sql` applied to local and remote D1).
+- [x] **M2A**: Multilingual Guess Matching (`packages/game-engine/src/matching.ts` with Urdu Nastaliq & Hindi Devanagari normalization).
+- [x] **M2B**: Weekly Competition Scoring & Deterministic Tie-Breakers (`packages/game-engine/src/competition.ts`).
+- [x] **M2C**: Curated Cricketer Autocomplete Catalog (`packages/content/src/cricketers.ts`).
+- [x] **M3**: Workers API Enhancements deployed to Cloudflare Workers (`https://crickiq-api.amr-shah.workers.dev`).
+- [x] **M4**: Multilingual Framework & Design Tokens.
+- [x] **M5**: Full Google Stitch UI Suite connected with authentic assets (`brand.png`, `hero-bg.jpg`):
+  - [x] **Screen A**: Flagship Home & Daily Wicket Lobby (`index.html`)
+  - [x] **Screen B**: Daily Puzzle Gameplay & Clue Stack (`play.html`)
+  - [x] **Screen C**: Results & Celebration Scorecard (`results.html`)
+  - [x] **Screen D**: Global Leaderboard & 3-Tier Podium (`ranks.html`)
+  - [x] **Screen E**: Head-to-Head Duels Arena (`duels.html`)
+  - [x] **Screen F**: Career Stats & Identity Dossier (`stats.html`)
+- [x] **M6**: Admin Console Extensions for Sponsor scheduling & Weekly competition winner audit (`apps/admin`).
+- [x] **M7**: Automated Tests (35/35 Vitest tests passing in 481ms).
+- [x] **M8**: Production Edge Release & Workbox PWA:
+  - Deployed to Cloudflare static assets (`https://crickiq-web.amr-shah.workers.dev`).
+  - Workbox PWA service worker with inlined runtime (`sw.js`), pre-caching 24 entries across all 6 screens and assets.
+  - Premium PWA install prompt alert system (`pwa-install-prompt.js`) with Android/Chrome native prompt integration, iOS Safari step-by-step guidance, and drawer menu install triggers.
+
+## 2. Phase 2.5 Autonomous Audit Remediation Status
+*Reference Audit Report: `docs/audits/CRICKIQ_PRODUCT_UX_GAMEPLAY_AUDIT.md` & `verified-feature-matrix-and-audit.md`*
+
+- [x] **R0**: Git Branch & Test Baseline (`audit/crickiq-product-ux-gameplay`).
+- [x] **R1**: Dynamic Game Hydration (live autocomplete, real 6 deliveries, hint unlocks, dynamic scorecards).
+- [x] **R2**: D1 Calendar Seed Date & Answer Secrecy Leak Patch (`403 Forbidden` for future dates).
+- [x] **R3**: Plain-English Terminology Pass across all screens.
+- [x] **R4**: Dynamic Header Fire Badge & Streaks.
+- [x] **R5**: Dynamic 700-point Weekly Blitz Leaderboard & Friend Duels Mechanics.
+- [x] **R6**: Mobile Viewport & Focus Optimization.
+- [x] **R7**: WCAG AA Contrast Compliance.
+- [x] **R8**: Production Release Gate & Verification (38 unit tests, 22 live E2E assertions passing).
 
 ---
 
-## 2. Invariants Check
-- **Zero Paid APIs**: Verified (100% local curated & deterministic template generation).
-- **Answer Secrecy**: Verified on production API (`workers/api/tests/api.test.ts` and live edge test).
-- **Anonymous Player Playability**: Verified (localStorage UUID token generation in `apps/web`).
-- **Automated Replenishment**: Verified (`packages/puzzle-engine/src/replenisher.ts`).
+## 3. Phase 3 Sprint Backlog (Next Up)
+
+### Epic ADM: Operations Console & Admin Backend
+- [ ] **ADM-1 (P0)**: Admin Authentication Gateway & Bundle Answer Removal.
+- [ ] **ADM-2 (P1)**: Operations Overview APIs & Verified Future Coverage Metrics.
+- [ ] **ADM-3 (P1)**: Real Content Replenishment Engine & Pipeline Logs.
+- [ ] **ADM-4 (P1)**: Editorial Content Management, Hint Editing & Rescheduling.
+- [ ] **ADM-5 (P0)**: Admin E2E Verification & Operation Hardening Gate.
+
+### Epic AUTH: Anonymous-First Identity & Google Sign-In Account Linking
+- [ ] **AUTH-1 (P0)**: D1 Schema Migration `0003_player_identities.sql` (mapped to internal `player_id`).
+- [ ] **AUTH-2 (P0)**: Google OAuth Token Verification & Account Linking API (`POST /api/auth/google`).
+- [ ] **AUTH-3 (P1)**: Web Frontend Google Identity Services Integration (Non-intrusive One Tap & Drawer).
+- [ ] **AUTH-4 (P0)**: Cross-Device Continuity & Streak Preservation E2E Verification Gate.
+
+- [x] **R0**: Dedicated branch creation & test baseline (`audit/crickiq-product-ux-gameplay`).
+- [x] **R1 (P0)**: Dynamic Gameplay Engine Hydration on `play.html` & `results.html` (re-coupled live `/api/puzzles/daily`, autocomplete search, 6 attempts, progressive hints, and dynamic scorecard; stripped out frozen Turn-3 mockups).
+- [x] **R2 (P0)**: Seed current UTC date in remote Cloudflare D1 database.
+- [x] **R3 (P1)**: Plain-English Terminology Refactor (removed "telemetry", "histogram", "declare", "vectors" across HTML and locales).
+- [x] **R4 (P1)**: Dynamic Header Fire Badge & Streaks from `localStorage` / player stats (starts at 0 for new players).
+- [x] **R5 (P1)**: Dynamic Leaderboard (`ranks.html`) & 1-Tap WhatsApp Challenge Generator (`duels.html`).
+- [x] **R6 (P2)**: Home Screen Focus & mobile viewport height optimization.
+- [x] **R7 (P2)**: WCAG AA contrast fix on subtle text `#444933` to `#8e9379`.
+- [x] **R8 (P0)**: Regression verification, 35/35 tests passing, Cloudflare deployment live (`676618dc-8bac-4b4e-997c-810538e1bc31`).
+
+---
+
+## 3. Invariants Check
+- **Zero Paid APIs**: Maintained (Deterministic generation, local cricketer catalog, Cloudflare free tier).
+- **Stitch Visual Authenticity**: Verified (Authentic `brand.png` and `hero-bg.jpg` assets, deep stadium night glows, Barlow Condensed & JetBrains Mono typography).
+- **Answer Secrecy**: Maintained (Normalized answer validation on edge Worker API without client exposure).
+- **Multilingual Support**: Verified (EN, UR with RTL, HI).
+- **Zero-Token Waste / Multi-page Speed**: Verified (Instant static edge serving, <500ms build).

@@ -1,16 +1,341 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>CrickIQ: The Daily Wicket 🏏</title>
-    <meta name="description" content="The global daily cricket trivia puzzle and social competition game." />
-    <meta name="theme-color" content="#1b4332" />
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏏</text></svg>" />
-  </head>
-  <body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-emerald-500 selection:text-white">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>html,body{width:100%;margin:0;padding:0;background-color:#0e141b;color:#dde3ed;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}::-webkit-scrollbar{display:none;}</style><link rel="stylesheet" href="/src/index.css" /></head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]"><div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-2"><button id="menu-drawer-btn" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface transition-colors" aria-label="Open Menu"><span class="material-symbols-outlined text-[20px]">menu</span></button><div class="flex items-center gap-space-sm"><img alt="CrickIQ Brand Logo" class="h-7 w-auto object-contain" src="/assets/brand.png"><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span id="brand-title" class="font-headline-md text-[18px] tracking-wider uppercase text-primary leading-none">CRICKIQ</span></div><span id="daily-wicket-label" class="font-label-sm-mono text-[9px] text-secondary uppercase tracking-widest">DAILY WICKET #042</span></div></div></div><div class="flex items-center gap-1.5"><button id="lang-toggle-btn" onclick="cycleLanguage()" class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 transition-colors text-on-surface select-none"><span class="material-symbols-outlined text-[14px] text-primary-container leading-none">translate</span><span id="current-lang-code" class="font-label-sm-mono text-label-sm-mono font-bold text-primary-fixed">EN</span></button><div class="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]"><span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span><span class="font-label-mono text-label-mono text-primary-container font-bold">14</span></div><a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html"><img alt="Profile" class="w-7 h-7 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"></a></div></div></header><main class="flex flex-col relative w-full max-w-md mx-auto px-margin pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full gap-space-md">
+<!-- Interactive State & Timer Script -->
+<script>
+window.toggleNavDrawer = function() {
+  const drawer = document.getElementById('nav-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  if (!drawer || !backdrop) return;
+  const isOpen = !drawer.classList.contains('-translate-x-full');
+  if (isOpen) {
+    drawer.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  } else {
+    drawer.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-drawer-btn');
+  if (menuBtn) {
+    menuBtn.onclick = window.toggleNavDrawer;
+  }
+});
+
+    (function initHomeRitual() {
+      let secondsLeft = 8 * 3600 + 42 * 60 + 19;
+      function updateTimer() {
+        const h = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
+        const m = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
+        const s = String(secondsLeft % 60).padStart(2, '0');
+        const el = document.getElementById('daily-countdown');
+        if (el) el.textContent = `Resets in ${h}:${m}:${s}`;
+        if (secondsLeft > 0) secondsLeft--;
+      }
+      setInterval(updateTimer, 1000);
+    })();
+  </script>
+<!-- 1. Daily Puzzle Hero Card (Flagship Ritual) -->
+<section class="relative overflow-hidden rounded-xl bg-surface-container-low shadow-[0_16px_40px_-12px_rgba(0,0,0,0.85)] p-space-md flex flex-col gap-space-md">
+<!-- Atmospheric Stadium Lighting Flare -->
+<div class="absolute -top-24 -right-16 w-56 h-56 rounded-full bg-primary-fixed/10 blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-20 -left-16 w-48 h-48 rounded-full bg-secondary-container/40 blur-2xl pointer-events-none"></div>
+<!-- Top Badge Header: Wicket ID & Live Countdown -->
+<div class="relative z-10 flex items-center justify-between gap-space-xs flex-wrap">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shadow-[0_0_14px_rgba(195,244,0,0.35)]">
+<span class="material-symbols-outlined text-body-sm leading-none" style="font-variation-settings: 'FILL' 1;">sports_cricket</span>
+<span class="font-label-mono text-label-mono font-bold tracking-wider uppercase">TODAY'S WICKET #042</span>
+</div>
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant">
+<span class="material-symbols-outlined text-body-sm leading-none text-secondary">hourglass_top</span>
+<span class="font-label-sm-mono text-label-sm-mono font-medium tracking-tight" id="daily-countdown">Resets in 08:32:26</span>
+</div>
+</div>
+<!-- Central Silhouette Teaser Visual -->
+<div class="relative z-10 w-full h-32 rounded-lg bg-surface-container-lowest flex items-center justify-center overflow-hidden">
+<!-- Pitch Stumps Silhouette Graphic -->
+<div class="absolute inset-0 opacity-20 flex items-center justify-center scale-150">
+<div class="w-1.5 h-20 bg-primary-fixed mx-2 rounded-t-sm"></div>
+<div class="w-1.5 h-20 bg-primary-fixed mx-2 rounded-t-sm"></div>
+<div class="w-1.5 h-20 bg-primary-fixed mx-2 rounded-t-sm"></div>
+</div>
+<!-- Mystery Bowler Player Art Backdrop -->
+<img class="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-40" data-alt="Dramatic silhouette of a legendary international cricket fast bowler leaping in mid-delivery stride against stadium floodlights and night haze, high contrast, lime green neon backlighting, athletic telemetry lines, dark charcoal atmosphere." src="/assets/hero-bg.jpg">
+<div class="relative z-10 flex flex-col items-center justify-center text-center px-space-sm">
+<span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest text-primary-fixed mb-0.5">Mystery Delivery Loaded</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span class="font-headline-md text-headline-md text-primary tracking-wide uppercase">WHO IS THE MYSTERY BOWLER?</span>
+</div>
+</div>
+</div>
+<!-- Metadata Matrix Row -->
+<div class="relative z-10 grid grid-cols-3 gap-space-xs text-center">
+<div class="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Category</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface mt-0.5 truncate w-full">Test Legends</span>
+</div>
+<div class="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Difficulty</span>
+<div class="flex items-center gap-0.5 mt-0.5 text-primary-container">
+<span class="font-label-sm-mono text-label-sm-mono font-bold">MED</span>
+<span class="material-symbols-outlined text-[13px] leading-none" style="font-variation-settings: 'FILL' 1;">speed</span>
+</div>
+</div>
+<div class="bg-surface-container p-2 rounded-lg flex flex-col items-center justify-center">
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Attempts</span>
+<span class="font-label-mono text-label-mono text-secondary font-bold mt-0.5">6 Tries</span>
+</div>
+</div>
+<!-- Global Participation Telemetry -->
+<div class="relative z-10 flex items-center justify-center gap-space-xs py-1 px-space-sm bg-surface-container-high/60 rounded-full">
+<span class="material-symbols-outlined text-primary-container text-body-sm leading-none animate-pulse">bolt</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+<strong class="text-on-surface font-semibold">48,290</strong> playing today across 18 nations
+      </span>
+</div>
+<!-- Glowing Tactile Play CTA -->
+<a class="relative z-10 group flex flex-col items-center justify-center w-full py-3.5 px-space-md bg-primary-container text-on-primary-container rounded-xl shadow-[0_4px_24px_rgba(195,244,0,0.35)] active:scale-[0.98] transition-transform select-none" data-path="play" href="/play.html">
+<div class="flex items-center justify-center gap-2">
+<span class="font-headline-md text-headline-md tracking-wider uppercase leading-none">PLAY TODAY'S WICKET</span>
+<span class="material-symbols-outlined text-headline-md leading-none group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-on-primary-container/80 tracking-wide font-medium mt-0.5">
+        Takes ~60 seconds • Guess via 6 stats clues
+      </span>
+</a>
+</section>
+<!-- 2. Player Streak & Personal Best Stat Matrix (Tactile Grid) -->
+<section class="grid grid-cols-2 gap-gutter w-full">
+<!-- Card 1: Streak -->
+<div class="relative overflow-hidden bg-surface-container-low p-space-md rounded-xl shadow-md flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest text-on-surface-variant">Streak</span>
+<div class="w-6 h-6 rounded-full bg-secondary-container flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[16px] leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+</div>
+<div class="my-space-xs">
+<div class="flex items-baseline gap-1">
+<span class="font-stat-display text-stat-display text-primary-container leading-none">14</span>
+<span class="font-headline-md text-headline-md text-on-surface leading-none">DAYS</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary truncate">Top 4% worldwide</span>
+</div>
+</div>
+<!-- Card 2: Personal Best -->
+<div class="relative overflow-hidden bg-surface-container-low p-space-md rounded-xl shadow-md flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest text-on-surface-variant">Record</span>
+<div class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px] leading-none" style="font-variation-settings: 'FILL' 1;">electric_bolt</span>
+</div>
+</div>
+<div class="my-space-xs">
+<div class="flex items-baseline gap-1">
+<span class="font-stat-display text-stat-display text-primary leading-none">2/6</span>
+<span class="font-headline-md text-headline-md text-on-surface-variant leading-none">WKTS</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant truncate">Avg: 3.4 attempts</span>
+</div>
+</div>
+</section>
+<!-- 3. Weekly Friend Leaderboard Preview -->
+<section class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-body-lg">group</span>
+<h3 class="font-title-md text-title-md text-primary tracking-tight">Friend Standings</h3>
+</div>
+<a class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider text-primary-container font-semibold hover:underline flex items-center gap-0.5" data-path="leaderboard" href="/ranks.html">
+        View All
+        <span class="material-symbols-outlined text-[14px] leading-none">chevron_right</span>
+</a>
+</div>
+<div class="flex flex-col gap-1.5 mt-1">
+<!-- Friend 1 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center font-label-mono text-label-mono text-primary font-bold">
+            1
+          </div>
+<img class="w-8 h-8 rounded-full object-cover shrink-0" data-alt="Portrait photo of a young Australian cricket supporter wearing a green and gold cap, focused expression, cinematic stadium bokeh lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFECZV38Vte1y9qun1AQ19xmxwRgasdIaPj4Q7G-wrBmKgW4zkPlPWlUN7Gxqhfhi5WS1uMSPnldQlx1CJTm6g8Ig_SMl4VCQd-_RDZtu-h291va5cxkHvg1yo_sCEKOtx5zdcvEmZGM_WgkKrQctpiufW_bM3vXgJzl6QmfjbvqU_tmz8Vn6ZLBIxz24gYlWDLNybw_M4ru2pCN1BdO6lW7bSnZH8L6VGfqkqDQA">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-body-md text-body-md font-semibold text-primary truncate">Alex M.</span>
+<span class="text-body-sm">🇦🇺</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">6/7 completed</span>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="font-headline-md text-headline-md text-primary leading-none">18</span>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary block">PTS</span>
+</div>
+</div>
+<!-- Friend 2 (Current User Highlight) -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-secondary-container/50 shadow-[0_0_12px_rgba(195,244,0,0.1)]">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label-mono text-label-mono font-bold">
+            2
+          </div>
+<div class="relative shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Profile avatar photo of a passionate cricket fan with energetic modern athletic lighting in dark studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuClIN8CbkAOUbfZaQVb53VoNcMGNYIevpZyZkvjaI7ckjQRaLpNEnbT8ObtY0_ptaa_vyCAVbupKijZbPlL36ETf-7WN9jTToeRSjRUbwWkjP_581Hc0h_hRWiInxGVtMNWRz30ZW-KTKLcFIUGGnLbSoUqVcMED2-VJT5V51wgIxTjMfThL-fVlnH-TULiDZUiN_CJVx7RP0JqI9ayuYpvPSZO8Cr5T5OfQmocQ3c">
+<span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-primary-container rounded-full"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-body-md text-body-md font-bold text-primary-fixed truncate">You</span>
+<span class="text-body-sm">🇮🇳</span>
+<span class="px-1.5 py-0.2 rounded bg-primary-fixed/20 text-primary-fixed text-[9px] font-label-sm-mono uppercase font-bold">Me</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-on-secondary-container">6/7 completed</span>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="font-headline-md text-headline-md text-primary-fixed leading-none">17</span>
+<span class="font-label-sm-mono text-label-sm-mono text-primary-fixed-dim block">PTS</span>
+</div>
+</div>
+<!-- Friend 3 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center font-label-mono text-label-mono text-on-surface-variant font-bold">
+            3
+          </div>
+<img class="w-8 h-8 rounded-full object-cover shrink-0" data-alt="Close up profile portrait of a cricket player smiling under floodlights with team jersey, moody atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCB2r27SHgcIZJI7hSggeaCDnpGuLP9Z9NBmDGbYjfzOB-Qkr9GCeRIQ8eGUZA8hM5oShPmvCxtJNosSPyJQi437jS5cDWq0d40ntHYENlgAKEU8cndJHFKfkv7UnPFQ7gJdKNa5V3DdGLJS2qXcfMyQC_Fm1-zN8wkB0XOiaQ3MAOrvwjCqW7dTTOvfu_SP4fpWozylmy4DHLDACkubt9-UPmQ41qGW1NiV3xYQFs">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-body-md text-body-md font-semibold text-primary truncate">Tariq K.</span>
+<span class="text-body-sm">🇵🇰</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">5/7 completed</span>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="font-headline-md text-headline-md text-on-surface leading-none">14</span>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary block">PTS</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Viral WhatsApp Challenge Invitation Banner -->
+<section class="relative overflow-hidden rounded-xl bg-surface-container-high p-space-md flex flex-col gap-space-sm shadow-md">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-2 py-0.5 rounded-full bg-on-tertiary-container text-tertiary font-label-sm-mono text-[10px] font-bold uppercase tracking-wider">Group Rivalry</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-primary uppercase leading-tight">Beat Your Friends Today</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+          Think you know cricket stats better than your group chat? Challenge them on Wicket #042.
+        </p>
+</div>
+<div class="w-10 h-10 rounded-full bg-on-tertiary-container flex items-center justify-center text-tertiary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-headline-md">send_to_mobile</span>
+</div>
+</div>
+<!-- WhatsApp Trigger Action -->
+<a class="flex items-center justify-center gap-2 w-full py-2.5 px-space-md rounded-lg bg-on-tertiary-container hover:bg-on-tertiary-fixed-variant text-tertiary font-headline-md text-[18px] uppercase tracking-wider transition-colors active:scale-[0.99]" href="https://api.whatsapp.com/send?text=Can%20you%20solve%20today's%20CrickIQ%20Wicket%20%23042%3F%20Play%20now!" rel="noopener noreferrer" target="_blank">
+<span class="material-symbols-outlined text-body-lg">share</span>
+<span>Share Challenge to WhatsApp</span>
+</a>
+</section>
+<!-- 5. Quick Mode Switcher & Prediction Teaser -->
+<section class="rounded-xl bg-surface-container-low p-space-md flex items-center justify-between gap-space-sm shadow-md">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary-fixed shrink-0">
+<span class="material-symbols-outlined text-headline-md">query_stats</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm-mono text-label-sm-mono text-primary-container uppercase font-bold tracking-wider">Match Prediction</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+</div>
+<span class="font-body-md text-body-md font-semibold text-primary truncate">Ind vs Aus • 2nd Test</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Locks in 2d 14h • 500 Pts Pool</span>
+</div>
+</div>
+<a class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-headline-md text-body-md uppercase tracking-wider shrink-0 transition-colors" data-path="challenges" href="/duels.html">
+      Predict
+    </a>
+</section>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]" data-active-classes="text-primary-container font-semibold"><div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter"><a aria-current="page" class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] transition-colors text-primary-container font-semibold" data-path="play" href="/play.html"><span class="material-symbols-outlined text-headline-md">sports_cricket</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="leaderboard" href="/ranks.html"><span class="material-symbols-outlined text-headline-md">trophy</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="/duels.html"><span class="material-symbols-outlined text-headline-md">swords</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="/stats.html"><span class="material-symbols-outlined text-headline-md">account_circle</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span></a></div></nav>
+
+<script>
+window.toggleNavDrawer = function() {
+  const drawer = document.getElementById('nav-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  if (!drawer || !backdrop) return;
+  const isOpen = !drawer.classList.contains('-translate-x-full');
+  if (isOpen) {
+    drawer.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  } else {
+    drawer.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-drawer-btn');
+  if (menuBtn) {
+    menuBtn.onclick = window.toggleNavDrawer;
+  }
+});
+const languages = [ { code: 'EN', id: 'en', dir: 'ltr', name: 'English', brand: 'CRICKIQ', wicket: 'DAILY WICKET #042', badge: 'TODAY\'S WICKET #042', teaser: 'WHO IS THE MYSTERY BOWLER?', cta: 'PLAY TODAY\'S WICKET', subCta: 'Takes ~60 seconds • Guess via 6 stats clues' }, { code: 'اردو', id: 'ur', dir: 'rtl', name: 'اردو', brand: 'کرک آئی کیو', wicket: 'روزانہ وکٹ #042', badge: 'آج کا چیلنج وکٹ #042', teaser: 'یہ پراسرار باؤلر کون ہے؟', cta: 'آج کی وکٹ کھیلیں', subCta: 'صرف 60 سیکنڈز • 6 اشاروں سے پہچانیں' }, { code: 'हिन्दी', id: 'hi', dir: 'ltr', name: 'हिन्दी', brand: 'क्रिकआईक्यू', wicket: 'दैनिक विकेट #042', badge: 'आज का विकेट #042', teaser: 'रहस्यमयी गेंदबाज़ कौन है?', cta: 'आज का विकेट खेलें', subCta: 'लगभग 60 सेकंड • 6 सुरागों से पहचानें' }, { code: 'العربية', id: 'ar', dir: 'rtl', name: 'العربية', brand: 'كريك آي كيو', wicket: 'ويكيت اليوم #042', badge: 'ويكيت اليوم #042', teaser: 'من هو الرامي الغامض؟', cta: 'العب ويكيت اليوم', subCta: 'حوالي 60 ثانية • خمن عبر 6 إحصائيات' } ]; let currentLangIdx = 0; function applyLanguage(item) { document.documentElement.setAttribute('dir', item.dir); document.documentElement.setAttribute('lang', item.id); const codeEl = document.getElementById('current-lang-code'); if (codeEl) codeEl.textContent = item.code; const brandEl = document.getElementById('brand-title'); if (brandEl) brandEl.textContent = item.brand; const wicketEl = document.getElementById('daily-wicket-label'); if (wicketEl) wicketEl.textContent = item.wicket; const badgeSpan = document.querySelector('section span.font-label-mono.tracking-wider'); if (badgeSpan) badgeSpan.textContent = item.badge; const teaserSpan = document.querySelector('section span.font-headline-md.text-primary.tracking-wide'); if (teaserSpan) teaserSpan.textContent = item.teaser; const ctaSpan = document.querySelector('a[data-path="play"] span.font-headline-md'); if (ctaSpan) ctaSpan.textContent = item.cta; const ctaSub = document.querySelector('a[data-path="play"] span.font-label-sm-mono'); if (ctaSub) ctaSub.textContent = item.subCta; document.querySelectorAll('.lang-option').forEach(btn => { const matches = btn.getAttribute('data-lang') === item.id; btn.classList.toggle('border-primary-container', matches); btn.classList.toggle('border-outline-variant/30', !matches); }); } function cycleLanguage() { currentLangIdx = (currentLangIdx + 1) % languages.length; applyLanguage(languages[currentLangIdx]); } function setLanguage(langId) { const idx = languages.findIndex(l => l.id === langId); if (idx !== -1) { currentLangIdx = idx; applyLanguage(languages[idx]); } toggleNavDrawer(); } function toggleNavDrawer() { const drawer = document.getElementById('nav-drawer'); const backdrop = document.getElementById('drawer-backdrop'); if (!drawer || !backdrop) return; const isOpen = !drawer.classList.contains('-translate-x-full'); if (isOpen) { drawer.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); } else { drawer.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); } }</script><script>
+window.toggleNavDrawer = function() {
+  const drawer = document.getElementById('nav-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  if (!drawer || !backdrop) return;
+  const isOpen = !drawer.classList.contains('-translate-x-full');
+  if (isOpen) {
+    drawer.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  } else {
+    drawer.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-drawer-btn');
+  if (menuBtn) {
+    menuBtn.onclick = window.toggleNavDrawer;
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const map = {
+    'play': '/play.html',
+    'leaderboard': '/ranks.html',
+    'challenges': '/duels.html',
+    'profile': '/stats.html',
+    'home': '/',
+    'results': '/results.html',
+    'rules': '#',
+    'predictor': '/duels.html',
+    'premium': '#'
+  };
+  document.querySelectorAll('a[data-path]').forEach(el => {
+    const p = el.getAttribute('data-path');
+    if (map[p]) el.setAttribute('href', map[p]);
+  });
+  document.querySelectorAll('header img[alt*="Logo"], header #brand-title').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', () => window.location.href = '/');
+  });
+});
+</script>
+<script src="/drawer-menu.js"></script>
+<script src="/game-client.js"></script>
+<script src="/pwa-install-prompt.js"></script>
+</body></html>
+
+
+
+

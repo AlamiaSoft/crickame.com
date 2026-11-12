@@ -20,6 +20,8 @@ instructions.txt
 
 # Production builds & Cloudflare local state
 dist/
+dev-dist/
+.vite/
 out/
 build/
 .wrangler/

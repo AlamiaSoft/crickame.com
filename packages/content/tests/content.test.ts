@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SEED_PUZZLES, validateAllSeedPuzzles } from '../src';
+import { SEED_PUZZLES, validateAllSeedPuzzles, searchCricketers, CRICKETERS } from '../src';
 
 describe('Seed Content Validation', () => {
   it('contains at least 30 verified puzzles', () => {
@@ -27,5 +27,29 @@ describe('Seed Content Validation', () => {
       const orders = puzzle.progressive_hints.map((h) => h.order).sort();
       expect(orders).toEqual([1, 2, 3, 4, 5]);
     }
+  });
+});
+
+describe('Cricketer Autocomplete Catalog', () => {
+  it('loads the curated cricketers list', () => {
+    expect(CRICKETERS.length).toBeGreaterThan(50);
+  });
+
+  it('finds cricketers by English name or prefix', () => {
+    const results = searchCricketers('Babar');
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0]?.name).toBe('Babar Azam');
+  });
+
+  it('finds cricketers by Urdu script', () => {
+    const results = searchCricketers('وسیم اکرم');
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0]?.name).toBe('Wasim Akram');
+  });
+
+  it('finds cricketers by Hindi script', () => {
+    const results = searchCricketers('विराट कोहली');
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0]?.name).toBe('Virat Kohli');
   });
 });

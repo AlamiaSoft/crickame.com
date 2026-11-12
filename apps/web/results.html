@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+  <meta content="mobile_tab" name="shell-type">
+  <title>CrickIQ - Match Scorecard & Results</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html,body{width:100%;margin:0;padding:0;background-color:#0e141b;color:#dde3ed;}
+    body{overscroll-behavior-y:none;}
+    .pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}
+    .pt-safe{padding-top:env(safe-area-inset-top,0px);}
+    main>:first-child{margin-top:0!important;}
+    main>:last-child{margin-bottom:0!important;}
+    ::-webkit-scrollbar{display:none;}
+  </style>
+  <link rel="stylesheet" href="/src/index.css" />
+</head>
+<body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container">
+
+<!-- Universal Top Navigation Bar -->
+<header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
+  <div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-gutter">
+    <div class="flex items-center gap-space-xs">
+      <button aria-label="Open Menu Drawer" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors cursor-pointer" id="menu-drawer-btn">
+        <span class="material-symbols-outlined text-body-lg">menu</span>
+      </button>
+      <div class="flex items-center gap-space-xs cursor-pointer" onclick="window.location.href='/'">
+        <img alt="CrickIQ Brand Logo" class="h-8 w-auto object-contain" src="/assets/brand.png">
+        <div class="flex flex-col">
+          <span class="font-headline-md text-headline-md tracking-wider uppercase text-primary leading-none">CRICKIQ</span>
+          <span class="font-label-sm-mono text-label-sm-mono text-secondary uppercase tracking-widest" id="header-wicket-text">SCORECARD</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-space-xs">
+      <div class="flex items-center bg-surface-container-high rounded-full p-0.5 shadow-sm text-label-sm-mono font-label-sm-mono" id="lang-switcher-pill">
+        <button class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-bold transition-all" data-lang="en" data-dir="ltr">EN</button>
+        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="ur" data-dir="rtl">اردو</button>
+        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="hi" data-dir="ltr">हि</button>
+        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="ar" data-dir="rtl">عر</button>
+      </div>
+      <div class="flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]">
+        <span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span>
+        <span class="font-label-mono text-label-mono text-primary-container font-bold" id="header-streak-count">0</span>
+      </div>
+      <a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html">
+        <img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI">
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Main Results Canvas -->
+<main class="flex flex-col relative w-full max-w-md mx-auto px-margin pt-20 pb-24 bg-surface min-h-screen">
+  <div class="flex flex-col w-full pb-6 space-y-space-md">
+
+    <!-- Celebration & Outcome Banner -->
+    <div class="relative overflow-hidden rounded-xl bg-surface-container-low p-space-md shadow-xl" id="results-outcome-banner">
+      <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-primary-container/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-secondary-container/20 blur-2xl pointer-events-none"></div>
+      
+      <div class="relative z-10 flex flex-col items-center text-center space-y-space-xs">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container shadow-inner" id="results-badge-wrap">
+          <span class="material-symbols-outlined text-primary-container text-body-sm" id="results-status-icon">sports_cricket</span>
+          <span class="font-label-mono text-label-mono tracking-widest uppercase text-primary-container font-bold" id="results-outcome-badge">WICKET CLEAN BOWLED!</span>
+        </div>
+        <h1 class="font-headline-xl-mobile text-headline-xl-mobile uppercase tracking-tight text-primary mt-1" id="results-outcome-title">
+          CLEAN BOWLED! 🎯
+        </h1>
+        <p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs" id="results-outcome-subtitle">
+          You read the pitch masterfully and identified today's cricket legend!
+        </p>
+
+        <!-- Key Metrics Triad -->
+        <div class="w-full grid grid-cols-3 gap-space-xs pt-space-xs">
+          <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container">
+            <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Guesses</span>
+            <span class="font-headline-md text-headline-md text-primary-container leading-none mt-1" id="results-deliveries-count">--</span>
+          </div>
+          <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container">
+            <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Time Taken</span>
+            <span class="font-headline-md text-headline-md text-tertiary-fixed leading-none mt-1" id="results-time-taken">--</span>
+          </div>
+          <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container">
+            <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">Score</span>
+            <span class="font-headline-md text-headline-md text-primary leading-none mt-1" id="results-score-pts">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mystery Cricketer Revealed Bento Card -->
+    <div class="relative rounded-xl bg-surface-container overflow-hidden shadow-xl" id="revealed-cricketer-card">
+      <div class="relative p-space-md bg-surface-container-high border-b border-outline-variant/30">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-lowest/80 text-secondary">
+            <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+            <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider" id="results-wicket-label">Today's Mystery Wicket</span>
+          </div>
+          <span class="font-label-sm-mono text-label-sm-mono uppercase px-2 py-0.5 rounded bg-secondary-container text-primary-container font-bold" id="results-category-tag">Verified Cricketer</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-1 text-secondary text-body-sm">
+              <span class="material-symbols-outlined text-[16px]">verified</span>
+              <span class="font-label-mono text-label-mono uppercase tracking-wider" id="results-cricketer-meta">Cricket Legend</span>
+            </div>
+            <h2 class="font-headline-lg text-headline-lg text-primary uppercase tracking-wide leading-tight mt-0.5" id="results-cricketer-name">
+              Loading Answer...
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explanation & Trivia Narrative -->
+      <div class="p-space-md space-y-space-sm bg-surface-container-low">
+        <div class="flex items-center gap-1.5 text-secondary">
+          <span class="material-symbols-outlined text-body-sm">menu_book</span>
+          <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest font-bold">Trivia &amp; Cricket History</span>
+        </div>
+        <p class="font-body-md text-body-md text-primary leading-relaxed" id="results-cricketer-explanation">
+          Retrieving match trivia narrative...
+        </p>
+        <div class="pt-2 border-t border-outline-variant/20 flex items-center justify-between text-outline text-label-sm-mono font-label-sm-mono">
+          <span id="results-source-notes">Wisden &amp; Cricket Records Archive</span>
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">history_edu</span> Verified</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viral Spoiler-Free Emoji Grid (Copy Card) -->
+    <div class="rounded-xl bg-surface-container-low p-space-md shadow-lg space-y-space-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary-container text-title-md">grid_view</span>
+          <span class="font-title-md text-title-md text-on-surface font-semibold">Your Scorecard</span>
+        </div>
+        <span class="font-label-sm-mono text-label-sm-mono text-secondary px-2 py-0.5 rounded-full bg-secondary-container">Wordle Format</span>
+      </div>
+
+      <!-- The Dynamic Copyable Card Body -->
+      <div class="rounded-xl bg-surface-container-lowest p-space-md font-label-mono text-label-mono text-on-surface select-all cursor-pointer transition-all active:scale-[0.99] relative group border border-outline-variant/20" id="copyable-card">
+        <pre class="font-label-mono text-body-md text-primary whitespace-pre-wrap leading-relaxed select-all" id="results-share-grid-pre">CrickIQ 🏏 Scorecard Loading...</pre>
+        <div class="mt-3 pt-2 flex items-center justify-between text-outline border-t border-outline-variant/20">
+          <span class="font-label-sm-mono text-label-sm-mono text-secondary">Tap anywhere to copy scorecard</span>
+          <span class="material-symbols-outlined text-body-sm group-hover:text-primary-container transition-colors">content_copy</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Sharing CTA Suite -->
+    <div class="flex flex-col space-y-space-xs">
+      <!-- WhatsApp Big Action Button -->
+      <button class="w-full py-3.5 px-space-md rounded-xl bg-secondary-fixed text-on-secondary-fixed font-headline-md text-headline-md tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-[0_8px_20px_rgba(180,240,205,0.25)] active:translate-y-0.5 transition-transform" id="whatsapp-share-btn" type="button">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M12.031 2C6.495 2 2 6.494 2 12.029c0 1.93.548 3.733 1.5 5.265L2 22l4.872-1.464a9.96 9.96 0 005.159 1.493h.005c5.535 0 10.029-4.495 10.029-10.029C22.065 6.494 17.568 2 12.031 2zm5.882 14.237c-.244.686-1.417 1.309-1.968 1.393-.518.079-1.189.112-3.418-.813-2.85-1.183-4.685-4.089-4.827-4.278-.142-.189-1.155-1.536-1.155-2.929 0-1.393.731-2.079.991-2.363.26-.284.567-.355.756-.355.189 0 .378.002.544.01.176.009.412-.067.644.49.244.59.832 2.033.904 2.181.072.148.12.324.024.513-.096.189-.144.307-.288.473-.144.166-.303.371-.433.498-.144.14-.294.293-.127.579.167.286.742 1.224 1.593 1.982 1.096.977 2.02 1.28 2.308 1.423.288.143.456.12.624-.074.168-.194.72-838.912-1.125.192-.287.384-.239.648-.144.264.095 1.674.79 1.962.934.288.144.48.216.552.336.072.12.072.697-.172 1.383z"></path>
+        </svg>
+        <span>Share Score to WhatsApp</span>
+      </button>
+
+      <!-- Secondary Challenge CTA -->
+      <button class="w-full py-3 px-space-md rounded-xl bg-surface-container text-on-surface font-title-md text-body-lg flex items-center justify-center gap-2 hover:bg-surface-container-high transition-colors" id="challenge-link-btn" type="button">
+        <span class="material-symbols-outlined text-primary-container text-title-md">swords</span>
+        <span class="font-semibold">Challenge a Friend on this Wicket</span>
+        <span class="material-symbols-outlined text-on-surface-variant text-body-md ml-auto">link</span>
+      </button>
+    </div>
+
+    <!-- Next Game Countdown Dial -->
+    <div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary-container">
+          <span class="material-symbols-outlined text-body-lg">alarm</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-label-sm-mono text-label-sm-mono text-outline uppercase tracking-wider">Next Daily Wicket In</span>
+          <span class="font-headline-md text-headline-md text-primary tracking-widest leading-none mt-0.5" id="countdown-timer">--:--:--</span>
+        </div>
+      </div>
+      <a class="px-3 py-1.5 rounded-lg bg-surface-container text-primary-container hover:bg-surface-container-high font-label-mono text-label-mono uppercase tracking-wider flex items-center gap-1" href="/ranks.html">
+        <span class="material-symbols-outlined text-body-sm">trophy</span>
+        <span>Ranks</span>
+      </a>
+    </div>
+
+    <!-- Quick Navigation Link back to Home -->
+    <div class="text-center pt-2">
+      <a class="font-label-mono text-label-sm-mono text-secondary hover:text-primary transition-colors uppercase tracking-widest" href="/">
+        ← Return to Clubhouse Lobby
+      </a>
+    </div>
+
+    <!-- Toast Notification Overlay for Copy Micro-interaction -->
+    <div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-primary-container text-on-primary-container font-label-mono text-label-mono font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2" id="copy-toast">
+      <span class="material-symbols-outlined text-body-md">check_circle</span>
+      <span id="copy-toast-text">Scorecard copied to clipboard!</span>
+    </div>
+
+  </div>
+</main>
+
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]">
+  <div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter">
+    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="play" href="/play.html">
+      <span class="material-symbols-outlined text-headline-md">sports_cricket</span>
+      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span>
+    </a>
+    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="leaderboard" href="/ranks.html">
+      <span class="material-symbols-outlined text-headline-md">trophy</span>
+      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span>
+    </a>
+    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="/duels.html">
+      <span class="material-symbols-outlined text-headline-md">swords</span>
+      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span>
+    </a>
+    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="/stats.html">
+      <span class="material-symbols-outlined text-headline-md">account_circle</span>
+      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span>
+    </a>
+  </div>
+</nav>
+
+<script src="/drawer-menu.js"></script>
+<script src="/game-client.js"></script>
+<script src="/pwa-install-prompt.js"></script>
+</body>
+</html>

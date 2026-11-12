@@ -6,7 +6,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./puzzles": "./puzzles/puzzles.json"
+    "./puzzles": "./puzzles/puzzles.json",
+    "./cricketers": "./data/cricketers.json"
   },
   "scripts": {
     "build": "tsc",
@@ -15,7 +16,8 @@
   },
   "dependencies": {
     "@crickiq/puzzle-schema": "workspace:*",
-    "@crickiq/shared": "workspace:*"
+    "@crickiq/shared": "workspace:*",
+    "@crickiq/game-engine": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

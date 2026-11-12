@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#0e141b;color:#dde3ed;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface": "#0e141b", "on-tertiary-fixed-variant": "#005322", "on-primary-fixed": "#161e00", "surface-tint": "#abd600", "surface-bright": "#343a41", "on-secondary-container": "#8bc5a4", "surface-container-low": "#161c23", "error": "#ffb4ab", "tertiary": "#ffffff", "error-container": "#93000a", "surface-container-lowest": "#090f15", "on-primary": "#283500", "secondary-fixed": "#b4f0cd", "on-primary-container": "#556d00", "on-background": "#dde3ed", "inverse-primary": "#506600", "on-secondary-fixed-variant": "#165037", "primary-fixed": "#c3f400", "surface-container-high": "#242a32", "background": "#0e141b", "tertiary-container": "#66ff8e", "on-error-container": "#ffdad6", "primary-container": "#c3f400", "surface-container": "#1a2027", "primary": "#ffffff", "surface-variant": "#2f353d", "surface-container-highest": "#2f353d", "secondary": "#99d3b2", "secondary-container": "#195339", "primary-fixed-dim": "#abd600", "inverse-surface": "#dde3ed", "on-surface-variant": "#c4c9ac", "on-tertiary-fixed": "#002109", "on-surface": "#dde3ed", "tertiary-fixed-dim": "#3de273", "tertiary-fixed": "#66ff8e", "on-tertiary": "#003915", "secondary-fixed-dim": "#99d3b2", "surface-dim": "#0e141b", "on-secondary-fixed": "#002113", "on-error": "#690005", "on-secondary": "#003823", "on-tertiary-container": "#007433", "outline-variant": "#444933", "outline": "#8e9379", "inverse-on-surface": "#2b3139", "on-primary-fixed-variant": "#3c4d00" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-lg": "1.5rem", "gutter": "0.75rem", "space-sm": "0.5rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-desktop": "2rem", "space-xs": "0.25rem", "margin": "1rem", "gutter-desktop": "1.25rem" }, fontFamily: { "headline-xl": ["Barlow Condensed"], "headline-md": ["Barlow Condensed"], "label-mono": ["JetBrains Mono"], "body-md": ["Outfit"], "headline-lg-mobile": ["Barlow Condensed"], "headline-xl-mobile": ["Barlow Condensed"], "stat-display": ["Barlow Condensed"], "headline-lg": ["Barlow Condensed"], "body-sm": ["Outfit"], "title-md": ["Outfit"], "label-sm-mono": ["JetBrains Mono"], "body-lg": ["Outfit"] }, fontSize: { "headline-xl": ["48px", { "lineHeight": "52px", "letterSpacing": "0.02em", "fontWeight": "800" }], "headline-md": ["24px", { "lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "700" }], "label-mono": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-lg-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "0.02em", "fontWeight": "700" }], "headline-xl-mobile": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "800" }], "stat-display": ["40px", { "lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "800" }], "headline-lg": ["36px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "label-sm-mono": ["10px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]"><div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-2"><button aria-label="Open Menu" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface transition-colors" id="menu-drawer-btn" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[20px]">menu</span></button><div class="flex items-center gap-space-sm"><img alt="CrickIQ Brand Logo" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrB_1n2vuhjRphhi1YM0aWqzGAdgnStbd4kRdvuXEnLYuAI05KocmVLm6UKyUIoQLk1nv3MerkutKhWZgN77lnRkvNUpG52-IwB9Pk-mhxW9iSKDwuor_zlbU261c8SvcHfO4tTZaq1rZVwSgr8HwkWDsQ97h4Wqyy6F4jkOpRPn6qmssDLh8YGrk6w1mlpe4_7GrUum0l_5uSDx4wK-ry179kmRpNyTfa6Dk96Hi14"/><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-md text-[18px] tracking-wider uppercase text-primary leading-none" id="brand-title">CRICKIQ</span></div><span class="font-label-sm-mono text-[9px] text-secondary uppercase tracking-widest" id="daily-wicket-label">DAILY WICKET #042</span></div></div></div><div class="flex items-center gap-1.5"><button class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 transition-colors text-on-surface select-none" id="lang-toggle-btn" onclick="cycleLanguage()"><span class="material-symbols-outlined text-[14px] text-primary-container leading-none">translate</span><span class="font-label-sm-mono text-label-sm-mono font-bold text-primary-fixed" id="current-lang-code">EN</span></button><div class="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]"><span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span><span class="font-label-mono text-label-mono text-primary-container font-bold">14</span></div><a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="#"><img alt="Profile" class="w-7 h-7 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"/></a></div></div></header><main class="flex flex-col relative w-full max-w-md mx-auto px-margin pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-8">
+<!-- Top Ambient Glow Aura -->
+<div class="relative w-full overflow-hidden rounded-xl bg-surface-container-low p-space-md mb-space-md shadow-xl">
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-10 -left-10 w-36 h-36 bg-secondary-container/20 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Club Pass Prestige Badge -->
+<div class="relative z-10 flex items-center justify-between gap-space-xs mb-space-sm">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-highest shadow-sm">
+<span class="material-symbols-outlined text-primary-container text-body-sm" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-sm-mono text-label-sm-mono text-primary-container uppercase font-bold tracking-wider">CRICKIQ CLUB • THE PAVILION PASS</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono px-2 py-0.5 rounded-full bg-secondary-container text-secondary font-semibold">VIP ACCESS</span>
+</div>
+<!-- Hero Title -->
+<h1 class="relative z-10 font-headline-xl-mobile text-headline-xl-mobile uppercase text-primary leading-tight tracking-wide mb-space-xs">
+      UNRESTRICTED CRICKET INTEL &amp; LIFETIME STREAKS
+    </h1>
+<!-- Subtext -->
+<p class="relative z-10 font-body-md text-body-md text-on-surface-variant mb-space-md">
+      Unlock the complete 500+ Daily Wicket archive, unlimited streak freezes, VIP WhatsApp duel badges, and deep advanced pitch telemetry.
+    </p>
+<!-- Social Proof Badge Pill -->
+<div class="relative z-10 flex items-center gap-space-sm p-space-xs pr-space-md rounded-full bg-surface-container-high w-fit shadow-inner">
+<div class="flex -space-x-1.5 overflow-hidden pl-1">
+<img class="inline-block h-6 w-6 rounded-full object-cover" data-alt="Close up athletic headshot of a smiling young South Asian cricketer wearing dark training jersey under floodlights, sharp stadium lighting style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmcHuckvZqBW_DTw0smexwmSLPpfhRubr1_JvbmFGqXBSreAK2voybybUc6LMnqDwLiBAUNXIKe_VjCf-bo43nrdoAQs4rRcUgV4xGr_0JMqBJJMwPXQ0qdJCnuxWJO5JePbgYy-Epl_hcfyFaAmz1aRM8EiKQ3Ow9WmKHNyK1jlkEGmSkFkkmu2EFcSM2W_s3lMAA0hoQIfOaHvyBxg9iP7Y4VMaN6rv7-DXQmqU"/>
+<img class="inline-block h-6 w-6 rounded-full object-cover" data-alt="Dynamic portrait of an Australian cricket coach with green cap, stadium bokeh lights, modern athletic photography aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDytHju_FWzSWV4yRcdOTW8BSF6RjRYzHqZYjMHhe_QkHTpq6lk-JEeUo9TWjvjaKCPmsVB7SfreXtnlmJX0iMaAitlF_9Bf0krFbShzfEyzOBvDE5l1QmkObDZIfXrzxQCsynlzWeZs6xDWj97CSIX0mP5ZhFVu9_qczZmC6xNv-Ebj831l8TZcwZJai5F64PKHtabN9ym7KgVyPae-UYBpWLC2Wvt9JJe94YxHOk"/>
+<img class="inline-block h-6 w-6 rounded-full object-cover" data-alt="Portrait of a female cricket analyst wearing tactical dark polo shirt with stadium broadcast booth in background, neon subtle rim light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbwXviyu-NVjQjXtCcQOI7_evtvfuzT9vjzEX_CWNbEicROmiSBdVNrdyFbbkyZUEjY14s4I080AjW-6hVH60Afexl5HK3fsgb5zp5s367av5leW8HhywSerDXipR_XkmDHLO496G6KsYUM2TR3cbDNYjJyqGxXg1TQ4vSdQg5NYt4x1qkOaUdVka1DlaUmn5WUHiQyb83jBRDwKozCZO4G53Cd4yUvUuZGNpj7Fs"/>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-primary-container text-body-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface font-semibold">Joined by 12,400+ cricket tragics worldwide</span>
+</div>
+</div>
+</div>
+<!-- Billing Frequency Segmented Switch -->
+<div class="flex items-center justify-between p-1 rounded-xl bg-surface-container mb-space-md shadow-sm">
+<button class="flex-1 py-2 px-3 rounded-lg text-center font-label-mono text-label-mono uppercase transition-all duration-200 bg-surface-bright text-primary font-bold shadow-md flex items-center justify-center gap-1.5" id="toggle-annual" onclick="selectPlan('annual')">
+<span>Annual Pass</span>
+<span class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container text-[9px] font-extrabold uppercase">SAVE 45%</span>
+</button>
+<button class="flex-1 py-2 px-3 rounded-lg text-center font-label-mono text-label-mono uppercase transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="toggle-monthly" onclick="selectPlan('monthly')">
+<span>Monthly</span>
+</button>
+<button class="flex-1 py-2 px-3 rounded-lg text-center font-label-mono text-label-mono uppercase transition-all duration-200 text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1" id="toggle-lifetime" onclick="selectPlan('lifetime')">
+<span class="material-symbols-outlined text-[13px] text-secondary">workspace_premium</span>
+<span>Founder</span>
+</button>
+</div>
+<!-- Pricing Cards Container -->
+<div class="flex flex-col gap-space-sm mb-space-lg">
+<!-- Annual Card (Default / Spotlight) -->
+<div class="relative flex flex-col p-space-md rounded-xl bg-surface-container-high shadow-xl cursor-pointer transition-all duration-200" id="card-annual" onclick="selectPlan('annual')">
+<div class="absolute -top-3 right-space-md px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm-mono text-label-sm-mono uppercase font-black tracking-wider shadow-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>RECOMMENDED • BEST VALUE</span>
+</div>
+<div class="flex items-start justify-between gap-space-sm mt-1 mb-2">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md uppercase text-primary tracking-wide">Pavilion Annual Pass</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container text-secondary text-label-sm-mono font-bold uppercase">2 Mos Free</span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant">Billed annually at $29.99/year (₹199/mo equivalent)</span>
+</div>
+<div class="text-right">
+<div class="flex items-baseline justify-end gap-0.5">
+<span class="font-stat-display text-stat-display text-primary-container leading-none">$2.49</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">/mo</span>
+</div>
+<span class="font-label-sm-mono text-[10px] text-outline line-through">$4.99/mo</span>
+</div>
+</div>
+<div class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-lowest mt-1">
+<span class="material-symbols-outlined text-primary-container text-body-md" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="font-body-sm text-body-sm text-on-surface">Includes <strong class="text-primary-container">3 Streak Freezes / month</strong> + Exclusive Baggy Green Member Badge</span>
+</div>
+</div>
+<!-- Monthly Card -->
+<div class="relative flex flex-col p-space-md rounded-xl bg-surface-container opacity-85 hover:opacity-100 shadow-md cursor-pointer transition-all duration-200" id="card-monthly" onclick="selectPlan('monthly')">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md uppercase text-primary tracking-wide">Monthly Standard</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">Cancel anytime • Zero lock-in</span>
+</div>
+<div class="text-right">
+<div class="flex items-baseline justify-end gap-0.5">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-primary leading-none">$4.99</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">/mo</span>
+</div>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant">Billed monthly</span>
+</div>
+</div>
+<div class="flex items-center gap-2 mt-2 pt-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-body-sm">check_circle</span>
+<span class="font-body-sm text-body-sm">1 Streak Freeze per month included</span>
+</div>
+</div>
+<!-- Lifetime Founder's Cap -->
+<div class="relative flex flex-col p-space-md rounded-xl bg-surface-container opacity-85 hover:opacity-100 shadow-md cursor-pointer transition-all duration-200" id="card-lifetime" onclick="selectPlan('lifetime')">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md uppercase text-primary tracking-wide">Founder's Cap</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-bright text-primary-container text-label-sm-mono font-bold uppercase">First 5,000 Only</span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant">One-time payment • Lifetime membership &amp; gold crest</span>
+</div>
+<div class="text-right">
+<div class="flex items-baseline justify-end gap-0.5">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-primary-fixed leading-none">$79.99</span>
+</div>
+<span class="font-label-sm-mono text-[10px] text-secondary">Pay Once, Never Again</span>
+</div>
+</div>
+<!-- Remaining Cap Progress Meter -->
+<div class="flex flex-col gap-1 mt-2.5 pt-2">
+<div class="flex justify-between font-label-sm-mono text-label-sm-mono text-on-surface-variant">
+<span>Founders enrolled: 3,842 / 5,000</span>
+<span class="text-primary-container font-bold">76% Claimed</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 76%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Club Privileges & Benefits Grid -->
+<div class="flex flex-col gap-space-xs mb-space-lg">
+<div class="flex items-center justify-between px-1 mb-1">
+<span class="font-label-mono text-label-mono uppercase tracking-wider text-secondary font-bold">THE PAVILION ARSENAL</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">6 PRO POWERS</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- Benefit 1 -->
+<div class="flex items-start gap-3 p-space-sm rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container-high shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[22px]" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-primary font-bold">Infinite Streak Freeze</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Never lose your 100+ day streak to forgotten timezone changes or internet drops. 3 auto-shields replenished monthly.</p>
+</div>
+</div>
+<!-- Benefit 2 -->
+<div class="flex items-start gap-3 p-space-sm rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container-high shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[22px]" style="font-variation-settings: 'FILL' 1;">history_edu</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-primary font-bold">Full 500+ Historical Archive</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Play all past daily wickets back to Day #001. Filter by golden eras: 90s reverse-swing pacers, 70s Windies giants, or IPL nail-biters.</p>
+</div>
+</div>
+<!-- Benefit 3 -->
+<div class="flex items-start gap-3 p-space-sm rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container-high shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[22px]" style="font-variation-settings: 'FILL' 1;">radar</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-primary font-bold">Deep Pitch Telemetry Clues</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Unlock real-time bowling speed radar graphs, pitch heatmap distributions, and ball-by-ball dismissal coordinates on near-misses.</p>
+</div>
+</div>
+<!-- Benefit 4 -->
+<div class="flex items-start gap-3 p-space-sm rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container-high shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[22px]" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-primary font-bold">WhatsApp Verified Golden Crown</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Crown badge automatically rendered beside your name in shared scorecards, group duel invitations, and weekly rank leaderboards.</p>
+</div>
+</div>
+<!-- Benefit 5 -->
+<div class="flex items-start gap-3 p-space-sm rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container-high shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[22px]" style="font-variation-settings: 'FILL' 1;">offline_bolt</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-primary font-bold">100% Ad-Free &amp; Pure Offline Play</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Zero sponsored popups, instantaneous clue flips, and pre-cached packs ready for flights, train rides, and subterranean commutes.</p>
+</div>
+</div>
+<!-- Benefit 6 -->
+<div class="flex items-start gap-3 p-space-sm rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container-high shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[22px]" style="font-variation-settings: 'FILL' 1;">swords</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-primary font-bold">Exclusive Weekend Showdowns</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Compete in high-stakes weekly predictor tournaments featuring signed international match balls and physical CricIQ caps.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Telemetry Preview Visual Card -->
+<div class="flex flex-col p-space-md rounded-xl bg-surface-container-low shadow-lg mb-space-lg overflow-hidden relative">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-body-md">insights</span>
+<span class="font-label-mono text-label-mono text-primary font-bold uppercase">LIVE TELEMETRY PREVIEW</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-secondary font-label-sm-mono text-label-sm-mono font-bold uppercase">PRO DEMO</span>
+</div>
+<!-- Pitch graphic visual representation -->
+<div class="relative w-full h-32 rounded-lg bg-surface-container-lowest p-3 flex flex-col justify-between overflow-hidden">
+<!-- Pitch Lines SVG Overlay -->
+<svg class="absolute inset-0 w-full h-full opacity-30 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#8e9379" stroke-dasharray="3 3" stroke-width="1" x1="20%" x2="20%" y1="10%" y2="90%"></line>
+<line stroke="#8e9379" stroke-dasharray="3 3" stroke-width="1" x1="80%" x2="80%" y1="10%" y2="90%"></line>
+<line stroke="#c3f400" stroke-width="1" x1="50%" x2="50%" y1="10%" y2="90%"></line>
+<circle cx="68%" cy="45%" fill="#c3f400" fill-opacity="0.8" r="6"></circle>
+<circle cx="68%" cy="45%" fill="none" opacity="0.4" r="14" stroke="#c3f400" stroke-width="1"></circle>
+</svg>
+<div class="relative z-10 flex justify-between items-center text-on-surface-variant font-label-sm-mono text-label-sm-mono">
+<span class="text-primary font-bold">BOWLER #042 RELEASE RADAR</span>
+<span class="text-primary-container">146.8 KM/H • GOOD LENGTH</span>
+</div>
+<div class="relative z-10 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-primary font-label-mono text-label-mono font-bold">SEAM: 4.2° IN</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-primary font-label-mono text-label-mono font-bold">REV: 2180 RPM</span>
+</div>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary uppercase font-semibold">TARGET: OFF STUMP TOP</span>
+</div>
+</div>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant mt-2 text-center">Unlocks instantly for all 6 mystery clue steps</span>
+</div>
+<!-- Comparison Matrix Table -->
+<div class="flex flex-col p-space-md rounded-xl bg-surface-container-low shadow-lg mb-space-lg">
+<div class="flex items-center justify-between mb-space-sm pb-2">
+<span class="font-headline-md text-headline-md uppercase text-primary tracking-wide">MEMBERSHIP PRIVILEGES</span>
+<span class="font-label-sm-mono text-label-sm-mono text-secondary uppercase font-bold">TIER MATRIX</span>
+</div>
+<!-- Table Header Row -->
+<div class="grid grid-cols-12 gap-1 p-2 rounded-lg bg-surface-container-high font-label-mono text-label-mono uppercase mb-2">
+<div class="col-span-6 text-on-surface-variant font-bold">Capability</div>
+<div class="col-span-3 text-center text-on-surface-variant">Free Guest</div>
+<div class="col-span-3 text-center text-primary-container font-bold">Club Pass</div>
+</div>
+<!-- Table Row 1 -->
+<div class="grid grid-cols-12 gap-1 p-2 rounded-lg bg-surface-container/50 items-center mb-1">
+<div class="col-span-6 font-body-sm text-body-sm text-primary font-medium">Daily Puzzle Access</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-on-surface-variant">1 / Day</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-primary-container font-bold">Unlimited + Archive</div>
+</div>
+<!-- Table Row 2 -->
+<div class="grid grid-cols-12 gap-1 p-2 rounded-lg bg-surface-container-lowest/60 items-center mb-1">
+<div class="col-span-6 font-body-sm text-body-sm text-primary font-medium">Streak Protection</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-outline">None</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-primary-container font-bold">3 Freezes / Mo</div>
+</div>
+<!-- Table Row 3 -->
+<div class="grid grid-cols-12 gap-1 p-2 rounded-lg bg-surface-container/50 items-center mb-1">
+<div class="col-span-6 font-body-sm text-body-sm text-primary font-medium">Deep Stat Clues</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-on-surface-variant">Basic Text</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-primary-container font-bold">Full Pitch Telemetry</div>
+</div>
+<!-- Table Row 4 -->
+<div class="grid grid-cols-12 gap-1 p-2 rounded-lg bg-surface-container-lowest/60 items-center mb-1">
+<div class="col-span-6 font-body-sm text-body-sm text-primary font-medium">WhatsApp Duel Wordmark</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-outline">Standard</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-secondary font-bold">Gold Wicket Icon</div>
+</div>
+<!-- Table Row 5 -->
+<div class="grid grid-cols-12 gap-1 p-2 rounded-lg bg-surface-container/50 items-center">
+<div class="col-span-6 font-body-sm text-body-sm text-primary font-medium">Ad Experience</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-on-surface-variant">Sponsored</div>
+<div class="col-span-3 text-center font-label-sm-mono text-label-sm-mono text-primary-container font-bold">100% Pure Dark</div>
+</div>
+</div>
+<!-- Testimonial Endorsement Quote -->
+<div class="flex flex-col p-space-md rounded-xl bg-surface-container-high shadow-xl mb-space-lg relative overflow-hidden">
+<div class="flex items-center gap-1 text-primary-container mb-space-xs">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<blockquote class="font-body-lg text-body-lg text-primary italic mb-space-sm">
+      "The archive mode alone is worth 10x for any serious cricket nerd. My WhatsApp group banter will never be the same."
+    </blockquote>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Warm candid portrait of a young Indian male cricket enthusiast in Bangalore wearing sports polo smiling outdoors in evening light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxFDTq3bzt5-E-p0YUce076gMc8FDm1lhdgMja-tw7_BWkBlsjbyBFgXl34LQOnEbKavjQo7_fC-AP646XBDFdWTAuDz6EaKXQp9qhWnzrMjZXU5iswECb1gcDQDSuIk70O-VzemOBIjjRl1HsuenzOeDKjmZXit8QzCYnBYdlEyigYE6gr-bdXQkglJXGynyuL9NYlY_JsYyueKSOCAbckFi45hSuBykipBk14Ts"/>
+<div class="flex flex-col">
+<span class="font-title-md text-body-md text-primary font-bold leading-none">Kabir M.</span>
+<span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Gully Cricketers League • Mumbai</span>
+</div>
+</div>
+<div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-secondary font-label-sm-mono text-label-sm-mono font-bold">
+<span class="material-symbols-outlined text-[14px]">local_fire_department</span>
+<span>84-Day Streak</span>
+</div>
+</div>
+</div>
+<!-- Sticky-Ready High-Conversion Purchase Box -->
+<div class="flex flex-col gap-space-sm p-space-md rounded-2xl bg-surface-container-low shadow-2xl">
+<!-- Primary CTA Button -->
+<button class="w-full py-4 px-space-md rounded-xl bg-primary-container hover:bg-surface-tint active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-2 shadow-lg shadow-primary-container/20 cursor-pointer" id="cta-btn" onclick="triggerCheckout()">
+<span class="font-headline-md text-headline-md uppercase text-on-primary-container font-black tracking-wider leading-none">START 7-DAY FREE TRIAL</span>
+<span class="material-symbols-outlined text-on-primary-container text-headline-md leading-none">arrow_forward</span>
+</button>
+<!-- Guarantee & Transparency Subtext -->
+<div class="flex items-center justify-center gap-1.5 text-center">
+<span class="material-symbols-outlined text-secondary text-body-sm">lock_reset</span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">No charge today • Cancel anytime with 1 tap • 100% money-back guarantee</span>
+</div>
+<!-- Payment Trust Seals Row -->
+<div class="flex items-center justify-center gap-space-md pt-2">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm-mono text-label-sm-mono">
+<span class="material-symbols-outlined text-[16px]">credit_card</span>
+<span>UPI / Cards</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm-mono text-label-sm-mono">
+<span class="material-symbols-outlined text-[16px]">phone_iphone</span>
+<span>Apple &amp; G-Pay</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm-mono text-label-sm-mono">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>256-Bit Encrypted</span>
+</div>
+</div>
+<!-- Secondary Links -->
+<div class="flex items-center justify-center gap-space-lg pt-1">
+<button class="font-label-sm-mono text-label-sm-mono text-on-surface-variant hover:text-primary transition-colors underline underline-offset-4" onclick="restorePurchase()">
+        Restore Existing Purchase
+      </button>
+<button class="font-label-sm-mono text-label-sm-mono text-secondary hover:text-secondary-fixed transition-colors underline underline-offset-4" onclick="enterPromoCode()">
+        Have a Promo / Referral Code?
+      </button>
+</div>
+</div>
+<!-- Interactive State Handlers -->
+<script>
+    let activePlan = 'annual';
+
+    function selectPlan(plan) {
+      activePlan = plan;
+      const cardAnnual = document.getElementById('card-annual');
+      const cardMonthly = document.getElementById('card-monthly');
+      const cardLifetime = document.getElementById('card-lifetime');
+      const toggleAnnual = document.getElementById('toggle-annual');
+      const toggleMonthly = document.getElementById('toggle-monthly');
+      const toggleLifetime = document.getElementById('toggle-lifetime');
+      const ctaBtn = document.getElementById('cta-btn');
+
+      // Reset card visual classes
+      [cardAnnual, cardMonthly, cardLifetime].forEach(card => {
+        card.classList.remove('bg-surface-container-high', 'shadow-primary-container/10', 'opacity-100');
+        card.classList.add('bg-surface-container', 'opacity-85');
+      });
+
+      // Reset toggles
+      [toggleAnnual, toggleMonthly, toggleLifetime].forEach(t => {
+        t.classList.remove('bg-surface-bright', 'text-primary', 'font-bold', 'shadow-md');
+        t.classList.add('text-on-surface-variant');
+      });
+
+      if (plan === 'annual') {
+        cardAnnual.classList.add('bg-surface-container-high', 'opacity-100');
+        cardAnnual.classList.remove('bg-surface-container');
+        toggleAnnual.classList.add('bg-surface-bright', 'text-primary', 'font-bold', 'shadow-md');
+        toggleAnnual.classList.remove('text-on-surface-variant');
+        ctaBtn.innerHTML = `
+          <span class="font-headline-md text-headline-md uppercase text-on-primary-container font-black tracking-wider leading-none">START 7-DAY FREE TRIAL</span>
+          <span class="material-symbols-outlined text-on-primary-container text-headline-md leading-none">arrow_forward</span>
+        `;
+      } else if (plan === 'monthly') {
+        cardMonthly.classList.add('bg-surface-container-high', 'opacity-100');
+        cardMonthly.classList.remove('bg-surface-container');
+        toggleMonthly.classList.add('bg-surface-bright', 'text-primary', 'font-bold', 'shadow-md');
+        toggleMonthly.classList.remove('text-on-surface-variant');
+        ctaBtn.innerHTML = `
+          <span class="font-headline-md text-headline-md uppercase text-on-primary-container font-black tracking-wider leading-none">CONTINUE WITH MONTHLY ($4.99)</span>
+          <span class="material-symbols-outlined text-on-primary-container text-headline-md leading-none">arrow_forward</span>
+        `;
+      } else if (plan === 'lifetime') {
+        cardLifetime.classList.add('bg-surface-container-high', 'opacity-100');
+        cardLifetime.classList.remove('bg-surface-container');
+        toggleLifetime.classList.add('bg-surface-bright', 'text-primary', 'font-bold', 'shadow-md');
+        toggleLifetime.classList.remove('text-on-surface-variant');
+        ctaBtn.innerHTML = `
+          <span class="font-headline-md text-headline-md uppercase text-on-primary-container font-black tracking-wider leading-none">CLAIM FOUNDER PASS ($79.99)</span>
+          <span class="material-symbols-outlined text-on-primary-container text-headline-md leading-none">workspace_premium</span>
+        `;
+      }
+    }
+
+    function triggerCheckout() {
+      const ctaBtn = document.getElementById('cta-btn');
+      ctaBtn.classList.add('animate-pulse');
+      setTimeout(() => {
+        ctaBtn.classList.remove('animate-pulse');
+        alert('Welcome to The Pavilion Club! Opening secure payment portal for ' + activePlan.toUpperCase() + ' membership.');
+      }, 300);
+    }
+
+    function restorePurchase() {
+      alert('Scanning App Store & Google Play subscriptions for existing CrickIQ Club credentials...');
+    }
+
+    function enterPromoCode() {
+      const code = prompt('Enter your 6-character CrickIQ Duel or Partner code (e.g., GULLY6):');
+      if (code) {
+        alert('Code "' + code.toUpperCase() + '" applied! 1 extra free month unlocked on Annual Pass.');
+      }
+    }
+  </script>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]" data-active-classes="text-primary-container font-semibold"><div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter"><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="play" href="#"><span class="material-symbols-outlined text-headline-md">sports_cricket</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="leaderboard" href="#"><span class="material-symbols-outlined text-headline-md">trophy</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="#"><span class="material-symbols-outlined text-headline-md">swords</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="#"><span class="material-symbols-outlined text-headline-md">account_circle</span><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span></a></div></nav>
+<div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity" id="drawer-backdrop" onclick="toggleNavDrawer()"></div><aside class="fixed top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] bg-surface-container-low border-r border-outline-variant/30 flex flex-col justify-between p-space-md shadow-2xl transition-transform -translate-x-full duration-300 overflow-y-auto" id="nav-drawer"><div class="flex flex-col gap-space-md"><div class="flex items-center justify-between pb-2 border-b border-outline-variant/30"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary-container text-headline-md">sports_cricket</span><span class="font-headline-md text-headline-md tracking-wider text-primary uppercase">CrickIQ</span></div><button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[18px]">close</span></button></div><div class="flex flex-col gap-1"><span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest text-on-surface-variant px-1 mb-1">Menu</span><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-primary-container text-[20px]">sports_cricket</span><span class="font-body-md font-semibold">Daily Wicket</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">trophy</span><span class="font-body-md">Friend Leaderboard</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">query_stats</span><span class="font-body-md">Match Predictions</span></a><a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors" href="#" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-secondary text-[20px]">group</span><span class="font-body-md">WhatsApp Groups</span></a></div><div class="flex flex-col gap-2 pt-2 border-t border-outline-variant/30"><div class="flex items-center justify-between px-1"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary-container text-[18px]">translate</span><span class="font-label-mono text-label-mono uppercase font-bold text-on-surface">Language Settings</span></div><span class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-secondary-container text-secondary font-bold uppercase">RTL Ready</span></div><div class="grid grid-cols-2 gap-1.5 mt-1"><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-primary-container text-left transition-colors" data-lang="en" onclick="setLanguage('en')"><span class="font-body-sm font-bold text-primary">English</span><span class="font-label-sm-mono text-[10px] text-on-surface-variant">LTR (Default)</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-right transition-colors" data-lang="ur" onclick="setLanguage('ur')"><div class="flex items-center justify-between w-full"><span class="font-label-sm-mono text-[9px] px-1 rounded bg-secondary-container/80 text-secondary font-bold">RTL</span><span class="font-body-sm font-bold text-primary">اردو</span></div><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Urdu</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-left transition-colors" data-lang="hi" onclick="setLanguage('hi')"><span class="font-body-sm font-bold text-primary">हिन्दी</span><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Hindi (LTR)</span></button><button class="lang-option flex flex-col p-2 rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-right transition-colors" data-lang="ar" onclick="setLanguage('ar')"><div class="flex items-center justify-between w-full"><span class="font-label-sm-mono text-[9px] px-1 rounded bg-secondary-container/80 text-secondary font-bold">RTL</span><span class="font-body-sm font-bold text-primary">العربية</span></div><span class="font-label-sm-mono text-[10px] text-on-surface-variant">Arabic</span></button></div></div></div><div class="flex flex-col gap-2 pt-3 border-t border-outline-variant/30"><div class="flex items-center justify-between px-1"><span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant">Streak: 14 Days</span><span class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">Rank #2</span></div><p class="font-label-sm-mono text-[10px] text-on-surface-variant px-1">CrickIQ v1.4 • Cricket Trivia Engine</p></div></aside><script>const languages = [ { code: 'EN', id: 'en', dir: 'ltr', name: 'English', brand: 'CRICKIQ', wicket: 'DAILY WICKET #042', badge: 'TODAY\'S WICKET #042', teaser: 'WHO IS THE MYSTERY BOWLER?', cta: 'PLAY TODAY\'S WICKET', subCta: 'Takes ~60 seconds • Guess via 6 stats clues' }, { code: 'اردو', id: 'ur', dir: 'rtl', name: 'اردو', brand: 'کرک آئی کیو', wicket: 'روزانہ وکٹ #042', badge: 'آج کا چیلنج وکٹ #042', teaser: 'یہ پراسرار باؤلر کون ہے؟', cta: 'آج کی وکٹ کھیلیں', subCta: 'صرف 60 سیکنڈز • 6 اشاروں سے پہچانیں' }, { code: 'हिन्दी', id: 'hi', dir: 'ltr', name: 'हिन्दी', brand: 'क्रिकआईक्यू', wicket: 'दैनिक विकेट #042', badge: 'आज का विकेट #042', teaser: 'रहस्यमयी गेंदबाज़ कौन है?', cta: 'आज का विकेट खेलें', subCta: 'लगभग 60 सेकंड • 6 सुरागों से पहचानें' }, { code: 'العربية', id: 'ar', dir: 'rtl', name: 'العربية', brand: 'كريك آي كيو', wicket: 'ويكيت اليوم #042', badge: 'ويكيت اليوم #042', teaser: 'من هو الرامي الغامض؟', cta: 'العب ويكيت اليوم', subCta: 'حوالي 60 ثانية • خمن عبر 6 إحصائيات' } ]; let currentLangIdx = 0; function applyLanguage(item) { document.documentElement.setAttribute('dir', item.dir); document.documentElement.setAttribute('lang', item.id); const codeEl = document.getElementById('current-lang-code'); if (codeEl) codeEl.textContent = item.code; const brandEl = document.getElementById('brand-title'); if (brandEl) brandEl.textContent = item.brand; const wicketEl = document.getElementById('daily-wicket-label'); if (wicketEl) wicketEl.textContent = item.wicket; const badgeSpan = document.querySelector('section span.font-label-mono.tracking-wider'); if (badgeSpan) badgeSpan.textContent = item.badge; const teaserSpan = document.querySelector('section span.font-headline-md.text-primary.tracking-wide'); if (teaserSpan) teaserSpan.textContent = item.teaser; const ctaSpan = document.querySelector('a[data-path="play"] span.font-headline-md'); if (ctaSpan) ctaSpan.textContent = item.cta; const ctaSub = document.querySelector('a[data-path="play"] span.font-label-sm-mono'); if (ctaSub) ctaSub.textContent = item.subCta; document.querySelectorAll('.lang-option').forEach(btn => { const matches = btn.getAttribute('data-lang') === item.id; btn.classList.toggle('border-primary-container', matches); btn.classList.toggle('border-outline-variant/30', !matches); }); } function cycleLanguage() { currentLangIdx = (currentLangIdx + 1) % languages.length; applyLanguage(languages[currentLangIdx]); } function setLanguage(langId) { const idx = languages.findIndex(l => l.id === langId); if (idx !== -1) { currentLangIdx = idx; applyLanguage(languages[idx]); } toggleNavDrawer(); } function toggleNavDrawer() { const drawer = document.getElementById('nav-drawer'); const backdrop = document.getElementById('drawer-backdrop'); if (!drawer || !backdrop) return; const isOpen = !drawer.classList.contains('-translate-x-full'); if (isOpen) { drawer.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); } else { drawer.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); } }</script></body></html>
