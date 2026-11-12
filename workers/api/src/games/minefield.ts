@@ -70,7 +70,7 @@ export const MinefieldAdapter: GameAdapter<MinefieldConfig, MinefieldState, Mine
     }
     if (state.revealed.includes(cell) || state.flagged.includes(cell)) return {accepted:false,state,complete:false,reason:'That cell is not available.'};
     const mines = minefieldLayout(config);
-    if (mines.includes(cell)) return {accepted:true,state:{...state,revealed:[...state.revealed,cell],status:'lost'},complete:false};
+    if (mines.includes(cell)) return {accepted:true,state:{...state,revealed:[...state.revealed,cell],status:'lost'},complete:true};
     const revealed = [...state.revealed,cell];
     const safeTotal = total - config.mineCount;
     const won = revealed.length === safeTotal;
