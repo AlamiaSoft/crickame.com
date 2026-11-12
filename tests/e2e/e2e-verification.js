@@ -162,6 +162,34 @@ async function runE2ETests() {
     const adminPuzzles = await adminPuzzlesRes.json();
     assert(adminPuzzlesRes.status === 200 && Array.isArray(adminPuzzles.puzzles) && adminPuzzles.puzzles.length > 0, 'Admin receives complete puzzle records with editorial metadata');
 
+    // 9. Content Replenishment Engine & Audit Logs (ADM-3)
+    const replenishRes = await fetch(`${API_BASE}/api/admin/replenish`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminKey}`
+      },
+      body: JSON.stringify({
+        triggerType: 'manual_admin',
+        triggeredBy: 'e2e_test_runner@crickiq.internal'
+      })
+    });
+    const replenishData = await replenishRes.json();
+    assert(replenishRes.status === 200 && replenishData.status === 'success', 'POST /api/admin/replenish executes and returns success');
+    assert(typeof replenishData.verifiedCoverageDays === 'number' && replenishData.logId, 'Replenishment confirms coverage and issues logId');
+
+    // Unauthenticated GET /api/admin/logs is blocked
+    const unauthLogsRes = await fetch(`${API_BASE}/api/admin/logs`);
+    assert(unauthLogsRes.status === 401, 'Unauthenticated request to /api/admin/logs blocked with 401');
+
+    // Authenticated GET /api/admin/logs returns audit entries
+    const logsRes = await fetch(`${API_BASE}/api/admin/logs?limit=5`, {
+      headers: { Authorization: `Bearer ${adminKey}` }
+    });
+    const logsData = await logsRes.json();
+    assert(logsRes.status === 200 && Array.isArray(logsData.logs) && logsData.logs.length > 0, 'GET /api/admin/logs returns persisted pipeline audit records');
+    assert(logsData.logs[0].id === replenishData.logId, 'Most recent pipeline log matches newly executed replenishment run');
+
   } catch (err) {
     console.error('Fatal E2E error:', err);
     failed++;

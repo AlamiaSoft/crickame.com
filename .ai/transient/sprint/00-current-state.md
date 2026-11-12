@@ -50,7 +50,7 @@
 ### Epic ADM: Operations Console & Admin Backend
 - [x] **ADM-1 (P0)**: Admin Authentication Gateway & Bundle Answer Removal (Verified zero answers in bundle; 401 gate).
 - [x] **ADM-2 (P1)**: Operations Overview APIs & Verified Future Coverage Metrics (Implemented `/api/admin/overview`).
-- [ ] **ADM-3 (P1)**: Real Content Replenishment Engine & Pipeline Logs.
+- [x] **ADM-3 (P1)**: Real Content Replenishment Engine & Pipeline Logs (Implemented D1 `pipeline_logs`, `POST /api/admin/replenish`, `GET /api/admin/logs`, and UI audit tab).
 - [ ] **ADM-4 (P1)**: Editorial Content Management, Hint Editing & Rescheduling.
 - [ ] **ADM-5 (P0)**: Admin E2E Verification & Operation Hardening Gate.
 

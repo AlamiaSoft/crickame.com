@@ -327,18 +327,50 @@ describe('CrickIQ Cloudflare Workers API', () => {
       expect(first).toHaveProperty('progressive_hints');
     });
 
-    it('triggers queue replenishment via POST /api/admin/replenish', async () => {
+    it('triggers queue replenishment via POST /api/admin/replenish and records audit log', async () => {
       const res = await app.request('/api/admin/replenish', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${VALID_ADMIN_KEY}`
+        },
+        body: JSON.stringify({
+          triggerType: 'manual_admin',
+          triggeredBy: 'lead_editor@crickiq.internal'
+        })
+      });
+      expect(res.status).toBe(200);
+      const body: any = await res.json();
+      expect(body.status).toBe('success');
+      expect(body).toHaveProperty('verifiedCoverageDays');
+      expect(body).toHaveProperty('durationMs');
+      expect(body).toHaveProperty('logId');
+      expect(body).toHaveProperty('message');
+    });
+
+    it('blocks unauthenticated GET /api/admin/logs with 401 Unauthorized', async () => {
+      const res = await app.request('/api/admin/logs');
+      expect(res.status).toBe(401);
+    });
+
+    it('returns recorded pipeline logs on GET /api/admin/logs for authenticated admin', async () => {
+      const res = await app.request('/api/admin/logs?limit=10', {
         headers: {
           Authorization: `Bearer ${VALID_ADMIN_KEY}`
         }
       });
       expect(res.status).toBe(200);
       const body: any = await res.json();
-      expect(body.status).toBe('success');
-      expect(body).toHaveProperty('verifiedCoverageDays');
-      expect(body).toHaveProperty('message');
+      expect(body).toHaveProperty('logs');
+      expect(Array.isArray(body.logs)).toBe(true);
+      expect(body.logs.length).toBeGreaterThan(0);
+      const latest = body.logs[0];
+      expect(latest).toHaveProperty('id');
+      expect(latest).toHaveProperty('trigger_type');
+      expect(latest).toHaveProperty('status');
+      expect(latest).toHaveProperty('verified_coverage_days');
+      expect(latest).toHaveProperty('duration_ms');
+      expect(latest).toHaveProperty('triggered_by');
     });
   });
 });

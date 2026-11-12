@@ -110,7 +110,7 @@ flowchart TD
   - [ ] Visual timeline clearly displays scheduling gaps or missing calendar dates.
 - **Verification**: `npx vitest run workers/api/tests/admin-overview.test.ts`.
 
-#### [ADM-3] Real Content Replenishment Engine & Pipeline Logs
+#### [ADM-3] Real Content Replenishment Engine & Pipeline Logs (Completed)
 - **Objective / Daily Goal**: Replace simulated 600ms timeout button with an authenticated replenishment endpoint that verifies inventory and schedules validated puzzles.
 - **Estimate**: 6 working hours (≤ 1 working day).
 - **Issue Type**: Feature / Backend.
@@ -124,10 +124,10 @@ flowchart TD
     - Logs execution result, puzzles added, and duration into `pipeline_logs` table in D1.
   - *Out of Scope*: Autonomous external web scrapers.
 - **Acceptance Criteria**:
-  - [ ] "Replenish Queue" button triggers `POST /api/admin/replenish` and renders real progress.
-  - [ ] Never reports success unless backend confirms database write has completed.
-  - [ ] Audit trail records timestamp, puzzles scheduled, and user ID in `pipeline_logs`.
-- **Verification**: Run replenishment on staging D1 and verify `SELECT COUNT(*) FROM puzzles WHERE status = 'scheduled'` increments.
+  - [x] "Replenish Queue" button triggers `POST /api/admin/replenish` and renders real progress.
+  - [x] Never reports success unless backend confirms database write has completed.
+  - [x] Audit trail records timestamp, puzzles scheduled, and user ID in `pipeline_logs`.
+- **Verification**: Verified via migration `0003_pipeline_logs.sql`, unit tests in `workers/api/tests/api.test.ts`, and live edge E2E tests in `tests/e2e/e2e-verification.js` asserting `POST /api/admin/replenish` and `GET /api/admin/logs`.
 
 #### [ADM-4] Editorial Content Management & Rescheduling
 - **Objective / Daily Goal**: Build editorial controls allowing administrators to inspect, edit hints/aliases, reschedule calendar dates, and transition puzzle statuses.

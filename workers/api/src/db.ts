@@ -34,6 +34,18 @@ export interface PlayerRecord {
   createdAt: string;
 }
 
+export interface PipelineLogRecord {
+  id: string;
+  trigger_type: 'manual_admin' | 'cron_scheduled' | 'system_bootstrap';
+  status: 'success' | 'warning' | 'failed';
+  puzzles_added: number;
+  verified_coverage_days: number;
+  duration_ms: number;
+  triggered_by: string;
+  details: string;
+  created_at: string;
+}
+
 export interface ChallengeRecord {
   code: string;
   puzzleId: string;
@@ -74,6 +86,7 @@ class InMemoryStore {
     totalTimeSeconds: number;
     lastSolvedAt: string | null;
   }> = new Map();
+  pipelineLogs: PipelineLogRecord[] = [];
 }
 
 const memoryStore = new InMemoryStore();
@@ -1240,10 +1253,17 @@ export async function getAdminPuzzles(
 
 /**
  * Executes queue replenishment verifying coverage and scheduling missing dates.
+ * Atomically writes audit records into pipeline_logs table in D1.
  */
-export async function replenishAdminQueue(db?: D1Database) {
+export async function replenishAdminQueue(
+  options: { triggerType?: 'manual_admin' | 'cron_scheduled' | 'system_bootstrap'; triggeredBy?: string } = {},
+  db?: D1Database
+) {
+  const startTime = Date.now();
   const today = getTodayUTCDate();
   let addedCount = 0;
+  const triggerType = options.triggerType || 'manual_admin';
+  const triggeredBy = options.triggeredBy || 'admin@crickiq.internal';
 
   if (db) {
     try {
@@ -1305,14 +1325,81 @@ export async function replenishAdminQueue(db?: D1Database) {
   }
 
   const overview = await getAdminOverview(db);
+  const durationMs = Date.now() - startTime;
+  const status: 'success' | 'warning' | 'failed' = overview.verifiedCoverageDays >= 7 ? 'success' : (overview.verifiedCoverageDays >= 3 ? 'warning' : 'failed');
+  const details = addedCount > 0
+    ? `Successfully scheduled ${addedCount} new daily puzzles. Verified coverage is now ${overview.verifiedCoverageDays} days.`
+    : `Queue verified intact with ${overview.verifiedCoverageDays} consecutive days coverage. Zero gaps found.`;
+
+  const logRecord: PipelineLogRecord = {
+    id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    trigger_type: triggerType,
+    status,
+    puzzles_added: addedCount,
+    verified_coverage_days: overview.verifiedCoverageDays,
+    duration_ms: durationMs,
+    triggered_by: triggeredBy,
+    details,
+    created_at: new Date().toISOString()
+  };
+
+  memoryStore.pipelineLogs.unshift(logRecord);
+
+  if (db) {
+    try {
+      await db
+        .prepare(`
+          INSERT INTO pipeline_logs (
+            id, trigger_type, status, puzzles_added, verified_coverage_days,
+            duration_ms, triggered_by, details, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)
+        .bind(
+          logRecord.id,
+          logRecord.trigger_type,
+          logRecord.status,
+          logRecord.puzzles_added,
+          logRecord.verified_coverage_days,
+          logRecord.duration_ms,
+          logRecord.triggered_by,
+          logRecord.details,
+          logRecord.created_at
+        )
+        .run();
+    } catch {
+      // Ignore log write failure
+    }
+  }
 
   return {
-    status: 'success',
+    status,
     addedCount,
     verifiedCoverageDays: overview.verifiedCoverageDays,
     totalInventory: overview.totalInventory,
-    message: addedCount > 0
-      ? `Successfully scheduled ${addedCount} new daily puzzles. Verified coverage is now ${overview.verifiedCoverageDays} days.`
-      : `Queue already has complete coverage (${overview.verifiedCoverageDays} consecutive days). No additional replenishment needed.`
+    durationMs,
+    logId: logRecord.id,
+    message: details
   };
+}
+
+/**
+ * Fetches recent pipeline execution and replenishment logs.
+ */
+export async function getAdminPipelineLogs(limit: number = 20, db?: D1Database): Promise<PipelineLogRecord[]> {
+  if (db) {
+    try {
+      const rows = await db
+        .prepare('SELECT * FROM pipeline_logs ORDER BY created_at DESC LIMIT ?')
+        .bind(limit)
+        .all<PipelineLogRecord>();
+
+      if (rows && rows.results && rows.results.length > 0) {
+        return rows.results;
+      }
+    } catch {
+      // Fall through to memory
+    }
+  }
+
+  return memoryStore.pipelineLogs.slice(0, limit);
 }

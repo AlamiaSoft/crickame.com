@@ -19,7 +19,8 @@ import {
   ensurePlayer,
   getAdminOverview,
   getAdminPuzzles,
-  replenishAdminQueue
+  replenishAdminQueue,
+  getAdminPipelineLogs
 } from './db';
 import { searchCricketers } from '@crickiq/content';
 
@@ -348,10 +349,24 @@ app.get('/api/admin/puzzles', async (c) => {
   });
 });
 
-// POST /api/admin/replenish - Trigger queue verification & replenishment
+// POST /api/admin/replenish - Trigger queue verification & replenishment with audit logging
 app.post('/api/admin/replenish', async (c) => {
-  const result = await replenishAdminQueue(c.env?.DB);
+  const body = await c.req.json().catch(() => ({}));
+  const triggerType = body.triggerType || 'manual_admin';
+  const triggeredBy = body.triggeredBy || 'admin@crickiq.internal';
+  const result = await replenishAdminQueue({ triggerType, triggeredBy }, c.env?.DB);
   return c.json(result);
+});
+
+// GET /api/admin/logs - Pipeline execution and replenishment audit logs
+app.get('/api/admin/logs', async (c) => {
+  const limit = Math.min(Number(c.req.query('limit') || 20), 100);
+  const logs = await getAdminPipelineLogs(limit, c.env?.DB);
+  return c.json({
+    logs,
+    total: logs.length,
+    retrievedAt: new Date().toISOString()
+  });
 });
 
 export default app;

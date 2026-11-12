@@ -13,7 +13,9 @@ import {
   LogOut,
   Key,
   AlertTriangle,
-  Server
+  Server,
+  History,
+  Clock
 } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
@@ -29,8 +31,9 @@ export const App: React.FC = () => {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   // Operational Console State
-  const [activeTab, setActiveTab] = useState<'puzzles' | 'sponsors' | 'competitions'>('puzzles');
+  const [activeTab, setActiveTab] = useState<'puzzles' | 'sponsors' | 'competitions' | 'logs'>('puzzles');
   const [puzzles, setPuzzles] = useState<PuzzleRecord[]>([]);
+  const [pipelineLogs, setPipelineLogs] = useState<any[]>([]);
   const [overview, setOverview] = useState<{
     totalInventory: number;
     publishedCount: number;
@@ -85,12 +88,13 @@ export const App: React.FC = () => {
         'Content-Type': 'application/json'
       };
 
-      const [overviewRes, puzzlesRes] = await Promise.all([
+      const [overviewRes, puzzlesRes, logsRes] = await Promise.all([
         fetch(`${API_BASE}/api/admin/overview`, { headers }),
-        fetch(`${API_BASE}/api/admin/puzzles`, { headers })
+        fetch(`${API_BASE}/api/admin/puzzles`, { headers }),
+        fetch(`${API_BASE}/api/admin/logs?limit=30`, { headers })
       ]);
 
-      if (overviewRes.status === 401 || puzzlesRes.status === 401) {
+      if (overviewRes.status === 401 || puzzlesRes.status === 401 || logsRes.status === 401) {
         // Token expired or invalid
         sessionStorage.removeItem('crickiq_admin_token');
         localStorage.removeItem('crickiq_admin_token');
@@ -108,6 +112,11 @@ export const App: React.FC = () => {
       if (puzzlesRes.ok) {
         const puzzlesData = await puzzlesRes.json();
         setPuzzles(puzzlesData.puzzles || []);
+      }
+
+      if (logsRes.ok) {
+        const logsData = await logsRes.json();
+        setPipelineLogs(logsData.logs || []);
       }
     } catch (err: any) {
       console.error('Failed to load admin data from API:', err);
@@ -353,6 +362,14 @@ export const App: React.FC = () => {
               }`}
             >
               Weekly Blitz & Prizes
+            </button>
+            <button
+              onClick={() => setActiveTab('logs')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition ${
+                activeTab === 'logs' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Pipeline Logs
             </button>
           </div>
 
@@ -642,6 +659,88 @@ export const App: React.FC = () => {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* Tab 4: Pipeline Logs & Replenishment Audit (ADM-3) */}
+        {activeTab === 'logs' && (
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-white flex items-center gap-2">
+                  <History className="w-4 h-4 text-emerald-400" />
+                  Pipeline & Replenishment Execution Logs
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Real D1 execution audit trail for manual triggers and scheduled daily crons (00:00 UTC)
+                </p>
+              </div>
+
+              <button
+                onClick={() => token && loadAdminData(token)}
+                disabled={isLoadingData}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingData ? 'animate-spin' : ''}`} />
+                Refresh Logs
+              </button>
+            </div>
+
+            {isLoadingData ? (
+              <div className="py-12 flex flex-col items-center justify-center text-slate-500 gap-2">
+                <RefreshCw className="w-6 h-6 animate-spin text-emerald-400" />
+                <span className="text-xs">Fetching audit logs from Edge D1...</span>
+              </div>
+            ) : pipelineLogs.length === 0 ? (
+              <div className="py-12 text-center text-slate-500 text-xs">
+                No pipeline execution logs recorded yet. Run Auto-Replenishment to generate the first audit entry.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider">
+                      <th className="py-3 px-3">Timestamp (UTC)</th>
+                      <th className="py-3 px-3">Trigger Type</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 px-3">Puzzles Added</th>
+                      <th className="py-3 px-3">Coverage</th>
+                      <th className="py-3 px-3">Duration</th>
+                      <th className="py-3 px-3">Triggered By</th>
+                      <th className="py-3 px-3">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60 font-mono">
+                    {pipelineLogs.map((log) => (
+                      <tr key={log.id} className="hover:bg-slate-800/40 transition text-[11px]">
+                        <td className="py-3 px-3 text-slate-300">{log.created_at?.replace('T', ' ').substring(0, 19)}</td>
+                        <td className="py-3 px-3">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] bg-slate-800 text-slate-300 font-sans">
+                            {log.trigger_type}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 font-sans">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                            log.status === 'success'
+                              ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30'
+                              : (log.status === 'warning' ? 'bg-amber-950 text-amber-400 border border-amber-500/30' : 'bg-red-950 text-red-400 border border-red-500/30')
+                          }`}>
+                            {log.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 font-semibold text-white">+{log.puzzles_added}</td>
+                        <td className="py-3 px-3 text-blue-400 font-semibold">{log.verified_coverage_days}d</td>
+                        <td className="py-3 px-3 text-slate-400">{log.duration_ms}ms</td>
+                        <td className="py-3 px-3 text-slate-400 truncate max-w-[120px]">{log.triggered_by}</td>
+                        <td className="py-3 px-3 font-sans text-slate-300 max-w-xs truncate" title={log.details}>
+                          {log.details}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
       </main>
