@@ -1,4 +1,4 @@
-﻿# AI Workspace Instructions (AGENTS.md)
+# AI Workspace Instructions (AGENTS.md)
 
 This file contains the foundational rules for all AI agents working in this repository. It is automatically injected into the context of every new conversation.
 
@@ -16,3 +16,13 @@ Instead, you must strictly follow this read order:
 - The documentation in .ai/ is strictly maintained by the **Knowledge Manager** agent. 
 - If you (the Developer agent) modify the architecture, database models, workflows, or APIs, you must either update the docs yourself, or delegate to the Knowledge Manager.
 - Never summarize source code in documentation. Document *intent, invariants, tradeoffs, and failure modes*.
+
+## 3. Minimal-API & Consolidated State Invariant
+- When designing read APIs for multi-screen web/PWA features, **always prefer consolidated central session endpoints** (`GET /api/session`) over fragmented micro-endpoints.
+- A single edge request must return the unified state (identity, streaks, career averages, today's puzzle status, leaderboard standing) in one sub-20ms D1 query batch.
+- Zero client-side round-trip waterfalls. Client templates must hydrate from a single session store.
+
+## 4. Product-Wide Audit Discipline
+- When hardcoded seed numbers, dummy personas, or broken selectors are identified on a UI screen, **do NOT perform isolated source edits immediately**.
+- First conduct an exhaustive cross-screen audit across all template files (`index.html`, `play.html`, `results.html`, `ranks.html`, `duels.html`, `stats.html`).
+- Map all hardcoded fields to a unified domain data model, log the findings in `docs/audits/`, and establish a holistic remediation plan before altering source code.
