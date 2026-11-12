@@ -55,9 +55,9 @@ export const CodeBreakAdapter:GameAdapter<CodeBreakConfig,CodeBreakState,CodeBre
   },
   validateProgress:(state,config)=>{
     const base=validateCodeBreakState(config,state,false); if(!base.valid)return base;
+    for(const guess of state.guesses){const actual=scoreCodeBreakGuess(config.secret,guess.value);if(actual.exact!==guess.exact||actual.misplaced!==guess.misplaced)return {valid:false,errors:['Guess feedback does not match the challenge.']};}
     if(state.status==='won'||state.status==='lost') return CodeBreakAdapter.validateCompletion(state,config,{sessionId:'validation',playerId:'validation',challengeDate:config.date,now:config.date+'T00:00:00.000Z'});
     if(state.guesses.length>=config.maxAttempts) return {valid:false,errors:['Attempt limit reached without a terminal state.']};
-    for(const guess of state.guesses){const actual=scoreCodeBreakGuess(config.secret,guess.value);if(actual.exact!==guess.exact||actual.misplaced!==guess.misplaced)return {valid:false,errors:['Guess feedback does not match the challenge.']};}
     return base;
   },
   validateCompletion:(state,config)=>{
