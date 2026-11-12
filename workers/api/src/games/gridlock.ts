@@ -105,6 +105,7 @@ export function validateGridLockPath(puzzle: GridLockPuzzle, path: number[], req
   if (path[0] !== puzzle.startCell) errors.push('Path must begin at checkpoint 1.');
   if (requireComplete && path[path.length - 1] !== puzzle.endCell) errors.push('Path must finish at the final checkpoint.');
   if (!requireComplete && path.includes(puzzle.endCell) && path.length !== playableCells) errors.push('The final checkpoint can only be reached after every playable cell is filled.');
+  if (!requireComplete && path.includes(puzzle.endCell) && path[path.length - 1] !== puzzle.endCell) errors.push('The final checkpoint must be the last cell in the path.');
   const seen = new Set<number>();
   for (let index = 0; index < path.length; index += 1) {
     const cell = path[index]!;

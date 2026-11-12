@@ -65,6 +65,7 @@ function nextCheckpointIndex() {
   return challenge.checkpoints.findIndex((cell) => !visited.has(cell));
 }
 function renderBoard() {
+  const preserveFocus = board.contains(document.activeElement);
   board.replaceChildren();
   const visited = new Map(path.map((cell, index) => [cell, index]));
   for (let cell = 0; cell < challenge.size * challenge.size; cell += 1) {
@@ -84,20 +85,13 @@ function renderBoard() {
       button.disabled = true;
       button.classList.add('is-blocked');
     }
-    button.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      pointerDrawing = true;
-      addCell(cell);
-    });
-    button.addEventListener('pointerenter', () => {
-      if (pointerDrawing) addCell(cell);
-    });
     button.addEventListener('click', () => addCell(cell));
     board.appendChild(button);
   }
   progressEl.textContent = `${path.length} / ${challenge.size * challenge.size} CELLS`;
   undoButton.disabled = completed || path.length <= 1;
   resetButton.disabled = completed || path.length <= 1;
+  if (preserveFocus) (board.querySelector('[data-cell="' + path[path.length - 1] + '"]') as HTMLButtonElement | null)?.focus({ preventScroll: true });
 }
   board.addEventListener('keydown', (event) => {
     const keyToDelta: Record<string, number> = {
@@ -250,8 +244,25 @@ async function loadLeaderboard() {
   }
 }
 async function boot() {
-  document.addEventListener('pointerup', () => { pointerDrawing = false; });
-  document.addEventListener('pointercancel', () => { pointerDrawing = false; });
+  board.addEventListener('pointerdown', (event) => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-cell]');
+    if (!target) return;
+    event.preventDefault();
+    pointerDrawing = true;
+    board.setPointerCapture(event.pointerId);
+    addCell(Number(target.dataset.cell));
+  });
+  board.addEventListener('pointermove', (event) => {
+    if (!pointerDrawing) return;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-cell]');
+    if (target && board.contains(target)) addCell(Number(target.dataset.cell));
+  });
+  const stopDrawing = (event: PointerEvent) => {
+    pointerDrawing = false;
+    if (board.hasPointerCapture(event.pointerId)) board.releasePointerCapture(event.pointerId);
+  };
+  board.addEventListener('pointerup', stopDrawing);
+  board.addEventListener('pointercancel', stopDrawing);
   undoButton.addEventListener('click', () => {
     if (path.length > 1 && !completed) { path.pop(); saveProgress(); renderBoard(); setStatus('Last step undone.'); }
   });

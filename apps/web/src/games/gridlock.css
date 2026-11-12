@@ -6,7 +6,7 @@
 .gridlock-heading>p:last-child{color:#9aa7b0;font-size:13px;margin:10px 0 0}
 .gridlock-panel{padding:16px;border:1px solid #303b44;border-radius:18px;background:#151e26;box-shadow:0 18px 50px #0005}
 .gridlock-meta{display:flex;justify-content:space-between;gap:8px;color:#9aa7b0;font:700 10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:14px}
-.gridlock-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;touch-action:pan-y;user-select:none}
+.gridlock-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;touch-action:none;user-select:none}
 .gridlock-cell{position:relative;aspect-ratio:1;border:1px solid #3b4851;border-radius:10px;background:#202b34;color:#e7edf0;font:800 clamp(15px,4vw,22px) ui-monospace,monospace;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}
 .gridlock-cell:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .gridlock-cell.is-checkpoint{border-color:#b5d800;color:#c3f400;background:#2b351b}
