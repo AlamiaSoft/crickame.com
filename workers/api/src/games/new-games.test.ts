@@ -8,14 +8,14 @@ describe('Minefield',()=>{
   it('generates a deterministic daily board without exposing mines in public config',()=>{
     const a=createDailyMinefield('2026-11-12'),b=createDailyMinefield('2026-11-12');
     expect(a).toEqual(b); expect(minefieldLayout(a)).toHaveLength(a.mineCount); expect(minefieldLayout(a)).not.toContain(0);
-    expect(JSON.stringify(a)).not.toContain('mines');
+    expect(JSON.stringify(a)).not.toContain('mines'); expect(JSON.stringify(a)).not.toContain('seed');
   });
   it('rejects invalid cell coordinates and keeps inputs immutable',()=>{
     const config=createDailyMinefield('2026-11-12'),state=MinefieldAdapter.createInitialState(config,context);
     const result=MinefieldAdapter.applyCommand(state,{type:'reveal',cell:999},config,context);
     expect(result.accepted).toBe(false); expect(state.revealed).toEqual([0]);
   });
-  it('toggles flags and rejects revealing flagged cells',()=>{
+  it('validates a terminal mine hit as a loss',()=>{\n    const config=createDailyMinefield('2026-11-12'),state=MinefieldAdapter.createInitialState(config,context),mine=minefieldLayout(config)[0]!;\n    const lost=MinefieldAdapter.applyCommand(state,{type:'reveal',cell:mine},config,context);\n    expect(lost.complete).toBe(true); expect(MinefieldAdapter.validateCompletion(lost.state,config,context).valid).toBe(true);\n  });\n  it('toggles flags and rejects revealing flagged cells',()=>{
     const config=createDailyMinefield('2026-11-12'),state=MinefieldAdapter.createInitialState(config,context);
     const flagged=MinefieldAdapter.applyCommand(state,{type:'flag',cell:1},config,context);
     expect(flagged.accepted).toBe(true);
@@ -25,10 +25,10 @@ describe('Minefield',()=>{
 describe('CodeBreak',()=>{
   it('generates a deterministic code and scores duplicate symbols correctly',()=>{
     const a=createDailyCodeBreak('2026-11-12'),b=createDailyCodeBreak('2026-11-12');
-    expect(a.secret).toBe(b.secret);
+    expect(a.secret).toBe(b.secret); expect(JSON.stringify(a)).not.toContain(a.secret);
     expect(scoreCodeBreakGuess('AABC','ADAA')).toEqual({exact:1,misplaced:1});
   });
-  it('rejects malformed and repeated guesses',()=>{
+  it('validates a winning secret guess',()=>{\n    const config=createDailyCodeBreak('2026-11-12'),state=CodeBreakAdapter.createInitialState(config,context);\n    const won=CodeBreakAdapter.applyCommand(state,{type:'guess',value:config.secret},config,context);\n    expect(won.complete).toBe(true); expect(CodeBreakAdapter.validateCompletion(won.state,config,context).valid).toBe(true);\n  });\n  it('rejects malformed and repeated guesses',()=>{
     const config=createDailyCodeBreak('2026-11-12'),state=CodeBreakAdapter.createInitialState(config,context);
     expect(CodeBreakAdapter.applyCommand(state,{type:'guess',value:'XBCD'},config,context).accepted).toBe(false);
     const wrong=config.secret.split('').map(s=>config.symbols[(config.symbols.indexOf(s)+1)%config.symbols.length]).join('');
