@@ -1,7 +1,7 @@
-# Current Sprint State: Sprint 03 - Identity, Admin Operations, Polish & Owner Intelligence
+# Current Sprint State: Sprint 04 - Multi-Game Platform Expansion & Central Session Release
 
-**Current Phase:** `Phase 3.5 Complete / Owner Intelligence & SEO Live`  
-**Target Milestone:** Google Stitch Design Suite integration (Screens A–F), authentic brand & hero assets, Multilingual Normalization (EN, Urdu with RTL, Hindi, Arabic with RTL), Operations Console & Editorial Tooling (Epic ADM), Anonymous-First Identity & Google Sign-In Linking (Epic AUTH), Product-Wide UX Writing & Visual Design Anti-Slop (Epic POLISH), CrickIQ Analytics, SEO & Owner Intelligence (Epic ANALYTICS).  
+**Current Phase:** `Phase 4 Complete / Games Platform Live on Cloudflare`  
+**Target Milestone:** Minimal-API Consolidated Read Architecture (`GET /api/session`), Product-Wide Prototype Residue Purge, CrickIQ Games Platform Expansion (GridLock), Domain-Neutral Game Engine (`@crickiq/game-engine`), D1 Migration `0006_games_platform.sql`, Games Lobby (`/games.html`), GridLock Game Arena (`/gridlock.html`), and Admin Games Operations.  
 **Branch:** `main`  
 **Status:** Healthy / Production Live / All Epics Complete & Passing Quality Gates
 
@@ -60,10 +60,23 @@
 
 ---
 
-## 3. Invariants Check
+## 3. Phase 4 Work Package Status: Games Platform Expansion (Completed)
+- [x] **GAME-1 (P0)**: Domain-neutral Game Engine contracts (`GameAdapter`, `GameManifest`, `GameContext`), allow-listed `GameRegistry`, and `RuntimeSession` lifecycle management in `packages/game-engine`.
+- [x] **GAME-2 (P0)**: D1 Schema Migration `0006_games_platform.sql` (applied to local Miniflare and remote production Cloudflare D1 `crickiq-db`).
+- [x] **GAME-3 (P0)**: GridLock Daily Puzzle Adapter (`workers/api/src/games/gridlock.ts` with date-seeded Hamiltonian snake path across 8 board symmetries).
+- [x] **GAME-4 (P0)**: Games API Router (`workers/api/src/games.ts` with challenge generation, session lifecycle, optimistic revision locking `409 Conflict`, server-side path validation, and leaderboards).
+- [x] **GAME-5 (P1)**: Daily Games Lobby (`apps/web/games.html` and `lobby.ts`) integrated into drawer navigation.
+- [x] **GAME-6 (P1)**: GridLock Interactive Game Arena (`apps/web/gridlock.html` and `gridlock.ts` with pointer, keyboard arrow navigation, undo/reset, score card, and session resume).
+- [x] **GAME-7 (P0)**: Admin Operations Games Tab in `apps/admin/src/App.tsx` (catalogue management, active status toggle, and session duration analytics).
+- [x] **GAME-8 (P0)**: Automated Playwright Browser Verification Gate (11/11 assertions passing with screenshots captured in `docs/rnd/expansion/screenshots/`).
+- [x] **GAME-9 (P0)**: Controlled Integration & Cloudflare Production Release (merged to `main`, deployed to `crickiq-web`, `crickiq-api`, and `crickiq-admin`).
+
+---
+
+## 4. Invariants Check
 - **Zero Paid APIs**: Maintained (Deterministic generation, local cricketer catalog, Cloudflare free tier).
 - **Stitch Visual Authenticity**: Verified (Authentic `brand.png` and `hero-bg.jpg` assets, deep stadium night glows, Barlow Condensed & JetBrains Mono typography).
 - **Answer Secrecy**: Maintained (Normalized answer validation on edge Worker API without client exposure).
 - **Multilingual Support**: Verified (EN, UR with RTL, HI, AR with RTL).
 - **Zero-Token Waste / Multi-page Speed**: Verified (Instant static edge serving, <700ms build).
-- **Zero-Screenshot Verification**: Enforced programmatically across Playwright test gates.
+- **Zero-Screenshot Verification**: Enforced programmatically across Playwright test gates for regression checks.
