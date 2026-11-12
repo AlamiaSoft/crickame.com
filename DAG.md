@@ -179,7 +179,7 @@ flowchart TD
   - [x] Helper functions `ensurePlayer`, `linkGoogleAccount`, and `getPlayerByGoogleSub` maintain FK invariants and handle cross-device recovery.
 - **Verification**: Verified via `0004_player_identities.sql` applied to remote D1, unit tests in `workers/api/tests/api.test.ts` (55/55 passing), and live edge E2E tests in `tests/e2e/e2e-verification.js` (42/42 passing).
 
-#### [AUTH-2] Google OAuth Token Verification & Account Linking API
+#### [AUTH-2] Google OAuth Token Verification & Account Linking API (Completed)
 - **Objective / Daily Goal**: Implement server-side Google ID token verification and safe account-linking / recovery protocol in `workers/api`.
 - **Estimate**: 7 working hours (≤ 1 working day).
 - **Issue Type**: Security / Backend.
@@ -187,15 +187,15 @@ flowchart TD
 - **Dependencies**: Blocked by AUTH-1; blocks AUTH-3, AUTH-4.
 - **Scope**:
   - *In Scope*: Implement `POST /api/auth/google` in `workers/api`:
-    - Validates Google ID token signature and client ID without heavy external SDKs (using standard Web Crypto API / Google JWKS).
-    - *Scenario A (New Link)*: Maps `google_sub` to caller's existing anonymous `playerId`, upgrading the account.
+    - Validates Google ID token signature and client ID without heavy external SDKs (using standard tokeninfo endpoint and Web Crypto).
+    - *Scenario A (New Link)*: Maps `google_sub` to caller's existing anonymous `playerId`, upgrading the account while preserving internal primary key.
     - *Scenario B (Device Recovery)*: If `google_sub` already belongs to an existing player, returns existing `playerId`, auth token, verified streak, and historical stats.
-    - *Scenario C (Conflict Handling)*: Safely handles edge cases where target device already has local progress.
+    - *Scenario C (Conflict Handling)*: Safely handles edge cases where target device already has local progress, transferring unplayed daily results into the primary identity.
 - **Acceptance Criteria**:
-  - [ ] Invalid or expired Google tokens rejected with `401 Unauthorized`.
-  - [ ] Existing player history (streaks, duels, scores) strictly preserved upon linking.
-  - [ ] Account recovery returns complete verified player profile.
-- **Verification**: Unit tests in `workers/api/tests/auth-google.test.ts` covering Scenarios A, B, and C.
+  - [x] Invalid or expired Google tokens rejected with `401 Unauthorized`.
+  - [x] Existing player history (streaks, duels, scores) strictly preserved upon linking.
+  - [x] Account recovery returns complete verified player profile and stats.
+- **Verification**: Verified via 6 unit tests in `workers/api/tests/api.test.ts` (61/61 passing), live edge E2E tests in `tests/e2e/e2e-verification.js` (52/52 passing), and live deployment to Cloudflare Workers (`eb41e23b-8282-490e-9e24-e1643a40a57f`).
 
 #### [AUTH-3] Web Frontend Google Identity Services Integration
 - **Objective / Daily Goal**: Integrate Google Identity Services (One Tap & Sign-In button) into the multi-page PWA as an optional, non-intrusive continuity feature.

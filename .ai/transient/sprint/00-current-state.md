@@ -56,7 +56,7 @@
 
 ### Epic AUTH: Anonymous-First Identity & Google Sign-In Account Linking
 - [x] **AUTH-1 (P0)**: D1 Schema Migration `0004_player_identities.sql` (mapped to internal `player_id`, conditional unique index, `ensurePlayer` / `linkGoogleAccount` / `getPlayerByGoogleSub`).
-- [ ] **AUTH-2 (P0)**: Google OAuth Token Verification & Account Linking API (`POST /api/auth/google`).
+- [x] **AUTH-2 (P0)**: Google OAuth Token Verification & Account Linking API (`POST /api/auth/google`, Scenarios A/B/C, 61/61 unit tests, 52/52 live E2E assertions).
 - [ ] **AUTH-3 (P1)**: Web Frontend Google Identity Services Integration (Non-intrusive One Tap & Drawer).
 - [ ] **AUTH-4 (P0)**: Cross-Device Continuity & Streak Preservation E2E Verification Gate.
 

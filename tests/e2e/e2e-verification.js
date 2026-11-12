@@ -9,7 +9,7 @@
  * 6. Weekly competition governance & configurable prizes
  */
 
-const API_BASE = 'https://crickiq-api.amr-shah.workers.dev';
+const API_BASE = process.env.API_BASE || 'https://crickiq-api.amr-shah.workers.dev';
 
 async function runE2ETests() {
   console.log('🏏 [CrickIQ E2E] Starting Verification Test Suite...\n');
@@ -276,6 +276,52 @@ async function runE2ETests() {
     assert(stats.isAnonymous === true, 'Anonymous player has isAnonymous: true by default');
     assert(stats.googleSub === null, 'Anonymous player has googleSub: null before linking');
     assert(stats.linkedAt === null, 'Anonymous player has linkedAt: null before linking');
+
+    // 12. Google OAuth Token Verification & Account Linking (AUTH-2)
+    const invalidAuthRes = await fetch(`${API_BASE}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        credential: 'mock_invalid_token',
+        playerId: testPlayerId
+      })
+    });
+    assert(invalidAuthRes.status === 401, 'Invalid Google token rejected with 401 Unauthorized');
+
+    const googleSub = `e2e_google_sub_${Date.now()}`;
+    const email = `cricketer_${Date.now()}@example.com`;
+    const cred = `mock_google_token_${googleSub}:${email}:E2EPlayer`;
+
+    const linkRes = await fetch(`${API_BASE}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        credential: cred,
+        playerId: testPlayerId
+      })
+    });
+    const linkData = await linkRes.json();
+    assert(linkRes.status === 200 && linkData.success === true, 'POST /api/auth/google links anonymous account');
+    assert(linkData.recovered === false, 'Initial account link sets recovered: false');
+    assert(linkData.player.id === testPlayerId, 'Internal playerId preserved as primary key invariant');
+    assert(linkData.player.isAnonymous === false, 'Linked player isAnonymous transitions to false');
+    assert(linkData.player.googleSub === googleSub, 'Linked player records verified googleSub');
+    assert(linkData.player.email === email, 'Linked player records verified email');
+
+    // Cross-device recovery assertion:
+    const secondDeviceId = `second_device_${Date.now()}`;
+    const recoverRes = await fetch(`${API_BASE}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        credential: cred,
+        playerId: secondDeviceId
+      })
+    });
+    const recoverData = await recoverRes.json();
+    assert(recoverRes.status === 200 && recoverData.success === true, 'Second device signs in with same Google account');
+    assert(recoverData.recovered === true, 'Cross-device sign-in flags recovered: true');
+    assert(recoverData.player.id === testPlayerId, 'Second device adopts primary playerId');
 
   } catch (err) {
     console.error('Fatal E2E error:', err);

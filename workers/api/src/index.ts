@@ -23,8 +23,10 @@ import {
   getAdminPipelineLogs,
   updateAdminPuzzle,
   createAdminPuzzle,
-  rescheduleAdminPuzzle
+  rescheduleAdminPuzzle,
+  linkGoogleAccount
 } from './db';
+import { verifyGoogleToken } from './auth';
 import { searchCricketers } from '@crickiq/content';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -167,6 +169,61 @@ app.get('/api/players/:id/stats', async (c) => {
   const playerId = c.req.param('id');
   const stats = await getPlayerStats(playerId, c.env?.DB);
   return c.json(stats);
+});
+
+// POST /api/auth/google - Verify Google ID token and link or recover player account (AUTH-2)
+app.post('/api/auth/google', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const credential = (body.credential || '').trim();
+  const playerId = (body.playerId || c.req.header('X-Player-ID') || '').trim();
+
+  if (!credential) {
+    return c.json({ error: 'Google credential is required' }, 400);
+  }
+
+  if (!playerId) {
+    return c.json({ error: 'playerId is required' }, 400);
+  }
+
+  const tokenPayload = await verifyGoogleToken(credential, c.env);
+  if (!tokenPayload || !tokenPayload.sub) {
+    return c.json({ error: 'Invalid Google credential' }, 401);
+  }
+
+  try {
+    const player = await linkGoogleAccount(
+      playerId,
+      {
+        googleSub: tokenPayload.sub,
+        email: tokenPayload.email,
+        avatarUrl: tokenPayload.picture,
+        nickname: tokenPayload.name
+      },
+      c.env?.DB
+    );
+
+    const isRecovered = player.id !== playerId;
+    const stats = await getPlayerStats(player.id, c.env?.DB);
+
+    return c.json({
+      success: true,
+      recovered: isRecovered,
+      player: {
+        id: player.id,
+        nickname: player.nickname,
+        preferredLanguage: player.preferredLanguage,
+        eloRating: player.eloRating,
+        isAnonymous: false,
+        googleSub: player.googleSub,
+        email: player.email,
+        avatarUrl: player.avatarUrl,
+        linkedAt: player.linkedAt
+      },
+      stats
+    });
+  } catch (err: any) {
+    return c.json({ error: err.message || 'Failed to link Google account' }, 500);
+  }
 });
 
 // PATCH /api/players/:id - Update player profile (nickname, preferredLanguage)

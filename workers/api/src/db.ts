@@ -381,6 +381,47 @@ export async function linkGoogleAccount(
   // If another player already linked this Google identity on another device,
   // return that primary player so the client can switch identity for cross-device continuity.
   if (existingWithGoogle && existingWithGoogle.id !== playerId) {
+    // Scenario C: Conflict Handling & Cross-Device Continuity
+    // If the anonymous player on this device solved a puzzle today that the primary account hasn't,
+    // preserve that solve for the primary account.
+    const anonDailyResult = memoryStore.dailyResults.get(playerId);
+    if (anonDailyResult && !memoryStore.dailyResults.has(existingWithGoogle.id)) {
+      memoryStore.dailyResults.set(existingWithGoogle.id, anonDailyResult);
+      const anonStreak = memoryStore.streaks.get(playerId);
+      const primaryStreak = memoryStore.streaks.get(existingWithGoogle.id);
+      if (anonStreak && primaryStreak && anonStreak.lastDate && anonStreak.lastDate !== primaryStreak.lastDate) {
+        primaryStreak.current += 1;
+        primaryStreak.max = Math.max(primaryStreak.max, primaryStreak.current);
+        primaryStreak.played += 1;
+        primaryStreak.wins += anonDailyResult.status === 'WON' ? 1 : 0;
+        primaryStreak.lastDate = anonStreak.lastDate;
+        memoryStore.streaks.set(existingWithGoogle.id, primaryStreak);
+      }
+    }
+
+    if (db) {
+      try {
+        const anonRow = await db
+          .prepare('SELECT * FROM daily_results WHERE player_id = ? ORDER BY created_at DESC LIMIT 1')
+          .bind(playerId)
+          .first<any>();
+        if (anonRow) {
+          const primaryExists = await db
+            .prepare('SELECT id FROM daily_results WHERE player_id = ? AND puzzle_id = ? LIMIT 1')
+            .bind(existingWithGoogle.id, anonRow.puzzle_id)
+            .first<any>();
+          if (!primaryExists) {
+            await db
+              .prepare('UPDATE daily_results SET player_id = ? WHERE id = ?')
+              .bind(existingWithGoogle.id, anonRow.id)
+              .run();
+          }
+        }
+      } catch {
+        // Non-blocking fallback
+      }
+    }
+
     return existingWithGoogle;
   }
 

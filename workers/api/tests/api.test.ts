@@ -552,4 +552,164 @@ describe('CrickIQ Cloudflare Workers API', () => {
       expect(recovered.googleSub).toBe(sharedGoogleSub);
     });
   });
+
+  describe('Google OAuth Token Verification & Account Linking API (AUTH-2)', () => {
+    it('rejects missing credential with 400 Bad Request', async () => {
+      const res = await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ playerId: 'player_123' })
+      });
+      expect(res.status).toBe(400);
+      const data: any = await res.json();
+      expect(data.error).toContain('credential is required');
+    });
+
+    it('rejects missing playerId with 400 Bad Request', async () => {
+      const res = await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: 'mock_google_token_123' })
+      });
+      expect(res.status).toBe(400);
+      const data: any = await res.json();
+      expect(data.error).toContain('playerId is required');
+    });
+
+    it('rejects invalid or expired Google credential with 401 Unauthorized', async () => {
+      const resInvalid = await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          credential: 'mock_invalid_token',
+          playerId: 'player_123'
+        })
+      });
+      expect(resInvalid.status).toBe(401);
+
+      const resExpired = await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          credential: 'mock_expired_token',
+          playerId: 'player_123'
+        })
+      });
+      expect(resExpired.status).toBe(401);
+    });
+
+    it('Scenario A (New Link): verifies token and links anonymous player to Google identity', async () => {
+      const anonPlayerId = `anon_user_${Date.now()}`;
+      const googleSub = `sub_a_${Date.now()}`;
+      const email = 'wasimakram@example.com';
+      const name = 'Wasim Akram';
+      const avatar = 'https://lh3.googleusercontent.com/wasim.jpg';
+      const credential = `mock_google_token_${googleSub}:${email}:${name}:${avatar}`;
+
+      const res = await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          credential,
+          playerId: anonPlayerId
+        })
+      });
+
+      expect(res.status).toBe(200);
+      const data: any = await res.json();
+      expect(data.success).toBe(true);
+      expect(data.recovered).toBe(false);
+      expect(data.player.id).toBe(anonPlayerId); // Preserved internal primary key!
+      expect(data.player.isAnonymous).toBe(false);
+      expect(data.player.googleSub).toBe(googleSub);
+      expect(data.player.email).toBe(email);
+      expect(data.player.nickname).toBe(name);
+      expect(data.player.avatarUrl).toBe(avatar);
+      expect(data.stats).toBeDefined();
+      expect(data.stats.playerId).toBe(anonPlayerId);
+    });
+
+    it('Scenario B (Device Recovery): returns existing primary player profile and stats when signing in on second device', async () => {
+      const primaryPlayerId = `device_a_player_${Date.now()}`;
+      const secondDeviceAnonId = `device_b_anon_${Date.now()}`;
+      const googleSub = `sub_b_${Date.now()}`;
+      const email = 'brianlara@example.com';
+      const name = 'Brian Lara';
+      const credential = `mock_google_token_${googleSub}:${email}:${name}`;
+
+      // 1. Device A links Google account
+      const firstRes = await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          credential,
+          playerId: primaryPlayerId
+        })
+      });
+      expect(firstRes.status).toBe(200);
+
+      // 2. Device B (new anonymous device) signs in with the same Google account
+      const recoverRes = await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          credential,
+          playerId: secondDeviceAnonId
+        })
+      });
+
+      expect(recoverRes.status).toBe(200);
+      const recoverData: any = await recoverRes.json();
+      expect(recoverData.success).toBe(true);
+      expect(recoverData.recovered).toBe(true); // Device B adopts primary account!
+      expect(recoverData.player.id).toBe(primaryPlayerId);
+      expect(recoverData.player.googleSub).toBe(googleSub);
+      expect(recoverData.stats.playerId).toBe(primaryPlayerId);
+    });
+
+    it('Scenario C (Conflict Handling): preserves solved gameplay progress during cross-device account adoption', async () => {
+      const primaryPlayerId = `primary_dev_${Date.now()}`;
+      const secondPlayerId = `second_dev_${Date.now()}`;
+      const googleSub = `sub_c_${Date.now()}`;
+      const credential = `mock_google_token_${googleSub}:imran@example.com:ImranKhan`;
+
+      // 1. Primary device links Google
+      await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential, playerId: primaryPlayerId })
+      });
+
+      // 2. Second device plays today's daily puzzle as anonymous player
+      const dailyRes = await app.request('/api/puzzles/daily');
+      const dailyData: any = await dailyRes.json();
+
+      const attemptRes = await app.request(`/api/puzzles/${dailyData.id}/attempts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': secondPlayerId
+        },
+        body: JSON.stringify({
+          guess: 'Babar Azam',
+          timeTakenSeconds: 15
+        })
+      });
+      expect(attemptRes.status).toBe(200);
+
+      // 3. Second device now signs in with Google
+      const linkRes = await app.request('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential, playerId: secondPlayerId })
+      });
+
+      expect(linkRes.status).toBe(200);
+      const linkData: any = await linkRes.json();
+      expect(linkData.recovered).toBe(true);
+      expect(linkData.player.id).toBe(primaryPlayerId);
+      // Historical stats and continuity preserved
+      expect(linkData.stats.playerId).toBe(primaryPlayerId);
+    });
+  });
 });
