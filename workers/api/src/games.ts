@@ -196,6 +196,8 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const submittedState = body.state && typeof body.state === 'object' ? body.state : (Array.isArray(body.path) ? { path: body.path } : null);
   if (!submittedState || JSON.stringify(submittedState).length > 4096) return c.json({ error: 'Completion state is invalid or too large.' }, 400);
+  const persistedState = JSON.parse(session.state_json || '{}');
+  if (JSON.stringify(submittedState) !== JSON.stringify(persistedState)) return c.json({ error: 'Submitted state does not match the latest server-validated session state.' }, 409);
   const challenge = createDailyChallenge(session.game_id, session.challenge_date);
   const startedAt = Date.parse(session.started_at);
   if (!Number.isFinite(startedAt)) return c.json({ error: 'Session timestamp is invalid.' }, 500);
@@ -206,7 +208,7 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
     id: session.id, gameId: session.game_id, gameVersion: session.game_version,
     playerId, challengeDate: session.challenge_date, status: 'active',
     revision: Number(session.revision || 0), completionReady: true,
-    state: submittedState, startedAt: session.started_at, completedAt: null
+    state: persistedState, startedAt: session.started_at, completedAt: null
   };
   const evaluation = evaluateRuntimeCompletion(adapter, runtimeSession, challenge, context);
   if (!evaluation.valid) return c.json({ error: 'Path does not satisfy game rules.', details: evaluation.errors }, 422);
