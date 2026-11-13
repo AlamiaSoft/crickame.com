@@ -19,15 +19,15 @@ The product's current focus remains daily games, quick-play challenges, streaks,
 
 The owner has selected **Logo Option 2** (the clean controller mark with the GAMEPAD.win wordmark and the "Daily Games & Quick-Play Challenges" positioning) as the approved direction.
 
-The owner is placing the selected logo and related brand materials in **`docs/brand/`**. Treat that folder as the authoritative source for the selected logo, variants, color definitions, typography, visual rules, and brand guidance.
+The owner has specified **`docs/brand/gamepad-logo_resized.webp`** as the production logo asset to use. This exact file is the selected, optimized WebP logo. Treat it as the authoritative logo artwork. Use the rest of `docs/brand/` as the source for any accompanying color definitions, typography, visual rules, and brand guidance.
 
 Before implementation:
 
 1. Inspect every relevant file in `docs/brand/` and read its README/guidelines if present.
-2. Identify the approved Option 2 master logo and its available variants.
-3. Use the actual documented colors, typography, spacing, and asset variants from those files. Do not guess or substitute colors based on the generated preview.
-4. If an expected asset or specification is missing, document the gap and use a conservative fallback consistent with the approved artwork; do not invent a conflicting identity.
-5. Do not modify, overwrite, regenerate, or replace owner-supplied brand assets. If technical exports are needed, create derived copies in the app's asset directory and preserve the originals.
+2. Use `docs/brand/gamepad-logo_resized.webp` as the selected Option 2 logo. Do not substitute another generated concept or an older CrickIQ logo.
+3. Inspect the actual WebP dimensions, aspect ratio, transparency/background, and visual quality before integrating it. Preserve its aspect ratio; do not stretch, crop, recolor, or alter the master.
+4. Use the actual documented colors, typography, spacing, and visual guidance from `docs/brand/`. Do not guess or substitute colors based only on the generated preview.
+5. If an expected specification or size-specific asset is missing, document the gap and create only necessary derived assets in the app's asset directory. Keep the supplied WebP unchanged as the master. Do not assume the WebP is suitable for every favicon, maskable-icon, or social-card use without checking its dimensions and background.
 
 If files in `docs/brand/` appear inconsistent with this instruction, the most recently owner-committed brand guide/assets in `docs/brand/` take precedence. Report any genuine ambiguity rather than silently choosing.
 
@@ -93,11 +93,11 @@ Perform a complete public-facing platform rename across the repository.
 
 5. **Assets**
    - Inventory existing logos, favicons, icons, social cards, screenshots, and other brand assets.
-   - Use the owner-selected Option 2 assets in `docs/brand/` as the master source.
-   - Produce only the application-specific exports actually needed (e.g. SVG/PNG favicon, app icons, social preview, light/dark logo variants). Prefer vector source and preserve the aspect ratio and clear-space rules.
-   - Do not use a screenshot or raster preview as the production logo if a clean vector master is available.
-   - Do not create a new logo direction or replace the selected Option 2 concept.
-   - If the brand folder lacks a required export, create a derived export from the approved master where practical and document its source and dimensions. Never overwrite the master asset.
+   - Use `docs/brand/gamepad-logo_resized.webp` as the production logo master supplied by the owner.
+   - Use this exact WebP in the application wherever its dimensions and background are appropriate (e.g. primary header/brand display).
+   - Produce only additional application-specific exports that are genuinely required (e.g. favicon, PWA icons, social preview). Derive them from the supplied master where technically appropriate; document source, dimensions, and any limitations.
+   - Do not replace the supplied WebP with a newly generated logo, another concept, or an unrelated stock/vector symbol. Do not modify or overwrite the master file.
+   - If a small-size icon requires a simplified mark that cannot be reliably derived from this WebP, report the limitation and propose the smallest necessary supplemental asset rather than inventing a replacement.
 
 6. **Domain and deployment**
    - Treat `gamepad.win` as the intended canonical domain, not as a verified active domain.
@@ -147,7 +147,8 @@ The work is not complete until all of the following are satisfied:
 - Application theme tokens match the approved brand specifications in `docs/brand/`.
 - Light and dark modes are coherent, readable, and accessible; contrast checks are performed for key text and controls.
 - Shared components use centralized tokens rather than scattered hard-coded brand colors.
-- Logo assets are derived from the approved Option 2 master and rendered correctly at header, favicon, PWA icon, and social-preview sizes where applicable.
+- `docs/brand/gamepad-logo_resized.webp` is used as the approved primary logo without distortion or modification.
+- Any derived favicon, PWA, or social assets are suitable for their intended contexts, with source and dimensions documented; unsuitable sizes/backgrounds are called out rather than silently misused.
 - Existing game IDs, APIs, database schema, player records, scoring, and challenge cadence are unchanged.
 - Unit tests pass.
 - TypeScript checks and production builds pass.
@@ -191,11 +192,11 @@ At completion, report:
 
 - PR URL and branch.
 - Branding audit summary (including retained CrickIQ game references).
-- Exact files in `docs/brand/` used as authoritative inputs.
+- Confirmation that `docs/brand/gamepad-logo_resized.webp` was used, including its inspected dimensions/aspect ratio and any derived exports; list other `docs/brand/` inputs consumed.
 - Brand tokens and light/dark theme changes made.
 - Files and major UI/documentation surfaces updated.
 - Build/test/CI and accessibility/visual validation results.
 - Any remaining old-name references and why they were retained.
 - Any manual steps required for domain activation, DNS, OAuth, redirects, and production rollout.
 
-**Guiding principle:** GAMEPAD.win is the platform; CrickIQ is one of its games. Option 2 is the selected logo direction. Build the application theme around the actual owner-approved brand materials in `docs/brand/`, without destabilizing the product or its data.
+**Guiding principle:** GAMEPAD.win is the platform; CrickIQ is one of its games. Option 2 is the selected logo direction, with `docs/brand/gamepad-logo_resized.webp` as the specified production logo asset. Build the application theme around the actual owner-approved brand materials in `docs/brand/`, without destabilizing the product or its data.
