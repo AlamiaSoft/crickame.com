@@ -308,7 +308,7 @@
       const match = item.getAttribute('data-match');
       const isActive =
         (path === '/' && match === '/') ||
-        (path !== '/' && match !== '/' && (path.endsWith(match) || path === match.replace(/\.html$/, '')));
+        (path !== '/' && match !== '/' && (path.endsWith(match) || path === match.replace(/\.html$/, ''))) || (match === '/games.html' && (path.includes('gridlock') || path.includes('minefield') || path.includes('codebreak') || path.includes('games')));
 
       if (isActive) {
         item.classList.add('bg-[#161c23]', 'border-l-2', 'border-[#c3f400]', 'text-white');
