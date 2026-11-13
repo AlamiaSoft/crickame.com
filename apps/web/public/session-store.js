@@ -316,7 +316,7 @@
           const pct = maxVal > 0 ? Math.max(8, Math.round((count / maxVal) * 100)) : 0;
           barEl.style.width = `${pct}%`;
           if (count === maxVal && maxVal > 0) {
-            barEl.className = 'bg-primary-container text-on-primary-container h-full rounded px-2 flex items-center justify-between font-extrabold text-[12px] shadow-[0_0_12px_rgba(195,244,0,0.3)]';
+            barEl.className = 'bg-primary-container text-on-primary-container h-full rounded px-2 flex items-center justify-between font-extrabold text-[12px] shadow-[0_0_12px_rgba(255, 194, 28,0.3)]';
           } else {
             barEl.className = 'bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]';
           }
@@ -577,7 +577,7 @@
           const isUser = player && entry.nickname === player.nickname;
           const row = document.createElement('div');
           row.className = isUser
-            ? 'flex items-center justify-between p-2.5 rounded-lg bg-secondary-container/50 shadow-[0_0_12px_rgba(195,244,0,0.1)]'
+            ? 'flex items-center justify-between p-2.5 rounded-lg bg-secondary-container/50 shadow-[0_0_12px_rgba(255, 194, 28,0.1)]'
             : 'flex items-center justify-between p-2.5 rounded-lg bg-surface-container';
           row.innerHTML = `
             <div class="flex items-center gap-space-sm min-w-0">

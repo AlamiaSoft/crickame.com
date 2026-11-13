@@ -191,7 +191,7 @@ export const ScreenCResults: React.FC<ScreenCResultsProps> = ({
         <button
           onClick={handleCreateWhatsAppDuel}
           disabled={isCreatingChallenge}
-          className="w-full py-3.5 px-space-md rounded-xl bg-gradient-to-r from-primary-container to-secondary hover:opacity-95 text-surface-container-lowest font-headline-md tracking-wider uppercase font-bold shadow-[0_0_16px_rgba(195,244,0,0.25)] flex items-center justify-center gap-2 transition-opacity"
+          className="w-full py-3.5 px-space-md rounded-xl bg-gradient-to-r from-primary-container to-secondary hover:opacity-95 text-surface-container-lowest font-headline-md tracking-wider uppercase font-bold shadow-[0_0_16px_rgba(255, 194, 28,0.25)] flex items-center justify-center gap-2 transition-opacity"
         >
           <span className="material-symbols-outlined text-[20px]">swords</span>
           <span>{isCreatingChallenge ? 'Creating Duel...' : 'CHALLENGE FRIEND ON WHATSAPP'}</span>

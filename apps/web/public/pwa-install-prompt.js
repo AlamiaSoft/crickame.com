@@ -111,14 +111,14 @@
     const showIOSGuide = forceIOS || (isIOS && !deferredPrompt);
 
     promptContainer.innerHTML = `
-      <div class="relative overflow-hidden rounded-2xl bg-[#090f15]/95 backdrop-blur-2xl border border-[#c3f400]/40 p-4 shadow-[0_16px_50px_rgba(0,0,0,0.92)] text-left">
+      <div class="relative overflow-hidden rounded-2xl bg-[#090f15]/95 backdrop-blur-2xl border border-[#FFC21C]/40 p-4 shadow-[0_16px_50px_rgba(0,0,0,0.92)] text-left">
         <!-- Stadium Floodlight Ambient Glow -->
-        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#c3f400]/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#FFC21C]/15 blur-2xl pointer-events-none"></div>
         <div class="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-[#195339]/40 blur-xl pointer-events-none"></div>
 
         <!-- Top Micro Tag & Close Button -->
         <div class="relative z-10 flex items-center justify-between pb-2 mb-2 border-b border-[#444933]/40">
-          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#161c23] border border-[#c3f400]/30 text-[#c3f400]">
+          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#161c23] border border-[#FFC21C]/30 text-[#FFC21C]">
             <span class="material-symbols-outlined text-[13px] leading-none" style="font-variation-settings: 'FILL' 1;">bolt</span>
             <span class="font-['JetBrains_Mono'] text-[10px] font-bold tracking-widest uppercase">FAST PWA APP • ZERO LAG</span>
           </div>
@@ -129,7 +129,7 @@
 
         <!-- Main Card Content -->
         <div class="relative z-10 flex items-start gap-3">
-          <div class="w-12 h-12 rounded-xl bg-[#161c23] border border-[#c3f400]/40 p-1 flex-shrink-0 flex items-center justify-center shadow-[0_0_14px_rgba(195,244,0,0.25)]">
+          <div class="w-12 h-12 rounded-xl bg-[#161c23] border border-[#FFC21C]/40 p-1 flex-shrink-0 flex items-center justify-center shadow-[0_0_14px_rgba(255, 194, 28,0.25)]">
             <img src="/assets/gamepad-icon-192.png" alt="GAMEPAD.win" class="w-10 h-10 object-contain rounded-lg">
           </div>
           <div class="flex flex-col flex-1 min-w-0">
@@ -145,7 +145,7 @@
         <!-- Feature Chips Pill Row -->
         <div class="relative z-10 grid grid-cols-3 gap-1.5 my-3 pt-1">
           <div class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-[#161c23] border border-[#444933]/30 text-center">
-            <span class="material-symbols-outlined text-[13px] text-[#c3f400] leading-none">offline_bolt</span>
+            <span class="material-symbols-outlined text-[13px] text-[#FFC21C] leading-none">offline_bolt</span>
             <span class="font-['JetBrains_Mono'] text-[9px] font-bold text-white uppercase tracking-tight">Offline Mode</span>
           </div>
           <div class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-[#161c23] border border-[#444933]/30 text-center">
@@ -153,7 +153,7 @@
             <span class="font-['JetBrains_Mono'] text-[9px] font-bold text-white uppercase tracking-tight">Full Screen</span>
           </div>
           <div class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-[#161c23] border border-[#444933]/30 text-center">
-            <span class="material-symbols-outlined text-[13px] text-[#c3f400] leading-none">notification_important</span>
+            <span class="material-symbols-outlined text-[13px] text-[#FFC21C] leading-none">notification_important</span>
             <span class="font-['JetBrains_Mono'] text-[9px] font-bold text-white uppercase tracking-tight">Daily #Wicket</span>
           </div>
         </div>
@@ -164,20 +164,20 @@
             showIOSGuide
               ? `
             <!-- iOS Safari Specific Instructions -->
-            <div class="rounded-xl bg-[#161c23] border border-[#c3f400]/30 p-2.5 flex flex-col gap-1.5">
+            <div class="rounded-xl bg-[#161c23] border border-[#FFC21C]/30 p-2.5 flex flex-col gap-1.5">
               <div class="flex items-center gap-2 text-[12px] text-[#dde3ed] font-['Outfit']">
-                <span class="w-5 h-5 rounded-full bg-[#1a2027] border border-[#444933] flex items-center justify-center font-['JetBrains_Mono'] text-[10px] text-[#c3f400] font-bold">1</span>
-                <span>Tap the <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#242a32] text-[#c3f400] font-semibold"><span class="material-symbols-outlined text-[13px]">ios_share</span> Share</span> button at the bottom of Safari</span>
+                <span class="w-5 h-5 rounded-full bg-[#1a2027] border border-[#444933] flex items-center justify-center font-['JetBrains_Mono'] text-[10px] text-[#FFC21C] font-bold">1</span>
+                <span>Tap the <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#242a32] text-[#FFC21C] font-semibold"><span class="material-symbols-outlined text-[13px]">ios_share</span> Share</span> button at the bottom of Safari</span>
               </div>
               <div class="flex items-center gap-2 text-[12px] text-[#dde3ed] font-['Outfit']">
-                <span class="w-5 h-5 rounded-full bg-[#1a2027] border border-[#444933] flex items-center justify-center font-['JetBrains_Mono'] text-[10px] text-[#c3f400] font-bold">2</span>
-                <span>Scroll down and tap <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#242a32] text-white font-bold"><span class="material-symbols-outlined text-[13px] text-[#c3f400]">add_box</span> Add to Home Screen</span></span>
+                <span class="w-5 h-5 rounded-full bg-[#1a2027] border border-[#444933] flex items-center justify-center font-['JetBrains_Mono'] text-[10px] text-[#FFC21C] font-bold">2</span>
+                <span>Scroll down and tap <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#242a32] text-white font-bold"><span class="material-symbols-outlined text-[13px] text-[#FFC21C]">add_box</span> Add to Home Screen</span></span>
               </div>
             </div>
           `
               : `
             <!-- Android / Desktop Native Trigger -->
-            <button id="pwa-install-action-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#c3f400] text-[#161e00] hover:bg-[#abd600] font-['Barlow_Condensed'] text-[18px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(195,244,0,0.4)] active:scale-[0.98] transition-all select-none">
+            <button id="pwa-install-action-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#FFC21C] text-[#050B2B] hover:bg-[#E5A600] font-['Barlow_Condensed'] text-[18px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(255, 194, 28,0.4)] active:scale-[0.98] transition-all select-none">
               <span class="material-symbols-outlined text-[20px] leading-none" style="font-variation-settings: 'FILL' 1;">download</span>
               <span>ADD TO HOME SCREEN</span>
             </button>
@@ -266,9 +266,9 @@
   function showInstalledToast() {
     const toast = document.createElement('div');
     toast.className =
-      'fixed top-6 inset-x-4 z-50 max-w-sm mx-auto bg-[#195339] border border-[#c3f400] text-white p-3 rounded-xl shadow-2xl flex items-center gap-2.5 transition-all transform duration-300';
+      'fixed top-6 inset-x-4 z-50 max-w-sm mx-auto bg-[#195339] border border-[#FFC21C] text-white p-3 rounded-xl shadow-2xl flex items-center gap-2.5 transition-all transform duration-300';
     toast.innerHTML = `
-      <span class="material-symbols-outlined text-[#c3f400] text-[22px]">check_circle</span>
+      <span class="material-symbols-outlined text-[#FFC21C] text-[22px]">check_circle</span>
       <div class="flex flex-col">
         <span class="font-['Barlow_Condensed'] font-bold uppercase tracking-wider text-[16px] text-white">GAMEPAD.win INSTALLED!</span>
         <span class="font-['Outfit'] text-[11px] text-[#99d3b2]">Launch anytime from your phone's home screen.</span>

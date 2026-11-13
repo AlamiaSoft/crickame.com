@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>How to Play — GAMEPAD.win Daily Games</title>
+  <meta name="description" content="Rules, scoring systems, and gameplay guides for all GAMEPAD.win daily logic puzzles: CrickIQ, GridLock, Minefield, and CodeBreak.">
+  <link rel="canonical" href="https://gamepad.win/how-to-play.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GAMEPAD.win">
+  <meta property="og:title" content="How to Play — GAMEPAD.win Daily Games">
+  <meta property="og:description" content="Rules, scoring systems, and gameplay guides for all GAMEPAD.win daily logic puzzles: CrickIQ, GridLock, Minefield, and CodeBreak.">
+  <meta property="og:url" content="https://gamepad.win/how-to-play.html">
+  <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Play — GAMEPAD.win Daily Games">
+  <meta name="twitter:description" content="Rules, scoring systems, and gameplay guides for all GAMEPAD.win daily logic puzzles: CrickIQ, GridLock, Minefield, and CodeBreak.">
+  <meta name="twitter:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="/src/index.css">
+
+  <style>
+    html, body { width: 100%; margin: 0; padding: 0; background-color: #050B2B; color: #F8FAFF; }
+    body { overscroll-behavior-y: none; }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    main > :first-child { margin-top: 0 !important; }
+    main > :last-child { margin-bottom: 0 !important; }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-[#050B2B] text-[#dde3ed] font-sans flex flex-col min-h-screen selection:bg-[#FFC21C] selection:text-[#050B2B]">
+
+  <!-- Universal Top Navigation Bar -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
+    <div class="max-w-md mx-auto h-16 px-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button aria-label="Open Menu Drawer" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] hover:bg-[#12224F] text-[#AAB7D4] hover:text-[#08BCEB] transition-colors cursor-pointer" id="menu-drawer-btn">
+          <span class="material-symbols-outlined text-[20px]">menu</span>
+        </button>
+        <a href="/" class="flex items-center cursor-pointer" aria-label="GAMEPAD.win Home">
+          <img alt="GAMEPAD.win Logo" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow" src="/assets/gamepad-logo.webp">
+        </a>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/games.html" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#12224F] hover:bg-[#182C66] text-[#08BCEB] font-mono text-xs font-bold transition-all border border-[#26365F]">
+          <span class="material-symbols-outlined text-[16px]">sports_esports</span>
+          <span>Play Games</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main How to Play Content -->
+  <main class="flex flex-col relative w-full max-w-md mx-auto px-4 pt-20 pb-28 min-h-screen">
+    <div class="flex flex-col w-full gap-5">
+
+      <!-- Breadcrumb & Hero -->
+      <section class="flex flex-col gap-1.5 pt-2">
+        <a href="/games.html" class="text-xs font-mono text-[#08BCEB] hover:underline flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+          Back to Daily Games
+        </a>
+        <h1 class="text-2xl font-black uppercase tracking-wide text-white font-headline-md flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#FFC21C] text-2xl">menu_book</span>
+          How to Play
+        </h1>
+        <p class="text-xs text-[#AAB7D4] leading-relaxed">
+          Master the rules, progressive clues, and scoring mechanics across all daily logic games on GAMEPAD.win.
+        </p>
+      </section>
+
+      <!-- Universal Daily Reset Card -->
+      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#12224F] border border-[#26365F] flex items-center justify-center text-[#FFC21C] shrink-0">
+          <span class="material-symbols-outlined text-xl">schedule</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase text-white font-headline-md">Daily Reset at 00:00 UTC</span>
+            <span class="px-1.5 py-0.2 rounded bg-[#FFC21C]/15 border border-[#FFC21C]/30 text-[#FFC21C] font-mono text-[9px] font-bold">UNIVERSAL</span>
+          </div>
+          <p class="text-[11px] text-[#AAB7D4] mt-0.5 leading-snug">
+            All 4 daily challenges refresh simultaneously at midnight UTC. Complete every game each day to build your streak.
+          </p>
+        </div>
+      </section>
+
+      <!-- Game 1: CrickIQ -->
+      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">🏏</div>
+            <div>
+              <span class="text-[10px] font-mono font-bold text-[#FFC21C] uppercase tracking-wider">FLAGSHIP DAILY</span>
+              <h2 class="text-base font-bold text-white leading-tight">CrickIQ: The Daily Wicket</h2>
+            </div>
+          </div>
+          <a href="/play.html" class="px-3 py-1 rounded-lg bg-[#FFC21C] text-[#050B2B] font-bold text-[11px] uppercase tracking-wider font-mono">
+            Play →
+          </a>
+        </div>
+        <p class="text-xs text-[#AAB7D4] leading-relaxed">
+          You have <strong class="text-white">6 deliveries</strong> to deduce today's mystery cricketer. Each incorrect guess unlocks an essential progressive clue:
+        </p>
+        <div class="space-y-1.5 text-xs text-[#dde3ed]">
+          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
+            <span class="font-mono text-[#FFC21C] font-bold text-[11px] w-12 shrink-0">Ball 1</span>
+            <span>Debut era, playing role, and primary country</span>
+          </div>
+          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
+            <span class="font-mono text-[#FFC21C] font-bold text-[11px] w-12 shrink-0">Ball 2</span>
+            <span>Major career batting &amp; bowling statistics</span>
+          </div>
+          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
+            <span class="font-mono text-[#FFC21C] font-bold text-[11px] w-12 shrink-0">Ball 3</span>
+            <span>Domestic &amp; franchise tournament teams</span>
+          </div>
+          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
+            <span class="font-mono text-[#08BCEB] font-bold text-[11px] w-12 shrink-0">Ball 4</span>
+            <span>Historic signature matches &amp; tournament triumphs</span>
+          </div>
+          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
+            <span class="font-mono text-[#08BCEB] font-bold text-[11px] w-12 shrink-0">Ball 5</span>
+            <span>Famous nicknames, jersey number &amp; accolades</span>
+          </div>
+          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
+            <span class="font-mono text-[#08BCEB] font-bold text-[11px] w-12 shrink-0">Ball 6</span>
+            <span>Final decisive career clue</span>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F] text-[11px] text-[#AAB7D4] flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#FFC21C] text-base shrink-0">bolt</span>
+          <span><strong>Speed Bonus:</strong> Up to +50 bonus points for solves within 60 seconds (breaks 1v1 Friend Duel ties).</span>
+        </div>
+      </section>
+
+      <!-- Game 2: GridLock -->
+      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">⚡</div>
+            <div>
+              <span class="text-[10px] font-mono font-bold text-[#08BCEB] uppercase tracking-wider">LOGIC PUZZLE</span>
+              <h2 class="text-base font-bold text-white leading-tight">GridLock: Path Finder</h2>
+            </div>
+          </div>
+          <a href="/gridlock.html" class="px-3 py-1 rounded-lg bg-[#08BCEB] text-[#050B2B] font-bold text-[11px] uppercase tracking-wider font-mono">
+            Play →
+          </a>
+        </div>
+        <p class="text-xs text-[#AAB7D4] leading-relaxed">
+          Connect all checkpoints on a 5×5 grid in strict sequential order (1 ➔ 2 ➔ 3...).
+        </p>
+        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
+          <li>Move only orthogonally (up, down, left, right). No diagonal jumps.</li>
+          <li>Every cell on the board must be visited exactly once.</li>
+          <li>Your path cannot cross or overlap itself.</li>
+        </ul>
+      </section>
+
+      <!-- Game 3: Minefield -->
+      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">💥</div>
+            <div>
+              <span class="text-[10px] font-mono font-bold text-[#7928E8] uppercase tracking-wider">DEDUCTION</span>
+              <h2 class="text-base font-bold text-white leading-tight">Minefield: Safe Sweep</h2>
+            </div>
+          </div>
+          <a href="/minefield.html" class="px-3 py-1 rounded-lg bg-[#7928E8] text-white font-bold text-[11px] uppercase tracking-wider font-mono">
+            Play →
+          </a>
+        </div>
+        <p class="text-xs text-[#AAB7D4] leading-relaxed">
+          Clear the 6×6 field by determining which squares hold dangerous hidden mines.
+        </p>
+        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
+          <li>Tap to reveal a square. Numbers indicate how many adjacent cells contain a mine.</li>
+          <li>Toggle Flag Mode to mark confirmed mine locations.</li>
+          <li>Clear all non-mine cells to complete today's board.</li>
+        </ul>
+      </section>
+
+      <!-- Game 4: CodeBreak -->
+      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">🔐</div>
+            <div>
+              <span class="text-[10px] font-mono font-bold text-[#FF9417] uppercase tracking-wider">CRYPTIC CODE</span>
+              <h2 class="text-base font-bold text-white leading-tight">CodeBreak: Secret Key</h2>
+            </div>
+          </div>
+          <a href="/codebreak.html" class="px-3 py-1 rounded-lg bg-[#FF9417] text-[#050B2B] font-bold text-[11px] uppercase tracking-wider font-mono">
+            Play →
+          </a>
+        </div>
+        <p class="text-xs text-[#AAB7D4] leading-relaxed">
+          Crack the secret 4-symbol combination in 6 attempts using Bulls &amp; Cows clues.
+        </p>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2 rounded-lg bg-[#12224F] border border-[#26365F]">
+            <span class="text-[#18B957] font-bold block mb-0.5">🟢 Bull</span>
+            <span class="text-[#AAB7D4]">Correct symbol in the exact right position.</span>
+          </div>
+          <div class="p-2 rounded-lg bg-[#12224F] border border-[#26365F]">
+            <span class="text-[#FFC21C] font-bold block mb-0.5">🟡 Cow</span>
+            <span class="text-[#AAB7D4]">Correct symbol, but in the wrong spot.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Leaderboard & Tie-Breaker Rules -->
+      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
+        <div class="flex items-center gap-2 text-white">
+          <span class="material-symbols-outlined text-[#FFC21C] text-xl">trophy</span>
+          <h3 class="text-sm font-bold uppercase font-headline-md tracking-wide">Leaderboard &amp; Fair Play Rules</h3>
+        </div>
+        <p class="text-xs text-[#AAB7D4] leading-relaxed">
+          Weekly championships run Monday 00:00 UTC through Sunday 23:59 UTC. Ranking ties are resolved in deterministic sequence:
+        </p>
+        <ol class="space-y-1 text-xs text-[#dde3ed] list-decimal list-inside font-medium">
+          <li><strong>Total Weekly Score:</strong> Highest points across all daily challenges.</li>
+          <li><strong>Puzzles Solved:</strong> Player with more daily completions wins.</li>
+          <li><strong>Fewer Total Attempts:</strong> Lower combined guess count.</li>
+          <li><strong>Total Solve Time:</strong> Lower cumulative solve duration.</li>
+          <li><strong>Authoritative Edge Timestamp:</strong> Earlier verified completion.</li>
+        </ol>
+      </section>
+
+      <!-- Back Home Link -->
+      <div class="flex justify-center pt-2">
+        <a href="/" class="text-xs font-mono text-[#08BCEB] hover:underline flex items-center gap-1">
+          ← Return to Home Hub
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Platform Bottom Navigation Bar (5 tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
+    <div class="max-w-md mx-auto flex justify-around items-center h-16 px-1 sm:px-gutter">
+      <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">home</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
+      </a>
+      <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">grid_view</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
+      </a>
+      <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">trophy</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
+      </a>
+      <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">swords</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
+      </a>
+      <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">account_circle</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="/drawer-menu.js"></script>
+  <script src="/session-store.js"></script>
+</body>
+</html>

@@ -230,6 +230,54 @@ async function runTests() {
       assert(navLinks === 5, `${p.name} has 5-tab bottom navigation`);
     }
 
+
+    console.log('\n--- 7. How to Play Dedicated Page (/how-to-play.html) ---');
+    await page.goto(`${BASE}/how-to-play.html`);
+    const htpTitle = await page.title();
+    assert(htpTitle.includes('How to Play') && htpTitle.includes('GAMEPAD.win'), `How to Play title: "${htpTitle}"`);
+    const htpLogo = page.locator('header img[src*="gamepad-logo.webp"]').first();
+    assert((await htpLogo.count()) > 0, 'How to Play header displays master gamepad-logo.webp');
+    const htpText = await page.locator('main').innerText();
+    assert(htpText.includes('CrickIQ') && htpText.includes('GridLock') && htpText.includes('Minefield') && htpText.includes('CodeBreak'), 'How to Play covers all 4 games');
+    const htpNavCount = await page.locator('nav a').count();
+    assert(htpNavCount === 5, 'How to Play has 5-tab bottom navigation');
+
+    console.log('\n--- 8. Brand Accent Color Verification (No Lime rgb(195 244 0)) ---');
+    await page.goto(`${BASE}/play.html`);
+    const submitBtn = page.locator('button.bg-primary-container').first();
+    if (await submitBtn.count() > 0) {
+      const bgColor = await submitBtn.evaluate(el => window.getComputedStyle(el).backgroundColor);
+      assert(bgColor.includes('255, 194, 28') || bgColor.includes('255,194,28'), `bg-primary-container is redesigned brand gold rgb(255, 194, 28): "${bgColor}"`);
+      assert(!bgColor.includes('195, 244, 0') && !bgColor.includes('195,244,0'), 'bg-primary-container does NOT contain old neon lime rgb(195, 244, 0)');
+    }
+
+    console.log('\n--- 9. How to Play Rules Modal in Drawer Menu ---');
+    const menuBtn = page.locator('#menu-drawer-btn').first();
+    await menuBtn.click();
+    await page.waitForTimeout(300);
+    // Trigger rules modal via JS
+    await page.evaluate(() => {
+      const modal = document.getElementById('crickiq-rules-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    });
+    await page.waitForTimeout(200);
+    const modalContent = page.locator('#crickiq-rules-modal > div').first();
+    assert((await modalContent.count()) > 0, 'Rules modal container exists');
+    const modalText = await page.locator('#crickiq-rules-modal').innerText();
+    assert(modalText.toUpperCase().includes('CRICKIQ') && modalText.toUpperCase().includes('GRIDLOCK') && modalText.toUpperCase().includes('MINEFIELD') && modalText.toUpperCase().includes('CODEBREAK'), 'Rules modal layout is intact and covers all 4 games');
+
+    // Close rules modal
+    const gotItBtn = page.locator('#got-it-rules-btn');
+    if (await gotItBtn.count() > 0) {
+      await gotItBtn.click();
+      await page.waitForTimeout(200);
+      const isHidden = await page.locator('#crickiq-rules-modal').evaluate(el => el.classList.contains('hidden'));
+      assert(isHidden, 'Rules modal closes cleanly on Got It click');
+    }
+
     console.log('\n--- 6. Game Arenas (GridLock, Minefield, CodeBreak) Clean Headers ---');
     for (const game of ['gridlock', 'minefield', 'codebreak']) {
       await page.goto(`${BASE}/${game}.html`);

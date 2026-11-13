@@ -191,14 +191,14 @@ export const ScreenBGameplay: React.FC<ScreenBGameplayProps> = ({
 
             if (attempt) {
               if (attempt.isCorrect) {
-                pillStyle = 'bg-secondary-container shadow-[0_0_12px_rgba(195,244,0,0.5)] border border-primary-container';
+                pillStyle = 'bg-secondary-container shadow-[0_0_12px_rgba(255, 194, 28,0.5)] border border-primary-container';
                 title = `Ball ${ballNum}: Wicket! (Correct)`;
               } else {
                 pillStyle = 'bg-error shadow-[0_0_6px_rgba(255,180,171,0.3)]';
                 title = `Ball ${ballNum}: Dot Ball`;
               }
             } else if (isCurrent) {
-              pillStyle = 'bg-primary-container shadow-[0_0_10px_rgba(195,244,0,0.6)] animate-pulse';
+              pillStyle = 'bg-primary-container shadow-[0_0_10px_rgba(255, 194, 28,0.6)] animate-pulse';
               title = `Ball ${ballNum}: Active`;
             }
 
@@ -298,7 +298,7 @@ export const ScreenBGameplay: React.FC<ScreenBGameplayProps> = ({
               <span
                 className={`font-label-sm-mono text-label-sm-mono px-2 py-0.5 rounded uppercase font-bold ${
                   att.isCorrect
-                    ? 'bg-secondary-container text-primary-container shadow-[0_0_8px_rgba(195,244,0,0.3)]'
+                    ? 'bg-secondary-container text-primary-container shadow-[0_0_8px_rgba(255, 194, 28,0.3)]'
                     : 'bg-error-container text-on-error-container'
                 }`}
               >
@@ -410,7 +410,7 @@ export const ScreenBGameplay: React.FC<ScreenBGameplayProps> = ({
             type="button"
             onClick={() => handleGuessSubmit()}
             disabled={(!query.trim() && !selectedCricketer) || isLoading}
-            className="w-full py-4 px-space-md rounded-xl bg-primary-container hover:bg-primary-fixed-dim active:scale-[0.98] disabled:opacity-40 transition-all flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(195,244,0,0.35)] select-none"
+            className="w-full py-4 px-space-md rounded-xl bg-primary-container hover:bg-primary-fixed-dim active:scale-[0.98] disabled:opacity-40 transition-all flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(255, 194, 28,0.35)] select-none"
           >
             {isLoading ? (
               <div className="w-5 h-5 rounded-full border-2 border-on-primary-container border-t-transparent animate-spin" />

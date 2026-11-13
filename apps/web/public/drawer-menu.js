@@ -28,63 +28,79 @@
   const showInstallCard = !isInstallDismissed && !isStandalone;
 
   // Rules Modal HTML definition
-  const rulesModalHTML = `
-    <div id="crickiq-rules-modal" class="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
-      <div class="relative w-full max-w-md bg-[#050B2B] border border-[#c3f400]/40 rounded-2xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.95)] max-h-[90vh] overflow-y-auto">
+    const rulesModalHTML = `
+    <div id="crickiq-rules-modal" class="fixed inset-0 z-[120] bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+      <div class="relative w-full max-w-md bg-[#050B2B] border border-[#26365F] rounded-2xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.95)] max-h-[90vh] overflow-y-auto">
+        <!-- Header -->
         <div class="flex items-center justify-between pb-3 border-b border-[#26365F]">
           <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-[#c3f400] text-[24px]">menu_book</span>
-            <span class="font-headline-md text-[20px] font-extrabold uppercase text-white tracking-wide">How to Play CrickIQ</span>
+            <span class="material-symbols-outlined text-[#FFC21C] text-[24px]">menu_book</span>
+            <span class="font-headline-md text-[20px] font-extrabold uppercase text-white tracking-wide">How to Play</span>
           </div>
-          <button id="close-rules-btn" class="w-8 h-8 rounded-full bg-[#12224F] hover:bg-[#182C66] text-[#AAB7D4] hover:text-white flex items-center justify-center transition-colors">
+          <button id="close-rules-btn" class="w-8 h-8 rounded-full bg-[#12224F] hover:bg-[#182C66] text-[#AAB7D4] hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Close Rules">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
-          </div>
         </div>
 
+        <!-- Body -->
         <div class="flex flex-col gap-3.5 my-4 font-body-md text-[13px] text-[#AAB7D4] leading-relaxed">
-          <div class="p-3 rounded-xl bg-[#0B1742] border border-[#26365F]">
-            <h4 class="font-headline-md text-[16px] text-[#c3f400] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
+          <!-- Game 1: CrickIQ -->
+          <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
+            <h4 class="font-headline-md text-[15px] text-[#FFC21C] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[18px]">sports_cricket</span>
-              The Daily 6-Guess Over
+              CrickIQ: The Daily Wicket
             </h4>
-            <p>Every day at 00:00 UTC, a new mystery cricketer is released. You have exactly <strong>6 guesses</strong> to identify the player.</p>
-          </div>
-
-          <div class="p-3 rounded-xl bg-[#0B1742] border border-[#26365F]">
-            <h4 class="font-headline-md text-[16px] text-[#99d3b2] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px]">lightbulb</span>
-              Progressive Hints
-            </h4>
-            <p>Each incorrect guess unlocks the next hint: Debut era ➔ Milestones ➔ Domestic teams ➔ Signature records ➔ Nicknames.</p>
-          </div>
-
-          <div class="p-3 rounded-xl bg-[#0B1742] border border-[#26365F]">
-            <h4 class="font-headline-md text-[16px] text-white font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px] text-[#c3f400]">military_tech</span>
-              Daily Match Score (0 – 650 PTS)
-            </h4>
-            <div class="grid grid-cols-3 gap-1.5 text-center mt-2 font-label-mono text-[11px]">
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#c3f400] font-bold block">Guess 1</span>600 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#c3f400] font-bold block">Guess 2</span>500 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#c3f400] font-bold block">Guess 3</span>400 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#99d3b2] font-bold block">Guess 4</span>300 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#99d3b2] font-bold block">Guess 5</span>200 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#99d3b2] font-bold block">Guess 6</span>100 pts</div>
+            <p class="text-xs text-[#dde3ed] mb-2">Identify the mystery cricketer in <strong>6 balls</strong>. Each wrong guess unlocks the next progressive clue.</p>
+            <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[10px]">
+              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#FFC21C] font-bold block">Ball 1</span>600 pts</div>
+              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#FFC21C] font-bold block">Ball 2</span>500 pts</div>
+              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#FFC21C] font-bold block">Ball 3</span>400 pts</div>
+              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#08BCEB] font-bold block">Ball 4</span>300 pts</div>
+              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#08BCEB] font-bold block">Ball 5</span>200 pts</div>
+              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#08BCEB] font-bold block">Ball 6</span>100 pts</div>
             </div>
-            <p class="mt-2 text-xs text-[#99d3b2]">⚡ Up to +50 speed bonus points if solved within 60 seconds (used for 1v1 Friend Duels).</p>
+            <p class="mt-2 text-[11px] text-[#08BCEB]">⚡ Up to +50 speed bonus points for solves within 60 seconds.</p>
           </div>
 
-          <div class="p-3 rounded-xl bg-[#0B1742] border border-[#26365F]">
-            <h4 class="font-headline-md text-[16px] text-[#c3f400] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px]">trophy</span>
-              Weekly Blitz Championship (0 – 700 PTS)
+          <!-- Game 2: GridLock -->
+          <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
+            <h4 class="font-headline-md text-[15px] text-[#08BCEB] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">grid_4x4</span>
+              GridLock
             </h4>
-            <p>Runs Monday to Sunday. Pure knowledge economy (100 down to 50 pts/day, max 700/week) with zero network latency bias. Tie-breakers: (1) Total points, (2) Puzzles solved, (3) Total attempts, (4) Total time, (5) Server timestamp.</p>
+            <p class="text-xs text-[#dde3ed]">Draw a continuous path connecting numbered checkpoints in exact sequence (1 ➔ 2 ➔ 3...). Every cell must be visited exactly once.</p>
+          </div>
+
+          <!-- Game 3: Minefield -->
+          <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
+            <h4 class="font-headline-md text-[15px] text-[#7928E8] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">warning</span>
+              Minefield
+            </h4>
+            <p class="text-xs text-[#dde3ed]">Reveal numbers to uncover neighboring mine counts. Mark danger cells with flags and sweep all safe squares.</p>
+          </div>
+
+          <!-- Game 4: CodeBreak -->
+          <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
+            <h4 class="font-headline-md text-[15px] text-[#FF9417] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">lock_reset</span>
+              CodeBreak
+            </h4>
+            <p class="text-xs text-[#dde3ed]">Crack the secret 4-symbol passcode in 6 attempts using Bulls (exact spot) and Cows (wrong spot) clues.</p>
+          </div>
+
+          <!-- Reset & Streaks -->
+          <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
+            <h4 class="font-headline-md text-[15px] text-white font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px] text-[#FFC21C]">schedule</span>
+              Universal 00:00 UTC Reset
+            </h4>
+            <p class="text-xs text-[#AAB7D4]">New puzzles unlock simultaneously every midnight UTC. Solve all 4 daily puzzles to maximize your score on the global leaderboard.</p>
           </div>
         </div>
 
-        <button id="got-it-rules-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#08BCEB] via-[#1769F5] to-[#7928E8] text-white font-headline-md text-[17px] font-extrabold uppercase tracking-wider transition-transform active:scale-95 shadow-[0_4px_16px_rgba(195,244,0,0.35)] cursor-pointer">
+        <!-- Footer Action -->
+        <button id="got-it-rules-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#08BCEB] via-[#1769F5] to-[#7928E8] text-white font-headline-md text-[17px] font-extrabold uppercase tracking-wider transition-transform active:scale-95 shadow-[0_4px_16px_rgba(8,188,235,0.35)] cursor-pointer">
           Got It, Let's Play
         </button>
       </div>
@@ -134,16 +150,16 @@
           <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold">Play</span>
           
           <!-- Primary Gameplay Action -->
-          <a href="/play.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#0B1742] border border-[#c3f400]/40 text-white hover:bg-[#182C66] transition-colors shadow-sm" data-match="/play.html">
-            <span class="material-symbols-outlined text-[#c3f400] text-[22px]">sports_cricket</span>
+          <a href="/play.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#0B1742] border border-[#FFC21C]/40 text-white hover:bg-[#182C66] transition-colors shadow-sm" data-match="/play.html">
+            <span class="material-symbols-outlined text-[#FFC21C] text-[22px]">sports_cricket</span>
             <div class="flex flex-col">
-              <span class="font-headline-md text-[15px] font-bold tracking-wide uppercase text-[#c3f400]">Today's Wicket (CrickIQ)</span>
+              <span class="font-headline-md text-[15px] font-bold tracking-wide uppercase text-[#FFC21C]">Today's Wicket (CrickIQ)</span>
               <span class="font-label-sm-mono text-[9px] text-[#dde3ed]">6-guess daily mystery cricketer</span>
             </div>
           </a>
 
           <a href="/games.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/games.html">
-            <span class="material-symbols-outlined text-[#c3f400] text-[20px]">extension</span>
+            <span class="material-symbols-outlined text-[#FFC21C] text-[20px]">extension</span>
             <div class="flex flex-col">
               <span class="font-body-md text-[13px] font-medium">Daily Games</span>
               <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">GridLock, Minefield &amp; CodeBreak</span>
@@ -178,7 +194,7 @@
           <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold mt-1">Compete</span>
           
           <a href="/ranks.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/ranks.html">
-            <span class="material-symbols-outlined text-[#c3f400] text-[20px]">trophy</span>
+            <span class="material-symbols-outlined text-[#FFC21C] text-[20px]">trophy</span>
             <div class="flex flex-col">
               <span class="font-body-md text-[13px] font-medium">Leaderboard</span>
               <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Weekly Blitz &amp; Stadium Honors</span>
@@ -196,10 +212,10 @@
 
         <!-- Section 3: YOUR CRICKIQ -->
         <div class="flex flex-col gap-1">
-          <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold mt-1">Your CrickIQ</span>
+          <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold mt-1">Player Center</span>
           
           <a href="/stats.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/stats.html">
-            <span class="material-symbols-outlined text-[#c3f400] text-[20px]">account_circle</span>
+            <span class="material-symbols-outlined text-[#FFC21C] text-[20px]">account_circle</span>
             <div class="flex flex-col">
               <span class="font-body-md text-[13px] font-medium">My Stats</span>
               <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Guess distribution &amp; records</span>
@@ -225,10 +241,10 @@
           <!-- Compact Language Selector -->
           <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F]">
             <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-[#c3f400] text-[18px]">translate</span>
+              <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">translate</span>
               <span class="font-body-md text-[12px] text-white">Language</span>
             </div>
-            <select id="drawer-lang-select" class="bg-[#12224F] text-[#c3f400] font-label-mono text-[11px] font-bold px-2 py-1 rounded border border-[#26365F] focus:outline-none focus:border-[#c3f400] cursor-pointer">
+            <select id="drawer-lang-select" class="bg-[#12224F] text-[#FFC21C] font-label-mono text-[11px] font-bold px-2 py-1 rounded border border-[#26365F] focus:outline-none focus:border-[#FFC21C] cursor-pointer">
               <option value="en">English (EN)</option>
               <option value="ur">اردو (UR • RTL)</option>
               <option value="hi">हिन्दी (HI)</option>
@@ -248,7 +264,7 @@
       <!-- Bottom Meta -->
       <div class="flex flex-col gap-1.5 pt-3 border-t border-[#26365F] mt-3">
         <div class="flex items-center justify-between px-1">
-          <div class="flex items-center gap-1 text-[#c3f400]">
+          <div class="flex items-center gap-1 text-[#FFC21C]">
             <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
             <span class="font-label-mono text-[11px] font-bold"><span id="drawer-streak-num">0</span> Day Streak</span>
           </div>
@@ -307,10 +323,10 @@
         (path !== '/' && match !== '/' && (path.endsWith(match) || path === match.replace(/\.html$/, ''))) || (match === '/games.html' && (path.includes('gridlock') || path.includes('minefield') || path.includes('codebreak') || path.includes('games')));
 
       if (isActive) {
-        item.classList.add('bg-[#0B1742]', 'border-l-2', 'border-[#c3f400]', 'text-white');
+        item.classList.add('bg-[#0B1742]', 'border-l-2', 'border-[#08BCEB]', 'text-white');
         item.classList.remove('text-[#dde3ed]');
       } else {
-        item.classList.remove('bg-[#0B1742]', 'border-l-2', 'border-[#c3f400]', 'text-white');
+        item.classList.remove('bg-[#0B1742]', 'border-l-2', 'border-[#08BCEB]', 'text-white');
         item.classList.add('text-[#dde3ed]');
       }
     });
@@ -443,13 +459,13 @@
 
     if (googleSub) {
       container.innerHTML = `
-        <div class="p-2.5 rounded-xl bg-[#0B1742] border border-[#c3f400]/40 flex items-center justify-between shadow-sm">
+        <div class="p-2.5 rounded-xl bg-[#0B1742] border border-[#FFC21C]/40 flex items-center justify-between shadow-sm">
           <div class="flex items-center gap-2.5 min-w-0">
-            <img src="${avatarUrl}" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-[#c3f400]/60 shrink-0">
+            <img src="${avatarUrl}" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-[#FFC21C]/60 shrink-0">
             <div class="flex flex-col min-w-0">
               <span class="font-headline-md text-[13px] font-bold text-white truncate">${nickname}</span>
               <span class="font-label-sm-mono text-[9px] text-[#99d3b2] flex items-center gap-1">
-                <span class="material-symbols-outlined text-[12px] text-[#c3f400]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                <span class="material-symbols-outlined text-[12px] text-[#FFC21C]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
                 Google Linked
               </span>
             </div>
@@ -466,7 +482,7 @@
         <div class="p-2.5 rounded-xl bg-[#0B1742] border border-[#26365F] flex flex-col gap-1.5 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="font-label-sm-mono text-[10px] uppercase tracking-wider text-[#99d3b2] font-bold flex items-center gap-1">
-              <span class="material-symbols-outlined text-[13px] text-[#c3f400]">cloud_sync</span> Cloud Continuity
+              <span class="material-symbols-outlined text-[13px] text-[#FFC21C]">cloud_sync</span> Cloud Continuity
             </span>
             <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Optional</span>
           </div>

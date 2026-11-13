@@ -58,7 +58,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
 
           {/* Glowing Streak pill */}
-          <div className="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(195,244,0,0.18)]">
+          <div className="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(255, 194, 28,0.18)]">
             <span
               className="material-symbols-outlined text-primary-container text-body-md leading-none"
               style={{ fontVariationSettings: "'FILL' 1" }}

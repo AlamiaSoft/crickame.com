@@ -63,7 +63,7 @@ export const ScreenAHome: React.FC<ScreenAHomeProps> = ({
 
         {/* Top Badge Header: Wicket ID & Live Countdown */}
         <div className="relative z-10 flex items-center justify-between gap-space-xs flex-wrap">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shadow-[0_0_14px_rgba(195,244,0,0.35)]">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shadow-[0_0_14px_rgba(255, 194, 28,0.35)]">
             <span className="material-symbols-outlined text-body-sm leading-none" style={{ fontVariationSettings: "'FILL' 1" }}>
               sports_cricket
             </span>
@@ -192,7 +192,7 @@ export const ScreenAHome: React.FC<ScreenAHomeProps> = ({
         ) : (
           <button
             onClick={onStartGame}
-            className="relative z-10 group flex flex-col items-center justify-center w-full py-3.5 px-space-md bg-primary-container text-on-primary-container rounded-xl shadow-[0_4px_24px_rgba(195,244,0,0.35)] active:scale-[0.98] transition-transform select-none"
+            className="relative z-10 group flex flex-col items-center justify-center w-full py-3.5 px-space-md bg-primary-container text-on-primary-container rounded-xl shadow-[0_4px_24px_rgba(255, 194, 28,0.35)] active:scale-[0.98] transition-transform select-none"
           >
             <div className="flex items-center justify-center gap-2">
               <span className="font-headline-md text-headline-md tracking-wider uppercase leading-none">
@@ -319,7 +319,7 @@ export const ScreenAHome: React.FC<ScreenAHomeProps> = ({
           </div>
 
           {/* Friend 2 (Current User Highlight) */}
-          <div className="flex items-center justify-between p-2.5 rounded-lg bg-secondary-container/50 shadow-[0_0_12px_rgba(195,244,0,0.1)]">
+          <div className="flex items-center justify-between p-2.5 rounded-lg bg-secondary-container/50 shadow-[0_0_12px_rgba(255, 194, 28,0.1)]">
             <div className="flex items-center gap-space-sm min-w-0">
               <div className="w-6 h-6 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label-mono text-label-mono font-bold">
                 2

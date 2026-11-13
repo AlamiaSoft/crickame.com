@@ -279,13 +279,13 @@
           'player-select-option flex items-center justify-between p-2.5 hover:bg-[#242a32] bg-[#161c23] border-b border-[#444933]/20 text-left transition-colors w-full';
         item.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="material-symbols-outlined text-[#c3f400] text-[20px]">sports_cricket</span>
+            <span class="material-symbols-outlined text-[#FFC21C] text-[20px]">sports_cricket</span>
             <div class="flex flex-col min-w-0">
               <span class="font-['Outfit'] text-[14px] text-white font-bold truncate">${p.name}</span>
               <span class="font-['JetBrains_Mono'] text-[10px] text-[#8e9379] uppercase">${p.country || ''} • ${p.role || 'Cricketer'}</span>
             </div>
           </div>
-          <span class="material-symbols-outlined text-[#c3f400] text-[18px]">check_circle</span>
+          <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">check_circle</span>
         `;
         item.onclick = () => {
           if (searchInput) searchInput.value = p.name;
@@ -453,10 +453,10 @@
           `;
         } else {
           hintsStackEl.innerHTML = unlockedHints.map((h) => `
-            <div class="rounded-xl bg-[#161c23] border border-[#c3f400]/40 p-3 shadow-md transition-all animate-fadeIn">
+            <div class="rounded-xl bg-[#161c23] border border-[#FFC21C]/40 p-3 shadow-md transition-all animate-fadeIn">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[#c3f400] text-[16px]">lightbulb</span>
-                <span class="font-['JetBrains_Mono'] text-[10px] font-bold text-[#c3f400] uppercase tracking-wider">Hint ${h.order}</span>
+                <span class="material-symbols-outlined text-[#FFC21C] text-[16px]">lightbulb</span>
+                <span class="font-['JetBrains_Mono'] text-[10px] font-bold text-[#FFC21C] uppercase tracking-wider">Hint ${h.order}</span>
               </div>
               <p class="font-['Outfit'] text-[13px] text-white leading-snug">${h.text}</p>
             </div>
@@ -476,12 +476,12 @@
           deliveriesLogEl.innerHTML = attempts.map((a, idx) => `
             <div class="bg-[#161c23] rounded-xl p-3 flex items-center justify-between border border-[#444933]/30 shadow-sm transition-all transform animate-fadeIn">
               <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full ${a.isCorrect ? 'bg-[#c3f400] text-[#161e00]' : 'bg-[#93000a] text-white'} flex items-center justify-center font-['JetBrains_Mono'] text-[11px] font-bold">
+                <span class="w-6 h-6 rounded-full ${a.isCorrect ? 'bg-[#FFC21C] text-[#050B2B]' : 'bg-[#93000a] text-white'} flex items-center justify-center font-['JetBrains_Mono'] text-[11px] font-bold">
                   ${idx + 1}
                 </span>
                 <span class="font-['Outfit'] text-[14px] font-bold text-white">${a.guess}</span>
               </div>
-              <span class="font-['JetBrains_Mono'] text-[10px] px-2 py-0.5 rounded font-bold uppercase ${a.isCorrect ? 'bg-[#195339] text-[#c3f400]' : 'bg-[#93000a]/30 text-[#ffb4ab]'}">
+              <span class="font-['JetBrains_Mono'] text-[10px] px-2 py-0.5 rounded font-bold uppercase ${a.isCorrect ? 'bg-[#195339] text-[#FFC21C]' : 'bg-[#93000a]/30 text-[#ffb4ab]'}">
                 ${a.isCorrect ? 'Correct' : 'Incorrect'}
               </span>
             </div>
@@ -496,17 +496,17 @@
           const ball = attempts[idx];
           if (ball) {
             chip.className = `flex flex-col items-center justify-center py-2 px-1 rounded-lg ${
-              ball.isCorrect ? 'bg-[#c3f400] text-[#161e00]' : 'bg-[#93000a] text-white'
+              ball.isCorrect ? 'bg-[#FFC21C] text-[#050B2B]' : 'bg-[#93000a] text-white'
             }`;
             chip.innerHTML = `
               <span class="font-['JetBrains_Mono'] text-[11px] font-bold">${idx + 1}</span>
               <span class="material-symbols-outlined text-[14px] mt-0.5">${ball.isCorrect ? 'check' : 'close'}</span>
             `;
           } else if (idx === attempts.length) {
-            chip.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-[#242a32] text-[#c3f400] ring-1 ring-[#c3f400]';
+            chip.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-[#242a32] text-[#FFC21C] ring-1 ring-[#FFC21C]';
             chip.innerHTML = `
               <span class="font-['JetBrains_Mono'] text-[11px] font-bold">${idx + 1}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-[#c3f400] mt-1.5"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FFC21C] mt-1.5"></span>
             `;
           } else {
             chip.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-[#161c23] text-[#8e9379]';
@@ -620,7 +620,7 @@
       if (outcomeTitleEl) {
         outcomeTitleEl.textContent = isWon ? 'Clean bowled!' : 'Better luck tomorrow!';
         outcomeTitleEl.className = `font-headline-xl-mobile text-headline-xl-mobile uppercase tracking-tight ${
-          isWon ? 'text-[#c3f400]' : 'text-[#ffb4ab]'
+          isWon ? 'text-[#FFC21C]' : 'text-[#ffb4ab]'
         } mt-1`;
       }
 
@@ -633,13 +633,13 @@
       if (outcomeBadgeEl) {
         outcomeBadgeEl.textContent = isWon ? 'Wicket solved' : 'Innings complete';
         outcomeBadgeEl.className = `font-label-mono text-label-mono tracking-widest uppercase font-bold ${
-          isWon ? 'text-[#c3f400]' : 'text-[#ffdad6]'
+          isWon ? 'text-[#FFC21C]' : 'text-[#ffdad6]'
         }`;
       }
 
       if (statusIconEl) {
         statusIconEl.textContent = isWon ? 'check_circle' : 'flag';
-        statusIconEl.className = `material-symbols-outlined text-body-sm ${isWon ? 'text-[#c3f400]' : 'text-[#ffb4ab]'}`;
+        statusIconEl.className = `material-symbols-outlined text-body-sm ${isWon ? 'text-[#FFC21C]' : 'text-[#ffb4ab]'}`;
       }
 
       // 2. Metrics Triad
