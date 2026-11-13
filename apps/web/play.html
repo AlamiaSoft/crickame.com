@@ -62,13 +62,10 @@
       <button aria-label="Open Menu Drawer" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors cursor-pointer" id="menu-drawer-btn">
         <span class="material-symbols-outlined text-body-lg">menu</span>
       </button>
-      <div class="flex items-center gap-space-xs cursor-pointer" onclick="window.location.href='/'">
+      <a href="/" class="flex items-center cursor-pointer" aria-label="GAMEPAD.win Home">
         <img alt="GAMEPAD.win Logo" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow" src="/assets/gamepad-logo.webp">
-        <div class="flex flex-col">
-          <span class="font-headline-md text-headline-md tracking-wider uppercase text-primary leading-none">CRICKIQ</span>
-          <span class="font-label-sm-mono text-label-sm-mono text-secondary uppercase tracking-widest" id="header-wicket-text">DAILY WICKET</span>
-        </div>
-      </div>
+        <span class="sr-only" id="header-wicket-text">DAILY WICKET</span>
+      </a>
     </div>
     <div class="flex items-center gap-space-xs">
       <div class="flex items-center bg-surface-container-high rounded-full p-0.5 shadow-sm text-label-sm-mono font-label-sm-mono" id="lang-switcher-pill">
@@ -295,23 +292,28 @@
 </main>
 
 <!-- Bottom Navigation Bar -->
-<nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)]">
-  <div class="max-w-md mx-auto flex justify-between items-center h-16 px-gutter">
-    <a aria-current="page" class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] transition-colors text-primary-container font-semibold" data-path="play" href="/play.html">
-      <span class="material-symbols-outlined text-headline-md">sports_cricket</span>
-      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Play</span>
+<!-- Platform Bottom Navigation Bar (5 tabs) -->
+<nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
+  <div class="max-w-md mx-auto flex justify-around items-center h-16 px-1 sm:px-gutter">
+    <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
+      <span class="material-symbols-outlined text-headline-md">home</span>
+      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
     </a>
-    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="leaderboard" href="/ranks.html">
+    <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-primary font-bold" aria-current="page">
+      <span class="material-symbols-outlined text-headline-md">grid_view</span>
+      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
+    </a>
+    <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
       <span class="material-symbols-outlined text-headline-md">trophy</span>
-      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Ranks</span>
+      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
     </a>
-    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="challenges" href="/duels.html">
+    <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
       <span class="material-symbols-outlined text-headline-md">swords</span>
-      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Duels</span>
+      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
     </a>
-    <a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="profile" href="/stats.html">
+    <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
       <span class="material-symbols-outlined text-headline-md">account_circle</span>
-      <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-wider mt-0.5">Stats</span>
+      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
     </a>
   </div>
 </nav>

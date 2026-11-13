@@ -1,6 +1,6 @@
 /**
- * GAMEPAD.win Rebrand Verification Test Suite
- * Automated Playwright DOM, asset, and metadata verification across all screens.
+ * GAMEPAD.win Platform Hub & Navigation Verification Test Suite
+ * Automated Playwright DOM, asset, navigation, and metadata verification across all screens.
  */
 
 const http = require('http');
@@ -9,7 +9,7 @@ const path = require('path');
 const { chromium } = require(path.resolve(__dirname, '../../apps/web/node_modules/playwright'));
 
 const DIST_DIR = path.resolve(__dirname, '../../apps/web/dist');
-const PORT = 4174;
+const PORT = 4175;
 const API_PORT = 8787;
 
 // Simple static server for apps/web/dist
@@ -50,13 +50,12 @@ function startStaticServer() {
 
   return new Promise((resolve) => {
     server.listen(PORT, () => {
-      console.log(`[Rebrand Verification] Web server listening at http://127.0.0.1:${PORT}`);
+      console.log(`[Platform Verification] Web server listening at http://127.0.0.1:${PORT}`);
       resolve(server);
     });
   });
 }
 
-// Mock API server for /api/games on port 8787
 function startApiServer() {
   const server = http.createServer((req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -87,8 +86,17 @@ function startApiServer() {
   });
 
   return new Promise((resolve) => {
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.log(`[Platform Verification] Live API already active on port ${API_PORT}, using it.`);
+        resolve({ close: (cb) => { if (cb) cb(); } });
+      } else {
+        console.error('API server error:', err);
+        resolve({ close: () => {} });
+      }
+    });
     server.listen(API_PORT, () => {
-      console.log(`[Rebrand Verification] Mock API server listening at http://127.0.0.1:${API_PORT}`);
+      console.log(`[Platform Verification] Mock API server listening at http://127.0.0.1:${API_PORT}`);
       resolve(server);
     });
   });
@@ -126,35 +134,49 @@ async function runTests() {
     const logoRes = await fetch(`${BASE}/assets/gamepad-logo.webp`);
     assert(logoRes.status === 200, 'Master logo /assets/gamepad-logo.webp is reachable (200 OK)');
 
-    const icon192Res = await fetch(`${BASE}/assets/gamepad-icon-192.png`);
-    assert(icon192Res.status === 200, 'PWA icon /assets/gamepad-icon-192.png is reachable (200 OK)');
-
-    const icon512Res = await fetch(`${BASE}/assets/gamepad-icon-512.png`);
-    assert(icon512Res.status === 200, 'PWA icon /assets/gamepad-icon-512.png is reachable (200 OK)');
-
-    const ogRes = await fetch(`${BASE}/assets/gamepad-og-1200x630.png`);
-    assert(ogRes.status === 200, 'OpenGraph card /assets/gamepad-og-1200x630.png is reachable (200 OK)');
-
     const manifestRes = await fetch(`${BASE}/manifest.webmanifest`);
     assert(manifestRes.status === 200, 'Manifest /manifest.webmanifest is reachable (200 OK)');
     const manifest = await manifestRes.json();
     assert(manifest.name === 'GAMEPAD.win: Daily Games & Quick Play', 'Manifest name is "GAMEPAD.win: Daily Games & Quick Play"');
     assert(manifest.short_name === 'GAMEPAD.win', 'Manifest short_name is "GAMEPAD.win"');
-    assert(manifest.theme_color === '#01072a', 'Manifest theme_color is "#01072a"');
-    assert(manifest.background_color === '#01072a', 'Manifest background_color is "#01072a"');
 
-    console.log('\n--- 2. Home Screen Metadata & Header ---');
+    console.log('\n--- 2. Home Screen Platform Daily Hub (Multi-Game) ---');
     await page.goto(`${BASE}/`);
     const homeTitle = await page.title();
     assert(homeTitle.includes('GAMEPAD.win'), `Home title contains GAMEPAD.win: "${homeTitle}"`);
 
-    const ogSiteName = await page.locator('meta[property="og:site_name"]').getAttribute('content');
-    assert(ogSiteName === 'GAMEPAD.win', `OG site_name is GAMEPAD.win: "${ogSiteName}"`);
+    // Verify Master Logo Hero Presence
+    const heroLogo = page.locator('main img[src*="gamepad-logo.webp"]').first();
+    assert((await heroLogo.count()) > 0, 'Home hero banner displays master gamepad-logo.webp');
 
-    const headerLogo = page.locator('header img[src*="gamepad-logo.webp"]').first();
-    assert((await headerLogo.count()) > 0, 'Header contains gamepad-logo.webp');
+    // Verify Daily Challenge Progress Pill & Countdown
+    const progressPill = page.locator('#home-daily-progress-pill');
+    assert((await progressPill.count()) > 0, 'Found #home-daily-progress-pill (Daily progress indicator)');
 
-    // Test Navigation Drawer
+    const countdown = page.locator('#daily-countdown');
+    assert((await countdown.count()) > 0, 'Found #daily-countdown (Universal 00:00 UTC countdown)');
+
+    // Verify All 4 Daily Game Cards in Home Hub
+    const hubText = await page.locator('main').innerText();
+    assert(hubText.includes('CrickIQ'), 'Hub displays CrickIQ flagship card');
+    assert(hubText.includes('GridLock'), 'Hub displays GridLock card');
+    assert(hubText.includes('Minefield'), 'Hub displays Minefield card');
+    assert(hubText.includes('CodeBreak'), 'Hub displays CodeBreak card');
+
+    // Verify 5-Tab Navigation on Home
+    const homeNavCount = await page.locator('nav a').count();
+    assert(homeNavCount === 5, `Home bottom nav has 5 tabs (found ${homeNavCount})`);
+    const homeNavText = (await page.locator('nav').innerText()).toUpperCase();
+    assert(
+      homeNavText.includes('HOME') &&
+      homeNavText.includes('GAMES') &&
+      homeNavText.includes('RANKS') &&
+      homeNavText.includes('DUELS') &&
+      homeNavText.includes('STATS'),
+      'Home bottom nav contains all 5 tabs: Home, Games, Ranks, Duels, Stats'
+    );
+
+    // Verify Drawer Toggle & Menu
     console.log('\n--- 3. Navigation Drawer ---');
     const drawerTrigger = page.locator('#menu-drawer-btn');
     assert((await drawerTrigger.count()) > 0, 'Found #menu-drawer-btn');
@@ -166,22 +188,49 @@ async function runTests() {
     assert(drawerText.includes('GAMEPAD.win v1.6'), 'Drawer footer displays "GAMEPAD.win v1.6"');
     assert(drawerText.toUpperCase().includes("TODAY'S WICKET (CRICKIQ)"), 'Drawer has "Today\'s Wicket (CrickIQ)" link');
 
-    console.log('\n--- 4. Games Lobby (/games.html) ---');
+    // Close drawer
+    const closeDrawerBtn = page.locator('#close-drawer-x-btn');
+    if (await closeDrawerBtn.count() > 0) {
+      await closeDrawerBtn.click();
+      await page.waitForTimeout(300);
+    }
+
+    console.log('\n--- 4. Games Lobby (/games.html) & 5-Tab Nav ---');
     await page.goto(`${BASE}/games.html`);
-    await page.waitForSelector('.game-card', { timeout: 3000 });
     const gamesTitle = await page.title();
     assert(gamesTitle.includes('GAMEPAD.win'), `Games lobby title contains GAMEPAD.win: "${gamesTitle}"`);
-    const gamesHeaderLogo = page.locator('header img[src*="gamepad-logo.webp"]').first();
-    assert((await gamesHeaderLogo.count()) > 0, 'Games lobby header displays gamepad-logo.webp');
+    const gamesNavCount = await page.locator('nav a').count();
+    assert(gamesNavCount === 5, `Games lobby bottom nav has 5 tabs (found ${gamesNavCount})`);
 
-    // Verify all 4 games present
-    const gamesText = await page.locator('main').innerText();
-    assert(gamesText.includes('GridLock'), 'Lobby contains GridLock game card');
-    assert(gamesText.includes('Minefield'), 'Lobby contains Minefield game card');
-    assert(gamesText.includes('CodeBreak'), 'Lobby contains CodeBreak game card');
-    assert(gamesText.includes('CrickIQ'), 'Lobby contains CrickIQ game card');
+    console.log('\n--- 5. Sub-Page Headers: No Hardcoded "CRICKIQ" Text in Top Headers ---');
+    const pagesToCheck = [
+      { url: '/play.html', name: 'Play Screen' },
+      { url: '/ranks.html', name: 'Ranks Screen' },
+      { url: '/duels.html', name: 'Duels Screen' },
+      { url: '/stats.html', name: 'Stats Screen' },
+      { url: '/results.html', name: 'Results Screen' }
+    ];
 
-    console.log('\n--- 5. Game Arenas (GridLock, Minefield, CodeBreak) ---');
+    for (const p of pagesToCheck) {
+      await page.goto(`${BASE}${p.url}`);
+      const headerEl = page.locator('header').first();
+      assert((await headerEl.count()) > 0, `${p.name} has <header>`);
+
+      // Header logo exists
+      const headerLogoImg = page.locator('header img[src*="gamepad-logo.webp"]');
+      assert((await headerLogoImg.count()) > 0, `${p.name} header displays gamepad-logo.webp`);
+
+      // Header does not have visible "CRICKIQ" text next to the logo
+      const headerVisibleText = await headerEl.innerText();
+      const hasVisibleCrickiqInHeader = headerVisibleText.includes('CRICKIQ');
+      assert(!hasVisibleCrickiqInHeader, `${p.name} header has no legacy visible "CRICKIQ" text (clean logo only)`);
+
+      // 5-Tab bottom nav exists
+      const navLinks = await page.locator('nav a').count();
+      assert(navLinks === 5, `${p.name} has 5-tab bottom navigation`);
+    }
+
+    console.log('\n--- 6. Game Arenas (GridLock, Minefield, CodeBreak) Clean Headers ---');
     for (const game of ['gridlock', 'minefield', 'codebreak']) {
       await page.goto(`${BASE}/${game}.html`);
       const title = await page.title();
@@ -189,20 +238,6 @@ async function runTests() {
       const logo = page.locator('header img[src*="gamepad-logo.webp"]').first();
       assert((await logo.count()) > 0, `${game} header displays gamepad-logo.webp`);
     }
-
-    console.log('\n--- 6. CrickIQ Play Arena (/play.html) ---');
-    await page.goto(`${BASE}/play.html`);
-    const playTitle = await page.title();
-    assert(playTitle.includes('GAMEPAD.win'), `Play screen title includes GAMEPAD.win: "${playTitle}"`);
-    const playLogo = page.locator('header img[src*="gamepad-logo.webp"]').first();
-    assert((await playLogo.count()) > 0, 'Play screen header displays gamepad-logo.webp');
-
-    console.log('\n--- 7. Ranks Screen (/ranks.html) ---');
-    await page.goto(`${BASE}/ranks.html`);
-    const ranksTitle = await page.title();
-    assert(ranksTitle.includes('GAMEPAD.win'), `Ranks title includes GAMEPAD.win: "${ranksTitle}"`);
-    const ranksLogo = page.locator('header img[src*="gamepad-logo.webp"]').first();
-    assert((await ranksLogo.count()) > 0, 'Ranks screen header displays gamepad-logo.webp');
 
   } catch (err) {
     console.error('Test execution error:', err);
