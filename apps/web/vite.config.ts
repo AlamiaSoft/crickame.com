@@ -136,7 +136,9 @@ export default defineConfig({
         stats: resolve(__dirname, 'stats.html'),
         trivia: resolve(__dirname, 'trivia.html'),
         games: resolve(__dirname, 'games.html'),
-        gridlock: resolve(__dirname, 'gridlock.html')
+        gridlock: resolve(__dirname, 'gridlock.html'),
+        minefield: resolve(__dirname, 'minefield.html'),
+        codebreak: resolve(__dirname, 'codebreak.html')
       }
     }
   }

@@ -35,7 +35,9 @@ The first non-cricket game is **GridLock**, an original path-logic game inspired
 | [04-gridlock-specification.md](./04-gridlock-specification.md) | GridLock rules, validation, scoring and UX |
 | [05-data-model-and-api.md](./05-data-model-and-api.md) | D1 schema, API contracts, security and idempotency |
 | [06-admin-analytics-and-operations.md](./06-admin-analytics-and-operations.md) | Owner KPIs, operations, game controls and observability |
-| [07-release-and-acceptance.md](./07-release-and-acceptance.md) | Release gates, test matrix and deployment checklist |\n| [08-next-games-roadmap.md](./08-next-games-roadmap.md) | Proposed Minefield and CodeBreak additions |
+| [07-release-and-acceptance.md](./07-release-and-acceptance.md) | Release gates, test matrix and deployment checklist |
+| [08-next-games-roadmap.md](./08-next-games-roadmap.md) | Minefield and CodeBreak roadmap and acceptance criteria |
+| [09-minefield-codebreak-implementation.md](./09-minefield-codebreak-implementation.md) | Implemented rules, API boundaries, security and release checklist |
 
 ## Non-goals
 
