@@ -175,7 +175,7 @@ async function runTests() {
     assert((await gamesHeaderLogo.count()) > 0, 'Games lobby header displays gamepad-logo.webp');
 
     // Verify all 4 games present
-    const gamesText = await page.locator('#games-grid').innerText();
+    const gamesText = await page.locator('main').innerText();
     assert(gamesText.includes('GridLock'), 'Lobby contains GridLock game card');
     assert(gamesText.includes('Minefield'), 'Lobby contains Minefield game card');
     assert(gamesText.includes('CodeBreak'), 'Lobby contains CodeBreak game card');

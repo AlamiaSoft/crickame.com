@@ -487,7 +487,7 @@ export const App: React.FC = () => {
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-600" />
 
           <div className="flex flex-col items-center text-center space-y-4 mb-6">
-            <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" className="h-12 w-auto object-contain drop-shadow" />
+            <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" className="h-24 sm:h-28 w-auto max-w-[320px] object-contain drop-shadow-[0_8px_28px_rgba(8,188,235,0.3)] mb-2" />
             <div>
               <h1 className="text-xl font-bold text-white tracking-tight">GAMEPAD.win Operations Console</h1>
               <p className="text-xs text-slate-400 mt-1">Confidential Platform, Games & Pipeline Administration</p>
@@ -574,7 +574,7 @@ export const App: React.FC = () => {
       {/* Top Bar with Admin Controls */}
       <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" className="h-8 w-auto object-contain" />
+          <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" className="h-10 sm:h-11 w-auto max-w-[190px] object-contain drop-shadow" />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="font-bold text-lg text-white">GAMEPAD.win Operations Console</h1>

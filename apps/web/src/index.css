@@ -8,14 +8,31 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --brand-midnight: #050B2B;
+    --brand-navy: #0B1742;
+    --brand-navy-raised: #12224F;
+    --brand-border: #26365F;
+    --brand-cyan: #08BCEB;
+    --brand-blue: #1769F5;
+    --brand-violet: #7928E8;
+    --brand-yellow: #FFC21C;
+    --brand-orange: #FF9417;
+    --brand-white: #F8F8FF;
+    --brand-muted: #AAB7D4;
+
+    --color-brand-primary: var(--brand-blue);
+    --color-brand-secondary: var(--brand-violet);
+    --color-brand-accent: var(--brand-yellow);
+    --color-brand-link: var(--brand-cyan);
+    --color-brand-gradient: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
   }
 
   html, body {
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #0e141b;
-    color: #dde3ed;
+    background-color: #050B2B;
+    color: #F8FAFF;
     font-family: 'Outfit', sans-serif;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -54,7 +71,7 @@
 
 /* Common header for Daily Games platform pages */
 .games-header {
-  height: 64px;
+  height: 68px;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -62,50 +79,51 @@
   align-items: center;
   gap: 14px;
   padding: 0 max(18px, calc((100vw - 900px)/2));
-  background: rgba(11, 16, 22, 0.93);
-  border-bottom: 1px solid #29323a;
+  background: rgba(5, 11, 43, 0.94);
+  border-bottom: 1px solid #26365F;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
 .games-header button {
-  width: 36px;
-  height: 36px;
-  border: 1px solid #39434b;
-  border-radius: 10px;
-  background: #171f27;
-  color: #dfe7ec;
-  font-size: 18px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #26365F;
+  border-radius: 12px;
+  background: #0B1742;
+  color: #F8FAFF;
+  font-size: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
 }
 
 .games-header button:hover {
-  background: #242a32;
-  border-color: #52606d;
+  background: #12224F;
+  border-color: #08BCEB;
+  transform: scale(1.03);
 }
 
 .games-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #f4f7f8;
-  font-weight: 900;
-  letter-spacing: 0.14em;
+  gap: 10px;
   text-decoration: none;
-  font-size: 14px;
 }
 
 .games-header-label {
   margin-left: auto;
-  color: #c3f400;
-  font: 700 10px ui-monospace, monospace;
+  color: #FFC21C;
+  font: 700 11px ui-monospace, monospace;
   letter-spacing: 0.16em;
   text-decoration: none;
+  background: rgba(255, 194, 28, 0.12);
+  border: 1px solid rgba(255, 194, 28, 0.35);
+  padding: 4px 10px;
+  border-radius: 9999px;
 }
 
 @media (max-width: 480px) {
@@ -134,4 +152,19 @@
 
 .animate-slide-up {
   animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+
+.brand-gradient-text {
+  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-card-glow {
+  box-shadow: 0 12px 40px -10px rgba(8, 188, 235, 0.2);
+}
+
+.brand-card-glow:hover {
+  box-shadow: 0 16px 48px -8px rgba(8, 188, 235, 0.35);
 }

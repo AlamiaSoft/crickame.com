@@ -1,1 +1,290 @@
-.puzzle-shell{max-width:620px;margin:0 auto;padding:22px 18px 70px}.puzzle-back{color:#95a2ab;text-decoration:none;font-size:12px}.puzzle-heading{text-align:center;padding:24px 0 20px}.puzzle-heading h1{font-size:46px;line-height:1;font-weight:950;letter-spacing:-.06em;margin:0;color:#f5f7f8}.puzzle-heading h1 span{color:#c3f400}.puzzle-heading>p:last-child{color:#9aa7b0;font-size:13px;margin:10px 0 0}.puzzle-panel,.puzzle-howto{padding:16px;border:1px solid #303b44;border-radius:18px;background:#151e26}.puzzle-meta{display:flex;justify-content:space-between;gap:8px;color:#9aa7b0;font:700 10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:14px}.puzzle-status{min-height:20px;margin:13px 0 0;text-align:center;color:#aab7bf;font-size:12px}.puzzle-status.error{color:#ff9a8c}.puzzle-status.success{color:#c3f400}.puzzle-actions{display:flex;gap:8px;margin-top:12px}.puzzle-actions button,.puzzle-result button,.codebreak-form button{border:1px solid #43505a;border-radius:10px;padding:11px;background:#202b34;color:#e8eef1;font:700 12px ui-monospace,monospace}.puzzle-actions button{flex:1}.minefield-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.mine-cell{aspect-ratio:1;border:1px solid #3b4851;border-radius:7px;background:#25313a;color:#dce6eb;font:800 15px ui-monospace,monospace}.mine-cell.revealed{background:#121a21;border-color:#2c3942}.mine-cell.flagged{color:#c3f400}.mine-cell.mine{background:#592b2b;color:#fff}.mine-cell:disabled{opacity:1}.codebreak-history{display:flex;flex-direction:column;gap:8px;min-height:120px}.codebreak-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #34414a;border-radius:10px;background:#202b34}.codebreak-code{font:900 20px ui-monospace,monospace;letter-spacing:.25em}.codebreak-clue{font-size:11px;color:#a8c900}.codebreak-form{display:flex;flex-direction:column;gap:9px;margin-top:18px}.codebreak-form label{font-size:12px;color:#aab7bf}.codebreak-form input{width:100%;border:1px solid #46545e;border-radius:10px;background:#0f171e;color:#f5f7f8;padding:13px;font:800 20px ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase}.codebreak-form button,.puzzle-result button{background:#c3f400;color:#101600;border:0}.puzzle-result,.puzzle-howto{margin-top:16px;padding:20px;border:1px solid #829f00;border-radius:16px;background:#202a16}.puzzle-result{text-align:center}.puzzle-result h2{font-size:23px;font-weight:900}.puzzle-howto{background:#121a21;border-color:#29343c}.puzzle-howto h2{font-size:19px;font-weight:800}.puzzle-howto p{font-size:13px;line-height:1.7;color:#aab6be}.puzzle-result button{margin-top:10px;width:100%}@media(max-width:360px){.puzzle-shell{padding-left:12px;padding-right:12px}.puzzle-panel{padding:11px}.minefield-board{gap:3px}.mine-cell{border-radius:5px;font-size:12px}}
+/* GAMEPAD.win Puzzle Games Styles (Minefield & CodeBreak - Option 2 Design System) */
+.puzzle-shell {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 18px 70px;
+}
+
+.puzzle-back {
+  color: #AAB7D4;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s;
+}
+
+.puzzle-back:hover {
+  color: #08BCEB;
+}
+
+.puzzle-heading {
+  text-align: center;
+  padding: 24px 0 20px;
+}
+
+.puzzle-heading h1 {
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 950;
+  letter-spacing: -0.05em;
+  margin: 0;
+  color: #F8FAFF;
+}
+
+.puzzle-heading h1 span {
+  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.puzzle-heading > p:last-child {
+  color: #AAB7D4;
+  font-size: 13.5px;
+  margin: 10px 0 0;
+}
+
+.puzzle-panel,
+.puzzle-howto {
+  padding: 18px;
+  border: 1px solid #26365F;
+  border-radius: 20px;
+  background: #0B1742;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.puzzle-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #AAB7D4;
+  font: 700 11px ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  margin-bottom: 16px;
+}
+
+.puzzle-status {
+  min-height: 22px;
+  margin: 14px 0 0;
+  text-align: center;
+  color: #AAB7D4;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.puzzle-status.error {
+  color: #F33B43;
+}
+
+.puzzle-status.success {
+  color: #08BCEB;
+  font-weight: 700;
+}
+
+.puzzle-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.puzzle-actions button,
+.puzzle-result button,
+.codebreak-form button {
+  border: 1px solid #26365F;
+  border-radius: 12px;
+  padding: 12px;
+  background: #12224F;
+  color: #F8FAFF;
+  font: 700 12px ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.puzzle-actions button:hover:not(:disabled),
+.codebreak-form button:hover:not(:disabled) {
+  border-color: #08BCEB;
+  background: #182C66;
+}
+
+.puzzle-actions button {
+  flex: 1;
+}
+
+.minefield-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mine-cell {
+  aspect-ratio: 1;
+  border: 1px solid #26365F;
+  border-radius: 9px;
+  background: #12224F;
+  color: #F8FAFF;
+  font: 800 16px ui-monospace, monospace;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.12s, border-color 0.12s, transform 0.1s;
+}
+
+.mine-cell:hover:not(:disabled) {
+  border-color: #08BCEB;
+  transform: scale(1.04);
+}
+
+.mine-cell.revealed {
+  background: #050B2B;
+  border-color: #1a274e;
+  cursor: default;
+}
+
+.mine-cell.flagged {
+  color: #FFC21C;
+  border-color: rgba(255, 194, 28, 0.5);
+  background: rgba(255, 194, 28, 0.12);
+}
+
+.mine-cell.mine {
+  background: #731A20;
+  color: #FFFFFF;
+  border-color: #F33B43;
+}
+
+.mine-cell:disabled {
+  opacity: 1;
+}
+
+.codebreak-history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+}
+
+.codebreak-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 1px solid #26365F;
+  border-radius: 12px;
+  background: #12224F;
+}
+
+.codebreak-code {
+  font: 900 22px ui-monospace, monospace;
+  letter-spacing: 0.28em;
+  color: #F8FAFF;
+}
+
+.codebreak-clue {
+  font-size: 13px;
+  color: #08BCEB;
+  font-weight: 700;
+}
+
+.codebreak-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.codebreak-form label {
+  font-size: 12.5px;
+  color: #AAB7D4;
+}
+
+.codebreak-form input {
+  width: 100%;
+  border: 1px solid #26365F;
+  border-radius: 12px;
+  background: #050B2B;
+  color: #F8FAFF;
+  padding: 14px;
+  font: 800 22px ui-monospace, monospace;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.codebreak-form input:focus {
+  outline: none;
+  border-color: #08BCEB;
+  box-shadow: 0 0 0 3px rgba(8, 188, 235, 0.25);
+}
+
+.codebreak-form button,
+.puzzle-result button {
+  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
+  color: #FFFFFF;
+  border: 0;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(8, 188, 235, 0.3);
+}
+
+.codebreak-form button:hover,
+.puzzle-result button:hover {
+  box-shadow: 0 8px 26px rgba(8, 188, 235, 0.45);
+}
+
+.puzzle-result {
+  margin-top: 20px;
+  padding: 24px;
+  border: 1px solid #08BCEB;
+  border-radius: 18px;
+  background: #12224F;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(8, 188, 235, 0.25);
+}
+
+.puzzle-result h2 {
+  font-size: 24px;
+  font-weight: 900;
+  color: #F8FAFF;
+}
+
+.puzzle-howto {
+  margin-top: 24px;
+  background: #0B1742;
+  border-color: #26365F;
+}
+
+.puzzle-howto h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #F8FAFF;
+}
+
+.puzzle-howto p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #AAB7D4;
+}
+
+.puzzle-result button {
+  margin-top: 14px;
+  width: 100%;
+}
+
+@media (max-width: 360px) {
+  .puzzle-shell {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .puzzle-panel {
+    padding: 12px;
+  }
+  .minefield-board {
+    gap: 4px;
+  }
+  .mine-cell {
+    border-radius: 6px;
+    font-size: 13px;
+  }
+}

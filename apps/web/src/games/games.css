@@ -1,23 +1,177 @@
-.games-header{height:64px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:0 max(18px,calc((100vw - 900px)/2));background:#0b1016ed;border-bottom:1px solid #29323a;backdrop-filter:blur(14px)}
-.games-header button{width:36px;height:36px;border:1px solid #39434b;border-radius:10px;background:#171f27;color:#dfe7ec;font-size:18px}
-.games-brand{display:flex;align-items:center;gap:8px;color:#f4f7f8;font-weight:900;letter-spacing:.14em;text-decoration:none;font-size:14px}
-.games-header-label{margin-left:auto;color:#c3f400;font:700 10px ui-monospace,monospace;letter-spacing:.16em;text-decoration:none}
-.games-shell{max-width:900px;margin:0 auto;padding:42px 20px 80px}
-.games-intro{padding:30px 0 48px;border-bottom:1px solid #27313a}
-.games-eyebrow{color:#a8c900;font:700 10px ui-monospace,monospace;letter-spacing:.2em;margin:0 0 12px}
-.games-intro h1{font-size:clamp(38px,7vw,64px);line-height:.98;letter-spacing:-.05em;font-weight:900;margin:0;max-width:650px}
-.games-intro h1 span{color:#c3f400}
-.games-intro>p:last-child{color:#9aa7b0;font-size:15px;margin-top:18px}
-.games-section-heading{display:flex;justify-content:space-between;align-items:end;margin:34px 0 18px}
-.games-section-heading h2,.gridlock-leaderboard h2,.gridlock-howto h2{font-size:22px;font-weight:800;margin:0;color:#f0f4f6}
-.games-date{font:600 10px ui-monospace,monospace;color:#7e8a94}
-.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.game-card{display:flex;flex-direction:column;min-height:210px;padding:22px;border:1px solid #303b44;border-radius:18px;background:linear-gradient(145deg,#1b252d,#111820);text-decoration:none;color:#e7edf0;transition:transform .18s,border-color .18s}
-.game-card:hover{transform:translateY(-3px);border-color:#a8c900}
-.game-card-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#29331a;color:#c3f400;font-size:23px}
-.game-card h3{font-size:23px;font-weight:850;margin:18px 0 6px}
-.game-card p{color:#9aa7b0;font-size:13px;line-height:1.55;margin:0}
-.game-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:22px;color:#c3f400;font:700 10px ui-monospace,monospace;letter-spacing:.1em}
-.games-loading{padding:24px;color:#84919b;border:1px dashed #39434b;border-radius:14px}
-.games-back-link{display:inline-block;margin-top:36px;color:#aab6be;text-decoration:none;font-size:13px}
-@media(max-width:480px){.games-shell{padding:24px 16px 60px}.games-intro{padding:22px 0 34px}.games-section-heading{align-items:start;gap:10px;flex-direction:column}.games-header{padding:0 14px}}
+/* GAMEPAD.win Daily Games Lobby Styles (Option 2 Design System) */
+.games-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 42px 20px 80px;
+}
+
+.games-intro {
+  padding: 30px 0 44px;
+  border-bottom: 1px solid #26365F;
+}
+
+.games-eyebrow {
+  color: #08BCEB;
+  font: 700 11px ui-monospace, monospace;
+  letter-spacing: 0.22em;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+
+.games-intro h1 {
+  font-size: clamp(38px, 7vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 900;
+  margin: 0;
+  max-width: 700px;
+  color: #F8FAFF;
+}
+
+.games-intro h1 span {
+  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.games-intro > p:last-child {
+  color: #AAB7D4;
+  font-size: 16px;
+  margin-top: 16px;
+  max-width: 620px;
+  line-height: 1.6;
+}
+
+.games-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 36px 0 20px;
+}
+
+.games-section-heading h2 {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0;
+  color: #F8FAFF;
+  letter-spacing: -0.02em;
+}
+
+.games-date {
+  font: 700 11px ui-monospace, monospace;
+  color: #FFC21C;
+  background: rgba(255, 194, 28, 0.1);
+  border: 1px solid rgba(255, 194, 28, 0.25);
+  padding: 4px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.08em;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  padding: 24px;
+  border: 1px solid #26365F;
+  border-radius: 20px;
+  background: #0B1742;
+  text-decoration: none;
+  color: #F8FAFF;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, box-shadow 0.2s;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: #08BCEB;
+  box-shadow: 0 16px 40px -10px rgba(8, 188, 235, 0.3);
+}
+
+.game-card-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #12224F;
+  border: 1px solid #26365F;
+  color: #08BCEB;
+  font-size: 24px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+.game-card h3 {
+  font-size: 22px;
+  font-weight: 850;
+  margin: 18px 0 8px;
+  color: #F8FAFF;
+  letter-spacing: -0.01em;
+}
+
+.game-card p {
+  color: #AAB7D4;
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.game-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 24px;
+  color: #08BCEB;
+  font: 700 11px ui-monospace, monospace;
+  letter-spacing: 0.12em;
+}
+
+.game-card:hover .game-card-footer {
+  color: #FFC21C;
+}
+
+.games-loading {
+  padding: 32px;
+  color: #AAB7D4;
+  border: 1px dashed #26365F;
+  border-radius: 16px;
+  text-align: center;
+  background: #0B1742;
+}
+
+.games-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 40px;
+  color: #AAB7D4;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.games-back-link:hover {
+  color: #08BCEB;
+}
+
+@media (max-width: 480px) {
+  .games-shell {
+    padding: 24px 16px 60px;
+  }
+  .games-intro {
+    padding: 20px 0 32px;
+  }
+  .games-section-heading {
+    align-items: flex-start;
+    gap: 10px;
+    flex-direction: column;
+  }
+}

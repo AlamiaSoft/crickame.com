@@ -26,7 +26,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <img
             alt="GAMEPAD.win Brand Logo"
-            className="h-7 w-auto object-contain"
+            className="h-10 sm:h-11 w-auto max-w-[180px] object-contain drop-shadow"
             src="/assets/gamepad-logo.webp"
           />
           <div className="flex flex-col">
