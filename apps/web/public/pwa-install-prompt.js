@@ -130,14 +130,14 @@
         <!-- Main Card Content -->
         <div class="relative z-10 flex items-start gap-3">
           <div class="w-12 h-12 rounded-xl bg-[#161c23] border border-[#c3f400]/40 p-1 flex-shrink-0 flex items-center justify-center shadow-[0_0_14px_rgba(195,244,0,0.25)]">
-            <img src="/assets/brand.png" alt="CrickIQ" class="w-10 h-10 object-contain rounded-lg">
+            <img src="/assets/gamepad-icon-192.png" alt="GAMEPAD.win" class="w-10 h-10 object-contain rounded-lg">
           </div>
           <div class="flex flex-col flex-1 min-w-0">
             <h3 class="font-['Barlow_Condensed'] text-[20px] font-extrabold uppercase tracking-wider text-white leading-tight">
-              INSTALL CRICKIQ APP
+              INSTALL GAMEPAD.win
             </h3>
             <p class="font-['Outfit'] text-[12px] text-[#c4c9ac] leading-snug mt-0.5">
-              Add to your home screen for full-screen stadium play, instant offline puzzles, and daily wicket notifications.
+              Add to your home screen for full-screen play, instant offline games, and daily challenge notifications.
             </p>
           </div>
         </div>
@@ -270,7 +270,7 @@
     toast.innerHTML = `
       <span class="material-symbols-outlined text-[#c3f400] text-[22px]">check_circle</span>
       <div class="flex flex-col">
-        <span class="font-['Barlow_Condensed'] font-bold uppercase tracking-wider text-[16px] text-white">CRICKIQ INSTALLED!</span>
+        <span class="font-['Barlow_Condensed'] font-bold uppercase tracking-wider text-[16px] text-white">GAMEPAD.win INSTALLED!</span>
         <span class="font-['Outfit'] text-[11px] text-[#99d3b2]">Launch anytime from your phone's home screen.</span>
       </div>
     `;
@@ -282,5 +282,5 @@
   }
 
   // Expose manual trigger function globally
-  window.crickiqShowInstallPrompt = () => showInstallAlert(isIOS, true);
+  window.crickiqShowInstallPrompt = window.gamepadShowInstallPrompt = () => showInstallAlert(isIOS, true);
 })();

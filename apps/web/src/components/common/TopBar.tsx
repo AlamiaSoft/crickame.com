@@ -25,9 +25,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           className="flex items-center gap-space-sm text-left select-none focus:outline-none"
         >
           <img
-            alt="CrickIQ Brand Logo"
+            alt="GAMEPAD.win Brand Logo"
             className="h-7 w-auto object-contain"
-            src="https://lh3.googleusercontent.com/aida/ALJJyrB_1n2vuhjRphhi1YM0aWqzGAdgnStbd4kRdvuXEnLYuAI05KocmVLm6UKyUIoQLk1nv3MerkutKhWZgN77lnRkvNUpG52-IwB9Pk-mhxW9iSKDwuor_zlbU261c8SvcHfO4tTZaq1rZVwSgr8HwkWDsQ97h4Wqyy6F4jkOpRPn6qmssDLh8YGrk6w1mlpe4_7GrUum0l_5uSDx4wK-ry179kmRpNyTfa6Dk96Hi14"
+            src="/assets/gamepad-logo.webp"
           />
           <div className="flex flex-col">
             <div className="flex items-center gap-space-xs">

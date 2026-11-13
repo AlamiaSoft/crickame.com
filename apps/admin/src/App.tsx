@@ -487,12 +487,10 @@ export const App: React.FC = () => {
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-600" />
 
           <div className="flex flex-col items-center text-center space-y-4 mb-6">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-3xl shadow-inner">
-              🏏
-            </div>
+            <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" className="h-12 w-auto object-contain drop-shadow" />
             <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">CrickIQ Operations Console</h1>
-              <p className="text-xs text-slate-400 mt-1">Confidential Editorial & Pipeline Administration</p>
+              <h1 className="text-xl font-bold text-white tracking-tight">GAMEPAD.win Operations Console</h1>
+              <p className="text-xs text-slate-400 mt-1">Confidential Platform, Games & Pipeline Administration</p>
             </div>
           </div>
 
@@ -576,16 +574,16 @@ export const App: React.FC = () => {
       {/* Top Bar with Admin Controls */}
       <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <span className="text-2xl">🏏</span>
+          <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" className="h-8 w-auto object-contain" />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-bold text-lg text-white">CrickIQ Operations Console</h1>
+              <h1 className="font-bold text-lg text-white">GAMEPAD.win Operations Console</h1>
               <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono font-semibold flex items-center gap-1">
                 <Server className="w-3 h-3" /> Live Edge D1
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Active User: <span className="text-slate-300 font-mono">{adminUser?.user || 'admin@crickiq.internal'}</span>
+              Active User: <span className="text-slate-300 font-mono">{adminUser?.user || 'admin@gamepad.win'}</span>
             </p>
           </div>
         </div>
