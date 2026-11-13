@@ -9,6 +9,12 @@ export default {
   theme: {
     extend: {
       colors: {
+        "brand-gold": "#fdb802",
+        "brand-gold-hover": "#e5a600",
+        "brand-cyan": "#0fa2fb",
+        "brand-purple": "#b122f1",
+        "brand-navy": "#01072a",
+        "brand-navy-light": "#051347",
         "surface": "#0e141b",
         "on-tertiary-fixed-variant": "#005322",
         "on-primary-fixed": "#161e00",

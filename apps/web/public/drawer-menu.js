@@ -101,12 +101,8 @@
         
         <!-- Header -->
         <div class="flex items-center justify-between pb-2 border-b border-[#444933]/30">
-          <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.location.href='/'">
-            <img src="/assets/brand.png" alt="CrickIQ" class="w-8 h-8 object-contain">
-            <div class="flex flex-col">
-              <span class="font-headline-md text-[20px] font-extrabold tracking-wider text-white uppercase leading-none">CRICKIQ</span>
-              <span class="font-label-sm-mono text-[9px] text-[#99d3b2] tracking-widest uppercase mt-0.5">THE DAILY WICKET</span>
-            </div>
+          <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='/'">
+            <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-7 w-auto object-contain">
           </div>
           <button id="close-drawer-x-btn" class="w-8 h-8 rounded-full bg-[#161c23] hover:bg-[#242a32] flex items-center justify-center text-[#8e9379] hover:text-white transition-colors" aria-label="Close Navigation">
             <span class="material-symbols-outlined text-[18px]">close</span>
@@ -121,7 +117,7 @@
           <a href="#" data-action="install-pwa" class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity">
             <span class="material-symbols-outlined text-[#c3f400] text-[20px] shrink-0" style="font-variation-settings: 'FILL' 1;">download</span>
             <div class="flex flex-col min-w-0">
-              <span class="font-headline-md text-[14px] font-extrabold tracking-wide uppercase text-white leading-tight">Install CrickIQ</span>
+              <span class="font-headline-md text-[14px] font-extrabold tracking-wide uppercase text-white leading-tight">Install GAMEPAD.win</span>
               <span class="font-label-sm-mono text-[9px] text-[#8e9379] truncate">Play offline • Instant access</span>
             </div>
           </a>
@@ -141,7 +137,7 @@
           <a href="/play.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#161c23] border border-[#c3f400]/40 text-white hover:bg-[#242a32] transition-colors shadow-sm" data-match="/play.html">
             <span class="material-symbols-outlined text-[#c3f400] text-[22px]">sports_cricket</span>
             <div class="flex flex-col">
-              <span class="font-headline-md text-[15px] font-bold tracking-wide uppercase text-[#c3f400]">Today's Challenge</span>
+              <span class="font-headline-md text-[15px] font-bold tracking-wide uppercase text-[#c3f400]">Today's Wicket (CrickIQ)</span>
               <span class="font-label-sm-mono text-[9px] text-[#dde3ed]">6-guess daily mystery cricketer</span>
             </div>
           </a>
@@ -150,7 +146,7 @@
             <span class="material-symbols-outlined text-[#c3f400] text-[20px]">extension</span>
             <div class="flex flex-col">
               <span class="font-body-md text-[13px] font-medium">Daily Games</span>
-              <span class="font-label-sm-mono text-[9px] text-[#8e9379]">Logic puzzles beyond cricket</span>
+              <span class="font-label-sm-mono text-[9px] text-[#8e9379]">GridLock, Minefield &amp; CodeBreak</span>
             </div>
           </a>
 
@@ -241,7 +237,7 @@
           </div>
 
           <!-- Feedback & Support -->
-          <a href="mailto:support@crickame.com?subject=CrickIQ%20Feedback" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[#8e9379] hover:text-white hover:bg-[#161c23] transition-colors">
+          <a href="mailto:support@gamepad.win?subject=GAMEPAD.win%20Feedback" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[#8e9379] hover:text-white hover:bg-[#161c23] transition-colors">
             <span class="material-symbols-outlined text-[16px]">mail</span>
             <span class="font-body-md text-[12px]">Feedback &amp; Support</span>
           </a>
@@ -256,7 +252,7 @@
             <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
             <span class="font-label-mono text-[11px] font-bold"><span id="drawer-streak-num">0</span> Day Streak</span>
           </div>
-          <span class="font-label-sm-mono text-[10px] text-[#8e9379]">CrickIQ v1.5</span>
+          <span class="font-label-sm-mono text-[10px] text-[#8e9379]">GAMEPAD.win v1.6</span>
         </div>
       </div>
 
@@ -440,7 +436,7 @@
     if (!container) return;
 
     const googleSub = localStorage.getItem('crickiq_google_sub');
-    const nickname = localStorage.getItem('crickiq_player_nickname') || 'CrickIQ Player';
+    const nickname = localStorage.getItem('crickiq_player_nickname') || 'GAMEPAD Player';
     const avatarUrl =
       localStorage.getItem('crickiq_player_avatar') ||
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI';

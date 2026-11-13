@@ -87,3 +87,31 @@
 - **Multilingual Support**: Verified (EN, UR with RTL, HI, AR with RTL).
 - **Zero-Token Waste / Multi-page Speed**: Verified (Instant static edge serving, <700ms build).
 - **Zero-Screenshot Verification**: Enforced programmatically across Playwright test gates for regression checks.
+
+
+---
+
+## 5. Phase 5 Work Package Status: GAMEPAD.win Platform Rebrand (In Progress - Branch: feat/gamepad-win-rebrand)
+- [x] **REBRAND-1 (P0)**: Authoritative master logo audit (`docs/brand/gamepad-logo_resized.webp`, 2172×724 VP8X WebP, 3:1 aspect ratio, `#01072A` midnight navy canvas).
+- [x] **REBRAND-2 (P0)**: Asset generation (`generate-brand-assets.cjs`):
+  - `apps/web/public/assets/gamepad-logo.webp` (verbatim master 3:1)
+  - `apps/web/public/assets/gamepad-logo.png` (PNG master 3:1)
+  - `apps/web/public/assets/gamepad-icon-512.png` (512×512 square controller mark on `#01072A` without letter bleed)
+  - `apps/web/public/assets/gamepad-icon-192.png` (192×192 square controller mark on `#01072A`)
+  - `apps/web/public/assets/gamepad-og-1200x630.png` (1200×630 OpenGraph card)
+  - Favicons (`favicon.ico`) for both Web PWA and Admin Operations Console.
+- [x] **REBRAND-3 (P0)**: PWA & Navigation Rebrand:
+  - `apps/web/public/manifest.json` and `apps/web/vite.config.ts` PWA manifest updated to `GAMEPAD.win: Daily Games & Quick Play`, theme `#01072a`.
+  - `apps/web/public/drawer-menu.js`: Master logo lockup, `Install GAMEPAD.win`, `Today's Wicket (CrickIQ)`.
+  - `apps/web/public/pwa-install-prompt.js`: `INSTALL GAMEPAD.win`, new 192px icon.
+- [x] **REBRAND-4 (P0)**: HTML Templates Audit & Update:
+  - All 11 HTML templates in `apps/web/` updated with unified title, SEO metadata, Open Graph & Twitter cards, and master brand header lockup.
+- [x] **REBRAND-5 (P1)**: Design Tokens & Styling:
+  - Central design tokens added to `apps/web/tailwind.config.js` (`brand-gold`, `brand-cyan`, `brand-purple`, `brand-navy`).
+  - Authoritative `docs/brand/DESIGN_TOKENS.md` created.
+- [x] **REBRAND-6 (P1)**: Admin Console Rebrand:
+  - `apps/admin/index.html` title & favicon updated.
+  - `apps/admin/src/App.tsx` login barrier & authenticated header updated with master logo lockup and `admin@gamepad.win` identity.
+- [x] **REBRAND-7 (P1)**: Documentation & Root README:
+  - `README.md` updated with platform positioning, CrickIQ first-class game status, and multi-game ecosystem.
+- [x] **REBRAND-8 (P0)**: Quality Gates (Unit Tests 85/85 passed, Monorepo Build passed, Playwright Rebrand Suite 33/33 passed) & Draft PR Submission.

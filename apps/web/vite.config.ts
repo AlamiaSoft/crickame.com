@@ -15,23 +15,23 @@ export default defineConfig({
       includeAssets: [],
       includeManifestIcons: false,
       manifest: {
-        name: 'CrickIQ: The Daily Wicket',
-        short_name: 'CrickIQ',
-        description: 'The daily cricket intellect ritual and social competition game.',
+        name: 'GAMEPAD.win: Daily Games & Quick Play',
+        short_name: 'GAMEPAD.win',
+        description: 'The ultimate web gaming platform for daily puzzles, logic challenges, and social competition.',
         start_url: '/',
         display: 'standalone',
-        background_color: '#0e141b',
-        theme_color: '#0e141b',
+        background_color: '#01072a',
+        theme_color: '#01072a',
         orientation: 'portrait',
         icons: [
           {
-            src: '/assets/brand.png',
+            src: '/assets/gamepad-icon-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any maskable'
           },
           {
-            src: '/assets/brand.png',
+            src: '/assets/gamepad-icon-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable'

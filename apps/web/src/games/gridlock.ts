@@ -216,10 +216,10 @@ function formatTime(seconds: number) {
 }
 async function shareResult() {
   if (!lastResult) return;
-  const message = `CrickIQ GridLock · ${challenge.date}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve today's board? https://crickame.com/gridlock.html`;
+  const message = `GAMEPAD GridLock · ${challenge.date}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve today's board? https://crickame.com/gridlock.html`;
   try {
     const nativeShare = (navigator as unknown as { share?: (data: ShareData) => Promise<void> }).share;
-    if (typeof nativeShare === 'function') await nativeShare.call(navigator, { title: 'CrickIQ GridLock', text: message, url: 'https://crickame.com/gridlock.html' });
+    if (typeof nativeShare === 'function') await nativeShare.call(navigator, { title: 'GAMEPAD GridLock', text: message, url: 'https://crickame.com/gridlock.html' });
     else await navigator.clipboard.writeText(message);
     window.CrickIQAnalytics?.track('game_shared', { game_id: 'gridlock', channel: typeof nativeShare === 'function' ? 'native' : 'clipboard' });
   } catch { /* User dismissed share sheet. */ }
