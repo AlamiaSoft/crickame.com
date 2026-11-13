@@ -70,6 +70,13 @@
 - [x] **GAME-7 (P0)**: Admin Operations Games Tab in `apps/admin/src/App.tsx` (catalogue management, active status toggle, and session duration analytics).
 - [x] **GAME-8 (P0)**: Automated Playwright Browser Verification Gate (11/11 assertions passing with screenshots captured in `docs/rnd/expansion/screenshots/`).
 - [x] **GAME-9 (P0)**: Controlled Integration & Cloudflare Production Release (merged to `main`, deployed to `crickiq-web`, `crickiq-api`, and `crickiq-admin`).
+- [x] **GAME-10 (P0)**: Minefield & CodeBreak Expansion (PR #2 merged):
+  - Minefield (8x8 deductive grid clearance) & CodeBreak (symbol code cracking) adapters and web arenas.
+  - D1 Migration 0099_seed_minefield_codebreak.sql applied locally and to remote production D1 crickiq-db.
+  - Both games activated in catalogue (active status).
+  - All unit/runtime tests (85/85) and Playwright browser integration tests passing locally.
+  - Deployed live to Cloudflare Workers (crickiq-api, crickiq-web, crickiq-admin).
+  - Production verification confirmed: /api/games active catalogue, daily challenges, and web arenas returning 200 OK.
 
 ---
 

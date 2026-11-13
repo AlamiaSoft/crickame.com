@@ -126,7 +126,8 @@ describe('CrickIQ Cloudflare Workers API', () => {
 
   it('strictly blocks access, attempts, and concedes on future unreleased puzzles (Answer Secrecy)', async () => {
     // Tomorrow's puzzle is 2026-11-13
-    const futurePuzzleId = 'crickiq-2026-11-13';
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+    const futurePuzzleId = 'crickiq-' + tomorrow;
 
     // 1. GET future puzzle must return 403 Forbidden
     const getRes = await app.request(`/api/puzzles/${futurePuzzleId}`);
