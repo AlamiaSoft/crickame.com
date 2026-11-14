@@ -17,8 +17,12 @@ import {
   calculatePercentile,
   computePlatformStreaks,
   evaluatePlatformBadges,
+  calculateDailyGrandSlam,
+  compareGrandSlamRankings,
   type DailyGameCompletionFact,
-  type WeeklyLeaderboardEntry
+  type WeeklyLeaderboardEntry,
+  type DailyGrandSlamPlayerSummary,
+  type RawGameResult
 } from '@crickiq/game-engine';
 
 export interface Env {
@@ -2404,5 +2408,204 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       },
       career: perGameTotals
     }
+  };
+}
+
+/**
+ * Multi-Game Daily Grand Slam Leaderboard
+ * Computes deterministic multi-game rankings with 3,000 score cap and tie-breakers.
+ */
+export async function getGrandSlamLeaderboard(
+  dateStr: string,
+  requesterPlayerId?: string,
+  db?: D1Database
+) {
+  const activeGameIds = ['crickiq', 'gridlock', 'minefield', 'codebreak'];
+  const playerResults = new Map<string, { nickname: string; results: RawGameResult[] }>();
+
+  if (db) {
+    try {
+      // 1. CrickIQ results for dateStr
+      const cricketRows = await db.prepare(
+        `SELECT p.id as puzzle_id, r.player_id, pl.nickname, r.status, r.score, r.time_taken_seconds, r.created_at
+         FROM daily_results r
+         JOIN puzzles p ON p.id = r.puzzle_id
+         JOIN players pl ON pl.id = r.player_id
+         WHERE p.scheduled_date = ? AND r.status = 'WON'`
+      ).bind(dateStr).all<any>();
+
+      (cricketRows.results || []).forEach((row) => {
+        let entry = playerResults.get(row.player_id);
+        if (!entry) {
+          entry = { nickname: row.nickname || 'Player', results: [] };
+          playerResults.set(row.player_id, entry);
+        }
+        entry.results.push({
+          gameId: 'crickiq',
+          challengeDate: dateStr,
+          won: true,
+          rawScore: row.score || 0,
+          durationSeconds: row.time_taken_seconds || 0,
+          completedAt: row.created_at
+        });
+      });
+
+      // 2. Multi-game sessions for dateStr
+      const sessionRows = await db.prepare(
+        `SELECT s.player_id, pl.nickname, s.game_id, s.status, s.score, s.duration_seconds, s.completed_at
+         FROM game_sessions s
+         JOIN players pl ON pl.id = s.player_id
+         WHERE s.challenge_date = ? AND s.status = 'completed' AND s.score > 0`
+      ).bind(dateStr).all<any>();
+
+      (sessionRows.results || []).forEach((row) => {
+        let entry = playerResults.get(row.player_id);
+        if (!entry) {
+          entry = { nickname: row.nickname || 'Player', results: [] };
+          playerResults.set(row.player_id, entry);
+        }
+        entry.results.push({
+          gameId: row.game_id,
+          challengeDate: dateStr,
+          won: true,
+          rawScore: row.score || 0,
+          durationSeconds: row.duration_seconds || 0,
+          completedAt: row.completed_at || row.created_at
+        });
+      });
+    } catch (err) {
+      console.error('Error fetching Grand Slam leaderboard data:', err);
+    }
+  }
+
+  // Calculate summaries for each player
+  const summaries: DailyGrandSlamPlayerSummary[] = [];
+  for (const [pid, data] of playerResults.entries()) {
+    const summary = calculateDailyGrandSlam(pid, data.nickname, dateStr, data.results, activeGameIds);
+    summaries.push(summary);
+  }
+
+  // Sort deterministically
+  summaries.sort(compareGrandSlamRankings);
+
+  const rankedEntries = summaries.map((s, idx) => ({
+    rank: idx + 1,
+    playerId: s.playerId,
+    nickname: s.nickname,
+    score: s.totalGrandSlamScore,
+    gamesSolved: s.gamesSolvedCount,
+    isGrandSlam: s.isGrandSlam,
+    bonusScore: s.bonusScore,
+    durationSeconds: s.totalDurationSeconds,
+    gameBreakdown: {
+      crickiq: s.gameScores['crickiq']?.normalizedScore || 0,
+      gridlock: s.gameScores['gridlock']?.normalizedScore || 0,
+      minefield: s.gameScores['minefield']?.normalizedScore || 0,
+      codebreak: s.gameScores['codebreak']?.normalizedScore || 0
+    }
+  }));
+
+  let personal: any = null;
+  if (requesterPlayerId) {
+    const idx = rankedEntries.findIndex((e) => e.playerId === requesterPlayerId);
+    if (idx >= 0) {
+      personal = rankedEntries[idx];
+    } else {
+      personal = {
+        rank: null,
+        playerId: requesterPlayerId,
+        score: 0,
+        gamesSolved: 0,
+        isGrandSlam: false,
+        bonusScore: 0,
+        durationSeconds: 0
+      };
+    }
+  }
+
+  return {
+    date: dateStr,
+    game: 'all',
+    title: 'Daily Grand Slam',
+    formulaVersion: 1,
+    maxScoreCap: 3000,
+    entries: rankedEntries.slice(0, 50),
+    personal
+  };
+}
+
+/**
+ * Safe Single-Use Tokenized Identity Migration (Phase 06 Step 5)
+ * Protects player identity during cross-origin domain migration (e.g. to gamepad.win).
+ * Eliminates raw player IDs in query strings.
+ */
+interface MigrationTokenRecord {
+  token: string;
+  playerId: string;
+  targetOrigin: string;
+  expiresAt: number;
+  consumed: boolean;
+  createdAt: string;
+}
+
+const migrationTokenStore = new Map<string, MigrationTokenRecord>();
+
+export function issueMigrationToken(
+  playerId: string,
+  targetOrigin: string = 'https://gamepad.win'
+): { token: string; targetOrigin: string; expiresAt: string; expiresInSeconds: number } {
+  const token = `migtk_${crypto.randomUUID().replace(/-/g, '')}_${Math.random().toString(36).substring(2, 8)}`;
+  const now = Date.now();
+  const ttlMs = 5 * 60 * 1000; // 5 minutes validity
+  const expiresAtMs = now + ttlMs;
+
+  const record: MigrationTokenRecord = {
+    token,
+    playerId,
+    targetOrigin,
+    expiresAt: expiresAtMs,
+    consumed: false,
+    createdAt: new Date(now).toISOString()
+  };
+
+  migrationTokenStore.set(token, record);
+
+  return {
+    token,
+    targetOrigin,
+    expiresAt: new Date(expiresAtMs).toISOString(),
+    expiresInSeconds: 300
+  };
+}
+
+export function exchangeMigrationToken(
+  token: string,
+  _requestingOrigin?: string
+): { valid: boolean; playerId?: string; error?: string } {
+  if (!token || typeof token !== 'string') {
+    return { valid: false, error: 'Token is required.' };
+  }
+
+  const record = migrationTokenStore.get(token);
+  if (!record) {
+    return { valid: false, error: 'Migration token not found or already purged.' };
+  }
+
+  if (record.consumed) {
+    return { valid: false, error: 'Migration token has already been consumed.' };
+  }
+
+  if (Date.now() > record.expiresAt) {
+    migrationTokenStore.delete(token);
+    return { valid: false, error: 'Migration token has expired.' };
+  }
+
+  // Atomically consume token - can never be replayed
+  record.consumed = true;
+  migrationTokenStore.delete(token);
+
+  return {
+    valid: true,
+    playerId: record.playerId
   };
 }

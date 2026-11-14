@@ -55,6 +55,26 @@
         All-Time
       </button>
 </div>
+
+<!-- Horizontal Game Selector (All Games / Grand Slam + Single Games) -->
+<div class="flex items-center gap-space-xs mt-space-sm w-full max-w-full overflow-x-auto pb-1 scrollbar-none" id="ranks-game-selector">
+  <button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap" data-game="all" type="button">
+    <span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">stars</span>
+    <span>All Games (Grand Slam)</span>
+  </button>
+  <button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap transition-colors" data-game="crickiq" type="button">
+    <span>CrickIQ</span>
+  </button>
+  <button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap transition-colors" data-game="gridlock" type="button">
+    <span>GridLock</span>
+  </button>
+  <button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap transition-colors" data-game="minefield" type="button">
+    <span>Minefield</span>
+  </button>
+  <button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap transition-colors" data-game="codebreak" type="button">
+    <span>CodeBreak</span>
+  </button>
+</div>
 <!-- Cohort Filter Pills with micro-counters -->
 <div class="flex items-center gap-space-xs mt-space-sm w-full max-w-full overflow-x-auto pb-1 scrollbar-none">
 <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-mono text-label-mono font-bold shadow-sm whitespace-nowrap" type="button">

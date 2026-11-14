@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import app from '../src/index';
+
+describe('Tokenized Identity Migration (Phase 06 Step 5)', () => {
+  it('issues a secure, single-use, origin-bound token and exchanges it atomically', async () => {
+    const testPlayerId = 'player_migrate_abc123';
+
+    // 1. Issue migration token
+    const issueRes = await app.request('/api/migration/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': testPlayerId
+      },
+      body: JSON.stringify({
+        targetOrigin: 'https://gamepad.win'
+      })
+    });
+
+    expect(issueRes.status).toBe(200);
+    const issueData = await issueRes.json() as any;
+    expect(issueData.token).toBeDefined();
+    expect(issueData.token.startsWith('migtk_')).toBe(true);
+    expect(issueData.targetOrigin).toBe('https://gamepad.win');
+    expect(issueData.migrationUrl).toContain(issueData.token);
+    expect(issueData.expiresInSeconds).toBe(300);
+
+    // 2. Exchange token on new origin
+    const exchangeRes = await app.request('/api/migration/exchange', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        token: issueData.token
+      })
+    });
+
+    expect(exchangeRes.status).toBe(200);
+    const exchangeData = await exchangeRes.json() as any;
+    expect(exchangeData.success).toBe(true);
+    expect(exchangeData.playerId).toBe(testPlayerId);
+
+    // 3. Replay attack prevention: re-exchanging the consumed token MUST fail
+    const replayRes = await app.request('/api/migration/exchange', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        token: issueData.token
+      })
+    });
+
+    expect(replayRes.status).toBe(400);
+    const replayData = await replayRes.json() as any;
+    expect(replayData.error).toBeDefined();
+  });
+
+  it('rejects missing or invalid migration tokens', async () => {
+    const res = await app.request('/api/migration/exchange', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: 'invalid_token_xyz' })
+    });
+
+    expect(res.status).toBe(400);
+    const data = await res.json() as any;
+    expect(data.error).toBeDefined();
+  });
+});

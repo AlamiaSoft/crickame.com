@@ -805,7 +805,7 @@
   // 4. SCREEN D: LEADERBOARD HYDRATION
   // ==========================================
   async function hydrateRanksScreen() {
-    // Wire Rules Modal
+    // Wire Rules Modal (Leaderboard data hydration is managed centrally in session-store.js)
     const rulesModal = document.getElementById('rules-modal');
     const openRulesBtn = document.getElementById('open-rules-btn');
     const closeRulesBtn = document.getElementById('close-rules-btn');
@@ -827,81 +827,6 @@
         openRules();
       };
     });
-
-    try {
-      const res = await fetch(`${API_BASE}/api/competitions/weekly`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const leaderboard = data.leaderboard || [];
-
-      // Update podium 1, 2, 3
-      if (leaderboard.length >= 1) {
-        const p1 = document.getElementById('podium-rank-1-name');
-        const s1 = document.getElementById('podium-rank-1-score');
-        const k1 = document.getElementById('podium-rank-1-streak');
-        const a1 = document.getElementById('podium-rank-1-attempts');
-        if (p1) p1.textContent = leaderboard[0].nickname || 'Champion';
-        if (s1) s1.textContent = `${leaderboard[0].totalScore} pts`;
-        if (k1) k1.textContent = `${leaderboard[0].puzzlesSolved} SOLVED`;
-        if (a1) a1.textContent = `${leaderboard[0].totalAttempts} tries`;
-      }
-      if (leaderboard.length >= 2) {
-        const p2 = document.getElementById('podium-rank-2-name');
-        const s2 = document.getElementById('podium-rank-2-score');
-        const k2 = document.getElementById('podium-rank-2-streak');
-        const a2 = document.getElementById('podium-rank-2-attempts');
-        if (p2) p2.textContent = leaderboard[1].nickname || 'Challenger';
-        if (s2) s2.textContent = `${leaderboard[1].totalScore} pts`;
-        if (k2) k2.textContent = `${leaderboard[1].puzzlesSolved} SOLVED`;
-        if (a2) a2.textContent = `${leaderboard[1].totalAttempts} tries`;
-      }
-      if (leaderboard.length >= 3) {
-        const p3 = document.getElementById('podium-rank-3-name');
-        const s3 = document.getElementById('podium-rank-3-score');
-        const k3 = document.getElementById('podium-rank-3-streak');
-        const a3 = document.getElementById('podium-rank-3-attempts');
-        if (p3) p3.textContent = leaderboard[2].nickname || 'All-Rounder';
-        if (s3) s3.textContent = `${leaderboard[2].totalScore} pts`;
-        if (k3) k3.textContent = `${leaderboard[2].puzzlesSolved} SOLVED`;
-        if (a3) a3.textContent = `${leaderboard[2].totalAttempts} tries`;
-      }
-
-      // Update leaderboard list rows (ranks 4+)
-      const tableContainer = document.getElementById('leaderboard-table-rows');
-      if (tableContainer && leaderboard.length > 3) {
-        tableContainer.innerHTML = '';
-        for (let i = 3; i < leaderboard.length; i++) {
-          const entry = leaderboard[i];
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
-          row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${entry.rank || i + 1}</span>
-              <div class="relative shrink-0">
-                <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
-                  ${(entry.nickname || 'P').charAt(0)}
-                </div>
-              </div>
-              <div class="flex flex-col min-w-0">
-                <span class="font-title-md text-body-md text-primary font-semibold truncate">${entry.nickname}</span>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">${entry.puzzlesSolved} Solved • ${entry.totalAttempts} Tries</span>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <div class="flex flex-col text-right w-16">
-                <span class="font-stat-display text-headline-md text-primary leading-none">${entry.totalScore}</span>
-                <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
-              </div>
-            </div>
-          `;
-          tableContainer.appendChild(row);
-        }
-      }
-    } catch (err) {
-      console.warn('[CrickIQ] Leaderboard hydration fallback:', err);
-    }
   }
 
   // ==========================================

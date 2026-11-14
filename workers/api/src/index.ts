@@ -29,7 +29,10 @@ import {
   recordAnalyticsBatch,
   getAdminAnalytics,
   getAdminPlayers,
-  getSessionState
+  getSessionState,
+  getGrandSlamLeaderboard,
+  issueMigrationToken,
+  exchangeMigrationToken
 } from './db';
 import { verifyGoogleToken } from './auth';
 import { searchCricketers } from '@crickiq/content';
@@ -337,18 +340,76 @@ app.post('/api/challenges/:code/play', async (c) => {
   }
 });
 
-// GET /api/leaderboard/daily - Daily leaderboard
+// GET /api/leaderboard - Canonical Multi-Game & Daily Grand Slam Leaderboard
+app.get('/api/leaderboard', async (c) => {
+  const game = (c.req.query('game') || 'all').toLowerCase();
+  const date = c.req.query('date') || getTodayUTCDate();
+  const playerId = c.req.header('X-Player-ID');
+
+  if (game === 'all' || game === 'grand_slam') {
+    const data = await getGrandSlamLeaderboard(date, playerId, c.env?.DB);
+    return c.json(data);
+  }
+
+  // Single game delegations
+  if (game === 'crickiq') {
+    const db = c.env?.DB;
+    if (db) {
+      const rows = await db.prepare(
+        `SELECT r.player_id, pl.nickname, r.score, r.attempts_count as attemptsCount, r.time_taken_seconds as durationSeconds
+         FROM daily_results r
+         JOIN puzzles p ON p.id = r.puzzle_id
+         JOIN players pl ON pl.id = r.player_id
+         WHERE p.scheduled_date = ? AND r.status = 'WON'
+         ORDER BY r.score DESC, r.time_taken_seconds ASC LIMIT 50`
+      ).bind(date).all<any>();
+      const entries = (rows.results || []).map((r, i) => ({
+        rank: i + 1,
+        nickname: r.nickname || 'Player',
+        score: r.score,
+        attemptsCount: r.attemptsCount,
+        durationSeconds: r.durationSeconds
+      }));
+      return c.json({ date, game: 'crickiq', title: 'CrickIQ Daily Wicket', entries });
+    }
+    return c.json({
+      date,
+      game: 'crickiq',
+      entries: [
+        { rank: 1, nickname: 'BabarCoverDrive', score: 650, attemptsCount: 1, durationSeconds: 11 },
+        { rank: 2, nickname: 'KohliKing18', score: 635, attemptsCount: 1, durationSeconds: 18 }
+      ]
+    });
+  }
+
+  // Other individual games: gridlock, minefield, codebreak
+  const db = c.env?.DB;
+  if (db) {
+    const rows = await db.prepare(
+      `SELECT s.player_id, pl.nickname, s.score, s.duration_seconds AS durationSeconds, s.completed_at AS completedAt
+       FROM game_sessions s
+       JOIN players pl ON pl.id = s.player_id
+       WHERE s.game_id = ? AND s.challenge_date = ? AND s.status = 'completed' AND s.score > 0
+       ORDER BY s.score DESC, s.duration_seconds ASC, s.completed_at ASC LIMIT 50`
+    ).bind(game, date).all<any>();
+    const entries = (rows.results || []).map((r, i) => ({
+      rank: i + 1,
+      nickname: r.nickname || 'Player',
+      score: r.score,
+      durationSeconds: r.durationSeconds
+    }));
+    return c.json({ date, game, entries });
+  }
+
+  return c.json({ date, game, entries: [] });
+});
+
+// GET /api/leaderboard/daily - Backward compatibility endpoint
 app.get('/api/leaderboard/daily', async (c) => {
-  return c.json({
-    date: getTodayUTCDate(),
-    entries: [
-      { rank: 1, nickname: 'BabarCoverDrive', score: 650, attemptsCount: 1, timeTakenSeconds: 11 },
-      { rank: 2, nickname: 'KohliKing18', score: 635, attemptsCount: 1, timeTakenSeconds: 18 },
-      { rank: 3, nickname: 'SultanOfSwing', score: 540, attemptsCount: 2, timeTakenSeconds: 14 },
-      { rank: 4, nickname: 'YorkerBumrah', score: 525, attemptsCount: 2, timeTakenSeconds: 31 },
-      { rank: 5, nickname: 'DoosraWizard', score: 440, attemptsCount: 3, timeTakenSeconds: 22 }
-    ]
-  });
+  const date = c.req.query('date') || getTodayUTCDate();
+  const playerId = c.req.header('X-Player-ID');
+  const data = await getGrandSlamLeaderboard(date, playerId, c.env?.DB);
+  return c.json(data);
 });
 
 // ==========================================
@@ -634,6 +695,49 @@ app.get('/api/admin/games/analytics', async (c) => {
      ORDER BY challenge_date DESC
   `).all();
   return c.json({ games: summary.results || [], daily: daily.results || [], generatedAt: new Date().toISOString() });
+});
+
+// ==========================================
+// TOKENIZED IDENTITY MIGRATION API (Phase 06 Step 5)
+// ==========================================
+
+// POST /api/migration/token - Issues a single-use, origin-bound migration token
+app.post('/api/migration/token', async (c) => {
+  const playerId = c.req.header('X-Player-ID');
+  if (!playerId) {
+    return c.json({ error: 'Missing X-Player-ID header' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const targetOrigin = body.targetOrigin || 'https://gamepad.win';
+  const tokenData = issueMigrationToken(playerId, targetOrigin);
+
+  return c.json({
+    token: tokenData.token,
+    targetOrigin: tokenData.targetOrigin,
+    expiresAt: tokenData.expiresAt,
+    expiresInSeconds: tokenData.expiresInSeconds,
+    migrationUrl: `${tokenData.targetOrigin}/?migrationToken=${tokenData.token}`
+  });
+});
+
+// POST /api/migration/exchange - Atomically consumes token and returns player identity
+app.post('/api/migration/exchange', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const token = body.token;
+  if (!token) {
+    return c.json({ error: 'Missing token in request body' }, 400);
+  }
+
+  const result = exchangeMigrationToken(token);
+  if (!result.valid) {
+    return c.json({ error: result.error }, 400);
+  }
+
+  return c.json({
+    success: true,
+    playerId: result.playerId
+  });
 });
 
 export default app;

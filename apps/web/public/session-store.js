@@ -414,13 +414,36 @@
 
     const stickyStatus = document.getElementById('user-sticky-status');
     if (stickyStatus) {
-      if (todayWicket?.hasPlayed) {
+      if (session.platform?.today) {
+        const solved = session.platform.today.completedCount || 0;
+        const total = session.platform.today.totalEligible || 4;
+        const bonusTxt = session.platform.today.isGrandSlam ? ' · Grand Slam Bonus +200' : ' · Grand Slam: Not Yet Earned';
+        stickyStatus.textContent = `${solved} of ${total} solved today${bonusTxt}`;
+      } else if (todayWicket?.hasPlayed) {
         stickyStatus.textContent = todayWicket.status === 'WON'
           ? `Solved today in ${todayWicket.attemptsCount} tries`
           : 'Attempted today';
       } else {
         stickyStatus.textContent = 'Unplayed today';
       }
+    }
+
+    // Wire Ranks Game Selector
+    const gameSelector = document.getElementById('ranks-game-selector');
+    if (gameSelector && !gameSelector.dataset.bound) {
+      gameSelector.dataset.bound = 'true';
+      gameSelector.querySelectorAll('button[data-game]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          gameSelector.querySelectorAll('button[data-game]').forEach((b) => {
+            b.className = 'flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap transition-colors';
+          });
+          btn.className = 'flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap';
+          const selectedGame = btn.getAttribute('data-game') || 'all';
+          await fetchLeaderboardForGame(selectedGame);
+        });
+      });
+      // Initial fetch for selected game
+      fetchLeaderboardForGame('all');
     }
 
     const stickyScore = document.getElementById('user-sticky-score');
@@ -502,6 +525,148 @@
           `;
           tableContainer.appendChild(row);
         });
+      }
+    }
+  }
+
+  async function fetchLeaderboardForGame(gameId) {
+    try {
+      const playerId = localStorage.getItem('crickiq_player_id') || '';
+      const res = await fetch(`${API_BASE}/api/leaderboard?game=${encodeURIComponent(gameId)}`, {
+        headers: {
+          'X-Player-ID': playerId
+        }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      renderLeaderboardEntries(data);
+    } catch (err) {
+      console.warn('[Leaderboard] Fetch error:', err);
+    }
+  }
+
+  function renderLeaderboardEntries(data) {
+    if (!data || !Array.isArray(data.entries)) return;
+    const entries = data.entries;
+    const isGrandSlam = data.game === 'all' || data.game === 'grand_slam';
+
+    // Podium 1
+    const p1Name = document.getElementById('podium-rank-1-name');
+    const p1Score = document.getElementById('podium-rank-1-score');
+    const p1Streak = document.getElementById('podium-rank-1-streak');
+    const p1Tries = document.getElementById('podium-rank-1-attempts');
+    if (entries.length >= 1) {
+      const e = entries[0];
+      if (p1Name) p1Name.textContent = e.nickname || 'Champion';
+      if (p1Score) p1Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
+      if (p1Streak) {
+        p1Streak.textContent = isGrandSlam
+          ? `${e.gamesSolved}/4 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
+      }
+      if (p1Tries) {
+        p1Tries.textContent = isGrandSlam
+          ? `${e.totalDurationSeconds || 0}s`
+          : `${e.durationSeconds || 0}s`;
+      }
+    }
+
+    // Podium 2
+    const p2Name = document.getElementById('podium-rank-2-name');
+    const p2Score = document.getElementById('podium-rank-2-score');
+    const p2Streak = document.getElementById('podium-rank-2-streak');
+    const p2Tries = document.getElementById('podium-rank-2-attempts');
+    if (entries.length >= 2) {
+      const e = entries[1];
+      if (p2Name) p2Name.textContent = e.nickname || 'Challenger';
+      if (p2Score) p2Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
+      if (p2Streak) {
+        p2Streak.textContent = isGrandSlam
+          ? `${e.gamesSolved}/4 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
+      }
+      if (p2Tries) {
+        p2Tries.textContent = isGrandSlam
+          ? `${e.totalDurationSeconds || 0}s`
+          : `${e.durationSeconds || 0}s`;
+      }
+    }
+
+    // Podium 3
+    const p3Name = document.getElementById('podium-rank-3-name');
+    const p3Score = document.getElementById('podium-rank-3-score');
+    const p3Streak = document.getElementById('podium-rank-3-streak');
+    const p3Tries = document.getElementById('podium-rank-3-attempts');
+    if (entries.length >= 3) {
+      const e = entries[2];
+      if (p3Name) p3Name.textContent = e.nickname || 'All-Rounder';
+      if (p3Score) p3Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
+      if (p3Streak) {
+        p3Streak.textContent = isGrandSlam
+          ? `${e.gamesSolved}/4 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
+      }
+      if (p3Tries) {
+        p3Tries.textContent = isGrandSlam
+          ? `${e.totalDurationSeconds || 0}s`
+          : `${e.durationSeconds || 0}s`;
+      }
+    }
+
+    // High density table (entries from index 3 onwards)
+    const tableContainer = document.getElementById('leaderboard-table-rows');
+    if (tableContainer) {
+      const remaining = entries.slice(3);
+      if (remaining.length === 0) {
+        tableContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-xs">
+            ${isGrandSlam ? 'Be the first to compete across all games for the Daily Grand Slam!' : 'Be the first to record a score for this game today!'}
+          </div>
+        `;
+      } else {
+        tableContainer.innerHTML = '';
+        remaining.forEach((entry, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
+          const score = entry.totalScore ?? entry.score ?? 0;
+          const subInfo = isGrandSlam
+            ? `${entry.gamesSolved}/4 Solved • ${entry.totalDurationSeconds}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
+            : (entry.attemptsCount ? `${entry.attemptsCount} Tries • ${entry.durationSeconds}s` : `${entry.durationSeconds}s`);
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${entry.rank || idx + 4}</span>
+              <div class="relative shrink-0">
+                <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
+                  ${escapeHTML((entry.nickname || 'P').charAt(0).toUpperCase())}
+                </div>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">${subInfo}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="flex flex-col text-right w-16">
+                <span class="font-stat-display text-headline-md text-primary leading-none">${score}</span>
+                <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+              </div>
+            </div>
+          `;
+          tableContainer.appendChild(row);
+        });
+      }
+    }
+
+    // User rank if present
+    if (data.userRank) {
+      const stickyRank = document.getElementById('user-sticky-rank');
+      if (stickyRank && data.userRank.rank) stickyRank.textContent = `#${data.userRank.rank}`;
+      const stickyScore = document.getElementById('user-sticky-score');
+      if (stickyScore && (data.userRank.totalScore !== undefined || data.userRank.score !== undefined)) {
+        stickyScore.textContent = (data.userRank.totalScore ?? data.userRank.score).toLocaleString();
       }
     }
   }
