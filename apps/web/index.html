@@ -59,7 +59,7 @@
 
   <!-- Universal Top Navigation Bar -->
   <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
-    <div class="max-w-md mx-auto h-16 px-4 flex items-center justify-between gap-3">
+    <div class="max-w-md md:max-w-3xl lg:max-w-5xl mx-auto h-16 px-4 md:px-8 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <button id="menu-drawer-btn" onclick="toggleNavDrawer()" class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] text-white transition-all cursor-pointer" aria-label="Open Menu">
           <span class="material-symbols-outlined text-[20px]">menu</span>
@@ -84,11 +84,11 @@
   </header>
 
   <!-- Main Platform Daily Hub -->
-  <main class="flex flex-col relative w-full max-w-md mx-auto px-4 pt-20 pb-28 bg-[#050B2B] min-h-screen">
+  <main class="flex flex-col relative w-full max-w-md md:max-w-3xl lg:max-w-5xl mx-auto px-4 md:px-8 pt-20 pb-28 bg-[#050B2B] min-h-screen">
     <div class="flex flex-col w-full gap-5">
 
       <!-- 1. Platform Brand Hero Banner -->
-      <section class="relative overflow-hidden rounded-2xl bg-[#0B1742] border border-[#26365F] p-5 text-center flex flex-col items-center shadow-xl">
+      <section class="relative overflow-hidden rounded-2xl bg-[#0B1742] border border-[#26365F] p-5 md:p-8 text-center flex flex-col items-center shadow-xl">
         <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-[#08BCEB]/15 blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-[#7928E8]/15 blur-3xl pointer-events-none"></div>
 
@@ -98,7 +98,7 @@
             alt="GAMEPAD.win — Daily Games & Quick-Play Challenges"
             class="h-20 sm:h-24 w-auto max-w-[280px] sm:max-w-[320px] object-contain filter drop-shadow-[0_8px_24px_rgba(8,188,235,0.3)] transition-transform hover:scale-102 mb-1"
           />
-          <p class="text-[13px] text-[#AAB7D4] font-medium tracking-wide max-w-xs mt-1 leading-snug">
+          <p class="text-[13px] text-[#AAB7D4] font-medium tracking-wide max-w-xs md:max-w-md mt-1 leading-snug">
             Your daily destination for brain puzzles, deduction games &amp; logic challenges.
           </p>
 
@@ -128,7 +128,7 @@
           </a>
         </div>
 
-        <div class="grid grid-cols-1 gap-3.5" id="home-games-list">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4" id="home-games-list">
           
           <!-- Game 1: CrickIQ (Flagship Daily) -->
           <div class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] transition-all flex flex-col justify-between gap-3 shadow-md group relative overflow-hidden">
@@ -301,7 +301,7 @@
 
   <!-- Universal 5-Tab Platform Bottom Navigation Bar -->
   <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#050B2B]/95 backdrop-blur-xl border-t border-[#26365F] shadow-[0_-4px_24px_rgba(0,0,0,0.8)]">
-    <div class="max-w-md mx-auto flex justify-around items-center h-16 px-2">
+    <div class="max-w-md md:max-w-3xl lg:max-w-5xl mx-auto flex justify-around items-center h-16 px-2 md:px-8">
       <!-- 1. Home -->
       <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] py-1 text-[#08BCEB] font-bold transition-colors">
         <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">home</span>
