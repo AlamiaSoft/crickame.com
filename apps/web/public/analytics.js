@@ -7,9 +7,9 @@
  * - Zero PII: strictly uses anonymous cryptographic player UUID
  */
 (function initCrickIQAnalytics() {
-  const API_BASE = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
-    ? 'http://127.0.0.1:8787'
-    : 'https://crickiq-api.amr-shah.workers.dev';
+  const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
+    || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
+    || 'https://crickiq-api.amr-shah.workers.dev';
 
   const SESSION_KEY = 'crickiq_session_id';
   const PLAYER_ID_KEY = 'crickiq_player_id';

@@ -10,9 +10,9 @@ type Guess = { value: string; exact: number; misplaced: number };
 type State = { guesses: Guess[]; status: 'playing' | 'won' | 'lost' };
 type Result = { score: number; durationSeconds: number; completedAt: string };
 
-const API = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
-  ? 'http://127.0.0.1:8787'
-  : 'https://crickiq-api.amr-shah.workers.dev';
+const API = (typeof window !== 'undefined' && (window as any).CRICKIQ_CONFIG?.API_BASE)
+  || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
+  || 'https://crickiq-api.amr-shah.workers.dev';
 
 let player = localStorage.getItem('crickiq_player_id');
 if (!player) {

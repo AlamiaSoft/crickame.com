@@ -11,9 +11,9 @@ type Challenge = {
 };
 type Result = { score: number; durationSeconds: number; completedAt: string; cellsVisited: number };
 
-const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://127.0.0.1:8787'
-  : 'https://crickiq-api.amr-shah.workers.dev';
+const API_BASE = (typeof window !== 'undefined' && (window as any).CRICKIQ_CONFIG?.API_BASE)
+  || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
+  || 'https://crickiq-api.amr-shah.workers.dev';
 const PLAYER_KEY = 'crickiq_player_id';
 let playerId = localStorage.getItem(PLAYER_KEY);
 if (!playerId) {

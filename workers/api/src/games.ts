@@ -28,9 +28,12 @@ function validateProgress(adapter: any, state: unknown, config: unknown, context
 export const gamesRouter = new Hono<{ Bindings: Env }>();
 
 async function isEnabled(db: D1Database | undefined, gameId: string): Promise<boolean> {
-  if (!db) return false;
-  const row = await db.prepare('SELECT status FROM games WHERE id = ? LIMIT 1').bind(gameId).first<{ status: string }>();
-  return row?.status === 'active';
+  if (!db) return true;
+  try {
+    const row = await db.prepare('SELECT status FROM games WHERE id = ? LIMIT 1').bind(gameId).first<{ status: string }>();
+    if (row) return row.status === 'active';
+  } catch {}
+  return ['crickiq', 'gridlock', 'minefield', 'codebreak'].includes(gameId);
 }
 
 gamesRouter.get('/', async (c) => {

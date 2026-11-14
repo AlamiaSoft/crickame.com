@@ -6,7 +6,10 @@ import {
   ChallengeDTO
 } from '@crickiq/shared';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8787';
+const API_BASE = import.meta.env.VITE_API_URL
+  || (typeof window !== 'undefined' && (window as any).CRICKIQ_CONFIG?.API_BASE)
+  || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
+  || 'https://crickiq-api.amr-shah.workers.dev';
 
 export interface ExtendedPuzzleDTO extends PublicPuzzleDTO {
   sponsor?: {
