@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24134d">
+  <title>Play & Learn — GAMEPAD.win</title>
+  <meta name="description" content="A joyful matching game for little learners. Match pictures, letters and numbers, then celebrate every win.">
+  <link rel="canonical" href="https://gamepad.win/learn.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/learning/matching.css">
+</head>
+<body class="learn-page">
+  <header class="learn-header">
+    <a href="/games.html" class="learn-back" aria-label="Back to games">←</a>
+    <a href="/games.html" class="learn-brand">GAMEPAD<span>.win</span></a>
+    <span class="learn-header-tag">PLAY & LEARN</span>
+  </header>
+
+  <main class="learn-shell">
+    <section class="learn-welcome" id="welcome-screen">
+      <div class="welcome-art" aria-hidden="true"><span>🌈</span><span>🧸</span><span>⭐</span></div>
+      <p class="learn-kicker">A LITTLE PLAY, A LOT OF LEARNING</p>
+      <h1>Let's match<br><span>and have fun!</span></h1>
+      <p class="welcome-copy">Find the pairs, collect stars and celebrate every little win.</p>
+      <h2>Who is playing today?</h2>
+      <div class="age-options">
+        <button class="age-option" data-age="3" type="button">
+          <span class="age-emoji">🐣</span><strong>I'm 3–4</strong><small>Little Learner · 4 pairs</small>
+        </button>
+        <button class="age-option" data-age="5" type="button">
+          <span class="age-emoji">🦋</span><strong>I'm 5+</strong><small>Super Matcher · 6 pairs</small>
+        </button>
+      </div>
+      <p class="grownup-note">A grown-up can help choose a level. No scores to lose, no timer to beat.</p>
+    </section>
+
+    <section class="learn-game" id="game-screen" hidden>
+      <div class="game-topline">
+        <button id="change-player" class="text-button" type="button">← Change player</button>
+        <span id="level-label" class="level-pill">LITTLE LEARNER</span>
+      </div>
+      <div class="game-heading">
+        <p class="learn-kicker">MATCH THE PAIRS</p>
+        <h1 id="activity-title">Picture Pairs</h1>
+        <p id="activity-prompt">Find the picture that belongs with each one.</p>
+      </div>
+      <div class="activity-picker" aria-label="Choose an activity">
+        <button type="button" class="activity-tab active" data-activity="pictures">🐾 Pictures</button>
+        <button type="button" class="activity-tab" data-activity="letters">🔤 Letters</button>
+        <button type="button" class="activity-tab" data-activity="numbers">🔢 Numbers</button>
+      </div>
+      <div class="progress-row">
+        <span id="match-progress">0 of 4 matched</span>
+        <span id="star-progress" aria-label="Stars earned">☆ ☆ ☆ ☆</span>
+      </div>
+      <div class="match-board" aria-label="Matching board">
+        <div class="match-column" id="left-column" aria-label="First column"></div>
+        <div class="match-column" id="right-column" aria-label="Second column"></div>
+      </div>
+      <p class="gentle-hint" id="game-feedback" role="status" aria-live="polite">Tap one card, then find its matching friend!</p>
+      <button id="new-round" class="new-round-button" type="button">🔄 New puzzle</button>
+    </section>
+  </main>
+
+  <section class="celebration" id="celebration" hidden aria-live="assertive">
+    <div class="celebration-backdrop"></div>
+    <div class="celebration-content">
+      <div class="celebration-stars">✨ ⭐ ✨</div>
+      <div class="celebration-mascot">🦄</div>
+      <p class="celebration-kicker">YOU DID IT!</p>
+      <h2 id="celebration-title">Wonderful matching!</h2>
+      <p id="celebration-copy">You found every pair. Hooray!</p>
+      <div class="celebration-actions">
+        <button id="play-again" type="button">Play again 🎈</button>
+        <button id="back-to-activities" type="button">Choose another game</button>
+      </div>
+    </div>
+    <div class="balloon-layer" id="balloon-layer" aria-hidden="true"></div>
+    <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+  </section>
+
+  <script type="module" src="/src/learning/matching.ts"></script>
+</body>
+</html>

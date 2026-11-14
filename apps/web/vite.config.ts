@@ -139,7 +139,8 @@ export default defineConfig({
         games: resolve(__dirname, 'games.html'),
         gridlock: resolve(__dirname, 'gridlock.html'),
         minefield: resolve(__dirname, 'minefield.html'),
-        codebreak: resolve(__dirname, 'codebreak.html')
+        codebreak: resolve(__dirname, 'codebreak.html'),
+        learn: resolve(__dirname, 'learn.html')
       }
     }
   }
