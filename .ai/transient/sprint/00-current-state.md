@@ -1,33 +1,54 @@
 # Current Sprint State: Sprint 06 - GAMEPAD.win Platform Expansion (Phase 06)
 
-**Current Phase:** `Phase 06 — Step 1 Complete / Proceeding to Step 2`  
-**Active Feature Branch:** `feat/phase-06-step1-state-and-motion`  
+**Current Phase:** `Phase 06 — All Implementation Steps (0 through 5) Completed`  
+**Active Feature Branch:** `main` (synced with `origin/main` at `ffb403f`)  
 **Target Roadmap:** [`docs/rnd/features/PHASE-06-IMPLEMENTATION-GUIDELINES.md`](file:///e:/Alamia/crickame.com/docs/rnd/features/PHASE-06-IMPLEMENTATION-GUIDELINES.md)  
-**Rule Compliance:** No unapproved production deployments, no custom domain cutover, additive non-breaking architecture, test-driven delivery on dedicated feature branches.
+**Rule Compliance:** Full compliance with Phase 06 Playbook: No unauthorized production deployment, no domain/DNS changes, additive non-breaking architecture, 100% test pass rate.
 
 ---
 
-## 1. Phase 06 Progress & Status
+## 1. Phase 06 Implementation Status (Exhaustive Checklist)
 
-- [x] **Step 0 — Discovery and contract baseline** (Completed):
+- [x] **Step 0 — Discovery and Contract Baseline**:
   - Audited D1 migrations `0001` through `0006`, `0099`.
   - Identified challenges security trust gap (client-supplied scores/attempts in legacy code).
-  - Clarified Daily Grand Slam scoring scale (cap 3,000 pts).
-- [x] **Step 1 — Shared lifecycle/state foundation** (Completed on `feat/phase-06-step1-state-and-motion`, commit `a6d3190`):
-  - Created canonical finite state machine in `packages/game-engine/src/lifecycle.ts` (`loading`, `playing`, `won`, `lost`, `expired`).
-  - Terminal state immutability strictly enforced across all event types.
-  - Added 34 vitest unit tests in `packages/game-engine/tests/lifecycle.test.ts` (119 total passing).
-  - Created motion tokens and accessible classes (`--duration-fast`, `--duration-base`, `.motion-pop`, `.motion-shake-feedback`, `.motion-success-reveal`) in `apps/web/src/index.css`.
-  - Implemented `@media (prefers-reduced-motion: reduce)` suppression of spatial animation while preserving state feedback.
-  - Mapped arena scripts (`gridlock.ts`, `minefield.ts`, `codebreak.ts`, `game-client.js`) to canonical lifecycle states.
-  - Implemented Playwright verification suite (`tests/e2e/lifecycle-motion-verification.cjs`, 12/12 passing).
-- [ ] **Step 2 — Career data and streak aggregation** (Next):
-  - Two-tier streaks: Platform Daily Streak (1+ game solved on UTC date) & Grand Slam Streak (all 4 games solved on UTC date).
-  - Additive `GET /api/session` hydration.
-  - Trophy room: 4 platform badges added without deleting legacy badges.
-- [ ] **Step 3 — Daily Grand Slam scoring and leaderboards**
-- [ ] **Step 4 — Secure multi-game duels**
-- [ ] **Step 5 — Domain cutover readiness (no cutover)**
+  - Clarified Daily Grand Slam scoring scale (700 max pts/game × 4 + 200 completion bonus = 3,000 cap).
+- [x] **Step 1 — Shared Lifecycle & Motion Primitives**:
+  - Canonical finite state machine in `packages/game-engine/src/lifecycle.ts` (`loading | playing | won | lost | expired`).
+  - Strict terminal state immutability across all event types.
+  - Motion tokens & `@media (prefers-reduced-motion: reduce)` accessibility overrides in `apps/web/src/index.css`.
+  - Wired arena scripts (`gridlock.ts`, `minefield.ts`, `codebreak.ts`, `game-client.js`).
+  - Unit tests (`packages/game-engine/tests/lifecycle.test.ts`, 34 tests) & Playwright suite (`tests/e2e/lifecycle-motion-verification.cjs`, 12 tests).
+- [x] **Step 2 — Career Data, Two-Tier Streaks, and Achievements**:
+  - Two-tier streaks in `packages/game-engine/src/platform-streaks.ts` and `packages/game-engine/src/streak.ts` (Platform Daily Streak ≥ 1 game/day vs. Grand Slam Streak 4/4 games/day).
+  - Trophy room badge evaluation in `packages/game-engine/src/badges.ts` (10 badges: 6 Cricket + 4 Platform: `daily_regular`, `grand_slam_architect`, `grand_slam_streak`, `four_corners`).
+  - Additive `GET /api/session` hydration in `workers/api/src/db.ts` (`platform.today`, `platform.streaks`, `platform.career`, `player.badges`).
+  - Frontend hydration in `apps/web/public/session-store.js` and markup in `apps/web/stats.html`.
+- [x] **Step 3 — Daily Grand Slam Scoring & Multi-Game Leaderboards**:
+  - Formula v1 in `packages/game-engine/src/grand-slam.ts`: normalized score up to 700 pts/game + 200 completion bonus = 3,000 max score cap.
+  - Deterministic 5-level tie-breaker comparator (`compareGrandSlamRankings`).
+  - Server-side multi-game aggregation in `workers/api/src/db.ts` (`getDailyGrandSlamLeaderboard`) and `workers/api/src/index.ts` (`GET /api/leaderboard?game=all`).
+  - Dynamic horizontal game selector (`All Games`, `CrickIQ`, `GridLock`, `Minefield`, `CodeBreak`) in `apps/web/ranks.html` and wired in `apps/web/public/session-store.js`.
+  - Comprehensive unit suite (`packages/game-engine/tests/grand-slam.test.ts`, `workers/api/tests/leaderboard.test.ts`) & Playwright E2E suite (`tests/e2e/grand-slam-leaderboard-verification.cjs`, 9 tests).
+- [x] **Step 4 — Secure Multi-Game Duels Foundation**:
+  - D1 migration `database/migrations/0007_multi_game_challenges.sql` adding `game_id`, `challenge_date`, `duration_seconds`, `opponent_duration_seconds`, and `result_snapshot_json` to `challenges`.
+  - Enforced server-verified completed results in `createChallenge` and `playChallenge` in `workers/api/src/db.ts`.
+- [x] **Step 5 — Tokenized Identity Migration & Canonical Readiness**:
+  - Single-use, origin-bound, 5-minute TTL tokenized migration bridge (`issueMigrationToken`, `exchangeMigrationToken`) with replay protection and atomic consumption.
+  - Endpoints `POST /api/migration/token` and `POST /api/migration/exchange` in `workers/api/src/index.ts`.
+  - Comprehensive unit test suite in `workers/api/tests/migration.test.ts`.
+
+---
+
+## 2. Quality Verification Gates
+
+- **Vitest Unit & Integration Suites**: 152 / 152 passing across 14 test files (100% pass rate).
+- **Monorepo Build**: All 8 workspace packages and apps build cleanly (`pnpm run build`).
+- **E2E Playwright Suites**:
+  - `tests/e2e/lifecycle-motion-verification.cjs`: 12 / 12 passed.
+  - `tests/e2e/grand-slam-leaderboard-verification.cjs`: 9 / 9 passed.
+  - `tests/e2e/rebrand-verification.cjs`: 56 / 56 passed.
+- **Local Preview Server**: Live on `http://localhost:3000/`.
 
 ---
 
