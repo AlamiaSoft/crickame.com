@@ -153,31 +153,59 @@ function addCell(cell: number) {
   if (path.length === challenge.size * challenge.size) completeGame();
   else setStatus(`Good. ${challenge.size * challenge.size - path.length} cells left.`);
 }
+let isPersisting = false;
+let hasPendingSave = false;
+
 function saveProgress() {
   localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path }));
   if (!sessionId || isTerminalLifecycleState(lifecycleState)) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { void persistStateNow(); }, 450);
 }
+
 async function persistStateNow() {
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = null;
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
   if (!sessionId || isTerminalLifecycleState(lifecycleState)) return false;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const response = await fetch(API_BASE + '/api/games/sessions/' + encodeURIComponent(sessionId) + '/state', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
-        body: JSON.stringify({ state: { path }, revision: stateRevision })
-      });
-      const data = await response.json();
-      if (response.ok) { stateRevision = Number(data.revision); return true; }
-      if (response.status === 409 && Number.isInteger(data.revision) && attempt === 0) {
+
+  if (isPersisting) {
+    hasPendingSave = true;
+    return false;
+  }
+
+  isPersisting = true;
+  try {
+    const response = await fetch(API_BASE + '/api/games/sessions/' + encodeURIComponent(sessionId) + '/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
+      body: JSON.stringify({ state: { path }, revision: stateRevision })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      if (Number.isInteger(data.revision)) {
         stateRevision = Number(data.revision);
-        continue;
       }
-      return false;
-    } catch { return false; }
+      if (data.alreadyCompleted) {
+        hasPendingSave = false;
+        return false;
+      }
+      return true;
+    }
+    if (response.status === 409) {
+      if (Number.isInteger(data.revision)) {
+        stateRevision = Number(data.revision);
+      }
+    }
+  } catch {
+    // Local progress is preserved in localStorage
+  } finally {
+    isPersisting = false;
+    if (hasPendingSave && !isTerminalLifecycleState(lifecycleState)) {
+      hasPendingSave = false;
+      void persistStateNow();
+    }
   }
   return false;
 }

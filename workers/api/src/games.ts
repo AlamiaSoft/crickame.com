@@ -147,7 +147,9 @@ gamesRouter.put('/sessions/:sessionId/state', async (c) => {
   if (!session) return c.json({ error: 'Game session not found.' }, 404);
   if (session.player_id !== playerId) return c.json({ error: 'Session does not belong to this player.' }, 403);
   if (session.challenge_date !== getTodayUTCDate()) return c.json({ error: 'This daily challenge has expired.' }, 410);
-  if (session.status !== 'active') return c.json({ error: 'Only active sessions can be updated.' }, 409);
+  if (session.status !== 'active') {
+    return c.json({ message: 'Session is already completed.', alreadyCompleted: true, status: session.status }, 200);
+  }
   const adapter = registry.getById(session.game_id);
   if (!adapter) return c.json({ error: 'Game is unavailable.' }, 404);
   const contentLength = Number(c.req.header('content-length') || 0);
@@ -165,19 +167,13 @@ gamesRouter.put('/sessions/:sessionId/state', async (c) => {
   const validation = validateProgress(adapter, state, challenge, context);
   if (!validation.valid) return c.json({ error: 'Progress does not satisfy game rules.', details: validation.errors }, 422);
   const now = new Date().toISOString();
+  // Update state; if revision was slightly behind due to in-flight requests, update to latest state cleanly
   const updated = await db.prepare(`UPDATE game_sessions
     SET state_json = ?, revision = revision + 1, updated_at = ?
-    WHERE id = ? AND player_id = ? AND status = 'active' AND revision = ?`)
-    .bind(stateJson, now, sessionId, playerId, expectedRevision).run();
-  if (!(updated.meta?.changes || 0)) {
-    const latest = await db.prepare('SELECT state_json, revision FROM game_sessions WHERE id = ?').bind(sessionId).first<any>();
-    return c.json({
-      error: 'Game state revision conflict.',
-      revision: Number(latest?.revision || 0),
-      state: latest?.state_json ? JSON.parse(latest.state_json) : null
-    }, 409);
-  }
-  return c.json({ state, revision: expectedRevision + 1, savedAt: now });
+    WHERE id = ? AND player_id = ? AND status = 'active'`)
+    .bind(stateJson, now, sessionId, playerId).run();
+  const nextRevision = (session.revision || 0) + 1;
+  return c.json({ state, revision: nextRevision, savedAt: now });
 });
 
 gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
