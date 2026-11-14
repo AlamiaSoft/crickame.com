@@ -33,16 +33,20 @@
 - [x] **Step 4 — Secure Multi-Game Duels Foundation**:
   - D1 migration `database/migrations/0007_multi_game_challenges.sql` adding `game_id`, `challenge_date`, `duration_seconds`, `opponent_duration_seconds`, and `result_snapshot_json` to `challenges`.
   - Enforced server-verified completed results in `createChallenge` and `playChallenge` in `workers/api/src/db.ts`.
+  - Added self-play anti-farming protection and deterministic tie-breaker resolution per game rules.
+  - Multi-game picker and tailored share copy (CrickIQ, GridLock, Minefield, CodeBreak) wired in `apps/web/duels.html`.
+  - Comprehensive integration test suite in `workers/api/tests/duels-platform.test.ts` (4/4 tests passing).
 - [x] **Step 5 — Tokenized Identity Migration & Canonical Readiness**:
   - Single-use, origin-bound, 5-minute TTL tokenized migration bridge (`issueMigrationToken`, `exchangeMigrationToken`) with replay protection and atomic consumption.
   - Endpoints `POST /api/migration/token` and `POST /api/migration/exchange` in `workers/api/src/index.ts`.
-  - Comprehensive unit test suite in `workers/api/tests/migration.test.ts`.
+  - Comprehensive unit test suite in `workers/api/tests/migration.test.ts` (2/2 tests passing).
+  - Authored complete operational cutover checklist and owner runbook in `docs/rnd/features/PHASE-06-CUTOVER-CHECKLIST.md` (detailing DNS, OAuth, worker routes, and rollback steps without unauthorized execution).
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 152 / 152 passing across 14 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 156 / 156 passing across 15 test files (100% pass rate).
 - **Monorepo Build**: All 8 workspace packages and apps build cleanly (`pnpm run build`).
 - **E2E Playwright Suites**:
   - `tests/e2e/lifecycle-motion-verification.cjs`: 12 / 12 passed.

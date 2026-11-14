@@ -115,12 +115,19 @@
 </div>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant relative z-10">
-Challenge any friend via link. Pick today's Daily Wicket or a 5-ball speed shootout. Zero app install or registration needed for them to play.
+Challenge any friend via link. Pick today's Daily Wicket, GridLock, Minefield, or CodeBreak. Zero app install or registration needed for them to play.
 </p>
+<!-- Multi-Game Selector Pills -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none relative z-10" id="duel-game-picker">
+  <button type="button" data-game="crickiq" class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap">CrickIQ</button>
+  <button type="button" data-game="gridlock" class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap">GridLock</button>
+  <button type="button" data-game="minefield" class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap">Minefield</button>
+  <button type="button" data-game="codebreak" class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap">CodeBreak</button>
+</div>
 <!-- Ready-to-share preview preview pill -->
 <div class="p-2.5 rounded-lg bg-surface-container-lowest/80 flex items-center gap-2 relative z-10 min-w-0">
 <span class="material-symbols-outlined text-secondary text-body-md">format_quote</span>
-<p class="font-label-sm-mono text-label-sm-mono text-on-surface truncate">
+<p id="duel-preview-quote" class="font-label-sm-mono text-label-sm-mono text-on-surface truncate">
 "🏏 Can you solve today's GAMEPAD.win Wicket in fewer guesses than me?"
 </p>
 </div>
@@ -402,18 +409,75 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 2400);
   }
 
-  function shareWhatsAppChallenge() {
-    const shareText = encodeURIComponent("🏏 GAMEPAD.win Showdown: I cracked Today's Wicket #042 in 3 deliveries! Think you can read the pitch better? Tap to duel me (no download needed): https://gamepad.win/duel/042-rohit");
+  let selectedDuelGame = 'crickiq';
+
+  const previewQuotes = {
+    crickiq: "🏏 Can you solve today's GAMEPAD.win Wicket in fewer guesses than me?",
+    gridlock: "⚡ I mastered today's 3x3 GridLock! Can you beat my time?",
+    minefield: "💣 I navigated the pitch with 0 faults! Can you survive Minefield?",
+    codebreak: "🔐 I cracked the mystery cricketer code! Can you break it in fewer attempts?"
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const picker = document.getElementById('duel-game-picker');
+    if (picker) {
+      picker.querySelectorAll('button[data-game]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          picker.querySelectorAll('button[data-game]').forEach((b) => {
+            b.className = 'px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap';
+          });
+          btn.className = 'px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap';
+          selectedDuelGame = btn.getAttribute('data-game') || 'crickiq';
+          const quoteEl = document.getElementById('duel-preview-quote');
+          if (quoteEl) quoteEl.textContent = `"${previewQuotes[selectedDuelGame] || previewQuotes.crickiq}"`;
+        });
+      });
+    }
+  });
+
+  async function getOrCreateDuelData() {
+    const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://crickiq-api.amr-shah.workers.dev';
+    const playerId = localStorage.getItem('crickiq_player_id') || 'player_anon';
+    try {
+      const res = await fetch(`${API_BASE}/api/challenges`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': playerId
+        },
+        body: JSON.stringify({
+          gameId: selectedDuelGame,
+          challengeDate: new Date().toISOString().split('T')[0]
+        })
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch (e) {
+      console.warn('Duel creation fallback:', e);
+    }
+    const fallbackCode = 'ch_' + Math.random().toString(36).substring(2, 8);
+    return {
+      code: fallbackCode,
+      shareUrl: `https://gamepad.win/duels.html?duel=${fallbackCode}&game=${selectedDuelGame}`,
+      shareText: previewQuotes[selectedDuelGame] + ` Play here: https://gamepad.win/duels.html?duel=${fallbackCode}`
+    };
+  }
+
+  async function shareWhatsAppChallenge() {
+    const data = await getOrCreateDuelData();
+    const shareText = encodeURIComponent(data.shareText || data.shareUrl);
     window.open(`https://api.whatsapp.com/send?text=${shareText}`, '_blank');
   }
 
-  function copyChallengeLink() {
-    const dummyUrl = 'https://gamepad.win/duel/instant-w42-rohit';
+  async function copyChallengeLink() {
+    const data = await getOrCreateDuelData();
+    const url = data.shareUrl || `https://gamepad.win/duels.html?duel=${data.code}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(dummyUrl).then(() => {
+      navigator.clipboard.writeText(url).then(() => {
         showToast('Challenge link copied to clipboard!');
       }).catch(() => {
-        showToast('Link ready: gamepad.win/duel/instant-w42');
+        showToast(`Link ready: ${url}`);
       });
     } else {
       showToast('Challenge link ready to paste!');

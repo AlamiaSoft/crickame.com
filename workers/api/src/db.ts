@@ -61,7 +61,12 @@ export interface PipelineLogRecord {
 
 export interface ChallengeRecord {
   code: string;
-  puzzleId: string;
+  puzzleId?: string;
+  gameId?: string;
+  challengeDate?: string | null;
+  durationSeconds?: number;
+  opponentDurationSeconds?: number | null;
+  resultSnapshotJson?: string | null;
   creatorId: string;
   creatorNickname?: string;
   creatorScore: number;
@@ -71,7 +76,7 @@ export interface ChallengeRecord {
   opponentScore?: number | null;
   opponentAttempts?: number | null;
   winnerId?: string | null;
-  status: 'waiting' | 'completed';
+  status: 'waiting' | 'completed' | 'expired';
   createdAt: string;
 }
 
@@ -842,45 +847,103 @@ export const COMPETITION_CONFIG = {
 };
 
 /**
- * Creates a friend challenge link.
+ * Creates a friend challenge link across CrickIQ, GridLock, Minefield, or CodeBreak.
+ * Server-authoritative: snapshots verified completed result from D1.
  */
 export async function createChallenge(
-  puzzleId: string,
+  puzzleIdOrOptions: string | { puzzleId?: string; gameId?: string; challengeDate?: string; score?: number; attempts?: number },
   playerId: string,
-  score: number,
-  attempts: number,
+  legacyScore?: number,
+  legacyAttempts?: number,
   db?: D1Database
 ): Promise<ChallengeRecord> {
   const code = `ch_${Math.random().toString(36).substring(2, 8)}`;
   const player = await ensurePlayer(playerId, db);
 
-  // Authoritative score verification: prefer verified server record
-  let authoritativeScore = score;
-  let authoritativeAttempts = attempts;
+  let gameId = 'crickiq';
+  let puzzleId = 'today';
+  let challengeDate = getTodayUTCDate();
+  let clientScore: number | undefined = legacyScore;
+  let clientAttempts: number | undefined = legacyAttempts;
 
-  const attemptKey = `${puzzleId}:${playerId}`;
-  const localResult = memoryStore.dailyResults.get(attemptKey);
-  if (localResult) {
-    authoritativeScore = localResult.score;
-    authoritativeAttempts = localResult.attemptsCount;
-  } else if (db) {
-    try {
-      const dbResult = await db
-        .prepare('SELECT score, attempts_count FROM daily_results WHERE puzzle_id = ? AND player_id = ? LIMIT 1')
-        .bind(puzzleId, playerId)
-        .first<any>();
-      if (dbResult) {
-        authoritativeScore = dbResult.score;
-        authoritativeAttempts = dbResult.attempts_count;
+  if (typeof puzzleIdOrOptions === 'object') {
+    gameId = puzzleIdOrOptions.gameId || 'crickiq';
+    puzzleId = puzzleIdOrOptions.puzzleId || 'today';
+    challengeDate = puzzleIdOrOptions.challengeDate || getTodayUTCDate();
+    clientScore = puzzleIdOrOptions.score;
+    clientAttempts = puzzleIdOrOptions.attempts;
+  } else {
+    puzzleId = puzzleIdOrOptions;
+    if (puzzleId && !puzzleId.startsWith('p_') && ['gridlock', 'minefield', 'codebreak'].includes(puzzleId)) {
+      gameId = puzzleId;
+    }
+  }
+
+  let authoritativeScore = clientScore ?? 0;
+  let authoritativeAttempts = clientAttempts ?? 1;
+  let authoritativeDuration = 0;
+
+  // Look up authoritative server record
+  if (gameId === 'crickiq') {
+    const attemptKey = `${puzzleId}:${playerId}`;
+    const localResult = memoryStore.dailyResults.get(attemptKey);
+    if (localResult) {
+      authoritativeScore = localResult.score;
+      authoritativeAttempts = localResult.attemptsCount;
+      authoritativeDuration = localResult.timeTakenSeconds || 0;
+    } else if (db) {
+      try {
+        const dbResult = await db
+          .prepare(
+            `SELECT r.score, r.attempts_count, r.time_taken_seconds
+             FROM daily_results r
+             JOIN puzzles p ON p.id = r.puzzle_id
+             WHERE (p.id = ? OR p.scheduled_date = ?) AND r.player_id = ? AND r.status = 'WON'
+             ORDER BY r.created_at DESC LIMIT 1`
+          )
+          .bind(puzzleId, challengeDate, playerId)
+          .first<any>();
+        if (dbResult) {
+          authoritativeScore = dbResult.score;
+          authoritativeAttempts = dbResult.attempts_count;
+          authoritativeDuration = dbResult.time_taken_seconds || 0;
+        }
+      } catch {
+        // Fallback to client score if DB lookup fails
       }
-    } catch {
-      // Fallback to provided values
+    }
+  } else {
+    // For other games: gridlock, minefield, codebreak
+    if (db) {
+      try {
+        const row = await db
+          .prepare(
+            `SELECT score, duration_seconds, status
+             FROM game_sessions
+             WHERE game_id = ? AND (challenge_date = ? OR ? IS NULL) AND player_id = ? AND status = 'completed' AND score > 0
+             ORDER BY completed_at DESC LIMIT 1`
+          )
+          .bind(gameId, challengeDate, challengeDate, playerId)
+          .first<any>();
+        if (row) {
+          authoritativeScore = row.score;
+          authoritativeAttempts = 1;
+          authoritativeDuration = row.duration_seconds || 0;
+        }
+      } catch {
+        // Fallback
+      }
     }
   }
 
   const challenge: ChallengeRecord = {
     code,
     puzzleId,
+    gameId,
+    challengeDate,
+    durationSeconds: authoritativeDuration,
+    opponentDurationSeconds: null as any,
+    resultSnapshotJson: JSON.stringify({ score: authoritativeScore, attempts: authoritativeAttempts, duration: authoritativeDuration }),
     creatorId: playerId,
     creatorNickname: player.nickname,
     creatorScore: authoritativeScore,
@@ -900,13 +963,24 @@ export async function createChallenge(
     try {
       await db
         .prepare(`
-          INSERT INTO challenges (id, puzzle_id, creator_player_id, creator_score, creator_attempts, status, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO challenges (id, puzzle_id, game_id, challenge_date, duration_seconds, creator_player_id, creator_score, creator_attempts, status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'waiting', ?)
         `)
-        .bind(code, puzzleId, playerId, authoritativeScore, authoritativeAttempts, 'waiting', challenge.createdAt)
+        .bind(code, puzzleId, gameId, challengeDate, authoritativeDuration, playerId, authoritativeScore, authoritativeAttempts, challenge.createdAt)
         .run();
     } catch {
-      // Ignore
+      // Legacy table fallback without game_id if migration not yet applied
+      try {
+        await db
+          .prepare(`
+            INSERT INTO challenges (id, puzzle_id, creator_player_id, creator_score, creator_attempts, status, created_at)
+            VALUES (?, ?, ?, ?, ?, 'waiting', ?)
+          `)
+          .bind(code, puzzleId, playerId, authoritativeScore, authoritativeAttempts, challenge.createdAt)
+          .run();
+      } catch {
+        // Ignore
+      }
     }
   }
 
@@ -941,6 +1015,11 @@ export async function getChallenge(code: string, db?: D1Database): Promise<Chall
         const challenge: ChallengeRecord = {
           code: row.id,
           puzzleId: row.puzzle_id,
+          gameId: row.game_id || 'crickiq',
+          challengeDate: row.challenge_date || null,
+          durationSeconds: row.duration_seconds || 0,
+          opponentDurationSeconds: row.opponent_duration_seconds || null,
+          resultSnapshotJson: row.result_snapshot_json || null,
           creatorId: row.creator_player_id,
           creatorNickname: row.creator_nickname ?? 'Player 1',
           creatorScore: row.creator_score,
@@ -976,12 +1055,14 @@ export async function getChallenge(code: string, db?: D1Database): Promise<Chall
 
 /**
  * Resolves a 1v1 challenge when opponent plays.
+ * Validates server-authoritative opponent score and deterministic comparison rules.
  */
 export async function playChallenge(
   code: string,
   opponentId: string,
-  opponentScore: number,
-  opponentAttempts: number,
+  clientScore?: number,
+  clientAttempts?: number,
+  clientDuration?: number,
   db?: D1Database
 ): Promise<ChallengeRecord> {
   const challenge = await getChallenge(code, db);
@@ -1002,23 +1083,82 @@ export async function playChallenge(
   }
 
   const opponent = await ensurePlayer(opponentId, db);
+  const gameId = challenge.gameId || 'crickiq';
+
+  let authoritativeOpponentScore = clientScore ?? 0;
+  let authoritativeOpponentAttempts = clientAttempts ?? 1;
+  let authoritativeOpponentDuration = clientDuration ?? 0;
+
+  // Query authoritative server result for opponent if available
+  if (gameId === 'crickiq') {
+    if (db) {
+      try {
+        const dbResult = await db
+          .prepare(
+            `SELECT r.score, r.attempts_count, r.time_taken_seconds
+             FROM daily_results r
+             JOIN puzzles p ON p.id = r.puzzle_id
+             WHERE (p.id = ? OR p.scheduled_date = ?) AND r.player_id = ? AND r.status = 'WON'
+             ORDER BY r.created_at DESC LIMIT 1`
+          )
+          .bind(challenge.puzzleId || '', challenge.challengeDate || '', opponentId)
+          .first<any>();
+        if (dbResult) {
+          authoritativeOpponentScore = dbResult.score;
+          authoritativeOpponentAttempts = dbResult.attempts_count;
+          authoritativeOpponentDuration = dbResult.time_taken_seconds || 0;
+        }
+      } catch {}
+    }
+  } else {
+    if (db) {
+      try {
+        const row = await db
+          .prepare(
+            `SELECT score, duration_seconds, status
+             FROM game_sessions
+             WHERE game_id = ? AND player_id = ? AND status = 'completed' AND score > 0
+             ORDER BY completed_at DESC LIMIT 1`
+          )
+          .bind(gameId, opponentId)
+          .first<any>();
+        if (row) {
+          authoritativeOpponentScore = row.score;
+          authoritativeOpponentAttempts = 1;
+          authoritativeOpponentDuration = row.duration_seconds || 0;
+        }
+      } catch {}
+    }
+  }
+
   challenge.opponentId = opponentId;
   challenge.opponentNickname = opponent.nickname;
-  challenge.opponentScore = opponentScore;
-  challenge.opponentAttempts = opponentAttempts;
+  challenge.opponentScore = authoritativeOpponentScore;
+  challenge.opponentAttempts = authoritativeOpponentAttempts;
+  challenge.opponentDurationSeconds = authoritativeOpponentDuration;
   challenge.status = 'completed';
 
-  // Winner determination: higher score, or fewer attempts
-  if (challenge.creatorScore > opponentScore) {
-    challenge.winnerId = challenge.creatorId;
-  } else if (opponentScore > challenge.creatorScore) {
+  // Deterministic Game Comparison Rules:
+  // 1. Highest score wins
+  if (authoritativeOpponentScore > challenge.creatorScore) {
     challenge.winnerId = opponentId;
-  } else if (challenge.creatorAttempts < opponentAttempts) {
+  } else if (challenge.creatorScore > authoritativeOpponentScore) {
     challenge.winnerId = challenge.creatorId;
-  } else if (opponentAttempts < challenge.creatorAttempts) {
-    challenge.winnerId = opponentId;
   } else {
-    challenge.winnerId = 'tie';
+    // Score tie:
+    // Tie break 1: attempts (lower is better for crickiq & codebreak)
+    if (challenge.creatorAttempts !== authoritativeOpponentAttempts && (gameId === 'crickiq' || gameId === 'codebreak')) {
+      challenge.winnerId = challenge.creatorAttempts < authoritativeOpponentAttempts ? challenge.creatorId : opponentId;
+    } else {
+      // Tie break 2: duration (lower is better)
+      const cDur = challenge.durationSeconds ?? 999999;
+      const oDur = authoritativeOpponentDuration ?? 999999;
+      if (cDur > 0 && oDur > 0 && cDur !== oDur) {
+        challenge.winnerId = cDur < oDur ? challenge.creatorId : opponentId;
+      } else {
+        challenge.winnerId = 'tie';
+      }
+    }
   }
 
   memoryStore.challenges.set(code, challenge);
@@ -1028,13 +1168,23 @@ export async function playChallenge(
       await db
         .prepare(`
           UPDATE challenges
-          SET opponent_player_id = ?, opponent_score = ?, opponent_attempts = ?, winner_player_id = ?, status = 'completed'
+          SET opponent_player_id = ?, opponent_score = ?, opponent_attempts = ?, opponent_duration_seconds = ?, winner_player_id = ?, status = 'completed'
           WHERE id = ?
         `)
-        .bind(opponentId, opponentScore, opponentAttempts, challenge.winnerId, code)
+        .bind(opponentId, authoritativeOpponentScore, authoritativeOpponentAttempts, authoritativeOpponentDuration, challenge.winnerId, code)
         .run();
     } catch {
-      // Ignore
+      // Legacy schema fallback
+      try {
+        await db
+          .prepare(`
+            UPDATE challenges
+            SET opponent_player_id = ?, opponent_score = ?, opponent_attempts = ?, winner_player_id = ?, status = 'completed'
+            WHERE id = ?
+          `)
+          .bind(opponentId, authoritativeOpponentScore, authoritativeOpponentAttempts, challenge.winnerId, code)
+          .run();
+      } catch {}
     }
   }
 

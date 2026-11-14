@@ -268,7 +268,7 @@ app.get('/api/players/:id/duels', async (c) => {
   return c.json(duels);
 });
 
-// POST /api/challenges - Create 1v1 friend challenge
+// POST /api/challenges - Create 1v1 friend challenge across all games
 app.post('/api/challenges', async (c) => {
   const playerId = c.req.header('X-Player-ID');
   if (!playerId) {
@@ -276,14 +276,37 @@ app.post('/api/challenges', async (c) => {
   }
 
   const body = await c.req.json().catch(() => ({}));
-  const { puzzleId, score, attempts } = body;
+  const { puzzleId, gameId, challengeDate, score, attempts } = body;
 
-  if (!puzzleId || score === undefined || attempts === undefined) {
-    return c.json({ error: 'Missing challenge required fields' }, 400);
-  }
+  const challenge = await createChallenge(
+    {
+      puzzleId: puzzleId || (gameId === 'crickiq' ? 'today' : undefined),
+      gameId: gameId || 'crickiq',
+      challengeDate: challengeDate || getTodayUTCDate(),
+      score,
+      attempts
+    },
+    playerId,
+    score,
+    attempts,
+    c.env?.DB
+  );
 
-  const challenge = await createChallenge(puzzleId, playerId, score, attempts, c.env?.DB);
-  return c.json(challenge);
+  const resolvedGameId = challenge.gameId || 'crickiq';
+  const shareUrl = `https://gamepad.win/duels.html?duel=${challenge.code}`;
+  const shareText = resolvedGameId === 'gridlock'
+    ? `⚡ GAMEPAD.win GridLock Duel: I completed today's 3x3 cricket grid puzzle! Can you match my time? Play here: ${shareUrl}`
+    : resolvedGameId === 'minefield'
+    ? `💣 GAMEPAD.win Minefield Duel: I navigated the pitch without tripping a mine! Can you clear it? Play here: ${shareUrl}`
+    : resolvedGameId === 'codebreak'
+    ? `🔐 GAMEPAD.win CodeBreak Duel: I cracked the mystery cricketer code! Can you break it in fewer attempts? Duel me: ${shareUrl}`
+    : `🏏 GAMEPAD.win Showdown: Can you beat my score on today's Daily Wicket? Takes ~60s: ${shareUrl}`;
+
+  return c.json({
+    ...challenge,
+    shareUrl,
+    shareText
+  });
 });
 
 // GET /api/challenges/:code - Retrieve challenge details
@@ -295,16 +318,26 @@ app.get('/api/challenges/:code', async (c) => {
     return c.json({ error: 'Challenge not found' }, 404);
   }
 
-  const puzzle = await getPuzzleById(challenge.puzzleId, c.env?.DB);
-  if (!puzzle) {
-    return c.json({ error: 'Associated puzzle not found' }, 404);
+  const gameId = challenge.gameId || 'crickiq';
+  let puzzleDate = challenge.challengeDate || getTodayUTCDate();
+  let category: string | undefined = undefined;
+
+  if (gameId === 'crickiq' && challenge.puzzleId) {
+    const puzzle = await getPuzzleById(challenge.puzzleId, c.env?.DB);
+    if (puzzle) {
+      puzzleDate = puzzle.scheduled_date;
+      category = puzzle.category;
+    }
   }
 
   return c.json({
     code: challenge.code,
+    gameId,
     puzzleId: challenge.puzzleId,
-    puzzleDate: puzzle.scheduled_date,
-    category: puzzle.category,
+    puzzleDate,
+    category,
+    durationSeconds: challenge.durationSeconds || 0,
+    opponentDurationSeconds: challenge.opponentDurationSeconds || null,
     creatorId: challenge.creatorId,
     creatorNickname: challenge.creatorNickname,
     creatorScore: challenge.creatorScore,
@@ -314,7 +347,8 @@ app.get('/api/challenges/:code', async (c) => {
     opponentScore: challenge.opponentScore,
     opponentAttempts: challenge.opponentAttempts,
     winnerId: challenge.winnerId,
-    status: challenge.status
+    status: challenge.status,
+    shareUrl: `https://gamepad.win/duels.html?duel=${challenge.code}`
   });
 });
 
@@ -327,13 +361,10 @@ app.post('/api/challenges/:code/play', async (c) => {
   }
 
   const body = await c.req.json().catch(() => ({}));
-  const { score, attempts } = body;
-  if (score === undefined || attempts === undefined) {
-    return c.json({ error: 'Missing score or attempts in request body' }, 400);
-  }
+  const { score, attempts, durationSeconds } = body;
 
   try {
-    const resolved = await playChallenge(code, opponentId, score, attempts, c.env?.DB);
+    const resolved = await playChallenge(code, opponentId, score, attempts, durationSeconds, c.env?.DB);
     return c.json(resolved);
   } catch (err: any) {
     return c.json({ error: err.message }, 400);
