@@ -1,15 +1,195 @@
-export {};
-type Config={id:string;date:string;rows:number;columns:number;mineCount:number};type State={revealed:number[];flagged:number[];clues:Record<string,number>;status:'playing'|'won'|'lost'};type Result={score:number;durationSeconds:number;completedAt:string};
-const API=location.hostname==='localhost'||location.hostname==='127.0.0.1'?'http://127.0.0.1:8787':'https://crickiq-api.amr-shah.workers.dev';let player=localStorage.getItem('crickiq_player_id');if(!player){player='player_'+crypto.randomUUID().replace(/-/g,'');localStorage.setItem('crickiq_player_id',player)}
-const board=document.getElementById('minefield-board')!,status=document.getElementById('game-status')!,progress=document.getElementById('game-progress')!,mode=document.getElementById('minefield-mode') as HTMLButtonElement,resultPanel=document.getElementById('game-result')!;
-let config:Config,state:State,sessionId='',flagMode=false,finished=false,result:Result|null=null;
-function say(t:string,k=''){status.textContent=t;status.className='puzzle-status '+k}
-async function request(path:string,init:RequestInit={}){const r=await fetch(API+'/api/games'+path,{...init,headers:{'Content-Type':'application/json','X-Player-ID':player!,...(init.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d}
-async function command(cmd:unknown){if(finished)return;try{const d=await request('/sessions/'+sessionId+'/command',{method:'POST',body:JSON.stringify({command:cmd})});state=d.state;render();if(d.complete)await complete();}catch(e){say(e instanceof Error?e.message:'Move failed','error')}}
-async function complete(){try{const d=await request('/sessions/'+sessionId+'/complete',{method:'POST',body:JSON.stringify({state})});result=d.result;finished=true;showResult();say('Challenge finished. Your result is saved.','success');}catch(e){say(e instanceof Error?e.message:'Could not save result','error')}}
-function render(){board.replaceChildren();const total=config.rows*config.columns;for(let cell=0;cell<total;cell++){const b=document.createElement('button');b.className='mine-cell';b.type='button';b.setAttribute('aria-label',state.flagged.includes(cell)?'Flagged cell '+(cell+1):state.revealed.includes(cell)?'Revealed cell '+(cell+1):'Hidden cell '+(cell+1));b.textContent=state.clues[String(cell)]===undefined?(state.flagged.includes(cell)?'⚑':''):String(state.clues[String(cell)]||'');if(state.status==='lost'&&state.revealed.includes(cell)&&state.clues[String(cell)]===undefined)b.textContent='✹';if(state.revealed.includes(cell))b.classList.add('revealed');if(state.flagged.includes(cell))b.classList.add('flagged');b.disabled=finished||state.revealed.includes(cell);b.addEventListener('click',()=>void command({type:flagMode?'flag':'reveal',cell}));board.appendChild(b)}progress.textContent=state.revealed.length+' / '+(total-config.mineCount)+' SAFE';}
-function showResult(){resultPanel.removeAttribute('hidden');document.getElementById('result-title')!.textContent=state.status==='won'?'Field cleared':'Mine triggered';document.getElementById('result-copy')!.textContent=state.status==='won'?'Score '+result?.score+' · '+result?.durationSeconds+' seconds':'No score this time. Try the next daily board.'}
-mode.onclick=()=>{flagMode=!flagMode;mode.textContent='Mode: '+(flagMode?'Flag':'Reveal')};
-document.getElementById('share-result')!.addEventListener('click',async()=>{const msg='GAMEPAD Minefield · '+config.date+' · '+(state.status==='won'?'Cleared':'Mine hit')+' · '+(result?.score||0)+' points';try{if(navigator.share)await navigator.share({text:msg,url:location.href});else await navigator.clipboard.writeText(msg);window.CrickIQAnalytics?.track('game_shared',{game_id:'minefield'})}catch{}});
-async function init(){try{const daily=await request('/minefield/daily');config=daily.challenge;document.getElementById('game-date')!.textContent=config.date+' · DAILY';const session=await request('/minefield/sessions',{method:'POST',body:'{}'});sessionId=session.sessionId;state=session.state;if(session.status==='completed'&&session.result){state.status=session.result.status||'won';result=session.result;finished=true;showResult()}render();say('Reveal safe cells. Avoid the mines.');if(state.status!=='playing'&&!finished)await complete();window.CrickIQAnalytics?.track('game_viewed',{game_id:'minefield'});}catch(e){say(e instanceof Error?e.message:'Unable to load game','error')}}
+import {
+  transitionLifecycleState,
+  canAcceptGameplayCommands,
+  isTerminalLifecycleState,
+  type GameLifecycleState
+} from '@crickiq/game-engine';
+
+type Config = { id: string; date: string; rows: number; columns: number; mineCount: number };
+type State = { revealed: number[]; flagged: number[]; clues: Record<string, number>; status: 'playing' | 'won' | 'lost' };
+type Result = { score: number; durationSeconds: number; completedAt: string };
+
+const API = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+  ? 'http://127.0.0.1:8787'
+  : 'https://crickiq-api.amr-shah.workers.dev';
+
+let player = localStorage.getItem('crickiq_player_id');
+if (!player) {
+  player = 'player_' + crypto.randomUUID().replace(/-/g, '');
+  localStorage.setItem('crickiq_player_id', player);
+}
+
+const board = document.getElementById('minefield-board')!;
+const status = document.getElementById('game-status')!;
+const progress = document.getElementById('game-progress')!;
+const mode = document.getElementById('minefield-mode') as HTMLButtonElement;
+const resultPanel = document.getElementById('game-result')!;
+
+let config: Config;
+let state: State;
+let sessionId = '';
+let flagMode = false;
+let lifecycleState: GameLifecycleState = 'loading';
+let result: Result | null = null;
+
+function say(text: string, kind = '') {
+  status.textContent = text;
+  const motionClass = kind === 'error' ? 'motion-shake-feedback' : kind === 'success' ? 'motion-pop' : '';
+  status.className = `puzzle-status ${kind} ${motionClass}`.trim();
+}
+
+async function request(path: string, init: RequestInit = {}) {
+  const res = await fetch(API + '/api/games' + path, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Player-ID': player!,
+      ...(init.headers || {})
+    }
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function command(cmd: unknown) {
+  if (!canAcceptGameplayCommands(lifecycleState)) return;
+  try {
+    const data = await request('/sessions/' + sessionId + '/command', {
+      method: 'POST',
+      body: JSON.stringify({ command: cmd })
+    });
+    state = data.state;
+    render();
+    if (data.complete) {
+      if (state.status === 'won') {
+        const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
+        if (tr.accepted) lifecycleState = tr.state;
+      } else {
+        const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_FAILED', reason: 'Mine triggered' });
+        if (tr.accepted) lifecycleState = tr.state;
+      }
+      await complete();
+    }
+  } catch (err) {
+    say(err instanceof Error ? err.message : 'Move failed', 'error');
+  }
+}
+
+async function complete() {
+  try {
+    const data = await request('/sessions/' + sessionId + '/complete', {
+      method: 'POST',
+      body: JSON.stringify({ state })
+    });
+    result = data.result;
+    if (!isTerminalLifecycleState(lifecycleState)) {
+      const tr = transitionLifecycleState(lifecycleState, {
+        type: state.status === 'won' ? 'SOLVE_SUCCESS' : 'SOLVE_FAILED'
+      });
+      if (tr.accepted) lifecycleState = tr.state;
+    }
+    render();
+    showResult();
+    say('Challenge finished. Your result is saved.', 'success');
+  } catch (err) {
+    say(err instanceof Error ? err.message : 'Could not save result', 'error');
+  }
+}
+
+function render() {
+  board.replaceChildren();
+  const total = config.rows * config.columns;
+  const isTerminal = isTerminalLifecycleState(lifecycleState);
+
+  for (let cell = 0; cell < total; cell++) {
+    const btn = document.createElement('button');
+    btn.className = 'mine-cell';
+    btn.type = 'button';
+    btn.setAttribute(
+      'aria-label',
+      state.flagged.includes(cell)
+        ? 'Flagged cell ' + (cell + 1)
+        : state.revealed.includes(cell)
+          ? 'Revealed cell ' + (cell + 1)
+          : 'Hidden cell ' + (cell + 1)
+    );
+
+    btn.textContent = state.clues[String(cell)] === undefined
+      ? (state.flagged.includes(cell) ? '⚑' : '')
+      : String(state.clues[String(cell)] || '');
+
+    if (state.status === 'lost' && state.revealed.includes(cell) && state.clues[String(cell)] === undefined) {
+      btn.textContent = '✹';
+    }
+    if (state.revealed.includes(cell)) btn.classList.add('revealed');
+    if (state.flagged.includes(cell)) btn.classList.add('flagged');
+
+    btn.disabled = isTerminal || state.revealed.includes(cell);
+    btn.addEventListener('click', () => {
+      btn.classList.add('motion-pop');
+      void command({ type: flagMode ? 'flag' : 'reveal', cell });
+    });
+    board.appendChild(btn);
+  }
+  progress.textContent = state.revealed.length + ' / ' + (total - config.mineCount) + ' SAFE';
+}
+
+function showResult() {
+  resultPanel.removeAttribute('hidden');
+  resultPanel.classList.add('motion-success-reveal');
+  document.getElementById('result-title')!.textContent = state.status === 'won' ? 'Field cleared' : 'Mine triggered';
+  document.getElementById('result-copy')!.textContent = state.status === 'won'
+    ? 'Score ' + result?.score + ' · ' + result?.durationSeconds + ' seconds'
+    : 'No score this time. Try the next daily board.';
+}
+
+mode.onclick = () => {
+  flagMode = !flagMode;
+  mode.textContent = 'Mode: ' + (flagMode ? 'Flag' : 'Reveal');
+};
+
+document.getElementById('share-result')!.addEventListener('click', async () => {
+  const msg = 'GAMEPAD Minefield · ' + config.date + ' · ' + (state.status === 'won' ? 'Cleared' : 'Mine hit') + ' · ' + (result?.score || 0) + ' points';
+  try {
+    if (navigator.share) await navigator.share({ text: msg, url: location.href });
+    else await navigator.clipboard.writeText(msg);
+    window.CrickIQAnalytics?.track('game_shared', { game_id: 'minefield' });
+  } catch { /* Share cancelled */ }
+});
+
+async function init() {
+  try {
+    const daily = await request('/minefield/daily');
+    config = daily.challenge;
+    document.getElementById('game-date')!.textContent = config.date + ' · DAILY';
+    const session = await request('/minefield/sessions', { method: 'POST', body: '{}' });
+    sessionId = session.sessionId;
+    state = session.state;
+
+    if (session.status === 'completed' && session.result) {
+      state.status = session.result.status || 'won';
+      result = session.result;
+      const tr = transitionLifecycleState(lifecycleState, {
+        type: 'HYDRATE_COMPLETED',
+        won: state.status === 'won'
+      });
+      if (tr.accepted) lifecycleState = tr.state;
+      showResult();
+    } else {
+      const tr = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
+      if (tr.accepted) lifecycleState = tr.state;
+    }
+
+    render();
+    say('Reveal safe cells. Avoid the mines.');
+    if (state.status !== 'playing' && !isTerminalLifecycleState(lifecycleState)) {
+      await complete();
+    }
+    window.CrickIQAnalytics?.track('game_viewed', { game_id: 'minefield' });
+  } catch (err) {
+    say(err instanceof Error ? err.message : 'Unable to load game', 'error');
+  }
+}
+
 void init();

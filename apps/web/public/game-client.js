@@ -51,6 +51,9 @@
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
       const s = String(diff % 60).padStart(2, '0');
       el.textContent = `${h}:${m}:${s}`;
+      if (diff === 0 && typeof window.__crickiqOnUTCRollover === 'function') {
+        window.__crickiqOnUTCRollover();
+      }
     }
     tick();
     setInterval(tick, 1000);
@@ -135,6 +138,52 @@
     let unlockedHints = [];
     let startTime = Date.now();
     let isGameOver = false;
+    let lifecycleState = 'loading'; // 'loading' | 'playing' | 'won' | 'lost' | 'expired'
+
+    function canAcceptCommands() {
+      return lifecycleState === 'playing' && !isGameOver;
+    }
+
+    function isTerminalState(s) {
+      return s === 'won' || s === 'lost' || s === 'expired';
+    }
+
+    function transitionState(event) {
+      if (isTerminalState(lifecycleState)) {
+        return { accepted: false, state: lifecycleState };
+      }
+      switch (lifecycleState) {
+        case 'loading':
+          if (event.type === 'HYDRATE_FRESH') {
+            lifecycleState = 'playing';
+            return { accepted: true, state: lifecycleState };
+          }
+          if (event.type === 'HYDRATE_COMPLETED') {
+            lifecycleState = event.won ? 'won' : 'lost';
+            return { accepted: true, state: lifecycleState };
+          }
+          if (event.type === 'HYDRATE_EXPIRED') {
+            lifecycleState = 'expired';
+            return { accepted: true, state: lifecycleState };
+          }
+          break;
+        case 'playing':
+          if (event.type === 'SOLVE_SUCCESS') {
+            lifecycleState = 'won';
+            return { accepted: true, state: lifecycleState };
+          }
+          if (event.type === 'SOLVE_FAILED' || event.type === 'CONCEDE') {
+            lifecycleState = 'lost';
+            return { accepted: true, state: lifecycleState };
+          }
+          if (event.type === 'EXPIRE_CUTOVER') {
+            lifecycleState = 'expired';
+            return { accepted: true, state: lifecycleState };
+          }
+          break;
+      }
+      return { accepted: false, state: lifecycleState };
+    }
 
     // Elements
     const questionTextEl = document.getElementById('mystery-question-text');
@@ -204,9 +253,11 @@
       // Check if already finished
       const savedResult = localStorage.getItem(`${COMPLETED_PREFIX}${puzzle.id}`);
       if (savedResult) {
+        transitionState({ type: 'HYDRATE_COMPLETED', won: true });
         window.location.href = '/results.html';
         return;
       }
+      transitionState({ type: 'HYDRATE_FRESH' });
 
       // Populate header & metadata
       const dayStr = puzzle.scheduledDate ? puzzle.scheduledDate.split('-')[2] : '12';
@@ -311,8 +362,30 @@
       };
     }
 
+    window.__crickiqOnUTCRollover = () => {
+      if (canAcceptCommands()) {
+        transitionState({ type: 'EXPIRE_CUTOVER' });
+        isGameOver = true;
+        if (searchInput) searchInput.disabled = true;
+        if (submitBtn) submitBtn.disabled = true;
+        let banner = document.getElementById('utc-rollover-banner');
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'utc-rollover-banner';
+          banner.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#0B1742] border border-[#FFC21C] text-[#F8FAFF] px-6 py-4 rounded-2xl shadow-2xl flex flex-col items-center gap-2 text-center max-w-sm motion-fade-in';
+          banner.innerHTML = `
+            <span class="material-symbols-outlined text-[#FFC21C] text-3xl">update</span>
+            <div class="font-bold text-base">Daily Drop Rolled Over</div>
+            <p class="text-xs text-[#AAB7D4]">Today's challenge has ended at 00:00 UTC. A fresh puzzle is ready for you!</p>
+            <button onclick="window.location.reload()" class="mt-2 px-4 py-2 bg-[#FFC21C] text-[#050B2B] font-bold text-sm rounded-xl hover:opacity-90 transition motion-press">Play New Daily Drop</button>
+          `;
+          document.body.appendChild(banner);
+        }
+      }
+    };
+
     async function submitCurrentGuess() {
-      if (!searchInput || isGameOver) return;
+      if (!searchInput || !canAcceptCommands()) return;
       const guess = searchInput.value.trim();
       if (!guess) {
         searchInput.focus();
@@ -343,6 +416,7 @@
         const data = await res.json();
         if (data.isCorrect) {
           // Clean Bowled! Won!
+          transitionState({ type: 'SOLVE_SUCCESS' });
           attempts.push({ guess, isCorrect: true });
           window.CrickIQAnalytics?.trackGuessSubmitted(puzzleId, attempts.length, true, guess);
           window.CrickIQAnalytics?.trackGameWon(puzzleId, attempts.length, (7 - attempts.length) * 100, elapsed);
@@ -356,6 +430,8 @@
           });
         } else {
           // Miss
+          searchInput.classList.add('motion-shake-feedback');
+          setTimeout(() => searchInput.classList.remove('motion-shake-feedback'), 300);
           attempts.push({ guess, isCorrect: false });
           window.CrickIQAnalytics?.trackGuessSubmitted(puzzleId, attempts.length, false, guess);
           if (data.unlockedHint) {
@@ -364,6 +440,7 @@
           }
           if (data.attemptsLeft === 0 || attempts.length >= 6) {
             // Out of deliveries
+            transitionState({ type: 'SOLVE_FAILED', reason: 'Deliveries exhausted' });
             renderUI();
             handleGameFinish(data.terminalResult || {
               status: 'LOST',
@@ -379,7 +456,7 @@
       } catch (err) {
         console.error('[CrickIQ] Guess submission failed:', err);
       } finally {
-        if (!isGameOver) {
+        if (canAcceptCommands()) {
           searchInput.disabled = false;
           if (submitBtn) submitBtn.disabled = false;
           searchInput.focus();
@@ -391,7 +468,8 @@
     if (confirmConcedeBtn) {
       confirmConcedeBtn.onclick = async () => {
         closeConcedeModal();
-        if (isGameOver) return;
+        if (!canAcceptCommands()) return;
+        transitionState({ type: 'CONCEDE' });
         const elapsed = Math.max(5, Math.round((Date.now() - startTime) / 1000));
         const puzzleId = puzzle ? puzzle.id : 'crickiq-2026-11-12';
 
@@ -453,7 +531,7 @@
           `;
         } else {
           hintsStackEl.innerHTML = unlockedHints.map((h) => `
-            <div class="rounded-xl bg-[#161c23] border border-[#FFC21C]/40 p-3 shadow-md transition-all animate-fadeIn">
+            <div class="rounded-xl bg-[#161c23] border border-[#FFC21C]/40 p-3 shadow-md transition-all motion-fade-in motion-slide-up">
               <div class="flex items-center gap-1.5 mb-1">
                 <span class="material-symbols-outlined text-[#FFC21C] text-[16px]">lightbulb</span>
                 <span class="font-['JetBrains_Mono'] text-[10px] font-bold text-[#FFC21C] uppercase tracking-wider">Hint ${h.order}</span>
@@ -474,7 +552,7 @@
           `;
         } else {
           deliveriesLogEl.innerHTML = attempts.map((a, idx) => `
-            <div class="bg-[#161c23] rounded-xl p-3 flex items-center justify-between border border-[#444933]/30 shadow-sm transition-all transform animate-fadeIn">
+            <div class="bg-[#161c23] rounded-xl p-3 flex items-center justify-between border border-[#444933]/30 shadow-sm transition-all transform motion-pop motion-fade-in">
               <div class="flex items-center gap-2.5">
                 <span class="w-6 h-6 rounded-full ${a.isCorrect ? 'bg-[#FFC21C] text-[#050B2B]' : 'bg-[#93000a] text-white'} flex items-center justify-center font-['JetBrains_Mono'] text-[11px] font-bold">
                   ${idx + 1}
