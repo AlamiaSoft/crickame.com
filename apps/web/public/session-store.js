@@ -220,10 +220,19 @@
     if (ratingPtsEl) ratingPtsEl.textContent = (player.eloRating || 1200).toLocaleString();
 
     const streakCurrentEl = document.getElementById('profile-streak-current');
-    if (streakCurrentEl) streakCurrentEl.textContent = `${player.streak?.current || 0}D`;
-
     const streakBestEl = document.getElementById('profile-streak-best');
-    if (streakBestEl) streakBestEl.textContent = `Best: ${player.streak?.max || 0}D`;
+    const platformStreak = session.platform?.streaks?.platformDaily;
+    if (streakCurrentEl) {
+      streakCurrentEl.textContent = `${platformStreak ? platformStreak.current : (player.streak?.current || 0)}D`;
+    }
+    if (streakBestEl) {
+      streakBestEl.textContent = `Best: ${platformStreak ? platformStreak.max : (player.streak?.max || 0)}D`;
+    }
+
+    const gsStreakEl = document.getElementById('profile-grandslam-streak');
+    if (gsStreakEl && session.platform?.streaks?.grandSlam) {
+      gsStreakEl.textContent = `${session.platform.streaks.grandSlam.current}D (Best: ${session.platform.streaks.grandSlam.max}D)`;
+    }
 
     const winRateEl = document.getElementById('profile-win-rate');
     if (winRateEl) winRateEl.textContent = `${player.stats?.winRate || 0}%`;
