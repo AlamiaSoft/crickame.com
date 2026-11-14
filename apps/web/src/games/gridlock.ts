@@ -1,4 +1,10 @@
-export {};
+import {
+  transitionLifecycleState,
+  canAcceptGameplayCommands,
+  isTerminalLifecycleState,
+  type GameLifecycleState
+} from '@crickiq/game-engine';
+
 type Challenge = {
   id: string; date: string; size: number; startCell: number; endCell: number;
   checkpoints: number[]; blockedCells: number[]; difficulty: string;
@@ -26,13 +32,13 @@ let sessionId = '';
 let stateRevision = 0;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let path: number[] = [];
-let completed = false;
+let lifecycleState: GameLifecycleState = 'loading';
 let pointerDrawing = false;
 let lastResult: Result | null = null;
 
 function setStatus(message: string, kind: 'normal' | 'error' | 'success' = 'normal') {
   statusEl.textContent = message;
-  statusEl.className = `gridlock-status ${kind === 'error' ? 'is-error' : kind === 'success' ? 'is-success' : ''}`;
+  statusEl.className = `gridlock-status ${kind === 'error' ? 'is-error motion-shake-feedback' : kind === 'success' ? 'is-success motion-pop' : ''}`;
 }
 function storageKey() { return `crickiq_gridlock_${challenge.date}`; }
 function isAdjacent(a: number, b: number) {
@@ -89,8 +95,9 @@ function renderBoard() {
     board.appendChild(button);
   }
   progressEl.textContent = `${path.length} / ${challenge.size * challenge.size} CELLS`;
-  undoButton.disabled = completed || path.length <= 1;
-  resetButton.disabled = completed || path.length <= 1;
+  const isTerminal = isTerminalLifecycleState(lifecycleState);
+  undoButton.disabled = isTerminal || path.length <= 1;
+  resetButton.disabled = isTerminal || path.length <= 1;
   if (preserveFocus) (board.querySelector('[data-cell="' + path[path.length - 1] + '"]') as HTMLButtonElement | null)?.focus({ preventScroll: true });
 }
   board.addEventListener('keydown', (event) => {
@@ -98,7 +105,7 @@ function renderBoard() {
       ArrowUp: -challenge.size, ArrowDown: challenge.size, ArrowLeft: -1, ArrowRight: 1
     };
     const delta = keyToDelta[event.key];
-    if (delta === undefined || completed) return;
+    if (delta === undefined || !canAcceptGameplayCommands(lifecycleState)) return;
     const activeCell = Number((document.activeElement as HTMLElement).dataset.cell);
     if (!Number.isInteger(activeCell)) return;
     const nextCell = activeCell + delta;
@@ -111,7 +118,7 @@ function renderBoard() {
     addCell(nextCell);
   });
 function addCell(cell: number) {
-  if (completed || !Number.isInteger(cell)) return;
+  if (!canAcceptGameplayCommands(lifecycleState) || !Number.isInteger(cell)) return;
   const existingIndex = path.indexOf(cell);
   if (existingIndex >= 0) {
     if (existingIndex < path.length - 1) {
@@ -148,14 +155,14 @@ function addCell(cell: number) {
 }
 function saveProgress() {
   localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path }));
-  if (!sessionId || completed) return;
+  if (!sessionId || isTerminalLifecycleState(lifecycleState)) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { void persistStateNow(); }, 450);
 }
 async function persistStateNow() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = null;
-  if (!sessionId || completed) return false;
+  if (!sessionId || isTerminalLifecycleState(lifecycleState)) return false;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const response = await fetch(API_BASE + '/api/games/sessions/' + encodeURIComponent(sessionId) + '/state', {
@@ -175,10 +182,8 @@ async function persistStateNow() {
   return false;
 }
 async function completeGame() {
-  if (completed) return;
+  if (isTerminalLifecycleState(lifecycleState)) return;
   await persistStateNow();
-  completed = true;
-  renderBoard();
   setStatus('Checking your route…');
   try {
     const response = await fetch(`${API_BASE}/api/games/sessions/${encodeURIComponent(sessionId)}/complete`, {
@@ -188,25 +193,29 @@ async function completeGame() {
     });
     const data = await response.json();
     if (!response.ok) {
-      completed = false;
       renderBoard();
       setStatus(data.details?.join(' ') || data.error || 'The route was not accepted. Try again.', 'error');
       return;
     }
+    const transition = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
+    if (transition.accepted) {
+      lifecycleState = transition.state;
+    }
     lastResult = data.result;
     localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path, result: lastResult }));
+    renderBoard();
     showResult(lastResult!);
     window.CrickIQAnalytics?.track('game_session_completed', { game_id: 'gridlock', score: lastResult!.score, duration_seconds: lastResult!.durationSeconds });
     setStatus('Board cleared. Your result is saved.', 'success');
     loadLeaderboard();
   } catch {
-    completed = false;
     renderBoard();
     setStatus('Could not reach the server. Your path is saved; retry when connected.', 'error');
   }
 }
 function showResult(result: Result) {
   resultPanel.removeAttribute('hidden');
+  resultPanel.classList.add('motion-success-reveal');
   document.getElementById('gridlock-score')!.textContent = String(result.score);
   document.getElementById('gridlock-time')!.textContent = formatTime(result.durationSeconds);
   (document.getElementById('gridlock-share') as HTMLButtonElement).onclick = shareResult;
@@ -264,10 +273,10 @@ async function boot() {
   board.addEventListener('pointerup', stopDrawing);
   board.addEventListener('pointercancel', stopDrawing);
   undoButton.addEventListener('click', () => {
-    if (path.length > 1 && !completed) { path.pop(); saveProgress(); renderBoard(); setStatus('Last step undone.'); }
+    if (path.length > 1 && canAcceptGameplayCommands(lifecycleState)) { path.pop(); saveProgress(); renderBoard(); setStatus('Last step undone.'); }
   });
   resetButton.addEventListener('click', () => {
-    if (!completed) { path = [challenge.startCell]; saveProgress(); renderBoard(); setStatus('Path reset. Start again at checkpoint 1.'); }
+    if (canAcceptGameplayCommands(lifecycleState)) { path = [challenge.startCell]; saveProgress(); renderBoard(); setStatus('Path reset. Start again at checkpoint 1.'); }
   });
   try {
     const response = await fetch(`${API_BASE}/api/games/gridlock/daily`);
@@ -289,11 +298,14 @@ async function boot() {
     if (session.status === 'completed' && session.result) {
       lastResult = session.result;
       path = [challenge.startCell];
-      completed = true;
+      const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_COMPLETED', won: true });
+      if (transition.accepted) lifecycleState = transition.state;
       renderBoard();
       showResult(lastResult!);
       setStatus('You have already cleared today’s board.', 'success');
     } else {
+      const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
+      if (transition.accepted) lifecycleState = transition.state;
       const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');
       const serverPath = Array.isArray(session.state?.path) ? session.state.path : [challenge.startCell];
       const localPath = Array.isArray(saved?.path) && saved.sessionId === sessionId ? saved.path : null;
@@ -303,8 +315,9 @@ async function boot() {
       renderBoard();
       setStatus('Connect the checkpoints. Every cell must be used.');
     }
-    undoButton.disabled = completed || path.length <= 1;
-    resetButton.disabled = completed || path.length <= 1;
+    const isTerminal = isTerminalLifecycleState(lifecycleState);
+    undoButton.disabled = isTerminal || path.length <= 1;
+    resetButton.disabled = isTerminal || path.length <= 1;
     loadLeaderboard();
     loadPlayerStats();
   } catch (error) {

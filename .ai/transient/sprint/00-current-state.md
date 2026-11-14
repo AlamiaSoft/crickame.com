@@ -1,13 +1,42 @@
-# Current Sprint State: Sprint 05 - GAMEPAD.win Platform Hub, Design System & Rebrand Complete
+# Current Sprint State: Sprint 06 - GAMEPAD.win Platform Expansion (Phase 06)
 
-**Current Phase:** `Phase 5 Complete / Platform Hub Live on Cloudflare`  
-**Target Milestone:** GAMEPAD.win Platform Hub (`/`), 5-Tab Navigation (`Home`, `Games`, `Ranks`, `Duels`, `Stats`), Option 2 Design Tokens (`#050B2B`, `#0B1742`, `#12224F`, `#26365F`, `#08BCEB`, `#1769F5`, `#7928E8`, `#FFC21C`), Gold Accent `#FFC21C` migration (zero `#c3f400` residues), How to Play Overhaul (`/how-to-play.html` + fixed drawer modal), and Production Cloudflare Deployment.  
-**Branch:** `main`  
-**Status:** Healthy / Production Live / All Epics Complete & Passing Quality Gates
+**Current Phase:** `Phase 06 — Step 1 Complete / Proceeding to Step 2`  
+**Active Feature Branch:** `feat/phase-06-step1-state-and-motion`  
+**Target Roadmap:** [`docs/rnd/features/PHASE-06-IMPLEMENTATION-GUIDELINES.md`](file:///e:/Alamia/crickame.com/docs/rnd/features/PHASE-06-IMPLEMENTATION-GUIDELINES.md)  
+**Rule Compliance:** No unapproved production deployments, no custom domain cutover, additive non-breaking architecture, test-driven delivery on dedicated feature branches.
 
 ---
 
-## 1. Phase 5 Summary of Completed Work
+## 1. Phase 06 Progress & Status
+
+- [x] **Step 0 — Discovery and contract baseline** (Completed):
+  - Audited D1 migrations `0001` through `0006`, `0099`.
+  - Identified challenges security trust gap (client-supplied scores/attempts in legacy code).
+  - Clarified Daily Grand Slam scoring scale (cap 3,000 pts).
+- [x] **Step 1 — Shared lifecycle/state foundation** (Completed on `feat/phase-06-step1-state-and-motion`, commit `a6d3190`):
+  - Created canonical finite state machine in `packages/game-engine/src/lifecycle.ts` (`loading`, `playing`, `won`, `lost`, `expired`).
+  - Terminal state immutability strictly enforced across all event types.
+  - Added 34 vitest unit tests in `packages/game-engine/tests/lifecycle.test.ts` (119 total passing).
+  - Created motion tokens and accessible classes (`--duration-fast`, `--duration-base`, `.motion-pop`, `.motion-shake-feedback`, `.motion-success-reveal`) in `apps/web/src/index.css`.
+  - Implemented `@media (prefers-reduced-motion: reduce)` suppression of spatial animation while preserving state feedback.
+  - Mapped arena scripts (`gridlock.ts`, `minefield.ts`, `codebreak.ts`, `game-client.js`) to canonical lifecycle states.
+  - Implemented Playwright verification suite (`tests/e2e/lifecycle-motion-verification.cjs`, 12/12 passing).
+- [ ] **Step 2 — Career data and streak aggregation** (Next):
+  - Two-tier streaks: Platform Daily Streak (1+ game solved on UTC date) & Grand Slam Streak (all 4 games solved on UTC date).
+  - Additive `GET /api/session` hydration.
+  - Trophy room: 4 platform badges added without deleting legacy badges.
+- [ ] **Step 3 — Daily Grand Slam scoring and leaderboards**
+- [ ] **Step 4 — Secure multi-game duels**
+- [ ] **Step 5 — Domain cutover readiness (no cutover)**
+
+---
+
+## 2. Phase 5 Retrospective (Production Baseline)
+- Deployed live to Cloudflare:
+  - Web: `https://crickiq-web.amr-shah.workers.dev`
+  - API: `https://crickiq-api.amr-shah.workers.dev`
+- 5-tab bottom navigation live across all screens.
+- Brand gold `#FFC21C` and Option 2 theme active.
 
 ### Hub & Multi-Game Daily Challenge
 - [x] **HUB-1**: Redesigned `apps/web/index.html` as the true **GAMEPAD.win Platform Daily Hub**:

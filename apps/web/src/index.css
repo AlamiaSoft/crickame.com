@@ -25,6 +25,14 @@
     --color-brand-accent: var(--brand-yellow);
     --color-brand-link: var(--brand-cyan);
     --color-brand-gradient: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
+
+    /* Motion Tokens */
+    --duration-fast: 150ms;
+    --duration-base: 250ms;
+    --duration-slow: 400ms;
+    --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
   }
 
   html, body {
@@ -168,3 +176,70 @@
 .brand-card-glow:hover {
   box-shadow: 0 16px 48px -8px rgba(8, 188, 235, 0.35);
 }
+
+/* GAMEPAD.win Shared Motion Primitives */
+@keyframes motionPop {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes motionShakeFeedback {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+@keyframes motionSuccessReveal {
+  0% { transform: translateY(8px) scale(0.97); opacity: 0; }
+  60% { transform: translateY(-2px) scale(1.01); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.motion-pop {
+  animation: motionPop var(--duration-fast) var(--ease-bounce) forwards;
+}
+
+.motion-shake-feedback {
+  animation: motionShakeFeedback var(--duration-base) var(--ease-standard) forwards;
+}
+
+.motion-success-reveal {
+  animation: motionSuccessReveal var(--duration-slow) var(--ease-standard) forwards;
+}
+
+.motion-press {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.motion-press:active {
+  transform: scale(0.96);
+}
+
+.motion-fade-in {
+  animation: fadeIn var(--duration-base) var(--ease-standard) forwards;
+}
+
+.motion-slide-up {
+  animation: slideUp var(--duration-base) var(--ease-standard) forwards;
+}
+
+/* Reduced-motion accessibility overrides: preserve state clarity while suppressing nonessential motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .motion-pop,
+  .motion-shake-feedback,
+  .motion-success-reveal,
+  .motion-slide-up,
+  .animate-fade-in,
+  .animate-slide-up {
+    transform: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+

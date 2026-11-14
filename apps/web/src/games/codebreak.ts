@@ -1,14 +1,184 @@
-export {};
-type Config={id:string;date:string;length:number;symbols:string[];maxAttempts:number};type Guess={value:string;exact:number;misplaced:number};type State={guesses:Guess[];status:'playing'|'won'|'lost'};type Result={score:number;durationSeconds:number;completedAt:string};
-const API=location.hostname==='localhost'||location.hostname==='127.0.0.1'?'http://127.0.0.1:8787':'https://crickiq-api.amr-shah.workers.dev';let player=localStorage.getItem('crickiq_player_id');if(!player){player='player_'+crypto.randomUUID().replace(/-/g,'');localStorage.setItem('crickiq_player_id',player)}
-const history=document.getElementById('codebreak-history')!,status=document.getElementById('game-status')!,progress=document.getElementById('game-progress')!,input=document.getElementById('codebreak-guess') as HTMLInputElement,form=document.getElementById('codebreak-form') as HTMLFormElement,resultPanel=document.getElementById('game-result')!;
-let config:Config,state:State,sessionId='',finished=false,result:Result|null=null;
-function say(t:string,k=''){status.textContent=t;status.className='puzzle-status '+k}
-async function request(path:string,init:RequestInit={}){const r=await fetch(API+'/api/games'+path,{...init,headers:{'Content-Type':'application/json','X-Player-ID':player!,...(init.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d}
-function showResult(){resultPanel.removeAttribute('hidden');document.getElementById('result-title')!.textContent=state.status==='won'?'Code cracked':'Out of attempts';document.getElementById('result-copy')!.textContent=state.status==='won'?'Score '+result?.score+' · '+result?.durationSeconds+' seconds':'The code stays secret. Come back for tomorrow’s challenge.';}
-function render(){history.replaceChildren();state.guesses.forEach((g)=>{const row=document.createElement('div');row.className='codebreak-row';const code=document.createElement('span');code.className='codebreak-code';code.textContent=g.value.split('').join(' ');const clue=document.createElement('span');clue.className='codebreak-clue';clue.textContent=g.exact+' exact · '+g.misplaced+' misplaced';row.append(code,clue);history.appendChild(row)});progress.textContent=(config.maxAttempts-state.guesses.length)+' GUESSES LEFT';input.disabled=finished;}
-async function complete(){const d=await request('/sessions/'+sessionId+'/complete',{method:'POST',body:JSON.stringify({state})});result=d.result;finished=true;render();showResult();say('Challenge finished.','success')}
-form.addEventListener('submit',async e=>{e.preventDefault();if(finished)return;if(state.status!=='playing'){await complete();return;}const value=input.value.trim().toUpperCase();try{const d=await request('/sessions/'+sessionId+'/command',{method:'POST',body:JSON.stringify({command:{type:'guess',value}})});state=d.state;input.value='';render();if(d.complete)await complete();else say('Clues added. Think carefully.');}catch(err){say(err instanceof Error?err.message:'Guess rejected','error')}});
-document.getElementById('share-result')!.addEventListener('click',async()=>{const pattern=state.guesses.map(g=>'●'.repeat(g.exact)+'○'.repeat(g.misplaced)).join(' / ');const msg='GAMEPAD CodeBreak · '+config.date+'\n'+pattern+'\nCan you crack it? '+location.href;try{if(navigator.share)await navigator.share({text:msg,url:location.href});else await navigator.clipboard.writeText(msg);window.CrickIQAnalytics?.track('game_shared',{game_id:'codebreak'})}catch{}});
-async function init(){try{const daily=await request('/codebreak/daily');config=daily.challenge;document.getElementById('game-date')!.textContent=config.date+' · DAILY';const session=await request('/codebreak/sessions',{method:'POST',body:'{}'});sessionId=session.sessionId;state=session.state;if(session.status==='completed'&&session.result){result=session.result;finished=true;}render();if(finished)showResult();else if(state.status!=='playing')await complete();say('Guess the hidden four-symbol sequence.');window.CrickIQAnalytics?.track('game_viewed',{game_id:'codebreak'});}catch(e){say(e instanceof Error?e.message:'Unable to load game','error')}}
+import {
+  transitionLifecycleState,
+  canAcceptGameplayCommands,
+  isTerminalLifecycleState,
+  type GameLifecycleState
+} from '@crickiq/game-engine';
+
+type Config = { id: string; date: string; length: number; symbols: string[]; maxAttempts: number };
+type Guess = { value: string; exact: number; misplaced: number };
+type State = { guesses: Guess[]; status: 'playing' | 'won' | 'lost' };
+type Result = { score: number; durationSeconds: number; completedAt: string };
+
+const API = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+  ? 'http://127.0.0.1:8787'
+  : 'https://crickiq-api.amr-shah.workers.dev';
+
+let player = localStorage.getItem('crickiq_player_id');
+if (!player) {
+  player = 'player_' + crypto.randomUUID().replace(/-/g, '');
+  localStorage.setItem('crickiq_player_id', player);
+}
+
+const history = document.getElementById('codebreak-history')!;
+const status = document.getElementById('game-status')!;
+const progress = document.getElementById('game-progress')!;
+const input = document.getElementById('codebreak-guess') as HTMLInputElement;
+const form = document.getElementById('codebreak-form') as HTMLFormElement;
+const resultPanel = document.getElementById('game-result')!;
+
+let config: Config;
+let state: State;
+let sessionId = '';
+let lifecycleState: GameLifecycleState = 'loading';
+let result: Result | null = null;
+
+function say(text: string, kind = '') {
+  status.textContent = text;
+  const motionClass = kind === 'error' ? 'motion-shake-feedback' : kind === 'success' ? 'motion-pop' : '';
+  status.className = `puzzle-status ${kind} ${motionClass}`.trim();
+}
+
+async function request(path: string, init: RequestInit = {}) {
+  const res = await fetch(API + '/api/games' + path, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Player-ID': player!,
+      ...(init.headers || {})
+    }
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function showResult() {
+  resultPanel.removeAttribute('hidden');
+  resultPanel.classList.add('motion-success-reveal');
+  document.getElementById('result-title')!.textContent = state.status === 'won' ? 'Code cracked' : 'Out of attempts';
+  document.getElementById('result-copy')!.textContent = state.status === 'won'
+    ? 'Score ' + result?.score + ' · ' + result?.durationSeconds + ' seconds'
+    : 'The code stays secret. Come back for tomorrow’s challenge.';
+}
+
+function render() {
+  history.replaceChildren();
+  state.guesses.forEach((g) => {
+    const row = document.createElement('div');
+    row.className = 'codebreak-row motion-fade-in';
+    const code = document.createElement('span');
+    code.className = 'codebreak-code';
+    code.textContent = g.value.split('').join(' ');
+    const clue = document.createElement('span');
+    clue.className = 'codebreak-clue';
+    clue.textContent = g.exact + ' exact · ' + g.misplaced + ' misplaced';
+    row.append(code, clue);
+    history.appendChild(row);
+  });
+  progress.textContent = (config.maxAttempts - state.guesses.length) + ' GUESSES LEFT';
+  input.disabled = isTerminalLifecycleState(lifecycleState);
+}
+
+async function complete() {
+  try {
+    const data = await request('/sessions/' + sessionId + '/complete', {
+      method: 'POST',
+      body: JSON.stringify({ state })
+    });
+    result = data.result;
+    if (!isTerminalLifecycleState(lifecycleState)) {
+      const tr = transitionLifecycleState(lifecycleState, {
+        type: state.status === 'won' ? 'SOLVE_SUCCESS' : 'SOLVE_FAILED',
+        reason: state.status === 'won' ? undefined : 'Attempts exhausted'
+      });
+      if (tr.accepted) lifecycleState = tr.state;
+    }
+    render();
+    showResult();
+    say('Challenge finished.', 'success');
+  } catch (err) {
+    say(err instanceof Error ? err.message : 'Could not save result', 'error');
+  }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!canAcceptGameplayCommands(lifecycleState)) return;
+  if (state.status !== 'playing') {
+    await complete();
+    return;
+  }
+  const value = input.value.trim().toUpperCase();
+  try {
+    const data = await request('/sessions/' + sessionId + '/command', {
+      method: 'POST',
+      body: JSON.stringify({ command: { type: 'guess', value } })
+    });
+    state = data.state;
+    input.value = '';
+    if (data.complete) {
+      if (state.status === 'won') {
+        const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
+        if (tr.accepted) lifecycleState = tr.state;
+      } else {
+        const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_FAILED', reason: 'Attempts exhausted' });
+        if (tr.accepted) lifecycleState = tr.state;
+      }
+      render();
+      await complete();
+    } else {
+      render();
+      say('Clues added. Think carefully.');
+    }
+  } catch (err) {
+    input.classList.add('motion-shake-feedback');
+    setTimeout(() => input.classList.remove('motion-shake-feedback'), 300);
+    say(err instanceof Error ? err.message : 'Guess rejected', 'error');
+  }
+});
+
+document.getElementById('share-result')!.addEventListener('click', async () => {
+  const pattern = state.guesses.map((g) => '●'.repeat(g.exact) + '○'.repeat(g.misplaced)).join(' / ');
+  const msg = 'GAMEPAD CodeBreak · ' + config.date + '\n' + pattern + '\nCan you crack it? ' + location.href;
+  try {
+    if (navigator.share) await navigator.share({ text: msg, url: location.href });
+    else await navigator.clipboard.writeText(msg);
+    window.CrickIQAnalytics?.track('game_shared', { game_id: 'codebreak' });
+  } catch { /* Share cancelled */ }
+});
+
+async function init() {
+  try {
+    const daily = await request('/codebreak/daily');
+    config = daily.challenge;
+    document.getElementById('game-date')!.textContent = config.date + ' · DAILY';
+    const session = await request('/codebreak/sessions', { method: 'POST', body: '{}' });
+    sessionId = session.sessionId;
+    state = session.state;
+
+    if (session.status === 'completed' && session.result) {
+      result = session.result;
+      const tr = transitionLifecycleState(lifecycleState, {
+        type: 'HYDRATE_COMPLETED',
+        won: (session.result.score || 0) > 0
+      });
+      if (tr.accepted) lifecycleState = tr.state;
+      render();
+      showResult();
+    } else {
+      const tr = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
+      if (tr.accepted) lifecycleState = tr.state;
+      render();
+      if (state.status !== 'playing') {
+        await complete();
+      }
+    }
+    say('Guess the hidden four-symbol sequence.');
+    window.CrickIQAnalytics?.track('game_viewed', { game_id: 'codebreak' });
+  } catch (err) {
+    say(err instanceof Error ? err.message : 'Unable to load game', 'error');
+  }
+}
+
 void init();
