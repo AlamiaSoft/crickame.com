@@ -15,6 +15,9 @@ import {
   calculateWeeklyPoints,
   compareWeeklyRanks,
   calculatePercentile,
+  computePlatformStreaks,
+  evaluatePlatformBadges,
+  type DailyGameCompletionFact,
   type WeeklyLeaderboardEntry
 } from '@crickiq/game-engine';
 
@@ -2215,57 +2218,93 @@ export async function getSessionState(playerId: string, db?: D1Database) {
   // 5. Weekly Competition / Leaderboard
   const weeklyData = await getWeeklyCompetition(playerId, db);
 
-  // 6. Badges (honest unlocks based on real D1 stats)
-  const badges = [
-    {
-      id: 'hat_trick',
-      title: 'Hat-trick Master',
-      description: 'Solve 3 consecutive daily wickets in ≤ 3 deliveries.',
-      unlocked: stats.currentStreak >= 3,
-      progress: Math.min(3, stats.currentStreak),
-      target: 3
+  // 6. Platform Streaks, Career Aggregations & Trophy Room
+  const completionFacts: DailyGameCompletionFact[] = [];
+  const perGameWins: Record<string, number> = {
+    crickiq: stats.totalWins,
+    gridlock: 0,
+    minefield: 0,
+    codebreak: 0
+  };
+  const perGameTotals: Record<string, { started: number; completed: number; won: number; bestDuration: number | null }> = {
+    crickiq: {
+      started: stats.totalPlayed,
+      completed: stats.totalPlayed,
+      won: stats.totalWins,
+      bestDuration: todayWicket.timeTakenSeconds || null
     },
-    {
-      id: 'walking_cricinfo',
-      title: 'Walking Cricinfo',
-      description: 'Cracked mystery bowler on delivery #1 with no clues.',
-      unlocked: (stats.guessDistribution[1] || 0) >= 1,
-      progress: (stats.guessDistribution[1] || 0) >= 1 ? 1 : 0,
-      target: 1
-    },
-    {
-      id: 'banter_champion',
-      title: 'Banter Champion',
-      description: 'Won 15 head-to-head WhatsApp cricket duels.',
-      unlocked: duelsData.record.wins >= 15,
-      progress: Math.min(15, duelsData.record.wins),
-      target: 15
-    },
-    {
-      id: 'night_watchman',
-      title: 'Night Watchman',
-      description: 'Solved within 5 mins of midnight drop.',
-      unlocked: false,
-      progress: 0,
-      target: 1
-    },
-    {
-      id: 'century_club',
-      title: 'Century Club',
-      description: 'Complete 100 Daily Wickets.',
-      unlocked: stats.totalPlayed >= 100,
-      progress: Math.min(100, stats.totalPlayed),
-      target: 100
-    },
-    {
-      id: 'subcontinent_pro',
-      title: 'Subcontinent Pro',
-      description: 'Identify 25 IND/PAK/SL/BAN legends.',
-      unlocked: stats.totalWins >= 25,
-      progress: Math.min(25, stats.totalWins),
-      target: 25
+    gridlock: { started: 0, completed: 0, won: 0, bestDuration: null },
+    minefield: { started: 0, completed: 0, won: 0, bestDuration: null },
+    codebreak: { started: 0, completed: 0, won: 0, bestDuration: null }
+  };
+
+  if (db) {
+    try {
+      // CrickIQ historical wins
+      const cricketRows = await db.prepare(
+        'SELECT p.scheduled_date AS date, r.score, r.time_taken_seconds AS duration FROM daily_results r JOIN puzzles p ON p.id = r.puzzle_id WHERE r.player_id = ? AND r.status = "WON"'
+      ).bind(playerId).all<any>();
+      (cricketRows.results || []).forEach((row) => {
+        completionFacts.push({
+          gameId: 'crickiq',
+          challengeDate: row.date,
+          won: true,
+          score: row.score || 0,
+          durationSeconds: row.duration || 0
+        });
+      });
+
+      // Multi-game sessions
+      const sessionRows = await db.prepare(
+        'SELECT game_id, challenge_date, status, score, duration_seconds FROM game_sessions WHERE player_id = ? AND status = "completed"'
+      ).bind(playerId).all<any>();
+      (sessionRows.results || []).forEach((row) => {
+        const isWon = (row.score || 0) > 0;
+        completionFacts.push({
+          gameId: row.game_id,
+          challengeDate: row.challenge_date,
+          won: isWon,
+          score: row.score || 0,
+          durationSeconds: row.duration_seconds || 0
+        });
+        if (isWon && perGameWins[row.game_id] !== undefined) {
+          perGameWins[row.game_id] = (perGameWins[row.game_id] || 0) + 1;
+        }
+        if (perGameTotals[row.game_id]) {
+          perGameTotals[row.game_id]!.completed += 1;
+          if (isWon) perGameTotals[row.game_id]!.won += 1;
+          if (row.duration_seconds && (!perGameTotals[row.game_id]!.bestDuration || row.duration_seconds < perGameTotals[row.game_id]!.bestDuration!)) {
+            perGameTotals[row.game_id]!.bestDuration = row.duration_seconds;
+          }
+        }
+      });
+    } catch (err) {
+      console.error('Error fetching multi-game completion facts:', err);
     }
-  ];
+  }
+
+  // Memory fallback for CrickIQ
+  if (todayWicket.hasPlayed && todayWicket.status === 'WON' && !completionFacts.some(f => f.gameId === 'crickiq' && f.challengeDate === todayStr)) {
+    completionFacts.push({
+      gameId: 'crickiq',
+      challengeDate: todayStr,
+      won: true,
+      score: todayWicket.score,
+      durationSeconds: todayWicket.timeTakenSeconds
+    });
+  }
+
+  const activeGameIds = ['crickiq', 'gridlock', 'minefield', 'codebreak'];
+  const platformStreaks = computePlatformStreaks(completionFacts, activeGameIds, todayStr);
+  const badges = evaluatePlatformBadges({
+    cricketStreak: stats.currentStreak,
+    cricketTotalPlayed: stats.totalPlayed,
+    cricketTotalWins: stats.totalWins,
+    cricketGuessDistribution: stats.guessDistribution,
+    cricketDuelsWon: duelsData.record.wins,
+    platformStreaks,
+    perGameWins
+  });
 
   // Fastest solve
   let fastestSolve: number | null = null;
@@ -2345,6 +2384,25 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         tries: weeklyData.personal.totalAttempts,
         percentile: weeklyData.personal.percentile ? `Top ${weeklyData.personal.percentile}%` : 'Unranked'
       } : null
+    },
+    platform: {
+      today: {
+        date: todayStr,
+        gamesTotal: 4,
+        gamesCompleted: platformStreaks.today.completedCount,
+        isGrandSlam: platformStreaks.today.isGrandSlam
+      },
+      streaks: {
+        platformDaily: {
+          current: platformStreaks.platformStreak.current,
+          max: platformStreaks.platformStreak.max
+        },
+        grandSlam: {
+          current: platformStreaks.grandSlamStreak.current,
+          max: platformStreaks.grandSlamStreak.max
+        }
+      },
+      career: perGameTotals
     }
   };
 }
