@@ -1,8 +1,25 @@
 /* GAMEPAD.win Puzzle Games Styles (Minefield & CodeBreak - Option 2 Design System) */
 .puzzle-shell {
-  max-width: 640px;
+  width: 100%;
+  max-width: var(--fluid-max-arena, 1120px);
   margin: 0 auto;
-  padding: 24px 18px 70px;
+  padding: clamp(16px, 3vh, 32px) var(--fluid-gutter, 18px) 80px;
+  flex: 1 0 auto;
+}
+
+.puzzle-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (min-width: 860px) {
+  .puzzle-arena {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: start;
+  }
 }
 
 .puzzle-back {
@@ -116,16 +133,18 @@
 .minefield-board {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
+  gap: clamp(4px, 1vw, 8px);
+  max-width: min(100%, 540px);
+  margin: 0 auto;
 }
 
 .mine-cell {
   aspect-ratio: 1;
   border: 1px solid #26365F;
-  border-radius: 9px;
+  border-radius: clamp(6px, 1vw, 10px);
   background: #12224F;
   color: #F8FAFF;
-  font: 800 16px ui-monospace, monospace;
+  font: 800 clamp(14px, 2.5vw, 18px) ui-monospace, monospace;
   cursor: pointer;
   display: grid;
   place-items: center;

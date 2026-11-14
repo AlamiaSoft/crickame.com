@@ -38,7 +38,7 @@
 
   <!-- Universal Top Navigation Bar -->
   <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
-    <div class="max-w-md md:max-w-3xl lg:max-w-5xl mx-auto h-16 px-4 md:px-8 flex items-center justify-between gap-3">
+    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <button aria-label="Open Menu Drawer" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] hover:bg-[#12224F] text-[#AAB7D4] hover:text-[#08BCEB] transition-colors cursor-pointer" id="menu-drawer-btn">
           <span class="material-symbols-outlined text-[20px]">menu</span>
@@ -57,7 +57,7 @@
   </header>
 
   <!-- Main How to Play Content -->
-  <main class="flex flex-col relative w-full max-w-md md:max-w-3xl lg:max-w-5xl mx-auto px-4 md:px-8 pt-20 pb-28 min-h-screen">
+  <main class="flex flex-col relative w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-28 min-h-screen">
     <div class="flex flex-col w-full gap-5">
 
       <!-- Breadcrumb & Hero -->
@@ -91,6 +91,8 @@
         </div>
       </section>
 
+      <!-- Fluid 2-Column Grid for Game Rules -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <!-- Game 1: CrickIQ -->
       <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
         <div class="flex items-center justify-between">
@@ -217,6 +219,7 @@
         </div>
       </section>
 
+      </div>
       <!-- Leaderboard & Tie-Breaker Rules -->
       <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
         <div class="flex items-center gap-2 text-white">
@@ -247,7 +250,7 @@
 
   <!-- Platform Bottom Navigation Bar (5 tabs) -->
   <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
-    <div class="max-w-md md:max-w-3xl lg:max-w-5xl mx-auto flex justify-around items-center h-16 px-1 sm:px-gutter md:px-8">
+    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
       <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
         <span class="material-symbols-outlined text-headline-md">home</span>
         <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>

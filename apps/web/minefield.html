@@ -28,26 +28,32 @@
       <h1>Mine<span>field</span></h1>
       <p>Reveal every safe cell. Flag what you suspect. One mine ends the run.</p>
     </section>
-    <section class="puzzle-panel">
-      <div class="puzzle-meta">
-        <span id="game-date">TODAY'S BOARD</span>
-        <span id="game-progress">0 SAFE CELLS</span>
+    <div class="puzzle-arena">
+      <div class="puzzle-play-col">
+        <section class="puzzle-panel">
+          <div class="puzzle-meta">
+            <span id="game-date">TODAY'S BOARD</span>
+            <span id="game-progress">0 SAFE CELLS</span>
+          </div>
+          <div id="minefield-board" class="minefield-board" aria-label="Minefield board" aria-live="polite"></div>
+          <div class="puzzle-actions">
+            <button id="minefield-mode" type="button">Mode: Reveal</button>
+          </div>
+          <p id="game-status" class="puzzle-status" role="status" aria-live="polite">Loading challenge…</p>
+        </section>
+        <section id="game-result" class="puzzle-result" hidden>
+          <h2 id="result-title">Board complete</h2>
+          <p id="result-copy"></p>
+          <button id="share-result" type="button">Share result</button>
+        </section>
       </div>
-      <div id="minefield-board" class="minefield-board" aria-label="Minefield board" aria-live="polite"></div>
-      <div class="puzzle-actions">
-        <button id="minefield-mode" type="button">Mode: Reveal</button>
+      <div class="puzzle-info-col">
+        <section class="puzzle-howto">
+          <h2>How to play</h2>
+          <p>Tap to reveal a cell. Numbers show how many mines touch that cell. Switch to flag mode to mark a suspected mine. Reveal all safe cells to win.</p>
+        </section>
       </div>
-      <p id="game-status" class="puzzle-status" role="status" aria-live="polite">Loading challenge…</p>
-    </section>
-    <section id="game-result" class="puzzle-result" hidden>
-      <h2 id="result-title">Board complete</h2>
-      <p id="result-copy"></p>
-      <button id="share-result" type="button">Share result</button>
-    </section>
-    <section class="puzzle-howto">
-      <h2>How to play</h2>
-      <p>Tap to reveal a cell. Numbers show how many mines touch that cell. Switch to flag mode to mark a suspected mine. Reveal all safe cells to win.</p>
-    </section>
+    </div>
   </main>
   <script src="/drawer-menu.js"></script>
   <script type="module" src="/src/games/minefield.ts"></script>

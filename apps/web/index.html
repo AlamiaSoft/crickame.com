@@ -59,7 +59,7 @@
 
   <!-- Universal Top Navigation Bar -->
   <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
-    <div class="max-w-md md:max-w-3xl lg:max-w-5xl mx-auto h-16 px-4 md:px-8 flex items-center justify-between gap-3">
+    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <button id="menu-drawer-btn" onclick="toggleNavDrawer()" class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] text-white transition-all cursor-pointer" aria-label="Open Menu">
           <span class="material-symbols-outlined text-[20px]">menu</span>
@@ -84,7 +84,7 @@
   </header>
 
   <!-- Main Platform Daily Hub -->
-  <main class="flex flex-col relative w-full max-w-md md:max-w-3xl lg:max-w-5xl mx-auto px-4 md:px-8 pt-20 pb-28 bg-[#050B2B] min-h-screen">
+  <main class="flex flex-col relative w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-28 bg-[#050B2B] min-h-screen">
     <div class="flex flex-col w-full gap-5">
 
       <!-- 1. Platform Brand Hero Banner -->
@@ -128,7 +128,7 @@
           </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4" id="home-games-list">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 md:gap-4" id="home-games-list">
           
           <!-- Game 1: CrickIQ (Flagship Daily) -->
           <div class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] transition-all flex flex-col justify-between gap-3 shadow-md group relative overflow-hidden">
@@ -250,8 +250,8 @@
         </div>
       </section>
 
-      <!-- 3. Player Career & Streak Matrix -->
-      <section class="grid grid-cols-2 gap-3 w-full">
+      <!-- 3. Player Career, Streak & Social Challenge Bento -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 w-full">
         <!-- Streak Card -->
         <div class="bg-[#0B1742] border border-[#26365F] p-4 rounded-2xl flex flex-col justify-between shadow-md">
           <div class="flex items-center justify-between">
@@ -277,23 +277,23 @@
           </div>
           <span class="text-[11px] text-[#AAB7D4]">Compete globally</span>
         </a>
-      </section>
 
-      <!-- 4. Friend Challenge Banner -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] flex flex-col gap-3 shadow-md">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[#12224F] border border-[#26365F] text-[#08BCEB] flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[20px]">swords</span>
+        <!-- Friend Challenge Card -->
+        <div class="sm:col-span-2 lg:col-span-1 p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] flex flex-col justify-between gap-3 shadow-md">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#12224F] border border-[#26365F] text-[#08BCEB] flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">swords</span>
+            </div>
+            <div class="min-w-0">
+              <h4 class="text-sm font-extrabold text-white uppercase tracking-wider font-headline-md">Challenge a Friend</h4>
+              <p class="text-xs text-[#AAB7D4]">Send a direct 1v1 challenge link to see who solves today's games faster.</p>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h4 class="text-sm font-extrabold text-white uppercase tracking-wider font-headline-md">Challenge a Friend</h4>
-            <p class="text-xs text-[#AAB7D4]">Send a direct 1v1 challenge link to see who solves today's games faster.</p>
-          </div>
+          <a href="/duels.html" class="w-full py-2.5 rounded-xl bg-[#12224F] hover:bg-[#182C66] border border-[#26365F] hover:border-[#08BCEB] text-xs font-bold text-center text-[#08BCEB] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">share</span>
+            <span>CREATE FRIEND CHALLENGE</span>
+          </a>
         </div>
-        <a href="/duels.html" class="w-full py-2.5 rounded-xl bg-[#12224F] hover:bg-[#182C66] border border-[#26365F] hover:border-[#08BCEB] text-xs font-bold text-center text-[#08BCEB] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5">
-          <span class="material-symbols-outlined text-[16px]">share</span>
-          <span>CREATE FRIEND CHALLENGE</span>
-        </a>
       </section>
 
     </div>
@@ -301,7 +301,7 @@
 
   <!-- Universal 5-Tab Platform Bottom Navigation Bar -->
   <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#050B2B]/95 backdrop-blur-xl border-t border-[#26365F] shadow-[0_-4px_24px_rgba(0,0,0,0.8)]">
-    <div class="max-w-md md:max-w-3xl lg:max-w-5xl mx-auto flex justify-around items-center h-16 px-2 md:px-8">
+    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
       <!-- 1. Home -->
       <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] py-1 text-[#08BCEB] font-bold transition-colors">
         <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">home</span>

@@ -1,8 +1,10 @@
 /* GAMEPAD.win Daily Games Lobby Styles (Option 2 Design System) */
 .games-shell {
-  max-width: 960px;
+  width: 100%;
+  max-width: var(--fluid-max-hub, 1240px);
   margin: 0 auto;
-  padding: 42px 20px 80px;
+  padding: clamp(24px, 4vw, 48px) var(--fluid-gutter, 20px) 100px;
+  flex: 1 0 auto;
 }
 
 .games-intro {
@@ -69,8 +71,8 @@
 
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(14px, 2vw, 22px);
 }
 
 .game-card {

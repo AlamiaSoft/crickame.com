@@ -36,22 +36,19 @@
 <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>html,body{width:100%;margin:0;padding:0;background-color:#050B2B;color:#F8FAFF;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}::-webkit-scrollbar{display:none;}</style><link rel="stylesheet" href="/src/index.css" /><style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]"><div class="max-w-md md:max-w-3xl lg:max-w-5xl mx-auto h-16 px-margin md:px-8 flex items-center justify-between gap-gutter"><div class="flex items-center gap-2"><button aria-label="Open Menu" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface transition-colors" id="menu-drawer-btn" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[20px]">menu</span></button><a href="/" class="flex items-center gap-space-sm cursor-pointer" aria-label="GAMEPAD.win Home"><img alt="GAMEPAD.win Logo" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow" src="/assets/gamepad-logo.webp"></a></div><div class="flex items-center gap-1.5"><button class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 transition-colors text-on-surface select-none" id="lang-toggle-btn" onclick="cycleLanguage()"><span class="material-symbols-outlined text-[14px] text-primary-container leading-none">translate</span><span class="font-label-sm-mono text-label-sm-mono font-bold text-primary-fixed" id="current-lang-code">EN</span></button><div class="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(255, 194, 28,0.18)]"><span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span><span class="font-label-mono text-label-mono text-primary-container font-bold">14</span></div><a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html"><img alt="Profile" class="w-7 h-7 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"/></a></div></div></header><main class="flex flex-col relative w-full max-w-md md:max-w-3xl lg:max-w-5xl mx-auto px-margin md:px-8 pt-16 pb-24 bg-surface min-h-screen overflow-x-hidden"><div class="flex flex-col w-full gap-space-md select-none min-w-0">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>html,body{width:100%;margin:0;padding:0;background-color:#050B2B;color:#F8FAFF;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}::-webkit-scrollbar{display:none;}</style><link rel="stylesheet" href="/src/index.css" />
+  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]"><div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between gap-gutter"><div class="flex items-center gap-2"><button aria-label="Open Menu" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface transition-colors" id="menu-drawer-btn" onclick="toggleNavDrawer()"><span class="material-symbols-outlined text-[20px]">menu</span></button><a href="/" class="flex items-center gap-space-sm cursor-pointer" aria-label="GAMEPAD.win Home"><img alt="GAMEPAD.win Logo" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow" src="/assets/gamepad-logo.webp"></a></div><div class="flex items-center gap-1.5"><button class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-high hover:bg-surface-bright border border-outline-variant/40 transition-colors text-on-surface select-none" id="lang-toggle-btn" onclick="cycleLanguage()"><span class="material-symbols-outlined text-[14px] text-primary-container leading-none">translate</span><span class="font-label-sm-mono text-label-sm-mono font-bold text-primary-fixed" id="current-lang-code">EN</span></button><div class="flex items-center gap-space-xs px-2 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(255, 194, 28,0.18)]"><span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span><span class="font-label-mono text-label-mono text-primary-container font-bold">14</span></div><a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html"><img alt="Profile" class="w-7 h-7 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"/></a></div></div></header><main class="flex flex-col relative w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-24 bg-surface min-h-screen overflow-x-hidden"><div class="flex flex-col w-full gap-space-md select-none min-w-0">
 <!-- Toast Notification (Hidden by default, triggered via JS) -->
 <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform scale-95 flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-highest shadow-2xl text-on-surface" id="duel-toast">
 <span class="material-symbols-outlined text-primary-container text-body-md">check_circle</span>
 <span class="font-label-mono text-label-mono text-primary" id="duel-toast-text">Duel link copied to clipboard!</span>
 </div>
+
+<!-- Fluid 2-Column Responsive Layout for Tablet & Desktop -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<!-- Left Column: Arena Dossier & Instant Rivalry Challenge (lg:col-span-5) -->
+<div class="lg:col-span-5 flex flex-col gap-4">
+
 <!-- Screen Header & Live Duel Badge -->
 <div class="flex flex-col gap-space-xs pt-1">
 <div class="flex items-center justify-between">
@@ -82,24 +79,7 @@
 <span id="duels-win-rate" class="font-label-sm-mono text-[9px] text-on-secondary-container font-bold">0% Win rate</span>
 </div>
 </div>
-<!-- Segmented Filter Pills -->
-<div class="flex items-center gap-1.5 w-full max-w-full overflow-x-auto pb-1 no-scrollbar">
-<button class="filter-tab px-3 py-1.5 rounded-full bg-primary-container text-on-primary font-label-mono text-label-mono font-bold flex items-center gap-1 whitespace-nowrap shadow-sm transition-all" onclick="setDuelTab(this, 'active')">
-<span>Active Duels</span>
-<span id="duels-tab-active-count" class="px-1.5 py-0.2 rounded-full bg-on-primary text-primary-container text-[10px]">0</span>
-</button>
-<button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium flex items-center gap-1 whitespace-nowrap transition-all" onclick="setDuelTab(this, 'pending')">
-<span>Pending</span>
-<span id="duels-tab-pending-count" class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant text-[10px]">0</span>
-</button>
-<button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-all" onclick="setDuelTab(this, 'completed')">
-<span id="duels-tab-completed-count">Completed (0)</span>
-</button>
-<button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-bright text-secondary font-label-mono text-label-mono font-semibold flex items-center gap-1 whitespace-nowrap transition-all" onclick="triggerCreateCustom()">
-<span class="material-symbols-outlined text-[14px]">add</span>
-<span>Custom Duel</span>
-</button>
-</div>
+
 <!-- High-Impact Quick Viral Action Card -->
 <div class="flex flex-col p-space-md rounded-xl bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low shadow-xl gap-space-sm relative overflow-hidden">
 <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-secondary-container/30 blur-2xl pointer-events-none"></div>
@@ -142,6 +122,28 @@ Challenge any friend via link. Pick today's Daily Wicket, GridLock, Minefield, o
 <span>Copy Link</span>
 </button>
 </div>
+</div>
+</div><!-- /Left Column -->
+
+<!-- Right Column: Filter Tabs, Active Duels & Matches (lg:col-span-7) -->
+<div class="lg:col-span-7 flex flex-col gap-3">
+<!-- Segmented Filter Pills -->
+<div class="flex items-center gap-1.5 w-full max-w-full overflow-x-auto pb-1 no-scrollbar">
+<button class="filter-tab px-3 py-1.5 rounded-full bg-primary-container text-on-primary font-label-mono text-label-mono font-bold flex items-center gap-1 whitespace-nowrap shadow-sm transition-all" onclick="setDuelTab(this, 'active')">
+<span>Active Duels</span>
+<span id="duels-tab-active-count" class="px-1.5 py-0.2 rounded-full bg-on-primary text-primary-container text-[10px]">0</span>
+</button>
+<button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium flex items-center gap-1 whitespace-nowrap transition-all" onclick="setDuelTab(this, 'pending')">
+<span>Pending</span>
+<span id="duels-tab-pending-count" class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant text-[10px]">0</span>
+</button>
+<button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-mono text-label-mono font-medium whitespace-nowrap transition-all" onclick="setDuelTab(this, 'completed')">
+<span id="duels-tab-completed-count">Completed (0)</span>
+</button>
+<button class="filter-tab px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-bright text-secondary font-label-mono text-label-mono font-semibold flex items-center gap-1 whitespace-nowrap transition-all" onclick="triggerCreateCustom()">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Custom Duel</span>
+</button>
 </div>
 <!-- Section Title -->
 <div class="flex items-center justify-between px-1 pt-1">
@@ -375,6 +377,8 @@ Challenge any friend via link. Pick today's Daily Wicket, GridLock, Minefield, o
 </div>
 </div>
 </div>
+<!-- End of Responsive 2-Column Grid -->
+</div>
 <script>
 window.toggleNavDrawer = function() {
   const drawer = document.getElementById('nav-drawer');
@@ -541,7 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 </script></main><!-- Platform Bottom Navigation Bar (5 tabs) -->
 <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
-  <div class="max-w-md md:max-w-3xl lg:max-w-5xl mx-auto flex justify-around items-center h-16 px-1 sm:px-gutter md:px-8">
+  <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
     <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
       <span class="material-symbols-outlined text-headline-md">home</span>
       <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>

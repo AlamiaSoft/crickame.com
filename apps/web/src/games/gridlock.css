@@ -1,8 +1,10 @@
 /* GAMEPAD.win GridLock Arena Styles (Option 2 Design System) */
 .gridlock-shell {
-  max-width: 640px;
+  width: 100%;
+  max-width: var(--fluid-max-arena, 1120px);
   margin: 0 auto;
-  padding: 24px 18px 70px;
+  padding: clamp(16px, 3vh, 32px) var(--fluid-gutter, 18px) 80px;
+  flex: 1 0 auto;
 }
 
 .gridlock-back {
@@ -64,22 +66,39 @@
   margin-bottom: 16px;
 }
 
+.gridlock-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (min-width: 860px) {
+  .gridlock-arena {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: start;
+  }
+}
+
 .gridlock-board {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: clamp(6px, 1.2vw, 10px);
   touch-action: none;
   user-select: none;
+  max-width: min(100%, 520px);
+  margin: 0 auto;
 }
 
 .gridlock-cell {
   position: relative;
   aspect-ratio: 1;
   border: 1px solid #26365F;
-  border-radius: 12px;
+  border-radius: clamp(8px, 1.5vw, 14px);
   background: #12224F;
   color: #F8FAFF;
-  font: 800 clamp(16px, 4.5vw, 22px) ui-monospace, monospace;
+  font: 800 clamp(16px, 4vw, 24px) ui-monospace, monospace;
   display: grid;
   place-items: center;
   padding: 0;
