@@ -46,7 +46,7 @@ function generateHamiltonianRoute(size: number, seed: number): number[] {
     const j = Math.floor(rng() * (i + 1));
     [starts[i], starts[j]] = [starts[j]!, starts[i]!];
   }
-  let budget = 18000;
+  let budget = 5000;
   for (const start of starts) {
     const path = [start];
     const visited = new Set(path);
@@ -115,7 +115,7 @@ export function createGridLockPuzzle(options: GridLockGenerationOptions): GridLo
   const rng = random(options.seed || 1);
   const pool: Array<{ route: number[]; metrics: GridLockDifficultyMetrics; checkpoints: number[] }> = [];
   // Keep every valid candidate in its measured difficulty pool. Easy candidates are first-class puzzles.
-  for (let attempt = 0; attempt < 28; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     const route = generateHamiltonianRoute(size, (options.seed + attempt * 7919) >>> 0);
     const interiorCount = Math.max(2, Math.min(size + 1, Math.floor(size * 0.65) + Math.floor(rng() * 3)));
     const positions = [0];
