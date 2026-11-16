@@ -206,9 +206,119 @@ Where supported by the existing architecture, new and existing games should inte
 - Responsive game shell and reusable interaction patterns.
 - Analytics events with stable game IDs and privacy-conscious measurement.
 
-Do not introduce new monetization, credits, paid advantages, or gambling-like mechanics as part of these product/typography updates.
+Monetization is now part of the product direction. Follow Section 8 below. Do not invent additional monetization mechanics or implement payment flows without an explicit implementation task.
 
-## 8. Responsive experience expectations
+## 8. Monetization strategy
+
+> **Status:** Product direction approved for planning and architecture. Commercial prices and reward amounts below are hypotheses for testing, not final published offers. Payment integration and live charging require a separate implementation task and owner approval.
+
+### 8.1 Principles
+
+GAMEPAD.win should earn revenue from engaged players without making the core daily game experience feel pay-to-win.
+
+- Keep the platform easy to try: players can discover games, play the daily free challenge, see leaderboards, share results through WhatsApp/social links, and invite friends without paying.
+- Monetize additional convenience, practice, personalization, and optional play — not competitive advantage.
+- Use one platform-wide wallet/credit balance across eligible games rather than separate game-specific currencies.
+- Make prices, credit costs, rewards, expiry, and purchase confirmation explicit before a transaction.
+- Never promise cash winnings, cash-out, or guaranteed rewards. Credits are virtual platform value and can be spent only on eligible gameplay/features; they are not cash, transferable money, or a financial instrument.
+- Avoid gambling mechanics, paid random rewards, loot boxes, paid ranked attempts, and pay-to-win scoring.
+- Do not make children the target of monetization pressure. Kids experiences must not show purchase prompts directly to children or use behavioral/targeted advertising. Any future child/family purchase must be adult/guardian-controlled, clearly separated from child gameplay, and designed with applicable child-privacy and consumer-protection requirements in mind.
+
+### 8.2 Free-to-play baseline
+
+The intended baseline model is:
+
+- A defined number of free daily plays/challenges.
+- Free access to the daily challenge, public leaderboard participation, WhatsApp/social sharing, and friend invitations/challenges as defined by each game's rules.
+- Additional plays may be offered through credits, but paid extra attempts must be clearly separated from ranked/daily competitive attempts.
+- Preserve a fair free route to every ranked daily challenge. A player must not be able to buy extra ranked attempts, improve a score through payment, or gain a leaderboard advantage by spending.
+- The exact free-play allowance (N per day), reset time, and eligible modes must be configured centrally and documented before launch.
+
+### 8.3 Shared credits wallet
+
+A shared credits wallet is the proposed first consumable monetization mechanism.
+
+Potential uses:
+- Additional unranked/practice plays after the free allowance.
+- Optional premium or extended game modes that do not affect ranked fairness.
+- Cosmetic themes or personalization, where the game supports them.
+
+Initial pricing hypotheses to test (not final commitments):
+- 100 credits — US$0.99.
+- 250 credits — US$1.99.
+- 700 credits — US$4.99.
+
+Initial feature-cost hypotheses:
+- One additional unranked play — 5 credits.
+- Premium practice/mode access — approximately 15–25 credits, depending on value and duration.
+
+Do not hard-code these figures. Model prices and credit costs as server-controlled configuration so they can be tested and adjusted without a client release. Before choosing launch prices, validate payment-gateway fees, local payment methods, taxes, currency display, refund handling, and actual willingness to pay in target markets.
+
+### 8.4 Earnable credits and referrals
+
+A limited, transparent earn loop may reward engagement and organic growth:
+- Completing eligible games/challenges.
+- Reaching a personal best or a defined milestone.
+- Maintaining a qualifying streak.
+- Successful referrals or friend invitations that meet a verified activation condition.
+- Occasional platform events or leaderboard milestones, where rewards are fixed and disclosed.
+
+Rules:
+- Publish the exact reward and eligibility condition before the action.
+- Use fixed rewards, daily/weekly earning caps, referral qualification checks, rate limits, and anti-abuse controls.
+- Do not reward spam invitations, fake accounts, repeated device/account cycling, or unverified referrals.
+- Do not imply that credits can be converted to cash or redeemed outside GAMEPAD.win.
+- Do not let earned or purchased credits buy ranked attempts, score multipliers, hints that compromise a competitive puzzle, or any other competitive advantage.
+- Define whether credits expire before launch; disclose expiry clearly. Prefer no expiry unless there is a concrete operational reason and clear advance notice.
+
+### 8.5 Optional subscription — later experiment
+
+A low-cost GAMEPAD Plus subscription may be tested after the free and credit economy has evidence of repeat engagement.
+
+Working hypothesis, not an approved public price:
+- Approximately US$2.99/month.
+- Around 100 monthly credits.
+- Unlimited or generous unranked practice, subject to fair-use limits.
+- Premium practice modes, richer personal statistics, and cosmetic themes.
+- No ranked advantage, score boosts, exclusive leaderboard access, or paid competitive attempts.
+
+Do not launch a subscription merely because it is easy to add. First measure repeat usage, conversion to credit purchases, support/refund burden, and whether players understand the value. Avoid stacking multiple overlapping paywalls.
+
+### 8.6 Advertising
+
+Advertising is not the first monetization priority. Do not add intrusive interstitials that interrupt active gameplay.
+
+If ads are evaluated later:
+- Start with non-intrusive placements in adult/general platform areas and measure retention impact.
+- A rewarded-ad option may be tested only for optional unranked practice, never for a ranked attempt or competitive advantage.
+- Do not use behavioral/targeted advertising in the Kids experience; do not expose children to ad-driven purchase prompts.
+- Clearly label sponsored content and respect consent, privacy, and applicable platform/legal requirements.
+
+### 8.7 Measurement before optimization
+
+Instrument the product before tuning monetization. Track privacy-conscious aggregate measures such as:
+- Daily/weekly active players and returning-player retention.
+- Free daily challenge starts/completions.
+- Practice plays per player and free-to-paid conversion.
+- Credit purchase conversion, average purchase value, and repeat purchase rate.
+- Credits earned, spent, outstanding, expired (if applicable), and fraud/abuse flags.
+- Referral clicks, verified activations, and cost per activated referral.
+- Subscription conversion, renewal, cancellation, and refund rates if Plus is tested.
+- Retention and completion changes around any paywall or ad experiment.
+
+Do not collect unnecessary personal data or expose child activity in public leaderboards by default. Define privacy, consent, retention, and child-account handling before adding analytics tied to kids profiles.
+
+### 8.8 Implementation boundaries
+
+For agents:
+1. Treat the free daily-play baseline, fair ranked access, optional credit-based unranked plays, and share/referral loop as the intended monetization model.
+2. Treat all dollar prices, exact free-play counts, credit rewards, and credit costs as configurable hypotheses until explicitly approved.
+3. Do not implement payment processing, real-money purchase flows, wallet mutations, subscription billing, ads, or production reward issuance unless a separate owner-approved task explicitly requests it.
+4. Before implementation, inspect the existing authentication, game-session, leaderboard, database, and payment architecture. Propose a secure server-authoritative wallet/ledger design; never trust client-supplied balances or prices.
+5. Use an immutable transaction ledger with idempotency, auditability, purchase verification, refund/reversal handling, and abuse controls. Do not directly overwrite balances without corresponding ledger entries.
+6. Keep monetization features behind feature flags and staged rollout. Do not alter existing game rules, daily challenge cadence, player records, or leaderboard eligibility as a side effect.
+
+## 9. Responsive experience expectations
 
 The product must be fluidly responsive across mobile, tablet, desktop, wide screens, and TV-sized displays.
 
@@ -221,7 +331,7 @@ The product must be fluidly responsive across mobile, tablet, desktop, wide scre
 
 The Alamia Fluid Design skill is the required responsive-design methodology for implementation agents. Read and apply the skill and its referenced resources before making responsive changes; do not substitute a generic responsive checklist.
 
-## 9. Agent execution instructions
+## 10. Agent execution instructions
 
 When asked to update GAMEPAD.win:
 
@@ -235,7 +345,7 @@ When asked to update GAMEPAD.win:
 8. Preserve existing IDs, records, scoring, daily cadence, and API/data contracts unless a separately approved migration says otherwise.
 9. Validate with actual browser rendering and report screenshots, viewport coverage, tests, and limitations. Do not claim success based only on build output or CSS inspection.
 
-## 10. Definition of done for product-direction updates
+## 11. Definition of done for product-direction updates
 
 - The public platform clearly communicates casual daily board games and kids' play-and-learn experiences.
 - Archived cricket content is not surfaced as active.
