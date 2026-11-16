@@ -28,4 +28,11 @@
 .confetti{position:absolute;top:-20px;left:var(--left);width:9px;height:14px;background:var(--confetti-color);animation:confetti-fall var(--duration) linear forwards;animation-delay:var(--delay);transform:rotate(var(--rotation))}
 @keyframes balloon-rise{to{transform:translate3d(var(--drift),-120vh,0) rotate(18deg)}}@keyframes confetti-fall{to{transform:translateY(115vh) rotate(720deg)}}@keyframes pop-in{from{opacity:0;transform:scale(.7) translateY(25px)}to{opacity:1;transform:scale(1) translateY(0)}}@keyframes wiggle{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}} 
 @media(min-width:700px){.learn-shell{padding-top:40px}.match-board{gap:20px;padding:24px;max-width:860px;margin:0 auto;width:100%}.match-column{gap:16px}.match-card{min-height:clamp(100px, 15vh, 136px)}}
+@media (max-height: 480px) and (orientation: landscape) {
+  .learn-shell { padding-top: 10px; padding-bottom: 24px; }
+  .welcome-art { height: 60px; font-size: 36px; }
+  .welcome-art span:nth-child(2) { font-size: 48px; }
+  .match-card { min-height: 64px; }
+  .match-card .card-art { font-size: 28px; }
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}

@@ -3,7 +3,7 @@
   width: 100%;
   max-width: var(--fluid-max-arena, 1120px);
   margin: 0 auto;
-  padding: clamp(16px, 3vh, 32px) var(--fluid-gutter, 18px) 80px;
+  padding: clamp(12px, 2.5vh, 28px) var(--fluid-gutter, 18px) 70px;
   flex: 1 0 auto;
 }
 
@@ -24,12 +24,12 @@
 
 .gridlock-heading {
   text-align: center;
-  padding: 24px 0 20px;
+  padding: clamp(14px, 2.5vh, 24px) 0 clamp(10px, 2vh, 20px);
 }
 
 .gridlock-heading h1 {
-  font-size: 48px;
-  line-height: 1;
+  font-size: clamp(2rem, 1.6rem + 2.4vw, 3.25rem);
+  line-height: 1.05;
   font-weight: 950;
   letter-spacing: -0.05em;
   margin: 0;
@@ -44,14 +44,14 @@
 
 .gridlock-heading > p:last-child {
   color: #AAB7D4;
-  font-size: 13.5px;
-  margin: 10px 0 0;
+  font-size: clamp(12.5px, 0.75rem + 0.25vw, 14px);
+  margin: 8px 0 0;
 }
 
 .gridlock-panel {
-  padding: 18px;
+  padding: clamp(14px, 2vmin, 22px);
   border: 1px solid #26365F;
-  border-radius: 20px;
+  border-radius: clamp(14px, 2vmin, 20px);
   background: #0B1742;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
@@ -69,14 +69,18 @@
 .gridlock-arena {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-md, 20px);
+  width: 100%;
+  container-type: inline-size;
+  container-name: gridlock-arena;
 }
 
-@media (min-width: 860px) {
+/* Orientation-aware: only use 2-column arena when width is ample AND in landscape */
+@media (min-width: 860px) and (orientation: landscape) {
   .gridlock-arena {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: clamp(20px, 3vw, 36px);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(20px, 2.5vw, 36px);
     align-items: start;
   }
 }
@@ -84,21 +88,33 @@
 .gridlock-board {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(6px, 1.2vw, 10px);
+  gap: clamp(6px, 1.4vmin, 12px);
   touch-action: none;
   user-select: none;
-  max-width: min(100%, 520px);
+  width: 100%;
+  max-width: min(100%, min(640px, 60dvh));
+  aspect-ratio: 1;
   margin: 0 auto;
+}
+
+@media (min-width: 860px) and (orientation: landscape) {
+  .gridlock-board {
+    max-width: min(100%, min(580px, 68dvh));
+  }
 }
 
 .gridlock-cell {
   position: relative;
   aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   border: 1px solid #26365F;
-  border-radius: clamp(8px, 1.5vw, 14px);
+  border-radius: clamp(8px, 1.5vmin, 16px);
   background: #12224F;
   color: #F8FAFF;
-  font: 800 clamp(16px, 4vw, 24px) ui-monospace, monospace;
+  font: 800 clamp(16px, min(4vw, 4vh), 28px) ui-monospace, monospace;
   display: grid;
   place-items: center;
   padding: 0;
@@ -285,16 +301,48 @@
 
 @media (max-width: 360px) {
   .gridlock-shell {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
   .gridlock-panel {
-    padding: 12px;
+    padding: 10px;
   }
   .gridlock-board {
-    gap: 6px;
+    gap: 4px;
   }
   .gridlock-cell {
-    border-radius: 8px;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+}
+
+/* Landscape Smartphone Height Compaction (< 480px height) */
+@media (max-height: 480px) and (orientation: landscape) {
+  .gridlock-shell {
+    padding-top: 8px;
+    padding-bottom: 24px;
+  }
+  .gridlock-heading {
+    padding: 4px 0 8px;
+  }
+  .gridlock-heading h1 {
+    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+  }
+  .gridlock-heading > p:last-child {
+    display: none;
+  }
+  .gridlock-panel {
+    padding: 10px;
+  }
+  .gridlock-meta {
+    margin-bottom: 8px;
+  }
+  .gridlock-board {
+    max-width: min(100%, min(380px, 66dvh));
+    gap: 4px;
+  }
+  .gridlock-cell {
+    border-radius: 6px;
+    font-size: clamp(12px, 3.5vh, 16px);
   }
 }
