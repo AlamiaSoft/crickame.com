@@ -346,3 +346,42 @@
     font-size: clamp(12px, 3.5vh, 16px);
   }
 }
+
+
+.gridlock-practice-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.gridlock-practice-controls label {
+  display: grid;
+  gap: 5px;
+  color: #AAB7D4;
+  font: 700 10px ui-monospace, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.gridlock-practice-controls select {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #26365F;
+  border-radius: 9px;
+  background: #12224F;
+  color: #F8FAFF;
+  padding: 9px 10px;
+  font: 600 13px ui-sans-serif, sans-serif;
+}
+.gridlock-practice-controls button {
+  grid-column: 1 / -1;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 55%, #7928E8 100%);
+  color: white;
+  padding: 11px 14px;
+  font: 800 11px ui-monospace, monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.gridlock-practice-controls button:disabled { opacity: .55; cursor: wait; }
