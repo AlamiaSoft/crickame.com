@@ -197,16 +197,18 @@
         cloudPill.style.display = 'none';
       } else {
         cloudPill.style.display = 'flex';
-        cloudPill.className = 'flex items-center justify-between px-space-md py-space-xs rounded-xl bg-secondary-container/70 shadow-sm';
+        cloudPill.className = 'flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-[#0B1742] border border-[#08BCEB]/30 shadow-lg gap-3';
         cloudPill.innerHTML = `
-          <div class="flex items-center gap-space-sm min-w-0">
-            <span class="material-symbols-outlined text-primary-container text-[18px] shrink-0">bookmark</span>
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-[#08BCEB]/15 border border-[#08BCEB]/30 flex items-center justify-center text-[#08BCEB] shrink-0">
+              <span class="material-symbols-outlined text-[20px]">cloud_sync</span>
+            </div>
             <div class="flex flex-col min-w-0">
-              <span class="font-body-sm font-semibold text-primary truncate leading-tight">Save your daily streak</span>
-              <span class="font-label-sm-mono text-on-secondary-container text-[10px]">Sign in to play seamlessly across devices</span>
+              <span class="font-headline-md text-[14px] font-bold text-white leading-tight truncate">Save your daily streak</span>
+              <span class="font-body-md text-[11px] text-[#AAB7D4] mt-0.5 leading-tight truncate">Sign in with Google to sync stats across devices</span>
             </div>
           </div>
-          <button onclick="if(window.toggleNavDrawer) window.toggleNavDrawer();" class="px-space-sm py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm-mono font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95 cursor-pointer">
+          <button onclick="if(window.toggleNavDrawer) window.toggleNavDrawer();" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-headline-md text-[12px] font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95 shadow-md shadow-[#08BCEB]/20 cursor-pointer">
             Sign In
           </button>
         `;
