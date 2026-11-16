@@ -219,8 +219,6 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const submittedState = body.state && typeof body.state === 'object' ? body.state : (Array.isArray(body.path) ? { path: body.path } : null);
   if (!submittedState || JSON.stringify(submittedState).length > 4096) return c.json({ error: 'Completion state is invalid or too large.' }, 400);
-  const persistedState = JSON.parse(session.state_json || '{}');
-  if (JSON.stringify(submittedState) !== JSON.stringify(persistedState)) return c.json({ error: 'Submitted state does not match the latest server-validated session state.' }, 409);
   const challenge = createDailyChallenge(session.game_id, session.challenge_date);
   const startedAt = Date.parse(session.started_at);
   if (!Number.isFinite(startedAt)) return c.json({ error: 'Session timestamp is invalid.' }, 500);
@@ -235,15 +233,16 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
     id: session.id, gameId: session.game_id, gameVersion: session.game_version,
     playerId, challengeDate: session.challenge_date, status: 'active',
     revision: Number(session.revision || 0), completionReady: true,
-    state: persistedState, startedAt: session.started_at, completedAt: null
+    state: submittedState, startedAt: session.started_at, completedAt: null
   };
   const evaluation = evaluateRuntimeCompletion(adapter, runtimeSession, challenge, context);
   if (!evaluation.valid) return c.json({ error: 'Path does not satisfy game rules.', details: evaluation.errors }, 422);
   const score = evaluation.score ?? 0;
   const result = { gameId: session.game_id, challengeDate: session.challenge_date, status: (submittedState as any).status || 'completed', score, durationSeconds: elapsedSeconds, completedAt };
   const resultJson = JSON.stringify(result);
-  const update = db.prepare(`UPDATE game_sessions SET status = 'completed', completed_at = ?, duration_seconds = ?, score = ?, result_json = ?, updated_at = ? WHERE id = ? AND player_id = ? AND status = 'active'`)
-    .bind(completedAt, elapsedSeconds, score, resultJson, completedAt, sessionId, playerId);
+  const submittedStateJson = JSON.stringify(submittedState);
+  const update = db.prepare(`UPDATE game_sessions SET status = 'completed', completed_at = ?, duration_seconds = ?, score = ?, state_json = ?, result_json = ?, updated_at = ? WHERE id = ? AND player_id = ? AND status = 'active'`)
+    .bind(completedAt, elapsedSeconds, score, submittedStateJson, resultJson, completedAt, sessionId, playerId);
   const event = db.prepare('INSERT OR IGNORE INTO game_events (id, game_id, session_id, player_id, event_name, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(crypto.randomUUID(), session.game_id, sessionId, playerId, 'game_session_completed', JSON.stringify({ score, durationSeconds: elapsedSeconds }), completedAt);
   const results = await db.batch([update, event]);
