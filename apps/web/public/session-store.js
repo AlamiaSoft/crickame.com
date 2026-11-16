@@ -10,6 +10,8 @@
   const TTL_MS = 60 * 1000; // 60 seconds cache
 
   let countdownInterval = null;
+  let currentRanksGame = 'all';
+  let currentRanksTimeframe = 'daily';
 
   async function fetchSession(forceRefresh = false) {
     const cached = sessionStorage.getItem(CACHE_KEY);
@@ -416,16 +418,28 @@
     if (stickyStatus) {
       if (session.platform?.today) {
         const solved = session.platform.today.completedCount || 0;
-        const total = session.platform.today.totalEligible || 4;
-        const bonusTxt = session.platform.today.isGrandSlam ? ' · Grand Slam Bonus +200' : ' · Grand Slam: Not Yet Earned';
+        const total = session.platform.today.totalEligible || session.platform.today.gamesTotal || 3;
+        const bonusTxt = session.platform.today.isGrandSlam ? ' · Daily Grand Slam Bonus +200' : ' · Grand Slam: Not Yet Earned';
         stickyStatus.textContent = `${solved} of ${total} solved today${bonusTxt}`;
-      } else if (todayWicket?.hasPlayed) {
-        stickyStatus.textContent = todayWicket.status === 'WON'
-          ? `Solved today in ${todayWicket.attemptsCount} tries`
-          : 'Attempted today';
       } else {
         stickyStatus.textContent = 'Unplayed today';
       }
+    }
+
+    // Wire Timeframe Selector
+    const timeframeSelector = document.getElementById('ranks-timeframe-selector');
+    if (timeframeSelector && !timeframeSelector.dataset.bound) {
+      timeframeSelector.dataset.bound = 'true';
+      timeframeSelector.querySelectorAll('button[data-timeframe]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          timeframeSelector.querySelectorAll('button[data-timeframe]').forEach((b) => {
+            b.className = 'flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-headline text-xs tracking-wider uppercase text-center transition-all cursor-pointer';
+          });
+          btn.className = 'flex-1 py-2 rounded-lg bg-[#12224F] text-[#08BCEB] border border-[#08BCEB]/50 font-headline text-xs tracking-wider uppercase text-center shadow-md transition-all font-bold cursor-pointer';
+          currentRanksTimeframe = btn.getAttribute('data-timeframe') || 'daily';
+          await fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
+        });
+      });
     }
 
     // Wire Ranks Game Selector
@@ -435,15 +449,15 @@
       gameSelector.querySelectorAll('button[data-game]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           gameSelector.querySelectorAll('button[data-game]').forEach((b) => {
-            b.className = 'flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap transition-colors';
+            b.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer';
           });
-          btn.className = 'flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap';
-          const selectedGame = btn.getAttribute('data-game') || 'all';
-          await fetchLeaderboardForGame(selectedGame);
+          btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer';
+          currentRanksGame = btn.getAttribute('data-game') || 'all';
+          await fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
         });
       });
-      // Initial fetch for selected game
-      fetchLeaderboardForGame('all');
+      // Initial fetch for selected game & timeframe
+      fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
     }
 
     const stickyScore = document.getElementById('user-sticky-score');
@@ -452,80 +466,9 @@
     const stickyStreak = document.getElementById('user-sticky-streak');
     if (stickyStreak) stickyStreak.textContent = String(player?.streak?.current || 0);
 
-    // Podium Ranks 1, 2, 3
-    const podium = leaderboard.podium || [];
-    if (podium.length >= 1) {
-      const p1Name = document.getElementById('podium-rank-1-name');
-      const p1Score = document.getElementById('podium-rank-1-score');
-      const p1Streak = document.getElementById('podium-rank-1-streak');
-      const p1Tries = document.getElementById('podium-rank-1-attempts');
-      if (p1Name) p1Name.textContent = podium[0].nickname;
-      if (p1Score) p1Score.textContent = `${podium[0].score} pts`;
-      if (p1Streak) p1Streak.textContent = `${podium[0].solved} SOLVED`;
-      if (p1Tries) p1Tries.textContent = `${podium[0].tries} tries`;
-    }
-
-    if (podium.length >= 2) {
-      const p2Name = document.getElementById('podium-rank-2-name');
-      const p2Score = document.getElementById('podium-rank-2-score');
-      const p2Streak = document.getElementById('podium-rank-2-streak');
-      const p2Tries = document.getElementById('podium-rank-2-attempts');
-      if (p2Name) p2Name.textContent = podium[1].nickname;
-      if (p2Score) p2Score.textContent = `${podium[1].score} pts`;
-      if (p2Streak) p2Streak.textContent = `${podium[1].solved} SOLVED`;
-      if (p2Tries) p2Tries.textContent = `${podium[1].tries} tries`;
-    }
-
-    if (podium.length >= 3) {
-      const p3Name = document.getElementById('podium-rank-3-name');
-      const p3Score = document.getElementById('podium-rank-3-score');
-      const p3Streak = document.getElementById('podium-rank-3-streak');
-      const p3Tries = document.getElementById('podium-rank-3-attempts');
-      if (p3Name) p3Name.textContent = podium[2].nickname;
-      if (p3Score) p3Score.textContent = `${podium[2].score} pts`;
-      if (p3Streak) p3Streak.textContent = `${podium[2].solved} SOLVED`;
-      if (p3Tries) p3Tries.textContent = `${podium[2].tries} tries`;
-    }
-
-    // High-Density List (ranks 4+)
-    const tableContainer = document.getElementById('leaderboard-table-rows');
-    if (tableContainer && Array.isArray(leaderboard.topPlayers)) {
-      if (leaderboard.topPlayers.length === 0) {
-        tableContainer.innerHTML = `
-          <div class="p-4 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-xs">
-            Be the first to crack today's Daily Wicket and climb the ranks!
-          </div>
-        `;
-      } else {
-        tableContainer.innerHTML = '';
-        leaderboard.topPlayers.forEach((entry, idx) => {
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
-          row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${entry.rank || idx + 4}</span>
-              <div class="relative shrink-0">
-                <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
-                  ${escapeHTML((entry.nickname || 'P').charAt(0).toUpperCase())}
-                </div>
-              </div>
-              <div class="flex flex-col min-w-0">
-                <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">${entry.solved} Solved • ${entry.tries} Tries</span>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <div class="flex flex-col text-right w-16">
-                <span class="font-stat-display text-headline-md text-primary leading-none">${entry.score}</span>
-                <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
-              </div>
-            </div>
-          `;
-          tableContainer.appendChild(row);
-        });
-      }
+    // Render initial session leaderboard
+    if (leaderboard) {
+      renderLeaderboardEntries(leaderboard);
     }
   }
 
@@ -561,7 +504,7 @@
       if (p1Score) p1Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
       if (p1Streak) {
         p1Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/4 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          ? `${e.gamesSolved}/3 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
           : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
       }
       if (p1Tries) {
@@ -569,6 +512,11 @@
           ? `${e.totalDurationSeconds || 0}s`
           : `${e.durationSeconds || 0}s`;
       }
+    } else {
+      if (p1Name) p1Name.textContent = 'Awaiting Solves';
+      if (p1Score) p1Score.textContent = '0 pts';
+      if (p1Streak) p1Streak.textContent = isGrandSlam ? '3 Games Open' : 'Open';
+      if (p1Tries) p1Tries.textContent = '—';
     }
 
     // Podium 2
@@ -582,7 +530,7 @@
       if (p2Score) p2Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
       if (p2Streak) {
         p2Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/4 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          ? `${e.gamesSolved}/3 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
           : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
       }
       if (p2Tries) {
@@ -590,6 +538,11 @@
           ? `${e.totalDurationSeconds || 0}s`
           : `${e.durationSeconds || 0}s`;
       }
+    } else {
+      if (p2Name) p2Name.textContent = 'Awaiting Solves';
+      if (p2Score) p2Score.textContent = '0 pts';
+      if (p2Streak) p2Streak.textContent = isGrandSlam ? '3 Games Open' : 'Open';
+      if (p2Tries) p2Tries.textContent = '—';
     }
 
     // Podium 3
@@ -599,11 +552,11 @@
     const p3Tries = document.getElementById('podium-rank-3-attempts');
     if (entries.length >= 3) {
       const e = entries[2];
-      if (p3Name) p3Name.textContent = e.nickname || 'All-Rounder';
+      if (p3Name) p3Name.textContent = e.nickname || 'Strategist';
       if (p3Score) p3Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
       if (p3Streak) {
         p3Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/4 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          ? `${e.gamesSolved}/3 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
           : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
       }
       if (p3Tries) {
@@ -611,52 +564,66 @@
           ? `${e.totalDurationSeconds || 0}s`
           : `${e.durationSeconds || 0}s`;
       }
+    } else {
+      if (p3Name) p3Name.textContent = 'Awaiting Solves';
+      if (p3Score) p3Score.textContent = '0 pts';
+      if (p3Streak) p3Streak.textContent = isGrandSlam ? '3 Games Open' : 'Open';
+      if (p3Tries) p3Tries.textContent = '—';
     }
 
-    // High density table (entries from index 3 onwards)
+    // High density table (entries from index 3 onwards, or empty state if no entries)
     const tableContainer = document.getElementById('leaderboard-table-rows');
     if (tableContainer) {
-      const remaining = entries.slice(3);
-      if (remaining.length === 0) {
+      if (entries.length === 0) {
         tableContainer.innerHTML = `
-          <div class="p-4 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-xs">
-            ${isGrandSlam ? 'Be the first to compete across all games for the Daily Grand Slam!' : 'Be the first to record a score for this game today!'}
+          <div class="p-8 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-sm border border-outline-variant/10">
+            <p class="font-bold text-primary mb-1">${isGrandSlam ? 'No Grand Slam finishes recorded yet today.' : 'No recorded scores yet for this game.'}</p>
+            <p class="text-xs text-on-surface-variant">${isGrandSlam ? 'Be the first to solve all 3 daily puzzles (GridLock, Minefield, CodeBreak) to claim Rank #1!' : 'Play today\'s puzzle now to claim the top spot on the leaderboard!'}</p>
           </div>
         `;
       } else {
-        tableContainer.innerHTML = '';
-        remaining.forEach((entry, idx) => {
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
-          const score = entry.totalScore ?? entry.score ?? 0;
-          const subInfo = isGrandSlam
-            ? `${entry.gamesSolved}/4 Solved • ${entry.totalDurationSeconds}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
-            : (entry.attemptsCount ? `${entry.attemptsCount} Tries • ${entry.durationSeconds}s` : `${entry.durationSeconds}s`);
-
-          row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${entry.rank || idx + 4}</span>
-              <div class="relative shrink-0">
-                <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
-                  ${escapeHTML((entry.nickname || 'P').charAt(0).toUpperCase())}
-                </div>
-              </div>
-              <div class="flex flex-col min-w-0">
-                <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">${subInfo}</span>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <div class="flex flex-col text-right w-16">
-                <span class="font-stat-display text-headline-md text-primary leading-none">${score}</span>
-                <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
-              </div>
+        const remaining = entries.slice(3);
+        if (remaining.length === 0) {
+          tableContainer.innerHTML = `
+            <div class="p-4 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-xs border border-outline-variant/10">
+              ${isGrandSlam ? 'Podium positions filled! Complete all 3 puzzles today to join the leaderboard.' : 'Podium positions filled! Solve today\'s puzzle to join the top rankings.'}
             </div>
           `;
-          tableContainer.appendChild(row);
-        });
+        } else {
+          tableContainer.innerHTML = '';
+          remaining.forEach((entry, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
+            const score = entry.totalScore ?? entry.score ?? 0;
+            const subInfo = isGrandSlam
+              ? `${entry.gamesSolved}/3 Solved • ${entry.totalDurationSeconds}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
+              : (entry.attemptsCount ? `${entry.attemptsCount} Tries • ${entry.durationSeconds}s` : `${entry.durationSeconds}s`);
+
+            row.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${entry.rank || idx + 4}</span>
+                <div class="relative shrink-0">
+                  <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
+                    ${escapeHTML((entry.nickname || 'P').charAt(0).toUpperCase())}
+                  </div>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">${subInfo}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="flex flex-col text-right w-16">
+                  <span class="font-stat-display text-headline-md text-primary leading-none">${score}</span>
+                  <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+                </div>
+              </div>
+            `;
+            tableContainer.appendChild(row);
+          });
+        }
       }
     }
 

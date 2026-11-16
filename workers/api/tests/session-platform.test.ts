@@ -23,7 +23,7 @@ describe('GET /api/session Platform & Career Aggregation', () => {
     // 2. Additive Platform namespace
     expect(data.platform).toBeDefined();
     expect(data.platform.today).toBeDefined();
-    expect(data.platform.today.gamesTotal).toBe(4);
+    expect(data.platform.today.gamesTotal).toBe(3);
     expect(typeof data.platform.today.gamesCompleted).toBe('number');
     expect(typeof data.platform.today.isGrandSlam).toBe('boolean');
 

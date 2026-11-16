@@ -619,10 +619,7 @@ app.get('/api/leaderboard', async (c) => {
     return c.json({
       date,
       game: 'crickiq',
-      entries: [
-        { rank: 1, nickname: 'BabarCoverDrive', score: 650, attemptsCount: 1, durationSeconds: 11 },
-        { rank: 2, nickname: 'KohliKing18', score: 635, attemptsCount: 1, durationSeconds: 18 }
-      ]
+      entries: []
     });
   }
 

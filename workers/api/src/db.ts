@@ -1272,54 +1272,11 @@ export async function getPlayerDuels(playerId: string, db?: D1Database) {
 export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
   const week = getCurrentWeekRange();
 
-  // Combine memory entries with sample leaderboard for realism
-  const entries: WeeklyLeaderboardEntry[] = [
-    {
-      playerId: 'lead_1',
-      nickname: 'BabarCoverDrive',
-      totalScore: 700,
-      puzzlesSolved: 7,
-      totalAttempts: 11,
-      totalTimeSeconds: 112,
-      lastSolvedAt: `${week.startDate}T12:00:00Z`
-    },
-    {
-      playerId: 'lead_2',
-      nickname: 'KohliKing18',
-      totalScore: 680,
-      puzzlesSolved: 7,
-      totalAttempts: 13,
-      totalTimeSeconds: 145,
-      lastSolvedAt: `${week.startDate}T13:30:00Z`
-    },
-    {
-      playerId: 'lead_3',
-      nickname: 'SultanOfSwing',
-      totalScore: 670,
-      puzzlesSolved: 7,
-      totalAttempts: 14,
-      totalTimeSeconds: 160,
-      lastSolvedAt: `${week.startDate}T14:15:00Z`
-    },
-    {
-      playerId: 'lead_4',
-      nickname: 'YorkerBumrah',
-      totalScore: 610,
-      puzzlesSolved: 6,
-      totalAttempts: 12,
-      totalTimeSeconds: 130,
-      lastSolvedAt: `${week.startDate}T15:00:00Z`
-    },
-    {
-      playerId: 'lead_5',
-      nickname: 'DoosraWizard',
-      totalScore: 590,
-      puzzlesSolved: 6,
-      totalAttempts: 15,
-      totalTimeSeconds: 175,
-      lastSolvedAt: `${week.startDate}T16:20:00Z`
-    }
-  ];
+  // Combine database weekly scores with memory store (no invented dummy records)
+  const entries: WeeklyLeaderboardEntry[] = [];
+  for (const s of memoryStore.weeklyScores.values()) {
+    entries.push(s);
+  }
 
   if (db) {
     try {
@@ -2491,6 +2448,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
 
   // 5. Weekly Competition / Leaderboard
   const weeklyData = await getWeeklyCompetition(playerId, db);
+  const grandSlamData = await getGrandSlamLeaderboard(todayStr, playerId, db);
+  const gsRankedList = grandSlamData.entries || [];
 
   // 6. Platform Streaks, Career Aggregations & Trophy Room
   const completionFacts: DailyGameCompletionFact[] = [];
@@ -2635,9 +2594,32 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         notificationsEnabled: false
       }
     },
-    leaderboard: {
+    leaderboard: gsRankedList.length > 0 ? {
+      competitionId: `grand_slam_${todayStr}`,
+      competitionTitle: 'Daily Grand Slam',
+      podium: gsRankedList.slice(0, 3).map((r: any) => ({
+        rank: r.rank,
+        nickname: r.nickname,
+        score: r.score,
+        tries: r.durationSeconds ? `${r.durationSeconds}s` : '1 try',
+        solved: r.gamesSolved
+      })),
+      topPlayers: gsRankedList.slice(3, 8).map((r: any) => ({
+        rank: r.rank,
+        nickname: r.nickname,
+        score: r.score,
+        tries: r.durationSeconds ? `${r.durationSeconds}s` : '1 try',
+        solved: r.gamesSolved
+      })),
+      userRank: grandSlamData.personal ? {
+        rank: grandSlamData.personal.rank || 1,
+        score: grandSlamData.personal.score || 0,
+        tries: `${grandSlamData.personal.durationSeconds || 0}s`,
+        percentile: grandSlamData.personal.percentile ? `Top ${grandSlamData.personal.percentile}%` : 'Top 10%'
+      } : null
+    } : {
       competitionId: weeklyData.competition.id,
-      competitionTitle: weeklyData.competition.title,
+      competitionTitle: 'Weekly Championship',
       podium: rankedList.slice(0, 3).map((r: any) => ({
         rank: r.rank,
         nickname: r.nickname,
@@ -2662,7 +2644,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     platform: {
       today: {
         date: todayStr,
-        gamesTotal: 4,
+        gamesTotal: activeGameIds.length,
         gamesCompleted: platformStreaks.today.completedCount,
         isGrandSlam: platformStreaks.today.isGrandSlam
       },

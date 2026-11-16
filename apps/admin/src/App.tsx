@@ -120,13 +120,9 @@ export const App: React.FC = () => {
     }
   ]);
 
-  // Mock weekly competition state
+  // Weekly competition state
   const [winnersApproved, setWinnersApproved] = useState(false);
-  const weeklyWinners = [
-    { rank: 1, nickname: 'BabarCoverDrive', score: 700, balls: 11, prize: 'PKR 5,000', status: winnersApproved ? 'Approved' : 'Pending Review' },
-    { rank: 2, nickname: 'KohliKing18', score: 680, balls: 13, prize: 'PKR 2,000', status: winnersApproved ? 'Approved' : 'Pending Review' },
-    { rank: 3, nickname: 'SultanOfSwing', score: 670, balls: 14, prize: 'PKR 1,000', status: winnersApproved ? 'Approved' : 'Pending Review' }
-  ];
+  const [weeklyWinners, setWeeklyWinners] = useState<any[]>([]);
 
   // Fetch admin overview and puzzles with current Bearer token
   const loadAdminData = useCallback(async (authToken: string) => {
@@ -1606,22 +1602,30 @@ export const App: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
-                  {weeklyWinners.map((w) => (
-                    <tr key={w.rank} className="hover:bg-slate-800/40 transition">
-                      <td className="py-3 px-3 font-bold text-amber-400">#{w.rank}</td>
-                      <td className="py-3 px-3 font-semibold text-white">{w.nickname}</td>
-                      <td className="py-3 px-3 font-mono text-emerald-400">{w.score} pts</td>
-                      <td className="py-3 px-3 font-mono text-slate-300">{w.balls} balls</td>
-                      <td className="py-3 px-3 font-bold text-emerald-300">{w.prize}</td>
-                      <td className="py-3 px-3 text-right">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                          w.status === 'Approved' ? 'bg-emerald-950 text-emerald-400' : 'bg-amber-950 text-amber-400'
-                        }`}>
-                          {w.status}
-                        </span>
+                  {weeklyWinners.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-6 text-center text-slate-400 text-sm">
+                        No competition winners pending review.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    weeklyWinners.map((w) => (
+                      <tr key={w.rank} className="hover:bg-slate-800/40 transition">
+                        <td className="py-3 px-3 font-bold text-amber-400">#{w.rank}</td>
+                        <td className="py-3 px-3 font-semibold text-white">{w.nickname}</td>
+                        <td className="py-3 px-3 font-mono text-emerald-400">{w.score} pts</td>
+                        <td className="py-3 px-3 font-mono text-slate-300">{w.balls} balls</td>
+                        <td className="py-3 px-3 font-bold text-emerald-300">{w.prize}</td>
+                        <td className="py-3 px-3 text-right">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] ${
+                            w.status === 'Approved' ? 'bg-emerald-950 text-emerald-400' : 'bg-amber-950 text-amber-400'
+                          }`}>
+                            {w.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

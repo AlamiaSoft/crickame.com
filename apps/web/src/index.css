@@ -355,6 +355,31 @@
   gap: clamp(0.75rem, 1.5vw, 1.25rem);
 }
 
+/* GAMEPAD.win Ranks (Leaderboard) Layout Utilities */
+.ranks-shell {
+  width: 100%;
+  max-width: var(--fluid-max-hub, 1240px);
+  margin: 0 auto;
+  padding: clamp(16px, 2.5vh, 28px) var(--fluid-gutter, 20px) 100px;
+  flex: 1 0 auto;
+}
+
+.ranks-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md, 20px);
+  width: 100%;
+}
+
+@media (min-width: 992px) and (orientation: landscape) {
+  .ranks-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(20px, 2.5vw, 36px);
+    align-items: start;
+  }
+}
+
 /* Touch Target Minimum (WCAG 2.2 AA / Mobile: 44px) */
 .touch-target {
   min-height: var(--min-touch-target);
