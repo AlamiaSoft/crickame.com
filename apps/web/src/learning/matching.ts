@@ -16,6 +16,15 @@ const balloonLayer = $('balloon-layer');
 const confettiLayer = $('confetti-layer');
 
 const picturePairs: Pair[] = [
+  {id:'cat',left:'🐱',right:'🐾',leftLabel:'CAT',rightLabel:'PAWS',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'sun',left:'☀️',right:'🌞',leftLabel:'SUN',rightLabel:'SUN',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'apple',left:'🍎',right:'🍏',leftLabel:'APPLE',rightLabel:'APPLE',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'car',left:'🚗',right:'🛞',leftLabel:'CAR',rightLabel:'WHEEL',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'fish',left:'🐟',right:'🐠',leftLabel:'FISH',rightLabel:'FISH',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'flower',left:'🌻',right:'🌼',leftLabel:'FLOWER',rightLabel:'FLOWER',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'bird',left:'🐦',right:'🪺',leftLabel:'BIRD',rightLabel:'NEST',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'milk',left:'🥛',right:'🐄',leftLabel:'MILK',rightLabel:'COW',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'house',left:'🏠',right:'🚪',leftLabel:'HOUSE',rightLabel:'DOOR',leftKind:'art',rightKind:'art',category:'home'},
   {id:'lion',left:'🦁',right:'🦁',leftLabel:'LION',rightLabel:'LION',leftKind:'art',rightKind:'art',category:'animals'},
   {id:'elephant',left:'🐘',right:'🐘',leftLabel:'ELEPHANT',rightLabel:'ELEPHANT',leftKind:'art',rightKind:'art',category:'animals'},
   {id:'giraffe',left:'🦒',right:'🦒',leftLabel:'GIRAFFE',rightLabel:'GIRAFFE',leftKind:'art',rightKind:'art',category:'animals'},
