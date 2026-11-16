@@ -346,6 +346,8 @@
       }
     });
 
+    const DUELS_SITE_URL = ((window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://crickiq-web.amr-shah.workers.dev').replace(/\/+$/, '');
+
     async function loadIncomingDuel(code) {
       const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://crickiq-api.amr-shah.workers.dev';
       try {
@@ -397,8 +399,8 @@
       const fallbackCode = 'ch_' + Math.random().toString(36).substring(2, 8);
       return {
         code: fallbackCode,
-        shareUrl: `https://gamepad.win/duels.html?duel=${fallbackCode}`,
-        shareText: `${previewQuotes[selectedDuelGame] || previewQuotes.gridlock} Play here: https://gamepad.win/duels.html?duel=${fallbackCode}`
+        shareUrl: `${DUELS_SITE_URL}/duels.html?duel=${fallbackCode}`,
+        shareText: `${previewQuotes[selectedDuelGame] || previewQuotes.gridlock} Play here: ${DUELS_SITE_URL}/duels.html?duel=${fallbackCode}`
       };
     }
 
@@ -412,7 +414,7 @@
     window.copyChallengeLink = async function() {
       showToast('Generating challenge link…');
       const data = await getOrCreateDuelData();
-      const url = data.shareUrl || `https://gamepad.win/duels.html?duel=${data.code}`;
+      const url = data.shareUrl || `${DUELS_SITE_URL}/duels.html?duel=${data.code}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => {
           showToast('Challenge link copied to clipboard!');
@@ -425,7 +427,7 @@
     };
 
     window.nudgeFriend = function(friendName) {
-      const msg = encodeURIComponent(`⏰ Hey ${friendName}, clock is ticking on our GAMEPAD.win 1v1 showdown! Play your turn now: https://gamepad.win/duels.html`);
+      const msg = encodeURIComponent(`⏰ Hey ${friendName}, clock is ticking on our GAMEPAD.win 1v1 showdown! Play your turn now: ${DUELS_SITE_URL}/duels.html`);
       window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
     };
 

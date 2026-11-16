@@ -4,6 +4,7 @@ import {
   isTerminalLifecycleState,
   type GameLifecycleState
 } from '@crickiq/game-engine';
+import { getSiteUrl } from '../services/siteConfig';
 
 type Config = { id: string; date: string; rows: number; columns: number; mineCount: number };
 type State = { revealed: number[]; flagged: number[]; clues: Record<string, number>; status: 'playing' | 'won' | 'lost' };
@@ -152,10 +153,7 @@ mode.onclick = () => {
 };
 
 document.getElementById('share-result')!.addEventListener('click', async () => {
-  const shareOrigin = (typeof window !== 'undefined' && window.location.origin.startsWith('http') && !window.location.origin.includes('localhost') && !window.location.origin.includes('workers.dev'))
-    ? window.location.origin
-    : 'https://gamepad.win';
-  const shareUrl = `${shareOrigin}/minefield.html`;
+  const shareUrl = `${getSiteUrl()}/minefield.html`;
   const msg = 'GAMEPAD.win Minefield · ' + config.date + ' · ' + (state.status === 'won' ? 'Cleared' : 'Mine hit') + ' · ' + (result?.score || 0) + ' points\nCan you survive the minefield?';
   try {
     if (navigator.share) await navigator.share({ title: 'GAMEPAD.win Minefield', text: msg, url: shareUrl });

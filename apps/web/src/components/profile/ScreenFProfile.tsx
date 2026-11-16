@@ -4,6 +4,7 @@ import {
   ExtendedPlayerStatsDTO,
   updatePlayerProfileApi
 } from '../../services/api';
+import { getSiteUrl } from '../../services/siteConfig';
 
 export interface ScreenFProfileProps {
   readonly stats: ExtendedPlayerStatsDTO | null;
@@ -41,12 +42,13 @@ export const ScreenFProfile: React.FC<ScreenFProfileProps> = ({
   };
 
   const handleShareStats = async () => {
-    const text = `🏏 CrickIQ Career Card:\n👤 Player: ${nickname}\n🔥 Best Streak: ${stats?.maxStreak ?? 0} days\n🏆 Wins: ${stats?.totalWins ?? 0}/${stats?.totalPlayed ?? 0} (${stats?.winRate ?? 0}% WR)\n⚡ Avg Deliveries: ${stats?.avgBallsPerSolve ?? '—'}\n\nTest your cricket intellect: https://crickame.com`;
+    const siteUrl = getSiteUrl();
+    const text = `🏏 CrickIQ Career Card:\n👤 ${nickname}\n🔥 Best Streak: ${stats?.maxStreak ?? 0} days\n🏆 Wins: ${stats?.totalWins ?? 0}/${stats?.totalPlayed ?? 0} (${stats?.winRate ?? 0}% WR)\n⚡ Avg Deliveries: ${stats?.avgBallsPerSolve ?? '—'}\n\nTest your cricket intellect:`;
     try {
       if (navigator.share) {
-        await navigator.share({ text });
+        await navigator.share({ title: 'CrickIQ Career Card', text, url: siteUrl });
       } else {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(`${text} ${siteUrl}`);
         setCopiedStats(true);
         setTimeout(() => setCopiedStats(false), 2000);
       }

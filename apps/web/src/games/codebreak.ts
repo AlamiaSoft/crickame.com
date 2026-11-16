@@ -4,6 +4,7 @@ import {
   isTerminalLifecycleState,
   type GameLifecycleState
 } from '@crickiq/game-engine';
+import { getSiteUrl } from '../services/siteConfig';
 
 type Config = { id: string; date: string; length: number; symbols: string[]; maxAttempts: number };
 type Guess = { value: string; exact: number; misplaced: number };
@@ -141,10 +142,7 @@ form.addEventListener('submit', async (e) => {
 });
 
 document.getElementById('share-result')!.addEventListener('click', async () => {
-  const shareOrigin = (typeof window !== 'undefined' && window.location.origin.startsWith('http') && !window.location.origin.includes('localhost') && !window.location.origin.includes('workers.dev'))
-    ? window.location.origin
-    : 'https://gamepad.win';
-  const shareUrl = `${shareOrigin}/codebreak.html`;
+  const shareUrl = `${getSiteUrl()}/codebreak.html`;
   const pattern = state.guesses.map((g) => '●'.repeat(g.exact) + '○'.repeat(g.misplaced)).join(' / ');
   const msg = 'GAMEPAD.win CodeBreak · ' + config.date + '\n' + pattern + '\nCan you crack it?';
   try {

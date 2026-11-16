@@ -7,6 +7,7 @@ account_id = "be941241fb3499e9567c7ec28528c984"
 [vars]
 ENVIRONMENT = "production"
 APP_DOMAIN = "crickame.com"
+WEB_APP_URL = "https://crickiq-web.amr-shah.workers.dev"
 ADMIN_KEY = "crickiq-admin-secret-2026"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
 

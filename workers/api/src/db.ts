@@ -29,6 +29,7 @@ export interface Env {
   DB?: D1Database;
   ENVIRONMENT?: string;
   APP_DOMAIN?: string;
+  WEB_APP_URL?: string;
   ADMIN_KEY?: string;
   ADMIN_TOKEN?: string;
 }
@@ -596,7 +597,8 @@ export async function concedePuzzle(
   puzzle: PuzzleRecord,
   playerId: string,
   timeTakenSeconds: number = 0,
-  db?: D1Database
+  db?: D1Database,
+  env?: Env
 ) {
   const attemptKey = `${puzzle.id}:${playerId}`;
   const existingAttempts = memoryStore.attempts.get(attemptKey) ?? [];
@@ -617,7 +619,8 @@ export async function concedePuzzle(
     'Declared / Conceded',
     timeTakenSeconds,
     db,
-    true
+    true,
+    env
   );
 }
 
@@ -630,7 +633,8 @@ export async function submitGuessAttempt(
   guess: string,
   timeTakenSeconds: number = 0,
   db?: D1Database,
-  isConcede: boolean = false
+  isConcede: boolean = false,
+  env?: Env
 ) {
   const player = await ensurePlayer(playerId, db);
 
@@ -744,10 +748,15 @@ export async function submitGuessAttempt(
     }
     memoryStore.weeklyScores.set(playerId, currentWeekly);
 
+    const shareDomain = env?.WEB_APP_URL
+      ? env.WEB_APP_URL.replace(/^https?:\/\//, '').replace(/\/+$/, '')
+      : (env?.APP_DOMAIN || 'crickiq-web.amr-shah.workers.dev');
+
     const shareGrid = generateShareGrid({
       puzzleIdOrNumber: puzzle.scheduled_date,
       attempts: existingAttempts.map((a) => ({ isCorrect: a.isCorrect })),
-      streakDays: nextStreak.currentStreak
+      streakDays: nextStreak.currentStreak,
+      domain: shareDomain
     });
 
     terminalResult = {

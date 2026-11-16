@@ -9,7 +9,8 @@
  * - UTC midnight countdown ticker
  */
 (function initCrickIQClient() {
-  const API_BASE = 'https://crickiq-api.amr-shah.workers.dev';
+  const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://crickiq-api.amr-shah.workers.dev';
+  const SITE_URL = ((window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://crickiq-web.amr-shah.workers.dev').replace(/\/+$/, '');
   const PLAYER_ID_KEY = 'crickiq_player_id';
   const STREAK_KEY = 'crickiq_streak';
   const MAX_STREAK_KEY = 'crickiq_max_streak';
@@ -749,7 +750,7 @@
       // 4. Scorecard & Share Grid
       const shareGridText =
         result.shareGrid ||
-        `CrickIQ 🏏 ${result.attemptsCount}/6\n🔥 Streak: ${localStorage.getItem(STREAK_KEY) || 0} day\nPlay daily: https://crickame.com`;
+        `CrickIQ 🏏 ${result.attemptsCount}/6\n🔥 Streak: ${localStorage.getItem(STREAK_KEY) || 0} day\nPlay daily: ${SITE_URL}/play.html`;
 
       if (shareGridPre) {
         shareGridPre.textContent = shareGridText;
@@ -927,12 +928,12 @@
       const code = data.code || 'ch_' + Math.random().toString(36).substring(2, 8);
       window.CrickIQAnalytics?.trackDuelCreated(code, puzzleId);
       const text = encodeURIComponent(
-        `🏏 CrickIQ 1v1 Showdown: Can you beat my score on today's Daily Wicket? Takes ~60s: https://crickiq-web.amr-shah.workers.dev/play.html?duel=${code}`
+        `🏏 CrickIQ 1v1 Showdown: Can you beat my score on today's Daily Wicket? Takes ~60s: ${SITE_URL}/play.html?duel=${code}`
       );
       window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     } catch {
       const text = encodeURIComponent(
-        `🏏 CrickIQ Showdown: Can you solve today's Daily Wicket in fewer balls? https://crickiq-web.amr-shah.workers.dev/play.html`
+        `🏏 CrickIQ Showdown: Can you solve today's Daily Wicket in fewer balls? ${SITE_URL}/play.html`
       );
       window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     }

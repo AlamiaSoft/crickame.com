@@ -42,6 +42,12 @@ import { gamesRouter } from './games';
 
 const app = new Hono<{ Bindings: Env }>();
 
+export function getWebAppUrl(env?: Env): string {
+  if (env?.WEB_APP_URL) return env.WEB_APP_URL.replace(/\/+$/, '');
+  if (env?.APP_DOMAIN) return `https://${env.APP_DOMAIN}`.replace(/\/+$/, '');
+  return 'https://crickiq-web.amr-shah.workers.dev';
+}
+
 // Enable CORS for PWA and Admin
 app.use('*', cors({
   origin: (origin) => origin || '*',
@@ -118,7 +124,7 @@ app.get('/', (c) => {
     </div>
 
     <div class="pt-2 text-center text-xs text-[#AAB7D4] border-t border-[#26365F]">
-      Web Application: <a href="https://gamepad.win" class="text-[#FFC21C] hover:underline font-bold" target="_blank">GAMEPAD.win</a>
+      Web Application: <a href="${getWebAppUrl(c.env)}" class="text-[#FFC21C] hover:underline font-bold" target="_blank">GAMEPAD.win</a>
     </div>
   </div>
 </body>
@@ -359,7 +365,9 @@ app.post('/api/puzzles/:id/attempts', async (c) => {
       playerId,
       guess,
       timeTakenSeconds,
-      c.env?.DB
+      c.env?.DB,
+      false,
+      c.env
     );
 
     return c.json(result);
@@ -391,7 +399,7 @@ app.post('/api/puzzles/:id/concede', async (c) => {
   }
 
   try {
-    const result = await concedePuzzle(puzzle, playerId, timeTakenSeconds, c.env?.DB);
+    const result = await concedePuzzle(puzzle, playerId, timeTakenSeconds, c.env?.DB, c.env);
     return c.json(result);
   } catch (err: any) {
     return c.json({ error: err.message }, 400);
@@ -524,7 +532,8 @@ app.post('/api/challenges', async (c) => {
   );
 
   const resolvedGameId = challenge.gameId || 'crickiq';
-  const shareUrl = `https://gamepad.win/duels.html?duel=${challenge.code}`;
+  const webAppUrl = getWebAppUrl(c.env);
+  const shareUrl = `${webAppUrl}/duels.html?duel=${challenge.code}`;
   const shareText = resolvedGameId === 'gridlock'
     ? `⚡ GAMEPAD.win GridLock Duel: I solved today's GridLock path! Can you beat my time? Duel me here: ${shareUrl}`
     : resolvedGameId === 'minefield'
@@ -579,7 +588,7 @@ app.get('/api/challenges/:code', async (c) => {
     opponentAttempts: challenge.opponentAttempts,
     winnerId: challenge.winnerId,
     status: challenge.status,
-    shareUrl: `https://gamepad.win/duels.html?duel=${challenge.code}`
+    shareUrl: `${getWebAppUrl(c.env)}/duels.html?duel=${challenge.code}`
   });
 });
 
@@ -968,7 +977,7 @@ app.post('/api/migration/token', async (c) => {
   }
 
   const body = await c.req.json().catch(() => ({}));
-  const targetOrigin = body.targetOrigin || 'https://gamepad.win';
+  const targetOrigin = body.targetOrigin || getWebAppUrl(c.env);
   const tokenData = issueMigrationToken(playerId, targetOrigin);
 
   return c.json({

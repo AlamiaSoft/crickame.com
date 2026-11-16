@@ -5,6 +5,7 @@
  */
 (function initSessionStore() {
   const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://crickiq-api.amr-shah.workers.dev';
+  const SITE_URL = ((window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://crickiq-web.amr-shah.workers.dev').replace(/\/+$/, '');
   const CACHE_KEY = 'crickiq_session_cache';
   const CACHE_TIME_KEY = 'crickiq_session_time';
   const TTL_MS = 60 * 1000; // 60 seconds cache
@@ -461,10 +462,10 @@
           navigator.share({
             title: `${player.nickname || 'Player'} - GAMEPAD.win Player Card`,
             text: shareBody,
-            url: 'https://gamepad.win'
+            url: SITE_URL
           }).catch(() => {});
         } else {
-          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareBody + ' https://gamepad.win')}`, '_blank');
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareBody + ' ' + SITE_URL)}`, '_blank');
         }
       };
     }

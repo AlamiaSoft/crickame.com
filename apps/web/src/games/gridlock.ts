@@ -4,6 +4,7 @@ import {
   isTerminalLifecycleState,
   type GameLifecycleState
 } from '@crickiq/game-engine';
+import { getSiteUrl } from '../services/siteConfig';
 
 type Challenge = {
   id: string; date: string; size: number; startCell: number; endCell: number;
@@ -265,10 +266,7 @@ function formatTime(seconds: number) {
 }
 async function shareResult() {
   if (!lastResult) return;
-  const shareOrigin = (typeof window !== 'undefined' && window.location.origin.startsWith('http') && !window.location.origin.includes('localhost') && !window.location.origin.includes('workers.dev'))
-    ? window.location.origin
-    : 'https://gamepad.win';
-  const shareUrl = `${shareOrigin}/gridlock.html`;
+  const shareUrl = `${getSiteUrl()}/gridlock.html`;
   const shareBody = `GAMEPAD.win GridLock · ${challenge.date}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve today's board?`;
 
   try {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { ExtendedPuzzleDTO, ExtendedPlayerStatsDTO } from '../../services/api';
+import { getSiteUrl } from '../../services/siteConfig';
 
 export interface ScreenAHomeProps {
   readonly puzzle: ExtendedPuzzleDTO | null;
@@ -47,8 +48,9 @@ export const ScreenAHome: React.FC<ScreenAHomeProps> = ({
   const bestRecord = stats?.bestRecord ?? '2/6';
 
   const shareWhatsApp = () => {
+    const siteUrl = getSiteUrl();
     const text = encodeURIComponent(
-      `🏏 CrickIQ Showdown: Can you solve today's Daily Wicket #${wicketNumber}? Takes ~60s: https://crickiq.app`
+      `🏏 CrickIQ Showdown: Can you solve today's Daily Wicket #${wicketNumber}? Takes ~60s: ${siteUrl}/play.html`
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
