@@ -1,41 +1,38 @@
-# Current Sprint State: Sprint 06 - GAMEPAD.win Platform Expansion & Fluid Responsiveness
+# Current Sprint State: Sprint 07 - Focus Platform on Daily Board & Kids Games
 
-**Current Phase:** `Phase 06 & Fluid Responsive Architecture Completed & Deployed`  
-**Active Branch:** `main` (synced with `origin/main` at `595c1ea`)  
-**Standard:** `responsive-pwa-engineering` (v1.1.0)  
-**Rule Compliance:** Full compliance with Phase 06 Playbook, minimal-API central session store, zero device resolution hardcoding, 100% test pass rate.
+**Current Phase:** `CrickIQ Decoupling, Board & Kids Games Focus Completed & Deployed`  
+**Active Branch:** `main` (synced with `origin/main` at `50ab08f`)  
+**Standard:** `responsive-pwa-engineering` (v1.1.0) & AGENTS.md Bootstrap Protocols  
+**Rule Compliance:** Full compliance with minimal-API central session store, source preservation invariant, zero device resolution hardcoding, 100% test pass rate.
 
 ---
 
 ## 1. Platform Implementation Status
 
-- [x] **Full-Spectrum Fluid Responsiveness**:
-  - Eliminated hardcoded `max-w-*` breakpoint clamping and `max-width: 640px` arena limits.
-  - Implemented `--fluid-gutter: clamp(1rem, 3.5vw, 2.5rem)`, `--fluid-max-hub: 1240px`, `--fluid-max-arena: 1120px`.
-  - Added 2-column responsive dashboards for screens $\ge 860$px on CrickIQ (`/play.html`), GridLock (`/gridlock.html`), Minefield (`/minefield.html`), and CodeBreak (`/codebreak.html`).
-  - Reflowed Leaderboards (`/ranks.html`), 1v1 Duels (`/duels.html`), and Career Stats (`/stats.html`) into multi-column desktop/tablet layouts.
-  - Surface Pro 10 (960 × 1440) dead space dropped from 33.3% to **0.0% horizontal** and 61.3% to **4.7% vertical**.
-  - Verified 0 horizontal overflow across 70 test scenarios in automated Playwright audit.
-- [x] **Play & Learn (Kids Matching Game)**:
-  - PR #8 merged into `main`.
-  - Picture, Letter, and Number pair matching for ages 3–4 and 5+.
-  - Celebratory animations and fluid matching card heights.
-- [x] **Phase 06 Platform Features Baseline**:
-  - Step 0: Discovery & baseline contracts.
-  - Step 1: Shared lifecycle FSM & motion tokens.
-  - Step 2: Two-tier streaks (Daily Platform Streak + Grand Slam Streak) & trophy badges.
-  - Step 3: Daily Grand Slam scoring & multi-game leaderboard.
-  - Step 4: Secure multi-game challenges & anti-farming protection.
-  - Step 5: Tokenized identity migration & cutover runbook.
+- [x] **Source Code Preservation**:
+  - Zero source files deleted. `play.html`, `results.html`, `trivia.html`, `packages/content/`, `packages/puzzle-engine/`, and cricketer search APIs preserved in codebase.
+- [x] **Repositioned Two-Tier Platform Catalog**:
+  - **Daily Board Games**: GridLock (`/gridlock.html`), Minefield (`/minefield.html`), CodeBreak (`/codebreak.html`).
+  - **Kids Games**: Play & Learn (`/learn.html`) featuring Pictures, Letters, and Numbers matching for ages 3+.
+- [x] **Multi-Screen UI Decoupling**:
+  - **Lobby (`index.html`)**: Daily challenge counter updated to `0 of 3 Solved Today`; featured 3 board games + Play & Learn showcase card.
+  - **Games Hub (`games.html`)**: Play & Learn top banner + 3 board games grid. CrickIQ flagship card removed.
+  - **Ranks (`ranks.html`)**: CrickIQ tab removed; rules modal calibrated for 3-game Grand Slam.
+  - **Duels (`duels.html`)**: CrickIQ removed; default duel game set to `gridlock`.
+  - **Stats (`stats.html`)**: Repositioned to game solve breakdown and cognitive disciplines.
+  - **How to Play (`how-to-play.html`)**: CrickIQ section replaced with Play & Learn guide.
+  - **Drawer Menu (`drawer-menu.js`)**: Quick play links directly to the 3 board games and Play & Learn.
+- [x] **Engine & Streaks Calibration**:
+  - `REQUIRED_GAMES_COUNT = 3`; Grand Slam bonus calibrated for the 3 daily board puzzles (+200 bonus, max 2,300 pts).
+  - Maintained `'crickiq'` in `GameId` TypeScript type union for backward compatibility.
 - [x] **Production Deployment**:
-  - Web: `https://crickiq-web.amr-shah.workers.dev` (Version `a179e71a-24c9-4664-9b9f-e893893090e8`)
-  - API: `https://crickiq-api.amr-shah.workers.dev`
+  - Web: `https://crickiq-web.amr-shah.workers.dev` (Version `957d7309-a6c0-4af5-8dee-3175d9357df6`, 200 OK)
+  - API: `https://crickiq-api.amr-shah.workers.dev` (Version `62d5020a-8741-4095-bedd-f092275384f6`, 200 OK)
 
 ---
 
 ## 2. Quality Verification Gates
 
 - **Vitest Unit & Integration Suites**: 156 / 156 passing across 15 test files (100% pass rate).
-- **Monorepo Build**: `tsc && vite build` passed cleanly in 1.11s.
-- **Playwright Responsive Audit**: 70 baseline captures vs. 70 after-fix captures across 7 viewports. 0 horizontal overflows detected.
-- **Git State**: Clean working tree on `main`, merged and pushed to `origin/main`.
+- **Monorepo Build**: `tsc && vite build` passed cleanly across all packages; 47 PWA precache entries generated.
+- **Playwright Headless Audit**: Verified exact strings, element counts, and links across all 7 routes.
