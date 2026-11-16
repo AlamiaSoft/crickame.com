@@ -95,12 +95,11 @@
 </div>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant relative z-10">
-Challenge any friend via link. Pick today's Daily Wicket, GridLock, Minefield, or CodeBreak. Zero app install or registration needed for them to play.
+Challenge any friend via link. Pick today's GridLock, Minefield, or CodeBreak. Zero app install or registration needed for them to play.
 </p>
 <!-- Multi-Game Selector Pills -->
 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none relative z-10" id="duel-game-picker">
-  <button type="button" data-game="crickiq" class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap">CrickIQ</button>
-  <button type="button" data-game="gridlock" class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap">GridLock</button>
+  <button type="button" data-game="gridlock" class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap">GridLock</button>
   <button type="button" data-game="minefield" class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap">Minefield</button>
   <button type="button" data-game="codebreak" class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap">CodeBreak</button>
 </div>
@@ -108,7 +107,7 @@ Challenge any friend via link. Pick today's Daily Wicket, GridLock, Minefield, o
 <div class="p-2.5 rounded-lg bg-surface-container-lowest/80 flex items-center gap-2 relative z-10 min-w-0">
 <span class="material-symbols-outlined text-secondary text-body-md">format_quote</span>
 <p id="duel-preview-quote" class="font-label-sm-mono text-label-sm-mono text-on-surface truncate">
-"🏏 Can you solve today's GAMEPAD.win Wicket in fewer guesses than me?"
+"⚡ I mastered today's GridLock path! Can you beat my time?"
 </p>
 </div>
 <!-- Action Buttons -->
@@ -413,13 +412,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 2400);
   }
 
-  let selectedDuelGame = 'crickiq';
+  let selectedDuelGame = 'gridlock';
 
   const previewQuotes = {
-    crickiq: "🏏 Can you solve today's GAMEPAD.win Wicket in fewer guesses than me?",
-    gridlock: "⚡ I mastered today's 3x3 GridLock! Can you beat my time?",
-    minefield: "💣 I navigated the pitch with 0 faults! Can you survive Minefield?",
-    codebreak: "🔐 I cracked the mystery cricketer code! Can you break it in fewer attempts?"
+    gridlock: "⚡ I mastered today's GridLock path! Can you beat my time?",
+    minefield: "💣 I navigated the grid with 0 faults! Can you survive Minefield?",
+    codebreak: "🔐 I cracked the mystery code sequence! Can you break it in fewer attempts?"
   };
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -431,9 +429,9 @@ document.addEventListener('DOMContentLoaded', () => {
             b.className = 'px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap';
           });
           btn.className = 'px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap';
-          selectedDuelGame = btn.getAttribute('data-game') || 'crickiq';
+          selectedDuelGame = btn.getAttribute('data-game') || 'gridlock';
           const quoteEl = document.getElementById('duel-preview-quote');
-          if (quoteEl) quoteEl.textContent = `"${previewQuotes[selectedDuelGame] || previewQuotes.crickiq}"`;
+          if (quoteEl) quoteEl.textContent = `"${previewQuotes[selectedDuelGame] || previewQuotes.gridlock}"`;
         });
       });
     }

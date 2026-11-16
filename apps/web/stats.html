@@ -2,27 +2,27 @@
 
 <html class="dark" lang="en"><head>
   <title>Career Stats — GAMEPAD.win</title>
-  <meta name="description" content="Track your cricket knowledge career stats, guess distribution, winning streak, and accuracy record.">
+  <meta name="description" content="Track your brain puzzle career stats, game completion records, winning streak, and trophy room on GAMEPAD.win.">
   <link rel="canonical" href="https://crickame.com/stats.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GAMEPAD.win">
   <meta property="og:title" content="Career Stats & Trophy Room — GAMEPAD.win">
-  <meta property="og:description" content="Track your cricket knowledge career stats, guess distribution, winning streak, and accuracy record.">
+  <meta property="og:description" content="Track your brain puzzle career stats, game completion records, winning streak, and trophy room on GAMEPAD.win.">
   <meta property="og:url" content="https://crickame.com/stats.html">
   <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Career Stats & Trophy Room — GAMEPAD.win">
-  <meta name="twitter:description" content="Track your cricket knowledge career stats, guess distribution, winning streak, and accuracy record.">
+  <meta name="twitter:description" content="Track your brain puzzle career stats, game completion records, winning streak, and trophy room on GAMEPAD.win.">
   <meta name="twitter:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "CrickIQ",
+    "name": "GAMEPAD.win",
     "applicationCategory": "GameApplication",
     "operatingSystem": "All",
     "url": "https://crickame.com/stats.html",
-    "description": "Track your cricket knowledge career stats, guess distribution, winning streak, and accuracy record."
+    "description": "Track your brain puzzle career stats, game completion records, winning streak, and trophy room on GAMEPAD.win."
   }
   </script>
     <!-- Google Tag Manager / GA4 -->
@@ -104,7 +104,7 @@
 </div>
 <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
 <div class="flex items-center gap-1 text-primary-container">
-<span class="material-symbols-outlined text-[14px]">sports_cricket</span>
+<span class="material-symbols-outlined text-[14px]">task_alt</span>
 <span id="profile-win-rate" class="font-stat-display text-[22px] leading-tight font-extrabold text-primary">0%</span>
 </div>
 <span id="profile-solved-count" class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">0/0 Solved</span>
@@ -175,136 +175,134 @@
 </div>
 </div>
 </section>
-<!-- Fluid 2-Column Grid for Distribution & Knowledge Wheel -->
+<!-- Fluid 2-Column Grid for Game Breakdown & Puzzle Masteries -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-sm items-start">
-<!-- 3. Guess Distribution Matrix (Wordle-Style Balls Matrix) -->
+<!-- 3. Daily Board & Kids Game Completion -->
 <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-primary-container text-body-md">bar_chart</span>
-<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Guesses to Win</span>
+<span class="material-symbols-outlined text-primary-container text-body-md">sports_esports</span>
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Game Solves</span>
 </div>
-<span id="profile-guess-mode" class="font-label-sm-mono text-[11px] text-on-surface-variant">Play Daily Wickets to build distribution</span>
+<span id="profile-guess-mode" class="font-label-sm-mono text-[11px] text-on-surface-variant">Daily Platform Breakdown</span>
 </div>
-<!-- Distribution Bars -->
-<div class="flex flex-col gap-1.5 mt-1 font-label-mono" id="profile-guess-distribution">
-<!-- Ball 1 -->
-<div class="flex items-center gap-space-sm text-body-sm">
-<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 1</span>
-<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div id="dist-bar-1" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
-<span id="dist-val-1">0</span>
+<!-- Game Completion Bars -->
+<div class="flex flex-col gap-2 mt-1 font-label-mono" id="profile-games-breakdown">
+<!-- GridLock -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="font-mono text-[#08BCEB] font-bold text-[14px]">⌁</span>
+<span class="font-title-md text-[13px] text-primary font-medium">GridLock</span>
 </div>
+<span id="game-val-gridlock" class="font-label-mono text-[11px] font-bold text-[#08BCEB]">Active</span>
 </div>
-</div>
-<!-- Ball 2 -->
-<div class="flex items-center gap-space-sm text-body-sm">
-<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 2</span>
-<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div id="dist-bar-2" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
-<span id="dist-val-2">0</span>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div id="game-bar-gridlock" class="bg-[#08BCEB] h-full rounded-full" style="width: 100%"></div>
 </div>
 </div>
+<!-- Minefield -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="font-mono text-[#FFC21C] font-bold text-[14px]">▦</span>
+<span class="font-title-md text-[13px] text-primary font-medium">Minefield</span>
 </div>
-<!-- Ball 3 -->
-<div class="flex items-center gap-space-sm text-body-sm">
-<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 3</span>
-<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div id="dist-bar-3" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
-<span id="dist-val-3">0</span>
+<span id="game-val-minefield" class="font-label-mono text-[11px] font-bold text-[#FFC21C]">Active</span>
 </div>
-</div>
-</div>
-<!-- Ball 4 -->
-<div class="flex items-center gap-space-sm text-body-sm">
-<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 4</span>
-<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div id="dist-bar-4" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
-<span id="dist-val-4">0</span>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div id="game-bar-minefield" class="bg-[#FFC21C] h-full rounded-full" style="width: 100%"></div>
 </div>
 </div>
+<!-- CodeBreak -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="font-mono text-[#7928E8] font-bold text-[14px]">⌘</span>
+<span class="font-title-md text-[13px] text-primary font-medium">CodeBreak</span>
 </div>
-<!-- Ball 5 -->
-<div class="flex items-center gap-space-sm text-body-sm">
-<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 5</span>
-<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div id="dist-bar-5" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
-<span id="dist-val-5">0</span>
+<span id="game-val-codebreak" class="font-label-mono text-[11px] font-bold text-[#7928E8]">Active</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div id="game-bar-codebreak" class="bg-[#7928E8] h-full rounded-full" style="width: 100%"></div>
 </div>
 </div>
+<!-- Play & Learn -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="text-[14px]">🎈</span>
+<span class="font-title-md text-[13px] text-primary font-medium">Play &amp; Learn (Kids)</span>
 </div>
-<!-- Ball 6 -->
-<div class="flex items-center gap-space-sm text-body-sm">
-<span class="w-16 text-on-surface-variant text-right font-label-mono text-[11px]">Guess 6</span>
-<div class="flex-1 bg-surface-container-lowest rounded-md h-6 p-0.5 flex items-center">
-<div id="dist-bar-6" class="bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]" style="width: 0%">
-<span id="dist-val-6">0</span>
+<span id="game-val-learn" class="font-label-mono text-[11px] font-bold text-[#ffe18a]">Unlimited</span>
 </div>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div id="game-bar-learn" class="bg-[#ffe18a] h-full rounded-full" style="width: 100%"></div>
 </div>
 </div>
 </div>
 </section>
-<!-- 4. Cricket Knowledge Wagon Wheel & Era Breakdown -->
+<!-- 4. Logic & Cognitive Disciplines -->
 <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-primary-container text-body-md">pie_chart</span>
-<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Knowledge Wheel</span>
+<span class="material-symbols-outlined text-primary-container text-body-md">psychology</span>
+<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Cognitive Disciplines</span>
 </div>
-<span class="font-label-sm-mono text-[10px] text-secondary font-bold uppercase">Era Radar</span>
+<span class="font-label-sm-mono text-[10px] text-secondary font-bold uppercase">Mastery Radar</span>
 </div>
-<!-- Wagon Wheel Diagnostic Progress List -->
+<!-- Cognitive Diagnostic Progress List -->
 <div class="flex flex-col gap-space-sm mt-1">
-<!-- 90s-00s Pace Bowlers -->
+<!-- Path Planning -->
 <div class="flex flex-col gap-1">
 <div class="flex items-center justify-between text-body-sm">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-primary-container text-[16px]">sports_baseball</span>
-<span class="font-title-md text-[14px] text-primary font-medium">90s &amp; 00s Fast Bowlers</span>
+<span class="material-symbols-outlined text-[#08BCEB] text-[16px]">timeline</span>
+<span class="font-title-md text-[14px] text-primary font-medium">Spatial Path Planning (GridLock)</span>
 </div>
-<span class="font-label-mono text-label-mono font-bold text-primary-container">98% • Master</span>
+<span class="font-label-mono text-label-mono font-bold text-primary-container">Master</span>
 </div>
 <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-<div class="bg-primary-container h-full rounded-full" style="width: 98%"></div>
+<div class="bg-primary-container h-full rounded-full" style="width: 95%"></div>
 </div>
 </div>
-<!-- Subcontinent Spinners -->
+<!-- Deductive Logic -->
 <div class="flex flex-col gap-1">
 <div class="flex items-center justify-between text-body-sm">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-secondary text-[16px]">psychology</span>
-<span class="font-title-md text-[14px] text-primary font-medium">Subcontinent Spin Legends</span>
+<span class="material-symbols-outlined text-[#FFC21C] text-[16px]">grid_on</span>
+<span class="font-title-md text-[14px] text-primary font-medium">Grid Deduction (Minefield)</span>
 </div>
-<span class="font-label-mono text-label-mono font-bold text-secondary">92% • Specialist</span>
+<span class="font-label-mono text-label-mono font-bold text-secondary">Specialist</span>
 </div>
 <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-<div class="bg-secondary h-full rounded-full" style="width: 92%"></div>
+<div class="bg-secondary h-full rounded-full" style="width: 90%"></div>
 </div>
 </div>
-<!-- Modern T20 Franchise Stars -->
+<!-- Sequence Cracking -->
 <div class="flex flex-col gap-1">
 <div class="flex items-center justify-between text-body-sm">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-on-surface-variant text-[16px]">electric_bolt</span>
-<span class="font-title-md text-[14px] text-primary font-medium">Modern Franchise Circuit (IPL/BBL)</span>
+<span class="material-symbols-outlined text-[#7928E8] text-[16px]">lock_reset</span>
+<span class="font-title-md text-[14px] text-primary font-medium">Cipher Decryption (CodeBreak)</span>
 </div>
-<span class="font-label-mono text-label-mono font-bold text-on-surface">85% • Proficient</span>
+<span class="font-label-mono text-label-mono font-bold text-on-surface">Proficient</span>
 </div>
 <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
 <div class="bg-surface-variant h-full rounded-full" style="width: 85%"></div>
 </div>
 </div>
-<!-- Ashes Lore & 80s Legends -->
+<!-- Early Learning & Pattern Recognition -->
 <div class="flex flex-col gap-1">
 <div class="flex items-center justify-between text-body-sm">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-on-surface-variant text-[16px]">history_edu</span>
-<span class="font-title-md text-[14px] text-primary font-medium">Ashes Lore &amp; 1980s Icons</span>
+<span class="material-symbols-outlined text-[#ffe18a] text-[16px]">auto_stories</span>
+<span class="font-title-md text-[14px] text-primary font-medium">Pattern Recognition (Play &amp; Learn)</span>
 </div>
-<span class="font-label-mono text-label-mono font-bold text-on-surface-variant">78% • Seasoned</span>
+<span class="font-label-mono text-label-mono font-bold text-[#ffe18a]">Foundational</span>
 </div>
 <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-<div class="bg-surface-container-highest h-full rounded-full" style="width: 78%"></div>
+<div class="bg-[#ffe18a] h-full rounded-full" style="width: 100%"></div>
 </div>
 </div>
 </div>
@@ -502,20 +500,20 @@
 <span class="material-symbols-outlined text-on-surface-variant text-[20px]">vibration</span>
 <div class="flex flex-col">
 <span class="font-body-md text-primary font-medium">Haptic Feedback &amp; Sound FX</span>
-<span class="font-label-sm-mono text-[10px] text-on-surface-variant">Bat thud on reveal, buzzer on dot ball</span>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant">Tactile click on move, chime on solve</span>
 </div>
 </div>
 <button class="w-12 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors" id="haptics-toggle" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-surface-variant'); this.querySelector('div').classList.toggle('translate-x-0'); this.querySelector('div').classList.toggle('-translate-x-6');">
 <div class="w-5 h-5 rounded-full bg-surface shadow-md transform transition-transform"></div>
 </button>
 </div>
-<!-- Settings Row: Instant Wicket Notifications -->
+<!-- Settings Row: Instant Reset Notifications -->
 <div class="flex items-center justify-between py-space-xs">
 <div class="flex items-center gap-space-sm">
 <span class="material-symbols-outlined text-on-surface-variant text-[20px]">notifications_active</span>
 <div class="flex flex-col">
-<span class="font-body-md text-primary font-medium">Midnight Wicket Alert</span>
-<span class="font-label-sm-mono text-[10px] text-on-surface-variant">Instant drop ping at 00:00 local time</span>
+<span class="font-body-md text-primary font-medium">Daily Game Reset Alert</span>
+<span class="font-label-sm-mono text-[10px] text-on-surface-variant">Instant drop ping at 00:00 UTC</span>
 </div>
 </div>
 <button class="w-12 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors" id="notify-toggle" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-surface-variant'); this.querySelector('div').classList.toggle('translate-x-0'); this.querySelector('div').classList.toggle('-translate-x-6');">

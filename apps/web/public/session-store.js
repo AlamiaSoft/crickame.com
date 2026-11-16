@@ -308,7 +308,7 @@
       if (totalWins > 0 && mostCommonGuess) {
         modeEl.innerHTML = `Most Common: <strong class="text-primary-container font-mono">Guess ${mostCommonGuess}</strong>`;
       } else {
-        modeEl.textContent = 'Play Daily Wickets to build distribution';
+        modeEl.textContent = 'Daily Platform Breakdown';
       }
     }
 

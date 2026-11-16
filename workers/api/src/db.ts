@@ -2448,7 +2448,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     });
   }
 
-  const activeGameIds = ['crickiq', 'gridlock', 'minefield', 'codebreak'];
+  const activeGameIds = ['gridlock', 'minefield', 'codebreak'];
   const platformStreaks = computePlatformStreaks(completionFacts, activeGameIds, todayStr);
   const badges = evaluatePlatformBadges({
     cricketStreak: stats.currentStreak,
@@ -2570,7 +2570,7 @@ export async function getGrandSlamLeaderboard(
   requesterPlayerId?: string,
   db?: D1Database
 ) {
-  const activeGameIds = ['crickiq', 'gridlock', 'minefield', 'codebreak'];
+  const activeGameIds = ['gridlock', 'minefield', 'codebreak'];
   const playerResults = new Map<string, { nickname: string; results: RawGameResult[] }>();
 
   if (db) {

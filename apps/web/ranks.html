@@ -18,7 +18,7 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "CrickIQ",
+    "name": "GAMEPAD.win",
     "applicationCategory": "GameApplication",
     "operatingSystem": "All",
     "url": "https://crickame.com/ranks.html",
@@ -57,9 +57,6 @@
   <button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-mono text-xs font-bold shadow-sm whitespace-nowrap" data-game="all" type="button">
     <span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">stars</span>
     <span>All Games (Grand Slam)</span>
-  </button>
-  <button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap transition-colors" data-game="crickiq" type="button">
-    <span>CrickIQ</span>
   </button>
   <button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-mono text-xs font-medium whitespace-nowrap transition-colors" data-game="gridlock" type="button">
     <span>GridLock</span>
@@ -431,29 +428,29 @@
       <!-- Intro Notice -->
       <div class="p-3 rounded-xl bg-secondary-container/40 border border-secondary/20">
         <p class="text-secondary font-medium">
-          GAMEPAD.win operates two intentionally distinct scoring systems to guarantee complete fairness between rapid personal duels and global weekly championships.
+          GAMEPAD.win operates transparent scoring systems to guarantee complete fairness across daily board puzzles, 1v1 friend duels, and global weekly championships.
         </p>
       </div>
 
-      <!-- System 1: Daily Match Score -->
+      <!-- System 1: Daily Board Game Score -->
       <div>
         <div class="flex items-center gap-2 mb-2">
-          <span class="material-symbols-outlined text-primary-container text-base">sports_cricket</span>
-          <h4 class="font-headline-md text-body-md text-primary font-bold uppercase tracking-wider">1. Daily Score (0 – 650 PTS)</h4>
+          <span class="material-symbols-outlined text-primary-container text-base">sports_esports</span>
+          <h4 class="font-headline-md text-body-md text-primary font-bold uppercase tracking-wider">1. Daily Board Games (0 – 700 PTS Each)</h4>
         </div>
         <p class="text-on-surface-variant mb-2">
-          Used on your Daily Scorecard and for 1v1 Friend Duels. Combines deduction accuracy with completion speed:
+          Each of the 3 daily board puzzles (GridLock, Minefield, CodeBreak) rewards up to 700 normalized points based on tactical precision, minimal mistakes, and solve efficiency.
         </p>
-        <div class="grid grid-cols-2 gap-1.5 font-label-mono text-label-sm-mono">
-          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 1</span><span class="text-primary-container font-bold">600 pts</span></div>
-          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 2</span><span class="text-primary-container font-bold">500 pts</span></div>
-          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 3</span><span class="text-primary-container font-bold">400 pts</span></div>
-          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 4</span><span class="text-primary-container font-bold">300 pts</span></div>
-          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 5</span><span class="text-primary-container font-bold">200 pts</span></div>
-          <div class="p-2 rounded bg-surface-container flex justify-between"><span>Guess 6</span><span class="text-primary-container font-bold">100 pts</span></div>
+      </div>
+
+      <!-- System 2: Daily Grand Slam Bonus -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="material-symbols-outlined text-primary-container text-base">stars</span>
+          <h4 class="font-headline-md text-body-md text-primary font-bold uppercase tracking-wider">2. Daily Grand Slam (+200 PTS Bonus)</h4>
         </div>
-        <p class="mt-2 text-xs text-secondary-fixed">
-          ⚡ <strong>Speed Bonus:</strong> Up to +50 points if completed within 60 seconds (breaks head-to-head duel ties).
+        <p class="text-on-surface-variant mb-2">
+          Solve all 3 distinct board games on the same UTC calendar day to trigger a Daily Grand Slam. Adds +200 bonus points for a theoretical daily maximum of <strong>2,300 PTS</strong> (3 × 700 + 200).
         </p>
       </div>
 

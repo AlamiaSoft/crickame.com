@@ -1,15 +1,15 @@
 /**
  * Pure deterministic Grand Slam scoring and normalization module (Formula v1).
  * Standardizes raw game scores to a [0, 700] range per game.
- * Grants a +200 Grand Slam completion bonus when all 4 distinct games are solved on the same UTC date.
- * Enforces a strict theoretical maximum score cap of 3,000 points.
+ * Grants a +200 Grand Slam completion bonus when all 3 distinct board games are solved on the same UTC date.
+ * Enforces a strict theoretical maximum score cap of 2,300 points (3 * 700 + 200).
  */
 
 export const GRAND_SLAM_FORMULA_VERSION = 1;
 export const MAX_GAME_SCORE = 700;
 export const GRAND_SLAM_BONUS = 200;
-export const MAX_GRAND_SLAM_SCORE = 3000;
-export const REQUIRED_GAMES_COUNT = 4;
+export const MAX_GRAND_SLAM_SCORE = 2300;
+export const REQUIRED_GAMES_COUNT = 3;
 
 export type GameId = 'crickiq' | 'gridlock' | 'minefield' | 'codebreak';
 
@@ -81,7 +81,7 @@ export function calculateDailyGrandSlam(
   nickname: string,
   challengeDate: string,
   results: RawGameResult[],
-  activeGameIds: string[] = ['crickiq', 'gridlock', 'minefield', 'codebreak']
+  activeGameIds: string[] = ['gridlock', 'minefield', 'codebreak']
 ): DailyGrandSlamPlayerSummary {
   const activeSet = new Set(activeGameIds);
   const bestResultsByGame = new Map<string, RawGameResult>();

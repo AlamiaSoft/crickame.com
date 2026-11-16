@@ -2,17 +2,17 @@
 <html class="dark" lang="en">
 <head>
   <title>GAMEPAD.win — Daily Games & Quick-Play Challenges</title>
-  <meta name="description" content="Play daily brain games, logic puzzles, and cricket trivia challenges on GAMEPAD.win. Track streaks, challenge friends, and climb the leaderboards.">
+  <meta name="description" content="Play daily board games, logic puzzles, and kids learning challenges on GAMEPAD.win. Track streaks, challenge friends, and climb the leaderboards.">
   <link rel="canonical" href="https://crickame.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GAMEPAD.win">
   <meta property="og:title" content="GAMEPAD.win — Daily Games & Quick-Play Challenges">
-  <meta property="og:description" content="Play daily brain games, logic puzzles, and cricket trivia challenges on GAMEPAD.win. Track streaks, challenge friends, and climb the leaderboards.">
+  <meta property="og:description" content="Play daily board games, logic puzzles, and kids learning challenges on GAMEPAD.win. Track streaks, challenge friends, and climb the leaderboards.">
   <meta property="og:url" content="https://crickame.com/">
   <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GAMEPAD.win — Daily Games & Quick-Play Challenges">
-  <meta name="twitter:description" content="Play daily brain games, logic puzzles, and cricket trivia challenges on GAMEPAD.win. Track streaks, challenge friends, and climb the leaderboards.">
+  <meta name="twitter:description" content="Play daily board games, logic puzzles, and kids learning challenges on GAMEPAD.win. Track streaks, challenge friends, and climb the leaderboards.">
   <meta name="twitter:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="theme-color" content="#050B2B">
 
@@ -24,7 +24,7 @@
     "applicationCategory": "GameApplication",
     "operatingSystem": "All",
     "url": "https://crickame.com/",
-    "description": "A home for daily games and quick-play challenges including CrickIQ, GridLock, Minefield, and CodeBreak."
+    "description": "A home for daily games and quick-play challenges including GridLock, Minefield, CodeBreak, and Play & Learn."
   }
   </script>
 
@@ -106,7 +106,7 @@
           <div class="flex items-center justify-center gap-2 mt-4 flex-wrap">
             <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#12224F] border border-[#26365F] text-[11px] font-mono text-[#08BCEB] font-bold">
               <span class="material-symbols-outlined text-[14px]">task_alt</span>
-              <span id="home-daily-progress-pill">0 of 4 Solved Today</span>
+              <span id="home-daily-progress-pill">0 of 3 Solved Today</span>
             </div>
             <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#12224F] border border-[#26365F] text-[11px] font-mono text-[#AAB7D4]">
               <span class="material-symbols-outlined text-[14px] text-[#FFC21C]">hourglass_top</span>
@@ -116,51 +116,21 @@
         </div>
       </section>
 
-      <!-- 2. Today's Daily Games (Multi-Game Grid) -->
+      <!-- 2. Today's Daily Board Games (The Mind Gym) -->
       <section class="flex flex-col gap-3">
         <div class="flex items-center justify-between px-1">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">sports_esports</span>
-            <h2 class="text-base font-extrabold uppercase tracking-wide text-white font-headline-md">Today's Daily Games</h2>
+            <h2 class="text-base font-extrabold uppercase tracking-wide text-white font-headline-md">Today's Daily Board Games</h2>
           </div>
           <a href="/games.html" class="text-xs font-mono font-bold text-[#08BCEB] hover:underline flex items-center gap-0.5">
             ALL GAMES →
           </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 md:gap-4" id="home-games-list">
-          
-          <!-- Game 1: CrickIQ (Flagship Daily) -->
-          <div class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] transition-all flex flex-col justify-between gap-3 shadow-md group relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-28 h-28 bg-[#FFC21C]/5 rounded-bl-full pointer-events-none"></div>
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-[#12224F] border border-[#26365F] text-[#FFC21C] flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
-                  🏏
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-mono font-bold text-[#FFC21C] uppercase tracking-wider bg-[#FFC21C]/10 px-1.5 py-0.5 rounded border border-[#FFC21C]/25">FLAGSHIP CRICKET</span>
-                    <span class="text-[10px] font-mono text-[#AAB7D4]">~2 MIN</span>
-                  </div>
-                  <h3 class="text-lg font-extrabold text-white group-hover:text-[#FFC21C] transition-colors mt-0.5 font-headline-md">CrickIQ: The Daily Wicket</h3>
-                  <p class="text-xs text-[#AAB7D4] line-clamp-1">Crack the progressive clue stack to identify today's mystery cricketer in 6 guesses.</p>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center justify-between pt-1 border-t border-[#26365F]/60">
-              <span class="text-[11px] font-mono text-[#AAB7D4] flex items-center gap-1" id="status-crickiq">
-                <span class="w-2 h-2 rounded-full bg-[#08BCEB] animate-pulse"></span>
-                <span>Ready to play</span>
-              </span>
-              <a href="/play.html" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md flex items-center gap-1">
-                <span>PLAY</span>
-                <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-              </a>
-            </div>
-          </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4" id="home-games-list">
 
-          <!-- Game 2: GridLock -->
+          <!-- Game 1: GridLock -->
           <div class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] transition-all flex flex-col justify-between gap-3 shadow-md group relative overflow-hidden">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3">
@@ -189,7 +159,7 @@
             </div>
           </div>
 
-          <!-- Game 3: Minefield -->
+          <!-- Game 2: Minefield -->
           <div class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] transition-all flex flex-col justify-between gap-3 shadow-md group relative overflow-hidden">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3">
@@ -218,7 +188,7 @@
             </div>
           </div>
 
-          <!-- Game 4: CodeBreak -->
+          <!-- Game 3: CodeBreak -->
           <div class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] transition-all flex flex-col justify-between gap-3 shadow-md group relative overflow-hidden">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3">
@@ -247,6 +217,27 @@
             </div>
           </div>
 
+        </div>
+      </section>
+
+      <!-- Kids Games Showcase: Play & Learn -->
+      <section class="p-5 rounded-2xl border border-[#9b78e8]/50 bg-gradient-to-br from-[#35205f] to-[#17204a] shadow-lg relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#ffffff18] border border-[#ffffff30] flex items-center justify-center text-3xl shrink-0">🎈</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono font-bold text-[#ffe18a] uppercase tracking-wider">KIDS GAMES · AGES 3+</span>
+                <span class="text-[10px] font-mono text-[#e1d6ff]">UNLIMITED PLAY</span>
+              </div>
+              <h3 class="text-xl font-bold text-white mt-0.5 font-headline-md">Play &amp; Learn</h3>
+              <p class="text-xs text-[#e1d6ff] mt-0.5">Interactive picture, letter, and number matching puzzles for toddlers and early learners.</p>
+            </div>
+          </div>
+          <a href="/learn.html" class="px-5 py-2.5 rounded-xl bg-[#ffe18a] hover:bg-[#ffd766] text-[#35205f] font-extrabold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md shrink-0 flex items-center gap-1.5">
+            <span>START LEARNING</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </a>
         </div>
       </section>
 
@@ -375,11 +366,7 @@
       if (streakEl) streakEl.textContent = streak;
       if (headerStreakEl) headerStreakEl.textContent = streak;
 
-      // 2. Check Daily Game Completion
-      const crickiqDone = Boolean(
-        localStorage.getItem('crickiq_completed_crickiq-' + todayStr) ||
-        localStorage.getItem('crickiq_terminal_result')
-      );
+      // 2. Check Daily Game Completion (3 Daily Board Games)
       const gridlockDone = Boolean(localStorage.getItem('crickiq_gridlock_' + todayStr));
       const minefieldDone = Boolean(localStorage.getItem('crickiq_minefield_' + todayStr));
       const codebreakDone = Boolean(localStorage.getItem('crickiq_codebreak_' + todayStr));
@@ -394,14 +381,13 @@
         }
       }
 
-      setGameStatus('crickiq', crickiqDone);
       setGameStatus('gridlock', gridlockDone);
       setGameStatus('minefield', minefieldDone);
       setGameStatus('codebreak', codebreakDone);
 
       const pill = document.getElementById('home-daily-progress-pill');
       if (pill) {
-        pill.textContent = completedCount + ' of 4 Solved Today';
+        pill.textContent = completedCount + ' of 3 Solved Today';
       }
     });
   </script>

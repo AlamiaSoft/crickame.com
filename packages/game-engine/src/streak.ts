@@ -175,7 +175,7 @@ export interface TwoTierStreakResult {
 export function calculateTwoTierStreaks(
   facts: DailyGameCompletionFact[],
   todayUTC: string,
-  eligibleGames: string[] = ['crickiq', 'gridlock', 'minefield', 'codebreak']
+  eligibleGames: string[] = ['gridlock', 'minefield', 'codebreak']
 ): TwoTierStreakResult {
   const wonFacts = (facts || []).filter((f) => f.won);
 

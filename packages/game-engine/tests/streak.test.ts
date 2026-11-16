@@ -50,8 +50,8 @@ describe('Streak & Two-Tier Streak Engine', () => {
 
     it('increments platform streak when 1 game is solved, but not Grand Slam streak', () => {
       const facts: DailyGameCompletionFact[] = [
-        { gameId: 'crickiq', challengeDate: '2026-11-14', won: true },
-        { gameId: 'gridlock', challengeDate: '2026-11-14', won: false }
+        { gameId: 'gridlock', challengeDate: '2026-11-14', won: true },
+        { gameId: 'minefield', challengeDate: '2026-11-14', won: false }
       ];
 
       const res = calculateTwoTierStreaks(facts, today);
@@ -61,9 +61,8 @@ describe('Streak & Two-Tier Streak Engine', () => {
       expect(res.grandSlam.completedToday).toBe(false);
     });
 
-    it('increments both platform and Grand Slam streak when all 4 games are solved', () => {
+    it('increments both platform and Grand Slam streak when all 3 board games are solved', () => {
       const facts: DailyGameCompletionFact[] = [
-        { gameId: 'crickiq', challengeDate: '2026-11-14', won: true },
         { gameId: 'gridlock', challengeDate: '2026-11-14', won: true },
         { gameId: 'minefield', challengeDate: '2026-11-14', won: true },
         { gameId: 'codebreak', challengeDate: '2026-11-14', won: true }
@@ -78,13 +77,11 @@ describe('Streak & Two-Tier Streak Engine', () => {
 
     it('handles multi-day consecutive sequences correctly', () => {
       const facts: DailyGameCompletionFact[] = [
-        // Day 1 (yesterday) - all 4 solved
-        { gameId: 'crickiq', challengeDate: '2026-11-13', won: true },
+        // Day 1 (yesterday) - all 3 solved
         { gameId: 'gridlock', challengeDate: '2026-11-13', won: true },
         { gameId: 'minefield', challengeDate: '2026-11-13', won: true },
         { gameId: 'codebreak', challengeDate: '2026-11-13', won: true },
-        // Day 2 (today) - only 3 solved
-        { gameId: 'crickiq', challengeDate: '2026-11-14', won: true },
+        // Day 2 (today) - only 2 solved
         { gameId: 'gridlock', challengeDate: '2026-11-14', won: true },
         { gameId: 'minefield', challengeDate: '2026-11-14', won: true }
       ];

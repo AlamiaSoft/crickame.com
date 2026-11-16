@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { computePlatformStreaks, type DailyGameCompletionFact } from '../src/platform-streaks';
 import { evaluatePlatformBadges } from '../src/badges';
 
-const ACTIVE_GAMES = ['crickiq', 'gridlock', 'minefield', 'codebreak'];
+const ACTIVE_GAMES = ['gridlock', 'minefield', 'codebreak'];
 
 describe('Platform Streaks & Grand Slam Aggregator', () => {
   it('increments platform streak when at least 1 game is solved per UTC date', () => {
     const facts: DailyGameCompletionFact[] = [
       { gameId: 'gridlock', challengeDate: '2026-11-10', won: true, score: 700, durationSeconds: 60 },
       { gameId: 'minefield', challengeDate: '2026-11-11', won: true, score: 650, durationSeconds: 45 },
-      { gameId: 'crickiq', challengeDate: '2026-11-12', won: true, score: 600, durationSeconds: 80 }
+      { gameId: 'codebreak', challengeDate: '2026-11-12', won: true, score: 600, durationSeconds: 80 }
     ];
 
     const res = computePlatformStreaks(facts, ACTIVE_GAMES, '2026-11-12');
@@ -20,16 +20,14 @@ describe('Platform Streaks & Grand Slam Aggregator', () => {
     expect(res.today.isGrandSlam).toBe(false);
   });
 
-  it('increments Grand Slam streak only when all 4 distinct games are solved on the same UTC date', () => {
+  it('increments Grand Slam streak only when all 3 distinct board games are solved on the same UTC date', () => {
     const day1: DailyGameCompletionFact[] = [
-      { gameId: 'crickiq', challengeDate: '2026-11-11', won: true, score: 600, durationSeconds: 60 },
       { gameId: 'gridlock', challengeDate: '2026-11-11', won: true, score: 700, durationSeconds: 50 },
       { gameId: 'minefield', challengeDate: '2026-11-11', won: true, score: 650, durationSeconds: 40 },
       { gameId: 'codebreak', challengeDate: '2026-11-11', won: true, score: 680, durationSeconds: 55 }
     ];
 
     const day2: DailyGameCompletionFact[] = [
-      { gameId: 'crickiq', challengeDate: '2026-11-12', won: true, score: 620, durationSeconds: 60 },
       { gameId: 'gridlock', challengeDate: '2026-11-12', won: true, score: 690, durationSeconds: 45 },
       { gameId: 'minefield', challengeDate: '2026-11-12', won: true, score: 640, durationSeconds: 50 },
       { gameId: 'codebreak', challengeDate: '2026-11-12', won: true, score: 670, durationSeconds: 55 }
@@ -40,12 +38,11 @@ describe('Platform Streaks & Grand Slam Aggregator', () => {
     expect(res.grandSlamStreak.current).toBe(2);
     expect(res.grandSlamStreak.max).toBe(2);
     expect(res.today.isGrandSlam).toBe(true);
-    expect(res.today.wonCount).toBe(4);
+    expect(res.today.wonCount).toBe(3);
   });
 
-  it('awards platform streak but NOT grand slam when only 3 games are solved', () => {
+  it('awards platform streak but NOT grand slam when only 2 games are solved', () => {
     const day: DailyGameCompletionFact[] = [
-      { gameId: 'crickiq', challengeDate: '2026-11-12', won: true, score: 600, durationSeconds: 60 },
       { gameId: 'gridlock', challengeDate: '2026-11-12', won: true, score: 700, durationSeconds: 50 },
       { gameId: 'minefield', challengeDate: '2026-11-12', won: true, score: 650, durationSeconds: 40 }
     ];
@@ -53,7 +50,7 @@ describe('Platform Streaks & Grand Slam Aggregator', () => {
     const res = computePlatformStreaks(day, ACTIVE_GAMES, '2026-11-12');
     expect(res.platformStreak.current).toBe(1);
     expect(res.grandSlamStreak.current).toBe(0);
-    expect(res.today.completedCount).toBe(3);
+    expect(res.today.completedCount).toBe(2);
     expect(res.today.isGrandSlam).toBe(false);
   });
 
@@ -111,7 +108,7 @@ describe('Platform Badges & Trophy Room Evaluator', () => {
     const facts: DailyGameCompletionFact[] = [
       { gameId: 'gridlock', challengeDate: '2026-11-10', won: true, score: 700, durationSeconds: 60 },
       { gameId: 'minefield', challengeDate: '2026-11-11', won: true, score: 650, durationSeconds: 45 },
-      { gameId: 'crickiq', challengeDate: '2026-11-12', won: true, score: 600, durationSeconds: 80 }
+      { gameId: 'codebreak', challengeDate: '2026-11-12', won: true, score: 600, durationSeconds: 80 }
     ];
     const streaks = computePlatformStreaks(facts, ACTIVE_GAMES, '2026-11-12');
     const badges = evaluatePlatformBadges({
@@ -121,7 +118,7 @@ describe('Platform Badges & Trophy Room Evaluator', () => {
       cricketGuessDistribution: { 1: 1 },
       cricketDuelsWon: 0,
       platformStreaks: streaks,
-      perGameWins: { crickiq: 1, gridlock: 1, minefield: 1 }
+      perGameWins: { codebreak: 1, gridlock: 1, minefield: 1 }
     });
 
     const dailyRegular = badges.find((b) => b.id === 'daily_regular');

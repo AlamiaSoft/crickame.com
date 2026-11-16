@@ -44,25 +44,7 @@
 
         <!-- Body -->
         <div class="flex flex-col gap-3.5 my-4 font-body-md text-[13px] text-[#AAB7D4] leading-relaxed">
-          <!-- Game 1: CrickIQ -->
-          <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
-            <h4 class="font-headline-md text-[15px] text-[#FFC21C] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px]">sports_cricket</span>
-              CrickIQ: The Daily Wicket
-            </h4>
-            <p class="text-xs text-[#dde3ed] mb-2">Identify the mystery cricketer in <strong>6 balls</strong>. Each wrong guess unlocks the next progressive clue.</p>
-            <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[10px]">
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#FFC21C] font-bold block">Ball 1</span>600 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#FFC21C] font-bold block">Ball 2</span>500 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#FFC21C] font-bold block">Ball 3</span>400 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#08BCEB] font-bold block">Ball 4</span>300 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#08BCEB] font-bold block">Ball 5</span>200 pts</div>
-              <div class="bg-[#12224F] p-1.5 rounded border border-[#26365F]"><span class="text-[#08BCEB] font-bold block">Ball 6</span>100 pts</div>
-            </div>
-            <p class="mt-2 text-[11px] text-[#08BCEB]">⚡ Up to +50 speed bonus points for solves within 60 seconds.</p>
-          </div>
-
-          <!-- Game 2: GridLock -->
+          <!-- Game 1: GridLock -->
           <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
             <h4 class="font-headline-md text-[15px] text-[#08BCEB] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[18px]">grid_4x4</span>
@@ -71,7 +53,7 @@
             <p class="text-xs text-[#dde3ed]">Draw a continuous path connecting numbered checkpoints in exact sequence (1 ➔ 2 ➔ 3...). Every cell must be visited exactly once.</p>
           </div>
 
-          <!-- Game 3: Minefield -->
+          <!-- Game 2: Minefield -->
           <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
             <h4 class="font-headline-md text-[15px] text-[#7928E8] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[18px]">warning</span>
@@ -80,7 +62,7 @@
             <p class="text-xs text-[#dde3ed]">Reveal numbers to uncover neighboring mine counts. Mark danger cells with flags and sweep all safe squares.</p>
           </div>
 
-          <!-- Game 4: CodeBreak -->
+          <!-- Game 3: CodeBreak -->
           <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
             <h4 class="font-headline-md text-[15px] text-[#FF9417] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[18px]">lock_reset</span>
@@ -89,13 +71,22 @@
             <p class="text-xs text-[#dde3ed]">Crack the secret 4-symbol passcode in 6 attempts using Bulls (exact spot) and Cows (wrong spot) clues.</p>
           </div>
 
+          <!-- Game 4: Play & Learn -->
+          <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#9b78e8]/50">
+            <h4 class="font-headline-md text-[15px] text-[#ffe18a] font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">child_care</span>
+              Play &amp; Learn (Kids Games)
+            </h4>
+            <p class="text-xs text-[#dde3ed]">Fun interactive matching puzzles with Pictures, Letters, and Numbers designed for toddlers and early learners (ages 3+).</p>
+          </div>
+
           <!-- Reset & Streaks -->
           <div class="p-3.5 rounded-xl bg-[#0B1742] border border-[#26365F]">
             <h4 class="font-headline-md text-[15px] text-white font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[18px] text-[#FFC21C]">schedule</span>
               Universal 00:00 UTC Reset
             </h4>
-            <p class="text-xs text-[#AAB7D4]">New puzzles unlock simultaneously every midnight UTC. Solve all 4 daily puzzles to maximize your score on the global leaderboard.</p>
+            <p class="text-xs text-[#AAB7D4]">New puzzles unlock simultaneously every midnight UTC. Solve all 3 daily board puzzles to maximize your score on the global leaderboard.</p>
           </div>
         </div>
 
@@ -148,21 +139,46 @@
         <!-- Section 1: PLAY -->
         <div class="flex flex-col gap-1">
           <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold">Play</span>
-          
-          <!-- Primary Gameplay Action -->
-          <a href="/play.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#0B1742] border border-[#FFC21C]/40 text-white hover:bg-[#182C66] transition-colors shadow-sm" data-match="/play.html">
-            <span class="material-symbols-outlined text-[#FFC21C] text-[22px]">sports_cricket</span>
+
+          <!-- Featured Kids Learning Games -->
+          <a href="/learn.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#35205f] to-[#17204a] border border-[#9b78e8]/50 text-white hover:border-[#ffe18a] transition-all shadow-sm" data-match="/learn.html">
+            <span class="text-[20px]">🎈</span>
             <div class="flex flex-col">
-              <span class="font-headline-md text-[15px] font-bold tracking-wide uppercase text-[#FFC21C]">Today's Wicket (CrickIQ)</span>
-              <span class="font-label-sm-mono text-[9px] text-[#dde3ed]">6-guess daily mystery cricketer</span>
+              <span class="font-headline-md text-[14px] font-bold tracking-wide uppercase text-[#ffe18a]">Play &amp; Learn (Kids)</span>
+              <span class="font-label-sm-mono text-[9px] text-[#e1d6ff]">Ages 3+ • Pictures, letters &amp; numbers</span>
+            </div>
+          </a>
+
+          <!-- Daily Board Games -->
+          <a href="/gridlock.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/gridlock.html">
+            <span class="font-mono text-[#08BCEB] text-[18px] font-bold">⌁</span>
+            <div class="flex flex-col">
+              <span class="font-body-md text-[13px] font-medium">GridLock</span>
+              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Path logic &amp; sequential checkpoints</span>
+            </div>
+          </a>
+
+          <a href="/minefield.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/minefield.html">
+            <span class="font-mono text-[#FFC21C] text-[18px] font-bold">▦</span>
+            <div class="flex flex-col">
+              <span class="font-body-md text-[13px] font-medium">Minefield</span>
+              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Safe zone deduction &amp; grid sweep</span>
+            </div>
+          </a>
+
+          <a href="/codebreak.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/codebreak.html">
+            <span class="font-mono text-[#7928E8] text-[18px] font-bold">⌘</span>
+            <div class="flex flex-col">
+              <span class="font-body-md text-[13px] font-medium">CodeBreak</span>
+              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">4-symbol sequence cipher puzzle</span>
             </div>
           </a>
 
           <a href="/games.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/games.html">
             <span class="material-symbols-outlined text-[#FFC21C] text-[20px]">extension</span>
             <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">Daily Games</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">GridLock, Minefield &amp; CodeBreak</span>
+              <span class="font-body-md text-[13px] font-medium">All Games Hub</span>
+              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Browse all board &amp; kids games</span>
             </div>
           </a>
 
@@ -173,20 +189,6 @@
               <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Daily reset &amp; streak lobby</span>
             </div>
           </a>
-
-          ${
-            hasCompletedToday
-              ? `
-          <a href="/results.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/results.html">
-            <span class="material-symbols-outlined text-[#99d3b2] text-[20px]">fact_check</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">Today's Result</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Review completed match scorecard</span>
-            </div>
-          </a>
-          `
-              : ''
-          }
         </div>
 
         <!-- Section 2: COMPETE -->
