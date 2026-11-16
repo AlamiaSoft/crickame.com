@@ -638,7 +638,7 @@
     }
   }
 
-  // 4. Screen 3: duels.html (WhatsApp 1v1 Showdowns)
+  // 4. Screen 3: duels.html (1v1 Friend Challenges)
   function hydrateDuelsScreen(session) {
     const { player } = session;
     if (!player || !player.duels) return;
@@ -667,20 +667,114 @@
       const items = player.duels.items || [];
       if (items.length === 0) {
         container.innerHTML = `
-          <div class="flex flex-col items-center justify-center p-6 rounded-xl bg-surface-container-low shadow-sm text-center gap-3">
-            <div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shadow-inner">
-              <span class="material-symbols-outlined text-[24px]">sports_cricket</span>
+          <div class="flex flex-col items-center justify-center p-8 rounded-2xl bg-[#0B1742] border border-[#26365F] text-center gap-3.5 shadow-sm">
+            <div class="w-12 h-12 rounded-full bg-[#12224F] border border-[#26365F] flex items-center justify-center text-[#08BCEB] shadow-inner">
+              <span class="material-symbols-outlined text-[24px]">swords</span>
             </div>
-            <div class="flex flex-col gap-1 max-w-xs">
-              <h4 class="font-headline-md text-headline-md text-primary tracking-wide">No Active Duels</h4>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">
-                Challenge friends to a 60-second showdown on today's Daily Wicket via WhatsApp!
+            <div class="flex flex-col gap-1 max-w-sm">
+              <h4 class="font-display text-base text-[#F8FAFF] font-bold tracking-wide">No Active 1v1 Duels</h4>
+              <p class="font-body text-xs text-[#AAB7D4] leading-relaxed m-0">
+                Pick today's GridLock, Minefield, or CodeBreak above and share your challenge link on WhatsApp!
               </p>
             </div>
-            <button onclick="if(window.shareWhatsAppChallenge) window.shareWhatsAppChallenge('today')" class="mt-1 px-4 py-2.5 rounded-lg bg-[#25D366] hover:bg-[#20ba59] active:scale-95 transition-all text-[#062410] font-headline-md text-body-md uppercase font-bold flex items-center gap-2 shadow-md cursor-pointer">
+            <button onclick="if(window.shareWhatsAppChallenge) window.shareWhatsAppChallenge()" class="mt-1 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:scale-95 transition-all text-[#062410] font-display text-xs uppercase tracking-wider font-bold flex items-center gap-2 shadow-md cursor-pointer" type="button">
               <span class="material-symbols-outlined text-[18px]">chat</span>
               <span>Send WhatsApp Challenge</span>
             </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = '';
+        items.forEach((duel) => {
+          const card = document.createElement('div');
+          card.className = 'flex flex-col p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-md gap-3 relative overflow-hidden';
+          const isCreator = duel.creatorId === player.id;
+          const opponentName = isCreator
+            ? (duel.opponentNickname || 'Waiting for Friend')
+            : (duel.creatorNickname || 'Opponent');
+          const gameTitle = (duel.gameId || 'gridlock').toUpperCase();
+
+          let statusBadge = '';
+          let actionBtn = '';
+
+          if (duel.status === 'completed') {
+            const isWinner = duel.winnerId === player.id;
+            const isTie = duel.winnerId === 'tie';
+            statusBadge = isWinner
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 font-mono text-[10px] font-bold uppercase">VICTORY</span>'
+              : isTie
+              ? '<span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/40 text-amber-400 font-mono text-[10px] font-bold uppercase">TIED</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-500/40 text-rose-400 font-mono text-[10px] font-bold uppercase">DEFEAT</span>';
+            actionBtn = `
+              <button onclick="if(window.shareWhatsAppChallenge) window.shareWhatsAppChallenge()" class="px-3.5 py-2 rounded-xl bg-[#12224F] hover:bg-[#182C66] border border-[#26365F] text-[#F8FAFF] font-display text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer" type="button">
+                Rematch
+              </button>
+            `;
+          } else if (!isCreator && duel.status === 'waiting') {
+            statusBadge = '<span class="px-2 py-0.5 rounded-full bg-[#1769F5] text-white font-mono text-[10px] font-bold uppercase animate-pulse">YOUR TURN</span>';
+            actionBtn = `
+              <a href="/${duel.gameId || 'gridlock'}.html?duel=${duel.code}" class="px-4 py-2 rounded-xl bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs font-bold uppercase tracking-wider flex items-center gap-1 shadow-md transition-colors text-decoration-none">
+                <span>Play Now</span>
+                <span class="material-symbols-outlined text-sm leading-none">arrow_forward</span>
+              </a>
+            `;
+          } else {
+            statusBadge = '<span class="px-2 py-0.5 rounded-full bg-[#12224F] border border-[#26365F] text-[#AAB7D4] font-mono text-[10px] font-bold uppercase">WAITING</span>';
+            actionBtn = `
+              <button onclick="if(window.nudgeFriend) window.nudgeFriend('${escapeHTML(opponentName)}')" class="px-3 py-1.5 rounded-xl bg-[#12224F] hover:bg-[#182C66] border border-[#26365F] text-[#25D366] font-mono text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer" type="button">
+                <span class="material-symbols-outlined text-sm">chat</span>
+                <span>Nudge</span>
+              </button>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#12224F] border border-[#26365F] flex items-center justify-center font-display font-bold text-sm text-[#08BCEB] shrink-0">
+                  ${escapeHTML((opponentName || 'P').charAt(0).toUpperCase())}
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-sm text-[#F8FAFF] font-bold truncate">${escapeHTML(opponentName)}</span>
+                  <span class="font-mono text-[11px] text-[#AAB7D4]">${gameTitle} 1v1 Showdown</span>
+                </div>
+              </div>
+              <div class="shrink-0">${statusBadge}</div>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-[#26365F]/40">
+              <span class="font-mono text-xs text-[#AAB7D4]">Duel Code: <span class="text-[#08BCEB] font-bold">${escapeHTML(duel.code)}</span></span>
+              <div>${actionBtn}</div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+    }
+
+    // Hydrate Head-to-Head Analytics
+    const analyticsContainer = document.getElementById('duels-analytics-container');
+    if (analyticsContainer) {
+      if ((player.duels.played || 0) === 0) {
+        analyticsContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-[#050B2B] border border-[#26365F] text-center text-[#AAB7D4] font-mono text-xs">
+            Complete your first 1v1 challenge to unlock live head-to-head match analytics.
+          </div>
+        `;
+      } else {
+        analyticsContainer.innerHTML = `
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
+              <span class="font-mono text-[10px] text-[#AAB7D4] uppercase block">Won</span>
+              <span class="font-display text-base text-emerald-400 font-bold">${player.duels.won || 0}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
+              <span class="font-mono text-[10px] text-[#AAB7D4] uppercase block">Lost</span>
+              <span class="font-display text-base text-rose-400 font-bold">${player.duels.lost || 0}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
+              <span class="font-mono text-[10px] text-[#AAB7D4] uppercase block">Win Rate</span>
+              <span class="font-display text-base text-[#FFC21C] font-bold">${player.duels.winRate || 0}%</span>
+            </div>
           </div>
         `;
       }
