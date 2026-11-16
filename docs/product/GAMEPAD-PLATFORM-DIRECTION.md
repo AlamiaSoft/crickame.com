@@ -195,7 +195,142 @@ For research/prototyping only, the strongest initial candidates are:
 
 This is a hypothesis for testing, not a promise of virality. Retention, distribution, shareability, and quality of execution determine whether a game succeeds.
 
-## 7. Platform-wide capabilities to reuse
+## 7. Kids play-and-learn roadmap
+
+> **Status:** Product direction approved for discovery and roadmap planning. The concepts below are not implementation authorization. Create a scoped issue/specification and obtain owner approval before building new learning games, changing player data, or introducing child-facing progression/reward flows.
+
+The Kids experience should grow from a collection of entertaining games into an **age-aware play-and-learn experience**. Games should remain genuinely enjoyable, while deliberately helping children practise identifiable skills, build knowledge, and demonstrate progress.
+
+### 7.1 Learning objectives as a first-class product concept
+
+Do not classify an educational game only by a broad subject such as English or Mathematics. Every learning-oriented game should declare one or more specific **learning objectives** that describe the skill or knowledge it is designed to develop.
+
+Keep these concepts distinct:
+
+- **Game:** the interactive experience and its rules.
+- **Learning objective:** the particular skill, knowledge, or practice target (for example, listening comprehension, number recognition, or visual pattern matching).
+- **Activity/content:** the story, question set, puzzle, prompt, or exercise used in a game session.
+- **Assessment:** the evidence collected to estimate how well the player understood or performed the target objective.
+- **Progress:** the player's history and demonstrated development against objectives over time.
+- **Achievement/reward:** a celebratory recognition for a defined milestone, accomplishment, or learning effort.
+
+A game may support multiple objectives, and one objective may be practised through multiple games. This relationship should inform the future content model, game registry metadata, recommendations, and progress reporting.
+
+For each learning game, document:
+- Target age/developmental range and prerequisite knowledge, if any.
+- Subject/category and specific learning objective(s).
+- Intended learning outcome, expressed in observable terms.
+- Core mechanic and expected session length.
+- Content type and interaction modes (visual, audio, text, touch, etc.).
+- Difficulty levels and how difficulty progresses.
+- Assessment method and what counts as evidence of mastery.
+- Feedback/explanation provided after an answer or activity.
+- Accessibility, language, and reading-level considerations.
+
+### 7.2 Example learning game concepts
+
+These are discovery candidates, not approved releases.
+
+| Game concept | Example activity | Learning objectives |
+|---|---|---|
+| **Story Quest** | Present a short illustrated story with audio narration, then ask MCQ, fill-in-the-blank, picture selection, recall, and event-ordering questions | Listening comprehension, reading comprehension, vocabulary, memory, sequencing |
+| **Column & Pattern Match** | Match items in columns or complete a visual/number sequence | Classification, pattern recognition, visual discrimination, early logic |
+| **Number Explorer** | Identify numbers, count illustrated objects, compare quantities, and solve age-appropriate arithmetic challenges | Number sense, counting, comparison, arithmetic |
+| **Word Builder** | Assemble letters, complete words, match words to pictures, and practise spelling | Letter recognition, phonics, spelling, vocabulary |
+| **Memory Garden** | Find matching pairs or remember and reproduce a sequence | Visual memory, attention, concentration, recall |
+| **Science Discovery** | Explore illustrated questions, classify animals/plants/materials, or predict simple outcomes | Scientific vocabulary, observation, classification, basic scientific reasoning |
+| **Everyday Problem Solver** | Choose or sequence sensible actions in familiar everyday scenarios | Practical reasoning, decision-making, safety awareness, sequencing |
+
+Story Quest example flow:
+1. Select a story appropriate to the player's age and reading/listening level.
+2. Present a short, engaging illustrated story with optional or guided audio narration.
+3. Let the child replay the narration or review the story where appropriate.
+4. Present a small set of comprehension activities using varied question formats (MCQ, fill-in-the-blank, picture choice, recall, and sequencing).
+5. Give immediate, encouraging feedback and explain the correct answer without shaming mistakes.
+6. Record the session evidence against the relevant learning objectives and adapt future practice appropriately.
+
+Do not equate a single quiz score with durable mastery. Use repeated opportunities and varied activities before making strong claims about a child's ability.
+
+### 7.3 Age-aware design and difficulty
+
+Age should influence content and interaction design, but it should not be the only signal used to choose difficulty. Children of the same age can have different reading levels, prior knowledge, confidence, and learning pace.
+
+Initial content-design bands for exploration:
+
+| Age band | Illustrative focus |
+|---|---|
+| **3–4** | Picture and sound recognition, colors, shapes, simple matching, sorting, counting small quantities; minimal reading |
+| **5–6** | Alphabet and phonics foundations, number recognition, simple patterns, vocabulary, short spoken instructions |
+| **7–8** | Short-story comprehension, spelling, arithmetic foundations, sequencing, classification, basic reasoning |
+| **9–10** | Longer comprehension activities, multi-step arithmetic, applied vocabulary, science concepts, more complex logic |
+| **11–13** | Deeper reading comprehension, analytical reasoning, subject knowledge, multi-step problem solving |
+| **14+** | More advanced subject-specific practice, critical thinking, complex reasoning, and independent learning challenges |
+
+These bands are starting hypotheses for content planning, not rigid developmental claims or hard-coded access restrictions. Provide configurable difficulty and, where appropriate, adapt it using demonstrated performance and the player's own progress. Avoid making age the sole basis for profiling or labelling a child's ability.
+
+### 7.4 Player scores, progress, and learning records
+
+Build toward a persistent player profile that can show:
+- Overall platform activity and game-specific scores/personal bests.
+- Games played, completed, and won, where winning is meaningful to that game.
+- Learning activity history and progress grouped by learning objective.
+- Recent practice, demonstrated strengths, and objectives that may benefit from more practice.
+- Earned achievements and unlocked collectibles.
+
+Keep game scoring separate from learning assessment. A high game score does not automatically mean a learning objective has been mastered, and a child should be able to make meaningful learning progress even when an activity is not competitive or does not have a winner.
+
+Any future progress indicators should be understandable, encouraging, and evidence-based. Avoid presenting simplistic grades or definitive ability labels based on a small number of attempts.
+
+### 7.5 Awards, trophies, and collectibles
+
+Introduce a positive, persistent achievement collection to make milestones memorable. For example, the unicorn currently shown in a congratulations message could become a collectible that is added to the player's collection when its defined award condition is met.
+
+Potential award triggers include:
+- First completed game or first win.
+- A number of games completed or won.
+- Personal-best improvement or a meaningful streak.
+- Completing a learning activity or a sequence of practice activities.
+- Demonstrating progress across a learning objective.
+- Completing a suitably challenging level.
+
+Potential rewards include characters, badges, stars, trophies, themed collections, and profile decorations. The unicorn, golden star, and rainbow trophy are illustrative concepts only; define the actual award catalogue and unlock rules separately.
+
+Requirements and guardrails:
+- Persist each award against the correct player and record when/how it was earned.
+- Show the newly earned award in the completion/congratulations moment and make the full collection accessible from the player's profile.
+- Make award conditions transparent and consistent; avoid arbitrary or surprise reward rules.
+- Celebrate effort, persistence, improvement, curiosity, and learning—not only winning or speed.
+- Do not punish children for losing, compare their learning ability publicly, or create pressure to play excessively.
+- Keep child-facing rewards non-monetary and cosmetic/celebratory. Do not introduce paid random rewards, loot boxes, cash prizes, or purchase prompts into Kids.
+
+### 7.6 Recommendations and adaptive practice
+
+The longer-term opportunity is to recommend a suitable next activity based on the player's interests, age-appropriate content settings, recent activity, and evidence of progress against learning objectives.
+
+For example, if a player is practising story comprehension, the platform could suggest another short story with a similar objective, then gradually vary vocabulary, story length, or question complexity as the player demonstrates readiness.
+
+Recommendations should:
+- Explain the skill being practised in child- and parent-friendly language.
+- Offer variety rather than repeatedly serving the same exercise.
+- Use cautious, explainable signals; do not infer sensitive traits or make high-stakes educational decisions.
+- Allow a parent/guardian to understand and manage age/content settings.
+- Respect child privacy and avoid public exposure of individual learning records by default.
+
+### 7.7 Discovery and delivery sequence
+
+Suggested product discovery sequence (not a committed release schedule):
+
+1. **Define the learning model:** agree the learning-objective taxonomy and the minimum metadata each learning game must declare.
+2. **Audit existing Kids games:** map current mechanics (including column matching) to the skills they can genuinely practise; identify gaps and avoid duplicating existing games.
+3. **Specify player progression:** document persistent player identity, game scores, personal bests, learning-session evidence, and achievement records as distinct concepts.
+4. **Prototype one vertical slice:** use Story Quest or an existing matching game to validate age-aware content, interaction, feedback, assessment, and progress recording end to end.
+5. **Design the awards collection:** define award catalogue, unlock conditions, persistence, and presentation in the player profile and congratulations experience.
+6. **Expand the catalogue:** add games only when each has a clear learning objective, age-appropriate content, and a credible way to practise or assess that objective.
+7. **Explore recommendations:** introduce adaptive practice only after sufficient reliable progress evidence exists.
+
+Before implementation, inspect existing player identity, score, session, and game-registry models. Preserve current game IDs, historical records, and daily-game scoring contracts. Any schema changes, child-profile handling, analytics, or data retention policies require an explicit design and privacy review.
+
+## 8. Platform-wide capabilities to reuse
 
 Where supported by the existing architecture, new and existing games should integrate with shared platform capabilities rather than reimplementing them:
 - Daily challenge scheduling and state.
@@ -208,7 +343,7 @@ Where supported by the existing architecture, new and existing games should inte
 
 Monetization is now part of the product direction. Follow Section 8 below. Do not invent additional monetization mechanics or implement payment flows without an explicit implementation task.
 
-## 8. Monetization strategy
+## 9. Monetization strategy
 
 > **Status:** Product direction approved for planning and architecture. Commercial prices and reward amounts below are hypotheses for testing, not final published offers. Payment integration and live charging require a separate implementation task and owner approval.
 
@@ -318,7 +453,7 @@ For agents:
 5. Use an immutable transaction ledger with idempotency, auditability, purchase verification, refund/reversal handling, and abuse controls. Do not directly overwrite balances without corresponding ledger entries.
 6. Keep monetization features behind feature flags and staged rollout. Do not alter existing game rules, daily challenge cadence, player records, or leaderboard eligibility as a side effect.
 
-## 9. Responsive experience expectations
+## 10. Responsive experience expectations
 
 The product must be fluidly responsive across mobile, tablet, desktop, wide screens, and TV-sized displays.
 
@@ -331,7 +466,7 @@ The product must be fluidly responsive across mobile, tablet, desktop, wide scre
 
 The Alamia Fluid Design skill is the required responsive-design methodology for implementation agents. Read and apply the skill and its referenced resources before making responsive changes; do not substitute a generic responsive checklist.
 
-## 10. Agent execution instructions
+## 11. Agent execution instructions
 
 When asked to update GAMEPAD.win:
 
@@ -345,7 +480,7 @@ When asked to update GAMEPAD.win:
 8. Preserve existing IDs, records, scoring, daily cadence, and API/data contracts unless a separately approved migration says otherwise.
 9. Validate with actual browser rendering and report screenshots, viewport coverage, tests, and limitations. Do not claim success based only on build output or CSS inspection.
 
-## 11. Definition of done for product-direction updates
+## 12. Definition of done for product-direction updates
 
 - The public platform clearly communicates casual daily board games and kids' play-and-learn experiences.
 - Archived cricket content is not surfaced as active.
