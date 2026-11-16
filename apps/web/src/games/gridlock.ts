@@ -71,6 +71,7 @@ function nextCheckpointIndex() {
   return challenge.checkpoints.findIndex((cell) => !visited.has(cell));
 }
 function renderBoard() {
+  board.style.gridTemplateColumns = `repeat(${challenge.size}, minmax(0, 1fr))`;
   const preserveFocus = board.contains(document.activeElement);
   board.replaceChildren();
   const visited = new Map(path.map((cell, index) => [cell, index]));
