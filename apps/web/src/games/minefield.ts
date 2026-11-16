@@ -152,10 +152,14 @@ mode.onclick = () => {
 };
 
 document.getElementById('share-result')!.addEventListener('click', async () => {
-  const msg = 'GAMEPAD Minefield · ' + config.date + ' · ' + (state.status === 'won' ? 'Cleared' : 'Mine hit') + ' · ' + (result?.score || 0) + ' points';
+  const shareOrigin = (typeof window !== 'undefined' && window.location.origin.startsWith('http') && !window.location.origin.includes('localhost') && !window.location.origin.includes('workers.dev'))
+    ? window.location.origin
+    : 'https://gamepad.win';
+  const shareUrl = `${shareOrigin}/minefield.html`;
+  const msg = 'GAMEPAD.win Minefield · ' + config.date + ' · ' + (state.status === 'won' ? 'Cleared' : 'Mine hit') + ' · ' + (result?.score || 0) + ' points\nCan you survive the minefield?';
   try {
-    if (navigator.share) await navigator.share({ text: msg, url: location.href });
-    else await navigator.clipboard.writeText(msg);
+    if (navigator.share) await navigator.share({ title: 'GAMEPAD.win Minefield', text: msg, url: shareUrl });
+    else await navigator.clipboard.writeText(`${msg} ${shareUrl}`);
     window.CrickIQAnalytics?.track('game_shared', { game_id: 'minefield' });
   } catch { /* Share cancelled */ }
 });

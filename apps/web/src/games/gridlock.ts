@@ -265,11 +265,19 @@ function formatTime(seconds: number) {
 }
 async function shareResult() {
   if (!lastResult) return;
-  const message = `GAMEPAD GridLock · ${challenge.date}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve today's board? https://crickame.com/gridlock.html`;
+  const shareOrigin = (typeof window !== 'undefined' && window.location.origin.startsWith('http') && !window.location.origin.includes('localhost') && !window.location.origin.includes('workers.dev'))
+    ? window.location.origin
+    : 'https://gamepad.win';
+  const shareUrl = `${shareOrigin}/gridlock.html`;
+  const shareBody = `GAMEPAD.win GridLock · ${challenge.date}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve today's board?`;
+
   try {
     const nativeShare = (navigator as unknown as { share?: (data: ShareData) => Promise<void> }).share;
-    if (typeof nativeShare === 'function') await nativeShare.call(navigator, { title: 'GAMEPAD GridLock', text: message, url: 'https://crickame.com/gridlock.html' });
-    else await navigator.clipboard.writeText(message);
+    if (typeof nativeShare === 'function') {
+      await nativeShare.call(navigator, { title: 'GAMEPAD.win GridLock', text: shareBody, url: shareUrl });
+    } else {
+      await navigator.clipboard.writeText(`${shareBody} ${shareUrl}`);
+    }
     window.CrickIQAnalytics?.track('game_shared', { game_id: 'gridlock', channel: typeof nativeShare === 'function' ? 'native' : 'clipboard' });
   } catch { /* User dismissed share sheet. */ }
 }

@@ -451,20 +451,20 @@
         const gs = session.platform?.streaks?.grandSlam?.current || 0;
         const todayScore = session.leaderboard?.userRank?.score || 0;
         const rankStr = session.leaderboard?.userRank?.rank ? `Rank #${session.leaderboard.userRank.rank}` : `Today: ${todayScore} PTS`;
-        const shareText = `🎮 GAMEPAD.win Player Card\n` +
+        const shareBody = `🎮 GAMEPAD.win Player Card\n` +
           `👤 ${player.nickname || 'Player'} | ${rankStr}\n` +
           `🔥 Daily Streak: ${streak}D | Grand Slams: ${gs}D\n` +
           `🏆 Solved: ${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} (${player.stats?.winRate || 0}% Win Rate)\n` +
           `⚔️ Duels: ${player.duels?.won || 0}W - ${player.duels?.lost || 0}L\n\n` +
-          `Play daily board games on https://gamepad.win`;
+          `Play daily board games on GAMEPAD.win:`;
         if (navigator.share) {
           navigator.share({
             title: `${player.nickname || 'Player'} - GAMEPAD.win Player Card`,
-            text: shareText,
+            text: shareBody,
             url: 'https://gamepad.win'
           }).catch(() => {});
         } else {
-          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareBody + ' https://gamepad.win')}`, '_blank');
         }
       };
     }

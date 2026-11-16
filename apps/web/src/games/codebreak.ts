@@ -141,11 +141,15 @@ form.addEventListener('submit', async (e) => {
 });
 
 document.getElementById('share-result')!.addEventListener('click', async () => {
+  const shareOrigin = (typeof window !== 'undefined' && window.location.origin.startsWith('http') && !window.location.origin.includes('localhost') && !window.location.origin.includes('workers.dev'))
+    ? window.location.origin
+    : 'https://gamepad.win';
+  const shareUrl = `${shareOrigin}/codebreak.html`;
   const pattern = state.guesses.map((g) => '●'.repeat(g.exact) + '○'.repeat(g.misplaced)).join(' / ');
-  const msg = 'GAMEPAD CodeBreak · ' + config.date + '\n' + pattern + '\nCan you crack it? ' + location.href;
+  const msg = 'GAMEPAD.win CodeBreak · ' + config.date + '\n' + pattern + '\nCan you crack it?';
   try {
-    if (navigator.share) await navigator.share({ text: msg, url: location.href });
-    else await navigator.clipboard.writeText(msg);
+    if (navigator.share) await navigator.share({ title: 'GAMEPAD.win CodeBreak', text: msg, url: shareUrl });
+    else await navigator.clipboard.writeText(`${msg} ${shareUrl}`);
     window.CrickIQAnalytics?.track('game_shared', { game_id: 'codebreak' });
   } catch { /* Share cancelled */ }
 });
