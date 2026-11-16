@@ -7,6 +7,8 @@
 > **Repository:** `AlamiaSoft/crickame.com`  
 > **Authoritative brand assets and guidelines:** `docs/brand/`
 
+> **Current product-direction override (16 November 2026):** Read `docs/product/GAMEPAD-PLATFORM-DIRECTION.md` before acting on this older rebrand brief. That document supersedes conflicting statements here about active games, archived cricket content, platform positioning, and typography. The active product focus is daily board games and Kids; cricket-related games/quizzes are archived and must not be surfaced or reactivated without explicit owner approval. The approved typography is Space Grotesk + Nunito Sans, with Nunito scoped to Kids where appropriate. This file remains useful for the approved logo, palette, rebrand safety, technical compatibility, and deployment constraints.
+
 ## 1. Objective
 
 Rebrand the existing multi-game daily-challenge product from **CrickIQ** to **GAMEPAD.win**.
