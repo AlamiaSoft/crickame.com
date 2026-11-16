@@ -136,10 +136,18 @@ Semantic status colors must remain semantically consistent and must not be repla
 
 ## 6. Typography
 
-- Use the existing UI font stack if it is legible and technically sound; do not add a font dependency solely to imitate the logo lettering.
-- Use bold, compact headings that complement the confident wordmark.
-- Body copy and game instructions must prioritize legibility over stylistic novelty.
+The current owner-approved typography decision is documented in `docs/product/GAMEPAD-PLATFORM-DIRECTION.md` and supersedes this section's earlier generic font guidance.
+
+- **Space Grotesk** is the platform display and heading family: platform/page headings, game titles, and prominent scores.
+- **Nunito Sans** is the default interface family: navigation, buttons, labels, body copy, instructions, and help text.
+- **Nunito** may be scoped to the Kids experience where its rounded, friendly forms improve approachability. Do not load it globally without need.
+- Google Fonts sources: [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans), and [Nunito](https://fonts.google.com/specimen/Nunito).
+- These are open-source Google Fonts. Verify and retain their upstream licence files (typically SIL Open Font License) when self-hosting or redistributing font files. Do not introduce paid, proprietary, or unlicensed font dependencies.
+- Prefer variable WOFF2 files where available; subset scripts and load only the weights actually used.
+- Define font-family, weight, line-height, letter-spacing, and fluid type scales centrally. Use fluid sizing such as `clamp()` with sensible minimum and maximum sizes.
 - Use tabular numerals for scores, timers, streak counts, and leaderboard ranks where supported.
+- Body copy and game instructions must prioritize legibility over stylistic novelty. Do not use display fonts for paragraphs or long instructions.
+- Do not use sci-fi/esports display fonts such as Orbitron, Oxanium, or Rajdhani as the platform's primary typography. Pixel fonts such as Silkscreen are permitted only as a deliberate, limited treatment inside an individual retro-styled game, never as global UI typography.
 - Keep labels concise and action-oriented.
 
 ## 7. Components and interaction
@@ -158,12 +166,14 @@ Semantic status colors must remain semantically consistent and must not be repla
 
 ## 8. Game identity within the platform
 
-GAMEPAD.win provides the shared shell, navigation, player identity, daily challenge framing, streaks, and leaderboards. Each game can retain a controlled game-specific accent system:
-- CrickIQ may retain cricket-related visual cues.
-- GridLock, Minefield, and CodeBreak may use distinct accents appropriate to their game mechanics.
+GAMEPAD.win provides the shared shell, navigation, player identity, daily challenge framing, streaks, and leaderboards. The current active product focus is daily board games and the Kids experience. See `docs/product/GAMEPAD-PLATFORM-DIRECTION.md` for the authoritative current portfolio and candidate roadmap.
+
+- Cricket-related games and quizzes have been archived by the owner; do not present them as active experiences or reactivate them without explicit approval.
+- Audit the current game registry before describing any individual game as active. Older game names and lists may be historical or archived.
+- Active games may retain controlled game-specific accents appropriate to their mechanics.
 - Game accents must be subordinate to the platform shell and must pass contrast checks.
 - Never mechanically recolor every game with the same gradient.
-- Do not make CrickIQ's former platform palette the default platform theme.
+- Do not make a former individual game's palette the default platform theme.
 
 ## 9. Logo usage and asset rules
 
