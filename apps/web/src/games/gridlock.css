@@ -66,6 +66,14 @@
   margin-bottom: 16px;
 }
 
+.gridlock-timer {
+  color: #FFC21C;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .gridlock-arena {
   display: flex;
   flex-direction: column;

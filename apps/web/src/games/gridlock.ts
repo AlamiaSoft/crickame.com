@@ -37,6 +37,30 @@ let lifecycleState: GameLifecycleState = 'loading';
 let pointerDrawing = false;
 let lastResult: Result | null = null;
 let pageLoadTime = Date.now();
+let timerTickerInterval: ReturnType<typeof setInterval> | null = null;
+
+function formatTime(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function startTimerTicker() {
+  stopTimerTicker();
+  const timerEl = document.getElementById('gridlock-timer');
+  const update = () => {
+    if (!timerEl) return;
+    const elapsed = Math.max(0, Math.floor((Date.now() - pageLoadTime) / 1000));
+    timerEl.textContent = formatTime(elapsed);
+  };
+  update();
+  timerTickerInterval = setInterval(update, 1000);
+}
+
+function stopTimerTicker() {
+  if (timerTickerInterval) {
+    clearInterval(timerTickerInterval);
+    timerTickerInterval = null;
+  }
+}
 
 function setStatus(message: string, kind: 'normal' | 'error' | 'success' = 'normal') {
   statusEl.textContent = message;
@@ -215,12 +239,15 @@ async function persistStateNow() {
 async function completeGame() {
   if (isTerminalLifecycleState(lifecycleState)) return;
   if (!sessionId) {
-    lastResult = { score: Math.max(100, 1000 - Math.max(0, path.length - 1) * 2), durationSeconds: 0, completedAt: new Date().toISOString(), cellsVisited: path.length };
+    const durationSeconds = Math.max(1, Math.round((Date.now() - pageLoadTime) / 1000));
+    const score = Math.max(100, 1000 - Math.min(900, durationSeconds * 2));
+    lastResult = { score, durationSeconds, completedAt: new Date().toISOString(), cellsVisited: path.length };
+    stopTimerTicker();
     const transition = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
     if (transition.accepted) lifecycleState = transition.state;
     renderBoard();
     showResult(lastResult);
-    setStatus('Practice board cleared. Try another size or difficulty.', 'success');
+    setStatus(`Practice board cleared in ${formatTime(durationSeconds)}! Try another size or difficulty.`, 'success');
     return;
   }
   await persistStateNow();
@@ -238,6 +265,7 @@ async function completeGame() {
       setStatus(data.details?.join(' ') || data.error || 'The route was not accepted. Try again.', 'error');
       return;
     }
+    stopTimerTicker();
     const transition = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
     if (transition.accepted) {
       lifecycleState = transition.state;
@@ -255,24 +283,27 @@ async function completeGame() {
   }
 }
 function showResult(result: Result) {
+  stopTimerTicker();
+  const timerEl = document.getElementById('gridlock-timer');
+  if (timerEl) timerEl.textContent = formatTime(result.durationSeconds);
   resultPanel.removeAttribute('hidden');
   resultPanel.classList.add('motion-success-reveal');
   document.getElementById('gridlock-score')!.textContent = String(result.score);
   document.getElementById('gridlock-time')!.textContent = formatTime(result.durationSeconds);
   (document.getElementById('gridlock-share') as HTMLButtonElement).onclick = shareResult;
 }
-function formatTime(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
 async function shareResult() {
   if (!lastResult) return;
+  const isPractice = !sessionId;
   const shareUrl = `${getSiteUrl()}/gridlock.html`;
-  const shareBody = `GAMEPAD.win GridLock · ${challenge.date}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve today's board?`;
+  const shareTitle = isPractice ? 'GAMEPAD.win GridLock Practice' : 'GAMEPAD.win GridLock';
+  const label = isPractice ? `Practice (${challenge.size}×${challenge.size})` : challenge.date;
+  const shareBody = `GAMEPAD.win GridLock · ${label}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve this board?`;
 
   try {
     const nativeShare = (navigator as unknown as { share?: (data: ShareData) => Promise<void> }).share;
     if (typeof nativeShare === 'function') {
-      await nativeShare.call(navigator, { title: 'GAMEPAD.win GridLock', text: shareBody, url: shareUrl });
+      await nativeShare.call(navigator, { title: shareTitle, text: shareBody, url: shareUrl });
     } else {
       await navigator.clipboard.writeText(`${shareBody} ${shareUrl}`);
     }
@@ -316,6 +347,7 @@ async function generatePracticeBoard() {
     path = [challenge.startCell];
     lastResult = null;
     pageLoadTime = Date.now();
+    startTimerTicker();
     resultPanel.hidden = true;
     resultPanel.classList.remove('motion-success-reveal');
     lifecycleState = 'loading';
@@ -377,6 +409,7 @@ async function boot() {
     window.CrickIQAnalytics?.track('game_viewed', { game_id: 'gridlock', challenge_date: challenge.date });
     window.CrickIQAnalytics?.track('game_session_started', { game_id: 'gridlock', challenge_date: challenge.date });
     if (session.status === 'completed' && session.result) {
+      stopTimerTicker();
       lastResult = session.result;
       path = [challenge.startCell];
       const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_COMPLETED', won: true });
@@ -385,6 +418,8 @@ async function boot() {
       showResult(lastResult!);
       setStatus('You have already cleared today’s board.', 'success');
     } else {
+      pageLoadTime = Date.now();
+      startTimerTicker();
       const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
       if (transition.accepted) lifecycleState = transition.state;
       const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');
