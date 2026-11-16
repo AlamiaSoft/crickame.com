@@ -3,7 +3,7 @@
 > **Audience:** Antigravity / repository implementation agent  
 > **Status:** Brand direction and logo option selected by owner.  
 > **Target public brand:** **GAMEPAD.win**  
-> **Current platform name:** CrickIQ  
+> **Current platform name:** GAMEPAD.win (formerly CrickIQ)  
 > **Repository:** `AlamiaSoft/crickame.com`  
 > **Authoritative brand assets and guidelines:** `docs/brand/`
 
