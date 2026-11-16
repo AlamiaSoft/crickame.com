@@ -23,9 +23,18 @@ describe('GridLock generation and difficulty', () => {
         expect(puzzle.blockedCells).toEqual([]);
         expect(puzzle.checkpoints[0]).toBe(puzzle.startCell);
         expect(puzzle.checkpoints.at(-1)).toBe(puzzle.endCell);
-        expect(['easy', 'medium', 'hard']).toContain(puzzle.difficulty);
+        expect(puzzle.difficulty).toBe(difficulty);
       }
     }
+  });
+
+  it('varies daily checkpoint layouts across dates', () => {
+    const layouts = new Set<string>();
+    for (let day = 1; day <= 12; day++) {
+      const date = new Date(Date.UTC(2026, 10, day)).toISOString().slice(0, 10);
+      layouts.add(createDailyGridLockPuzzle(date).checkpoints.join(','));
+    }
+    expect(layouts.size).toBeGreaterThan(8);
   });
 
   it('rejects unsupported board sizes and invalid dates', () => {
