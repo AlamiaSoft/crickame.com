@@ -35,6 +35,7 @@ let path: number[] = [];
 let lifecycleState: GameLifecycleState = 'loading';
 let pointerDrawing = false;
 let lastResult: Result | null = null;
+let solveStartTime: number | null = null;
 
 function setStatus(message: string, kind: 'normal' | 'error' | 'success' = 'normal') {
   statusEl.textContent = message;
@@ -119,6 +120,9 @@ function renderBoard() {
   });
 function addCell(cell: number) {
   if (!canAcceptGameplayCommands(lifecycleState) || !Number.isInteger(cell)) return;
+  if (!solveStartTime) {
+    solveStartTime = Date.now();
+  }
   const existingIndex = path.indexOf(cell);
   if (existingIndex >= 0) {
     if (existingIndex < path.length - 1) {
@@ -213,11 +217,12 @@ async function completeGame() {
   if (isTerminalLifecycleState(lifecycleState)) return;
   await persistStateNow();
   setStatus('Checking your route…');
+  const durationSeconds = solveStartTime ? Math.max(1, Math.round((Date.now() - solveStartTime) / 1000)) : undefined;
   try {
     const response = await fetch(`${API_BASE}/api/games/sessions/${encodeURIComponent(sessionId)}/complete`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
-      body: JSON.stringify({ path })
+      body: JSON.stringify({ path, durationSeconds })
     });
     const data = await response.json();
     if (!response.ok) {

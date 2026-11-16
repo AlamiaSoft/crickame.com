@@ -526,12 +526,12 @@ app.post('/api/challenges', async (c) => {
   const resolvedGameId = challenge.gameId || 'crickiq';
   const shareUrl = `https://gamepad.win/duels.html?duel=${challenge.code}`;
   const shareText = resolvedGameId === 'gridlock'
-    ? `⚡ GAMEPAD.win GridLock Duel: I completed today's 3x3 cricket grid puzzle! Can you match my time? Play here: ${shareUrl}`
+    ? `⚡ GAMEPAD.win GridLock Duel: I solved today's GridLock path! Can you beat my time? Duel me here: ${shareUrl}`
     : resolvedGameId === 'minefield'
-    ? `💣 GAMEPAD.win Minefield Duel: I navigated the pitch without tripping a mine! Can you clear it? Play here: ${shareUrl}`
+    ? `💣 GAMEPAD.win Minefield Duel: I cleared the Minefield with 0 faults! Can you survive? Duel me here: ${shareUrl}`
     : resolvedGameId === 'codebreak'
-    ? `🔐 GAMEPAD.win CodeBreak Duel: I cracked the mystery cricketer code! Can you break it in fewer attempts? Duel me: ${shareUrl}`
-    : `🏏 GAMEPAD.win Showdown: Can you beat my score on today's Daily Wicket? Takes ~60s: ${shareUrl}`;
+    ? `🔐 GAMEPAD.win CodeBreak Duel: I cracked today's secret code! Can you break it in fewer attempts? Duel me here: ${shareUrl}`
+    : `🎯 GAMEPAD.win 1v1 Duel: Can you beat my score on today's puzzle? Duel me here: ${shareUrl}`;
 
   return c.json({
     ...challenge,

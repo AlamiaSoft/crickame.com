@@ -32,6 +32,7 @@ let state: State;
 let sessionId = '';
 let lifecycleState: GameLifecycleState = 'loading';
 let result: Result | null = null;
+let solveStartTime: number | null = null;
 
 function say(text: string, kind = '') {
   status.textContent = text;
@@ -81,10 +82,11 @@ function render() {
 }
 
 async function complete() {
+  const durationSeconds = solveStartTime ? Math.max(1, Math.round((Date.now() - solveStartTime) / 1000)) : undefined;
   try {
     const data = await request('/sessions/' + sessionId + '/complete', {
       method: 'POST',
-      body: JSON.stringify({ state })
+      body: JSON.stringify({ state, durationSeconds })
     });
     result = data.result;
     if (!isTerminalLifecycleState(lifecycleState)) {
@@ -105,6 +107,9 @@ async function complete() {
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!canAcceptGameplayCommands(lifecycleState)) return;
+  if (!solveStartTime) {
+    solveStartTime = Date.now();
+  }
   if (state.status !== 'playing') {
     await complete();
     return;

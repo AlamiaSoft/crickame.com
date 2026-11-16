@@ -167,11 +167,17 @@ gamesRouter.put('/sessions/:sessionId/state', async (c) => {
   const validation = validateProgress(adapter, state, challenge, context);
   if (!validation.valid) return c.json({ error: 'Progress does not satisfy game rules.', details: validation.errors }, 422);
   const now = new Date().toISOString();
-  // Update state; if revision was slightly behind due to in-flight requests, update to latest state cleanly
-  const updated = await db.prepare(`UPDATE game_sessions
-    SET state_json = ?, revision = revision + 1, updated_at = ?
-    WHERE id = ? AND player_id = ? AND status = 'active'`)
-    .bind(stateJson, now, sessionId, playerId).run();
+  // If first move (revision 0), initialize started_at to now so idle page load time is not penalized
+  const isFirstMove = Number(session.revision || 0) === 0;
+  const updated = isFirstMove
+    ? await db.prepare(`UPDATE game_sessions
+        SET state_json = ?, revision = revision + 1, started_at = ?, updated_at = ?
+        WHERE id = ? AND player_id = ? AND status = 'active'`)
+        .bind(stateJson, now, now, sessionId, playerId).run()
+    : await db.prepare(`UPDATE game_sessions
+        SET state_json = ?, revision = revision + 1, updated_at = ?
+        WHERE id = ? AND player_id = ? AND status = 'active'`)
+        .bind(stateJson, now, sessionId, playerId).run();
   const nextRevision = (session.revision || 0) + 1;
   return c.json({ state, revision: nextRevision, savedAt: now });
 });
@@ -201,7 +207,11 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   const startedAt = Date.parse(session.started_at);
   if (!Number.isFinite(startedAt)) return c.json({ error: 'Session timestamp is invalid.' }, 500);
   const completedAt = new Date().toISOString();
-  const elapsedSeconds = Math.max(0, Math.min(86400, Math.floor((Date.now() - startedAt) / 1000)));
+  const wallClockSeconds = Math.max(1, Math.min(86400, Math.floor((Date.now() - startedAt) / 1000)));
+  const clientDuration = Number.isInteger(body.durationSeconds) && body.durationSeconds > 0 ? Number(body.durationSeconds) : null;
+  const elapsedSeconds = clientDuration !== null
+    ? Math.max(1, Math.min(wallClockSeconds, clientDuration))
+    : wallClockSeconds;
   const context: GameContext = { sessionId, playerId, challengeDate: session.challenge_date, now: completedAt, startedAt: session.started_at };
   const runtimeSession: RuntimeSession<any> = {
     id: session.id, gameId: session.game_id, gameVersion: session.game_version,
