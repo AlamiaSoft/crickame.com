@@ -31,7 +31,7 @@ let sessionId = '';
 let flagMode = false;
 let lifecycleState: GameLifecycleState = 'loading';
 let result: Result | null = null;
-let solveStartTime: number | null = null;
+let pageLoadTime = Date.now();
 
 function say(text: string, kind = '') {
   status.textContent = text;
@@ -55,9 +55,6 @@ async function request(path: string, init: RequestInit = {}) {
 
 async function command(cmd: unknown) {
   if (!canAcceptGameplayCommands(lifecycleState)) return;
-  if (!solveStartTime) {
-    solveStartTime = Date.now();
-  }
   try {
     const data = await request('/sessions/' + sessionId + '/command', {
       method: 'POST',
@@ -81,7 +78,7 @@ async function command(cmd: unknown) {
 }
 
 async function complete() {
-  const durationSeconds = solveStartTime ? Math.max(1, Math.round((Date.now() - solveStartTime) / 1000)) : undefined;
+  const durationSeconds = Math.max(1, Math.round((Date.now() - pageLoadTime) / 1000));
   try {
     const data = await request('/sessions/' + sessionId + '/complete', {
       method: 'POST',

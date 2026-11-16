@@ -91,6 +91,9 @@ gamesRouter.post('/:slug/sessions', async (c) => {
   ).bind(adapter.manifest.id, playerId, date).first<any>();
   if (!session) return c.json({ error: 'Unable to create game session.' }, 500);
   if (session.status === 'active') {
+    await db.prepare('UPDATE game_sessions SET started_at = ?, updated_at = ? WHERE id = ?')
+      .bind(now, now, session.id).run();
+    session.started_at = now;
     await db.prepare('INSERT OR IGNORE INTO game_events (id, game_id, session_id, player_id, event_name, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .bind(crypto.randomUUID(), adapter.manifest.id, session.id, playerId, 'game_session_started', JSON.stringify({ challengeDate: date }), now).run();
   }
@@ -225,7 +228,7 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   const wallClockSeconds = Math.max(1, Math.min(86400, Math.floor((Date.now() - startedAt) / 1000)));
   const clientDuration = Number.isInteger(body.durationSeconds) && body.durationSeconds > 0 ? Number(body.durationSeconds) : null;
   const elapsedSeconds = clientDuration !== null
-    ? Math.max(1, Math.min(wallClockSeconds, clientDuration))
+    ? Math.max(1, clientDuration)
     : wallClockSeconds;
   const context: GameContext = { sessionId, playerId, challengeDate: session.challenge_date, now: completedAt, startedAt: session.started_at };
   const runtimeSession: RuntimeSession<any> = {
