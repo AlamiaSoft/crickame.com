@@ -87,7 +87,7 @@
 
 .gridlock-board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--gridlock-size, 5), minmax(0, 1fr));
   gap: clamp(6px, 1.4vmin, 12px);
   touch-action: none;
   user-select: none;
