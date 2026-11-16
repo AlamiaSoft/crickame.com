@@ -35,6 +35,15 @@
             <span id="gridlock-date">TODAY'S BOARD</span>
             <span id="gridlock-progress">1 / 25 CELLS</span>
           </div>
+          <section class="gridlock-practice-controls" aria-label="Custom practice board">
+            <label>Grid size
+              <select id="gridlock-size"><option value="4">4 × 4</option><option value="5" selected>5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option></select>
+            </label>
+            <label>Difficulty
+              <select id="gridlock-difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+            </label>
+            <button id="gridlock-generate" type="button">Generate practice board</button>
+          </section>
           <div id="gridlock-board" class="gridlock-board" role="group" aria-label="5 by 5 GridLock board">
             <p class="gridlock-loading">Preparing today's board…</p>
           </div>
