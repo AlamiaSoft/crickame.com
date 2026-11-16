@@ -309,6 +309,7 @@ async function generatePracticeBoard() {
     lastResult = null;
     resultPanel.hidden = true;
     resultPanel.classList.remove('motion-success-reveal');
+    lifecycleState = 'loading';
     const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
     if (transition.accepted) lifecycleState = transition.state;
     document.getElementById('gridlock-date')!.textContent = `PRACTICE · ${challenge.size}×${challenge.size} · ${challenge.difficulty.toUpperCase()}`;
