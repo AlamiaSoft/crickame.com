@@ -391,6 +391,24 @@
   margin: 0 auto;
 }
 
+/* GAMEPAD.win Stats & Profile Layout Utilities */
+.stats-shell {
+  width: 100%;
+  max-width: var(--fluid-max-hub, 1240px);
+  margin: 0 auto;
+  padding: clamp(16px, 2.5vh, 28px) var(--fluid-gutter, 20px) 100px;
+  flex: 1 0 auto;
+}
+
+.stats-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md, 20px);
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
 /* Touch Target Minimum (WCAG 2.2 AA / Mobile: 44px) */
 .touch-target {
   min-height: var(--min-touch-target);

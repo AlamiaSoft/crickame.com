@@ -1,7 +1,7 @@
 /**
  * Trophy Room & Platform Achievement Engine
- * Evaluates the 10 canonical badges (6 Cricket flagship + 4 Platform-wide)
- * per Phase 06 Guidelines.
+ * Evaluates the 10 canonical badges (6 Flagship + 4 Platform-wide)
+ * per GAMEPAD-PLATFORM-DIRECTION and Phase 06 Guidelines.
  */
 
 import type { PlatformStreakResult } from './platform-streaks';
@@ -46,34 +46,34 @@ export interface TrophyRoomEvaluationInput {
 }
 
 export const CANONICAL_BADGES: readonly BadgeDefinition[] = [
-  // 6 Flagship Cricket Badges
+  // 6 Flagship Achievement Badges
   {
     id: 'hat_trick',
     title: 'Hat-trick Master',
-    description: 'Solve 3 consecutive daily wickets in ≤ 3 deliveries.',
+    description: 'Solve 3 consecutive daily challenges in ≤ 3 attempts.',
     category: 'cricket',
     icon: 'military_tech',
     target: 3
   },
   {
     id: 'walking_cricinfo',
-    title: 'Walking Cricinfo',
-    description: 'Cracked mystery bowler on delivery #1 with no clues.',
+    title: 'First-Ball Genius',
+    description: 'Cracked daily mystery puzzle on attempt #1 with no clues.',
     category: 'cricket',
     icon: 'bolt',
     target: 1
   },
   {
     id: 'banter_champion',
-    title: 'Banter Champion',
-    description: 'Won 15 head-to-head cricket duels.',
+    title: 'Duel Champion',
+    description: 'Won 15 head-to-head 1v1 challenges.',
     category: 'cricket',
     icon: 'swords',
     target: 15
   },
   {
     id: 'night_watchman',
-    title: 'Night Watchman',
+    title: 'Midnight Solver',
     description: 'Solved within 5 mins of midnight drop.',
     category: 'cricket',
     icon: 'bedtime',
@@ -82,15 +82,15 @@ export const CANONICAL_BADGES: readonly BadgeDefinition[] = [
   {
     id: 'century_club',
     title: 'Century Club',
-    description: 'Complete 100 Daily Wickets.',
+    description: 'Complete 100 daily puzzle solves.',
     category: 'cricket',
     icon: 'sports_score',
     target: 100
   },
   {
     id: 'subcontinent_pro',
-    title: 'Subcontinent Pro',
-    description: 'Identify 25 IND/PAK/SL/BAN legends.',
+    title: 'Grand Master',
+    description: 'Solve 25 bonus challenge legends.',
     category: 'cricket',
     icon: 'travel_explore',
     target: 25
@@ -100,7 +100,7 @@ export const CANONICAL_BADGES: readonly BadgeDefinition[] = [
   {
     id: 'daily_regular',
     title: 'Daily Regular',
-    description: 'Maintain a 3-day platform streak across any daily games.',
+    description: 'Maintain a 3-day platform streak across daily board games.',
     category: 'platform',
     icon: 'local_fire_department',
     target: 3
@@ -108,25 +108,25 @@ export const CANONICAL_BADGES: readonly BadgeDefinition[] = [
   {
     id: 'grand_slam_architect',
     title: 'Grand Slam Architect',
-    description: 'Complete all 4 daily games on the same UTC date.',
+    description: 'Solve all daily board games on the same UTC date.',
     category: 'platform',
-    icon: 'emoji_events',
+    icon: 'stars',
     target: 1
   },
   {
     id: 'grand_slam_streak',
     title: 'Grand Slam Streak',
-    description: 'Achieve back-to-back Grand Slams (all 4 games, 2 consecutive days).',
+    description: 'Achieve back-to-back Grand Slams (2 consecutive days).',
     category: 'platform',
-    icon: 'workspace_premium',
+    icon: 'bolt',
     target: 2
   },
   {
     id: 'four_corners',
     title: 'Four Corners',
-    description: 'Achieve at least 5 wins in each of the 4 daily games.',
+    description: 'Achieve at least 5 wins across each game in the platform suite.',
     category: 'platform',
-    icon: 'view_quilt',
+    icon: 'grid_view',
     target: 20
   }
 ];

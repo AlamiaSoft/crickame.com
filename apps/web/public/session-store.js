@@ -233,7 +233,22 @@
 
     const gsStreakEl = document.getElementById('profile-grandslam-streak');
     if (gsStreakEl && session.platform?.streaks?.grandSlam) {
-      gsStreakEl.textContent = `${session.platform.streaks.grandSlam.current}D (Best: ${session.platform.streaks.grandSlam.max}D)`;
+      gsStreakEl.textContent = `${session.platform.streaks.grandSlam.current}D`;
+    }
+    const gsBestEl = document.getElementById('profile-grandslam-best');
+    if (gsBestEl && session.platform?.streaks?.grandSlam) {
+      gsBestEl.textContent = `Best: ${session.platform.streaks.grandSlam.max}D`;
+    }
+
+    // Share Card Subtitle Sync
+    const shareTitle = document.getElementById('profile-share-card-title');
+    if (shareTitle) {
+      shareTitle.textContent = `${player.nickname || 'Player'}'s Career Dossier`;
+    }
+    const shareSub = document.getElementById('profile-share-card-subtitle');
+    if (shareSub) {
+      const rankStr = leaderboard?.userRank?.rank ? `Rank #${leaderboard.userRank.rank}` : `Rating ${player.eloRating || 1200} ELO`;
+      shareSub.textContent = `${rankStr} • ${player.stats?.winRate || 0}% Win Rate • ${player.duels?.won || 0} Duels Won`;
     }
 
     const winRateEl = document.getElementById('profile-win-rate');
@@ -377,6 +392,32 @@
         a.download = `crickiq-stats-${session.player?.nickname || 'player'}.json`;
         a.click();
         URL.revokeObjectURL(url);
+      };
+    }
+
+    // Share Career Card button
+    const shareBtn = document.getElementById('btn-share-career');
+    if (shareBtn && !shareBtn.dataset.bound) {
+      shareBtn.dataset.bound = 'true';
+      shareBtn.onclick = () => {
+        const player = session.player || {};
+        const streak = session.platform?.streaks?.platformDaily?.current || player.streak?.current || 0;
+        const gs = session.platform?.streaks?.grandSlam?.current || 0;
+        const shareText = `🎮 GAMEPAD.win Career Dossier\n` +
+          `👤 ${player.nickname || 'Player'} | Rating: ${player.eloRating || 1200} ELO\n` +
+          `🔥 Streak: ${streak}D | Grand Slams: ${gs}D\n` +
+          `🏆 Solved: ${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} (${player.stats?.winRate || 0}% WR)\n` +
+          `⚔️ Duels: ${player.duels?.won || 0}W - ${player.duels?.lost || 0}L\n\n` +
+          `Play daily board games on https://gamepad.win`;
+        if (navigator.share) {
+          navigator.share({
+            title: `${player.nickname || 'Player'} - GAMEPAD.win Dossier`,
+            text: shareText,
+            url: 'https://gamepad.win'
+          }).catch(() => {});
+        } else {
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+        }
       };
     }
 
