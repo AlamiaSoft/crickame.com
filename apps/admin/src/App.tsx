@@ -122,7 +122,7 @@ export const App: React.FC = () => {
 
   // Weekly competition state
   const [winnersApproved, setWinnersApproved] = useState(false);
-  const [weeklyWinners, setWeeklyWinners] = useState<any[]>([]);
+  const [weeklyWinners] = useState<any[]>([]);
 
   // Fetch admin overview and puzzles with current Bearer token
   const loadAdminData = useCallback(async (authToken: string) => {

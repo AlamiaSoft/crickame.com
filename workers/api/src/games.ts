@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { GameRegistry, evaluateRuntimeCompletion, type GameContext, type RuntimeSession } from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
-import { createDailyGridLockPuzzle, GridLockAdapter } from './games/gridlock';
+import { createDailyGridLockPuzzle, createGridLockPuzzle, GridLockAdapter } from './games/gridlock';
 import { createDailyMinefield, MinefieldAdapter } from './games/minefield';
 import { createDailyCodeBreak, CodeBreakAdapter } from './games/codebreak';
 
@@ -42,6 +42,21 @@ gamesRouter.get('/', async (c) => {
     ...manifest, enabled: await isEnabled(c.env?.DB, manifest.id)
   })));
   return c.json({ games: enabled.filter((game) => game.enabled) });
+});
+
+gamesRouter.get('/gridlock/generate', (c) => {
+  const size = Number(c.req.query('size') || 5);
+  const difficulty = c.req.query('difficulty') || 'medium';
+  const seedValue = Number(c.req.query('seed') || Date.now());
+  if (!Number.isInteger(size) || size < 4 || size > 8) return c.json({ error: 'Grid size must be from 4 to 8.' }, 400);
+  if (!['easy', 'medium', 'hard'].includes(difficulty)) return c.json({ error: 'Difficulty must be easy, medium or hard.' }, 400);
+  if (!Number.isSafeInteger(seedValue) || seedValue < 0) return c.json({ error: 'Seed is invalid.' }, 400);
+  try {
+    const challenge = createGridLockPuzzle({ size, difficulty: difficulty as 'easy' | 'medium' | 'hard', seed: seedValue });
+    return c.json({ challenge, mode: 'practice' });
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Unable to generate a board.' }, 400);
+  }
 });
 
 gamesRouter.get('/:slug/daily', async (c) => {

@@ -72,6 +72,7 @@ function nextCheckpointIndex() {
   return challenge.checkpoints.findIndex((cell) => !visited.has(cell));
 }
 function renderBoard() {
+  board.style.gridTemplateColumns = `repeat(${challenge.size}, minmax(0, 1fr))`;
   const preserveFocus = board.contains(document.activeElement);
   board.replaceChildren();
   const visited = new Map(path.map((cell, index) => [cell, index]));
@@ -215,6 +216,15 @@ async function persistStateNow() {
 }
 async function completeGame() {
   if (isTerminalLifecycleState(lifecycleState)) return;
+  if (!sessionId) {
+    lastResult = { score: Math.max(100, 1000 - Math.max(0, path.length - 1) * 2), durationSeconds: 0, completedAt: new Date().toISOString(), cellsVisited: path.length };
+    const transition = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
+    if (transition.accepted) lifecycleState = transition.state;
+    renderBoard();
+    showResult(lastResult);
+    setStatus('Practice board cleared. Try another size or difficulty.', 'success');
+    return;
+  }
   await persistStateNow();
   setStatus('Checking your route…');
   const durationSeconds = solveStartTime ? Math.max(1, Math.round((Date.now() - solveStartTime) / 1000)) : undefined;
@@ -285,7 +295,41 @@ async function loadLeaderboard() {
     list.textContent = 'Leaderboard unavailable.';
   }
 }
+
+async function generatePracticeBoard() {
+  const size = Number((document.getElementById('gridlock-size') as HTMLSelectElement).value);
+  const difficulty = (document.getElementById('gridlock-difficulty') as HTMLSelectElement).value;
+  const button = document.getElementById('gridlock-generate') as HTMLButtonElement;
+  button.disabled = true;
+  setStatus('Generating a new board…');
+  try {
+    const seed = Date.now();
+    const response = await fetch(`${API_BASE}/api/games/gridlock/generate?size=${size}&difficulty=${encodeURIComponent(difficulty)}&seed=${seed}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not generate a practice board.');
+    challenge = data.challenge;
+    sessionId = '';
+    stateRevision = 0;
+    path = [challenge.startCell];
+    lastResult = null;
+    resultPanel.hidden = true;
+    resultPanel.classList.remove('motion-success-reveal');
+    lifecycleState = 'loading';
+    const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
+    if (transition.accepted) lifecycleState = transition.state;
+    document.getElementById('gridlock-date')!.textContent = `PRACTICE · ${challenge.size}×${challenge.size} · ${challenge.difficulty.toUpperCase()}`;
+    board.setAttribute('aria-label', `${challenge.size} by ${challenge.size} GridLock practice board`);
+    renderBoard();
+    setStatus('Practice board ready. Connect every cell and visit checkpoints in order.');
+  } catch (error) {
+    setStatus(error instanceof Error ? error.message : 'Could not generate a practice board.', 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function boot() {
+  document.getElementById('gridlock-generate')?.addEventListener('click', () => { void generatePracticeBoard(); });
   board.addEventListener('pointerdown', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-cell]');
     if (!target) return;
