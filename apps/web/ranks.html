@@ -98,150 +98,82 @@
       </button>
     </div>
 
-    <!-- Responsive Layout: 2-column on desktop/landscape tablet, 1-column on portrait/mobile -->
+    <!-- Responsive Layout: Centered Single Column with Active Contenders stacked above Player Scores -->
     <div class="ranks-layout">
 
-      <!-- Left Column: User Standing, Top 3 Podium, Friend Duels -->
-      <div class="flex flex-col gap-4">
+      <!-- 1. Top 3 Championship Podium Area -->
+      <div class="relative w-full rounded-2xl bg-[#0B1742] border border-[#26365F] p-4 shadow-xl overflow-hidden">
+        <div class="flex items-center justify-between px-1 mb-3">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[#FFC21C] text-lg leading-none">military_tech</span>
+            <span class="font-display text-sm tracking-wider uppercase text-[#F8FAFF] font-bold">Championship Podium</span>
+          </div>
+          <button id="open-rules-btn" class="flex items-center gap-1 text-[#08BCEB] hover:underline font-mono text-[11px] uppercase tracking-wider cursor-pointer">
+            <span class="material-symbols-outlined text-xs leading-none">help_outline</span>
+            <span>Scoring Rules</span>
+          </button>
+        </div>
 
-        <!-- User Standing Card -->
-        <div class="relative w-full rounded-2xl bg-gradient-to-r from-[#0B1742] via-[#12224F] to-[#0B1742] p-4 border border-[#26365F] shadow-xl overflow-hidden">
-          <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#08BCEB]/10 blur-xl pointer-events-none"></div>
-          <div class="flex items-center justify-between gap-3 relative z-10">
-            <!-- Left: Rank & Avatar -->
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="flex flex-col items-center justify-center w-10 h-10 rounded-xl bg-[#050B2B] border border-[#26365F] shadow-inner shrink-0">
-                <span class="font-mono text-[9px] text-[#AAB7D4] uppercase leading-none">Rank</span>
-                <span id="user-sticky-rank" class="font-display text-base text-[#FFC21C] leading-none font-extrabold mt-0.5">#1</span>
+        <!-- Podium Columns: 2 - 1 - 3 Stack -->
+        <div class="grid grid-cols-3 gap-2 items-end pt-2 pb-1">
+
+          <!-- Rank #2 - Silver -->
+          <div class="flex flex-col items-center">
+            <div class="relative mb-1 flex flex-col items-center">
+              <div class="w-11 h-11 rounded-full overflow-hidden shadow-md bg-[#12224F] border border-[#26365F] flex items-center justify-center font-display font-bold text-base text-[#dde3ed]">
+                🥈
               </div>
-              <div class="relative shrink-0">
-                <img id="user-sticky-avatar" alt="Profile Avatar" class="w-10 h-10 rounded-full object-cover border border-[#26365F] shadow" src="/assets/gamepad-icon-192.png">
-              </div>
-              <div class="flex flex-col min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span id="user-sticky-name" class="font-display text-sm text-[#F8FAFF] font-bold truncate">You (Player)</span>
-                  <span id="user-sticky-percentile" class="px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-mono text-[10px] font-bold uppercase tracking-wider">Top 10%</span>
-                </div>
-                <span id="user-sticky-status" class="font-mono text-[11px] text-[#AAB7D4] truncate mt-0.5">Unplayed today</span>
-              </div>
+              <div class="w-5 h-5 rounded-full bg-[#dde3ed] text-[#050B2B] flex items-center justify-center text-xs font-bold font-display shadow -mt-2 z-10">2</div>
             </div>
+            <span id="podium-rank-2-name" class="font-display text-xs text-[#F8FAFF] font-bold truncate max-w-full text-center">Challenger</span>
+            <span id="podium-rank-2-score" class="font-mono text-sm text-[#FFC21C] font-bold leading-none mt-1 tabular-nums">0 pts</span>
+            <span id="podium-rank-2-streak" class="font-mono text-[10px] text-[#AAB7D4] uppercase mt-1">3 Games Open</span>
+            <div class="w-full h-14 mt-2 rounded-t-xl bg-gradient-to-t from-[#12224F] to-[#0B1742] border-t border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-inner">
+              <span id="podium-rank-2-attempts" class="font-mono text-xs text-[#dde3ed] font-bold">Silver</span>
+            </div>
+          </div>
 
-            <!-- Right: Telemetry Metrics -->
-            <div class="flex items-center gap-3 shrink-0 text-right">
-              <div class="flex flex-col">
-                <span id="user-sticky-score" class="font-display text-lg text-[#FFC21C] font-bold leading-none tabular-nums">1,200</span>
-                <span class="font-mono text-[10px] text-[#AAB7D4] uppercase">PTS</span>
+          <!-- Rank #1 - Gold Centerpiece -->
+          <div class="flex flex-col items-center relative -top-2">
+            <div class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FFC21C] text-[#050B2B] shadow-[0_0_12px_rgba(255,194,28,0.5)] mb-1">
+              <span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">trophy</span>
+            </div>
+            <div class="relative mb-1 flex flex-col items-center">
+              <div class="w-13 h-13 rounded-full overflow-hidden shadow-xl bg-[#FFC21C]/20 border-2 border-[#FFC21C] p-0.5 flex items-center justify-center font-display font-extrabold text-lg text-[#FFC21C]">
+                👑
               </div>
-              <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#050B2B] border border-[#26365F] shadow-inner">
-                <span class="material-symbols-outlined text-[#FFC21C] text-sm leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-                <span id="user-sticky-streak" class="font-mono text-xs text-[#FFC21C] font-bold tabular-nums">0</span>
+              <div class="w-5 h-5 rounded-full bg-[#FFC21C] text-[#050B2B] flex items-center justify-center font-bold font-display text-xs shadow -mt-2 z-10">1</div>
+            </div>
+            <span id="podium-rank-1-name" class="font-display text-sm text-[#F8FAFF] font-extrabold truncate max-w-full text-center">Champion</span>
+            <span id="podium-rank-1-score" class="font-mono text-base text-[#FFC21C] font-extrabold leading-none mt-1 tabular-nums">0 pts</span>
+            <span id="podium-rank-1-streak" class="font-mono text-[11px] text-[#08BCEB] font-bold uppercase mt-1">Daily Gold</span>
+            <div class="w-full h-20 mt-2 rounded-t-xl bg-gradient-to-t from-[#182C66] via-[#12224F] to-[#0B1742] border-t-2 border-[#FFC21C] border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-lg relative overflow-hidden">
+              <span id="podium-rank-1-attempts" class="font-mono text-xs text-[#FFC21C] font-extrabold">Gold Rank</span>
+              <span class="mt-0.5 px-2 py-0.5 rounded bg-[#050B2B]/70 font-mono text-[9px] text-[#08BCEB] font-bold">1st Place</span>
+            </div>
+          </div>
+
+          <!-- Rank #3 - Bronze -->
+          <div class="flex flex-col items-center">
+            <div class="relative mb-1 flex flex-col items-center">
+              <div class="w-11 h-11 rounded-full overflow-hidden shadow-md bg-[#12224F] border border-[#26365F] flex items-center justify-center font-display font-bold text-base text-[#FF9417]">
+                🥉
               </div>
+              <div class="w-5 h-5 rounded-full bg-[#FF9417] text-[#050B2B] flex items-center justify-center text-xs font-bold font-display shadow -mt-2 z-10">3</div>
+            </div>
+            <span id="podium-rank-3-name" class="font-display text-xs text-[#F8FAFF] font-bold truncate max-w-full text-center">All-Rounder</span>
+            <span id="podium-rank-3-score" class="font-mono text-sm text-[#FFC21C] font-bold leading-none mt-1 tabular-nums">0 pts</span>
+            <span id="podium-rank-3-streak" class="font-mono text-[10px] text-[#AAB7D4] uppercase mt-1">3 Games Open</span>
+            <div class="w-full h-11 mt-2 rounded-t-xl bg-gradient-to-t from-[#12224F] to-[#0B1742] border-t border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-inner">
+              <span id="podium-rank-3-attempts" class="font-mono text-xs text-[#FF9417] font-bold">Bronze</span>
             </div>
           </div>
         </div>
-
-        <!-- Top 3 Podium Area -->
-        <div class="relative w-full rounded-2xl bg-[#0B1742] border border-[#26365F] p-4 shadow-xl overflow-hidden">
-          <div class="flex items-center justify-between px-1 mb-3">
-            <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[#FFC21C] text-lg leading-none">military_tech</span>
-              <span class="font-display text-sm tracking-wider uppercase text-[#F8FAFF] font-bold">Championship Podium</span>
-            </div>
-            <button id="open-rules-btn" class="flex items-center gap-1 text-[#08BCEB] hover:underline font-mono text-[11px] uppercase tracking-wider cursor-pointer">
-              <span class="material-symbols-outlined text-xs leading-none">help_outline</span>
-              <span>Scoring Rules</span>
-            </button>
-          </div>
-
-          <!-- Podium Columns: 2 - 1 - 3 Stack -->
-          <div class="grid grid-cols-3 gap-2 items-end pt-2 pb-1">
-
-            <!-- Rank #2 - Silver -->
-            <div class="flex flex-col items-center">
-              <div class="relative mb-1 flex flex-col items-center">
-                <div class="w-11 h-11 rounded-full overflow-hidden shadow-md bg-[#12224F] border border-[#26365F] flex items-center justify-center font-display font-bold text-base text-[#dde3ed]">
-                  🥈
-                </div>
-                <div class="w-5 h-5 rounded-full bg-[#dde3ed] text-[#050B2B] flex items-center justify-center text-xs font-bold font-display shadow -mt-2 z-10">2</div>
-              </div>
-              <span id="podium-rank-2-name" class="font-display text-xs text-[#F8FAFF] font-bold truncate max-w-full text-center">Challenger</span>
-              <span id="podium-rank-2-score" class="font-mono text-sm text-[#FFC21C] font-bold leading-none mt-1 tabular-nums">0 pts</span>
-              <span id="podium-rank-2-streak" class="font-mono text-[10px] text-[#AAB7D4] uppercase mt-1">3 Games Open</span>
-              <div class="w-full h-14 mt-2 rounded-t-xl bg-gradient-to-t from-[#12224F] to-[#0B1742] border-t border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-inner">
-                <span id="podium-rank-2-attempts" class="font-mono text-xs text-[#dde3ed] font-bold">Silver</span>
-              </div>
-            </div>
-
-            <!-- Rank #1 - Gold Centerpiece -->
-            <div class="flex flex-col items-center relative -top-2">
-              <div class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FFC21C] text-[#050B2B] shadow-[0_0_12px_rgba(255,194,28,0.5)] mb-1">
-                <span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">trophy</span>
-              </div>
-              <div class="relative mb-1 flex flex-col items-center">
-                <div class="w-13 h-13 rounded-full overflow-hidden shadow-xl bg-[#FFC21C]/20 border-2 border-[#FFC21C] p-0.5 flex items-center justify-center font-display font-extrabold text-lg text-[#FFC21C]">
-                  👑
-                </div>
-                <div class="w-5 h-5 rounded-full bg-[#FFC21C] text-[#050B2B] flex items-center justify-center font-bold font-display text-xs shadow -mt-2 z-10">1</div>
-              </div>
-              <span id="podium-rank-1-name" class="font-display text-sm text-[#F8FAFF] font-extrabold truncate max-w-full text-center">Champion</span>
-              <span id="podium-rank-1-score" class="font-mono text-base text-[#FFC21C] font-extrabold leading-none mt-1 tabular-nums">0 pts</span>
-              <span id="podium-rank-1-streak" class="font-mono text-[11px] text-[#08BCEB] font-bold uppercase mt-1">Daily Gold</span>
-              <div class="w-full h-20 mt-2 rounded-t-xl bg-gradient-to-t from-[#182C66] via-[#12224F] to-[#0B1742] border-t-2 border-[#FFC21C] border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-lg relative overflow-hidden">
-                <span id="podium-rank-1-attempts" class="font-mono text-xs text-[#FFC21C] font-extrabold">Gold Rank</span>
-                <span class="mt-0.5 px-2 py-0.5 rounded bg-[#050B2B]/70 font-mono text-[9px] text-[#08BCEB] font-bold">1st Place</span>
-              </div>
-            </div>
-
-            <!-- Rank #3 - Bronze -->
-            <div class="flex flex-col items-center">
-              <div class="relative mb-1 flex flex-col items-center">
-                <div class="w-11 h-11 rounded-full overflow-hidden shadow-md bg-[#12224F] border border-[#26365F] flex items-center justify-center font-display font-bold text-base text-[#FF9417]">
-                  🥉
-                </div>
-                <div class="w-5 h-5 rounded-full bg-[#FF9417] text-[#050B2B] flex items-center justify-center text-xs font-bold font-display shadow -mt-2 z-10">3</div>
-              </div>
-              <span id="podium-rank-3-name" class="font-display text-xs text-[#F8FAFF] font-bold truncate max-w-full text-center">All-Rounder</span>
-              <span id="podium-rank-3-score" class="font-mono text-sm text-[#FFC21C] font-bold leading-none mt-1 tabular-nums">0 pts</span>
-              <span id="podium-rank-3-streak" class="font-mono text-[10px] text-[#AAB7D4] uppercase mt-1">3 Games Open</span>
-              <div class="w-full h-11 mt-2 rounded-t-xl bg-gradient-to-t from-[#12224F] to-[#0B1742] border-t border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-inner">
-                <span id="podium-rank-3-attempts" class="font-mono text-xs text-[#FF9417] font-bold">Bronze</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Friend Rivalries / 1v1 Duels Banner -->
-        <div class="relative w-full rounded-2xl bg-gradient-to-br from-[#0B1742] to-[#12224F] border border-[#26365F] p-4 shadow-md overflow-hidden">
-          <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[#08BCEB] text-base leading-none">swords</span>
-                <span class="font-display text-sm text-[#F8FAFF] tracking-wide uppercase font-bold leading-tight">Challenge Friends</span>
-              </div>
-              <p class="text-xs text-[#AAB7D4] leading-relaxed m-0">
-                Compete 1v1 in daily board puzzles. Share a challenge link to prove who solves fastest.
-              </p>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-[#050B2B] border border-[#26365F] flex items-center justify-center text-[#08BCEB] shrink-0 shadow-inner">
-              <span class="material-symbols-outlined text-xl">sports_esports</span>
-            </div>
-          </div>
-          <div class="mt-3.5 flex items-center gap-2">
-            <a href="/duels.html" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs tracking-wider uppercase font-bold shadow-md transition-colors text-decoration-none">
-              <span class="material-symbols-outlined text-base leading-none">play_arrow</span>
-              <span>Start 1v1 Duel</span>
-            </a>
-            <button id="share-leaderboard-btn" aria-label="Share Leaderboard" class="w-10 h-10 rounded-xl bg-[#050B2B] hover:bg-[#12224F] border border-[#26365F] text-[#08BCEB] flex items-center justify-center transition-colors shrink-0 shadow-sm cursor-pointer" type="button">
-              <span class="material-symbols-outlined text-lg">share</span>
-            </button>
-          </div>
-        </div>
-
       </div>
 
-      <!-- Right Column: Ranked Leaderboard High-Density List -->
-      <div class="flex flex-col gap-2">
-        <div class="flex items-center justify-between px-1 mb-1">
+      <!-- 2. Active Contenders / Verified Rankings (Stacked directly above player score) -->
+      <div class="flex flex-col gap-2 w-full">
+        <div class="flex items-center justify-between px-1 mb-0.5">
           <span class="font-mono text-xs uppercase tracking-wider text-[#AAB7D4] font-semibold">Active Contenders</span>
           <span class="font-mono text-[11px] text-[#08BCEB] flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-[#08BCEB] animate-pulse"></span>
@@ -256,13 +188,76 @@
             Loading today's leaderboard standings…
           </div>
         </div>
+      </div>
 
-        <!-- Bottom Footer Info -->
-        <div class="pt-3 text-center">
-          <p class="font-mono text-[11px] text-[#AAB7D4] uppercase tracking-wider m-0">
-            Rankings calibrated server-side • Daily reset at 00:00 UTC
-          </p>
+      <!-- 3. User Standing Card: Section Showing Scores for the Player -->
+      <div class="relative w-full rounded-2xl bg-gradient-to-r from-[#0B1742] via-[#12224F] to-[#0B1742] p-4 border border-[#26365F] shadow-xl overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#08BCEB]/10 blur-xl pointer-events-none"></div>
+        <div class="flex items-center justify-between gap-3 relative z-10">
+          <!-- Left: Rank & Avatar -->
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex flex-col items-center justify-center w-10 h-10 rounded-xl bg-[#050B2B] border border-[#26365F] shadow-inner shrink-0">
+              <span class="font-mono text-[9px] text-[#AAB7D4] uppercase leading-none">Rank</span>
+              <span id="user-sticky-rank" class="font-display text-base text-[#FFC21C] leading-none font-extrabold mt-0.5">#1</span>
+            </div>
+            <div class="relative shrink-0">
+              <img id="user-sticky-avatar" alt="Profile Avatar" class="w-10 h-10 rounded-full object-cover border border-[#26365F] shadow" src="/assets/gamepad-icon-192.png">
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="user-sticky-name" class="font-display text-sm text-[#F8FAFF] font-bold truncate">You (Player)</span>
+                <span id="user-sticky-percentile" class="px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-mono text-[10px] font-bold uppercase tracking-wider">Top 10%</span>
+              </div>
+              <span id="user-sticky-status" class="font-mono text-[11px] text-[#AAB7D4] truncate mt-0.5">Unplayed today</span>
+            </div>
+          </div>
+
+          <!-- Right: Telemetry Metrics -->
+          <div class="flex items-center gap-3 shrink-0 text-right">
+            <div class="flex flex-col">
+              <span id="user-sticky-score" class="font-display text-lg text-[#FFC21C] font-bold leading-none tabular-nums">1,200</span>
+              <span class="font-mono text-[10px] text-[#AAB7D4] uppercase">PTS</span>
+            </div>
+            <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#050B2B] border border-[#26365F] shadow-inner">
+              <span class="material-symbols-outlined text-[#FFC21C] text-sm leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+              <span id="user-sticky-streak" class="font-mono text-xs text-[#FFC21C] font-bold tabular-nums">0</span>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- 4. Friend Rivalries / 1v1 Duels Banner -->
+      <div class="relative w-full rounded-2xl bg-gradient-to-br from-[#0B1742] to-[#12224F] border border-[#26365F] p-4 shadow-md overflow-hidden">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[#08BCEB] text-base leading-none">swords</span>
+              <span class="font-display text-sm text-[#F8FAFF] tracking-wide uppercase font-bold leading-tight">Challenge Friends</span>
+            </div>
+            <p class="text-xs text-[#AAB7D4] leading-relaxed m-0">
+              Compete 1v1 in daily board puzzles. Share a challenge link to prove who solves fastest.
+            </p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-[#050B2B] border border-[#26365F] flex items-center justify-center text-[#08BCEB] shrink-0 shadow-inner">
+            <span class="material-symbols-outlined text-xl">sports_esports</span>
+          </div>
+        </div>
+        <div class="mt-3.5 flex items-center gap-2">
+          <a href="/duels.html" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs tracking-wider uppercase font-bold shadow-md transition-colors text-decoration-none">
+            <span class="material-symbols-outlined text-base leading-none">play_arrow</span>
+            <span>Start 1v1 Duel</span>
+          </a>
+          <button id="share-leaderboard-btn" aria-label="Share Leaderboard" class="w-10 h-10 rounded-xl bg-[#050B2B] hover:bg-[#12224F] border border-[#26365F] text-[#08BCEB] flex items-center justify-center transition-colors shrink-0 shadow-sm cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-lg">share</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. Bottom Footer Info -->
+      <div class="pt-2 text-center">
+        <p class="font-mono text-[11px] text-[#AAB7D4] uppercase tracking-wider m-0">
+          Rankings calibrated server-side • Daily reset at 00:00 UTC
+        </p>
       </div>
 
     </div>
