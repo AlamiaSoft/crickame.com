@@ -163,10 +163,10 @@
             <img src="/assets/gamepad-icon-192.png" alt="GAMEPAD.win" class="w-10 h-10 object-contain rounded-lg">
           </div>
           <div class="flex flex-col flex-1 min-w-0">
-            <h3 class="font-['Barlow_Condensed'] text-[20px] font-extrabold uppercase tracking-wider text-white leading-tight">
+            <h3 class="font-['Space_Grotesk'] text-[18px] font-bold uppercase tracking-wider text-white leading-tight">
               INSTALL GAMEPAD.win
             </h3>
-            <p class="font-['Outfit'] text-[12px] text-[#c4c9ac] leading-snug mt-0.5">
+            <p class="font-['Nunito_Sans'] text-[12px] text-[#c4c9ac] leading-snug mt-0.5">
               Add to your home screen for full-screen play, instant offline games, and daily challenge notifications.
             </p>
           </div>
@@ -184,7 +184,7 @@
           </div>
           <div class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-[#161c23] border border-[#444933]/30 text-center">
             <span class="material-symbols-outlined text-[13px] text-[#FFC21C] leading-none">notification_important</span>
-            <span class="font-['JetBrains_Mono'] text-[9px] font-bold text-white uppercase tracking-tight">Daily #Wicket</span>
+            <span class="font-['JetBrains_Mono'] text-[9px] font-bold text-white uppercase tracking-tight">Daily Puzzles</span>
           </div>
         </div>
 
@@ -195,11 +195,11 @@
               ? `
             <!-- iOS Safari Specific Instructions -->
             <div class="rounded-xl bg-[#161c23] border border-[#FFC21C]/30 p-2.5 flex flex-col gap-1.5">
-              <div class="flex items-center gap-2 text-[12px] text-[#dde3ed] font-['Outfit']">
+              <div class="flex items-center gap-2 text-[12px] text-[#dde3ed] font-['Nunito_Sans']">
                 <span class="w-5 h-5 rounded-full bg-[#1a2027] border border-[#444933] flex items-center justify-center font-['JetBrains_Mono'] text-[10px] text-[#FFC21C] font-bold">1</span>
                 <span>Tap the <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#242a32] text-[#FFC21C] font-semibold"><span class="material-symbols-outlined text-[13px]">ios_share</span> Share</span> button at the bottom of Safari</span>
               </div>
-              <div class="flex items-center gap-2 text-[12px] text-[#dde3ed] font-['Outfit']">
+              <div class="flex items-center gap-2 text-[12px] text-[#dde3ed] font-['Nunito_Sans']">
                 <span class="w-5 h-5 rounded-full bg-[#1a2027] border border-[#444933] flex items-center justify-center font-['JetBrains_Mono'] text-[10px] text-[#FFC21C] font-bold">2</span>
                 <span>Scroll down and tap <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#242a32] text-white font-bold"><span class="material-symbols-outlined text-[13px] text-[#FFC21C]">add_box</span> Add to Home Screen</span></span>
               </div>
@@ -207,7 +207,7 @@
           `
               : `
             <!-- Android / Desktop Native Trigger -->
-            <button id="pwa-install-action-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#FFC21C] text-[#050B2B] hover:bg-[#E5A600] font-['Barlow_Condensed'] text-[18px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(255, 194, 28,0.4)] active:scale-[0.98] transition-all select-none">
+            <button id="pwa-install-action-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#FFC21C] text-[#050B2B] hover:bg-[#E5A600] font-['Space_Grotesk'] text-[16px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(255, 194, 28,0.4)] active:scale-[0.98] transition-all select-none">
               <span class="material-symbols-outlined text-[20px] leading-none" style="font-variation-settings: 'FILL' 1;">download</span>
               <span>ADD TO HOME SCREEN</span>
             </button>
@@ -305,8 +305,8 @@
     toast.innerHTML = `
       <span class="material-symbols-outlined text-[#FFC21C] text-[22px]">check_circle</span>
       <div class="flex flex-col">
-        <span class="font-['Barlow_Condensed'] font-bold uppercase tracking-wider text-[16px] text-white">GAMEPAD.win INSTALLED!</span>
-        <span class="font-['Outfit'] text-[11px] text-[#99d3b2]">Launch anytime from your phone's home screen.</span>
+        <span class="font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[15px] text-white">GAMEPAD.win INSTALLED!</span>
+        <span class="font-['Nunito_Sans'] text-[11px] text-[#99d3b2]">Launch anytime from your phone's home screen.</span>
       </div>
     `;
     document.body.appendChild(toast);

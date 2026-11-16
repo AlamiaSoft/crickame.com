@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
 
 @tailwind base;
@@ -26,6 +26,18 @@
     --color-brand-link: var(--brand-cyan);
     --color-brand-gradient: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
 
+    /* Authoritative GAMEPAD.win Platform Typography Tokens */
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-ui: 'Nunito Sans', system-ui, sans-serif;
+    --font-kids: 'Nunito', 'Nunito Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Fluid Typography Scale */
+    --text-body: clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem);
+    --text-label: clamp(0.8125rem, 0.78rem + 0.12vw, 0.9375rem);
+    --text-page-title: clamp(1.75rem, 1.35rem + 1.8vw, 3rem);
+    --text-game-title: clamp(1.25rem, 1.05rem + 0.9vw, 2rem);
+
     /* Motion Tokens */
     --duration-fast: 150ms;
     --duration-base: 250ms;
@@ -49,9 +61,17 @@
     padding: 0;
     background-color: #050B2B;
     color: #F8FAFF;
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .game-title, .display-score {
+    font-family: var(--font-display);
+  }
+
+  .numeric, .score, .timer, .streak-count, #drawer-streak-num, #header-streak-count, #home-streak-display {
+    font-variant-numeric: tabular-nums;
   }
 
   body {
@@ -63,7 +83,7 @@
   }
 
   [dir="rtl"] {
-    font-family: 'Noto Nastaliq Urdu', 'Outfit', sans-serif;
+    font-family: 'Noto Nastaliq Urdu', var(--font-ui);
   }
 
   .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }

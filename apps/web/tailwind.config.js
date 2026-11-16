@@ -102,18 +102,22 @@ export default {
         "gutter-desktop": "1.25rem"
       },
       fontFamily: {
-        "headline-xl": ["'Barlow Condensed'", "sans-serif"],
-        "headline-md": ["'Barlow Condensed'", "sans-serif"],
-        "headline-lg": ["'Barlow Condensed'", "sans-serif"],
-        "headline-lg-mobile": ["'Barlow Condensed'", "sans-serif"],
-        "headline-xl-mobile": ["'Barlow Condensed'", "sans-serif"],
-        "stat-display": ["'Barlow Condensed'", "sans-serif"],
+        // Authoritative GAMEPAD.win Platform Typography (Space Grotesk + Nunito Sans + Nunito)
+        "display": ["'Space Grotesk'", "system-ui", "sans-serif"],
+        "ui": ["'Nunito Sans'", "system-ui", "sans-serif"],
+        "kids": ["'Nunito'", "'Nunito Sans'", "system-ui", "sans-serif"],
+        "headline-xl": ["'Space Grotesk'", "system-ui", "sans-serif"],
+        "headline-md": ["'Space Grotesk'", "system-ui", "sans-serif"],
+        "headline-lg": ["'Space Grotesk'", "system-ui", "sans-serif"],
+        "headline-lg-mobile": ["'Space Grotesk'", "system-ui", "sans-serif"],
+        "headline-xl-mobile": ["'Space Grotesk'", "system-ui", "sans-serif"],
+        "stat-display": ["'Space Grotesk'", "system-ui", "sans-serif"],
         "label-mono": ["'JetBrains Mono'", "monospace"],
         "label-sm-mono": ["'JetBrains Mono'", "monospace"],
-        "body-lg": ["'Outfit'", "sans-serif"],
-        "body-md": ["'Outfit'", "sans-serif"],
-        "body-sm": ["'Outfit'", "sans-serif"],
-        "title-md": ["'Outfit'", "sans-serif"],
+        "body-lg": ["'Nunito Sans'", "system-ui", "sans-serif"],
+        "body-md": ["'Nunito Sans'", "system-ui", "sans-serif"],
+        "body-sm": ["'Nunito Sans'", "system-ui", "sans-serif"],
+        "title-md": ["'Nunito Sans'", "system-ui", "sans-serif"],
         "urdu": ["'Noto Nastaliq Urdu'", "serif"]
       },
       fontSize: {
