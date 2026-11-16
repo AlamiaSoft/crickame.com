@@ -1,5 +1,5 @@
 type Activity = 'pictures' | 'letters' | 'numbers';
-type Pair = { id: string; left: string; right: string; leftLabel?: string; rightLabel?: string; leftKind?: 'art' | 'letter'; rightKind?: 'art' | 'letter' };
+type Pair = { id: string; left: string; right: string; leftLabel?: string; rightLabel?: string; leftKind?: 'art' | 'letter'; rightKind?: 'art' | 'letter'; category?: string };
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const welcome = $('welcome-screen');
 const game = $('game-screen');
@@ -16,15 +16,98 @@ const balloonLayer = $('balloon-layer');
 const confettiLayer = $('confetti-layer');
 
 const picturePairs: Pair[] = [
-  {id:'cat',left:'🐱',right:'🐾',leftLabel:'CAT',rightLabel:'PAWS',leftKind:'art',rightKind:'art'},
-  {id:'sun',left:'☀️',right:'🌞',leftLabel:'SUN',rightLabel:'SUN',leftKind:'art',rightKind:'art'},
-  {id:'apple',left:'🍎',right:'🍏',leftLabel:'APPLE',rightLabel:'APPLE',leftKind:'art',rightKind:'art'},
-  {id:'car',left:'🚗',right:'🛞',leftLabel:'CAR',rightLabel:'WHEEL',leftKind:'art',rightKind:'art'},
-  {id:'fish',left:'🐟',right:'🐠',leftLabel:'FISH',rightLabel:'FISH',leftKind:'art',rightKind:'art'},
-  {id:'flower',left:'🌻',right:'🌼',leftLabel:'FLOWER',rightLabel:'FLOWER',leftKind:'art',rightKind:'art'},
-  {id:'bird',left:'🐦',right:'🪺',leftLabel:'BIRD',rightLabel:'NEST',leftKind:'art',rightKind:'art'},
-  {id:'milk',left:'🥛',right:'🐄',leftLabel:'MILK',rightLabel:'COW',leftKind:'art',rightKind:'art'},
-  {id:'house',left:'🏠',right:'🚪',leftLabel:'HOUSE',rightLabel:'DOOR',leftKind:'art',rightKind:'art'}
+  {id:'lion',left:'🦁',right:'🦁',leftLabel:'LION',rightLabel:'LION',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'elephant',left:'🐘',right:'🐘',leftLabel:'ELEPHANT',rightLabel:'ELEPHANT',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'giraffe',left:'🦒',right:'🦒',leftLabel:'GIRAFFE',rightLabel:'GIRAFFE',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'zebra',left:'🦓',right:'🦓',leftLabel:'ZEBRA',rightLabel:'ZEBRA',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'monkey',left:'🐒',right:'🍌',leftLabel:'MONKEY',rightLabel:'BANANA',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'panda',left:'🐼',right:'🎋',leftLabel:'PANDA',rightLabel:'BAMBOO',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'tiger',left:'🐯',right:'🐅',leftLabel:'TIGER',rightLabel:'TIGER',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'bear',left:'🐻',right:'🍯',leftLabel:'BEAR',rightLabel:'HONEY',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'rabbit',left:'🐰',right:'🥕',leftLabel:'RABBIT',rightLabel:'CARROT',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'fox',left:'🦊',right:'🦊',leftLabel:'FOX',rightLabel:'FOX',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'frog',left:'🐸',right:'🪷',leftLabel:'FROG',rightLabel:'POND',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'turtle',left:'🐢',right:'🐢',leftLabel:'TURTLE',rightLabel:'TURTLE',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'whale',left:'🐳',right:'🌊',leftLabel:'WHALE',rightLabel:'OCEAN',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'dolphin',left:'🐬',right:'🌊',leftLabel:'DOLPHIN',rightLabel:'OCEAN',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'octopus',left:'🐙',right:'🐚',leftLabel:'OCTOPUS',rightLabel:'SHELL',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'crab',left:'🦀',right:'🏖️',leftLabel:'CRAB',rightLabel:'BEACH',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'penguin',left:'🐧',right:'🧊',leftLabel:'PENGUIN',rightLabel:'ICE',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'owl',left:'🦉',right:'🌙',leftLabel:'OWL',rightLabel:'NIGHT',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'butterfly',left:'🦋',right:'🌸',leftLabel:'BUTTERFLY',rightLabel:'FLOWER',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'bee',left:'🐝',right:'🍯',leftLabel:'BEE',rightLabel:'HONEY',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'snail',left:'🐌',right:'🐚',leftLabel:'SNAIL',rightLabel:'SHELL',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'horse',left:'🐴',right:'🧲',leftLabel:'HORSE',rightLabel:'SHOE',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'sheep',left:'🐑',right:'🧶',leftLabel:'SHEEP',rightLabel:'WOOL',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'pig',left:'🐷',right:'🐽',leftLabel:'PIG',rightLabel:'PIG',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'chicken',left:'🐔',right:'🥚',leftLabel:'HEN',rightLabel:'EGG',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'duck',left:'🦆',right:'💧',leftLabel:'DUCK',rightLabel:'WATER',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'camel',left:'🐫',right:'🏜️',leftLabel:'CAMEL',rightLabel:'DESERT',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'koala',left:'🐨',right:'🌿',leftLabel:'KOALA',rightLabel:'LEAVES',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'kangaroo',left:'🦘',right:'🦘',leftLabel:'KANGAROO',rightLabel:'KANGAROO',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'deer',left:'🦌',right:'🌲',leftLabel:'DEER',rightLabel:'FOREST',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'banana',left:'🍌',right:'🍌',leftLabel:'BANANA',rightLabel:'BANANA',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'orange',left:'🍊',right:'🍊',leftLabel:'ORANGE',rightLabel:'ORANGE',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'grapes',left:'🍇',right:'🍇',leftLabel:'GRAPES',rightLabel:'GRAPES',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'watermelon',left:'🍉',right:'🍉',leftLabel:'MELON',rightLabel:'MELON',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'strawberry',left:'🍓',right:'🍓',leftLabel:'BERRY',rightLabel:'BERRY',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'pineapple',left:'🍍',right:'🍍',leftLabel:'PINEAPPLE',rightLabel:'PINEAPPLE',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'pear',left:'🍐',right:'🍐',leftLabel:'PEAR',rightLabel:'PEAR',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'peach',left:'🍑',right:'🍑',leftLabel:'PEACH',rightLabel:'PEACH',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'cherries',left:'🍒',right:'🍒',leftLabel:'CHERRIES',rightLabel:'CHERRIES',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'lemon',left:'🍋',right:'🍋',leftLabel:'LEMON',rightLabel:'LEMON',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'corn',left:'🌽',right:'🌽',leftLabel:'CORN',rightLabel:'CORN',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'carrot',left:'🥕',right:'🥕',leftLabel:'CARROT',rightLabel:'CARROT',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'broccoli',left:'🥦',right:'🥦',leftLabel:'BROCCOLI',rightLabel:'BROCCOLI',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'bread',left:'🍞',right:'🥪',leftLabel:'BREAD',rightLabel:'SANDWICH',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'cheese',left:'🧀',right:'🐭',leftLabel:'CHEESE',rightLabel:'MOUSE',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'cake',left:'🎂',right:'🕯️',leftLabel:'CAKE',rightLabel:'CANDLE',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'cookie',left:'🍪',right:'🥛',leftLabel:'COOKIE',rightLabel:'MILK',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'pizza',left:'🍕',right:'🧀',leftLabel:'PIZZA',rightLabel:'CHEESE',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'icecream',left:'🍦',right:'🍨',leftLabel:'ICE CREAM',rightLabel:'DESSERT',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'egg',left:'🥚',right:'🍳',leftLabel:'EGG',rightLabel:'FRIED EGG',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'bus',left:'🚌',right:'🚏',leftLabel:'BUS',rightLabel:'BUS STOP',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'train',left:'🚂',right:'🚆',leftLabel:'TRAIN',rightLabel:'TRAIN',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'airplane',left:'✈️',right:'🧳',leftLabel:'PLANE',rightLabel:'TRAVEL',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'helicopter',left:'🚁',right:'🚁',leftLabel:'HELICOPTER',rightLabel:'HELICOPTER',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'bicycle',left:'🚲',right:'🪖',leftLabel:'BICYCLE',rightLabel:'HELMET',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'boat',left:'⛵',right:'⚓',leftLabel:'BOAT',rightLabel:'ANCHOR',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'rocket',left:'🚀',right:'🌙',leftLabel:'ROCKET',rightLabel:'MOON',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'tractor',left:'🚜',right:'🌾',leftLabel:'TRACTOR',rightLabel:'FARM',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'firetruck',left:'🚒',right:'🔥',leftLabel:'FIRE TRUCK',rightLabel:'FIRE',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'ambulance',left:'🚑',right:'➕',leftLabel:'AMBULANCE',rightLabel:'HELP',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'scooter',left:'🛴',right:'🛞',leftLabel:'SCOOTER',rightLabel:'WHEEL',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'taxi',left:'🚕',right:'🛣️',leftLabel:'TAXI',rightLabel:'ROAD',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'rainbow',left:'🌈',right:'🌦️',leftLabel:'RAINBOW',rightLabel:'RAIN',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'cloud',left:'☁️',right:'🌧️',leftLabel:'CLOUD',rightLabel:'RAIN',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'snowflake',left:'❄️',right:'⛄',leftLabel:'SNOW',rightLabel:'SNOWMAN',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'lightning',left:'⚡',right:'⛈️',leftLabel:'LIGHTNING',rightLabel:'STORM',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'moon',left:'🌙',right:'🌌',leftLabel:'MOON',rightLabel:'NIGHT SKY',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'star',left:'⭐',right:'🌟',leftLabel:'STAR',rightLabel:'SHINING STAR',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'tree',left:'🌳',right:'🍃',leftLabel:'TREE',rightLabel:'LEAF',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'cactus',left:'🌵',right:'🏜️',leftLabel:'CACTUS',rightLabel:'DESERT',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'mountain',left:'🏔️',right:'⛺',leftLabel:'MOUNTAIN',rightLabel:'CAMPING',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'volcano',left:'🌋',right:'🔥',leftLabel:'VOLCANO',rightLabel:'LAVA',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'mushroom',left:'🍄',right:'🌲',leftLabel:'MUSHROOM',rightLabel:'FOREST',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'shell',left:'🐚',right:'🏖️',leftLabel:'SHELL',rightLabel:'BEACH',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'clock',left:'🕒',right:'⏰',leftLabel:'CLOCK',rightLabel:'ALARM',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'key',left:'🔑',right:'🔒',leftLabel:'KEY',rightLabel:'LOCK',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'book',left:'📚',right:'🔖',leftLabel:'BOOK',rightLabel:'BOOKMARK',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'pencil',left:'✏️',right:'📒',leftLabel:'PENCIL',rightLabel:'NOTEBOOK',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'scissors',left:'✂️',right:'📄',leftLabel:'SCISSORS',rightLabel:'PAPER',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'umbrella',left:'☂️',right:'🌧️',leftLabel:'UMBRELLA',rightLabel:'RAIN',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'toothbrush',left:'🪥',right:'🦷',leftLabel:'TOOTHBRUSH',rightLabel:'TOOTH',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'lamp',left:'💡',right:'🛋️',leftLabel:'LAMP',rightLabel:'SOFA',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'telephone',left:'☎️',right:'📞',leftLabel:'PHONE',rightLabel:'CALL',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'camera',left:'📷',right:'🖼️',leftLabel:'CAMERA',rightLabel:'PICTURE',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'gift',left:'🎁',right:'🎀',leftLabel:'GIFT',rightLabel:'RIBBON',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'ball',left:'⚽',right:'🥅',leftLabel:'BALL',rightLabel:'GOAL',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'drum',left:'🥁',right:'🎵',leftLabel:'DRUM',rightLabel:'MUSIC',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'guitar',left:'🎸',right:'🎶',leftLabel:'GUITAR',rightLabel:'MUSIC',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'crown',left:'👑',right:'🏰',leftLabel:'CROWN',rightLabel:'CASTLE',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'paint',left:'🎨',right:'🖌️',leftLabel:'PAINT',rightLabel:'BRUSH',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'glasses',left:'👓',right:'👀',leftLabel:'GLASSES',rightLabel:'EYES',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'shoe',left:'👟',right:'🧦',leftLabel:'SHOE',rightLabel:'SOCK',leftKind:'art',rightKind:'art',category:'home'}
 ];
 const letterPairs: Pair[] = 'ABCDEFGH'.split('').map(letter => ({id:letter,left:letter,right:letter.toLowerCase(),leftKind:'letter',rightKind:'letter'}));
 const numberPairs: Pair[] = [
@@ -40,10 +123,28 @@ let activity: Activity = 'pictures';
 let selected: {side:'left'|'right';id:string;button:HTMLButtonElement}|null = null;
 let matched = new Set<string>();
 let round = 0;
+const RECENT_KEY = 'gamepad_learn_recent_pairs_v2';
+const RECENT_LIMIT = 24;
 let soundContext: AudioContext | null = null;
 
 function shuffle<T>(items:T[]):T[]{const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const current=copy[i]!;copy[i]=copy[j]!;copy[j]=current;}return copy;}
-function getPairs():Pair[]{const source=activity==='pictures'?picturePairs:activity==='letters'?letterPairs:numberPairs;return shuffle(source).slice(0,age===3?4:6);}
+function getPairs():Pair[]{
+ const source=activity==='pictures'?picturePairs:activity==='letters'?letterPairs:numberPairs;
+ const count=age===3?4:6;
+ const recent=JSON.parse(localStorage.getItem(RECENT_KEY)||'{}') as Record<string,string[]>;
+ const history=recent[activity]||[];
+ const fresh=source.filter(pair=>!history.includes(pair.id));
+ const candidates=fresh.length>=count?fresh:source;
+ let chosen:Pair[];
+ if(activity==='pictures'){
+  const byCategory=new Map<string,Pair[]>();
+  for(const pair of shuffle(candidates)){const key=pair.category||'other';const group=byCategory.get(key)||[];group.push(pair);byCategory.set(key,group);}
+  chosen=[];const groups=shuffle([...byCategory.values()]);
+  while(chosen.length<count&&groups.some(group=>group.length)){for(const group of groups){const next=group.shift();if(next&&chosen.length<count)chosen.push(next);}}
+ }else chosen=shuffle(candidates).slice(0,count);
+ recent[activity]=[...chosen.map(pair=>pair.id),...history.filter(id=>!chosen.some(pair=>pair.id===id))].slice(0,RECENT_LIMIT);
+ localStorage.setItem(RECENT_KEY,JSON.stringify(recent));return chosen;
+}
 function makeCard(pair:Pair,side:'left'|'right'):HTMLButtonElement{
   const card=document.createElement('button');card.type='button';card.className='match-card';card.dataset.id=pair.id;card.dataset.side=side;
   const value=pair[side];const kind=side==='left'?pair.leftKind:pair.rightKind;const label=side==='left'?pair.leftLabel:pair.rightLabel;
