@@ -133,12 +133,16 @@ export function createGridLockPuzzle(options: GridLockGenerationOptions): GridLo
     const metrics = analyzeGridLockDifficulty(route, size, positions);
     pool.push({ route, metrics, checkpoints: positions.map((position) => route[position]!) });
   }
+  const ranked = [...pool].sort((a, b) => a.metrics.score - b.metrics.score);
+  ranked.forEach((candidate, index) => {
+    candidate.metrics.difficulty = index < 2 ? 'easy' : index >= ranked.length - 2 ? 'hard' : 'medium';
+  });
   const matching = pool.filter((candidate) => candidate.metrics.difficulty === target);
   const chosen = (matching.length ? matching : pool).sort((a, b) =>
     Math.abs(a.metrics.score - ({ easy: 15, medium: 31, hard: 48 }[target])) -
     Math.abs(b.metrics.score - ({ easy: 15, medium: 31, hard: 48 }[target]))
   )[0]!;
-  const date = new Date(0).toISOString().slice(0, 10);
+  const date = 'practice-' + (options.seed >>> 0).toString(36);
   return {
     id: 'gridlock-custom-' + options.seed.toString(36), schemaVersion: 1, date, size,
     startCell: chosen.route[0]!, endCell: chosen.route[chosen.route.length - 1]!,
