@@ -533,34 +533,32 @@
         </div>
       </section>
 
-      <!-- 5. Social Career Dossier Sharing -->
+      <!-- 5. Social Player Card Sharing -->
       <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[#25D366] text-body-md">share</span>
-            <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Career Dossier</span>
+            <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Player Card</span>
           </div>
-          <span class="font-label-sm-mono text-label-sm-mono text-secondary">Verified Record</span>
+          <span class="font-label-sm-mono text-label-sm-mono text-secondary">Shareable Stats</span>
         </div>
 
-        <!-- Verified Career Mini-Tile -->
+        <!-- Player Card Mini-Tile -->
         <div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low">
           <div class="flex items-center gap-space-sm min-w-0">
-            <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shrink-0">
-              <span class="material-symbols-outlined text-[18px]">verified</span>
-            </div>
+            <img id="profile-share-avatar" class="w-9 h-9 rounded-full object-cover shrink-0 border border-outline-variant/30" src="/assets/avatars/avatar-1.svg" alt="Player Avatar">
             <div class="flex flex-col min-w-0">
-              <span id="profile-share-card-title" class="font-body-md font-semibold text-primary truncate">Official GAMEPAD.win Dossier</span>
-              <span id="profile-share-card-subtitle" class="font-label-sm-mono text-on-surface-variant text-[10px]">Verified Cross-Device Player Record</span>
+              <span id="profile-share-card-title" class="font-body-md font-semibold text-primary truncate">Player Card</span>
+              <span id="profile-share-card-subtitle" class="font-label-sm-mono text-on-surface-variant text-[10px]">Today: 0 PTS • 0% Win Rate</span>
             </div>
           </div>
-          <span id="profile-share-card-badge" class="font-label-sm-mono text-[9px] px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-bold uppercase">VERIFIED</span>
+          <span id="profile-share-card-badge" class="font-label-sm-mono text-[9px] px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-bold uppercase">SHARE</span>
         </div>
 
         <!-- Share CTA Button -->
         <button id="btn-share-career" class="w-full h-12 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.98] transition-transform text-white font-headline-md tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#25D366]/20 uppercase cursor-pointer">
           <span class="material-symbols-outlined text-[20px]">send</span>
-          <span>Share Career Dossier</span>
+          <span>Share Player Card</span>
         </button>
       </section>
 

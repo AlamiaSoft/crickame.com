@@ -533,6 +533,34 @@ export async function updatePlayerProfile(
   return player;
 }
 
+export async function resetPlayerStreak(
+  playerId: string,
+  db?: D1Database
+): Promise<{ current: number; max: number }> {
+  const existing = memoryStore.streaks.get(playerId) ?? {
+    current: 0,
+    max: 0,
+    played: 0,
+    wins: 0,
+    lastDate: null
+  };
+  existing.current = 0;
+  memoryStore.streaks.set(playerId, existing);
+
+  if (db) {
+    try {
+      await db
+        .prepare('UPDATE game_player_stats SET current_streak = 0 WHERE player_id = ?')
+        .bind(playerId)
+        .run();
+    } catch {
+      // Ignore if table/record does not exist
+    }
+  }
+
+  return { current: 0, max: existing.max };
+}
+
 /**
  * Sanitizes a puzzle for client delivery — NEVER LEAKS THE ANSWER!
  */

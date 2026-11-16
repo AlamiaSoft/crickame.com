@@ -10,17 +10,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="/src/index.css">
   <link rel="stylesheet" href="/src/learning/matching.css">
 </head>
 <body class="learn-page">
-  <header class="learn-header">
-    <a href="/games.html" class="learn-back" aria-label="Back to games">←</a>
-    <a href="/games.html" class="learn-brand">GAMEPAD<span>.win</span></a>
-    <span class="learn-header-tag">PLAY & LEARN</span>
+  <header class="games-header">
+    <button id="menu-drawer-btn" type="button" aria-label="Open menu" onclick="if(window.toggleNavDrawer) window.toggleNavDrawer()">
+      <span class="material-symbols-outlined text-[20px]">menu</span>
+    </button>
+    <a href="/games.html" class="games-brand">
+      <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow">
+    </a>
+    <span class="games-header-label">PLAY &amp; LEARN</span>
   </header>
 
-  <main class="learn-shell">
+  <main class="learn-shell pb-28">
     <section class="learn-welcome" id="welcome-screen">
       <div class="welcome-art" aria-hidden="true"><span>🌈</span><span>🧸</span><span>⭐</span></div>
       <p class="learn-kicker">A LITTLE PLAY, A LOT OF LEARNING</p>
@@ -83,6 +88,34 @@
     <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
   </section>
 
+  <!-- Platform Bottom Navigation Bar (5 tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
+    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
+      <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">home</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
+      </a>
+      <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-primary font-bold" aria-current="page">
+        <span class="material-symbols-outlined text-headline-md">grid_view</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
+      </a>
+      <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">trophy</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
+      </a>
+      <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">swords</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
+      </a>
+      <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">account_circle</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="/drawer-menu.js"></script>
+  <script src="/session-store.js"></script>
   <script type="module" src="/src/learning/matching.ts"></script>
 </body>
 </html>

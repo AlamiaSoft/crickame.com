@@ -11,6 +11,7 @@ import {
   concedePuzzle,
   getPlayerStats,
   updatePlayerProfile,
+  resetPlayerStreak,
   createChallenge,
   getChallenge,
   playChallenge,
@@ -465,6 +466,23 @@ app.patch('/api/players/:id', async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const updated = await updatePlayerProfile(playerId, body, c.env?.DB);
   return c.json(updated);
+});
+
+// POST /api/player/reset-streak or POST /api/players/:id/reset-streak
+app.post('/api/player/reset-streak', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const playerId = c.req.header('X-Player-ID') || body?.playerId || c.req.query('playerId');
+  if (!playerId) {
+    return c.json({ error: 'Player ID required' }, 400);
+  }
+  const result = await resetPlayerStreak(playerId, c.env?.DB);
+  return c.json({ success: true, ...result });
+});
+
+app.post('/api/players/:id/reset-streak', async (c) => {
+  const playerId = c.req.param('id');
+  const result = await resetPlayerStreak(playerId, c.env?.DB);
+  return c.json({ success: true, ...result });
 });
 
 // GET /api/competitions/weekly - Weekly competition leaderboard & prizes

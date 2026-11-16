@@ -136,7 +136,7 @@
       localStorage.setItem('crickiq_player_avatar', player.avatarUrl);
     }
 
-    document.querySelectorAll('img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, #user-sticky-avatar, .player-avatar-target').forEach((img) => {
+    document.querySelectorAll('img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, #profile-share-avatar, #user-sticky-avatar, .player-avatar-target').forEach((img) => {
       img.src = effectiveAvatar;
       img.removeAttribute('data-alt');
     });
@@ -214,9 +214,11 @@
     }
 
     // Main Identity Card Elements
+    const effectiveAvatar = (player && player.avatarUrl) ? player.avatarUrl : getDefaultAvatar(player?.id || player?.nickname || 'guest');
+
     const avatarImg = document.getElementById('profile-avatar');
     if (avatarImg) {
-      avatarImg.src = (player && player.avatarUrl) ? player.avatarUrl : getDefaultAvatar(player?.id || player?.nickname || 'guest');
+      avatarImg.src = effectiveAvatar;
       avatarImg.removeAttribute('data-alt');
     }
 
@@ -274,7 +276,11 @@
     // Share Card Subtitle Sync
     const shareTitle = document.getElementById('profile-share-card-title');
     if (shareTitle) {
-      shareTitle.textContent = `${player.nickname || 'Player'}'s Career Dossier`;
+      shareTitle.textContent = `${player.nickname || 'Player'}'s Player Card`;
+    }
+    const shareAvatar = document.getElementById('profile-share-avatar');
+    if (shareAvatar) {
+      shareAvatar.src = effectiveAvatar;
     }
     const shareSub = document.getElementById('profile-share-card-subtitle');
     if (shareSub) {
@@ -415,13 +421,20 @@
     if (exportBtn && !exportBtn.dataset.bound) {
       exportBtn.dataset.bound = 'true';
       exportBtn.onclick = () => {
-        const payload = JSON.stringify(session.player || {}, null, 2);
-        const blob = new Blob([payload], { type: 'application/json' });
+        const statsData = {
+          exportedAt: new Date().toISOString(),
+          player: session.player || {},
+          platform: session.platform || {},
+          leaderboard: session.leaderboard || {}
+        };
+        const blob = new Blob([JSON.stringify(statsData, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `crickiq-stats-${session.player?.nickname || 'player'}.json`;
+        a.download = `gamepad-stats-${session.player?.nickname || 'player'}-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
         URL.revokeObjectURL(url);
       };
     }
@@ -436,15 +449,15 @@
         const gs = session.platform?.streaks?.grandSlam?.current || 0;
         const todayScore = session.leaderboard?.userRank?.score || 0;
         const rankStr = session.leaderboard?.userRank?.rank ? `Rank #${session.leaderboard.userRank.rank}` : `Today: ${todayScore} PTS`;
-        const shareText = `🎮 GAMEPAD.win Career Dossier\n` +
+        const shareText = `🎮 GAMEPAD.win Player Card\n` +
           `👤 ${player.nickname || 'Player'} | ${rankStr}\n` +
-          `🔥 Streak: ${streak}D | Grand Slams: ${gs}D\n` +
-          `🏆 Solved: ${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} (${player.stats?.winRate || 0}% WR)\n` +
+          `🔥 Daily Streak: ${streak}D | Grand Slams: ${gs}D\n` +
+          `🏆 Solved: ${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} (${player.stats?.winRate || 0}% Win Rate)\n` +
           `⚔️ Duels: ${player.duels?.won || 0}W - ${player.duels?.lost || 0}L\n\n` +
           `Play daily board games on https://gamepad.win`;
         if (navigator.share) {
           navigator.share({
-            title: `${player.nickname || 'Player'} - GAMEPAD.win Dossier`,
+            title: `${player.nickname || 'Player'} - GAMEPAD.win Player Card`,
             text: shareText,
             url: 'https://gamepad.win'
           }).catch(() => {});
@@ -458,11 +471,60 @@
     const resetStreakBtn = document.getElementById('btn-reset-streak');
     if (resetStreakBtn && !resetStreakBtn.dataset.bound) {
       resetStreakBtn.dataset.bound = 'true';
-      resetStreakBtn.onclick = () => {
-        if (confirm('Are you sure you want to reset your local streak to 0?')) {
-          localStorage.setItem('crickiq_streak', '0');
-          fetchSession(true);
+      resetStreakBtn.onclick = async () => {
+        if (!confirm('Are you sure you want to reset your local streak to 0?')) return;
+
+        // Reset local storage keys
+        localStorage.setItem('crickiq_streak', '0');
+        localStorage.setItem('crickiq_max_streak', '0');
+
+        // Immediately reflect in UI
+        const streakCurrentEl = document.getElementById('profile-streak-current');
+        if (streakCurrentEl) streakCurrentEl.textContent = '0D';
+        const streakBestEl = document.getElementById('profile-streak-best');
+        if (streakBestEl) streakBestEl.textContent = 'Best: 0D';
+        const gsStreakEl = document.getElementById('profile-grandslam-streak');
+        if (gsStreakEl) gsStreakEl.textContent = '0D';
+        const gsBestEl = document.getElementById('profile-grandslam-best');
+        if (gsBestEl) gsBestEl.textContent = 'Best: 0D';
+
+        document.querySelectorAll('#header-streak-count, #home-streak-display, #drawer-streak-num').forEach(el => {
+          el.textContent = '0';
+        });
+
+        // Update local session cache
+        if (session.player?.streak) {
+          session.player.streak.current = 0;
         }
+        if (session.platform?.streaks?.platformDaily) {
+          session.platform.streaks.platformDaily.current = 0;
+        }
+        if (session.platform?.streaks?.grandSlam) {
+          session.platform.streaks.grandSlam.current = 0;
+        }
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(session));
+
+        // Call backend reset endpoint if available
+        try {
+          const playerId = localStorage.getItem('crickiq_player_id');
+          await fetch(`${API_BASE}/api/player/reset-streak`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Player-ID': playerId || ''
+            },
+            body: JSON.stringify({ playerId })
+          });
+        } catch (e) {
+          console.warn('[CrickIQ] Streak reset API call failed, kept local reset:', e);
+        }
+
+        // Show brief visual confirmation
+        const origContent = resetStreakBtn.innerHTML;
+        resetStreakBtn.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span><span>Streak Reset!</span>`;
+        setTimeout(() => {
+          resetStreakBtn.innerHTML = origContent;
+        }, 2000);
       };
     }
   }
