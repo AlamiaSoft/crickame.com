@@ -495,7 +495,7 @@ export async function linkGoogleAccount(
  */
 export async function updatePlayerProfile(
   playerId: string,
-  updates: { nickname?: string; preferredLanguage?: string },
+  updates: { nickname?: string; preferredLanguage?: string; avatarUrl?: string },
   db?: D1Database
 ): Promise<PlayerRecord> {
   const player = await ensurePlayer(playerId, db);
@@ -505,17 +505,28 @@ export async function updatePlayerProfile(
   if (updates.preferredLanguage && ['en', 'ur', 'hi'].includes(updates.preferredLanguage)) {
     player.preferredLanguage = updates.preferredLanguage;
   }
+  if (updates.avatarUrl && typeof updates.avatarUrl === 'string') {
+    player.avatarUrl = updates.avatarUrl.trim();
+  }
   memoryStore.players.set(playerId, player);
 
   if (db) {
     try {
       const now = new Date().toISOString();
       await db
-        .prepare('UPDATE players SET nickname = ?, preferred_language = ?, updated_at = ? WHERE id = ?')
-        .bind(player.nickname, player.preferredLanguage, now, playerId)
+        .prepare('UPDATE players SET nickname = ?, preferred_language = ?, avatar_url = ?, updated_at = ? WHERE id = ?')
+        .bind(player.nickname, player.preferredLanguage, player.avatarUrl, now, playerId)
         .run();
     } catch {
-      // Ignore
+      try {
+        const now = new Date().toISOString();
+        await db
+          .prepare('UPDATE players SET nickname = ?, preferred_language = ?, updated_at = ? WHERE id = ?')
+          .bind(player.nickname, player.preferredLanguage, now, playerId)
+          .run();
+      } catch {
+        // Ignore
+      }
     }
   }
 

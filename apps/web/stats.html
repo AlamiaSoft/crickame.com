@@ -83,7 +83,7 @@
         <span class="font-label-mono text-label-mono text-primary-container font-bold" id="header-streak-count">0</span>
       </div>
       <a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html" aria-label="My Profile">
-        <img alt="Profile" class="w-7 h-7 rounded-full object-cover bg-surface-container-high" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI"/>
+        <img alt="Profile" class="w-7 h-7 rounded-full object-cover bg-surface-container-high" src="/assets/avatars/avatar-1.svg"/>
       </a>
     </div>
   </header>
@@ -97,17 +97,17 @@
 
       <!-- 1. Profile Header & Identity Dossier -->
       <section class="flex flex-col gap-space-md">
-        <!-- Cloud Backup Alert Pill (Guest Protection) -->
+        <!-- Cloud Backup Alert Pill (Guest Hint) -->
         <div id="profile-cloud-backup-pill" class="flex items-center justify-between px-space-md py-space-xs rounded-xl bg-secondary-container/70 shadow-sm">
           <div class="flex items-center gap-space-sm min-w-0">
-            <span class="material-symbols-outlined text-primary-container text-[18px] shrink-0">cloud_sync</span>
+            <span class="material-symbols-outlined text-primary-container text-[18px] shrink-0">bookmark</span>
             <div class="flex flex-col min-w-0">
-              <span class="font-body-sm font-semibold text-primary truncate leading-tight">Guest Account Active</span>
-              <span class="font-label-sm-mono text-on-secondary-container text-[10px]">Daily streak vulnerable to browser cache clears</span>
+              <span class="font-body-sm font-semibold text-primary truncate leading-tight">Save your daily streak</span>
+              <span class="font-label-sm-mono text-on-secondary-container text-[10px]">Sign in with Google to sync across devices</span>
             </div>
           </div>
           <button onclick="if(window.toggleNavDrawer) window.toggleNavDrawer();" class="px-space-sm py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm-mono font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95 cursor-pointer">
-            Sync Cloud
+            Sign In
           </button>
         </div>
 
@@ -120,7 +120,7 @@
             <!-- Player Avatar -->
             <div class="relative shrink-0">
               <div class="w-18 h-18 rounded-full p-1 bg-surface-container-highest shadow-md">
-                <img id="profile-avatar" alt="Profile Avatar" class="w-16 h-16 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPuhZGURfSL-Fqv8HvTciv7D3v8M7r7xwNVXlsXAoQ9c7A7n-K5FP8p5Jxh3zrfK7qjp8lkEqcB0TbI7NX1UX6XSk6A7UEMJdhsb9N0MqaADinggc2Vyf-y0VQVbqfoRichqZxV6Wo64uOMPJug_SfTqnLc_azWHRDz0FSVhVG7f0IEPMRDC7PnJoNswjtG2LybY96Le0NAvUgbAtSjKLmhXGn3eVOe6a__-Q_azQ"/>
+                <img id="profile-avatar" alt="Profile Avatar" class="w-16 h-16 rounded-full object-cover" src="/assets/avatars/avatar-1.svg"/>
               </div>
               <!-- Level Badge Pill -->
               <div class="absolute -bottom-1.5 inset-x-0 mx-auto w-max px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm-mono font-bold text-[9px] shadow-sm flex items-center gap-0.5">
@@ -135,10 +135,10 @@
                 <span id="profile-player-name" class="font-headline-md text-headline-md uppercase text-primary tracking-wide truncate">Player</span>
                 <span id="profile-verified-badge" class="material-symbols-outlined text-primary-container text-[18px] shrink-0" style="display: none; font-variation-settings: 'FILL' 1;">verified</span>
               </div>
-              <span id="profile-player-tier" class="font-label-mono text-label-mono text-secondary uppercase tracking-wider">Guest • Device Only</span>
+              <span id="profile-player-tier" class="font-label-mono text-label-mono text-secondary uppercase tracking-wider">Apprentice</span>
               <div class="flex items-center gap-space-xs mt-1">
-                <span class="font-label-sm-mono text-[10px] text-on-surface-variant">Platform Standing:</span>
-                <span id="profile-elo-rank" class="font-label-mono text-label-mono font-bold text-primary-container">Elo: 1200 (Unranked)</span>
+                <span class="font-label-sm-mono text-[10px] text-on-surface-variant">Leaderboard:</span>
+                <span id="profile-elo-rank" class="font-label-mono text-label-mono font-bold text-primary-container">Unranked</span>
               </div>
             </div>
           </div>
@@ -148,9 +148,9 @@
             <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
               <div class="flex items-center gap-1 text-primary-container">
                 <span class="material-symbols-outlined text-[14px]">bolt</span>
-                <span id="profile-rating-pts" class="font-stat-display text-[20px] sm:text-[22px] leading-tight font-extrabold text-primary">1,200</span>
+                <span id="profile-rating-pts" class="font-stat-display text-[20px] sm:text-[22px] leading-tight font-extrabold text-primary">0</span>
               </div>
-              <span class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">Rating Pts</span>
+              <span class="font-label-sm-mono text-[10px] uppercase text-on-surface-variant">Today's Pts</span>
             </div>
 
             <div class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low">
@@ -172,14 +172,14 @@
         </div>
       </section>
 
-      <!-- 2. Career Performance & Telemetry Bento Grid -->
+      <!-- 2. Career Performance Overview Bento Grid -->
       <section class="flex flex-col gap-space-sm">
         <div class="flex items-center justify-between px-space-xs">
           <div class="flex items-center gap-1.5">
             <span class="material-symbols-outlined text-primary-container text-body-md">analytics</span>
-            <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Career Performance</span>
+            <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Career Overview</span>
           </div>
-          <span class="font-label-sm-mono text-label-sm-mono text-secondary">Verified Telemetry</span>
+          <span class="font-label-sm-mono text-label-sm-mono text-secondary">Personal Bests</span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
@@ -224,7 +224,7 @@
             <span id="profile-duels-total" class="font-body-sm text-[11px] text-on-surface-variant leading-tight">0 matches completed</span>
           </div>
 
-          <!-- Daily Grand Slam Telemetry -->
+          <!-- Daily Grand Slam Completion Card -->
           <div class="flex flex-col justify-between p-space-md rounded-xl bg-surface-container-high shadow-md">
             <div class="flex items-center justify-between">
               <span class="font-label-sm-mono text-label-sm-mono uppercase text-on-surface-variant">Grand Slam</span>
@@ -612,13 +612,9 @@
         </div>
       </section>
 
-      <!-- Footer Micro Telemetry Meta -->
+      <!-- Footer Brand Meta -->
       <div class="flex flex-col items-center justify-center gap-1 text-center py-space-xs">
-        <div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm-mono text-[10px]">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
-          <span>GAMEPAD.win Player Telemetry • v1.6</span>
-        </div>
-        <span class="font-label-sm-mono text-[9px] text-on-surface-variant/60">Strict Fair-Play Anti-Tamper Certified</span>
+        <span class="font-label-sm-mono text-[10px] text-on-surface-variant">GAMEPAD.win • Daily Brain &amp; Board Games</span>
       </div>
 
     </div>

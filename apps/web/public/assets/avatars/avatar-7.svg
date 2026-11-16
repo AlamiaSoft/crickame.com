@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="g7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4361EE" />
+      <stop offset="100%" stop-color="#1B1A55" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#g7)" stroke="#4361EE" stroke-width="3"/>
+  <!-- Star Portal -->
+  <polygon points="50,24 57,39 74,42 62,54 65,71 50,62 35,71 38,54 26,42 43,39" fill="#050B2B" opacity="0.3"/>
+  <polygon points="50,26 56,40 72,43 60,54 63,70 50,62 37,70 40,54 28,43 44,40" fill="#F8FAFF"/>
+  <circle cx="50" cy="50" r="6" fill="#4361EE"/>
+  <circle cx="50" cy="50" r="3" fill="#FFC21C"/>
+</svg>

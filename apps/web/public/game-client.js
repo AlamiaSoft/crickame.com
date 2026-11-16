@@ -877,10 +877,6 @@
           el.textContent = 'Most Common: Guess 3';
         } else if (el.textContent.includes('6-BALL SWEET SPOT')) {
           el.textContent = 'Guesses to Win';
-        } else if (el.textContent.includes('Telemetry Engine')) {
-          el.textContent = 'CrickIQ • Daily Cricket Ritual';
-        } else if (el.textContent.includes('Strict Fair-Play Anti-Tamper Certified')) {
-          el.textContent = 'Official Verified Quiz Engine';
         }
       }
     });
@@ -905,11 +901,7 @@
 
       const tierEl = document.getElementById('profile-player-tier') || document.querySelector('.font-label-mono.text-label-mono.text-secondary.uppercase.tracking-wider');
       if (tierEl) {
-        if (googleSub) {
-          tierEl.textContent = `Google Verified • ${email || 'Cloud Synced'}`;
-        } else {
-          tierEl.textContent = 'Device Guest • Cloud Backup Available';
-        }
+        tierEl.textContent = googleSub ? 'Puzzle Tactician' : 'Apprentice';
       }
     }
     updateProfileCard();

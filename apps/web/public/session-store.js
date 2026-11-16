@@ -90,17 +90,56 @@
     }
   }
 
+  const DEFAULT_GAMING_AVATARS = [
+    '/assets/avatars/avatar-1.svg',
+    '/assets/avatars/avatar-2.svg',
+    '/assets/avatars/avatar-3.svg',
+    '/assets/avatars/avatar-4.svg',
+    '/assets/avatars/avatar-5.svg',
+    '/assets/avatars/avatar-6.svg',
+    '/assets/avatars/avatar-7.svg',
+    '/assets/avatars/avatar-8.svg'
+  ];
+
+  function getDefaultAvatar(seed) {
+    if (!seed) return DEFAULT_GAMING_AVATARS[0];
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) {
+      hash = (hash << 5) - hash + seed.charCodeAt(i);
+      hash |= 0;
+    }
+    const idx = Math.abs(hash) % DEFAULT_GAMING_AVATARS.length;
+    return DEFAULT_GAMING_AVATARS[idx];
+  }
+
+  function getPlayerGamerTitle(level, wins) {
+    const l = level || 1;
+    const w = wins || 0;
+    if (l >= 10 || w >= 50) return 'Grandmaster';
+    if (l >= 7 || w >= 30) return 'Master Tactician';
+    if (l >= 5 || w >= 20) return 'Puzzle Strategist';
+    if (l >= 3 || w >= 10) return 'Puzzle Specialist';
+    if (l >= 2 || w >= 3) return 'Puzzle Solver';
+    return 'Apprentice';
+  }
+
   // 1. Universal DOM Hydration (Headers, Drawers & Common Components)
   function hydrateUniversal(session) {
     const { player, todayWicket } = session;
 
-    // Profile Avatars
+    // Universal Profile Avatars
+    const effectiveAvatar = (player && player.avatarUrl)
+      ? player.avatarUrl
+      : (localStorage.getItem('crickiq_player_avatar') || getDefaultAvatar(player?.id || player?.nickname || 'guest'));
+
     if (player && player.avatarUrl) {
-      document.querySelectorAll('img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, .player-avatar-target').forEach((img) => {
-        img.src = player.avatarUrl;
-        img.removeAttribute('data-alt');
-      });
+      localStorage.setItem('crickiq_player_avatar', player.avatarUrl);
     }
+
+    document.querySelectorAll('img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, #user-sticky-avatar, .player-avatar-target').forEach((img) => {
+      img.src = effectiveAvatar;
+      img.removeAttribute('data-alt');
+    });
 
     // Streaks
     const streak = player?.streak?.current ?? 0;
@@ -151,33 +190,24 @@
     const { player, leaderboard } = session;
     if (!player) return;
 
-    // Cloud Backup Alert Pill
+    // Cloud Backup Alert Pill (Subtle guest hint; hidden for signed-in players)
     const cloudPill = document.getElementById('profile-cloud-backup-pill');
     if (cloudPill) {
       if (!player.isAnonymous) {
-        cloudPill.className = 'flex items-center justify-between px-space-md py-space-xs rounded-xl bg-primary-container/15 border border-primary-container/30 shadow-sm';
-        cloudPill.innerHTML = `
-          <div class="flex items-center gap-space-sm min-w-0">
-            <span class="material-symbols-outlined text-primary-container text-[18px] shrink-0" style="font-variation-settings: 'FILL' 1;">verified_user</span>
-            <div class="flex flex-col min-w-0">
-              <span class="font-body-sm font-semibold text-primary truncate leading-tight">Google Synced • ${escapeHTML(player.email || player.nickname)}</span>
-              <span class="font-label-sm-mono text-primary-container text-[10px]">Cloud backed up & cross-device secure</span>
-            </div>
-          </div>
-          <span class="px-space-sm py-1 rounded-full bg-primary-container/20 text-primary font-label-sm-mono font-bold uppercase tracking-wider text-[10px]">Active</span>
-        `;
+        cloudPill.style.display = 'none';
       } else {
+        cloudPill.style.display = 'flex';
         cloudPill.className = 'flex items-center justify-between px-space-md py-space-xs rounded-xl bg-secondary-container/70 shadow-sm';
         cloudPill.innerHTML = `
           <div class="flex items-center gap-space-sm min-w-0">
-            <span class="material-symbols-outlined text-primary-container text-[18px] shrink-0">cloud_sync</span>
+            <span class="material-symbols-outlined text-primary-container text-[18px] shrink-0">bookmark</span>
             <div class="flex flex-col min-w-0">
-              <span class="font-body-sm font-semibold text-primary truncate leading-tight">Guest Account Active</span>
-              <span class="font-label-sm-mono text-on-secondary-container text-[10px]">Daily streak vulnerable to browser cache clears</span>
+              <span class="font-body-sm font-semibold text-primary truncate leading-tight">Save your daily streak</span>
+              <span class="font-label-sm-mono text-on-secondary-container text-[10px]">Sign in to play seamlessly across devices</span>
             </div>
           </div>
           <button onclick="if(window.toggleNavDrawer) window.toggleNavDrawer();" class="px-space-sm py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm-mono font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95 cursor-pointer">
-            Sync Cloud
+            Sign In
           </button>
         `;
       }
@@ -185,8 +215,8 @@
 
     // Main Identity Card Elements
     const avatarImg = document.getElementById('profile-avatar');
-    if (avatarImg && player.avatarUrl) {
-      avatarImg.src = player.avatarUrl;
+    if (avatarImg) {
+      avatarImg.src = (player && player.avatarUrl) ? player.avatarUrl : getDefaultAvatar(player?.id || player?.nickname || 'guest');
       avatarImg.removeAttribute('data-alt');
     }
 
@@ -200,7 +230,7 @@
 
     const tierEl = document.getElementById('profile-player-tier');
     if (tierEl) {
-      tierEl.textContent = player.isAnonymous ? 'Guest • Device Only' : 'Google Verified • Cloud Synced';
+      tierEl.textContent = getPlayerGamerTitle(player.level, player.stats?.totalWins);
     }
 
     const levelBadge = document.getElementById('profile-level-badge');
@@ -210,16 +240,17 @@
 
     const eloRankEl = document.getElementById('profile-elo-rank');
     if (eloRankEl) {
-      if (player.stats.totalWins > 0 && leaderboard?.userRank?.rank) {
+      if (player.stats?.totalWins > 0 && leaderboard?.userRank?.rank) {
         eloRankEl.textContent = `#${leaderboard.userRank.rank} (${leaderboard.userRank.percentile || 'Top 10%'})`;
       } else {
-        eloRankEl.textContent = `Elo: ${player.eloRating} (Unranked)`;
+        eloRankEl.textContent = 'Unranked';
       }
     }
 
     // Quick Metrics Ribbon
     const ratingPtsEl = document.getElementById('profile-rating-pts');
-    if (ratingPtsEl) ratingPtsEl.textContent = (player.eloRating || 1200).toLocaleString();
+    const todayScore = leaderboard?.userRank?.score || 0;
+    if (ratingPtsEl) ratingPtsEl.textContent = todayScore.toLocaleString();
 
     const streakCurrentEl = document.getElementById('profile-streak-current');
     const streakBestEl = document.getElementById('profile-streak-best');
@@ -247,7 +278,7 @@
     }
     const shareSub = document.getElementById('profile-share-card-subtitle');
     if (shareSub) {
-      const rankStr = leaderboard?.userRank?.rank ? `Rank #${leaderboard.userRank.rank}` : `Rating ${player.eloRating || 1200} ELO`;
+      const rankStr = leaderboard?.userRank?.rank ? `Rank #${leaderboard.userRank.rank}` : `Today: ${todayScore} PTS`;
       shareSub.textContent = `${rankStr} • ${player.stats?.winRate || 0}% Win Rate • ${player.duels?.won || 0} Duels Won`;
     }
 
@@ -403,8 +434,10 @@
         const player = session.player || {};
         const streak = session.platform?.streaks?.platformDaily?.current || player.streak?.current || 0;
         const gs = session.platform?.streaks?.grandSlam?.current || 0;
+        const todayScore = session.leaderboard?.userRank?.score || 0;
+        const rankStr = session.leaderboard?.userRank?.rank ? `Rank #${session.leaderboard.userRank.rank}` : `Today: ${todayScore} PTS`;
         const shareText = `🎮 GAMEPAD.win Career Dossier\n` +
-          `👤 ${player.nickname || 'Player'} | Rating: ${player.eloRating || 1200} ELO\n` +
+          `👤 ${player.nickname || 'Player'} | ${rankStr}\n` +
           `🔥 Streak: ${streak}D | Grand Slams: ${gs}D\n` +
           `🏆 Solved: ${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} (${player.stats?.winRate || 0}% WR)\n` +
           `⚔️ Duels: ${player.duels?.won || 0}W - ${player.duels?.lost || 0}L\n\n` +
@@ -441,7 +474,7 @@
 
     // User Sticky Bar
     const stickyRank = document.getElementById('user-sticky-rank');
-    if (stickyRank) stickyRank.textContent = `#${leaderboard.userRank?.rank || 1}`;
+    if (stickyRank) stickyRank.textContent = leaderboard.userRank?.rank ? `#${leaderboard.userRank.rank}` : '—';
 
     const stickyAvatar = document.getElementById('user-sticky-avatar');
     if (stickyAvatar && player?.avatarUrl) {
@@ -453,7 +486,13 @@
     if (stickyName) stickyName.textContent = `You (${player?.nickname || 'Player'})`;
 
     const stickyPercentile = document.getElementById('user-sticky-percentile');
-    if (stickyPercentile) stickyPercentile.textContent = leaderboard.userRank?.percentile || 'Top 10%';
+    if (stickyPercentile) {
+      if (leaderboard.userRank?.rank) {
+        stickyPercentile.textContent = leaderboard.userRank.percentile || 'Top 10%';
+      } else {
+        stickyPercentile.textContent = 'Unranked';
+      }
+    }
 
     const stickyStatus = document.getElementById('user-sticky-status');
     if (stickyStatus) {
@@ -502,7 +541,7 @@
     }
 
     const stickyScore = document.getElementById('user-sticky-score');
-    if (stickyScore) stickyScore.textContent = (player?.eloRating || 1200).toLocaleString();
+    if (stickyScore) stickyScore.textContent = (leaderboard?.userRank?.score || 0).toLocaleString();
 
     const stickyStreak = document.getElementById('user-sticky-streak');
     if (stickyStreak) stickyStreak.textContent = String(player?.streak?.current || 0);
@@ -896,10 +935,23 @@
     hydrate: hydrateAll
   };
 
+  function prehydrate() {
+    const cachedAvatar = localStorage.getItem('crickiq_player_avatar');
+    if (cachedAvatar) {
+      document.querySelectorAll('img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, #user-sticky-avatar, .player-avatar-target').forEach((img) => {
+        img.src = cachedAvatar;
+      });
+    }
+  }
+
   // Run automatically on load
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => fetchSession());
+    document.addEventListener('DOMContentLoaded', () => {
+      prehydrate();
+      fetchSession();
+    });
   } else {
+    prehydrate();
     fetchSession();
   }
 

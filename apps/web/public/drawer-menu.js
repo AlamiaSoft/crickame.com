@@ -395,7 +395,7 @@
     const nickname = localStorage.getItem('crickiq_player_nickname') || 'GAMEPAD Player';
     const avatarUrl =
       localStorage.getItem('crickiq_player_avatar') ||
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDcSumkICnVxVVTicc6pZ75zQv0qlPFHbXFf5MQtnj8TLByLVVxpayGkZzp0XZ4Q4cWuKzt12FHdwZxhDQ7bM14UIHy--qCrdMM8jeYOixbQyVHgkE6nClZBWgfpPg2QUbM0IlqZV61uv2v18AA9vGWex2J3uPzfBKmPwbFnN4EbV-yo1KosMBH0zAFz6vpwrTELO-wz3hBZhM6Wcx8AA6Cndrq6Y3BFkYFCqokQRI';
+      '/assets/avatars/avatar-1.svg';
 
     if (googleSub) {
       container.innerHTML = `
@@ -422,7 +422,7 @@
         <div class="p-2.5 rounded-xl bg-[#0B1742] border border-[#26365F] flex flex-col gap-1.5 shadow-sm">
           <div class="flex items-center justify-between">
             <span class="font-label-sm-mono text-[10px] uppercase tracking-wider text-[#99d3b2] font-bold flex items-center gap-1">
-              <span class="material-symbols-outlined text-[13px] text-[#FFC21C]">cloud_sync</span> Cloud Continuity
+              <span class="material-symbols-outlined text-[13px] text-[#FFC21C]">bookmark</span> Save Game Data
             </span>
             <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Optional</span>
           </div>
@@ -521,7 +521,7 @@
     const s = sub || 'mock_sub_' + Date.now();
     const e = email || 'cricketer@example.com';
     const n = name || 'Cricketer Hero';
-    const a = avatar || 'https://lh3.googleusercontent.com/avatar123';
+    const a = avatar || '/assets/avatars/avatar-1.svg';
     const token = `mock_google_token_${s}:${e}:${n}:${a}`;
     await window.handleGoogleCredentialResponse({ credential: token });
   };

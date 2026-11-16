@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFC21C" />
+      <stop offset="100%" stop-color="#E65100" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#g2)" stroke="#FFC21C" stroke-width="3"/>
+  <!-- Blazing Flame -->
+  <path d="M50 22 C51 32 60 38 60 50 C60 62 50 72 40 68 C34 65 30 58 32 50 C33 46 35 43 38 41 C37 47 40 51 44 51 C47 51 48 48 48 44 C48 35 44 30 50 22 Z" transform="translate(6, 4)" fill="#050B2B" opacity="0.3"/>
+  <path d="M50 25 C50 34 58 40 58 50 C58 60 48 70 38 66 C32 63 28 56 30 48 C31 44 33 41 36 39 C35 45 38 49 42 49 C45 49 46 46 46 42 C46 33 42 28 50 25 Z" transform="translate(6, 4)" fill="#FFF7D6"/>
+  <path d="M48 48 C49 53 47 58 42 61 C45 61 48 59 49 56 C50 54 50 51 48 48 Z" transform="translate(6, 4)" fill="#FF8F00"/>
+</svg>

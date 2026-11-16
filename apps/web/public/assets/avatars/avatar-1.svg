@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#08BCEB" />
+      <stop offset="100%" stop-color="#054A91" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#g1)" stroke="#08BCEB" stroke-width="3"/>
+  <!-- Gamepad Icon -->
+  <path d="M30 42 C24 42 20 46 20 54 C20 62 25 66 31 66 C34 66 36 63 40 63 C44 63 46 66 49 66 C55 66 60 62 60 54 C60 46 56 42 50 42 Z" transform="translate(10, 0)" fill="#050B2B" opacity="0.4"/>
+  <rect x="33" y="48" width="14" height="4" rx="2" fill="#F8FAFF"/>
+  <rect x="38" y="43" width="4" height="14" rx="2" fill="#F8FAFF"/>
+  <circle cx="60" cy="47" r="2.5" fill="#FFC21C"/>
+  <circle cx="66" cy="53" r="2.5" fill="#08BCEB"/>
+  <circle cx="54" cy="53" r="2.5" fill="#25D366"/>
+  <circle cx="60" cy="59" r="2.5" fill="#E63946"/>
+</svg>
