@@ -32,7 +32,8 @@ import {
   getSessionState,
   getGrandSlamLeaderboard,
   issueMigrationToken,
-  exchangeMigrationToken
+  exchangeMigrationToken,
+  getPwaMetrics
 } from './db';
 import { verifyGoogleToken } from './auth';
 import { searchCricketers } from '@crickiq/content';
@@ -50,6 +51,218 @@ app.use('*', cors({
 
 // Multi-game platform routes (GridLock and future registered games)
 app.route('/api/games', gamesRouter);
+
+// Root Gateway Handler (Resolves 404 on API domain root)
+app.get('/', (c) => {
+  const accept = c.req.header('Accept') || '';
+  if (accept.includes('text/html')) {
+    return c.html(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPAD.win & CrickIQ API Gateway</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;600&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-[#050B2B] text-[#dde3ed] font-['Outfit'] min-h-screen p-6 flex flex-col items-center justify-center">
+  <div class="max-w-xl w-full bg-[#0B1742] border border-[#26365F] rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+    <div class="flex items-center justify-between border-b border-[#26365F] pb-4">
+      <div>
+        <h1 class="text-2xl font-bold font-['Barlow_Condensed'] uppercase tracking-wider text-white">GAMEPAD.win API Gateway</h1>
+        <p class="text-xs font-mono text-[#08BCEB]">Edge Worker Engine • Cloudflare D1</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-full text-xs font-bold font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ONLINE v1.2.0</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+      <div class="bg-[#050B2B] p-3 rounded-xl border border-[#26365F]">
+        <span class="text-[#AAB7D4] block mb-1">HEALTH</span>
+        <span class="text-emerald-400 font-bold">100% OPERATIONAL</span>
+      </div>
+      <div class="bg-[#050B2B] p-3 rounded-xl border border-[#26365F]">
+        <span class="text-[#AAB7D4] block mb-1">DATABASE</span>
+        <span class="text-white font-bold">Cloudflare D1 (Global)</span>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-[#FFC21C] font-mono">Core Gateway Endpoints</h3>
+      <div class="divide-y divide-[#26365F] text-sm">
+        <a href="/api/analytics/pwa?format=html" class="flex items-center justify-between py-2 text-[#08BCEB] hover:text-white transition-colors">
+          <span>📱 PWA Install &amp; Uninstall Telemetry</span>
+          <span class="font-mono text-xs text-[#AAB7D4]">/api/analytics/pwa ➔</span>
+        </a>
+        <a href="/api/session" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
+          <span>⚡ Consolidated Central Session</span>
+          <span class="font-mono text-xs text-[#AAB7D4]">/api/session ➔</span>
+        </a>
+        <a href="/api/games" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
+          <span>🎮 Multi-Game Catalog</span>
+          <span class="font-mono text-xs text-[#AAB7D4]">/api/games ➔</span>
+        </a>
+        <a href="/api/leaderboard/grand-slam" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
+          <span>🏆 Grand Slam Leaderboard</span>
+          <span class="font-mono text-xs text-[#AAB7D4]">/api/leaderboard/grand-slam ➔</span>
+        </a>
+        <a href="/health" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
+          <span>🩺 API Health Status</span>
+          <span class="font-mono text-xs text-[#AAB7D4]">/health ➔</span>
+        </a>
+        <a href="/api/admin/analytics" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
+          <span>📈 Owner Intelligence &amp; Retention</span>
+          <span class="font-mono text-xs text-[#AAB7D4]">/api/admin/analytics ➔</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="pt-2 text-center text-xs text-[#AAB7D4] border-t border-[#26365F]">
+      Web Application: <a href="https://gamepad.win" class="text-[#FFC21C] hover:underline font-bold" target="_blank">GAMEPAD.win</a>
+    </div>
+  </div>
+</body>
+</html>`);
+  }
+
+  return c.json({
+    service: 'GAMEPAD.win & CrickIQ API',
+    status: 'healthy',
+    version: '1.2.0',
+    timeUTC: new Date().toISOString(),
+    endpoints: {
+      pwaMetrics: '/api/analytics/pwa',
+      session: '/api/session',
+      games: '/api/games',
+      health: '/health',
+      analyticsBatch: '/api/analytics/events',
+      grandSlamLeaderboard: '/api/leaderboard/grand-slam',
+      adminAnalytics: '/api/admin/analytics'
+    }
+  });
+});
+
+// GET /api/analytics/pwa - Real-time PWA install, uninstall, and retention metrics
+app.get('/api/analytics/pwa', async (c) => {
+  const metrics = await getPwaMetrics(c.env?.DB);
+  const format = c.req.query('format');
+  const accept = c.req.header('Accept') || '';
+
+  if (format === 'html' || accept.includes('text/html')) {
+    const k = metrics.kpis;
+    const rows = metrics.recentEvents.map(e => `
+      <tr class="border-b border-[#26365F]/60 hover:bg-[#050B2B]/40 transition-colors">
+        <td class="py-2.5 px-3 font-mono text-[11px] text-[#AAB7D4] whitespace-nowrap">${e.created_at ? e.created_at.replace('T', ' ').slice(0, 19) : '-'}</td>
+        <td class="py-2.5 px-3 whitespace-nowrap">
+          <span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono ${
+            e.event_name === 'pwa_installed' || e.event_name === 'pwa_install_prompt_accepted'
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+              : e.event_name === 'pwa_uninstalled'
+              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+              : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+          }">
+            ${e.event_name === 'pwa_installed' || e.event_name === 'pwa_install_prompt_accepted' ? '📥 INSTALLED' : e.event_name === 'pwa_uninstalled' ? '🗑️ UNINSTALLED' : '🚀 STANDALONE LAUNCH'}
+          </span>
+        </td>
+        <td class="py-2.5 px-3 font-mono text-xs text-[#dde3ed] font-semibold">${e.player_id}</td>
+        <td class="py-2.5 px-3 text-xs text-[#AAB7D4]">${e.payload?.platform || e.payload?.source || e.payload?.reason || '-'}</td>
+        <td class="py-2.5 px-3 text-[11px] text-[#AAB7D4] max-w-[260px] truncate" title="${e.user_agent || ''}">${e.user_agent || '-'}</td>
+      </tr>
+    `).join('');
+
+    return c.html(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PWA Install & Uninstall Telemetry | GAMEPAD.win</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;600&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-[#050B2B] text-[#dde3ed] font-['Outfit'] min-h-screen p-4 sm:p-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0B1742] p-5 rounded-2xl border border-[#26365F]">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl">📱</span>
+          <h1 class="text-2xl font-bold font-['Barlow_Condensed'] uppercase tracking-wider text-white">PWA Install &amp; Uninstall Telemetry</h1>
+        </div>
+        <p class="text-xs font-mono text-[#08BCEB]">Real-time device lifecycle tracking across Android, iOS &amp; Desktop</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/api/analytics/pwa" class="px-3 py-1.5 rounded-lg bg-[#050B2B] border border-[#26365F] text-xs font-mono text-[#AAB7D4] hover:text-white transition-colors">JSON View</a>
+        <button onclick="window.location.reload()" class="px-3 py-1.5 rounded-lg bg-[#08BCEB] text-[#050B2B] font-bold font-mono text-xs hover:brightness-110 transition-all cursor-pointer">🔄 Refresh</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-[#0B1742] p-4 rounded-xl border border-emerald-500/30 shadow-lg">
+        <span class="text-[11px] font-mono text-[#AAB7D4] uppercase block mb-1">Total Installs</span>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold font-['Barlow_Condensed'] text-emerald-400">${k.totalInstalls}</span>
+          <span class="text-xs font-mono text-emerald-300">(${k.uniqueInstalls} players)</span>
+        </div>
+      </div>
+
+      <div class="bg-[#0B1742] p-4 rounded-xl border border-rose-500/30 shadow-lg">
+        <span class="text-[11px] font-mono text-[#AAB7D4] uppercase block mb-1">Total Uninstalls</span>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold font-['Barlow_Condensed'] text-rose-400">${k.totalUninstalls}</span>
+          <span class="text-xs font-mono text-rose-300">(${k.uniqueUninstalls} players)</span>
+        </div>
+      </div>
+
+      <div class="bg-[#0B1742] p-4 rounded-xl border border-[#08BCEB]/30 shadow-lg">
+        <span class="text-[11px] font-mono text-[#AAB7D4] uppercase block mb-1">Net Retained Base</span>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold font-['Barlow_Condensed'] text-[#08BCEB]">${k.netRetainedInstalls}</span>
+          <span class="text-xs font-mono text-cyan-300">${k.retentionPercent}% retention</span>
+        </div>
+      </div>
+
+      <div class="bg-[#0B1742] p-4 rounded-xl border border-[#FFC21C]/30 shadow-lg">
+        <span class="text-[11px] font-mono text-[#AAB7D4] uppercase block mb-1">Standalone Launches</span>
+        <div class="flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold font-['Barlow_Condensed'] text-[#FFC21C]">${k.standaloneLaunches}</span>
+          <span class="text-xs font-mono text-amber-300">(${k.uniqueStandaloneUsers} users)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chronological Event Log -->
+    <div class="bg-[#0B1742] rounded-2xl border border-[#26365F] p-5 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#26365F]">
+        <h2 class="font-bold text-base uppercase tracking-wider font-['Barlow_Condensed'] text-white">Recent Device Events Log</h2>
+        <span class="text-xs font-mono text-[#AAB7D4]">Showing last ${metrics.recentEvents.length} events</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#26365F] text-[#AAB7D4] font-mono text-[10px] uppercase tracking-wider">
+              <th class="py-2 px-3">Timestamp (UTC)</th>
+              <th class="py-2 px-3">Event Type</th>
+              <th class="py-2 px-3">Player ID</th>
+              <th class="py-2 px-3">Source / Details</th>
+              <th class="py-2 px-3">Device / User Agent</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length > 0 ? rows : '<tr><td colspan="5" class="py-8 text-center text-[#AAB7D4] font-mono">No PWA lifecycle events logged yet.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`);
+  }
+
+  return c.json({
+    success: true,
+    data: metrics
+  });
+});
 
 // Health check
 app.get('/health', (c) => {

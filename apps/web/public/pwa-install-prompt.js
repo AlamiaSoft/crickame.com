@@ -8,14 +8,19 @@
   const INSTALLED_KEY = 'crickiq_pwa_installed';
   const DISMISS_COOLDOWN_MS = 2 * 24 * 60 * 60 * 1000; // 48 hours
 
-  // Check standalone mode (already installed & launched as PWA) or previously installed
-  const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true ||
-    document.referrer.includes('android-app://') ||
-    localStorage.getItem(INSTALLED_KEY) === 'true';
+  // True standalone display mode check (native PWA window)
+  function isActualStandalone() {
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true ||
+      document.referrer.includes('android-app://')
+    );
+  }
 
-  // Helper to remove any install buttons from drawer menus once installed
+  const isStandalone = isActualStandalone();
+  const previouslyMarkedInstalled = localStorage.getItem(INSTALLED_KEY) === 'true';
+
+  // Helper to remove any install buttons from drawer menus once installed in standalone mode
   function cleanupDrawerInstallButtons() {
     document.querySelectorAll('[data-action="install-pwa"]').forEach((el) => {
       el.remove();
@@ -23,13 +28,31 @@
   }
 
   if (isStandalone) {
-    console.log('[CrickIQ PWA] Running in installed standalone mode.');
+    console.log('[GAMEPAD PWA] Running in installed standalone mode.');
+    localStorage.setItem(INSTALLED_KEY, 'true');
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', cleanupDrawerInstallButtons);
     } else {
       cleanupDrawerInstallButtons();
     }
     return;
+  }
+
+  // If NOT running in standalone mode, but previously marked as installed:
+  // User uninstalled the app or opened the app back in their web browser!
+  if (previouslyMarkedInstalled) {
+    console.log('[GAMEPAD PWA] Reopened in browser mode after previous install. Resetting suppression.');
+    if (window.CrickIQAnalytics && typeof window.CrickIQAnalytics.trackPwaUninstalled === 'function') {
+      window.CrickIQAnalytics.trackPwaUninstalled({
+        reason: 'reopened_in_browser_mode',
+        platform: navigator.platform,
+        userAgent: navigator.userAgent
+      });
+    }
+    // Clear suppression locks so user can re-install
+    localStorage.removeItem(INSTALLED_KEY);
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('crickiq_pwa_drawer_dismissed');
   }
 
   // Detect iOS Safari
@@ -54,12 +77,19 @@
   });
 
   window.addEventListener('appinstalled', () => {
-    console.log('[CrickIQ PWA] Successfully installed!');
+    console.log('[GAMEPAD PWA] Successfully installed!');
     localStorage.setItem(INSTALLED_KEY, 'true');
     deferredPrompt = null;
     hideInstallAlert();
     cleanupDrawerInstallButtons();
     showInstalledToast();
+    if (window.CrickIQAnalytics && typeof window.CrickIQAnalytics.trackPwaInstalled === 'function') {
+      window.CrickIQAnalytics.trackPwaInstalled({
+        source: 'appinstalled_event',
+        platform: navigator.platform,
+        userAgent: navigator.userAgent
+      });
+    }
   });
 
   // For iOS or browsers where beforeinstallprompt doesn't fire immediately
@@ -216,10 +246,15 @@
           try {
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
-            console.log('[CrickIQ PWA] User prompt outcome:', outcome);
+            console.log('[GAMEPAD PWA] User prompt outcome:', outcome);
             if (outcome === 'accepted') {
-              window.CrickIQAnalytics?.trackPwaInstallAccepted();
+              localStorage.setItem(INSTALLED_KEY, 'true');
+              if (window.CrickIQAnalytics && typeof window.CrickIQAnalytics.trackPwaInstallAccepted === 'function') {
+                window.CrickIQAnalytics.trackPwaInstallAccepted('in_app_banner');
+              }
               hideInstallAlert();
+              cleanupDrawerInstallButtons();
+              showInstalledToast();
             }
           } catch (err) {
             console.error('[CrickIQ PWA] Prompt failed:', err);

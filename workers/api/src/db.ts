@@ -2270,6 +2270,126 @@ export async function getAdminAnalytics(db?: D1Database) {
 }
 
 /**
+ * Detailed PWA install, uninstall, and retention telemetry query.
+ */
+export async function getPwaMetrics(db?: D1Database) {
+  let totalInstalls = 0;
+  let totalUninstalls = 0;
+  let uniqueInstalls = 0;
+  let uniqueUninstalls = 0;
+  let standaloneLaunches = 0;
+  let uniqueStandaloneUsers = 0;
+  let recentEvents: Array<{
+    id: number | string;
+    event_name: string;
+    player_id: string;
+    payload: any;
+    user_agent: string | null;
+    created_at: string;
+  }> = [];
+
+  if (db) {
+    try {
+      // 1. Group summary
+      const summaryRes = await db
+        .prepare(`
+          SELECT 
+            event_name,
+            COUNT(*) as total_events,
+            COUNT(DISTINCT player_id) as unique_players
+          FROM analytics_events
+          WHERE event_name IN ('pwa_installed', 'pwa_install_prompt_accepted', 'pwa_uninstalled', 'app_standalone_opened')
+          GROUP BY event_name
+        `)
+        .all<any>();
+
+      if (summaryRes?.results) {
+        for (const row of summaryRes.results) {
+          const count = Number(row.total_events || 0);
+          const uniq = Number(row.unique_players || 0);
+          if (row.event_name === 'pwa_installed' || row.event_name === 'pwa_install_prompt_accepted') {
+            totalInstalls += count;
+            uniqueInstalls += uniq;
+          } else if (row.event_name === 'pwa_uninstalled') {
+            totalUninstalls += count;
+            uniqueUninstalls += uniq;
+          } else if (row.event_name === 'app_standalone_opened') {
+            standaloneLaunches += count;
+            uniqueStandaloneUsers += uniq;
+          }
+        }
+      }
+
+      // 2. Recent 50 events
+      const logRes = await db
+        .prepare(`
+          SELECT id, event_name, player_id, payload, user_agent, created_at
+          FROM analytics_events
+          WHERE event_name IN ('pwa_installed', 'pwa_install_prompt_accepted', 'pwa_uninstalled', 'app_standalone_opened')
+          ORDER BY created_at DESC
+          LIMIT 50
+        `)
+        .all<any>();
+
+      if (logRes?.results) {
+        recentEvents = logRes.results.map((r) => {
+          let parsedPayload = {};
+          try {
+            parsedPayload = typeof r.payload === 'string' ? JSON.parse(r.payload || '{}') : (r.payload || {});
+          } catch {
+            parsedPayload = { raw: r.payload };
+          }
+          return {
+            id: r.id,
+            event_name: r.event_name,
+            player_id: r.player_id,
+            payload: parsedPayload,
+            user_agent: r.user_agent,
+            created_at: r.created_at
+          };
+        });
+      }
+    } catch (err) {
+      console.error('Error fetching PWA metrics from D1:', err);
+    }
+  }
+
+  // Check memory store for events logged before sync
+  for (const ev of memoryStore.analyticsEvents) {
+    if (['pwa_installed', 'pwa_install_prompt_accepted', 'pwa_uninstalled', 'app_standalone_opened'].includes(ev.event_name)) {
+      if (!recentEvents.some((e) => e.id === ev.id)) {
+        recentEvents.unshift({
+          id: ev.id,
+          event_name: ev.event_name,
+          player_id: ev.player_id,
+          payload: ev.payload || {},
+          user_agent: ev.user_agent || null,
+          created_at: ev.created_at
+        });
+      }
+    }
+  }
+
+  const netRetainedInstalls = Math.max(0, uniqueInstalls - uniqueUninstalls);
+  const retentionPercent = uniqueInstalls > 0 ? Math.round((netRetainedInstalls / uniqueInstalls) * 100) : 100;
+
+  return {
+    kpis: {
+      totalInstalls,
+      uniqueInstalls,
+      totalUninstalls,
+      uniqueUninstalls,
+      netRetainedInstalls,
+      retentionPercent,
+      standaloneLaunches,
+      uniqueStandaloneUsers
+    },
+    recentEvents: recentEvents.slice(0, 50),
+    serverTimeUTC: new Date().toISOString()
+  };
+}
+
+/**
  * Fetches players list with identity metadata for the Admin Console.
  */
 export async function getAdminPlayers(

@@ -18,14 +18,13 @@
     localStorage.getItem('crickiq_terminal_result')
   );
 
-  // Check if install card was dismissed
-  const isInstallDismissed = localStorage.getItem('crickiq_pwa_drawer_dismissed') === 'true';
-  const isStandalone =
+  // Check standalone mode (true native PWA display mode)
+  const isActualStandalone =
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true ||
-    localStorage.getItem('crickiq_pwa_installed') === 'true';
+    document.referrer.includes('android-app://');
 
-  const showInstallCard = !isInstallDismissed && !isStandalone;
+  const showInstallCard = !isActualStandalone;
 
   // Rules Modal HTML definition
     const rulesModalHTML = `
@@ -109,169 +108,107 @@
         <!-- Header -->
         <div class="flex items-center justify-between pb-2 border-b border-[#26365F]">
           <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.href='/'">
-            <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-14 w-auto max-w-[210px] object-contain drop-shadow-[0_4px_16px_rgba(8,188,235,0.25)]">
+            <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-10 w-auto max-w-[170px] object-contain drop-shadow-[0_2px_10px_rgba(8,188,235,0.25)]">
           </div>
-          <button id="close-drawer-x-btn" class="w-8 h-8 rounded-full bg-[#0B1742] hover:bg-[#182C66] flex items-center justify-center text-[#AAB7D4] hover:text-white transition-colors" aria-label="Close Navigation">
+          <button id="close-drawer-x-btn" class="w-8 h-8 rounded-full bg-[#0B1742] hover:bg-[#182C66] flex items-center justify-center text-[#AAB7D4] hover:text-white transition-colors cursor-pointer" aria-label="Close Navigation">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
 
+        <!-- Quick Game Switcher (Compact 2x2 Grid) -->
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold">Games</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <a href="/gridlock.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#08BCEB]/50 text-white transition-all" data-match="/gridlock.html">
+              <span class="font-mono text-[#08BCEB] text-base font-bold shrink-0">⌁</span>
+              <span class="font-body-md text-xs font-semibold truncate">GridLock</span>
+            </a>
+            <a href="/minefield.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#FFC21C]/50 text-white transition-all" data-match="/minefield.html">
+              <span class="font-mono text-[#FFC21C] text-base font-bold shrink-0">▦</span>
+              <span class="font-body-md text-xs font-semibold truncate">Minefield</span>
+            </a>
+            <a href="/codebreak.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#7928E8]/50 text-white transition-all" data-match="/codebreak.html">
+              <span class="font-mono text-[#7928E8] text-base font-bold shrink-0">⌘</span>
+              <span class="font-body-md text-xs font-semibold truncate">CodeBreak</span>
+            </a>
+            <a href="/learn.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-gradient-to-r from-[#2a174a] to-[#121c42] hover:from-[#35205f] hover:to-[#17204a] border border-[#9b78e8]/50 text-white transition-all" data-match="/learn.html">
+              <span class="text-sm shrink-0">🎈</span>
+              <span class="font-body-md text-xs font-semibold text-[#ffe18a] truncate">Play &amp; Learn</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Essential Navigation (Single-line list) -->
+        <div class="flex flex-col gap-0.5 pt-1">
+          <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold">Menu</span>
+          <a href="/" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/">
+            <span class="material-symbols-outlined text-[#08BCEB] text-[18px]">home</span>
+            <span class="font-body-md text-[13px] font-medium">Home Lobby</span>
+          </a>
+          <a href="/games.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/games.html">
+            <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">grid_view</span>
+            <span class="font-body-md text-[13px] font-medium">All Games</span>
+          </a>
+          <a href="/ranks.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/ranks.html">
+            <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">trophy</span>
+            <span class="font-body-md text-[13px] font-medium">Leaderboard</span>
+          </a>
+          <a href="/duels.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/duels.html">
+            <span class="material-symbols-outlined text-[#99d3b2] text-[18px]">swords</span>
+            <span class="font-body-md text-[13px] font-medium">Challenge a Friend</span>
+          </a>
+          <a href="/stats.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/stats.html">
+            <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">bar_chart</span>
+            <span class="font-body-md text-[13px] font-medium">My Stats</span>
+          </a>
+          <button id="open-rules-btn" type="button" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors text-left w-full cursor-pointer">
+            <span class="material-symbols-outlined text-[#99d3b2] text-[18px]">help_outline</span>
+            <span class="font-body-md text-[13px] font-medium">How to Play</span>
+          </button>
+        </div>
+
+        <!-- Clean Install Action (When in browser mode) -->
         ${
           showInstallCard
             ? `
-        <!-- Contextual & Dismissible Install Card -->
-        <div id="drawer-install-card" class="relative flex items-center justify-between p-2.5 rounded-xl bg-[#0B1742] border border-[#FFC21C]/40 shadow-[0_0_16px_rgba(255,194,28,0.15)]">
-          <a href="#" data-action="install-pwa" class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity">
-            <span class="material-symbols-outlined text-[#FFC21C] text-[20px] shrink-0" style="font-variation-settings: 'FILL' 1;">download</span>
-            <div class="flex flex-col min-w-0">
-              <span class="font-headline-md text-[14px] font-extrabold tracking-wide uppercase text-white leading-tight">Install GAMEPAD.win</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4] truncate">Play offline • Instant access</span>
-            </div>
-          </a>
-          <button id="dismiss-drawer-pwa-btn" class="w-6 h-6 rounded-full bg-[#12224F] hover:bg-[#182C66] text-[#AAB7D4] hover:text-white flex items-center justify-center shrink-0 ml-1 transition-colors" title="Dismiss">
-            <span class="material-symbols-outlined text-[14px]">close</span>
+        <div id="drawer-install-card" class="pt-1">
+          <button type="button" data-action="install-pwa" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#FFC21C] to-[#FFAE00] text-[#050B2B] font-bold text-xs uppercase tracking-wider hover:brightness-110 active:scale-98 transition-all shadow-[0_2px_12px_rgba(255,194,28,0.25)] cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">download</span>
+            <span>Install GAMEPAD.win App</span>
           </button>
         </div>
         `
             : ''
         }
 
-        <!-- Section 1: PLAY -->
-        <div class="flex flex-col gap-1">
-          <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold">Play</span>
+        <!-- Identity & Google Sign-In -->
+        <div id="drawer-auth-container" class="pt-0.5"></div>
 
-          <!-- Featured Kids Learning Games -->
-          <a href="/learn.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#35205f] to-[#17204a] border border-[#9b78e8]/50 text-white hover:border-[#ffe18a] transition-all shadow-sm" data-match="/learn.html">
-            <span class="text-[20px]">🎈</span>
-            <div class="flex flex-col">
-              <span class="font-headline-md text-[14px] font-bold tracking-wide uppercase text-[#ffe18a]">Play &amp; Learn (Kids)</span>
-              <span class="font-label-sm-mono text-[9px] text-[#e1d6ff]">Ages 3+ • Pictures, letters &amp; numbers</span>
-            </div>
-          </a>
-
-          <!-- Daily Board Games -->
-          <a href="/gridlock.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/gridlock.html">
-            <span class="font-mono text-[#08BCEB] text-[18px] font-bold">⌁</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">GridLock</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Path logic &amp; sequential checkpoints</span>
-            </div>
-          </a>
-
-          <a href="/minefield.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/minefield.html">
-            <span class="font-mono text-[#FFC21C] text-[18px] font-bold">▦</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">Minefield</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Safe zone deduction &amp; grid sweep</span>
-            </div>
-          </a>
-
-          <a href="/codebreak.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/codebreak.html">
-            <span class="font-mono text-[#7928E8] text-[18px] font-bold">⌘</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">CodeBreak</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">4-symbol sequence cipher puzzle</span>
-            </div>
-          </a>
-
-          <a href="/games.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/games.html">
-            <span class="material-symbols-outlined text-[#FFC21C] text-[20px]">extension</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">All Games Hub</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Browse all board &amp; kids games</span>
-            </div>
-          </a>
-
-          <a href="/" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/">
-            <span class="material-symbols-outlined text-[#99d3b2] text-[20px]">home</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">Home</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Daily reset &amp; streak lobby</span>
-            </div>
-          </a>
-        </div>
-
-        <!-- Section 2: COMPETE -->
-        <div class="flex flex-col gap-1">
-          <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold mt-1">Compete</span>
-          
-          <a href="/ranks.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/ranks.html">
-            <span class="material-symbols-outlined text-[#FFC21C] text-[20px]">trophy</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">Leaderboard</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Weekly Blitz &amp; Stadium Honors</span>
-            </div>
-          </a>
-
-          <a href="/duels.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/duels.html">
-            <span class="material-symbols-outlined text-[#99d3b2] text-[20px]">swords</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">Challenge a Friend</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">1v1 head-to-head via WhatsApp</span>
-            </div>
-          </a>
-        </div>
-
-        <!-- Section 3: YOUR CRICKIQ -->
-        <div class="flex flex-col gap-1">
-          <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold mt-1">Player Center</span>
-          
-          <a href="/stats.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/stats.html">
-            <span class="material-symbols-outlined text-[#FFC21C] text-[20px]">account_circle</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">My Stats</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Guess distribution &amp; records</span>
-            </div>
-          </a>
-
-          <button id="open-rules-btn" type="button" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors text-left w-full cursor-pointer">
-            <span class="material-symbols-outlined text-[#99d3b2] text-[20px]">help_outline</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-[13px] font-medium">How to Play</span>
-              <span class="font-label-sm-mono text-[9px] text-[#AAB7D4]">Daily scoring &amp; hint rules</span>
-            </div>
-          </button>
-        </div>
-
-        <!-- Section 3.5: IDENTITY & GOOGLE SIGN-IN (AUTH-3) -->
-        <div id="drawer-auth-container" class="my-1"></div>
-
-        <!-- Section 4: SETTINGS & LANGUAGE -->
-        <div class="flex flex-col gap-1.5 pt-2 border-t border-[#26365F]">
-          <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold">Settings</span>
-          
-          <!-- Compact Language Selector -->
-          <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F]">
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">translate</span>
-              <span class="font-body-md text-[12px] text-white">Language</span>
-            </div>
-            <select id="drawer-lang-select" class="bg-[#12224F] text-[#FFC21C] font-label-mono text-[11px] font-bold px-2 py-1 rounded border border-[#26365F] focus:outline-none focus:border-[#FFC21C] cursor-pointer">
+        <!-- Settings: Language & Support -->
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#26365F]">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] flex-1">
+            <span class="material-symbols-outlined text-[#FFC21C] text-[16px] shrink-0">translate</span>
+            <select id="drawer-lang-select" class="bg-transparent text-[#FFC21C] font-label-mono text-[11px] font-bold focus:outline-none cursor-pointer w-full">
               <option value="en">English (EN)</option>
               <option value="ur">اردو (UR • RTL)</option>
               <option value="hi">हिन्दी (HI)</option>
               <option value="ar">العربية (AR • RTL)</option>
             </select>
           </div>
-
-          <!-- Feedback & Support -->
-          <a href="mailto:support@gamepad.win?subject=GAMEPAD.win%20Feedback" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[#AAB7D4] hover:text-white hover:bg-[#0B1742] transition-colors">
-            <span class="material-symbols-outlined text-[16px]">mail</span>
-            <span class="font-body-md text-[12px]">Feedback &amp; Support</span>
+          <a href="mailto:support@gamepad.win?subject=GAMEPAD.win%20Feedback" class="p-2 rounded-lg bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] text-[#AAB7D4] hover:text-white transition-colors shrink-0" title="Feedback & Support">
+            <span class="material-symbols-outlined text-[16px] block">mail</span>
           </a>
         </div>
 
       </div>
 
       <!-- Bottom Meta -->
-      <div class="flex flex-col gap-1.5 pt-3 border-t border-[#26365F] mt-3">
-        <div class="flex items-center justify-between px-1">
-          <div class="flex items-center gap-1 text-[#FFC21C]">
-            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-            <span class="font-label-mono text-[11px] font-bold"><span id="drawer-streak-num">0</span> Day Streak</span>
-          </div>
-          <span class="font-label-sm-mono text-[10px] text-[#AAB7D4]">GAMEPAD.win v1.6</span>
+      <div class="flex items-center justify-between pt-2 border-t border-[#26365F] mt-2">
+        <div class="flex items-center gap-1 text-[#FFC21C]">
+          <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+          <span class="font-label-mono text-[11px] font-bold"><span id="drawer-streak-num">0</span> Day Streak</span>
         </div>
+        <span class="font-label-sm-mono text-[10px] text-[#AAB7D4]">GAMEPAD.win v1.7</span>
       </div>
 
     </aside>
@@ -369,17 +306,18 @@
     const backdrop = document.getElementById('drawer-backdrop');
     if (backdrop) backdrop.onclick = window.toggleNavDrawer;
 
-    // Wire dismiss install card button
-    const dismissPwaBtn = document.getElementById('dismiss-drawer-pwa-btn');
-    if (dismissPwaBtn) {
-      dismissPwaBtn.onclick = (e) => {
+    // Wire install PWA button
+    document.querySelectorAll('[data-action="install-pwa"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
         e.preventDefault();
-        e.stopPropagation();
-        localStorage.setItem('crickiq_pwa_drawer_dismissed', 'true');
-        const card = document.getElementById('drawer-install-card');
-        if (card) card.remove();
-      };
-    }
+        window.toggleNavDrawer();
+        if (typeof window.gamepadShowInstallPrompt === 'function') {
+          window.gamepadShowInstallPrompt();
+        } else if (typeof window.crickiqShowInstallPrompt === 'function') {
+          window.crickiqShowInstallPrompt();
+        }
+      });
+    });
 
     // Wire language dropdown select
     const langSelect = document.getElementById('drawer-lang-select');

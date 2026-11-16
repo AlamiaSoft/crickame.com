@@ -153,8 +153,12 @@
       track('duel_created', { challenge_code: code, puzzle_id: puzzleId }),
     trackDuelCompleted: (code, won) =>
       track('duel_completed', { challenge_code: code, won }),
-    trackPwaInstallAccepted: () =>
-      track('pwa_install_prompt_accepted', { source: 'in_app_banner' }),
+    trackPwaInstallAccepted: (source) =>
+      track('pwa_installed', { source: source || 'in_app_banner', outcome: 'accepted' }),
+    trackPwaInstalled: (details) =>
+      track('pwa_installed', { source: 'browser_event', ...(details || {}) }),
+    trackPwaUninstalled: (details) =>
+      track('pwa_uninstalled', { reason: 'reopened_in_browser_mode', ...(details || {}) }),
     trackStandaloneLaunch: () =>
       track('app_standalone_opened', { display_mode: 'standalone' }),
     trackGoogleLinked: (recovered) =>
