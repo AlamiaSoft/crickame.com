@@ -44,3 +44,11 @@ Prior to promoting any candidate to an active implementation issue, the feature 
 | **Active Kids Games** | `Play & Learn` (`/learn.html`) | **Active & Live** in `apps/web/learn.html` |
 | **Candidate Roadmap** | Group Theory, Pixel Reveal, Merge Rush, Spot the Difference, Mini Crossword, Pattern Pop, Block Party, Memory Match | **Backlog Only (Un-activated)** |
 | **Archived Experiences** | Cricket quizzes, trivia, historical matches | **Archived** in source tree; not surfaced in public navigation or discovery |
+
+---
+
+## 4. Platform & Social Features Backlog
+
+| Feature Concept | Scope & Description | Roadmap Reference | Status |
+|---|---|---|:---:|
+| **Automated 1v1 Matchmaking** | Public matchmaking queue, ELO-matched ghost replay against real leaderboard solvers, and transparent AI practice bots | [MATCHMAKING-AND-DUELS-ROADMAP.md](file:///e:/Alamia/crickame.com/docs/product/MATCHMAKING-AND-DUELS-ROADMAP.md) | **Backlog Only** |

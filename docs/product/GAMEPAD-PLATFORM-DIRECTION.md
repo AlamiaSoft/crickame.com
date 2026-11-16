@@ -201,7 +201,7 @@ Where supported by the existing architecture, new and existing games should inte
 - Daily challenge scheduling and state.
 - Personal bests, streaks, and player progress.
 - Spoiler-safe share cards and share links.
-- Challenge-a-friend flows.
+- Challenge-a-friend flows (see [MATCHMAKING-AND-DUELS-ROADMAP.md](file:///e:/Alamia/crickame.com/docs/product/MATCHMAKING-AND-DUELS-ROADMAP.md) for automated online queue, ghost replay, and AI bot matchmaking backlog).
 - Consistent game discovery and category metadata.
 - Responsive game shell and reusable interaction patterns.
 - Analytics events with stable game IDs and privacy-conscious measurement.
