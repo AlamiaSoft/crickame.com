@@ -1,6 +1,13 @@
-# 03 — Developer Guide: Adding a Game
+# 03 — Platform Integration Guide: Adding a Game
 
-This is the required onboarding procedure for every game after GridLock.
+> **Audience:** Antigravity and engineers with access to the GAMEPAD repository.  
+> **Boundary:** This guide covers repository-specific integration, not independent game authoring.
+
+External developers and repo-independent agents (including Claude Free without GitHub access) must first produce a portable source package using the [GAMEPAD Game Authoring Skill](../../skills/gamepad-game-authoring/SKILL.md). The package includes pure TypeScript rules, a Contract v1 adapter, deterministic tests, a standalone preview, and an integration handoff. It must not contain GAMEPAD API routes, D1 migrations, registry wiring, or production configuration.
+
+This guide begins after that package is delivered. The integrator must inspect the current repository and reconcile the portable contract with the actual platform source before wiring anything.
+
+This is the required repository onboarding procedure for every new game.
 
 ## 1. Define the game before coding
 
