@@ -6,7 +6,11 @@ import {
   type RuntimeSession,
   TargetSixAdapter,
   createDailyTargetSix,
-  generatePuzzle as generateTargetSixPuzzle
+  generatePuzzle as generateTargetSixPuzzle,
+  WordLadderAdapter,
+  createDailyWordLadder,
+  generateWordLadderPuzzle,
+  defaultWordGraph
 } from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
 import { createDailyGridLockPuzzle, createGridLockPuzzle, GridLockAdapter } from './games/gridlock';
@@ -18,12 +22,14 @@ registry.register(GridLockAdapter);
 registry.register(MinefieldAdapter);
 registry.register(CodeBreakAdapter);
 registry.register(TargetSixAdapter);
+registry.register(WordLadderAdapter);
 
 const challengeFactories: Record<string, (date: string) => any> = {
   gridlock: createDailyGridLockPuzzle,
   minefield: createDailyMinefield,
   codebreak: createDailyCodeBreak,
-  'target-six': createDailyTargetSix
+  'target-six': createDailyTargetSix,
+  'word-ladder-duel': createDailyWordLadder
 };
 function createDailyChallenge(gameId: string, date: string): any {
   const factory = challengeFactories[gameId];
@@ -43,7 +49,7 @@ async function isEnabled(db: D1Database | undefined, gameId: string): Promise<bo
     const row = await db.prepare('SELECT status FROM games WHERE id = ? LIMIT 1').bind(gameId).first<{ status: string }>();
     if (row) return row.status === 'active';
   } catch {}
-  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six'].includes(gameId);
+  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six', 'word-ladder-duel'].includes(gameId);
 }
 
 gamesRouter.get('/', async (c) => {
@@ -85,6 +91,24 @@ gamesRouter.get('/target-six/generate', (c) => {
     return c.json({ challenge: puzzle, mode: 'practice' });
   } catch (error) {
     return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Target Six puzzle.' }, 400);
+  }
+});
+
+gamesRouter.get('/word-ladder-duel/generate', (c) => {
+  const difficulty = (c.req.query('difficulty') || 'medium') as 'easy' | 'medium' | 'hard';
+  const wordLength = Number(c.req.query('wordLength') || 4) as 3 | 4 | 5;
+  const seed = c.req.query('seed') || `practice-${Date.now()}`;
+  if (!['easy', 'medium', 'hard'].includes(difficulty)) {
+    return c.json({ error: 'Difficulty must be easy, medium or hard.' }, 400);
+  }
+  if (![3, 4, 5].includes(wordLength)) {
+    return c.json({ error: 'Word length must be 3, 4, or 5.' }, 400);
+  }
+  try {
+    const puzzle = generateWordLadderPuzzle(defaultWordGraph, { seed, difficulty, wordLength });
+    return c.json({ challenge: puzzle, mode: 'practice' });
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Word Ladder puzzle.' }, 400);
   }
 });
 

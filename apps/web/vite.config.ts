@@ -142,7 +142,8 @@ export default defineConfig({
         codebreak: resolve(__dirname, 'codebreak.html'),
         kids: resolve(__dirname, 'kids.html'),
         learn: resolve(__dirname, 'learn.html'),
-        targetSix: resolve(__dirname, 'target-six.html')
+        targetSix: resolve(__dirname, 'target-six.html'),
+        wordLadder: resolve(__dirname, 'word-ladder.html')
       }
     }
   }

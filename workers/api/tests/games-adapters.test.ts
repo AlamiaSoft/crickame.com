@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createDailyMinefield, minefieldLayout, MinefieldAdapter } from '../src/games/minefield';
 import { createDailyCodeBreak, scoreCodeBreakGuess, CodeBreakAdapter } from '../src/games/codebreak';
-import { TargetSixAdapter, createDailyTargetSix, commandsForSolution } from '@crickiq/game-engine';
+import {
+  TargetSixAdapter,
+  createDailyTargetSix,
+  commandsForSolution,
+  WordLadderAdapter,
+  createDailyWordLadder
+} from '@crickiq/game-engine';
 
 const context = {sessionId:'session_123',playerId:'player_12345',challengeDate:'2026-11-12',now:'2026-11-12T12:00:00.000Z',startedAt:'2026-11-12T11:59:00.000Z'};
 
@@ -96,5 +102,37 @@ describe('TargetSix Adapter', () => {
     expect(validation.valid).toBe(true);
     const score = TargetSixAdapter.calculateScore(state, config, context);
     expect(score).toBeGreaterThan(0);
+  });
+});
+
+describe('WordLadder Adapter', () => {
+  it('generates a deterministic daily challenge and creates initial state', () => {
+    const a = createDailyWordLadder('2026-11-17');
+    const b = createDailyWordLadder('2026-11-17');
+    expect(a).toEqual(b);
+    expect(a.start.length).toBe(a.wordLength);
+    expect(a.target.length).toBe(a.wordLength);
+    expect(a.par).toBeGreaterThan(0);
+
+    const state = WordLadderAdapter.createInitialState(a, context);
+    expect(state.path).toEqual([a.start]);
+    expect(state.status).toBe('playing');
+  });
+
+  it('steps through the solution via adapter transitions to finish', () => {
+    const config = createDailyWordLadder('2026-11-17');
+    let state = WordLadderAdapter.createInitialState(config, context);
+    const steps = config.solution.slice(1);
+
+    let transition: any;
+    for (const word of steps) {
+      transition = WordLadderAdapter.applyCommand(state, { type: 'step', word }, config, context);
+      expect(transition.accepted).toBe(true);
+      state = transition.state;
+    }
+    expect(transition.complete).toBe(true);
+    expect(state.status).toBe('finished');
+    expect(WordLadderAdapter.validateCompletion(state, config, context).valid).toBe(true);
+    expect(WordLadderAdapter.calculateScore(state, config, context)).toBe(1000);
   });
 });

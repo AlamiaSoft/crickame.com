@@ -231,6 +231,31 @@
         </ul>
       </section>
 
+      <!-- Game 6: Word Ladder Duel -->
+      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">🪜</div>
+            <div>
+              <span class="text-[10px] font-mono font-bold text-[#7928E8] uppercase tracking-wider">WORD MUTATION</span>
+              <h2 class="text-base font-bold text-white leading-tight">Word Ladder Duel</h2>
+            </div>
+          </div>
+          <a href="/word-ladder.html" class="px-3 py-1 rounded-lg bg-[#7928E8] text-white font-bold text-[11px] uppercase tracking-wider font-mono">
+            Play →
+          </a>
+        </div>
+        <p class="text-xs text-[#AAB7D4] leading-relaxed">
+          Climb from the starting word to the target word by mutating one letter per step.
+        </p>
+        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
+          <li>One letter change: each new step must differ by exactly one letter from the previous word.</li>
+          <li>Valid words only: words must exist in the curated dictionary.</li>
+          <li>No word reuse: once a word is in your ladder, you cannot repeat it.</li>
+          <li>Beat the par: 1,000 pts for matching par (BFS optimal path), with 125 pts deducted per extra step.</li>
+        </ul>
+      </section>
+
       </div>
       <!-- Leaderboard & Tie-Breaker Rules -->
       <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">

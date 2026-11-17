@@ -15,3 +15,33 @@ export * from './kids-awards';
 export * from './prng';
 export * from './result';
 export * from './games/target-six';
+export {
+  WORD_LADDER_MANIFEST,
+  WordLadderAdapter,
+  wordLadderAdapter,
+  createWordLadderAdapter,
+  createDailyWordLadder,
+  generatePuzzle as generateWordLadderPuzzle,
+  buildWordGraph,
+  defaultWordGraph,
+  shortestPath,
+  distancesFrom,
+  largestComponent,
+  differsByOneLetter,
+  tierForPar as wordLadderTierForPar,
+  scoreState as scoreWordLadderState,
+  buildShareText as buildWordLadderShareText,
+  compareResults as compareWordLadderResults,
+  reduce as reduceWordLadder,
+  createInitialState as createInitialWordLadderState,
+  WORDS_3,
+  WORDS_4,
+  WORDS_5,
+  ALL_WORDS,
+  type WordGraph,
+  type WordLadderPuzzle,
+  type WordLadderState,
+  type WordLadderCommand,
+  type WordLadderConfig,
+  type WordLadderScore
+} from './games/word-ladder';
