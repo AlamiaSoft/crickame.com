@@ -1,5 +1,7 @@
 # GAMEPAD puzzle modules: Target Six + Word Ladder Duel
 
+> **Integration note (17 November 2026):** This is an earlier portable-source prototype, not the canonical new-game authoring contract. Its `src/shared/shim.ts` uses `reduce`, `isComplete`, `computeScore`, and command-log validation, which do not match the current `GameAdapter` interface in `packages/game-engine/src/contracts.ts`. Treat the algorithms and pure TypeScript organization as useful examples only. For new independent game packages, use the [GAMEPAD Game Authoring Skill](../../../skills/gamepad-game-authoring/SKILL.md) and its Contract v1 shim. Antigravity must reconcile any older module before integration.
+
 Framework-agnostic TypeScript. No DOM, storage, network, or clock access in game logic.
 
 ```
