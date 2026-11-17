@@ -44,7 +44,11 @@ If a request asks only for source files, do not expand scope into backend servic
 
 ## 2. Required deliverable: a portable game package
 
-Produce a folder named after the stable game slug. Use this structure unless the game has a justified reason to differ:
+Start from the reusable scaffold in `skills/gamepad-game-authoring/templates/game-module/` when it is available. Copy it into a new folder named after the stable game slug, then replace every illustrative placeholder and TODO with the actual game implementation. The scaffold is a starting structure, not a game engine and not a finished game.
+
+If the skill is being used outside the repository, the requester should attach the complete `templates/game-module/` folder along with this skill. If only `SKILL.md` is attached, recreate the structure below and the contract shim from this document.
+
+Use this structure unless the game has a justified reason to differ:
 
 ```text
 <game-slug>/
@@ -343,13 +347,13 @@ Before delivering, verify:
 
 Deliver the entire folder as a ZIP or a complete set of source files. Do not deliver a single giant source file or screenshots in place of source.
 
-## 11. Known integration warning
+## 11. Independence and compatibility
 
-The repository already contains a portable prototype package at `docs/games-for-integration/gamepad-games/`. It is useful prior art for pure TypeScript rules, seeded generation, tests, and a local integration shim.
+This skill and its starter scaffold are the canonical workflow for creating new independent game packages. They must remain usable without access to any existing GAMEPAD game source directory.
 
-However, its `GameAdapterShim` is **not the same shape** as the current `GameAdapter` contract above: it uses `reduce`, `isComplete`, `computeScore`, and command-log-based `validateCompletion`. Do not copy that shim as the platform adapter contract. Its game algorithms and package organization may be studied, but the generated module must implement Contract v1 exactly.
+Do not depend on, import from, copy, or require study of any previously authored game package. Existing games may be in progress, may use older interfaces, and are not normative examples. The only compatibility reference for this authoring workflow is the Contract v1 definition included in this skill and its matching template file. Antigravity must still verify that contract against the current platform source before integration.
 
-The repository's older `docs/rnd/expansion/03-adding-a-game.md` describes repo-aware platform integration. It is not the independent authoring workflow. This skill defines the independent source-package boundary; Antigravity performs the repository integration.
+The separate repository-aware integration guide is for Antigravity or an engineer with repository access. The external author does not need it and must not implement its platform-specific steps.
 
 ## 12. Reusable task prompt
 
