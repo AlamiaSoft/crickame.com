@@ -1,25 +1,32 @@
 # GAMEPAD Game Authoring Skill
 
-This folder contains a repository-independent skill for creating game source packages that can later be integrated into GAMEPAD.win by Antigravity.
+A repository-independent workflow and reusable starter scaffold for creating new GAMEPAD game modules.
 
-## Files
+## Start here
 
-- `SKILL.md` — complete self-contained authoring instructions. It includes the current GameAdapter Contract v1 and can be attached directly to Claude Free.
-- `templates/gamepad-contract-v1.ts` — local type-only compatibility shim that generated packages must include.
-- `templates/game.module.json` — portable package descriptor template.
-- `templates/INTEGRATION.md` — handoff template for the platform integrator.
+- `SKILL.md` — self-contained authoring instructions and the versioned GameAdapter Contract v1. Attach this to Claude Free or give it to an independent developer.
+- `templates/game-module/` — copy-ready starter project structure. It contains the portable contract shim, package configuration, domain/adapter/preview/test entry points, and documentation placeholders.
+- `templates/game.module.json` — descriptor reference.
+- `templates/INTEGRATION.md` — integration handoff reference.
 
-## Use with Claude Free
+## Using Claude Free
 
-Attach `SKILL.md` (and optionally the templates) to the conversation, then provide the game concept and ask Claude to apply the skill. Claude does not need GitHub access or the GAMEPAD repository.
+1. Attach `SKILL.md`.
+2. Attach the complete `templates/game-module/` folder (or a ZIP containing the skill and the entire templates folder).
+3. Provide the game concept and any audience, difficulty, mode, and content requirements.
+4. Ask Claude to copy the scaffold into a folder named for the new game slug, implement every TODO, run the package checks, and return the complete source package as a ZIP.
 
-For convenience, ZIP the entire `gamepad-game-authoring` folder and attach that archive. The skill is intentionally self-contained; do not rely on links to private repository files.
+Claude does not need GitHub access or access to GAMEPAD's application repository.
 
 ## Responsibility split
 
-- External author: game design, pure game logic, deterministic generation, adapter conforming to Contract v1, standalone preview, tests, and integration handoff.
-- Antigravity: repository inspection, contract reconciliation, registry/API/frontend integration, persistence decisions, platform regression testing, PR, and release.
+- **Independent author:** game design, rules, pure TypeScript domain logic, deterministic generation where needed, Contract v1 adapter, standalone preview, tests, and integration handoff.
+- **Antigravity:** inspect the current GAMEPAD repository, verify contract compatibility, adapt imports and platform integration, reuse platform services, decide persistence/migrations, run platform regression tests, and prepare the integration PR.
 
-## Important
+## Independence rule
 
-The contract shim is a versioned copy, not the authoritative platform source. Before integration, Antigravity must compare it with the current `packages/game-engine/src/contracts.ts`. If the platform contract has changed, adapt the module deliberately and document the change.
+Previously authored game packages are not dependencies, templates, or normative examples for this skill. A new author should be able to create a game without opening or understanding any existing game's source. The versioned contract and the reusable scaffold are the only authoring baseline.
+
+## Contract maintenance
+
+The shim is a portable mirror, not the authoritative platform source. Before integration, Antigravity must compare it with the current `packages/game-engine/src/contracts.ts`. If the platform contract has changed, adapt deliberately and record the compatibility change.
