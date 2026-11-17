@@ -1024,3 +1024,110 @@
   padding: 12px 16px;
   display: inline-block;
 }
+
+/* Number Steps Arena Styles */
+.number-steps-board {
+  background: #081230;
+  border: 1px solid #1C2D5A;
+  border-radius: 16px;
+  padding: clamp(16px, 3vh, 24px);
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.number-steps-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin: 12px 0;
+}
+
+.number-steps-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.number-steps-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #AAB7D4;
+  font-weight: 700;
+}
+
+.number-steps-num {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1;
+}
+
+.number-steps-num.target {
+  color: #08BCEB;
+  text-shadow: 0 0 20px rgba(8, 188, 235, 0.4);
+}
+
+.number-steps-num.current {
+  color: #FFC21C;
+}
+
+.number-steps-num.success {
+  color: #10B981;
+  text-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+.number-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.number-steps-btn {
+  background: #0C1A40;
+  border: 1px solid #283C75;
+  color: #F8FAFF;
+  border-radius: 12px;
+  padding: 14px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.number-steps-btn:hover:not(:disabled) {
+  border-color: #08BCEB;
+  background: #172C66;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(8, 188, 235, 0.25);
+}
+
+.number-steps-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.number-steps-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 36px;
+  align-items: center;
+}
+
+.number-steps-history-item {
+  background: #081230;
+  border: 1px solid #1C2D5A;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: #DDE3ED;
+}

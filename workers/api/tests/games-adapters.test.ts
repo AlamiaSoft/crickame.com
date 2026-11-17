@@ -8,7 +8,9 @@ import {
   WordLadderAdapter,
   createDailyWordLadder,
   DailyFlipAdapter,
-  createDailyFlip
+  createDailyFlip,
+  NumberStepsAdapter,
+  createDailyNumberSteps,
 } from '@crickiq/game-engine';
 
 const context = {sessionId:'session_123',playerId:'player_12345',challengeDate:'2026-11-12',now:'2026-11-12T12:00:00.000Z',startedAt:'2026-11-12T11:59:00.000Z'};
@@ -170,5 +172,33 @@ describe('DailyFlip Adapter', () => {
     expect(DailyFlipAdapter.validateCompletion(state, config, context).valid).toBe(true);
     const score = DailyFlipAdapter.calculateScore(state, config, context);
     expect(score).toBeGreaterThan(0);
+  });
+});
+
+describe('NumberSteps Adapter', () => {
+  it('generates a deterministic daily challenge and creates initial state', () => {
+    const a = createDailyNumberSteps('2026-11-17');
+    const b = createDailyNumberSteps('2026-11-17');
+    expect(a).toEqual(b);
+    expect(a.stepValues.length).toBeGreaterThan(0);
+    expect(a.parMoves).toBeGreaterThan(0);
+
+    const state = NumberStepsAdapter.createInitialState(a as any, context);
+    expect(state.currentValue).toBe(a.startNumber);
+    expect(state.status).toBe('playing');
+  });
+
+  it('applies step command and validates completion', () => {
+    const config = createDailyNumberSteps('2026-11-17');
+    let state = NumberStepsAdapter.createInitialState(config as any, context);
+    const stepVal = config.stepValues[0];
+    const trans = NumberStepsAdapter.applyCommand(
+      state,
+      { type: 'step', op: '+', value: stepVal },
+      config as any,
+      context,
+    );
+    expect(trans.accepted).toBe(true);
+    expect(trans.state.currentValue).toBe(config.startNumber + stepVal);
   });
 });

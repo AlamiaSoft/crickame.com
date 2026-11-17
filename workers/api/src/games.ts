@@ -15,6 +15,10 @@ import {
   createDailyFlip,
   generateDailyFlipPuzzle,
   type DailyFlipBoardSize,
+  NumberStepsAdapter,
+  createDailyNumberSteps,
+  generateNumberStepsPuzzle,
+  toNumberStepsPublicChallenge,
 } from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
 import { createDailyGridLockPuzzle, createGridLockPuzzle, GridLockAdapter } from './games/gridlock';
@@ -28,6 +32,7 @@ registry.register(CodeBreakAdapter);
 registry.register(TargetSixAdapter);
 registry.register(WordLadderAdapter);
 registry.register(DailyFlipAdapter);
+registry.register(NumberStepsAdapter);
 
 const challengeFactories: Record<string, (date: string) => any> = {
   gridlock: createDailyGridLockPuzzle,
@@ -36,6 +41,7 @@ const challengeFactories: Record<string, (date: string) => any> = {
   'target-six': createDailyTargetSix,
   'word-ladder-duel': createDailyWordLadder,
   'daily-flip': createDailyFlip,
+  'number-steps': createDailyNumberSteps,
 };
 function createDailyChallenge(gameId: string, date: string): any {
   const factory = challengeFactories[gameId];
@@ -55,7 +61,7 @@ async function isEnabled(db: D1Database | undefined, gameId: string): Promise<bo
     const row = await db.prepare('SELECT status FROM games WHERE id = ? LIMIT 1').bind(gameId).first<{ status: string }>();
     if (row) return row.status === 'active';
   } catch {}
-  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six', 'word-ladder-duel', 'daily-flip'].includes(gameId);
+  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six', 'word-ladder-duel', 'daily-flip', 'number-steps'].includes(gameId);
 }
 
 gamesRouter.get('/', async (c) => {
@@ -130,6 +136,20 @@ gamesRouter.get('/daily-flip/generate', (c) => {
     return c.json({ challenge: puzzle, mode: 'practice' });
   } catch (error) {
     return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Daily Flip puzzle.' }, 400);
+  }
+});
+
+gamesRouter.get('/number-steps/generate', (c) => {
+  const difficulty = (c.req.query('difficulty') || 'medium') as 'easy' | 'medium' | 'hard';
+  const seed = c.req.query('seed') || `practice-${Date.now()}`;
+  if (!['easy', 'medium', 'hard'].includes(difficulty)) {
+    return c.json({ error: 'Difficulty must be easy, medium or hard.' }, 400);
+  }
+  try {
+    const config = generateNumberStepsPuzzle({ seed, difficulty });
+    return c.json({ challenge: toNumberStepsPublicChallenge(config), mode: 'practice' });
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Number Steps puzzle.' }, 400);
   }
 });
 

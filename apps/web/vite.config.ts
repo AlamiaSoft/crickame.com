@@ -144,7 +144,8 @@ export default defineConfig({
         learn: resolve(__dirname, 'learn.html'),
         targetSix: resolve(__dirname, 'target-six.html'),
         wordLadder: resolve(__dirname, 'word-ladder.html'),
-        dailyFlip: resolve(__dirname, 'daily-flip.html')
+        dailyFlip: resolve(__dirname, 'daily-flip.html'),
+        numberSteps: resolve(__dirname, 'number-steps.html')
       }
     }
   }
