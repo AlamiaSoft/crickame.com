@@ -26,3 +26,11 @@ Instead, you must strictly follow this read order:
 - When hardcoded seed numbers, dummy personas, or broken selectors are identified on a UI screen, **do NOT perform isolated source edits immediately**.
 - First conduct an exhaustive cross-screen audit across all template files (`index.html`, `play.html`, `results.html`, `ranks.html`, `duels.html`, `stats.html`).
 - Map all hardcoded fields to a unified domain data model, log the findings in `docs/audits/`, and establish a holistic remediation plan before altering source code.
+
+## 5. Mandatory Skill for New Games & Backlog Implementation
+- When asked to create a new game, prototype a mechanic, or implement any candidate from the backlog (`docs/product/CANDIDATE-GAMES-BACKLOG.md`):
+- **ALWAYS use the canonical skill `skills/gamepad-game-authoring/` (`SKILL.md`)**.
+- **DO NOT create custom or one-off authoring skills** for individual games. Game-specific logic belongs in the prompt brief and resulting `GAME-SPEC.md`, not in fragmented skills.
+- All games must be scaffolded from `skills/gamepad-game-authoring/templates/game-module/` (see `skills/gamepad-game-authoring/examples/number-steps/` as the golden reference).
+- The authoring phase must produce a portable, zero-platform-dependency package strictly conforming to **GameAdapter Contract v1**, with pure domain logic, a standalone playable preview, and independent unit tests.
+- Only after the portable package passes `npm run typecheck` and `npm test` with 100% success may it be integrated into the platform (`packages/game-engine` and `apps/web`).

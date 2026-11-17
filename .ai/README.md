@@ -30,12 +30,14 @@ If you are an AI Agent entering a fresh conversation, you **must** read the foll
 
 ---
 
-## Multi-Game Expansion
+## Multi-Game Expansion & Game Authoring Protocol
 
-For current product positioning and audience boundaries, follow `docs/product/GAMEPAD-PLATFORM-DIRECTION.md`. The historical expansion architecture and repo-aware integration guide remain useful where they match current source.
+For product positioning, audience boundaries, and the candidate backlog, follow `docs/product/GAMEPAD-PLATFORM-DIRECTION.md` and `docs/product/CANDIDATE-GAMES-BACKLOG.md`.
 
-- **Independent authors (no repo access):** use [GAMEPAD Game Authoring Skill](../skills/gamepad-game-authoring/SKILL.md). It produces a portable source package and does not require GitHub access.
-- **Antigravity / repository integrators:** read [docs/rnd/expansion/README.md](../docs/rnd/expansion/README.md), [02-game-engine-architecture.md](../docs/rnd/expansion/02-game-engine-architecture.md), and [03-adding-a-game.md](../docs/rnd/expansion/03-adding-a-game.md).
+- **MANDATORY AUTHORING SKILL:** Whenever creating any new game or implementing a candidate from the backlog, agents **MUST ALWAYS** use [GAMEPAD Game Authoring Skill](../skills/gamepad-game-authoring/SKILL.md). Do NOT create one-off or targeted skills.
+- **Reference Implementation:** See [Number Steps](../skills/gamepad-game-authoring/examples/number-steps/) for a validated, end-to-end example with pure rules, BFS solver, PRNG, preview, and 16 passing tests.
+- **Independent authors (no repo access):** Use the skill with `templates/game-module/` to produce a portable, zero-dependency source package conforming to GameAdapter Contract v1.
+- **Platform integrators (Antigravity):** Read [docs/rnd/expansion/README.md](../docs/rnd/expansion/README.md), [02-game-engine-architecture.md](../docs/rnd/expansion/02-game-engine-architecture.md), and [03-adding-a-game.md](../docs/rnd/expansion/03-adding-a-game.md) to mount validated packages into `packages/game-engine` and `apps/web`.
 
 Generic contracts, registry and runtime live in `packages/game-engine`; game-specific adapters and Worker routing live under `workers/api/src/games/` and `workers/api/src/games.ts`.
 

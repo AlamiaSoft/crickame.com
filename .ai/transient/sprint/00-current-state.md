@@ -34,6 +34,13 @@
     - Registered all 3 games in `apps/web/src/games/lobby.ts` (Games Lobby), `apps/web/how-to-play.html`, `apps/web/vite.config.ts`, `apps/web/public/sitemap.xml`.
     - D1 foreign key migration applied: `0011_seed_target_six_and_platform_games.sql`.
 
+- [x] **Milestone 3: GAMEPAD Game Authoring Skill Validation & Protocol Established**:
+  - Independent validation executed on dedicated branch `feat/validate-gamepad-game-authoring` with original game **Number Steps** (`skills/gamepad-game-authoring/examples/number-steps/`).
+  - Hardened authoring scaffold (`templates/game-module/`): fixed Vitest root test discovery in `vite.config.ts`, added Mulberry32/FNV-1a starter PRNG in `src/domain/generator.ts`, added `"build": "vite build"`, and eliminated redundant duplicate loose files.
+  - Added Section 13 to `SKILL.md` with practical batching instructions for external Claude Free/Web UI authors.
+  - **Established Mandatory Invariant:** All future games or candidate implementations from `docs/product/CANDIDATE-GAMES-BACKLOG.md` **MUST** use `skills/gamepad-game-authoring/` (SKILL.md) and its scaffold. No custom one-off authoring skills. Enforced in `.agents/AGENTS.md`, `.ai/README.md`, and `CANDIDATE-GAMES-BACKLOG.md`.
+  - All 16 Number Steps standalone tests pass in 7ms, strict typecheck clean. Monorepo 230/230 tests green.
+
 ---
 
 ## 2. Quality Verification Gates

@@ -2,7 +2,8 @@
 
 > **Authority Document:** [GAMEPAD-PLATFORM-DIRECTION.md](file:///e:/Alamia/crickame.com/docs/product/GAMEPAD-PLATFORM-DIRECTION.md) (Section 6)  
 > **Status:** Discovery Only — **Un-activated Backlog**  
-> **Governing Policy:** These concepts are candidates for product discovery and prioritization. They are **ideas, not commitments**. Agents and developers must **not** implement or activate any candidate without an explicit owner request or an approved issue.
+> **Governing Policy:** These concepts are candidates for product discovery and prioritization. They are **ideas, not commitments**. Agents and developers must **not** implement or activate any candidate without an explicit owner request or an approved issue.  
+> **Mandatory Authoring Protocol:** When requested to implement any game from this backlog, agents **MUST ALWAYS** use the canonical [GAMEPAD Game Authoring Skill](file:///e:/Alamia/crickame.com/skills/gamepad-game-authoring/SKILL.md) and scaffold from `templates/game-module/`. Do NOT create custom one-off skills. The reference implementation is [Number Steps](file:///e:/Alamia/crickame.com/skills/gamepad-game-authoring/examples/number-steps/).
 
 ---
 
