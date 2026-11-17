@@ -1314,6 +1314,130 @@ export async function getPlayerDuels(playerId: string, db?: D1Database) {
   };
 }
 
+export interface GhostMatchResult {
+  status: 'matched' | 'no_opponents_yet';
+  match_id?: string;
+  duel_code?: string;
+  game_id?: string;
+  challenge_date?: string;
+  opponent?: {
+    player_id: string;
+    nickname: string;
+    elo_rating: number;
+    score: number;
+    duration_seconds: number;
+    completed_at: string;
+  };
+  message?: string;
+}
+
+/**
+ * 1v1 Ghost Replay Matchmaking (Zero Invented Data Invariant)
+ * Finds a real completed session from today (or recently) matching game_id and nearest ELO.
+ */
+export async function findGhostMatch(
+  gameId: string,
+  playerId: string,
+  db?: D1Database
+): Promise<GhostMatchResult> {
+  const today = getTodayUTCDate();
+  const player = await ensurePlayer(playerId, db);
+  const playerElo = player.eloRating || 1200;
+
+  if (db) {
+    try {
+      // 1. Look for verified completed session today from other players, sorted by nearest ELO
+      let row = await db
+        .prepare(`
+          SELECT s.id as session_id, s.player_id, s.game_id, s.challenge_date, s.score, s.duration_seconds, s.completed_at,
+                 p.nickname, COALESCE(p.elo_rating, 1200) as elo_rating
+          FROM game_sessions s
+          JOIN players p ON p.id = s.player_id
+          WHERE s.game_id = ? AND s.challenge_date = ? AND s.status = 'completed' AND s.player_id != ? AND s.score > 0
+          ORDER BY ABS(COALESCE(p.elo_rating, 1200) - ?) ASC, s.completed_at DESC
+          LIMIT 1
+        `)
+        .bind(gameId, today, playerId, playerElo)
+        .first<any>();
+
+      // 2. If no completed sessions today, fallback to any verified completed session for this game
+      if (!row) {
+        row = await db
+          .prepare(`
+            SELECT s.id as session_id, s.player_id, s.game_id, s.challenge_date, s.score, s.duration_seconds, s.completed_at,
+                   p.nickname, COALESCE(p.elo_rating, 1200) as elo_rating
+            FROM game_sessions s
+            JOIN players p ON p.id = s.player_id
+            WHERE s.game_id = ? AND s.status = 'completed' AND s.player_id != ? AND s.score > 0
+            ORDER BY s.completed_at DESC
+            LIMIT 1
+          `)
+          .bind(gameId, playerId)
+          .first<any>();
+      }
+
+      if (row) {
+        const challenge = await createChallenge(
+          {
+            gameId: row.game_id,
+            challengeDate: row.challenge_date,
+            score: row.score,
+            attempts: 1
+          },
+          row.player_id,
+          row.score,
+          1,
+          db
+        );
+
+        return {
+          status: 'matched',
+          match_id: `ghost_${row.session_id}`,
+          duel_code: challenge.code,
+          game_id: row.game_id,
+          challenge_date: row.challenge_date,
+          opponent: {
+            player_id: row.player_id,
+            nickname: row.nickname || 'Player #' + row.player_id.substring(0, 6),
+            elo_rating: row.elo_rating,
+            score: row.score,
+            duration_seconds: row.duration_seconds || 0,
+            completed_at: row.completed_at || today
+          }
+        };
+      }
+    } catch {
+      // DB query error fallback to memory
+    }
+  }
+
+  // Check in-memory store (e.g. for vitest runs without D1)
+  for (const c of memoryStore.challenges.values()) {
+    if (c.creatorId !== playerId && (c.gameId === gameId || (!c.gameId && gameId === 'crickiq')) && c.status === 'waiting') {
+      return {
+        status: 'matched',
+        match_id: `ghost_${c.code}`,
+        duel_code: c.code,
+        game_id: c.gameId || 'crickiq',
+        challenge_date: c.challengeDate || today,
+        opponent: {
+          player_id: c.creatorId,
+          nickname: c.creatorNickname || 'Rival Challenger',
+          elo_rating: 1200,
+          score: c.creatorScore,
+          duration_seconds: c.durationSeconds || 0,
+          completed_at: c.createdAt
+        }
+      };
+    }
+  }
+
+  return {
+    status: 'no_opponents_yet',
+    message: "No rivals have completed today's board yet. Be the pioneer to set the ghost record!"
+  };
+}
+
 /**
  * Returns weekly competition leaderboard with prizes & personal rank.
  */

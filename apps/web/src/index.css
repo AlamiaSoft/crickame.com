@@ -225,6 +225,23 @@
 }
 
 /* GAMEPAD.win Shared Motion Primitives */
+/* GAMEPAD.win Tabular Numerals Hardening (Zero-Jitter Counters & Timers) */
+.tabular-nums,
+.numeric,
+.score,
+.timer,
+.stat-value,
+.streak-count,
+.duels-record,
+#gridlock-timer,
+#minefield-timer,
+#codebreak-timer,
+[data-tabular="true"] {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
 @keyframes motionPop {
   0% { transform: scale(0.92); opacity: 0.7; }
   100% { transform: scale(1); opacity: 1; }

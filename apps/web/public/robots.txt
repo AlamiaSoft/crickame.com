@@ -1,13 +1,17 @@
-# CrickIQ Robots Configuration
-# https://crickame.com
+# GAMEPAD.win Robots Configuration
+# https://gamepad.win
 User-agent: *
 Allow: /
 Allow: /index.html
-Allow: /play.html
-Allow: /trivia.html
+Allow: /games.html
+Allow: /gridlock.html
+Allow: /minefield.html
+Allow: /codebreak.html
+Allow: /learn.html
 Allow: /ranks.html
 Allow: /duels.html
 Allow: /stats.html
+Allow: /how-to-play.html
 Allow: /assets/
 Allow: /manifest.json
 
@@ -18,4 +22,4 @@ Disallow: /api/admin/
 Disallow: /api/admin/*
 Disallow: /dev-dist/
 
-Sitemap: https://crickame.com/sitemap.xml
+Sitemap: https://gamepad.win/sitemap.xml

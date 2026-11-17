@@ -36,3 +36,39 @@
   .match-card .card-art { font-size: 28px; }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+
+/* Kids Trophy Case & Learning Objectives Extensions */
+.objective-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#ffe18a1a;border:1px solid #ffe18a55;color:#ffe18a;font-size:11px;font-weight:800;letter-spacing:.05em;margin-top:8px}
+.trophy-case-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#ffffff1a;border:1px solid #ffffff33;color:#fff;font:800 13px 'Nunito',sans-serif;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.trophy-case-btn:hover{background:#ffffff2b;border-color:#ffe18a;transform:scale(1.03)}
+.trophy-case-btn:active{transform:scale(.97)}
+
+/* Trophy Case Modal */
+.trophy-modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px}
+.trophy-modal[hidden]{display:none}
+.trophy-modal-backdrop{position:absolute;inset:0;background:#09031fc0;backdrop-filter:blur(8px)}
+.trophy-modal-dialog{position:relative;z-index:2;background:#1e103a;border:2px solid #ffffff29;border-radius:28px;padding:24px;width:min(100%,560px);max-height:85vh;overflow-y:auto;box-shadow:0 24px 80px #000000aa;color:#fff;text-align:center}
+.trophy-modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.trophy-modal-title{font-size:22px;font-weight:900;letter-spacing:-.02em;margin:0}
+.trophy-close-btn{background:#ffffff1a;border:0;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:grid;place-items:center}
+.trophy-close-btn:hover{background:#ffffff33}
+.trophy-stats-bar{display:flex;justify-content:center;gap:18px;background:#ffffff0f;border-radius:16px;padding:12px;margin-bottom:20px;font-size:13px;font-weight:800;color:#ffe18a}
+.trophy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.trophy-card{border-radius:20px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;transition:transform .15s}
+.trophy-card.unlocked{background:linear-gradient(145deg,#34185e 0%,#241144 100%);border:2px solid #ffe18a77;box-shadow:0 8px 24px #ffe18a22}
+.trophy-card.locked{background:#ffffff08;border:2px dashed #ffffff22;opacity:.55}
+.trophy-card-emoji{font-size:38px;line-height:1;margin-bottom:4px}
+.trophy-card.locked .trophy-card-emoji{filter:grayscale(1) contrast(.5)}
+.trophy-card-name{font-size:13px;font-weight:900;color:#fff}
+.trophy-card-title{font-size:10px;font-weight:800;color:#ffe18a;letter-spacing:.08em;text-transform:uppercase}
+.trophy-card-desc{font-size:11px;color:#d9cbff;line-height:1.3;margin-top:2px}
+.trophy-card-hint{font-size:10px;color:#c0a9ef;font-style:italic;margin-top:4px}
+
+/* New Mascot Unlocked Celebration Callout */
+.new-award-callout{margin:14px 0 6px;padding:12px;border-radius:18px;background:linear-gradient(135deg,#ffe18a33 0%,#ff6fae33 100%);border:2px solid #ffe18a;display:flex;align-items:center;gap:12px;text-align:left;animation:pop-in .5s ease}
+.new-award-emoji{font-size:36px;line-height:1}
+.new-award-info{flex:1}
+.new-award-tag{font-size:9px;font-weight:900;letter-spacing:.15em;color:#ffe18a;background:#6c3bc5;padding:2px 6px;border-radius:4px;display:inline-block;margin-bottom:3px}
+.new-award-name{font-size:14px;font-weight:900;color:#35204f;line-height:1.2}
+.new-award-how{font-size:11px;color:#5a3f78;line-height:1.2}

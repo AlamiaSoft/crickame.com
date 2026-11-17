@@ -68,4 +68,16 @@ describe('Tokenized Identity Migration (Phase 06 Step 5)', () => {
     const data = await res.json() as any;
     expect(data.error).toBeDefined();
   });
+
+  it('validates 0008_credits_wallet.sql migration file exists with proper DDL', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const migrationPath = path.resolve(__dirname, '../../../database/migrations/0008_credits_wallet.sql');
+    expect(fs.existsSync(migrationPath)).toBe(true);
+    const sql = fs.readFileSync(migrationPath, 'utf-8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS player_wallets');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS credit_ledger');
+    expect(sql).toContain('balance_credits');
+    expect(sql).toContain('idx_credit_ledger_player');
+  });
 });

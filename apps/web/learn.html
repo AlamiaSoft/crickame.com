@@ -40,18 +40,34 @@
           <span class="age-emoji">🦋</span><strong>I'm 5+</strong><small>Super Matcher · 6 pairs</small>
         </button>
       </div>
+      <div class="welcome-actions mt-4">
+        <button id="welcome-trophy-btn" class="trophy-case-btn" type="button">
+          <span>🏆</span>
+          <span>My Trophy Case</span>
+          <span id="welcome-trophy-count" class="text-[#ffe18a] font-black text-xs bg-[#ffffff20] px-2 py-0.5 rounded-full">0/9</span>
+        </button>
+      </div>
       <p class="grownup-note">A grown-up can help choose a level. No scores to lose, no timer to beat.</p>
     </section>
 
     <section class="learn-game" id="game-screen" hidden>
       <div class="game-topline">
         <button id="change-player" class="text-button" type="button">← Change player</button>
-        <span id="level-label" class="level-pill">LITTLE LEARNER</span>
+        <div class="flex items-center gap-2">
+          <button id="game-trophy-btn" class="trophy-case-btn text-xs py-1.5 px-3" type="button">
+            <span>🏆</span>
+            <span id="game-trophy-count">0/9</span>
+          </button>
+          <span id="level-label" class="level-pill">LITTLE LEARNER</span>
+        </div>
       </div>
       <div class="game-heading">
         <p class="learn-kicker">MATCH THE PAIRS</p>
         <h1 id="activity-title">Picture Pairs</h1>
         <p id="activity-prompt">Find the picture that belongs with each one.</p>
+        <div id="learning-objective-container" class="mt-2">
+          <span id="learning-objective-pill" class="objective-pill">👀 Visual Logic: Recognize familiar pairs</span>
+        </div>
       </div>
       <div class="activity-picker" aria-label="Choose an activity">
         <button type="button" class="activity-tab active" data-activity="pictures">🐾 Pictures</button>
@@ -79,13 +95,33 @@
       <p class="celebration-kicker">YOU DID IT!</p>
       <h2 id="celebration-title">Wonderful matching!</h2>
       <p id="celebration-copy">You found every pair. Hooray!</p>
+      <div id="new-award-container" hidden></div>
       <div class="celebration-actions">
         <button id="play-again" type="button">Play again 🎈</button>
+        <button id="view-trophies-celebration" type="button" class="bg-[#ffffff20] text-[#ffe18a]">View Trophy Case 🏆</button>
         <button id="back-to-activities" type="button">Choose another game</button>
       </div>
     </div>
     <div class="balloon-layer" id="balloon-layer" aria-hidden="true"></div>
     <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+  </section>
+
+  <!-- Interactive Trophy Case Modal -->
+  <section id="trophy-modal" class="trophy-modal" hidden role="dialog" aria-modal="true" aria-labelledby="trophy-modal-title">
+    <div class="trophy-modal-backdrop" id="trophy-modal-backdrop"></div>
+    <div class="trophy-modal-dialog">
+      <div class="trophy-modal-header">
+        <h2 id="trophy-modal-title" class="trophy-modal-title">🏆 My Trophy Case</h2>
+        <button id="close-trophy-modal" class="trophy-close-btn" type="button" aria-label="Close Trophy Case">✕</button>
+      </div>
+      <div class="trophy-stats-bar">
+        <span>Unlocked: <strong id="trophy-unlocked-count">0</strong> / 9</span>
+        <span>⭐ Total Stars: <strong id="trophy-total-stars">0</strong></span>
+      </div>
+      <div id="trophy-grid" class="trophy-grid">
+        <!-- Rendered by matching.ts -->
+      </div>
+    </div>
   </section>
 
   <!-- Platform Bottom Navigation Bar (5 tabs) -->

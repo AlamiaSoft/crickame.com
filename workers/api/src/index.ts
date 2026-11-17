@@ -16,6 +16,7 @@ import {
   getChallenge,
   playChallenge,
   getPlayerDuels,
+  findGhostMatch,
   getWeeklyCompetition,
   ensurePlayer,
   getAdminOverview,
@@ -505,6 +506,24 @@ app.get('/api/players/:id/duels', async (c) => {
   const playerId = c.req.param('id');
   const duels = await getPlayerDuels(playerId, c.env?.DB);
   return c.json(duels);
+});
+
+// POST /api/matchmaking/find - Instant 1v1 Ghost Replay Matchmaking
+app.post('/api/matchmaking/find', async (c) => {
+  const playerId = c.req.header('X-Player-ID');
+  if (!playerId) {
+    return c.json({ error: 'Missing X-Player-ID header' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const gameId = body.gameId || body.game_id || 'gridlock';
+
+  if (!['gridlock', 'minefield', 'codebreak', 'crickiq'].includes(gameId)) {
+    return c.json({ error: 'Invalid gameId for matchmaking' }, 400);
+  }
+
+  const result = await findGhostMatch(gameId, playerId, c.env?.DB);
+  return c.json(result);
 });
 
 // POST /api/challenges - Create 1v1 friend challenge across all games

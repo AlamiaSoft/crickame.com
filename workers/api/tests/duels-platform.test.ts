@@ -149,4 +149,71 @@ describe('Multi-Game 1v1 Duels (Phase 06 Step 4)', () => {
     expect(duel.gameId).toBe('crickiq');
     expect(duel.creatorScore).toBe(650);
   });
+
+  it('handles 1v1 Ghost Replay Matchmaking (POST /api/matchmaking/find)', async () => {
+    const seekerId = 'player_ghost_seeker_999';
+
+    // 1. Initial lookup when no opponent for a distinct game exists
+    const findEmptyRes = await app.request('/api/matchmaking/find', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': seekerId
+      },
+      body: JSON.stringify({ gameId: 'minefield' })
+    });
+    expect(findEmptyRes.status).toBe(200);
+    const emptyJson = await findEmptyRes.json() as any;
+    // Status can be no_opponents_yet or matched if another test seeded
+    expect(['matched', 'no_opponents_yet']).toContain(emptyJson.status);
+
+    // 2. Seed a verified duel from an actual rival
+    const rivalId = 'player_verified_rival_777';
+    const seedRes = await app.request('/api/challenges', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': rivalId
+      },
+      body: JSON.stringify({
+        gameId: 'codebreak',
+        challengeDate: '2026-11-17',
+        score: 920,
+        attempts: 2
+      })
+    });
+    expect(seedRes.status).toBe(200);
+
+    // 3. Seeker searches for codebreak rival
+    const findMatchRes = await app.request('/api/matchmaking/find', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': seekerId
+      },
+      body: JSON.stringify({ gameId: 'codebreak' })
+    });
+    expect(findMatchRes.status).toBe(200);
+    const matchJson = await findMatchRes.json() as any;
+    expect(matchJson.status).toBe('matched');
+    expect(matchJson.opponent).toBeDefined();
+    expect(matchJson.opponent.player_id).toBe(rivalId);
+    expect(matchJson.opponent.score).toBe(920);
+    expect(matchJson.duel_code).toBeDefined();
+
+    // 4. Rival searching for codebreak will NOT match against themselves
+    const selfRes = await app.request('/api/matchmaking/find', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': rivalId
+      },
+      body: JSON.stringify({ gameId: 'codebreak' })
+    });
+    expect(selfRes.status).toBe(200);
+    const selfJson = await selfRes.json() as any;
+    if (selfJson.status === 'matched') {
+      expect(selfJson.opponent.player_id).not.toBe(rivalId);
+    }
+  });
 });

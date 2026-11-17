@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#050B2B">
   <title>1v1 Duels & Friend Challenges — GAMEPAD.win</title>
   <meta name="description" content="Challenge your friends to 1v1 board game and logic puzzle showdowns. Share via WhatsApp and compare scores on identical daily puzzles on GAMEPAD.win.">
-  <link rel="canonical" href="https://crickame.com/duels.html">
+  <link rel="canonical" href="https://gamepad.win/duels.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GAMEPAD.win">
   <meta property="og:title" content="1v1 Duels & Friend Challenges — GAMEPAD.win">
   <meta property="og:description" content="Challenge your friends to 1v1 board game and logic puzzle showdowns. Share via WhatsApp and compare scores on identical daily puzzles on GAMEPAD.win.">
-  <meta property="og:url" content="https://crickame.com/duels.html">
+  <meta property="og:url" content="https://gamepad.win/duels.html">
   <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="1v1 Duels & Friend Challenges — GAMEPAD.win">
@@ -25,7 +25,7 @@
     "name": "GAMEPAD.win 1v1 Duels",
     "applicationCategory": "GameApplication",
     "operatingSystem": "All",
-    "url": "https://crickame.com/duels.html",
+    "url": "https://gamepad.win/duels.html",
     "description": "Challenge your friends to 1v1 board game and logic puzzle showdowns on GAMEPAD.win."
   }
   </script>
@@ -117,6 +117,40 @@
           <span id="duels-win-rate" class="font-mono text-[9px] text-emerald-400 font-semibold">0% Win rate</span>
         </div>
       </div>
+
+      <!-- Instant 1v1 Ghost Matchmaker (Race Verified Player Solves) -->
+      <section class="p-4 rounded-2xl bg-gradient-to-br from-[#12224F] via-[#0D1C42] to-[#0B1742] border border-[#08BCEB]/40 shadow-xl relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-[#08BCEB]/10 blur-xl pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[#FFC21C] text-lg">bolt</span>
+            <span class="font-display text-sm font-bold text-[#F8FAFF] tracking-wide">Instant 1v1 Ghost Duel</span>
+          </div>
+          <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-[#08BCEB] bg-[#08BCEB]/10 border border-[#08BCEB]/30 px-2 py-0.5 rounded-full">Real Opponents</span>
+        </div>
+        <p class="text-xs text-[#AAB7D4] mb-3">Race against an actual verified player's solve on today's board. Can you beat their recorded time?</p>
+        
+        <div class="grid grid-cols-3 gap-1.5 mb-3" id="matchmaking-game-tabs">
+          <button type="button" class="ghost-game-tab active flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#1769F5] text-white text-xs font-bold transition shadow-sm" data-game="gridlock">
+            <span>⚡ GridLock</span>
+          </button>
+          <button type="button" class="ghost-game-tab flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#050B2B] border border-[#26365F] text-[#AAB7D4] text-xs font-semibold hover:text-white transition" data-game="minefield">
+            <span>💣 Minefield</span>
+          </button>
+          <button type="button" class="ghost-game-tab flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#050B2B] border border-[#26365F] text-[#AAB7D4] text-xs font-semibold hover:text-white transition" data-game="codebreak">
+            <span>🔐 CodeBreak</span>
+          </button>
+        </div>
+
+        <button id="find-ghost-match-btn" type="button" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#FFC21C] to-[#FFA000] text-[#050B2B] font-display text-xs font-extrabold uppercase tracking-wider hover:opacity-95 active:scale-[0.98] transition shadow-md">
+          <span class="material-symbols-outlined text-base">sports_score</span>
+          <span id="find-ghost-btn-text">Find Rival Now</span>
+        </button>
+
+        <div id="ghost-match-result" class="hidden mt-3 p-3 rounded-xl bg-[#050B2B] border border-[#26365F] text-xs animate-fadeIn">
+          <!-- Populated by script -->
+        </div>
+      </section>
 
       <!-- Instant Rivalry Challenge Generator Card -->
       <div class="flex flex-col p-4 rounded-2xl bg-gradient-to-br from-[#0B1742] via-[#12224F] to-[#0B1742] border border-[#26365F] shadow-xl gap-3 relative overflow-hidden">
@@ -438,6 +472,110 @@
       tabEl.className = 'filter-tab px-3.5 py-1.5 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold whitespace-nowrap shadow-sm transition-all cursor-pointer';
       showToast(`Showing ${filterKey} matches`);
     };
+
+    // Ghost Matchmaking Controller
+    let selectedGhostGame = 'gridlock';
+    document.querySelectorAll('.ghost-game-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ghost-game-tab').forEach(b => {
+          b.className = 'ghost-game-tab flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#050B2B] border border-[#26365F] text-[#AAB7D4] text-xs font-semibold hover:text-white transition';
+        });
+        btn.className = 'ghost-game-tab active flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#1769F5] text-white text-xs font-bold transition shadow-sm';
+        selectedGhostGame = btn.dataset.game || 'gridlock';
+        const resBox = document.getElementById('ghost-match-result');
+        if (resBox) resBox.classList.add('hidden');
+      });
+    });
+
+    const findGhostBtn = document.getElementById('find-ghost-match-btn');
+    const findGhostBtnText = document.getElementById('find-ghost-btn-text');
+    const ghostMatchResult = document.getElementById('ghost-match-result');
+
+    if (findGhostBtn && ghostMatchResult) {
+      findGhostBtn.addEventListener('click', async () => {
+        const playerId = localStorage.getItem('crickiq_player_id') || 'player_anon';
+        findGhostBtn.disabled = true;
+        findGhostBtnText.textContent = 'Searching real rivals...';
+        ghostMatchResult.classList.remove('hidden');
+        ghostMatchResult.innerHTML = `
+          <div class="flex items-center justify-center gap-2 py-3 text-[#AAB7D4]">
+            <span class="material-symbols-outlined animate-spin text-sm text-[#08BCEB]">sync</span>
+            <span>Querying verified player solves on today's board...</span>
+          </div>
+        `;
+
+        try {
+          const res = await fetch(`${API_BASE}/api/matchmaking/find`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Player-ID': playerId
+            },
+            body: JSON.stringify({ gameId: selectedGhostGame })
+          });
+
+          if (!res.ok) throw new Error('Failed to find match');
+          const data = await res.json();
+
+          if (data.status === 'matched' && data.opponent) {
+            const opp = data.opponent;
+            const targetTime = opp.duration_seconds > 0 ? `${opp.duration_seconds}s` : 'Unrated';
+            const duelUrl = `/${data.game_id || selectedGhostGame}.html?duel=${data.duel_code || data.match_id}`;
+            ghostMatchResult.innerHTML = `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between border-b border-[#26365F] pb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-[#1769F5]/30 border border-[#1769F5] flex items-center justify-center text-xs font-bold text-[#F8FAFF]">
+                      ${(opp.nickname || 'R').charAt(0).toUpperCase()}
+                    </span>
+                    <div>
+                      <div class="font-display font-bold text-white text-xs">${opp.nickname}</div>
+                      <div class="text-[10px] text-[#AAB7D4] font-mono">Rating: ${opp.elo_rating || 1200} ELO</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Verified Solve</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-center py-1">
+                  <div class="bg-[#050B2B]/60 p-1.5 rounded border border-[#26365F]/60">
+                    <div class="text-[10px] text-[#AAB7D4] uppercase font-mono">Their Score</div>
+                    <div class="font-bold text-sm text-[#FFC21C]">${opp.score} pts</div>
+                  </div>
+                  <div class="bg-[#050B2B]/60 p-1.5 rounded border border-[#26365F]/60">
+                    <div class="text-[10px] text-[#AAB7D4] uppercase font-mono">Their Time</div>
+                    <div class="font-bold text-sm text-[#08BCEB]">${targetTime}</div>
+                  </div>
+                </div>
+                <a href="${duelUrl}" class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs font-bold uppercase tracking-wider transition text-decoration-none shadow-md mt-1">
+                  <span class="material-symbols-outlined text-sm">swords</span>
+                  <span>Race Opponent Now</span>
+                </a>
+              </div>
+            `;
+          } else {
+            // No opponents yet
+            const playUrl = `/${selectedGhostGame}.html`;
+            ghostMatchResult.innerHTML = `
+              <div class="text-center py-2 space-y-2">
+                <p class="text-xs text-[#F8FAFF] m-0">🌟 You're the pioneer! No rivals have completed today's ${selectedGhostGame} board yet.</p>
+                <p class="text-[11px] text-[#AAB7D4] m-0">Solve it now to set the ghost target record for future challengers.</p>
+                <a href="${playUrl}" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-4 rounded-lg bg-[#FFC21C] text-[#050B2B] font-display text-xs font-bold uppercase tracking-wider text-decoration-none mt-1">
+                  <span>Play ${selectedGhostGame.toUpperCase()} Now</span>
+                </a>
+              </div>
+            `;
+          }
+        } catch (e) {
+          ghostMatchResult.innerHTML = `
+            <div class="text-center py-2 text-rose-400 text-xs">
+              Unable to reach matchmaking server. Please try again in a moment.
+            </div>
+          `;
+        } finally {
+          findGhostBtn.disabled = false;
+          findGhostBtnText.textContent = 'Find Rival Now';
+        }
+      });
+    }
   </script>
 
   <script src="/drawer-menu.js"></script>

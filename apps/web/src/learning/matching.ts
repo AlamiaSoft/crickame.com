@@ -1,3 +1,10 @@
+import { getObjective } from './learningObjectives';
+import {
+  recordGameCompletion,
+  getTrophyCatalog,
+  loadKidsAwards
+} from './collectibles';
+
 type Activity = 'pictures' | 'letters' | 'numbers';
 type Pair = { id: string; left: string; right: string; leftLabel?: string; rightLabel?: string; leftKind?: 'art' | 'letter'; rightKind?: 'art' | 'letter'; category?: string };
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -14,6 +21,10 @@ const activityTitle = $('activity-title');
 const activityPrompt = $('activity-prompt');
 const balloonLayer = $('balloon-layer');
 const confettiLayer = $('confetti-layer');
+const trophyModal = $('trophy-modal');
+const trophyGrid = $('trophy-grid');
+const newAwardContainer = $('new-award-container');
+const objectivePill = $('learning-objective-pill');
 
 const picturePairs: Pair[] = [
   {id:'cat',left:'🐱',right:'🐾',leftLabel:'CAT',rightLabel:'PAWS',leftKind:'art',rightKind:'art',category:'animals'},
@@ -132,6 +143,7 @@ let activity: Activity = 'pictures';
 let selected: {side:'left'|'right';id:string;button:HTMLButtonElement}|null = null;
 let matched = new Set<string>();
 let round = 0;
+let currentRoundMistakes = 0;
 const RECENT_KEY = 'gamepad_learn_recent_pairs_v2';
 const RECENT_LIMIT = 24;
 let soundContext: AudioContext | null = null;
@@ -163,22 +175,237 @@ function makeCard(pair:Pair,side:'left'|'right'):HTMLButtonElement{
   card.addEventListener('click',()=>choose(card));
   return card;
 }
-function startRound(){round++;selected=null;matched=new Set();leftColumn.replaceChildren();rightColumn.replaceChildren();const pairs=getPairs();shuffle(pairs).forEach(pair=>leftColumn.append(makeCard(pair,'left')));shuffle(pairs).forEach(pair=>rightColumn.append(makeCard(pair,'right')));progress.textContent='0 of '+pairs.length+' matched';stars.textContent=Array.from({length:pairs.length},()=> '☆').join(' ');feedback.textContent='Tap one card, then find its matching friend!';}
-function choose(card:HTMLButtonElement){const id=card.dataset.id!;const side=card.dataset.side as 'left'|'right';if(matched.has(id)||card===selected?.button)return;
+function startRound(){
+  round++;
+  currentRoundMistakes = 0;
+  selected=null;
+  matched=new Set();
+  leftColumn.replaceChildren();
+  rightColumn.replaceChildren();
+  const pairs=getPairs();
+  shuffle(pairs).forEach(pair=>leftColumn.append(makeCard(pair,'left')));
+  shuffle(pairs).forEach(pair=>rightColumn.append(makeCard(pair,'right')));
+  progress.textContent='0 of '+pairs.length+' matched';
+  stars.textContent=Array.from({length:pairs.length},()=> '☆').join(' ');
+  feedback.textContent='Tap one card, then find its matching friend!';
+  updateObjectiveDisplay();
+  updateTrophyBadges();
+}
+function choose(card:HTMLButtonElement){
+  const id=card.dataset.id!;
+  const side=card.dataset.side as 'left'|'right';
+  if(matched.has(id)||card===selected?.button)return;
   if(!selected){selected={side,id,button:card};card.classList.add('selected');feedback.textContent='Great choice! Now find its matching friend.';return;}
   if(selected.side===side){selected.button.classList.remove('selected');selected={side,id,button:card};card.classList.add('selected');feedback.textContent='Now find the matching card in the other column!';return;}
-  if(selected.id===id){const first=selected.button;first.classList.remove('selected');first.classList.add('matched');card.classList.add('matched');first.disabled=true;card.disabled=true;matched.add(id);selected=null;playTone(true);const total=age===3?4:6;progress.textContent=matched.size+' of '+total+' matched';stars.textContent=Array.from({length:total},(_,i)=>i<matched.size?'⭐':'☆').join(' ');feedback.textContent=(['Hooray! A perfect match!','You found it! Well done!','Super matching!'] as const)[matched.size%3]!;if(matched.size===total){window.setTimeout(showCelebration,550);}return;}
-  const first=selected.button;first.classList.remove('selected');first.classList.add('wrong');card.classList.add('wrong');selected=null;playTone(false);feedback.textContent='Almost! Have another look. You can do it!';window.setTimeout(()=>{first.classList.remove('wrong');card.classList.remove('wrong');},420);
+  if(selected.id===id){
+    const first=selected.button;
+    first.classList.remove('selected');
+    first.classList.add('matched');
+    card.classList.add('matched');
+    first.disabled=true;
+    card.disabled=true;
+    matched.add(id);
+    selected=null;
+    playTone(true);
+    const total=age===3?4:6;
+    progress.textContent=matched.size+' of '+total+' matched';
+    stars.textContent=Array.from({length:total},(_,i)=>i<matched.size?'⭐':'☆').join(' ');
+    feedback.textContent=(['Hooray! A perfect match!','You found it! Well done!','Super matching!'] as const)[matched.size%3]!;
+    if(matched.size===total){window.setTimeout(showCelebration,550);}
+    return;
+  }
+  currentRoundMistakes++;
+  const first=selected.button;
+  first.classList.remove('selected');
+  first.classList.add('wrong');
+  card.classList.add('wrong');
+  selected=null;
+  playTone(false);
+  feedback.textContent='Almost! Have another look. You can do it!';
+  window.setTimeout(()=>{first.classList.remove('wrong');card.classList.remove('wrong');},420);
 }
-function playTone(correct:boolean){try{const AudioCtor=window.AudioContext;if(!AudioCtor)return;soundContext??=new AudioCtor();if(soundContext.state==='suspended')void soundContext.resume();const oscillator=soundContext.createOscillator();const gain=soundContext.createGain();oscillator.connect(gain);gain.connect(soundContext.destination);oscillator.type='sine';oscillator.frequency.value=correct?660:240;gain.gain.setValueAtTime(.0001,soundContext.currentTime);gain.gain.exponentialRampToValueAtTime(.12,soundContext.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,soundContext.currentTime+.18);oscillator.start();oscillator.stop(soundContext.currentTime+.19);}catch{/* Sound is an optional enhancement. */}}
-function launchCelebration(){balloonLayer.replaceChildren();confettiLayer.replaceChildren();const colors=['#ff6fae','#ffd45c','#79d9ff','#a98bff','#8de6c2','#ff9a70'];for(let i=0;i<14;i++){const balloon=document.createElement('i');balloon.className='balloon';balloon.style.setProperty('--left',Math.random()*100+'%');balloon.style.setProperty('--balloon-color',colors[i%colors.length]!);balloon.style.setProperty('--duration',5+Math.random()*4+'s');balloon.style.setProperty('--delay',Math.random()*1.8+'s');balloon.style.setProperty('--drift',(Math.random()*100-50)+'px');balloonLayer.append(balloon);}for(let i=0;i<70;i++){const bit=document.createElement('i');bit.className='confetti';bit.style.setProperty('--left',Math.random()*100+'%');bit.style.setProperty('--confetti-color',colors[i%colors.length]!);bit.style.setProperty('--duration',3+Math.random()*3+'s');bit.style.setProperty('--delay',Math.random()*1.5+'s');bit.style.setProperty('--rotation',Math.random()*360+'deg');confettiLayer.append(bit);}}
-function showCelebration(){const rounds=Number(localStorage.getItem('gamepad_learn_rounds')||'0')+1;localStorage.setItem('gamepad_learn_rounds',String(rounds));$('celebration-title').textContent=age===3?'You are a little superstar!':'Amazing work, super matcher!';$('celebration-copy').textContent='You matched every pair. You earned '+(age===3?'4':'6')+' shiny stars!';celebration.hidden=false;launchCelebration();playTone(true);}
-function hideCelebration(){celebration.hidden=true;balloonLayer.replaceChildren();confettiLayer.replaceChildren();}
-function chooseActivity(next:Activity){activity=next;document.querySelectorAll<HTMLButtonElement>('.activity-tab').forEach(button=>button.classList.toggle('active',button.dataset.activity===next));const titles:Record<Activity,[string,string]>={pictures:['Picture Pairs','Find the picture that belongs with each one.'],letters:['Letter Friends','Match the big letter with its little friend.'],numbers:['Count & Match','Match each number with the right group.']};activityTitle.textContent=titles[next][0];activityPrompt.textContent=titles[next][1];hideCelebration();startRound();}
-document.querySelectorAll<HTMLButtonElement>('.age-option').forEach(button=>button.addEventListener('click',()=>{age=Number(button.dataset.age);welcome.hidden=true;game.hidden=false;levelLabel.textContent=age===3?'LITTLE LEARNER · 4 PAIRS':'SUPER MATCHER · 6 PAIRS';chooseActivity('pictures');}));
+function playTone(correct:boolean, freq?:number){
+  try{
+    const AudioCtor=window.AudioContext;
+    if(!AudioCtor)return;
+    soundContext??=new AudioCtor();
+    if(soundContext.state==='suspended')void soundContext.resume();
+    const oscillator=soundContext.createOscillator();
+    const gain=soundContext.createGain();
+    oscillator.connect(gain);
+    gain.connect(soundContext.destination);
+    oscillator.type='sine';
+    oscillator.frequency.value=freq ?? (correct?660:240);
+    gain.gain.setValueAtTime(.0001,soundContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.12,soundContext.currentTime+.025);
+    gain.gain.exponentialRampToValueAtTime(.0001,soundContext.currentTime+.18);
+    oscillator.start();
+    oscillator.stop(soundContext.currentTime+.19);
+  }catch{/* Sound is an optional enhancement. */}
+}
+function launchCelebration(){
+  balloonLayer.replaceChildren();
+  confettiLayer.replaceChildren();
+  const colors=['#ff6fae','#ffd45c','#79d9ff','#a98bff','#8de6c2','#ff9a70'];
+  for(let i=0;i<14;i++){
+    const balloon=document.createElement('i');balloon.className='balloon';
+    balloon.style.setProperty('--left',Math.random()*100+'%');
+    balloon.style.setProperty('--balloon-color',colors[i%colors.length]!);
+    balloon.style.setProperty('--duration',5+Math.random()*4+'s');
+    balloon.style.setProperty('--delay',Math.random()*1.8+'s');
+    balloon.style.setProperty('--drift',(Math.random()*100-50)+'px');
+    balloonLayer.append(balloon);
+  }
+  for(let i=0;i<70;i++){
+    const bit=document.createElement('i');bit.className='confetti';
+    bit.style.setProperty('--left',Math.random()*100+'%');
+    bit.style.setProperty('--confetti-color',colors[i%colors.length]!);
+    bit.style.setProperty('--duration',3+Math.random()*3+'s');
+    bit.style.setProperty('--delay',Math.random()*1.5+'s');
+    bit.style.setProperty('--rotation',Math.random()*360+'deg');
+    confettiLayer.append(bit);
+  }
+}
+
+function updateObjectiveDisplay(){
+  if(!objectivePill) return;
+  const obj = getObjective(activity, age);
+  objectivePill.textContent = `${obj.tag}: ${obj.description}`;
+}
+
+function updateTrophyBadges(){
+  const state = loadKidsAwards();
+  const unlocked = state.unlockedIds.length;
+  const welcomeCount = $('welcome-trophy-count');
+  const gameCount = $('game-trophy-count');
+  if(welcomeCount) welcomeCount.textContent = `${unlocked}/9`;
+  if(gameCount) gameCount.textContent = `${unlocked}/9`;
+}
+
+function openTrophyModal(){
+  if(!trophyModal || !trophyGrid) return;
+  const catalog = getTrophyCatalog();
+  const state = loadKidsAwards();
+  
+  const unCount = $('trophy-unlocked-count');
+  const totStars = $('trophy-total-stars');
+  if(unCount) unCount.textContent = String(state.unlockedIds.length);
+  if(totStars) totStars.textContent = String(state.totalStars);
+
+  trophyGrid.replaceChildren();
+  catalog.forEach(item => {
+    const card = document.createElement('div');
+    card.className = `trophy-card ${item.unlocked ? 'unlocked' : 'locked'}`;
+    card.innerHTML = `
+      <div class="trophy-card-emoji">${item.emoji}</div>
+      <div class="trophy-card-title">${item.title}</div>
+      <div class="trophy-card-name">${item.name}</div>
+      <div class="trophy-card-desc">${item.unlocked ? item.description : item.howToUnlock}</div>
+      ${!item.unlocked ? `<div class="trophy-card-hint">🔒 Keep playing to unlock!</div>` : ''}
+    `;
+    if(item.unlocked) {
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', () => {
+        playTone(true, 880);
+        card.style.transform = 'scale(1.08)';
+        window.setTimeout(() => { card.style.transform = ''; }, 200);
+      });
+    }
+    trophyGrid.append(card);
+  });
+
+  trophyModal.hidden = false;
+}
+
+function closeTrophyModal(){
+  if(trophyModal) trophyModal.hidden = true;
+}
+
+function showCelebration(){
+  const pairsTotal = age === 3 ? 4 : 6;
+  const { newlyUnlocked } = recordGameCompletion({
+    age,
+    activity,
+    pairsCount: pairsTotal,
+    mistakes: currentRoundMistakes
+  });
+
+  $('celebration-title').textContent = age === 3 ? 'You are a little superstar!' : 'Amazing work, super matcher!';
+  $('celebration-copy').textContent = `You matched every pair. You earned ${pairsTotal} shiny stars!`;
+
+  if(newAwardContainer){
+    if(newlyUnlocked.length > 0){
+      const latest = newlyUnlocked[0]!;
+      newAwardContainer.hidden = false;
+      newAwardContainer.innerHTML = `
+        <div class="new-award-callout">
+          <div class="new-award-emoji">${latest.emoji}</div>
+          <div class="new-award-info">
+            <span class="new-award-tag">🎉 NEW FRIEND UNLOCKED!</span>
+            <div class="new-award-name">${latest.name}</div>
+            <div class="new-award-how">${latest.title} · ${latest.description}</div>
+          </div>
+        </div>
+      `;
+      const mascotEl = document.querySelector('.celebration-mascot');
+      if(mascotEl) mascotEl.textContent = latest.emoji;
+    } else {
+      newAwardContainer.hidden = true;
+      newAwardContainer.replaceChildren();
+      const mascotEl = document.querySelector('.celebration-mascot');
+      if(mascotEl) mascotEl.textContent = '🦄';
+    }
+  }
+
+  updateTrophyBadges();
+  celebration.hidden = false;
+  launchCelebration();
+  playTone(true);
+}
+
+function hideCelebration(){
+  celebration.hidden=true;
+  balloonLayer.replaceChildren();
+  confettiLayer.replaceChildren();
+}
+
+function chooseActivity(next:Activity){
+  activity=next;
+  document.querySelectorAll<HTMLButtonElement>('.activity-tab').forEach(button=>button.classList.toggle('active',button.dataset.activity===next));
+  const titles:Record<Activity,[string,string]>={
+    pictures:['Picture Pairs','Find the picture that belongs with each one.'],
+    letters:['Letter Friends','Match the big letter with its little friend.'],
+    numbers:['Count & Match','Match each number with the right group.']
+  };
+  activityTitle.textContent=titles[next][0];
+  activityPrompt.textContent=titles[next][1];
+  updateObjectiveDisplay();
+  hideCelebration();
+  startRound();
+}
+
+document.querySelectorAll<HTMLButtonElement>('.age-option').forEach(button=>button.addEventListener('click',()=>{
+  age=Number(button.dataset.age);
+  welcome.hidden=true;
+  game.hidden=false;
+  levelLabel.textContent=age===3?'LITTLE LEARNER · 4 PAIRS':'SUPER MATCHER · 6 PAIRS';
+  chooseActivity('pictures');
+}));
+
 document.querySelectorAll<HTMLButtonElement>('.activity-tab').forEach(button=>button.addEventListener('click',()=>chooseActivity(button.dataset.activity as Activity)));
-$('change-player').addEventListener('click',()=>{hideCelebration();game.hidden=true;welcome.hidden=false;});
+$('change-player').addEventListener('click',()=>{hideCelebration();game.hidden=true;welcome.hidden=false;updateTrophyBadges();});
 $('new-round').addEventListener('click',startRound);
 $('play-again').addEventListener('click',()=>{hideCelebration();startRound();});
 $('back-to-activities').addEventListener('click',()=>{hideCelebration();chooseActivity('pictures');game.scrollIntoView({behavior:'smooth'});});
+
+// Trophy Modal Event Listeners
+$('welcome-trophy-btn')?.addEventListener('click', openTrophyModal);
+$('game-trophy-btn')?.addEventListener('click', openTrophyModal);
+$('view-trophies-celebration')?.addEventListener('click', () => { hideCelebration(); openTrophyModal(); });
+$('close-trophy-modal')?.addEventListener('click', closeTrophyModal);
+$('trophy-modal-backdrop')?.addEventListener('click', closeTrophyModal);
+
+// Initial badge update
+updateTrophyBadges();
+
 
