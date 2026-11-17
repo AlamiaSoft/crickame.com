@@ -192,15 +192,17 @@ gamesRouter.put('/sessions/:sessionId/state', async (c) => {
   const now = new Date().toISOString();
   // If first move (revision 0), initialize started_at to now so idle page load time is not penalized
   const isFirstMove = Number(session.revision || 0) === 0;
-  const updated = isFirstMove
-    ? await db.prepare(`UPDATE game_sessions
+  if (isFirstMove) {
+    await db.prepare(`UPDATE game_sessions
         SET state_json = ?, revision = revision + 1, started_at = ?, updated_at = ?
         WHERE id = ? AND player_id = ? AND status = 'active'`)
-        .bind(stateJson, now, now, sessionId, playerId).run()
-    : await db.prepare(`UPDATE game_sessions
+        .bind(stateJson, now, now, sessionId, playerId).run();
+  } else {
+    await db.prepare(`UPDATE game_sessions
         SET state_json = ?, revision = revision + 1, updated_at = ?
         WHERE id = ? AND player_id = ? AND status = 'active'`)
         .bind(stateJson, now, sessionId, playerId).run();
+  }
   const nextRevision = (session.revision || 0) + 1;
   return c.json({ state, revision: nextRevision, savedAt: now });
 });

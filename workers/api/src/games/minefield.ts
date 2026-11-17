@@ -99,7 +99,7 @@ export const MinefieldAdapter: GameAdapter<MinefieldConfig, MinefieldState, Mine
     if (state.status === 'lost' && !state.revealed.some(cell=>mines.includes(cell))) return {valid:false,errors:['The loss state is not valid.']};
     return base;
   },
-  calculateScore: (state,config,context:GameContext) => {
+  calculateScore: (state,_config,context:GameContext) => {
     const seconds = Math.max(0,Math.min(86400,(Date.parse(context.now)-Date.parse(context.startedAt||context.now))/1000));
     return state.status === 'lost' ? 0 : Math.max(100,1000-Math.floor(seconds)*2-state.flagged.length*2);
   }

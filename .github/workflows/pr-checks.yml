@@ -1,17 +1,22 @@
-name: CI / CD Pipeline
+name: PR Verification Checks
 
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - staging
+      - production
+  workflow_dispatch:
 
 jobs:
-  test:
-    name: Run Automated Tests & Typecheck
+  verify:
+    name: Typecheck, Test & Build Verification
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -24,10 +29,13 @@ jobs:
           node-version: 20
           cache: 'pnpm'
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run Vitest Test Suite
+      - name: Run Monorepo Typecheck
+        run: pnpm typecheck
+
+      - name: Run Vitest Test Suite (175 Tests)
         run: pnpm test
 
       - name: Build Monorepo Packages & Apps

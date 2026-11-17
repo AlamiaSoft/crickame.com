@@ -732,7 +732,6 @@ app.post('/api/analytics/events', async (c) => {
   try {
     const body = await c.req.json().catch(() => ({}));
     const userAgent = c.req.header('User-Agent') || '';
-    const ip = c.req.header('CF-Connecting-IP') || '';
 
     // Handle batch of events
     if (Array.isArray(body.events)) {

@@ -32,6 +32,8 @@ export interface Env {
   WEB_APP_URL?: string;
   ADMIN_KEY?: string;
   ADMIN_TOKEN?: string;
+  ADMIN_EMAIL?: string;
+  GOOGLE_CLIENT_ID?: string;
 }
 
 export interface PlayerRecord {
@@ -2060,7 +2062,7 @@ export async function updateAdminPuzzle(
     }
   }
 
-  const category = updates.category ?? existing.category;
+  const category = (updates.category ?? existing.category) as PuzzleRecord['category'];
   const difficulty = updates.difficulty ?? existing.difficulty;
   const scheduled_date = updates.scheduled_date ?? existing.scheduled_date;
   const question = updates.question ?? existing.question;
@@ -2230,7 +2232,7 @@ export async function createAdminPuzzle(
   const record: PuzzleRecord = {
     id,
     schema_version: 1,
-    category: puzzle.category,
+    category: puzzle.category as PuzzleRecord['category'],
     difficulty: puzzle.difficulty,
     scheduled_date: puzzle.scheduled_date,
     question: puzzle.question,
@@ -2363,7 +2365,7 @@ export async function getAdminAnalytics(db?: D1Database) {
   let duelsCompleted = 0;
   let anonymousCount = 0;
   let googleLinkedCount = 0;
-  let eventCounts = {};
+  let eventCounts: Record<string, number> = {};
   let totalEventsLogged = 0;
 
   if (db) {
@@ -2380,7 +2382,7 @@ export async function getAdminAnalytics(db?: D1Database) {
           )
         `)
         .bind(today, today, today)
-        .first();
+        .first<{ c: number }>();
       dau = dauRes ? dauRes.c || 0 : 0;
 
       // 2. Unique visitors over 7 days
@@ -2389,7 +2391,7 @@ export async function getAdminAnalytics(db?: D1Database) {
           SELECT COUNT(DISTINCT player_id) as c FROM analytics_events 
           WHERE created_at >= datetime('now', '-7 days')
         `)
-        .first();
+        .first<{ c: number }>();
       uniqueVisitors7d = uRes ? uRes.c || 0 : 0;
 
       // 3. Today's completions & win stats from daily_results
@@ -2403,7 +2405,7 @@ export async function getAdminAnalytics(db?: D1Database) {
           WHERE created_at LIKE ? || '%'
         `)
         .bind(today)
-        .first();
+        .first<{ total: number; wins: number; avg_att: number | null }>();
 
       if (compRes) {
         totalCompletionsToday = compRes.total || 0;
@@ -2418,7 +2420,7 @@ export async function getAdminAnalytics(db?: D1Database) {
           FROM analytics_events 
           GROUP BY event_name
         `)
-        .all();
+        .all<{ event_name: string; c: number }>();
 
       if (evRows && evRows.results) {
         for (const row of evRows.results) {
@@ -2434,25 +2436,25 @@ export async function getAdminAnalytics(db?: D1Database) {
           WHERE event_name = 'result_shared' AND created_at LIKE ? || '%'
         `)
         .bind(today)
-        .first();
+        .first<{ c: number }>();
       sharesCountToday = shareRes ? shareRes.c || 0 : 0;
 
       // 6. Identity counts
       const anonRes = await db
         .prepare(`SELECT COUNT(*) as c FROM players WHERE is_anonymous = 1`)
-        .first();
+        .first<{ c: number }>();
       anonymousCount = anonRes ? anonRes.c || 0 : 0;
 
       const authRes = await db
         .prepare(`SELECT COUNT(*) as c FROM players WHERE is_anonymous = 0 OR google_sub IS NOT NULL`)
-        .first();
+        .first<{ c: number }>();
       googleLinkedCount = authRes ? authRes.c || 0 : 0;
 
       // 7. Duels count
-      const dTotal = await db.prepare(`SELECT COUNT(*) as c FROM challenges`).first();
+      const dTotal = await db.prepare(`SELECT COUNT(*) as c FROM challenges`).first<{ c: number }>();
       duelsCreated = dTotal ? dTotal.c || 0 : 0;
 
-      const dComp = await db.prepare(`SELECT COUNT(*) as c FROM challenges WHERE opponent_score IS NOT NULL`).first();
+      const dComp = await db.prepare(`SELECT COUNT(*) as c FROM challenges WHERE opponent_score IS NOT NULL`).first<{ c: number }>();
       duelsCompleted = dComp ? dComp.c || 0 : 0;
 
     } catch (err) {
@@ -2878,7 +2880,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       nickname: player.nickname,
       email: player.email || null,
       avatarUrl: player.avatarUrl || null,
-      isAnonymous: player.isAnonymous === 1 || !player.googleSub,
+      isAnonymous: Boolean(player.isAnonymous) || !player.googleSub,
       googleSub: player.googleSub || null,
       linkedAt: player.linkedAt || null,
       eloRating: player.eloRating || 1200,

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Flip</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f1ff;--fg:#17143a;--mut:#6b67a0;--face:#fff;--back1:#5b4bff;--ok:#2fe3a5;--warn:#ffe14d;--btn:#17143a;--btnfg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#100e2b;--fg:#f3f1ff;--mut:#a29fd6;--face:#221f4d;--btn:#ffe14d;--btnfg:#17143a}}
+:root[data-theme="dark"]{--bg:#100e2b;--fg:#f3f1ff;--mut:#a29fd6;--face:#221f4d;--btn:#ffe14d;--btnfg:#17143a}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:'Fredoka',system-ui,sans-serif;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+main{width:100%;max-width:520px;display:flex;flex-direction:column;padding:12px 14px 16px}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:2rem;font-weight:700;margin:0;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:.9rem}
+.chips{display:flex;gap:6px;margin:8px 0;overflow-x:auto}
+.chip{font:inherit;font-weight:600;border:2px solid var(--face);background:var(--face);color:var(--fg);border-radius:999px;padding:6px 12px;white-space:nowrap;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--back1);border-color:var(--back1);color:#fff}
+.stats{display:flex;gap:8px;margin:4px 0 10px}
+.stat{flex:1;background:var(--face);border-radius:14px;padding:6px 10px;text-align:center}
+.stat b{display:block;font-size:1.3rem;line-height:1.1}
+.stat span{font-size:.75rem;color:var(--mut)}
+#board{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:6px;width:100%;container-type:inline-size;perspective:900px}
+.card{aspect-ratio:1;border:0;padding:0;background:none;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .35s;border-radius:14px}
+.card.up,.card.done{transform:rotateY(180deg)}
+.card:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.f{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
+.back{background:repeating-linear-gradient(45deg,var(--back1) 0 10px,#7a6dff 10px 20px)}
+.front{background:var(--face);transform:rotateY(180deg);font-size:calc(50cqw / var(--cols))}
+.front img{width:100%;height:100%;object-fit:cover}
+.done .front{box-shadow:inset 0 0 0 4px var(--ok)}
+.shake{animation:sh .3s}
+@keyframes sh{25%{translate:-4px}75%{translate:4px}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.shake{animation:none}}
+.btn{font:inherit;font-weight:600;background:var(--btn);color:var(--btnfg);border:0;border-radius:999px;padding:13px 20px;font-size:1.05rem;cursor:pointer;width:100%}
+.btn.alt{background:var(--face);color:var(--fg)}
+.row{display:flex;gap:8px;margin-top:10px}
+.credit{font-size:.75rem;color:var(--mut);text-align:center;margin-top:8px;min-height:1em}
+#overlay{position:fixed;inset:0;background:rgba(16,14,43,.8);display:none;place-items:center;padding:20px;z-index:5}
+#overlay.show{display:grid}
+.sheet{background:var(--bg);border-radius:24px;padding:20px;max-width:380px;width:100%;text-align:center;max-height:90%;overflow:auto}
+.sheet h2{margin:0 0 4px;font-size:1.6rem}
+.grid{font-size:1.5rem;letter-spacing:2px;line-height:1.4;margin:10px 0}
+input{font:inherit;width:100%;padding:10px 14px;border-radius:12px;border:2px solid var(--face);background:var(--face);color:var(--fg);margin:8px 0;text-align:center}
+.lb{list-style:none;padding:0;margin:10px 0;text-align:left}
+.lb li{display:flex;justify-content:space-between;padding:8px 12px;background:var(--face);border-radius:12px;margin-bottom:6px}
+.lb .me{outline:2px solid var(--back1)}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Daily Flip</h1><span class="sub" id="mode"></span></header>
+  <div class="chips" id="chips" role="group" aria-label="Board size"></div>
+  <div class="stats">
+    <div class="stat"><b id="t">0s</b><span>time</span></div>
+    <div class="stat"><b id="m">0</b><span>flips</span></div>
+    <div class="stat"><b id="s">0</b><span>day streak</span></div>
+  </div>
+  <div id="board" aria-label="Memory board"></div>
+  <div class="row"><button class="btn alt" id="daily">Daily board</button><button class="btn alt" id="rand">Random board</button><button class="btn alt" id="lbb">Friends</button></div>
+  <div class="credit" id="credit"></div>
+</main>
+<div id="overlay" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ===== Integration config (window.DAILY_FLIP_CONFIG or URL ?theme=dark&key=PEXELS_KEY) =====
+   photos: [{url,alt,credit}]   poolUrl: JSON file of the same shape (default pool.json; made by build-pool.mjs)
+   pexelsKey + queries: optional live Pexels fetch   size: default 'CxR'   sizes: allowed sizes (C*R must be even)
+   leaderboard: {submit(entry), fetch()->Promise<entries>} to plug in your platform's backend
+   Events: postMessage {source:'daily-flip', type:'ready|start|complete', payload} + window CustomEvents 'dailyflip:*' */
+var P=new URLSearchParams(location.search);
+var CFG=Object.assign({photos:[],poolUrl:'pool.json',pexelsKey:P.get('key')||'',queries:['nature','animals','food','city','ocean','flowers','architecture','travel','sports','art','space','cars'],theme:P.get('theme')||'',size:'4x4',sizes:['3x4','4x4','4x5','5x6','6x6'],gameId:'daily-flip',leaderboard:null},window.DAILY_FLIP_CONFIG||{});
+if(CFG.theme)document.documentElement.dataset.theme=CFG.theme;
+var $=function(id){return document.getElementById(id)};
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function emit(type,payload){try{parent!==window&&parent.postMessage({source:'daily-flip',game:CFG.gameId,type:type,payload:payload||{}},'*')}catch(e){}try{window.dispatchEvent(new CustomEvent('dailyflip:'+type,{detail:payload||{}}))}catch(e){}}
+function rng(n){return function(){n|=0;n=n+0x6D2B79F5|0;var t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function dayNo(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)-20000}
+
+/* Built-in fallback pool: ~430 emoji tiles generated from Unicode ranges */
+function emojiPool(){var o=[];[[0x1F400,0x1F43E],[0x1F451,0x1F4F8],[0x1F330,0x1F37F],[0x1F680,0x1F6A4],[0x1F950,0x1F9A2]].forEach(function(r){for(var c=r[0];c<=r[1];c++)o.push({emoji:String.fromCodePoint(c)})});return o}
+function loadPool(){
+  if(CFG.photos.length>=300)return Promise.resolve(CFG.photos);
+  var fromFile=fetch(CFG.poolUrl).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]});
+  return fromFile.then(function(f){
+    if(f.length>=300||!CFG.pexelsKey)return f;
+    return Promise.all(CFG.queries.map(function(q){return fetch('https://api.pexels.com/v1/search?per_page=40&query='+encodeURIComponent(q),{headers:{Authorization:CFG.pexelsKey}}).then(function(r){return r.json()}).then(function(d){return d.photos.map(function(p){return{url:p.src.medium,alt:p.alt||'',credit:p.photographer}})}).catch(function(){return[]})}))
+      .then(function(l){return[].concat.apply([],l)});
+  }).then(function(p){return p.length>=300?p:emojiPool()});
+}
+
+var POOL=[],S={size:store('df_size')||CFG.size,daily:true,seed:0,deck:[],first:null,lock:false,moves:0,matched:0,start:0,timer:null,flips:{},over:false,pairs:0,rival:null};
+function dims(){var d=S.size.split('x');return{c:+d[0],r:+d[1]}}
+
+function build(daily,seed){
+  var d=dims();S.pairs=d.c*d.r/2;S.daily=daily;
+  S.seed=seed!=null?seed:(daily?dayNo()*7919+d.c*131+d.r*17:Math.floor(Math.random()*2147483647));
+  var r=rng(S.seed),picks=shuffle(POOL,r).slice(0,S.pairs);
+  S.deck=shuffle(picks.concat(picks).map(function(p,i){return{id:i%S.pairs,p:p}}),r);
+  S.first=null;S.lock=false;S.moves=0;S.matched=0;S.flips={};S.over=false;clearInterval(S.timer);S.start=0;
+  $('t').textContent='0s';$('m').textContent='0';
+  var b=$('board');b.innerHTML='';b.style.setProperty('--cols',d.c);
+  S.deck.forEach(function(c,i){
+    var el=document.createElement('button');el.className='card';el.setAttribute('aria-label','Card '+(i+1));
+    el.innerHTML='<span class="f back"></span><span class="f front">'+(c.p.url?'<img src="'+c.p.url+'" alt="'+(c.p.alt||'').replace(/"/g,'')+'" draggable="false">':c.p.emoji)+'</span>';
+    el.onclick=function(){flip(el,c)};c.el=el;b.appendChild(el);
+  });
+  $('mode').textContent=(S.rival?'challenge':daily?'#'+dayNo():'random')+' · '+POOL.length+' images';
+  $('credit').textContent=POOL[0]&&POOL[0].url?'Photos from Pexels':'';
+  document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c.dataset.s===S.size)});
+}
+function flip(el,c){
+  if(S.lock||S.over||el.classList.contains('up')||el.classList.contains('done'))return;
+  if(!S.start){S.start=Date.now();S.timer=setInterval(function(){$('t').textContent=Math.floor((Date.now()-S.start)/1000)+'s'},250);emit('start',{daily:S.daily,size:S.size})}
+  el.classList.add('up');S.flips[c.id]=(S.flips[c.id]||0)+1;
+  if(!S.first){S.first=c;return}
+  S.moves++;$('m').textContent=S.moves;var a=S.first;S.first=null;
+  if(a.id===c.id&&a!==c){a.el.classList.replace('up','done');c.el.classList.replace('up','done');if(++S.matched===S.pairs)finish()}
+  else{S.lock=true;a.el.classList.add('shake');c.el.classList.add('shake');setTimeout(function(){[a,c].forEach(function(x){x.el.classList.remove('up','shake')});S.lock=false},700)}
+}
+function calc(pairs,secs,moves){return Math.round(1000*(pairs/moves)/(1+secs/(pairs*6)))}
+function name(){return(store('df_name')||'Player')}
+function clean(n){return(n||'').replace(/[^a-z0-9]/gi,'').slice(0,10)||'Friend'}
+function link(secs,moves){return location.href.split('#')[0]+'#ch-'+S.seed.toString(36)+'-'+S.size+'-'+secs+'-'+moves+'-'+clean(name())}
+
+/* Leaderboard: local "friends" list, or your platform backend via CFG.leaderboard */
+var LB={
+  all:function(){return CFG.leaderboard&&CFG.leaderboard.fetch?CFG.leaderboard.fetch():Promise.resolve(store('df_lb')||[])},
+  add:function(e){var l=store('df_lb')||[];if(l.some(function(x){return x.n===e.n&&x.k===e.k&&x.s===e.s}))return;l.push(e);l.sort(function(a,b){return b.s-a.s});store('df_lb',l.slice(0,50));if(CFG.leaderboard&&CFG.leaderboard.submit)CFG.leaderboard.submit(e)}
+};
+function finish(){
+  S.over=true;clearInterval(S.timer);
+  var secs=Math.floor((Date.now()-S.start)/1000),score=calc(S.pairs,secs,S.moves),streak=store('df_streak')||{last:0,n:0};
+  if(S.daily&&!S.rival){var t=dayNo();if(streak.last!==t){streak={n:streak.last===t-1?streak.n+1:1,last:t};store('df_streak',streak)}$('s').textContent=streak.n}
+  LB.add({n:name(),s:score,t:secs,m:S.moves,z:S.size,k:S.seed,you:1});
+  var ids=Object.keys(S.flips),sq=ids.map(function(i){var f=S.flips[i];return f<=2?'🟩':f<=4?'🟨':'🟥'}),c=dims().c,g='';
+  for(var i=0;i<sq.length;i+=c)g+=sq.slice(i,i+c).join('')+'<br>';
+  var txt='Daily Flip '+S.size+' '+(S.daily?'#'+dayNo():'')+'\n⏱ '+secs+'s · 🔁 '+S.moves+' flips · ⭐ '+score+'\n'+g.replace(/<br>/g,'\n')+'Beat my time: '+link(secs,S.moves);
+  var verdict='Score '+score+'.';
+  if(S.rival)verdict=(score>S.rival.s?'You beat '+S.rival.n+'! ':'So close. '+S.rival.n+' still leads. ')+'You '+score+' vs '+S.rival.s+'.';
+  emit('complete',{daily:S.daily,size:S.size,seconds:secs,moves:S.moves,score:score,streak:streak.n});
+  setTimeout(function(){sheet('Cleared in '+secs+'s',verdict,'<div class="grid">'+g+'</div>',[{t:'Share challenge',f:function(){share(txt)},id:'sh'},{t:'Friends board',f:showLB,alt:1},{t:'Play again',f:function(){hide();var d=S.daily&&!S.rival;S.rival=null;build(d)},alt:1}])},600);
+}
+function sheet(t,s,body,btns){
+  var h='<h2>'+t+'</h2><p class="sub">'+s+'</p>'+(body||'');
+  $('sheet').innerHTML=h+'<div id="bs"></div>';
+  btns.forEach(function(b){var e=document.createElement('button');e.className='btn'+(b.alt?' alt':'');e.style.marginTop='8px';e.textContent=b.t;e.onclick=b.f;if(b.id)e.id=b.id;$('bs').appendChild(e)});
+  $('overlay').classList.add('show');
+}
+function hide(){$('overlay').classList.remove('show')}
+function share(t){if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$('sh').textContent='Copied!'})}
+function showLB(){
+  LB.all().then(function(l){
+    l=l.slice(0,10);
+    var h=l.length?'<ul class="lb">'+l.map(function(e){return'<li class="'+(e.you?'me':'')+'"><span>'+(e.n+'').replace(/</g,'')+' · '+e.z+'</span><b>'+e.s+'</b></li>'}).join('')+'</ul>':'<p class="sub">No scores yet. Finish a board, then share your challenge link. Friends who finish it appear here once you open their links.</p>';
+    sheet('Friends board','Top scores on this device.',h,[{t:'Close',f:hide,alt:1}]);
+  });
+}
+function startSheet(){
+  sheet('Pick a board','Flip two cards, match every pair, and share your grid.','<input id="nm" maxlength="10" placeholder="Your name" value="'+(store('df_name')||'').replace(/"/g,'')+'" aria-label="Your name">',
+    [{t:'Play today’s board',f:function(){store('df_name',clean($('nm').value));hide();build(true)}},{t:'Random board',f:function(){store('df_name',clean($('nm').value));hide();build(false)},alt:1}]);
+}
+function parseHash(){
+  var p=location.hash.slice(1).split('-');if(p[0]!=='ch'||p.length<6)return null;
+  var seed=parseInt(p[1],36),size=p[2],secs=+p[3],mv=+p[4],ok=CFG.sizes.indexOf(size)>-1;
+  if(!ok||isNaN(seed)||!secs||!mv)return null;
+  var d=size.split('x');return{seed:seed,size:size,secs:secs,m:mv,n:p[5],s:calc(d[0]*d[1]/2,secs,mv)};
+}
+
+CFG.sizes.forEach(function(s){var b=document.createElement('button');b.className='chip';b.dataset.s=s;b.textContent=s.replace('x','×');b.onclick=function(){S.size=s;store('df_size',s);S.rival=null;build(S.daily)};$('chips').appendChild(b)});
+$('daily').onclick=function(){S.rival=null;build(true)};
+$('rand').onclick=function(){S.rival=null;build(false)};
+$('lbb').onclick=showLB;
+var st=store('df_streak');$('s').textContent=st&&st.last>=dayNo()-1?st.n:0;
+loadPool().then(function(p){
+  POOL=p;var ch=parseHash();
+  if(ch){
+    S.rival=ch;S.size=ch.size;build(false,ch.seed);
+    LB.add({n:ch.n,s:ch.s,t:ch.secs,m:ch.m,z:ch.size,k:ch.seed});
+    sheet(ch.n+' set a time','Cleared '+ch.size.replace('x','×')+' in '+ch.secs+'s with '+ch.m+' flips (score '+ch.s+'). Same board, can you beat it?','<input id="nm" maxlength="10" placeholder="Your name" value="'+(store('df_name')||'').replace(/"/g,'')+'" aria-label="Your name">',[{t:'Accept the challenge',f:function(){store('df_name',clean($('nm').value));hide()}}]);
+  }else{build(true);startSheet()}
+  emit('ready',{pool:POOL.length});
+});
+</script>
+</body>
+</html>
