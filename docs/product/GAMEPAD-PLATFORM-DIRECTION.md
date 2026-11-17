@@ -78,6 +78,23 @@ Cricket-related games/quizzes have been archived by the owner. Treat them as una
 - If an archived cricket experience appears in a registry, use the repository's established archive/disabled mechanism rather than destructive deletion.
 - Do not infer that an archived game should be reactivated because an older document calls it a first-class game.
 
+### C. Audience-specific destinations: General and Kids
+
+The platform should expose two clearly differentiated experiences under the GAMEPAD.win brand:
+
+- **General GAMEPAD:** `gamepad.win` remains the primary destination for general/adult casual players, daily board games, puzzles, and social challenges.
+- **Kids:** provide a dedicated child-friendly area at `gamepad.win/kids`, with its own landing page, navigation, game catalogue, age-aware discovery, and play-and-learn experience.
+
+Start with `/kids` as the canonical route. It reuses the existing application origin and shared services while allowing a distinct Kids experience. Keep the architecture capable of mapping `kids.gamepad.win` to the same surface later if a separate deployment, release cadence, or stronger operational boundary becomes justified. If both URLs are exposed, choose one canonical URL and redirect the other consistently.
+
+Do not create a separate application or subdomain solely for branding. A subdomain is not a security boundary by itself; child-profile authorization, privacy, content suitability, and guardian controls must be enforced by the backend regardless of URL structure.
+
+The general experience may link to Kids clearly. Kids must not inherit adult monetization prompts, adult social/leaderboard patterns, or general-audience content by default. Shared identity, game registry/runtime, session events, achievements, and learning services should be reused where appropriate, while navigation, catalogue configuration, age/content policies, and monetization eligibility remain audience-specific.
+
+Use the correct domain spelling: `gamepad.win` (not `gamespad.win`).
+
+For the implementation review, remediation sequence, and agent execution brief, see [GAMEPAD-IMPLEMENTATION-REVIEW-AND-REMEDIATION-PLAN-2026-11-17.md](./GAMEPAD-IMPLEMENTATION-REVIEW-AND-REMEDIATION-PLAN-2026-11-17.md).
+
 ## 4. Typography system
 
 The approved direction is friendly, modern, distinctive, and readable — not sci-fi, esports, or retro-arcade by default.
