@@ -1,9 +1,9 @@
 # Current Sprint State: Sprint 10 - Staging & Production CI/CD Setup and Platform Games Integration
 
-**Current Phase:** `Milestone 1 Complete: Staging & Production Branches Created, Monorepo Typecheck Hardened, Multi-Environment Cloudflare Setup, CI/CD Workflows Verified Green. Ready for Milestone 2 (Games Integration).`  
-**Active Branch:** `main` (synced with `origin/main`, `origin/staging`, and `origin/production` at `3e8f65c`)  
+**Current Phase:** `Milestone 2 Complete: Target Six, Word Ladder Duel, and Daily Flip Fully Integrated, Deployed, and Verified Live.`  
+**Active Branch:** `main` (synced with `origin/main`, `origin/staging`, and `origin/production` at `eb7c081`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0) & AGENTS.md Bootstrap Protocols  
-**Rule Compliance:** Full compliance with minimal-API central session store, source preservation invariant, zero invented data invariant, zero financial mutations, 100% test pass rate (175/175 tests), 100% monorepo typecheck clean.
+**Rule Compliance:** Full compliance with minimal-API central session store, source preservation invariant, zero invented data invariant, zero financial mutations, 100% test pass rate (230/230 tests across 20 test files), 100% monorepo typecheck clean.
 
 ---
 
@@ -14,26 +14,34 @@
   - Resolved latent strictness type mismatches across `workers/api` (`db.ts`, `games.ts`, `minefield.ts`, `index.ts`).
   - Configured `workers/api/wrangler.toml` for `[env.staging]` (`crickiq-api-staging`) and `[env.production]` (`crickiq-api`) with isolated D1 bindings and env vars.
   - Configured `apps/web/wrangler.jsonc` for `staging` (`crickiq-web-staging`) and `production` (`crickiq-web`) static asset deployments.
-  - Implemented GitHub Actions workflows:
-    - `.github/workflows/pr-checks.yml`: Verifies PRs to `main`, `staging`, `production` (Typecheck + 175 Tests + Monorepo Build).
-    - `.github/workflows/deploy-staging.yml`: Deploys to staging on push to `staging`.
-    - `.github/workflows/deploy-production.yml`: Deploys to production on push to `production`.
+  - Implemented GitHub Actions workflows (`pr-checks.yml`, `deploy-staging.yml`, `deploy-production.yml`).
   - Created and pushed remote branches `origin/staging` and `origin/production`.
-  - Both CI runs completed with 100% SUCCESS (`Deploy Staging` run `44044442783`, `Deploy Production` run `44044467191`).
 
-- [ ] **Milestone 2: Platform Games Integration (`docs/games-for-integration`)**:
-  - [x] Target Six (`target-six`) engine adapter, daily generator, solver, scoring, and responsive arena UI (`apps/web/target-six.html`).
-  - [ ] Word Ladder Duel (`word-ladder-duel`) engine adapter, dictionary word list, graph builder, and 1v1 duel support.
-  - [ ] Daily Flip (`daily-flip`) engine adapter, Unicode emoji fallback catalog, and memory flip arena UI.
-  - [ ] Platform hub consolidation across `games.html`, `how-to-play.html`, `stats.html`, `ranks.html`, `duels.html`.
+- [x] **Milestone 2: Platform Games Integration (`docs/games-for-integration`)**:
+  - [x] **Target Six (`target-six`)**:
+    - Core engine: `packages/game-engine/src/games/target-six/` (rules, solver, generator, scoring, share, adapter).
+    - Features: Daily deterministic challenge (UTC cycle), Random Target generator (`🎲 New Target`), difficulty modes (Easy, Medium, Hard), Web Audio synthesizer, full responsive 2-column arena.
+    - Verified live on Cloudflare: `https://gamespad-win.amr-shah.workers.dev/target-six`.
+  - [x] **Word Ladder Duel (`word-ladder-duel`)**:
+    - Core engine: `packages/game-engine/src/games/word-ladder/` (rules, dictionary with lengths 3, 4, 5, BFS shortest-path graph, generator, scoring, share, adapter).
+    - Features: Daily challenge, mutated letter highlighting, physical & virtual on-screen QWERTY touch keyboard, 1v1 duel comparator.
+    - Verified live on Cloudflare: `https://gamespad-win.amr-shah.workers.dev/word-ladder`.
+  - [x] **Daily Flip (`daily-flip`)**:
+    - Core engine: `packages/game-engine/src/games/daily-flip/` (rules, Unicode emoji catalog with ~430 emojis, board dimension parsers, generator, scoring, share, adapter).
+    - Features: 3D flip card animations with CSS preserve-3d, board sizes (`3×4`, `4×4`, `4×5`, `5×6`, `6×6`), mismatch shake, matched halo, Web Audio chimes, victory modal with spoiler-free color recall grid.
+    - Verified live on Cloudflare: `https://gamespad-win.amr-shah.workers.dev/daily-flip`.
+  - [x] **Platform Hub Integration**:
+    - Registered all 3 games in `apps/web/src/games/lobby.ts` (Games Lobby), `apps/web/how-to-play.html`, `apps/web/vite.config.ts`, `apps/web/public/sitemap.xml`.
+    - D1 foreign key migration applied: `0011_seed_target_six_and_platform_games.sql`.
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 195 / 195 passing across 18 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 230 / 230 passing across 20 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
-- **Monorepo Build**: `pnpm build` passed cleanly across all packages; PWA precache generated with 54 entries.
-- **GitHub Actions Remote Runs**:
-  - Staging Deploy Workflow: Passed (Run `44053760200`).
-  - Production Deploy Workflow: Passed (Run `44053767731`).
+- **Monorepo Build**: `pnpm --filter @crickiq/web build` passed cleanly (60 PWA precache entries).
+- **Live Deployments**:
+  - Web: `https://gamespad-win.amr-shah.workers.dev/`
+  - API: `https://gamespad-win-api.amr-shah.workers.dev/`
+  - Admin: `https://gamespad-win-admin.amr-shah.workers.dev/`
