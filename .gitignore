@@ -20,6 +20,7 @@ instructions.txt
 
 # Production builds & Cloudflare local state
 dist/
+dist-preview/
 dev-dist/
 .vite/
 out/

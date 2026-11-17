@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050b2b" />
+    <title>Number Steps — Standalone Game Preview</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="preview-container">
+      <header>
+        <h1>Number <span>Steps</span></h1>
+        <p class="subtitle">Reach the target in fewest steps using allowed math operations</p>
+        
+        <div class="difficulty-chips" role="radiogroup" aria-label="Difficulty">
+          <button class="chip active" data-difficulty="easy" role="radio" aria-checked="true">Easy</button>
+          <button class="chip" data-difficulty="medium" role="radio" aria-checked="false">Medium</button>
+          <button class="chip" data-difficulty="hard" role="radio" aria-checked="false">Hard</button>
+        </div>
+      </header>
+
+      <section class="target-board" aria-label="Game board">
+        <div class="board-meta">
+          <span id="puzzle-id">ID: #daily</span>
+          <span id="par-display">Par: 4 moves</span>
+        </div>
+
+        <div class="values-display">
+          <div class="value-box">
+            <span class="value-label">Current</span>
+            <span class="value-num current" id="current-val">10</span>
+          </div>
+
+          <div class="journey-arrow" aria-hidden="true">➔</div>
+
+          <div class="value-box">
+            <span class="value-label">Target</span>
+            <span class="value-num target" id="target-val">25</span>
+          </div>
+        </div>
+
+        <div class="stats-badges">
+          <div class="badge" id="moves-badge">Moves: 0 / 8</div>
+          <div class="badge" id="dist-badge">Distance: 15</div>
+        </div>
+      </section>
+
+      <div id="feedback" class="feedback-banner" role="status" aria-live="polite" style="display: none;"></div>
+
+      <section class="step-controls" aria-label="Move controls">
+        <div class="section-label">Available Step Operations</div>
+        <div class="step-buttons-grid" id="step-buttons">
+          <!-- Populated dynamically based on allowedStepSizes -->
+        </div>
+
+        <div class="actions-row">
+          <button class="action-btn" id="btn-undo" title="Undo last step">↶ Undo</button>
+          <button class="action-btn" id="btn-reset" title="Reset to start">↺ Reset</button>
+          <button class="action-btn submit" id="btn-submit" title="Submit solution">✓ Submit</button>
+        </div>
+      </section>
+
+      <section class="history-panel" aria-label="Move history">
+        <div class="section-label">Move History</div>
+        <div class="history-list" id="history-list">
+          <span style="color: var(--text-muted); font-size: 0.8rem;">No moves taken yet</span>
+        </div>
+      </section>
+
+      <div id="result-container"></div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

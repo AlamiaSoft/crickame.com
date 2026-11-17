@@ -2,17 +2,17 @@
   "format": "gamepad-portable-game",
   "formatVersion": 1,
   "game": {
-    "id": "replace-with-stable-kebab-case-id",
-    "slug": "replace-with-stable-kebab-case-slug",
-    "name": "Replace with game title",
+    "id": "number-steps",
+    "slug": "number-steps",
+    "name": "Number Steps",
     "version": "1.0.0",
     "contractVersion": 1,
     "audience": "general",
-    "ageRanges": [],
+    "ageRanges": ["7+", "general"],
     "category": "logic",
-    "modes": ["daily"],
+    "modes": ["daily", "practice"],
     "difficulty": ["easy", "medium", "hard"],
-    "estimatedMinutes": 4
+    "estimatedMinutes": 3
   },
   "entrypoints": {
     "adapter": "src/adapter/index.ts",
@@ -20,8 +20,12 @@
   },
   "capabilities": {
     "generator": true,
-    "privateChallengeData": false,
-    "learningObjectives": [],
+    "privateChallengeData": true,
+    "learningObjectives": [
+      "mental arithmetic",
+      "numerical reasoning",
+      "planning & optimization"
+    ],
     "assets": []
   },
   "platformRequirements": []

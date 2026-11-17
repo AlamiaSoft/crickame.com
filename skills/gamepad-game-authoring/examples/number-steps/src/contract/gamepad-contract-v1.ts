@@ -1,11 +1,6 @@
 /**
  * GAMEPAD GameAdapter Contract v1
- *
- * Portable mirror of packages/game-engine/src/contracts.ts.
- * Keep synchronized deliberately; Antigravity replaces this local type module
- * with imports from @crickiq/game-engine after verifying the current contract.
- *
- * This file intentionally contains types only. It is not a runtime implementation.
+ * Portable type mirror. Antigravity must verify against the current platform source.
  */
 export type GameStatus = 'draft' | 'active' | 'disabled';
 export type GameMode = 'daily' | 'endless' | 'multiplayer';
@@ -51,7 +46,6 @@ export interface GameAdapter<TConfig = unknown, TState = unknown, TCommand = unk
   readonly manifest: GameManifest;
   createInitialState(config: TConfig, context: GameContext): TState;
   applyCommand(state: TState, command: TCommand, config: TConfig, context: GameContext): GameTransition<TState>;
-  /** Validate a persisted in-progress state; omit only when the game has no client-persisted state. */
   validateProgress?(state: TState, config: TConfig, context: GameContext): GameValidationResult;
   validateCompletion(state: TState, config: TConfig, context: GameContext): GameValidationResult;
   calculateScore(state: TState, config: TConfig, context: GameContext): number;

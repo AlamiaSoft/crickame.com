@@ -289,6 +289,36 @@ For a Kids game:
 
 Include a minimal package.json and tsconfig.json. The package must typecheck and test independently without GAMEPAD dependencies.
 
+### Tooling configuration note (Vite & Vitest)
+When configuring Vite for the standalone preview with `root: 'src/preview'`, Vitest defaults to using `src/preview` as its root directory. Unless configured, `npm test` will fail to find tests in the top-level `tests/` directory (`No test files found, exiting with code 1`).
+
+To prevent this, author packages must import `defineConfig` from `'vitest/config'` and explicitly specify the test root:
+```typescript
+import { defineConfig } from 'vitest/config';
+import { resolve } from 'node:path';
+
+export default defineConfig({
+  root: 'src/preview',
+  server: { port: 4173, strictPort: true },
+  build: { outDir: '../../dist-preview', emptyOutDir: true },
+  test: {
+    root: resolve(__dirname),
+    include: ['tests/**/*.{test,spec}.ts'],
+  },
+});
+```
+
+`package.json` must include at minimum:
+```json
+"scripts": {
+  "dev": "vite --host 0.0.0.0",
+  "build": "vite build",
+  "typecheck": "tsc --noEmit",
+  "test": "vitest run",
+  "test:watch": "vitest"
+}
+```
+
 Required tests:
 - Initial state correctness.
 - Every legal command and representative illegal commands.
@@ -353,6 +383,10 @@ This skill and its starter scaffold are the canonical workflow for creating new 
 
 Do not depend on, import from, copy, or require study of any previously authored game package. Existing games may be in progress, may use older interfaces, and are not normative examples. The only compatibility reference for this authoring workflow is the Contract v1 definition included in this skill and its matching template file. Antigravity must still verify that contract against the current platform source before integration.
 
+For a concrete, end-to-end reference implementation produced via this exact workflow, consult:
+`skills/gamepad-game-authoring/examples/number-steps/`
+It demonstrates pure domain rules, deterministic PRNG with BFS solvability proofs, secrecy projection (`toPublicChallenge`), GameAdapter Contract v1 conformance, zero external dependencies, 100% test coverage, and a fully interactive standalone preview.
+
 The separate repository-aware integration guide is for Antigravity or an engineer with repository access. The external author does not need it and must not implement its platform-specific steps.
 
 ## 12. Reusable task prompt
@@ -368,3 +402,17 @@ Use this after attaching this skill and supplying a game concept:
 > Modes: [DAILY / ENDLESS / MULTIPLAYER]. Difficulty/configuration: [DETAILS].
 >
 > First summarize the game rules, edge cases, difficulty model, and package plan. Then implement the complete portable module, standalone playable preview, tests, GAME-SPEC.md, README.md, game.module.json, and INTEGRATION.md. Conform exactly to the included GameAdapter Contract v1 shim. Do not assume access to the GAMEPAD repository. Do not implement GAMEPAD APIs, database migrations, account systems, achievements, or deployment. Deliver all source files as a complete package and report only tests you actually ran.
+
+## 13. Practical tips for Claude Free & Web UI authors
+
+When an author interacts with Claude via web chat (e.g. Claude Free or Pro without IDE tools):
+1. **Batch Delivery**: Generating 12+ files at once will hit Claude's output token limits (typically 4,096 tokens per message). Request the package in 3 logical batches:
+   - Batch 1: `GAME-SPEC.md`, `game.module.json`, and `src/domain/types.ts`.
+   - Batch 2: `src/domain/rules.ts`, `generator.ts`, `validation.ts`, and `scoring.ts`.
+   - Batch 3: `src/adapter/index.ts`, `src/preview/*`, `tests/game.test.ts`, and `INTEGRATION.md`.
+2. **Local Setup**:
+   - Create a directory `<game-slug>/` on your computer.
+   - Save each file in its respective path as outlined in Section 2.
+   - Run `npm install` followed by `npm run typecheck` and `npm test`.
+3. **No Terminal Fallback**: If you do not have Node.js installed locally, ask Claude to verify all state transitions and edge cases with explicit input/output walk-through tables in `README.md`.
+
