@@ -32,7 +32,12 @@ If you are an AI Agent entering a fresh conversation, you **must** read the foll
 
 ## Multi-Game Expansion
 
-The platform now has a documented expansion track for a shared CrickIQ Games destination and a reusable game runtime. Before implementing any game adapter, read [docs/rnd/expansion/README.md](../docs/rnd/expansion/README.md) and its linked architecture/developer guide documents. Generic contracts, registry and runtime live in `packages/game-engine`; GridLock's game-specific rules and Worker routes live under `workers/api/src/games/` and `workers/api/src/games.ts`.
+For current product positioning and audience boundaries, follow `docs/product/GAMEPAD-PLATFORM-DIRECTION.md`. The historical expansion architecture and repo-aware integration guide remain useful where they match current source.
+
+- **Independent authors (no repo access):** use [GAMEPAD Game Authoring Skill](../skills/gamepad-game-authoring/SKILL.md). It produces a portable source package and does not require GitHub access.
+- **Antigravity / repository integrators:** read [docs/rnd/expansion/README.md](../docs/rnd/expansion/README.md), [02-game-engine-architecture.md](../docs/rnd/expansion/02-game-engine-architecture.md), and [03-adding-a-game.md](../docs/rnd/expansion/03-adding-a-game.md).
+
+Generic contracts, registry and runtime live in `packages/game-engine`; game-specific adapters and Worker routing live under `workers/api/src/games/` and `workers/api/src/games.ts`.
 
 ## Directory Structure
 
