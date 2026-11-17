@@ -59,9 +59,10 @@
 1. **Automated 1v1 Matchmaking & Ghost Replays (P1 Social)**:
    - Wire asynchronous matchmaking queue matching real player completion ghosts from `game_sessions` by ELO and duration.
    - Build live duel replay spectator screen with synchronized ghost playback.
-2. **First Candidate Game from Backlog: "Group Theory" (P1 Game Portfolio)**:
+2. **Candidate Game Portfolio (#1 Priority): "Merge Rush"**:
    - Scaffold using canonical `skills/gamepad-game-authoring/` protocol.
-   - 16-card 4x4 category deduction board game with daily UTC challenge generator and spoiler-safe emoji share grid.
+   - Sliding board merge mechanic (match numerical/symbolic tiles, e.g. 2+2->4, sliding mechanics, progressive goals, daily deterministic seed & high-replay endless practice mode).
+   - Pure domain logic conforming strictly to GameAdapter Contract v1, zero platform dependencies, standalone preview, unit tests with 100% pass rate.
 3. **Practice Credits Economy UI / Checkout Integration (P2 Monetization)**:
    - Wire credit top-up packs or rewarded ad grant triggers when the 3 daily free practice sessions are exhausted.
 4. **Push Notifications & UTC Rollover Retention (P2 Engagement)**:

@@ -11,9 +11,9 @@
 
 | Candidate Game | Core Loop | Fit for GAMEPAD.win | Initial Priority | Status |
 |---|---|---|:---:|:---:|
-| **Group Theory** *(working title)* | Find four hidden categories among a set of 16 words, pictures, or objects | Quick daily puzzle, high "aha!" satisfaction, spoiler-safe shareable result grid | #1 | **Discovery Only** |
-| **Pixel Reveal** | Solve a nonogram / picross-style numerical grid to reveal a pixel illustration | Bridges daily board puzzles with visual learning; appeals across age brackets | #2 | **Discovery Only** |
-| **Merge Rush** | Merge matching values / objects on a sliding board to reach high targets | Simple intuitive rules, high repeat play, satisfying personal-best score chasing | #3 | **Discovery Only** |
+| **Merge Rush** | Merge matching values / objects on a sliding board to reach high targets | Simple intuitive rules, high repeat play, satisfying personal-best score chasing | #1 | **Top Priority (Approved Candidate)** |
+| **Group Theory** *(working title)* | Find four hidden categories among a set of 16 words, pictures, or objects | Quick daily puzzle, high "aha!" satisfaction, spoiler-safe shareable result grid | #2 | **Discovery Only** |
+| **Pixel Reveal** | Solve a nonogram / picross-style numerical grid to reveal a pixel illustration | Bridges daily board puzzles with visual learning; appeals across age brackets | #3 | **Discovery Only** |
 | **Spot the Difference** | Find 5 subtle visual differences between two illustrations under optional time pressure | Family-friendly, highly visual, accessible without literacy barrier, easily shareable | #4 | **Discovery Only** |
 | **Mini Crossword** | Solve a compact 5×5 daily crossword with concise, clever clues | Beloved daily ritual, broad casual demographic appeal, sub-3-minute play loop | #5 | **Discovery Only** |
 | **Pattern Pop** | Complete a missing number, shape, or color in an escalating sequence | Scales cleanly across adult logic difficulty and child learning modes | #6 | **Discovery Only** |
@@ -41,9 +41,9 @@ Prior to promoting any candidate to an active implementation issue, the feature 
 
 | Portfolio Slice | Member Experiences | Engine & Registry Status |
 |---|---|---|
-| **Active Daily Board Games** | `GridLock`, `Minefield`, `CodeBreak` | **Active & Live** in `packages/game-engine/src/registry.ts` and `workers/api/src/games.ts` |
+| **Active Daily Board Games** | `GridLock`, `Minefield`, `CodeBreak`, `Target Six`, `Word Ladder Duel`, `Daily Flip`, `Number Steps` | **Active & Live** in `packages/game-engine/src/registry.ts` and `workers/api/src/registry.ts` |
 | **Active Kids Games** | `Play & Learn` (`/learn.html`) | **Active & Live** in `apps/web/learn.html` |
-| **Candidate Roadmap** | Group Theory, Pixel Reveal, Merge Rush, Spot the Difference, Mini Crossword, Pattern Pop, Block Party, Memory Match | **Backlog Only (Un-activated)** |
+| **Candidate Roadmap** | **Merge Rush (#1 Top Priority)**, Group Theory, Pixel Reveal, Spot the Difference, Mini Crossword, Pattern Pop, Block Party, Memory Match | **Backlog (Merge Rush Top Priority)** |
 | **Archived Experiences** | Cricket quizzes, trivia, historical matches | **Archived** in source tree; not surfaced in public navigation or discovery |
 
 ---
