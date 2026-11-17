@@ -896,34 +896,6 @@
       }
     }
 
-            row.innerHTML = `
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${entry.rank || idx + 4}</span>
-                <div class="relative shrink-0">
-                  <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
-                    ${escapeHTML((entry.nickname || 'P').charAt(0).toUpperCase())}
-                  </div>
-                </div>
-                <div class="flex flex-col min-w-0">
-                  <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
-                  <div class="flex items-center gap-2 mt-0.5">
-                    <span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">${subInfo}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2.5 shrink-0">
-                <div class="flex flex-col text-right w-16">
-                  <span class="font-stat-display text-headline-md text-primary leading-none">${score}</span>
-                  <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
-                </div>
-              </div>
-            `;
-            tableContainer.appendChild(row);
-          });
-        }
-      }
-    }
-
     // User rank if present
     if (data.userRank) {
       const stickyRank = document.getElementById('user-sticky-rank');
