@@ -354,3 +354,270 @@
     font-size: clamp(11px, 3.2vh, 15px);
   }
 }
+
+/* ==========================================================================
+   Target Six Styles
+   ========================================================================== */
+.target-six-target-banner {
+  background: radial-gradient(circle at 50% 20%, rgba(8, 188, 235, 0.15) 0%, rgba(11, 23, 66, 0.8) 100%);
+  border: 1px solid rgba(8, 188, 235, 0.3);
+  border-radius: clamp(12px, 2vmin, 16px);
+  padding: clamp(14px, 2vh, 20px);
+  text-align: center;
+  margin-bottom: clamp(16px, 2vh, 22px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.target-six-target-label {
+  font: 700 11px/1 ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  color: #08BCEB;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.target-six-target-value {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #F8FAFF;
+  text-shadow: 0 0 24px rgba(8, 188, 235, 0.5);
+}
+
+.target-six-target-stats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 3vw, 24px);
+  margin-top: 10px;
+  font-size: 13px;
+  color: #AAB7D4;
+}
+
+.target-six-stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+}
+
+.target-six-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 1.8vw, 14px);
+  margin-bottom: clamp(14px, 2vh, 20px);
+}
+
+@media (min-width: 640px) {
+  .target-six-tiles-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.target-six-tile {
+  min-height: clamp(54px, 7vh, 76px);
+  background: linear-gradient(145deg, #182859 0%, #0d1a42 100%);
+  border: 1.5px solid #2d427d;
+  border-radius: clamp(10px, 1.6vmin, 14px);
+  color: #F8FAFF;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.85rem);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  position: relative;
+  outline: none;
+}
+
+.target-six-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #08BCEB;
+  box-shadow: 0 8px 20px rgba(8, 188, 235, 0.25);
+}
+
+.target-six-tile:focus-visible {
+  ring: 2px solid #08BCEB;
+  outline: 2px solid #08BCEB;
+  outline-offset: 2px;
+}
+
+.target-six-tile.selected {
+  border-color: #08BCEB;
+  background: linear-gradient(145deg, #0e3b6e 0%, #082954 100%);
+  box-shadow: 0 0 20px rgba(8, 188, 235, 0.6), inset 0 0 12px rgba(8, 188, 235, 0.3);
+  transform: translateY(-3px) scale(1.03);
+}
+
+.target-six-tile.target-match {
+  border-color: #10B981;
+  background: linear-gradient(145deg, #065f46 0%, #064e3b 100%);
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.7);
+  animation: targetSixVictoryPulse 1.5s infinite;
+}
+
+@keyframes targetSixVictoryPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.target-six-tile:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none;
+  border-color: #1e2c52;
+}
+
+.target-six-formula-bar {
+  min-height: 40px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: #F8FAFF;
+  margin-bottom: clamp(14px, 2vh, 18px);
+  padding: 6px 14px;
+}
+
+.target-six-ops-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(8px, 1.8vw, 12px);
+  margin-bottom: clamp(14px, 2vh, 20px);
+}
+
+.target-six-op-btn {
+  min-height: clamp(44px, 5.5vh, 56px);
+  background: #101F4E;
+  border: 1.5px solid #283C75;
+  border-radius: 10px;
+  color: #F8FAFF;
+  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.6rem);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  outline: none;
+}
+
+.target-six-op-btn:hover:not(:disabled) {
+  border-color: #F59E0B;
+  background: #172B6B;
+  color: #FBBF24;
+}
+
+.target-six-op-btn:focus-visible {
+  outline: 2px solid #F59E0B;
+  outline-offset: 2px;
+}
+
+.target-six-op-btn.selected {
+  border-color: #F59E0B;
+  background: linear-gradient(145deg, #5c3b03 0%, #3a2502 100%);
+  color: #FDE68A;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
+  transform: scale(1.04);
+}
+
+.target-six-op-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.target-six-actions-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.target-six-action-btn {
+  flex: 1;
+  min-height: 42px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #283C75;
+  border-radius: 10px;
+  color: #AAB7D4;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.target-six-action-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #F8FAFF;
+  border-color: #08BCEB;
+}
+
+.target-six-action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.target-six-submit-btn {
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  border-color: #10B981;
+  color: #FFFFFF;
+}
+
+.target-six-submit-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+}
+
+.target-six-history {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px 14px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.target-six-step-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+  color: #E2E8F0;
+}
+
+.target-six-step-item:last-child {
+  border-bottom: none;
+}
+
+.target-six-step-calc {
+  font-weight: 600;
+}
+
+.target-six-step-res {
+  font-weight: 800;
+  color: #08BCEB;
+}

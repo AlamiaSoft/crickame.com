@@ -30,6 +30,13 @@ const FALLBACK_GAMES: GameCard[] = [
     name: 'CodeBreak',
     description: 'Crack the mystery cricketer sequence. Every guess gives you tactical feedback.',
     estimatedMinutes: 3
+  },
+  {
+    id: 'target-six',
+    slug: 'target-six',
+    name: 'Target Six',
+    description: 'Combine six numbers with + − × ÷ to hit the target. Same daily puzzle for everyone.',
+    estimatedMinutes: 4
   }
 ];
 
@@ -43,10 +50,10 @@ function renderGameCards(games: GameCard[]) {
   games.forEach((game) => {
     const link = document.createElement('a');
     link.className = 'game-card';
-    link.href = game.slug === 'gridlock' ? '/gridlock.html' : game.slug === 'minefield' ? '/minefield.html' : game.slug === 'codebreak' ? '/codebreak.html' : `/games/${encodeURIComponent(game.slug)}`;
+    link.href = game.slug === 'gridlock' ? '/gridlock.html' : game.slug === 'minefield' ? '/minefield.html' : game.slug === 'codebreak' ? '/codebreak.html' : game.slug === 'target-six' ? '/target-six.html' : `/games/${encodeURIComponent(game.slug)}`;
     const icon = document.createElement('span');
     icon.className = 'game-card-icon';
-    icon.textContent = game.slug === 'gridlock' ? '⌁' : game.slug === 'minefield' ? '▦' : game.slug === 'codebreak' ? '⌘' : '✦';
+    icon.textContent = game.slug === 'gridlock' ? '⌁' : game.slug === 'minefield' ? '▦' : game.slug === 'codebreak' ? '⌘' : game.slug === 'target-six' ? '🎯' : '✦';
     const title = document.createElement('h3');
     title.textContent = game.name;
     const description = document.createElement('p');

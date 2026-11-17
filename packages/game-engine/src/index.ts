@@ -12,3 +12,6 @@ export * from './badges';
 export * from './grand-slam';
 export * from './events';
 export * from './kids-awards';
+export * from './prng';
+export * from './result';
+export * from './games/target-six';

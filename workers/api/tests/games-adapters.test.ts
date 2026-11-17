@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDailyMinefield, minefieldLayout, MinefieldAdapter } from '../src/games/minefield';
 import { createDailyCodeBreak, scoreCodeBreakGuess, CodeBreakAdapter } from '../src/games/codebreak';
+import { TargetSixAdapter, createDailyTargetSix, commandsForSolution } from '@crickiq/game-engine';
 
 const context = {sessionId:'session_123',playerId:'player_12345',challengeDate:'2026-11-12',now:'2026-11-12T12:00:00.000Z',startedAt:'2026-11-12T11:59:00.000Z'};
 
@@ -59,5 +60,41 @@ describe('CodeBreak',()=>{
     const first=CodeBreakAdapter.applyCommand(state,{type:'guess',value:wrong},config,context);
     expect(first.accepted).toBe(true);
     expect(CodeBreakAdapter.applyCommand(first.state,{type:'guess',value:wrong},config,context).accepted).toBe(false);
+  });
+});
+
+describe('TargetSix Adapter', () => {
+  it('generates a deterministic daily challenge and creates initial state', () => {
+    const a = createDailyTargetSix('2026-11-17');
+    const b = createDailyTargetSix('2026-11-17');
+    expect(a).toEqual(b);
+    expect(a.numbers).toHaveLength(6);
+    expect(a.target).toBeGreaterThanOrEqual(101);
+
+    const state = TargetSixAdapter.createInitialState(a, context);
+    expect(state.tiles).toHaveLength(6);
+    expect(state.status).toBe('playing');
+    expect(state.target).toBe(a.target);
+  });
+
+  it('applies commands through the adapter contract until completion', () => {
+    const config = createDailyTargetSix('2026-11-17');
+    let state = TargetSixAdapter.createInitialState(config, context);
+    const cmdsOutcome = commandsForSolution(state, config.solution);
+    expect(cmdsOutcome.ok).toBe(true);
+    if (!cmdsOutcome.ok) return;
+
+    let lastTransition: any;
+    for (const cmd of cmdsOutcome.value) {
+      lastTransition = TargetSixAdapter.applyCommand(state, cmd, config, context);
+      expect(lastTransition.accepted).toBe(true);
+      state = lastTransition.state;
+    }
+    expect(lastTransition.complete).toBe(true);
+    expect(state.status).toBe('finished');
+    const validation = TargetSixAdapter.validateCompletion(state, config, context);
+    expect(validation.valid).toBe(true);
+    const score = TargetSixAdapter.calculateScore(state, config, context);
+    expect(score).toBeGreaterThan(0);
   });
 });

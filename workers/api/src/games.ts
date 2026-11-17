@@ -1,5 +1,13 @@
 import { Hono } from 'hono';
-import { GameRegistry, evaluateRuntimeCompletion, type GameContext, type RuntimeSession } from '@crickiq/game-engine';
+import {
+  GameRegistry,
+  evaluateRuntimeCompletion,
+  type GameContext,
+  type RuntimeSession,
+  TargetSixAdapter,
+  createDailyTargetSix,
+  generatePuzzle as generateTargetSixPuzzle
+} from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
 import { createDailyGridLockPuzzle, createGridLockPuzzle, GridLockAdapter } from './games/gridlock';
 import { createDailyMinefield, MinefieldAdapter } from './games/minefield';
@@ -9,11 +17,13 @@ const registry = new GameRegistry();
 registry.register(GridLockAdapter);
 registry.register(MinefieldAdapter);
 registry.register(CodeBreakAdapter);
+registry.register(TargetSixAdapter);
 
 const challengeFactories: Record<string, (date: string) => any> = {
   gridlock: createDailyGridLockPuzzle,
   minefield: createDailyMinefield,
-  codebreak: createDailyCodeBreak
+  codebreak: createDailyCodeBreak,
+  'target-six': createDailyTargetSix
 };
 function createDailyChallenge(gameId: string, date: string): any {
   const factory = challengeFactories[gameId];
@@ -33,7 +43,7 @@ async function isEnabled(db: D1Database | undefined, gameId: string): Promise<bo
     const row = await db.prepare('SELECT status FROM games WHERE id = ? LIMIT 1').bind(gameId).first<{ status: string }>();
     if (row) return row.status === 'active';
   } catch {}
-  return ['crickiq', 'gridlock', 'minefield', 'codebreak'].includes(gameId);
+  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six'].includes(gameId);
 }
 
 gamesRouter.get('/', async (c) => {
@@ -61,6 +71,20 @@ gamesRouter.get('/gridlock/generate', (c) => {
     return c.json({ challenge, mode: 'practice' });
   } catch (error) {
     return c.json({ error: error instanceof Error ? error.message : 'Unable to generate a board.' }, 400);
+  }
+});
+
+gamesRouter.get('/target-six/generate', (c) => {
+  const difficulty = (c.req.query('difficulty') || 'medium') as 'easy' | 'medium' | 'hard';
+  const seed = c.req.query('seed') || `practice-${Date.now()}`;
+  if (!['easy', 'medium', 'hard'].includes(difficulty)) {
+    return c.json({ error: 'Difficulty must be easy, medium or hard.' }, 400);
+  }
+  try {
+    const puzzle = generateTargetSixPuzzle({ seed, difficulty });
+    return c.json({ challenge: puzzle, mode: 'practice' });
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Target Six puzzle.' }, 400);
   }
 });
 
