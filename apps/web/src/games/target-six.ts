@@ -4,12 +4,16 @@ import {
   isTerminalLifecycleState,
   buildShareText,
   scoreState,
+  createInitialState,
+  reduce,
+  generatePuzzle,
   type GameLifecycleState,
   type TargetSixCommand,
   type TargetSixPuzzle,
   type TargetSixState,
   type TargetSixTile,
-  type Operator
+  type Operator,
+  type Difficulty
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
@@ -27,6 +31,7 @@ const tilesGridEl = document.getElementById('tiles-grid')!;
 const opsRowEl = document.getElementById('ops-row')!;
 const btnUndo = document.getElementById('btn-undo') as HTMLButtonElement;
 const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
+const btnRandomTarget = document.getElementById('btn-random-target') as HTMLButtonElement;
 const btnSubmit = document.getElementById('btn-submit') as HTMLButtonElement;
 const statusEl = document.getElementById('game-status')!;
 const stepsHistoryEl = document.getElementById('steps-history')!;
@@ -35,8 +40,14 @@ const resultPanel = document.getElementById('game-result')!;
 const resultTitleEl = document.getElementById('result-title')!;
 const resultCopyEl = document.getElementById('result-copy')!;
 const shareResultBtn = document.getElementById('share-result') as HTMLButtonElement;
+const playNextTargetBtn = document.getElementById('play-next-target') as HTMLButtonElement;
 const gameDateEl = document.getElementById('game-date')!;
 const gameTierEl = document.getElementById('game-tier')!;
+const chips = document.querySelectorAll<HTMLButtonElement>('.daily-flip-chip');
+console.log('Target Six chips found:', chips.length);
+
+let isPractice = false;
+let currentDifficulty: Difficulty = 'medium';
 
 // Audio Synthesis
 let audioCtx: AudioContext | null = null;
@@ -104,7 +115,7 @@ let state: TargetSixState;
 let sessionId = '';
 let lifecycleState: GameLifecycleState = 'loading';
 let result: { score: number; durationSeconds: number; completedAt: string } | null = null;
-const pageLoadTime = Date.now();
+let pageLoadTime = Date.now();
 
 // Active selection
 let selectedTileA: TargetSixTile | null = null;
@@ -272,6 +283,41 @@ function handleOpClick(op: Operator) {
 }
 
 async function executeCommand(command: TargetSixCommand) {
+  if (isPractice) {
+    const outcome = reduce(state, command);
+    if (!outcome.ok) {
+      playErrorBuzz();
+      render();
+      say(outcome.message, 'error');
+      return;
+    }
+    state = outcome.value;
+
+    if (command.type === 'combine') {
+      playCombineChime();
+    } else {
+      playOpSelect();
+    }
+
+    if (state.status === 'finished') {
+      if (state.bestDistance === 0) {
+        playVictoryFanfare();
+        const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
+        if (tr.accepted) lifecycleState = tr.state;
+      } else {
+        const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_FAILED', reason: 'Submitted closest value' });
+        if (tr.accepted) lifecycleState = tr.state;
+      }
+      render();
+      showResult();
+      say(state.bestDistance === 0 ? 'Target Reached Exactly! 🎉' : 'Puzzle Submitted.', 'success');
+    } else {
+      render();
+      say('Calculation applied.');
+    }
+    return;
+  }
+
   try {
     const data = await request(`/sessions/${sessionId}/command`, {
       method: 'POST',
@@ -340,7 +386,8 @@ function showResult() {
 // Share Result Handler
 shareResultBtn.addEventListener('click', async () => {
   const scored = scoreState(state);
-  const shareText = buildShareText(state, scored, { label: `Daily ${config.date || ''}`.trim() });
+  const label = isPractice ? `Practice ${currentDifficulty.toUpperCase()}` : `Daily ${config.date || ''}`.trim();
+  const shareText = buildShareText(state, scored, { label });
   const shareUrl = `${getSiteUrl()}/target-six.html`;
   const fullText = `${shareText}\n${shareUrl}`;
 
@@ -372,6 +419,23 @@ btnReset.addEventListener('click', () => {
     selectedOp = null;
     void executeCommand({ type: 'reset' });
   }
+});
+
+btnRandomTarget?.addEventListener('click', () => {
+  void loadTargetSixPuzzle('practice', currentDifficulty);
+});
+
+playNextTargetBtn?.addEventListener('click', () => {
+  void loadTargetSixPuzzle('practice', currentDifficulty);
+});
+
+chips.forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const mode = chip.dataset.mode === 'daily' ? 'daily' : 'practice';
+    const diff = (chip.dataset.diff || 'medium') as Difficulty;
+    console.log('[Target Six] Chip clicked:', chip.id, 'mode:', mode, 'diff:', diff);
+    void loadTargetSixPuzzle(mode, diff);
+  });
 });
 
 btnSubmit.addEventListener('click', () => {
@@ -419,14 +483,60 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
   }
 });
 
-async function init() {
+async function loadTargetSixPuzzle(mode: 'daily' | 'practice', diff: Difficulty = currentDifficulty) {
+  isPractice = mode === 'practice';
+  currentDifficulty = diff;
+  selectedTileA = null;
+  selectedOp = null;
+  result = null;
+  pageLoadTime = Date.now();
+  resultPanel.setAttribute('hidden', '');
+
+  chips.forEach((c) => {
+    if (c.dataset.mode === 'daily') {
+      c.classList.toggle('active', !isPractice);
+    } else {
+      c.classList.toggle('active', isPractice && c.dataset.diff === diff);
+    }
+  });
+
+  if (isPractice) {
+    const randomSeed = `practice-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+    try {
+      const res = await fetch(`${API}/api/games/target-six/generate?difficulty=${diff}&seed=${randomSeed}`);
+      if (res.ok) {
+        const data = await res.json();
+        config = data.challenge;
+      } else {
+        config = generatePuzzle({ seed: randomSeed, difficulty: diff });
+      }
+    } catch {
+      config = generatePuzzle({ seed: randomSeed, difficulty: diff });
+    }
+
+    state = createInitialState(config);
+    sessionId = 'practice';
+    gameDateEl.textContent = `RANDOM · ${diff.toUpperCase()}`;
+    gameTierEl.textContent = `TARGET: ${config.target} · PAR: ${config.parSteps}`;
+
+    const tr = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
+    if (tr.accepted) lifecycleState = tr.state;
+    render();
+    say(`New random target: ${config.target}! Combine numbers using + − × ÷ to hit it.`);
+    return;
+  }
+
+  // Daily Mode
   try {
+    console.log('[Target Six] Fetching daily challenge...');
     const daily = await request('/target-six/daily');
+    console.log('[Target Six] Received daily challenge:', daily.challenge?.target);
     config = daily.challenge;
     gameDateEl.textContent = `${config.date || 'TODAY'} · DAILY`;
     gameTierEl.textContent = `DIFFICULTY: ${config.difficulty.toUpperCase()}`;
 
     const session = await request('/target-six/sessions', { method: 'POST', body: '{}' });
+    console.log('[Target Six] Received daily session state:', session.state?.target);
     sessionId = session.sessionId;
     state = session.state;
 
@@ -448,10 +558,22 @@ async function init() {
       }
     }
 
-    say('Combine numbers using + − × ÷ to hit the target.');
+    say(`Today's target: ${config.target}. Combine numbers using + − × ÷ to hit it.`);
     window.CrickIQAnalytics?.track('game_viewed', { game_id: 'target-six' });
   } catch (err) {
+    console.error('[Target Six] Daily load error:', err);
     say(err instanceof Error ? err.message : 'Unable to load Target Six puzzle', 'error');
+  }
+}
+
+async function init() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const startRandom = urlParams.has('random') || urlParams.has('practice');
+  const initialDiff = (urlParams.get('diff') as Difficulty) || 'medium';
+  if (startRandom) {
+    await loadTargetSixPuzzle('practice', initialDiff);
+  } else {
+    await loadTargetSixPuzzle('daily');
   }
 }
 

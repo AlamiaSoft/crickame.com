@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#050B2B">
+  <title>Daily Flip — Daily Memory Matching Challenge | GAMEPAD.win</title>
+  <meta name="description" content="Flip cards to match emoji pairs in the fewest moves. Play today's Daily Flip challenge or custom boards on GAMEPAD.win.">
+  <link rel="canonical" href="https://gamepad.win/daily-flip.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/games/puzzle-games.css">
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="min-h-screen bg-[#050B2B] text-[#dde3ed]">
+  <header class="games-header">
+    <button id="menu-drawer-btn" type="button" aria-label="Open menu"><span class="material-symbols-outlined text-[20px]">menu</span></button>
+    <a href="/games.html" class="games-brand"><img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow"></a>
+    <a class="games-header-label" href="/games.html">ALL GAMES</a>
+  </header>
+
+  <main class="puzzle-shell">
+    <a class="puzzle-back" href="/games.html">← Daily Games</a>
+    <section class="puzzle-heading">
+      <p class="games-eyebrow">DAILY MEMORY MATCHING CHALLENGE</p>
+      <h1>Daily <span>Flip</span></h1>
+      <p>Flip two cards at a time, remember positions, and match every pair in the fewest moves.</p>
+    </section>
+
+    <!-- Board Size Selector Chips -->
+    <div class="daily-flip-chips-row" role="group" aria-label="Board size selector">
+      <button type="button" class="daily-flip-chip" data-size="3x4">3×4 (6 Pairs)</button>
+      <button type="button" class="daily-flip-chip active" data-size="4x4">4×4 (8 Pairs)</button>
+      <button type="button" class="daily-flip-chip" data-size="4x5">4×5 (10 Pairs)</button>
+      <button type="button" class="daily-flip-chip" data-size="5x6">5×6 (15 Pairs)</button>
+      <button type="button" class="daily-flip-chip" data-size="6x6">6×6 (18 Pairs)</button>
+    </div>
+
+    <div class="puzzle-arena">
+      <div class="puzzle-play-col">
+        <section class="puzzle-panel">
+          <div class="puzzle-meta">
+            <span id="game-date">TODAY'S BOARD</span>
+            <span id="board-size-badge" class="uppercase">SIZE: 4×4</span>
+          </div>
+
+          <!-- Board Area -->
+          <div class="daily-flip-board-container">
+            <div id="flip-board" class="daily-flip-board" style="--cols: 4;" role="grid" aria-label="Memory card grid">
+              <!-- Dynamically populated card elements -->
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="target-six-actions-row max-w-[360px] mx-auto mt-6">
+            <button id="btn-daily-board" type="button" class="target-six-action-btn" title="Switch to Daily Challenge board">
+              <span class="material-symbols-outlined text-[18px]">calendar_today</span> Daily Board
+            </button>
+            <button id="btn-restart" type="button" class="target-six-action-btn" title="Restart current board">
+              <span class="material-symbols-outlined text-[18px]">restart_alt</span> Reset
+            </button>
+          </div>
+        </section>
+
+        <!-- Victory / Result Section in Play Column -->
+        <section id="game-result" class="puzzle-result mt-6" hidden>
+          <h2 id="result-title">Board Cleared!</h2>
+          <p id="result-copy" class="text-sm text-slate-300"></p>
+          <div id="result-grid" class="daily-flip-result-grid my-3" aria-label="Visual memory grid"></div>
+          <div class="flex gap-3 justify-center mt-3">
+            <button id="share-result" type="button" class="bg-primary text-black font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-opacity flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">share</span> Share Result
+            </button>
+            <button id="play-next" type="button" class="bg-[#142454] border border-[#283C75] text-white font-bold py-3 px-6 rounded-xl hover:bg-[#1e3575] transition-colors flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">replay</span> Play Again
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Performance and Rules -->
+      <div class="puzzle-info-col">
+        <section class="puzzle-panel mb-4">
+          <div class="puzzle-meta">
+            <span>PERFORMANCE</span>
+            <span id="stars-display" class="font-bold text-amber-400">☆☆☆</span>
+          </div>
+          <div class="space-y-3 text-xs text-slate-300">
+            <div class="flex justify-between items-center py-1.5 border-b border-white/5">
+              <span>Flips / Moves</span>
+              <strong id="stat-moves" class="font-mono text-white text-sm">0</strong>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-white/5">
+              <span>Pairs Matched</span>
+              <strong id="stat-matched" class="font-mono text-cyan-400 text-sm">0 / 8</strong>
+            </div>
+            <div class="flex justify-between items-center py-1.5 border-b border-white/5">
+              <span>Time Elapsed</span>
+              <strong id="stat-timer" class="font-mono text-amber-400 text-sm">00:00</strong>
+            </div>
+            <div class="flex justify-between items-center py-1.5">
+              <span>Daily Streak</span>
+              <strong id="stat-streak" class="font-mono text-emerald-400 text-sm">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="puzzle-howto">
+          <h2>How to Play</h2>
+          <p class="mb-3 text-xs text-slate-300 leading-relaxed">
+            Match all card pairs across the board with maximum recall efficiency.
+          </p>
+          <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+            <li><strong>Flip two cards:</strong> Click or tap any card to reveal its emoji face.</li>
+            <li><strong>Find pairs:</strong> When two matching emojis are flipped, they lock in place as matched.</li>
+            <li><strong>Avoid extra flips:</strong> Mismatched cards flip back down after a brief glance. Memorize their location!</li>
+            <li><strong>Scoring:</strong> Higher score for fewer moves and faster completion time.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Platform Bottom Navigation Bar (5 tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
+    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
+      <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">home</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
+      </a>
+      <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-primary font-bold" aria-current="page">
+        <span class="material-symbols-outlined text-headline-md">grid_view</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
+      </a>
+      <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">trophy</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
+      </a>
+      <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">swords</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
+      </a>
+      <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md">account_circle</span>
+        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="/drawer-menu.js"></script>
+  <script type="module" src="/src/games/daily-flip.ts"></script>
+</body>
+</html>

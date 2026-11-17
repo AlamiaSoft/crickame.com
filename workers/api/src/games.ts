@@ -10,7 +10,11 @@ import {
   WordLadderAdapter,
   createDailyWordLadder,
   generateWordLadderPuzzle,
-  defaultWordGraph
+  defaultWordGraph,
+  DailyFlipAdapter,
+  createDailyFlip,
+  generateDailyFlipPuzzle,
+  type DailyFlipBoardSize,
 } from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
 import { createDailyGridLockPuzzle, createGridLockPuzzle, GridLockAdapter } from './games/gridlock';
@@ -23,13 +27,15 @@ registry.register(MinefieldAdapter);
 registry.register(CodeBreakAdapter);
 registry.register(TargetSixAdapter);
 registry.register(WordLadderAdapter);
+registry.register(DailyFlipAdapter);
 
 const challengeFactories: Record<string, (date: string) => any> = {
   gridlock: createDailyGridLockPuzzle,
   minefield: createDailyMinefield,
   codebreak: createDailyCodeBreak,
   'target-six': createDailyTargetSix,
-  'word-ladder-duel': createDailyWordLadder
+  'word-ladder-duel': createDailyWordLadder,
+  'daily-flip': createDailyFlip,
 };
 function createDailyChallenge(gameId: string, date: string): any {
   const factory = challengeFactories[gameId];
@@ -49,7 +55,7 @@ async function isEnabled(db: D1Database | undefined, gameId: string): Promise<bo
     const row = await db.prepare('SELECT status FROM games WHERE id = ? LIMIT 1').bind(gameId).first<{ status: string }>();
     if (row) return row.status === 'active';
   } catch {}
-  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six', 'word-ladder-duel'].includes(gameId);
+  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six', 'word-ladder-duel', 'daily-flip'].includes(gameId);
 }
 
 gamesRouter.get('/', async (c) => {
@@ -109,6 +115,21 @@ gamesRouter.get('/word-ladder-duel/generate', (c) => {
     return c.json({ challenge: puzzle, mode: 'practice' });
   } catch (error) {
     return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Word Ladder puzzle.' }, 400);
+  }
+});
+
+gamesRouter.get('/daily-flip/generate', (c) => {
+  const size = (c.req.query('size') || '4x4') as DailyFlipBoardSize;
+  const seed = c.req.query('seed') || `practice-${Date.now()}`;
+  const validSizes: DailyFlipBoardSize[] = ['3x4', '4x4', '4x5', '5x6', '6x6'];
+  if (!validSizes.includes(size)) {
+    return c.json({ error: 'Board size must be 3x4, 4x4, 4x5, 5x6, or 6x6.' }, 400);
+  }
+  try {
+    const puzzle = generateDailyFlipPuzzle({ seed, size });
+    return c.json({ challenge: puzzle, mode: 'practice' });
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Daily Flip puzzle.' }, 400);
   }
 });
 

@@ -6,7 +6,9 @@ import {
   createDailyTargetSix,
   commandsForSolution,
   WordLadderAdapter,
-  createDailyWordLadder
+  createDailyWordLadder,
+  DailyFlipAdapter,
+  createDailyFlip
 } from '@crickiq/game-engine';
 
 const context = {sessionId:'session_123',playerId:'player_12345',challengeDate:'2026-11-12',now:'2026-11-12T12:00:00.000Z',startedAt:'2026-11-12T11:59:00.000Z'};
@@ -134,5 +136,39 @@ describe('WordLadder Adapter', () => {
     expect(state.status).toBe('finished');
     expect(WordLadderAdapter.validateCompletion(state, config, context).valid).toBe(true);
     expect(WordLadderAdapter.calculateScore(state, config, context)).toBe(1000);
+  });
+});
+
+describe('DailyFlip Adapter', () => {
+  it('generates a deterministic daily challenge and creates initial state', () => {
+    const a = createDailyFlip('2026-11-17', '4x4');
+    const b = createDailyFlip('2026-11-17', '4x4');
+    expect(a).toEqual(b);
+    expect(a.cards.length).toBe(16);
+    expect(a.pairs).toBe(8);
+
+    const state = DailyFlipAdapter.createInitialState(a, context);
+    expect(state.moves).toBe(0);
+    expect(state.isComplete).toBe(false);
+  });
+
+  it('plays through matching pairs to completion and calculates positive score', () => {
+    const config = createDailyFlip('2026-11-17', '4x4');
+    let state = DailyFlipAdapter.createInitialState(config, context);
+
+    let transition: any;
+    for (let p = 0; p < config.pairs; p++) {
+      const pairCards = config.cards.filter((c) => c.pairId === p);
+      transition = DailyFlipAdapter.applyCommand(state, { type: 'flip', cardIndex: pairCards[0].index, timestamp: 1000 + p * 2000 }, config, context);
+      state = transition.state;
+      transition = DailyFlipAdapter.applyCommand(state, { type: 'flip', cardIndex: pairCards[1].index, timestamp: 2000 + p * 2000 }, config, context);
+      state = transition.state;
+    }
+
+    expect(transition.complete).toBe(true);
+    expect(state.isComplete).toBe(true);
+    expect(DailyFlipAdapter.validateCompletion(state, config, context).valid).toBe(true);
+    const score = DailyFlipAdapter.calculateScore(state, config, context);
+    expect(score).toBeGreaterThan(0);
   });
 });

@@ -57,8 +57,9 @@ export interface TargetSixAdapterType extends GameAdapter<TargetSixConfig, Targe
 
 export const TargetSixAdapter: TargetSixAdapterType = {
   manifest: TARGET_SIX_MANIFEST,
-  createInitialState: (config: TargetSixConfig, _context?: GameContext): TargetSixState => {
-    return createInitialState(generatePuzzle(config));
+  createInitialState: (config: TargetSixConfig | TargetSixPuzzle, _context?: GameContext): TargetSixState => {
+    const puzzle = ('numbers' in config && 'target' in config) ? config : generatePuzzle(config);
+    return createInitialState(puzzle);
   },
   applyCommand: (state: TargetSixState, command: TargetSixCommand, _config: TargetSixConfig, _context?: GameContext): GameTransition<TargetSixState> => {
     const outcome = reduce(state, command);

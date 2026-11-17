@@ -27,8 +27,16 @@
     <section class="puzzle-heading">
       <p class="games-eyebrow">TODAY'S DAILY NUMBERS</p>
       <h1>Target <span>Six</span></h1>
-      <p>Combine six numbers with + − × ÷ to hit the target. Same daily puzzle for everyone.</p>
+      <p>Combine six numbers with + − × ÷ to hit the target. Same daily puzzle for everyone, or play random targets.</p>
     </section>
+
+    <!-- Mode / Board Selector Chips -->
+    <div class="daily-flip-chips-row mb-4" role="group" aria-label="Game mode selector">
+      <button type="button" class="daily-flip-chip active" id="chip-daily" data-mode="daily">📅 Daily Target</button>
+      <button type="button" class="daily-flip-chip" id="chip-random-easy" data-mode="practice" data-diff="easy">🎲 Easy (Random)</button>
+      <button type="button" class="daily-flip-chip" id="chip-random-med" data-mode="practice" data-diff="medium">🎲 Medium (Random)</button>
+      <button type="button" class="daily-flip-chip" id="chip-random-hard" data-mode="practice" data-diff="hard">🎲 Hard (Random)</button>
+    </div>
 
     <div class="puzzle-arena">
       <div class="puzzle-play-col">
@@ -68,8 +76,11 @@
             <button id="btn-undo" type="button" class="target-six-action-btn" title="Undo last calculation (Backspace)">
               <span class="material-symbols-outlined text-[18px]">undo</span> Undo
             </button>
-            <button id="btn-reset" type="button" class="target-six-action-btn" title="Reset all numbers">
+            <button id="btn-reset" type="button" class="target-six-action-btn" title="Reset current numbers">
               <span class="material-symbols-outlined text-[18px]">restart_alt</span> Reset
+            </button>
+            <button id="btn-random-target" type="button" class="target-six-action-btn" title="Generate a brand new random target number">
+              <span class="material-symbols-outlined text-[18px]">casino</span> New Target
             </button>
             <button id="btn-submit" type="button" class="target-six-action-btn target-six-submit-btn" title="Submit closest solution">
               <span class="material-symbols-outlined text-[18px]">done_all</span> Submit
@@ -83,8 +94,15 @@
         <!-- Result Section -->
         <section id="game-result" class="puzzle-result" hidden>
           <h2 id="result-title">Target Reached!</h2>
-          <p id="result-copy"></p>
-          <button id="share-result" type="button" class="bg-primary text-black font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-opacity">Share result</button>
+          <p id="result-copy" class="text-sm text-slate-300"></p>
+          <div class="flex gap-3 justify-center mt-3">
+            <button id="share-result" type="button" class="bg-primary text-black font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-opacity flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">share</span> Share Result
+            </button>
+            <button id="play-next-target" type="button" class="bg-[#142454] border border-[#283C75] text-white font-bold py-3 px-6 rounded-xl hover:bg-[#1e3575] transition-colors flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">casino</span> Play Next Target
+            </button>
+          </div>
         </section>
       </div>
 

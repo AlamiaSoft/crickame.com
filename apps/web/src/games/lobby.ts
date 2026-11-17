@@ -44,6 +44,13 @@ const FALLBACK_GAMES: GameCard[] = [
     name: 'Word Ladder Duel',
     description: 'Transform one word into another by mutating one letter per step. Play solo or duel friends.',
     estimatedMinutes: 3
+  },
+  {
+    id: 'daily-flip',
+    slug: 'daily-flip',
+    name: 'Daily Flip',
+    description: 'Flip cards and match emoji pairs in the fewest moves on a memory board.',
+    estimatedMinutes: 2
   }
 ];
 
@@ -57,10 +64,10 @@ function renderGameCards(games: GameCard[]) {
   games.forEach((game) => {
     const link = document.createElement('a');
     link.className = 'game-card';
-    link.href = game.slug === 'gridlock' ? '/gridlock.html' : game.slug === 'minefield' ? '/minefield.html' : game.slug === 'codebreak' ? '/codebreak.html' : game.slug === 'target-six' ? '/target-six.html' : game.slug === 'word-ladder-duel' ? '/word-ladder.html' : `/games/${encodeURIComponent(game.slug)}`;
+    link.href = game.slug === 'gridlock' ? '/gridlock.html' : game.slug === 'minefield' ? '/minefield.html' : game.slug === 'codebreak' ? '/codebreak.html' : game.slug === 'target-six' ? '/target-six.html' : game.slug === 'word-ladder-duel' ? '/word-ladder.html' : game.slug === 'daily-flip' ? '/daily-flip.html' : `/games/${encodeURIComponent(game.slug)}`;
     const icon = document.createElement('span');
     icon.className = 'game-card-icon';
-    icon.textContent = game.slug === 'gridlock' ? '⌁' : game.slug === 'minefield' ? '▦' : game.slug === 'codebreak' ? '⌘' : game.slug === 'target-six' ? '🎯' : game.slug === 'word-ladder-duel' ? '🪜' : '✦';
+    icon.textContent = game.slug === 'gridlock' ? '⌁' : game.slug === 'minefield' ? '▦' : game.slug === 'codebreak' ? '⌘' : game.slug === 'target-six' ? '🎯' : game.slug === 'word-ladder-duel' ? '🪜' : game.slug === 'daily-flip' ? '🎴' : '✦';
     const title = document.createElement('h3');
     title.textContent = game.name;
     const description = document.createElement('p');
