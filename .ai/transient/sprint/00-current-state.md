@@ -39,16 +39,27 @@
   - Hardened authoring scaffold (`templates/game-module/`): fixed Vitest root test discovery in `vite.config.ts`, added Mulberry32/FNV-1a starter PRNG in `src/domain/generator.ts`, added `"build": "vite build"`, and eliminated redundant duplicate loose files.
   - Added Section 13 to `SKILL.md` with practical batching instructions for external Claude Free/Web UI authors.
   - **Established Mandatory Invariant:** All future games or candidate implementations from `docs/product/CANDIDATE-GAMES-BACKLOG.md` **MUST** use `skills/gamepad-game-authoring/` (SKILL.md) and its scaffold. No custom one-off authoring skills. Enforced in `.agents/AGENTS.md`, `.ai/README.md`, and `CANDIDATE-GAMES-BACKLOG.md`.
-  - All 16 Number Steps standalone tests pass in 7ms, strict typecheck clean. Monorepo 230/230 tests green.
+  - All 16 Number Steps standalone tests pass in 7ms, strict typecheck clean.
+
+- [x] **Milestone 4: Number Steps Full Integration & Production Release**:
+  - Mounted pure Number Steps domain, BFS solver, PRNG, and Contract v1 adapter in `packages/game-engine/src/games/number-steps/`.
+  - Added unit test suite in `packages/game-engine/tests/number-steps.test.ts` (18 tests passing in 14ms).
+  - Registered adapter, daily challenge factory, and practice challenge generator (`GET /api/games/number-steps/generate`) in `workers/api/src/games.ts`.
+  - Applied D1 migration `0012_seed_number_steps.sql` across local, staging, and production D1 databases.
+  - Built responsive PWA client at `apps/web/number-steps.html` & `src/games/number-steps.ts` with audio synthesis, practice difficulty chips, random target generator, move history, and victory modal with spoiler-free WhatsApp/clipboard share grid.
+  - Registered Number Steps in `apps/web/src/games/lobby.ts`, `apps/web/vite.config.ts`, `apps/web/how-to-play.html`, and `apps/web/public/sitemap.xml`.
+  - Re-deployed Cloudflare static assets and API Worker; verified live Kids Play & Learn routes (`/learn?activity=pictures&age=5`) and Number Steps (`/number-steps`).
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 230 / 230 passing across 20 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 250 / 250 passing across 21 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
-- **Monorepo Build**: `pnpm --filter @crickiq/web build` passed cleanly (60 PWA precache entries).
+- **Monorepo Build**: `pnpm --filter @crickiq/web build` passed cleanly (63 PWA precache entries).
 - **Live Deployments**:
   - Web: `https://gamespad-win.amr-shah.workers.dev/`
+  - Play & Learn (Kids): `https://gamespad-win.amr-shah.workers.dev/learn?activity=pictures&age=5`
+  - Number Steps: `https://gamespad-win.amr-shah.workers.dev/number-steps`
   - API: `https://gamespad-win-api.amr-shah.workers.dev/`
   - Admin: `https://gamespad-win-admin.amr-shah.workers.dev/`
