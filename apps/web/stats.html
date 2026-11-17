@@ -97,8 +97,8 @@
 
       <!-- 1. Profile Header & Identity Dossier -->
       <section class="flex flex-col gap-space-md">
-        <!-- Cloud Backup Alert Pill (Guest Hint) -->
-        <div id="profile-cloud-backup-pill" class="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-[#0B1742] border border-[#08BCEB]/30 shadow-lg gap-3">
+        <!-- Cloud Backup Alert Pill (Guest Hint - hidden by default to prevent flash of guest UI) -->
+        <div id="profile-cloud-backup-pill" style="display: none;" class="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-[#0B1742] border border-[#08BCEB]/30 shadow-lg gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-[#08BCEB]/15 border border-[#08BCEB]/30 flex items-center justify-center text-[#08BCEB] shrink-0">
               <span class="material-symbols-outlined text-[20px]">cloud_sync</span>
@@ -664,7 +664,6 @@
   <!-- Script Modules -->
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
-  <script src="/game-client.js"></script>
   <script src="/pwa-install-prompt.js"></script>
 </body>
 </html>

@@ -162,10 +162,22 @@ export function getCurrentWeekRange(): { startDate: string; endDate: string; wee
   };
 }
 
+const puzzleCache = new Map<string, { puzzle: PuzzleRecord; expiresAt: number }>();
+
+export function invalidatePuzzleCache() {
+  puzzleCache.clear();
+}
+
 /**
- * Fetches a puzzle definition (seed fallback or D1).
+ * Fetches a puzzle definition (seed fallback or D1 with edge isolate caching).
  */
 export async function getPuzzleByScheduledDate(dateStr: string, db?: D1Database): Promise<PuzzleRecord | null> {
+  const now = Date.now();
+  const cached = puzzleCache.get(dateStr);
+  if (cached && cached.expiresAt > now) {
+    return cached.puzzle;
+  }
+
   if (db) {
     try {
       const row = await db
@@ -179,7 +191,7 @@ export async function getPuzzleByScheduledDate(dateStr: string, db?: D1Database)
           .bind(row.id)
           .all<{ order: number; text: string }>();
 
-        return {
+        const puzzle: PuzzleRecord = {
           id: row.id,
           schema_version: row.schema_version,
           category: row.category,
@@ -195,6 +207,10 @@ export async function getPuzzleByScheduledDate(dateStr: string, db?: D1Database)
           created_at: row.created_at,
           updated_at: row.updated_at
         };
+
+        // Cache for 5 minutes in isolate memory to withstand high concurrent traffic
+        puzzleCache.set(dateStr, { puzzle, expiresAt: now + 300_000 });
+        return puzzle;
       }
     } catch {
       // Fall through to memory/seed
@@ -2711,12 +2727,54 @@ export async function getSessionState(playerId: string, db?: D1Database) {
 
   const todayStr = getTodayUTCDate();
 
-  // 1. Ensure Player
-  const player = await ensurePlayer(playerId, db);
-  const wallet = await getOrCreateWallet(playerId, db);
+  // 1. Initial Batch: Ensure Player, Wallet, and Daily Puzzle concurrently (sub-100ms)
+  const [player, wallet, puzzle] = await Promise.all([
+    ensurePlayer(playerId, db),
+    getOrCreateWallet(playerId, db),
+    getPuzzleByScheduledDate(todayStr, db)
+  ]);
 
-  // 2. Today's Puzzle & Player Outcome
-  const puzzle = await getPuzzleByScheduledDate(todayStr, db);
+  // 2. Parallel Secondary Batch: Run all independent queries concurrently via Promise.all
+  const [
+    todayResultRow,
+    duelsData,
+    weeklyData,
+    grandSlamData,
+    cricketRows,
+    sessionRows,
+    playerAchievements
+  ] = await Promise.all([
+    db && puzzle
+      ? db.prepare(
+          'SELECT status, attempts_count, score, time_taken_seconds, share_grid FROM daily_results WHERE puzzle_id = ? AND player_id = ? LIMIT 1'
+        ).bind(puzzle.id, playerId).first<any>().catch((e) => {
+          console.error('getSessionState daily_results error:', e);
+          return null;
+        })
+      : Promise.resolve(null),
+    getPlayerDuels(playerId, db),
+    getWeeklyCompetition(playerId, db),
+    getGrandSlamLeaderboard(todayStr, playerId, db),
+    db
+      ? db.prepare(
+          'SELECT p.scheduled_date AS date, r.score, r.time_taken_seconds AS duration, r.attempts_count FROM daily_results r JOIN puzzles p ON p.id = r.puzzle_id WHERE r.player_id = ? AND r.status = "WON"'
+        ).bind(playerId).all<any>().catch((e) => {
+          console.error('getSessionState cricketRows error:', e);
+          return { results: [] };
+        })
+      : Promise.resolve({ results: [] }),
+    db
+      ? db.prepare(
+          'SELECT game_id, challenge_date, status, score, duration_seconds FROM game_sessions WHERE player_id = ? AND status = "completed"'
+        ).bind(playerId).all<any>().catch((e) => {
+          console.error('getSessionState sessionRows error:', e);
+          return { results: [] };
+        })
+      : Promise.resolve({ results: [] }),
+    getPlayerAchievements(playerId, db)
+  ]);
+
+  // 3. Today's Puzzle & Player Outcome
   let todayWicket: any = {
     id: puzzle?.id || `puz_${todayStr.replace(/-/g, '')}`,
     dayNumber: 42,
@@ -2731,28 +2789,16 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     status: null
   };
 
-  if (db && puzzle) {
-    try {
-      const resRow = await db.prepare(
-        'SELECT status, attempts_count, score, time_taken_seconds, share_grid FROM daily_results WHERE puzzle_id = ? AND player_id = ? LIMIT 1'
-      ).bind(puzzle.id, playerId).first<any>();
-
-      if (resRow) {
-        todayWicket.hasPlayed = true;
-        todayWicket.isCompleted = true;
-        todayWicket.status = resRow.status;
-        todayWicket.score = resRow.score;
-        todayWicket.attemptsCount = resRow.attempts_count;
-        todayWicket.timeTakenSeconds = resRow.time_taken_seconds;
-        todayWicket.shareGrid = resRow.share_grid;
-      }
-    } catch (e) {
-      console.error('getSessionState daily_results error:', e);
-    }
-  }
-
-  // Memory fallback for todayWicket
-  if (!todayWicket.hasPlayed) {
+  if (todayResultRow) {
+    todayWicket.hasPlayed = true;
+    todayWicket.isCompleted = true;
+    todayWicket.status = todayResultRow.status;
+    todayWicket.score = todayResultRow.score;
+    todayWicket.attemptsCount = todayResultRow.attempts_count;
+    todayWicket.timeTakenSeconds = todayResultRow.time_taken_seconds;
+    todayWicket.shareGrid = todayResultRow.share_grid;
+  } else {
+    // Memory fallback for todayWicket
     const memResult = memoryStore.dailyResults.get(`${puzzle?.id || todayStr}_${playerId}`);
     if (memResult) {
       todayWicket.hasPlayed = true;
@@ -2765,28 +2811,21 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     }
   }
 
-  // 3. Player Stats & Streaks
-  const stats = await getPlayerStats(playerId, db);
-
-  // 4. Duels Data
-  const duelsData = await getPlayerDuels(playerId, db);
-
-  // 5. Weekly Competition / Leaderboard
-  const weeklyData = await getWeeklyCompetition(playerId, db);
-  const grandSlamData = await getGrandSlamLeaderboard(todayStr, playerId, db);
-  const gsRankedList = grandSlamData.entries || [];
-
-  // 6. Platform Streaks, Career Aggregations & Trophy Room
+  // 4. Platform Streaks, Multi-Game Career Aggregations & Trophy Room
   const completionFacts: DailyGameCompletionFact[] = [];
   const activeGameIds = getPlatformDailyGameIds();
+  const guessDist: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  let cricketWins = 0;
+  let cricketPlayed = 0;
+
   const perGameWins: Record<string, number> = {
-    crickiq: stats.totalWins
+    crickiq: 0
   };
   const perGameTotals: Record<string, { started: number; completed: number; won: number; bestDuration: number | null }> = {
     crickiq: {
-      started: stats.totalPlayed,
-      completed: stats.totalPlayed,
-      won: stats.totalWins,
+      started: 0,
+      completed: 0,
+      won: 0,
       bestDuration: todayWicket.timeTakenSeconds || null
     }
   };
@@ -2795,53 +2834,26 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     perGameTotals[gid] = { started: 0, completed: 0, won: 0, bestDuration: null };
   }
 
-  if (db) {
-    try {
-      // CrickIQ historical wins
-      const cricketRows = await db.prepare(
-        'SELECT p.scheduled_date AS date, r.score, r.time_taken_seconds AS duration FROM daily_results r JOIN puzzles p ON p.id = r.puzzle_id WHERE r.player_id = ? AND r.status = "WON"'
-      ).bind(playerId).all<any>();
-      (cricketRows.results || []).forEach((row) => {
-        completionFacts.push({
-          gameId: 'crickiq',
-          challengeDate: row.date,
-          won: true,
-          score: row.score || 0,
-          durationSeconds: row.duration || 0
-        });
-      });
-
-      // Multi-game sessions
-      const sessionRows = await db.prepare(
-        'SELECT game_id, challenge_date, status, score, duration_seconds FROM game_sessions WHERE player_id = ? AND status = "completed"'
-      ).bind(playerId).all<any>();
-      (sessionRows.results || []).forEach((row) => {
-        const isWon = (row.score || 0) > 0;
-        completionFacts.push({
-          gameId: row.game_id,
-          challengeDate: row.challenge_date,
-          won: isWon,
-          score: row.score || 0,
-          durationSeconds: row.duration_seconds || 0
-        });
-        if (isWon && perGameWins[row.game_id] !== undefined) {
-          perGameWins[row.game_id] = (perGameWins[row.game_id] || 0) + 1;
-        }
-        if (perGameTotals[row.game_id]) {
-          perGameTotals[row.game_id]!.completed += 1;
-          if (isWon) perGameTotals[row.game_id]!.won += 1;
-          if (row.duration_seconds && (!perGameTotals[row.game_id]!.bestDuration || row.duration_seconds < perGameTotals[row.game_id]!.bestDuration!)) {
-            perGameTotals[row.game_id]!.bestDuration = row.duration_seconds;
-          }
-        }
-      });
-    } catch (err) {
-      console.error('Error fetching multi-game completion facts:', err);
+  // CrickIQ historical wins from DB
+  (cricketRows?.results || []).forEach((row: any) => {
+    cricketWins += 1;
+    cricketPlayed += 1;
+    completionFacts.push({
+      gameId: 'crickiq',
+      challengeDate: row.date,
+      won: true,
+      score: row.score || 0,
+      durationSeconds: row.duration || 0
+    });
+    if (row.attempts_count && row.attempts_count >= 1 && row.attempts_count <= 6) {
+      guessDist[row.attempts_count] = (guessDist[row.attempts_count] || 0) + 1;
     }
-  }
+  });
 
   // Memory fallback for CrickIQ
   if (todayWicket.hasPlayed && todayWicket.status === 'WON' && !completionFacts.some(f => f.gameId === 'crickiq' && f.challengeDate === todayStr)) {
+    cricketWins += 1;
+    cricketPlayed += 1;
     completionFacts.push({
       gameId: 'crickiq',
       challengeDate: todayStr,
@@ -2849,29 +2861,107 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       score: todayWicket.score,
       durationSeconds: todayWicket.timeTakenSeconds
     });
+    if (todayWicket.attemptsCount >= 1 && todayWicket.attemptsCount <= 6) {
+      guessDist[todayWicket.attemptsCount] = (guessDist[todayWicket.attemptsCount] || 0) + 1;
+    }
   }
 
-  const platformStreaks = computePlatformStreaks(completionFacts, activeGameIds, todayStr);
-  const badges = evaluatePlatformBadges({
-    cricketStreak: stats.currentStreak,
-    cricketTotalPlayed: stats.totalPlayed,
-    cricketTotalWins: stats.totalWins,
-    cricketGuessDistribution: stats.guessDistribution,
-    cricketDuelsWon: duelsData.record.wins,
-    platformStreaks,
-    perGameWins
-  });
-  const playerAchievements = await getPlayerAchievements(playerId, db);
+  perGameWins.crickiq = cricketWins;
+  if (perGameTotals.crickiq) {
+    perGameTotals.crickiq.won = cricketWins;
+    perGameTotals.crickiq.completed = cricketPlayed;
+    perGameTotals.crickiq.started = cricketPlayed;
+  }
 
-  // Fastest solve
+  // Multi-game sessions
+  (sessionRows?.results || []).forEach((row: any) => {
+    const isWon = (row.score || 0) > 0;
+    completionFacts.push({
+      gameId: row.game_id,
+      challengeDate: row.challenge_date,
+      won: isWon,
+      score: row.score || 0,
+      durationSeconds: row.duration_seconds || 0
+    });
+    if (isWon && perGameWins[row.game_id] !== undefined) {
+      perGameWins[row.game_id] = (perGameWins[row.game_id] || 0) + 1;
+    }
+    if (perGameTotals[row.game_id]) {
+      perGameTotals[row.game_id]!.completed += 1;
+      if (isWon) perGameTotals[row.game_id]!.won += 1;
+      if (row.duration_seconds && (!perGameTotals[row.game_id]!.bestDuration || row.duration_seconds < perGameTotals[row.game_id]!.bestDuration!)) {
+        perGameTotals[row.game_id]!.bestDuration = row.duration_seconds;
+      }
+    }
+  });
+
+  const memStreak = memoryStore.streaks.get(playerId) ?? {
+    current: 0,
+    max: 0,
+    played: 0,
+    wins: 0,
+    lastDate: null
+  };
+
+  const effectiveCricketPlayed = Math.max(cricketPlayed, memStreak.played || 0);
+  const effectiveCricketWins = Math.max(cricketWins, memStreak.wins || 0);
+  const effectiveCricketStreak = Math.max(memStreak.current || 0, cricketWins > 0 ? 1 : 0);
+
+  let totalPlatformPlayed = effectiveCricketPlayed;
+  let totalPlatformWins = effectiveCricketWins;
+  let allDurations: number[] = [];
+
+  for (const [gid, tot] of Object.entries(perGameTotals)) {
+    if (gid !== 'crickiq') {
+      totalPlatformPlayed += tot.completed;
+      totalPlatformWins += tot.won;
+    }
+    if (tot.bestDuration) {
+      allDurations.push(tot.bestDuration);
+    }
+  }
+
+  const platformWinRate = totalPlatformPlayed > 0
+    ? Math.round((totalPlatformWins / totalPlatformPlayed) * 100)
+    : 0;
+
+  // Average deliveries in CrickIQ wins
+  let totalBallsInWins = 0;
+  for (let b = 1; b <= 6; b++) {
+    totalBallsInWins += (guessDist[b] || 0) * b;
+  }
+  const avgBallsPerSolve = effectiveCricketWins > 0 ? (totalBallsInWins / effectiveCricketWins).toFixed(1) : '—';
+
+  // Median duration calculation
+  let medianSolveSeconds = todayWicket.timeTakenSeconds || 52;
+  if (allDurations.length > 0) {
+    allDurations.sort((a, b) => a - b);
+    const mid = Math.floor(allDurations.length / 2);
+    const midVal = allDurations[mid] ?? 52;
+    const prevVal = allDurations[mid - 1] ?? midVal;
+    medianSolveSeconds = allDurations.length % 2 !== 0 ? midVal : Math.round((prevVal + midVal) / 2);
+  }
+
   let fastestSolve: number | null = null;
   for (let i = 1; i <= 6; i++) {
-    if ((stats.guessDistribution as any)[i] > 0) {
+    if ((guessDist[i] || 0) > 0) {
       fastestSolve = i;
       break;
     }
   }
 
+  const platformStreaks = computePlatformStreaks(completionFacts, activeGameIds, todayStr);
+  const badges = evaluatePlatformBadges({
+    cricketStreak: effectiveCricketStreak,
+    cricketTotalPlayed: effectiveCricketPlayed,
+    cricketTotalWins: effectiveCricketWins,
+    cricketGuessDistribution: guessDist,
+    cricketDuelsWon: duelsData.record.wins,
+    platformStreaks,
+    perGameWins
+  });
+
+  const gsRankedList = grandSlamData.entries || [];
   const rankedList = weeklyData.leaderboard || [];
 
   const todayCompletedGameIds = Array.from(new Set(
@@ -2879,6 +2969,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       .filter(f => f.challengeDate === todayStr && f.won && activeGameIds.includes(f.gameId))
       .map(f => f.gameId)
   ));
+
+  const isAnonymous = !player.googleSub && Boolean(player.isAnonymous);
 
   return {
     serverTimeUTC,
@@ -2889,24 +2981,24 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       nickname: player.nickname,
       email: player.email || null,
       avatarUrl: player.avatarUrl || null,
-      isAnonymous: Boolean(player.isAnonymous) || !player.googleSub,
+      isAnonymous,
       googleSub: player.googleSub || null,
       linkedAt: player.linkedAt || null,
       eloRating: player.eloRating || 1200,
-      level: Math.max(1, Math.floor(stats.totalWins / 5) + 1),
+      level: Math.max(1, Math.floor(totalPlatformWins / 5) + 1),
       streak: {
-        current: Math.max(platformStreaks.platformStreak.current, stats.currentStreak || 0),
-        max: Math.max(platformStreaks.platformStreak.max, stats.maxStreak || 0),
-        lastPlayedDate: platformStreaks.platformStreak.lastDate || stats.lastPlayedDate
+        current: Math.max(platformStreaks.platformStreak.current, effectiveCricketStreak),
+        max: Math.max(platformStreaks.platformStreak.max, memStreak.max || 0),
+        lastPlayedDate: platformStreaks.platformStreak.lastDate || memStreak.lastDate
       },
       stats: {
-        totalPlayed: stats.totalPlayed,
-        totalWins: stats.totalWins,
-        winRate: stats.winRate,
-        avgBallsPerSolve: stats.avgBallsPerSolve,
+        totalPlayed: totalPlatformPlayed,
+        totalWins: totalPlatformWins,
+        winRate: platformWinRate,
+        avgBallsPerSolve,
         fastestSolve,
-        medianSolveSeconds: todayWicket.timeTakenSeconds || 52,
-        guessDistribution: stats.guessDistribution
+        medianSolveSeconds,
+        guessDistribution: guessDist
       },
       duels: {
         played: duelsData.record.totalPlayed,
@@ -3002,9 +3094,23 @@ export async function getSessionState(playerId: string, db?: D1Database) {
   };
 }
 
+interface GrandSlamCacheEntry {
+  dateStr: string;
+  cachedAt: number;
+  summaries: DailyGrandSlamPlayerSummary[];
+}
+
+let grandSlamCache: GrandSlamCacheEntry | null = null;
+const GRAND_SLAM_CACHE_TTL_MS = 10_000; // 10-second edge cache for multi-thousand player scalability
+
+export function invalidateGrandSlamCache() {
+  grandSlamCache = null;
+}
+
 /**
  * Multi-Game Daily Grand Slam Leaderboard
- * Computes deterministic multi-game rankings with 3,000 score cap and tie-breakers.
+ * Computes deterministic multi-game rankings with 5,100 score cap and tie-breakers.
+ * Optimized with Promise.all and edge caching for thousands of parallel users.
  */
 export async function getGrandSlamLeaderboard(
   dateStr: string,
@@ -3012,72 +3118,86 @@ export async function getGrandSlamLeaderboard(
   db?: D1Database
 ) {
   const activeGameIds = PLATFORM_DAILY_GAMES;
-  const playerResults = new Map<string, { nickname: string; results: RawGameResult[] }>();
+  let summaries: DailyGrandSlamPlayerSummary[] = [];
 
-  if (db) {
-    try {
-      // 1. CrickIQ results for dateStr
-      const cricketRows = await db.prepare(
-        `SELECT p.id as puzzle_id, r.player_id, pl.nickname, r.status, r.score, r.time_taken_seconds, r.created_at
-         FROM daily_results r
-         JOIN puzzles p ON p.id = r.puzzle_id
-         JOIN players pl ON pl.id = r.player_id
-         WHERE p.scheduled_date = ? AND r.status = 'WON'`
-      ).bind(dateStr).all<any>();
+  // Check 10s edge memory cache
+  const now = Date.now();
+  if (grandSlamCache && grandSlamCache.dateStr === dateStr && (now - grandSlamCache.cachedAt < GRAND_SLAM_CACHE_TTL_MS)) {
+    summaries = grandSlamCache.summaries;
+  } else {
+    const playerResults = new Map<string, { nickname: string; results: RawGameResult[] }>();
 
-      (cricketRows.results || []).forEach((row) => {
-        let entry = playerResults.get(row.player_id);
-        if (!entry) {
-          entry = { nickname: row.nickname || 'Player', results: [] };
-          playerResults.set(row.player_id, entry);
-        }
-        entry.results.push({
-          gameId: 'crickiq',
-          challengeDate: dateStr,
-          won: true,
-          rawScore: row.score || 0,
-          durationSeconds: row.time_taken_seconds || 0,
-          completedAt: row.created_at
+    if (db) {
+      try {
+        // Parallel Query Batch: Execute CrickIQ and multi-game session queries concurrently
+        const [cricketRows, sessionRows] = await Promise.all([
+          db.prepare(
+            `SELECT p.id as puzzle_id, r.player_id, pl.nickname, r.status, r.score, r.time_taken_seconds, r.created_at
+             FROM daily_results r
+             JOIN puzzles p ON p.id = r.puzzle_id
+             JOIN players pl ON pl.id = r.player_id
+             WHERE p.scheduled_date = ? AND r.status = 'WON'`
+          ).bind(dateStr).all<any>(),
+          db.prepare(
+            `SELECT s.player_id, pl.nickname, s.game_id, s.status, s.score, s.duration_seconds, s.completed_at
+             FROM game_sessions s
+             JOIN players pl ON pl.id = s.player_id
+             WHERE s.challenge_date = ? AND s.status = 'completed' AND s.score > 0`
+          ).bind(dateStr).all<any>()
+        ]);
+
+        (cricketRows?.results || []).forEach((row) => {
+          let entry = playerResults.get(row.player_id);
+          if (!entry) {
+            entry = { nickname: row.nickname || 'Player', results: [] };
+            playerResults.set(row.player_id, entry);
+          }
+          entry.results.push({
+            gameId: 'crickiq',
+            challengeDate: dateStr,
+            won: true,
+            rawScore: row.score || 0,
+            durationSeconds: row.time_taken_seconds || 0,
+            completedAt: row.created_at
+          });
         });
-      });
 
-      // 2. Multi-game sessions for dateStr
-      const sessionRows = await db.prepare(
-        `SELECT s.player_id, pl.nickname, s.game_id, s.status, s.score, s.duration_seconds, s.completed_at
-         FROM game_sessions s
-         JOIN players pl ON pl.id = s.player_id
-         WHERE s.challenge_date = ? AND s.status = 'completed' AND s.score > 0`
-      ).bind(dateStr).all<any>();
-
-      (sessionRows.results || []).forEach((row) => {
-        let entry = playerResults.get(row.player_id);
-        if (!entry) {
-          entry = { nickname: row.nickname || 'Player', results: [] };
-          playerResults.set(row.player_id, entry);
-        }
-        entry.results.push({
-          gameId: row.game_id,
-          challengeDate: dateStr,
-          won: true,
-          rawScore: row.score || 0,
-          durationSeconds: row.duration_seconds || 0,
-          completedAt: row.completed_at || row.created_at
+        (sessionRows?.results || []).forEach((row) => {
+          let entry = playerResults.get(row.player_id);
+          if (!entry) {
+            entry = { nickname: row.nickname || 'Player', results: [] };
+            playerResults.set(row.player_id, entry);
+          }
+          entry.results.push({
+            gameId: row.game_id,
+            challengeDate: dateStr,
+            won: true,
+            rawScore: row.score || 0,
+            durationSeconds: row.duration_seconds || 0,
+            completedAt: row.completed_at || row.created_at
+          });
         });
-      });
-    } catch (err) {
-      console.error('Error fetching Grand Slam leaderboard data:', err);
+      } catch (err) {
+        console.error('Error fetching Grand Slam leaderboard data:', err);
+      }
     }
-  }
 
-  // Calculate summaries for each player
-  const summaries: DailyGrandSlamPlayerSummary[] = [];
-  for (const [pid, data] of playerResults.entries()) {
-    const summary = calculateDailyGrandSlam(pid, data.nickname, dateStr, data.results, activeGameIds);
-    summaries.push(summary);
-  }
+    // Calculate summaries for each player
+    for (const [pid, data] of playerResults.entries()) {
+      const summary = calculateDailyGrandSlam(pid, data.nickname, dateStr, data.results, activeGameIds);
+      summaries.push(summary);
+    }
 
-  // Sort deterministically
-  summaries.sort(compareGrandSlamRankings);
+    // Sort deterministically
+    summaries.sort(compareGrandSlamRankings);
+
+    // Update edge cache
+    grandSlamCache = {
+      dateStr,
+      cachedAt: now,
+      summaries
+    };
+  }
 
   const rankedEntries = summaries.map((s, idx) => {
     const gameBreakdown: Record<string, number> = {

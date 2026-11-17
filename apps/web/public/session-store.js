@@ -228,7 +228,8 @@
     // Cloud Backup Alert Pill (Subtle guest hint; hidden for signed-in players)
     const cloudPill = document.getElementById('profile-cloud-backup-pill');
     if (cloudPill) {
-      if (!player.isAnonymous) {
+      const isSignedIn = !player.isAnonymous || Boolean(player.googleSub) || Boolean(localStorage.getItem('crickiq_google_sub'));
+      if (isSignedIn) {
         cloudPill.style.display = 'none';
       } else {
         cloudPill.style.display = 'flex';
@@ -325,11 +326,30 @@
       shareSub.textContent = `${rankStr} • ${player.stats?.winRate || 0}% Win Rate • ${player.duels?.won || 0} Duels Won`;
     }
 
+    // Calculate effective totalPlayed, totalWins, and winRate with platform career fallback
+    let effPlayed = player.stats?.totalPlayed || 0;
+    let effWins = player.stats?.totalWins || 0;
+    let effWinRate = player.stats?.winRate || 0;
+
+    if (effPlayed === 0 && session.platform?.career) {
+      let careerPlayed = 0;
+      let careerWins = 0;
+      Object.values(session.platform.career).forEach((c) => {
+        careerPlayed += (c.completed || 0);
+        careerWins += (c.won || 0);
+      });
+      if (careerPlayed > 0) {
+        effPlayed = careerPlayed;
+        effWins = careerWins;
+        effWinRate = Math.round((careerWins / careerPlayed) * 100);
+      }
+    }
+
     const winRateEl = document.getElementById('profile-win-rate');
-    if (winRateEl) winRateEl.textContent = `${player.stats?.winRate || 0}%`;
+    if (winRateEl) winRateEl.textContent = `${effWinRate}%`;
 
     const solvedCountEl = document.getElementById('profile-solved-count');
-    if (solvedCountEl) solvedCountEl.textContent = `${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} Solved`;
+    if (solvedCountEl) solvedCountEl.textContent = `${effWins}/${effPlayed} Solved`;
 
     // Career Performance & Averages Bento Grid
     const avgGuessesEl = document.getElementById('profile-avg-guesses');
