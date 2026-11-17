@@ -408,4 +408,18 @@ $('trophy-modal-backdrop')?.addEventListener('click', closeTrophyModal);
 // Initial badge update
 updateTrophyBadges();
 
+// URL Query Params Auto-Start (from /kids.html)
+const urlParams = new URLSearchParams(window.location.search);
+const queryActivity = urlParams.get('activity') as Activity | null;
+const queryAge = urlParams.get('age');
+if (queryAge && (queryAge === '3' || queryAge === '5')) {
+  age = Number(queryAge);
+}
+if (queryActivity && ['pictures', 'letters', 'numbers'].includes(queryActivity)) {
+  welcome.hidden = true;
+  game.hidden = false;
+  levelLabel.textContent = age === 3 ? 'LITTLE LEARNER · 4 PAIRS' : 'SUPER MATCHER · 6 PAIRS';
+  chooseActivity(queryActivity);
+}
+
 

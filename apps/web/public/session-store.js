@@ -341,6 +341,9 @@
     // Badges Honor Cabinet
     hydrateHonorBadges(player.badges);
 
+    // Mascot Trophy Case
+    hydrateMascotTrophies(player.achievements);
+
     // Setup action buttons on stats page
     setupStatsActionButtons(session);
   }
@@ -415,6 +418,56 @@
       if (badgeCard) {
         badgeCard.classList.toggle('opacity-60', !badge.unlocked);
       }
+    });
+  }
+
+  const CANONICAL_MASCOTS = [
+    { id: 'unicorn_sparkle', emoji: '🦄', name: 'Sparkle', title: 'Magical Matcher', hint: '1st puzzle' },
+    { id: 'tweety_pip', emoji: '🐥', name: 'Pip', title: 'Cheerful Chirper', hint: '2+ games' },
+    { id: 'bear_honey', emoji: '🐻', name: 'Barnaby', title: 'Cozy Thinker', hint: '3 puzzles' },
+    { id: 'eagle_soar', emoji: '🦅', name: 'Eddie', title: 'Eagle Eyes', hint: '0 mistakes' },
+    { id: 'wise_owl', emoji: '🦉', name: 'Prof. Hoot', title: 'Curious Mind', hint: 'Letter Friends' },
+    { id: 'dolphin_splash', emoji: '🐬', name: 'Splash', title: 'Playful Counter', hint: 'Count & Match' },
+    { id: 'lion_brave', emoji: '🦁', name: 'Leo', title: 'Brave Explorer', hint: '6-pair mode' },
+    { id: 'star_champion', emoji: '⭐', name: 'Star Champ', title: 'Star Champion', hint: '20 stars' },
+    { id: 'rainbow_trophy', emoji: '🏆', name: 'Rainbow Cup', title: 'Grand Explorer', hint: 'All 3 games' }
+  ];
+
+  function hydrateMascotTrophies(serverAchievements) {
+    const gridEl = document.getElementById('stats-mascot-grid');
+    if (!gridEl) return;
+
+    let unlockedIds = new Set();
+    if (Array.isArray(serverAchievements)) {
+      serverAchievements.forEach(a => unlockedIds.add(typeof a === 'string' ? a : a.awardId));
+    }
+    try {
+      const local = JSON.parse(localStorage.getItem('gamepad_kids_awards_v1') || '{}');
+      if (Array.isArray(local.unlockedIds)) {
+        local.unlockedIds.forEach(id => unlockedIds.add(id));
+      }
+    } catch (e) {}
+
+    const summaryEl = document.getElementById('profile-mascots-summary');
+    if (summaryEl) {
+      summaryEl.textContent = `${unlockedIds.size} / ${CANONICAL_MASCOTS.length} Companions`;
+    }
+
+    gridEl.replaceChildren();
+    CANONICAL_MASCOTS.forEach(m => {
+      const isUnlocked = unlockedIds.has(m.id);
+      const card = document.createElement('div');
+      card.className = `flex flex-col items-center justify-center p-2 rounded-lg border text-center transition-all ${
+        isUnlocked 
+          ? 'bg-surface-container-high border-primary-container/40 shadow-sm' 
+          : 'bg-surface-container-low border-outline-variant/20 opacity-50'
+      }`;
+      card.innerHTML = `
+        <div class="text-2xl mb-1 ${isUnlocked ? '' : 'grayscale'}">${m.emoji}</div>
+        <div class="font-title-md text-[11px] font-bold text-primary truncate w-full">${m.name}</div>
+        <div class="font-label-sm-mono text-[9px] ${isUnlocked ? 'text-primary-container font-semibold' : 'text-on-surface-variant'} truncate w-full">${isUnlocked ? 'Unlocked' : m.hint}</div>
+      `;
+      gridEl.appendChild(card);
     });
   }
 

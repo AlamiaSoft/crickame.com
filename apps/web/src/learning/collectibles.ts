@@ -1,16 +1,17 @@
 /**
  * Collectibles & Mascot Trophy Case for GAMEPAD Play & Learn
- * Implements persistent rewards without competitive pressure or loss conditions.
+ * Implements persistent rewards backed by both local cache and authoritative player persistence.
  */
 
-export interface KidsAward {
-  id: string;
-  name: string;
-  title: string;
-  emoji: string;
-  description: string;
-  howToUnlock: string;
-}
+import {
+  CANONICAL_KIDS_AWARDS,
+  evaluateKidsAwards,
+  type KidsAwardDefinition,
+  type LearningActivityCompletedPayload
+} from '@crickiq/game-engine';
+
+export type KidsAward = KidsAwardDefinition;
+export const KIDS_AWARDS_CATALOG = CANONICAL_KIDS_AWARDS;
 
 export interface KidsAwardState {
   unlockedIds: string[];
@@ -19,81 +20,6 @@ export interface KidsAwardState {
   activitiesPlayed: string[];
   zeroMistakeRounds: number;
 }
-
-export const KIDS_AWARDS_CATALOG: KidsAward[] = [
-  {
-    id: 'unicorn_sparkle',
-    name: 'Sparkle the Unicorn',
-    title: 'Magical Matcher',
-    emoji: '🦄',
-    description: 'Brings magic and smiles to every little learner who finds their first pairs.',
-    howToUnlock: 'Complete your first matching puzzle!'
-  },
-  {
-    id: 'tweety_pip',
-    name: 'Pip the Tweety Bird',
-    title: 'Cheerful Chirper',
-    emoji: '🐥',
-    description: 'Chirps happily whenever you explore new games and find cute pairs.',
-    howToUnlock: 'Complete any 2 puzzles to hear Pip chirp!'
-  },
-  {
-    id: 'bear_honey',
-    name: 'Barnaby the Bear',
-    title: 'Cozy Thinker',
-    emoji: '🐻',
-    description: 'Loves taking time, thinking gently, and enjoying the sweet honey of learning.',
-    howToUnlock: 'Play 3 puzzles with patience and care.'
-  },
-  {
-    id: 'eagle_soar',
-    name: 'Eddie the Eagle',
-    title: 'Eagle Eyes',
-    emoji: '🦅',
-    description: 'Spots every pair from high in the sky with sharp, patient eagle eyes.',
-    howToUnlock: 'Complete any puzzle without making a single mistake!'
-  },
-  {
-    id: 'wise_owl',
-    name: 'Professor Hoot',
-    title: 'Curious Mind',
-    emoji: '🦉',
-    description: 'Loves books, bedtime stories, and finding all the alphabet friends.',
-    howToUnlock: 'Complete a round of Letter Friends.'
-  },
-  {
-    id: 'dolphin_splash',
-    name: 'Splash the Dolphin',
-    title: 'Playful Counter',
-    emoji: '🐬',
-    description: 'Splashes through the waves counting shiny bubbles and playful fish.',
-    howToUnlock: 'Complete a round of Count & Match.'
-  },
-  {
-    id: 'lion_brave',
-    name: 'Leo the Lion',
-    title: 'Brave Explorer',
-    emoji: '🦁',
-    description: 'A courageous friend ready for big adventures and 6-pair challenges.',
-    howToUnlock: 'Complete a Super Matcher puzzle with 6 pairs!'
-  },
-  {
-    id: 'star_champion',
-    name: 'Golden Star',
-    title: 'Star Champion',
-    emoji: '⭐',
-    description: 'Gleams bright in your trophy case for collecting lots of shiny stars.',
-    howToUnlock: 'Collect 20 total stars across your games.'
-  },
-  {
-    id: 'rainbow_trophy',
-    name: 'Rainbow Cup',
-    title: 'Grand Explorer',
-    emoji: '🏆',
-    description: 'The ultimate colorful trophy celebrating curiosity across all 3 activities.',
-    howToUnlock: 'Play all 3 activities: Pictures, Letters, and Numbers!'
-  }
-];
 
 const STORAGE_KEY = 'gamepad_kids_awards_v1';
 
@@ -136,10 +62,11 @@ export interface RoundResult {
   activity: 'pictures' | 'letters' | 'numbers';
   pairsCount: number;
   mistakes: number;
+  isWin?: boolean;
 }
 
 export function recordGameCompletion(result: RoundResult): {
-  newlyUnlocked: KidsAward[];
+  newlyUnlocked: KidsAwardDefinition[];
   state: KidsAwardState;
 } {
   const state = loadKidsAwards();
@@ -152,43 +79,84 @@ export function recordGameCompletion(result: RoundResult): {
     state.zeroMistakeRounds += 1;
   }
 
-  const alreadyUnlocked = new Set(state.unlockedIds);
-  const newlyUnlocked: KidsAward[] = [];
-
-  const checkAndUnlock = (id: string, condition: boolean) => {
-    if (condition && !alreadyUnlocked.has(id)) {
-      alreadyUnlocked.add(id);
-      state.unlockedIds.push(id);
-      const award = KIDS_AWARDS_CATALOG.find(a => a.id === id);
-      if (award) newlyUnlocked.push(award);
-    }
+  const payload: LearningActivityCompletedPayload = {
+    activityId: result.activity,
+    ageBand: result.age <= 4 ? '3-4' : '5+',
+    pairsCount: result.pairsCount,
+    mistakesCount: result.mistakes,
+    isWin: result.isWin !== false,
+    totalCompletedRounds: state.roundsPlayed,
+    uniqueActivitiesPlayed: state.activitiesPlayed,
+    totalStarsEarned: state.totalStars
   };
 
-  // Check conditions
-  checkAndUnlock('unicorn_sparkle', state.roundsPlayed >= 1);
-  checkAndUnlock('tweety_pip', state.roundsPlayed >= 2);
-  checkAndUnlock('bear_honey', state.roundsPlayed >= 3);
-  checkAndUnlock('eagle_soar', result.mistakes === 0);
-  checkAndUnlock('wise_owl', state.activitiesPlayed.includes('letters'));
-  checkAndUnlock('dolphin_splash', state.activitiesPlayed.includes('numbers'));
-  checkAndUnlock('lion_brave', result.pairsCount >= 6);
-  checkAndUnlock('star_champion', state.totalStars >= 20);
-  checkAndUnlock(
-    'rainbow_trophy',
-    state.activitiesPlayed.includes('pictures') &&
-      state.activitiesPlayed.includes('letters') &&
-      state.activitiesPlayed.includes('numbers')
-  );
+  const newlyUnlocked = evaluateKidsAwards(state.unlockedIds, payload);
+
+  if (newlyUnlocked.length > 0) {
+    for (const award of newlyUnlocked) {
+      if (!state.unlockedIds.includes(award.id)) {
+        state.unlockedIds.push(award.id);
+      }
+    }
+    // Asynchronously sync newly unlocked awards to server
+    syncAwardsToServer(newlyUnlocked.map(a => a.id));
+  }
 
   saveKidsAwards(state);
   return { newlyUnlocked, state };
 }
 
-export function getTrophyCatalog(): (KidsAward & { unlocked: boolean })[] {
+export function getTrophyCatalog(): (KidsAwardDefinition & { unlocked: boolean })[] {
   const state = loadKidsAwards();
   const unlockedSet = new Set(state.unlockedIds);
-  return KIDS_AWARDS_CATALOG.map(award => ({
+  return CANONICAL_KIDS_AWARDS.map(award => ({
     ...award,
     unlocked: unlockedSet.has(award.id)
   }));
+}
+
+/**
+ * Syncs awards to player-owned server record (Zero data loss).
+ */
+export async function syncAwardsToServer(awardIds: string[]): Promise<void> {
+  if (typeof window === 'undefined' || !window.fetch) return;
+  const playerId = localStorage.getItem('crickiq_player_id');
+  if (!playerId) return;
+
+  const apiBase = ((window as any).CRICKIQ_CONFIG?.API_BASE || '').replace(/\/+$/, '');
+  try {
+    await fetch(`${apiBase}/api/kids/awards/sync`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': playerId
+      },
+      body: JSON.stringify({
+        awardIds,
+        sourceGame: 'learn'
+      })
+    });
+  } catch {
+    /* Silent retry on next session sync */
+  }
+}
+
+/**
+ * Merges server achievements into local store on session load.
+ */
+export function mergeServerAchievements(serverAwardIds: string[]): void {
+  if (!Array.isArray(serverAwardIds) || serverAwardIds.length === 0) return;
+  const state = loadKidsAwards();
+  let changed = false;
+
+  for (const id of serverAwardIds) {
+    if (!state.unlockedIds.includes(id)) {
+      state.unlockedIds.push(id);
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    saveKidsAwards(state);
+  }
 }

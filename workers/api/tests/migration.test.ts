@@ -80,4 +80,26 @@ describe('Tokenized Identity Migration (Phase 06 Step 5)', () => {
     expect(sql).toContain('balance_credits');
     expect(sql).toContain('idx_credit_ledger_player');
   });
+
+  it('validates 0009_player_achievements.sql migration file exists with proper DDL', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const migrationPath = path.resolve(__dirname, '../../../database/migrations/0009_player_achievements.sql');
+    expect(fs.existsSync(migrationPath)).toBe(true);
+    const sql = fs.readFileSync(migrationPath, 'utf-8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS player_achievements');
+    expect(sql).toContain('idx_player_award_unique');
+    expect(sql).toContain('idempotency_key');
+  });
+
+  it('validates 0010_ledger_audit_immutability.sql migration file exists with proper DDL', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const migrationPath = path.resolve(__dirname, '../../../database/migrations/0010_ledger_audit_immutability.sql');
+    expect(fs.existsSync(migrationPath)).toBe(true);
+    const sql = fs.readFileSync(migrationPath, 'utf-8');
+    expect(sql).toContain('credit_ledger');
+    expect(sql).toContain('ON DELETE RESTRICT');
+    expect(sql).toContain('idx_credit_ledger_idempotency');
+  });
 });

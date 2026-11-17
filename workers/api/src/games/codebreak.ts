@@ -9,6 +9,7 @@ export const CODEBREAK_MANIFEST:GameManifest = {
   id:'codebreak',slug:'codebreak',name:'CodeBreak',
   description:'Crack the hidden sequence. Every guess gives you clues, not the answer.',
   version:'1.0.0',contractVersion:1,status:'active',mode:'daily',
+  audience: 'general', category: 'logic',
   difficulty:['easy','medium','hard'],estimatedMinutes:3
 };
 function hash(value:string):number { let h=2166136261; for(let i=0;i<value.length;i++) h=Math.imul(h^value.charCodeAt(i),16777619)>>>0; return h||1; }

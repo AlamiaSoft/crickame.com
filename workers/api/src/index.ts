@@ -17,6 +17,8 @@ import {
   playChallenge,
   getPlayerDuels,
   findGhostMatch,
+  getPlayerAchievements,
+  syncPlayerAchievements,
   getWeeklyCompetition,
   ensurePlayer,
   getAdminOverview,
@@ -506,6 +508,28 @@ app.get('/api/players/:id/duels', async (c) => {
   const playerId = c.req.param('id');
   const duels = await getPlayerDuels(playerId, c.env?.DB);
   return c.json(duels);
+});
+
+// GET /api/players/:id/achievements - List persistent achievements & trophies
+app.get('/api/players/:id/achievements', async (c) => {
+  const playerId = c.req.param('id');
+  const achievements = await getPlayerAchievements(playerId, c.env?.DB);
+  return c.json({ playerId, achievements });
+});
+
+// POST /api/kids/awards/sync - Idempotently syncs client-earned awards to server record
+app.post('/api/kids/awards/sync', async (c) => {
+  const playerId = c.req.header('X-Player-ID');
+  if (!playerId) {
+    return c.json({ error: 'Missing X-Player-ID header' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const awardIds = Array.isArray(body.awardIds) ? body.awardIds : (body.awardId ? [body.awardId] : []);
+  const sourceGame = body.sourceGame || 'learn';
+
+  const result = await syncPlayerAchievements(playerId, awardIds, sourceGame, c.env?.DB);
+  return c.json(result);
 });
 
 // POST /api/matchmaking/find - Instant 1v1 Ghost Replay Matchmaking

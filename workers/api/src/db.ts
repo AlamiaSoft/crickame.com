@@ -118,6 +118,7 @@ class InMemoryStore {
     user_agent?: string;
     created_at: string;
   }> = [];
+  playerAchievements: Map<string, Array<{ id: string; playerId: string; awardId: string; sourceGame: string; earnedAt: string; metadataJson?: string }>> = new Map();
 }
 
 const memoryStore = new InMemoryStore();
@@ -1360,7 +1361,7 @@ export async function findGhostMatch(
         .bind(gameId, today, playerId, playerElo)
         .first<any>();
 
-      // 2. If no completed sessions today, fallback to any verified completed session for this game
+      // 2. If no completed sessions today, fallback to any verified completed session for this game (also sorted by nearest ELO)
       if (!row) {
         row = await db
           .prepare(`
@@ -1369,31 +1370,52 @@ export async function findGhostMatch(
             FROM game_sessions s
             JOIN players p ON p.id = s.player_id
             WHERE s.game_id = ? AND s.status = 'completed' AND s.player_id != ? AND s.score > 0
-            ORDER BY s.completed_at DESC
+            ORDER BY ABS(COALESCE(p.elo_rating, 1200) - ?) ASC, s.completed_at DESC
             LIMIT 1
           `)
-          .bind(gameId, playerId)
+          .bind(gameId, playerId, playerElo)
           .first<any>();
       }
 
       if (row) {
-        const challenge = await createChallenge(
-          {
-            gameId: row.game_id,
-            challengeDate: row.challenge_date,
-            score: row.score,
-            attempts: 1
-          },
-          row.player_id,
-          row.score,
-          1,
-          db
-        );
+        // Idempotency: Reuse existing waiting challenge if opponent already created one for this date/game
+        let challengeCode: string | null = null;
+        try {
+          const existingChallenge = await db
+            .prepare(`
+              SELECT id FROM challenges
+              WHERE creator_player_id = ? AND game_id = ? AND (challenge_date = ? OR ? IS NULL) AND status = 'waiting'
+              ORDER BY created_at DESC LIMIT 1
+            `)
+            .bind(row.player_id, row.game_id, row.challenge_date, row.challenge_date)
+            .first<any>();
+          if (existingChallenge && existingChallenge.id) {
+            challengeCode = existingChallenge.id;
+          }
+        } catch {
+          // If table query fails, fallback to create
+        }
+
+        if (!challengeCode) {
+          const challenge = await createChallenge(
+            {
+              gameId: row.game_id,
+              challengeDate: row.challenge_date,
+              score: row.score,
+              attempts: 1
+            },
+            row.player_id,
+            row.score,
+            1,
+            db
+          );
+          challengeCode = challenge.code;
+        }
 
         return {
           status: 'matched',
           match_id: `ghost_${row.session_id}`,
-          duel_code: challenge.code,
+          duel_code: challengeCode,
           game_id: row.game_id,
           challenge_date: row.challenge_date,
           opponent: {
@@ -1435,6 +1457,130 @@ export async function findGhostMatch(
   return {
     status: 'no_opponents_yet',
     message: "No rivals have completed today's board yet. Be the pioneer to set the ghost record!"
+  };
+}
+
+export interface PlayerAchievementRecord {
+  id: string;
+  playerId: string;
+  awardId: string;
+  sourceGame: string;
+  earnedAt: string;
+  metadata?: Record<string, any>;
+}
+
+/**
+ * Idempotently records an achievement for a player.
+ */
+export async function recordPlayerAchievement(
+  playerId: string,
+  awardId: string,
+  sourceGame: string,
+  metadata?: Record<string, any>,
+  db?: D1Database
+): Promise<PlayerAchievementRecord> {
+  const id = `ach_${Math.random().toString(36).substring(2, 10)}`;
+  const earnedAt = new Date().toISOString();
+  const idempotencyKey = `${playerId}:${awardId}`;
+  const metadataJson = metadata ? JSON.stringify(metadata) : null;
+
+  const record: PlayerAchievementRecord = {
+    id,
+    playerId,
+    awardId,
+    sourceGame,
+    earnedAt,
+    metadata
+  };
+
+  // In-memory fallback
+  const list = memoryStore.playerAchievements.get(playerId) || [];
+  if (!list.some(a => a.awardId === awardId)) {
+    list.push({ id, playerId, awardId, sourceGame, earnedAt, metadataJson: metadataJson || undefined });
+    memoryStore.playerAchievements.set(playerId, list);
+  }
+
+  if (db) {
+    try {
+      await db
+        .prepare(`
+          INSERT INTO player_achievements (id, player_id, award_id, source_game, earned_at, idempotency_key, metadata_json)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(player_id, award_id) DO NOTHING
+        `)
+        .bind(id, playerId, awardId, sourceGame, earnedAt, idempotencyKey, metadataJson)
+        .run();
+    } catch {
+      // Table may not yet be migrated
+    }
+  }
+
+  return record;
+}
+
+/**
+ * Retrieves all server-recorded achievements for a player.
+ */
+export async function getPlayerAchievements(
+  playerId: string,
+  db?: D1Database
+): Promise<PlayerAchievementRecord[]> {
+  const memList = memoryStore.playerAchievements.get(playerId) || [];
+
+  if (db) {
+    try {
+      const rows = await db
+        .prepare(`
+          SELECT id, player_id as playerId, award_id as awardId, source_game as sourceGame, earned_at as earnedAt, metadata_json as metadataJson
+          FROM player_achievements
+          WHERE player_id = ?
+          ORDER BY earned_at DESC
+        `)
+        .bind(playerId)
+        .all<any>();
+
+      if (rows && rows.results && rows.results.length > 0) {
+        return rows.results.map((r: any) => ({
+          id: r.id,
+          playerId: r.playerId,
+          awardId: r.awardId,
+          sourceGame: r.sourceGame,
+          earnedAt: r.earnedAt,
+          metadata: r.metadataJson ? JSON.parse(r.metadataJson) : undefined
+        }));
+      }
+    } catch {
+      // Return memory fallback
+    }
+  }
+
+  return memList.map(r => ({
+    id: r.id,
+    playerId: r.playerId,
+    awardId: r.awardId,
+    sourceGame: r.sourceGame,
+    earnedAt: r.earnedAt,
+    metadata: r.metadataJson ? JSON.parse(r.metadataJson) : undefined
+  }));
+}
+
+/**
+ * Idempotently syncs a batch of award IDs from client cache to player's server record.
+ */
+export async function syncPlayerAchievements(
+  playerId: string,
+  awardIds: string[],
+  sourceGame: string = 'learn',
+  db?: D1Database
+): Promise<{ synced: string[]; allAwards: string[] }> {
+  for (const awardId of awardIds) {
+    await recordPlayerAchievement(playerId, awardId, sourceGame, undefined, db);
+  }
+
+  const all = await getPlayerAchievements(playerId, db);
+  return {
+    synced: awardIds,
+    allAwards: all.map(a => a.awardId)
   };
 }
 
@@ -2710,6 +2856,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     platformStreaks,
     perGameWins
   });
+  const playerAchievements = await getPlayerAchievements(playerId, db);
 
   // Fastest solve
   let fastestSolve: number | null = null;
@@ -2760,6 +2907,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         items: duelsData.activeDuels.concat(duelsData.recentDuels)
       },
       badges,
+      achievements: playerAchievements,
       preferences: {
         locale: player.preferredLanguage || 'en',
         hapticsEnabled: true,
