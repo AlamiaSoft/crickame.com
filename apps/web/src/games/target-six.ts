@@ -17,6 +17,7 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
+import { ensurePlayAuthorized, initWalletUI } from '../components/wallet-modal';
 
 const API = getApiBaseUrl();
 const player = getPlayerId();
@@ -501,6 +502,14 @@ async function loadTargetSixPuzzle(mode: 'daily' | 'practice', diff: Difficulty 
   });
 
   if (isPractice) {
+    const auth = await ensurePlayAuthorized('target-six', 'practice');
+    if (!auth.authorized) {
+      chips.forEach((c) => {
+        c.classList.toggle('active', c.dataset.mode === 'daily');
+      });
+      return;
+    }
+
     const randomSeed = `practice-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
     try {
       const res = await fetch(`${API}/api/games/target-six/generate?difficulty=${diff}&seed=${randomSeed}`);
@@ -567,6 +576,7 @@ async function loadTargetSixPuzzle(mode: 'daily' | 'practice', diff: Difficulty 
 }
 
 async function init() {
+  initWalletUI();
   const urlParams = new URLSearchParams(window.location.search);
   const startRandom = urlParams.has('random') || urlParams.has('practice');
   const initialDiff = (urlParams.get('diff') as Difficulty) || 'medium';

@@ -105,3 +105,41 @@ export interface ChallengeDTO {
   creatorScore: number;
   creatorAttempts: number;
 }
+
+/** Player Credits Wallet & Entitlement DTOs */
+export interface WalletDTO {
+  balance: number;
+  lifetimeEarned: number;
+  lifetimeSpent: number;
+  updatedAt: string;
+}
+
+export interface CreditLedgerEntryDTO {
+  id: string;
+  playerId: string;
+  delta: number;
+  reason: string;
+  transactionType: 'credit' | 'debit';
+  referenceId?: string | null;
+  balanceAfter: number;
+  createdAt: string;
+}
+
+export interface PlayAuthorizationRequestDTO {
+  gameId: string;
+  mode: 'daily' | 'practice';
+  idempotencyKey?: string;
+}
+
+export interface PlayAuthorizationResponseDTO {
+  authorized: boolean;
+  gameId: string;
+  mode: 'daily' | 'practice';
+  creditsDeducted: number;
+  balanceRemaining: number;
+  freePracticeRemainingToday: number;
+  sessionId?: string;
+  reason: 'FREE_PLAY' | 'CREDITS_DEBITED' | 'INSUFFICIENT_CREDITS' | 'DAILY_ALREADY_PLAYED' | 'INVALID_REQUEST';
+  cost?: number;
+}
+

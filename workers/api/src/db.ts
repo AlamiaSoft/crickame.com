@@ -24,6 +24,7 @@ import {
   type DailyGrandSlamPlayerSummary,
   type RawGameResult
 } from '@crickiq/game-engine';
+import { getOrCreateWallet } from './wallet';
 
 export interface Env {
   DB?: D1Database;
@@ -2709,6 +2710,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
 
   // 1. Ensure Player
   const player = await ensurePlayer(playerId, db);
+  const wallet = await getOrCreateWallet(playerId, db);
 
   // 2. Today's Puzzle & Player Outcome
   const puzzle = await getPuzzleByScheduledDate(todayStr, db);
@@ -2910,6 +2912,11 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       },
       badges,
       achievements: playerAchievements,
+      wallet: {
+        balance: wallet.balance,
+        lifetimeEarned: wallet.lifetimeEarned,
+        lifetimeSpent: wallet.lifetimeSpent
+      },
       preferences: {
         locale: player.preferredLanguage || 'en',
         hapticsEnabled: true,

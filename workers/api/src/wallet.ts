@@ -1,0 +1,592 @@
+import { Hono } from 'hono';
+import type { D1Database } from '@cloudflare/workers-types';
+import type {
+  CreditLedgerEntryDTO,
+  PlayAuthorizationResponseDTO,
+  WalletDTO
+} from '@crickiq/shared';
+import { ensurePlayer, type Env } from './db';
+
+const DEFAULT_FREE_PRACTICE_LIMIT = 3;
+const DEFAULT_PRACTICE_CREDIT_COST = 5;
+
+// In-memory fallback structures for testing & offline mode
+const memoryWallets = new Map<string, { balance: number; lifetimeEarned: number; lifetimeSpent: number; updatedAt: string }>();
+const memoryLedger = new Map<string, CreditLedgerEntryDTO>();
+const memoryDailyPractice = new Map<string, { freePlaysUsed: number; creditsSpent: number; updatedAt: string }>();
+
+function getTodayUTCDateString(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Get or initialize player credits wallet.
+ */
+export async function getOrCreateWallet(playerId: string, db?: D1Database): Promise<WalletDTO> {
+  const now = new Date().toISOString();
+  await ensurePlayer(playerId, db);
+
+  if (db) {
+    try {
+      const existing = await db.prepare(
+        'SELECT balance_credits, lifetime_earned, lifetime_spent, updated_at FROM player_wallets WHERE player_id = ? LIMIT 1'
+      ).bind(playerId).first<{
+        balance_credits: number;
+        lifetime_earned: number;
+        lifetime_spent: number;
+        updated_at: string;
+      }>();
+
+      if (existing) {
+        return {
+          balance: existing.balance_credits,
+          lifetimeEarned: existing.lifetime_earned,
+          lifetimeSpent: existing.lifetime_spent,
+          updatedAt: existing.updated_at
+        };
+      }
+
+      await db.prepare(
+        'INSERT OR IGNORE INTO player_wallets (player_id, balance_credits, lifetime_earned, lifetime_spent, updated_at) VALUES (?, 0, 0, 0, ?)'
+      ).bind(playerId, now).run();
+
+      const fresh = await db.prepare(
+        'SELECT balance_credits, lifetime_earned, lifetime_spent, updated_at FROM player_wallets WHERE player_id = ? LIMIT 1'
+      ).bind(playerId).first<any>();
+
+      return {
+        balance: fresh?.balance_credits || 0,
+        lifetimeEarned: fresh?.lifetime_earned || 0,
+        lifetimeSpent: fresh?.lifetime_spent || 0,
+        updatedAt: fresh?.updated_at || now
+      };
+    } catch (err) {
+      console.error('[Wallet] Error querying player_wallets in D1:', err);
+    }
+  }
+
+  // Memory fallback
+  let mem = memoryWallets.get(playerId);
+  if (!mem) {
+    mem = { balance: 0, lifetimeEarned: 0, lifetimeSpent: 0, updatedAt: now };
+    memoryWallets.set(playerId, mem);
+  }
+  return {
+    balance: mem.balance,
+    lifetimeEarned: mem.lifetimeEarned,
+    lifetimeSpent: mem.lifetimeSpent,
+    updatedAt: mem.updatedAt
+  };
+}
+
+/**
+ * Get daily practice usage metrics for a specific player and game.
+ */
+export async function getDailyPracticeUsage(
+  playerId: string,
+  gameId: string,
+  playDate: string = getTodayUTCDateString(),
+  db?: D1Database
+): Promise<{ freePlaysUsed: number; creditsSpent: number }> {
+  if (db) {
+    try {
+      const row = await db.prepare(
+        'SELECT free_plays_used, credits_spent FROM player_daily_practice WHERE player_id = ? AND game_id = ? AND play_date = ? LIMIT 1'
+      ).bind(playerId, gameId, playDate).first<{
+        free_plays_used: number;
+        credits_spent: number;
+      }>();
+
+      if (row) {
+        return {
+          freePlaysUsed: row.free_plays_used || 0,
+          creditsSpent: row.credits_spent || 0
+        };
+      }
+    } catch (err) {
+      console.error('[Wallet] Error querying player_daily_practice in D1:', err);
+    }
+  }
+
+  const key = `${playerId}_${gameId}_${playDate}`;
+  const mem = memoryDailyPractice.get(key);
+  return {
+    freePlaysUsed: mem?.freePlaysUsed || 0,
+    creditsSpent: mem?.creditsSpent || 0
+  };
+}
+
+/**
+ * Atomically authorize gameplay (checks free allowances and deducts credits if needed).
+ */
+export async function authorizePlay(
+  params: {
+    playerId: string;
+    gameId: string;
+    mode: 'daily' | 'practice';
+    idempotencyKey?: string;
+    cost?: number;
+    maxFreePractice?: number;
+    sessionId?: string;
+  },
+  db?: D1Database
+): Promise<PlayAuthorizationResponseDTO> {
+  const { playerId, gameId, mode } = params;
+  const today = getTodayUTCDateString();
+  const now = new Date().toISOString();
+  const cost = params.cost ?? DEFAULT_PRACTICE_CREDIT_COST;
+  const maxFreePractice = params.maxFreePractice ?? DEFAULT_FREE_PRACTICE_LIMIT;
+  const idempotencyKey = params.idempotencyKey || `play_${playerId}_${gameId}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const sessionId = params.sessionId || crypto.randomUUID();
+
+  // 1. Daily Ranked Play: Always 100% Free
+  if (mode === 'daily') {
+    const wallet = await getOrCreateWallet(playerId, db);
+    const usage = await getDailyPracticeUsage(playerId, gameId, today, db);
+    const freeLeft = Math.max(0, maxFreePractice - usage.freePlaysUsed);
+
+    return {
+      authorized: true,
+      gameId,
+      mode: 'daily',
+      creditsDeducted: 0,
+      balanceRemaining: wallet.balance,
+      freePracticeRemainingToday: freeLeft,
+      sessionId,
+      reason: 'FREE_PLAY'
+    };
+  }
+
+  // 2. Idempotency Check for Repeat Calls with the Same Key
+  if (db && params.idempotencyKey) {
+    try {
+      const prior = await db.prepare(
+        'SELECT delta, balance_after FROM credit_ledger WHERE idempotency_key = ? LIMIT 1'
+      ).bind(params.idempotencyKey).first<{ delta: number; balance_after: number }>();
+
+      if (prior) {
+        const usage = await getDailyPracticeUsage(playerId, gameId, today, db);
+        return {
+          authorized: true,
+          gameId,
+          mode: 'practice',
+          creditsDeducted: Math.abs(prior.delta),
+          balanceRemaining: prior.balance_after,
+          freePracticeRemainingToday: Math.max(0, maxFreePractice - usage.freePlaysUsed),
+          sessionId,
+          reason: 'CREDITS_DEBITED'
+        };
+      }
+    } catch (err) {
+      console.error('[Wallet] Idempotency check error:', err);
+    }
+  } else if (!db && params.idempotencyKey && memoryLedger.has(params.idempotencyKey)) {
+    const prior = memoryLedger.get(params.idempotencyKey)!;
+    const usage = await getDailyPracticeUsage(playerId, gameId, today, db);
+    return {
+      authorized: true,
+      gameId,
+      mode: 'practice',
+      creditsDeducted: Math.abs(prior.delta),
+      balanceRemaining: prior.balanceAfter,
+      freePracticeRemainingToday: Math.max(0, maxFreePractice - usage.freePlaysUsed),
+      sessionId,
+      reason: 'CREDITS_DEBITED'
+    };
+  }
+
+  // 3. Practice Play Usage Assessment
+  const usage = await getDailyPracticeUsage(playerId, gameId, today, db);
+  const wallet = await getOrCreateWallet(playerId, db);
+
+  // Case A: Free practice allowance remains
+  if (usage.freePlaysUsed < maxFreePractice) {
+    if (db) {
+      try {
+        await db.prepare(`
+          INSERT INTO player_daily_practice (player_id, game_id, play_date, free_plays_used, credits_spent, updated_at)
+          VALUES (?, ?, ?, 1, 0, ?)
+          ON CONFLICT(player_id, game_id, play_date) DO UPDATE SET
+            free_plays_used = free_plays_used + 1,
+            updated_at = ?
+        `).bind(playerId, gameId, today, now, now).run();
+      } catch (err) {
+        console.error('[Wallet] Error updating free play usage in D1:', err);
+      }
+    } else {
+      const key = `${playerId}_${gameId}_${today}`;
+      const mem = memoryDailyPractice.get(key) || { freePlaysUsed: 0, creditsSpent: 0, updatedAt: now };
+      mem.freePlaysUsed += 1;
+      mem.updatedAt = now;
+      memoryDailyPractice.set(key, mem);
+    }
+
+    const freeLeft = Math.max(0, maxFreePractice - (usage.freePlaysUsed + 1));
+    return {
+      authorized: true,
+      gameId,
+      mode: 'practice',
+      creditsDeducted: 0,
+      balanceRemaining: wallet.balance,
+      freePracticeRemainingToday: freeLeft,
+      sessionId,
+      reason: 'FREE_PLAY'
+    };
+  }
+
+  // Case B: Free plays exhausted -> Credits required
+  if (wallet.balance < cost) {
+    return {
+      authorized: false,
+      gameId,
+      mode: 'practice',
+      creditsDeducted: 0,
+      balanceRemaining: wallet.balance,
+      freePracticeRemainingToday: 0,
+      reason: 'INSUFFICIENT_CREDITS',
+      cost
+    };
+  }
+
+  // Case C: Deduct credits atomically via D1 Batch
+  if (db) {
+    const ledgerId = `cld_${crypto.randomUUID()}`;
+    const newBalance = wallet.balance - cost;
+
+    const updateWalletStmt = db.prepare(`
+      UPDATE player_wallets
+      SET balance_credits = balance_credits - ?,
+          lifetime_spent = lifetime_spent + ?,
+          updated_at = ?
+      WHERE player_id = ? AND balance_credits >= ?
+    `).bind(cost, cost, now, playerId, cost);
+
+    const insertLedgerStmt = db.prepare(`
+      INSERT INTO credit_ledger (
+        id, player_id, delta, reason, transaction_type, reference_id, idempotency_key, balance_after, created_at
+      ) VALUES (?, ?, ?, 'practice_play', 'debit', ?, ?, ?, ?)
+    `).bind(ledgerId, playerId, -cost, sessionId, idempotencyKey, newBalance, now);
+
+    const updatePracticeUsageStmt = db.prepare(`
+      INSERT INTO player_daily_practice (player_id, game_id, play_date, free_plays_used, credits_spent, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(player_id, game_id, play_date) DO UPDATE SET
+        credits_spent = credits_spent + ?,
+        updated_at = ?
+    `).bind(playerId, gameId, today, maxFreePractice, cost, now, cost, now);
+
+    try {
+      const results = await db.batch([updateWalletStmt, insertLedgerStmt, updatePracticeUsageStmt]);
+      const walletChanged = results[0]?.meta?.changes || 0;
+
+      if (walletChanged === 0) {
+        return {
+          authorized: false,
+          gameId,
+          mode: 'practice',
+          creditsDeducted: 0,
+          balanceRemaining: wallet.balance,
+          freePracticeRemainingToday: 0,
+          reason: 'INSUFFICIENT_CREDITS',
+          cost
+        };
+      }
+
+      return {
+        authorized: true,
+        gameId,
+        mode: 'practice',
+        creditsDeducted: cost,
+        balanceRemaining: newBalance,
+        freePracticeRemainingToday: 0,
+        sessionId,
+        reason: 'CREDITS_DEBITED',
+        cost
+      };
+    } catch (err: any) {
+      if (err?.message?.includes('UNIQUE constraint failed') || err?.message?.includes('idempotency_key')) {
+        // Handled idempotency race condition
+        const latestWallet = await getOrCreateWallet(playerId, db);
+        return {
+          authorized: true,
+          gameId,
+          mode: 'practice',
+          creditsDeducted: cost,
+          balanceRemaining: latestWallet.balance,
+          freePracticeRemainingToday: 0,
+          sessionId,
+          reason: 'CREDITS_DEBITED'
+        };
+      }
+      throw err;
+    }
+  }
+
+  // Memory fallback for debit
+  const mem = memoryWallets.get(playerId)!;
+  mem.balance -= cost;
+  mem.lifetimeSpent += cost;
+  mem.updatedAt = now;
+
+  const key = `${playerId}_${gameId}_${today}`;
+  const practiceMem = memoryDailyPractice.get(key) || { freePlaysUsed: maxFreePractice, creditsSpent: 0, updatedAt: now };
+  practiceMem.creditsSpent += cost;
+  practiceMem.updatedAt = now;
+  memoryDailyPractice.set(key, practiceMem);
+
+  const ledgerEntry: CreditLedgerEntryDTO = {
+    id: `cld_${Math.random().toString(36).slice(2, 9)}`,
+    playerId,
+    delta: -cost,
+    reason: 'practice_play',
+    transactionType: 'debit',
+    referenceId: sessionId,
+    balanceAfter: mem.balance,
+    createdAt: now
+  };
+  memoryLedger.set(idempotencyKey, ledgerEntry);
+
+  return {
+    authorized: true,
+    gameId,
+    mode: 'practice',
+    creditsDeducted: cost,
+    balanceRemaining: mem.balance,
+    freePracticeRemainingToday: 0,
+    sessionId,
+    reason: 'CREDITS_DEBITED',
+    cost
+  };
+}
+
+/**
+ * Grant promotional, reward, or purchased credits to a player wallet.
+ */
+export async function grantCredits(
+  params: {
+    playerId: string;
+    amount: number;
+    reason: string;
+    transactionType?: 'credit';
+    referenceId?: string;
+    idempotencyKey?: string;
+  },
+  db?: D1Database
+): Promise<{ wallet: WalletDTO; ledgerEntryId: string; idempotent: boolean }> {
+  const { playerId, amount, reason, referenceId } = params;
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error('Grant amount must be a positive integer');
+  }
+
+  const now = new Date().toISOString();
+  const idempotencyKey = params.idempotencyKey || `grant_${playerId}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const ledgerId = `cld_${crypto.randomUUID()}`;
+
+  await ensurePlayer(playerId, db);
+
+  if (db) {
+    // Check idempotency first
+    const prior = await db.prepare(
+      'SELECT id, balance_after FROM credit_ledger WHERE idempotency_key = ? LIMIT 1'
+    ).bind(idempotencyKey).first<{ id: string; balance_after: number }>();
+
+    if (prior) {
+      const currentWallet = await getOrCreateWallet(playerId, db);
+      return { wallet: currentWallet, ledgerEntryId: prior.id, idempotent: true };
+    }
+
+    const currentWallet = await getOrCreateWallet(playerId, db);
+    const newBalance = currentWallet.balance + amount;
+
+    const updateWallet = db.prepare(`
+      UPDATE player_wallets
+      SET balance_credits = balance_credits + ?,
+          lifetime_earned = lifetime_earned + ?,
+          updated_at = ?
+      WHERE player_id = ?
+    `).bind(amount, amount, now, playerId);
+
+    const insertLedger = db.prepare(`
+      INSERT INTO credit_ledger (
+        id, player_id, delta, reason, transaction_type, reference_id, idempotency_key, balance_after, created_at
+      ) VALUES (?, ?, ?, ?, 'credit', ?, ?, ?, ?)
+    `).bind(ledgerId, playerId, amount, reason, referenceId || null, idempotencyKey, newBalance, now);
+
+    await db.batch([updateWallet, insertLedger]);
+
+    return {
+      wallet: {
+        balance: newBalance,
+        lifetimeEarned: currentWallet.lifetimeEarned + amount,
+        lifetimeSpent: currentWallet.lifetimeSpent,
+        updatedAt: now
+      },
+      ledgerEntryId: ledgerId,
+      idempotent: false
+    };
+  }
+
+  // Memory fallback
+  const mem = memoryWallets.get(playerId) || { balance: 0, lifetimeEarned: 0, lifetimeSpent: 0, updatedAt: now };
+  if (memoryLedger.has(idempotencyKey)) {
+    const existing = memoryLedger.get(idempotencyKey)!;
+    return {
+      wallet: {
+        balance: mem.balance,
+        lifetimeEarned: mem.lifetimeEarned,
+        lifetimeSpent: mem.lifetimeSpent,
+        updatedAt: mem.updatedAt
+      },
+      ledgerEntryId: existing.id,
+      idempotent: true
+    };
+  }
+
+  mem.balance += amount;
+  mem.lifetimeEarned += amount;
+  mem.updatedAt = now;
+  memoryWallets.set(playerId, mem);
+
+  const entry: CreditLedgerEntryDTO = {
+    id: ledgerId,
+    playerId,
+    delta: amount,
+    reason,
+    transactionType: 'credit',
+    referenceId: referenceId || null,
+    balanceAfter: mem.balance,
+    createdAt: now
+  };
+  memoryLedger.set(idempotencyKey, entry);
+
+  return {
+    wallet: {
+      balance: mem.balance,
+      lifetimeEarned: mem.lifetimeEarned,
+      lifetimeSpent: mem.lifetimeSpent,
+      updatedAt: now
+    },
+    ledgerEntryId: ledgerId,
+    idempotent: false
+  };
+}
+
+/**
+ * Resets memory store for test suite isolation.
+ */
+export function resetMemoryWalletStore(): void {
+  memoryWallets.clear();
+  memoryLedger.clear();
+  memoryDailyPractice.clear();
+}
+
+/**
+ * Hono Router for Wallet & Play Authorization
+ */
+export const walletRouter = new Hono<{ Bindings: Env }>();
+
+// GET /api/wallet - Get current player wallet
+walletRouter.get('/', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || c.req.query('playerId') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const wallet = await getOrCreateWallet(playerId, c.env?.DB);
+  return c.json({ wallet });
+});
+
+// GET /api/wallet/practice-usage - Get practice usage for a game
+walletRouter.get('/practice-usage', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || c.req.query('playerId') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const gameId = c.req.query('gameId') || '';
+  if (!gameId) {
+    return c.json({ error: 'gameId query parameter is required.' }, 400);
+  }
+
+  const date = c.req.query('date') || getTodayUTCDateString();
+  const usage = await getDailyPracticeUsage(playerId, gameId, date, c.env?.DB);
+  const freeRemaining = Math.max(0, DEFAULT_FREE_PRACTICE_LIMIT - usage.freePlaysUsed);
+
+  return c.json({
+    gameId,
+    date,
+    freePlaysUsed: usage.freePlaysUsed,
+    freePracticeLimit: DEFAULT_FREE_PRACTICE_LIMIT,
+    freePracticeRemainingToday: freeRemaining,
+    creditsSpent: usage.creditsSpent
+  });
+});
+
+// POST /api/wallet/authorize-play - Server-authoritative play authorization
+walletRouter.post('/authorize-play', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const gameId = String(body.gameId || '').trim();
+  const mode = body.mode === 'daily' ? 'daily' : 'practice';
+  const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim() : undefined;
+  const cost = Number.isInteger(body.cost) && body.cost > 0 ? body.cost : undefined;
+
+  if (!gameId) {
+    return c.json({ error: 'gameId is required.' }, 400);
+  }
+
+  const result = await authorizePlay(
+    {
+      playerId,
+      gameId,
+      mode,
+      idempotencyKey,
+      cost,
+      sessionId: body.sessionId
+    },
+    c.env?.DB
+  );
+
+  const status = result.authorized ? 200 : 402;
+  return c.json(result, status);
+});
+
+// POST /api/wallet/grant - Credit grant for rewards or top-ups
+walletRouter.post('/grant', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const amount = Number(body.amount);
+  const reason = String(body.reason || 'manual_grant').trim();
+  const referenceId = body.referenceId ? String(body.referenceId).trim() : undefined;
+  const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim() : undefined;
+
+  if (!Number.isInteger(amount) || amount <= 0) {
+    return c.json({ error: 'amount must be a positive integer.' }, 400);
+  }
+
+  try {
+    const outcome = await grantCredits(
+      {
+        playerId,
+        amount,
+        reason,
+        referenceId,
+        idempotencyKey
+      },
+      c.env?.DB
+    );
+
+    return c.json({ success: true, ...outcome });
+  } catch (err: any) {
+    return c.json({ error: err?.message || 'Failed to grant credits.' }, 500);
+  }
+});
+

@@ -508,3 +508,310 @@
   }
 }
 
+/* ==========================================================================
+   GAMEPAD.win Wallet & Paywall Modal Styles
+   ========================================================================== */
+
+.games-header button.games-header-credits-pill {
+  width: auto !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  white-space: nowrap !important;
+  border-radius: 9999px !important;
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 194, 28, 0.12);
+  border: 1px solid rgba(255, 194, 28, 0.35);
+  color: #FFC21C;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+
+.games-header button.games-header-credits-pill:hover {
+  background: rgba(255, 194, 28, 0.22);
+  border-color: rgba(255, 194, 28, 0.6);
+  transform: translateY(-1px);
+}
+
+.games-header button.games-header-credits-pill + .games-header-label {
+  margin-left: 0;
+}
+
+.wallet-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 16px;
+}
+
+.wallet-modal-overlay.hidden {
+  display: none !important;
+}
+
+.wallet-modal-card {
+  width: 100%;
+  max-width: 480px;
+  background: #0E1838;
+  border: 1px solid #26365F;
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7);
+  max-height: 90vh;
+  overflow-y: auto;
+  color: #dde3ed;
+  font-family: 'Nunito Sans', sans-serif;
+}
+
+.wallet-modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #AAB7D4;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.wallet-modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+.wallet-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.wallet-modal-coin {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 194, 28, 0.15);
+  border: 1px solid rgba(255, 194, 28, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.wallet-modal-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.wallet-modal-subtitle {
+  font-size: 12px;
+  color: #AAB7D4;
+  margin: 2px 0 0;
+}
+
+.wallet-modal-alert {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #FCA5A5;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.wallet-modal-alert.hidden {
+  display: none !important;
+}
+
+.wallet-balance-card {
+  background: rgba(14, 24, 56, 0.7);
+  border: 1px solid rgba(8, 188, 235, 0.3);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.wallet-balance-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #08BCEB;
+}
+
+.wallet-balance-amount {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: #FFC21C;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.wallet-balance-unit {
+  font-size: 14px;
+  font-weight: 600;
+  color: #AAB7D4;
+}
+
+.wallet-balance-note {
+  font-size: 11px;
+  color: #AAB7D4;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.wallet-packs-section {
+  margin-bottom: 20px;
+}
+
+.wallet-packs-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #AAB7D4;
+  margin-bottom: 10px;
+}
+
+.wallet-packs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.wallet-pack-card {
+  background: #142247;
+  border: 1px solid #26365F;
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 130px;
+}
+
+.wallet-pack-card.featured {
+  border-color: #08BCEB;
+  background: rgba(8, 188, 235, 0.08);
+}
+
+.wallet-pack-badge {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #AAB7D4;
+  display: block;
+}
+
+.wallet-pack-badge.popular {
+  color: #08BCEB;
+}
+
+.wallet-pack-credits {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 4px 0;
+}
+
+.wallet-pack-credits span {
+  font-size: 10px;
+  font-weight: 600;
+  color: #AAB7D4;
+  display: block;
+}
+
+.wallet-pack-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFC21C;
+  margin-bottom: 8px;
+}
+
+.wallet-pack-buy-btn {
+  width: 100%;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.wallet-pack-buy-btn:hover {
+  background: #08BCEB;
+  color: #050B2B;
+  border-color: #08BCEB;
+}
+
+.wallet-onboarding-box {
+  background: rgba(255, 194, 28, 0.08);
+  border: 1px dashed rgba(255, 194, 28, 0.4);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wallet-claim-btn {
+  width: 100%;
+  padding: 10px 0;
+  border-radius: 10px;
+  background: #FFC21C;
+  color: #050B2B;
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.wallet-claim-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 194, 28, 0.35);
+}
+
+.wallet-claim-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+

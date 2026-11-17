@@ -21,6 +21,7 @@ import {
   toNumberStepsPublicChallenge,
 } from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
+import { authorizePlay } from './wallet';
 import { createDailyGridLockPuzzle, createGridLockPuzzle, GridLockAdapter } from './games/gridlock';
 import { createDailyMinefield, MinefieldAdapter } from './games/minefield';
 import { createDailyCodeBreak, CodeBreakAdapter } from './games/codebreak';
@@ -197,6 +198,33 @@ gamesRouter.post('/:slug/sessions', async (c) => {
     revision: Number(session.revision || 0),
     result: session.result_json ? JSON.parse(session.result_json) : null
   }, 201);
+});
+
+gamesRouter.post('/:slug/authorize-play', async (c) => {
+  const adapter = registry.getBySlug(c.req.param('slug'));
+  if (!adapter) return c.json({ error: 'Game not found' }, 404);
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) return c.json({ error: 'A valid player identity is required.' }, 400);
+
+  const body = await c.req.json().catch(() => ({}));
+  const mode = body.mode === 'daily' ? 'daily' : 'practice';
+  const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim() : undefined;
+  const cost = Number.isInteger(body.cost) && body.cost > 0 ? body.cost : undefined;
+
+  const result = await authorizePlay(
+    {
+      playerId,
+      gameId: adapter.manifest.id,
+      mode,
+      idempotencyKey,
+      cost,
+      sessionId: body.sessionId
+    },
+    c.env?.DB
+  );
+
+  const status = result.authorized ? 200 : 402;
+  return c.json(result, status);
 });
 
 gamesRouter.get('/sessions/:sessionId', async (c) => {

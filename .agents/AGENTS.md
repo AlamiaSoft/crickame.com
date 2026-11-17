@@ -34,3 +34,11 @@ Instead, you must strictly follow this read order:
 - All games must be scaffolded from `skills/gamepad-game-authoring/templates/game-module/` (see `skills/gamepad-game-authoring/examples/number-steps/` as the golden reference).
 - The authoring phase must produce a portable, zero-platform-dependency package strictly conforming to **GameAdapter Contract v1**, with pure domain logic, a standalone playable preview, and independent unit tests.
 - Only after the portable package passes `npm run typecheck` and `npm test` with 100% success may it be integrated into the platform (`packages/game-engine` and `apps/web`).
+
+## 6. Mandatory Skill for Platform Features
+- When adding, modifying, or extending platform capabilities (APIs, D1 migrations, session hydration, wallets, entitlements, or telemetry):
+- **ALWAYS use the canonical skill `skills/gamepad-platform-feature/` (`SKILL.md`)**.
+- Declare your Layer Manifest first to minimize token waste (only touching the layers actually needed: Database, Shared DTO, API Route, or Session Store).
+- Follow verified patterns for D1 atomic batching (`references/d1-patterns.md`), financial immutability (`references/idempotent-ledger-rules.md`), and consolidated session reads (`references/session-store-patterns.md`).
+- Pass all monorepo typecheck and Vitest suites before concluding.
+

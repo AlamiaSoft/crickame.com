@@ -15,6 +15,7 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { getApiBaseUrl, getPlayerId } from '../services/storage';
+import { ensurePlayAuthorized, initWalletUI } from '../components/wallet-modal';
 
 const API = getApiBaseUrl();
 const player = getPlayerId();
@@ -123,6 +124,20 @@ async function loadPuzzle(mode: 'daily' | 'practice', diff: NumberStepsDifficult
     let challenge: NumberStepsPublicChallenge;
 
     if (isPractice) {
+      statusEl.textContent = 'Checking practice allowance...';
+      const auth = await ensurePlayAuthorized('number-steps', 'practice');
+      if (!auth.authorized) {
+        statusEl.textContent = 'Practice round requires credits. Top up to continue!';
+        chips.forEach((c) => {
+          c.classList.toggle('active', c.dataset.mode === 'daily');
+        });
+        isPractice = false;
+        return;
+      }
+      if (auth.creditsDeducted && auth.creditsDeducted > 0) {
+        statusEl.textContent = `Practice authorized (${auth.creditsDeducted} credits deducted).`;
+      }
+
       const res = await fetch(`${API}/api/games/number-steps/generate?difficulty=${diff}&seed=practice-${Date.now()}`);
       if (res.ok) {
         const data = await res.json() as { challenge?: NumberStepsPublicChallenge } | NumberStepsPublicChallenge;
@@ -387,5 +402,6 @@ chips.forEach((chip) => {
   });
 });
 
-// Boot initial puzzle
+// Boot initial puzzle & wallet
+initWalletUI();
 void loadPuzzle('daily', 'medium');

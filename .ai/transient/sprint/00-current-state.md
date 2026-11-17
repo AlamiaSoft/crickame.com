@@ -50,11 +50,20 @@
   - Registered Number Steps in `apps/web/src/games/lobby.ts`, `apps/web/vite.config.ts`, `apps/web/how-to-play.html`, and `apps/web/public/sitemap.xml`.
   - Re-deployed Cloudflare static assets and API Worker; verified live Kids Play & Learn routes (`/learn?activity=pictures&age=5`) and Number Steps (`/number-steps`).
 
+- [x] **Milestone 5: Platform Feature Skill & P1 Monetization Foundation (Wallet Subsystem & Atomic Play Authorization)**:
+  - Created canonical skill `skills/gamepad-platform-feature/` with strict 4-tier layer selection matrix, verified D1 atomic batch patterns, Hono API routes, and session store subscriber recipes.
+  - Applied migration `database/migrations/0013_wallet_integrity_and_metering.sql` aligning `player_wallets` to `ON DELETE RESTRICT` (matching ledger audit immutability) and establishing `player_daily_practice` table.
+  - Exported shared DTOs in `packages/shared/src/types.ts` (`WalletDTO`, `CreditLedgerEntryDTO`, `PlayAuthorizationRequestDTO`, `PlayAuthorizationResponseDTO`).
+  - Created wallet domain service in `workers/api/src/wallet.ts` and mounted `/api/wallet` endpoints (`/`, `/practice-usage`, `/authorize-play`, `/grant`).
+  - Implemented server-authoritative play authorization: checks 3 free practice plays/day per game; atomically debits 5 credits via D1 batch when quota is exhausted; handles idempotency keys; preserves 100% free daily challenges.
+  - Integrated wallet balance into `GET /api/session` (`workers/api/src/db.ts:getSessionState`) and hydrated via `apps/web/public/session-store.js` (`gamepad-wallet-updated` event & `#header-credits-pill`).
+  - Added comprehensive test suite `workers/api/tests/wallet.test.ts` (8 tests passing).
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 250 / 250 passing across 21 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 259 / 259 passing across 22 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm --filter @crickiq/web build` passed cleanly (63 PWA precache entries).
 - **Live Deployments**:

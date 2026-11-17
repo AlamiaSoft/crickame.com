@@ -68,6 +68,10 @@
           if (data.player.avatarUrl) localStorage.setItem('crickiq_player_avatar', data.player.avatarUrl);
           if (data.player.googleSub) localStorage.setItem('crickiq_google_sub', data.player.googleSub);
           if (data.player.eloRating) localStorage.setItem('crickiq_elo', String(data.player.eloRating));
+          if (data.player.wallet) {
+            localStorage.setItem('gamepad_wallet_credits', String(data.player.wallet.balance));
+            window.dispatchEvent(new CustomEvent('gamepad-wallet-updated', { detail: data.player.wallet }));
+          }
         }
 
         hydrateAll(data);
@@ -159,6 +163,23 @@
     const streak = player?.streak?.current ?? 0;
     document.querySelectorAll('#header-streak-count, #home-streak-display, #drawer-streak-num').forEach((el) => {
       el.textContent = String(streak);
+    });
+
+    // Credits & Wallet Balance
+    const credits = (player && player.wallet && typeof player.wallet.balance === 'number')
+      ? player.wallet.balance
+      : (typeof localStorage !== 'undefined' ? parseInt(localStorage.getItem('gamepad_wallet_credits') || '0', 10) : 0);
+    const countEl = document.getElementById('header-credits-count');
+    if (countEl) {
+      countEl.textContent = String(credits);
+    } else {
+      const pill = document.getElementById('header-credits-pill');
+      if (pill) {
+        pill.innerHTML = `<span class="credit-coin" aria-hidden="true">🪙</span> <span id="header-credits-count" class="font-mono font-bold">${credits}</span> <span class="hidden sm:inline text-[11px] text-[#AAB7D4]">Credits</span>`;
+      }
+    }
+    document.querySelectorAll('#wallet-balance-display, .player-credits-target').forEach((el) => {
+      el.textContent = `${credits} Credits`;
     });
 
     // Wicket Day Number

@@ -102,4 +102,16 @@ describe('Tokenized Identity Migration (Phase 06 Step 5)', () => {
     expect(sql).toContain('ON DELETE RESTRICT');
     expect(sql).toContain('idx_credit_ledger_idempotency');
   });
+
+  it('validates 0013_wallet_integrity_and_metering.sql migration file exists with proper DDL', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const migrationPath = path.resolve(__dirname, '../../../database/migrations/0013_wallet_integrity_and_metering.sql');
+    expect(fs.existsSync(migrationPath)).toBe(true);
+    const sql = fs.readFileSync(migrationPath, 'utf-8');
+    expect(sql).toContain('player_wallets_v2');
+    expect(sql).toContain('ON DELETE RESTRICT');
+    expect(sql).toContain('player_daily_practice');
+    expect(sql).toContain('idx_player_daily_practice_lookup');
+  });
 });
