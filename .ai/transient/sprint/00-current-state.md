@@ -22,18 +22,18 @@
   - Both CI runs completed with 100% SUCCESS (`Deploy Staging` run `44044442783`, `Deploy Production` run `44044467191`).
 
 - [ ] **Milestone 2: Platform Games Integration (`docs/games-for-integration`)**:
-  - Target Six (`target-six`) engine adapter, daily generator, solver, scoring, and responsive arena UI.
-  - Word Ladder Duel (`word-ladder-duel`) engine adapter, dictionary word list, graph builder, and 1v1 duel support.
-  - Daily Flip (`daily-flip`) engine adapter, Unicode emoji fallback catalog, and memory flip arena UI.
-  - Platform hub consolidation across `games.html`, `how-to-play.html`, `stats.html`, `ranks.html`, `duels.html`.
+  - [x] Target Six (`target-six`) engine adapter, daily generator, solver, scoring, and responsive arena UI (`apps/web/target-six.html`).
+  - [ ] Word Ladder Duel (`word-ladder-duel`) engine adapter, dictionary word list, graph builder, and 1v1 duel support.
+  - [ ] Daily Flip (`daily-flip`) engine adapter, Unicode emoji fallback catalog, and memory flip arena UI.
+  - [ ] Platform hub consolidation across `games.html`, `how-to-play.html`, `stats.html`, `ranks.html`, `duels.html`.
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 175 / 175 passing across 17 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 195 / 195 passing across 18 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
-- **Monorepo Build**: `pnpm build` passed cleanly across all packages; PWA precache generated with 52 entries.
+- **Monorepo Build**: `pnpm build` passed cleanly across all packages; PWA precache generated with 54 entries.
 - **GitHub Actions Remote Runs**:
-  - Staging Deploy Workflow: Passed (Run `44044442783`).
-  - Production Deploy Workflow: Passed (Run `44044467191`).
+  - Staging Deploy Workflow: Passed (Run `44053760200`).
+  - Production Deploy Workflow: Passed (Run `44053767731`).
