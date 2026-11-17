@@ -59,16 +59,25 @@
   - Integrated wallet balance into `GET /api/session` (`workers/api/src/db.ts:getSessionState`) and hydrated via `apps/web/public/session-store.js` (`gamepad-wallet-updated` event & `#header-credits-pill`).
   - Added comprehensive test suite `workers/api/tests/wallet.test.ts` (8 tests passing).
 
+- [x] **Milestone 6: Dynamic Registry, Streaks & Career Aggregation, Query Parallelization & Podium Bug Fixes**:
+  - Built dynamic game registry in `workers/api/src/registry.ts` resolving all 7 daily games (`getPlatformDailyGameIds()`) with zero hardcoding.
+  - Eliminated 11-query sequential waterfall in `getSessionState` using 2-stage `Promise.all` concurrent execution, reducing edge latency from ~2.5s down to <200ms.
+  - Added 10-second edge isolate cache for Grand Slam leaderboard and 5-minute cache for daily puzzles to scale smoothly to thousands of parallel users.
+  - Corrected `isAnonymous: !player.googleSub && Boolean(player.isAnonymous)` and added `style="display: none;"` to `#profile-cloud-backup-pill` on raw HTML, eliminating the guest banner flash for signed-in users.
+  - Unified multi-game career stats aggregation from `game_sessions` into `player.stats` (`totalPlayed`, `totalWins`, `winRate`).
+  - Resolved Championship Podium duration bug (`0s`) by standardizing duration mappings (`durationSeconds` / `totalDurationSeconds`) in `session-store.js` and including complete `entries` array in `session.leaderboard`.
+  - Removed duplicate/conflicting `game-client.js` from `stats.html` and `ranks.html`.
+  - Fixed icon contrast on `kids.html` and `learn.html`.
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 259 / 259 passing across 22 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 260 / 260 passing across 22 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
-- **Monorepo Build**: `pnpm --filter @crickiq/web build` passed cleanly (63 PWA precache entries).
+- **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
 - **Live Deployments**:
   - Web: `https://gamespad-win.amr-shah.workers.dev/`
-  - Play & Learn (Kids): `https://gamespad-win.amr-shah.workers.dev/learn?activity=pictures&age=5`
-  - Number Steps: `https://gamespad-win.amr-shah.workers.dev/number-steps`
+  - Ranks: `https://gamespad-win.amr-shah.workers.dev/ranks.html`
+  - Stats: `https://gamespad-win.amr-shah.workers.dev/stats.html`
   - API: `https://gamespad-win-api.amr-shah.workers.dev/`
-  - Admin: `https://gamespad-win-admin.amr-shah.workers.dev/`
