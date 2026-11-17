@@ -3,6 +3,8 @@
 **Status:** Generic game platform and GridLock merged into `main` and deployed to Cloudflare (owner-confirmed, 12 November 2026).  
 **Product direction:** One CrickIQ domain, multiple independent daily-play experiences.
 
+> **Documentation note (17 November 2026):** This expansion guide contains historical CrickIQ-era product wording. For current branding, audience separation, and product scope, follow [GAMEPAD-PLATFORM-DIRECTION.md](../../product/GAMEPAD-PLATFORM-DIRECTION.md). The architecture and implementation notes remain useful where they match current source.
+
 ## Decision
 
 CrickIQ remains the product and domain. It expands from a cricket-first daily puzzle into a **daily intelligence and games destination** with two product pillars:
@@ -31,13 +33,17 @@ The first non-cricket game is **GridLock**, an original path-logic game inspired
 |---|---|
 | [01-platform-expansion.md](./01-platform-expansion.md) | Product scope, navigation, user journeys and platform boundaries |
 | [02-game-engine-architecture.md](./02-game-engine-architecture.md) | Reusable runtime, contracts, registry and lifecycle |
-| [03-adding-a-game.md](./03-adding-a-game.md) | Developer playbook for onboarding future games |
+| [03-adding-a-game.md](./03-adding-a-game.md) | Repo-aware integration playbook for Antigravity/platform engineers |
 | [04-gridlock-specification.md](./04-gridlock-specification.md) | GridLock rules, validation, scoring and UX |
 | [05-data-model-and-api.md](./05-data-model-and-api.md) | D1 schema, API contracts, security and idempotency |
 | [06-admin-analytics-and-operations.md](./06-admin-analytics-and-operations.md) | Owner KPIs, operations, game controls and observability |
 | [07-release-and-acceptance.md](./07-release-and-acceptance.md) | Release gates, test matrix and deployment checklist |
 | [08-next-games-roadmap.md](./08-next-games-roadmap.md) | Minefield and CodeBreak roadmap and acceptance criteria |
 | [09-minefield-codebreak-implementation.md](./09-minefield-codebreak-implementation.md) | Implemented rules, API boundaries, security and release checklist |
+
+## Independent game authoring
+
+External developers and repo-independent coding agents should use the portable [GAMEPAD Game Authoring Skill](../../skills/gamepad-game-authoring/SKILL.md). It produces a self-contained source package against a versioned adapter contract; Antigravity performs the repository-specific integration described in [03-adding-a-game.md](./03-adding-a-game.md).
 
 ## Non-goals
 
