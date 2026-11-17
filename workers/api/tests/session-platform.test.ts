@@ -23,8 +23,10 @@ describe('GET /api/session Platform & Career Aggregation', () => {
     // 2. Additive Platform namespace
     expect(data.platform).toBeDefined();
     expect(data.platform.today).toBeDefined();
-    expect(data.platform.today.gamesTotal).toBe(3);
+    expect(data.platform.today.gamesTotal).toBe(7);
+    expect(data.platform.today.totalEligible).toBe(7);
     expect(typeof data.platform.today.gamesCompleted).toBe('number');
+    expect(typeof data.platform.today.completedCount).toBe('number');
     expect(typeof data.platform.today.isGrandSlam).toBe('boolean');
 
     expect(data.platform.streaks).toBeDefined();
@@ -41,6 +43,10 @@ describe('GET /api/session Platform & Career Aggregation', () => {
     expect(data.platform.career.gridlock).toBeDefined();
     expect(data.platform.career.minefield).toBeDefined();
     expect(data.platform.career.codebreak).toBeDefined();
+    expect(data.platform.career['target-six']).toBeDefined();
+    expect(data.platform.career['word-ladder-duel']).toBeDefined();
+    expect(data.platform.career['daily-flip']).toBeDefined();
+    expect(data.platform.career['number-steps']).toBeDefined();
 
     // 3. Exactly 10 badges (6 cricket + 4 platform)
     expect(data.player.badges).toHaveLength(10);

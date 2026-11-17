@@ -107,7 +107,7 @@
           <div class="flex items-center justify-center gap-2 mt-4 flex-wrap">
             <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#12224F] border border-[#26365F] text-[11px] font-mono text-[#08BCEB] font-bold">
               <span class="material-symbols-outlined text-[14px]">task_alt</span>
-              <span id="home-daily-progress-pill">0 of 3 Solved Today</span>
+              <span id="home-daily-progress-pill">0 of 7 Solved Today</span>
             </div>
             <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#12224F] border border-[#26365F] text-[11px] font-mono text-[#AAB7D4]">
               <span class="material-symbols-outlined text-[14px] text-[#FFC21C]">hourglass_top</span>
@@ -357,40 +357,6 @@
     })();
 
     // Hydrate Player Streak & Multi-Game Daily Completion Status
-    document.addEventListener('DOMContentLoaded', () => {
-      const todayStr = new Date().toISOString().split('T')[0];
-
-      // 1. Streak Display
-      const streak = localStorage.getItem('crickiq_streak') || '0';
-      const streakEl = document.getElementById('home-streak-display');
-      const headerStreakEl = document.getElementById('header-streak-count');
-      if (streakEl) streakEl.textContent = streak;
-      if (headerStreakEl) headerStreakEl.textContent = streak;
-
-      // 2. Check Daily Game Completion (3 Daily Board Games)
-      const gridlockDone = Boolean(localStorage.getItem('crickiq_gridlock_' + todayStr));
-      const minefieldDone = Boolean(localStorage.getItem('crickiq_minefield_' + todayStr));
-      const codebreakDone = Boolean(localStorage.getItem('crickiq_codebreak_' + todayStr));
-
-      let completedCount = 0;
-      function setGameStatus(id, isDone) {
-        const el = document.getElementById('status-' + id);
-        if (!el) return;
-        if (isDone) {
-          completedCount++;
-          el.innerHTML = '<span class="material-symbols-outlined text-[#08BCEB] text-[14px]">check_circle</span><span class="text-[#08BCEB] font-bold">Solved</span>';
-        }
-      }
-
-      setGameStatus('gridlock', gridlockDone);
-      setGameStatus('minefield', minefieldDone);
-      setGameStatus('codebreak', codebreakDone);
-
-      const pill = document.getElementById('home-daily-progress-pill');
-      if (pill) {
-        pill.textContent = completedCount + ' of 3 Solved Today';
-      }
-    });
   </script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>

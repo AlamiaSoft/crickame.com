@@ -8,10 +8,28 @@
 export const GRAND_SLAM_FORMULA_VERSION = 1;
 export const MAX_GAME_SCORE = 700;
 export const GRAND_SLAM_BONUS = 200;
-export const MAX_GRAND_SLAM_SCORE = 2300;
-export const REQUIRED_GAMES_COUNT = 3;
+export const REQUIRED_GAMES_COUNT = 7;
+export const MAX_GRAND_SLAM_SCORE = (REQUIRED_GAMES_COUNT * MAX_GAME_SCORE) + GRAND_SLAM_BONUS; // 5,100
 
-export type GameId = 'crickiq' | 'gridlock' | 'minefield' | 'codebreak';
+export const DEFAULT_ACTIVE_GAME_IDS: string[] = [
+  'gridlock',
+  'minefield',
+  'codebreak',
+  'target-six',
+  'word-ladder-duel',
+  'daily-flip',
+  'number-steps'
+];
+
+export type GameId =
+  | 'crickiq'
+  | 'gridlock'
+  | 'minefield'
+  | 'codebreak'
+  | 'target-six'
+  | 'word-ladder-duel'
+  | 'daily-flip'
+  | 'number-steps';
 
 export interface RawGameResult {
   gameId: string;
@@ -60,7 +78,11 @@ export function normalizeScore(gameId: string, rawScore: number, won: boolean): 
     }
     case 'gridlock':
     case 'minefield':
-    case 'codebreak': {
+    case 'codebreak':
+    case 'target-six':
+    case 'word-ladder-duel':
+    case 'daily-flip':
+    case 'number-steps': {
       // Raw scores range up to 1000
       normalized = Math.round((rawScore / 1000) * MAX_GAME_SCORE);
       break;
@@ -81,7 +103,7 @@ export function calculateDailyGrandSlam(
   nickname: string,
   challengeDate: string,
   results: RawGameResult[],
-  activeGameIds: string[] = ['gridlock', 'minefield', 'codebreak']
+  activeGameIds: string[] = DEFAULT_ACTIVE_GAME_IDS
 ): DailyGrandSlamPlayerSummary {
   const activeSet = new Set(activeGameIds);
   const bestResultsByGame = new Map<string, RawGameResult>();
@@ -133,7 +155,8 @@ export function calculateDailyGrandSlam(
 
   const isGrandSlam = gamesSolvedCount >= activeGameIds.length && activeGameIds.length > 0;
   const bonusScore = isGrandSlam ? GRAND_SLAM_BONUS : 0;
-  const totalGrandSlamScore = Math.min(MAX_GRAND_SLAM_SCORE, totalGameScore + bonusScore);
+  const maxCap = (activeGameIds.length * MAX_GAME_SCORE) + GRAND_SLAM_BONUS;
+  const totalGrandSlamScore = Math.min(maxCap, totalGameScore + bonusScore);
 
   return {
     playerId,

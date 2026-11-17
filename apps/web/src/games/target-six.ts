@@ -362,6 +362,7 @@ async function complete() {
       body: JSON.stringify({ state, durationSeconds })
     });
     result = data.result;
+    sessionStorage.removeItem('gamepad_session_cache');
     showResult();
     say(state.bestDistance === 0 ? 'Target Reached Exactly! 🎉' : 'Puzzle Submitted.', 'success');
   } catch (err) {

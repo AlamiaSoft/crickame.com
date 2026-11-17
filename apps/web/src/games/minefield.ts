@@ -80,6 +80,7 @@ async function complete() {
       body: JSON.stringify({ state, durationSeconds })
     });
     result = data.result;
+    sessionStorage.removeItem('gamepad_session_cache');
     if (!isTerminalLifecycleState(lifecycleState)) {
       const tr = transitionLifecycleState(lifecycleState, {
         type: state.status === 'won' ? 'SOLVE_SUCCESS' : 'SOLVE_FAILED'

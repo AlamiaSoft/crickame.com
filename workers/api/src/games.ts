@@ -1,39 +1,26 @@
 import { Hono } from 'hono';
 import {
-  GameRegistry,
   evaluateRuntimeCompletion,
   type GameContext,
   type RuntimeSession,
-  TargetSixAdapter,
   createDailyTargetSix,
   generatePuzzle as generateTargetSixPuzzle,
-  WordLadderAdapter,
   createDailyWordLadder,
   generateWordLadderPuzzle,
   defaultWordGraph,
-  DailyFlipAdapter,
   createDailyFlip,
   generateDailyFlipPuzzle,
   type DailyFlipBoardSize,
-  NumberStepsAdapter,
   createDailyNumberSteps,
   generateNumberStepsPuzzle,
   toNumberStepsPublicChallenge,
 } from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
 import { authorizePlay } from './wallet';
-import { createDailyGridLockPuzzle, createGridLockPuzzle, GridLockAdapter } from './games/gridlock';
-import { createDailyMinefield, MinefieldAdapter } from './games/minefield';
-import { createDailyCodeBreak, CodeBreakAdapter } from './games/codebreak';
-
-const registry = new GameRegistry();
-registry.register(GridLockAdapter);
-registry.register(MinefieldAdapter);
-registry.register(CodeBreakAdapter);
-registry.register(TargetSixAdapter);
-registry.register(WordLadderAdapter);
-registry.register(DailyFlipAdapter);
-registry.register(NumberStepsAdapter);
+import { gameRegistry as registry } from './registry';
+import { createDailyGridLockPuzzle, createGridLockPuzzle } from './games/gridlock';
+import { createDailyMinefield } from './games/minefield';
+import { createDailyCodeBreak } from './games/codebreak';
 
 const challengeFactories: Record<string, (date: string) => any> = {
   gridlock: createDailyGridLockPuzzle,

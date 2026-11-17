@@ -24,7 +24,20 @@
     .activities-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 36px; }
     .activity-card { border: 2px solid #ffffff29; border-radius: 24px; background: linear-gradient(145deg, #32185c 0%, #1f103d 100%); padding: 20px; color: #fff; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: transform .18s, border-color .18s, box-shadow .18s; }
     .activity-card:hover { transform: translateY(-3px); border-color: #ffe18a; box-shadow: 0 12px 30px #ffe18a22; }
-    .activity-card-icon { font-size: 42px; line-height: 1; margin-bottom: 4px; }
+    .activity-card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      line-height: 1;
+      margin-bottom: 8px;
+      color: #ffe18a;
+    }
     .activity-card-title { font-size: 20px; font-weight: 900; margin: 0 0 4px; color: #fff; }
     .activity-card-desc { font-size: 13px; color: #d9cbff; line-height: 1.4; margin: 0; }
     .activity-card-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #ffe18a; padding-top: 6px; }
@@ -80,7 +93,7 @@
       <div class="activities-grid">
         <a id="link-pictures" href="/learn.html?activity=pictures" class="activity-card">
           <div>
-            <div class="activity-card-icon">🐾</div>
+            <div class="activity-card-icon"><span class="material-symbols-outlined text-[34px] leading-none text-[#ffe18a]" style="font-variation-settings: 'FILL' 1;">pets</span></div>
             <h3 class="activity-card-title">Picture Pairs</h3>
             <p class="activity-card-desc">Match happy animals, yummy foods, and everyday friends that belong together.</p>
           </div>

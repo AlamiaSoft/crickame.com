@@ -14,6 +14,10 @@ describe('Daily Grand Slam Normalization & Scoring', () => {
     expect(normalizeScore('gridlock', 1000, true)).toBe(700);
     expect(normalizeScore('minefield', 1000, true)).toBe(700);
     expect(normalizeScore('codebreak', 1000, true)).toBe(700);
+    expect(normalizeScore('target-six', 1000, true)).toBe(700);
+    expect(normalizeScore('word-ladder-duel', 1000, true)).toBe(700);
+    expect(normalizeScore('daily-flip', 1000, true)).toBe(700);
+    expect(normalizeScore('number-steps', 1000, true)).toBe(700);
   });
 
   it('normalizes lost or zero scores to 0', () => {
@@ -22,21 +26,41 @@ describe('Daily Grand Slam Normalization & Scoring', () => {
     expect(normalizeScore('minefield', 0, true)).toBe(0);
   });
 
-  it('calculates full Grand Slam score (cap 2,300) when all 3 board games are solved', () => {
+  it('calculates full Grand Slam score (cap 2,300) when all 3 custom board games are solved', () => {
     const results: RawGameResult[] = [
       { gameId: 'gridlock', challengeDate: '2026-11-14', won: true, rawScore: 1000, durationSeconds: 50, completedAt: '2026-11-14T10:15:00Z' },
       { gameId: 'minefield', challengeDate: '2026-11-14', won: true, rawScore: 1000, durationSeconds: 60, completedAt: '2026-11-14T10:30:00Z' },
       { gameId: 'codebreak', challengeDate: '2026-11-14', won: true, rawScore: 1000, durationSeconds: 55, completedAt: '2026-11-14T10:45:00Z' }
     ];
 
-    const summary = calculateDailyGrandSlam('player_1', 'Player One', '2026-11-14', results);
+    const summary = calculateDailyGrandSlam('player_1', 'Player One', '2026-11-14', results, ['gridlock', 'minefield', 'codebreak']);
     expect(summary.gamesSolvedCount).toBe(3);
     expect(summary.isGrandSlam).toBe(true);
     expect(summary.totalGameScore).toBe(2100);
     expect(summary.bonusScore).toBe(200);
-    expect(summary.totalGrandSlamScore).toBe(MAX_GRAND_SLAM_SCORE);
+    expect(summary.totalGrandSlamScore).toBe(2300);
     expect(summary.totalDurationSeconds).toBe(165);
     expect(summary.lastSolvedAt).toBe('2026-11-14T10:45:00Z');
+  });
+
+  it('calculates full Grand Slam score (cap 5,100) when all 7 platform daily games are solved', () => {
+    const allGames = ['gridlock', 'minefield', 'codebreak', 'target-six', 'word-ladder-duel', 'daily-flip', 'number-steps'];
+    const results: RawGameResult[] = allGames.map((gameId, i) => ({
+      gameId,
+      challengeDate: '2026-11-14',
+      won: true,
+      rawScore: 1000,
+      durationSeconds: 30 + i,
+      completedAt: `2026-11-14T10:${10 + i}:00Z`
+    }));
+
+    const summary = calculateDailyGrandSlam('player_1', 'Player One', '2026-11-14', results);
+    expect(summary.gamesSolvedCount).toBe(7);
+    expect(summary.isGrandSlam).toBe(true);
+    expect(summary.totalGameScore).toBe(4900);
+    expect(summary.bonusScore).toBe(200);
+    expect(summary.totalGrandSlamScore).toBe(MAX_GRAND_SLAM_SCORE);
+    expect(summary.lastSolvedAt).toBe('2026-11-14T10:16:00Z');
   });
 
   it('awards 0 bonus and lower total when only 2 games are solved', () => {

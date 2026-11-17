@@ -127,6 +127,7 @@ let isBoardLocked = false;
 let startTime: number | null = null;
 let timerInterval: number | null = null;
 let firstFlippedCardIndex: number | null = null;
+let currentSessionId: string | null = null;
 
 let localState: DailyFlipState = {
   moves: 0,
@@ -396,17 +397,26 @@ async function handleVictory() {
     resultCopyEl.textContent = `Excellent memory! Cleared in ${elapsedSecs}s with ${scoreObj.moves} moves · Score: ${scoreObj.rawScore} pts (${'★'.repeat(scoreObj.stars)}).`;
     recordStreakSuccess(currentPuzzle.date);
 
-    // Submit session to API
+    // Submit session completion to API
     try {
       const playerId = getPlayerId();
-      await fetch(`${API_BASE}/api/games/daily-flip/sessions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Player-ID': playerId,
-        },
-      });
-    } catch {}
+      if (currentSessionId) {
+        await fetch(`${API_BASE}/api/games/sessions/${encodeURIComponent(currentSessionId)}/complete`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Player-ID': playerId,
+          },
+          body: JSON.stringify({
+            state: localState,
+            durationSeconds: elapsedSecs,
+          }),
+        });
+      }
+      sessionStorage.removeItem('gamepad_session_cache');
+    } catch (err) {
+      console.warn('[Daily Flip] Complete error:', err);
+    }
   } else {
     resultTitleEl.textContent = 'Board Cleared!';
     resultCopyEl.textContent = `Custom ${currentPuzzle.size} board cleared in ${elapsedSecs}s with ${scoreObj.moves} moves · Score: ${scoreObj.rawScore} pts (${'★'.repeat(scoreObj.stars)}).`;
@@ -422,6 +432,7 @@ async function handleVictory() {
 async function loadPuzzle(size: DailyFlipBoardSize = currentSize, daily: boolean = true) {
   isDailyMode = daily;
   currentSize = size;
+  currentSessionId = null;
   stopTimer();
   startTime = null;
   firstFlippedCardIndex = null;
@@ -461,6 +472,25 @@ async function loadPuzzle(size: DailyFlipBoardSize = currentSize, daily: boolean
         currentPuzzle = data.challenge;
       } else {
         currentPuzzle = createDailyFlip(todayStr, size);
+      }
+
+      // Establish session
+      try {
+        const playerId = getPlayerId();
+        const sessionRes = await fetch(`${API_BASE}/api/games/daily-flip/sessions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Player-ID': playerId,
+          },
+          body: '{}',
+        });
+        if (sessionRes.ok) {
+          const sData = await sessionRes.json() as { sessionId: string; status: string; result?: any };
+          currentSessionId = sData.sessionId;
+        }
+      } catch (err) {
+        console.warn('[Daily Flip] Session start failed:', err);
       }
     } else {
       const res = await fetch(`${API_BASE}/api/games/daily-flip/generate?size=${size}`);

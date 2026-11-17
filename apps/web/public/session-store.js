@@ -649,8 +649,8 @@
     const stickyStatus = document.getElementById('user-sticky-status');
     if (stickyStatus) {
       if (session.platform?.today) {
-        const solved = session.platform.today.completedCount || 0;
-        const total = session.platform.today.totalEligible || session.platform.today.gamesTotal || 3;
+        const solved = session.platform.today.completedCount ?? session.platform.today.gamesCompleted ?? 0;
+        const total = session.platform.today.totalEligible || session.platform.today.gamesTotal || 7;
         const bonusTxt = session.platform.today.isGrandSlam ? ' · Daily Grand Slam Bonus +200' : ' · Grand Slam: Not Yet Earned';
         stickyStatus.textContent = `${solved} of ${total} solved today${bonusTxt}`;
       } else {
@@ -724,6 +724,7 @@
     if (!data || !Array.isArray(data.entries)) return;
     const entries = data.entries;
     const isGrandSlam = data.game === 'all' || data.game === 'grand_slam';
+    const totalCount = data.gamesTotal || 7;
 
     // Podium 1
     const p1Name = document.getElementById('podium-rank-1-name');
@@ -736,7 +737,7 @@
       if (p1Score) p1Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
       if (p1Streak) {
         p1Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/3 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          ? `${e.gamesSolved}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
           : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
       }
       if (p1Tries) {
@@ -747,7 +748,7 @@
     } else {
       if (p1Name) p1Name.textContent = 'Awaiting Solves';
       if (p1Score) p1Score.textContent = '0 pts';
-      if (p1Streak) p1Streak.textContent = isGrandSlam ? '3 Games Open' : 'Open';
+      if (p1Streak) p1Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
       if (p1Tries) p1Tries.textContent = '—';
     }
 
@@ -762,7 +763,7 @@
       if (p2Score) p2Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
       if (p2Streak) {
         p2Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/3 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          ? `${e.gamesSolved}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
           : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
       }
       if (p2Tries) {
@@ -773,7 +774,7 @@
     } else {
       if (p2Name) p2Name.textContent = 'Awaiting Solves';
       if (p2Score) p2Score.textContent = '0 pts';
-      if (p2Streak) p2Streak.textContent = isGrandSlam ? '3 Games Open' : 'Open';
+      if (p2Streak) p2Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
       if (p2Tries) p2Tries.textContent = '—';
     }
 
@@ -788,7 +789,7 @@
       if (p3Score) p3Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
       if (p3Streak) {
         p3Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/3 SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          ? `${e.gamesSolved}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
           : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
       }
       if (p3Tries) {
@@ -799,7 +800,7 @@
     } else {
       if (p3Name) p3Name.textContent = 'Awaiting Solves';
       if (p3Score) p3Score.textContent = '0 pts';
-      if (p3Streak) p3Streak.textContent = isGrandSlam ? '3 Games Open' : 'Open';
+      if (p3Streak) p3Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
       if (p3Tries) p3Tries.textContent = '—';
     }
 
@@ -810,7 +811,7 @@
         tableContainer.innerHTML = `
           <div class="p-8 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-sm border border-outline-variant/10">
             <p class="font-bold text-primary mb-1">${isGrandSlam ? 'No Grand Slam finishes recorded yet today.' : 'No recorded scores yet for this game.'}</p>
-            <p class="text-xs text-on-surface-variant">${isGrandSlam ? 'Be the first to solve all 3 daily puzzles (GridLock, Minefield, CodeBreak) to claim Rank #1!' : 'Play today\'s puzzle now to claim the top spot on the leaderboard!'}</p>
+            <p class="text-xs text-on-surface-variant">${isGrandSlam ? `Be the first to solve all daily puzzles to claim Rank #1!` : 'Play today\'s puzzle now to claim the top spot on the leaderboard!'}</p>
           </div>
         `;
       } else {
@@ -818,7 +819,7 @@
         if (remaining.length === 0) {
           tableContainer.innerHTML = `
             <div class="p-4 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-xs border border-outline-variant/10">
-              ${isGrandSlam ? 'Podium positions filled! Complete all 3 puzzles today to join the leaderboard.' : 'Podium positions filled! Solve today\'s puzzle to join the top rankings.'}
+              ${isGrandSlam ? `Podium positions filled! Complete all daily puzzles today to join the leaderboard.` : 'Podium positions filled! Solve today\'s puzzle to join the top rankings.'}
             </div>
           `;
         } else {
@@ -828,7 +829,7 @@
             row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
             const score = entry.totalScore ?? entry.score ?? 0;
             const subInfo = isGrandSlam
-              ? `${entry.gamesSolved}/3 Solved • ${entry.totalDurationSeconds}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
+              ? `${entry.gamesSolved}/${totalCount} Solved • ${entry.totalDurationSeconds}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
               : (entry.attemptsCount ? `${entry.attemptsCount} Tries • ${entry.durationSeconds}s` : `${entry.durationSeconds}s`);
 
             row.innerHTML = `
@@ -1067,6 +1068,24 @@
           previewContainer.appendChild(row);
         });
       }
+    }
+
+    // Home Daily Progress Pill
+    const pill = document.getElementById('home-daily-progress-pill');
+    if (pill && session.platform?.today) {
+      const solved = session.platform.today.completedCount ?? session.platform.today.gamesCompleted ?? 0;
+      const total = session.platform.today.totalEligible || session.platform.today.gamesTotal || 7;
+      pill.textContent = `${solved} of ${total} Solved Today`;
+    }
+
+    // Home Game Cards status pills
+    if (session.platform?.today?.completedGameIds && Array.isArray(session.platform.today.completedGameIds)) {
+      session.platform.today.completedGameIds.forEach((gid) => {
+        const el = document.getElementById('status-' + gid);
+        if (el) {
+          el.innerHTML = '<span class="material-symbols-outlined text-[#08BCEB] text-[14px]">check_circle</span><span class="text-[#08BCEB] font-bold">Solved</span>';
+        }
+      });
     }
   }
 

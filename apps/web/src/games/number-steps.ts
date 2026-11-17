@@ -51,6 +51,7 @@ let currentConfig: NumberStepsConfig | null = null;
 let currentState: NumberStepsState | null = null;
 let currentScore: NumberStepsScore | null = null;
 let currentSessionId: string | null = null;
+let pageLoadTime = Date.now();
 
 // Audio Synthesis
 let audioCtx: AudioContext | null = null;
@@ -112,6 +113,8 @@ function getTodayString(): string {
 async function loadPuzzle(mode: 'daily' | 'practice', diff: NumberStepsDifficulty = 'medium') {
   isPractice = mode === 'practice';
   currentDifficulty = diff;
+  currentSessionId = null;
+  pageLoadTime = Date.now();
   resultPanel.hidden = true;
   statusEl.textContent = 'Loading challenge…';
   statusEl.className = 'puzzle-status text-[#aab7d4]';
@@ -147,13 +150,30 @@ async function loadPuzzle(mode: 'daily' | 'practice', diff: NumberStepsDifficult
         challenge = toNumberStepsPublicChallenge(localCfg);
       }
     } else {
-      const res = await fetch(`${API}/api/games/number-steps/today`);
+      const res = await fetch(`${API}/api/games/number-steps/daily`);
       if (res.ok) {
         const data = await res.json() as { challenge?: NumberStepsPublicChallenge; sessionId?: string };
         challenge = data.challenge || (data as unknown as NumberStepsPublicChallenge);
-        currentSessionId = data.sessionId || null;
       } else {
         challenge = createDailyNumberSteps(today);
+      }
+
+      // Establish session
+      try {
+        const sessionRes = await fetch(`${API}/api/games/number-steps/sessions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Player-ID': player,
+          },
+          body: '{}',
+        });
+        if (sessionRes.ok) {
+          const sessionData = await sessionRes.json() as { sessionId: string; status: string; result?: any };
+          currentSessionId = sessionData.sessionId;
+        }
+      } catch (err) {
+        console.warn('[Number Steps] Session start failed:', err);
       }
     }
 
@@ -262,15 +282,22 @@ function handleGameOver() {
 
   // Sync to session endpoint if daily
   if (!isPractice && currentSessionId) {
-    void fetch(`${API}/api/games/number-steps/command`, {
+    const durationSeconds = Math.max(1, Math.round((Date.now() - pageLoadTime) / 1000));
+    void fetch(`${API}/api/games/sessions/${encodeURIComponent(currentSessionId)}/complete`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': player,
+      },
       body: JSON.stringify({
-        sessionId: currentSessionId,
-        playerId: player,
-        command: { type: 'submit' },
+        state: currentState,
+        durationSeconds,
       }),
-    }).catch(() => {});
+    }).then(() => {
+      sessionStorage.removeItem('gamepad_session_cache');
+    }).catch((err) => {
+      console.warn('[Number Steps] Complete error:', err);
+    });
   }
 }
 

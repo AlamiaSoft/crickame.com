@@ -25,6 +25,7 @@ import {
   type RawGameResult
 } from '@crickiq/game-engine';
 import { getOrCreateWallet } from './wallet';
+import { getPlatformDailyGameIds } from './registry';
 
 export interface Env {
   DB?: D1Database;
@@ -2698,6 +2699,8 @@ export async function getAdminPlayers(
  * Consolidated Central Session State
  * Serves 100% of read data across all screens in a single edge round-trip.
  */
+export const PLATFORM_DAILY_GAMES = getPlatformDailyGameIds();
+
 export async function getSessionState(playerId: string, db?: D1Database) {
   const now = new Date();
   const serverTimeUTC = now.toISOString();
@@ -2775,11 +2778,9 @@ export async function getSessionState(playerId: string, db?: D1Database) {
 
   // 6. Platform Streaks, Career Aggregations & Trophy Room
   const completionFacts: DailyGameCompletionFact[] = [];
+  const activeGameIds = getPlatformDailyGameIds();
   const perGameWins: Record<string, number> = {
-    crickiq: stats.totalWins,
-    gridlock: 0,
-    minefield: 0,
-    codebreak: 0
+    crickiq: stats.totalWins
   };
   const perGameTotals: Record<string, { started: number; completed: number; won: number; bestDuration: number | null }> = {
     crickiq: {
@@ -2787,11 +2788,12 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       completed: stats.totalPlayed,
       won: stats.totalWins,
       bestDuration: todayWicket.timeTakenSeconds || null
-    },
-    gridlock: { started: 0, completed: 0, won: 0, bestDuration: null },
-    minefield: { started: 0, completed: 0, won: 0, bestDuration: null },
-    codebreak: { started: 0, completed: 0, won: 0, bestDuration: null }
+    }
   };
+  for (const gid of activeGameIds) {
+    perGameWins[gid] = 0;
+    perGameTotals[gid] = { started: 0, completed: 0, won: 0, bestDuration: null };
+  }
 
   if (db) {
     try {
@@ -2849,7 +2851,6 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     });
   }
 
-  const activeGameIds = ['gridlock', 'minefield', 'codebreak'];
   const platformStreaks = computePlatformStreaks(completionFacts, activeGameIds, todayStr);
   const badges = evaluatePlatformBadges({
     cricketStreak: stats.currentStreak,
@@ -2873,6 +2874,12 @@ export async function getSessionState(playerId: string, db?: D1Database) {
 
   const rankedList = weeklyData.leaderboard || [];
 
+  const todayCompletedGameIds = Array.from(new Set(
+    completionFacts
+      .filter(f => f.challengeDate === todayStr && f.won && activeGameIds.includes(f.gameId))
+      .map(f => f.gameId)
+  ));
+
   return {
     serverTimeUTC,
     secondsUntilNextWicket,
@@ -2888,9 +2895,9 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       eloRating: player.eloRating || 1200,
       level: Math.max(1, Math.floor(stats.totalWins / 5) + 1),
       streak: {
-        current: stats.currentStreak,
-        max: stats.maxStreak,
-        lastPlayedDate: stats.lastPlayedDate
+        current: Math.max(platformStreaks.platformStreak.current, stats.currentStreak || 0),
+        max: Math.max(platformStreaks.platformStreak.max, stats.maxStreak || 0),
+        lastPlayedDate: platformStreaks.platformStreak.lastDate || stats.lastPlayedDate
       },
       stats: {
         totalPlayed: stats.totalPlayed,
@@ -2941,10 +2948,10 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         solved: r.gamesSolved
       })),
       userRank: grandSlamData.personal ? {
-        rank: grandSlamData.personal.rank || 1,
+        rank: grandSlamData.personal.rank,
         score: grandSlamData.personal.score || 0,
         tries: `${grandSlamData.personal.durationSeconds || 0}s`,
-        percentile: grandSlamData.personal.percentile ? `Top ${grandSlamData.personal.percentile}%` : 'Top 10%'
+        percentile: grandSlamData.personal.rank ? (grandSlamData.personal.percentile ? `Top ${grandSlamData.personal.percentile}%` : 'Top 10%') : 'Unranked'
       } : null
     } : {
       competitionId: weeklyData.competition.id,
@@ -2974,7 +2981,10 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       today: {
         date: todayStr,
         gamesTotal: activeGameIds.length,
+        totalEligible: activeGameIds.length,
         gamesCompleted: platformStreaks.today.completedCount,
+        completedCount: platformStreaks.today.completedCount,
+        completedGameIds: todayCompletedGameIds,
         isGrandSlam: platformStreaks.today.isGrandSlam
       },
       streaks: {
@@ -3001,7 +3011,7 @@ export async function getGrandSlamLeaderboard(
   requesterPlayerId?: string,
   db?: D1Database
 ) {
-  const activeGameIds = ['gridlock', 'minefield', 'codebreak'];
+  const activeGameIds = PLATFORM_DAILY_GAMES;
   const playerResults = new Map<string, { nickname: string; results: RawGameResult[] }>();
 
   if (db) {
@@ -3069,22 +3079,26 @@ export async function getGrandSlamLeaderboard(
   // Sort deterministically
   summaries.sort(compareGrandSlamRankings);
 
-  const rankedEntries = summaries.map((s, idx) => ({
-    rank: idx + 1,
-    playerId: s.playerId,
-    nickname: s.nickname,
-    score: s.totalGrandSlamScore,
-    gamesSolved: s.gamesSolvedCount,
-    isGrandSlam: s.isGrandSlam,
-    bonusScore: s.bonusScore,
-    durationSeconds: s.totalDurationSeconds,
-    gameBreakdown: {
-      crickiq: s.gameScores['crickiq']?.normalizedScore || 0,
-      gridlock: s.gameScores['gridlock']?.normalizedScore || 0,
-      minefield: s.gameScores['minefield']?.normalizedScore || 0,
-      codebreak: s.gameScores['codebreak']?.normalizedScore || 0
+  const rankedEntries = summaries.map((s, idx) => {
+    const gameBreakdown: Record<string, number> = {
+      crickiq: s.gameScores['crickiq']?.normalizedScore || 0
+    };
+    for (const gid of activeGameIds) {
+      gameBreakdown[gid] = s.gameScores[gid]?.normalizedScore || 0;
     }
-  }));
+
+    return {
+      rank: idx + 1,
+      playerId: s.playerId,
+      nickname: s.nickname,
+      score: s.totalGrandSlamScore,
+      gamesSolved: s.gamesSolvedCount,
+      isGrandSlam: s.isGrandSlam,
+      bonusScore: s.bonusScore,
+      durationSeconds: s.totalDurationSeconds,
+      gameBreakdown
+    };
+  });
 
   let personal: any = null;
   if (requesterPlayerId) {
@@ -3109,7 +3123,8 @@ export async function getGrandSlamLeaderboard(
     game: 'all',
     title: 'Daily Grand Slam',
     formulaVersion: 1,
-    maxScoreCap: 3000,
+    maxScoreCap: 5100,
+    gamesTotal: activeGameIds.length,
     entries: rankedEntries.slice(0, 50),
     personal
   };

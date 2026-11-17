@@ -237,6 +237,7 @@ async function completeGame() {
     const score = Math.max(100, 1000 - Math.min(900, durationSeconds * 2));
     lastResult = { score, durationSeconds, completedAt: new Date().toISOString(), cellsVisited: path.length };
     stopTimerTicker();
+    sessionStorage.removeItem('gamepad_session_cache');
     const transition = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
     if (transition.accepted) lifecycleState = transition.state;
     renderBoard();
@@ -260,6 +261,7 @@ async function completeGame() {
       return;
     }
     stopTimerTicker();
+    sessionStorage.removeItem('gamepad_session_cache');
     const transition = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
     if (transition.accepted) {
       lifecycleState = transition.state;

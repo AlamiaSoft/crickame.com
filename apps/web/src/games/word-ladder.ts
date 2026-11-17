@@ -259,6 +259,7 @@ async function complete() {
       body: JSON.stringify({ state, durationSeconds })
     });
     result = data.result;
+    sessionStorage.removeItem('gamepad_session_cache');
     showResult();
     say('Ladder Complete! 🎉', 'success');
   } catch (err) {

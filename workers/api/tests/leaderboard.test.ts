@@ -12,7 +12,8 @@ describe('GET /api/leaderboard', () => {
     const data = await res.json() as any;
     expect(data.game).toBe('all');
     expect(data.title).toBe('Daily Grand Slam');
-    expect(data.maxScoreCap).toBe(3000);
+    expect(data.maxScoreCap).toBe(5100);
+    expect(data.gamesTotal).toBe(7);
     expect(Array.isArray(data.entries)).toBe(true);
     expect(data.personal).toBeDefined();
   });
