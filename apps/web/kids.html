@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#24134d">
+  <title>Kids Play & Learn — GAMEPAD.win</title>
+  <meta name="description" content="A cheerful, safe game destination for little learners. Match pictures, discover letters, count numbers, and collect cute mascot trophies.">
+  <link rel="canonical" href="https://gamepad.win/kids">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/learning/matching.css">
+  <style>
+    .kids-shell { width: min(100% - var(--fluid-gutter, 1.5rem) * 2, 780px); margin: 0 auto; padding: 24px 0 60px; }
+    .kids-hero { text-align: center; margin-bottom: 32px; }
+    .kids-hero-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: #ffe18a1a; border: 1px solid #ffe18a55; color: #ffe18a; font-size: 11px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 12px; }
+    .kids-title { font-size: clamp(34px, 7vw, 54px); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 10px; }
+    .kids-title span { color: #ffb6d6; }
+    .kids-subtitle { font-size: 16px; color: #e4d9ff; max-width: 460px; margin: 0 auto 24px; line-height: 1.45; }
+    
+    .activities-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 36px; }
+    .activity-card { border: 2px solid #ffffff29; border-radius: 24px; background: linear-gradient(145deg, #32185c 0%, #1f103d 100%); padding: 20px; color: #fff; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: transform .18s, border-color .18s, box-shadow .18s; }
+    .activity-card:hover { transform: translateY(-3px); border-color: #ffe18a; box-shadow: 0 12px 30px #ffe18a22; }
+    .activity-card-icon { font-size: 42px; line-height: 1; margin-bottom: 4px; }
+    .activity-card-title { font-size: 20px; font-weight: 900; margin: 0 0 4px; color: #fff; }
+    .activity-card-desc { font-size: 13px; color: #d9cbff; line-height: 1.4; margin: 0; }
+    .activity-card-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #ffe18a; padding-top: 6px; }
+
+    .trophy-shelf { background: #ffffff0a; border: 2px solid #ffffff1a; border-radius: 28px; padding: 24px 20px; text-align: center; }
+    .trophy-shelf-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid #ffffff18; padding-bottom: 14px; }
+    .trophy-shelf-title { font-size: 20px; font-weight: 900; margin: 0; display: flex; align-items: center; gap: 8px; color: #fff; }
+    .trophy-shelf-badge { font-size: 12px; font-weight: 800; color: #ffe18a; background: #ffffff14; padding: 4px 12px; border-radius: 999px; border: 1px solid #ffe18a44; }
+
+    .shelf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (min-width: 600px) { .shelf-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; } }
+  </style>
+</head>
+<body class="learn-page">
+
+  <!-- Child-Safe Navigation Bar -->
+  <header class="games-header flex items-center justify-between px-4 sm:px-6">
+    <a href="/kids.html" class="flex items-center gap-2 text-decoration-none">
+      <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-9 sm:h-10 w-auto object-contain drop-shadow">
+      <span class="bg-[#ffe18a] text-[#37204f] font-black text-[10px] tracking-wider px-2 py-0.5 rounded-full uppercase">KIDS</span>
+    </a>
+    <a href="/games.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ffffff14] border border-[#ffffff29] text-[#e4d9ff] hover:text-white font-bold text-xs text-decoration-none transition">
+      <span class="material-symbols-outlined text-[16px]">home</span>
+      <span>Grown-Up Hub</span>
+    </a>
+  </header>
+
+  <main class="kids-shell">
+    <!-- Hero Banner -->
+    <section class="kids-hero">
+      <div class="welcome-art" aria-hidden="true"><span>🌈</span><span>🧸</span><span>⭐</span></div>
+      <div class="kids-hero-badge">A LITTLE PLAY, A LOT OF LEARNING</div>
+      <h1 class="kids-title">Welcome to<br><span>Play &amp; Learn!</span></h1>
+      <p class="kids-subtitle">Find the pairs, discover letters and numbers, collect shiny stars, and meet cute animal friends.</p>
+      
+      <!-- Age Group Quick Selector -->
+      <div class="age-options max-w-sm mx-auto mb-6">
+        <button class="age-option active" data-age="3" type="button" onclick="selectAge(3, this)">
+          <span class="age-emoji">🐣</span><strong>Ages 3–4</strong><small>Little Learner · 4 pairs</small>
+        </button>
+        <button class="age-option" data-age="5" type="button" onclick="selectAge(5, this)">
+          <span class="age-emoji">🦋</span><strong>Ages 5+</strong><small>Super Matcher · 6 pairs</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- Curated Kid Activities Grid -->
+    <section class="mb-8">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-base sm:text-lg font-black tracking-wide text-white m-0">Choose an Activity</h2>
+        <span class="text-xs text-[#ffe18a] font-bold">Safe &amp; Ad-Free</span>
+      </div>
+      <div class="activities-grid">
+        <a id="link-pictures" href="/learn.html?activity=pictures" class="activity-card">
+          <div>
+            <div class="activity-card-icon">🐾</div>
+            <h3 class="activity-card-title">Picture Pairs</h3>
+            <p class="activity-card-desc">Match happy animals, yummy foods, and everyday friends that belong together.</p>
+          </div>
+          <div class="activity-card-cta">
+            <span>Play Pictures</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </div>
+        </a>
+
+        <a id="link-letters" href="/learn.html?activity=letters" class="activity-card">
+          <div>
+            <div class="activity-card-icon">🔤</div>
+            <h3 class="activity-card-title">Letter Friends</h3>
+            <p class="activity-card-desc">Connect big uppercase letters with their cheerful little lowercase partners.</p>
+          </div>
+          <div class="activity-card-cta">
+            <span>Play Letters</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </div>
+        </a>
+
+        <a id="link-numbers" href="/learn.html?activity=numbers" class="activity-card">
+          <div>
+            <div class="activity-card-icon">🔢</div>
+            <h3 class="activity-card-title">Count &amp; Match</h3>
+            <p class="activity-card-desc">Count sweet strawberries, stars, and playful chicks to match the right numbers.</p>
+          </div>
+          <div class="activity-card-cta">
+            <span>Play Numbers</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Embedded Player Mascot Trophy Case -->
+    <section class="trophy-shelf" id="kids-trophy-shelf">
+      <div class="trophy-shelf-header">
+        <h2 class="trophy-shelf-title">
+          <span>🏆</span>
+          <span>My Mascot Trophy Case</span>
+        </h2>
+        <span id="shelf-unlocked-badge" class="trophy-shelf-badge">0 of 9 Friends Unlocked</span>
+      </div>
+      <p class="text-xs text-[#d9cbff] text-left mb-3">Tap any unlocked friend to hear a joyful chime!</p>
+      <div id="shelf-mascot-grid" class="shelf-grid">
+        <!-- Rendered dynamically by script -->
+      </div>
+    </section>
+  </main>
+
+  <script src="/session-store.js"></script>
+  <script type="module">
+    import { getTrophyCatalog, loadKidsAwards, syncAwardsToServer } from '/src/learning/collectibles.ts';
+
+    let soundContext = null;
+    function playChime(freq = 660) {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        soundContext = soundContext || new AudioCtor();
+        if (soundContext.state === 'suspended') soundContext.resume();
+        const osc = soundContext.createOscillator();
+        const gain = soundContext.createGain();
+        osc.connect(gain);
+        gain.connect(soundContext.destination);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, soundContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, soundContext.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, soundContext.currentTime + 0.22);
+        osc.start();
+        osc.stop(soundContext.currentTime + 0.23);
+      } catch (e) {}
+    }
+
+    window.selectAge = function(age, btn) {
+      document.querySelectorAll('.age-option').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      localStorage.setItem('gamepad_learn_age', String(age));
+      // Update activity links to pass chosen age
+      document.getElementById('link-pictures').href = `/learn.html?activity=pictures&age=${age}`;
+      document.getElementById('link-letters').href = `/learn.html?activity=letters&age=${age}`;
+      document.getElementById('link-numbers').href = `/learn.html?activity=numbers&age=${age}`;
+    };
+
+    function renderShelf() {
+      const catalog = getTrophyCatalog();
+      const state = loadKidsAwards();
+      const shelfGrid = document.getElementById('shelf-mascot-grid');
+      const shelfBadge = document.getElementById('shelf-unlocked-badge');
+      if (!shelfGrid) return;
+
+      const unlockedCount = state.unlockedIds.length;
+      if (shelfBadge) shelfBadge.textContent = `${unlockedCount} of ${catalog.length} Friends Unlocked`;
+
+      shelfGrid.replaceChildren();
+      const notes = [523, 587, 659, 698, 784, 880, 988, 1046, 1174];
+
+      catalog.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = `trophy-card ${item.unlocked ? 'unlocked' : 'locked'}`;
+        card.innerHTML = `
+          <div class="trophy-card-emoji">${item.emoji}</div>
+          <div class="trophy-card-title">${item.title}</div>
+          <div class="trophy-card-name">${item.name}</div>
+          <div class="trophy-card-desc">${item.unlocked ? item.description : item.howToUnlock}</div>
+          ${!item.unlocked ? `<div class="trophy-card-hint">🔒 Keep playing to unlock!</div>` : ''}
+        `;
+        if (item.unlocked) {
+          card.style.cursor = 'pointer';
+          card.addEventListener('click', () => {
+            playChime(notes[index % notes.length]);
+            card.style.transform = 'scale(1.08)';
+            setTimeout(() => { card.style.transform = ''; }, 180);
+          });
+        }
+        shelfGrid.append(card);
+      });
+
+      // Synchronize to server if client has awards
+      if (state.unlockedIds.length > 0) {
+        syncAwardsToServer(state.unlockedIds);
+      }
+    }
+
+    renderShelf();
+    // Default age
+    const savedAge = localStorage.getItem('gamepad_learn_age') || '3';
+    const ageBtn = document.querySelector(`.age-option[data-age="${savedAge}"]`);
+    if (ageBtn) window.selectAge(Number(savedAge), ageBtn);
+  </script>
+</body>
+</html>

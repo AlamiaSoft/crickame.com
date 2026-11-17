@@ -69,6 +69,20 @@ describe('Play & Learn Collectibles & Learning Objectives', () => {
     expect(newlyUnlocked.some(a => a.id === 'eagle_soar')).toBe(true);
   });
 
+  it('strictly unlocks Pip the Tweety Bird only when exploring at least 2 distinct activities', () => {
+    // 1st picture round
+    const round1 = recordGameCompletion({ age: 3, activity: 'pictures', pairsCount: 4, mistakes: 1 });
+    expect(round1.newlyUnlocked.some(a => a.id === 'tweety_pip')).toBe(false);
+
+    // 2nd picture round (same activity, does not unlock Pip!)
+    const round2 = recordGameCompletion({ age: 3, activity: 'pictures', pairsCount: 4, mistakes: 1 });
+    expect(round2.newlyUnlocked.some(a => a.id === 'tweety_pip')).toBe(false);
+
+    // 3rd round with a NEW activity (letters) - now Pip unlocks!
+    const round3 = recordGameCompletion({ age: 3, activity: 'letters', pairsCount: 4, mistakes: 1 });
+    expect(round3.newlyUnlocked.some(a => a.id === 'tweety_pip')).toBe(true);
+  });
+
   it('unlocks Wise Owl and Dolphin when playing their respective activities', () => {
     const lettersRes = recordGameCompletion({
       age: 3,

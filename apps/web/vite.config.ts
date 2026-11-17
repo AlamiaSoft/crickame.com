@@ -140,6 +140,7 @@ export default defineConfig({
         gridlock: resolve(__dirname, 'gridlock.html'),
         minefield: resolve(__dirname, 'minefield.html'),
         codebreak: resolve(__dirname, 'codebreak.html'),
+        kids: resolve(__dirname, 'kids.html'),
         learn: resolve(__dirname, 'learn.html')
       }
     }

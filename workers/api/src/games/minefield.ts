@@ -11,6 +11,7 @@ export const MINEFIELD_MANIFEST: GameManifest = {
   id: 'minefield', slug: 'minefield', name: 'Minefield',
   description: 'Reveal the safe cells. Use number clues to avoid the hidden mines.',
   version: '1.0.0', contractVersion: 1, status: 'active', mode: 'daily',
+  audience: 'general', category: 'logic',
   difficulty: ['easy', 'medium', 'hard'], estimatedMinutes: 4
 };
 

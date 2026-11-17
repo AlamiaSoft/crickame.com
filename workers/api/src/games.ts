@@ -37,11 +37,16 @@ async function isEnabled(db: D1Database | undefined, gameId: string): Promise<bo
 }
 
 gamesRouter.get('/', async (c) => {
+  const audience = c.req.query('audience');
   const manifests = registry.list();
   const enabled = await Promise.all(manifests.map(async (manifest) => ({
     ...manifest, enabled: await isEnabled(c.env?.DB, manifest.id)
   })));
-  return c.json({ games: enabled.filter((game) => game.enabled) });
+  let games = enabled.filter((game) => game.enabled);
+  if (audience) {
+    games = games.filter((game) => (game.audience || 'general') === audience);
+  }
+  return c.json({ games });
 });
 
 gamesRouter.get('/gridlock/generate', (c) => {

@@ -10,3 +10,5 @@ export * from './lifecycle';
 export * from './platform-streaks';
 export * from './badges';
 export * from './grand-slam';
+export * from './events';
+export * from './kids-awards';

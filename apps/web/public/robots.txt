@@ -7,6 +7,8 @@ Allow: /games.html
 Allow: /gridlock.html
 Allow: /minefield.html
 Allow: /codebreak.html
+Allow: /kids
+Allow: /kids.html
 Allow: /learn.html
 Allow: /ranks.html
 Allow: /duels.html

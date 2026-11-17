@@ -18,6 +18,7 @@ export const GRIDLOCK_MANIFEST: GameManifest = {
   id: 'gridlock', slug: 'gridlock', name: 'GridLock',
   description: 'Trace one continuous path, connect checkpoints in order and fill the board.',
   version: '1.0.0', contractVersion: 1, status: 'active', mode: 'daily',
+  audience: 'general', category: 'logic',
   difficulty: ['easy', 'medium', 'hard'], estimatedMinutes: 3
 };
 

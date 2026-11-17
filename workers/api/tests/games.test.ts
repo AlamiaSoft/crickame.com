@@ -68,4 +68,15 @@ describe('GridLock generation and difficulty', () => {
     expect(calculateGridLockScore(900)).toBe(100);
     expect(calculateGridLockScore(-10)).toBe(1000);
   });
+
+  it('supports audience metadata and filtering via gamesRouter', async () => {
+    const app = (await import('../src/index')).default;
+    const res = await app.request('/api/games?audience=general');
+    expect(res.status).toBe(200);
+    const body = await res.json() as any;
+    expect(Array.isArray(body.games)).toBe(true);
+    for (const g of body.games) {
+      expect(g.audience || 'general').toBe('general');
+    }
+  });
 });

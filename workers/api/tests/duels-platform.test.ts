@@ -215,5 +215,59 @@ describe('Multi-Game 1v1 Duels (Phase 06 Step 4)', () => {
     if (selfJson.status === 'matched') {
       expect(selfJson.opponent.player_id).not.toBe(rivalId);
     }
+
+    // 5. Deduplication check: repeated call from seeker returns the same duel_code
+    const repeatRes = await app.request('/api/matchmaking/find', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': seekerId
+      },
+      body: JSON.stringify({ gameId: 'codebreak' })
+    });
+    expect(repeatRes.status).toBe(200);
+    const repeatJson = await repeatRes.json() as any;
+    expect(repeatJson.status).toBe('matched');
+    expect(repeatJson.duel_code).toBe(matchJson.duel_code);
+  });
+
+  it('supports player-owned achievement sync and retrieval (POST /api/kids/awards/sync)', async () => {
+    const kidId = 'player_little_learner_101';
+
+    // 1. Sync batch of awards
+    const syncRes = await app.request('/api/kids/awards/sync', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': kidId
+      },
+      body: JSON.stringify({
+        awardIds: ['unicorn_sparkle', 'tweety_pip'],
+        sourceGame: 'learn'
+      })
+    });
+
+    expect(syncRes.status).toBe(200);
+    const syncData = await syncRes.json() as any;
+    expect(syncData.synced).toEqual(['unicorn_sparkle', 'tweety_pip']);
+    expect(syncData.allAwards).toContain('unicorn_sparkle');
+    expect(syncData.allAwards).toContain('tweety_pip');
+
+    // 2. Retrieve persistent achievements
+    const getRes = await app.request(`/api/players/${kidId}/achievements`);
+    expect(getRes.status).toBe(200);
+    const getData = await getRes.json() as any;
+    expect(getData.playerId).toBe(kidId);
+    expect(getData.achievements.length).toBe(2);
+    expect(getData.achievements.some((a: any) => a.awardId === 'unicorn_sparkle')).toBe(true);
+
+    // 3. Central session state inclusion
+    const sessionRes = await app.request('/api/session', {
+      headers: { 'X-Player-ID': kidId }
+    });
+    expect(sessionRes.status).toBe(200);
+    const sessionData = await sessionRes.json() as any;
+    expect(sessionData.player.achievements).toBeDefined();
+    expect(sessionData.player.achievements.length).toBe(2);
   });
 });

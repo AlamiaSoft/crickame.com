@@ -1,6 +1,7 @@
 /** Domain-neutral contracts for games hosted by CrickIQ. Keep game rules out of this package. */
 export type GameStatus = 'draft' | 'active' | 'disabled';
 export type GameMode = 'daily' | 'endless' | 'multiplayer';
+export type GameAudience = 'general' | 'kids' | 'family';
 
 export interface GameManifest {
   id: string;
@@ -11,6 +12,9 @@ export interface GameManifest {
   contractVersion: number;
   status: GameStatus;
   mode: GameMode;
+  audience?: GameAudience;
+  ageBand?: 'all' | '3-4' | '5+' | '8+';
+  category?: string;
   difficulty: string[];
   estimatedMinutes: number;
 }
