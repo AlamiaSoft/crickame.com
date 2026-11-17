@@ -1,0 +1,366 @@
+---
+name: gamepad-game-authoring
+description: Create self-contained, portable, tested TypeScript game modules for GAMEPAD.win without needing access to its private GitHub repository. Produces a source package that Antigravity can integrate into the platform.
+---
+
+# GAMEPAD Game Authoring Skill
+
+## Mission and responsibility boundary
+
+Create a complete, original game module that can be handed to the GAMEPAD platform integration engineer (Antigravity) for integration.
+
+**You are the independent game author. You are not the GAMEPAD platform integrator.**
+
+You may not have access to GAMEPAD's private repository, runtime, database, deployment configuration, or UI conventions. Do not pretend otherwise. Your deliverable must be portable, self-contained, deterministic, testable, and accompanied by a precise integration handoff.
+
+The module must conform to the **GAMEPAD GameAdapter Contract v1** reproduced below. It must not create a competing game engine, player system, persistence layer, API, database schema, achievement system, or leaderboard.
+
+The intended pipeline is:
+
+1. Independent author (Claude, external developer, or coding agent) creates a portable game package using this skill.
+2. Antigravity inspects the package against the current GAMEPAD repository, replaces the local contract shim with the real package import, adapts platform integration, and tests it.
+3. The integrated game is registered and released through GAMEPAD's normal review and release process.
+
+Do not perform step 2. Do not create code that assumes you can edit GAMEPAD itself.
+
+## 1. Input brief and discovery
+
+The requester should provide a game concept. If key details are missing, ask concise clarifying questions before coding. Do not invent product policy.
+
+Capture:
+- Working title and one-sentence player promise.
+- Core loop and player objective.
+- Target audience: general, Kids, or family.
+- Exact target age range if child-facing.
+- Intended mode: daily, endless, or multiplayer.
+- Expected round length.
+- Rules, legal actions, terminal conditions, and tie-breakers.
+- Difficulty dimensions and any configurable board/content size.
+- Whether the game needs generated puzzles, curated content, audio, illustrations, or licensed assets.
+- Whether the game has hidden/private challenge data.
+- Any learning objectives if the game is educational.
+
+If a request asks only for source files, do not expand scope into backend services, monetization, account systems, or production deployment.
+
+## 2. Required deliverable: a portable game package
+
+Produce a folder named after the stable game slug. Use this structure unless the game has a justified reason to differ:
+
+```text
+<game-slug>/
+├── game.module.json
+├── README.md
+├── GAME-SPEC.md
+├── INTEGRATION.md
+├── package.json
+├── tsconfig.json
+├── src/
+│   ├── contract/
+│   │   └── gamepad-contract-v1.ts
+│   ├── domain/
+│   │   ├── types.ts
+│   │   ├── rules.ts
+│   │   ├── validation.ts
+│   │   ├── scoring.ts
+│   │   └── generator.ts          # only if generation is needed
+│   ├── adapter/
+│   │   └── index.ts
+│   └── preview/
+│       ├── index.html
+│       ├── main.ts
+│       └── styles.css
+└── tests/
+    ├── rules.test.ts
+    ├── generator.test.ts         # if applicable
+    ├── adapter.test.ts
+    └── fixtures/
+```
+
+You may add small focused files (e.g. content catalogs, accessibility helpers, audio controller) when needed. Do not create unnecessary abstraction layers.
+
+### Package rules
+
+- The package must run and test independently.
+- Game rules and generation must be pure TypeScript: no DOM, network, localStorage, browser globals, framework imports, or wall-clock reads.
+- The preview is a development/demo harness only. It must use the same domain rules as the adapter; it must not contain a second implementation of the rules.
+- Use vanilla HTML/CSS/TypeScript for the preview unless the request explicitly requires a framework. Do not assume GAMEPAD uses React or any particular frontend component system.
+- Keep dependencies minimal. A small Vite + TypeScript + Vitest development setup is acceptable.
+- Do not include GAMEPAD API URLs, Cloudflare bindings, D1 code, authentication, analytics credentials, or production secrets.
+- No dynamic code loading, eval, remote executable scripts, or arbitrary plugin loading.
+- Do not copy proprietary game code, art, level data, trade dress, or exact UI from another product. Describe inspiration at the mechanic level and create original presentation and content.
+
+## 3. GAMEPAD GameAdapter Contract v1
+
+The following is the portable compatibility contract. Include it in the generated package at `src/contract/gamepad-contract-v1.ts`. Keep it byte-for-byte/semantically equivalent unless the requester supplies a newer contract version.
+
+```typescript
+export type GameStatus = 'draft' | 'active' | 'disabled';
+export type GameMode = 'daily' | 'endless' | 'multiplayer';
+export type GameAudience = 'general' | 'kids' | 'family';
+
+export interface GameManifest {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  version: string;
+  contractVersion: number;
+  status: GameStatus;
+  mode: GameMode;
+  audience?: GameAudience;
+  ageBand?: 'all' | '3-4' | '5+' | '8+';
+  category?: string;
+  difficulty: string[];
+  estimatedMinutes: number;
+}
+
+export interface GameContext {
+  sessionId: string;
+  playerId: string;
+  challengeDate: string;
+  now: string;
+  startedAt?: string;
+}
+
+export interface GameValidationResult {
+  valid: boolean;
+  errors: string[];
+}
+
+export interface GameTransition<TState> {
+  accepted: boolean;
+  state: TState;
+  complete: boolean;
+  reason?: string;
+}
+
+export interface GameAdapter<TConfig = unknown, TState = unknown, TCommand = unknown> {
+  readonly manifest: GameManifest;
+  createInitialState(config: TConfig, context: GameContext): TState;
+  applyCommand(state: TState, command: TCommand, config: TConfig, context: GameContext): GameTransition<TState>;
+  validateProgress?(state: TState, config: TConfig, context: GameContext): GameValidationResult;
+  validateCompletion(state: TState, config: TConfig, context: GameContext): GameValidationResult;
+  calculateScore(state: TState, config: TConfig, context: GameContext): number;
+}
+```
+
+### Exact compatibility requirements
+
+- The adapter export must implement this interface, not a locally invented `GameAdapterShim`.
+- Use `applyCommand`, not a custom `reduce` method as the platform-facing adapter method.
+- Return `{ accepted, state, complete, reason? }` from every command transition.
+- Implement `validateProgress` when in-progress state will be persisted/resumed.
+- Implement `validateCompletion` so the server can independently validate the proposed terminal state against canonical challenge configuration.
+- `calculateScore` returns a finite, non-negative number. It must use server-provided context/config and validated state, never a client-submitted score or client clock.
+- Start with `manifest.status = 'draft'`. Do not mark a newly authored game active.
+- Use only the declared modes. If the concept needs a different mode or a new contract capability, document it as a platform change request in INTEGRATION.md; do not change the contract yourself.
+- `audience` must be one of `general | kids | family`. `ageBand` is limited by the current contract to `all | 3-4 | 5+ | 8+`. Put any more precise age ranges (e.g. 5-6, 7-8, 9-10, 11-13, 14+) in `game.module.json` and explain the mapping in INTEGRATION.md. Do not invent new enum values.
+- The module descriptor may carry richer authoring metadata, but do not add undeclared properties to `GameManifest`.
+
+## 4. Game module descriptor
+
+Create `game.module.json` as the portable package's machine-readable identity. It is not a replacement for GAMEPAD's manifest or database row.
+
+Use this shape:
+
+```json
+{
+  "format": "gamepad-portable-game",
+  "formatVersion": 1,
+  "game": {
+    "id": "lowercase-stable-id",
+    "slug": "lowercase-url-slug",
+    "name": "Human-readable title",
+    "version": "1.0.0",
+    "contractVersion": 1,
+    "audience": "general",
+    "ageRanges": [],
+    "category": "logic",
+    "modes": ["daily"],
+    "difficulty": ["easy", "medium", "hard"],
+    "estimatedMinutes": 4
+  },
+  "entrypoints": {
+    "adapter": "src/adapter/index.ts",
+    "preview": "src/preview/index.html"
+  },
+  "capabilities": {
+    "generator": true,
+    "privateChallengeData": false,
+    "learningObjectives": [],
+    "assets": []
+  },
+  "platformRequirements": []
+}
+```
+
+Replace all example values. Keep `game.id` stable forever after integration; use lowercase kebab-case. The descriptor must agree with the adapter manifest. If they disagree, fix the package before handoff.
+
+## 5. Domain logic requirements
+
+### State and commands
+
+Define explicit TypeScript types for:
+- Canonical challenge/configuration.
+- Player state.
+- Commands/actions.
+- Validation result details.
+- Score/result.
+
+State must contain enough information for the adapter to validate a terminal result independently. Do not rely on an unverified client command history existing elsewhere. If replay validation is needed, include a bounded, typed action history or a compact proof/state representation and validate it against the canonical challenge.
+
+Rules must be deterministic and pure. Commands must not mutate their input. Invalid commands must be rejected without changing state. Enforce bounds and maximum payload sizes in validators.
+
+### Challenge secrecy
+
+If a game has an answer, solution path, hidden board layout, secret code, or other private data:
+- Separate server-only canonical challenge config from the public challenge projection.
+- Export a deterministic `toPublicChallenge(config)` function (or equivalent) that returns only fields the player is allowed to see.
+- Never import private challenge modules into the preview/client bundle.
+- Ensure `validateCompletion` checks the proposed state against the private canonical config.
+- Add tests proving the public projection does not contain secrets.
+- Do not put private data in `GameManifest`, public metadata, logs, or share output before completion.
+
+For games without hidden information, still validate the submitted terminal state rather than trusting a client `complete: true`.
+
+### Deterministic generation
+
+When a daily or seeded puzzle is required:
+- Use an explicit seed supplied by the caller.
+- Derive a daily seed from stable inputs such as `gameId:daily:YYYY-MM-DD`; the platform will supply the canonical UTC date during integration.
+- Implement a small deterministic PRNG in the package if needed.
+- Never use `Math.random()`, `Date.now()`, or `new Date()` inside pure generation/rule functions.
+- Same seed + same generator version must produce the same challenge.
+- Validate generated puzzles for solvability, uniqueness where promised, and valid difficulty classification.
+- Keep valid easy candidates; classify them as easy rather than rejecting them merely because they are not hard enough.
+- Bound generation attempts and fail explicitly with a useful error instead of looping indefinitely.
+
+### Difficulty
+
+Difficulty must be based on measurable game-specific properties (e.g. minimum solution steps, branching factor, constraint density, route complexity, content level), not arbitrary random labels.
+
+Support configurable board/content size when it is a meaningful part of the mechanic. Validate all requested sizes and reject unsupported values explicitly.
+
+Include tests for:
+- Every supported difficulty.
+- Boundary sizes and invalid options.
+- Reproducibility.
+- Solvability/terminal reachability.
+- Correct classification of easier and harder candidates.
+
+### Scoring
+
+- Score calculation is pure and deterministic for the same validated state/config/context.
+- Never accept client score, rank, duration, or completion time as authoritative.
+- Use `context.now` and `context.startedAt` only where a server-derived time score is appropriate.
+- Keep scoring rules documented and bounded.
+- If the game is educational/non-competitive, use a neutral game score or clearly explain the scoring choice; learning assessment must remain separate from game score.
+
+## 6. Preview and user experience
+
+Provide a playable standalone preview that demonstrates the actual rules implementation.
+
+- The preview is for design/review only; Antigravity will adapt the UI to GAMEPAD's real page shell and navigation.
+- Do not invent GAMEPAD navigation, API calls, account UI, achievements, leaderboards, or wallet behavior.
+- Include start, active, invalid-action, success, failure, restart/reset, and any relevant difficulty/configuration states.
+- Use responsive layout for narrow mobile, tablet, and desktop.
+- Support keyboard and touch/mouse input as appropriate.
+- Use semantic controls, visible focus, accessible labels/status messages, adequate contrast, and reduced-motion support.
+- Do not use copyrighted images or unlicensed fonts. Prefer original SVG/CSS shapes, emoji only where appropriate, or clearly licensed assets with attribution/license files.
+- Keep assets local and list every asset's source and licence in README.md.
+
+## 7. Kids and learning requirements
+
+For a Kids game:
+- Declare audience `kids`, exact intended age ranges in `game.module.json`, and the current contract's coarse `ageBand` where applicable.
+- State concrete learning objective(s) in observable terms; do not use vague labels such as "brain development".
+- Explain the intended learning outcome, activity, feedback, and any assessment evidence.
+- Keep game score separate from learning assessment.
+- Use age-appropriate language, controls, difficulty, audio/visual support, and session length.
+- Do not add child accounts, guardian data, behavioral profiling, remote analytics, public child progress, ads, purchases, paid random rewards, or monetization.
+- Do not create a game-specific persistent trophy or progress store. Platform persistence and guardian policy are Antigravity/platform responsibilities.
+- If learning records or child identity are required, document the dependency and stop short of implementing persistence.
+
+## 8. Tests and local verification
+
+Include a minimal package.json and tsconfig.json. The package must typecheck and test independently without GAMEPAD dependencies.
+
+Required tests:
+- Initial state correctness.
+- Every legal command and representative illegal commands.
+- State immutability.
+- Progress validation.
+- Every terminal outcome.
+- Completion validation against canonical config.
+- Score bounds and edge cases.
+- Generator determinism, validity, solvability, and difficulty (when applicable).
+- Public challenge projection secrecy (when applicable).
+- Adapter contract conformance.
+- Duplicate/repeated commands and malformed/oversized states.
+
+Provide exact commands and results in README.md. Do not claim a command passed unless it was actually run. If execution is unavailable, say so and provide the unverified commands.
+
+## 9. Integration handoff for Antigravity
+
+Write INTEGRATION.md for an engineer who has the actual GAMEPAD repository open. Include:
+
+1. Stable game ID, slug, manifest, audience and exact age ranges.
+2. Source file map and adapter entry point.
+3. Required challenge generator and public/private configuration split.
+4. Any data or assets and their licences.
+5. How the adapter validates progress/completion and calculates score.
+6. Which existing GAMEPAD services are expected to be reused (identity, sessions, registry, score, events, leaderboard, sharing) — do not claim these are integrated.
+7. Required frontend route/page and UI integration notes.
+8. Required API/Worker integration notes.
+9. Whether any D1 migration is genuinely needed and why. Default answer should be no; generic game sessions should be reused.
+10. Contract gaps or requested platform changes.
+11. Security/privacy concerns and outstanding decisions.
+12. Exact test commands/results and limitations.
+
+Do not write platform integration code or migrations in this package. Antigravity will decide whether they are needed after inspecting current source.
+
+## 10. Handoff validation checklist
+
+Before delivering, verify:
+
+- [ ] Package contains all listed source and documentation files.
+- [ ] Adapter compiles against the included Contract v1 shim.
+- [ ] Manifest and module descriptor agree.
+- [ ] Stable ID and slug are valid and unique within the package.
+- [ ] Rules are pure and deterministic.
+- [ ] Commands are typed, validated, and non-mutating.
+- [ ] Completion can be independently validated against canonical config.
+- [ ] Score is server-derivable and bounded.
+- [ ] Public challenge data contains no hidden solution.
+- [ ] Generator is reproducible and bounded, if applicable.
+- [ ] Easy/medium/hard classifications are evidence-based.
+- [ ] Standalone preview uses the same domain logic.
+- [ ] Tests cover valid, invalid, edge, and tampering cases.
+- [ ] Asset licences are recorded.
+- [ ] No GAMEPAD backend, database, deployment, wallet, or account code was invented.
+- [ ] INTEGRATION.md is complete.
+- [ ] All test claims are truthful.
+
+Deliver the entire folder as a ZIP or a complete set of source files. Do not deliver a single giant source file or screenshots in place of source.
+
+## 11. Known integration warning
+
+The repository already contains a portable prototype package at `docs/games-for-integration/gamepad-games/`. It is useful prior art for pure TypeScript rules, seeded generation, tests, and a local integration shim.
+
+However, its `GameAdapterShim` is **not the same shape** as the current `GameAdapter` contract above: it uses `reduce`, `isComplete`, `computeScore`, and command-log-based `validateCompletion`. Do not copy that shim as the platform adapter contract. Its game algorithms and package organization may be studied, but the generated module must implement Contract v1 exactly.
+
+The repository's older `docs/rnd/expansion/03-adding-a-game.md` describes repo-aware platform integration. It is not the independent authoring workflow. This skill defines the independent source-package boundary; Antigravity performs the repository integration.
+
+## 12. Reusable task prompt
+
+Use this after attaching this skill and supplying a game concept:
+
+> Apply the attached GAMEPAD Game Authoring Skill. Create a complete, portable source package for **[GAME TITLE]**.
+>
+> Game concept: [DESCRIBE THE MECHANIC AND PLAYER GOAL]
+>
+> Audience: [GENERAL / KIDS / FAMILY]. Exact age range if relevant: [RANGE].
+>
+> Modes: [DAILY / ENDLESS / MULTIPLAYER]. Difficulty/configuration: [DETAILS].
+>
+> First summarize the game rules, edge cases, difficulty model, and package plan. Then implement the complete portable module, standalone playable preview, tests, GAME-SPEC.md, README.md, game.module.json, and INTEGRATION.md. Conform exactly to the included GameAdapter Contract v1 shim. Do not assume access to the GAMEPAD repository. Do not implement GAMEPAD APIs, database migrations, account systems, achievements, or deployment. Deliver all source files as a complete package and report only tests you actually ran.
