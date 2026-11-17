@@ -741,10 +741,28 @@
   }
 
   function renderLeaderboardEntries(data) {
-    if (!data || !Array.isArray(data.entries)) return;
-    const entries = data.entries;
-    const isGrandSlam = data.game === 'all' || data.game === 'grand_slam';
+    if (!data) return;
+    const entries = Array.isArray(data.entries) && data.entries.length > 0
+      ? data.entries
+      : (Array.isArray(data.podium) ? data.podium.concat(data.topPlayers || []) : []);
+    if (!Array.isArray(entries)) return;
+
+    const isGrandSlam = data.game === 'all' || data.game === 'grand_slam' || Boolean(data.competitionId?.includes('grand_slam'));
     const totalCount = data.gamesTotal || 7;
+
+    function getEntryDuration(e) {
+      if (typeof e.durationSeconds === 'number') return e.durationSeconds;
+      if (typeof e.totalDurationSeconds === 'number') return e.totalDurationSeconds;
+      if (typeof e.tries === 'string') {
+        const parsed = parseInt(e.tries, 10);
+        if (!isNaN(parsed)) return parsed;
+      }
+      return 0;
+    }
+
+    function getEntryScore(e) {
+      return (e.totalScore ?? e.score ?? 0);
+    }
 
     // Podium 1
     const p1Name = document.getElementById('podium-rank-1-name');
@@ -753,17 +771,16 @@
     const p1Tries = document.getElementById('podium-rank-1-attempts');
     if (entries.length >= 1) {
       const e = entries[0];
+      const dur = getEntryDuration(e);
       if (p1Name) p1Name.textContent = e.nickname || 'Champion';
-      if (p1Score) p1Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
+      if (p1Score) p1Score.textContent = `${getEntryScore(e)} pts`;
       if (p1Streak) {
         p1Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
-          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
+          ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${dur}s`);
       }
       if (p1Tries) {
-        p1Tries.textContent = isGrandSlam
-          ? `${e.totalDurationSeconds || 0}s`
-          : `${e.durationSeconds || 0}s`;
+        p1Tries.textContent = `${dur}s`;
       }
     } else {
       if (p1Name) p1Name.textContent = 'Awaiting Solves';
@@ -779,17 +796,16 @@
     const p2Tries = document.getElementById('podium-rank-2-attempts');
     if (entries.length >= 2) {
       const e = entries[1];
+      const dur = getEntryDuration(e);
       if (p2Name) p2Name.textContent = e.nickname || 'Challenger';
-      if (p2Score) p2Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
+      if (p2Score) p2Score.textContent = `${getEntryScore(e)} pts`;
       if (p2Streak) {
         p2Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
-          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
+          ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${dur}s`);
       }
       if (p2Tries) {
-        p2Tries.textContent = isGrandSlam
-          ? `${e.totalDurationSeconds || 0}s`
-          : `${e.durationSeconds || 0}s`;
+        p2Tries.textContent = `${dur}s`;
       }
     } else {
       if (p2Name) p2Name.textContent = 'Awaiting Solves';
@@ -805,17 +821,16 @@
     const p3Tries = document.getElementById('podium-rank-3-attempts');
     if (entries.length >= 3) {
       const e = entries[2];
+      const dur = getEntryDuration(e);
       if (p3Name) p3Name.textContent = e.nickname || 'Strategist';
-      if (p3Score) p3Score.textContent = `${e.totalScore ?? e.score ?? 0} pts`;
+      if (p3Score) p3Score.textContent = `${getEntryScore(e)} pts`;
       if (p3Streak) {
         p3Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
-          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${e.durationSeconds || 0}s`);
+          ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${dur}s`);
       }
       if (p3Tries) {
-        p3Tries.textContent = isGrandSlam
-          ? `${e.totalDurationSeconds || 0}s`
-          : `${e.durationSeconds || 0}s`;
+        p3Tries.textContent = `${dur}s`;
       }
     } else {
       if (p3Name) p3Name.textContent = 'Awaiting Solves';
@@ -847,10 +862,39 @@
           remaining.forEach((entry, idx) => {
             const row = document.createElement('div');
             row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
-            const score = entry.totalScore ?? entry.score ?? 0;
+            const score = getEntryScore(entry);
+            const dur = getEntryDuration(entry);
             const subInfo = isGrandSlam
-              ? `${entry.gamesSolved}/${totalCount} Solved • ${entry.totalDurationSeconds}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
-              : (entry.attemptsCount ? `${entry.attemptsCount} Tries • ${entry.durationSeconds}s` : `${entry.durationSeconds}s`);
+              ? `${entry.gamesSolved ?? entry.solved ?? 1}/${totalCount} Solved • ${dur}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
+              : (entry.attemptsCount ? `${entry.attemptsCount} Tries • ${dur}s` : `${dur}s`);
+
+            row.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${entry.rank || idx + 4}</span>
+                <div class="relative shrink-0">
+                  <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
+                    ${escapeHTML((entry.nickname || 'P').charAt(0).toUpperCase())}
+                  </div>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">${subInfo}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="flex flex-col text-right w-16">
+                  <span class="font-stat-display text-headline-md text-primary leading-none">${score}</span>
+                  <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
+                </div>
+              </div>
+            `;
+            tableContainer.appendChild(row);
+          });
+        }
+      }
+    }
 
             row.innerHTML = `
               <div class="flex items-center gap-2.5 min-w-0">

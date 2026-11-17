@@ -3025,46 +3025,82 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     leaderboard: gsRankedList.length > 0 ? {
       competitionId: `grand_slam_${todayStr}`,
       competitionTitle: 'Daily Grand Slam',
+      game: 'all',
+      gamesTotal: activeGameIds.length,
+      entries: gsRankedList,
       podium: gsRankedList.slice(0, 3).map((r: any) => ({
         rank: r.rank,
         nickname: r.nickname,
         score: r.score,
+        totalScore: r.score,
+        durationSeconds: r.durationSeconds,
+        totalDurationSeconds: r.durationSeconds,
         tries: r.durationSeconds ? `${r.durationSeconds}s` : '1 try',
-        solved: r.gamesSolved
+        solved: r.gamesSolved,
+        gamesSolved: r.gamesSolved
       })),
       topPlayers: gsRankedList.slice(3, 8).map((r: any) => ({
         rank: r.rank,
         nickname: r.nickname,
         score: r.score,
+        totalScore: r.score,
+        durationSeconds: r.durationSeconds,
+        totalDurationSeconds: r.durationSeconds,
         tries: r.durationSeconds ? `${r.durationSeconds}s` : '1 try',
-        solved: r.gamesSolved
+        solved: r.gamesSolved,
+        gamesSolved: r.gamesSolved
       })),
       userRank: grandSlamData.personal ? {
         rank: grandSlamData.personal.rank,
         score: grandSlamData.personal.score || 0,
+        totalScore: grandSlamData.personal.score || 0,
+        durationSeconds: grandSlamData.personal.durationSeconds || 0,
+        totalDurationSeconds: grandSlamData.personal.durationSeconds || 0,
         tries: `${grandSlamData.personal.durationSeconds || 0}s`,
         percentile: grandSlamData.personal.rank ? (grandSlamData.personal.percentile ? `Top ${grandSlamData.personal.percentile}%` : 'Top 10%') : 'Unranked'
       } : null
     } : {
       competitionId: weeklyData.competition.id,
       competitionTitle: 'Weekly Championship',
+      game: 'all',
+      gamesTotal: activeGameIds.length,
+      entries: rankedList.map((r: any) => ({
+        rank: r.rank,
+        nickname: r.nickname,
+        score: r.totalScore,
+        totalScore: r.totalScore,
+        durationSeconds: r.totalTimeSeconds,
+        totalDurationSeconds: r.totalTimeSeconds,
+        tries: r.totalAttempts ? `${r.totalAttempts} tries` : '1 try',
+        solved: r.puzzlesSolved,
+        gamesSolved: r.puzzlesSolved
+      })),
       podium: rankedList.slice(0, 3).map((r: any) => ({
         rank: r.rank,
         nickname: r.nickname,
         score: r.totalScore,
-        tries: r.totalAttempts,
-        solved: r.puzzlesSolved
+        totalScore: r.totalScore,
+        durationSeconds: r.totalTimeSeconds,
+        totalDurationSeconds: r.totalTimeSeconds,
+        tries: r.totalAttempts ? `${r.totalAttempts} tries` : '1 try',
+        solved: r.puzzlesSolved,
+        gamesSolved: r.puzzlesSolved
       })),
       topPlayers: rankedList.slice(3, 8).map((r: any) => ({
         rank: r.rank,
         nickname: r.nickname,
         score: r.totalScore,
-        tries: r.totalAttempts,
-        solved: r.puzzlesSolved
+        totalScore: r.totalScore,
+        durationSeconds: r.totalTimeSeconds,
+        totalDurationSeconds: r.totalTimeSeconds,
+        tries: r.totalAttempts ? `${r.totalAttempts} tries` : '1 try',
+        solved: r.puzzlesSolved,
+        gamesSolved: r.puzzlesSolved
       })),
       userRank: weeklyData.personal ? {
         rank: weeklyData.personal.rank,
         score: weeklyData.personal.totalScore,
+        totalScore: weeklyData.personal.totalScore,
         tries: weeklyData.personal.totalAttempts,
         percentile: weeklyData.personal.percentile ? `Top ${weeklyData.personal.percentile}%` : 'Unranked'
       } : null
@@ -3212,10 +3248,12 @@ export async function getGrandSlamLeaderboard(
       playerId: s.playerId,
       nickname: s.nickname,
       score: s.totalGrandSlamScore,
+      totalScore: s.totalGrandSlamScore,
       gamesSolved: s.gamesSolvedCount,
       isGrandSlam: s.isGrandSlam,
       bonusScore: s.bonusScore,
       durationSeconds: s.totalDurationSeconds,
+      totalDurationSeconds: s.totalDurationSeconds,
       gameBreakdown
     };
   });
