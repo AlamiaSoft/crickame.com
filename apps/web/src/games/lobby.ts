@@ -1,7 +1,7 @@
+import { getApiBaseUrl } from '../services/storage';
+
 export {};
-const API_BASE = (typeof window !== 'undefined' && (window as any).CRICKIQ_CONFIG?.API_BASE)
-  || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
-  || 'https://crickiq-api.amr-shah.workers.dev';
+const API_BASE = getApiBaseUrl();
 
 type GameCard = { id: string; slug: string; name: string; description: string; estimatedMinutes?: number };
 const grid = document.getElementById('games-grid');

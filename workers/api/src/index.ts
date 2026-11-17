@@ -48,7 +48,7 @@ const app = new Hono<{ Bindings: Env }>();
 export function getWebAppUrl(env?: Env): string {
   if (env?.WEB_APP_URL) return env.WEB_APP_URL.replace(/\/+$/, '');
   if (env?.APP_DOMAIN) return `https://${env.APP_DOMAIN}`.replace(/\/+$/, '');
-  return 'https://crickiq-web.amr-shah.workers.dev';
+  return 'https://gamespad-win.amr-shah.workers.dev';
 }
 
 // Enable CORS for PWA and Admin
@@ -808,7 +808,7 @@ app.post('/api/admin/auth/verify', async (c) => {
   }
 
   // If email is explicitly provided, verify it matches
-  if (email && email !== configuredEmail && email !== 'admin@crickiq.internal') {
+  if (email && email !== configuredEmail && email !== 'admin@gamespad.internal' && email !== 'admin@crickiq.internal') {
     return c.json({ authenticated: false, error: 'Invalid admin email or username' }, 401);
   }
 
@@ -927,7 +927,7 @@ app.post('/api/admin/puzzles/:id/reschedule', async (c) => {
 app.post('/api/admin/replenish', async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const triggerType = body.triggerType || 'manual_admin';
-  const triggeredBy = body.triggeredBy || 'admin@crickiq.internal';
+  const triggeredBy = body.triggeredBy || 'admin@gamespad.internal';
   const result = await replenishAdminQueue({ triggerType, triggeredBy }, c.env?.DB);
   return c.json(result);
 });

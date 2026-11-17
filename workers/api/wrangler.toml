@@ -1,4 +1,4 @@
-name = "crickiq-api"
+name = "gamespad-win-api"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -20,11 +20,11 @@ migrations_dir = "../../database/migrations"
 
 # Staging Environment
 [env.staging]
-name = "crickiq-api-staging"
+name = "gamespad-win-api-staging"
 [env.staging.vars]
 ENVIRONMENT = "staging"
 APP_DOMAIN = "staging.gamepad.win"
-WEB_APP_URL = "https://crickiq-web-staging.amr-shah.workers.dev"
+WEB_APP_URL = "https://gamespad-win-staging.amr-shah.workers.dev"
 ADMIN_KEY = "crickiq-admin-secret-staging"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
 [[env.staging.d1_databases]]
@@ -35,11 +35,11 @@ migrations_dir = "../../database/migrations"
 
 # Production Environment
 [env.production]
-name = "crickiq-api"
+name = "gamespad-win-api"
 [env.production.vars]
 ENVIRONMENT = "production"
 APP_DOMAIN = "gamepad.win"
-WEB_APP_URL = "https://crickiq-web.amr-shah.workers.dev"
+WEB_APP_URL = "https://gamespad-win.amr-shah.workers.dev"
 ADMIN_KEY = "crickiq-admin-secret-2026"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
 [[env.production.d1_databases]]

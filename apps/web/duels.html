@@ -380,10 +380,10 @@
       }
     });
 
-    const DUELS_SITE_URL = ((window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://crickiq-web.amr-shah.workers.dev').replace(/\/+$/, '');
+    const DUELS_SITE_URL = ((window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://gamespad-win.amr-shah.workers.dev').replace(/\/+$/, '');
 
     async function loadIncomingDuel(code) {
-      const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://crickiq-api.amr-shah.workers.dev';
+      const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://gamespad-win-api.amr-shah.workers.dev';
       try {
         const res = await fetch(`${API_BASE}/api/challenges/${encodeURIComponent(code)}`);
         if (res.ok) {

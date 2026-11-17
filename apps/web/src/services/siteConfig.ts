@@ -4,7 +4,7 @@
  * 1. import.meta.env.VITE_SITE_URL
  * 2. window.CRICKIQ_CONFIG.SITE_URL
  * 3. window.location.origin
- * 4. Fallback: https://crickiq-web.amr-shah.workers.dev
+ * 4. Fallback: https://gamespad-win.amr-shah.workers.dev
  */
 export function getSiteUrl(): string {
   const envUrl = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SITE_URL)
@@ -18,5 +18,5 @@ export function getSiteUrl(): string {
     return window.location.origin.replace(/\/+$/, '');
   }
 
-  return 'https://crickiq-web.amr-shah.workers.dev';
+  return 'https://gamespad-win.amr-shah.workers.dev';
 }

@@ -541,7 +541,7 @@
     }
 
     try {
-      const apiBase = window.CRICKIQ_API_BASE || 'https://crickiq-api.amr-shah.workers.dev';
+      const apiBase = window.GAMEPAD_API_BASE || window.CRICKIQ_API_BASE || 'https://gamespad-win-api.amr-shah.workers.dev';
       const res = await fetch(`${apiBase}/api/auth/google`, {
         method: 'POST',
         headers: {
@@ -576,6 +576,7 @@
 
         renderAuthSection();
         updateHeaderProfile();
+        window.dispatchEvent(new CustomEvent('gamepad-auth-changed', { detail: data }));
         window.dispatchEvent(new CustomEvent('crickiq-auth-changed', { detail: data }));
       }
     } catch (err) {
@@ -596,6 +597,7 @@
 
     renderAuthSection();
     updateHeaderProfile();
+    window.dispatchEvent(new CustomEvent('gamepad-auth-changed', { detail: { signedOut: true } }));
     window.dispatchEvent(new CustomEvent('crickiq-auth-changed', { detail: { signedOut: true } }));
   };
 

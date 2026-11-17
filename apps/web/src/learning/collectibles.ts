@@ -115,15 +115,17 @@ export function getTrophyCatalog(): (KidsAwardDefinition & { unlocked: boolean }
   }));
 }
 
+import { getPlayerId, getApiBaseUrl } from '../services/storage';
+
 /**
  * Syncs awards to player-owned server record (Zero data loss).
  */
 export async function syncAwardsToServer(awardIds: string[]): Promise<void> {
   if (typeof window === 'undefined' || !window.fetch) return;
-  const playerId = localStorage.getItem('crickiq_player_id');
+  const playerId = getPlayerId();
   if (!playerId) return;
 
-  const apiBase = ((window as any).CRICKIQ_CONFIG?.API_BASE || '').replace(/\/+$/, '');
+  const apiBase = getApiBaseUrl().replace(/\/+$/, '');
   try {
     await fetch(`${apiBase}/api/kids/awards/sync`, {
       method: 'POST',

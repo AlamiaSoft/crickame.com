@@ -5,6 +5,7 @@ import {
   type GameLifecycleState
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
+import { getPlayerId, getApiBaseUrl } from '../services/storage';
 
 type Challenge = {
   id: string; date: string; size: number; startCell: number; endCell: number;
@@ -12,15 +13,8 @@ type Challenge = {
 };
 type Result = { score: number; durationSeconds: number; completedAt: string; cellsVisited: number };
 
-const API_BASE = (typeof window !== 'undefined' && (window as any).CRICKIQ_CONFIG?.API_BASE)
-  || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
-  || 'https://crickiq-api.amr-shah.workers.dev';
-const PLAYER_KEY = 'crickiq_player_id';
-let playerId = localStorage.getItem(PLAYER_KEY);
-if (!playerId) {
-  playerId = `player_${crypto.randomUUID().replace(/-/g, '')}`;
-  localStorage.setItem(PLAYER_KEY, playerId);
-}
+const API_BASE = getApiBaseUrl();
+const playerId = getPlayerId();
 
 const board = document.getElementById('gridlock-board')!;
 const statusEl = document.getElementById('gridlock-status')!;

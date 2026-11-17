@@ -9,20 +9,27 @@
  * - UTC midnight countdown ticker
  */
 (function initCrickIQClient() {
-  const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://crickiq-api.amr-shah.workers.dev';
-  const SITE_URL = ((window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://crickiq-web.amr-shah.workers.dev').replace(/\/+$/, '');
+  const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
+    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
+    || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
+    || 'https://gamespad-win-api.amr-shah.workers.dev';
+  const SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
+    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL)
+    || (window.location && window.location.origin)
+    || 'https://gamespad-win.amr-shah.workers.dev').replace(/\/+$/, '');
   const PLAYER_ID_KEY = 'crickiq_player_id';
   const STREAK_KEY = 'crickiq_streak';
   const MAX_STREAK_KEY = 'crickiq_max_streak';
   const COMPLETED_PREFIX = 'crickiq_completed_';
   const TERMINAL_RESULT_KEY = 'crickiq_terminal_result';
 
-  // Ensure persistent anonymous player ID
-  let playerId = localStorage.getItem(PLAYER_ID_KEY);
+  // Ensure persistent anonymous player ID with backward-compatible migration
+  let playerId = localStorage.getItem('gamepad_player_id') || localStorage.getItem(PLAYER_ID_KEY);
   if (!playerId) {
     playerId = 'player_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
-    localStorage.setItem(PLAYER_ID_KEY, playerId);
   }
+  localStorage.setItem('gamepad_player_id', playerId);
+  localStorage.setItem(PLAYER_ID_KEY, playerId);
 
   // Update header fire badge immediately across all screens
   function updateHeaderStreak() {
@@ -906,6 +913,7 @@
       }
     }
     updateProfileCard();
+    window.addEventListener('gamepad-auth-changed', updateProfileCard);
     window.addEventListener('crickiq-auth-changed', updateProfileCard);
   }
 

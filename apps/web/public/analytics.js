@@ -7,9 +7,10 @@
  * - Zero PII: strictly uses anonymous cryptographic player UUID
  */
 (function initCrickIQAnalytics() {
-  const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
-    || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
-    || 'https://crickiq-api.amr-shah.workers.dev';
+  const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
+    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
+    || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
+    || 'https://gamespad-win-api.amr-shah.workers.dev';
 
   const SESSION_KEY = 'crickiq_session_id';
   const PLAYER_ID_KEY = 'crickiq_player_id';
@@ -26,7 +27,7 @@
   }
 
   function getPlayerId() {
-    return localStorage.getItem(PLAYER_ID_KEY) || 'anonymous_guest';
+    return localStorage.getItem('gamepad_player_id') || localStorage.getItem(PLAYER_ID_KEY) || 'anonymous_guest';
   }
 
   function isStandalone() {

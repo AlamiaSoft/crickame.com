@@ -753,7 +753,7 @@ export async function submitGuessAttempt(
 
     const shareDomain = env?.WEB_APP_URL
       ? env.WEB_APP_URL.replace(/^https?:\/\//, '').replace(/\/+$/, '')
-      : (env?.APP_DOMAIN || 'crickiq-web.amr-shah.workers.dev');
+      : (env?.APP_DOMAIN || 'gamespad-win.amr-shah.workers.dev');
 
     const shareGrid = generateShareGrid({
       puzzleIdOrNumber: puzzle.scheduled_date,
@@ -1873,7 +1873,7 @@ export async function replenishAdminQueue(
   const today = getTodayUTCDate();
   let addedCount = 0;
   const triggerType = options.triggerType || 'manual_admin';
-  const triggeredBy = options.triggeredBy || 'admin@crickiq.internal';
+  const triggeredBy = options.triggeredBy || 'admin@gamespad.internal';
 
   if (db) {
     try {

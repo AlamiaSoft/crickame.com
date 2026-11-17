@@ -9,7 +9,7 @@ import {
 const API_BASE = import.meta.env.VITE_API_URL
   || (typeof window !== 'undefined' && (window as any).CRICKIQ_CONFIG?.API_BASE)
   || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
-  || 'https://crickiq-api.amr-shah.workers.dev';
+  || 'https://gamespad-win-api.amr-shah.workers.dev';
 
 export interface ExtendedPuzzleDTO extends PublicPuzzleDTO {
   sponsor?: {

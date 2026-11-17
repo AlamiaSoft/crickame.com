@@ -4,19 +4,35 @@
  * Eliminates waterfalls: 1 network request hydrates headers, lobbies, stats, duels, and leaderboards.
  */
 (function initSessionStore() {
-  const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://crickiq-api.amr-shah.workers.dev';
-  const SITE_URL = ((window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://crickiq-web.amr-shah.workers.dev').replace(/\/+$/, '');
-  const CACHE_KEY = 'crickiq_session_cache';
-  const CACHE_TIME_KEY = 'crickiq_session_time';
+  const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
+    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
+    || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
+    || 'https://gamespad-win-api.amr-shah.workers.dev';
+  const SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
+    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL)
+    || (window.location && window.location.origin)
+    || 'https://gamespad-win.amr-shah.workers.dev').replace(/\/+$/, '');
+  const CACHE_KEY = 'gamepad_session_cache';
+  const CACHE_TIME_KEY = 'gamepad_session_time';
   const TTL_MS = 60 * 1000; // 60 seconds cache
 
   let countdownInterval = null;
   let currentRanksGame = 'all';
   let currentRanksTimeframe = 'daily';
 
+  function resolvePlayerId() {
+    let id = localStorage.getItem('gamepad_player_id') || localStorage.getItem('crickiq_player_id');
+    if (!id) {
+      id = 'player_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
+    }
+    localStorage.setItem('gamepad_player_id', id);
+    localStorage.setItem('crickiq_player_id', id);
+    return id;
+  }
+
   async function fetchSession(forceRefresh = false) {
-    const cached = sessionStorage.getItem(CACHE_KEY);
-    const cachedTime = parseInt(sessionStorage.getItem(CACHE_TIME_KEY) || '0', 10);
+    const cached = sessionStorage.getItem(CACHE_KEY) || sessionStorage.getItem('crickiq_session_cache');
+    const cachedTime = parseInt(sessionStorage.getItem(CACHE_TIME_KEY) || sessionStorage.getItem('crickiq_session_time') || '0', 10);
     const now = Date.now();
 
     if (!forceRefresh && cached && (now - cachedTime < TTL_MS)) {
@@ -29,11 +45,7 @@
       }
     }
 
-    let playerId = localStorage.getItem('crickiq_player_id');
-    if (!playerId) {
-      playerId = 'player_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
-      localStorage.setItem('crickiq_player_id', playerId);
-    }
+    const playerId = resolvePlayerId();
 
     try {
       const res = await fetch(`${API_BASE}/api/session?playerId=${encodeURIComponent(playerId)}`, {
@@ -59,6 +71,7 @@
         }
 
         hydrateAll(data);
+        window.dispatchEvent(new CustomEvent('gamepad-session-updated', { detail: data }));
         window.dispatchEvent(new CustomEvent('crickiq-session-updated', { detail: data }));
         return data;
       }
@@ -1074,7 +1087,6 @@
   }
 
   // Reactive listener: invalidate cache and re-fetch when Google Sign-In completes
-  window.addEventListener('crickiq-auth-changed', () => {
-    fetchSession(true);
-  });
+  window.addEventListener('gamepad-auth-changed', () => fetchSession(true));
+  window.addEventListener('crickiq-auth-changed', () => fetchSession(true));
 })();

@@ -5,20 +5,14 @@ import {
   type GameLifecycleState
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
+import { getPlayerId, getApiBaseUrl } from '../services/storage';
 
 type Config = { id: string; date: string; rows: number; columns: number; mineCount: number };
 type State = { revealed: number[]; flagged: number[]; clues: Record<string, number>; status: 'playing' | 'won' | 'lost' };
 type Result = { score: number; durationSeconds: number; completedAt: string };
 
-const API = (typeof window !== 'undefined' && (window as any).CRICKIQ_CONFIG?.API_BASE)
-  || (typeof localStorage !== 'undefined' && localStorage.getItem('crickiq_api_base'))
-  || 'https://crickiq-api.amr-shah.workers.dev';
-
-let player = localStorage.getItem('crickiq_player_id');
-if (!player) {
-  player = 'player_' + crypto.randomUUID().replace(/-/g, '');
-  localStorage.setItem('crickiq_player_id', player);
-}
+const API = getApiBaseUrl();
+const player = getPlayerId();
 
 const board = document.getElementById('minefield-board')!;
 const status = document.getElementById('game-status')!;
