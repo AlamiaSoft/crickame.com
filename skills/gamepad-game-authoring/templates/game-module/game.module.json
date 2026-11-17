@@ -1,0 +1,28 @@
+{
+  "format": "gamepad-portable-game",
+  "formatVersion": 1,
+  "game": {
+    "id": "replace-with-stable-id",
+    "slug": "replace-with-game-slug",
+    "name": "Replace with game title",
+    "version": "1.0.0",
+    "contractVersion": 1,
+    "audience": "general",
+    "ageRanges": [],
+    "category": "logic",
+    "modes": ["daily"],
+    "difficulty": ["easy", "medium", "hard"],
+    "estimatedMinutes": 4
+  },
+  "entrypoints": {
+    "adapter": "src/adapter/index.ts",
+    "preview": "src/preview/index.html"
+  },
+  "capabilities": {
+    "generator": false,
+    "privateChallengeData": false,
+    "learningObjectives": [],
+    "assets": []
+  },
+  "platformRequirements": []
+}
