@@ -246,23 +246,23 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Provide generic room/session infrastructure that obeys game-declared capabilities.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P8-01 | Implement room entity and lifecycle state machine | P3-04, P6-10 | S | Room lifecycle tests |
-| P8-02 | Implement room creation from a validated game manifest/config | P8-01, P5-04 | S | Create-room tests |
-| P8-03 | Implement unique room code generation and expiry policy | P8-01 | XS | Collision/expiry tests |
-| P8-04 | Implement signed/shareable invitation links and join-by-code | P8-03 | S | Invitation tests |
-| P8-05 | Implement fixed and configurable seat allocation | P8-02, P5-03 | S | Rung/Bhaabi capability fixtures |
-| P8-06 | Implement join/leave, duplicate session, and capacity enforcement | P8-05 | S | Seat enforcement tests |
-| P8-07 | Implement host permissions, room settings, start and close actions | P8-06 | S | Host authorization tests |
-| P8-08 | Implement ready state and start-condition validation | P8-07 | S | Start gate tests |
-| P8-09 | Implement authoritative realtime room transport selected by ADR | P2-14, P8-01 | S | WebSocket room integration |
-| P8-10 | Implement reconnect, heartbeat, timeout, and seat recovery | P8-09 | S | Disconnect/reconnect tests |
-| P8-11 | Implement public room discovery and private-room access control | P8-04, P8-09 | S | Lobby access tests |
-| P8-12 | Implement room UI, waiting lobby, invite/share controls, and seat states | P7-05, P8-02–P8-08 | S | Room UX E2E |
-| P8-13 | Implement multiple matches within a persistent room where supported | P8-01, P8-09 | S | Room/match lifecycle tests |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P8-01 | Implement room entity and lifecycle state machine | P3-04, P6-10 | S | **DONE** | Room lifecycle state machine in [`packages/game-engine/src/rooms/room-state-machine.ts`](../../packages/game-engine/src/rooms/room-state-machine.ts) & tests |
+| P8-02 | Implement room creation from a validated game manifest/config | P8-01, P5-04 | S | **DONE** | Manifest validation and room creation in [`room-state-machine.ts`](../../packages/game-engine/src/rooms/room-state-machine.ts) & [`room-service.ts`](../../workers/api/src/rooms/room-service.ts) |
+| P8-03 | Implement unique room code generation and expiry policy | P8-01 | XS | **DONE** | Unambiguous 6-char code generator and normalizer in [`packages/game-engine/src/rooms/room-code.ts`](../../packages/game-engine/src/rooms/room-code.ts) |
+| P8-04 | Implement signed/shareable invitation links and join-by-code | P8-03 | S | **DONE** | Shareable invitation generator in [`room-code.ts`](../../packages/game-engine/src/rooms/room-code.ts) and `/api/rooms/join` API |
+| P8-05 | Implement fixed and configurable seat allocation | P8-02, P5-03 | S | **DONE** | Seat allocation, preferred seat selection, and 2v2 partner team assignments in [`room-state-machine.ts`](../../packages/game-engine/src/rooms/room-state-machine.ts) |
+| P8-06 | Implement join/leave, duplicate session, and capacity enforcement | P8-05 | S | **DONE** | Duplicate session reconnection and capacity overflow guards in [`room-state-machine.ts`](../../packages/game-engine/src/rooms/room-state-machine.ts) & tests |
+| P8-07 | Implement host permissions, room settings, start and close actions | P8-06 | S | **DONE** | Host-only start, close, add bot, remove bot, and automated host transfer in [`room-state-machine.ts`](../../packages/game-engine/src/rooms/room-state-machine.ts) |
+| P8-08 | Implement ready state and start-condition validation | P8-07 | S | **DONE** | Ready state toggles and start gate validation in [`room-state-machine.ts`](../../packages/game-engine/src/rooms/room-state-machine.ts) & `/api/rooms/:id/ready` |
+| P8-09 | Implement authoritative realtime room transport selected by ADR | P2-14, P8-01 | S | **DONE** | Realtime room state and event sequence transport in [`workers/api/src/rooms/gamepad-room.ts`](../../workers/api/src/rooms/gamepad-room.ts) & `/api/rooms` |
+| P8-10 | Implement reconnect, heartbeat, timeout, and seat recovery | P8-09 | S | **DONE** | 10s grace period timeout with AI bot proxy substitution and seat recovery in [`room-state-machine.ts`](../../packages/game-engine/src/rooms/room-state-machine.ts) |
+| P8-11 | Implement public room discovery and private-room access control | P8-04, P8-09 | S | **DONE** | Public room discovery (`GET /api/rooms`) and private access code verification in [`workers/api/src/rooms/router.ts`](../../workers/api/src/rooms/router.ts) |
+| P8-12 | Implement room UI, waiting lobby, invite/share controls, and seat states | P7-05, P8-02–P8-08 | S | **DONE** | Visual room lobby UI and client controller in [`apps/web/src/rooms/`](../../apps/web/src/rooms/) (`room-client.ts`, `room-lobby-view.ts`) |
+| P8-13 | Implement multiple matches within a persistent room where supported | P8-01, P8-09 | S | **DONE** | Persistent room lifecycle, matchCount increment, and rematch lobby transition in [`room-state-machine.ts`](../../packages/game-engine/src/rooms/room-state-machine.ts) |
 
-**Phase exit:** Different games can create rooms using their own declared capacity/mode constraints without platform special cases.
+**Phase exit:** Different games can create rooms using their own declared capacity/mode constraints without platform special cases. (PHASE P8 COMPLETE).
 
 ### P9 — Category engine framework and category engines
 

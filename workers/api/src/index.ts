@@ -43,6 +43,8 @@ import { verifyGoogleToken } from './auth';
 import { searchCricketers } from '@crickiq/content';
 import { gamesRouter } from './games';
 import { walletRouter } from './wallet';
+import { roomsRouter } from './rooms/router';
+
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -63,6 +65,8 @@ app.use('*', cors({
 // Multi-game platform routes (GridLock and future registered games)
 app.route('/api/games', gamesRouter);
 app.route('/api/wallet', walletRouter);
+app.route('/api/rooms', roomsRouter);
+
 
 // Root Gateway Handler (Resolves 404 on API domain root)
 app.get('/', (c) => {
