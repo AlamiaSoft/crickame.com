@@ -339,7 +339,11 @@ export class BhaabiGameArena {
     if (s.activeSeatIndex === 0) {
       if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
       if (s.openingTrickPending) {
-        textEl.textContent = 'Your turn! Tap ♠A to open the match.';
+        if (s.currentTrick.cards.length === 0) {
+          textEl.textContent = 'Your turn! You hold ♠A — tap ♠A to open the match.';
+        } else {
+          textEl.textContent = 'Your turn! Follow suit with any ♠ card (or discard if void).';
+        }
       } else if (!s.currentTrick.leadSuit) {
         textEl.textContent = 'Your turn to lead! Tap any card to set suit.';
       } else {
