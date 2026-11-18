@@ -161,18 +161,18 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Make the repo safe and efficient for parallel, incremental development.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P4-01 | Define target monorepo package/app layout | P3-14 | XS | Workspace layout ADR |
-| P4-02 | Establish shared TypeScript, lint, format, and test configurations | P4-01 | S | Reusable configs |
-| P4-03 | Establish package naming, versioning, and dependency rules | P4-01 | XS | Workspace conventions |
-| P4-04 | Establish PR CI for lint, typecheck, unit, and build | P4-02 | S | Green PR workflow |
-| P4-05 | Establish changed-package CI and concurrency controls | P4-04 | S | Efficient CI workflow |
-| P4-06 | Establish local development scripts and seeded test environment | P4-02 | S | Reproducible local setup |
-| P4-07 | Establish environment/secret handling and Cloudflare bindings | P3-13 | S | Safe environment configuration |
-| P4-08 | Establish database migration and rollback conventions | P3-13 | S | Migration workflow |
-| P4-09 | Establish preview/staging deployment and smoke tests | P4-04, P4-07 | S | Staging gate |
-| P4-10 | Document agent instructions and Spec Kit usage for contributors | P0-09, P3-14 | XS | Agent workflow guide |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P4-01 | Define target monorepo package/app layout | P3-14 | XS | **DONE** | Workspace layout ADR in [`workspace-layout-adr.md`](./workspace-layout-adr.md) |
+| P4-02 | Establish shared TypeScript, lint, format, and test configurations | P4-01 | S | **DONE** | Reusable configs in root `package.json` & `tsconfig.json` |
+| P4-03 | Establish package naming, versioning, and dependency rules | P4-01 | XS | **DONE** | Workspace conventions in [`workspace-conventions.md`](./workspace-conventions.md) |
+| P4-04 | Establish PR CI for lint, typecheck, unit, and build | P4-02 | S | **DONE** | Green PR workflow in [`.github/workflows/pr-checks.yml`](../../.github/workflows/pr-checks.yml) |
+| P4-05 | Establish changed-package CI and concurrency controls | P4-04 | S | **DONE** | Concurrency controls in [`.github/workflows/pr-checks.yml`](../../.github/workflows/pr-checks.yml) |
+| P4-06 | Establish local development scripts and seeded test environment | P4-02 | S | **DONE** | Scripts & seeded local fixtures in `package.json` |
+| P4-07 | Establish environment/secret handling and Cloudflare bindings | P3-13 | S | **DONE** | Cloudflare conventions in [`cloudflare-environment-conventions.md`](./cloudflare-environment-conventions.md) |
+| P4-08 | Establish database migration and rollback conventions | P3-13 | S | **DONE** | Migration workflow in [`migration-conventions.md`](./migration-conventions.md) |
+| P4-09 | Establish preview/staging deployment and smoke tests | P4-04, P4-07 | S | **DONE** | Staging gate & live URLs in [`staging-deployment-guide.md`](./staging-deployment-guide.md) |
+| P4-10 | Document agent instructions and Spec Kit usage for contributors | P0-09, P3-14 | XS | **DONE** | Agent workflow guide in [`contributor-spec-kit-guide.md`](./contributor-spec-kit-guide.md) |
 
 **Phase exit:** Every later task can be built, tested, previewed, and reviewed without ad-hoc setup.
 
