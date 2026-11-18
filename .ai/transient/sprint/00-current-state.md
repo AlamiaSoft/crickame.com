@@ -117,28 +117,39 @@
   - **P11-04 (Configuration & Seating Validation)**: 3-to-6 player capacity checks and turn security in `packages/game-engine/src/games/bhaabi/validation.ts`.
   - **P11-05 (Table Arena & UI Experience)**: Responsive oval felt table with DOM/CSS/SVG rendering, Web Audio synthesis, 3 autonomous bot seats, countdown ring, Thoka banner, and podium modal in `apps/web/card-table.html` & `apps/web/src/games/bhaabi.ts`.
   - **P11-06 (Bot Heuristic Tiers)**: Specialized `BhaabiBotStrategy` with Novice, Intermediate, and Expert heuristics (short-suit voiding, liability shedding) in `packages/game-engine/src/ai/bot-strategies.ts`.
-  - Unit test suite expanded to **433 tests passing 100% across 42 test files** with 0 typecheck errors.
+  - **Bhaabi Core Rule & Interaction Adjustments (Live Refinements)**:
+    - Single-tap card play (eliminated redundant "Play Selected Card" button).
+    - 4th-card visibility and 1.5s trick completion delay with central summary banner.
+    - Most senior card ($A > K > Q > \dots > 2$) wins clean trick and leads next.
+    - Thulla penalty recipient picks up trick pile and leads next trick.
+    - Spectator mode and clean turn progression for cleared players (`SAFE`), preventing 10s timer stalls when holding 0 cards.
+    - Multi-environment staging sync deployed to both `gamepad-staging` and `gamespad-win-staging`.
+  - Unit test suite expanded to **434 tests passing 100% across 42 test files** with 0 typecheck errors.
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 433 / 433 passing across 42 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 434 / 434 passing across 42 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
 - **Live Deployments**:
-  - Web: `https://gamepad-staging.amr-shah.workers.dev/`
-  - Cards Hub: `https://gamepad-staging.amr-shah.workers.dev/cards.html`
-  - Bhaabi Table: `https://gamepad-staging.amr-shah.workers.dev/card-table.html`
-  - Puzzles Hub: `https://gamepad-staging.amr-shah.workers.dev/puzzles.html`
-  - API: `https://gamespad-win-staging.amr-shah.workers.dev/`
+  - Web Staging: `https://gamepad-staging.amr-shah.workers.dev/`
+  - Cards Hub: `https://gamepad-staging.amr-shah.workers.dev/cards`
+  - Bhaabi Table: `https://gamepad-staging.amr-shah.workers.dev/card-table`
+  - Puzzles Hub: `https://gamepad-staging.amr-shah.workers.dev/puzzles`
+  - Secondary Staging: `https://gamespad-win-staging.amr-shah.workers.dev/card-table`
 
 ---
 
-## 3. Remaining Phase P11 Leaf Tasks
+## 3. Next Session Priorities
 
-- [ ] P11-07: Rung (Court Piece) 2v2 trump-calling game module (Coming Soon / Deferred).
+- [ ] **Top Priority: Bhaabi Multiplayer Room Creation & Friend Inviting**:
+  - Room creation dialog/modal with custom 6-character room code.
+  - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
+  - Lobby waiting table with seated players, vacant slots, and host "Start Match" / bot-toggle controls.
+  - Real-time multiplayer synchronization via Cloudflare Durable Object WebSockets (`RoomDurableObject`).
+- [ ] P11-13: Brand & game icon integration: evaluate and adopt SVG brand icon pack from `docs/brand/gamepad-brand-icon-pack-v3` across game cards, hubs, and HUD to replace provisional emoji icons.
+- [ ] P11-07: Rung (Court Piece) 2v2 trump-calling game module (Coming Soon / Deferred for initial release).
 - [ ] P11-08: GridLock sliding puzzle adapter.
 - [ ] P11-09 to P11-10: Kids Interactive Math & Animal matching games.
-- [ ] P11-11 to P11-12: Reference game integration & GDK onboarding effort reports.
-- [ ] P11-13: Brand & game icon integration: evaluate and adopt SVG brand icon pack from `docs/brand/gamepad-brand-icon-pack-v3` across game cards, hubs, and HUD to replace emoji icons.
