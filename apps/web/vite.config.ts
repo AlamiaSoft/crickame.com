@@ -149,9 +149,7 @@ export default defineConfig({
               }
             }
           }
-        ],
-        navigateFallback: '/offline.html',
-        navigateFallbackDenylist: [/^\/api\//]
+        ]
       }
     })
   ],

@@ -23,6 +23,8 @@ These decisions supersede the provisional positions in [the OSS foundation asses
 | GP-ADR-010 | MediaRecorder + R2 for asynchronous voice messages | Accepted |
 | GP-ADR-011 | Defer live voice provider and architecture selection | Deferred |
 | GP-ADR-012 | Vitest + Playwright as testing defaults, subject to repository audit | Accepted direction; compatibility verification pending |
+| GP-ADR-013 | Agent-Native Gaming Platform via WebMCP (browser) and Remote MCP (edge) | Accepted |
+
 
 ## GP-ADR-001 — Web application foundation
 
@@ -119,6 +121,14 @@ These decisions supersede the provisional positions in [the OSS foundation asses
 **Rationale:** They are a suitable TypeScript-oriented default pairing for package logic, API/client integration, and real browser journeys.
 
 **Consequences:** First inventory existing test frameworks and workflows. Reuse working infrastructure where possible; avoid duplicate runners. Confirm compatibility, CI runtime, browser coverage, and Cloudflare worker test requirements before changing dependencies.
+
+## GP-ADR-013 — Agent-Native Gaming Platform via WebMCP and Remote MCP
+
+**Decision:** Adopt a 3-tier hierarchical WebMCP architecture (Base Engine `gamepad_platform_*`, Category Engine `gamepad_category_*`, and Game-specific `<slug>_*`) exposing native Model Context Protocol tools directly in the browser runtime (`window.__GAMEPAD_WEBMCP__`) and edge API (`/api/mcp`).
+
+**Rationale:** Aligns with the Alamia vision of building applications that expose capabilities to AI agents natively. Replaces brittle DOM/selector screen-scraping with structured JSON-RPC tool contracts while enforcing identical authentication, authorization, and server-authoritative command reduction.
+
+**Consequences:** The Base Engine and Category Engines expose standard MCP tool definitions. All agent interactions pass through standard `CommandEnvelope` validation with zero privilege escalation. State returned to agents is strictly projected through `toPublicState()` to preserve hidden information secrecy. Full specification in [`GP-ADR-013-agent-native-webmcp.md`](./GP-ADR-013-agent-native-webmcp.md).
 
 ## Cross-cutting rules
 

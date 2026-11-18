@@ -27,6 +27,8 @@ export * from './scoring-adapter';
 export * from './extensions';
 export * from './test-harness';
 export * from './reference-game';
+export * from './webmcp';
+
 export * from './games/target-six';
 export {
   WORD_LADDER_MANIFEST,
