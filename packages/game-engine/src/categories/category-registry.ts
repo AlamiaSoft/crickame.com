@@ -161,3 +161,22 @@ export class CategoryEngineRegistry {
     this.categoryIndex.clear();
   }
 }
+
+import { CardCategoryEngine } from './card/card-engine';
+import { PuzzleCategoryEngine } from './puzzle/puzzle-engine';
+import { KidsCategoryEngine } from './kids/kids-engine';
+import { TriviaCategoryEngine } from './trivia/trivia-engine';
+
+/**
+ * Creates and initializes a registry populated with the 4 standard platform category engines.
+ */
+export function createDefaultCategoryEngineRegistry(
+  options: CategoryRegistryOptions = {}
+): CategoryEngineRegistry {
+  const registry = new CategoryEngineRegistry(options);
+  registry.register(new CardCategoryEngine());
+  registry.register(new PuzzleCategoryEngine());
+  registry.register(new KidsCategoryEngine());
+  registry.register(new TriviaCategoryEngine());
+  return registry;
+}

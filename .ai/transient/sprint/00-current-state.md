@@ -69,11 +69,30 @@
   - Removed duplicate/conflicting `game-client.js` from `stats.html` and `ranks.html`.
   - Fixed icon contrast on `kids.html` and `learn.html`.
 
+- [x] **Milestone 7: Platform Revamp Navigation Shell, GP-ADR-014 Focus Mode, & P9 Category Engine Framework**:
+  - Unified cross-screen navigation across all 14 HTML templates into reusable Web Components (`<gamepad-header>`, `<gamepad-bottom-nav>`, `<gamepad-drawer>`).
+  - Fixed guest sign-in banner clearance on `stats.html` (+16.8px breathing margin below header).
+  - Implemented **GP-ADR-014 Dedicated Gameplay Focus Mode** (`<gamepad-focus-shell>` / `<gamepad-arena-shell>`):
+    - Full viewport allocation (`100dvh`), hidden global header/bottom-nav during active gameplay.
+    - Accidental exit confirmation overlay guarding active match state.
+    - Top-right discreet pause button and live metrics HUD.
+    - Pause overlay with Resume, Restart, and Exit to Hub; completion overlay with replay/next actions.
+    - Auto-save and state restoration (`localStorage.getItem('gamepad_saved_merge_rush')`).
+  - Implemented **Phase P9: Category Engine Framework & Engines (P9-01 - P9-12)**:
+    - Base category engine lifecycle (`ICategoryEngine`, `BaseCategoryEngine`) and GDK semantic major version registry (`CategoryEngineRegistry`).
+    - **Card Category Engine (P9-03 - P9-05)**: Standard 52-card and custom cut decks, Fisher-Yates PRNG shuffle, hand sorting, round-robin/batch dealing, turn order, trick-taking evaluation, 2v2 partner teams, hidden information state projection (`maskCardStateForSeat`), and suit-following validation.
+    - **Puzzle Category Engine (P9-06 - P9-07)**: 2D grid matrix, BFS shortest-path graph traversal, tile shift/merge line primitives (Merge Rush / 2048), move validation, undo/redo history, progressive hints, and difficulty score multipliers.
+    - **Kids Category Engine (P9-08 - P9-09)**: Learning objectives, 1-3 positive reinforcement stars (never 0 stars), skill mastery aggregation, age bands ('4-6', '7-9', '10-12'), parent gate arithmetic challenge, and zero-monetization COPPA safety.
+    - **Trivia Category Engine (P9-10)**: Timed question rounds, fast-finger bonus, streak multipliers, synchronized reveal, and client-side answer secrecy masking.
+    - **Category Configuration Schemas (P9-11)**: Declarative schemas registered in `CategorySchemaRegistry`.
+    - **Category GDK Documentation & Starter Templates (P9-12)**: `docs/platform-revamp/category-engines.md` and starter templates (`CARD_STARTER_MANIFEST`, `PUZZLE_STARTER_MANIFEST`, `KIDS_STARTER_MANIFEST`, `TRIVIA_STARTER_MANIFEST`).
+  - Unit test suite expanded to **379 tests passing 100% across 36 test files** with 0 typecheck errors.
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 260 / 260 passing across 22 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 379 / 379 passing across 36 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
 - **Live Deployments**:

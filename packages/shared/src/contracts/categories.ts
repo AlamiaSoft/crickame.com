@@ -31,6 +31,41 @@ export interface CardTrick {
   isCompleted: boolean;
 }
 
+export interface CardTeam {
+  id: string; // e.g., 'team-1', 'team-2'
+  name: string; // e.g., 'Team North-South', 'Team East-West'
+  seatIndices: number[]; // e.g. [0, 2] vs [1, 3]
+  tricksWon: number;
+  score: number;
+}
+
+export interface MaskedCardGameState {
+  mySeatIndex: number;
+  myHand: PlayingCard[];
+  opponents: Array<{
+    seatIndex: number;
+    cardCount: number;
+  }>;
+  currentTrick: CardTrick;
+  trickHistory: CardTrick[];
+  trumpSuit?: CardSuit;
+  leadSeatIndex: number;
+  activeSeatIndex: number;
+  bhaabiSeatIndex?: number;
+  isThokaDeclared?: boolean;
+  teams?: CardTeam[];
+}
+
+export interface CardCategoryConfig {
+  deckType?: 'standard_52' | 'cut_deck' | 'double_52';
+  excludedRanks?: CardRank[];
+  cardsPerPlayer?: number;
+  turnDirection?: 'clockwise' | 'counter_clockwise';
+  trumpSelection?: 'fixed' | 'caller' | 'seventh_card' | 'none';
+  enableTeams?: boolean;
+  allowThoka?: boolean;
+}
+
 export interface CardGameEngineState {
   deck: PlayingCard[];
   hands: Record<number, PlayingCard[]>; // seatIndex -> cards
@@ -41,6 +76,8 @@ export interface CardGameEngineState {
   activeSeatIndex: number;
   bhaabiSeatIndex?: number; // Penalty recipient (loser)
   isThokaDeclared?: boolean; // Penalty rule declaration
+  teams?: CardTeam[];
+  config?: CardCategoryConfig;
 }
 
 export type CardCommand =
@@ -56,10 +93,33 @@ export type CardEvent =
   | { type: 'PLAYER_CLEARED'; seatIndex: number };
 
 // ==========================================
-// 2. PUZZLE CATEGORY EXTENSIONS
+// 2. PUZZLE CATEGORY EXTENSIONS (P9-06, P9-07)
 // ==========================================
 
 export type PuzzleType = 'daily_flip' | 'word_ladder' | 'target_six' | 'merge_rush' | 'number_steps';
+export type PuzzleDifficulty = 'easy' | 'medium' | 'hard' | 'expert';
+
+export interface PuzzleGrid<T = unknown> {
+  rows: number;
+  cols: number;
+  cells: T[][];
+}
+
+export interface PuzzleHint {
+  id: string;
+  order: number;
+  text: string;
+  cost?: number;
+  revealData?: unknown;
+}
+
+export interface PuzzleCategoryConfig {
+  maxMoves?: number;
+  timeLimitSeconds?: number;
+  hintsAllowed?: number;
+  difficulty?: PuzzleDifficulty;
+  enableUndo?: boolean;
+}
 
 export interface PuzzleEngineState {
   puzzleId: string;
@@ -72,6 +132,8 @@ export interface PuzzleEngineState {
   score: number;
   boardState: unknown; // Game-specific grid or tile state
   history: unknown[];
+  hintsRevealed?: PuzzleHint[];
+  config?: PuzzleCategoryConfig;
 }
 
 export type PuzzleCommand =
@@ -87,11 +149,34 @@ export type PuzzleEvent =
   | { type: 'PUZZLE_FAILED'; reason: string };
 
 // ==========================================
-// 3. KIDS CATEGORY EXTENSIONS
+// 3. KIDS CATEGORY EXTENSIONS (P9-08, P9-09)
 // ==========================================
 
 export type KidsAgeBand = '4-6' | '7-9' | '10-12';
 export type KidsGameType = 'math_drag' | 'color_match' | 'memory_cards' | 'pattern_repeat';
+export type KidsObjective = 'numeracy' | 'literacy' | 'spatial' | 'memory' | 'logic';
+
+export interface KidsActivity {
+  id: string;
+  title: string;
+  objective: KidsObjective;
+  minAge: number;
+  instructions: string;
+}
+
+export interface KidsGuardianPolicy {
+  timeLimitMinutes?: number;
+  soundEnabled?: boolean;
+  requireParentGate?: boolean;
+  preventExternalLinks?: boolean;
+}
+
+export interface KidsCategoryConfig {
+  ageBand: KidsAgeBand;
+  guardianPolicy?: KidsGuardianPolicy;
+  allowRetries?: boolean;
+  positiveAudioFeedback?: boolean;
+}
 
 export interface KidsEngineState {
   ageBand: KidsAgeBand;
@@ -103,6 +188,8 @@ export interface KidsEngineState {
   audioPromptUrl?: string;
   isLevelCompleted: boolean;
   items: unknown[];
+  guardianPolicy?: KidsGuardianPolicy;
+  masteryScore?: number;
 }
 
 export type KidsCommand =
@@ -118,7 +205,69 @@ export type KidsEvent =
   | { type: 'SESSION_CELEBRATION'; totalStars: number };
 
 // ==========================================
-// 4. CATEGORY ENGINE LIFECYCLE & FRAMEWORK CONTRACTS (P9-01)
+// 4. TRIVIA CATEGORY EXTENSIONS (P9-10)
+// ==========================================
+
+export interface TriviaQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation?: string;
+  timeLimitSeconds: number;
+  category: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  mediaUrl?: string;
+}
+
+export interface TriviaPlayerAnswer {
+  seatIndex: number;
+  selectedIndex: number;
+  answeredAtTimestamp: number;
+  responseTimeMs: number;
+  isCorrect: boolean;
+  pointsAwarded: number;
+}
+
+export interface TriviaRound {
+  roundNumber: number;
+  question: TriviaQuestion;
+  answers: Record<number, TriviaPlayerAnswer>;
+  isRevealed: boolean;
+  startedAt: number;
+  endsAt: number;
+}
+
+export interface TriviaCategoryConfig {
+  questionsPerMatch: number;
+  defaultTimeLimitSeconds: number;
+  enableStreakBonus?: boolean;
+  fastFingerBonus?: boolean;
+}
+
+export interface TriviaEngineState {
+  matchId: string;
+  questions: TriviaQuestion[];
+  currentRoundIndex: number;
+  currentRound?: TriviaRound;
+  scores: Record<number, number>;
+  streaks: Record<number, number>;
+  isCompleted: boolean;
+  config: TriviaCategoryConfig;
+}
+
+export type TriviaCommand =
+  | { type: 'SUBMIT_ANSWER'; optionIndex: number; clientTimestamp?: number }
+  | { type: 'NEXT_QUESTION' };
+
+export type TriviaEvent =
+  | { type: 'ROUND_STARTED'; roundNumber: number; questionPrompt: string; options: string[]; timeLimitSeconds: number }
+  | { type: 'ANSWER_RECEIVED'; seatIndex: number }
+  | { type: 'ROUND_REVEALED'; correctIndex: number; results: Record<number, TriviaPlayerAnswer> }
+  | { type: 'MATCH_FINISHED'; finalScores: Record<number, number>; winnerSeatIndex?: number };
+
+// ==========================================
+// 5. CATEGORY ENGINE LIFECYCLE & FRAMEWORK CONTRACTS (P9-01)
 // ==========================================
 
 import type { GameCategory, GameManifest } from './manifest';
