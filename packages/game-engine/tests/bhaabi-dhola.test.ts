@@ -215,7 +215,9 @@ describe('Bhaabi Dhola Rules, State Machine & Seating Validation (P11-03, P11-04
       expect(result.nextState.hands[2]).toHaveLength(0);
       expect(result.nextState.clearedPlayers).toContain(2);
 
-      // Next lead is awarded to the player who gave the Thoka (or next active if cleared)
+      // Next lead is awarded to the player who was hit by the Thoka (penalty recipient Seat 1)
+      expect(result.nextState.leadSeatIndex).toBe(1);
+      expect(result.nextState.activeSeatIndex).toBe(1);
       expect(result.nextState.currentTrick.cards).toHaveLength(0);
     });
   });

@@ -77,8 +77,13 @@
     </div>
   </header>
 
-  <!-- Floating Thoka Banner -->
-  <div id="thoka-banner" class="hidden fixed top-20 inset-x-0 mx-auto w-max z-50 pointer-events-none"></div>
+  <!-- Floating Trick / Thulla Banner -->
+  <div id="trick-banner" class="hidden fixed top-16 sm:top-20 inset-x-0 mx-auto w-max max-w-[92vw] z-50 pointer-events-none transition-all duration-300">
+    <div id="trick-banner-card" class="px-5 py-2.5 rounded-2xl bg-[#050B2B]/95 border-2 border-[#08BCEB] shadow-[0_0_30px_rgba(8,188,235,0.45)] backdrop-blur-md flex flex-col items-center gap-0.5 text-center">
+      <div id="trick-banner-title" class="text-xs sm:text-sm font-black font-headline text-white tracking-wide flex items-center gap-1.5"></div>
+      <div id="trick-banner-subtitle" class="text-[10px] sm:text-[11px] font-mono text-[#AAB7D4]"></div>
+    </div>
+  </div>
 
   <!-- Main Game Arena: The Felt Table -->
   <main class="flex-1 relative flex items-center justify-center p-2 sm:p-4 overflow-hidden">
@@ -179,12 +184,10 @@
     <div id="player-hand" class="w-full max-w-2xl flex justify-center -space-x-3 sm:-space-x-4 py-2 px-4 overflow-x-auto" role="region" aria-label="Your Playing Cards">
     </div>
 
-    <!-- Play Action Button -->
-    <div class="flex items-center gap-3 mt-1">
-      <button id="btn-play-card" disabled class="px-8 py-2.5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#047A99] hover:brightness-110 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-        <span class="material-symbols-outlined text-[16px]">touch_app</span>
-        <span>Play Selected Card</span>
-      </button>
+    <!-- Turn Guidance Bar (Single-tap to play; no extra click required) -->
+    <div id="turn-guidance-bar" class="flex items-center gap-2 mt-1 px-4 py-1 rounded-full bg-[#0B1742]/90 border border-[#26365F] text-[11px] font-mono text-[#AAB7D4] shadow-md">
+      <span id="turn-status-dot" class="w-2 h-2 rounded-full bg-[#08BCEB] animate-pulse"></span>
+      <span id="turn-guidance-text">Your turn! Tap any highlighted card to play</span>
     </div>
   </footer>
 

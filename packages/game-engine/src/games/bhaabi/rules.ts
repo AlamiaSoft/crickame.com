@@ -258,10 +258,8 @@ export function applyBhaabiCommand(
       });
     }
 
-    // The Thoka giver leads next trick (or next active seat if they cleared)
-    const nextLead = clearedSet.has(actorSeatIndex)
-      ? getNextActiveSeat(actorSeatIndex, config.playerCount, clearedSet)
-      : actorSeatIndex;
+    // The player who gets hit by the thulla/thoka (penalty recipient) plays the first card of the next trick
+    const nextLead = penaltySeat;
 
     const completedTrick: CardTrick = {
       ...state.currentTrick,

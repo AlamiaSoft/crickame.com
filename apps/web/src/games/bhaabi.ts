@@ -3,6 +3,7 @@
  * Connects authoritative rules, 3 autonomous bots, Web Audio synthesis, and Focus Mode.
  */
 
+import type { PlayedCard } from '@crickiq/shared';
 import {
   createInitialBhaabiState,
   applyBhaabiCommand,
@@ -87,7 +88,6 @@ export class BhaabiGameArena {
   private readonly botStrategy = new BhaabiBotStrategy();
   private readonly botScheduler = new BotTurnScheduler<BhaabiState, any>();
   private readonly bots: Map<number, BotParticipant<any, any>> = new Map();
-  private selectedCardId: string | null = null;
   private isProcessingTurn = false;
   private turnTimerSeconds = 10;
   private timerInterval?: ReturnType<typeof setInterval>;
@@ -111,55 +111,56 @@ export class BhaabiGameArena {
   }
 
   private bindEvents(): void {
-    const playBtn = document.getElementById('btn-play-card');
-    playBtn?.addEventListener('click', () => this.handlePlaySelectedCard());
-
     const resetBtn = document.getElementById('btn-restart-game');
     resetBtn?.addEventListener('click', () => this.resetGame());
   }
 
   private resetGame(): void {
+    if (this.timerInterval) clearInterval(this.timerInterval);
     this.state = createInitialBhaabiState({
       playerCount: 4,
       seed: Date.now()
     });
-    this.selectedCardId = null;
     this.isProcessingTurn = false;
+    this.hideTrickBanner();
     const modal = document.getElementById('game-over-modal');
     if (modal) modal.classList.add('hidden');
     this.renderTable();
     this.checkNextTurn();
   }
 
-  private renderTable(): void {
-    this.renderOpponents();
-    this.renderCenterTrick();
-    this.renderPlayerHand();
-    this.renderStatusBadge();
-    this.updateControlsState();
+  getPlayerName(seatIndex: number): string {
+    const names = ['You', 'Zaid', 'Rashid', 'Hamza'];
+    return names[seatIndex] ?? `Player ${seatIndex}`;
   }
 
-  private renderOpponents(): void {
-    // West (Seat 1)
-    this.updateSeatUI('seat-west', 1, 'Zaid');
-    // North (Seat 2)
-    this.updateSeatUI('seat-north', 2, 'Rashid');
-    // East (Seat 3)
-    this.updateSeatUI('seat-east', 3, 'Hamza');
+  private renderTable(overrideState?: BhaabiState): void {
+    const s = overrideState ?? this.state;
+    this.renderOpponents(s);
+    this.renderCenterTrick(s.currentTrick.cards);
+    this.renderPlayerHand(s);
+    this.renderStatusBadge(s);
+    this.updateTurnGuidance(s);
   }
 
-  private updateSeatUI(elementId: string, seatIndex: number, _name: string): void {
+  private renderOpponents(s: BhaabiState): void {
+    this.updateSeatUI('seat-west', 1, 'Zaid (Bot)', s);
+    this.updateSeatUI('seat-north', 2, 'Rashid (Bot)', s);
+    this.updateSeatUI('seat-east', 3, 'Hamza (Bot)', s);
+  }
+
+  private updateSeatUI(elementId: string, seatIndex: number, _name: string, s: BhaabiState): void {
     const el = document.getElementById(elementId);
     if (!el) return;
 
-    const cardsCount = this.state.hands[seatIndex]?.length ?? 0;
-    const isCleared = this.state.clearedPlayers.includes(seatIndex);
-    const isActive = this.state.activeSeatIndex === seatIndex && !this.state.isGameOver;
+    const cardsCount = s.hands[seatIndex]?.length ?? 0;
+    const isCleared = s.clearedPlayers.includes(seatIndex);
+    const isActive = s.activeSeatIndex === seatIndex && !s.isGameOver;
 
     const badge = el.querySelector('.card-count-badge');
     if (badge) {
       if (isCleared) {
-        const place = this.state.clearedPlayers.indexOf(seatIndex) + 1;
+        const place = s.clearedPlayers.indexOf(seatIndex) + 1;
         badge.textContent = `SAFE (${place}${this.getOrdinal(place)})`;
         badge.className = 'card-count-badge text-[9px] font-mono font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/40';
       } else {
@@ -179,13 +180,17 @@ export class BhaabiGameArena {
     }
   }
 
-  private renderCenterTrick(): void {
+  private renderCenterTrick(
+    trickCards: PlayedCard[],
+    winningSeatIndex?: number,
+    thokaSeatIndex?: number,
+    penaltySeatIndex?: number
+  ): void {
     const arena = document.getElementById('trick-arena');
     if (!arena) return;
 
     arena.innerHTML = '';
 
-    const trickCards = this.state.currentTrick.cards;
     trickCards.forEach((pc) => {
       const cardEl = document.createElement('div');
       const isRed = pc.card.suit === 'hearts' || pc.card.suit === 'diamonds';
@@ -198,23 +203,41 @@ export class BhaabiGameArena {
       else if (pc.seatIndex === 2) { posClass = 'top-2'; rotClass = 'rotate-3'; }
       else if (pc.seatIndex === 3) { posClass = 'right-2'; rotClass = 'rotate-6'; }
 
-      cardEl.className = `absolute ${posClass} w-12 h-18 sm:w-14 sm:h-20 bg-white rounded-lg shadow-2xl border border-gray-300 flex flex-col justify-between p-1.5 font-bold ${rotClass} card-played z-20`;
+      // Highlight winning card or thoka/penalty card
+      let borderGlow = 'border-gray-300 shadow-2xl';
+      let tagHtml = '';
+
+      if (winningSeatIndex !== undefined && pc.seatIndex === winningSeatIndex) {
+        borderGlow = 'border-amber-400 ring-2 ring-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)] bg-amber-50';
+        tagHtml = '<div class="text-[8px] font-bold text-amber-600 uppercase tracking-tighter">👑 SENIOR</div>';
+      } else if (thokaSeatIndex !== undefined && pc.seatIndex === thokaSeatIndex) {
+        borderGlow = 'border-red-500 ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.7)] bg-red-50';
+        tagHtml = '<div class="text-[8px] font-bold text-red-600 uppercase tracking-tighter">⚡ THULLA</div>';
+      } else if (penaltySeatIndex !== undefined && pc.seatIndex === penaltySeatIndex) {
+        borderGlow = 'border-amber-500 ring-2 ring-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]';
+        tagHtml = '<div class="text-[8px] font-bold text-amber-700 uppercase tracking-tighter">🎯 HIT</div>';
+      }
+
+      cardEl.className = `absolute ${posClass} w-13 h-19 sm:w-15 sm:h-21 bg-white rounded-lg ${borderGlow} flex flex-col justify-between p-1.5 font-bold ${rotClass} card-played z-20`;
       cardEl.innerHTML = `
-        <div class="text-[11px] leading-none ${isRed ? 'text-red-600' : 'text-black'}">${pc.card.rank}${suitSymbol}</div>
-        <div class="text-center text-lg ${isRed ? 'text-red-600' : 'text-black'}">${suitSymbol}</div>
-        <div class="text-[9px] font-mono text-slate-500 text-right">P${pc.seatIndex}</div>
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] leading-none ${isRed ? 'text-red-600' : 'text-black'}">${pc.card.rank}${suitSymbol}</span>
+          ${tagHtml}
+        </div>
+        <div class="text-center text-lg sm:text-xl leading-none ${isRed ? 'text-red-600' : 'text-black'}">${suitSymbol}</div>
+        <div class="text-[9px] font-mono font-bold text-slate-600 text-right truncate">${this.getPlayerName(pc.seatIndex)}</div>
       `;
       arena.appendChild(cardEl);
     });
   }
 
-  private renderPlayerHand(): void {
+  private renderPlayerHand(s: BhaabiState): void {
     const handContainer = document.getElementById('player-hand');
     if (!handContainer) return;
 
     handContainer.innerHTML = '';
-    const myHand = this.state.hands[0] ?? [];
-    const isMyTurn = this.state.activeSeatIndex === 0 && !this.state.isGameOver;
+    const myHand = s.hands[0] ?? [];
+    const isMyTurn = s.activeSeatIndex === 0 && !s.isGameOver;
 
     if (myHand.length === 0) {
       handContainer.innerHTML = `
@@ -228,21 +251,22 @@ export class BhaabiGameArena {
     }
 
     myHand.forEach((card) => {
-      const isSelected = this.selectedCardId === card.id;
       const isRed = card.suit === 'hearts' || card.suit === 'diamonds';
       const suitSymbol = this.getSuitSymbol(card.suit);
 
       // Validate legality
       let isLegal = isMyTurn;
       if (isMyTurn) {
-        const val = validateBhaabiCommand(this.state, { type: 'PLAY_CARD', cardId: card.id }, 0);
+        const val = validateBhaabiCommand(s, { type: 'PLAY_CARD', cardId: card.id }, 0);
         isLegal = val.valid;
       }
 
       const cardBtn = document.createElement('button');
-      cardBtn.className = `playing-card group relative w-13 h-20 sm:w-16 sm:h-24 rounded-xl bg-white border border-gray-300 shadow-xl flex flex-col justify-between p-1.5 focus:outline-none transition-all cursor-pointer ${
-        isSelected ? 'selected -translate-y-4 ring-2 ring-[#08BCEB]' : ''
-      } ${!isLegal ? 'opacity-40 grayscale-[40%] cursor-not-allowed' : 'hover:-translate-y-2'}`;
+      cardBtn.className = `playing-card group relative w-13 h-20 sm:w-16 sm:h-24 rounded-xl bg-white border border-gray-300 shadow-xl flex flex-col justify-between p-1.5 focus:outline-none transition-all ${
+        !isLegal
+          ? 'opacity-35 grayscale-[50%] cursor-not-allowed'
+          : 'hover:-translate-y-3 cursor-pointer shadow-2xl ring-1 ring-[#08BCEB]/50 active:scale-95'
+      }`;
 
       cardBtn.innerHTML = `
         <div class="text-xs font-extrabold leading-none ${isRed ? 'text-red-600' : 'text-black'}">${card.rank}${suitSymbol}</div>
@@ -250,11 +274,11 @@ export class BhaabiGameArena {
         <div class="text-xs font-extrabold leading-none text-right ${isRed ? 'text-red-600' : 'text-black'}">${card.rank}${suitSymbol}</div>
       `;
 
-      cardBtn.addEventListener('click', () => {
-        if (!isLegal) return;
-        this.selectedCardId = isSelected ? null : card.id;
-        this.renderPlayerHand();
-        this.updateControlsState();
+      // Single-tap to play: tapping any legal card directly throws it into play
+      cardBtn.addEventListener('click', async () => {
+        if (!isLegal || this.isProcessingTurn) return;
+        await this.executePlayCard(card.id, 0);
+        this.checkNextTurn();
       });
 
       handContainer.appendChild(cardBtn);
@@ -265,11 +289,11 @@ export class BhaabiGameArena {
     if (countBadge) countBadge.textContent = `${myHand.length} cards`;
   }
 
-  private renderStatusBadge(): void {
+  private renderStatusBadge(s: BhaabiState): void {
     const badge = document.getElementById('table-status-badge');
     if (!badge) return;
 
-    if (this.state.openingTrickPending) {
+    if (s.openingTrickPending) {
       badge.innerHTML = `
         <span class="text-amber-400 font-bold">♠</span>
         <span class="text-[11px] text-amber-300 font-mono">♠A Opening Lead</span>
@@ -277,7 +301,7 @@ export class BhaabiGameArena {
       return;
     }
 
-    const leadSuit = this.state.currentTrick.leadSuit;
+    const leadSuit = s.currentTrick.leadSuit;
     if (leadSuit) {
       const isRed = leadSuit === 'hearts' || leadSuit === 'diamonds';
       badge.innerHTML = `
@@ -292,38 +316,145 @@ export class BhaabiGameArena {
     }
   }
 
-  private updateControlsState(): void {
-    const playBtn = document.getElementById('btn-play-card') as HTMLButtonElement | null;
-    if (playBtn) {
-      const isMyTurn = this.state.activeSeatIndex === 0 && !this.state.isGameOver;
-      playBtn.disabled = !isMyTurn || !this.selectedCardId;
+  private updateTurnGuidance(s: BhaabiState): void {
+    const textEl = document.getElementById('turn-guidance-text');
+    const dotEl = document.getElementById('turn-status-dot');
+    if (!textEl) return;
+
+    if (s.isGameOver) {
+      textEl.textContent = 'Match concluded! Review podium standings below.';
+      if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      return;
+    }
+
+    if (s.activeSeatIndex === 0) {
+      if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      if (s.openingTrickPending) {
+        textEl.textContent = 'Your turn! Tap ♠A to open the match.';
+      } else if (!s.currentTrick.leadSuit) {
+        textEl.textContent = 'Your turn to lead! Tap any card to set suit.';
+      } else {
+        textEl.textContent = `Your turn! Tap any ${s.currentTrick.leadSuit} card (or throw Thulla if void).`;
+      }
+    } else {
+      if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-[#08BCEB] animate-pulse';
+      textEl.textContent = `Waiting for ${this.getPlayerName(s.activeSeatIndex)} to play...`;
     }
   }
 
-  private async handlePlaySelectedCard(): Promise<void> {
-    if (!this.selectedCardId || this.isProcessingTurn) return;
+  private showTrickBanner(options: {
+    title: string;
+    subtitle: string;
+    variant: 'clean' | 'thulla';
+  }): void {
+    const banner = document.getElementById('trick-banner');
+    const cardEl = document.getElementById('trick-banner-card');
+    const titleEl = document.getElementById('trick-banner-title');
+    const subEl = document.getElementById('trick-banner-subtitle');
+    if (!banner || !cardEl || !titleEl || !subEl) return;
 
+    if (options.variant === 'thulla') {
+      cardEl.className = 'px-6 py-2.5 rounded-2xl bg-[#1C0808]/95 border-2 border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.6)] backdrop-blur-md flex flex-col items-center gap-0.5 text-center animate-bounce';
+      titleEl.innerHTML = `<span class="text-red-400">⚡</span> <span class="text-red-300">${options.title}</span>`;
+      subEl.className = 'text-[10px] sm:text-[11px] font-mono text-red-200';
+    } else {
+      cardEl.className = 'px-6 py-2.5 rounded-2xl bg-[#050B2B]/95 border-2 border-amber-400 shadow-[0_0_30px_rgba(251,191,36,0.6)] backdrop-blur-md flex flex-col items-center gap-0.5 text-center';
+      titleEl.innerHTML = `<span class="text-amber-400">🏆</span> <span class="text-white">${options.title}</span>`;
+      subEl.className = 'text-[10px] sm:text-[11px] font-mono text-amber-200';
+    }
+
+    subEl.textContent = options.subtitle;
+    banner.classList.remove('hidden');
+  }
+
+  private hideTrickBanner(): void {
+    const banner = document.getElementById('trick-banner');
+    if (banner) banner.classList.add('hidden');
+  }
+
+  /**
+   * Executes a card play from human (seat 0) or bot (seats 1-3).
+   * Ensures that completed tricks and 4th card plays remain visible for 1.5s
+   * along with a clear banner showing who won the trick or took the Thulla penalty.
+   */
+  async executePlayCard(cardId: string, actorSeat: number): Promise<void> {
+    if (this.isProcessingTurn) return;
     this.isProcessingTurn = true;
+
     try {
       const result = applyBhaabiCommand(
         this.state,
-        { type: 'PLAY_CARD', cardId: this.selectedCardId },
+        { type: 'PLAY_CARD', cardId },
         { playerCount: 4 },
-        0
+        actorSeat
       );
 
       this.audio.playCardSnap();
-      this.state = result.nextState;
-      this.selectedCardId = null;
 
-      this.handleTurnEvents(result.events);
-      this.renderTable();
+      // Check if this card play completed a trick or triggered a Thoka
+      const trickCompletedEvent = result.events.find((e) => e.type === 'TRICK_COMPLETED');
+      const thokaTriggeredEvent = result.events.find((e) => e.type === 'THOKA_TRIGGERED');
+
+      if (trickCompletedEvent || thokaTriggeredEvent) {
+        // Retrieve the trick cards from trickHistory
+        const completedTrick = result.nextState.trickHistory[result.nextState.trickHistory.length - 1];
+        const trickCards = completedTrick ? completedTrick.cards : [];
+
+        // 1. Immediately update hands in UI so played card leaves player hand
+        this.renderOpponents(result.nextState);
+        this.renderPlayerHand(result.nextState);
+
+        // 2. Render all trick cards (including 4th card or thulla card) in trick arena!
+        if (thokaTriggeredEvent) {
+          this.audio.playThokaImpact();
+          const { penaltySeatIndex, thokaSeatIndex, cardsCount } = thokaTriggeredEvent;
+          this.renderCenterTrick(trickCards, undefined, thokaSeatIndex, penaltySeatIndex);
+
+          this.showTrickBanner({
+            title: `THULLA! ${this.getPlayerName(thokaSeatIndex)} hit ${this.getPlayerName(penaltySeatIndex)}!`,
+            subtitle: `${this.getPlayerName(penaltySeatIndex)} picks up ${cardsCount} cards & leads next trick`,
+            variant: 'thulla'
+          });
+        } else if (trickCompletedEvent) {
+          const winnerSeat = trickCompletedEvent.winnerSeatIndex;
+          const winningPlayed = trickCards.find((c) => c.seatIndex === winnerSeat);
+          const winCardStr = winningPlayed ? `${winningPlayed.card.rank}${this.getSuitSymbol(winningPlayed.card.suit)}` : '';
+
+          this.renderCenterTrick(trickCards, winnerSeat);
+
+          this.showTrickBanner({
+            title: `${this.getPlayerName(winnerSeat)} won with Senior Card ${winCardStr}!`,
+            subtitle: `${this.getPlayerName(winnerSeat)} played the highest card & leads the next trick`,
+            variant: 'clean'
+          });
+        }
+
+        // Celebrate if human got away
+        const gotAway = result.events.find((e) => e.type === 'PLAYER_GOT_AWAY' && e.seatIndex === 0);
+        if (gotAway) this.audio.playVictoryChime();
+
+        // 3. Pause for 1500ms so human player can easily see the 4th card and results banner!
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+
+        // 4. Sweep away trick and transition to clean next trick state
+        this.hideTrickBanner();
+        this.state = result.nextState;
+        this.renderTable();
+      } else {
+        // Normal mid-trick card play (cards 1, 2, or 3)
+        this.state = result.nextState;
+        const gotAway = result.events.find((e) => e.type === 'PLAYER_GOT_AWAY' && e.seatIndex === 0);
+        if (gotAway) this.audio.playVictoryChime();
+        this.renderTable();
+      }
 
       this.isProcessingTurn = false;
-      this.checkNextTurn();
-    } catch (e: any) {
+    } catch (err: any) {
       this.isProcessingTurn = false;
-      alert(e.message || 'Invalid card play');
+      console.error('Play card error:', err);
+      if (actorSeat === 0) {
+        alert(err.message || 'Invalid card play');
+      }
     }
   }
 
@@ -337,7 +468,7 @@ export class BhaabiGameArena {
 
     const activeSeat = this.state.activeSeatIndex;
     if (activeSeat === 0) {
-      // Human turn, wait for user action
+      // Human turn: ready for direct single-tap input
       return;
     }
 
@@ -345,63 +476,34 @@ export class BhaabiGameArena {
     const bot = this.bots.get(activeSeat);
     if (!bot) return;
 
-    this.isProcessingTurn = true;
     await this.botScheduler.scheduleBotTurn({
       matchId: 'bhaabi-room-live',
       seatIndex: activeSeat,
       state: this.state,
       bot,
-      executeCommand: (dec) => {
-        try {
-          const result = applyBhaabiCommand(
-            this.state,
-            dec.command as any,
-            { playerCount: 4 },
-            activeSeat
-          );
-
-          this.audio.playCardSnap();
-          this.state = result.nextState;
-          this.handleTurnEvents(result.events);
-          this.renderTable();
-        } catch (err) {
-          console.error('Bot turn failed:', err);
-        }
+      executeCommand: async (dec) => {
+        await this.executePlayCard((dec.command as any).cardId, activeSeat);
       }
     });
 
-    this.isProcessingTurn = false;
+    // Check next turn after bot move finishes
     this.checkNextTurn();
   }
 
-  private handleTurnEvents(events: any[]): void {
-    events.forEach((e) => {
-      if (e.type === 'THOKA_TRIGGERED') {
-        this.audio.playThokaImpact();
-        this.showThokaBanner(e.penaltySeatIndex, e.thokaSeatIndex, e.cardsCount);
-      } else if (e.type === 'PLAYER_GOT_AWAY') {
-        if (e.seatIndex === 0) {
-          this.audio.playVictoryChime();
-        }
-      }
+  private async handleHumanTimeout(): Promise<void> {
+    const decision = this.botStrategy.decideMove({
+      matchId: 'bhaabi-room-live',
+      botPlayerId: 'hero-fallback',
+      botName: 'You',
+      seatIndex: 0,
+      state: this.state,
+      difficulty: 'novice'
     });
-  }
 
-  private showThokaBanner(penaltySeat: number, thokaSeat: number, count: number): void {
-    const banner = document.getElementById('thoka-banner');
-    if (!banner) return;
-
-    const names = ['You', 'Zaid', 'Rashid', 'Hamza'];
-    banner.innerHTML = `
-      <div class="px-6 py-3 rounded-2xl bg-red-600/90 text-white font-black text-sm uppercase tracking-wider border-2 border-amber-400 shadow-2xl flex items-center gap-2 animate-bounce">
-        <span>⚡ THOKA!</span>
-        <span class="text-amber-200 font-mono text-xs">${names[thokaSeat]} hit ${names[penaltySeat]} with ${count} cards!</span>
-      </div>
-    `;
-    banner.classList.remove('hidden');
-    setTimeout(() => {
-      banner.classList.add('hidden');
-    }, 2400);
+    if (decision?.command && (decision.command as any).cardId) {
+      await this.executePlayCard((decision.command as any).cardId, 0);
+      this.checkNextTurn();
+    }
   }
 
   private handleGameOver(): void {
@@ -410,7 +512,6 @@ export class BhaabiGameArena {
     const modal = document.getElementById('game-over-modal');
     if (!modal) return;
 
-    const names = ['You', 'Zaid', 'Rashid', 'Hamza'];
     const bhaabiSeat = this.state.bhaabiSeatIndex ?? 0;
     const isHumanBhaabi = bhaabiSeat === 0;
 
@@ -423,7 +524,7 @@ export class BhaabiGameArena {
     }
 
     if (descEl) {
-      descEl.textContent = `${names[bhaabiSeat]} is the designated Bhaabi of the match.`;
+      descEl.textContent = `${this.getPlayerName(bhaabiSeat)} is the designated Bhaabi of the match.`;
     }
 
     const podiumList = document.getElementById('modal-podium-list');
@@ -432,7 +533,7 @@ export class BhaabiGameArena {
         .map((seat, idx) => `
           <div class="flex items-center justify-between p-2 rounded-xl bg-[#0B1742] border border-[#26365F]">
             <span class="text-xs font-mono font-bold text-amber-300">#${idx + 1} Safe</span>
-            <span class="text-xs font-bold text-white">${names[seat]}</span>
+            <span class="text-xs font-bold text-white">${this.getPlayerName(seat)}</span>
           </div>
         `)
         .join('');
@@ -454,6 +555,13 @@ export class BhaabiGameArena {
       if (ringEl) {
         const offset = (this.turnTimerSeconds / 10) * 100;
         ringEl.style.strokeDashoffset = String(100 - offset);
+      }
+
+      if (this.turnTimerSeconds === 0) {
+        if (this.timerInterval) clearInterval(this.timerInterval);
+        if (this.state.activeSeatIndex === 0 && !this.isProcessingTurn && !this.state.isGameOver) {
+          this.handleHumanTimeout();
+        }
       }
     }, 1000);
   }

@@ -88,7 +88,7 @@ The signature strategic mechanic of Bhaabi Dhola is the **Thoka** (also called *
 1. As soon as a Thoka card is played, the trick **immediately terminates** (remaining players who have not played do not play in this trick).
 2. The player who played the **HIGHEST card of the Lead Suit** in this trick is penalised.
 3. **The Penalty:** That highest lead-suit player must **pick up ALL cards in the current trick** (including the lead card, all followed cards, and the Thoka card) and add them directly into their hand!
-4. **Next Lead:** The player who gave the Thoka (or in some regional rules, the player who picked up the pile; in standard Punjab rules, the player who delivered the Thoka) earns the lead for the next trick.
+4. **Next Lead:** The player who gets hit by the Thoka/Thulla (the penalty recipient who picked up the trick pile) plays the first card of the next trick.
 
 ---
 
