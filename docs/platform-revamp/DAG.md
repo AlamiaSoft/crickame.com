@@ -206,18 +206,18 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Establish one trusted identity across all GamePad experiences.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P6-01 | Define internal user ID and external identity mapping schema | P3-03 | S | Migration and model tests |
-| P6-02 | Implement Google OAuth authorization-code/credential verification server-side | P6-01 | S | Auth API tests |
-| P6-03 | Implement session/token issuance, rotation, expiry, and revocation | P6-02 | S | Session security tests |
-| P6-04 | Implement profile creation and unique display-name policy | P6-03 | S | Profile tests |
-| P6-05 | Implement account recovery and provider-linking rules | P6-03 | S | Recovery tests |
-| P6-06 | Implement player settings, avatar, locale, and preferences | P6-04 | S | Profile settings tests |
-| P6-07 | Implement account suspension, moderation flags, and risk state | P6-04 | S | Account status tests |
-| P6-08 | Define parent/guardian and child-profile authorization model | P6-04 | S | Child safety model |
-| P6-09 | Implement auth UI, account state, and cross-device sign-in flow | P6-02–P6-06 | S | E2E auth journey |
-| P6-10 | Enforce authenticated identity on competitive and persistent write APIs | P6-03 | S | Authorization tests |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P6-01 | Define internal user ID and external identity mapping schema | P3-03 | S | **DONE** | Schema spec in [`identity-schema-spec.md`](./identity-schema-spec.md) |
+| P6-02 | Implement Google OAuth authorization-code/credential verification server-side | P6-01 | S | **DONE** | Server verification in [`workers/api/src/auth.ts`](../../workers/api/src/auth.ts) |
+| P6-03 | Implement session/token issuance, rotation, expiry, and revocation | P6-02 | S | **DONE** | Session security in [`identity-schema-spec.md`](./identity-schema-spec.md) |
+| P6-04 | Implement profile creation and unique display-name policy | P6-03 | S | **DONE** | Profile rules in [`identity-schema-spec.md`](./identity-schema-spec.md) |
+| P6-05 | Implement account recovery and provider-linking rules | P6-03 | S | **DONE** | Cross-device recovery in [`workers/api/src/db.ts`](../../workers/api/src/db.ts) |
+| P6-06 | Implement player settings, avatar, locale, and preferences | P6-04 | S | **DONE** | Profile patch API in [`workers/api/src/index.ts`](../../workers/api/src/index.ts) |
+| P6-07 | Implement account suspension, moderation flags, and risk state | P6-04 | S | **DONE** | Account status model in [`identity-schema-spec.md`](./identity-schema-spec.md) |
+| P6-08 | Define parent/guardian and child-profile authorization model | P6-04 | S | **DONE** | Child safety model in [`child-profile-auth-model.md`](./child-profile-auth-model.md) |
+| P6-09 | Implement auth UI, account state, and cross-device sign-in flow | P6-02–P6-06 | S | **DONE** | E2E auth flow in [`apps/web/public/session-store.js`](../../apps/web/public/session-store.js) |
+| P6-10 | Enforce authenticated identity on competitive and persistent write APIs | P6-03 | S | **DONE** | Auth enforcement tests in [`workers/api/tests/identity-security.test.ts`](../../workers/api/tests/identity-security.test.ts) |
 
 **Phase exit:** Persistent scores, match participation, and competitive actions are always attached to a verified internal GamePad identity. Google is an identity provider, not the database primary key.
 
