@@ -70,23 +70,7 @@
 <body class="bg-[#050B2B] text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container">
 
   <!-- Universal Header -->
-  <header class="games-header">
-    <button id="menu-drawer-btn" type="button" aria-label="Open menu" onclick="if(window.toggleNavDrawer) window.toggleNavDrawer()">
-      <span class="material-symbols-outlined text-[20px]">menu</span>
-    </button>
-    <a href="/" class="games-brand" aria-label="GAMEPAD.win Home">
-      <img src="/assets/gamepadwin-logo-transparent.webp" alt="GAMEPAD.win" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow">
-    </a>
-    <div class="flex items-center gap-2">
-      <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(255,194,28,0.18)]">
-        <span class="material-symbols-outlined text-primary-container text-[16px] leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-        <span class="font-label-mono text-label-mono text-primary-container font-bold" id="header-streak-count">0</span>
-      </div>
-      <a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html" aria-label="My Profile">
-        <img alt="Profile" class="w-7 h-7 rounded-full object-cover bg-surface-container-high" src="/assets/avatars/avatar-1.svg"/>
-      </a>
-    </div>
-  </header>
+  <gamepad-header variant="hub"></gamepad-header>
 
   <!-- Main Stats Container -->
   <main class="stats-shell pt-20 pb-24 min-h-screen">
@@ -635,33 +619,12 @@
     </div>
   </main>
 
-  <!-- Platform Bottom Navigation Bar (5 tabs) -->
-  <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
-    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
-      <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors">
-        <span class="material-symbols-outlined text-headline-md">home</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
-      </a>
-      <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors">
-        <span class="material-symbols-outlined text-headline-md">grid_view</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
-      </a>
-      <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors">
-        <span class="material-symbols-outlined text-headline-md">trophy</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
-      </a>
-      <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors">
-        <span class="material-symbols-outlined text-headline-md">swords</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
-      </a>
-      <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-primary font-bold" aria-current="page">
-        <span class="material-symbols-outlined text-headline-md">account_circle</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
-      </a>
-    </div>
-  </nav>
+  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
+  <gamepad-bottom-nav active="ranks"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
 
   <!-- Script Modules -->
+  <script type="module" src="/src/components/shell/index.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
   <script src="/pwa-install-prompt.js"></script>

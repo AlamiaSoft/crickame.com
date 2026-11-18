@@ -268,20 +268,21 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Build separate specialized engines on the GamePad Base Engine.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P9-01 | Define category-engine package and extension lifecycle | P5-17 | S | Category API |
-| P9-02 | Implement category engine registration and compatibility checks | P9-01 | S | Registration tests |
-| P9-03 | Implement card-engine deck, card, hand, rank, suit, and shuffle primitives | P9-01 | S | Card primitive tests |
-| P9-04 | Implement card-engine dealing, turn order, trick/round, and team abstractions | P9-03 | S | Card flow tests |
-| P9-05 | Implement card-engine hidden-information and legal-move validation contracts | P9-03 | S | Hidden-info tests |
-| P9-06 | Implement puzzle-engine board/grid/graph abstraction | P9-01 | S | Puzzle model tests |
-| P9-07 | Implement puzzle-engine move validation, completion, hints, and difficulty contracts | P9-06 | S | Puzzle mechanics tests |
-| P9-08 | Implement kids-engine learning-objective, level, activity, and assessment contracts | P9-01 | S | Kids contract tests |
-| P9-09 | Implement kids-engine age band, accessibility, parent/guardian policy hooks | P9-08, P6-08 | S | Child policy tests |
-| P9-10 | Implement trivia/quiz category contract as a future-ready reference | P9-01 | S | Trivia contract tests |
-| P9-11 | Implement category-specific configuration schema registration | P9-03, P9-06, P9-08 | S | Schema validation tests |
-| P9-12 | Implement category engine documentation and starter templates | P9-11 | S | Category GDK |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P9-00 | Refactor cross-screen navigation into unified reusable platform shell components (`<gamepad-header>`, `<gamepad-bottom-nav>`, `<gamepad-drawer>`) | P7-05 | S | **DONE** | Cross-screen audit in [`docs/audits/platform-shell-navigation-audit.md`](../audits/platform-shell-navigation-audit.md), Web Components in [`apps/web/src/components/shell/`](../../apps/web/src/components/shell/), tests in [`apps/web/tests/shell-components.test.ts`](../../apps/web/tests/shell-components.test.ts), all 14 HTML templates migrated & verified on Cloudflare Staging |
+| P9-01 | Define category-engine package and extension lifecycle | P5-17 | S | TODO | Category API |
+| P9-02 | Implement category engine registration and compatibility checks | P9-01 | S | TODO | Registration tests |
+| P9-03 | Implement card-engine deck, card, hand, rank, suit, and shuffle primitives | P9-01 | S | TODO | Card primitive tests |
+| P9-04 | Implement card-engine dealing, turn order, trick/round, and team abstractions | P9-03 | S | TODO | Card flow tests |
+| P9-05 | Implement card-engine hidden-information and legal-move validation contracts | P9-03 | S | TODO | Hidden-info tests |
+| P9-06 | Implement puzzle-engine board/grid/graph abstraction | P9-01 | S | TODO | Puzzle model tests |
+| P9-07 | Implement puzzle-engine move validation, completion, hints, and difficulty contracts | P9-06 | S | TODO | Puzzle mechanics tests |
+| P9-08 | Implement kids-engine learning-objective, level, activity, and assessment contracts | P9-01 | S | TODO | Kids contract tests |
+| P9-09 | Implement kids-engine age band, accessibility, parent/guardian policy hooks | P9-08, P6-08 | S | TODO | Child policy tests |
+| P9-10 | Implement trivia/quiz category contract as a future-ready reference | P9-01 | S | TODO | Trivia contract tests |
+| P9-11 | Implement category-specific configuration schema registration | P9-03, P9-06, P9-08 | S | TODO | Schema validation tests |
+| P9-12 | Implement category engine documentation and starter templates | P9-11 | S | TODO | Category GDK |
 
 **Phase exit:** Card, puzzle, kids, and trivia mechanics are distinct packages with shared base contracts and no forced common mechanics.
 

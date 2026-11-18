@@ -37,24 +37,8 @@
 <body class="bg-[#050B2B] text-[#dde3ed] font-sans flex flex-col min-h-screen selection:bg-[#FFC21C] selection:text-[#050B2B]">
 
   <!-- Universal Top Navigation Bar -->
-  <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
-    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <button aria-label="Open Menu Drawer" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] hover:bg-[#12224F] text-[#AAB7D4] hover:text-[#08BCEB] transition-colors cursor-pointer" id="menu-drawer-btn">
-          <span class="material-symbols-outlined text-[20px]">menu</span>
-        </button>
-        <a href="/" class="flex items-center cursor-pointer" aria-label="GAMEPAD.win Home">
-          <img alt="GAMEPAD.win Logo" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow" src="/assets/gamepad-logo.webp">
-        </a>
-      </div>
-      <div class="flex items-center gap-2">
-        <a href="/games.html" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#12224F] hover:bg-[#182C66] text-[#08BCEB] font-mono text-xs font-bold transition-all border border-[#26365F]">
-          <span class="material-symbols-outlined text-[16px]">sports_esports</span>
-          <span>Play Games</span>
-        </a>
-      </div>
-    </div>
-  </header>
+  <!-- Universal Header -->
+  <gamepad-header variant="hub"></gamepad-header>
 
   <!-- Main How to Play Content -->
   <main class="flex flex-col relative w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-28 min-h-screen">
@@ -335,32 +319,11 @@
     </div>
   </main>
 
-  <!-- Platform Bottom Navigation Bar (5 tabs) -->
-  <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
-    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
-      <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">home</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
-      </a>
-      <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">grid_view</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
-      </a>
-      <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">trophy</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
-      </a>
-      <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">swords</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
-      </a>
-      <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">account_circle</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
-      </a>
-    </div>
-  </nav>
+  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
+  <gamepad-bottom-nav active="home"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
 
+  <script type="module" src="/src/components/shell/index.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
 </body>

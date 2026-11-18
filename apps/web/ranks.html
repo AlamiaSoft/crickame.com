@@ -355,31 +355,9 @@
     </div>
   </div>
 
-  <!-- Platform Bottom Navigation Bar (5 tabs) -->
-  <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#050B2B]/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-[#26365F]">
-    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
-      <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[#AAB7D4] hover:text-[#F8FAFF] transition-colors">
-        <span class="material-symbols-outlined text-2xl">home</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
-      </a>
-      <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[#AAB7D4] hover:text-[#F8FAFF] transition-colors">
-        <span class="material-symbols-outlined text-2xl">grid_view</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
-      </a>
-      <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[#08BCEB] font-bold" aria-current="page">
-        <span class="material-symbols-outlined text-2xl">trophy</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
-      </a>
-      <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[#AAB7D4] hover:text-[#F8FAFF] transition-colors">
-        <span class="material-symbols-outlined text-2xl">swords</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
-      </a>
-      <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[#AAB7D4] hover:text-[#F8FAFF] transition-colors">
-        <span class="material-symbols-outlined text-2xl">account_circle</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
-      </a>
-    </div>
-  </nav>
+  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
+  <gamepad-bottom-nav active="ranks"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
 
   <!-- Script Wiring -->
   <script>
@@ -413,6 +391,7 @@
       }
     });
   </script>
+  <script type="module" src="/src/components/shell/index.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
   <script src="/pwa-install-prompt.js"></script>

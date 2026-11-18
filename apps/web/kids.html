@@ -226,5 +226,10 @@
     const ageBtn = document.querySelector(`.age-option[data-age="${savedAge}"]`);
     if (ageBtn) window.selectAge(Number(savedAge), ageBtn);
   </script>
+
+  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
+  <gamepad-bottom-nav active="kids"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
+  <script type="module" src="/src/components/shell/index.ts"></script>
 </body>
 </html>

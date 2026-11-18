@@ -16,11 +16,8 @@
   <script src="/analytics.js" defer></script>
 </head>
 <body class="min-h-screen bg-[#050B2B] text-[#dde3ed]">
-  <header class="games-header">
-    <button id="menu-drawer-btn" type="button" aria-label="Open menu"><span class="material-symbols-outlined text-[20px]">menu</span></button>
-    <a href="/games.html" class="games-brand"><img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow"></a>
-    <a class="games-header-label" href="/games.html">ALL GAMES</a>
-  </header>
+  <!-- Universal Header -->
+  <gamepad-header variant="hub"></gamepad-header>
 
   <main class="puzzle-shell">
     <a class="puzzle-back" href="/games.html">← Daily Games</a>
@@ -146,32 +143,11 @@
     </div>
   </main>
 
-  <!-- Platform Bottom Navigation Bar (5 tabs) -->
-  <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
-    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
-      <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">home</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
-      </a>
-      <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-primary font-bold" aria-current="page">
-        <span class="material-symbols-outlined text-headline-md">grid_view</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
-      </a>
-      <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">trophy</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
-      </a>
-      <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">swords</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
-      </a>
-      <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant hover:text-on-surface">
-        <span class="material-symbols-outlined text-headline-md">account_circle</span>
-        <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
-      </a>
-    </div>
-  </nav>
+  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
+  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
 
+  <script type="module" src="/src/components/shell/index.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
   <script type="module" src="/src/games/number-steps.ts"></script>

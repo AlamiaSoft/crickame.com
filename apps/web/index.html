@@ -58,30 +58,7 @@
 <body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container">
 
   <!-- Universal Top Navigation Bar -->
-  <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
-    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <button id="menu-drawer-btn" onclick="toggleNavDrawer()" class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] text-white transition-all cursor-pointer" aria-label="Open Menu">
-          <span class="material-symbols-outlined text-[20px]">menu</span>
-        </button>
-        <a href="/" class="flex items-center cursor-pointer select-none">
-          <img alt="GAMEPAD.win Logo" class="h-10 sm:h-11 w-auto max-w-[190px] object-contain drop-shadow" src="/assets/gamepad-logo.webp">
-        </a>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <!-- Streak Chip -->
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#12224F] border border-[#26365F] shadow-sm">
-          <span class="material-symbols-outlined text-[#FFC21C] text-[16px] leading-none" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-          <span class="font-label-mono text-xs text-[#FFC21C] font-bold" id="header-streak-count">0</span>
-        </div>
-        <!-- Profile Link -->
-        <a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-[#08BCEB] transition-all" data-path="profile" href="/stats.html" aria-label="My Stats">
-          <img alt="Profile" class="w-8 h-8 rounded-full object-cover border border-[#26365F]" src="/assets/avatars/avatar-1.svg">
-        </a>
-      </div>
-    </div>
-  </header>
+  <gamepad-header variant="hub"></gamepad-header>
 
   <!-- Main Platform Daily Hub -->
   <main class="flex flex-col relative w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-28 bg-[#050B2B] min-h-screen">
@@ -416,36 +393,9 @@
     </div>
   </main>
 
-  <!-- Universal 5-Tab Platform Bottom Navigation Bar (P7-05) -->
-  <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#050B2B]/95 backdrop-blur-xl border-t border-[#26365F] shadow-[0_-4px_24px_rgba(0,0,0,0.8)]">
-    <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
-      <!-- 1. Home -->
-      <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] py-1 text-[#08BCEB] font-bold transition-colors">
-        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">home</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
-      </a>
-      <!-- 2. Card Games -->
-      <a href="/card-table" data-path="cards" class="flex flex-col items-center justify-center min-w-[56px] py-1 text-[#AAB7D4] hover:text-rose-400 transition-colors">
-        <span class="material-symbols-outlined text-[22px]">style</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Cards</span>
-      </a>
-      <!-- 3. Daily Puzzles -->
-      <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] py-1 text-[#AAB7D4] hover:text-cyan-400 transition-colors">
-        <span class="material-symbols-outlined text-[22px]">extension</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Puzzles</span>
-      </a>
-      <!-- 4. Kids Zone -->
-      <a href="/kids.html" data-path="kids" class="flex flex-col items-center justify-center min-w-[56px] py-1 text-[#AAB7D4] hover:text-amber-400 transition-colors">
-        <span class="material-symbols-outlined text-[22px]">sentiment_very_satisfied</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Kids</span>
-      </a>
-      <!-- 5. Stats & Ranks -->
-      <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] py-1 text-[#AAB7D4] hover:text-white transition-colors">
-        <span class="material-symbols-outlined text-[22px]">trophy</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
-      </a>
-    </div>
-  </nav>
+  <!-- Universal 5-Tab Platform Bottom Navigation Bar -->
+  <gamepad-bottom-nav active="home"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
 
   <!-- Interactive Platform Scripts -->
   <script>
@@ -473,20 +423,10 @@
         }
       });
     };
-  <script>
-    // Navigation Drawer Toggle
+
+    // Navigation Drawer Toggle Bridge
     window.toggleNavDrawer = function() {
-      const drawer = document.getElementById('nav-drawer');
-      const backdrop = document.getElementById('drawer-backdrop');
-      if (!drawer || !backdrop) return;
-      const isOpen = !drawer.classList.contains('-translate-x-full');
-      if (isOpen) {
-        drawer.classList.add('-translate-x-full');
-        backdrop.classList.add('hidden');
-      } else {
-        drawer.classList.remove('-translate-x-full');
-        backdrop.classList.remove('hidden');
-      }
+      window.dispatchEvent(new CustomEvent('gamepad:toggle-drawer'));
     };
 
     // Universal Reset Countdown (00:00 UTC)
@@ -508,6 +448,7 @@
 
     // Hydrate Player Streak & Multi-Game Daily Completion Status
   </script>
+  <script type="module" src="/src/components/shell/index.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
   <script src="/pwa-install-prompt.js"></script>

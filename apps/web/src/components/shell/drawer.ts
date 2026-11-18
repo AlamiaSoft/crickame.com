@@ -1,0 +1,204 @@
+/**
+ * GamePad Universal Slide-Out Navigation Drawer Component (P9-00)
+ * Native Web Component `<gamepad-drawer>`
+ */
+
+const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
+
+export class GamepadDrawer extends BaseElement {
+  private isOpen = false;
+
+  connectedCallback(): void {
+    this.render();
+    this.bindEvents();
+  }
+
+  disconnectedCallback(): void {
+    this.unbindEvents();
+  }
+
+  private bindEvents(): void {
+    if (typeof window === 'undefined') return;
+    this.onToggle = this.onToggle.bind(this);
+    this.onKeyDown = this.onKeyDown.bind(this);
+
+    window.addEventListener('gamepad:toggle-drawer', this.onToggle);
+    window.addEventListener('keydown', this.onKeyDown);
+  }
+
+  private unbindEvents(): void {
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('gamepad:toggle-drawer', this.onToggle);
+    window.removeEventListener('keydown', this.onKeyDown);
+  }
+
+  private onToggle(): void {
+    this.isOpen = !this.isOpen;
+    this.updateVisibility();
+  }
+
+  private onKeyDown(e: KeyboardEvent): void {
+    if (e.key === 'Escape' && this.isOpen) {
+      this.isOpen = false;
+      this.updateVisibility();
+    }
+  }
+
+  public close(): void {
+    if (this.isOpen) {
+      this.isOpen = false;
+      this.updateVisibility();
+    }
+  }
+
+  public open(): void {
+    if (!this.isOpen) {
+      this.isOpen = true;
+      this.updateVisibility();
+    }
+  }
+
+  private updateVisibility(): void {
+    const drawerEl = this.querySelector('#shell-drawer');
+    const backdropEl = this.querySelector('#shell-drawer-backdrop');
+
+    if (drawerEl && backdropEl) {
+      if (this.isOpen) {
+        drawerEl.classList.remove('-translate-x-full');
+        backdropEl.classList.remove('hidden');
+        this.setAttribute('aria-hidden', 'false');
+      } else {
+        drawerEl.classList.add('-translate-x-full');
+        backdropEl.classList.add('hidden');
+        this.setAttribute('aria-hidden', 'true');
+      }
+    }
+  }
+
+  private render(): void {
+    this.setAttribute('aria-hidden', 'true');
+    this.innerHTML = `
+      <!-- Backdrop -->
+      <div id="shell-drawer-backdrop" 
+           class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity" 
+           aria-hidden="true"></div>
+
+      <!-- Slide-Out Drawer Panel -->
+      <aside id="shell-drawer" 
+             class="fixed top-0 bottom-0 left-0 w-80 max-w-[85vw] bg-[#070E2F] border-r border-[#1B2A5E] z-50 shadow-2xl flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-in-out">
+        
+        <!-- Header -->
+        <div class="p-5 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#08BCEB] to-blue-600 flex items-center justify-center font-black text-slate-950 text-sm">GP</div>
+            <span class="font-extrabold text-white text-base tracking-wider font-['Space_Grotesk']">GAMEPAD.win</span>
+          </div>
+          <button id="shell-drawer-close" 
+                  class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer" 
+                  aria-label="Close Navigation Menu">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <!-- Main Categories -->
+          <div>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Categories & Daily</span>
+            <div class="mt-1 space-y-1">
+              <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">home</span>
+                <span>Home Hub</span>
+              </a>
+              <a href="/play.html?game=merge-rush" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-amber-400 text-[20px]">bolt</span>
+                  <span>Merge Rush</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">#1 Daily</span>
+              </a>
+              <a href="/card-table.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">style</span>
+                  <span>Bhaabi Card Table</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold uppercase">4P Room</span>
+              </a>
+              <a href="/kids.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-amber-300 text-[20px]">child_care</span>
+                  <span>Kids Zone (Play & Learn)</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">Safe</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Other Games -->
+          <div>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">All Puzzles</span>
+            <div class="mt-1 space-y-1">
+              <a href="/target-six.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <span>🎯</span>
+                <span>Target Six</span>
+              </a>
+              <a href="/daily-flip.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <span>🎴</span>
+                <span>Daily Flip</span>
+              </a>
+              <a href="/word-ladder.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <span>🪜</span>
+                <span>Word Ladder Duel</span>
+              </a>
+              <a href="/number-steps.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <span>🔢</span>
+                <span>Number Steps</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Platform & Profile -->
+          <div>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Community & Stats</span>
+            <div class="mt-1 space-y-1">
+              <a href="/ranks.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">trophy</span>
+                <span>Leaderboards</span>
+              </a>
+              <a href="/stats.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                <span>Player Profile & Wallet</span>
+              </a>
+              <a href="/how-to-play.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">help</span>
+                <span>Game Rules & Guides</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="p-4 border-t border-white/10 space-y-2 bg-[#050A22]">
+          <button data-pwa-install 
+                  class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-slate-950 font-black text-xs uppercase tracking-wide shadow-md hover:brightness-110 active:scale-98 transition-all hidden flex items-center justify-center gap-2">
+            <span>⬇</span>
+            <span>Install GamePad App</span>
+          </button>
+          <div class="text-center text-[10px] font-mono text-slate-400">
+            GAMEPAD.win • Revamp v2.0
+          </div>
+        </div>
+      </aside>
+    `;
+
+    // Event listeners
+    this.querySelector('#shell-drawer-close')?.addEventListener('click', () => this.close());
+    this.querySelector('#shell-drawer-backdrop')?.addEventListener('click', () => this.close());
+  }
+}
+
+export function registerDrawerComponent(): void {
+  if (typeof customElements !== 'undefined' && !customElements.get('gamepad-drawer')) {
+    customElements.define('gamepad-drawer', GamepadDrawer);
+  }
+}
