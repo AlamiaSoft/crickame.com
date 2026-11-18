@@ -75,7 +75,11 @@ State clearly:
   - For PWA events, use `pwaManager` from `apps/web/src/components/pwa-prompt.ts`.
 
 ### Step 6: Layer 5 & 6 — Realtime Rooms (DO) & Media (R2) (If Touched)
-- **Cloudflare Durable Objects:** Implement server-authoritative room state machine, participant seat validation, and WebSocket event broadcasts. Persist match snapshots/logs to D1 outside ephemeral memory.
+- **Cloudflare Durable Objects & Room State Machine (P8):**
+  - Implement server-authoritative room state machine using `RoomStateMachine` (`packages/game-engine/src/rooms/room-state-machine.ts`).
+  - Rooms lifecycle: `LOBBY` -> `STARTING` -> `IN_MATCH` -> `MATCH_ENDED` -> `LOBBY` (multi-match persistent room).
+  - Enforce 10-second bot grace period (`evaluateGraceTimeout`): substitute with AI bot proxy if disconnected during active match; reclaim seat seamlessly upon reconnect.
+  - Expose room endpoints via `workers/api/src/rooms/router.ts`: `POST /api/rooms`, `GET /api/rooms` (public discovery), `POST /api/rooms/join`, `POST /:id/ready`, `POST /:id/start`, `POST /:id/rematch`.
 - **R2 Voice Media:** Validate MIME type (`audio/webm`, `audio/mp4`), enforce maximum duration/file-size limits, store metadata in D1, and generate scoped presigned or proxy URLs.
 
 ---

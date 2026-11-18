@@ -48,6 +48,11 @@ Every authored game must strictly respect the approved platform foundation decis
    - Any private challenge data (card hands, puzzle answers, hidden codes) must be cleanly separated via `toPublicChallenge()`.
 5. **Child Safety Invariant:**
    - Any game targeting Kids (`audience: "kids"` or `category: "kids"`) must specify age bands and learning objectives. It must contain ZERO financial hooks, wallet dependencies, wagering, or unrestricted open communication.
+6. **Multiplayer Room & Seating Invariant (P8):**
+   - Declare `minPlayers`, `maxPlayers`, `defaultSeats`, and capabilities (`multiplayer_turn_based` or `multiplayer_realtime`) in `GameManifest`.
+   - If game supports partner teams (e.g. 4-player trick taking like Bhaabi/Rung), specify team allocation convention (`teamMode: 'PAIRS_2V2'`).
+   - Obey the platform 10-second disconnect grace timeout and bot proxy substitution rules.
+
 
 ## 1. Input brief and discovery
 
