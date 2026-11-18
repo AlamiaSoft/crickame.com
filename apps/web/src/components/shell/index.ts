@@ -15,6 +15,8 @@ export * from './header';
 export * from './bottom-nav';
 export * from './drawer';
 export * from './focus-shell';
+export * from './communication-overlay';
+export * from './replay-viewer';
 
 // Auto-register custom elements in browser context
 if (typeof window !== 'undefined') {

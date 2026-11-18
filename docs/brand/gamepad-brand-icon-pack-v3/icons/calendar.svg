@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="calendar-title">
+<title id="calendar-title">Calendar</title>
+<style>
+.base{fill:none;stroke:#F7F7FB;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gold{fill:none;stroke:#F5B400;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cyan{fill:none;stroke:#08BCEB;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.violet{fill:none;stroke:#7737E8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.red{fill:#F32936;stroke:#F32936;stroke-width:1.5}
+.green{fill:#20B84A;stroke:#20B84A;stroke-width:1.5}
+</style>
+<g class="base"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 9h18"/><path d="M8 13h2m4 0h2m-8 4h2" class="cyan"/></g>
+</svg>

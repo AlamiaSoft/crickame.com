@@ -290,25 +290,25 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Build platform-wide capabilities around authoritative matches.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P10-01 | Implement append-only match event envelope and sequence ordering | P3-09, P8-09 | S | Event ordering tests |
-| P10-02 | Persist authoritative actions and state transitions | P10-01 | S | Durable event tests |
-| P10-03 | Implement periodic state snapshots and restore | P10-02 | S | Recovery tests |
-| P10-04 | Implement match result finalization and immutable result record | P10-02 | S | Result integrity tests |
-| P10-05 | Implement deterministic replay reader and event timeline | P10-03 | S | Replay tests |
-| P10-06 | Implement exportable JSONL logs with redaction/access control | P10-01 | S | Export tests |
-| P10-07 | Implement AI participant interface and server-side bot execution | P5-10, P8-09 | S | Bot lifecycle tests |
-| P10-08 | Implement game-specific strategy/difficulty adapter contract | P10-07, P9-01 | S | Difficulty contract tests |
-| P10-09 | Implement bot turn scheduling, timeout, and fallback behavior | P10-07 | S | Bot timeout tests |
-| P10-10 | Implement text chat as a separate communication stream | P8-09 | S | Chat integration tests |
-| P10-11 | Implement voice-message recording, upload, metadata, and playback | P10-10 | S | Voice message tests |
-| P10-12 | Implement live audio signaling/room membership using selected WebRTC architecture | P2-10, P8-09 | S | Live audio spike-to-feature tests |
-| P10-13 | Implement mute, block, report, moderation, and retention controls | P10-10–P10-12 | S | Safety/moderation tests |
-| P10-14 | Implement in-game context menu and communication overlays | P7-08, P10-10 | S | In-game menu E2E |
-| P10-15 | Implement match log viewer and replay UI | P10-05, P7-08 | S | Replay UX E2E |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence |
+|---|---|---|---:|---|---|
+| P10-01 | Implement append-only match event envelope and sequence ordering | P3-09, P8-09 | S | **DONE** | Event ordering & tamper-evident FNV-1a hash chaining in [`event-log.ts`](../../packages/game-engine/src/matches/event-log.ts) & [`match-events-persistence.test.ts`](../../packages/game-engine/tests/match-events-persistence.test.ts) |
+| P10-02 | Persist authoritative actions and state transitions | P10-01 | S | **DONE** | In-memory & D1 durable stores in [`event-log.ts`](../../packages/game-engine/src/matches/event-log.ts) & verified in [`match-events-persistence.test.ts`](../../packages/game-engine/tests/match-events-persistence.test.ts) |
+| P10-03 | Implement periodic state snapshots and restore | P10-02 | S | **DONE** | Periodic snapshot interval & fast restore manager in [`snapshots.ts`](../../packages/game-engine/src/matches/snapshots.ts) & [`match-events-persistence.test.ts`](../../packages/game-engine/tests/match-events-persistence.test.ts) |
+| P10-04 | Implement match result finalization and immutable result record | P10-02 | S | **DONE** | Immutable finalizer and `ERR_MATCH_FINALIZED` guard in [`finalizer.ts`](../../packages/game-engine/src/matches/finalizer.ts) & [`match-events-persistence.test.ts`](../../packages/game-engine/tests/match-events-persistence.test.ts) |
+| P10-05 | Implement deterministic replay reader and event timeline | P10-03 | S | **DONE** | Deterministic timeline scrubber and step forward/backward in [`replay.ts`](../../packages/game-engine/src/matches/replay.ts) & [`match-events-persistence.test.ts`](../../packages/game-engine/tests/match-events-persistence.test.ts) |
+| P10-06 | Implement exportable JSONL logs with redaction/access control | P10-01 | S | **DONE** | JSONL stream exporter with spectator hand redaction and integrity verification in [`jsonl-exporter.ts`](../../packages/game-engine/src/matches/jsonl-exporter.ts) & [`match-events-persistence.test.ts`](../../packages/game-engine/tests/match-events-persistence.test.ts) |
+| P10-07 | Implement AI participant interface and server-side bot execution | P5-10, P8-09 | S | **DONE** | Autonomous server bot participant and simulated latency in [`bot-interface.ts`](../../packages/game-engine/src/ai/bot-interface.ts) & [`match-ai-bots.test.ts`](../../packages/game-engine/tests/match-ai-bots.test.ts) |
+| P10-08 | Implement game-specific strategy/difficulty adapter contract | P10-07, P9-01 | S | **DONE** | Card & puzzle heuristics across Novice, Intermediate, Expert in [`bot-strategies.ts`](../../packages/game-engine/src/ai/bot-strategies.ts) & [`match-ai-bots.test.ts`](../../packages/game-engine/tests/match-ai-bots.test.ts) |
+| P10-09 | Implement bot turn scheduling, timeout, and fallback behavior | P10-07 | S | **DONE** | Turn delay scheduler and 10s fallback grace period in [`bot-scheduler.ts`](../../packages/game-engine/src/ai/bot-scheduler.ts) & [`match-ai-bots.test.ts`](../../packages/game-engine/tests/match-ai-bots.test.ts) |
+| P10-10 | Implement text chat as a separate communication stream | P8-09 | S | **DONE** | Decoupled room chat stream with burst rate limiting in [`chat-service.ts`](../../packages/game-engine/src/communication/chat-service.ts) & [`match-communication-safety.test.ts`](../../packages/game-engine/tests/match-communication-safety.test.ts) |
+| P10-11 | Implement voice-message recording, upload, metadata, and playback | P10-10 | S | **DONE** | 15s/256KB voice note contracts and 7-day retention in [`voice-notes.ts`](../../packages/game-engine/src/communication/voice-notes.ts) & [`match-communication-safety.test.ts`](../../packages/game-engine/tests/match-communication-safety.test.ts) |
+| P10-12 | Implement live audio signaling/room membership using selected WebRTC architecture | P2-10, P8-09 | S | **DONE** | Live audio signaling coordinator & speaking indicators in [`webrtc-signaling.ts`](../../packages/game-engine/src/communication/webrtc-signaling.ts) & [`match-communication-safety.test.ts`](../../packages/game-engine/tests/match-communication-safety.test.ts) |
+| P10-13 | Implement mute, block, report, moderation, and retention controls | P10-10–P10-12 | S | **DONE** | Profanity filtering, mute/block sets, and report queue in [`moderation.ts`](../../packages/game-engine/src/communication/moderation.ts) & [`match-communication-safety.test.ts`](../../packages/game-engine/tests/match-communication-safety.test.ts) |
+| P10-14 | Implement in-game context menu and communication overlays | P7-08, P10-10 | S | **DONE** | Native `<gamepad-communication-overlay>` component in [`communication-overlay.ts`](../../apps/web/src/components/shell/communication-overlay.ts) & [`communication-and-replay-components.test.ts`](../../apps/web/tests/communication-and-replay-components.test.ts) |
+| P10-15 | Implement match log viewer and replay UI | P10-05, P7-08 | S | **DONE** | Native `<gamepad-replay-viewer>` component in [`replay-viewer.ts`](../../apps/web/src/components/shell/replay-viewer.ts) & [`communication-and-replay-components.test.ts`](../../apps/web/tests/communication-and-replay-components.test.ts) |
 
-**Phase exit:** A match can be audited and replayed; AI participants are server-side; communication is separated from game-state authority and has moderation/privacy controls.
+**Phase exit:** A match can be audited and replayed; AI participants are server-side; communication is separated from game-state authority and has moderation/privacy controls. (PHASE P10 COMPLETE).
 
 ### P11 — Game implementations and category experiences
 

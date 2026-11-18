@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="medal-title">
+<title id="medal-title">Medal</title>
+<style>
+.base{fill:none;stroke:#F7F7FB;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gold{fill:none;stroke:#F5B400;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cyan{fill:none;stroke:#08BCEB;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.violet{fill:none;stroke:#7737E8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.red{fill:#F32936;stroke:#F32936;stroke-width:1.5}
+.green{fill:#20B84A;stroke:#20B84A;stroke-width:1.5}
+</style>
+<g class="base"><circle cx="12" cy="10" r="6"/><path d="m8.5 15-1 6 4.5-2.5 4.5 2.5-1-6"/><path d="m12 6 1.2 2.4 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4L12 6Z" class="gold"/></g>
+</svg>

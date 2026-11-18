@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="friends-title">
+<title id="friends-title">Friends</title>
+<style>
+.base{fill:none;stroke:#F7F7FB;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gold{fill:none;stroke:#F5B400;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cyan{fill:none;stroke:#08BCEB;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.violet{fill:none;stroke:#7737E8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.red{fill:#F32936;stroke:#F32936;stroke-width:1.5}
+.green{fill:#20B84A;stroke:#20B84A;stroke-width:1.5}
+</style>
+<g class="base"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 15a5 5 0 0 1 6.5 4"/><path d="M7 8h.01M11 8h.01" class="cyan"/></g>
+</svg>

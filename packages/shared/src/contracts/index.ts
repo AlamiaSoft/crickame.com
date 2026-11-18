@@ -6,5 +6,6 @@ export * from './economy';
 export * from './communication';
 export * from './webmcp';
 export * from './rooms';
+export * from './match-events';
 
 

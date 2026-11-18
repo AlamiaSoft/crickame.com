@@ -86,17 +86,48 @@
     - **Trivia Category Engine (P9-10)**: Timed question rounds, fast-finger bonus, streak multipliers, synchronized reveal, and client-side answer secrecy masking.
     - **Category Configuration Schemas (P9-11)**: Declarative schemas registered in `CategorySchemaRegistry`.
     - **Category GDK Documentation & Starter Templates (P9-12)**: `docs/platform-revamp/category-engines.md` and starter templates (`CARD_STARTER_MANIFEST`, `PUZZLE_STARTER_MANIFEST`, `KIDS_STARTER_MANIFEST`, `TRIVIA_STARTER_MANIFEST`).
-  - Unit test suite expanded to **379 tests passing 100% across 36 test files** with 0 typecheck errors.
+    - Dedicated Category Hubs with fixed header clearance: `apps/web/cards.html` and `apps/web/puzzles.html`.
+
+- [x] **Milestone 8: Platform Revamp — Phase P10 Match Events, Logs, Replay, AI Players & Communication (P10-01 - P10-15)**:
+  - **Match Event Log & Immutability (P10-01 - P10-04)**:
+    - Tamper-evident append-only event envelope with FNV-1a hash chaining (`packages/game-engine/src/matches/event-log.ts`).
+    - Periodic state snapshots and fast restore manager (`packages/game-engine/src/matches/snapshots.ts`).
+    - Immutable match result finalizer with `ERR_MATCH_FINALIZED` guard (`packages/game-engine/src/matches/finalizer.ts`).
+  - **Deterministic Replay & Auditing (P10-05 - P10-06)**:
+    - Replay timeline scrubber with step-forward and step-backward (`packages/game-engine/src/matches/replay.ts`).
+    - JSONL event stream exporter with secret card/hand redaction for spectators (`packages/game-engine/src/matches/jsonl-exporter.ts`).
+  - **Autonomous Server-Side AI Players (P10-07 - P10-09)**:
+    - Server-side `BotParticipant` execution interface with human-like simulated thinking latency (`packages/game-engine/src/ai/bot-interface.ts`).
+    - Heuristic decision strategies for cards and puzzles across Novice, Intermediate, and Expert tiers (`packages/game-engine/src/ai/bot-strategies.ts`).
+    - Turn delay scheduler and 10-second grace period timeout fallback proxy (`packages/game-engine/src/ai/bot-scheduler.ts`).
+  - **Decoupled Match Communication & Safety (P10-10 - P10-13)**:
+    - In-game text chat service with per-seat burst rate limiting (`packages/game-engine/src/communication/chat-service.ts`).
+    - Voice notes service with 15-second duration limit, 256KB cap, and 7-day retention (`packages/game-engine/src/communication/voice-notes.ts`).
+    - Live audio WebRTC signaling coordinator and speaking indicators (`packages/game-engine/src/communication/webrtc-signaling.ts`).
+    - Moderation service with profanity masking, mute/block sets, and report queuing (`packages/game-engine/src/communication/moderation.ts`).
+  - **Universal UI Overlays (P10-14 - P10-15)**:
+    - Native `<gamepad-communication-overlay>` custom element (`apps/web/src/components/shell/communication-overlay.ts`).
+    - Native `<gamepad-replay-viewer>` custom element (`apps/web/src/components/shell/replay-viewer.ts`).
+  - Unit test suite expanded to **411 tests passing 100% across 40 test files** with 0 typecheck errors.
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 379 / 379 passing across 36 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 411 / 411 passing across 40 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
 - **Live Deployments**:
-  - Web: `https://gamespad-win.amr-shah.workers.dev/`
-  - Ranks: `https://gamespad-win.amr-shah.workers.dev/ranks.html`
-  - Stats: `https://gamespad-win.amr-shah.workers.dev/stats.html`
-  - API: `https://gamespad-win-api.amr-shah.workers.dev/`
+  - Web: `https://gamepad-staging.amr-shah.workers.dev/`
+  - Cards Hub: `https://gamepad-staging.amr-shah.workers.dev/cards.html`
+  - Puzzles Hub: `https://gamepad-staging.amr-shah.workers.dev/puzzles.html`
+  - API: `https://gamespad-win-staging.amr-shah.workers.dev/`
+
+---
+
+## 3. Next Phase (Phase P11 — Game Implementations & Category Experiences)
+
+- [ ] P11-01 to P11-06: Bhaabi Dhola 4-player trick-taking game module, rules, scoring, penalties, bot levels.
+- [ ] P11-07 to P11-08: Rung (Court Piece) 2v2 trump-calling game module.
+- [ ] P11-09 to P11-10: GridLock sliding puzzle.
+- [ ] P11-11 to P11-12: Kids Interactive Math & Animal matching games.

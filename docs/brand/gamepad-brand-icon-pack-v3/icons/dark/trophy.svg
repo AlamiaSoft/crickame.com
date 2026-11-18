@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="trophy-title">
+<title id="trophy-title">Trophy</title>
+<style>
+.base{fill:none;stroke:#F7F7FB;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gold{fill:none;stroke:#F5B400;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cyan{fill:none;stroke:#08BCEB;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.violet{fill:none;stroke:#7737E8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.red{fill:#F32936;stroke:#F32936;stroke-width:1.5}
+.green{fill:#20B84A;stroke:#20B84A;stroke-width:1.5}
+</style>
+<g class="base"><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12.5V18m-4 2h8m-7-2h6"/><path d="m10 4 2-2 2 2" class="gold"/></g>
+</svg>

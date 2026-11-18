@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="cards-title">
+<title id="cards-title">Cards</title>
+<style>
+.base{fill:none;stroke:#171717;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gold{fill:none;stroke:#F5B400;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cyan{fill:none;stroke:#08BCEB;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.violet{fill:none;stroke:#7737E8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.red{fill:#F32936;stroke:#F32936;stroke-width:1.5}
+.green{fill:#20B84A;stroke:#20B84A;stroke-width:1.5}
+</style>
+<g class="base"><rect x="5" y="4" width="12" height="16" rx="2" transform="rotate(-8 5 4)"/><rect x="8" y="5" width="12" height="16" rx="2"/><path d="m14 9 1.1 2.1 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.1 1.1.4-2.4-1.7-1.7 2.4-.4L14 9Z" class="gold"/></g>
+</svg>

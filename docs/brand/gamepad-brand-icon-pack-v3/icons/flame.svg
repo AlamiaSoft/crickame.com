@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="flame-title">
+<title id="flame-title">Flame</title>
+<style>
+.base{fill:none;stroke:#F7F7FB;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gold{fill:none;stroke:#F5B400;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cyan{fill:none;stroke:#08BCEB;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.violet{fill:none;stroke:#7737E8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.red{fill:#F32936;stroke:#F32936;stroke-width:1.5}
+.green{fill:#20B84A;stroke:#20B84A;stroke-width:1.5}
+</style>
+<g class="base"><path d="M12 22c4.4 0 7-3 7-7 0-3.1-1.8-5.3-4.5-8-.1 2-1 3.2-2.2 4.1C12.5 7.2 10.5 4.5 8 2c.3 4.2-1 6.2-2.5 8.5C4.4 12.1 5 15 5 15c0 4 2.6 7 7 7Z"/><path d="M12 19c1.8 0 3-1.2 3-3 0-1.2-.7-2.2-1.8-3.3-.2 1-.8 1.6-1.5 2-.2-1.2-.8-2.1-1.7-3.1-.1 1.8-1 2.6-1 4.2 0 1.9 1.2 3.2 3 3.2Z" class="gold"/></g>
+</svg>

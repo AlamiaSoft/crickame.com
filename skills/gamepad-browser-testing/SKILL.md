@@ -78,7 +78,20 @@ Verify:
 7. **Result & Completion Modal**:
    - Trigger game over or goal; verify `#shell-completion-modal` renders with verified score, moves, Replay, and Next Daily Game action.
 
-### Protocol C: PWA & Offline Resiliency Test
+### Protocol C: Universal Category Hub & Navigation Clearance Test
+1. **Category Route Navigation**:
+   - Navigate to `/puzzles.html`: Verify 8 puzzle cards are rendered and active tab is `puzzles`.
+   - Navigate to `/cards.html`: Verify Card Lounge is rendered, room input exists, and active tab is `cards`.
+   - Navigate to `/kids.html`: Verify Kids Zone is rendered and active tab is `kids`.
+   - Navigate to `/ranks.html`: Verify Leaderboards are rendered and active tab is `ranks`.
+   - Navigate to `/`: Verify Home Hub is rendered and active tab is `home`.
+2. **Fixed Header Clearance Verification**:
+   - For all category hubs, verify the first hero section or badge top edge sits with at least `+16px` to `+24px` clearance below the fixed 64px header (`gamepad-header`).
+   - Main element must use `pt-[calc(64px+env(safe-area-inset-top,0px)+1.5rem)] pb-28` or `.hub-page-shell`.
+3. **Bottom Navigation Invariant**:
+   - Verify `<gamepad-bottom-nav>` tabs route to category hub pages (`/puzzles.html`, `/cards.html`), NEVER directly launching individual game arenas.
+
+### Protocol D: PWA & Offline Resiliency Test
 1. **Service Worker Verification**:
    - Evaluate `navigator.serviceWorker.controller` to verify active SW registration.
 2. **Offline Fallback**:
@@ -86,7 +99,7 @@ Verify:
    - Verify "No Internet? No Problem." hero and "PLAY MERGE RUSH OFFLINE" action button.
    - Verify online event simulation restores navigation prompt.
 
-### Protocol D: Console & Network Health Inspection
+### Protocol E: Console & Network Health Inspection
 1. Call `browser_console_messages` or inspect browser console:
    - Zero uncaught exceptions (`TypeError`, `ReferenceError`).
    - Zero unhandled promise rejections.

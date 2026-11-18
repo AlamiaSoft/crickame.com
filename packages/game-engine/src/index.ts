@@ -30,6 +30,9 @@ export * from './reference-game';
 export * from './webmcp';
 export * from './rooms';
 export * from './categories';
+export * from './matches';
+export * from './ai';
+export * from './communication';
 
 
 export * from './games/target-six';

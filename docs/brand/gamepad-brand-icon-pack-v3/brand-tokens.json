@@ -1,0 +1,36 @@
+{
+  "brand": "GamePad.win",
+  "defaultTheme": "dark",
+  "palette": {
+    "darkBackground": "#090909",
+    "darkSurface": "#14141B",
+    "darkElevatedSurface": "#1D1D27",
+    "primaryOnDark": "#F7F7FB",
+    "mutedOnDark": "#B8BAC7",
+    "winGold": "#F5B400",
+    "cyan": "#08BCEB",
+    "blue": "#1678F4",
+    "violet": "#7737E8",
+    "magenta": "#E83E9A",
+    "red": "#F32936",
+    "green": "#20B84A",
+    "lightSurface": "#FFFFFF",
+    "lightInk": "#171717"
+  },
+  "iconStyle": {
+    "viewBox": "0 0 24 24",
+    "strokeWidth": 1.7,
+    "lineCap": "round",
+    "lineJoin": "round",
+    "background": "transparent"
+  },
+  "rules": [
+    "Dark mode is the default: use white/near-white structural strokes.",
+    "Use gold for rewards, achievements, premium highlights and the .win identity.",
+    "Use cyan-to-blue-to-violet-to-magenta gradient accents sparingly for featured actions and brand moments.",
+    "Keep red, green, blue and yellow distinct when representing the four controller action buttons.",
+    "Never use black structural strokes on the default dark surfaces.",
+    "Light variants are provided under icons/light for any future light theme.",
+    "Do not replace the official logo or controller mark with improvised iconography."
+  ]
+}
