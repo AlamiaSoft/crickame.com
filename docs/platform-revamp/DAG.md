@@ -118,11 +118,11 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
 |---|---|---|---:|:---:|---|
 | P2-01 | Audit exact versions, licenses, transitive dependencies, and current usage for the approved baseline | P0-03 | S | **DONE** | SBOM & license baseline in [`sbom-license-baseline.md`](./sbom-license-baseline.md) |
-| P2-02 | Implement a representative responsive card-table screen using DOM/CSS/SVG as the default renderer | P1-11 | S | TODO | DOM rendering proof |
-| P2-03 | Measure DOM-first rendering on target mobile devices: bundle, memory, accessibility, interaction, animation | P2-02 | S | TODO | Mobile rendering report |
+| P2-02 | Implement a representative responsive card-table screen using DOM/CSS/SVG as the default renderer | P1-11 | S | **DONE** | Live table at `/card-table` in [`dom-rendering-proof.md`](./dom-rendering-proof.md) |
+| P2-03 | Measure DOM-first rendering on target mobile devices: bundle, memory, accessibility, interaction, animation | P2-02 | S | **DONE** | Performance metrics & 60 FPS in [`dom-rendering-proof.md`](./dom-rendering-proof.md) |
 | P2-04 | Prototype a minimal Phaser 4 game scene behind a GamePad rendering adapter | P2-02 | S | TODO | Phaser adapter spike |
 | P2-05 | Document PixiJS non-adoption and explicit evidence-based reconsideration triggers | P2-01, P2-04 | XS | **DONE** | Non-adoption documented in [`sbom-license-baseline.md`](./sbom-license-baseline.md) |
-| P2-06 | Verify responsive DOM/CSS/SVG interaction and accessibility against representative gameplay controls | P2-02 | S | TODO | DOM accessibility report |
+| P2-06 | Verify responsive DOM/CSS/SVG interaction and accessibility against representative gameplay controls | P2-02 | S | **DONE** | WCAG 2.1 AAA contrast in [`dom-rendering-proof.md`](./dom-rendering-proof.md) |
 | P2-07 | Document GamePad-owned reducer/state-machine requirements; consult boardgame.io patterns only where useful | P1-10, P1-13 | XS | **DONE** | Pure reducer contracts in [`state-machine-contracts.md`](./state-machine-contracts.md) |
 | P2-08 | Prototype authoritative room lifecycle with Cloudflare Durable Objects | P1-08 | S | TODO | DO room spike |
 | P2-09 | Validate Durable Objects reconnect, hibernation, recovery, room limits, and operational behavior; do not build a parallel Colyseus implementation | P2-08 | S | TODO | DO resilience report |

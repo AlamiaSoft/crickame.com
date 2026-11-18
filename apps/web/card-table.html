@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" name="viewport">
+  <title>Card Table Arena — GAMEPAD.win (DOM/CSS/SVG Rendering Proof)</title>
+  <meta name="description" content="Representative responsive card table prototype showcasing DOM/CSS/SVG rendering, seat positioning, trick animations, and accessible controls.">
+  <link rel="canonical" href="https://play.gamepad.win/card-table.html">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Nunito+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #050B2B;
+      color: #F8FAFF;
+      font-family: 'Nunito Sans', sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .felt-table {
+      background: radial-gradient(circle at center, #134e2c 0%, #0b331c 70%, #061d10 100%);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), 0 0 0 8px #2d2013, 0 0 0 10px #d4af37;
+    }
+    .playing-card {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      will-change: transform;
+    }
+    .playing-card:hover, .playing-card.selected {
+      transform: translateY(-20px) scale(1.05);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6), 0 0 0 2px #08BCEB;
+      z-index: 30;
+    }
+    .card-played {
+      animation: playCard 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+    @keyframes playCard {
+      0% { transform: scale(1.1) translateY(40px); opacity: 0.5; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 12px); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 12px); }
+    .timer-ring-circle {
+      transition: stroke-dashoffset 1s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+  <link rel="stylesheet" crossorigin href="/src/index.css">
+</head>
+<body class="flex flex-col h-screen w-screen bg-[#050B2B] text-white">
+
+  <!-- Top Table Header Bar -->
+  <header class="flex items-center justify-between px-4 py-2 pt-safe bg-[#050B2B]/90 backdrop-blur-md border-b border-[#26365F] z-40 shrink-0">
+    <div class="flex items-center gap-2">
+      <a href="/card-games" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-white transition-colors" aria-label="Exit Table">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <div>
+        <h1 class="text-xs font-extrabold uppercase tracking-wider text-white font-headline flex items-center gap-1.5">
+          <span>Bhaabi Dhola</span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-mono border border-[#08BCEB]/40">TABLE #402</span>
+        </h1>
+        <p class="text-[10px] text-[#AAB7D4] font-mono">Round 1/4 • Stake: Casual</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <!-- Trump / Status Badge -->
+      <div class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono">
+        <span class="text-[#08BCEB] text-[14px]">♠</span>
+        <span class="text-[11px] text-[#AAB7D4]">Spades Lead</span>
+      </div>
+      <!-- Quick Emotes Button -->
+      <button id="btn-emotes" onclick="toggleEmoteBar()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] border border-[#26365F] text-[#08BCEB] hover:bg-[#12224F] transition-all" aria-label="Send Emote">
+        <span class="material-symbols-outlined text-[18px]">mood</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Arena: The Felt Table -->
+  <main class="flex-1 relative flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+    <!-- Oval Felt Table -->
+    <div id="card-table" class="felt-table relative w-full max-w-[840px] h-[92%] sm:h-[88%] rounded-[48px] sm:rounded-[80px] flex items-center justify-center border-4 border-[#1B5E20]">
+      
+      <!-- North Seat (Partner / Opponent) -->
+      <div id="seat-north" class="absolute top-2 sm:top-4 flex flex-col items-center gap-1 z-20">
+        <div class="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#050B2B]/90 border border-[#26365F] shadow-lg">
+          <div class="w-7 h-7 rounded-full bg-[#182C66] border border-[#08BCEB] flex items-center justify-center text-xs font-bold font-mono">
+            P3
+          </div>
+          <div class="text-left">
+            <div class="text-[11px] font-bold text-white leading-tight">Rashid_K</div>
+            <div class="text-[9px] text-[#AAB7D4] font-mono">8 cards</div>
+          </div>
+        </div>
+        <!-- Facedown Hand (Opponent cards) -->
+        <div class="flex -space-x-4 scale-75 sm:scale-90 opacity-90">
+          <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+          <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+          <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+          <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+        </div>
+      </div>
+
+      <!-- West Seat (Opponent Left) -->
+      <div id="seat-west" class="absolute left-2 sm:left-4 flex items-center gap-2 z-20">
+        <div class="flex flex-col items-center">
+          <div class="relative flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#050B2B]/90 border border-[#26365F] shadow-lg mb-1">
+            <div class="w-6 h-6 rounded-full bg-[#12224F] border border-[#AAB7D4] flex items-center justify-center text-[10px] font-bold font-mono">
+              P2
+            </div>
+            <span class="text-[10px] font-bold text-[#AAB7D4]">Tariq</span>
+          </div>
+          <!-- Vertical card fan -->
+          <div class="flex flex-col -space-y-7 scale-75">
+            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- East Seat (Opponent Right) -->
+      <div id="seat-east" class="absolute right-2 sm:right-4 flex items-center gap-2 z-20">
+        <div class="flex flex-col items-center">
+          <div class="relative flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#050B2B]/90 border border-[#26365F] shadow-lg mb-1">
+            <div class="w-6 h-6 rounded-full bg-[#12224F] border border-[#AAB7D4] flex items-center justify-center text-[10px] font-bold font-mono">
+              P4
+            </div>
+            <span class="text-[10px] font-bold text-[#AAB7D4]">🤖 Bot</span>
+          </div>
+          <!-- Vertical card fan -->
+          <div class="flex flex-col -space-y-7 scale-75">
+            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Trick Arena -->
+      <div id="trick-arena" class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full border border-white/10 flex items-center justify-center">
+        <div class="absolute inset-0 flex items-center justify-center text-[10px] font-mono text-white/30 uppercase tracking-widest pointer-events-none">
+          Trick Center
+        </div>
+
+        <!-- Played Card 1 (North) -->
+        <div class="absolute top-2 w-12 h-18 sm:w-14 sm:h-20 bg-white rounded-lg shadow-xl border border-gray-300 flex flex-col justify-between p-1.5 text-black font-bold card-played rotate-2">
+          <div class="text-[11px] leading-none text-red-600">K♥</div>
+          <div class="text-center text-[16px] text-red-600">♥</div>
+          <div class="text-[11px] leading-none text-right text-red-600">K♥</div>
+        </div>
+
+        <!-- Played Card 2 (West) -->
+        <div class="absolute left-2 w-12 h-18 sm:w-14 sm:h-20 bg-white rounded-lg shadow-xl border border-gray-300 flex flex-col justify-between p-1.5 text-black font-bold card-played -rotate-12">
+          <div class="text-[11px] leading-none text-black">Q♠</div>
+          <div class="text-center text-[16px]">♠</div>
+          <div class="text-[11px] leading-none text-right text-black">Q♠</div>
+        </div>
+
+        <!-- Played Card 3 (East) -->
+        <div class="absolute right-2 w-12 h-18 sm:w-14 sm:h-20 bg-white rounded-lg shadow-xl border border-gray-300 flex flex-col justify-between p-1.5 text-black font-bold card-played rotate-8">
+          <div class="text-[11px] leading-none text-black">10♠</div>
+          <div class="text-center text-[16px]">♠</div>
+          <div class="text-[11px] leading-none text-right text-black">10♠</div>
+        </div>
+      </div>
+
+      <!-- South Seat (Hero / Active Player Avatar & Timer) -->
+      <div id="seat-south" class="absolute bottom-24 sm:bottom-28 flex items-center gap-2 z-30">
+        <div class="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#050B2B]/95 border-2 border-[#08BCEB] shadow-2xl">
+          <!-- Circular SVG Turn Timer -->
+          <div class="relative w-8 h-8 flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 36 36">
+              <path class="text-[#12224F]" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="turn-timer-ring" class="timer-ring-circle text-[#08BCEB]" stroke-dasharray="100, 100" stroke-dashoffset="30" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <span id="turn-seconds" class="absolute text-[10px] font-mono font-bold text-white">7s</span>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-white flex items-center gap-1">
+              <span>You (Ali)</span>
+              <span class="text-[9px] px-1 rounded bg-[#08BCEB]/20 text-[#08BCEB] uppercase font-mono">YOUR TURN</span>
+            </div>
+            <div class="text-[10px] text-[#08BCEB] font-mono font-semibold">Follow suit: Spades ♠</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Player Hand Dock (Interactive Card Fan at Bottom) -->
+  <footer class="w-full pb-safe bg-[#050B2B]/95 border-t border-[#26365F] px-2 py-2 flex flex-col items-center z-40 shrink-0">
+    <!-- Active Cards Fan -->
+    <div id="player-hand" class="w-full max-w-lg flex justify-center -space-x-4 sm:-space-x-5 py-2 px-4 overflow-x-auto" role="region" aria-label="Your Playing Cards">
+      
+      <!-- Card 1: Ace of Spades -->
+      <button class="playing-card group relative w-14 h-22 sm:w-16 sm:h-24 rounded-xl bg-white border border-gray-300 shadow-xl flex flex-col justify-between p-1.5 focus:outline-none focus:ring-2 focus:ring-[#08BCEB] cursor-pointer" onclick="selectCard(this, 'A♠')" aria-label="Ace of Spades">
+        <div class="text-xs font-extrabold text-black leading-none">A♠</div>
+        <div class="text-center text-xl text-black">♠</div>
+        <div class="text-xs font-extrabold text-black leading-none text-right">A♠</div>
+      </button>
+
+      <!-- Card 2: King of Spades -->
+      <button class="playing-card group relative w-14 h-22 sm:w-16 sm:h-24 rounded-xl bg-white border border-gray-300 shadow-xl flex flex-col justify-between p-1.5 focus:outline-none focus:ring-2 focus:ring-[#08BCEB] cursor-pointer" onclick="selectCard(this, 'K♠')" aria-label="King of Spades">
+        <div class="text-xs font-extrabold text-black leading-none">K♠</div>
+        <div class="text-center text-xl text-black">♠</div>
+        <div class="text-xs font-extrabold text-black leading-none text-right">K♠</div>
+      </button>
+
+      <!-- Card 3: 7 of Diamonds -->
+      <button class="playing-card group relative w-14 h-22 sm:w-16 sm:h-24 rounded-xl bg-white border border-gray-300 shadow-xl flex flex-col justify-between p-1.5 focus:outline-none focus:ring-2 focus:ring-[#08BCEB] cursor-pointer" onclick="selectCard(this, '7♦')" aria-label="7 of Diamonds">
+        <div class="text-xs font-extrabold text-red-600 leading-none">7♦</div>
+        <div class="text-center text-xl text-red-600">♦</div>
+        <div class="text-xs font-extrabold text-red-600 leading-none text-right">7♦</div>
+      </button>
+
+      <!-- Card 4: 9 of Clubs -->
+      <button class="playing-card group relative w-14 h-22 sm:w-16 sm:h-24 rounded-xl bg-white border border-gray-300 shadow-xl flex flex-col justify-between p-1.5 focus:outline-none focus:ring-2 focus:ring-[#08BCEB] cursor-pointer" onclick="selectCard(this, '9♣')" aria-label="9 of Clubs">
+        <div class="text-xs font-extrabold text-black leading-none">9♣</div>
+        <div class="text-center text-xl text-black">♣</div>
+        <div class="text-xs font-extrabold text-black leading-none text-right">9♣</div>
+      </button>
+
+      <!-- Card 5: Jack of Hearts -->
+      <button class="playing-card group relative w-14 h-22 sm:w-16 sm:h-24 rounded-xl bg-white border border-gray-300 shadow-xl flex flex-col justify-between p-1.5 focus:outline-none focus:ring-2 focus:ring-[#08BCEB] cursor-pointer" onclick="selectCard(this, 'J♥')" aria-label="Jack of Hearts">
+        <div class="text-xs font-extrabold text-red-600 leading-none">J♥</div>
+        <div class="text-center text-xl text-red-600">♥</div>
+        <div class="text-xs font-extrabold text-red-600 leading-none text-right">J♥</div>
+      </button>
+    </div>
+
+    <!-- Play Action Button -->
+    <div class="flex items-center gap-3 mt-1">
+      <button id="btn-play-card" onclick="playSelectedCard()" class="px-6 py-2 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#047A99] hover:brightness-110 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-[16px]">touch_app</span>
+        <span>Play Card</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Emotes Floating Bar Modal -->
+  <div id="emote-bar" class="hidden fixed bottom-28 inset-x-0 mx-auto w-max px-4 py-2 rounded-full bg-[#050B2B]/95 border border-[#26365F] shadow-2xl flex items-center gap-3 z-50">
+    <button onclick="triggerEmote('👏')" class="text-2xl hover:scale-125 transition-transform">👏</button>
+    <button onclick="triggerEmote('🔥')" class="text-2xl hover:scale-125 transition-transform">🔥</button>
+    <button onclick="triggerEmote('😂')" class="text-2xl hover:scale-125 transition-transform">😂</button>
+    <button onclick="triggerEmote('🤔')" class="text-2xl hover:scale-125 transition-transform">🤔</button>
+    <button onclick="triggerEmote('❤️')" class="text-2xl hover:scale-125 transition-transform">❤️</button>
+    <button onclick="triggerEmote('⚡')" class="text-2xl hover:scale-125 transition-transform">⚡</button>
+  </div>
+
+  <script>
+    let selectedCard = null;
+
+    window.selectCard = function(el, cardName) {
+      document.querySelectorAll('.playing-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedCard = { element: el, name: cardName };
+    };
+
+    window.playSelectedCard = function() {
+      if (!selectedCard) {
+        alert('Please tap a card in your hand first!');
+        return;
+      }
+      const arena = document.getElementById('trick-arena');
+      const cardEl = selectedCard.element;
+      
+      // Clone card and append to trick center with animation
+      const playedNode = cardEl.cloneNode(true);
+      playedNode.className = 'absolute bottom-2 w-12 h-18 sm:w-14 sm:h-20 bg-white rounded-lg shadow-xl border border-gray-300 flex flex-col justify-between p-1.5 text-black font-bold card-played rotate-3 z-20';
+      playedNode.removeAttribute('onclick');
+      arena.appendChild(playedNode);
+
+      // Remove from hand
+      cardEl.remove();
+      selectedCard = null;
+    };
+
+    window.toggleEmoteBar = function() {
+      const bar = document.getElementById('emote-bar');
+      bar.classList.toggle('hidden');
+    };
+
+    window.triggerEmote = function(emoji) {
+      window.toggleEmoteBar();
+      const heroSeat = document.getElementById('seat-south');
+      const floatEl = document.createElement('div');
+      floatEl.textContent = emoji;
+      floatEl.className = 'absolute -top-8 text-3xl animate-bounce';
+      heroSeat.appendChild(floatEl);
+      setTimeout(() => floatEl.remove(), 2000);
+    };
+
+    // Auto-countdown timer simulation
+    let secondsLeft = 15;
+    setInterval(() => {
+      secondsLeft = secondsLeft > 0 ? secondsLeft - 1 : 15;
+      const el = document.getElementById('turn-seconds');
+      const ring = document.getElementById('turn-timer-ring');
+      if (el) el.textContent = secondsLeft + 's';
+      if (ring) {
+        const offset = (secondsLeft / 15) * 100;
+        ring.style.strokeDashoffset = 100 - offset;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
