@@ -146,7 +146,8 @@ export default defineConfig({
         wordLadder: resolve(__dirname, 'word-ladder.html'),
         dailyFlip: resolve(__dirname, 'daily-flip.html'),
         numberSteps: resolve(__dirname, 'number-steps.html'),
-        cardTable: resolve(__dirname, 'card-table.html')
+        cardTable: resolve(__dirname, 'card-table.html'),
+        landing: resolve(__dirname, 'landing.html')
       }
     }
   }

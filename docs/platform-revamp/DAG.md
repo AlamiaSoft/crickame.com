@@ -225,13 +225,13 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Establish the two-domain product experience before game-specific UI.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P7-01 | Define design tokens, typography, spacing, color, motion, and themes | P1-11, P3-14 | S | Design-system spec |
-| P7-02 | Implement accessible shared component primitives | P7-01 | S | Component tests |
-| P7-03 | Implement marketing-site application shell and responsive layout | P7-01 | S | Marketing shell |
-| P7-04 | Implement landing, about, category, and SEO metadata templates | P7-03 | S | Page templates |
-| P7-05 | Implement play-app shell and category-aware navigation | P7-01 | S | PWA shell |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P7-01 | Define design tokens, typography, spacing, color, motion, and themes | P1-11, P3-14 | S | **DONE** | Design system spec in [`design-system-spec.md`](./design-system-spec.md) & CSS tokens in [`apps/web/src/index.css`](../../apps/web/src/index.css) |
+| P7-02 | Implement accessible shared component primitives | P7-01 | S | **DONE** | Component primitives in [`apps/web/src/components/primitives/`](../../apps/web/src/components/primitives/) & tests in [`apps/web/tests/primitives.test.ts`](../../apps/web/tests/primitives.test.ts) |
+| P7-03 | Implement marketing-site application shell and responsive layout | P7-01 | S | **DONE** | Dedicated marketing shell in [`apps/web/landing.html`](../../apps/web/landing.html) |
+| P7-04 | Implement landing, about, category, and SEO metadata templates | P7-03 | S | **DONE** | SEO metadata & JSON-LD schema in [`apps/web/landing.html`](../../apps/web/landing.html) |
+| P7-05 | Implement play-app shell and category-aware navigation | P7-01 | S | TODO | PWA shell |
 | P7-06 | Implement route structure for /card-games, /bhaabi, /kids, /puzzle, and future categories | P7-05 | S | Route tests |
 | P7-07 | Implement game catalogue cards, filters, search, and game detail entry | P7-05 | S | Catalogue flow |
 | P7-08 | Implement responsive viewport/orientation and immersive gameplay host | P7-05 | S | Responsive UX tests |

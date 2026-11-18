@@ -26,6 +26,14 @@
     --color-brand-link: var(--brand-cyan);
     --color-brand-gradient: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
 
+    /* Category Distinct Semantic Tokens (P7-01) */
+    --category-cards: #E11D48;
+    --category-cards-bg: #881337;
+    --category-puzzles: #08BCEB;
+    --category-puzzles-bg: #172554;
+    --category-kids: #F59E0B;
+    --category-kids-bg: #064E3B;
+
     /* Authoritative GAMEPAD.win Platform Typography Tokens */
     --font-display: 'Space Grotesk', system-ui, sans-serif;
     --font-ui: 'Nunito Sans', system-ui, sans-serif;
@@ -106,6 +114,22 @@
 
   main > :first-child { margin-top: 0 !important; }
   main > :last-child { margin-bottom: 0 !important; }
+
+  /* Standard Focus Visible Ring (WCAG 2.1 AAA Accessibility) */
+  :focus-visible {
+    outline: 2px solid var(--brand-cyan);
+    outline-offset: 2px;
+  }
+
+  /* Reduced Motion Invariant */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 .material-symbols-outlined {
