@@ -97,17 +97,17 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | P1-05 | Specify kids catalogue, age bands, parent/guardian model, and child safety | P1-03 | S | **DONE** | Kids catalogue & guardian gate in [`specs/002-category-catalogues-and-experiences/spec.md`](../specs/002-category-catalogues-and-experiences/spec.md) |
 | P1-06 | Specify puzzle catalogue and progression | P1-03 | XS | **DONE** | Puzzle suite & Merge Rush priority in [`specs/002-category-catalogues-and-experiences/spec.md`](../specs/002-category-catalogues-and-experiences/spec.md) |
 | P1-07 | Specify account registration, mandatory competitive identity, and account recovery | P1-01 | S | **DONE** | Identity & guest conversion in [`specs/003-player-identity-and-progression/spec.md`](../specs/003-player-identity-and-progression/spec.md) |
-| P1-08 | Specify rooms, invitation codes/links, capacity, seating, and room lifecycle | P1-01 | S | Room requirements |
-| P1-09 | Specify fixed-seat and variable-seat game capability examples | P1-08 | XS | Capability examples and edge cases |
-| P1-10 | Specify human, bot, mixed, spectator, and reconnect participant behavior | P1-08 | S | Participant requirements |
-| P1-11 | Specify gameplay UX: immersive mode, responsive breakpoints, accessibility, controls | P1-03 | S | UX acceptance checklist |
-| P1-12 | Specify in-game context menu, chat, voice messages, and live audio | P1-11 | S | Communication requirements |
-| P1-13 | Specify match logs, event visibility, replay, and dispute evidence | P1-01 | S | Match audit requirements |
-| P1-14 | Specify points, play credits, rewards, referrals, prizes, and prohibited gambling mechanics | P1-01 | S | Economy policy requirements |
+| P1-08 | Specify rooms, invitation codes/links, capacity, seating, and room lifecycle | P1-01 | S | **DONE** | DO room lifecycle & codes in [`specs/004-realtime-rooms-and-communication/spec.md`](../specs/004-realtime-rooms-and-communication/spec.md) |
+| P1-09 | Specify fixed-seat and variable-seat game capability examples | P1-08 | XS | **DONE** | Seating models in [`specs/004-realtime-rooms-and-communication/spec.md`](../specs/004-realtime-rooms-and-communication/spec.md) |
+| P1-10 | Specify human, bot, mixed, spectator, and reconnect participant behavior | P1-08 | S | **DONE** | AI bot proxies & 10s grace in [`specs/004-realtime-rooms-and-communication/spec.md`](../specs/004-realtime-rooms-and-communication/spec.md) |
+| P1-11 | Specify gameplay UX: immersive mode, responsive breakpoints, accessibility, controls | P1-03 | S | **DONE** | Adaptive layout & haptics in [`specs/004-realtime-rooms-and-communication/spec.md`](../specs/004-realtime-rooms-and-communication/spec.md) |
+| P1-12 | Specify in-game context menu, chat, voice messages, and live audio | P1-11 | S | **DONE** | MediaRecorder+R2 & chat in [`specs/004-realtime-rooms-and-communication/spec.md`](../specs/004-realtime-rooms-and-communication/spec.md) |
+| P1-13 | Specify match logs, event visibility, replay, and dispute evidence | P1-01 | S | **DONE** | Event streams & D1 replay in [`specs/004-realtime-rooms-and-communication/spec.md`](../specs/004-realtime-rooms-and-communication/spec.md) |
+| P1-14 | Specify points, play credits, rewards, referrals, prizes, and prohibited gambling mechanics | P1-01 | S | **DONE** | Ledger immutability & compliance in [`specs/005-economy-and-user-journeys/spec.md`](../specs/005-economy-and-user-journeys/spec.md) |
 | P1-15 | Specify leaderboards, achievements, player profiles, and progression | P1-01 | S | **DONE** | Progression, streaks & session hydration in [`specs/003-player-identity-and-progression/spec.md`](../specs/003-player-identity-and-progression/spec.md) |
-| P1-16 | Specify WhatsApp sharing, invitation messages, and community flows | P1-01 | XS | Social sharing requirements |
-| P1-17 | Create end-to-end journeys for guest-free account onboarding, room host, invitee, solo, bot, and kids use | P1-02–P1-16 | S | Journey map |
-| P1-18 | Run Spec Kit clarify/checklist on product requirements and resolve ambiguity | P1-02–P1-17 | S | Reviewed specifications |
+| P1-16 | Specify WhatsApp sharing, invitation messages, and community flows | P1-01 | XS | **DONE** | 1-tap WhatsApp sharing in [`specs/004-realtime-rooms-and-communication/spec.md`](../specs/004-realtime-rooms-and-communication/spec.md) |
+| P1-17 | Create end-to-end journeys for guest-free account onboarding, room host, invitee, solo, bot, and kids use | P1-02–P1-16 | S | **DONE** | E2E journeys A–E in [`specs/005-economy-and-user-journeys/spec.md`](../specs/005-economy-and-user-journeys/spec.md) |
+| P1-18 | Run Spec Kit clarify/checklist on product requirements and resolve ambiguity | P1-02–P1-17 | S | **DONE** | Specifications ratified in [`specs/005-economy-and-user-journeys/spec.md`](../specs/005-economy-and-user-journeys/spec.md) |
 
 **Phase exit:** Requirements are testable, contradictory assumptions are resolved, and the product is described without prematurely locking the technology stack.
 
