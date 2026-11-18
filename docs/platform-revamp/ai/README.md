@@ -1,6 +1,6 @@
 # GamePad AI Arena Planning
 
-This directory documents the proposed AI Arena and expert-created agent ecosystem.
+This directory documents the proposed AI Arena and expert-created agent ecosystem, alongside the related social and trust-layer strategy.
 
 ## Documents
 
@@ -10,7 +10,8 @@ This directory documents the proposed AI Arena and expert-created agent ecosyste
 - [Revamp Prerequisites](../AI-ARENA-REVAMP-PREREQUISITES.md) — mandatory go/no-go checklist before any AI Arena implementation begins.
 - [Social Multiplayer Rooms](../social-rooms/social-multiplayer-rooms-spec.md) — friend-first rooms, remote play, voice, reactions and Game Moments.
 - [Product Vision](../../product/GAMEPAD-SOCIAL-PLAY-AND-AI-ARENA-VISION.md) — overall product pillars and principles.
+- [Web3 & Blockchain Strategy](../web3/GAMEPAD-WEB3-STRATEGY.md) — five practical opportunities for verifiable competition, portable reputation, creator provenance, user-owned collectibles and bounded community governance.
 
 ## Important branch rule
 
-This is a documentation/planning branch created from `revamp/platform-foundation`. It does not implement or replace the revamp work. The AI Arena implementation branch must not begin until every blocking prerequisite is verified and signed off.
+This is a documentation/planning branch created from `revamp/platform-foundation`. It does not implement or replace the revamp work. The AI Arena implementation branch must not begin until every blocking prerequisite is verified and signed off. Web3 is also exploratory and must not become a dependency for completing the core social or AI Arena experience.
