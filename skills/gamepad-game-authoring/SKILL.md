@@ -13,8 +13,13 @@ Create a complete, original game module that can be handed to the GAMEPAD platfo
 
 You may not have access to GAMEPAD's private repository, runtime, database, deployment configuration, or UI conventions. Do not pretend otherwise. Your deliverable must be portable, self-contained, deterministic, testable, and accompanied by a precise integration handoff.
 
-The module must conform to the **GAMEPAD GameAdapter Contract v1** (for standalone portable packages) and integrate seamlessly with the platform's layered engine contracts defined in `@crickiq/shared/contracts` (`IGameReducer`, `GameManifest`, `CommandEnvelope`, `EventEnvelope`, `ValidationResult`, `IRenderAdapter`):
-$$\text{GamePad Platform} \longrightarrow \text{GamePad Base Engine} \longrightarrow \text{Category Engines (Card, Puzzle, Kids)} \longrightarrow \text{Individual Games}$$
+The module must conform to the **GAMEPAD GameAdapter Contract v1** (for standalone portable packages) and integrate seamlessly with the platform's layered engine contracts defined in `@crickiq/shared/contracts` (`IGameReducer`, `GameManifest`, `CommandEnvelope`, `EventEnvelope`, `ValidationResult`, `IRenderAdapter`) and the GamePad Base Engine GDK Registry (`packages/game-engine/src/gdk-registry.ts`):
+$$\text{GamePad Platform} \longrightarrow \text{GamePad Base Engine (GDK)} \longrightarrow \text{Category Engines (Card, Puzzle, Kids)} \longrightarrow \text{Individual Games}$$
+
+Reference implementations for study:
+- **Merge Rush**: The #1 priority daily tile-merging puzzle and universal arena reference in `apps/web/play.html` (pure DOM/SVG, Web Audio API, combos, animations).
+- **Token Match**: The platform GDK base reference implementation in `packages/game-engine/src/reference-game/index.ts`.
+- **Target Six** & **Daily Flip**: Pure algorithmic puzzle implementations in `packages/game-engine/src/`.
 
 It must not create a competing game engine, player system, persistence layer, API, database schema, achievement system, or leaderboard.
 

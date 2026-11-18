@@ -231,16 +231,16 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | P7-02 | Implement accessible shared component primitives | P7-01 | S | **DONE** | Component primitives in [`apps/web/src/components/primitives/`](../../apps/web/src/components/primitives/) & tests in [`apps/web/tests/primitives.test.ts`](../../apps/web/tests/primitives.test.ts) |
 | P7-03 | Implement marketing-site application shell and responsive layout | P7-01 | S | **DONE** | Dedicated marketing shell in [`apps/web/landing.html`](../../apps/web/landing.html) |
 | P7-04 | Implement landing, about, category, and SEO metadata templates | P7-03 | S | **DONE** | SEO metadata & JSON-LD schema in [`apps/web/landing.html`](../../apps/web/landing.html) |
-| P7-05 | Implement play-app shell and category-aware navigation | P7-01 | S | TODO | PWA shell |
-| P7-06 | Implement route structure for /card-games, /bhaabi, /kids, /puzzle, and future categories | P7-05 | S | Route tests |
-| P7-07 | Implement game catalogue cards, filters, search, and game detail entry | P7-05 | S | Catalogue flow |
-| P7-08 | Implement responsive viewport/orientation and immersive gameplay host | P7-05 | S | Responsive UX tests |
-| P7-09 | Implement install prompt, manifest, service worker, and safe update flow | P7-05 | S | PWA install tests |
-| P7-10 | Implement offline fallback and per-category caching policies | P7-09 | S | Offline tests |
-| P7-11 | Implement accessibility, reduced motion, keyboard, touch, and screen-reader checks | P7-02, P7-08 | S | Accessibility report |
-| P7-12 | Implement shared loading, error, empty, reconnect, and maintenance states | P7-05 | S | UX state coverage |
+| P7-05 | Implement play-app shell and category-aware navigation | P7-01 | S | **DONE** | Universal category navigation & bottom bar in [`apps/web/index.html`](../../apps/web/index.html) & [`apps/web/src/games/lobby.ts`](../../apps/web/src/games/lobby.ts) |
+| P7-06 | Implement route structure for /card-games, /bhaabi, /kids, /puzzle, and future categories | P7-05 | S | **DONE** | Route mapping in [`apps/web/src/games/lobby.ts`](../../apps/web/src/games/lobby.ts) & [`apps/web/vite.config.ts`](../../apps/web/vite.config.ts) |
+| P7-07 | Implement game catalogue cards, filters, search, and game detail entry | P7-05 | S | **DONE** | Category filter tabs and Merge Rush #1 priority catalogue cards in [`apps/web/index.html`](../../apps/web/index.html) |
+| P7-08 | Implement responsive viewport/orientation and immersive gameplay host | P7-05 | S | **DONE** | Universal Game Arena host with pure DOM/SVG Merge Rush engine in [`apps/web/play.html`](../../apps/web/play.html) |
+| P7-09 | Implement install prompt, manifest, service worker, and safe update flow | P7-05 | S | **DONE** | PWA manager & safe update flow in [`apps/web/src/components/pwa-prompt.ts`](../../apps/web/src/components/pwa-prompt.ts) & tests |
+| P7-10 | Implement offline fallback and per-category caching policies | P7-09 | S | **DONE** | Offline fallback in [`apps/web/offline.html`](../../apps/web/offline.html) and caching rules in [`apps/web/vite.config.ts`](../../apps/web/vite.config.ts) |
+| P7-11 | Implement accessibility, reduced motion, keyboard, touch, and screen-reader checks | P7-02, P7-08 | S | **DONE** | WCAG 2.1 AAA focus rings, reduced-motion css, ARIA roles & keyboard controls verified in [`apps/web/tests/pwa-and-states.test.ts`](../../apps/web/tests/pwa-and-states.test.ts) |
+| P7-12 | Implement shared loading, error, empty, reconnect, and maintenance states | P7-05 | S | **DONE** | Shared UI state components in [`apps/web/src/components/primitives/states.ts`](../../apps/web/src/components/primitives/states.ts) & tests |
 
-**Phase exit:** The two product surfaces exist as a coherent, responsive experience, with no individual game required to prove the shell.
+**Phase exit:** The two product surfaces exist as a coherent, responsive experience, with no individual game required to prove the shell. (PHASE P7 COMPLETE).
 
 ### P8 — Rooms, seats, multiplayer sessions, and realtime transport
 

@@ -1,334 +1,396 @@
 <!DOCTYPE html>
 <html class="dark" lang="en">
 <head>
-  <title>CrickIQ: The Daily Wicket — GAMEPAD.win</title>
-  <meta name="description" content="Guess today's mystery cricketer delivery by delivery. 6 progressive clues, instant autocomplete search, and 60-second cricket challenge.">
-  <link rel="canonical" href="https://crickame.com/play.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="GAMEPAD.win">
-  <meta property="og:title" content="CrickIQ: The Daily Wicket — GAMEPAD.win">
-  <meta property="og:description" content="Guess today's mystery cricketer delivery by delivery. 6 progressive clues, instant autocomplete search, and 60-second cricket challenge.">
-  <meta property="og:url" content="https://crickame.com/play.html">
-  <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Play Today's Wicket — CrickIQ Cricket Quiz">
-  <meta name="twitter:description" content="Guess today's mystery cricketer delivery by delivery. 6 progressive clues, instant autocomplete search, and 60-second cricket challenge.">
-  <meta name="twitter:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "CrickIQ",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "All",
-    "url": "https://crickame.com/play.html",
-    "description": "Guess today's mystery cricketer delivery by delivery. 6 progressive clues, instant autocomplete search, and 60-second cricket challenge."
-  }
-  </script>
-    <!-- Google Tag Manager / GA4 -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NK32JPR9"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
-  <script src="/analytics.js" defer></script>
-
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" name="viewport">
-  <meta content="mobile_tab" name="shell-type">
-  
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <title>GAMEPAD.win — Universal Game Arena</title>
+  <meta name="description" content="Play daily logic puzzles, card games, and mind sports on GAMEPAD.win. Pure skill gaming with zero downloads.">
+  <link rel="canonical" href="https://gamepad.win/play.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GAMEPAD.win">
+  <meta property="og:title" content="GAMEPAD.win — Universal Game Arena">
+  <meta property="og:description" content="Play daily logic puzzles, card games, and mind sports on GAMEPAD.win.">
+  <meta property="og:url" content="https://gamepad.win/play.html">
+  <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
+  <meta name="theme-color" content="#050B2B">
+
+  <!-- Fonts & Icons -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/src/index.css">
   <style>
-    html,body{width:100%;margin:0;padding:0;background-color:#050B2B;color:#F8FAFF;}
-    body{overscroll-behavior-y:none;}
-    .pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}
-    .pt-safe{padding-top:env(safe-area-inset-top,0px);}
-    main>:first-child{margin-top:0!important;}
-    main>:last-child{margin-bottom:0!important;}
-    ::-webkit-scrollbar{display:none;}
+    html, body { width: 100%; margin: 0; padding: 0; background-color: #050B2B; color: #F8FAFF; user-select: none; }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    
+    /* Merge Rush Grid & Tile Tokens */
+    .grid-cell {
+      background: rgba(18, 34, 79, 0.45);
+      border-radius: 12px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+    .tile-2 { background: #0B1742; color: #93c5fd; border: 1px solid #26365F; }
+    .tile-4 { background: #172554; color: #60a5fa; border: 1px solid #1d4ed8; }
+    .tile-8 { background: #08BCEB; color: #020617; box-shadow: 0 0 12px rgba(8,188,235,0.4); }
+    .tile-16 { background: #1769F5; color: #ffffff; box-shadow: 0 0 12px rgba(23,105,245,0.4); }
+    .tile-32 { background: #7928E8; color: #ffffff; box-shadow: 0 0 16px rgba(121,40,232,0.45); }
+    .tile-64 { background: #E11D48; color: #ffffff; box-shadow: 0 0 16px rgba(225,29,72,0.45); }
+    .tile-128 { background: #FF9417; color: #020617; box-shadow: 0 0 20px rgba(255,148,23,0.5); }
+    .tile-256 { background: #FFC21C; color: #020617; box-shadow: 0 0 24px rgba(255,194,28,0.6); }
+    .tile-512 { background: linear-gradient(135deg, #08BCEB, #FFC21C); color: #020617; box-shadow: 0 0 28px rgba(8,188,235,0.8); }
+    .tile-1024 { background: linear-gradient(135deg, #FFC21C, #E11D48); color: #ffffff; box-shadow: 0 0 32px rgba(225,29,72,0.9); }
   </style>
-  <link rel="stylesheet" href="/src/index.css" />
 </head>
-<body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container">
+<body class="bg-[#050B2B] text-[#F8FAFF] font-ui flex flex-col min-h-screen selection:bg-[#08BCEB]/30 selection:text-white">
 
-<!-- Universal Top Navigation Bar -->
-<header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
-  <div class="w-full max-w-[var(--fluid-max-arena)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between gap-gutter">
-    <div class="flex items-center gap-space-xs">
-      <button aria-label="Open Menu Drawer" onclick="toggleNavDrawer()" class="flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors cursor-pointer" id="menu-drawer-btn">
-        <span class="material-symbols-outlined text-body-lg">menu</span>
-      </button>
-      <a href="/" class="flex items-center cursor-pointer" aria-label="GAMEPAD.win Home">
-        <img alt="GAMEPAD.win Logo" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow" src="/assets/gamepad-logo.webp">
-        <span class="sr-only" id="header-wicket-text">DAILY WICKET</span>
-      </a>
-    </div>
-    <div class="flex items-center gap-space-xs">
-      <div class="flex items-center bg-surface-container-high rounded-full p-0.5 shadow-sm text-label-sm-mono font-label-sm-mono" id="lang-switcher-pill">
-        <button class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-bold transition-all" data-lang="en" data-dir="ltr">EN</button>
-        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="ur" data-dir="rtl">اردو</button>
-        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="hi" data-dir="ltr">हि</button>
-        <button class="px-1.5 py-0.5 rounded-full text-on-surface-variant hover:text-primary transition-all" data-lang="ar" data-dir="rtl">عر</button>
-      </div>
-      <div class="flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-secondary-container/60 shadow-[0_0_12px_rgba(255, 194, 28,0.18)]">
-        <span class="material-symbols-outlined text-primary-container text-body-md leading-none">local_fire_department</span>
-        <span class="font-label-mono text-label-mono text-primary-container font-bold" id="header-streak-count">0</span>
-      </div>
-      <a class="flex items-center justify-center p-0.5 rounded-full hover:ring-2 hover:ring-primary-container transition-all" data-path="profile" href="/stats.html">
-        <img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="/assets/avatars/avatar-1.svg">
-      </a>
-    </div>
-  </div>
-</header>
-
-<!-- Main Game Canvas -->
-<main class="flex flex-col relative w-full max-w-[var(--fluid-max-arena)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-28 bg-surface min-h-screen">
-  <div class="fluid-arena-grid">
-    <!-- Arena Column 1: Match Clues & HUD -->
-    <div class="flex flex-col gap-space-md min-w-0">
-
-    <!-- HUD Round & Over Tracker Section -->
-    <section class="bg-surface-container-low/90 backdrop-blur-md rounded-xl p-space-md shadow-md flex flex-col gap-space-sm">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-space-xs">
-          <span class="inline-block w-2 h-2 rounded-full bg-primary-container animate-pulse" id="attempt-indicator-badge"></span>
-          <span class="font-label-mono text-label-mono text-primary font-bold tracking-wider" id="attempt-counter-text">Guess 1 of 6</span>
+  <!-- Universal Game Arena Header (P7-08) -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-lg">
+    <div class="w-full max-w-[var(--fluid-max-arena)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between gap-3">
+      
+      <div class="flex items-center gap-2.5">
+        <a href="/" class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] text-slate-300 hover:text-white transition-all cursor-pointer" aria-label="Back to Home">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] border border-[#08BCEB]/30" id="game-category-badge">PUZZLES</span>
+            <span class="text-[10px] font-mono text-slate-400" id="game-mode-badge">DAILY #1</span>
+          </div>
+          <h1 class="font-display font-bold text-base sm:text-lg text-white leading-none mt-0.5" id="game-title">Merge Rush</h1>
         </div>
-        <button class="font-label-mono text-label-mono text-on-surface-variant hover:text-error transition-colors flex items-center gap-1 cursor-pointer" id="giveup-trigger">
-          <span>Reveal answer</span>
-          <span class="material-symbols-outlined text-body-sm">flag</span>
+      </div>
+
+      <!-- Live HUD Metrics -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Score Counter -->
+        <div class="flex flex-col items-end px-3 py-1 rounded-xl bg-[#0B1742] border border-[#26365F] min-w-[70px]">
+          <span class="text-[9px] font-mono uppercase tracking-wider text-slate-400">Score</span>
+          <span class="font-mono text-sm sm:text-base font-black text-white tabular-nums leading-none" id="hud-score">0</span>
+        </div>
+
+        <!-- Moves / Target -->
+        <div class="flex flex-col items-end px-3 py-1 rounded-xl bg-[#0B1742] border border-[#26365F] min-w-[70px]">
+          <span class="text-[9px] font-mono uppercase tracking-wider text-slate-400" id="hud-metric-label">Moves</span>
+          <span class="font-mono text-sm sm:text-base font-black text-[#FFC21C] tabular-nums leading-none" id="hud-moves">0</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] text-slate-300 hover:text-white transition-all cursor-pointer" aria-label="Toggle Sound">
+          <span class="material-symbols-outlined text-[18px]" id="sound-icon">volume_up</span>
         </button>
       </div>
 
-      <!-- 6-Ball Over Tracker Matrix -->
-      <div class="grid grid-cols-6 gap-space-xs pt-1" id="over-tracker-grid">
-        <!-- Ball 1: Active -->
-        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-high text-primary-container ring-1 ring-primary-container">
-          <span class="font-label-mono text-label-mono font-bold">1</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-primary-container mt-1"></span>
-        </div>
-        <!-- Ball 2: Pending -->
-        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
-          <span class="font-label-mono text-label-mono">2</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
-        </div>
-        <!-- Ball 3: Pending -->
-        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
-          <span class="font-label-mono text-label-mono">3</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
-        </div>
-        <!-- Ball 4: Pending -->
-        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
-          <span class="font-label-mono text-label-mono">4</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
-        </div>
-        <!-- Ball 5: Pending -->
-        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
-          <span class="font-label-mono text-label-mono">5</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
-        </div>
-        <!-- Ball 6: Pending -->
-        <div class="flex flex-col items-center justify-center py-2 px-1 rounded-lg bg-surface-container-lowest text-outline">
-          <span class="font-label-mono text-label-mono">6</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-outline/20 mt-1"></span>
-        </div>
-      </div>
-    </section>
+    </div>
+  </header>
 
-    <!-- Mystery Question Box (Dynamic from API) -->
-    <section class="bg-surface-container-low rounded-xl p-space-md shadow-md flex flex-col gap-space-md relative overflow-hidden" id="mystery-question-box">
-      <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-primary-container/10 blur-2xl pointer-events-none"></div>
+  <!-- Main Game Arena Canvas (P7-08) -->
+  <main class="flex-grow flex flex-col items-center justify-center w-full max-w-[var(--fluid-max-arena)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-20">
+    <div id="gamepad-arena-host" class="w-full max-w-md flex flex-col items-center gap-4">
       
-      <div class="flex items-start gap-space-md">
-        <div class="relative w-14 h-14 rounded-xl bg-surface-container-high flex-shrink-0 flex items-center justify-center overflow-hidden shadow-sm">
-          <span class="material-symbols-outlined text-primary-container text-headline-md">sports_cricket</span>
+      <!-- Target Goal Tracker Pill -->
+      <div class="flex items-center justify-between w-full px-4 py-2 rounded-xl bg-[#0B1742] border border-[#26365F]">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">flag</span>
+          <span class="text-xs font-mono font-bold text-slate-300">Daily Goal: Reach <strong class="text-white">512 Tile</strong></span>
         </div>
-        <div class="flex flex-col min-w-0">
-          <div class="flex items-center gap-1 text-secondary">
-            <span class="material-symbols-outlined text-body-sm">radar</span>
-            <span class="font-label-sm-mono text-label-sm-mono uppercase tracking-widest" id="puzzle-category-badge">MYSTERY CRICKETER</span>
-          </div>
-          <h2 class="font-headline-lg text-headline-lg uppercase text-primary tracking-wide leading-tight mt-0.5" id="mystery-headline">THE DAILY WICKET</h2>
-          <span class="font-body-sm text-body-sm text-on-surface-variant" id="puzzle-date-label">Today's Daily Challenge</span>
-        </div>
+        <span class="text-xs font-mono font-bold text-cyan-400" id="game-status-label">Swipe or Arrows</span>
       </div>
 
-      <!-- Live Question Premise -->
-      <div class="p-space-sm rounded-lg bg-surface-container/80 border border-outline-variant/30 text-primary">
-        <p class="font-body-lg text-body-lg italic font-medium leading-relaxed" id="mystery-question-text">
-          Loading today's mystery question...
-        </p>
+      <!-- 4x4 Merge Rush Interactive Grid Container -->
+      <div id="merge-grid" class="w-full aspect-square p-3 bg-[#0B1742] border border-[#26365F] rounded-2xl shadow-2xl grid grid-cols-4 gap-2.5 relative touch-none select-none">
+        <!-- 16 Cells will be rendered dynamically by JavaScript -->
       </div>
 
-      <!-- Sponsor Callout (Optional) -->
-      <div class="hidden items-center justify-between p-2 rounded-lg bg-secondary-container/30 text-secondary text-body-sm" id="sponsor-banner">
-        <span class="font-label-sm-mono text-label-sm-mono" id="sponsor-text">Sponsored by Partner</span>
-        <span class="material-symbols-outlined text-body-sm">verified</span>
-      </div>
-    </section>
+      <!-- On-Screen Touch Controls (Mobile Direction Pad) -->
+      <div class="grid grid-cols-3 gap-2 w-full max-w-[240px] pt-2">
+        <div></div>
+        <button onclick="handleMove('up')" class="flex items-center justify-center p-3 rounded-xl bg-[#12224F] hover:bg-[#1769F5] border border-[#26365F] text-white active:scale-95 transition-all cursor-pointer shadow-md" aria-label="Move Up">
+          <span class="material-symbols-outlined text-[24px]">keyboard_arrow_up</span>
+        </button>
+        <div></div>
+        
+        <button onclick="handleMove('left')" class="flex items-center justify-center p-3 rounded-xl bg-[#12224F] hover:bg-[#1769F5] border border-[#26365F] text-white active:scale-95 transition-all cursor-pointer shadow-md" aria-label="Move Left">
+          <span class="material-symbols-outlined text-[24px]">keyboard_arrow_left</span>
+        </button>
+        <button onclick="resetGame()" class="flex items-center justify-center p-3 rounded-xl bg-[#0B1742] hover:bg-rose-900/50 border border-[#26365F] text-rose-400 active:scale-95 transition-all cursor-pointer shadow-md" aria-label="Reset Game">
+          <span class="material-symbols-outlined text-[20px]">refresh</span>
+        </button>
+        <button onclick="handleMove('right')" class="flex items-center justify-center p-3 rounded-xl bg-[#12224F] hover:bg-[#1769F5] border border-[#26365F] text-white active:scale-95 transition-all cursor-pointer shadow-md" aria-label="Move Right">
+          <span class="material-symbols-outlined text-[24px]">keyboard_arrow_right</span>
+        </button>
 
-    <!-- Progressive Hints Stack (Revealed on Misses) -->
-    <section class="bg-surface-container-low rounded-xl p-space-md shadow-md flex flex-col gap-space-sm">
-      <div class="flex items-center justify-between px-1">
-        <div class="flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-primary-container text-body-md">lightbulb</span>
-          <span class="font-label-mono text-label-mono text-primary uppercase tracking-wider font-bold">Hints</span>
-        </div>
-        <span class="font-label-sm-mono text-label-sm-mono text-secondary" id="hints-count-badge">0 / 5 Unlocked</span>
+        <div></div>
+        <button onclick="handleMove('down')" class="flex items-center justify-center p-3 rounded-xl bg-[#12224F] hover:bg-[#1769F5] border border-[#26365F] text-white active:scale-95 transition-all cursor-pointer shadow-md" aria-label="Move Down">
+          <span class="material-symbols-outlined text-[24px]">keyboard_arrow_down</span>
+        </button>
+        <div></div>
       </div>
 
-      <div class="flex flex-col gap-space-xs" id="hints-stack">
-        <!-- Initial Turn-0 State -->
-        <div class="p-3 rounded-lg bg-surface-container-high/40 text-on-surface-variant text-center font-body-sm border border-outline-variant/20">
-          Submit your first guess to unlock Hint #1 (up to 5 hints available).
-        </div>
+      <!-- Quick Category Links Switcher -->
+      <div class="flex items-center justify-center gap-3 pt-3 text-xs text-slate-400">
+        <span>Try other games:</span>
+        <a href="/card-table" class="text-rose-400 hover:underline">Bhaabi (Cards)</a>
+        <span>·</span>
+        <a href="/daily-flip.html" class="text-cyan-400 hover:underline">Daily Flip</a>
+        <span>·</span>
+        <a href="/kids.html" class="text-amber-400 hover:underline">Kids Zone</a>
       </div>
-    </section>
+
     </div>
+  </main>
 
-    <!-- Arena Column 2: Guesses, Search & Rules -->
-    <div class="flex flex-col gap-space-md min-w-0">
-
-    <!-- Previous Guesses Log -->
-    <section class="bg-surface-container-low rounded-xl p-space-md shadow-md flex flex-col gap-space-xs">
-      <div class="flex items-center justify-between px-1 mb-1">
-        <div class="flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-secondary text-body-md">history</span>
-          <span class="font-label-mono text-label-mono text-secondary uppercase tracking-wider font-bold" id="deliveries-log-title">Previous Guesses (0/6)</span>
+  <!-- Result Dialog Modal (Hidden by default) -->
+  <div id="result-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+    <div class="w-full max-w-sm rounded-2xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col items-center text-center gap-4 animate-in zoom-in-95 duration-200">
+      <div class="w-16 h-16 rounded-full bg-[#12224F] border border-[#FFC21C] flex items-center justify-center text-3xl" id="result-icon">
+        🏆
+      </div>
+      <div>
+        <h2 class="font-display font-bold text-2xl text-white" id="result-title">Challenge Complete!</h2>
+        <p class="text-xs text-slate-300 mt-1" id="result-message">You reached today's target score.</p>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-3 w-full p-3 rounded-xl bg-[#050B2B] border border-[#26365F]">
+        <div class="flex flex-col">
+          <span class="text-[10px] font-mono text-slate-400 uppercase">Final Score</span>
+          <span class="text-xl font-mono font-bold text-[#FFC21C]" id="modal-score">0</span>
         </div>
-        <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant" id="deliveries-remaining-text">6 guesses remaining</span>
+        <div class="flex flex-col">
+          <span class="text-[10px] font-mono text-slate-400 uppercase">Total Moves</span>
+          <span class="text-xl font-mono font-bold text-white" id="modal-moves">0</span>
+        </div>
       </div>
 
-      <div class="flex flex-col gap-2" id="deliveries-log">
-        <!-- Initial Turn-0 State -->
-        <div class="p-3 text-center text-body-sm text-outline italic rounded-lg bg-surface-container/40">
-          No guesses submitted yet. Search for a cricketer below to take your first guess!
-        </div>
+      <div class="flex gap-2 w-full">
+        <button onclick="resetGame(); closeModal();" class="flex-1 py-3 rounded-xl bg-[#12224F] hover:bg-[#172554] border border-[#26365F] text-white font-bold text-xs uppercase cursor-pointer">Play Again</button>
+        <a href="/" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-bold text-xs uppercase flex items-center justify-center">Return Home</a>
       </div>
-    </section>
-
-    <!-- Interactive Guess Input & Autocomplete -->
-    <section class="bg-surface-container-low rounded-xl p-space-md shadow-md flex flex-col gap-space-sm relative">
-      <div class="flex items-center justify-between">
-        <label class="font-label-mono text-label-mono text-primary flex items-center gap-1.5" for="player-input">
-          <span class="material-symbols-outlined text-primary-container text-body-md">sports_cricket</span>
-          <span id="input-step-label">Guess 1 of 6</span>
-        </label>
-        <span class="font-label-sm-mono text-label-sm-mono text-secondary" id="sub-attempts-badge">6 guesses left</span>
-      </div>
-
-      <!-- Autocomplete Input Box -->
-      <div class="relative w-full">
-        <div class="flex items-center w-full bg-surface-container-high rounded-xl px-space-md py-3 shadow-inner">
-          <span class="material-symbols-outlined text-primary-container mr-space-sm">search</span>
-          <input autocomplete="off" class="bg-transparent text-primary placeholder-on-surface-variant font-body-lg text-body-lg w-full focus:outline-none" id="player-input" placeholder="Search cricketer name (e.g. Tendulkar, Akram...)" type="text">
-          <button class="text-on-surface-variant hover:text-primary transition-colors cursor-pointer" id="clear-input-btn" type="button">
-            <span class="material-symbols-outlined text-body-md">cancel</span>
-          </button>
-        </div>
-
-        <!-- Live Autocomplete Suggestions Dropdown -->
-        <div class="mt-2 w-full bg-surface-container rounded-xl shadow-xl overflow-hidden flex flex-col z-20" id="autocomplete-list"></div>
-      </div>
-
-      <!-- Tactile Primary Guess Submission Button -->
-      <button class="w-full mt-1 py-3.5 px-space-md rounded-xl bg-primary-container hover:bg-primary-fixed-dim active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(0,0,0,0.4)] border border-[#FFC21C]/60 cursor-pointer" id="submit-guess-btn" type="button">
-        <span class="font-headline-md text-headline-md uppercase text-on-primary-container tracking-wider font-extrabold">Submit guess</span>
-      </button>
-
-      <!-- Give up quick trigger -->
-      <button class="w-full mt-1 py-2 text-center font-label-mono text-label-sm-mono text-outline hover:text-error uppercase tracking-wider transition-colors flex items-center justify-center gap-1 cursor-pointer" id="concede-game-btn" type="button">
-        <span class="material-symbols-outlined text-body-sm">flag</span> Reveal answer
-      </button>
-    </section>
-
-    <!-- Plain-English Rules & Scoring Guide -->
-    <section class="bg-surface-container-low/60 rounded-xl p-space-md flex flex-col gap-space-sm">
-      <div class="flex items-start gap-space-sm">
-        <span class="material-symbols-outlined text-secondary text-body-lg mt-0.5">help</span>
-        <div class="flex flex-col min-w-0">
-          <h3 class="font-title-md text-title-md text-primary font-semibold">How to Play</h3>
-          <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-relaxed">
-            You have <strong class="text-primary font-semibold">6 guesses</strong> to identify today's mystery cricketer. Each incorrect guess unlocks a new hint. Solve in fewer guesses to score higher points and grow your daily streak!
-          </p>
-        </div>
-      </div>
-      <div class="grid grid-cols-3 gap-space-xs pt-1">
-        <div class="p-space-xs rounded bg-surface-container flex flex-col items-center text-center">
-          <span class="font-headline-md text-headline-md text-primary-container leading-none">600</span>
-          <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant mt-0.5">1st Guess Ace</span>
-        </div>
-        <div class="p-space-xs rounded bg-surface-container flex flex-col items-center text-center">
-          <span class="font-headline-md text-headline-md text-secondary leading-none">5 Hints</span>
-          <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant mt-0.5">Progressive</span>
-        </div>
-        <div class="p-space-xs rounded bg-surface-container flex flex-col items-center text-center">
-          <span class="font-headline-md text-headline-md text-primary leading-none">00:00</span>
-          <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant mt-0.5">UTC Midnight</span>
-        </div>
-      </div>
-    </section>
     </div>
   </div>
 
-  <!-- Concede Innings Modal Dialog -->
-    <div class="hidden fixed inset-0 z-50 bg-surface-container-lowest/80 backdrop-blur-sm flex items-center justify-center p-space-md" id="concede-modal">
-      <div class="bg-surface-container p-space-lg rounded-xl max-w-sm w-full flex flex-col gap-space-md shadow-2xl">
-        <div class="flex items-center gap-space-sm text-error">
-          <span class="material-symbols-outlined text-headline-md">warning</span>
-          <h4 class="font-headline-md text-headline-md text-primary uppercase">Give up on today's wicket?</h4>
-        </div>
-        <p class="font-body-md text-body-md text-on-surface-variant">
-          Giving up will immediately reveal the mystery cricketer and trivia context. Today's match score will be 0 and your daily streak will reset to 0.
-        </p>
-        <div class="flex items-center gap-space-sm">
-          <button class="flex-1 py-2.5 rounded-lg bg-surface-container-high text-on-surface font-label-mono text-label-mono uppercase font-semibold cursor-pointer" id="cancel-concede-btn" type="button">
-            Keep guessing
-          </button>
-          <button class="flex-1 py-2.5 rounded-lg bg-error-container text-on-error-container font-label-mono text-label-mono uppercase font-bold cursor-pointer" id="confirm-concede-btn" type="button">
-            Reveal answer
-          </button>
-        </div>
-      </div>
-    </div>
+  <!-- Interactive Merge Rush Game Logic (Pure DOM/SVG Engine) -->
+  <script>
+    let board = Array(16).fill(0);
+    let score = 0;
+    let moves = 0;
+    let soundEnabled = true;
+    let gameOver = false;
+    let goalReached = false;
 
-  </div>
-</main>
+    const gridEl = document.getElementById('merge-grid');
+    const scoreEl = document.getElementById('hud-score');
+    const movesEl = document.getElementById('hud-moves');
+    const statusLabel = document.getElementById('game-status-label');
+    const resultModal = document.getElementById('result-modal');
 
-<!-- Bottom Navigation Bar -->
-<!-- Platform Bottom Navigation Bar (5 tabs) -->
-<nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-outline-variant/30">
-  <div class="w-full max-w-[var(--fluid-max-arena)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
-    <a href="/" data-path="home" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-      <span class="material-symbols-outlined text-headline-md">home</span>
-      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Home</span>
-    </a>
-    <a href="/games.html" data-path="games" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-primary font-bold" aria-current="page">
-      <span class="material-symbols-outlined text-headline-md">grid_view</span>
-      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Games</span>
-    </a>
-    <a href="/ranks.html" data-path="leaderboard" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-      <span class="material-symbols-outlined text-headline-md">trophy</span>
-      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Ranks</span>
-    </a>
-    <a href="/duels.html" data-path="challenges" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-      <span class="material-symbols-outlined text-headline-md">swords</span>
-      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Duels</span>
-    </a>
-    <a href="/stats.html" data-path="profile" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors text-on-surface-variant transition-colors hover:text-on-surface">
-      <span class="material-symbols-outlined text-headline-md">account_circle</span>
-      <span class="font-label-sm-mono text-[10px] uppercase tracking-wider mt-0.5">Stats</span>
-    </a>
-  </div>
-</nav>
+    // Audio effects using Web Audio API
+    function playBeep(freq = 440, duration = 0.08) {
+      if (!soundEnabled || !window.AudioContext) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
 
-<script src="/drawer-menu.js"></script>
-<script src="/session-store.js"></script>
-<script src="/game-client.js"></script>
-<script src="/pwa-install-prompt.js"></script>
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? 'volume_up' : 'volume_off';
+    }
+
+    function spawnTile() {
+      const emptyIndices = [];
+      board.forEach((val, i) => { if (val === 0) emptyIndices.push(i); });
+      if (emptyIndices.length === 0) return;
+      const randIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      board[randIdx] = Math.random() < 0.9 ? 2 : 4;
+    }
+
+    function renderBoard() {
+      if (!gridEl) return;
+      gridEl.replaceChildren();
+
+      board.forEach(val => {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell ' + (val > 0 ? 'tile-' + Math.min(val, 1024) : '');
+        cell.textContent = val > 0 ? val : '';
+        gridEl.appendChild(cell);
+      });
+
+      scoreEl.textContent = score;
+      movesEl.textContent = moves;
+    }
+
+    function slideRow(row) {
+      let filtered = row.filter(x => x !== 0);
+      let newRow = [];
+      let rowScore = 0;
+
+      for (let i = 0; i < filtered.length; i++) {
+        if (i < filtered.length - 1 && filtered[i] === filtered[i + 1]) {
+          const merged = filtered[i] * 2;
+          newRow.push(merged);
+          rowScore += merged;
+          if (merged === 512 && !goalReached) {
+            goalReached = true;
+            showVictory();
+          }
+          i++; // Skip merged partner
+        } else {
+          newRow.push(filtered[i]);
+        }
+      }
+
+      while (newRow.length < 4) {
+        newRow.push(0);
+      }
+
+      return { newRow, rowScore };
+    }
+
+    function handleMove(direction) {
+      if (gameOver) return;
+      let changed = false;
+      let moveScore = 0;
+
+      if (direction === 'left' || direction === 'right') {
+        for (let r = 0; r < 4; r++) {
+          let row = [board[r*4], board[r*4+1], board[r*4+2], board[r*4+3]];
+          if (direction === 'right') row.reverse();
+          
+          const { newRow, rowScore } = slideRow(row);
+          if (direction === 'right') newRow.reverse();
+          moveScore += rowScore;
+
+          for (let c = 0; c < 4; c++) {
+            if (board[r*4 + c] !== newRow[c]) changed = true;
+            board[r*4 + c] = newRow[c];
+          }
+        }
+      } else if (direction === 'up' || direction === 'down') {
+        for (let c = 0; c < 4; c++) {
+          let col = [board[c], board[c+4], board[c+8], board[c+12]];
+          if (direction === 'down') col.reverse();
+
+          const { newRow, rowScore } = slideRow(col);
+          if (direction === 'down') newRow.reverse();
+          moveScore += rowScore;
+
+          for (let r = 0; r < 4; r++) {
+            if (board[r*4 + c] !== newRow[r]) changed = true;
+            board[r*4 + c] = newRow[r];
+          }
+        }
+      }
+
+      if (changed) {
+        score += moveScore;
+        moves++;
+        spawnTile();
+        renderBoard();
+        playBeep(moveScore > 0 ? 600 : 380, 0.08);
+
+        checkGameOver();
+      }
+    }
+
+    function checkGameOver() {
+      if (board.includes(0)) return;
+
+      // Check if any horizontal or vertical moves possible
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const current = board[r*4 + c];
+          if (c < 3 && current === board[r*4 + c + 1]) return;
+          if (r < 3 && current === board[(r+1)*4 + c]) return;
+        }
+      }
+
+      gameOver = true;
+      showDefeat();
+    }
+
+    function showVictory() {
+      document.getElementById('result-title').textContent = 'Goal Reached!';
+      document.getElementById('result-message').textContent = 'You created the 512 tile! Keep playing for high score.';
+      document.getElementById('result-icon').textContent = '🌟';
+      document.getElementById('modal-score').textContent = score;
+      document.getElementById('modal-moves').textContent = moves;
+      resultModal.classList.remove('hidden');
+    }
+
+    function showDefeat() {
+      document.getElementById('result-title').textContent = 'Grid Filled!';
+      document.getElementById('result-message').textContent = 'No more moves available. Great effort!';
+      document.getElementById('result-icon').textContent = '💥';
+      document.getElementById('modal-score').textContent = score;
+      document.getElementById('modal-moves').textContent = moves;
+      resultModal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      resultModal.classList.add('hidden');
+    }
+
+    function resetGame() {
+      board = Array(16).fill(0);
+      score = 0;
+      moves = 0;
+      gameOver = false;
+      goalReached = false;
+      spawnTile();
+      spawnTile();
+      renderBoard();
+    }
+
+    // Keyboard Arrow Controls
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); handleMove('up'); }
+      else if (['ArrowDown', 'KeyS'].includes(e.code)) { e.preventDefault(); handleMove('down'); }
+      else if (['ArrowLeft', 'KeyA'].includes(e.code)) { e.preventDefault(); handleMove('left'); }
+      else if (['ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); handleMove('right'); }
+    });
+
+    // Touch Swipe Detection
+    let touchStartX = 0;
+    let touchStartY = 0;
+    gridEl?.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    gridEl?.addEventListener('touchend', (e) => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      const diffY = e.changedTouches[0].screenY - touchStartY;
+      const threshold = 30;
+
+      if (Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX > threshold) handleMove('right');
+        else if (diffX < -threshold) handleMove('left');
+      } else {
+        if (diffY > threshold) handleMove('down');
+        else if (diffY < -threshold) handleMove('up');
+      }
+    }, { passive: true });
+
+    // Initialize Game on Load
+    resetGame();
+  </script>
 </body>
 </html>

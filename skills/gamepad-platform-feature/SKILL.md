@@ -23,8 +23,8 @@ Before inspecting source files or writing code, **declare the Layer Manifest** f
 | :--- | :--- | :--- | :--- |
 | **1. Relational Database** | `database/migrations/` | Adding/altering D1 tables, views, or indexes | [references/d1-patterns.md](file:///e:/Alamia/crickame.com/skills/gamepad-platform-feature/references/d1-patterns.md) |
 | **2. Shared Contracts** | `packages/shared/src/contracts/` or `types.ts` | Data models, DTOs, commands, or events cross client-API-room boundaries | `packages/shared/src/contracts/` |
-| **3. API & Edge Worker** | `workers/api/src/` | Adding Hono routes, business logic, or auth guards | [references/hono-api-patterns.md](file:///e:/Alamia/crickame.com/skills/gamepad-platform-feature/references/hono-api-patterns.md) |
-| **4. Central Session** | `apps/web/public/session-store.js` | State must hydrate multiple screens/views at edge | [references/session-store-patterns.md](file:///e:/Alamia/crickame.com/skills/gamepad-platform-feature/references/session-store-patterns.md) |
+| **3. API & Edge Worker** | `workers/api/src/` | Adding Hono routes, business logic, identity security, or auth guards | [references/hono-api-patterns.md](file:///e:/Alamia/crickame.com/skills/gamepad-platform-feature/references/hono-api-patterns.md) & `docs/platform-revamp/identity-schema-spec.md` |
+| **4. Central Session & UI Primitives** | `apps/web/public/session-store.js` & `apps/web/src/components/primitives/` | State hydration, shared UI states (loading, error, empty, reconnect), or accessible design primitives | [references/session-store-patterns.md](file:///e:/Alamia/crickame.com/skills/gamepad-platform-feature/references/session-store-patterns.md) & `apps/web/src/components/primitives/states.ts` |
 | **5. Realtime Rooms (DO)** | `workers/api/src/rooms/` (or DO packages) | Room lifecycle, turn timers, or WebSockets | GP-ADR-003 & Durable Objects patterns |
 | **6. Media & Audio Storage**| Cloudflare R2 | Uploading/retrieving voice notes or audio media | GP-ADR-010 (MediaRecorder + R2) |
 
@@ -66,10 +66,13 @@ State clearly:
   - **Player Auth Context**: Extract internal GamePad player identity via `c.req.header('X-Player-ID')` with regex validation (`/^[a-zA-Z0-9_-]{8,80}$/`). Google Auth is an identity provider, not the internal player ID.
   - **Consolidated Session**: If the feature modifies core player profile, streak, or wallet state, integrate it into `getSessionState` in `workers/api/src/db.ts` so `GET /api/session` returns the updated state in a single sub-20ms edge call.
 
-### Step 5: Layer 4 — Client Store & UI Hydration (If Touched)
+### Step 5: Layer 4 — Client Store, Design Primitives & UI States (If Touched)
 - Update `apps/web/public/session-store.js` (or typed module) to parse new fields from `session.player` or root session.
 - Dispatch standard custom event: `window.dispatchEvent(new CustomEvent('gamepad-<domain>-updated', { detail }))`.
-- Client views listen to this event rather than making independent network waterfalls.
+- For UI states, use the shared accessible primitives in `apps/web/src/components/primitives/`:
+  - `createLoadingState` / `createErrorState` / `createEmptyState` / `createReconnectBanner` / `createMaintenanceState` (`states.ts`).
+  - `createButton`, `createCard`, `createBadge`, `AccessibleModal`.
+  - For PWA events, use `pwaManager` from `apps/web/src/components/pwa-prompt.ts`.
 
 ### Step 6: Layer 5 & 6 — Realtime Rooms (DO) & Media (R2) (If Touched)
 - **Cloudflare Durable Objects:** Implement server-authoritative room state machine, participant seat validation, and WebSocket event broadcasts. Persist match snapshots/logs to D1 outside ephemeral memory.

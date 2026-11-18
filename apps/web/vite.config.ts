@@ -117,8 +117,41 @@ export default defineConfig({
                 statuses: [0, 200]
               }
             }
+          },
+          {
+            // Games catalogue caching for offline lobby access (P7-10)
+            urlPattern: /\/api\/games(\?.*)?$/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'gamepad-games-catalogue-cache',
+              expiration: {
+                maxEntries: 5,
+                maxAgeSeconds: 60 * 60 * 12 // 12 hours
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          },
+          {
+            // Consolidated player session caching (P7-10)
+            urlPattern: /\/api\/session(\?.*)?$/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'gamepad-session-cache',
+              networkTimeoutSeconds: 2,
+              expiration: {
+                maxEntries: 5,
+                maxAgeSeconds: 60 * 60 * 6 // 6 hours
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
           }
-        ]
+        ],
+        navigateFallback: '/offline.html',
+        navigateFallbackDenylist: [/^\/api\//]
       }
     })
   ],
@@ -147,7 +180,8 @@ export default defineConfig({
         dailyFlip: resolve(__dirname, 'daily-flip.html'),
         numberSteps: resolve(__dirname, 'number-steps.html'),
         cardTable: resolve(__dirname, 'card-table.html'),
-        landing: resolve(__dirname, 'landing.html')
+        landing: resolve(__dirname, 'landing.html'),
+        offline: resolve(__dirname, 'offline.html')
       }
     }
   }

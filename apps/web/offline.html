@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#01072a] text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Offline Mode - GamePad</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/src/index.css">
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#01072a] text-slate-100 flex flex-col justify-between p-6">
+  <header class="flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#08BCEB] to-emerald-400 flex items-center justify-center font-black text-slate-950 text-sm">GP</div>
+      <span class="font-extrabold text-white text-lg tracking-wider font-['Space_Grotesk']">GAMEPAD</span>
+    </div>
+    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+      OFFLINE MODE
+    </span>
+  </header>
+
+  <main class="max-w-md mx-auto my-auto text-center flex flex-col items-center py-8">
+    <div class="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-4xl mb-6 shadow-inner">
+      ⚡
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-black text-white font-['Space_Grotesk'] mb-3">
+      No Internet? No Problem.
+    </h1>
+    <p class="text-sm text-slate-300 mb-8 leading-relaxed">
+      You are currently offline, but GamePad puzzles run completely client-side in your browser. Play daily offline challenges right now!
+    </p>
+
+    <div class="w-full space-y-3">
+      <a href="/play.html?game=merge-rush" class="w-full block py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#0694ba] text-slate-950 font-black text-sm tracking-wide text-center shadow-lg hover:brightness-110 active:scale-98 transition-all">
+        PLAY MERGE RUSH OFFLINE →
+      </a>
+      <a href="/target-six.html" class="w-full block py-3 px-6 rounded-xl bg-white/5 border border-white/10 text-white font-bold text-sm text-center hover:bg-white/10 transition-colors">
+        Play Target Six
+      </a>
+      <a href="/daily-flip.html" class="w-full block py-3 px-6 rounded-xl bg-white/5 border border-white/10 text-white font-bold text-sm text-center hover:bg-white/10 transition-colors">
+        Play Daily Flip
+      </a>
+    </div>
+
+    <div id="online-toast" class="hidden mt-6 p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-2">
+      <span>●</span> Connection restored! <a href="/" class="underline font-bold ml-1">Return to Online Lobby</a>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400">
+    Scores earned offline will automatically sync to your GamePad profile once reconnected.
+  </footer>
+
+  <script>
+    window.addEventListener('online', () => {
+      const toast = document.getElementById('online-toast');
+      if (toast) toast.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
