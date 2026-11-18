@@ -1,0 +1,438 @@
+# GamePad Platform Revamp — Master DAG
+
+**Status:** Proposed program plan; task execution has not started.  
+**Branch:** `revamp/platform-foundation`  
+**Granularity rule:** Each leaf task should normally take 1–3 hours and produce a reviewable artifact or independently verifiable result. Split any task exceeding that limit.  
+**Authoritative detail:** Each bounded feature is expanded into Spec Kit `spec.md`, `plan.md`, contracts/data models, and `tasks.md` artifacts. This file governs cross-feature dependencies and phase sequencing.
+
+## 1. Program definition
+
+Rebuild both `gamepad.win` (marketing/discovery) and `play.gamepad.win` (unified PWA) as one multi-category platform.
+
+The program delivers three connected systems:
+
+1. **GamePad Platform:** marketing site, PWA shell, identity, player profile, rooms, social, communication, wallet, rewards, competitions, analytics, administration, and operations.
+2. **GamePad Engine Framework:** shared/base engine, contracts, lifecycle, state/event model, configuration, plugin/adapter model, rendering integration, test harness, and GDK.
+3. **Category Engines and Games:** card, puzzle, kids, and future category engines, each with game-specific implementations.
+
+Bhaabi Dhola is an important early game, but it is not the platform foundation and must not drive platform architecture in isolation.
+
+## 2. Dependency graph
+
+```mermaid
+flowchart TD
+  P0["P0 Preserve, audit & governance"] --> P1["P1 Product requirements & experience specs"]
+  P1 --> P2["P2 OSS research & technical spikes"]
+  P2 --> P3["P3 Target architecture & platform contracts"]
+  P3 --> P4["P4 Repo/tooling/CI and deployment foundation"]
+  P3 --> P5["P5 GamePad Base Engine & GDK"]
+  P3 --> P6["P6 Identity and player platform"]
+  P4 --> P7["P7 Marketing site and unified PWA shells"]
+  P5 --> P8["P8 Realtime rooms and match sessions"]
+  P5 --> P9["P9 Category engine framework"]
+  P6 --> P8
+  P6 --> P10["P10 Event log, replay, AI and communication"]
+  P8 --> P10
+  P9 --> P11["P11 Category engines: cards, puzzles, kids"]
+  P7 --> P11
+  P10 --> P12["P12 Social, economy, rewards and competition"]
+  P11 --> P12
+  P7 --> P13["P13 Migration, security, quality and launch"]
+  P8 --> P13
+  P9 --> P13
+  P10 --> P13
+  P11 --> P13
+  P12 --> P13
+```
+
+Some discovery, documentation, and isolated POCs can run in parallel within a phase. Production implementation must respect dependency edges and acceptance gates.
+
+## 3. Global Definition of Done
+
+A task is not complete merely because code exists. Each leaf task must have:
+
+- A linked Spec Kit requirement or explicitly identified architecture/research task.
+- Clear scope and explicit non-goals.
+- Small, reviewable implementation or documentation diff.
+- Tests or an evidence-based verification procedure.
+- Updated contracts, diagrams, or decisions when behavior/architecture changes.
+- No unreviewed secrets, credentials, user data, or production data in fixtures/logs.
+- A short completion note with files changed, verification performed, and remaining risks.
+
+A phase closes only when its exit criteria are met and the next phase's inputs are available. A failed verification creates a remediation task; it does not get marked complete.
+
+## 4. Phase DAG and leaf tasks
+
+### P0 — Preserve baseline, repository audit, and delivery governance
+
+**Goal:** Preserve all current work, understand what exists, and establish a controlled program workspace.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P0-01 | Verify archival branch points to the pre-revamp main commit | — | XS | Branch SHA recorded |
+| P0-02 | Verify revamp branch points to the same baseline commit | P0-01 | XS | Branch SHA recorded |
+| P0-03 | Inventory current apps, packages, workers, migrations, tests, workflows | — | S | Repository inventory |
+| P0-04 | Inventory existing games, adapters, rules, configs, and shared services | P0-03 | S | Reuse/deprecate matrix |
+| P0-05 | Inventory deployed Cloudflare resources and environments without exposing secrets | P0-03 | S | Environment map |
+| P0-06 | Inventory existing product requirements, DAGs, audits, Stitch designs, and AI instructions | P0-03 | S | Documentation index |
+| P0-07 | Index card-game R&D screenshots and map each screen to observed capability | — | S | Screenshot reference catalogue |
+| P0-08 | Record baseline build, typecheck, unit, integration, and E2E status | P0-03 | S | Reproducible baseline report |
+| P0-09 | Install/initialize GitHub Spec Kit for the selected coding-agent integration | P0-03 | S | CLI version and generated scaffold |
+| P0-10 | Establish project constitution and review gates | P0-09 | S | `.specify/memory/constitution.md` or current Spec Kit equivalent |
+| P0-11 | Define branch, PR, commit, and task-status conventions | P0-01 | XS | Contribution workflow |
+| P0-12 | Define task sizing and dependency notation for the DAG | P0-11 | XS | Task governance rules |
+
+**Phase exit:** Baseline is preserved; current implementation is understood; Spec Kit is initialized; existing work is classified as reuse, redesign, migration, or retirement.
+
+### P1 — Product requirements, user journeys, and experience specifications
+
+**Goal:** Turn the current vision and competitor observations into testable product requirements before choosing implementation details.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P1-01 | Define platform vision, audiences, product boundaries, and success metrics | P0 | S | Vision and KPI brief |
+| P1-02 | Specify public marketing/discovery site scope | P1-01 | S | Marketing-site feature spec |
+| P1-03 | Specify unified PWA shell, navigation, and category routing | P1-01 | S | PWA-shell feature spec |
+| P1-04 | Specify card-games catalogue and game discovery | P1-03 | XS | Card catalogue requirements |
+| P1-05 | Specify kids catalogue, age bands, parent/guardian model, and child safety | P1-03 | S | Kids experience requirements |
+| P1-06 | Specify puzzle catalogue and progression | P1-03 | XS | Puzzle experience requirements |
+| P1-07 | Specify account registration, mandatory competitive identity, and account recovery | P1-01 | S | Identity requirements |
+| P1-08 | Specify rooms, invitation codes/links, capacity, seating, and room lifecycle | P1-01 | S | Room requirements |
+| P1-09 | Specify fixed-seat and variable-seat game capability examples | P1-08 | XS | Capability examples and edge cases |
+| P1-10 | Specify human, bot, mixed, spectator, and reconnect participant behavior | P1-08 | S | Participant requirements |
+| P1-11 | Specify gameplay UX: immersive mode, responsive breakpoints, accessibility, controls | P1-03 | S | UX acceptance checklist |
+| P1-12 | Specify in-game context menu, chat, voice messages, and live audio | P1-11 | S | Communication requirements |
+| P1-13 | Specify match logs, event visibility, replay, and dispute evidence | P1-01 | S | Match audit requirements |
+| P1-14 | Specify points, play credits, rewards, referrals, prizes, and prohibited gambling mechanics | P1-01 | S | Economy policy requirements |
+| P1-15 | Specify leaderboards, achievements, player profiles, and progression | P1-01 | S | Player progression requirements |
+| P1-16 | Specify WhatsApp sharing, invitation messages, and community flows | P1-01 | XS | Social sharing requirements |
+| P1-17 | Create end-to-end journeys for guest-free account onboarding, room host, invitee, solo, bot, and kids use | P1-02–P1-16 | S | Journey map |
+| P1-18 | Run Spec Kit clarify/checklist on product requirements and resolve ambiguity | P1-02–P1-17 | S | Reviewed specifications |
+
+**Phase exit:** Requirements are testable, contradictory assumptions are resolved, and the product is described without prematurely locking the technology stack.
+
+### P2 — OSS research, architecture experiments, and benchmark evidence
+
+**Goal:** Decide what to adopt, adapt, or build ourselves.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P2-01 | Audit current dependency licenses and versions | P0-03 | S | SBOM/license baseline |
+| P2-02 | Compare Phaser, PixiJS, and DOM/CSS using the same card-table screen | P1-11 | S | Rendering benchmark |
+| P2-03 | Compare mobile performance, bundle transfer, memory, accessibility, and animation | P2-02 | S | Measured comparison |
+| P2-04 | Prototype a small Phaser scene and document integration boundary | P2-02 | S | Phaser spike |
+| P2-05 | Prototype a small PixiJS scene and document integration boundary | P2-02 | S | PixiJS spike |
+| P2-06 | Prototype the same experience with DOM/CSS/SVG | P2-02 | S | DOM spike |
+| P2-07 | Compare boardgame.io patterns for turns, phases, bots, and replay | P1-10, P1-13 | S | Turn-based framework assessment |
+| P2-08 | Prototype authoritative room lifecycle with Cloudflare Durable Objects | P1-08 | S | DO room spike |
+| P2-09 | Compare a minimal Colyseus room implementation and deployment requirements | P2-08 | S | Colyseus comparison |
+| P2-10 | Evaluate WebRTC live audio and voice-message recording/upload separately | P1-12 | S | Audio feasibility report |
+| P2-11 | Evaluate Workbox offline caching and update behavior by game category | P1-02, P1-05, P1-06 | S | PWA/offline spike |
+| P2-12 | Evaluate Capacitor only for native APIs/store distribution gaps | P2-11 | XS | Native-wrapper decision note |
+| P2-13 | Record license, maintenance, runtime, hosting, bundle, and exit-cost assessment | P2-01–P2-12 | S | OSS decision matrix |
+| P2-14 | Approve, reject, or defer each OSS dependency through ADRs | P2-13 | S | Signed-off ADR set |
+
+**Phase exit:** No major rendering, networking, or game-framework dependency is adopted based on popularity alone. All decisions have measured evidence and a documented fallback.
+
+### P3 — Target architecture, domain model, and contracts
+
+**Goal:** Define the platform's stable boundaries before implementation.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P3-01 | Define bounded contexts and platform service ownership | P1, P2 | S | Context map |
+| P3-02 | Define platform, category-engine, and game-implementation boundaries | P3-01 | S | Layered architecture diagram |
+| P3-03 | Define core identity/player/child-profile domain model | P3-01 | S | Identity data model |
+| P3-04 | Define room, seat, participant, and match domain model | P3-01 | S | Multiplayer data model |
+| P3-05 | Define game manifest, capability, and configuration schemas | P3-02 | S | Versioned schema |
+| P3-06 | Define GamePad Base Engine lifecycle and adapter contracts | P3-02 | S | Engine contract |
+| P3-07 | Define category-engine extension contracts | P3-05, P3-06 | S | Category contract set |
+| P3-08 | Define authoritative command, validation, event, and state transition model | P3-04, P3-06 | S | Command/event contracts |
+| P3-09 | Define match event envelope, ordering, idempotency, and correlation IDs | P3-08 | S | Event contract |
+| P3-10 | Define result, score, reward eligibility, and ledger boundaries | P3-09 | S | Result/economy contracts |
+| P3-11 | Define communication event and media-reference boundaries | P3-09 | S | Communication contract |
+| P3-12 | Define API, realtime, and client/server trust boundaries | P3-03–P3-11 | S | System context and threat model |
+| P3-13 | Define deployment, environment, observability, and recovery architecture | P3-12 | S | Deployment architecture |
+| P3-14 | Run Spec Kit plan/analyze and architecture review | P3-01–P3-13 | S | Approved architecture baseline |
+
+**Phase exit:** All teams/agents can implement against stable contracts. Major architecture decisions are recorded and versioned.
+
+### P4 — Repository, development tooling, CI, and deployment foundation
+
+**Goal:** Make the repo safe and efficient for parallel, incremental development.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P4-01 | Define target monorepo package/app layout | P3-14 | XS | Workspace layout ADR |
+| P4-02 | Establish shared TypeScript, lint, format, and test configurations | P4-01 | S | Reusable configs |
+| P4-03 | Establish package naming, versioning, and dependency rules | P4-01 | XS | Workspace conventions |
+| P4-04 | Establish PR CI for lint, typecheck, unit, and build | P4-02 | S | Green PR workflow |
+| P4-05 | Establish changed-package CI and concurrency controls | P4-04 | S | Efficient CI workflow |
+| P4-06 | Establish local development scripts and seeded test environment | P4-02 | S | Reproducible local setup |
+| P4-07 | Establish environment/secret handling and Cloudflare bindings | P3-13 | S | Safe environment configuration |
+| P4-08 | Establish database migration and rollback conventions | P3-13 | S | Migration workflow |
+| P4-09 | Establish preview/staging deployment and smoke tests | P4-04, P4-07 | S | Staging gate |
+| P4-10 | Document agent instructions and Spec Kit usage for contributors | P0-09, P3-14 | XS | Agent workflow guide |
+
+**Phase exit:** Every later task can be built, tested, previewed, and reviewed without ad-hoc setup.
+
+### P5 — GamePad Base Engine and Game Development Kit (GDK)
+
+**Goal:** Deliver the reusable shared/base engine as a first-class platform product, independent of any one category or game.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P5-01 | Define engine package boundaries and public API surface | P3-06 | S | Base Engine package spec |
+| P5-02 | Implement game manifest and registry contract | P5-01 | S | Registry tests |
+| P5-03 | Implement capability declaration and compatibility validation | P5-02 | S | Capability tests |
+| P5-04 | Implement configuration schema registration and validation | P5-02 | S | Config tests |
+| P5-05 | Implement engine lifecycle: load, initialize, ready, start, pause, resume, finish, dispose | P5-01 | S | Lifecycle tests |
+| P5-06 | Implement generic game state envelope and versioning | P5-01 | S | State contract tests |
+| P5-07 | Implement command/action contract and validation result format | P5-06 | S | Command tests |
+| P5-08 | Implement deterministic reducer/resolution adapter interface | P5-07 | S | Reducer tests |
+| P5-09 | Implement event emission/subscription contract | P5-06 | S | Event tests |
+| P5-10 | Implement participant/seat abstraction without card-specific assumptions | P5-01 | S | Participant tests |
+| P5-11 | Implement scoring/result adapter contracts | P5-07 | S | Result contract tests |
+| P5-12 | Implement renderer adapter contract and DOM/canvas host integration | P5-01, P2-14 | S | Renderer adapter tests |
+| P5-13 | Implement plugin/extension registration with version compatibility | P5-02 | S | Plugin tests |
+| P5-14 | Implement engine test harness and fake clock/randomness injection | P5-05–P5-13 | S | Reusable test kit |
+| P5-15 | Implement sample reference game demonstrating the complete contract | P5-14 | S | Reference implementation |
+| P5-16 | Generate GDK documentation, templates, and new-game checklist | P5-15 | S | Developer kit |
+| P5-17 | Add compatibility tests and semantic versioning policy | P5-16 | S | Contract compatibility suite |
+
+**Phase exit:** A small reference game can be registered, configured, initialized, played through validated actions, scored, tested, and rendered without depending on card/puzzle/kids domain logic.
+
+### P6 — Identity, player profile, and account security
+
+**Goal:** Establish one trusted identity across all GamePad experiences.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P6-01 | Define internal user ID and external identity mapping schema | P3-03 | S | Migration and model tests |
+| P6-02 | Implement Google OAuth authorization-code/credential verification server-side | P6-01 | S | Auth API tests |
+| P6-03 | Implement session/token issuance, rotation, expiry, and revocation | P6-02 | S | Session security tests |
+| P6-04 | Implement profile creation and unique display-name policy | P6-03 | S | Profile tests |
+| P6-05 | Implement account recovery and provider-linking rules | P6-03 | S | Recovery tests |
+| P6-06 | Implement player settings, avatar, locale, and preferences | P6-04 | S | Profile settings tests |
+| P6-07 | Implement account suspension, moderation flags, and risk state | P6-04 | S | Account status tests |
+| P6-08 | Define parent/guardian and child-profile authorization model | P6-04 | S | Child safety model |
+| P6-09 | Implement auth UI, account state, and cross-device sign-in flow | P6-02–P6-06 | S | E2E auth journey |
+| P6-10 | Enforce authenticated identity on competitive and persistent write APIs | P6-03 | S | Authorization tests |
+
+**Phase exit:** Persistent scores, match participation, and competitive actions are always attached to a verified internal GamePad identity. Google is an identity provider, not the database primary key.
+
+### P7 — Public site, unified PWA shell, and design system
+
+**Goal:** Establish the two-domain product experience before game-specific UI.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P7-01 | Define design tokens, typography, spacing, color, motion, and themes | P1-11, P3-14 | S | Design-system spec |
+| P7-02 | Implement accessible shared component primitives | P7-01 | S | Component tests |
+| P7-03 | Implement marketing-site application shell and responsive layout | P7-01 | S | Marketing shell |
+| P7-04 | Implement landing, about, category, and SEO metadata templates | P7-03 | S | Page templates |
+| P7-05 | Implement play-app shell and category-aware navigation | P7-01 | S | PWA shell |
+| P7-06 | Implement route structure for /card-games, /bhaabi, /kids, /puzzle, and future categories | P7-05 | S | Route tests |
+| P7-07 | Implement game catalogue cards, filters, search, and game detail entry | P7-05 | S | Catalogue flow |
+| P7-08 | Implement responsive viewport/orientation and immersive gameplay host | P7-05 | S | Responsive UX tests |
+| P7-09 | Implement install prompt, manifest, service worker, and safe update flow | P7-05 | S | PWA install tests |
+| P7-10 | Implement offline fallback and per-category caching policies | P7-09 | S | Offline tests |
+| P7-11 | Implement accessibility, reduced motion, keyboard, touch, and screen-reader checks | P7-02, P7-08 | S | Accessibility report |
+| P7-12 | Implement shared loading, error, empty, reconnect, and maintenance states | P7-05 | S | UX state coverage |
+
+**Phase exit:** The two product surfaces exist as a coherent, responsive experience, with no individual game required to prove the shell.
+
+### P8 — Rooms, seats, multiplayer sessions, and realtime transport
+
+**Goal:** Provide generic room/session infrastructure that obeys game-declared capabilities.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P8-01 | Implement room entity and lifecycle state machine | P3-04, P6-10 | S | Room lifecycle tests |
+| P8-02 | Implement room creation from a validated game manifest/config | P8-01, P5-04 | S | Create-room tests |
+| P8-03 | Implement unique room code generation and expiry policy | P8-01 | XS | Collision/expiry tests |
+| P8-04 | Implement signed/shareable invitation links and join-by-code | P8-03 | S | Invitation tests |
+| P8-05 | Implement fixed and configurable seat allocation | P8-02, P5-03 | S | Rung/Bhaabi capability fixtures |
+| P8-06 | Implement join/leave, duplicate session, and capacity enforcement | P8-05 | S | Seat enforcement tests |
+| P8-07 | Implement host permissions, room settings, start and close actions | P8-06 | S | Host authorization tests |
+| P8-08 | Implement ready state and start-condition validation | P8-07 | S | Start gate tests |
+| P8-09 | Implement authoritative realtime room transport selected by ADR | P2-14, P8-01 | S | WebSocket room integration |
+| P8-10 | Implement reconnect, heartbeat, timeout, and seat recovery | P8-09 | S | Disconnect/reconnect tests |
+| P8-11 | Implement public room discovery and private-room access control | P8-04, P8-09 | S | Lobby access tests |
+| P8-12 | Implement room UI, waiting lobby, invite/share controls, and seat states | P7-05, P8-02–P8-08 | S | Room UX E2E |
+| P8-13 | Implement multiple matches within a persistent room where supported | P8-01, P8-09 | S | Room/match lifecycle tests |
+
+**Phase exit:** Different games can create rooms using their own declared capacity/mode constraints without platform special cases.
+
+### P9 — Category engine framework and category engines
+
+**Goal:** Build separate specialized engines on the GamePad Base Engine.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P9-01 | Define category-engine package and extension lifecycle | P5-17 | S | Category API |
+| P9-02 | Implement category engine registration and compatibility checks | P9-01 | S | Registration tests |
+| P9-03 | Implement card-engine deck, card, hand, rank, suit, and shuffle primitives | P9-01 | S | Card primitive tests |
+| P9-04 | Implement card-engine dealing, turn order, trick/round, and team abstractions | P9-03 | S | Card flow tests |
+| P9-05 | Implement card-engine hidden-information and legal-move validation contracts | P9-03 | S | Hidden-info tests |
+| P9-06 | Implement puzzle-engine board/grid/graph abstraction | P9-01 | S | Puzzle model tests |
+| P9-07 | Implement puzzle-engine move validation, completion, hints, and difficulty contracts | P9-06 | S | Puzzle mechanics tests |
+| P9-08 | Implement kids-engine learning-objective, level, activity, and assessment contracts | P9-01 | S | Kids contract tests |
+| P9-09 | Implement kids-engine age band, accessibility, parent/guardian policy hooks | P9-08, P6-08 | S | Child policy tests |
+| P9-10 | Implement trivia/quiz category contract as a future-ready reference | P9-01 | S | Trivia contract tests |
+| P9-11 | Implement category-specific configuration schema registration | P9-03, P9-06, P9-08 | S | Schema validation tests |
+| P9-12 | Implement category engine documentation and starter templates | P9-11 | S | Category GDK |
+
+**Phase exit:** Card, puzzle, kids, and trivia mechanics are distinct packages with shared base contracts and no forced common mechanics.
+
+### P10 — Match events, logs, replay, AI players, and communication
+
+**Goal:** Build platform-wide capabilities around authoritative matches.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P10-01 | Implement append-only match event envelope and sequence ordering | P3-09, P8-09 | S | Event ordering tests |
+| P10-02 | Persist authoritative actions and state transitions | P10-01 | S | Durable event tests |
+| P10-03 | Implement periodic state snapshots and restore | P10-02 | S | Recovery tests |
+| P10-04 | Implement match result finalization and immutable result record | P10-02 | S | Result integrity tests |
+| P10-05 | Implement deterministic replay reader and event timeline | P10-03 | S | Replay tests |
+| P10-06 | Implement exportable JSONL logs with redaction/access control | P10-01 | S | Export tests |
+| P10-07 | Implement AI participant interface and server-side bot execution | P5-10, P8-09 | S | Bot lifecycle tests |
+| P10-08 | Implement game-specific strategy/difficulty adapter contract | P10-07, P9-01 | S | Difficulty contract tests |
+| P10-09 | Implement bot turn scheduling, timeout, and fallback behavior | P10-07 | S | Bot timeout tests |
+| P10-10 | Implement text chat as a separate communication stream | P8-09 | S | Chat integration tests |
+| P10-11 | Implement voice-message recording, upload, metadata, and playback | P10-10 | S | Voice message tests |
+| P10-12 | Implement live audio signaling/room membership using selected WebRTC architecture | P2-10, P8-09 | S | Live audio spike-to-feature tests |
+| P10-13 | Implement mute, block, report, moderation, and retention controls | P10-10–P10-12 | S | Safety/moderation tests |
+| P10-14 | Implement in-game context menu and communication overlays | P7-08, P10-10 | S | In-game menu E2E |
+| P10-15 | Implement match log viewer and replay UI | P10-05, P7-08 | S | Replay UX E2E |
+
+**Phase exit:** A match can be audited and replayed; AI participants are server-side; communication is separated from game-state authority and has moderation/privacy controls.
+
+### P11 — Game implementations and category experiences
+
+**Goal:** Prove that the platform and engines can host diverse games without bespoke platform rewrites.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P11-01 | Define card-game implementation template and acceptance suite | P9-12 | S | Card game template |
+| P11-02 | Document and verify Bhaabi Dhola rules, variants, seating, scoring, and penalties | P1, P9-04 | S | Verified rules specification |
+| P11-03 | Implement Bhaabi Dhola game adapter/rules/state machine | P11-02 | S | Rules test suite |
+| P11-04 | Implement Bhaabi game configuration and allowed player-count validation | P11-03 | S | Config tests |
+| P11-05 | Implement Bhaabi gameplay renderer and responsive table UI | P11-03, P7-08 | S | Gameplay E2E |
+| P11-06 | Implement Bhaabi bot strategy levels | P11-03, P10-08 | S | Bot strategy tests |
+| P11-07 | Implement Rung-style fixed four-player card game as a separate game adapter | P9-04, P8-05 | S | Fixed-seat game tests |
+| P11-08 | Implement GridLock as a puzzle-engine game adapter | P9-07 | S | GridLock adapter tests |
+| P11-09 | Implement a matching game as the first kids-engine reference | P9-08 | S | Matching game tests |
+| P11-10 | Implement an age-aware story/comprehension game reference | P9-08 | S | Assessment flow tests |
+| P11-11 | Verify all reference games use the same identity, rooms where relevant, events, results, and analytics contracts | P11-03–P11-10 | S | Cross-game integration report |
+| P11-12 | Measure new-game onboarding effort against GDK target | P11-11 | XS | New-game effort report |
+
+**Phase exit:** At least one real game in each initial category proves the architecture. Card-specific mechanics do not leak into puzzle/kids engines; puzzle/kids logic does not leak into the base engine.
+
+### P12 — Player progression, social, economy, referrals, and competitions
+
+**Goal:** Deliver a safe shared engagement layer without gambling mechanics.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P12-01 | Define separate score, play-credit, and promotional reward ledgers | P3-10 | S | Ledger model |
+| P12-02 | Implement immutable credit transaction ledger and balance projection | P12-01 | S | Ledger tests |
+| P12-03 | Implement game points, XP/progression, streaks, and achievement events | P10-04 | S | Progression tests |
+| P12-04 | Implement global and game/category-specific leaderboards | P10-04, P12-03 | S | Ranking tests |
+| P12-05 | Implement shareable match result cards and deep links | P7-05, P10-04 | S | Share flow tests |
+| P12-06 | Implement friend invitations and referral attribution | P6-04, P12-05 | S | Referral tests |
+| P12-07 | Implement WhatsApp share templates and community entry points | P12-05 | XS | WhatsApp UX tests |
+| P12-08 | Implement non-cashable play-credit purchase flow with payment verification | P12-02 | S | Payment reconciliation tests |
+| P12-09 | Implement reward eligibility rules and abuse/fraud checks | P12-01, P6-07, P10-04 | S | Reward eligibility tests |
+| P12-10 | Define legal/compliance gate for any cashable prize or promotional reward | P1-14 | S | Written approval checklist |
+| P12-11 | Implement sponsored/skill competition framework only after compliance approval | P12-04, P12-09, P12-10 | S | Competition tests |
+| P12-12 | Implement wallet/reward UI with clear non-cashable vs cashable labels | P12-01–P12-11 | S | Economy UX E2E |
+| P12-13 | Implement child-profile separation from adult wallet, referrals, and cash rewards | P6-08, P12-12 | S | Child safety tests |
+
+**Phase exit:** Player progression is shared across games; credit and reward balances are auditable and separated; no wagering or chance-based paid play is introduced.
+
+### P13 — Admin, content operations, analytics, security, quality, and launch
+
+**Goal:** Make the complete platform operable, measurable, secure, and releasable.
+
+| ID | Leaf task | Depends on | Effort | Exit evidence |
+|---|---|---|---:|---|
+| P13-01 | Define admin roles and least-privilege permission matrix | P3-12 | XS | RBAC matrix |
+| P13-02 | Implement game/category/configuration administration | P5-04, P13-01 | S | Admin config tests |
+| P13-03 | Implement player, room, match, and moderation operations views | P6, P8, P10, P13-01 | S | Operations console |
+| P13-04 | Implement game content and kids content publishing workflow | P9, P13-02 | S | Editorial workflow |
+| P13-05 | Implement analytics event taxonomy and privacy rules | P3-09 | S | Analytics schema |
+| P13-06 | Implement platform/game/category dashboards and funnel metrics | P13-05 | S | Analytics dashboard |
+| P13-07 | Conduct threat modeling and security review of auth, rooms, actions, logs, and rewards | P3-12, P6, P8, P10, P12 | S | Security findings |
+| P13-08 | Test rate limits, replay attacks, duplicate actions, room-code abuse, bot abuse, and reward fraud | P13-07 | S | Abuse test report |
+| P13-09 | Test privacy, child safety, moderation, and data retention controls | P10-13, P12-13 | S | Safety verification |
+| P13-10 | Test mobile browser/device matrix, PWA install, offline modes, and responsive layouts | P7, P11 | S | Device QA report |
+| P13-11 | Run load/soak tests for room concurrency, event persistence, and reconnect storms | P8, P10 | S | Capacity report |
+| P13-12 | Verify backups, restore, migration rollback, and incident recovery | P4-08, P10-03 | S | Recovery drill |
+| P13-13 | Complete legal/payment review for launch geography and all reward mechanics | P12-10 | S | Launch compliance sign-off |
+| P13-14 | Establish production observability, alerts, dashboards, and incident runbooks | P4-09, P13-05 | S | Operations readiness |
+| P13-15 | Run end-to-end acceptance across marketing site, PWA, identity, rooms, category engines, games, and rewards | P7–P13 | S | Release acceptance report |
+| P13-16 | Deploy staged release, validate smoke tests, and approve production rollout | P13-07–P13-15 | S | Release record |
+| P13-17 | Post-launch review and prioritized remediation DAG | P13-16 | XS | Stabilization backlog |
+
+**Phase exit:** Production readiness is demonstrated with security, privacy, performance, recovery, operational, and product acceptance evidence.
+
+## 5. Initial Spec Kit feature backlog
+
+Use one Spec Kit feature directory per bounded capability. Proposed sequence:
+
+| Spec ID | Feature | Main dependencies |
+|---|---|---|
+| 001 | Product vision, platform scope, and experience map | P0 |
+| 002 | OSS foundation and architecture decisions | 001 |
+| 003 | Platform domain model and shared contracts | 002 |
+| 004 | Monorepo foundation and delivery pipeline | 003 |
+| 005 | GamePad Base Engine and GDK | 003, 004 |
+| 006 | Identity and player profiles | 003, 004 |
+| 007 | Marketing site and unified PWA shell | 003, 004 |
+| 008 | Room and multiplayer session platform | 005, 006 |
+| 009 | Category engine framework | 005 |
+| 010 | Card category engine | 008, 009 |
+| 011 | Puzzle category engine | 009 |
+| 012 | Kids category engine and guardian controls | 006, 009 |
+| 013 | Match event log, snapshots, and replay | 005, 008 |
+| 014 | AI/computer player service | 005, 008 |
+| 015 | In-game chat and voice capabilities | 008 |
+| 016 | Player progression, leaderboard, and achievements | 006, 013 |
+| 017 | Wallet, play credits, and reward ledger | 006, 013 |
+| 018 | Social, referrals, WhatsApp sharing, and communities | 006, 007 |
+| 019 | Bhaabi Dhola game implementation | 010, 013, 014 |
+| 020 | Rung-style fixed-seat card game implementation | 010, 013, 014 |
+| 021 | GridLock and puzzle game integrations | 011, 013 |
+| 022 | Kids matching and learning game integrations | 012, 013 |
+| 023 | Admin, analytics, moderation, and operations | 006–018 |
+| 024 | Security, compliance, QA, and production launch | 019–023 |
+
+The feature sequence is a planning index, not a requirement to serialize all work. Tasks may run in parallel when their contracts and prerequisites are complete.
+
+## 6. Execution policy
+
+- Start with P0 only. Do not start product implementation while P0/P1 decisions remain ambiguous.
+- For each feature: Spec Kit specify → clarify → plan → checklist → tasks → analyze → implement → converge.
+- Implement only a small bounded batch at a time; avoid launching too many concurrent GitHub Actions workflows.
+- Keep tasks in dependency order. Parallelize only independent leaf tasks.
+- Update this DAG when a dependency changes, a task is split, or an ADR changes the plan.
+- Every completed leaf task must link to a PR/commit and verification evidence.
+- Do not mark a phase complete based on documentation alone when the phase requires executable proof.
+- Re-estimate tasks after the first implementation batches; keep leaf tasks small.
+- Any cashable reward or prize feature remains blocked until the explicit compliance gate is passed.
+- Any kids feature remains blocked until the child safety and guardian-control requirements are reviewed.
+
+## 7. Immediate next batch
+
+Execute only these P0 tasks first:
+
+1. P0-01 — Verify archive branch SHA.
+2. P0-02 — Verify revamp branch SHA.
+3. P0-03 — Inventory repository.
+4. P0-06 — Inventory existing docs, designs, and agent instructions.
+5. P0-07 — Index the Rung/Bhaabi research screenshots.
+6. P0-08 — Record baseline checks.
+
+Then initialize Spec Kit and complete P0-09 through P0-12. Do not begin P1 implementation until the baseline and governance are reviewed.
