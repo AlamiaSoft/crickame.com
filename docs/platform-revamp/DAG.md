@@ -77,10 +77,10 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | P0-06 | Inventory existing product requirements, DAGs, audits, Stitch designs, and AI instructions | P0-03 | S | **DONE** | Documentation index in [`execution-handoff.md`](./execution-handoff.md) |
 | P0-07 | Index card-game R&D screenshots and map each screen to observed capability | — | S | **CONSTRAINED** | Preserved as external reference; parsing deferred per explicit PO instruction |
 | P0-08 | Record baseline build, typecheck, unit, integration, and E2E status | P0-03 | S | **DONE** | 100% tests passed (260/260) in [`baseline-verification-report.md`](./baseline-verification-report.md) |
-| P0-09 | Install/initialize GitHub Spec Kit for the selected coding-agent integration | P0-03 | S | TODO | CLI version and generated scaffold |
-| P0-10 | Establish project constitution and review gates | P0-09 | S | TODO | `.specify/memory/constitution.md` or current Spec Kit equivalent |
-| P0-11 | Define branch, PR, commit, and task-status conventions | P0-01 | XS | TODO | Contribution workflow |
-| P0-12 | Define task sizing and dependency notation for the DAG | P0-11 | XS | TODO | Task governance rules |
+| P0-09 | Install/initialize GitHub Spec Kit for the selected coding-agent integration | P0-03 | S | **DONE** | `specify-cli v1.4.3.dev0` installed, `.specify/` scaffolded |
+| P0-10 | Establish project constitution and review gates | P0-09 | S | **DONE** | [`.specify/memory/constitution.md`](../.specify/memory/constitution.md) ratified |
+| P0-11 | Define branch, PR, commit, and task-status conventions | P0-01 | XS | **DONE** | [`contribution-workflow.md`](./contribution-workflow.md) established |
+| P0-12 | Define task sizing and dependency notation for the DAG | P0-11 | XS | **DONE** | 1–3 hour atomic task governance in [`contribution-workflow.md`](./contribution-workflow.md) |
 
 **Phase exit:** Baseline is preserved; current implementation is understood; Spec Kit is initialized; existing work is classified as reuse, redesign, migration, or retirement.
 
