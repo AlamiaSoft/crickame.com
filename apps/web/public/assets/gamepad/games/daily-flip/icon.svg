@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Daily Flip — GAMEPAD.win</title><desc id="desc">Original Daily Flip game icon in the GAMEPAD.win visual system.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#050B2B"/><stop offset="1" stop-color="#0B1742"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7928E8"/><stop offset="1" stop-color="#FF9417"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="512" height="512" rx="76" fill="url(#bg)"/><path d="M0 370 Q130 290 230 380 T512 280 V512 H0Z" fill="#7928E8" opacity=".08"/><circle cx="420" cy="88" r="3" fill="#F8F8FF" opacity=".8"/><circle cx="82" cy="112" r="2" fill="#7928E8" opacity=".9"/>
+<g filter="url(#glow)"><g transform="rotate(-12 205 245)"><rect x="105" y="120" width="150" height="220" rx="22" fill="#7928E8" stroke="#B98AFF" stroke-width="8"/><path d="M180 174 L194 207 L230 212 L204 236 L210 272 L180 254 L150 272 L156 236 L130 212 L166 207Z" fill="#FFC21C"/></g><g transform="rotate(12 315 245)"><rect x="255" y="120" width="150" height="220" rx="22" fill="#12224F" stroke="#08BCEB" stroke-width="8"/><path d="M330 174 L344 207 L380 212 L354 236 L360 272 L330 254 L300 272 L306 236 L280 212 L316 207Z" fill="#F8F8FF"/></g></g>
+<path d="M60 438 H452" stroke="#26365F" stroke-width="2"/><text x="256" y="476" text-anchor="middle" fill="#F8F8FF" font-family="Space Grotesk,Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="2">DAILY FLIP</text>
+</svg>
