@@ -93,9 +93,9 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | P1-01 | Define platform vision, audiences, product boundaries, and success metrics | P0 | S | **DONE** | Vision & KPI brief in [`specs/001-platform-vision-and-shell/spec.md`](../specs/001-platform-vision-and-shell/spec.md) |
 | P1-02 | Specify public marketing/discovery site scope | P1-01 | S | **DONE** | Marketing-site feature spec in [`specs/001-platform-vision-and-shell/spec.md`](../specs/001-platform-vision-and-shell/spec.md) |
 | P1-03 | Specify unified PWA shell, navigation, and category routing | P1-01 | S | **DONE** | PWA-shell feature spec in [`specs/001-platform-vision-and-shell/spec.md`](../specs/001-platform-vision-and-shell/spec.md) |
-| P1-04 | Specify card-games catalogue and game discovery | P1-03 | XS | Card catalogue requirements |
-| P1-05 | Specify kids catalogue, age bands, parent/guardian model, and child safety | P1-03 | S | Kids experience requirements |
-| P1-06 | Specify puzzle catalogue and progression | P1-03 | XS | Puzzle experience requirements |
+| P1-04 | Specify card-games catalogue and game discovery | P1-03 | XS | **DONE** | Card catalogue & Bhaabi/Rung spec in [`specs/002-category-catalogues-and-experiences/spec.md`](../specs/002-category-catalogues-and-experiences/spec.md) |
+| P1-05 | Specify kids catalogue, age bands, parent/guardian model, and child safety | P1-03 | S | **DONE** | Kids catalogue & guardian gate in [`specs/002-category-catalogues-and-experiences/spec.md`](../specs/002-category-catalogues-and-experiences/spec.md) |
+| P1-06 | Specify puzzle catalogue and progression | P1-03 | XS | **DONE** | Puzzle suite & Merge Rush priority in [`specs/002-category-catalogues-and-experiences/spec.md`](../specs/002-category-catalogues-and-experiences/spec.md) |
 | P1-07 | Specify account registration, mandatory competitive identity, and account recovery | P1-01 | S | Identity requirements |
 | P1-08 | Specify rooms, invitation codes/links, capacity, seating, and room lifecycle | P1-01 | S | Room requirements |
 | P1-09 | Specify fixed-seat and variable-seat game capability examples | P1-08 | XS | Capability examples and edge cases |
