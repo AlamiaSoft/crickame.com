@@ -75,6 +75,16 @@ The first implementation should turn expert knowledge into structured, inspectab
 
 Developers can use a documented SDK and observation/action contract to submit agents. GamePad validates, sandboxes and benchmarks submissions before they enter competitive queues.
 
+### F. Customize — Rulesets, Community Variants and Deck Themes
+
+- Each game can offer official standard and regional rulesets through game settings and room setup.
+- Players can inspect the selected rules and a concise differences summary before a match.
+- A guided no-code Variant Creator lets creative players start from an official ruleset, adjust supported rule parameters, test privately with friends, and share or fork their custom flavor.
+- Community variants are versioned and attributed. Public discovery, ranked matchmaking and tournaments require schema validation, automated tests and moderation approval.
+- Match records and replays pin the exact game engine and ruleset versions; AI agents and benchmarks must declare ruleset compatibility.
+- Launch card games with 3–5 premium, carefully designed deck themes. Players select their preferred appearance in settings; themes include complete faces and backs, remain legible in the default dark UI, and never change game mechanics or reveal concealed cards.
+- Rulesets are gameplay contracts; deck themes are cosmetic preferences. Keep them architecturally independent.
+
 ## 3. Product principles
 
 - Human social play is the primary room use case; AI is an optional participant.
@@ -88,6 +98,8 @@ Developers can use a documented SDK and observation/action contract to submit ag
 - Kids experiences are isolated from adult social communication, public agent markets and monetary rewards unless separately approved under child-safety requirements.
 - No wagering or gambling mechanics. Any prize or paid-entry proposal requires separate legal/product review.
 - Default card-game table layout remains horizontal as established by the game UI direction; responsive adaptations must preserve the game-specific table experience.
+- Official and community rulesets are immutable/versioned per match; custom rules never bypass server-side legal-action validation.
+- Deck themes are cosmetic only; the free default remains polished and readable, and premium themes confer no competitive advantage.
 
 ## 4. Initial product scope
 
@@ -128,3 +140,4 @@ AI Arena:
 - A model-training platform requiring GamePad to operate GPU clusters.
 - Cash wagering or pay-to-win advantages.
 - A public third-party agent marketplace before sandboxing and abuse controls are proven.
+- Arbitrary user-supplied executable code as a custom game ruleset.
