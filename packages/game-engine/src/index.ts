@@ -14,6 +14,7 @@ export * from './events';
 export * from './kids-awards';
 export * from './prng';
 export * from './result';
+export * from './render-adapter';
 export * from './games/target-six';
 export {
   WORD_LADDER_MANIFEST,
