@@ -180,25 +180,25 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Deliver the reusable shared/base engine as a first-class platform product, independent of any one category or game.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P5-01 | Define engine package boundaries and public API surface | P3-06 | S | Base Engine package spec |
-| P5-02 | Implement game manifest and registry contract | P5-01 | S | Registry tests |
-| P5-03 | Implement capability declaration and compatibility validation | P5-02 | S | Capability tests |
-| P5-04 | Implement configuration schema registration and validation | P5-02 | S | Config tests |
-| P5-05 | Implement engine lifecycle: load, initialize, ready, start, pause, resume, finish, dispose | P5-01 | S | Lifecycle tests |
-| P5-06 | Implement generic game state envelope and versioning | P5-01 | S | State contract tests |
-| P5-07 | Implement command/action contract and validation result format | P5-06 | S | Command tests |
-| P5-08 | Implement deterministic reducer/resolution adapter interface | P5-07 | S | Reducer tests |
-| P5-09 | Implement event emission/subscription contract | P5-06 | S | Event tests |
-| P5-10 | Implement participant/seat abstraction without card-specific assumptions | P5-01 | S | Participant tests |
-| P5-11 | Implement scoring/result adapter contracts | P5-07 | S | Result contract tests |
-| P5-12 | Implement renderer adapter contract and DOM/canvas host integration | P5-01, P2-14 | S | Renderer adapter tests |
-| P5-13 | Implement plugin/extension registration with version compatibility | P5-02 | S | Plugin tests |
-| P5-14 | Implement engine test harness and fake clock/randomness injection | P5-05–P5-13 | S | Reusable test kit |
-| P5-15 | Implement sample reference game demonstrating the complete contract | P5-14 | S | Reference implementation |
-| P5-16 | Generate GDK documentation, templates, and new-game checklist | P5-15 | S | Developer kit |
-| P5-17 | Add compatibility tests and semantic versioning policy | P5-16 | S | Contract compatibility suite |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P5-01 | Define engine package boundaries and public API surface | P3-06 | S | **DONE** | Package spec in [`base-engine-spec.md`](./base-engine-spec.md) |
+| P5-02 | Implement game manifest and registry contract | P5-01 | S | **DONE** | Multi-category registry in [`packages/game-engine/src/gdk-registry.ts`](../../packages/game-engine/src/gdk-registry.ts) |
+| P5-03 | Implement capability declaration and compatibility validation | P5-02 | S | **DONE** | Capability validator in [`packages/game-engine/src/capabilities.ts`](../../packages/game-engine/src/capabilities.ts) |
+| P5-04 | Implement configuration schema registration and validation | P5-02 | S | **DONE** | Config validator in [`packages/game-engine/src/configuration.ts`](../../packages/game-engine/src/configuration.ts) |
+| P5-05 | Implement engine lifecycle: load, initialize, ready, start, pause, resume, finish, dispose | P5-01 | S | **DONE** | Lifecycle controller in [`packages/game-engine/src/base-lifecycle.ts`](../../packages/game-engine/src/base-lifecycle.ts) |
+| P5-06 | Implement generic game state envelope and versioning | P5-01 | S | **DONE** | State envelope manager in [`packages/game-engine/src/state-envelope.ts`](../../packages/game-engine/src/state-envelope.ts) |
+| P5-07 | Implement command/action contract and validation result format | P5-06 | S | **DONE** | Command runner & validation in [`packages/game-engine/src/reducer-runner.ts`](../../packages/game-engine/src/reducer-runner.ts) |
+| P5-08 | Implement deterministic reducer/resolution adapter interface | P5-07 | S | **DONE** | Reducer runner in [`packages/game-engine/src/reducer-runner.ts`](../../packages/game-engine/src/reducer-runner.ts) |
+| P5-09 | Implement event emission/subscription contract | P5-06 | S | **DONE** | Event emitter in [`packages/game-engine/src/event-emitter.ts`](../../packages/game-engine/src/event-emitter.ts) |
+| P5-10 | Implement participant/seat abstraction without card-specific assumptions | P5-01 | S | **DONE** | Seat manager & grace timers in [`packages/game-engine/src/seating.ts`](../../packages/game-engine/src/seating.ts) |
+| P5-11 | Implement scoring/result adapter contracts | P5-07 | S | **DONE** | Scoring adapter in [`packages/game-engine/src/scoring-adapter.ts`](../../packages/game-engine/src/scoring-adapter.ts) |
+| P5-12 | Implement renderer adapter contract and DOM/canvas host integration | P5-01, P2-14 | S | **DONE** | Render adapter in [`packages/game-engine/src/render-adapter.ts`](../../packages/game-engine/src/render-adapter.ts) |
+| P5-13 | Implement plugin/extension registration with version compatibility | P5-02 | S | **DONE** | Plugin registry in [`packages/game-engine/src/extensions.ts`](../../packages/game-engine/src/extensions.ts) |
+| P5-14 | Implement engine test harness and fake clock/randomness injection | P5-05–P5-13 | S | **DONE** | Test harness in [`packages/game-engine/src/test-harness.ts`](../../packages/game-engine/src/test-harness.ts) |
+| P5-15 | Implement sample reference game demonstrating the complete contract | P5-14 | S | **DONE** | Reference game in [`packages/game-engine/src/reference-game/index.ts`](../../packages/game-engine/src/reference-game/index.ts) |
+| P5-16 | Generate GDK documentation, templates, and new-game checklist | P5-15 | S | **DONE** | Developer guide in [`gdk-developer-guide.md`](./gdk-developer-guide.md) |
+| P5-17 | Add compatibility tests and semantic versioning policy | P5-16 | S | **DONE** | GDK test suite in [`packages/game-engine/tests/gdk-compatibility.test.ts`](../../packages/game-engine/tests/gdk-compatibility.test.ts) |
 
 **Phase exit:** A small reference game can be registered, configured, initialized, played through validated actions, scored, tested, and rendered without depending on card/puzzle/kids domain logic.
 

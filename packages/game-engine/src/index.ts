@@ -15,6 +15,18 @@ export * from './kids-awards';
 export * from './prng';
 export * from './result';
 export * from './render-adapter';
+export * from './capabilities';
+export * from './configuration';
+export * from './gdk-registry';
+export * from './base-lifecycle';
+export * from './state-envelope';
+export * from './event-emitter';
+export * from './reducer-runner';
+export * from './seating';
+export * from './scoring-adapter';
+export * from './extensions';
+export * from './test-harness';
+export * from './reference-game';
 export * from './games/target-six';
 export {
   WORD_LADDER_MANIFEST,
