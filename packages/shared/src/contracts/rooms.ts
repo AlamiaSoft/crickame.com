@@ -3,6 +3,8 @@
  * Standard lifecycle, seating, access control, and invitation definitions.
  */
 
+import type { GameCategory } from './manifest';
+
 export type RoomPhase = 'LOBBY' | 'STARTING' | 'IN_MATCH' | 'MATCH_ENDED' | 'CLOSED';
 
 export type RoomPrivacy = 'PUBLIC' | 'PRIVATE' | 'INVITE_ONLY';
@@ -37,7 +39,7 @@ export interface RoomDescriptor {
   roomCode: string;
   gameId: string;
   gameName: string;
-  category: 'cards' | 'puzzles' | 'kids';
+  category: GameCategory;
   hostPlayerId: string;
   phase: RoomPhase;
   privacy: RoomPrivacy;

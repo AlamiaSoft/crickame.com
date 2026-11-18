@@ -271,8 +271,8 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
 |---|---|---|---:|:---:|---|
 | P9-00 | Refactor cross-screen navigation into unified reusable platform shell components (`<gamepad-header>`, `<gamepad-bottom-nav>`, `<gamepad-drawer>`) | P7-05 | S | **DONE** | Cross-screen audit in [`docs/audits/platform-shell-navigation-audit.md`](../audits/platform-shell-navigation-audit.md), Web Components in [`apps/web/src/components/shell/`](../../apps/web/src/components/shell/), tests in [`apps/web/tests/shell-components.test.ts`](../../apps/web/tests/shell-components.test.ts), all 14 HTML templates migrated & verified on Cloudflare Staging |
-| P9-01 | Define category-engine package and extension lifecycle | P5-17 | S | TODO | Category API |
-| P9-02 | Implement category engine registration and compatibility checks | P9-01 | S | TODO | Registration tests |
+| P9-01 | Define category-engine package and extension lifecycle | P5-17 | S | **DONE** | Category engine lifecycle contracts in [`packages/shared/src/contracts/categories.ts`](../../packages/shared/src/contracts/categories.ts) & [`BaseCategoryEngine`](../../packages/game-engine/src/categories/category-engine-base.ts) |
+| P9-02 | Implement category engine registration and compatibility checks | P9-01 | S | **DONE** | Semantic major GDK compatibility & category registry in [`CategoryEngineRegistry`](../../packages/game-engine/src/categories/category-registry.ts) & tests in [`packages/game-engine/tests/category-engine.test.ts`](../../packages/game-engine/tests/category-engine.test.ts) |
 | P9-03 | Implement card-engine deck, card, hand, rank, suit, and shuffle primitives | P9-01 | S | TODO | Card primitive tests |
 | P9-04 | Implement card-engine dealing, turn order, trick/round, and team abstractions | P9-03 | S | TODO | Card flow tests |
 | P9-05 | Implement card-engine hidden-information and legal-move validation contracts | P9-03 | S | TODO | Hidden-info tests |

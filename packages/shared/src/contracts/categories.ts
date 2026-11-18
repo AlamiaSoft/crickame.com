@@ -116,3 +116,51 @@ export type KidsEvent =
   | { type: 'LEVEL_COMPLETED'; level: number; stars: number }
   | { type: 'AUDIO_PLAYED'; promptUrl: string }
   | { type: 'SESSION_CELEBRATION'; totalStars: number };
+
+// ==========================================
+// 4. CATEGORY ENGINE LIFECYCLE & FRAMEWORK CONTRACTS (P9-01)
+// ==========================================
+
+import type { GameCategory, GameManifest } from './manifest';
+
+export type CategoryEngineId = 'cards' | 'puzzles' | 'kids' | 'trivia' | (string & {});
+
+export interface CategoryInitContext {
+  environment?: 'browser' | 'worker' | 'node';
+  debug?: boolean;
+  capabilities?: string[];
+  config?: Record<string, unknown>;
+}
+
+export interface CategoryValidationResult {
+  valid: boolean;
+  errors: string[];
+  warnings?: string[];
+}
+
+export interface CategoryCommandValidationResult {
+  valid: boolean;
+  error?: string;
+  code?: string;
+}
+
+export interface CategoryReduceResult<TState = unknown, TEvent = unknown> {
+  nextState: TState;
+  events: TEvent[];
+}
+
+export interface ICategoryEngine<TState = unknown, TCommand = unknown, TEvent = unknown> {
+  readonly id: CategoryEngineId;
+  readonly category: GameCategory;
+  readonly displayName: string;
+  readonly version: string;
+  readonly supportedGdkVersion: string;
+  readonly capabilities: readonly string[];
+
+  initialize(context?: CategoryInitContext): Promise<void> | void;
+  validateGameManifest(manifest: GameManifest): CategoryValidationResult;
+  createInitialState(config?: unknown): TState;
+  validateCommand(state: TState, command: TCommand, actorSeatIndex?: number): CategoryCommandValidationResult;
+  reduce(state: TState, command: TCommand, actorSeatIndex?: number): CategoryReduceResult<TState, TEvent>;
+  dispose(): Promise<void> | void;
+}

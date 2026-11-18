@@ -29,6 +29,7 @@ export * from './test-harness';
 export * from './reference-game';
 export * from './webmcp';
 export * from './rooms';
+export * from './categories';
 
 
 export * from './games/target-six';
