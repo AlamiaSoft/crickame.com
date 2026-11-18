@@ -17,6 +17,7 @@ A feature being documented, a unit test passing, or a Durable Object spike exist
 - [ ] No unresolved security-critical or data-integrity defect is accepted into the AI Arena foundation.
 - [ ] Staging and production resources are isolated; all migrations and tests target the correct environment.
 - [ ] Existing game UI direction is preserved, including horizontal default card-table layout and responsive behavior.
+- [ ] Card rendering supports theme manifests and cosmetic deck selection without coupling deck artwork to rules or card-state logic; default theme fallback is defined.
 
 ## Gate 1 — Human identity, authorization and player continuity
 
@@ -40,6 +41,10 @@ A feature being documented, a unit test passing, or a Durable Object spike exist
 - [ ] Hidden card information is never sent to other players or spectators.
 - [ ] Match state transitions and event ordering are deterministic and tested.
 - [ ] Match completion, ranking and result finalization are correct for 3–6 player supported configurations.
+- [ ] Game ruleset identity/version and resolved configuration are pinned to each match and replay; server rejects mid-match rule changes.
+- [ ] Official standard/regional presets supported by the first game are represented through a validated, versioned ruleset contract rather than divergent untracked client logic.
+- [ ] Variant schema exposes only explicitly supported rule parameters and validates cross-setting invariants; arbitrary user-supplied executable rules are not accepted.
+- [ ] AI/game adapter contracts can identify the active ruleset version so future agents, benchmarks and tournaments can be ruleset-aware.
 - [ ] Rung/Court Piece is not represented as multiplayer-ready until its rules, adapter, partnerships and seating are implemented and tested. It is not a blocker for the first Bhaabi AI vertical slice.
 
 ## Gate 3 — Social room lifecycle and friend invitations (critical)
