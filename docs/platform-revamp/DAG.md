@@ -1,6 +1,6 @@
 # GamePad Platform Revamp — Master DAG
 
-**Status:** Proposed program plan; task execution has not started.  
+**Status:** Program plan with OSS foundation direction approved; task execution has not started.  
 **Branch:** `revamp/platform-foundation`  
 **Granularity rule:** Each leaf task should normally take 1–3 hours and produce a reviewable artifact or independently verifiable result. Split any task exceeding that limit.  
 **Authoritative detail:** Each bounded feature is expanded into Spec Kit `spec.md`, `plan.md`, contracts/data models, and `tasks.md` artifacts. This file governs cross-feature dependencies and phase sequencing.
@@ -111,28 +111,28 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Phase exit:** Requirements are testable, contradictory assumptions are resolved, and the product is described without prematurely locking the technology stack.
 
-### P2 — OSS research, architecture experiments, and benchmark evidence
+### P2 — Approved foundation validation and implementation proof
 
-**Goal:** Decide what to adopt, adapt, or build ourselves.
+**Goal:** Validate the approved architecture against the actual repository and runtime. P2 is no longer an open-ended technology selection phase; reopen an approved decision only when evidence demonstrates a material blocker.
 
 | ID | Leaf task | Depends on | Effort | Exit evidence |
 |---|---|---|---:|---|
-| P2-01 | Audit current dependency licenses and versions | P0-03 | S | SBOM/license baseline |
-| P2-02 | Compare Phaser, PixiJS, and DOM/CSS using the same card-table screen | P1-11 | S | Rendering benchmark |
-| P2-03 | Compare mobile performance, bundle transfer, memory, accessibility, and animation | P2-02 | S | Measured comparison |
-| P2-04 | Prototype a small Phaser scene and document integration boundary | P2-02 | S | Phaser spike |
-| P2-05 | Prototype a small PixiJS scene and document integration boundary | P2-02 | S | PixiJS spike |
-| P2-06 | Prototype the same experience with DOM/CSS/SVG | P2-02 | S | DOM spike |
-| P2-07 | Compare boardgame.io patterns for turns, phases, bots, and replay | P1-10, P1-13 | S | Turn-based framework assessment |
+| P2-01 | Audit exact versions, licenses, transitive dependencies, and current usage for the approved baseline | P0-03 | S | SBOM/license baseline |
+| P2-02 | Implement a representative responsive card-table screen using DOM/CSS/SVG as the default renderer | P1-11 | S | DOM rendering proof |
+| P2-03 | Measure DOM-first rendering on target mobile devices: bundle, memory, accessibility, interaction, animation | P2-02 | S | Mobile rendering report |
+| P2-04 | Prototype a minimal Phaser 4 game scene behind a GamePad rendering adapter | P2-02 | S | Phaser adapter spike |
+| P2-05 | Document PixiJS non-adoption and explicit evidence-based reconsideration triggers | P2-01, P2-04 | XS | Renderer decision validation |
+| P2-06 | Verify responsive DOM/CSS/SVG interaction and accessibility against representative gameplay controls | P2-02 | S | DOM accessibility report |
+| P2-07 | Document GamePad-owned reducer/state-machine requirements; consult boardgame.io patterns only where useful | P1-10, P1-13 | XS | Turn/state contract note |
 | P2-08 | Prototype authoritative room lifecycle with Cloudflare Durable Objects | P1-08 | S | DO room spike |
-| P2-09 | Compare a minimal Colyseus room implementation and deployment requirements | P2-08 | S | Colyseus comparison |
-| P2-10 | Evaluate WebRTC live audio and voice-message recording/upload separately | P1-12 | S | Audio feasibility report |
+| P2-09 | Validate Durable Objects reconnect, hibernation, recovery, room limits, and operational behavior; do not build a parallel Colyseus implementation | P2-08 | S | DO resilience report |
+| P2-10 | Specify live-audio requirements and separately verify MediaRecorder voice-message capture/upload; live voice provider remains deferred | P1-12 | S | Voice-message proof and live-audio decision inputs |
 | P2-11 | Evaluate Workbox offline caching and update behavior by game category | P1-02, P1-05, P1-06 | S | PWA/offline spike |
-| P2-12 | Evaluate Capacitor only for native APIs/store distribution gaps | P2-11 | XS | Native-wrapper decision note |
-| P2-13 | Record license, maintenance, runtime, hosting, bundle, and exit-cost assessment | P2-01–P2-12 | S | OSS decision matrix |
-| P2-14 | Approve, reject, or defer each OSS dependency through ADRs | P2-13 | S | Signed-off ADR set |
+| P2-12 | Record Capacitor non-adoption unless a validated native API/store-distribution gap exists | P2-11 | XS | Native-wrapper decision note |
+| P2-13 | Record compatibility, maintenance, hosting, bundle, cost, and exit-cost evidence for approved choices | P2-01–P2-12 | S | Foundation validation matrix |
+| P2-14 | Verify approved architecture decisions are recorded and map each to implementation gates; change only via superseding ADR | P2-13 | XS | Approved ADR set and validation checklist |
 
-**Phase exit:** No major rendering, networking, or game-framework dependency is adopted based on popularity alone. All decisions have measured evidence and a documented fallback.
+**Phase exit:** The approved technology direction is recorded; repository compatibility and operational risks are understood; required spikes pass or create bounded remediation tasks. No technology is added to production merely because it appears in an ADR.
 
 ### P3 — Target architecture, domain model, and contracts
 
