@@ -24,6 +24,7 @@ These decisions supersede the provisional positions in [the OSS foundation asses
 | GP-ADR-011 | Defer live voice provider and architecture selection | Deferred |
 | GP-ADR-012 | Vitest + Playwright as testing defaults, subject to repository audit | Accepted direction; compatibility verification pending |
 | GP-ADR-013 | Agent-Native Gaming Platform via WebMCP (browser) and Remote MCP (edge) | Accepted |
+| GP-ADR-014 | Dedicated Gameplay Focus Mode & Shared Arena Shell | Accepted |
 
 
 ## GP-ADR-001 — Web application foundation
@@ -129,6 +130,14 @@ These decisions supersede the provisional positions in [the OSS foundation asses
 **Rationale:** Aligns with the Alamia vision of building applications that expose capabilities to AI agents natively. Replaces brittle DOM/selector screen-scraping with structured JSON-RPC tool contracts while enforcing identical authentication, authorization, and server-authoritative command reduction.
 
 **Consequences:** The Base Engine and Category Engines expose standard MCP tool definitions. All agent interactions pass through standard `CommandEnvelope` validation with zero privilege escalation. State returned to agents is strictly projected through `toPublicState()` to preserve hidden information secrecy. Full specification in [`GP-ADR-013-agent-native-webmcp.md`](./GP-ADR-013-agent-native-webmcp.md).
+
+## GP-ADR-014 — Dedicated Gameplay Focus Mode & Shared Arena Shell
+
+**Decision:** Adopt a strict runtime separation between **Discovery Mode** (platform shell with universal header, 5-tab category navigation, and drawer) and **Gameplay Focus Mode** (full-viewport arena host, discreet controls, pause modal, exit confirmation, and completion flow) implemented via `<gamepad-focus-shell>`.
+
+**Rationale:** Maximizes player immersion, eliminates accidental navigation during high-speed play, guarantees safe session preservation during pauses, and ensures consistent cross-game completion and replay UX across all GamePad titles.
+
+**Consequences:** Implemented centrally in `apps/web/src/components/shell/focus-shell.ts`. Individual games do not invent ad-hoc navigation or pause overlays; they slot into `<gamepad-focus-shell>` and listen to standardized lifecycle events (`gamepad:pause`, `gamepad:resume`, `gamepad:restart`, `gamepad:sound-toggle`). Full specification in [`GP-ADR-014-focus-mode-and-gameplay-shell.md`](./GP-ADR-014-focus-mode-and-gameplay-shell.md).
 
 ## Cross-cutting rules
 

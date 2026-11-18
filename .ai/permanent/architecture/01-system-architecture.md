@@ -172,3 +172,25 @@ https://crickame.com/play?c=ch_9f82d1
 | Duplicate score submission | Leaderboard inflation | Unique composite index on `daily_results(puzzle_id, player_id)` rejects subsequent submissions with `409 Conflict`. |
 | Bot brute-force attacks | D1 quota exhaustion | Cloudflare Turnstile verification on submission endpoints + IP/player rate limiting via Workers memory. |
 | Network disconnect during game | Lost player progress | Client caches current puzzle attempt list in `localStorage`; upon reconnection, client synchronizes state with server. |
+
+---
+
+## 8. GamePad Client Shell Architecture (GP-ADR-014)
+
+The web frontend operates under a strict dual-mode shell model:
+
+```
+[Discovery Mode: Hub, Catalog, Ranks, Stats]
+       ↓ (Launch Game)
+[Gameplay Focus Mode: Full Viewport Arena (<gamepad-focus-shell>)]
+   ├── Discreet Top HUD (Exit Gate, Metrics, Sound, Pause)
+   ├── In-Game State Preservation (Memory & Local Storage)
+   ├── Accessible Pause Modal (Resume, Restart, Exit to Hub)
+   └── Completion & Progression Modal (Score, Replay, Next Game)
+       ↓ (Exit to Hub)
+[Discovery Mode]
+```
+
+- **Discovery Mode**: Platform navigation (`<gamepad-header variant="hub">`, `<gamepad-bottom-nav>`, `<gamepad-drawer>`) provides cross-category exploration.
+- **Gameplay Focus Mode**: Global discovery chrome is hidden (`body.gamepad-focus-mode`). The arena host maximizes vertical and horizontal viewport area, protects active runs from accidental exits, and guarantees state preservation.
+

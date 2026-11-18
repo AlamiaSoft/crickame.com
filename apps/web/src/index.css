@@ -112,6 +112,19 @@
   .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 
+  /* GamePad Gameplay Focus Mode (Hides platform discovery navigation for immersion) */
+  body.gamepad-focus-mode gamepad-header[variant="hub"],
+  body.gamepad-focus-mode gamepad-bottom-nav,
+  body.gamepad-focus-mode #nav-drawer,
+  body.gamepad-focus-mode #drawer-backdrop {
+    display: none !important;
+  }
+
+  body.gamepad-focus-mode {
+    overflow: hidden;
+    touch-action: none;
+  }
+
   main > :first-child { margin-top: 0 !important; }
   main > :last-child { margin-bottom: 0 !important; }
 
@@ -837,5 +850,16 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+/* GAMEPAD.win Focus Mode for Active Gameplay (GP-ADR-014) */
+body.gamepad-focus-mode gamepad-bottom-nav,
+body.gamepad-focus-mode gamepad-header[variant="hub"] {
+  display: none !important;
+}
+
+body.gamepad-focus-mode {
+  overscroll-behavior-y: none;
+}
+
 
 

@@ -9,14 +9,17 @@
 import { registerHeaderComponent } from './header';
 import { registerBottomNavComponent } from './bottom-nav';
 import { registerDrawerComponent } from './drawer';
+import { registerFocusShellComponent } from './focus-shell';
 
 export * from './header';
 export * from './bottom-nav';
 export * from './drawer';
+export * from './focus-shell';
 
 // Auto-register custom elements in browser context
 if (typeof window !== 'undefined') {
   registerHeaderComponent();
   registerBottomNavComponent();
   registerDrawerComponent();
+  registerFocusShellComponent();
 }

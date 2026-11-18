@@ -52,48 +52,10 @@
 </head>
 <body class="bg-[#050B2B] text-[#F8FAFF] font-ui flex flex-col min-h-screen selection:bg-[#08BCEB]/30 selection:text-white">
 
-  <!-- Universal Game Arena Header (P7-08) -->
-  <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-lg">
-    <div class="w-full max-w-[var(--fluid-max-arena)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between gap-3">
-      
-      <div class="flex items-center gap-2.5">
-        <a href="/" class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] text-slate-300 hover:text-white transition-all cursor-pointer" aria-label="Back to Home">
-          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
-        </a>
-        <div class="flex flex-col">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] border border-[#08BCEB]/30" id="game-category-badge">PUZZLES</span>
-            <span class="text-[10px] font-mono text-slate-400" id="game-mode-badge">DAILY #1</span>
-          </div>
-          <h1 class="font-display font-bold text-base sm:text-lg text-white leading-none mt-0.5" id="game-title">Merge Rush</h1>
-        </div>
-      </div>
-
-      <!-- Live HUD Metrics -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Score Counter -->
-        <div class="flex flex-col items-end px-3 py-1 rounded-xl bg-[#0B1742] border border-[#26365F] min-w-[70px]">
-          <span class="text-[9px] font-mono uppercase tracking-wider text-slate-400">Score</span>
-          <span class="font-mono text-sm sm:text-base font-black text-white tabular-nums leading-none" id="hud-score">0</span>
-        </div>
-
-        <!-- Moves / Target -->
-        <div class="flex flex-col items-end px-3 py-1 rounded-xl bg-[#0B1742] border border-[#26365F] min-w-[70px]">
-          <span class="text-[9px] font-mono uppercase tracking-wider text-slate-400" id="hud-metric-label">Moves</span>
-          <span class="font-mono text-sm sm:text-base font-black text-[#FFC21C] tabular-nums leading-none" id="hud-moves">0</span>
-        </div>
-
-        <!-- Sound Toggle -->
-        <button id="sound-toggle-btn" onclick="toggleSound()" class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] text-slate-300 hover:text-white transition-all cursor-pointer" aria-label="Toggle Sound">
-          <span class="material-symbols-outlined text-[18px]" id="sound-icon">volume_up</span>
-        </button>
-      </div>
-
-    </div>
-  </header>
-
-  <!-- Main Game Arena Canvas (P7-08) -->
-  <main class="flex-grow flex flex-col items-center justify-center w-full max-w-[var(--fluid-max-arena)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-20">
+  <!-- Dedicated Gameplay Focus Mode Shell (GP-ADR-014) -->
+  <gamepad-focus-shell title="Merge Rush" category="Puzzles" game-id="merge-rush">
+    <!-- Main Game Arena Canvas (P7-08) -->
+    <main class="flex-grow flex flex-col items-center justify-center w-full max-w-[var(--fluid-max-arena)] mx-auto px-[var(--fluid-gutter)] py-4">
     <div id="gamepad-arena-host" class="w-full max-w-md flex flex-col items-center gap-4">
       
       <!-- Target Goal Tracker Pill -->
@@ -145,37 +107,8 @@
         <a href="/kids.html" class="text-amber-400 hover:underline">Kids Zone</a>
       </div>
 
-    </div>
-  </main>
-
-  <!-- Result Dialog Modal (Hidden by default) -->
-  <div id="result-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-    <div class="w-full max-w-sm rounded-2xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col items-center text-center gap-4 animate-in zoom-in-95 duration-200">
-      <div class="w-16 h-16 rounded-full bg-[#12224F] border border-[#FFC21C] flex items-center justify-center text-3xl" id="result-icon">
-        🏆
-      </div>
-      <div>
-        <h2 class="font-display font-bold text-2xl text-white" id="result-title">Challenge Complete!</h2>
-        <p class="text-xs text-slate-300 mt-1" id="result-message">You reached today's target score.</p>
-      </div>
-      
-      <div class="grid grid-cols-2 gap-3 w-full p-3 rounded-xl bg-[#050B2B] border border-[#26365F]">
-        <div class="flex flex-col">
-          <span class="text-[10px] font-mono text-slate-400 uppercase">Final Score</span>
-          <span class="text-xl font-mono font-bold text-[#FFC21C]" id="modal-score">0</span>
-        </div>
-        <div class="flex flex-col">
-          <span class="text-[10px] font-mono text-slate-400 uppercase">Total Moves</span>
-          <span class="text-xl font-mono font-bold text-white" id="modal-moves">0</span>
-        </div>
-      </div>
-
-      <div class="flex gap-2 w-full">
-        <button onclick="resetGame(); closeModal();" class="flex-1 py-3 rounded-xl bg-[#12224F] hover:bg-[#172554] border border-[#26365F] text-white font-bold text-xs uppercase cursor-pointer">Play Again</button>
-        <a href="/" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-bold text-xs uppercase flex items-center justify-center">Return Home</a>
-      </div>
-    </div>
-  </div>
+    </main>
+  </gamepad-focus-shell>
 
   <!-- Interactive Merge Rush Game Logic (Pure DOM/SVG Engine) -->
   <script>
@@ -187,10 +120,8 @@
     let goalReached = false;
 
     const gridEl = document.getElementById('merge-grid');
-    const scoreEl = document.getElementById('hud-score');
-    const movesEl = document.getElementById('hud-moves');
     const statusLabel = document.getElementById('game-status-label');
-    const resultModal = document.getElementById('result-modal');
+    const shellEl = document.querySelector('gamepad-focus-shell');
 
     // Audio effects using Web Audio API
     function playBeep(freq = 440, duration = 0.08) {
@@ -233,8 +164,7 @@
         gridEl.appendChild(cell);
       });
 
-      scoreEl.textContent = score;
-      movesEl.textContent = moves;
+      shellEl?.updateMetrics({ score, label: 'Moves', value: moves });
     }
 
     function slideRow(row) {
@@ -265,7 +195,7 @@
     }
 
     function handleMove(direction) {
-      if (gameOver) return;
+      if (gameOver || isPaused) return;
       let changed = false;
       let moveScore = 0;
 
@@ -305,7 +235,7 @@
         spawnTile();
         renderBoard();
         playBeep(moveScore > 0 ? 600 : 380, 0.08);
-
+        saveSession();
         checkGameOver();
       }
     }
@@ -327,21 +257,25 @@
     }
 
     function showVictory() {
-      document.getElementById('result-title').textContent = 'Goal Reached!';
-      document.getElementById('result-message').textContent = 'You created the 512 tile! Keep playing for high score.';
-      document.getElementById('result-icon').textContent = '🌟';
-      document.getElementById('modal-score').textContent = score;
-      document.getElementById('modal-moves').textContent = moves;
-      resultModal.classList.remove('hidden');
+      shellEl?.showCompletion({
+        score,
+        moves,
+        isWin: true,
+        message: "Outstanding! You reached the 512 tile in today's daily puzzle.",
+        nextGameUrl: '/daily-flip.html',
+        nextGameTitle: 'Daily Flip'
+      });
     }
 
     function showDefeat() {
-      document.getElementById('result-title').textContent = 'Grid Filled!';
-      document.getElementById('result-message').textContent = 'No more moves available. Great effort!';
-      document.getElementById('result-icon').textContent = '💥';
-      document.getElementById('modal-score').textContent = score;
-      document.getElementById('modal-moves').textContent = moves;
-      resultModal.classList.remove('hidden');
+      shellEl?.showCompletion({
+        score,
+        moves,
+        isWin: false,
+        message: 'Grid filled with no further moves. Great effort!',
+        nextGameUrl: '/daily-flip.html',
+        nextGameTitle: 'Daily Flip'
+      });
     }
 
     function closeModal() {
@@ -354,10 +288,47 @@
       moves = 0;
       gameOver = false;
       goalReached = false;
+      isPaused = false;
+      try {
+        localStorage.removeItem('gamepad_saved_merge_rush');
+      } catch {}
       spawnTile();
       spawnTile();
       renderBoard();
     }
+
+    function saveSession() {
+      try {
+        localStorage.setItem('gamepad_saved_merge_rush', JSON.stringify({ board, score, moves, goalReached }));
+      } catch {}
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem('gamepad_saved_merge_rush');
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (Array.isArray(data.board) && data.board.length === 16 && data.board.some(x => x > 0)) {
+            board = data.board;
+            score = data.score || 0;
+            moves = data.moves || 0;
+            goalReached = data.goalReached || false;
+            renderBoard();
+            return true;
+          }
+        }
+      } catch {}
+      return false;
+    }
+
+    let isPaused = false;
+    window.addEventListener('gamepad:pause', () => {
+      isPaused = true;
+      saveSession();
+    });
+    window.addEventListener('gamepad:resume', () => {
+      isPaused = false;
+    });
 
     // Keyboard Arrow Controls
     window.addEventListener('keydown', (e) => {
@@ -389,8 +360,17 @@
       }
     }, { passive: true });
 
-    // Initialize Game on Load
-    resetGame();
+    // Wire Focus Shell Events (GP-ADR-014)
+    window.addEventListener('gamepad:restart', () => resetGame());
+    window.addEventListener('gamepad:sound-toggle', (e) => {
+      soundEnabled = e.detail?.enabled ?? true;
+    });
+
+    // Initialize Game on Load (restoring active session if available)
+    if (!loadSession()) {
+      resetGame();
+    }
   </script>
+  <script type="module" src="/src/components/shell/index.ts"></script>
 </body>
 </html>

@@ -3,7 +3,8 @@ import {
   GamepadBottomNav,
   CANONICAL_TABS,
   GamepadHeader,
-  GamepadDrawer
+  GamepadDrawer,
+  GamepadFocusShell
 } from '../src/components/shell';
 
 // In Node/Vitest environment, customElements might be mocked or polyfilled
@@ -48,6 +49,37 @@ describe('GamePad Universal Platform Shell Components (P9-00)', () => {
       const drawer = new GamepadDrawer();
       expect(typeof drawer.open).toBe('function');
       expect(typeof drawer.close).toBe('function');
+    });
+  });
+
+  describe('GamepadFocusShell component logic (Focus Mode)', () => {
+    it('provides observedAttributes for title, category, game-id, auto-hide, paused', () => {
+      expect(GamepadFocusShell.observedAttributes).toContain('title');
+      expect(GamepadFocusShell.observedAttributes).toContain('category');
+      expect(GamepadFocusShell.observedAttributes).toContain('game-id');
+      expect(GamepadFocusShell.observedAttributes).toContain('auto-hide');
+      expect(GamepadFocusShell.observedAttributes).toContain('paused');
+    });
+
+    it('initializes in playing state and transitions to paused and completed', () => {
+      const shell = new GamepadFocusShell();
+      expect(shell.getState()).toBe('playing');
+
+      shell.pause();
+      expect(shell.getState()).toBe('paused');
+
+      shell.resume();
+      expect(shell.getState()).toBe('playing');
+
+      shell.showCompletion({ score: 1000, moves: 24, isWin: true });
+      expect(shell.getState()).toBe('completed');
+    });
+
+    it('exposes restart, exitToHub, and updateMetrics APIs', () => {
+      const shell = new GamepadFocusShell();
+      expect(typeof shell.restart).toBe('function');
+      expect(typeof shell.exitToHub).toBe('function');
+      expect(typeof shell.updateMetrics).toBe('function');
     });
   });
 });

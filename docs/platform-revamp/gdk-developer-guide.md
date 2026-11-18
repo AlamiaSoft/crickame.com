@@ -74,3 +74,47 @@ Before submitting a new game module for platform integration, verify:
 - [ ] **Deterministic Results:** Terminal conditions yield exact scores and summary objects.
 - [ ] **Unit Test Coverage:** Independent test suite verifies valid moves, invalid moves, and terminal victory/loss conditions.
 - [ ] **DOM First:** Board or card UI renders using DOM/CSS/SVG by default.
+- [ ] **Focus Mode Integration:** Game does not render custom headers or tab bars; slots into `<gamepad-focus-shell>`, listens for `gamepad:pause`/`resume`/`restart`, and calls `showCompletion()`.
+
+---
+
+## 5. Focus Mode & Gameplay Arena Shell Integration (GP-ADR-014)
+
+During active play, the platform automatically activates **Focus Mode** (`<gamepad-focus-shell>`). This provides a distraction-free viewport, discreet controls, pause overlays, exit confirmation gates, and victory celebrations.
+
+### Shell Lifecycle & Event Binding
+
+```typescript
+// 1. Update live HUD metrics as moves occur
+const shell = document.querySelector('gamepad-focus-shell');
+shell?.updateMetrics({ score: currentScore, label: 'Moves', value: moveCount });
+
+// 2. Listen to shell pause/resume/restart events
+window.addEventListener('gamepad:pause', () => {
+  timer.pause();
+});
+
+window.addEventListener('gamepad:resume', () => {
+  timer.resume();
+});
+
+window.addEventListener('gamepad:restart', () => {
+  gameController.reset();
+});
+
+window.addEventListener('gamepad:sound-toggle', (e: CustomEvent) => {
+  audioController.setEnabled(e.detail.enabled);
+});
+
+// 3. Trigger celebration on terminal game outcome
+shell?.showCompletion({
+  score: finalScore,
+  moves: totalMoves,
+  durationSeconds: elapsedTime,
+  isWin: true,
+  message: 'Daily Puzzle Solved!',
+  nextGameUrl: '/daily-flip.html',
+  nextGameTitle: 'Daily Flip'
+});
+```
+

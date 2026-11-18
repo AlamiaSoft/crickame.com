@@ -54,21 +54,29 @@ Verify:
 
 ### Protocol B: Interactive Game Arena Smoke Test (Merge Rush Reference)
 1. **Navigate** to `/play` or `/play.html?game=merge-rush`.
-2. **Initial State Verification**:
+2. **Focus Mode Verification (GP-ADR-014)**:
+   - Check `document.body.classList.contains('gamepad-focus-mode')` is true.
+   - Check global `<gamepad-bottom-nav>` and hub header are hidden.
+   - Check game board has full viewport available.
+3. **Initial State Verification**:
    - Check grid exists (4x4 tiles).
    - Check score is initialized to 0.
-   - Check combo badge is present.
-3. **Keyboard Action Verification**:
+   - Check target goal pill is present.
+4. **Keyboard Action Verification**:
    - Send `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`.
    - Verify tile movement, tile combination, and score increment.
-4. **On-Screen D-Pad / Touch Verification**:
-   - Locate `#btn-up`, `#btn-down`, `#btn-left`, `#btn-right`.
-   - Click/tap each button and verify corresponding tile shifts.
-5. **HUD Controls**:
-   - Click `#btn-pause` / `#btn-resume`: verify pause overlay toggles.
-   - Click `#btn-restart`: verify board resets and score resets to 0.
-6. **Result Modal**:
-   - Trigger game over or goal; verify result modal renders with score and "Play Again" button.
+5. **On-Screen D-Pad / Touch Verification**:
+   - Click/tap on-screen arrow buttons and verify corresponding tile shifts.
+6. **Focus Shell Controls & Pause Overlay**:
+   - Click top-right pause button `#shell-btn-pause` or press `Escape`:
+     - Verify `#shell-pause-overlay` is visible (not hidden).
+     - Verify current score and moves are preserved and displayed in modal.
+     - Click `#shell-pause-resume`: verify modal hides and game resumes.
+   - Test exit protection: click top-left `#shell-btn-back`:
+     - Verify `#shell-exit-confirm-overlay` prompts confirmation ("Exit Game?").
+     - Click `#shell-exit-cancel`: verify player stays in game.
+7. **Result & Completion Modal**:
+   - Trigger game over or goal; verify `#shell-completion-modal` renders with verified score, moves, Replay, and Next Daily Game action.
 
 ### Protocol C: PWA & Offline Resiliency Test
 1. **Service Worker Verification**:

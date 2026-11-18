@@ -52,6 +52,14 @@ Every authored game must strictly respect the approved platform foundation decis
    - Declare `minPlayers`, `maxPlayers`, `defaultSeats`, and capabilities (`multiplayer_turn_based` or `multiplayer_realtime`) in `GameManifest`.
    - If game supports partner teams (e.g. 4-player trick taking like Bhaabi/Rung), specify team allocation convention (`teamMode: 'PAIRS_2V2'`).
    - Obey the platform 10-second disconnect grace timeout and bot proxy substitution rules.
+7. **Focus Mode & Gameplay Arena Shell Invariant (GP-ADR-014):**
+   - Individual games must NOT render their own top navigation headers, bottom tab bars, or ad-hoc exit buttons.
+   - During active gameplay, the platform activates **Focus Mode** (`<gamepad-focus-shell>`), granting the game the full available viewport (`100dvh` / `100vw`) and hiding global discovery navigation.
+   - Games must integrate with the shell's lifecycle:
+     - Listen for `gamepad:pause`, `gamepad:resume`, `gamepad:restart`, and `gamepad:sound-toggle`.
+     - Update live metrics via `shell.updateMetrics({ score, label, value })`.
+     - When game concludes (win/loss), call `shell.showCompletion({ score, moves, durationSeconds, isWin, message, nextGameUrl })`.
+     - In-progress sessions must preserve state across pause and tab visibility changes (`visibilitychange`). Top-left back clicks prompt confirmation to prevent accidental session loss.
 
 
 ## 1. Input brief and discovery
