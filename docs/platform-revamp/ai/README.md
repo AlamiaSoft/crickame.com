@@ -11,6 +11,7 @@ This directory documents the proposed AI Arena and expert-created agent ecosyste
 - [Social Multiplayer Rooms](../social-rooms/social-multiplayer-rooms-spec.md) — friend-first rooms, remote play, voice, reactions and Game Moments.
 - [Product Vision](../../product/GAMEPAD-SOCIAL-PLAY-AND-AI-ARENA-VISION.md) — overall product pillars and principles.
 - [Web3 & Blockchain Strategy](../web3/GAMEPAD-WEB3-STRATEGY.md) — five practical opportunities for verifiable competition, portable reputation, creator provenance, user-owned collectibles and bounded community governance.
+- [Game Variants, Custom Rulesets & Deck Themes](../gameplay/GAME-VARIANTS-CUSTOM-RULESETS-AND-DECK-THEMES.md) — standard/regional rules, player-created variants, versioning, community publishing and premium deck customization.
 
 ## Important branch rule
 
