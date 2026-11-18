@@ -36,6 +36,7 @@ export * from './communication';
 
 
 export * from './games/target-six';
+export * from './games/bhaabi';
 export {
   WORD_LADDER_MANIFEST,
   WordLadderAdapter,

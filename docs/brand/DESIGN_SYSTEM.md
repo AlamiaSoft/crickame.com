@@ -214,3 +214,17 @@ The palette is expressive, but accessibility takes priority over decorative fide
 ## 12. Maintenance
 
 When the owner approves a new logo or palette direction, update this document and the central theme tokens together. Do not silently drift from the Option 2 navy/cyan/blue/violet/yellow identity. If exact brand reproduction is required, sample the source WebP pixels and update the representative values above with verified values and provenance.
+
+## 13. Brand Icon Pack v3 (Dark-First Vector Icons)
+
+The official vector icon pack is cataloged in `docs/brand/gamepad-brand-icon-pack-v3`:
+- **Default Dark Icons:** `docs/brand/gamepad-brand-icon-pack-v3/icons/*.svg` (near-white `#F7F7FB` structural strokes against dark surfaces)
+- **Explicit Dark Variants:** `icons/dark/*.svg`
+- **Light Theme Alternatives:** `icons/light/*.svg`
+- **Platform Symbols:** `gamepad-symbol-dark.svg`, `gamepad-symbol-light.svg`
+- **Token Specifications:** `brand-tokens.json`
+
+### Directives:
+1. **No Provisional Emojis:** Individual games and category hubs must transition away from provisional emoji icons. Replace them with the unified SVG brand icon pack.
+2. **Unified Icon Component:** Integrate icons through a shared `GameIcon` component with a strict name registry (`trophy`, `cards`, `puzzle`, `kids`, `flame`, `brain`, `medal`, `coin`, `shield`, `timer`, etc.).
+3. **Task Tracking:** Tracked under DAG task `P11-13` (Brand & Game Icon Integration).

@@ -17,6 +17,9 @@ export interface GameManifest {
   category?: string;
   difficulty: string[];
   estimatedMinutes: number;
+  minPlayers?: number;
+  maxPlayers?: number;
+  defaultSeats?: number;
 }
 
 export interface GameContext {

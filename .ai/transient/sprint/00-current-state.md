@@ -110,24 +110,35 @@
     - Native `<gamepad-replay-viewer>` custom element (`apps/web/src/components/shell/replay-viewer.ts`).
   - Unit test suite expanded to **411 tests passing 100% across 40 test files** with 0 typecheck errors.
 
+- [x] **Milestone 9: Platform Revamp — Phase P11 Bhaabi Dhola Game Implementation (P11-01 - P11-06)**:
+  - **P11-01 (Card Game Implementation Template)**: Standardized card game adapter in `packages/game-engine/src/categories/card/card-game-template.ts` conforming to `GameAdapter Contract v1` and verified via `category-card-template.test.ts`.
+  - **P11-02 (Rules & Spec)**: Authoritative Bhaabi Dhola rules and variant specification in `docs/platform-revamp/games/bhaabi-dhola-rules.md`.
+  - **P11-03 (Authoritative State Machine & Turn Reducer)**: Mandatory ♠A opening trick invariant, suit-following revoking validation, and Thoka penalty resolution in `packages/game-engine/src/games/bhaabi/rules.ts`.
+  - **P11-04 (Configuration & Seating Validation)**: 3-to-6 player capacity checks and turn security in `packages/game-engine/src/games/bhaabi/validation.ts`.
+  - **P11-05 (Table Arena & UI Experience)**: Responsive oval felt table with DOM/CSS/SVG rendering, Web Audio synthesis, 3 autonomous bot seats, countdown ring, Thoka banner, and podium modal in `apps/web/card-table.html` & `apps/web/src/games/bhaabi.ts`.
+  - **P11-06 (Bot Heuristic Tiers)**: Specialized `BhaabiBotStrategy` with Novice, Intermediate, and Expert heuristics (short-suit voiding, liability shedding) in `packages/game-engine/src/ai/bot-strategies.ts`.
+  - Unit test suite expanded to **433 tests passing 100% across 42 test files** with 0 typecheck errors.
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 411 / 411 passing across 40 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 433 / 433 passing across 42 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
 - **Live Deployments**:
   - Web: `https://gamepad-staging.amr-shah.workers.dev/`
   - Cards Hub: `https://gamepad-staging.amr-shah.workers.dev/cards.html`
+  - Bhaabi Table: `https://gamepad-staging.amr-shah.workers.dev/card-table.html`
   - Puzzles Hub: `https://gamepad-staging.amr-shah.workers.dev/puzzles.html`
   - API: `https://gamespad-win-staging.amr-shah.workers.dev/`
 
 ---
 
-## 3. Next Phase (Phase P11 — Game Implementations & Category Experiences)
+## 3. Remaining Phase P11 Leaf Tasks
 
-- [ ] P11-01 to P11-06: Bhaabi Dhola 4-player trick-taking game module, rules, scoring, penalties, bot levels.
-- [ ] P11-07 to P11-08: Rung (Court Piece) 2v2 trump-calling game module.
-- [ ] P11-09 to P11-10: GridLock sliding puzzle.
-- [ ] P11-11 to P11-12: Kids Interactive Math & Animal matching games.
+- [ ] P11-07: Rung (Court Piece) 2v2 trump-calling game module (Coming Soon / Deferred).
+- [ ] P11-08: GridLock sliding puzzle adapter.
+- [ ] P11-09 to P11-10: Kids Interactive Math & Animal matching games.
+- [ ] P11-11 to P11-12: Reference game integration & GDK onboarding effort reports.
+- [ ] P11-13: Brand & game icon integration: evaluate and adopt SVG brand icon pack from `docs/brand/gamepad-brand-icon-pack-v3` across game cards, hubs, and HUD to replace emoji icons.

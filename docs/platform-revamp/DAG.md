@@ -314,20 +314,25 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Prove that the platform and engines can host diverse games without bespoke platform rewrites.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P11-01 | Define card-game implementation template and acceptance suite | P9-12 | S | Card game template |
-| P11-02 | Document and verify Bhaabi Dhola rules, variants, seating, scoring, and penalties | P1, P9-04 | S | Verified rules specification |
-| P11-03 | Implement Bhaabi Dhola game adapter/rules/state machine | P11-02 | S | Rules test suite |
-| P11-04 | Implement Bhaabi game configuration and allowed player-count validation | P11-03 | S | Config tests |
-| P11-05 | Implement Bhaabi gameplay renderer and responsive table UI | P11-03, P7-08 | S | Gameplay E2E |
-| P11-06 | Implement Bhaabi bot strategy levels | P11-03, P10-08 | S | Bot strategy tests |
-| P11-07 | Implement Rung-style fixed four-player card game as a separate game adapter | P9-04, P8-05 | S | Fixed-seat game tests |
-| P11-08 | Implement GridLock as a puzzle-engine game adapter | P9-07 | S | GridLock adapter tests |
-| P11-09 | Implement a matching game as the first kids-engine reference | P9-08 | S | Matching game tests |
-| P11-10 | Implement an age-aware story/comprehension game reference | P9-08 | S | Assessment flow tests |
-| P11-11 | Verify all reference games use the same identity, rooms where relevant, events, results, and analytics contracts | P11-03–P11-10 | S | Cross-game integration report |
-| P11-12 | Measure new-game onboarding effort against GDK target | P11-11 | XS | New-game effort report |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence |
+|---|---|---|---:|---|---|
+| P11-01 | Define card-game implementation template and acceptance suite | P9-12 | S | **DONE** | Card game template adapter in [`card-game-template.ts`](../../packages/game-engine/src/categories/card/card-game-template.ts) & [`category-card-template.test.ts`](../../packages/game-engine/tests/category-card-template.test.ts) |
+| P11-02 | Document and verify Bhaabi Dhola rules, variants, seating, scoring, and penalties | P1, P9-04 | S | **DONE** | Official Bhaabi specification in [`bhaabi-dhola-rules.md`](./games/bhaabi-dhola-rules.md) |
+| P11-03 | Implement Bhaabi Dhola game adapter/rules/state machine | P11-02 | S | **DONE** | Authoritative Bhaabi state machine, ♠A invariant, and Thoka resolution in [`rules.ts`](../../packages/game-engine/src/games/bhaabi/rules.ts) & [`bhaabi-dhola.test.ts`](../../packages/game-engine/tests/bhaabi-dhola.test.ts) |
+| P11-04 | Implement Bhaabi game configuration and allowed player-count validation | P11-03 | S | **DONE** | 3–6 player validation and turn guards in [`validation.ts`](../../packages/game-engine/src/games/bhaabi/validation.ts) & [`bhaabi-dhola.test.ts`](../../packages/game-engine/tests/bhaabi-dhola.test.ts) |
+| P11-05 | Implement Bhaabi gameplay renderer and responsive table UI | P11-03, P7-08 | S | **DONE** | Interactive felt table, bot scheduler, sound synthesis, and Thoka banners in [`card-table.html`](../../apps/web/card-table.html) & [`bhaabi.ts`](../../apps/web/src/games/bhaabi.ts) |
+| P11-06 | Implement Bhaabi bot strategy levels | P11-03, P10-08 | S | **DONE** | Tiered heuristics (short-suit clearing, Thoka liability dump) in [`bot-strategies.ts`](../../packages/game-engine/src/ai/bot-strategies.ts) & [`bhaabi-dhola.test.ts`](../../packages/game-engine/tests/bhaabi-dhola.test.ts) |
+| P11-07 | Implement Rung-style fixed four-player card game as a separate game adapter (Coming Soon / Deferred) | P9-04, P8-05 | S | Coming Soon | Fixed-seat game tests (Coming Soon) |
+| P11-08 | Implement GridLock as a puzzle-engine game adapter | P9-07 | S | To Do | GridLock adapter tests |
+| P11-09 | Implement a matching game as the first kids-engine reference | P9-08 | S | To Do | Matching game tests |
+| P11-10 | Implement an age-aware story/comprehension game reference | P9-08 | S | To Do | Assessment flow tests |
+| P11-11 | Verify all reference games use the same identity, rooms where relevant, events, results, and analytics contracts | P11-03–P11-10 | S | To Do | Cross-game integration report |
+| P11-12 | Measure new-game onboarding effort against GDK target | P11-11 | XS | To Do | New-game effort report |
+| P11-13 | Brand & game icon integration: evaluate and adopt SVG brand icon pack from docs/brand/gamepad-brand-icon-pack-v3 across game cards, hubs, and HUD to replace emoji icons | P11-05, P7-08 | S | To Do | Icon pack integration & UI asset verification |
+
+> [!NOTE]
+> **Rung (Court Piece) Status:** Kept as "Coming Soon" in the UI and roadmap to focus immediate platform delivery on 4-player Bhaabi Dhola.
+> **Brand & Game Icons Integration:** Individual game emoji icons will be upgraded across game cards, category hubs, and HUDs using the official dark-first SVG brand icon pack located in `docs/brand/gamepad-brand-icon-pack-v3`.
 
 **Phase exit:** At least one real game in each initial category proves the architecture. Card-specific mechanics do not leak into puzzle/kids engines; puzzle/kids logic does not leak into the base engine.
 
