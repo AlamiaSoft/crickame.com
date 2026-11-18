@@ -42,7 +42,7 @@ The root `DAG.md` describes the earlier CrickIQ-focused execution plan. This dir
 9. **Privacy and safety.** Communication content, voice media, child profiles, and reward records require separate access, retention, consent, moderation, and safety policies.
 10. **Responsive immersive UX.** Gameplay is focused and adaptive across phones, tablets, and desktops, with fullscreen-like presentation where supported and graceful fallback where not.
 11. **Offline where appropriate.** Static assets, educational content, and supported single-player games may work offline. Competitive multiplayer, account actions, and reward settlement require online validation.
-12. **Evidence before adoption.** OSS engines/frameworks are evaluated with small proof-of-concepts, license checks, bundle/performance measurements, deployment compatibility, maintenance health, and exit-cost analysis before becoming architectural dependencies.
+12. **Evidence before production integration.** Approved architecture decisions establish direction; focused implementation spikes, exact-version/license checks, performance measurements, and operational validation remain required before production integration.
 
 ## Product and platform requirements captured so far
 
@@ -74,5 +74,6 @@ Use [GitHub Spec Kit](https://github.com/github/spec-kit) as the feature specifi
 
 See:
 - [DAG.md](./DAG.md)
+- [Approved architecture decisions](./architecture-decisions.md)
 - [OSS foundation assessment](./oss-foundation-assessment.md)
 - [R&D screenshot index](https://github.com/AlamiaSoft/card-games-ui-ux-features-research)
