@@ -14,11 +14,14 @@ import { validateBhaabiConfig, validateBhaabiCommand } from './validation';
 export function getNextActiveSeat(
   currentSeat: number,
   playerCount: number,
-  clearedSeats: Set<number>
+  clearedSeats: Set<number>,
+  hands?: Record<number, PlayingCard[]>
 ): number {
   for (let i = 1; i <= playerCount; i++) {
     const candidate = (currentSeat + i) % playerCount;
-    if (!clearedSeats.has(candidate)) {
+    const isCleared = clearedSeats.has(candidate);
+    const hasNoCards = hands ? (hands[candidate]?.length ?? 0) === 0 : false;
+    if (!isCleared && !hasNoCards) {
       return candidate;
     }
   }
@@ -121,19 +124,27 @@ export function applyBhaabiCommand(
   });
 
   const clearedSet = new Set<number>(state.clearedPlayers);
+  for (let s = 0; s < config.playerCount; s++) {
+    if ((state.hands[s]?.length ?? 0) === 0) {
+      clearedSet.add(s);
+    }
+  }
+
   const updatedTrickCards = [...state.currentTrick.cards, playedCard];
   const leadSuit = state.currentTrick.leadSuit ?? removedCard.suit;
-
-  // Active players count (players who still hold cards OR played in this trick)
-  const activePlayers = Array.from({ length: config.playerCount }, (_, i) => i).filter(
-    (seat) => !clearedSet.has(seat)
-  );
 
   // ==========================================
   // CASE 1: OPENING TRICK (♠A Invariant)
   // ==========================================
   if (state.openingTrickPending) {
-    const isOpeningTrickComplete = updatedTrickCards.length >= activePlayers.length;
+    const participatingSeats = new Set<number>();
+    state.currentTrick.cards.forEach((pc) => participatingSeats.add(pc.seatIndex));
+    participatingSeats.add(actorSeatIndex);
+    for (let s = 0; s < config.playerCount; s++) {
+      if ((newHands[s]?.length ?? 0) > 0) participatingSeats.add(s);
+    }
+
+    const isOpeningTrickComplete = updatedTrickCards.length >= participatingSeats.size;
 
     if (isOpeningTrickComplete) {
       // Find highest spade to determine second trick lead
@@ -159,8 +170,8 @@ export function applyBhaabiCommand(
       });
 
       // Check for any player who emptied their hand on opening trick
-      for (const seat of activePlayers) {
-        if (newHands[seat]?.length === 0 && !clearedSet.has(seat)) {
+      for (let seat = 0; seat < config.playerCount; seat++) {
+        if ((newHands[seat]?.length ?? 0) === 0 && !clearedSet.has(seat)) {
           clearedSet.add(seat);
           events.push({
             type: 'PLAYER_GOT_AWAY',
@@ -170,8 +181,8 @@ export function applyBhaabiCommand(
         }
       }
 
-      const nextLead = clearedSet.has(winnerSeat)
-        ? getNextActiveSeat(winnerSeat, config.playerCount, clearedSet)
+      const nextLead = (clearedSet.has(winnerSeat) || (newHands[winnerSeat]?.length ?? 0) === 0)
+        ? getNextActiveSeat(winnerSeat, config.playerCount, clearedSet, newHands)
         : winnerSeat;
 
       return {
@@ -191,7 +202,7 @@ export function applyBhaabiCommand(
     }
 
     // Opening trick continues
-    const nextSeat = getNextActiveSeat(actorSeatIndex, config.playerCount, clearedSet);
+    const nextSeat = getNextActiveSeat(actorSeatIndex, config.playerCount, clearedSet, newHands);
     return {
       nextState: {
         ...state,
@@ -235,14 +246,16 @@ export function applyBhaabiCommand(
       cardsCount: cardsToPickup.length
     });
 
-    // Check if the player who gave the Thoka has cleared their hand!
-    if (newHands[actorSeatIndex]?.length === 0 && !clearedSet.has(actorSeatIndex)) {
-      clearedSet.add(actorSeatIndex);
-      events.push({
-        type: 'PLAYER_GOT_AWAY',
-        seatIndex: actorSeatIndex,
-        standing: clearedSet.size
-      });
+    // Check if any players have cleared their hand (penaltySeat picked up cards so cannot be cleared)
+    for (let s = 0; s < config.playerCount; s++) {
+      if (s !== penaltySeat && (newHands[s]?.length ?? 0) === 0 && !clearedSet.has(s)) {
+        clearedSet.add(s);
+        events.push({
+          type: 'PLAYER_GOT_AWAY',
+          seatIndex: s,
+          standing: clearedSet.size
+        });
+      }
     }
 
     // Check game over (only 1 player remains holding cards)
@@ -259,7 +272,9 @@ export function applyBhaabiCommand(
     }
 
     // The player who gets hit by the thulla/thoka (penalty recipient) plays the first card of the next trick
-    const nextLead = penaltySeat;
+    const nextLead = (clearedSet.has(penaltySeat) || (newHands[penaltySeat]?.length ?? 0) === 0)
+      ? getNextActiveSeat(penaltySeat, config.playerCount, clearedSet, newHands)
+      : penaltySeat;
 
     const completedTrick: CardTrick = {
       ...state.currentTrick,
@@ -293,7 +308,14 @@ export function applyBhaabiCommand(
   }
 
   // Subcase 2B: CLEAN TRICK (Following Suit)
-  const isTrickComplete = updatedTrickCards.length >= activePlayers.length;
+  const participatingSeats = new Set<number>();
+  state.currentTrick.cards.forEach((pc) => participatingSeats.add(pc.seatIndex));
+  participatingSeats.add(actorSeatIndex);
+  for (let s = 0; s < config.playerCount; s++) {
+    if ((newHands[s]?.length ?? 0) > 0) participatingSeats.add(s);
+  }
+
+  const isTrickComplete = updatedTrickCards.length >= participatingSeats.size;
 
   if (isTrickComplete) {
     // Highest lead-suit card wins the trick cleanly
@@ -318,14 +340,13 @@ export function applyBhaabiCommand(
       trick: completedTrick
     });
 
-    // Check if any players who played in this trick have cleared!
-    for (const pc of updatedTrickCards) {
-      const seat = pc.seatIndex;
-      if (newHands[seat]?.length === 0 && !clearedSet.has(seat)) {
-        clearedSet.add(seat);
+    // Check if any players have cleared their hand!
+    for (let s = 0; s < config.playerCount; s++) {
+      if ((newHands[s]?.length ?? 0) === 0 && !clearedSet.has(s)) {
+        clearedSet.add(s);
         events.push({
           type: 'PLAYER_GOT_AWAY',
-          seatIndex: seat,
+          seatIndex: s,
           standing: clearedSet.size
         });
       }
@@ -343,8 +364,8 @@ export function applyBhaabiCommand(
       });
     }
 
-    const nextLead = clearedSet.has(winnerSeat)
-      ? getNextActiveSeat(winnerSeat, config.playerCount, clearedSet)
+    const nextLead = (clearedSet.has(winnerSeat) || (newHands[winnerSeat]?.length ?? 0) === 0)
+      ? getNextActiveSeat(winnerSeat, config.playerCount, clearedSet, newHands)
       : winnerSeat;
 
     return {
@@ -365,7 +386,7 @@ export function applyBhaabiCommand(
   }
 
   // Trick continues to next active clockwise seat
-  const nextSeat = getNextActiveSeat(actorSeatIndex, config.playerCount, clearedSet);
+  const nextSeat = getNextActiveSeat(actorSeatIndex, config.playerCount, clearedSet, newHands);
   return {
     nextState: {
       ...state,

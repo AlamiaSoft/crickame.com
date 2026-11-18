@@ -8,6 +8,7 @@ import {
   createInitialBhaabiState,
   applyBhaabiCommand,
   validateBhaabiCommand,
+  getNextActiveSeat,
   type BhaabiState,
   BhaabiBotStrategy,
   BotParticipant,
@@ -321,9 +322,17 @@ export class BhaabiGameArena {
     const dotEl = document.getElementById('turn-status-dot');
     if (!textEl) return;
 
+    const isHeroCleared = s.clearedPlayers.includes(0) || (s.hands[0]?.length ?? 0) === 0;
+
     if (s.isGameOver) {
       textEl.textContent = 'Match concluded! Review podium standings below.';
       if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      return;
+    }
+
+    if (isHeroCleared) {
+      if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      textEl.textContent = `🎉 You are Safe! Watching ${this.getPlayerName(s.activeSeatIndex)} and remaining players...`;
       return;
     }
 
@@ -464,11 +473,59 @@ export class BhaabiGameArena {
       return;
     }
 
-    this.startTurnCountdown();
-
     const activeSeat = this.state.activeSeatIndex;
-    if (activeSeat === 0) {
-      // Human turn: ready for direct single-tap input
+    const isHeroCleared = this.state.clearedPlayers.includes(0) || (this.state.hands[0]?.length ?? 0) === 0;
+
+    // Safety guard: if the designated active seat has 0 cards, advance immediately to the next active player with cards
+    if ((this.state.hands[activeSeat]?.length ?? 0) === 0) {
+      const clearedSet = new Set(this.state.clearedPlayers);
+      for (let s = 0; s < 4; s++) {
+        if ((this.state.hands[s]?.length ?? 0) === 0) clearedSet.add(s);
+      }
+      const nextActive = getNextActiveSeat(activeSeat, 4, clearedSet, this.state.hands);
+      if (nextActive !== activeSeat && (this.state.hands[nextActive]?.length ?? 0) > 0) {
+        this.state = {
+          ...this.state,
+          activeSeatIndex: nextActive,
+          leadSeatIndex: this.state.currentTrick.cards.length === 0 ? nextActive : this.state.leadSeatIndex
+        };
+        this.renderTable();
+        this.checkNextTurn();
+        return;
+      }
+    }
+
+    // Only start human turn countdown if it is ACTUALLY seat 0's turn AND human still has cards!
+    if (activeSeat === 0 && !isHeroCleared) {
+      this.startTurnCountdown();
+      return;
+    }
+
+    // If hero is cleared or it's a bot turn, ensure human countdown timer does NOT count down
+    if (this.timerInterval) clearInterval(this.timerInterval);
+    const timerEl = document.getElementById('turn-seconds');
+    if (timerEl) {
+      timerEl.textContent = isHeroCleared ? 'SAFE' : '--';
+    }
+    const ringEl = document.getElementById('turn-timer-ring');
+    if (ringEl) {
+      ringEl.style.strokeDashoffset = '0';
+    }
+
+    // If activeSeat is 0 but hero has cleared, advance to next bot
+    if (activeSeat === 0 && isHeroCleared) {
+      const clearedSet = new Set(this.state.clearedPlayers);
+      for (let s = 0; s < 4; s++) {
+        if ((this.state.hands[s]?.length ?? 0) === 0) clearedSet.add(s);
+      }
+      const nextActive = getNextActiveSeat(0, 4, clearedSet, this.state.hands);
+      this.state = {
+        ...this.state,
+        activeSeatIndex: nextActive,
+        leadSeatIndex: this.state.currentTrick.cards.length === 0 ? nextActive : this.state.leadSeatIndex
+      };
+      this.renderTable();
+      this.checkNextTurn();
       return;
     }
 
@@ -491,6 +548,10 @@ export class BhaabiGameArena {
   }
 
   private async handleHumanTimeout(): Promise<void> {
+    if (this.state.activeSeatIndex !== 0 || (this.state.hands[0]?.length ?? 0) === 0) {
+      return;
+    }
+
     const decision = this.botStrategy.decideMove({
       matchId: 'bhaabi-room-live',
       botPlayerId: 'hero-fallback',

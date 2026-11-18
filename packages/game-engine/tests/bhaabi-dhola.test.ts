@@ -278,6 +278,62 @@ describe('Bhaabi Dhola Rules, State Machine & Seating Validation (P11-03, P11-04
       expect(bhaabiEvent).toBeDefined();
       expect(bhaabiEvent.bhaabiSeatIndex).toBe(1);
     });
+
+    it('skips cleared players in trick flow and never sets a cleared player as activeSeatIndex or leadSeatIndex', () => {
+      const spade10: PlayingCard = { id: 'S-10', suit: 'spades', rank: '10', value: 10 };
+      const spadeJack: PlayingCard = { id: 'S-J', suit: 'spades', rank: 'J', value: 11 };
+      const spadeQueen: PlayingCard = { id: 'S-Q', suit: 'spades', rank: 'Q', value: 12 };
+      const heart2: PlayingCard = { id: 'H-2', suit: 'hearts', rank: '2', value: 2 };
+      const heart3: PlayingCard = { id: 'H-3', suit: 'hearts', rank: '3', value: 3 };
+
+      // Seat 0 has 1 card (S-10), Seat 1 has 2 cards, Seat 2 has 2 cards, Seat 3 already cleared!
+      const state = {
+        hands: {
+          0: [spade10],
+          1: [spadeJack, heart2],
+          2: [spadeQueen, heart3],
+          3: []
+        },
+        currentTrick: {
+          trickNumber: 5,
+          cards: [],
+          isCompleted: false
+        },
+        trickHistory: [],
+        leadSeatIndex: 0,
+        activeSeatIndex: 0,
+        clearedPlayers: [3],
+        openingTrickPending: false,
+        turnCount: 15,
+        isGameOver: false
+      };
+
+      // Seat 0 plays S-10 (their last card)
+      const r1 = applyBhaabiCommand(state, { type: 'PLAY_CARD', cardId: 'S-10' }, { playerCount: 4 }, 0);
+      expect(r1.nextState.hands[0]).toHaveLength(0);
+      expect(r1.nextState.activeSeatIndex).toBe(1); // Advances to Seat 1
+
+      // Seat 1 plays S-J
+      const r2 = applyBhaabiCommand(r1.nextState, { type: 'PLAY_CARD', cardId: 'S-J' }, { playerCount: 4 }, 1);
+      expect(r2.nextState.activeSeatIndex).toBe(2); // Advances to Seat 2 (skips Seat 3 because cleared)
+
+      // Seat 2 plays S-Q (Senior card: completes trick among the 3 active players!)
+      const r3 = applyBhaabiCommand(r2.nextState, { type: 'PLAY_CARD', cardId: 'S-Q' }, { playerCount: 4 }, 2);
+      expect(r3.nextState.currentTrick.cards).toHaveLength(0); // Trick completed!
+
+      // Seat 0 is now officially in clearedPlayers
+      expect(r3.nextState.clearedPlayers).toContain(0);
+      expect(r3.nextState.clearedPlayers).toContain(3);
+
+      // Seat 2 won the trick with S-Q, so Seat 2 leads next trick
+      expect(r3.nextState.leadSeatIndex).toBe(2);
+      expect(r3.nextState.activeSeatIndex).toBe(2);
+
+      // Seat 2 leads H-3 in next trick
+      const r4 = applyBhaabiCommand(r3.nextState, { type: 'PLAY_CARD', cardId: 'H-3' }, { playerCount: 4 }, 2);
+      // Next seat MUST skip Seat 3 (cleared) and Seat 0 (cleared), so it MUST land on Seat 1!
+      expect(r4.nextState.activeSeatIndex).toBe(1);
+    });
   });
 
   describe('Secrecy & Public Challenge Projection', () => {
