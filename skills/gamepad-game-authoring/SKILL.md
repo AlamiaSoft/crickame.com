@@ -13,7 +13,7 @@ Create a complete, original game module that can be handed to the GAMEPAD platfo
 
 You may not have access to GAMEPAD's private repository, runtime, database, deployment configuration, or UI conventions. Do not pretend otherwise. Your deliverable must be portable, self-contained, deterministic, testable, and accompanied by a precise integration handoff.
 
-The module must conform to the **GAMEPAD GameAdapter Contract v1** and align with the platform's layered engine architecture:
+The module must conform to the **GAMEPAD GameAdapter Contract v1** (for standalone portable packages) and integrate seamlessly with the platform's layered engine contracts defined in `@crickiq/shared/contracts` (`IGameReducer`, `GameManifest`, `CommandEnvelope`, `EventEnvelope`, `ValidationResult`, `IRenderAdapter`):
 $$\text{GamePad Platform} \longrightarrow \text{GamePad Base Engine} \longrightarrow \text{Category Engines (Card, Puzzle, Kids)} \longrightarrow \text{Individual Games}$$
 
 It must not create a competing game engine, player system, persistence layer, API, database schema, achievement system, or leaderboard.

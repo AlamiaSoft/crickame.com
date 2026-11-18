@@ -120,7 +120,7 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | P2-01 | Audit exact versions, licenses, transitive dependencies, and current usage for the approved baseline | P0-03 | S | **DONE** | SBOM & license baseline in [`sbom-license-baseline.md`](./sbom-license-baseline.md) |
 | P2-02 | Implement a representative responsive card-table screen using DOM/CSS/SVG as the default renderer | P1-11 | S | **DONE** | Live table at `/card-table` in [`dom-rendering-proof.md`](./dom-rendering-proof.md) |
 | P2-03 | Measure DOM-first rendering on target mobile devices: bundle, memory, accessibility, interaction, animation | P2-02 | S | **DONE** | Performance metrics & 60 FPS in [`dom-rendering-proof.md`](./dom-rendering-proof.md) |
-| P2-04 | Prototype a minimal Phaser 4 game scene behind a GamePad rendering adapter | P2-02 | S | TODO | Phaser adapter spike |
+| P2-04 | Prototype a minimal Phaser 4 game scene behind a GamePad rendering adapter | P2-02 | S | **DONE** | Phaser adapter spike & contract in [`phaser-adapter-spike.md`](./phaser-adapter-spike.md) |
 | P2-05 | Document PixiJS non-adoption and explicit evidence-based reconsideration triggers | P2-01, P2-04 | XS | **DONE** | Non-adoption documented in [`sbom-license-baseline.md`](./sbom-license-baseline.md) |
 | P2-06 | Verify responsive DOM/CSS/SVG interaction and accessibility against representative gameplay controls | P2-02 | S | **DONE** | WCAG 2.1 AAA contrast in [`dom-rendering-proof.md`](./dom-rendering-proof.md) |
 | P2-07 | Document GamePad-owned reducer/state-machine requirements; consult boardgame.io patterns only where useful | P1-10, P1-13 | XS | **DONE** | Pure reducer contracts in [`state-machine-contracts.md`](./state-machine-contracts.md) |
@@ -129,8 +129,8 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | P2-10 | Specify live-audio requirements and separately verify MediaRecorder voice-message capture/upload; live voice provider remains deferred | P1-12 | S | **DONE** | MediaRecorder+R2 proof in [`voice-messaging-proof.md`](./voice-messaging-proof.md) |
 | P2-11 | Evaluate Workbox offline caching and update behavior by game category | P1-02, P1-05, P1-06 | S | **DONE** | Workbox category rules in [`pwa-offline-strategy.md`](./pwa-offline-strategy.md) |
 | P2-12 | Record Capacitor non-adoption unless a validated native API/store-distribution gap exists | P2-11 | XS | **DONE** | Non-adoption documented in [`sbom-license-baseline.md`](./sbom-license-baseline.md) |
-| P2-13 | Record compatibility, maintenance, hosting, bundle, cost, and exit-cost evidence for approved choices | P2-01–P2-12 | S | TODO | Foundation validation matrix |
-| P2-14 | Verify approved architecture decisions are recorded and map each to implementation gates; change only via superseding ADR | P2-13 | XS | TODO | Approved ADR set and validation checklist |
+| P2-13 | Record compatibility, maintenance, hosting, bundle, cost, and exit-cost evidence for approved choices | P2-01–P2-12 | S | **DONE** | Foundation validation matrix in [`foundation-validation-matrix.md`](./foundation-validation-matrix.md) |
+| P2-14 | Verify approved architecture decisions are recorded and map each to implementation gates; change only via superseding ADR | P2-13 | XS | **DONE** | Approved ADR matrix and validation checklist in [`foundation-validation-matrix.md`](./foundation-validation-matrix.md) |
 
 **Phase exit:** The approved technology direction is recorded; repository compatibility and operational risks are understood; required spikes pass or create bounded remediation tasks. No technology is added to production merely because it appears in an ADR.
 
@@ -138,22 +138,22 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Define the platform's stable boundaries before implementation.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P3-01 | Define bounded contexts and platform service ownership | P1, P2 | S | Context map |
-| P3-02 | Define platform, category-engine, and game-implementation boundaries | P3-01 | S | Layered architecture diagram |
-| P3-03 | Define core identity/player/child-profile domain model | P3-01 | S | Identity data model |
-| P3-04 | Define room, seat, participant, and match domain model | P3-01 | S | Multiplayer data model |
-| P3-05 | Define game manifest, capability, and configuration schemas | P3-02 | S | Versioned schema |
-| P3-06 | Define GamePad Base Engine lifecycle and adapter contracts | P3-02 | S | Engine contract |
-| P3-07 | Define category-engine extension contracts | P3-05, P3-06 | S | Category contract set |
-| P3-08 | Define authoritative command, validation, event, and state transition model | P3-04, P3-06 | S | Command/event contracts |
-| P3-09 | Define match event envelope, ordering, idempotency, and correlation IDs | P3-08 | S | Event contract |
-| P3-10 | Define result, score, reward eligibility, and ledger boundaries | P3-09 | S | Result/economy contracts |
-| P3-11 | Define communication event and media-reference boundaries | P3-09 | S | Communication contract |
-| P3-12 | Define API, realtime, and client/server trust boundaries | P3-03–P3-11 | S | System context and threat model |
-| P3-13 | Define deployment, environment, observability, and recovery architecture | P3-12 | S | Deployment architecture |
-| P3-14 | Run Spec Kit plan/analyze and architecture review | P3-01–P3-13 | S | Approved architecture baseline |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P3-01 | Define bounded contexts and platform service ownership | P1, P2 | S | **DONE** | Context map in [`bounded-contexts.md`](./bounded-contexts.md) |
+| P3-02 | Define platform, category-engine, and game-implementation boundaries | P3-01 | S | **DONE** | Layered architecture in [`bounded-contexts.md`](./bounded-contexts.md) |
+| P3-03 | Define core identity/player/child-profile domain model | P3-01 | S | **DONE** | Identity data model in [`domain-model.md`](./domain-model.md) |
+| P3-04 | Define room, seat, participant, and match domain model | P3-01 | S | **DONE** | Multiplayer data model in [`domain-model.md`](./domain-model.md) |
+| P3-05 | Define game manifest, capability, and configuration schemas | P3-02 | S | **DONE** | Versioned schema in [`packages/shared/src/contracts/manifest.ts`](../../packages/shared/src/contracts/manifest.ts) |
+| P3-06 | Define GamePad Base Engine lifecycle and adapter contracts | P3-02 | S | **DONE** | Engine contract in [`packages/shared/src/contracts/base-engine.ts`](../../packages/shared/src/contracts/base-engine.ts) |
+| P3-07 | Define category-engine extension contracts | P3-05, P3-06 | S | **DONE** | Category contract set in [`packages/shared/src/contracts/categories.ts`](../../packages/shared/src/contracts/categories.ts) |
+| P3-08 | Define authoritative command, validation, event, and state transition model | P3-04, P3-06 | S | **DONE** | Command/event contracts in [`packages/shared/src/contracts/commands-events.ts`](../../packages/shared/src/contracts/commands-events.ts) |
+| P3-09 | Define match event envelope, ordering, idempotency, and correlation IDs | P3-08 | S | **DONE** | Event contract in [`packages/shared/src/contracts/commands-events.ts`](../../packages/shared/src/contracts/commands-events.ts) |
+| P3-10 | Define result, score, reward eligibility, and ledger boundaries | P3-09 | S | **DONE** | Result/economy contracts in [`packages/shared/src/contracts/economy.ts`](../../packages/shared/src/contracts/economy.ts) |
+| P3-11 | Define communication event and media-reference boundaries | P3-09 | S | **DONE** | Communication contract in [`packages/shared/src/contracts/communication.ts`](../../packages/shared/src/contracts/communication.ts) |
+| P3-12 | Define API, realtime, and client/server trust boundaries | P3-03–P3-11 | S | **DONE** | System context and threat model in [`architecture-and-threat-model.md`](./architecture-and-threat-model.md) |
+| P3-13 | Define deployment, environment, observability, and recovery architecture | P3-12 | S | **DONE** | Deployment architecture in [`architecture-and-threat-model.md`](./architecture-and-threat-model.md) |
+| P3-14 | Run Spec Kit plan/analyze and architecture review | P3-01–P3-13 | S | **DONE** | Approved architecture baseline in [`architecture-baseline.md`](./architecture-baseline.md) |
 
 **Phase exit:** All teams/agents can implement against stable contracts. Major architecture decisions are recorded and versioned.
 

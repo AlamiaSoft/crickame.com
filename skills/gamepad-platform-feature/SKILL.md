@@ -22,7 +22,7 @@ Before inspecting source files or writing code, **declare the Layer Manifest** f
 | Layer | Path | Inspect Only If... | Verified Pattern Reference |
 | :--- | :--- | :--- | :--- |
 | **1. Relational Database** | `database/migrations/` | Adding/altering D1 tables, views, or indexes | [references/d1-patterns.md](file:///e:/Alamia/crickame.com/skills/gamepad-platform-feature/references/d1-patterns.md) |
-| **2. Shared Contracts** | `packages/shared/src/types.ts` | Data models or DTOs cross client-API boundaries | `packages/shared/src/types.ts` |
+| **2. Shared Contracts** | `packages/shared/src/contracts/` or `types.ts` | Data models, DTOs, commands, or events cross client-API-room boundaries | `packages/shared/src/contracts/` |
 | **3. API & Edge Worker** | `workers/api/src/` | Adding Hono routes, business logic, or auth guards | [references/hono-api-patterns.md](file:///e:/Alamia/crickame.com/skills/gamepad-platform-feature/references/hono-api-patterns.md) |
 | **4. Central Session** | `apps/web/public/session-store.js` | State must hydrate multiple screens/views at edge | [references/session-store-patterns.md](file:///e:/Alamia/crickame.com/skills/gamepad-platform-feature/references/session-store-patterns.md) |
 | **5. Realtime Rooms (DO)** | `workers/api/src/rooms/` (or DO packages) | Room lifecycle, turn timers, or WebSockets | GP-ADR-003 & Durable Objects patterns |
@@ -52,8 +52,8 @@ State clearly:
 - **Environment Isolation Invariant:** Staging migrations must apply to `gamepad-db-staging` only (never production). Refer to [`skills/cloudflare-isolated-staging/SKILL.md`](file:///e:/Alamia/crickame.com/skills/cloudflare-isolated-staging/SKILL.md).
 
 ### Step 3: Layer 2 — Shared Contract (If Touched)
-- Open `packages/shared/src/types.ts`.
-- Export unambiguous TypeScript interfaces for Request DTO and Response DTO.
+- Open `packages/shared/src/contracts/` (or `types.ts` for legacy DTOs).
+- Export unambiguous TypeScript interfaces for Request DTO, Response DTO, Command envelopes, or Event payloads.
 - Ensure strict types (no implicit `any`, define string literals for statuses/types).
 - Run `pnpm typecheck` in `packages/shared/`.
 
