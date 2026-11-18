@@ -4,6 +4,8 @@
 **Planning branch:** `docs/gamepad-social-rooms-ai-arena`  
 **Prerequisite:** The existing `revamp/platform-foundation` branch must satisfy every blocking item in [the prerequisite gate](../platform-revamp/AI-ARENA-REVAMP-PREREQUISITES.md) before implementation work begins.
 
+> Related strategic extension: [Practical Web3 & Blockchain Strategy](../platform-revamp/web3/GAMEPAD-WEB3-STRATEGY.md). This is an optional, Web2-first trust and portability layer—not a prerequisite for the core product.
+
 ## 1. Product thesis
 
 GamePad should combine three mutually reinforcing experiences:
