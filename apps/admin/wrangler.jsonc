@@ -11,6 +11,9 @@
     "staging": {
       "name": "gamespad-win-admin-staging"
     },
+    "revamp-staging": {
+      "name": "gamepad-admin-staging"
+    },
     "production": {
       "name": "gamespad-win-admin"
     }

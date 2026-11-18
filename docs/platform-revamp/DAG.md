@@ -67,20 +67,20 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Preserve all current work, understand what exists, and establish a controlled program workspace.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P0-01 | Verify archival branch points to the pre-revamp main commit | — | XS | Branch SHA recorded |
-| P0-02 | Verify revamp branch points to the same baseline commit | P0-01 | XS | Branch SHA recorded |
-| P0-03 | Inventory current apps, packages, workers, migrations, tests, workflows | — | S | Repository inventory |
-| P0-04 | Inventory existing games, adapters, rules, configs, and shared services | P0-03 | S | Reuse/deprecate matrix |
-| P0-05 | Inventory deployed Cloudflare resources and environments without exposing secrets | P0-03 | S | Environment map |
-| P0-06 | Inventory existing product requirements, DAGs, audits, Stitch designs, and AI instructions | P0-03 | S | Documentation index |
-| P0-07 | Index card-game R&D screenshots and map each screen to observed capability | — | S | Screenshot reference catalogue |
-| P0-08 | Record baseline build, typecheck, unit, integration, and E2E status | P0-03 | S | Reproducible baseline report |
-| P0-09 | Install/initialize GitHub Spec Kit for the selected coding-agent integration | P0-03 | S | CLI version and generated scaffold |
-| P0-10 | Establish project constitution and review gates | P0-09 | S | `.specify/memory/constitution.md` or current Spec Kit equivalent |
-| P0-11 | Define branch, PR, commit, and task-status conventions | P0-01 | XS | Contribution workflow |
-| P0-12 | Define task sizing and dependency notation for the DAG | P0-11 | XS | Task governance rules |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P0-01 | Verify archival branch points to the pre-revamp main commit | — | XS | **DONE** | Preserved SHA `e40e2ea` in [`execution-handoff.md`](./execution-handoff.md) |
+| P0-02 | Verify revamp branch points to the same baseline commit | P0-01 | XS | **DONE** | Tag `planning-checkpoint-2026-11-18` @ `6326ec0` in [`execution-handoff.md`](./execution-handoff.md) |
+| P0-03 | Inventory current apps, packages, workers, migrations, tests, workflows | — | S | **DONE** | Comprehensive inventory in [`audit-reuse-matrix.md`](./audit-reuse-matrix.md) |
+| P0-04 | Inventory existing games, adapters, rules, configs, and shared services | P0-03 | S | **DONE** | Reuse/Redesign/Replace/Retire matrix in [`audit-reuse-matrix.md`](./audit-reuse-matrix.md) |
+| P0-05 | Inventory deployed Cloudflare resources and environments without exposing secrets | P0-03 | S | **DONE** | Isolated staging live (`gamepad-staging`, `gamepad-admin-staging`, `gamepad-staging-api`, `gamepad-db-staging`) |
+| P0-06 | Inventory existing product requirements, DAGs, audits, Stitch designs, and AI instructions | P0-03 | S | **DONE** | Documentation index in [`execution-handoff.md`](./execution-handoff.md) |
+| P0-07 | Index card-game R&D screenshots and map each screen to observed capability | — | S | **CONSTRAINED** | Preserved as external reference; parsing deferred per explicit PO instruction |
+| P0-08 | Record baseline build, typecheck, unit, integration, and E2E status | P0-03 | S | **DONE** | 100% tests passed (260/260) in [`baseline-verification-report.md`](./baseline-verification-report.md) |
+| P0-09 | Install/initialize GitHub Spec Kit for the selected coding-agent integration | P0-03 | S | TODO | CLI version and generated scaffold |
+| P0-10 | Establish project constitution and review gates | P0-09 | S | TODO | `.specify/memory/constitution.md` or current Spec Kit equivalent |
+| P0-11 | Define branch, PR, commit, and task-status conventions | P0-01 | XS | TODO | Contribution workflow |
+| P0-12 | Define task sizing and dependency notation for the DAG | P0-11 | XS | TODO | Task governance rules |
 
 **Phase exit:** Baseline is preserved; current implementation is understood; Spec Kit is initialized; existing work is classified as reuse, redesign, migration, or retirement.
 

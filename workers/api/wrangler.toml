@@ -18,7 +18,22 @@ database_name = "crickiq-db"
 database_id = "b0d0399a-359e-49e4-af1e-d14f206345d6"
 migrations_dir = "../../database/migrations"
 
-# Staging Environment
+# Revamp Staging Environment (Isolated)
+[env.revamp-staging]
+name = "gamepad-staging-api"
+[env.revamp-staging.vars]
+ENVIRONMENT = "staging"
+APP_DOMAIN = "staging.gamepad.win"
+WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
+ADMIN_KEY = "gamepad-admin-secret-staging"
+GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
+[[env.revamp-staging.d1_databases]]
+binding = "DB"
+database_name = "gamepad-db-staging"
+database_id = "d9087df0-fb30-4ad6-abbe-9619fe90f014"
+migrations_dir = "../../database/migrations"
+
+# Staging Environment (Legacy CrickIQ)
 [env.staging]
 name = "gamespad-win-api-staging"
 [env.staging.vars]
