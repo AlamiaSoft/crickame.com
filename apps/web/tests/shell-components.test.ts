@@ -24,8 +24,8 @@ describe('GamePad Universal Platform Shell Components (P9-00)', () => {
       const ranksTab = CANONICAL_TABS.find(t => t.id === 'ranks');
 
       expect(homeTab?.href).toBe('/');
-      expect(cardsTab?.href).toBe('/card-table.html');
-      expect(puzzlesTab?.href).toContain('play.html?game=merge-rush');
+      expect(cardsTab?.href).toBe('/cards.html');
+      expect(puzzlesTab?.href).toBe('/puzzles.html');
       expect(kidsTab?.href).toBe('/kids.html');
       expect(ranksTab?.href).toBe('/ranks.html');
     });

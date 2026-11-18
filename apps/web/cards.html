@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#050B2B">
+  <title>Card Games Lounge — GAMEPAD.win</title>
+  <meta name="description" content="Play classic multiplayer card games on GAMEPAD.win: Bhaabi Dhola and Rung with live voice notes, 10s grace bots, and custom rooms.">
+  <link rel="canonical" href="https://gamepad.win/cards.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="min-h-screen bg-[#050B2B] text-[#dde3ed] font-['Nunito_Sans'] flex flex-col pb-24 md:pb-12">
+  <!-- Universal Top Header -->
+  <gamepad-header variant="hub"></gamepad-header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 md:py-8 space-y-6">
+    <!-- Category Hero Header -->
+    <section class="p-6 md:p-8 rounded-3xl bg-gradient-to-br from-[#1A0B2E] via-[#050B2B] to-[#2B0E1E] border border-rose-500/30 shadow-2xl relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-rose-500/10 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-mono font-bold uppercase tracking-wider mb-3">
+            <span class="material-symbols-outlined text-[16px]">style</span>
+            <span>MULTIPLAYER CARD LOUNGE</span>
+          </div>
+          <h1 class="text-3xl md:text-4xl font-black text-white font-['Space_Grotesk'] tracking-tight">
+            Card Games Lounge
+          </h1>
+          <p class="text-sm md:text-base text-slate-300 mt-2 max-w-xl leading-relaxed">
+            Multiplayer trick-taking and shedding card games with authentic regional rules, 10-second grace bots, and live voice notes.
+          </p>
+        </div>
+
+        <!-- Direct Room Join Form -->
+        <div class="p-4 rounded-2xl bg-[#050B2B]/85 border border-[#26365F] min-w-[240px] shrink-0 shadow-lg">
+          <span class="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-2 font-bold">Join Friend Table</span>
+          <form onsubmit="joinTableByCode(event)" class="flex items-center gap-2">
+            <input type="text" id="join-room-input" placeholder="ROOM CODE" maxlength="6" class="w-full bg-[#0B1742] border border-[#26365F] rounded-xl px-3 py-2 text-xs font-mono uppercase text-white placeholder-slate-500 focus:outline-none focus:border-rose-400">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-bold text-xs uppercase tracking-wider shrink-0 transition-transform active:scale-95 shadow">
+              JOIN
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Card Games Catalogue -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold uppercase tracking-wider text-white font-['Space_Grotesk'] flex items-center gap-2">
+          <span class="material-symbols-outlined text-rose-400 text-[20px]">playing_cards</span>
+          <span>Available Card Tables</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 1. Bhaabi Dhola (Live & Ready) -->
+        <div class="p-6 rounded-3xl bg-[#0B1742] border border-rose-500/40 hover:border-rose-500 transition-all flex flex-col justify-between gap-6 shadow-xl relative overflow-hidden group">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-[#881337]/40 border border-rose-500/30 text-rose-300 flex items-center justify-center text-3xl font-bold font-mono group-hover:scale-105 transition-transform">
+                  🃏
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-mono font-bold text-rose-300 uppercase tracking-wider bg-rose-500/20 px-2 py-0.5 rounded border border-rose-500/30">MULTIPLAYER</span>
+                    <span class="text-[10px] font-mono text-cyan-300">4 SEATS</span>
+                  </div>
+                  <h3 class="text-2xl font-black text-white group-hover:text-rose-400 transition-colors mt-0.5 font-['Space_Grotesk']">
+                    Bhaabi Dhola
+                  </h3>
+                </div>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                LIVE
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed font-['Nunito_Sans']">
+              The classic South Asian trick-taking and card shedding game. Players must follow the lead suit. If void, playing an off-suit card triggers a <strong>Thoka</strong>, awarding the entire trick to the highest card played. The last player holding cards becomes the <em>Bhaabi</em>!
+            </p>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#26365F]/60 text-center font-mono text-[11px]">
+              <div class="p-2 rounded-xl bg-[#050B2B]/60">
+                <span class="text-slate-400 block text-[9px] uppercase">Seating</span>
+                <span class="text-white font-bold">4 Players</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[#050B2B]/60">
+                <span class="text-slate-400 block text-[9px] uppercase">AI Substitution</span>
+                <span class="text-cyan-300 font-bold">10s Grace</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[#050B2B]/60">
+                <span class="text-slate-400 block text-[9px] uppercase">Voice Notes</span>
+                <span class="text-emerald-300 font-bold">In-Game</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-[#26365F]">
+            <a href="/how-to-play.html" class="text-xs font-mono text-slate-400 hover:text-white flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">help</span>
+              <span>Rules Guide</span>
+            </a>
+            <a href="/card-table.html" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-black text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-lg shadow-rose-950/40 flex items-center gap-1.5 min-h-[44px]">
+              <span>ENTER BHAABI TABLE</span>
+              <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 2. Rung / Court Piece (Coming in P11) -->
+        <div class="p-6 rounded-3xl bg-[#0B1742] border border-[#26365F] hover:border-blue-500/50 transition-all flex flex-col justify-between gap-6 shadow-xl relative overflow-hidden group">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-[#0F244A] border border-blue-500/30 text-blue-300 flex items-center justify-center text-3xl font-bold font-mono group-hover:scale-105 transition-transform">
+                  👑
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-mono font-bold text-blue-300 uppercase tracking-wider bg-blue-500/20 px-2 py-0.5 rounded border border-blue-500/30">2V2 TEAMS</span>
+                    <span class="text-[10px] font-mono text-slate-400">PARTNERSHIP</span>
+                  </div>
+                  <h3 class="text-2xl font-black text-white group-hover:text-blue-300 transition-colors mt-0.5 font-['Space_Grotesk']">
+                    Rung (Court Piece)
+                  </h3>
+                </div>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold">
+                PHASE P11
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed font-['Nunito_Sans']">
+              The premier partnership card game. Players are seated in fixed 2v2 partner teams (North-South vs East-West). The trump caller receives 5 cards first to choose the <strong>Rung (Trump)</strong> suit before the remaining 8 cards are dealt in batches. First team to win 7 tricks takes the court!
+            </p>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#26365F]/60 text-center font-mono text-[11px]">
+              <div class="p-2 rounded-xl bg-[#050B2B]/60">
+                <span class="text-slate-400 block text-[9px] uppercase">Format</span>
+                <span class="text-white font-bold">2v2 Partner</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[#050B2B]/60">
+                <span class="text-slate-400 block text-[9px] uppercase">Dealing</span>
+                <span class="text-cyan-300 font-bold">5-4-4 Batch</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[#050B2B]/60">
+                <span class="text-slate-400 block text-[9px] uppercase">Target</span>
+                <span class="text-amber-300 font-bold">7 Tricks</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-[#26365F]">
+            <span class="text-xs font-mono text-slate-400">GDK Engine Ready</span>
+            <a href="/card-table.html" class="px-6 py-2.5 rounded-xl bg-[#12224F] hover:bg-[#182C66] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 border border-[#26365F] flex items-center gap-1.5 min-h-[44px]">
+              <span>QUICK PLAY ROOM</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Universal Platform Navigation & Drawer -->
+  <gamepad-bottom-nav active="cards"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
+
+  <!-- Scripts -->
+  <script>
+    function joinTableByCode(e) {
+      e.preventDefault();
+      const code = document.getElementById('join-room-input').value.trim().toUpperCase();
+      if (code) {
+        window.location.href = '/card-table.html?join=' + encodeURIComponent(code);
+      }
+    }
+  </script>
+  <script type="module" src="/src/components/shell/index.ts"></script>
+  <script src="/drawer-menu.js"></script>
+  <script src="/session-store.js"></script>
+</body>
+</html>

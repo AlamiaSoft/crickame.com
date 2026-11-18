@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#050B2B">
+  <title>Daily Puzzles & Brain Games — GAMEPAD.win</title>
+  <meta name="description" content="Explore GAMEPAD.win's daily logic, math, and word puzzles: Merge Rush, Target Six, Daily Flip, Word Ladder Duel, and Number Steps.">
+  <link rel="canonical" href="https://gamepad.win/puzzles.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="min-h-screen bg-[#050B2B] text-[#dde3ed] font-['Nunito_Sans'] flex flex-col pb-24 md:pb-12">
+  <!-- Universal Top Header -->
+  <gamepad-header variant="hub"></gamepad-header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 md:py-8 space-y-6">
+    <!-- Category Hero Header -->
+    <section class="p-6 md:p-8 rounded-3xl bg-gradient-to-br from-[#0B1742] via-[#050B2B] to-[#0A1A3F] border border-[#08BCEB]/30 shadow-2xl relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-[#08BCEB]/10 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#08BCEB]/15 border border-[#08BCEB]/30 text-[#08BCEB] text-xs font-mono font-bold uppercase tracking-wider mb-3">
+            <span class="material-symbols-outlined text-[16px]">extension</span>
+            <span>PUZZLES & BRAIN GAMES</span>
+          </div>
+          <h1 class="text-3xl md:text-4xl font-black text-white font-['Space_Grotesk'] tracking-tight">
+            Daily Puzzle Arena
+          </h1>
+          <p class="text-sm md:text-base text-slate-300 mt-2 max-w-xl leading-relaxed">
+            Curated daily logic, math, memory, and word challenges. Fresh seed every midnight UTC with zero ads and fair skill leaderboards.
+          </p>
+        </div>
+
+        <!-- Quick Status Card -->
+        <div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-[#050B2B]/80 border border-[#26365F] text-center min-w-[210px] shrink-0 shadow-lg">
+          <span class="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">Today's Progress</span>
+          <span class="text-2xl font-mono font-black text-[#FFC21C] mb-1" id="puzzles-progress-pill">0 of 5 Solved</span>
+          <span class="text-xs font-mono text-cyan-300 flex items-center gap-1" id="puzzles-countdown">
+            <span class="material-symbols-outlined text-[14px] text-[#FFC21C]">hourglass_top</span>
+            Resets in --:--:--
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">filter_list</span>
+        <h2 class="text-base font-bold uppercase tracking-wider text-white font-['Space_Grotesk']">Choose Your Challenge</h2>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" id="puzzle-filter-tabs">
+        <button onclick="filterPuzzles('all')" id="tab-puz-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1769F5] text-white transition-all cursor-pointer shadow-md">All (8)</button>
+        <button onclick="filterPuzzles('math')" id="tab-puz-math" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B1742] hover:bg-[#12224F] text-slate-300 hover:text-white border border-[#26365F] transition-all cursor-pointer">Numbers & Math (2)</button>
+        <button onclick="filterPuzzles('words')" id="tab-puz-words" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B1742] hover:bg-[#12224F] text-slate-300 hover:text-white border border-[#26365F] transition-all cursor-pointer">Words & Letters (2)</button>
+        <button onclick="filterPuzzles('logic')" id="tab-puz-logic" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B1742] hover:bg-[#12224F] text-slate-300 hover:text-white border border-[#26365F] transition-all cursor-pointer">Memory & Logic (4)</button>
+      </div>
+    </section>
+
+    <!-- Puzzles Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="puzzles-grid">
+
+      <!-- 1. Merge Rush (#1 Featured Daily) -->
+      <div data-puzzle-type="logic" class="p-5 rounded-2xl bg-[#0B1742] border border-[#08BCEB]/50 hover:border-[#08BCEB] transition-all flex flex-col justify-between gap-4 shadow-lg group relative overflow-hidden">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#172554] border border-[#08BCEB]/40 text-[#08BCEB] flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+              ⚡
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono font-black text-[#08BCEB] uppercase tracking-wider bg-[#08BCEB]/15 px-2 py-0.5 rounded border border-[#08BCEB]/30">DAILY #1</span>
+                <span class="text-[10px] font-mono text-[#AAB7D4]">~3 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-[#08BCEB] transition-colors mt-0.5 font-['Space_Grotesk']">Merge Rush</h3>
+              <p class="text-xs text-[#AAB7D4] line-clamp-2">Slide & merge matching numbered tiles to trigger combos and hit the daily target.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
+          <span class="text-[11px] font-mono text-[#08BCEB] flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-[#08BCEB] animate-pulse"></span>
+            <span>Active Daily</span>
+          </span>
+          <a href="/play.html?game=merge-rush" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md flex items-center gap-1 min-h-[44px]">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Target Six -->
+      <div data-puzzle-type="math" class="p-5 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-[#1769F5] transition-all flex flex-col justify-between gap-4 shadow-lg group">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#0F244A] border border-[#1769F5]/40 text-[#1769F5] flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+              🎯
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono font-bold text-blue-300 uppercase tracking-wider bg-blue-500/20 px-2 py-0.5 rounded">NUMBERS</span>
+                <span class="text-[10px] font-mono text-[#AAB7D4]">~4 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-blue-300 transition-colors mt-0.5 font-['Space_Grotesk']">Target Six</h3>
+              <p class="text-xs text-[#AAB7D4] line-clamp-2">Combine six numbers with + − × ÷ to hit the daily target.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
+          <span class="text-[11px] font-mono text-slate-400">Pure Math</span>
+          <a href="/target-six.html" class="px-5 py-2 rounded-xl bg-[#12224F] hover:bg-[#182C66] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 border border-[#26365F] flex items-center gap-1 min-h-[44px]">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. Daily Flip -->
+      <div data-puzzle-type="logic" class="p-5 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-emerald-500/50 transition-all flex flex-col justify-between gap-4 shadow-lg group">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#063327] border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+              🎴
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono font-bold text-emerald-300 uppercase tracking-wider bg-emerald-500/20 px-2 py-0.5 rounded">MEMORY</span>
+                <span class="text-[10px] font-mono text-[#AAB7D4]">~2 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors mt-0.5 font-['Space_Grotesk']">Daily Flip</h3>
+              <p class="text-xs text-[#AAB7D4] line-clamp-2">Flip 3D cards and match emoji pairs in the fewest moves on a memory board.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
+          <span class="text-[11px] font-mono text-slate-400">Card Pairs</span>
+          <a href="/daily-flip.html" class="px-5 py-2 rounded-xl bg-[#12224F] hover:bg-[#182C66] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 border border-[#26365F] flex items-center gap-1 min-h-[44px]">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 4. Word Ladder Duel -->
+      <div data-puzzle-type="words" class="p-5 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-purple-500/50 transition-all flex flex-col justify-between gap-4 shadow-lg group">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#281347] border border-purple-500/40 text-purple-400 flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+              🪜
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono font-bold text-purple-300 uppercase tracking-wider bg-purple-500/20 px-2 py-0.5 rounded">WORDS</span>
+                <span class="text-[10px] font-mono text-[#AAB7D4]">~3 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-purple-300 transition-colors mt-0.5 font-['Space_Grotesk']">Word Ladder Duel</h3>
+              <p class="text-xs text-[#AAB7D4] line-clamp-2">Mutate one letter per step to transform start word to target word. Solo or duel.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
+          <span class="text-[11px] font-mono text-slate-400">Vocabulary</span>
+          <a href="/word-ladder.html" class="px-5 py-2 rounded-xl bg-[#12224F] hover:bg-[#182C66] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 border border-[#26365F] flex items-center gap-1 min-h-[44px]">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 5. Number Steps -->
+      <div data-puzzle-type="math" class="p-5 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-amber-500/50 transition-all flex flex-col justify-between gap-4 shadow-lg group">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#382606] border border-amber-500/40 text-amber-400 flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+              🔢
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider bg-amber-500/20 px-2 py-0.5 rounded">NUMBERS</span>
+                <span class="text-[10px] font-mono text-[#AAB7D4]">~3 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-amber-300 transition-colors mt-0.5 font-['Space_Grotesk']">Number Steps</h3>
+              <p class="text-xs text-[#AAB7D4] line-clamp-2">Reach the exact target number in the fewest addition and subtraction moves.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
+          <span class="text-[11px] font-mono text-slate-400">Par Challenge</span>
+          <a href="/number-steps.html" class="px-5 py-2 rounded-xl bg-[#12224F] hover:bg-[#182C66] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 border border-[#26365F] flex items-center gap-1 min-h-[44px]">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 6. GridLock -->
+      <div data-puzzle-type="words" class="p-5 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-sky-500/50 transition-all flex flex-col justify-between gap-4 shadow-lg group">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#0B2545] border border-sky-500/40 text-sky-400 flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+              🔠
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono font-bold text-sky-300 uppercase tracking-wider bg-sky-500/20 px-2 py-0.5 rounded">WORDS</span>
+                <span class="text-[10px] font-mono text-[#AAB7D4]">~4 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-sky-300 transition-colors mt-0.5 font-['Space_Grotesk']">GridLock</h3>
+              <p class="text-xs text-[#AAB7D4] line-clamp-2">Navigate the daily letter grid to spell high-value intersecting words.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
+          <span class="text-[11px] font-mono text-slate-400">Word Path</span>
+          <a href="/gridlock.html" class="px-5 py-2 rounded-xl bg-[#12224F] hover:bg-[#182C66] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 border border-[#26365F] flex items-center gap-1 min-h-[44px]">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 7. CodeBreak -->
+      <div data-puzzle-type="logic" class="p-5 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-pink-500/50 transition-all flex flex-col justify-between gap-4 shadow-lg group">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#38102A] border border-pink-500/40 text-pink-400 flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+              🔐
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono font-bold text-pink-300 uppercase tracking-wider bg-pink-500/20 px-2 py-0.5 rounded">CIPHER</span>
+                <span class="text-[10px] font-mono text-[#AAB7D4]">~3 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-pink-300 transition-colors mt-0.5 font-['Space_Grotesk']">CodeBreak</h3>
+              <p class="text-xs text-[#AAB7D4] line-clamp-2">Decipher the secret 4-position color & digit code with minimal guesses.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
+          <span class="text-[11px] font-mono text-slate-400">Deduction</span>
+          <a href="/codebreak.html" class="px-5 py-2 rounded-xl bg-[#12224F] hover:bg-[#182C66] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 border border-[#26365F] flex items-center gap-1 min-h-[44px]">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 8. Minefield -->
+      <div data-puzzle-type="logic" class="p-5 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-rose-500/50 transition-all flex flex-col justify-between gap-4 shadow-lg group">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#380E18] border border-rose-500/40 text-rose-400 flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+              💣
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono font-bold text-rose-300 uppercase tracking-wider bg-rose-500/20 px-2 py-0.5 rounded">GRID</span>
+                <span class="text-[10px] font-mono text-[#AAB7D4]">~3 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-rose-300 transition-colors mt-0.5 font-['Space_Grotesk']">Minefield</h3>
+              <p class="text-xs text-[#AAB7D4] line-clamp-2">Flag hidden hazards and uncover the entire safe grid using deductive cues.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
+          <span class="text-[11px] font-mono text-slate-400">Safe Clear</span>
+          <a href="/minefield.html" class="px-5 py-2 rounded-xl bg-[#12224F] hover:bg-[#182C66] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 border border-[#26365F] flex items-center gap-1 min-h-[44px]">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Universal Platform Navigation & Drawer -->
+  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
+
+  <!-- Scripts -->
+  <script>
+    window.filterPuzzles = function(type) {
+      const types = ['all', 'math', 'words', 'logic'];
+      types.forEach(t => {
+        const btn = document.getElementById('tab-puz-' + t);
+        if (btn) {
+          if (t === type) {
+            btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1769F5] text-white transition-all cursor-pointer shadow-md';
+          } else {
+            btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B1742] hover:bg-[#12224F] text-slate-300 hover:text-white border border-[#26365F] transition-all cursor-pointer';
+          }
+        }
+      });
+
+      const cards = document.querySelectorAll('#puzzles-grid [data-puzzle-type]');
+      cards.forEach(card => {
+        const pType = card.getAttribute('data-puzzle-type');
+        if (type === 'all' || pType === type) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    };
+
+    // Countdown to 00:00 UTC
+    (function initCountdown() {
+      function update() {
+        const now = new Date();
+        const nextMidnightUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+        const diffMs = nextMidnightUTC.getTime() - now.getTime();
+        const diffSecs = Math.max(0, Math.floor(diffMs / 1000));
+        const h = String(Math.floor(diffSecs / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diffSecs % 3600) / 60)).padStart(2, '0');
+        const s = String(diffSecs % 60).padStart(2, '0');
+        const el = document.getElementById('puzzles-countdown');
+        if (el) el.textContent = 'Resets in ' + h + ':' + m + ':' + s;
+      }
+      update();
+      setInterval(update, 1000);
+    })();
+  </script>
+  <script type="module" src="/src/components/shell/index.ts"></script>
+  <script src="/drawer-menu.js"></script>
+  <script src="/session-store.js"></script>
+</body>
+</html>

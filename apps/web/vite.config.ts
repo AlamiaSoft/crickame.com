@@ -166,6 +166,8 @@ export default defineConfig({
         duels: resolve(__dirname, 'duels.html'),
         stats: resolve(__dirname, 'stats.html'),
         trivia: resolve(__dirname, 'trivia.html'),
+        puzzles: resolve(__dirname, 'puzzles.html'),
+        cards: resolve(__dirname, 'cards.html'),
         howToPlay: resolve(__dirname, 'how-to-play.html'),
         games: resolve(__dirname, 'games.html'),
         gridlock: resolve(__dirname, 'gridlock.html'),

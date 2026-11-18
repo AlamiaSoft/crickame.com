@@ -24,15 +24,15 @@ export const CANONICAL_TABS: TabItem[] = [
   {
     id: 'cards',
     label: 'Cards',
-    href: '/card-table.html',
+    href: '/cards.html',
     icon: 'style'
   },
   {
     id: 'puzzles',
     label: 'Puzzles',
-    href: '/play.html?game=merge-rush',
-    icon: 'bolt',
-    badge: 'DAILY #1',
+    href: '/puzzles.html',
+    icon: 'extension',
+    badge: '8 GAMES',
     badgeClass: 'bg-[#08BCEB]/20 text-[#08BCEB]'
   },
   {

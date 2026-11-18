@@ -424,6 +424,14 @@
       });
     };
 
+    // Auto-activate category from URL search params (e.g. /?category=puzzles)
+    (function checkUrlCategory() {
+      const urlCat = new URLSearchParams(window.location.search).get('category');
+      if (urlCat && ['all', 'cards', 'puzzles', 'kids'].includes(urlCat)) {
+        window.filterCategory(urlCat);
+      }
+    })();
+
     // Navigation Drawer Toggle Bridge
     window.toggleNavDrawer = function() {
       window.dispatchEvent(new CustomEvent('gamepad:toggle-drawer'));

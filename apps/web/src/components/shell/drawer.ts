@@ -104,25 +104,25 @@ export class GamepadDrawer extends BaseElement {
         <div class="flex-1 overflow-y-auto p-4 space-y-4">
           <!-- Main Categories -->
           <div>
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Categories & Daily</span>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Category Hubs</span>
             <div class="mt-1 space-y-1">
               <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">home</span>
                 <span>Home Hub</span>
               </a>
-              <a href="/play.html?game=merge-rush" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+              <a href="/puzzles.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span class="material-symbols-outlined text-amber-400 text-[20px]">bolt</span>
-                  <span>Merge Rush</span>
+                  <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">extension</span>
+                  <span>Daily Puzzles</span>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">#1 Daily</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-bold uppercase">8 Games</span>
               </a>
-              <a href="/card-table.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+              <a href="/cards.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">style</span>
-                  <span>Bhaabi Card Table</span>
+                  <span class="material-symbols-outlined text-rose-400 text-[20px]">style</span>
+                  <span>Card Games Lounge</span>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold uppercase">4P Room</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">Lounge</span>
               </a>
               <a href="/kids.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
@@ -134,10 +134,17 @@ export class GamepadDrawer extends BaseElement {
             </div>
           </div>
 
-          <!-- Other Games -->
+          <!-- All Puzzles -->
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">All Puzzles</span>
             <div class="mt-1 space-y-1">
+              <a href="/play.html?game=merge-rush" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span>⚡</span>
+                  <span>Merge Rush</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">#1 Daily</span>
+              </a>
               <a href="/target-six.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span>🎯</span>
                 <span>Target Six</span>
@@ -153,6 +160,24 @@ export class GamepadDrawer extends BaseElement {
               <a href="/number-steps.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span>🔢</span>
                 <span>Number Steps</span>
+              </a>
+              <a href="/gridlock.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <span>🔠</span>
+                <span>GridLock</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Card Tables -->
+          <div>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Card Tables</span>
+            <div class="mt-1 space-y-1">
+              <a href="/card-table.html" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span>🃏</span>
+                  <span>Bhaabi 4P Room Table</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">Live</span>
               </a>
             </div>
           </div>
