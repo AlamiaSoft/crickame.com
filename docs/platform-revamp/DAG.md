@@ -88,11 +88,11 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Goal:** Turn the current vision and competitor observations into testable product requirements before choosing implementation details.
 
-| ID | Leaf task | Depends on | Effort | Exit evidence |
-|---|---|---|---:|---|
-| P1-01 | Define platform vision, audiences, product boundaries, and success metrics | P0 | S | Vision and KPI brief |
-| P1-02 | Specify public marketing/discovery site scope | P1-01 | S | Marketing-site feature spec |
-| P1-03 | Specify unified PWA shell, navigation, and category routing | P1-01 | S | PWA-shell feature spec |
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P1-01 | Define platform vision, audiences, product boundaries, and success metrics | P0 | S | **DONE** | Vision & KPI brief in [`specs/001-platform-vision-and-shell/spec.md`](../specs/001-platform-vision-and-shell/spec.md) |
+| P1-02 | Specify public marketing/discovery site scope | P1-01 | S | **DONE** | Marketing-site feature spec in [`specs/001-platform-vision-and-shell/spec.md`](../specs/001-platform-vision-and-shell/spec.md) |
+| P1-03 | Specify unified PWA shell, navigation, and category routing | P1-01 | S | **DONE** | PWA-shell feature spec in [`specs/001-platform-vision-and-shell/spec.md`](../specs/001-platform-vision-and-shell/spec.md) |
 | P1-04 | Specify card-games catalogue and game discovery | P1-03 | XS | Card catalogue requirements |
 | P1-05 | Specify kids catalogue, age bands, parent/guardian model, and child safety | P1-03 | S | Kids experience requirements |
 | P1-06 | Specify puzzle catalogue and progression | P1-03 | XS | Puzzle experience requirements |
