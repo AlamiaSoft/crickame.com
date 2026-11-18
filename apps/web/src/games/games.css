@@ -3,7 +3,7 @@
   width: 100%;
   max-width: var(--fluid-max-hub, 1240px);
   margin: 0 auto;
-  padding: clamp(24px, 4vw, 48px) var(--fluid-gutter, 20px) 100px;
+  padding: calc(64px + env(safe-area-inset-top, 0px) + clamp(16px, 2vh, 24px)) var(--fluid-gutter, 20px) 100px;
   flex: 1 0 auto;
 }
 
