@@ -1,0 +1,16 @@
+# GamePad AI Arena Planning
+
+This directory documents the proposed AI Arena and expert-created agent ecosystem.
+
+## Documents
+
+- [AI Arena Architecture](./AI-ARENA-ARCHITECTURE.md) — agent identity, runtime, skills, security, evaluation and competitions.
+- [Expert Agent Creator](./EXPERT-AGENT-CREATOR-SPEC.md) — voice/text teaching, gameplay demonstrations, strategy extraction and publishing.
+- [Implementation Roadmap](./AI-ARENA-IMPLEMENTATION-ROADMAP.md) — phased implementation after the revamp exit gate.
+- [Revamp Prerequisites](../AI-ARENA-REVAMP-PREREQUISITES.md) — mandatory go/no-go checklist before any AI Arena implementation begins.
+- [Social Multiplayer Rooms](../social-rooms/social-multiplayer-rooms-spec.md) — friend-first rooms, remote play, voice, reactions and Game Moments.
+- [Product Vision](../../product/GAMEPAD-SOCIAL-PLAY-AND-AI-ARENA-VISION.md) — overall product pillars and principles.
+
+## Important branch rule
+
+This is a documentation/planning branch created from `revamp/platform-foundation`. It does not implement or replace the revamp work. The AI Arena implementation branch must not begin until every blocking prerequisite is verified and signed off.
