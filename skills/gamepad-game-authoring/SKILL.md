@@ -1,27 +1,48 @@
 ---
 name: gamepad-game-authoring
-description: Create self-contained, portable, tested TypeScript game modules for GAMEPAD.win without needing access to its private GitHub repository. Produces a source package that Antigravity can integrate into the platform.
+description: Create self-contained, portable, tested TypeScript game modules for GAMEPAD.win conforming to the multi-category platform architecture (Card, Puzzle, Kids), layered Base Engine contracts, and approved rendering standards (DOM/CSS/SVG default, optional Phaser 4 adapter).
 ---
 
 # GAMEPAD Game Authoring Skill
 
 ## Mission and responsibility boundary
 
-Create a complete, original game module that can be handed to the GAMEPAD platform integration engineer (Antigravity) for integration.
+Create a complete, original game module that can be handed to the GAMEPAD platform integration engineer (Antigravity) for integration into the **GAMEPAD Platform Revamp** architecture.
 
 **You are the independent game author. You are not the GAMEPAD platform integrator.**
 
 You may not have access to GAMEPAD's private repository, runtime, database, deployment configuration, or UI conventions. Do not pretend otherwise. Your deliverable must be portable, self-contained, deterministic, testable, and accompanied by a precise integration handoff.
 
-The module must conform to the **GAMEPAD GameAdapter Contract v1** reproduced below. It must not create a competing game engine, player system, persistence layer, API, database schema, achievement system, or leaderboard.
+The module must conform to the **GAMEPAD GameAdapter Contract v1** and align with the platform's layered engine architecture:
+$$\text{GamePad Platform} \longrightarrow \text{GamePad Base Engine} \longrightarrow \text{Category Engines (Card, Puzzle, Kids)} \longrightarrow \text{Individual Games}$$
+
+It must not create a competing game engine, player system, persistence layer, API, database schema, achievement system, or leaderboard.
 
 The intended pipeline is:
 
 1. Independent author (Claude, external developer, or coding agent) creates a portable game package using this skill.
-2. Antigravity inspects the package against the current GAMEPAD repository, replaces the local contract shim with the real package import, adapts platform integration, and tests it.
+2. Antigravity inspects the package against the current GAMEPAD repository, replaces the local contract shim with the real package import, adapts platform integration into the appropriate Category Engine, and tests it.
 3. The integrated game is registered and released through GAMEPAD's normal review and release process.
 
 Do not perform step 2. Do not create code that assumes you can edit GAMEPAD itself.
+
+## 0. Revamp Platform Architecture Invariants
+
+Every authored game must strictly respect the approved platform foundation decisions ([`GP-ADR-001` through `GP-ADR-012`](file:///e:/Alamia/crickame.com/docs/platform-revamp/architecture-decisions.md)):
+
+1. **Category Alignment:** Every game belongs to a designated category (`card`, `puzzle`, `kids`, or documented future category). Declare this in `game.module.json` and in `GameManifest.category`.
+2. **Approved Rendering Stack:**
+   - **DOM/CSS/SVG is the default rendering technology** for all UI, board, card, and puzzle games (GP-ADR-006).
+   - **Phaser 4 is an approved optional 2D scene renderer** integrated behind a GamePad rendering adapter for games requiring complex sprites, 2D physics, or particle systems (GP-ADR-007).
+   - **Explicit Non-Adoptions:** Do NOT introduce PixiJS, boardgame.io, Colyseus, Howler.js, Godot, Excalibur, KAPLAY, or GDevelop.
+3. **Audio Architecture:**
+   - Use standard Web Audio API or HTML5 Audio for local sound effects.
+   - Do NOT bundle Howler.js. Asynchronous voice messaging is managed platform-side via MediaRecorder + Cloudflare R2 (GP-ADR-010).
+4. **Server Authority & Secrecy:**
+   - Server-side code is authoritative for all competitive moves, state transitions, and scoring.
+   - Any private challenge data (card hands, puzzle answers, hidden codes) must be cleanly separated via `toPublicChallenge()`.
+5. **Child Safety Invariant:**
+   - Any game targeting Kids (`audience: "kids"` or `category: "kids"`) must specify age bands and learning objectives. It must contain ZERO financial hooks, wallet dependencies, wagering, or unrestricted open communication.
 
 ## 1. Input brief and discovery
 
@@ -179,7 +200,8 @@ Use this shape:
     "contractVersion": 1,
     "audience": "general",
     "ageRanges": [],
-    "category": "logic",
+    "category": "puzzle",
+    "rendering": "dom",
     "modes": ["daily"],
     "difficulty": ["easy", "medium", "hard"],
     "estimatedMinutes": 4
@@ -189,6 +211,9 @@ Use this shape:
     "preview": "src/preview/index.html"
   },
   "capabilities": {
+    "categoryEngine": "puzzle",
+    "renderingAdapter": "dom",
+    "multiplayerMode": "none",
     "generator": true,
     "privateChallengeData": false,
     "learningObjectives": [],
@@ -197,6 +222,11 @@ Use this shape:
   "platformRequirements": []
 }
 ```
+
+> **Revamp Notes:**
+> - `game.category` must declare one of the primary revamp categories: `"card"`, `"puzzle"`, `"kids"`, or a documented future category.
+> - `game.rendering` / `capabilities.renderingAdapter` must declare `"dom"` (DOM/CSS/SVG default) or `"phaser"` (optional Phaser 4 2D renderer).
+> - `capabilities.multiplayerMode` declares `"none"`, `"turn-based"`, or `"realtime-room"` (integrated with Cloudflare Durable Objects during platform onboarding).
 
 Replace all example values. Keep `game.id` stable forever after integration; use lowercase kebab-case. The descriptor must agree with the adapter manifest. If they disagree, fix the package before handoff.
 
