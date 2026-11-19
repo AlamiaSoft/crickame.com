@@ -172,7 +172,7 @@ export class GamepadDrawer extends BaseElement {
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Card Tables</span>
             <div class="mt-1 space-y-1">
-              <a href="/card-table.html" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/bhaabi" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[18px] text-rose-400">style</span>
                   <span>Bhaabi 4P Room Table</span>

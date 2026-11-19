@@ -10,13 +10,11 @@
  */
 (function initCrickIQClient() {
   const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
-    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
     || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
-    || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win');
+    || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
   const SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
-    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL)
     || (window.location && window.location.origin)
-    || 'https://gamespad-win.amr-shah.workers.dev').replace(/\/+$/, '');
+    || 'https://play.gamepad.win').replace(/\/+$/, '');
   const PLAYER_ID_KEY = 'crickiq_player_id';
   const STREAK_KEY = 'crickiq_streak';
   const MAX_STREAK_KEY = 'crickiq_max_streak';

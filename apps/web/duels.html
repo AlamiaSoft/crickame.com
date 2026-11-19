@@ -350,10 +350,10 @@
       }
     });
 
-    const DUELS_SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://gamepad-staging.amr-shah.workers.dev').replace(/\/+$/, '');
+    const DUELS_SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://play.gamepad.win').replace(/\/+$/, '');
 
     async function loadIncomingDuel(code) {
-      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || 'https://api.gamepad.win';
       try {
         const res = await fetch(`${API_BASE}/api/challenges/${encodeURIComponent(code)}`);
         if (res.ok) {
@@ -380,7 +380,7 @@
     }
 
     async function getOrCreateDuelData() {
-      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || 'https://api.gamepad.win';
       const playerId = localStorage.getItem('gamepad_player_id') || 'player_anon';
       try {
         const res = await fetch(`${API_BASE}/api/challenges`, {

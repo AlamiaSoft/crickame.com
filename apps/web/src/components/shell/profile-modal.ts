@@ -100,7 +100,7 @@ export class GamepadProfileModal extends BaseElement {
       if (sessionStore && typeof sessionStore.updateNickname === 'function') {
         await sessionStore.updateNickname(val);
       } else {
-        const apiBase = (window as any).GAMEPAD_CONFIG?.API_BASE || 'https://gamepad-staging-api.amr-shah.workers.dev';
+        const apiBase = (window as any).GAMEPAD_CONFIG?.API_BASE || 'https://api.gamepad.win';
         const res = await fetch(`${apiBase}/api/players/${encodeURIComponent(this.playerId)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', 'X-Player-ID': this.playerId },

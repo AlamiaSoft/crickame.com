@@ -46,13 +46,32 @@
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
     }
+    /* Reliable responsive orientation guard */
+    #orientation-guard {
+      display: none;
+    }
+    @media (orientation: portrait) and (max-width: 1023px) {
+      #orientation-guard {
+        display: flex;
+      }
+    }
+    @media (orientation: landscape) {
+      #orientation-guard {
+        display: none !important;
+      }
+    }
+    @media (min-width: 1024px) {
+      #orientation-guard {
+        display: none !important;
+      }
+    }
   </style>
   <link rel="stylesheet" crossorigin href="/src/index.css">
 </head>
 <body class="flex flex-col h-screen w-screen bg-[#050B2B] text-white overflow-hidden">
 
   <!-- Mobile Landscape Advisory / Orientation Guard Overlay (Obs 6) -->
-  <div id="orientation-guard" class="fixed inset-0 z-50 bg-[#050B2B]/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center lg:hidden portrait:flex landscape:hidden transition-all duration-300">
+  <div id="orientation-guard" class="hidden fixed inset-0 z-50 bg-[#050B2B]/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center transition-all duration-300">
     <div class="w-16 h-16 rounded-2xl bg-[#08BCEB]/10 border border-[#08BCEB]/40 flex items-center justify-center text-[#08BCEB] mb-4 animate-pulse">
       <span class="material-symbols-outlined text-[36px]">screen_rotation</span>
     </div>
@@ -60,79 +79,55 @@
     <p class="text-xs text-[#AAB7D4] max-w-xs leading-relaxed mb-6 font-sans">
       Bhaabi Card Table is optimized for horizontal arena view. Rotate your mobile device for the authentic felt table layout.
     </p>
-    <button id="btn-dismiss-orientation" onclick="document.getElementById('orientation-guard').classList.add('!hidden')" class="px-4 py-2 rounded-xl bg-[#0B1742] border border-[#26365F] text-xs font-mono font-bold text-[#AAB7D4] hover:text-white transition-colors">
+    <button id="btn-dismiss-orientation" class="px-4 py-2 rounded-xl bg-[#0B1742] border border-[#26365F] text-xs font-mono font-bold text-[#AAB7D4] hover:text-white transition-colors">
       Continue in Portrait Anyway
     </button>
   </div>
 
-  <!-- Top Table Header Bar -->
-  <header class="flex items-center justify-between px-3 sm:px-4 py-2 pt-safe bg-[#050B2B]/90 backdrop-blur-md border-b border-[#26365F] z-40 shrink-0">
-    <div class="flex items-center gap-2 sm:gap-3">
-      <a href="/cards.html" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-white transition-colors" aria-label="Exit Table">
-        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
-      </a>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-xs font-extrabold uppercase tracking-wider text-white font-headline">Bhaabi Dhola</h1>
-          <button id="btn-copy-room-code" class="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#08BCEB]/20 text-[#08BCEB] font-mono border border-[#08BCEB]/40 hover:bg-[#08BCEB]/30 transition-colors" title="Click to copy room code">
-            <span id="room-code-label">ROOM: LIVE</span>
-            <span class="material-symbols-outlined text-[12px]">content_copy</span>
-          </button>
-          <span id="audience-guest-count-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono border border-indigo-500/40">
-            <span class="material-symbols-outlined text-[13px] align-middle">visibility</span> <span id="guest-count-num">0</span> Guests
-          </span>
-        </div>
-        <p id="table-subtitle" class="text-[10px] text-[#AAB7D4] font-mono">4-Player Casual • Spades Ace Opening Rule</p>
-      </div>
-    </div>
+  <!-- Floating Exit Button (Back to Lounge with Confirmation - GP-ADR-014 Focus Mode) -->
+  <button id="btn-exit-table" type="button" class="fixed top-3 left-3 z-40 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#050B2B]/85 hover:bg-[#0B1742] border border-white/20 text-[#AAB7D4] hover:text-white shadow-lg backdrop-blur-md transition-all active:scale-95" aria-label="Exit Table" title="Exit to Card Lounge">
+    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+  </button>
 
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <!-- Central Felt Pot Badge -->
-      <div id="pot-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-black shadow-sm" title="Table Pot Pool">
-        <span class="material-symbols-outlined text-[15px] text-amber-400">toll</span>
-        <span id="pot-amount-label">POT: 400</span>
-      </div>
+  <!-- Floating Utilities (Settings, Invite, Profile) -->
+  <div class="fixed top-3 right-3 z-40 flex items-center gap-1.5 sm:gap-2">
+    <span id="audience-guest-count-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono border border-indigo-500/40 backdrop-blur-md">
+      <span class="material-symbols-outlined text-[13px] align-middle">visibility</span> <span id="guest-count-num">1</span> <span id="guest-count-label">Spectator</span>
+    </span>
 
-      <!-- Dynamic Lead Status Badge -->
-      <div id="table-status-badge" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono">
-        <span class="material-symbols-outlined text-amber-400 text-[14px]">flag</span>
-        <span class="text-[10px] sm:text-[11px] text-amber-300">Spades Ace Opening Lead</span>
-      </div>
+    <!-- Invite Friends Button -->
+    <button id="btn-open-invite" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#050B2B]/85 hover:bg-[#0B1742] text-emerald-400 border border-emerald-500/40 text-xs font-bold shadow-lg backdrop-blur-md transition-all" aria-label="Invite Friends">
+      <span class="material-symbols-outlined text-[15px]">share</span>
+      <span class="hidden sm:inline">Invite</span>
+    </button>
 
-      <!-- Invite Friends Button -->
-      <button id="btn-open-invite" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 text-xs font-bold transition-all" aria-label="Invite Friends">
-        <span class="material-symbols-outlined text-[16px]">share</span>
-        <span class="hidden sm:inline">Invite</span>
-      </button>
+    <!-- In-Room Game Settings Button -->
+    <button id="btn-open-settings" type="button" class="flex items-center justify-center w-8 h-8 rounded-full bg-[#050B2B]/85 hover:bg-[#0B1742] border border-white/20 text-[#AAB7D4] hover:text-white shadow-lg backdrop-blur-md transition-all" aria-label="Game Settings">
+      <span class="material-symbols-outlined text-[18px]">settings</span>
+    </button>
 
-      <!-- In-Room Game Settings Button -->
-      <button id="btn-open-settings" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-white hover:bg-[#12224F] transition-all" aria-label="Game Settings">
-        <span class="material-symbols-outlined text-[18px]">settings</span>
-      </button>
-
-      <!-- Profile Nickname Button -->
-      <button id="btn-open-profile" onclick="window.dispatchEvent(new CustomEvent('gamepad:open-profile'))" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] text-xs font-bold text-white transition-all" title="Edit Profile Nickname">
-        <div id="header-avatar" class="w-5 h-5 rounded-full bg-gradient-to-tr from-[#08BCEB] to-[#1769F5] flex items-center justify-center text-[10px] font-black">Y</div>
-        <span id="header-nickname" class="max-w-[70px] truncate font-mono text-[11px]">You</span>
-      </button>
-    </div>
-  </header>
+    <!-- Profile Nickname Button -->
+    <button id="btn-open-profile" type="button" onclick="window.dispatchEvent(new CustomEvent('gamepad:open-profile'))" class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#050B2B]/85 hover:bg-[#0B1742] border border-[#08BCEB]/40 text-xs font-bold text-white shadow-lg backdrop-blur-md transition-all" title="Edit Profile">
+      <div id="header-avatar" class="w-5 h-5 rounded-full bg-gradient-to-tr from-[#08BCEB] to-[#1769F5] flex items-center justify-center text-[10px] font-black">Y</div>
+      <span id="header-nickname" class="max-w-[70px] truncate font-mono text-[11px] hidden sm:inline">You</span>
+    </button>
+  </div>
 
   <!-- Floating Trick / Thulla Banner -->
-  <div id="trick-banner" class="hidden fixed top-16 sm:top-20 inset-x-0 mx-auto w-max max-w-[92vw] z-50 pointer-events-none transition-all duration-300">
+  <div id="trick-banner" class="hidden fixed top-12 sm:top-14 inset-x-0 mx-auto w-max max-w-[92vw] z-50 pointer-events-none transition-all duration-300">
     <div id="trick-banner-card" class="px-5 py-2.5 rounded-2xl bg-[#050B2B]/95 border-2 border-[#08BCEB] shadow-[0_0_30px_rgba(8,188,235,0.45)] backdrop-blur-md flex flex-col items-center gap-0.5 text-center">
       <div id="trick-banner-title" class="text-xs sm:text-sm font-black font-headline text-white tracking-wide flex items-center gap-1.5"></div>
       <div id="trick-banner-subtitle" class="text-[10px] sm:text-[11px] font-mono text-[#AAB7D4]"></div>
     </div>
   </div>
 
-  <!-- Main Game Arena: Horizontal Felt Table -->
-  <main class="flex-1 relative flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+  <!-- Main Game Arena: Horizontal Felt Table (Full Focus Mode) -->
+  <main class="flex-1 min-h-0 w-full relative flex items-center justify-center p-1 sm:p-2 overflow-hidden">
     <!-- Oval Felt Table -->
-    <div id="card-table" class="felt-table relative w-full max-w-[840px] h-[92%] sm:h-[88%] rounded-[48px] sm:rounded-[80px] flex items-center justify-center border-4 border-[#1B5E20]">
+    <div id="card-table" class="felt-table relative w-full max-w-[880px] h-[98%] max-h-[460px] rounded-[36px] sm:rounded-[72px] flex items-center justify-center border-4 border-[#1B5E20]">
       
       <!-- North Seat (Seat 2: Kenji Takahashi) -->
-      <div id="seat-north" class="absolute top-2 sm:top-4 flex flex-col items-center gap-1 z-20">
+      <div id="seat-north" class="absolute top-1 sm:top-2 flex flex-col items-center gap-1 z-20">
         <div class="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#050B2B]/90 border border-[#26365F] shadow-lg">
           <div class="seat-avatar-container w-7 h-7 rounded-full bg-[#182C66] border border-[#08BCEB] flex items-center justify-center text-xs font-bold font-mono">
             KT
@@ -215,20 +210,20 @@
       </div>
 
       <!-- Center Trick Arena -->
-      <div id="trick-arena" class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full border border-white/10 flex items-center justify-center">
+      <div id="trick-arena" class="relative w-36 h-36 sm:w-48 sm:h-48 rounded-full border border-white/10 flex items-center justify-center">
         <!-- Rendered played cards populate dynamically -->
       </div>
 
       <!-- South Seat (Seat 0: Player Avatar & Timer) -->
-      <div id="seat-south" class="absolute bottom-24 sm:bottom-28 flex items-center gap-2 z-30">
+      <div id="seat-south" class="absolute bottom-1 sm:bottom-2 flex items-center gap-2 z-30">
         <div class="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#050B2B]/95 border-2 border-[#08BCEB] shadow-2xl">
           <!-- Circular SVG Turn Timer -->
-          <div class="relative w-8 h-8 flex items-center justify-center">
-            <svg class="w-8 h-8" viewBox="0 0 36 36">
+          <div class="relative w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 36 36">
               <path class="text-[#12224F]" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
               <path id="turn-timer-ring" class="timer-ring-circle text-[#08BCEB]" stroke-dasharray="100, 100" stroke-dashoffset="0" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
             </svg>
-            <span id="turn-seconds" class="absolute text-[10px] font-mono font-bold text-white">15s</span>
+            <span id="turn-seconds" class="absolute text-[9px] sm:text-[10px] font-mono font-bold text-white">15s</span>
           </div>
           <div>
             <div class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -236,7 +231,7 @@
               <span id="seat-south-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">1st</span>
               <span id="hero-card-count" class="text-[9px] px-1 rounded bg-[#08BCEB]/20 text-[#08BCEB] uppercase font-mono">13 cards</span>
             </div>
-            <div class="flex items-center gap-1 text-[10px] text-amber-300 font-mono">
+            <div class="flex items-center gap-1 text-[9px] sm:text-[10px] text-amber-300 font-mono">
               <span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px] text-amber-400">toll</span> <span id="hero-coins">150</span></span>
               <span class="text-slate-500">•</span>
               <span id="hero-tagline" class="text-[#AAB7D4]">Shed all cards to win!</span>
@@ -249,9 +244,9 @@
   </main>
 
   <!-- Player Hand Dock (Interactive Card Fan at Bottom) -->
-  <footer id="table-footer" class="w-full pb-safe bg-[#050B2B]/95 border-t border-[#26365F] px-2 py-2 flex flex-col items-center z-40 shrink-0">
+  <footer id="table-footer" class="w-full pb-safe bg-[#050B2B]/95 border-t border-[#26365F] px-2 py-1 flex flex-col items-center z-40 shrink-0">
     <!-- Active Cards Fan (Populates dynamically for seated players) -->
-    <div id="player-hand" class="w-full max-w-2xl flex justify-center -space-x-3 sm:-space-x-4 py-2 px-4 overflow-x-auto" role="region" aria-label="Your Playing Cards">
+    <div id="player-hand" class="w-full max-w-2xl flex justify-center -space-x-3 sm:-space-x-4 py-1 sm:py-1.5 px-4 overflow-x-auto" role="region" aria-label="Your Playing Cards">
     </div>
 
     <!-- Audience Guest Dock (Rendered when viewing as Audience Guest) -->
@@ -506,12 +501,33 @@
       </div>
 
       <div class="flex items-center justify-center gap-3 pt-2 border-t border-[#26365F]">
-        <a href="/cards.html" class="flex-1 py-3 rounded-xl bg-[#050B2B] hover:bg-[#12224F] text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider border border-[#26365F] transition-colors">
+        <a href="/cards" class="flex-1 py-3 rounded-xl bg-[#050B2B] hover:bg-[#12224F] text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider border border-[#26365F] transition-colors text-center">
           Return to Lounge
         </a>
         <button id="btn-restart-game" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#047A99] hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all flex items-center justify-center gap-1.5">
           <span>Play Again</span>
           <span class="material-symbols-outlined text-[16px]">replay</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Confirmation Modal (Issue 5 - Game in progress protection) -->
+  <div id="exit-confirm-modal" class="hidden fixed inset-0 z-50 bg-[#050B2B]/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#0B1742] border border-rose-500/40 p-6 shadow-2xl flex flex-col items-center text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 mb-3">
+        <span class="material-symbols-outlined text-2xl">warning</span>
+      </div>
+      <h3 class="font-headline font-bold text-lg text-white mb-1">Exit Game in Progress?</h3>
+      <p class="text-xs text-[#AAB7D4] leading-relaxed mb-6">
+        Leaving now will forfeit your active hand and table position. Are you sure you want to exit to the lounge?
+      </p>
+      <div class="grid grid-cols-2 gap-3 w-full">
+        <button id="btn-cancel-exit" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#050B2B] hover:bg-[#12224F] border border-[#26365F] text-xs font-bold text-white transition-all">
+          Stay in Game
+        </button>
+        <button id="btn-confirm-exit" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:brightness-110 text-xs font-bold text-white shadow-lg shadow-rose-950/50 transition-all">
+          Confirm Exit
         </button>
       </div>
     </div>

@@ -24,7 +24,9 @@ export default {
 
     // 0. API Reverse Proxy for Play Subdomain & Local/Staging (/api/*)
     if (pathname.startsWith('/api/')) {
-      const targetApiOrigin = 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const targetApiOrigin = (host.includes('staging') || host.includes('gamepad-staging'))
+        ? 'https://staging-api.gamepad.win'
+        : 'https://api.gamepad.win';
       const apiUrl = new URL(request.url);
       apiUrl.protocol = 'https:';
       apiUrl.host = new URL(targetApiOrigin).host;
@@ -77,6 +79,13 @@ export default {
         statusText: res.statusText,
         headers
       });
+    }
+
+    // 3b. Canonical 301 redirect for legacy /card-table and /card-table.html -> /bhaabi
+    if (pathname === '/card-table' || pathname === '/card-table.html') {
+      const targetUrl = new URL('/bhaabi', request.url);
+      targetUrl.search = url.search;
+      return Response.redirect(targetUrl.toString(), 301);
     }
 
     // 4. Default: pass-through to Cloudflare static assets with indexing protection header

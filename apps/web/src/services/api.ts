@@ -7,9 +7,9 @@ import {
 } from '@crickiq/shared';
 
 const API_BASE = import.meta.env.VITE_API_URL
-  || (typeof window !== 'undefined' && ((window as any).GAMEPAD_CONFIG?.API_BASE || (window as any).CRICKIQ_CONFIG?.API_BASE))
-  || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
-  || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win');
+  || (typeof window !== 'undefined' && (window as any).GAMEPAD_CONFIG?.API_BASE)
+  || (typeof localStorage !== 'undefined' && localStorage.getItem('gamepad_api_base'))
+  || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
 
 export interface ExtendedPuzzleDTO extends PublicPuzzleDTO {
   sponsor?: {

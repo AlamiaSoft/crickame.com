@@ -230,7 +230,7 @@ export class BhaabiGameArena {
 
       const waBtn = document.getElementById('btn-share-whatsapp') as HTMLAnchorElement;
       if (waBtn) {
-        const shareUrl = `${window.location.origin}/card-table.html?join=${this.roomCode}`;
+        const shareUrl = `${window.location.origin}/bhaabi?join=${this.roomCode}`;
         waBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Join my Bhaabi card table on GamePad! Room Code: ${this.roomCode} - ${shareUrl}`)}`;
       }
     }
@@ -248,6 +248,8 @@ export class BhaabiGameArena {
     const handContainer = document.getElementById('player-hand');
     const guestDock = document.getElementById('audience-guest-dock');
     const guestCountBadge = document.getElementById('audience-guest-count-badge');
+    const guestCountNum = document.getElementById('guest-count-num');
+    const guestCountLabel = document.getElementById('guest-count-label');
     const heroName = document.getElementById('hero-display-name');
     const heroTagline = document.getElementById('hero-tagline');
 
@@ -255,6 +257,8 @@ export class BhaabiGameArena {
       if (handContainer) handContainer.classList.add('hidden');
       if (guestDock) guestDock.classList.remove('hidden');
       if (guestCountBadge) guestCountBadge.classList.remove('hidden');
+      if (guestCountNum) guestCountNum.textContent = '1';
+      if (guestCountLabel) guestCountLabel.textContent = 'Spectator';
       if (heroName) heroName.textContent = 'Seat 0 (Player)';
       if (heroTagline) heroTagline.textContent = 'Audience Perspective';
 
@@ -275,6 +279,7 @@ export class BhaabiGameArena {
       if (handContainer) handContainer.classList.remove('hidden');
       if (guestDock) guestDock.classList.add('hidden');
       if (guestCountBadge) guestCountBadge.classList.add('hidden');
+      if (guestCountNum) guestCountNum.textContent = '0';
       this.playerNames[0] = this.getStoredNickname();
       if (heroName) heroName.textContent = this.playerNames[0];
       if (heroTagline) heroTagline.textContent = 'Shed all cards to win!';
@@ -311,7 +316,7 @@ export class BhaabiGameArena {
     // Copy invite link
     const copyUrlBtn = document.getElementById('btn-copy-invite-url');
     copyUrlBtn?.addEventListener('click', () => {
-      const shareUrl = `${window.location.origin}/card-table.html?join=${this.roomCode}`;
+      const shareUrl = `${window.location.origin}/bhaabi?join=${this.roomCode}`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(shareUrl);
         copyUrlBtn.textContent = 'Link Copied!';
@@ -327,6 +332,73 @@ export class BhaabiGameArena {
     const settingsModal = document.getElementById('settings-modal');
     openSettingsBtn?.addEventListener('click', () => settingsModal?.classList.remove('hidden'));
     closeSettingsBtn?.addEventListener('click', () => settingsModal?.classList.add('hidden'));
+
+    // Exit Table Confirmation Handling (Issue 5 - Game in progress protection)
+    let isExiting = false;
+    const exitTableBtn = document.getElementById('btn-exit-table');
+    const exitModal = document.getElementById('exit-confirm-modal');
+    const cancelExitBtn = document.getElementById('btn-cancel-exit');
+    const confirmExitBtn = document.getElementById('btn-confirm-exit');
+
+    const handleExitRequest = () => {
+      if (this.state.isGameOver || this.isAudienceGuest) {
+        isExiting = true;
+        window.location.href = '/cards';
+      } else {
+        exitModal?.classList.remove('hidden');
+      }
+    };
+
+    exitTableBtn?.addEventListener('click', handleExitRequest);
+    cancelExitBtn?.addEventListener('click', () => exitModal?.classList.add('hidden'));
+    confirmExitBtn?.addEventListener('click', () => {
+      isExiting = true;
+      exitModal?.classList.add('hidden');
+      window.location.href = '/cards';
+    });
+
+    try {
+      history.pushState({ page: 'bhaabi' }, '', window.location.href);
+      window.addEventListener('popstate', () => {
+        if (!isExiting && !this.state.isGameOver && !this.isAudienceGuest) {
+          history.pushState({ page: 'bhaabi' }, '', window.location.href);
+          exitModal?.classList.remove('hidden');
+        } else {
+          isExiting = true;
+          window.location.href = '/cards';
+        }
+      });
+    } catch {
+      // Ignore history state limitations in test environments
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (!isExiting && !this.state.isGameOver && !this.isAudienceGuest) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Mobile Orientation & Landscape Synchronization
+    const orientationGuard = document.getElementById('orientation-guard');
+    const checkOrientation = () => {
+      const isDismissed = sessionStorage.getItem('gamepad_bhaabi_portrait_dismissed') === '1';
+      const isLandscape = window.innerWidth > window.innerHeight;
+      if (isLandscape || isDismissed || window.innerWidth >= 1024) {
+        orientationGuard?.classList.add('!hidden');
+      } else {
+        orientationGuard?.classList.remove('!hidden');
+      }
+    };
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 150));
+    checkOrientation();
+
+    const dismissOrientationBtn = document.getElementById('btn-dismiss-orientation');
+    dismissOrientationBtn?.addEventListener('click', () => {
+      sessionStorage.setItem('gamepad_bhaabi_portrait_dismissed', '1');
+      orientationGuard?.classList.add('!hidden');
+    });
 
     // Theme selector buttons
     const themeBtns = document.querySelectorAll('.theme-card-btn');
@@ -990,7 +1062,7 @@ export class BhaabiGameArena {
 
     // Server-side settlement and loyalty milestone call
     try {
-      const apiBase = (window as any).GAMEPAD_CONFIG?.API_BASE || 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const apiBase = (window as any).GAMEPAD_CONFIG?.API_BASE || 'https://api.gamepad.win';
       const playerId = localStorage.getItem('gamepad_player_id') || localStorage.getItem('crickiq_player_id') || 'guest_user';
       const res = await fetch(`${apiBase}/api/rooms/${this.roomCode}/settle`, {
         method: 'POST',

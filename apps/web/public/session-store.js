@@ -6,20 +6,18 @@
 (function initSessionStore() {
   if (typeof localStorage !== 'undefined') {
     const oldBase = localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base');
-    if (oldBase && oldBase.includes('gamespad-win-api')) {
+    if (oldBase && (oldBase.includes('workers.dev') || oldBase.includes('amr-shah') || oldBase.includes('gamespad-win'))) {
       localStorage.removeItem('gamepad_api_base');
       localStorage.removeItem('crickiq_api_base');
     }
   }
-  const isStaging = typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const isStaging = typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging'));
   const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
-    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
-    || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
-    || (isStaging ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win');
+    || (typeof localStorage !== 'undefined' && localStorage.getItem('gamepad_api_base'))
+    || (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
   const SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
-    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL)
     || (window.location && window.location.origin)
-    || (isStaging ? 'https://gamepad-staging.amr-shah.workers.dev' : 'https://play.gamepad.win')).replace(/\/+$/, '');
+    || (isStaging ? 'https://staging.gamepad.win' : 'https://play.gamepad.win')).replace(/\/+$/, '');
   const CACHE_KEY = 'gamepad_session_cache';
   const CACHE_TIME_KEY = 'gamepad_session_time';
   const TTL_MS = 60 * 1000; // 60 seconds cache

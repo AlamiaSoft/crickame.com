@@ -18,7 +18,7 @@ function getApiBase(): string {
     return 'http://127.0.0.1:8787';
   }
   const isStaging = window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging');
-  return isStaging ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win';
+  return isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win';
 }
 
 function getPlayerId(): string {

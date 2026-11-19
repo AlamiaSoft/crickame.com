@@ -42,7 +42,7 @@
 
   const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
     || (typeof localStorage !== 'undefined' && localStorage.getItem('gamepad_api_base'))
-    || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win');
+    || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
 
   const SESSION_KEY = 'gamepad_session_id';
   const PLAYER_ID_KEY = 'gamepad_player_id';

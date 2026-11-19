@@ -542,7 +542,7 @@
 
     try {
       const isStaging = window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging');
-      const apiBase = window.GAMEPAD_API_BASE || window.CRICKIQ_API_BASE || (isStaging ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win');
+      const apiBase = window.GAMEPAD_API_BASE || window.CRICKIQ_API_BASE || (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
       const res = await fetch(`${apiBase}/api/auth/google`, {
         method: 'POST',
         headers: {
