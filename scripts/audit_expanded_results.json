@@ -1,0 +1,585 @@
+[
+  {
+    "file": "card-table.html",
+    "title": "Bhaabi Dhola Arena — GAMEPAD.win (4-Player Multiplayer Table)",
+    "metaDesc": "Play classic 4-player Bhaabi Dhola (Get Away) with real-time rules, automated 15s grace bots, and live trick animations.",
+    "canonical": "https://play.gamepad.win/card-table.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://play.gamepad.win/card-table.html",
+      "/cards.html",
+      "/cards.html",
+      "/cards.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "cards.html",
+    "title": "Card Games Lounge — GAMEPAD.win",
+    "metaDesc": "Play classic multiplayer card games on GAMEPAD.win: Bhaabi Dhola and Rung with live voice notes, 10s grace bots, and custom rooms.",
+    "canonical": "https://gamepad.win/cards.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://gamepad.win/cards.html",
+      "/how-to-play.html",
+      "/card-table.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "codebreak.html",
+    "title": "CodeBreak — Daily Code Puzzle | GAMEPAD.win",
+    "metaDesc": "Crack a hidden A–F sequence using precise position and symbol clues on GAMEPAD.win.",
+    "canonical": "https://gamepad.win/codebreak.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://gamepad.win/codebreak.html",
+      "/src/games/puzzle-games.css",
+      "/games.html",
+      "/games.html",
+      "/games.html"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp"
+    ]
+  },
+  {
+    "file": "daily-flip.html",
+    "title": "Daily Flip — Daily Memory Matching Challenge | GAMEPAD.win",
+    "metaDesc": "Flip cards to match emoji pairs in the fewest moves. Play today",
+    "canonical": "https://gamepad.win/daily-flip.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 3,
+    "emojiSample": [
+      "☆",
+      "☆",
+      "☆"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/daily-flip.html",
+      "/src/games/puzzle-games.css",
+      "/games.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "duels.html",
+    "title": "1v1 Duels & Friend Challenges — GAMEPAD.win",
+    "metaDesc": "Challenge your friends to 1v1 board game and logic puzzle showdowns. Share via WhatsApp and compare scores on identical daily puzzles on GAMEPAD.win.",
+    "canonical": "https://gamepad.win/duels.html",
+    "robots": null,
+    "crickIqCount": 9,
+    "crickIqSample": [
+      "CRICKIQ",
+      "CRICKIQ",
+      "CRICKIQ"
+    ],
+    "emojiCount": 9,
+    "emojiSample": [
+      "⚡",
+      "💣",
+      "🔐",
+      "⚡",
+      "⚡"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/duels.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "games.html",
+    "title": "Daily Games — GAMEPAD.win",
+    "metaDesc": "Take a break with GAMEPAD.win",
+    "canonical": "https://gamepad.win/games.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 1,
+    "emojiSample": [
+      "🎈"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/games.html",
+      "/src/games/games.css",
+      "/kids.html",
+      "/"
+    ],
+    "images": []
+  },
+  {
+    "file": "gridlock.html",
+    "title": "GridLock — Daily Logic Puzzle | GAMEPAD.win",
+    "metaDesc": "Connect the numbered checkpoints, fill every cell and solve today",
+    "canonical": "https://gamepad.win/gridlock.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://gamepad.win/gridlock.html",
+      "/src/games/gridlock.css",
+      "/games.html",
+      "/games.html",
+      "/games.html"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp"
+    ]
+  },
+  {
+    "file": "how-to-play.html",
+    "title": "How to Play — GAMEPAD.win Daily Games",
+    "metaDesc": "Rules, scoring systems, and gameplay guides for all GAMEPAD.win daily logic puzzles: GridLock, Minefield, CodeBreak, and Play & Learn.",
+    "canonical": "https://gamepad.win/how-to-play.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 11,
+    "emojiSample": [
+      "🎈",
+      "⚡",
+      "➔",
+      "➔",
+      "💥"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/how-to-play.html",
+      "/games.html",
+      "/learn.html",
+      "/gridlock.html",
+      "/minefield.html",
+      "/codebreak.html",
+      "/target-six.html",
+      "/word-ladder.html",
+      "/daily-flip.html",
+      "/number-steps.html",
+      "/"
+    ],
+    "images": []
+  },
+  {
+    "file": "index.html",
+    "title": "GAMEPAD.win — Daily Games & Quick-Play Challenges",
+    "metaDesc": "Play daily board games, logic puzzles, and kids learning challenges on GAMEPAD.win. Track streaks, challenge friends, and climb the leaderboards.",
+    "canonical": "https://gamepad.win/",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 6,
+    "emojiSample": [
+      "⚡",
+      "🎴",
+      "🎯",
+      "🔢",
+      "🎈"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/",
+      "/play.html?game=merge-rush",
+      "/card-table",
+      "/play.html?game=merge-rush",
+      "/card-table",
+      "/daily-flip.html",
+      "/target-six.html",
+      "/word-ladder.html",
+      "/number-steps.html",
+      "/kids.html",
+      "/kids.html",
+      "/ranks.html",
+      "/duels.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "kids.html",
+    "title": "Kids Play & Learn — GAMEPAD.win",
+    "metaDesc": "A cheerful, safe game destination for little learners. Match pictures, discover letters, count numbers, and collect cute mascot trophies.",
+    "canonical": "https://gamepad.win/kids",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 8,
+    "emojiSample": [
+      "🌈",
+      "🧸",
+      "🐣",
+      "🦋",
+      "🔤"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/kids",
+      "/src/learning/matching.css",
+      "/kids.html",
+      "/games.html",
+      "/learn.html?activity=pictures",
+      "/learn.html?activity=letters",
+      "/learn.html?activity=numbers"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp"
+    ]
+  },
+  {
+    "file": "landing.html",
+    "title": "GAMEPAD.win — Daily Mind Sports, Classic Card Games & Quick Play",
+    "metaDesc": "The premier web gaming platform for daily mind sports, classic card games, logic puzzles, and family-friendly learning. Play instantly on any device with zero friction.",
+    "canonical": "https://gamepad.win/",
+    "robots": "noindex, nofollow, noarchive",
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://gamepad.win/",
+      "/",
+      "https://play.gamepad.win/",
+      "https://play.gamepad.win/",
+      "https://play.gamepad.win/",
+      "https://play.gamepad.win/",
+      "https://play.gamepad.win/",
+      "/privacy.html",
+      "/terms.html",
+      "https://play.gamepad.win/"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp",
+      "/assets/gamepad-logo.webp"
+    ]
+  },
+  {
+    "file": "learn.html",
+    "title": "Play & Learn — GAMEPAD.win",
+    "metaDesc": "A joyful matching game for little learners. Match pictures, letters and numbers, then celebrate every win.",
+    "canonical": "https://gamepad.win/learn.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 21,
+    "emojiSample": [
+      "🌈",
+      "🧸",
+      "🐣",
+      "🦋",
+      "🏆"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/learn.html",
+      "/src/learning/matching.css"
+    ],
+    "images": []
+  },
+  {
+    "file": "minefield.html",
+    "title": "Minefield — Daily Logic Puzzle | GAMEPAD.win",
+    "metaDesc": "Reveal safe cells and use number clues to solve today",
+    "canonical": "https://gamepad.win/minefield.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://gamepad.win/minefield.html",
+      "/src/games/puzzle-games.css",
+      "/games.html",
+      "/games.html",
+      "/games.html"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp"
+    ]
+  },
+  {
+    "file": "number-steps.html",
+    "title": "Number Steps — Daily Arithmetic & Logic Puzzle | GAMEPAD.win",
+    "metaDesc": "Reach the exact target number in the fewest addition and subtraction moves. Play today",
+    "canonical": "https://gamepad.win/number-steps.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 8,
+    "emojiSample": [
+      "📅",
+      "🎲",
+      "🎲",
+      "🎲",
+      "➔"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/number-steps.html",
+      "/src/games/puzzle-games.css",
+      "/games.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "offline.html",
+    "title": "Offline Mode - GamePad",
+    "metaDesc": null,
+    "canonical": null,
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 1,
+    "emojiSample": [
+      "⚡"
+    ],
+    "internalLinks": [
+      "/assets/favicon.svg",
+      "/play.html?game=merge-rush",
+      "/target-six.html",
+      "/daily-flip.html",
+      "/"
+    ],
+    "images": []
+  },
+  {
+    "file": "play.html",
+    "title": "GAMEPAD.win — Universal Game Arena",
+    "metaDesc": "Play daily logic puzzles, card games, and mind sports on GAMEPAD.win. Pure skill gaming with zero downloads.",
+    "canonical": "https://gamepad.win/play.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://gamepad.win/play.html",
+      "/card-table",
+      "/daily-flip.html",
+      "/kids.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "privacy.html",
+    "title": "Privacy Policy & Child Privacy Charter — GAMEPAD.win",
+    "metaDesc": "Official Privacy Policy and COPPA/GDPR-K Child Privacy Charter for GAMEPAD.win web gaming platform.",
+    "canonical": "https://gamepad.win/privacy.html",
+    "robots": "noindex, nofollow, noarchive",
+    "crickIqCount": 1,
+    "crickIqSample": [
+      "crickame"
+    ],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://gamepad.win/privacy.html",
+      "/",
+      "/terms.html",
+      "https://play.gamepad.win/",
+      "/terms.html",
+      "/how-to-play.html"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp"
+    ]
+  },
+  {
+    "file": "puzzles.html",
+    "title": "Daily Puzzles & Brain Games — GAMEPAD.win",
+    "metaDesc": "Explore GAMEPAD.win",
+    "canonical": "https://gamepad.win/puzzles.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 7,
+    "emojiSample": [
+      "⚡",
+      "🎯",
+      "🎴",
+      "🔢",
+      "🔠"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/puzzles.html",
+      "/play.html?game=merge-rush",
+      "/target-six.html",
+      "/daily-flip.html",
+      "/word-ladder.html",
+      "/number-steps.html",
+      "/gridlock.html",
+      "/codebreak.html",
+      "/minefield.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "ranks.html",
+    "title": "Leaderboard &amp; Daily Grand Slam Standings — GAMEPAD.win",
+    "metaDesc": "Check the Daily Grand Slam standings, podium winners, and global leaderboard rankings across GridLock, Minefield, and CodeBreak on GAMEPAD.win.",
+    "canonical": "https://gamepad.win/ranks.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 3,
+    "emojiSample": [
+      "🥈",
+      "👑",
+      "🥉"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/ranks.html",
+      "/",
+      "/games.html",
+      "/duels.html"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp",
+      "/assets/avatars/avatar-1.svg"
+    ]
+  },
+  {
+    "file": "results.html",
+    "title": "Match Result — GAMEPAD.win",
+    "metaDesc": "Review your Daily Wicket scorecard, delivery breakdown, speed bonus, and share with your cricket group on WhatsApp.",
+    "canonical": "https://crickame.com/results.html",
+    "robots": null,
+    "crickIqCount": 5,
+    "crickIqSample": [
+      "crickame",
+      "crickame",
+      "CrickIQ"
+    ],
+    "emojiCount": 1,
+    "emojiSample": [
+      "🏏"
+    ],
+    "internalLinks": [
+      "/ranks.html",
+      "/"
+    ],
+    "images": []
+  },
+  {
+    "file": "stats.html",
+    "title": "Career Stats & Trophy Room — GAMEPAD.win",
+    "metaDesc": "Track your brain puzzle career stats, game completion records, winning streaks, and trophy cabinet on GAMEPAD.win.",
+    "canonical": "https://gamepad.win/stats.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 2,
+    "emojiSample": [
+      "🎈",
+      "🦄"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/stats.html"
+    ],
+    "images": [
+      "/assets/avatars/avatar-1.svg",
+      "/assets/avatars/avatar-1.svg"
+    ]
+  },
+  {
+    "file": "target-six.html",
+    "title": "Target Six — Daily Math & Logic Puzzle | GAMEPAD.win",
+    "metaDesc": "Combine six numbers with addition, subtraction, multiplication, and division to hit the target. Play today",
+    "canonical": "https://gamepad.win/target-six.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 7,
+    "emojiSample": [
+      "📅",
+      "🎲",
+      "🎲",
+      "🎲",
+      "⛳"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/target-six.html",
+      "/src/games/puzzle-games.css",
+      "/games.html"
+    ],
+    "images": []
+  },
+  {
+    "file": "terms.html",
+    "title": "Terms of Service — GAMEPAD.win",
+    "metaDesc": "Terms of Service for GAMEPAD.win: Pure skill gaming, virtual coin utility, fair play, and community rules.",
+    "canonical": "https://gamepad.win/terms.html",
+    "robots": "noindex, nofollow, noarchive",
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "https://gamepad.win/terms.html",
+      "/",
+      "/privacy.html",
+      "https://play.gamepad.win/",
+      "/privacy.html",
+      "/privacy.html",
+      "/terms.html",
+      "/cards.html",
+      "/"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp"
+    ]
+  },
+  {
+    "file": "trivia.html",
+    "title": "Cricket Trivia & Knowledge Hub — CrickIQ | GAMEPAD.win",
+    "metaDesc": "Master daily cricket trivia, test legends, and historical records on CrickIQ. Play the 6-ball cricket mystery quiz and challenge friends worldwide.",
+    "canonical": "https://crickame.com/trivia.html",
+    "robots": null,
+    "crickIqCount": 14,
+    "crickIqSample": [
+      "CrickIQ",
+      "CrickIQ",
+      "crickame"
+    ],
+    "emojiCount": 0,
+    "emojiSample": [],
+    "internalLinks": [
+      "/",
+      "/play.html",
+      "/play.html",
+      "/"
+    ],
+    "images": [
+      "/assets/gamepad-logo.webp"
+    ]
+  },
+  {
+    "file": "word-ladder.html",
+    "title": "Word Ladder Duel — Daily Word Mutation Puzzle | GAMEPAD.win",
+    "metaDesc": "Change one letter at a time to transform the starting word into the target word. Play today",
+    "canonical": "https://gamepad.win/word-ladder.html",
+    "robots": null,
+    "crickIqCount": 0,
+    "crickIqSample": [],
+    "emojiCount": 4,
+    "emojiSample": [
+      "➔",
+      "⛳",
+      "🔤",
+      "📏"
+    ],
+    "internalLinks": [
+      "https://gamepad.win/word-ladder.html",
+      "/src/games/puzzle-games.css",
+      "/games.html"
+    ],
+    "images": []
+  }
+]
