@@ -48,7 +48,7 @@ export const ScreenCResults: React.FC<ScreenCResultsProps> = ({
     try {
       const challenge = await createFriendChallenge(puzzle.id, result.score, result.attemptsCount);
       const duelUrl = `${window.location.origin}/?duel=${challenge.code}`;
-      const text = `🏏 CrickIQ 1v1 Challenge!\nI solved Wicket #${wicketNumber} in ${result.attemptsCount} balls (${result.score} pts)!\nCan you beat my delivery economy?\n\nPlay here: ${duelUrl}`;
+      const text = `CrickIQ 1v1 Challenge!\nI solved Wicket #${wicketNumber} in ${result.attemptsCount} balls (${result.score} pts)!\nCan you beat my delivery economy?\n\nPlay here: ${duelUrl}`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     } catch (err) {
       console.error(err);
@@ -78,7 +78,7 @@ export const ScreenCResults: React.FC<ScreenCResultsProps> = ({
           </div>
 
           <h1 className="font-headline-xl-mobile text-headline-xl-mobile uppercase tracking-tight text-primary mt-1">
-            {isWon ? 'CLEAN BOWLED! 🎯' : 'OUT OF DELIVERIES!'}
+            {isWon ? 'CLEAN BOWLED!' : 'OUT OF DELIVERIES!'}
           </h1>
 
           {/* Quick Stats Telemetry Strip */}
@@ -184,7 +184,7 @@ export const ScreenCResults: React.FC<ScreenCResultsProps> = ({
           className="w-full py-4 px-space-md rounded-xl bg-whatsapp hover:bg-[#20ba59] active:scale-[0.98] transition-transform text-[#062410] font-headline-md text-headline-md tracking-wider uppercase font-extrabold flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(37,211,102,0.35)]"
         >
           <span className="material-symbols-outlined text-[24px]">share</span>
-          <span>{copied ? 'SCORECARD COPIED! 📋' : 'SHARE ON WHATSAPP'}</span>
+          <span>{copied ? 'SCORECARD COPIED!' : 'SHARE ON WHATSAPP'}</span>
         </button>
 
         {/* 1v1 Challenge Button */}

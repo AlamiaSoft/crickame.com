@@ -43,7 +43,7 @@ export const ScreenFProfile: React.FC<ScreenFProfileProps> = ({
 
   const handleShareStats = async () => {
     const siteUrl = getSiteUrl();
-    const text = `🏏 CrickIQ Career Card:\n👤 ${nickname}\n🔥 Best Streak: ${stats?.maxStreak ?? 0} days\n🏆 Wins: ${stats?.totalWins ?? 0}/${stats?.totalPlayed ?? 0} (${stats?.winRate ?? 0}% WR)\n⚡ Avg Deliveries: ${stats?.avgBallsPerSolve ?? '—'}\n\nTest your cricket intellect:`;
+    const text = `CrickIQ Career Card:\nPlayer: ${nickname}\nBest Streak: ${stats?.maxStreak ?? 0} days\nWins: ${stats?.totalWins ?? 0}/${stats?.totalPlayed ?? 0} (${stats?.winRate ?? 0}% WR)\nAvg Deliveries: ${stats?.avgBallsPerSolve ?? '—'}\n\nTest your cricket intellect:`;
     try {
       if (navigator.share) {
         await navigator.share({ title: 'CrickIQ Career Card', text, url: siteUrl });
