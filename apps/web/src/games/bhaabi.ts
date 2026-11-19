@@ -231,7 +231,7 @@ export class BhaabiGameArena {
       const waBtn = document.getElementById('btn-share-whatsapp') as HTMLAnchorElement;
       if (waBtn) {
         const shareUrl = `${window.location.origin}/card-table.html?join=${this.roomCode}`;
-        waBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Join my Bhaabi card table on GamePad! Room Code: ${this.roomCode} 👉 ${shareUrl}`)}`;
+        waBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Join my Bhaabi card table on GamePad! Room Code: ${this.roomCode} - ${shareUrl}`)}`;
       }
     }
 
@@ -393,12 +393,12 @@ export class BhaabiGameArena {
       this.checkNextTurn();
     });
 
-    // Emoji reactions
+    // Reactions
     const emojiBtns = document.querySelectorAll('.emoji-btn');
     emojiBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const emoji = btn.getAttribute('data-emoji') || '👏';
-        this.spawnFloatingEmoji(emoji);
+        const reaction = btn.getAttribute('data-emoji') || 'applause';
+        this.spawnFloatingReaction(reaction);
       });
     });
 
@@ -409,13 +409,21 @@ export class BhaabiGameArena {
     });
   }
 
-  private spawnFloatingEmoji(emoji: string): void {
+  private spawnFloatingReaction(reaction: string): void {
     const arena = document.getElementById('trick-arena');
     if (!arena) return;
 
     const el = document.createElement('div');
-    el.textContent = emoji;
-    el.className = 'absolute text-3xl pointer-events-none z-50 animate-bounce';
+    const iconMap: Record<string, { icon: string; color: string }> = {
+      applause: { icon: 'celebration', color: 'text-amber-300' },
+      fire: { icon: 'local_fire_department', color: 'text-amber-400' },
+      thumbsup: { icon: 'thumb_up', color: 'text-cyan-400' },
+      target: { icon: 'track_changes', color: 'text-rose-400' },
+      bolt: { icon: 'bolt', color: 'text-yellow-300' }
+    };
+    const meta = iconMap[reaction] || { icon: 'thumb_up', color: 'text-white' };
+    el.innerHTML = `<span class="material-symbols-outlined text-3xl ${meta.color} drop-shadow">${meta.icon}</span>`;
+    el.className = 'absolute pointer-events-none z-50 animate-bounce flex items-center justify-center';
     el.style.left = `${30 + Math.random() * 40}%`;
     el.style.top = `${30 + Math.random() * 40}%`;
     arena.appendChild(el);
@@ -517,16 +525,16 @@ export class BhaabiGameArena {
       if (isCleared) {
         const place = s.clearedPlayers.indexOf(seatIndex) + 1;
         const placeLabels: Record<number, string> = {
-          1: '1st 🥇',
-          2: '2nd 🥈',
-          3: '3rd 🥉'
+          1: '1st Place',
+          2: '2nd Place',
+          3: '3rd Place'
         };
-        rankBadge.textContent = placeLabels[place] || `${place}th`;
-        rankBadge.className = 'text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        rankBadge.textContent = placeLabels[place] || `${place}th Place`;
+        rankBadge.className = 'text-[9px] font-black font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         rankBadge.classList.remove('hidden');
       } else if (s.isGameOver && s.bhaabiSeatIndex === seatIndex) {
-        rankBadge.textContent = 'Bhaabi 🤡';
-        rankBadge.className = 'text-[9px] font-black px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        rankBadge.textContent = 'Bhaabi';
+        rankBadge.className = 'text-[9px] font-black font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
         rankBadge.classList.remove('hidden');
       }
     }
@@ -572,13 +580,13 @@ export class BhaabiGameArena {
 
       if (winningSeatIndex !== undefined && pc.seatIndex === winningSeatIndex) {
         borderGlow = 'border-amber-400 ring-2 ring-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)] bg-amber-500/10';
-        tagHtml = '<div class="text-[8px] font-bold text-amber-400 uppercase tracking-tighter">👑 SENIOR</div>';
+        tagHtml = '<div class="text-[8px] font-bold text-amber-400 uppercase tracking-wider font-mono">SENIOR</div>';
       } else if (thokaSeatIndex !== undefined && pc.seatIndex === thokaSeatIndex) {
         borderGlow = 'border-red-500 ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.7)] bg-red-500/10';
-        tagHtml = '<div class="text-[8px] font-bold text-red-400 uppercase tracking-tighter">⚡ THULLA</div>';
+        tagHtml = '<div class="text-[8px] font-bold text-red-400 uppercase tracking-wider font-mono">THULLA</div>';
       } else if (penaltySeatIndex !== undefined && pc.seatIndex === penaltySeatIndex) {
         borderGlow = 'border-amber-500 ring-2 ring-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]';
-        tagHtml = '<div class="text-[8px] font-bold text-amber-500 uppercase tracking-tighter">🎯 HIT</div>';
+        tagHtml = '<div class="text-[8px] font-bold text-amber-500 uppercase tracking-wider font-mono">TARGET</div>';
       }
 
       cardEl.className = `absolute ${posClass} w-13 h-19 sm:w-15 sm:h-21 ${this.activeTheme.cardFaceClass} rounded-lg ${borderGlow} flex flex-col justify-between p-1.5 font-bold ${rotClass} card-played z-20`;
@@ -605,8 +613,9 @@ export class BhaabiGameArena {
     if (myHand.length === 0) {
       handContainer.innerHTML = `
         <div class="py-4 text-center">
-          <span class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold font-mono">
-            🎉 YOU ARE SAFE! YOU GOT AWAY!
+          <span class="text-xs px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold font-mono inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">verified</span>
+            <span>YOU ARE SAFE — ALL CARDS CLEARED</span>
           </span>
         </div>
       `;
@@ -656,8 +665,8 @@ export class BhaabiGameArena {
 
     if (s.openingTrickPending) {
       badge.innerHTML = `
-        <span class="text-amber-400 font-bold">♠</span>
-        <span class="text-[10px] sm:text-[11px] text-amber-300 font-mono">♠A Opening Lead</span>
+        <span class="material-symbols-outlined text-amber-400 text-[14px]">flag</span>
+        <span class="text-[10px] sm:text-[11px] text-amber-300 font-mono">Spades Ace Opening Lead</span>
       `;
       return;
     }
@@ -671,7 +680,7 @@ export class BhaabiGameArena {
       `;
     } else {
       badge.innerHTML = `
-        <span class="text-[#08BCEB]">🎲</span>
+        <span class="material-symbols-outlined text-[15px] text-[#08BCEB]">casino</span>
         <span class="text-[10px] sm:text-[11px] text-[#AAB7D4] font-mono">Any Card Lead</span>
       `;
     }
@@ -698,7 +707,7 @@ export class BhaabiGameArena {
 
     if (isHeroCleared) {
       if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-      textEl.textContent = `🎉 You are Safe! Watching ${this.getPlayerName(s.activeSeatIndex)} and remaining players...`;
+      textEl.textContent = `You are Safe! Watching ${this.getPlayerName(s.activeSeatIndex)} and remaining players...`;
       return;
     }
 
@@ -706,9 +715,9 @@ export class BhaabiGameArena {
       if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
       if (s.openingTrickPending) {
         if (s.currentTrick.cards.length === 0) {
-          textEl.textContent = 'Your turn! You hold ♠A — tap ♠A to open the match.';
+          textEl.textContent = 'Your turn! You hold Spades Ace — tap it to open the match.';
         } else {
-          textEl.textContent = 'Your turn! Follow suit with any ♠ card (or discard if void).';
+          textEl.textContent = 'Your turn! Follow suit with any Spades card (or discard if void).';
         }
       } else if (!s.currentTrick.leadSuit) {
         textEl.textContent = 'Your turn to lead! Tap any card to set suit.';
@@ -734,11 +743,11 @@ export class BhaabiGameArena {
 
     if (options.variant === 'thulla') {
       cardEl.className = 'px-6 py-2.5 rounded-2xl bg-[#1C0808]/95 border-2 border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.6)] backdrop-blur-md flex flex-col items-center gap-0.5 text-center animate-bounce';
-      titleEl.innerHTML = `<span class="text-red-400">⚡</span> <span class="text-red-300">${options.title}</span>`;
+      titleEl.innerHTML = `<span class="material-symbols-outlined text-red-400 text-[18px]">warning</span> <span class="text-red-300">${options.title}</span>`;
       subEl.className = 'text-[10px] sm:text-[11px] font-mono text-red-200';
     } else {
       cardEl.className = 'px-6 py-2.5 rounded-2xl bg-[#050B2B]/95 border-2 border-amber-400 shadow-[0_0_30px_rgba(251,191,36,0.6)] backdrop-blur-md flex flex-col items-center gap-0.5 text-center';
-      titleEl.innerHTML = `<span class="text-amber-400">🏆</span> <span class="text-white">${options.title}</span>`;
+      titleEl.innerHTML = `<span class="material-symbols-outlined text-amber-400 text-[18px]">emoji_events</span> <span class="text-white">${options.title}</span>`;
       subEl.className = 'text-[10px] sm:text-[11px] font-mono text-amber-200';
     }
 
@@ -931,8 +940,10 @@ export class BhaabiGameArena {
     const descEl = document.getElementById('modal-desc');
 
     if (titleEl) {
-      titleEl.textContent = isHumanBhaabi ? 'YOU ARE THE BHAABI! 🤡' : 'MATCH CONCLUDED! 🏆';
-      titleEl.className = isHumanBhaabi ? 'text-2xl font-black text-rose-400 font-headline' : 'text-2xl font-black text-emerald-400 font-headline';
+      titleEl.innerHTML = isHumanBhaabi 
+        ? '<span class="material-symbols-outlined text-rose-400 text-2xl">warning</span><span>YOU ARE THE BHAABI</span>'
+        : '<span class="material-symbols-outlined text-amber-400 text-2xl">emoji_events</span><span>MATCH CONCLUDED</span>';
+      titleEl.className = isHumanBhaabi ? 'text-2xl font-black text-rose-400 font-headline flex items-center justify-center gap-2' : 'text-2xl font-black text-white font-headline flex items-center justify-center gap-2';
     }
 
     if (descEl) {
@@ -1003,24 +1014,25 @@ export class BhaabiGameArena {
     const podiumList = document.getElementById('modal-podium-list');
     if (podiumList) {
       const rows = [
-        { rank: '1st', icon: '🥇', seat: firstSeat, payout: firstPayout, pct: '70% Pot' },
-        { rank: '2nd', icon: '🥈', seat: secondSeat, payout: secondPayout, pct: '30% Pot' },
-        { rank: '3rd', icon: '🥉', seat: thirdSeat, payout: 0, pct: '0% Pot' },
-        { rank: 'Bhaabi', icon: '🤡', seat: bhaabiSeat, payout: 0, pct: 'Bhaabi (Last)' }
+        { rank: '1st', badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', seat: firstSeat, payout: firstPayout, pct: '70% Pot' },
+        { rank: '2nd', badgeCls: 'bg-slate-400/20 text-slate-300 border-slate-400/40', seat: secondSeat, payout: secondPayout, pct: '30% Pot' },
+        { rank: '3rd', badgeCls: 'bg-amber-700/20 text-amber-500 border-amber-700/40', seat: thirdSeat, payout: 0, pct: '0% Pot' },
+        { rank: 'Bhaabi', badgeCls: 'bg-rose-500/20 text-rose-300 border-rose-500/40', seat: bhaabiSeat, payout: 0, pct: 'Last Place' }
       ];
 
       podiumList.innerHTML = rows
         .map((r) => `
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
             <div class="flex items-center gap-2.5">
-              <span class="text-base">${r.icon}</span>
+              <span class="text-xs font-mono font-black px-2 py-0.5 rounded-md border ${r.badgeCls}">${r.rank}</span>
               <div class="text-left">
                 <div class="text-xs font-bold text-white">${this.getPlayerName(r.seat)}</div>
-                <span class="text-[10px] text-slate-400 font-mono">${r.rank} Place • ${r.pct}</span>
+                <span class="text-[10px] text-slate-400 font-mono">${r.rank} • ${r.pct}</span>
               </div>
             </div>
-            <div class="text-xs font-mono font-black ${r.payout > 0 ? 'text-amber-400' : 'text-slate-500'}">
-              ${r.payout > 0 ? `+${this.formatCoins(r.payout)} 🪙` : '0 🪙'}
+            <div class="text-xs font-mono font-black flex items-center gap-1 ${r.payout > 0 ? 'text-amber-400' : 'text-slate-500'}">
+              <span class="material-symbols-outlined text-[13px]">toll</span>
+              <span>${r.payout > 0 ? `+${this.formatCoins(r.payout)} Coins` : '0 Coins'}</span>
             </div>
           </div>
         `)

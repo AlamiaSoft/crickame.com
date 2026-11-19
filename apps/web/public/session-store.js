@@ -184,7 +184,7 @@
     } else {
       const pill = document.getElementById('header-credits-pill');
       if (pill) {
-        pill.innerHTML = `<span class="credit-coin" aria-hidden="true">🪙</span> <span id="header-credits-count" class="font-mono font-bold">${credits}</span> <span class="hidden sm:inline text-[11px] text-[#AAB7D4]">Credits</span>`;
+        pill.innerHTML = `<span class="credit-coin flex items-center justify-center text-amber-400" aria-hidden="true"><span class="material-symbols-outlined text-[15px]">toll</span></span> <span id="header-credits-count" class="font-mono font-bold">${credits}</span> <span class="hidden sm:inline text-[11px] text-[#AAB7D4]">Credits</span>`;
       }
     }
     document.querySelectorAll('#wallet-balance-display, .player-credits-target').forEach((el) => {

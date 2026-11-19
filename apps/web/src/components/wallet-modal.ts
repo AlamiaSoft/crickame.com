@@ -44,7 +44,7 @@ export function updateCreditPillDisplay(balance: number): void {
     const pill = document.getElementById('header-credits-pill');
     if (pill) {
       pill.innerHTML = `
-        <span class="credit-coin" aria-hidden="true">🪙</span>
+        <span class="credit-coin flex items-center justify-center text-amber-400" aria-hidden="true"><span class="material-symbols-outlined text-[16px]">toll</span></span>
         <span id="header-credits-count" class="font-mono font-bold">${balance}</span>
         <span class="hidden sm:inline text-[11px] text-[#AAB7D4]">Credits</span>
       `;
@@ -74,7 +74,7 @@ export function initWalletUI(): void {
     pill.className = 'games-header-credits-pill';
     pill.setAttribute('aria-label', 'Wallet & Credits');
     pill.innerHTML = `
-      <span class="credit-coin" aria-hidden="true">🪙</span>
+      <span class="credit-coin flex items-center justify-center text-amber-400" aria-hidden="true"><span class="material-symbols-outlined text-[16px]">toll</span></span>
       <span id="header-credits-count" class="font-mono font-bold">${getCurrentCreditBalance()}</span>
       <span class="hidden sm:inline text-[11px] text-[#AAB7D4]">Credits</span>
     `;
@@ -100,11 +100,15 @@ export function initWalletUI(): void {
     modal.innerHTML = `
       <div class="wallet-modal-card">
         <!-- Close Button -->
-        <button id="wallet-modal-close" type="button" class="wallet-modal-close-btn" aria-label="Close wallet modal">✕</button>
+        <button id="wallet-modal-close" type="button" class="wallet-modal-close-btn flex items-center justify-center" aria-label="Close wallet modal">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
 
         <!-- Header -->
         <div class="wallet-modal-header">
-          <div class="wallet-modal-coin">🪙</div>
+          <div class="wallet-modal-coin flex items-center justify-center text-amber-400">
+            <span class="material-symbols-outlined text-2xl">toll</span>
+          </div>
           <div>
             <h2 id="wallet-modal-title" class="wallet-modal-title">GAMEPAD Wallet</h2>
             <p class="wallet-modal-subtitle">Credits & Unranked Practice</p>
@@ -156,7 +160,7 @@ export function initWalletUI(): void {
         <!-- Free Welcome Onboarding Bonus -->
         <div class="wallet-onboarding-box">
           <div class="flex items-center gap-2">
-            <span class="text-xl">🎁</span>
+            <span class="material-symbols-outlined text-xl text-amber-400">redeem</span>
             <div>
               <div class="text-xs font-bold text-[#FFC21C] uppercase tracking-wider">Player Welcome Bonus</div>
               <p class="text-xs text-[#dde3ed]">Claim 50 free practice credits to test and enjoy unranked play!</p>
@@ -209,7 +213,7 @@ export function initWalletUI(): void {
           const modalBalEl = document.getElementById('wallet-modal-balance');
           if (modalBalEl) modalBalEl.textContent = String(newBal);
 
-          claimBtn.textContent = '✓ 50 Credits Added!';
+          claimBtn.textContent = '50 Credits Added!';
           claimBtn.classList.add('bg-emerald-600', 'text-white');
 
           // Trigger custom event

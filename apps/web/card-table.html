@@ -65,24 +65,24 @@
             <span class="material-symbols-outlined text-[12px]">content_copy</span>
           </button>
           <span id="audience-guest-count-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono border border-indigo-500/40">
-            👁️ <span id="guest-count-num">0</span> Guests
+            <span class="material-symbols-outlined text-[13px] align-middle">visibility</span> <span id="guest-count-num">0</span> Guests
           </span>
         </div>
-        <p id="table-subtitle" class="text-[10px] text-[#AAB7D4] font-mono">4-Player Casual • ♠A Opening Rule</p>
+        <p id="table-subtitle" class="text-[10px] text-[#AAB7D4] font-mono">4-Player Casual • Spades Ace Opening Rule</p>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2">
       <!-- Central Felt Pot Badge -->
       <div id="pot-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-black shadow-sm" title="Table Pot Pool">
-        <span class="text-sm">🪙</span>
+        <span class="material-symbols-outlined text-[15px] text-amber-400">toll</span>
         <span id="pot-amount-label">POT: 400</span>
       </div>
 
       <!-- Dynamic Lead Status Badge -->
       <div id="table-status-badge" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono">
-        <span class="text-amber-400 font-bold">♠</span>
-        <span class="text-[10px] sm:text-[11px] text-amber-300">♠A Opening Lead</span>
+        <span class="material-symbols-outlined text-amber-400 text-[14px]">flag</span>
+        <span class="text-[10px] sm:text-[11px] text-amber-300">Spades Ace Opening Lead</span>
       </div>
 
       <!-- Invite Friends Button -->
@@ -131,10 +131,10 @@
               </span>
             </div>
             <div class="flex items-center gap-1 text-[9px] font-mono text-amber-300">
-              🪙 <span id="seat-north-coins">15.2k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
+              <span class="material-symbols-outlined text-[12px] text-amber-400">toll</span> <span id="seat-north-coins">15.2k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
             </div>
           </div>
-          <span id="seat-north-rank" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1st 🥇</span>
+          <span id="seat-north-rank" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">1st</span>
         </div>
         <!-- Facedown Hand (Opponent cards) -->
         <div class="flex -space-x-4 scale-75 sm:scale-90 opacity-90">
@@ -159,10 +159,10 @@
                 </span>
               </div>
               <div class="flex items-center gap-1 text-[8px] font-mono text-amber-300">
-                🪙 <span id="seat-west-coins">2.4k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
+                <span class="material-symbols-outlined text-[10px] text-amber-400">toll</span> <span id="seat-west-coins">2.4k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
               </div>
             </div>
-            <span id="seat-west-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1st 🥇</span>
+            <span id="seat-west-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">1st</span>
           </div>
           <!-- Vertical card fan -->
           <div class="flex flex-col -space-y-7 scale-75">
@@ -187,10 +187,10 @@
                 </span>
               </div>
               <div class="flex items-center gap-1 text-[8px] font-mono text-amber-300">
-                🪙 <span id="seat-east-coins">8.5k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
+                <span class="material-symbols-outlined text-[10px] text-amber-400">toll</span> <span id="seat-east-coins">8.5k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
               </div>
             </div>
-            <span id="seat-east-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1st 🥇</span>
+            <span id="seat-east-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">1st</span>
           </div>
           <!-- Vertical card fan -->
           <div class="flex flex-col -space-y-7 scale-75">
@@ -219,11 +219,11 @@
           <div>
             <div class="text-xs font-bold text-white flex items-center gap-1.5">
               <span id="hero-display-name" class="max-w-[85px] truncate">You</span>
-              <span id="seat-south-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1st 🥇</span>
+              <span id="seat-south-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">1st</span>
               <span id="hero-card-count" class="text-[9px] px-1 rounded bg-[#08BCEB]/20 text-[#08BCEB] uppercase font-mono">13 cards</span>
             </div>
             <div class="flex items-center gap-1 text-[10px] text-amber-300 font-mono">
-              <span>🪙 <span id="hero-coins">150</span></span>
+              <span class="flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px] text-amber-400">toll</span> <span id="hero-coins">150</span></span>
               <span class="text-slate-500">•</span>
               <span id="hero-tagline" class="text-[#AAB7D4]">Shed all cards to win!</span>
             </div>
@@ -244,15 +244,25 @@
     <div id="audience-guest-dock" class="hidden w-full max-w-md flex flex-col items-center gap-2 py-2">
       <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-950/80 border border-indigo-500/50 text-xs font-mono text-indigo-200 shadow-lg">
         <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-        <span>👁️ Audience Guest — Watching Live</span>
+        <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px]">visibility</span> Audience Guest — Watching Live</span>
       </div>
-      <!-- Quick Emoji Reactions -->
-      <div class="flex items-center gap-3">
-        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="👏">👏</button>
-        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="🔥">🔥</button>
-        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="😂">😂</button>
-        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="🎯">🎯</button>
-        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="⚡">⚡</button>
+      <!-- Quick Reactions (Vector SVG Icons) -->
+      <div class="flex items-center gap-2">
+        <button class="emoji-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 transition-all text-[#AAB7D4] hover:text-white flex items-center justify-center" data-emoji="applause" title="Applaud">
+          <span class="material-symbols-outlined text-[18px]">celebration</span>
+        </button>
+        <button class="emoji-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 transition-all text-[#AAB7D4] hover:text-amber-400 flex items-center justify-center" data-emoji="fire" title="Fire">
+          <span class="material-symbols-outlined text-[18px]">local_fire_department</span>
+        </button>
+        <button class="emoji-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 transition-all text-[#AAB7D4] hover:text-cyan-400 flex items-center justify-center" data-emoji="thumbsup" title="Thumbs Up">
+          <span class="material-symbols-outlined text-[18px]">thumb_up</span>
+        </button>
+        <button class="emoji-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 transition-all text-[#AAB7D4] hover:text-rose-400 flex items-center justify-center" data-emoji="target" title="Target">
+          <span class="material-symbols-outlined text-[18px]">track_changes</span>
+        </button>
+        <button class="emoji-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 transition-all text-[#AAB7D4] hover:text-yellow-400 flex items-center justify-center" data-emoji="bolt" title="Speed">
+          <span class="material-symbols-outlined text-[18px]">bolt</span>
+        </button>
       </div>
     </div>
 
@@ -271,7 +281,7 @@
   <div id="guest-choice-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="w-full max-w-md rounded-3xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col gap-4 text-center animate-scale-up">
       <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 mx-auto flex items-center justify-center text-2xl">
-        👁️
+        <span class="material-symbols-outlined text-3xl">visibility</span>
       </div>
       <div class="space-y-1">
         <h2 class="text-xl font-black text-white font-headline">Table is Currently in Match</h2>
@@ -283,8 +293,9 @@
         <a href="/cards.html" class="flex-1 py-2.5 rounded-xl bg-[#050B2B] hover:bg-[#12224F] text-slate-300 font-bold text-xs uppercase tracking-wider border border-[#26365F] transition-colors">
           Return to Lounge
         </a>
-        <button id="btn-confirm-watch-guest" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-700 hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all">
-          Watch as Guest 👁️
+        <button id="btn-confirm-watch-guest" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-700 hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all flex items-center justify-center gap-1">
+          <span>Watch as Guest</span>
+          <span class="material-symbols-outlined text-[16px]">visibility</span>
         </button>
       </div>
     </div>
@@ -403,10 +414,10 @@
               <p class="text-[10px] text-slate-500">Entry cost per player (pooled on felt)</p>
             </div>
             <select id="setting-boot-amount" class="bg-[#0B1742] border border-[#26365F] text-amber-300 font-bold font-mono text-xs rounded-lg px-2 py-1 outline-none">
-              <option value="100" selected>🪙 100</option>
-              <option value="200">🪙 200</option>
-              <option value="500">🪙 500</option>
-              <option value="1000">🪙 1,000</option>
+              <option value="100" selected>100 Coins</option>
+              <option value="200">200 Coins</option>
+              <option value="500">500 Coins</option>
+              <option value="1000">1,000 Coins</option>
             </select>
           </div>
 
@@ -427,7 +438,7 @@
           <!-- Opening Rule -->
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
             <span class="text-slate-300">Opening Lead</span>
-            <span class="text-amber-300 font-mono font-bold">Mandatory ♠A</span>
+            <span class="text-amber-300 font-mono font-bold">Mandatory Spades Ace</span>
           </div>
 
           <!-- Thulla Lead Rule -->
@@ -444,7 +455,10 @@
   <div id="game-over-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="w-full max-w-md rounded-3xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col gap-4 text-center animate-scale-up">
       <div class="space-y-1">
-        <h2 id="modal-title" class="text-2xl font-black text-white font-headline">MATCH CONCLUDED! 🏆</h2>
+        <h2 id="modal-title" class="text-2xl font-black text-white font-headline flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-2xl">emoji_events</span>
+          <span>MATCH CONCLUDED</span>
+        </h2>
         <p id="modal-desc" class="text-xs text-slate-300 font-mono">Final table standings & pot distribution</p>
       </div>
 
@@ -452,7 +466,10 @@
       <div id="modal-pot-banner" class="bg-gradient-to-r from-amber-500/20 via-amber-600/10 to-amber-500/20 border border-amber-500/40 rounded-2xl p-3 flex items-center justify-between">
         <div class="text-left">
           <span class="text-[10px] text-amber-300 font-mono uppercase tracking-wider">Total Pot Settled</span>
-          <div class="text-base font-black text-amber-400">🪙 <span id="modal-pot-amount">400</span> Coins</div>
+          <div class="text-base font-black text-amber-400 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">toll</span>
+            <span id="modal-pot-amount">400</span> Coins
+          </div>
         </div>
         <div class="text-right text-[11px] font-mono text-slate-300">
           <div>1st: <span class="text-amber-300 font-bold">70%</span></div>
@@ -461,8 +478,10 @@
       </div>
 
       <!-- Daily Loyalty Milestone Banner (If awarded) -->
-      <div id="modal-loyalty-banner" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-2.5 text-center text-xs text-emerald-200 font-bold">
-        🎉 Loyalty Milestone Reached! <span id="modal-loyalty-text">+150 Coins Awarded!</span>
+      <div id="modal-loyalty-banner" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-2.5 text-center text-xs text-emerald-200 font-bold flex items-center justify-center gap-1.5">
+        <span class="material-symbols-outlined text-cyan-400 text-[14px]">verified</span>
+        <span>Loyalty Milestone Reached!</span>
+        <span id="modal-loyalty-text" class="text-amber-300">+150 Coins Awarded!</span>
       </div>
 
       <div id="modal-podium-list" class="space-y-2 py-1">
@@ -473,8 +492,9 @@
         <a href="/cards.html" class="flex-1 py-3 rounded-xl bg-[#050B2B] hover:bg-[#12224F] text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider border border-[#26365F] transition-colors">
           Return to Lounge
         </a>
-        <button id="btn-restart-game" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#047A99] hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all">
-          Play Again ♠
+        <button id="btn-restart-game" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#047A99] hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all flex items-center justify-center gap-1.5">
+          <span>Play Again</span>
+          <span class="material-symbols-outlined text-[16px]">replay</span>
         </button>
       </div>
     </div>

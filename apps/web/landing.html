@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" name="viewport">
   <title>GAMEPAD.win — Daily Mind Sports, Classic Card Games & Quick Play</title>
-  <meta name="description" content="The premier web gaming platform for daily mind sports, classic card games like Bhaabi, logic puzzles, and child-safe learning. Play instantly on any device with zero friction.">
+  <meta name="description" content="The premier web gaming platform for daily mind sports, classic card games, logic puzzles, and family-friendly learning. Play instantly on any device with zero friction.">
   <link rel="canonical" href="https://gamepad.win/">
   
+  <!-- Indexing Guard: In review, prevent search indexing -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+
   <!-- OpenGraph Social Previews -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GAMEPAD.win">
   <meta property="og:title" content="GAMEPAD.win — Daily Mind Sports, Classic Card Games & Quick Play">
-  <meta property="og:description" content="Play daily logic puzzles, trick-taking card games, and kids educational challenges. Zero installation, 100% skill-based fair play.">
+  <meta property="og:description" content="Play daily logic puzzles, trick-taking card games, and kids educational challenges. Zero installation, 100% skill-based fun.">
   <meta property="og:url" content="https://gamepad.win/">
   <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   
@@ -21,26 +24,6 @@
   <meta name="twitter:description" content="Play daily logic puzzles, trick-taking card games, and kids educational challenges on GAMEPAD.win.">
   <meta name="twitter:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="theme-color" content="#050B2B">
-
-  <!-- Structured JSON-LD Schema (P7-04) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "GAMEPAD.win",
-    "url": "https://gamepad.win/",
-    "applicationCategory": "GameApplication",
-    "genre": ["Card Games", "Puzzle Games", "Educational Games"],
-    "browserRequirements": "Requires JavaScript. Requires HTML5.",
-    "operatingSystem": "All",
-    "description": "Multi-category web gaming platform delivering daily mind sports, multiplayer card games including Bhaabi, and child-safe learning experiences.",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
-  }
-  </script>
 
   <!-- Google Fonts & Icons -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -53,20 +36,18 @@
     html, body { width: 100%; margin: 0; padding: 0; background-color: #050B2B; color: #F8FAFF; scroll-behavior: smooth; }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
     .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-    .glow-cyan { text-shadow: 0 0 24px rgba(8, 188, 235, 0.45); }
-    .glow-violet { text-shadow: 0 0 24px rgba(121, 40, 232, 0.45); }
   </style>
 </head>
 <body class="bg-[#050B2B] text-[#F8FAFF] font-ui flex flex-col min-h-screen selection:bg-[#08BCEB]/30 selection:text-white">
 
-  <!-- Marketing Top Navigation Bar (P7-03) -->
+  <!-- Marketing Top Navigation Bar -->
   <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl pt-safe border-b border-[#26365F] shadow-lg">
     <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-18 px-[var(--fluid-gutter)] flex items-center justify-between gap-4">
       <a href="/" class="flex items-center gap-2 select-none" aria-label="GAMEPAD.win Home">
         <img alt="GAMEPAD.win Logo" class="h-10 sm:h-11 w-auto max-w-[190px] object-contain drop-shadow" src="/assets/gamepad-logo.webp">
       </a>
 
-      <!-- Desktop Navigation Links -->
+      <!-- Desktop Navigation Links (Landing Page Anchors) -->
       <nav class="hidden md:flex items-center gap-7 text-sm font-bold text-slate-300">
         <a href="#categories" class="hover:text-[#08BCEB] transition-colors">Categories</a>
         <a href="#card-games" class="hover:text-rose-400 transition-colors">Card Games</a>
@@ -75,11 +56,11 @@
         <a href="#about" class="hover:text-white transition-colors">About</a>
       </nav>
 
-      <!-- Primary Action CTA -->
+      <!-- Primary Action CTA -> Dedicated Platform Subdomain -->
       <div class="flex items-center gap-3">
-        <a href="/play" class="inline-flex items-center justify-center font-display font-bold text-sm px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#08BCEB] via-[#1769F5] to-[#7928E8] hover:opacity-95 text-white shadow-lg transition-all transform hover:scale-[1.02] active:scale-[0.98] min-h-[44px]">
-          Launch App & Play
-          <span class="material-symbols-outlined text-[18px] ml-1.5">arrow_forward</span>
+        <a href="https://play.gamepad.win/" class="inline-flex items-center justify-center font-display font-bold text-sm px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#08BCEB] via-[#1769F5] to-[#7928E8] hover:opacity-95 text-white shadow-lg transition-all transform hover:scale-[1.02] active:scale-[0.98] min-h-[44px]">
+          Play Now
+          <span class="material-symbols-outlined text-[18px] ml-1.5">sports_esports</span>
         </a>
       </div>
     </div>
@@ -88,15 +69,15 @@
   <!-- Main Marketing Content -->
   <main class="flex-grow pt-24">
 
-    <!-- Hero Section (P7-03) -->
+    <!-- Hero Section -->
     <section class="relative overflow-hidden py-16 sm:py-24 border-b border-[#26365F]/60">
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(23,105,245,0.25),rgba(5,11,43,0))] pointer-events-none"></div>
 
       <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] flex flex-col items-center text-center relative z-10">
         <!-- Badge Pill -->
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#12224F] border border-[#26365F] text-xs font-bold text-[#08BCEB] mb-6 shadow-sm">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#12224F] border border-[#26365F] text-xs font-bold text-[#08BCEB] mb-6 shadow-sm">
           <span class="material-symbols-outlined text-[16px] text-[#FFC21C]">verified</span>
-          Multi-Category Web Gaming Platform
+          Play Instantly in Your Browser
         </div>
 
         <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white max-w-4xl leading-[1.1] mb-6">
@@ -104,17 +85,17 @@
         </h1>
 
         <p class="text-base sm:text-xl text-slate-300 max-w-2xl leading-relaxed mb-10">
-          The instant web gaming hub built for players who love pure strategy. Play multiplayer card games with friends, daily logic puzzles, and family learning challenges — zero app store downloads required.
+          The instant web gaming hub built for players who love pure strategy. Play multiplayer card games with friends, solve fresh daily puzzles, and discover family-friendly learning — no downloads, no waiting.
         </p>
 
         <!-- CTAs -->
         <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-          <a href="/play" class="w-full sm:w-auto inline-flex items-center justify-center font-display font-bold text-base px-8 py-4 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white shadow-xl shadow-blue-900/30 transition-all min-h-[48px]">
-            Play Today's Challenge
-            <span class="material-symbols-outlined ml-2 text-[20px]">sports_esports</span>
+          <a href="https://play.gamepad.win/" class="w-full sm:w-auto inline-flex items-center justify-center font-display font-bold text-base px-8 py-4 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white shadow-xl shadow-blue-900/30 transition-all min-h-[48px]">
+            Launch App & Play
+            <span class="material-symbols-outlined ml-2 text-[20px]">arrow_forward</span>
           </a>
           <a href="#categories" class="w-full sm:w-auto inline-flex items-center justify-center font-display font-bold text-base px-8 py-4 rounded-xl bg-[#0B1742] hover:bg-[#12224F] text-slate-200 border border-[#26365F] transition-all min-h-[48px]">
-            Explore Categories
+            Explore Games
           </a>
         </div>
 
@@ -124,36 +105,36 @@
             <span class="font-display font-bold text-2xl text-white flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[#08BCEB] text-[22px]">bolt</span> Instant
             </span>
-            <span class="text-xs text-slate-400">Zero install PWA running in browser</span>
+            <span class="text-xs text-slate-400">Play in seconds on phone, tablet, or desktop</span>
           </div>
           <div class="flex flex-col gap-1">
             <span class="font-display font-bold text-2xl text-white flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[#E11D48] text-[22px]">style</span> Multiplayer
             </span>
-            <span class="text-xs text-slate-400">Realtime rooms with 10s grace bots</span>
+            <span class="text-xs text-slate-400">Play with friends or challenge friendly bots</span>
           </div>
           <div class="flex flex-col gap-1">
             <span class="font-display font-bold text-2xl text-white flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[#FFC21C] text-[22px]">workspace_premium</span> 100% Skill
             </span>
-            <span class="text-xs text-slate-400">Pure mind sports, strictly non-gambling</span>
+            <span class="text-xs text-slate-400">Pure mind sports, strictly free virtual coins</span>
           </div>
           <div class="flex flex-col gap-1">
             <span class="font-display font-bold text-2xl text-white flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[#F59E0B] text-[22px]">child_care</span> Child Safe
             </span>
-            <span class="text-xs text-slate-400">Ad-free kids zone with guardian gates</span>
+            <span class="text-xs text-slate-400">Ad-free, secure educational experiences</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Multi-Category Showcase (P7-03) -->
+    <!-- Multi-Category Showcase -->
     <section id="categories" class="py-20 border-b border-[#26365F]/60">
       <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)]">
         <div class="text-center max-w-2xl mx-auto mb-16">
           <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">Three Signature Categories</h2>
-          <p class="text-slate-300 text-sm sm:text-base">Every category is engineered for responsive touch controls, fluid 60 FPS rendering, and zero-token waste architecture.</p>
+          <p class="text-slate-300 text-sm sm:text-base">Designed for smooth gameplay, instant loading, and fun times with friends and family.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -164,22 +145,23 @@
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#881337]/50 border border-[#E11D48]/40 text-rose-200 text-xs font-bold">
                 <span class="material-symbols-outlined text-[14px]">style</span> Card Games
               </span>
-              <span class="text-xs text-slate-400">4-Player Multiplayer</span>
+              <span class="text-xs text-slate-400 font-semibold">4-Player Multiplayer</span>
             </div>
 
             <h3 class="font-display font-bold text-2xl text-white group-hover:text-rose-400 transition-colors mb-2">Bhaabi & Trick Taking</h3>
             <p class="text-sm text-slate-300 leading-relaxed mb-6 flex-grow">
-              Traditional South Asian shedding card games with authentic trick rules, penalty cards, 10-second disconnection grace timers with automated AI bots, and voice notes.
+              Experience the fast-paced traditional card game with friends or smart computer players. Outsmart opponents, clear your hands, and avoid becoming the Bhaabi.
             </p>
 
             <ul class="text-xs text-slate-400 space-y-2 mb-6">
-              <li class="flex items-center gap-2"><span class="text-rose-400">✓</span> Pure DOM/CSS/SVG table at 60 FPS</li>
-              <li class="flex items-center gap-2"><span class="text-rose-400">✓</span> Ephemeral audio notes (R2 7-day TTL)</li>
-              <li class="flex items-center gap-2"><span class="text-rose-400">✓</span> Private WhatsApp invite codes</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-rose-400 font-bold">check</span> Real-time 4-player multiplayer tables</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-rose-400 font-bold">check</span> Private rooms with instant WhatsApp invite codes</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-rose-400 font-bold">check</span> Customizable table cloth colors & gold card decks</li>
             </ul>
 
-            <a href="/card-table" class="inline-flex items-center justify-center font-bold text-sm px-4 py-3 rounded-xl bg-[#E11D48] hover:bg-[#be123c] text-white transition-all min-h-[44px]">
-              Try Card Table Demo
+            <a href="https://play.gamepad.win/" class="inline-flex items-center justify-center font-bold text-sm px-4 py-3 rounded-xl bg-[#E11D48] hover:bg-[#be123c] text-white transition-all min-h-[44px]">
+              Play Card Games
+              <span class="material-symbols-outlined text-[16px] ml-1.5">arrow_forward</span>
             </a>
           </article>
 
@@ -189,22 +171,23 @@
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#172554]/50 border border-[#08BCEB]/40 text-cyan-200 text-xs font-bold">
                 <span class="material-symbols-outlined text-[14px]">extension</span> Daily Puzzles
               </span>
-              <span class="text-xs text-[#FFC21C] font-bold">Merge Rush Priority</span>
+              <span class="text-xs text-[#FFC21C] font-bold">Daily Refresh</span>
             </div>
 
-            <h3 class="font-display font-bold text-2xl text-white group-hover:text-cyan-400 transition-colors mb-2">Merge Rush & Mind Sports</h3>
+            <h3 class="font-display font-bold text-2xl text-white group-hover:text-cyan-400 transition-colors mb-2">Mind Sports & Logic</h3>
             <p class="text-sm text-slate-300 leading-relaxed mb-6 flex-grow">
-              Daily brain workouts including Merge Rush tile-merging, Daily Flip memory matching, Word Ladder vocabulary leaps, and Target Six calculation sprints.
+              Daily brain workouts that test memory, vocabulary, spatial logic, and mental arithmetic in bite-sized, 2-minute daily challenges.
             </p>
 
             <ul class="text-xs text-slate-400 space-y-2 mb-6">
-              <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Multi-game platform streaks</li>
-              <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Daily Grand Slam podium ranks</li>
-              <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Offline daily puzzle caching</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-cyan-400 font-bold">check</span> Fresh daily puzzles released every midnight</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-cyan-400 font-bold">check</span> Track your daily streaks & career averages</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-cyan-400 font-bold">check</span> Offline play supported on all devices</li>
             </ul>
 
-            <a href="/play" class="inline-flex items-center justify-center font-bold text-sm px-4 py-3 rounded-xl bg-[#08BCEB] hover:bg-[#079bc2] text-slate-950 font-black transition-all min-h-[44px]">
+            <a href="https://play.gamepad.win/" class="inline-flex items-center justify-center font-bold text-sm px-4 py-3 rounded-xl bg-[#08BCEB] hover:bg-[#079bc2] text-slate-950 font-black transition-all min-h-[44px]">
               Play Daily Puzzles
+              <span class="material-symbols-outlined text-[16px] ml-1.5">arrow_forward</span>
             </a>
           </article>
 
@@ -214,22 +197,23 @@
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#064E3B]/50 border border-[#F59E0B]/40 text-amber-200 text-xs font-bold">
                 <span class="material-symbols-outlined text-[14px]">sentiment_very_satisfied</span> Kids Zone
               </span>
-              <span class="text-xs text-slate-400">Ages 4 to 12</span>
+              <span class="text-xs text-slate-400 font-semibold">Ages 4 to 12</span>
             </div>
 
             <h3 class="font-display font-bold text-2xl text-white group-hover:text-amber-400 transition-colors mb-2">Play & Learn</h3>
             <p class="text-sm text-slate-300 leading-relaxed mb-6 flex-grow">
-              Safe, playful, educational games tailored to three distinct age bands (4-6, 7-9, 10-12). Featuring voice guidance, animal trophies, and complete air-gapped safety.
+              Safe, playful learning activities tailored across age groups. Featuring friendly audio guidance, cheerful stickers, and a private, secure environment.
             </p>
 
             <ul class="text-xs text-slate-400 space-y-2 mb-6">
-              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> COPPA & GDPR-K compliant</li>
-              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Zero ads, zero financial hooks</li>
-              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Adult Guardian PIN protection</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-amber-400 font-bold">check</span> 100% ad-free with zero user tracking</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-amber-400 font-bold">check</span> Designed for curious young learners</li>
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-amber-400 font-bold">check</span> Simple, responsive touch controls</li>
             </ul>
 
-            <a href="/kids.html" class="inline-flex items-center justify-center font-bold text-sm px-4 py-3 rounded-xl bg-[#F59E0B] hover:bg-[#d97706] text-slate-950 font-black transition-all min-h-[44px]">
-              Enter Kids Zone
+            <a href="https://play.gamepad.win/" class="inline-flex items-center justify-center font-bold text-sm px-4 py-3 rounded-xl bg-[#F59E0B] hover:bg-[#d97706] text-slate-950 font-black transition-all min-h-[44px]">
+              Explore Kids Games
+              <span class="material-symbols-outlined text-[16px] ml-1.5">arrow_forward</span>
             </a>
           </article>
 
@@ -237,41 +221,41 @@
       </div>
     </section>
 
-    <!-- Platform Story & About Section (P7-04) -->
+    <!-- Platform Story & About Section -->
     <section id="about" class="py-20 border-b border-[#26365F]/60">
       <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] flex flex-col md:flex-row items-center gap-12">
         <div class="flex-1">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#12224F] border border-[#26365F] text-xs font-bold text-[#FFC21C] mb-4">
-            Built for Global Web Performance
+            Instant Play In Your Browser
           </div>
           <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-6">
-            Cloudflare Edge Architecture with Sub-20ms Session Hydration.
+            Zero Installs. Zero Interruptions. Pure Gaming.
           </h2>
           <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-            Unlike heavy monolithic gaming apps that require 100 MB downloads, GamePad runs on Cloudflare's serverless edge (Workers, D1, Durable Objects, and R2). Every puzzle, match turn, and streak update happens instantly close to the player.
+            We created GAMEPAD.win because playing games should be instant and fun. There are no app store downloads to wait for, no hefty files taking up your storage, and no disruptive ads getting in your way. Just click, play, and challenge your friends.
           </p>
           <div class="flex flex-wrap gap-3">
-            <span class="px-3 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono text-cyan-300">Cloudflare D1 SQL</span>
-            <span class="px-3 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono text-violet-300">Durable Objects Concurrency</span>
-            <span class="px-3 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono text-rose-300">DOM-First 60 FPS</span>
-            <span class="px-3 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono text-emerald-300">Workbox Offline PWA</span>
+            <span class="px-3.5 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-bold text-cyan-300">Instant Browser Play</span>
+            <span class="px-3.5 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-bold text-violet-300">Mobile & Desktop Ready</span>
+            <span class="px-3.5 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-bold text-rose-300">Free Virtual Coins</span>
+            <span class="px-3.5 py-1.5 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-bold text-amber-300">Child-Safe Experience</span>
           </div>
         </div>
 
         <div class="w-full md:w-5/12 rounded-2xl bg-[#0B1742] border border-[#26365F] p-8 shadow-2xl">
-          <h3 class="font-display font-bold text-xl text-white mb-4">The GamePad Charter</h3>
+          <h3 class="font-display font-bold text-xl text-white mb-4">The GamePad Promise</h3>
           <ul class="space-y-4 text-sm text-slate-300">
             <li class="flex items-start gap-3">
               <span class="material-symbols-outlined text-[#08BCEB] text-[20px] shrink-0 mt-0.5">verified_user</span>
-              <span><strong>Pure Skill Gaming:</strong> No luck-based gambling or wagering. Players win purely on logic, memory, and strategy.</span>
+              <span><strong>Pure Skill & Strategy:</strong> Every game rewards intelligence, strategy, and memory. No gambling, no wagering, and no real-money stakes.</span>
             </li>
             <li class="flex items-start gap-3">
               <span class="material-symbols-outlined text-[#FFC21C] text-[20px] shrink-0 mt-0.5">security</span>
-              <span><strong>Child Privacy:</strong> Zero PII tracking or monetization hooks in our Kids experiences.</span>
+              <span><strong>Child Privacy:</strong> Zero personal data collection, zero targeted ads, and strict privacy protections for young players.</span>
             </li>
             <li class="flex items-start gap-3">
-              <span class="material-symbols-outlined text-[#7928E8] text-[20px] shrink-0 mt-0.5">account_tree</span>
-              <span><strong>Open Architecture:</strong> Built with modular GDK engines so new games can be added rapidly.</span>
+              <span class="material-symbols-outlined text-[#7928E8] text-[20px] shrink-0 mt-0.5">family_restroom</span>
+              <span><strong>Friendly Competition:</strong> Earn virtual coins, track daily milestones, and share game rooms with family and friends.</span>
             </li>
           </ul>
         </div>
@@ -280,7 +264,7 @@
 
   </main>
 
-  <!-- Marketing Footer (P7-04) -->
+  <!-- Marketing Footer -->
   <footer class="bg-[#050B2B] border-t border-[#26365F] py-12 text-slate-400 text-xs">
     <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] flex flex-col md:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-3">
@@ -288,11 +272,14 @@
         <span>&copy; 2026 GAMEPAD.win — All rights reserved.</span>
       </div>
 
+      <!-- Clean Customer-Facing Links -->
       <div class="flex flex-wrap items-center gap-6">
-        <a href="/how-to-play.html" class="hover:text-white transition-colors">How to Play</a>
-        <a href="/card-table" class="hover:text-white transition-colors">Card Table Demo</a>
-        <a href="/play" class="hover:text-white transition-colors">Play PWA</a>
-        <a href="https://github.com/AlamiaSoft/crickame.com" target="_blank" rel="noreferrer" class="hover:text-white transition-colors">GitHub</a>
+        <a href="/privacy.html" class="hover:text-white transition-colors">Privacy Policy</a>
+        <a href="/terms.html" class="hover:text-white transition-colors">Terms of Service</a>
+        <a href="https://play.gamepad.win/" class="font-bold text-[#08BCEB] hover:underline flex items-center gap-1">
+          Play GamePad
+          <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+        </a>
       </div>
     </div>
   </footer>

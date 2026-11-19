@@ -1,27 +1,4 @@
 # GAMEPAD.win Robots Configuration
-# https://gamepad.win
+# Crawling and indexing are temporarily disabled while content is in preview/review.
 User-agent: *
-Allow: /
-Allow: /index.html
-Allow: /games.html
-Allow: /gridlock.html
-Allow: /minefield.html
-Allow: /codebreak.html
-Allow: /kids
-Allow: /kids.html
-Allow: /learn.html
-Allow: /ranks.html
-Allow: /duels.html
-Allow: /stats.html
-Allow: /how-to-play.html
-Allow: /assets/
-Allow: /manifest.json
-
-# Disallow internal administrative and private endpoints
-Disallow: /admin/
-Disallow: /admin.html
-Disallow: /api/admin/
-Disallow: /api/admin/*
-Disallow: /dev-dist/
-
-Sitemap: https://gamepad.win/sitemap.xml
+Disallow: /

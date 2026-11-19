@@ -1,11 +1,13 @@
 /**
  * Edge Router for GAMEPAD.win
  * 
- * Handles multi-host routing at Cloudflare Edge:
- * - gamepad.win (or www.gamepad.win) -> serves landing.html (Marketing & Legal Showcase)
+ * Handles multi-host routing and security at Cloudflare Edge:
+ * - gamepad.win (or www.gamepad.win) -> serves landing.html (Marketing Showcase)
+ * - gamepad.win/play -> 302 redirect to https://play.gamepad.win/
  * - play.gamepad.win -> serves index.html (Gaming Platform & Hub)
- * - /bhaabi -> serves card-table.html
- * - all other static assets (JS, CSS, images, PWA manifests, privacy.html, terms.html) are served directly
+ * - /bhaabi -> serves card-table.html (4-Player Arena)
+ * - Enforces noindex, nofollow header on marketing and platform pages during preview review
+ * - Passes through all static assets (JS, CSS, images, PWA manifests) with zero latency
  */
 
 export interface Env {
@@ -22,9 +24,21 @@ export default {
 
     // 1. Apex Marketing Domain (gamepad.win, www.gamepad.win)
     if (host === 'gamepad.win' || host === 'www.gamepad.win') {
+      // Redirect /play to dedicated play.gamepad.win subdomain
+      if (pathname === '/play' || pathname === '/play.html') {
+        return Response.redirect('https://play.gamepad.win/', 302);
+      }
+
       if (pathname === '/' || pathname === '') {
         const landingUrl = new URL('/landing.html', request.url);
-        return env.ASSETS.fetch(landingUrl.toString());
+        const res = await env.ASSETS.fetch(landingUrl.toString());
+        const headers = new Headers(res.headers);
+        headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        return new Response(res.body, {
+          status: res.status,
+          statusText: res.statusText,
+          headers
+        });
       }
     }
 
@@ -32,16 +46,42 @@ export default {
     if (host === 'play.gamepad.win') {
       if (pathname === '/' || pathname === '') {
         const indexUrl = new URL('/index.html', request.url);
-        return env.ASSETS.fetch(indexUrl.toString());
+        const res = await env.ASSETS.fetch(indexUrl.toString());
+        const headers = new Headers(res.headers);
+        headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        return new Response(res.body, {
+          status: res.status,
+          statusText: res.statusText,
+          headers
+        });
       }
     }
 
     // 3. Clean alias for Bhaabi arena
     if (pathname === '/bhaabi') {
-      return env.ASSETS.fetch(new URL('/card-table.html', request.url).toString());
+      const res = await env.ASSETS.fetch(new URL('/card-table.html', request.url).toString());
+      const headers = new Headers(res.headers);
+      headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      return new Response(res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers
+      });
     }
 
-    // 4. Default: pass-through to Cloudflare static assets
-    return env.ASSETS.fetch(request);
+    // 4. Default: pass-through to Cloudflare static assets with indexing protection header
+    const res = await env.ASSETS.fetch(request);
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) {
+      const headers = new Headers(res.headers);
+      headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      return new Response(res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers
+      });
+    }
+
+    return res;
   }
 };

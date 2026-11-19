@@ -158,8 +158,8 @@ export class GamepadProfileModal extends BaseElement {
           <!-- Coins Balance Display -->
           <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center justify-between">
             <span class="text-xs font-bold text-slate-300">Available Wallet Balance</span>
-            <div class="flex items-center gap-1.5 text-amber-400 font-black text-sm">
-              <span>🪙</span>
+            <div class="flex items-center gap-1.5 text-amber-400 font-black text-sm font-mono">
+              <span class="material-symbols-outlined text-[16px]">toll</span>
               <span>${this.formatCoins(this.currentCoins)}</span>
               <span class="text-[10px] text-amber-300/80 font-normal">Coins</span>
             </div>
