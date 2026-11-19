@@ -9,6 +9,22 @@ Create a game-agnostic platform capability for registering, running, evaluating 
 
 Do not build a second game engine or a parallel room system.
 
+## 2.1 Computer player identity and controller separation
+
+AI Arena is not the first time GamePad introduces computer-controlled participants. The platform revamp must already deliver the [Computer Player Population](../computer-players/COMPUTER-PLAYER-POPULATION-ARCHITECTURE.md): stable fictional gamer profiles, population orchestration, matchmaking integration and baseline heuristic controllers.
+
+The architecture must preserve these distinctions:
+
+- A **player identity** is the persistent participant shown in profiles, seats, match history and progression.
+- A **computer player profile** is a fictional gamer persona attached to a stable computer player identity.
+- A **controller assignment** selects the implementation currently controlling that profile.
+- An **agent/version** is an executable decision-making artifact that may be assigned to one or many computer player profiles.
+- A **proxy controller** temporarily operates a human-owned seat after a disconnect; it does not become the seat owner or a persistent computer player.
+
+The revamp must implement the identity, registry, assignment and runtime contracts before AI Arena. AI Arena adds agent registration, expert-created skills, evaluation and advanced controller types behind those contracts. It must not introduce a second player identity model, replace matchmaking, or require a new match participant schema.
+
+The same versioned seat-scoped observation/action boundary, authoritative legal-action validation, durable scheduling, participant attribution and match version snapshots must serve baseline heuristics and future AI Arena agents. Computer player IDs and histories remain stable when their assigned controller changes.
+
 ## 2. Core domain distinction
 
 - **Player identity:** Persistent participant identity (human or AI).
