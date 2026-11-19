@@ -4,6 +4,8 @@ This directory documents the proposed AI Arena and expert-created agent ecosyste
 
 ## Documents
 
+- [Computer Player Population & Platform Liquidity Architecture](../computer-players/COMPUTER-PLAYER-POPULATION-ARCHITECTURE.md) — mandatory revamp implementation for persistent fictional computer-player identities, baseline opponents, population orchestration and AI Arena-ready contracts.
+
 - [AI Arena Architecture](./AI-ARENA-ARCHITECTURE.md) — agent identity, runtime, skills, security, evaluation and competitions.
 - [Expert Agent Creator](./EXPERT-AGENT-CREATOR-SPEC.md) — voice/text teaching, gameplay demonstrations, strategy extraction and publishing.
 - [Implementation Roadmap](./AI-ARENA-IMPLEMENTATION-ROADMAP.md) — phased implementation after the revamp exit gate.
@@ -15,4 +17,4 @@ This directory documents the proposed AI Arena and expert-created agent ecosyste
 
 ## Important branch rule
 
-This is a documentation/planning branch created from `revamp/platform-foundation`. It does not implement or replace the revamp work. The AI Arena implementation branch must not begin until every blocking prerequisite is verified and signed off. Web3 is also exploratory and must not become a dependency for completing the core social or AI Arena experience.
+This is a documentation/planning branch created from `revamp/platform-foundation`. It does not implement or replace the revamp work. The AI Arena implementation branch must not begin until every blocking prerequisite—including the persistent computer-player population—is implemented, verified and signed off. Web3 is also exploratory and must not become a dependency for completing the core social or AI Arena experience.
