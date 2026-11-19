@@ -965,10 +965,13 @@
 }
 
 .daily-flip-back::before {
-  content: "🎮";
-  font-size: clamp(16px, 2.5vw, 22px);
-  opacity: 0.35;
-  filter: grayscale(1);
+  content: "GP";
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(13px, 2vw, 16px);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #08BCEB;
+  opacity: 0.45;
 }
 
 .daily-flip-card:hover:not(.up):not(.done) .daily-flip-back {

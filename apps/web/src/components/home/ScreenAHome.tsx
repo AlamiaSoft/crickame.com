@@ -50,7 +50,7 @@ export const ScreenAHome: React.FC<ScreenAHomeProps> = ({
   const shareWhatsApp = () => {
     const siteUrl = getSiteUrl();
     const text = encodeURIComponent(
-      `🏏 CrickIQ Showdown: Can you solve today's Daily Wicket #${wicketNumber}? Takes ~60s: ${siteUrl}/play.html`
+      `CrickIQ Showdown: Can you solve today's Daily Wicket #${wicketNumber}? Takes ~60s: ${siteUrl}/play.html`
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
@@ -309,7 +309,7 @@ export const ScreenAHome: React.FC<ScreenAHomeProps> = ({
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1">
                   <span className="font-body-md text-body-md font-semibold text-primary truncate">Alex M.</span>
-                  <span className="text-body-sm">🇦🇺</span>
+                  <span className="px-1 py-0.5 rounded bg-white/10 font-mono text-[9px] text-slate-300 font-bold">AU</span>
                 </div>
                 <span className="font-label-sm-mono text-label-sm-mono text-on-surface-variant">6/7 completed</span>
               </div>
@@ -337,7 +337,7 @@ export const ScreenAHome: React.FC<ScreenAHomeProps> = ({
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1">
                   <span className="font-body-md text-body-md font-bold text-primary-fixed truncate">You</span>
-                  <span className="text-body-sm">🇮🇳</span>
+                  <span className="px-1 py-0.5 rounded bg-white/10 font-mono text-[9px] text-slate-300 font-bold">IN</span>
                   <span className="px-1.5 py-0.2 rounded bg-primary-fixed/20 text-primary-fixed text-[9px] font-label-sm-mono uppercase font-bold">
                     Me
                   </span>
@@ -365,7 +365,7 @@ export const ScreenAHome: React.FC<ScreenAHomeProps> = ({
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1">
                   <span className="font-body-md text-body-md font-semibold text-primary truncate">Tariq K.</span>
-                  <span className="text-body-sm">🇵🇰</span>
+                  <span className="px-1 py-0.5 rounded bg-white/10 font-mono text-[9px] text-slate-300 font-bold">PK</span>
                 </div>
                 <span className="font-label-sm-mono text-label-sm-mono text-on-surface-variant">5/7 completed</span>
               </div>

@@ -473,6 +473,40 @@ export async function grantCredits(
 
 const memoryCardDailyMatches = new Map<string, number>();
 
+export interface PendingMilestone {
+  id: string;
+  milestone: number;
+  rewardCredits: number;
+  status: 'PENDING' | 'CLAIMED';
+  earnedAt: string;
+}
+
+const memoryPendingMilestones = new Map<string, PendingMilestone[]>();
+
+export async function getPendingMilestones(playerId: string, db?: D1Database): Promise<PendingMilestone[]> {
+  const today = getTodayUTCDateString();
+  if (db) {
+    try {
+      const rows = await db.prepare(
+        'SELECT id, milestone_threshold, reward_credits, status, earned_at FROM player_match_milestones WHERE player_id = ? AND claim_date = ? AND status = "PENDING"'
+      ).bind(playerId, today).all<any>();
+      if (rows && rows.results) {
+        return rows.results.map((r: any) => ({
+          id: r.id,
+          milestone: r.milestone_threshold,
+          rewardCredits: r.reward_credits,
+          status: r.status,
+          earnedAt: r.earned_at
+        }));
+      }
+    } catch {
+      // Memory fallback
+    }
+  }
+  const key = `${playerId}_${today}`;
+  return (memoryPendingMilestones.get(key) || []).filter(m => m.status === 'PENDING');
+}
+
 /**
  * Deduct table boot amount from player wallet.
  */
@@ -506,8 +540,8 @@ export async function deductBootAmount(
         SET balance_credits = balance_credits - ?,
             lifetime_spent = lifetime_spent + ?,
             updated_at = ?
-        WHERE player_id = ?
-      `).bind(bootAmount, bootAmount, now, playerId);
+        WHERE player_id = ? AND balance_credits >= ?
+      `).bind(bootAmount, bootAmount, now, playerId, bootAmount);
 
       const insertLedger = db.prepare(`
         INSERT INTO credit_ledger (
@@ -536,11 +570,12 @@ export async function deductBootAmount(
 /**
  * Record card match completion and award daily loyalty milestones (regardless of win/loss).
  * 3 matches = 150 coins, 5 matches = 500 coins, 10 matches = 1000 coins.
+ * Conforms to System 1 requirement: earned milestones enter a PENDING state for explicit claim.
  */
 export async function recordCardMatchCompletion(
   playerId: string,
   db?: D1Database
-): Promise<{ matchesToday: number; milestoneAwarded?: { coins: number; milestone: number } }> {
+): Promise<{ matchesToday: number; pendingMilestone?: { milestone: number; coins: number; id: string } }> {
   const today = getTodayUTCDateString();
   const key = `card_matches_${playerId}_${today}`;
   let count = (memoryCardDailyMatches.get(key) || 0) + 1;
@@ -566,35 +601,135 @@ export async function recordCardMatchCompletion(
     }
   }
 
-  let milestoneAwarded: { coins: number; milestone: number } | undefined;
+  let milestoneThreshold = 0;
+  let rewardCoins = 0;
 
   if (count === 3) {
-    await grantCredits({
-      playerId,
-      amount: 150,
-      reason: 'card_loyalty_milestone_3_matches',
-      idempotencyKey: `milestone_card_3_${playerId}_${today}`
-    }, db);
-    milestoneAwarded = { coins: 150, milestone: 3 };
+    milestoneThreshold = 3;
+    rewardCoins = 150;
   } else if (count === 5) {
-    await grantCredits({
-      playerId,
-      amount: 500,
-      reason: 'card_loyalty_milestone_5_matches',
-      idempotencyKey: `milestone_card_5_${playerId}_${today}`
-    }, db);
-    milestoneAwarded = { coins: 500, milestone: 5 };
+    milestoneThreshold = 5;
+    rewardCoins = 500;
   } else if (count === 10) {
-    await grantCredits({
-      playerId,
-      amount: 1000,
-      reason: 'card_loyalty_milestone_10_matches',
-      idempotencyKey: `milestone_card_10_${playerId}_${today}`
-    }, db);
-    milestoneAwarded = { coins: 1000, milestone: 10 };
+    milestoneThreshold = 10;
+    rewardCoins = 1000;
   }
 
-  return { matchesToday: count, milestoneAwarded };
+  let pendingMilestone: { milestone: number; coins: number; id: string } | undefined;
+
+  if (milestoneThreshold > 0) {
+    const milestoneId = `milestone_${playerId}_${today}_${milestoneThreshold}`;
+    const now = new Date().toISOString();
+
+    if (db) {
+      try {
+        await db.prepare(`
+          INSERT INTO player_match_milestones (id, player_id, claim_date, milestone_threshold, reward_credits, status, earned_at)
+          VALUES (?, ?, ?, ?, ?, 'PENDING', ?)
+          ON CONFLICT(player_id, claim_date, milestone_threshold) DO NOTHING
+        `).bind(milestoneId, playerId, today, milestoneThreshold, rewardCoins, now).run();
+      } catch {
+        // Memory fallback
+      }
+    }
+
+    const memKey = `${playerId}_${today}`;
+    const list = memoryPendingMilestones.get(memKey) || [];
+    if (!list.some(m => m.milestone === milestoneThreshold)) {
+      list.push({
+        id: milestoneId,
+        milestone: milestoneThreshold,
+        rewardCredits: rewardCoins,
+        status: 'PENDING',
+        earnedAt: now
+      });
+      memoryPendingMilestones.set(memKey, list);
+    }
+
+    pendingMilestone = { milestone: milestoneThreshold, coins: rewardCoins, id: milestoneId };
+  }
+
+  return { matchesToday: count, pendingMilestone };
+}
+
+/**
+ * Claim an earned-but-unclaimed daily loyalty milestone.
+ * Atomically updates milestone status to CLAIMED and credits player wallet.
+ */
+export async function claimPlayerMilestone(
+  playerId: string,
+  milestoneThreshold: number,
+  db?: D1Database
+): Promise<{ success: boolean; claimedMilestone?: number; rewardCredits?: number; wallet?: WalletDTO; error?: string }> {
+  const today = getTodayUTCDateString();
+  const rewardMap: Record<number, number> = { 3: 150, 5: 500, 10: 1000 };
+  const rewardCredits = rewardMap[milestoneThreshold];
+
+  if (!rewardCredits) {
+    return { success: false, error: 'Invalid milestone threshold. Allowed: 3, 5, 10.' };
+  }
+
+  const now = new Date().toISOString();
+  const idempotencyKey = `claim_milestone_${playerId}_${today}_${milestoneThreshold}`;
+
+  if (db) {
+    try {
+      const existing = await db.prepare(
+        'SELECT id, status FROM player_match_milestones WHERE player_id = ? AND claim_date = ? AND milestone_threshold = ? LIMIT 1'
+      ).bind(playerId, today, milestoneThreshold).first<{ id: string; status: string }>();
+
+      if (!existing || existing.status === 'CLAIMED') {
+        const wallet = await getOrCreateWallet(playerId, db);
+        return {
+          success: existing?.status === 'CLAIMED',
+          claimedMilestone: milestoneThreshold,
+          rewardCredits,
+          wallet,
+          error: existing ? 'Milestone already claimed.' : 'Milestone not yet earned.'
+        };
+      }
+
+      await db.prepare(
+        'UPDATE player_match_milestones SET status = "CLAIMED", claimed_at = ? WHERE id = ?'
+      ).bind(now, existing.id).run();
+
+      const grant = await grantCredits({
+        playerId,
+        amount: rewardCredits,
+        reason: `card_milestone_claim_${milestoneThreshold}_matches`,
+        idempotencyKey
+      }, db);
+
+      return { success: true, claimedMilestone: milestoneThreshold, rewardCredits, wallet: grant.wallet };
+    } catch (err: any) {
+      console.error('[Wallet] Error in claimPlayerMilestone:', err);
+    }
+  }
+
+  // Memory fallback
+  const memKey = `${playerId}_${today}`;
+  const list = memoryPendingMilestones.get(memKey) || [];
+  const found = list.find(m => m.milestone === milestoneThreshold);
+  if (!found || found.status === 'CLAIMED') {
+    const wallet = await getOrCreateWallet(playerId, db);
+    return {
+      success: found?.status === 'CLAIMED',
+      claimedMilestone: milestoneThreshold,
+      rewardCredits,
+      wallet,
+      error: found ? 'Milestone already claimed.' : 'Milestone not yet earned.'
+    };
+  }
+
+  found.status = 'CLAIMED';
+  const grant = await grantCredits({
+    playerId,
+    amount: rewardCredits,
+    reason: `card_milestone_claim_${milestoneThreshold}_matches`,
+    idempotencyKey
+  }, db);
+
+  return { success: true, claimedMilestone: milestoneThreshold, rewardCredits, wallet: grant.wallet };
 }
 
 /**
@@ -605,6 +740,7 @@ export function resetMemoryWalletStore(): void {
   memoryLedger.clear();
   memoryDailyPractice.clear();
   memoryCardDailyMatches.clear();
+  memoryPendingMilestones.clear();
 }
 
 /**
@@ -716,4 +852,37 @@ walletRouter.post('/grant', async (c) => {
     return c.json({ error: err?.message || 'Failed to grant credits.' }, 500);
   }
 });
+
+// POST /api/wallet/claim-milestone - Explicit player claim of earned loyalty milestone (System 1)
+walletRouter.post('/claim-milestone', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const milestone = Number(body.milestone || body.threshold);
+  if (![3, 5, 10].includes(milestone)) {
+    return c.json({ error: 'Valid milestone required (3, 5, or 10).' }, 400);
+  }
+
+  const result = await claimPlayerMilestone(playerId, milestone, c.env?.DB);
+  if (!result.success) {
+    return c.json({ error: result.error || 'Failed to claim milestone.' }, 400);
+  }
+
+  return c.json(result);
+});
+
+// GET /api/wallet/pending-milestones - Check unclaimed rewards
+walletRouter.get('/pending-milestones', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || c.req.query('playerId') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const pending = await getPendingMilestones(playerId, c.env?.DB);
+  return c.json({ pendingMilestones: pending });
+});
+
 

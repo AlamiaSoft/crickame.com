@@ -297,11 +297,11 @@ function openTrophyModal(){
     const card = document.createElement('div');
     card.className = `trophy-card ${item.unlocked ? 'unlocked' : 'locked'}`;
     card.innerHTML = `
-      <div class="trophy-card-emoji">${item.emoji}</div>
+      <div class="trophy-card-emoji"><span class="material-symbols-outlined text-3xl text-yellow-400">${item.icon || 'military_tech'}</span></div>
       <div class="trophy-card-title">${item.title}</div>
       <div class="trophy-card-name">${item.name}</div>
       <div class="trophy-card-desc">${item.unlocked ? item.description : item.howToUnlock}</div>
-      ${!item.unlocked ? `<div class="trophy-card-hint">🔒 Keep playing to unlock!</div>` : ''}
+      ${!item.unlocked ? `<div class="trophy-card-hint"><span class="material-symbols-outlined text-xs align-middle mr-1">lock</span> Keep playing to unlock!</div>` : ''}
     `;
     if(item.unlocked) {
       card.style.cursor = 'pointer';
@@ -339,21 +339,21 @@ function showCelebration(){
       newAwardContainer.hidden = false;
       newAwardContainer.innerHTML = `
         <div class="new-award-callout">
-          <div class="new-award-emoji">${latest.emoji}</div>
+          <div class="new-award-emoji"><span class="material-symbols-outlined text-4xl text-yellow-400">${latest.icon || 'military_tech'}</span></div>
           <div class="new-award-info">
-            <span class="new-award-tag">🎉 NEW FRIEND UNLOCKED!</span>
+            <span class="new-award-tag"><span class="material-symbols-outlined text-xs align-middle mr-1">celebration</span>NEW FRIEND UNLOCKED!</span>
             <div class="new-award-name">${latest.name}</div>
             <div class="new-award-how">${latest.title} · ${latest.description}</div>
           </div>
         </div>
       `;
       const mascotEl = document.querySelector('.celebration-mascot');
-      if(mascotEl) mascotEl.textContent = latest.emoji;
+      if(mascotEl) mascotEl.innerHTML = `<span class="material-symbols-outlined text-6xl text-yellow-300">${latest.icon || 'auto_awesome'}</span>`;
     } else {
       newAwardContainer.hidden = true;
       newAwardContainer.replaceChildren();
       const mascotEl = document.querySelector('.celebration-mascot');
-      if(mascotEl) mascotEl.textContent = '🦄';
+      if(mascotEl) mascotEl.innerHTML = '<span class="material-symbols-outlined text-6xl text-yellow-300">auto_awesome</span>';
     }
   }
 

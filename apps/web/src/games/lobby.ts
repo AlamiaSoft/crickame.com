@@ -24,20 +24,20 @@ window.CrickIQAnalytics?.track('games_lobby_viewed', {});
 
 const FALLBACK_GAMES: GameCard[] = [
   {
-    id: 'merge-rush',
-    slug: 'merge-rush',
-    name: 'Merge Rush',
+    id: 'gridlock',
+    slug: 'gridlock',
+    name: 'GridLock',
     category: 'puzzles',
-    description: 'Fast-paced tile merging daily puzzle. Combine matching numbered tiles to hit high combos before the board fills up!',
-    badge: 'FEATURED #1',
-    estimatedMinutes: 3
+    description: 'Connect sequential numbered checkpoints across the logic grid without crossing your trail.',
+    badge: 'DAILY #1',
+    estimatedMinutes: 4
   },
   {
     id: 'bhaabi',
     slug: 'bhaabi',
     name: 'Bhaabi Card Game',
     category: 'cards',
-    description: 'Classic 4-player trick taking and shedding card game with 10s grace bots and voice notes.',
+    description: 'Classic 4-player trick taking and shedding card game with 10s grace bots and live voice notes.',
     badge: 'MULTIPLAYER',
     estimatedMinutes: 5
   },
@@ -46,7 +46,7 @@ const FALLBACK_GAMES: GameCard[] = [
     slug: 'daily-flip',
     name: 'Daily Flip',
     category: 'puzzles',
-    description: 'Flip cards and match emoji pairs in the fewest moves on a memory board.',
+    description: 'Flip cards and match symbol pairs in the fewest moves on a memory board.',
     estimatedMinutes: 2
   },
   {
@@ -54,7 +54,7 @@ const FALLBACK_GAMES: GameCard[] = [
     slug: 'target-six',
     name: 'Target Six',
     category: 'puzzles',
-    description: 'Combine six numbers with + − × ÷ to hit the target. Same daily puzzle for everyone.',
+    description: 'Combine six numbers with arithmetic operators to hit the exact daily target.',
     estimatedMinutes: 4
   },
   {
@@ -71,6 +71,15 @@ const FALLBACK_GAMES: GameCard[] = [
     name: 'Number Steps',
     category: 'puzzles',
     description: 'Reach the exact target number in the fewest addition and subtraction moves.',
+    estimatedMinutes: 3
+  },
+  {
+    id: 'merge-rush',
+    slug: 'merge-rush',
+    name: 'Merge Rush',
+    category: 'puzzles',
+    description: 'Fast-paced tile merging puzzle. Combine matching numbered tiles before the board fills up!',
+    badge: 'COMING SOON',
     estimatedMinutes: 3
   },
   {
@@ -92,27 +101,37 @@ function renderGameCards(games: GameCard[]) {
     return;
   }
   games.forEach((game) => {
-    const link = document.createElement('a');
-    link.className = 'game-card';
-    link.href =
-      game.slug === 'merge-rush' ? '/play.html?game=merge-rush' :
-      game.slug === 'bhaabi' ? '/card-table' :
-      game.slug === 'kids' ? '/kids.html' :
-      game.slug === 'target-six' ? '/target-six.html' :
-      game.slug === 'word-ladder-duel' ? '/word-ladder.html' :
-      game.slug === 'daily-flip' ? '/daily-flip.html' :
-      game.slug === 'number-steps' ? '/number-steps.html' :
-      `/play.html?game=${encodeURIComponent(game.slug)}`;
+    const isComingSoon = game.badge === 'COMING SOON' || game.slug === 'merge-rush';
+    const link = isComingSoon ? document.createElement('div') : document.createElement('a');
+    link.className = `game-card ${isComingSoon ? 'opacity-75 cursor-default' : ''}`;
+    if (!isComingSoon && (link instanceof HTMLAnchorElement)) {
+      link.href =
+        game.slug === 'gridlock' ? '/gridlock' :
+        game.slug === 'bhaabi' ? '/bhaabi' :
+        game.slug === 'kids' ? '/kids' :
+        game.slug === 'target-six' ? '/target-six.html' :
+        game.slug === 'word-ladder-duel' ? '/word-ladder.html' :
+        game.slug === 'daily-flip' ? '/daily-flip.html' :
+        game.slug === 'number-steps' ? '/number-steps.html' :
+        `/play.html?game=${encodeURIComponent(game.slug)}`;
+    }
+
+    const iconSymbolMap: Record<string, string> = {
+      'gridlock': 'grid_on',
+      'bhaabi': 'style',
+      'daily-flip': 'flip',
+      'target-six': 'track_changes',
+      'word-ladder-duel': 'swap_vertical_circle',
+      'number-steps': 'pin',
+      'merge-rush': 'blur_linear',
+      'kids': 'smart_toy',
+      'play-and-learn': 'smart_toy'
+    };
+
     const icon = document.createElement('span');
-    icon.className = 'game-card-icon';
-    icon.textContent =
-      game.slug === 'merge-rush' ? '⚡' :
-      game.slug === 'bhaabi' ? '🃏' :
-      game.slug === 'kids' ? '🎈' :
-      game.slug === 'target-six' ? '🎯' :
-      game.slug === 'word-ladder-duel' ? '🪜' :
-      game.slug === 'daily-flip' ? '🎴' :
-      game.slug === 'number-steps' ? '🔢' : '✦';
+    icon.className = 'game-card-icon material-symbols-outlined';
+    icon.textContent = iconSymbolMap[game.slug] || 'sports_esports';
+
     const title = document.createElement('h3');
     title.textContent = game.name;
     const description = document.createElement('p');
@@ -122,10 +141,12 @@ function renderGameCards(games: GameCard[]) {
     const duration = document.createElement('span');
     duration.textContent = `${game.estimatedMinutes || 3} MIN`;
     const action = document.createElement('span');
-    action.textContent = 'PLAY TODAY →';
+    action.textContent = isComingSoon ? 'COMING SOON' : 'PLAY TODAY →';
     footer.append(duration, action);
     link.append(icon, title, description, footer);
-    link.addEventListener('click', () => window.CrickIQAnalytics?.track('game_card_opened', { game_id: game.id }));
+    if (!isComingSoon) {
+      link.addEventListener('click', () => window.CrickIQAnalytics?.track('game_card_opened', { game_id: game.id }));
+    }
     grid.appendChild(link);
   });
 }

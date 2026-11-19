@@ -51,6 +51,20 @@
 </head>
 <body class="flex flex-col h-screen w-screen bg-[#050B2B] text-white overflow-hidden">
 
+  <!-- Mobile Landscape Advisory / Orientation Guard Overlay (Obs 6) -->
+  <div id="orientation-guard" class="fixed inset-0 z-50 bg-[#050B2B]/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center lg:hidden portrait:flex landscape:hidden transition-all duration-300">
+    <div class="w-16 h-16 rounded-2xl bg-[#08BCEB]/10 border border-[#08BCEB]/40 flex items-center justify-center text-[#08BCEB] mb-4 animate-pulse">
+      <span class="material-symbols-outlined text-[36px]">screen_rotation</span>
+    </div>
+    <h2 class="text-lg font-bold text-white font-headline uppercase tracking-wider mb-2">Rotate to Landscape</h2>
+    <p class="text-xs text-[#AAB7D4] max-w-xs leading-relaxed mb-6 font-sans">
+      Bhaabi Card Table is optimized for horizontal arena view. Rotate your mobile device for the authentic felt table layout.
+    </p>
+    <button id="btn-dismiss-orientation" onclick="document.getElementById('orientation-guard').classList.add('!hidden')" class="px-4 py-2 rounded-xl bg-[#0B1742] border border-[#26365F] text-xs font-mono font-bold text-[#AAB7D4] hover:text-white transition-colors">
+      Continue in Portrait Anyway
+    </button>
+  </div>
+
   <!-- Top Table Header Bar -->
   <header class="flex items-center justify-between px-3 sm:px-4 py-2 pt-safe bg-[#050B2B]/90 backdrop-blur-md border-b border-[#26365F] z-40 shrink-0">
     <div class="flex items-center gap-2 sm:gap-3">
@@ -407,18 +421,21 @@
         </div>
 
         <div class="space-y-2 text-xs">
-          <!-- Boot Amount Selector -->
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
-            <div>
-              <span class="text-slate-300 font-bold">Boot Amount</span>
-              <p class="text-[10px] text-slate-500">Entry cost per player (pooled on felt)</p>
+          <!-- Boot Amount Dynamic Slider (Obs 7) -->
+          <div class="p-3 rounded-xl bg-[#050B2B] border border-[#26365F] space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-slate-300 font-bold">Boot Amount (Play Credits)</span>
+                <p class="text-[10px] text-slate-500">Entry cost per player (pooled on felt)</p>
+              </div>
+              <span id="slider-boot-display" class="text-amber-300 font-mono font-bold text-sm">100 Credits</span>
             </div>
-            <select id="setting-boot-amount" class="bg-[#0B1742] border border-[#26365F] text-amber-300 font-bold font-mono text-xs rounded-lg px-2 py-1 outline-none">
-              <option value="100" selected>100 Coins</option>
-              <option value="200">200 Coins</option>
-              <option value="500">500 Coins</option>
-              <option value="1000">1,000 Coins</option>
-            </select>
+            <input type="range" id="setting-boot-amount" min="100" max="2000" step="100" value="100" class="w-full accent-amber-400 cursor-pointer h-2 bg-[#0B1742] rounded-lg"/>
+            <div class="flex justify-between text-[9px] font-mono text-[#AAB7D4]">
+              <span>100</span>
+              <span id="slider-pot-preview" class="text-amber-400 font-bold">Total Table Pot: 400 Credits</span>
+              <span>2,000</span>
+            </div>
           </div>
 
           <!-- Turn Timeout -->

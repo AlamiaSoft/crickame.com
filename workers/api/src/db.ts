@@ -24,11 +24,12 @@ import {
   type DailyGrandSlamPlayerSummary,
   type RawGameResult
 } from '@crickiq/game-engine';
-import { getOrCreateWallet } from './wallet';
+import { getOrCreateWallet, getPendingMilestones } from './wallet';
 import { getPlatformDailyGameIds } from './registry';
 
 export interface Env {
   DB?: D1Database;
+  GAMEPAD_ROOM?: DurableObjectNamespace;
   ENVIRONMENT?: string;
   APP_DOMAIN?: string;
   WEB_APP_URL?: string;
@@ -2745,7 +2746,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     grandSlamData,
     cricketRows,
     sessionRows,
-    playerAchievements
+    playerAchievements,
+    pendingMilestones
   ] = await Promise.all([
     db && puzzle
       ? db.prepare(
@@ -2774,7 +2776,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
           return { results: [] };
         })
       : Promise.resolve({ results: [] }),
-    getPlayerAchievements(playerId, db)
+    getPlayerAchievements(playerId, db),
+    getPendingMilestones(playerId, db)
   ]);
 
   // 3. Today's Puzzle & Player Outcome
@@ -3019,6 +3022,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         lifetimeEarned: wallet.lifetimeEarned,
         lifetimeSpent: wallet.lifetimeSpent
       },
+      pendingMilestones: pendingMilestones || [],
       preferences: {
         locale: player.preferredLanguage || 'en',
         hapticsEnabled: true,

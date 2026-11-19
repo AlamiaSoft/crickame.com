@@ -380,9 +380,9 @@ async function handleVictory() {
   // Render visual grid
   const squares = currentPuzzle.cards.map((c) => {
     const flips = localState.flipsPerCard[c.index] || 0;
-    if (flips <= 2) return '🟩';
-    if (flips <= 4) return '🟨';
-    return '🟥';
+    if (flips <= 2) return '<span class="inline-block w-4 h-4 rounded-sm bg-[#18B957] m-0.5" title="Optimal"></span>';
+    if (flips <= 4) return '<span class="inline-block w-4 h-4 rounded-sm bg-[#FFC21C] m-0.5" title="Moderate"></span>';
+    return '<span class="inline-block w-4 h-4 rounded-sm bg-[#EF4444] m-0.5" title="High flips"></span>';
   });
 
   const lines: string[] = [];

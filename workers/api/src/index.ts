@@ -58,7 +58,7 @@ export function getWebAppUrl(env?: Env): string {
 app.use('*', cors({
   origin: (origin) => origin || '*',
   credentials: true,
-  allowHeaders: ['Content-Type', 'X-Player-ID', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
+  allowHeaders: ['Content-Type', 'X-Player-ID', 'X-Player-Nickname', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
   allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
 }));
 
@@ -106,27 +106,27 @@ app.get('/', (c) => {
       <h3 class="text-xs font-bold uppercase tracking-wider text-[#FFC21C] font-mono">Core Gateway Endpoints</h3>
       <div class="divide-y divide-[#26365F] text-sm">
         <a href="/api/analytics/pwa?format=html" class="flex items-center justify-between py-2 text-[#08BCEB] hover:text-white transition-colors">
-          <span>📱 PWA Install &amp; Uninstall Telemetry</span>
+          <span>PWA Install &amp; Uninstall Telemetry</span>
           <span class="font-mono text-xs text-[#AAB7D4]">/api/analytics/pwa ➔</span>
         </a>
         <a href="/api/session" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
-          <span>⚡ Consolidated Central Session</span>
+          <span>Consolidated Central Session</span>
           <span class="font-mono text-xs text-[#AAB7D4]">/api/session ➔</span>
         </a>
         <a href="/api/games" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
-          <span>🎮 Multi-Game Catalog</span>
+          <span>Multi-Game Catalog</span>
           <span class="font-mono text-xs text-[#AAB7D4]">/api/games ➔</span>
         </a>
         <a href="/api/leaderboard/grand-slam" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
-          <span>🏆 Grand Slam Leaderboard</span>
+          <span>Grand Slam Leaderboard</span>
           <span class="font-mono text-xs text-[#AAB7D4]">/api/leaderboard/grand-slam ➔</span>
         </a>
         <a href="/health" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
-          <span>🩺 API Health Status</span>
+          <span>API Health Status</span>
           <span class="font-mono text-xs text-[#AAB7D4]">/health ➔</span>
         </a>
         <a href="/api/admin/analytics" class="flex items-center justify-between py-2 text-[#dde3ed] hover:text-[#08BCEB] transition-colors">
-          <span>📈 Owner Intelligence &amp; Retention</span>
+          <span>Owner Intelligence &amp; Retention</span>
           <span class="font-mono text-xs text-[#AAB7D4]">/api/admin/analytics ➔</span>
         </a>
       </div>
@@ -176,7 +176,7 @@ app.get('/api/analytics/pwa', async (c) => {
               ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
               : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
           }">
-            ${e.event_name === 'pwa_installed' || e.event_name === 'pwa_install_prompt_accepted' ? '📥 INSTALLED' : e.event_name === 'pwa_uninstalled' ? '🗑️ UNINSTALLED' : '🚀 STANDALONE LAUNCH'}
+            ${e.event_name === 'pwa_installed' || e.event_name === 'pwa_install_prompt_accepted' ? 'INSTALLED' : e.event_name === 'pwa_uninstalled' ? 'UNINSTALLED' : 'STANDALONE LAUNCH'}
           </span>
         </td>
         <td class="py-2.5 px-3 font-mono text-xs text-[#dde3ed] font-semibold">${e.player_id}</td>
@@ -199,14 +199,13 @@ app.get('/api/analytics/pwa', async (c) => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0B1742] p-5 rounded-2xl border border-[#26365F]">
       <div>
         <div class="flex items-center gap-2 mb-1">
-          <span class="text-xl">📱</span>
           <h1 class="text-2xl font-bold font-['Barlow_Condensed'] uppercase tracking-wider text-white">PWA Install &amp; Uninstall Telemetry</h1>
         </div>
         <p class="text-xs font-mono text-[#08BCEB]">Real-time device lifecycle tracking across Android, iOS &amp; Desktop</p>
       </div>
       <div class="flex items-center gap-3">
         <a href="/api/analytics/pwa" class="px-3 py-1.5 rounded-lg bg-[#050B2B] border border-[#26365F] text-xs font-mono text-[#AAB7D4] hover:text-white transition-colors">JSON View</a>
-        <button onclick="window.location.reload()" class="px-3 py-1.5 rounded-lg bg-[#08BCEB] text-[#050B2B] font-bold font-mono text-xs hover:brightness-110 transition-all cursor-pointer">🔄 Refresh</button>
+        <button onclick="window.location.reload()" class="px-3 py-1.5 rounded-lg bg-[#08BCEB] text-[#050B2B] font-bold font-mono text-xs hover:brightness-110 transition-all cursor-pointer">Refresh</button>
       </div>
     </div>
 
@@ -591,12 +590,12 @@ app.post('/api/challenges', async (c) => {
   const webAppUrl = getWebAppUrl(c.env);
   const shareUrl = `${webAppUrl}/duels.html?duel=${challenge.code}`;
   const shareText = resolvedGameId === 'gridlock'
-    ? `⚡ GAMEPAD.win GridLock Duel: I solved today's GridLock path! Can you beat my time? Duel me here: ${shareUrl}`
+    ? `GAMEPAD.win GridLock Duel: I solved today's GridLock path! Can you beat my time? Duel me here: ${shareUrl}`
     : resolvedGameId === 'minefield'
-    ? `💣 GAMEPAD.win Minefield Duel: I cleared the Minefield with 0 faults! Can you survive? Duel me here: ${shareUrl}`
+    ? `GAMEPAD.win Minefield Duel: I cleared the Minefield with 0 faults! Can you survive? Duel me here: ${shareUrl}`
     : resolvedGameId === 'codebreak'
-    ? `🔐 GAMEPAD.win CodeBreak Duel: I cracked today's secret code! Can you break it in fewer attempts? Duel me here: ${shareUrl}`
-    : `🎯 GAMEPAD.win 1v1 Duel: Can you beat my score on today's puzzle? Duel me here: ${shareUrl}`;
+    ? `GAMEPAD.win CodeBreak Duel: I cracked today's secret code! Can you break it in fewer attempts? Duel me here: ${shareUrl}`
+    : `GAMEPAD.win 1v1 Duel: Can you beat my score on today's puzzle? Duel me here: ${shareUrl}`;
 
   return c.json({
     ...challenge,
@@ -1063,4 +1062,5 @@ app.post('/api/migration/exchange', async (c) => {
   });
 });
 
+export { GamepadRoomDO } from './rooms/gamepad-room';
 export default app;

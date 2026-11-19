@@ -12,6 +12,15 @@ WEB_APP_URL = "http://localhost:3000"
 ADMIN_KEY = "crickiq-admin-secret-2026"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
 
+[durable_objects]
+bindings = [
+  { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
+]
+
+[[migrations]]
+tag = "v1-durable-objects"
+new_classes = ["GamepadRoomDO"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "crickiq-db"

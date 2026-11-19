@@ -140,29 +140,29 @@ export class GamepadDrawer extends BaseElement {
             <div class="mt-1 space-y-1">
               <a href="/play.html?game=merge-rush" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span>⚡</span>
+                  <span class="material-symbols-outlined text-[18px] text-[#08BCEB]">bolt</span>
                   <span>Merge Rush</span>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">#1 Daily</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">Coming Soon</span>
               </a>
               <a href="/target-six.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
-                <span>🎯</span>
+                <span class="material-symbols-outlined text-[18px] text-[#FFC21C]">track_changes</span>
                 <span>Target Six</span>
               </a>
               <a href="/daily-flip.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
-                <span>🎴</span>
+                <span class="material-symbols-outlined text-[18px] text-[#22C55E]">flip</span>
                 <span>Daily Flip</span>
               </a>
               <a href="/word-ladder.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
-                <span>🪜</span>
+                <span class="material-symbols-outlined text-[18px] text-[#A855F7]">swap_vertical_circle</span>
                 <span>Word Ladder Duel</span>
               </a>
               <a href="/number-steps.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
-                <span>🔢</span>
+                <span class="material-symbols-outlined text-[18px] text-[#EC4899]">pin</span>
                 <span>Number Steps</span>
               </a>
               <a href="/gridlock.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
-                <span>🔠</span>
+                <span class="material-symbols-outlined text-[18px] text-[#08BCEB]">grid_on</span>
                 <span>GridLock</span>
               </a>
             </div>
@@ -174,7 +174,7 @@ export class GamepadDrawer extends BaseElement {
             <div class="mt-1 space-y-1">
               <a href="/card-table.html" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span>🃏</span>
+                  <span class="material-symbols-outlined text-[18px] text-rose-400">style</span>
                   <span>Bhaabi 4P Room Table</span>
                 </div>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">Live</span>
@@ -206,7 +206,7 @@ export class GamepadDrawer extends BaseElement {
         <div class="p-4 border-t border-white/10 space-y-2 bg-[#050A22]">
           <button data-pwa-install 
                   class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-slate-950 font-black text-xs uppercase tracking-wide shadow-md hover:brightness-110 active:scale-98 transition-all hidden flex items-center justify-center gap-2">
-            <span>⬇</span>
+            <span class="material-symbols-outlined text-sm">download</span>
             <span>Install GamePad App</span>
           </button>
           <div class="text-center text-[10px] font-mono text-slate-400">

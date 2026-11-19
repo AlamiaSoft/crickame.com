@@ -51,7 +51,7 @@ export class RoomStateMachine {
     }
 
     const minPlayers = manifest.minPlayers || 1;
-    const maxPlayers = manifest.maxPlayers || 4;
+    const maxPlayers = customSettings?.maxPlayers || (manifest as any).defaultSeats || manifest.maxPlayers || 4;
 
     const privacy: RoomPrivacy = customSettings?.privacy || 'PUBLIC';
     const allowBots = customSettings?.allowBots !== undefined ? customSettings.allowBots : true;
@@ -363,7 +363,7 @@ export class RoomStateMachine {
     const profile = ComputerPlayerRegistry.selectDistinctProfiles(1, existingBotIds)[0];
 
     seat.playerId = profile?.id || `bot_${Date.now()}_${seatIndex}`;
-    seat.nickname = botName || (profile ? `${profile.displayName} [AI]` : `🤖 Bot ${seatIndex + 1}`);
+    seat.nickname = botName || (profile ? `${profile.displayName} [AI]` : `Bot ${seatIndex + 1}`);
     seat.avatarUrl = profile?.avatarUrl;
     seat.isBot = true;
     seat.isReady = true;

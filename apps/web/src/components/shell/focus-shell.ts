@@ -440,8 +440,8 @@ export class GamepadFocusShell extends BaseElement {
            aria-modal="true">
         <div class="w-full max-w-sm rounded-2xl bg-[#0B1742] border border-amber-500/40 p-6 shadow-2xl flex flex-col items-center text-center gap-4 animate-in zoom-in-95 duration-200">
           
-          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 text-3xl shadow-lg shadow-amber-500/25">
-            🏆
+          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/25">
+            <span class="material-symbols-outlined text-3xl">emoji_events</span>
           </div>
 
           <div>

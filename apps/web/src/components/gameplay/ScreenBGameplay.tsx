@@ -389,7 +389,7 @@ export const ScreenBGameplay: React.FC<ScreenBGameplayProps> = ({
           {selectedCricketer && (
             <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-secondary-container/90 text-left border border-primary-container/30 animate-fade-in">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-mono text-title-md leading-none">🏏</span>
+                <span className="material-symbols-outlined text-title-md leading-none text-primary">sports_cricket</span>
                 <div className="flex flex-col min-w-0">
                   <span className="font-title-md text-title-md text-primary font-bold truncate">
                     {selectedCricketer.name}
@@ -417,7 +417,7 @@ export const ScreenBGameplay: React.FC<ScreenBGameplayProps> = ({
             ) : (
               <span className="font-headline-md text-headline-md uppercase text-on-primary-container tracking-wider font-extrabold flex items-center gap-1.5">
                 <span>{t('submitBall')} {currentBallIndex} ({ballsLeft} LEFT)</span>
-                <span>🎯</span>
+                <span className="material-symbols-outlined text-base">track_changes</span>
               </span>
             )}
           </button>

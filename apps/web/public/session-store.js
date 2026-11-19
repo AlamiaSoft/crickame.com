@@ -485,15 +485,15 @@
   }
 
   const CANONICAL_MASCOTS = [
-    { id: 'unicorn_sparkle', emoji: '🦄', name: 'Sparkle', title: 'Magical Matcher', hint: '1st puzzle' },
-    { id: 'tweety_pip', emoji: '🐥', name: 'Pip', title: 'Cheerful Chirper', hint: '2+ games' },
-    { id: 'bear_honey', emoji: '🐻', name: 'Barnaby', title: 'Cozy Thinker', hint: '3 puzzles' },
-    { id: 'eagle_soar', emoji: '🦅', name: 'Eddie', title: 'Eagle Eyes', hint: '0 mistakes' },
-    { id: 'wise_owl', emoji: '🦉', name: 'Prof. Hoot', title: 'Curious Mind', hint: 'Letter Friends' },
-    { id: 'dolphin_splash', emoji: '🐬', name: 'Splash', title: 'Playful Counter', hint: 'Count & Match' },
-    { id: 'lion_brave', emoji: '🦁', name: 'Leo', title: 'Brave Explorer', hint: '6-pair mode' },
-    { id: 'star_champion', emoji: '⭐', name: 'Star Champ', title: 'Star Champion', hint: '20 stars' },
-    { id: 'rainbow_trophy', emoji: '🏆', name: 'Rainbow Cup', title: 'Grand Explorer', hint: 'All 3 games' }
+    { id: 'unicorn_sparkle', icon: 'auto_awesome', name: 'Sparkle', title: 'Magical Matcher', hint: '1st puzzle' },
+    { id: 'tweety_pip', icon: 'flutter_dash', name: 'Pip', title: 'Cheerful Chirper', hint: '2+ games' },
+    { id: 'bear_honey', icon: 'favorite', name: 'Barnaby', title: 'Cozy Thinker', hint: '3 puzzles' },
+    { id: 'eagle_soar', icon: 'visibility', name: 'Eddie', title: 'Eagle Eyes', hint: '0 mistakes' },
+    { id: 'wise_owl', icon: 'menu_book', name: 'Prof. Hoot', title: 'Curious Mind', hint: 'Letter Friends' },
+    { id: 'dolphin_splash', icon: 'water_drop', name: 'Splash', title: 'Playful Counter', hint: 'Count & Match' },
+    { id: 'lion_brave', icon: 'military_tech', name: 'Leo', title: 'Brave Explorer', hint: '6-pair mode' },
+    { id: 'star_champion', icon: 'grade', name: 'Star Champ', title: 'Star Champion', hint: '20 stars' },
+    { id: 'rainbow_trophy', icon: 'emoji_events', name: 'Rainbow Cup', title: 'Grand Explorer', hint: 'All 3 games' }
   ];
 
   function hydrateMascotTrophies(serverAchievements) {
@@ -526,7 +526,7 @@
           : 'bg-surface-container-low border-outline-variant/20 opacity-50'
       }`;
       card.innerHTML = `
-        <div class="text-2xl mb-1 ${isUnlocked ? '' : 'grayscale'}">${m.emoji}</div>
+        <div class="mb-1 ${isUnlocked ? 'text-[#FFC21C]' : 'text-slate-400'}"><span class="material-symbols-outlined text-2xl">${m.icon}</span></div>
         <div class="font-title-md text-[11px] font-bold text-primary truncate w-full">${m.name}</div>
         <div class="font-label-sm-mono text-[9px] ${isUnlocked ? 'text-primary-container font-semibold' : 'text-on-surface-variant'} truncate w-full">${isUnlocked ? 'Unlocked' : m.hint}</div>
       `;
@@ -568,12 +568,12 @@
         const gs = session.platform?.streaks?.grandSlam?.current || 0;
         const todayScore = session.leaderboard?.userRank?.score || 0;
         const rankStr = session.leaderboard?.userRank?.rank ? `Rank #${session.leaderboard.userRank.rank}` : `Today: ${todayScore} PTS`;
-        const shareBody = `🎮 GAMEPAD.win Player Card\n` +
-          `👤 ${player.nickname || 'Player'} | ${rankStr}\n` +
-          `🔥 Daily Streak: ${streak}D | Grand Slams: ${gs}D\n` +
-          `🏆 Solved: ${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} (${player.stats?.winRate || 0}% Win Rate)\n` +
-          `⚔️ Duels: ${player.duels?.won || 0}W - ${player.duels?.lost || 0}L\n\n` +
-          `Play daily board games on GAMEPAD.win:`;
+        const shareBody = `GAMEPAD.win Player Card\n` +
+          `Player: ${player.nickname || 'Player'} | ${rankStr}\n` +
+          `Daily Streak: ${streak}D | Grand Slams: ${gs}D\n` +
+          `Solved: ${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} (${player.stats?.winRate || 0}% Win Rate)\n` +
+          `Duels: ${player.duels?.won || 0}W - ${player.duels?.lost || 0}L\n\n` +
+          `Play daily games on GAMEPAD.win:`;
         if (navigator.share) {
           navigator.share({
             title: `${player.nickname || 'Player'} - GAMEPAD.win Player Card`,
@@ -851,6 +851,7 @@
     // High density table (entries from index 3 onwards, or empty state if no entries)
     const tableContainer = document.getElementById('leaderboard-table-rows');
     if (tableContainer) {
+      tableContainer.className = 'space-y-2 max-h-[500px] overflow-y-auto pr-1 scrollbar-thin';
       if (entries.length === 0) {
         tableContainer.innerHTML = `
           <div class="p-8 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-sm border border-outline-variant/10">
@@ -873,20 +874,41 @@
             row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
             const score = getEntryScore(entry);
             const dur = getEntryDuration(entry);
+            const rankNum = entry.rank || idx + 4;
             const subInfo = isGrandSlam
               ? `${entry.gamesSolved ?? entry.solved ?? 1}/${totalCount} Solved • ${dur}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
               : (entry.attemptsCount ? `${entry.attemptsCount} Tries • ${dur}s` : `${dur}s`);
 
+            // Genuine expertise badge derived from score and rank (Obs 14)
+            let badgeLabel = 'Contender';
+            let badgeCls = 'bg-slate-500/20 text-slate-300 border-slate-500/40';
+            if (rankNum === 1 || score >= 2000) {
+              badgeLabel = 'Grandmaster';
+              badgeCls = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+            } else if (rankNum <= 5 || score >= 1500) {
+              badgeLabel = 'Master';
+              badgeCls = 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+            } else if (rankNum <= 15 || score >= 1000) {
+              badgeLabel = 'Expert';
+              badgeCls = 'bg-blue-500/20 text-blue-300 border-blue-500/40';
+            } else if (score >= 500) {
+              badgeLabel = 'Veteran';
+              badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            }
+
             row.innerHTML = `
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${entry.rank || idx + 4}</span>
+                <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${rankNum}</span>
                 <div class="relative shrink-0">
                   <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
                     ${escapeHTML((entry.nickname || 'P').charAt(0).toUpperCase())}
                   </div>
                 </div>
                 <div class="flex flex-col min-w-0">
-                  <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
+                    <span class="px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold border ${badgeCls}">${badgeLabel}</span>
+                  </div>
                   <div class="flex items-center gap-2 mt-0.5">
                     <span class="px-1.5 py-0.2 rounded bg-surface-container-lowest font-label-sm-mono text-label-sm-mono text-secondary">${subInfo}</span>
                   </div>
@@ -1115,23 +1137,92 @@
       }
     }
 
-    // Home Daily Progress Pill
+    // Home Daily Progress Pill (Union of D1 server completions + local storage solves, Obs 9 & 10)
     const pill = document.getElementById('home-daily-progress-pill');
-    if (pill && session.platform?.today) {
-      const solved = session.platform.today.completedCount ?? session.platform.today.gamesCompleted ?? 0;
-      const total = session.platform.today.totalEligible || session.platform.today.gamesTotal || 7;
+    const todayStr = (session.todayWicket?.date || new Date().toISOString().slice(0, 10));
+    const localDailyGames = ['gridlock', 'target-six', 'number-steps', 'daily-flip', 'word-ladder-duel', 'minefield', 'codebreak'];
+    const locallyCompleted = new Set(session.platform?.today?.completedGameIds || []);
+
+    if (session.todayWicket?.status === 'WON' || session.todayWicket?.isCompleted) {
+      locallyCompleted.add('crickiq');
+    }
+
+    localDailyGames.forEach(gid => {
+      try {
+        const stored = localStorage.getItem(`gamepad_puzzle_${gid}_${todayStr}`) || localStorage.getItem(`${gid}_completed_${todayStr}`);
+        if (stored === 'true' || stored === 'completed') locallyCompleted.add(gid);
+      } catch {}
+    });
+
+    const solved = locallyCompleted.size;
+    const total = session.platform?.today?.totalEligible || session.platform?.today?.gamesTotal || 7;
+    if (pill) {
       pill.textContent = `${solved} of ${total} Solved Today`;
     }
 
     // Home Game Cards status pills
-    if (session.platform?.today?.completedGameIds && Array.isArray(session.platform.today.completedGameIds)) {
-      session.platform.today.completedGameIds.forEach((gid) => {
-        const el = document.getElementById('status-' + gid);
-        if (el) {
-          el.innerHTML = '<span class="material-symbols-outlined text-[#08BCEB] text-[14px]">check_circle</span><span class="text-[#08BCEB] font-bold">Solved</span>';
-        }
-      });
+    locallyCompleted.forEach((gid) => {
+      const el = document.getElementById('status-' + gid);
+      if (el) {
+        el.innerHTML = '<span class="material-symbols-outlined text-[#08BCEB] text-[14px]">check_circle</span><span class="text-[#08BCEB] font-bold">Solved</span>';
+      }
+    });
+
+    // Milestone claim prompt (System 1)
+    checkAndDisplayMilestoneClaim(session);
+  }
+
+  function checkAndDisplayMilestoneClaim(session) {
+    const pending = session.player?.pendingMilestones;
+    if (!pending || !pending.length) return;
+    const unclaimed = pending.find(m => m.status === 'PENDING');
+    if (!unclaimed) return;
+
+    let modal = document.getElementById('milestone-claim-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'milestone-claim-modal';
+      modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm';
+      document.body.appendChild(modal);
     }
+
+    modal.innerHTML = `
+      <div class="relative w-full max-w-sm rounded-2xl bg-[#0B1742] border-2 border-amber-500/50 p-6 shadow-2xl text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+          <span class="material-symbols-outlined text-3xl">emoji_events</span>
+        </div>
+        <h3 class="text-lg font-black text-white font-display uppercase tracking-wider mb-1">Milestone Earned!</h3>
+        <p class="text-xs text-[#AAB7D4] mb-4">You completed ${unclaimed.milestone} matches today. Claim your Play Credits reward!</p>
+        <div class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#050B2B] border border-amber-500/30 text-amber-300 font-mono text-base font-black mb-6">
+          <span class="material-symbols-outlined text-amber-400 text-lg">toll</span>
+          <span>+${unclaimed.rewardCredits} Play Credits</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-claim-milestone-now" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-[#050B2B] font-black font-mono text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer">
+            Claim Credits
+          </button>
+        </div>
+      </div>
+    `;
+
+    modal.classList.remove('hidden');
+
+    document.getElementById('btn-claim-milestone-now')?.addEventListener('click', async () => {
+      try {
+        const pid = resolvePlayerId();
+        const res = await fetch(`${API_BASE}/api/wallet/claim-milestone`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid },
+          body: JSON.stringify({ milestone: unclaimed.milestone })
+        });
+        if (res.ok) {
+          modal.classList.add('hidden');
+          await fetchSessionState(pid);
+        }
+      } catch {
+        modal.classList.add('hidden');
+      }
+    });
   }
 
   function escapeHTML(str) {

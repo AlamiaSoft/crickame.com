@@ -110,11 +110,13 @@ export class GamepadCommunicationOverlay extends BaseElement {
         <!-- Header -->
         <div class="p-4 border-b border-[#26365F] flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <button id="tab-comm-chat" class="px-3 py-1.5 rounded-xl text-xs font-bold ${this.activeTab === 'chat' ? 'bg-[#1769F5] text-white' : 'bg-white/5 text-slate-400'}">
-              💬 Text & Reactions
+            <button id="tab-comm-chat" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 ${this.activeTab === 'chat' ? 'bg-[#1769F5] text-white' : 'bg-white/5 text-slate-400'}">
+              <span class="material-symbols-outlined text-sm">chat</span>
+              <span>Text & Reactions</span>
             </button>
-            <button id="tab-comm-voice" class="px-3 py-1.5 rounded-xl text-xs font-bold ${this.activeTab === 'voice' ? 'bg-[#1769F5] text-white' : 'bg-white/5 text-slate-400'}">
-              🎙️ Voice Notes (15s)
+            <button id="tab-comm-voice" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 ${this.activeTab === 'voice' ? 'bg-[#1769F5] text-white' : 'bg-white/5 text-slate-400'}">
+              <span class="material-symbols-outlined text-sm">mic</span>
+              <span>Voice Notes (15s)</span>
             </button>
           </div>
           <button id="comm-close-btn" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center">
@@ -153,12 +155,12 @@ export class GamepadCommunicationOverlay extends BaseElement {
           this.activeTab === 'chat'
             ? `
             <div class="p-3 border-t border-[#26365F] bg-[#050B2B]/70 space-y-2">
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-base">
-                <button class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90">🔥</button>
-                <button class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90">👏</button>
-                <button class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90">😂</button>
-                <button class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90">🏏</button>
-                <button class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90">🎯</button>
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-base text-slate-300">
+                <button class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90 flex items-center justify-center text-amber-400" title="Fire"><span class="material-symbols-outlined text-[18px]">local_fire_department</span></button>
+                <button class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90 flex items-center justify-center text-sky-400" title="Clap"><span class="material-symbols-outlined text-[18px]">thumb_up</span></button>
+                <button class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90 flex items-center justify-center text-yellow-400" title="Smile"><span class="material-symbols-outlined text-[18px]">sentiment_satisfied</span></button>
+                <button class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90 flex items-center justify-center text-amber-300" title="Trophy"><span class="material-symbols-outlined text-[18px]">emoji_events</span></button>
+                <button class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 active:scale-90 flex items-center justify-center text-rose-400" title="Bullseye"><span class="material-symbols-outlined text-[18px]">track_changes</span></button>
               </div>
               <div class="flex items-center gap-2">
                 <input type="text" id="comm-input" placeholder="Type a message..." class="flex-1 bg-[#0B1742] border border-[#26365F] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#08BCEB]">

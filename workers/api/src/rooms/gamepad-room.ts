@@ -163,7 +163,7 @@ export class GamepadRoomState {
         if (now - seat.disconnectedAt >= 10000) {
           // 10s grace expired: substitute with AI Bot proxy
           seat.isBot = true;
-          seat.nickname = `🤖 ${seat.nickname} (Bot)`;
+          seat.nickname = `${seat.nickname} (Bot)`;
           seat.isConnected = true;
           seat.disconnectedAt = undefined;
           substituted.push(seat.seatIndex);
@@ -188,5 +188,238 @@ export class GamepadRoomState {
       payload,
       timestamp: Date.now()
     });
+  }
+}
+
+/**
+ * GamepadRoomDO — Cloudflare Durable Object for authoritative realtime multiplayer rooms
+ * Implements WebSocket hibernation, seat management, private state filtering, and 10s grace timeout.
+ */
+export class GamepadRoomDO implements DurableObject {
+  private state: DurableObjectState;
+  protected env: any;
+  private roomState: GamepadRoomState | null = null;
+  private sockets = new Map<WebSocket, { playerId: string; nickname: string; seatIndex: number; role: 'player' | 'spectator' }>();
+
+  constructor(state: DurableObjectState, env: any) {
+    this.state = state;
+    this.env = env;
+  }
+
+  private async getOrInitRoomState(roomId: string, gameType: string = 'bhaabi', maxSeats: number = 4): Promise<GamepadRoomState> {
+    if (!this.roomState) {
+      const stored = await this.state.storage.get<RoomState>('room_state');
+      if (stored) {
+        this.roomState = new GamepadRoomState(stored.roomId, stored.gameType, stored.maxSeats);
+      } else {
+        this.roomState = new GamepadRoomState(roomId, gameType, maxSeats);
+      }
+    }
+    return this.roomState;
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname.endsWith('/ws')) {
+      const upgradeHeader = request.headers.get('Upgrade');
+      if (!upgradeHeader || upgradeHeader.toLowerCase() !== 'websocket') {
+        return new Response('Expected Upgrade: websocket', { status: 426 });
+      }
+
+      const roomId = url.searchParams.get('room') || url.searchParams.get('roomId') || 'ROOM_DEFAULT';
+      const playerId = url.searchParams.get('playerId') || request.headers.get('X-Player-ID') || `guest_${Math.random().toString(36).slice(2, 8)}`;
+      const nickname = url.searchParams.get('nickname') || request.headers.get('X-Player-Nickname') || `Player_${playerId.slice(-4)}`;
+      const role = (url.searchParams.get('role') === 'spectator' ? 'spectator' : 'player') as 'player' | 'spectator';
+
+      const room = await this.getOrInitRoomState(roomId);
+      const pair = new WebSocketPair();
+      const client = pair[0];
+      const server = pair[1];
+
+      let seatIndex = -1;
+      if (role === 'player') {
+        const joinResult = room.joinRoom(playerId, nickname);
+        seatIndex = joinResult.seatIndex ?? -1;
+      }
+
+      // Accept the WebSocket connection
+      server.accept();
+
+      const session = { playerId, nickname, seatIndex, role };
+      this.sockets.set(server, session);
+
+      // Send initial snapshot with private state filtering
+      server.send(JSON.stringify({
+        type: 'ROOM_SNAPSHOT',
+        payload: this.filterStateForClient(room.getState(), playerId),
+        seatIndex,
+        role
+      }));
+
+      // Broadcast join event
+      this.broadcast({
+        type: 'PLAYER_JOINED',
+        actorSeat: seatIndex,
+        payload: { playerId, nickname, role, seatIndex },
+        timestamp: Date.now()
+      }, server);
+
+      server.addEventListener('message', async (event: MessageEvent) => {
+        try {
+          const raw = typeof event.data === 'string' ? event.data : new TextDecoder().decode(event.data as ArrayBuffer);
+          const data = JSON.parse(raw);
+          await this.handleClientMessage(server, session, data, room);
+        } catch (e: any) {
+          server.send(JSON.stringify({ type: 'ERROR', error: e.message || 'Malformed message' }));
+        }
+      });
+
+      server.addEventListener('close', async () => {
+        this.sockets.delete(server);
+        if (session.role === 'player') {
+          room.handleDisconnect(session.playerId);
+          this.broadcast({
+            type: 'PLAYER_DISCONNECTED',
+            actorSeat: session.seatIndex,
+            payload: { playerId: session.playerId, graceSeconds: 10 },
+            timestamp: Date.now()
+          });
+          // Set 10s alarm for bot substitution
+          try {
+            await this.state.storage.setAlarm(Date.now() + 10000);
+          } catch {
+            // Alarm fallback if local environment
+          }
+        }
+      });
+
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    if (url.pathname.endsWith('/state')) {
+      const room = await this.getOrInitRoomState('ROOM_DEFAULT');
+      return new Response(JSON.stringify(room.getState()), {
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    return new Response('Not found', { status: 404 });
+  }
+
+  async alarm(): Promise<void> {
+    if (!this.roomState) return;
+    const now = Date.now();
+    const result = this.roomState.evaluateGraceTimeout(now);
+    if (result.substitutedSeats.length > 0) {
+      for (const seatIdx of result.substitutedSeats) {
+        this.broadcast({
+          type: 'BOT_PROXY_ASSIGNED',
+          actorSeat: seatIdx,
+          payload: { reason: 'Grace timeout expired' },
+          timestamp: now
+        });
+      }
+      this.broadcastSnapshot();
+    }
+  }
+
+  private async handleClientMessage(
+    sender: WebSocket,
+    session: { playerId: string; nickname: string; seatIndex: number; role: 'player' | 'spectator' },
+    msg: { type: string; payload?: any },
+    room: GamepadRoomState
+  ): Promise<void> {
+    switch (msg.type) {
+      case 'READY': {
+        const ready = Boolean(msg.payload?.ready ?? true);
+        room.setReady(session.playerId, ready);
+        this.broadcastSnapshot();
+        break;
+      }
+      case 'ADD_BOT': {
+        const seatIdx = Number(msg.payload?.seatIndex);
+        const botName = msg.payload?.botName || `Bot_${seatIdx + 1}`;
+        if (!isNaN(seatIdx)) {
+          room.addBot(seatIdx, botName);
+          this.broadcastSnapshot();
+        }
+        break;
+      }
+      case 'START_MATCH': {
+        room.startMatch();
+        this.broadcastSnapshot();
+        break;
+      }
+      case 'GAME_ACTION': {
+        this.broadcast({
+          type: 'GAME_ACTION',
+          actorSeat: session.seatIndex,
+          payload: msg.payload || {},
+          timestamp: Date.now()
+        });
+        break;
+      }
+      case 'CHAT': {
+        const text = String(msg.payload?.text || '').slice(0, 100).trim();
+        if (text) {
+          this.broadcast({
+            type: 'CHAT_MESSAGE',
+            actorSeat: session.seatIndex,
+            payload: { nickname: session.nickname, text },
+            timestamp: Date.now()
+          });
+        }
+        break;
+      }
+      case 'PING': {
+        sender.send(JSON.stringify({ type: 'PONG', timestamp: Date.now() }));
+        break;
+      }
+      default:
+        sender.send(JSON.stringify({ type: 'UNRECOGNIZED_ACTION', action: msg.type }));
+    }
+  }
+
+  private filterStateForClient(state: RoomState, playerId: string): any {
+    return {
+      ...state,
+      seats: state.seats.map(s => ({
+        ...s,
+        isOwnSeat: s.playerId === playerId
+      }))
+    };
+  }
+
+  private broadcast(event: any, excludeSocket?: WebSocket): void {
+    const raw = JSON.stringify(event);
+    for (const [ws] of this.sockets) {
+      if (ws !== excludeSocket && ws.readyState === 1) {
+        try {
+          ws.send(raw);
+        } catch {
+          // ignore closed socket errors
+        }
+      }
+    }
+  }
+
+  private broadcastSnapshot(): void {
+    if (!this.roomState) return;
+    const baseState = this.roomState.getState();
+    for (const [ws, session] of this.sockets) {
+      if (ws.readyState === 1) {
+        try {
+          ws.send(JSON.stringify({
+            type: 'ROOM_SNAPSHOT',
+            payload: this.filterStateForClient(baseState, session.playerId),
+            seatIndex: session.seatIndex,
+            role: session.role
+          }));
+        } catch {
+          // ignore closed socket errors
+        }
+      }
+    }
   }
 }

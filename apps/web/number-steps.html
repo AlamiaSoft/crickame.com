@@ -29,10 +29,10 @@
 
     <!-- Mode / Difficulty Selector Chips -->
     <div class="daily-flip-chips-row mb-4" role="group" aria-label="Game mode selector">
-      <button type="button" class="daily-flip-chip active" id="chip-daily" data-mode="daily">📅 Daily Challenge</button>
-      <button type="button" class="daily-flip-chip" id="chip-random-easy" data-mode="practice" data-diff="easy">🎲 Easy (Random)</button>
-      <button type="button" class="daily-flip-chip" id="chip-random-med" data-mode="practice" data-diff="medium">🎲 Medium (Random)</button>
-      <button type="button" class="daily-flip-chip" id="chip-random-hard" data-mode="practice" data-diff="hard">🎲 Hard (Random)</button>
+      <button type="button" class="daily-flip-chip active" id="chip-daily" data-mode="daily"><span class="material-symbols-outlined text-[14px] mr-1 align-middle">calendar_today</span>Daily Challenge</button>
+      <button type="button" class="daily-flip-chip" id="chip-random-easy" data-mode="practice" data-diff="easy"><span class="material-symbols-outlined text-[14px] mr-1 align-middle">casino</span>Easy (Random)</button>
+      <button type="button" class="daily-flip-chip" id="chip-random-med" data-mode="practice" data-diff="medium"><span class="material-symbols-outlined text-[14px] mr-1 align-middle">casino</span>Medium (Random)</button>
+      <button type="button" class="daily-flip-chip" id="chip-random-hard" data-mode="practice" data-diff="hard"><span class="material-symbols-outlined text-[14px] mr-1 align-middle">casino</span>Hard (Random)</button>
     </div>
 
     <div class="puzzle-arena">
@@ -56,7 +56,9 @@
                 <span id="current-val-display" class="number-steps-num current">---</span>
               </div>
 
-              <div class="text-2xl text-[#AAB7D4]" aria-hidden="true">➔</div>
+              <div class="text-2xl text-[#AAB7D4] flex items-center justify-center" aria-hidden="true">
+                <span class="material-symbols-outlined text-2xl">arrow_forward</span>
+              </div>
 
               <div class="number-steps-box">
                 <span class="number-steps-label">Target</span>
@@ -102,7 +104,11 @@
         <section id="game-result" class="puzzle-result" hidden>
           <h2 id="result-title">Target Reached!</h2>
           <p id="result-copy" class="text-sm text-slate-300"></p>
-          <div id="result-stars" class="text-3xl text-[#FFC21C] my-2">★★★</div>
+          <div id="result-stars" class="text-3xl text-[#FFC21C] my-2 flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-3xl">grade</span>
+            <span class="material-symbols-outlined text-3xl">grade</span>
+            <span class="material-symbols-outlined text-3xl">grade</span>
+          </div>
           <div id="result-points" class="font-mono text-xl font-black text-[#08BCEB] mb-3">1000 PTS</div>
           <div class="flex gap-3 justify-center mt-3">
             <button id="share-result" type="button" class="bg-primary text-black font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-opacity flex items-center gap-2">

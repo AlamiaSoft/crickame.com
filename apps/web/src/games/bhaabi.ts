@@ -368,14 +368,23 @@ export class BhaabiGameArena {
       });
     });
 
-    // Boot amount selector
-    const bootSelect = document.getElementById('setting-boot-amount') as HTMLSelectElement | null;
-    bootSelect?.addEventListener('change', () => {
-      this.bootAmount = parseInt(bootSelect.value, 10) || 100;
+    // Boot amount slider & live preview (Obs 7)
+    const bootSlider = document.getElementById('setting-boot-amount') as HTMLInputElement | null;
+    const updateBootSlider = () => {
+      if (!bootSlider) return;
+      this.bootAmount = parseInt(bootSlider.value, 10) || 100;
       this.potAmount = this.bootAmount * 4;
       const potLabel = document.getElementById('pot-amount-label');
       if (potLabel) potLabel.textContent = `POT: ${this.formatCoins(this.potAmount)}`;
-    });
+
+      const bootDisplay = document.getElementById('slider-boot-display');
+      if (bootDisplay) bootDisplay.textContent = `${this.bootAmount} Credits`;
+
+      const potPreview = document.getElementById('slider-pot-preview');
+      if (potPreview) potPreview.textContent = `Total Table Pot: ${this.formatCoins(this.potAmount)} Credits`;
+    };
+    bootSlider?.addEventListener('input', updateBootSlider);
+    bootSlider?.addEventListener('change', updateBootSlider);
 
     // Turn timeout selector
     const timeoutSelect = document.getElementById('setting-turn-timeout') as HTMLSelectElement | null;
@@ -589,7 +598,7 @@ export class BhaabiGameArena {
         tagHtml = '<div class="text-[8px] font-bold text-amber-500 uppercase tracking-wider font-mono">TARGET</div>';
       }
 
-      cardEl.className = `absolute ${posClass} w-13 h-19 sm:w-15 sm:h-21 ${this.activeTheme.cardFaceClass} rounded-lg ${borderGlow} flex flex-col justify-between p-1.5 font-bold ${rotClass} card-played z-20`;
+      cardEl.className = `absolute ${posClass} w-14 h-20 sm:w-16 sm:h-24 ${this.activeTheme.cardFaceClass} rounded-lg ${borderGlow} flex flex-col justify-between p-1.5 font-bold ${rotClass} card-played z-20`;
       cardEl.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="text-[11px] leading-none ${suitColorClass} ${this.activeTheme.rankTextClass}">${pc.card.rank}${suitSymbol}</span>
@@ -634,10 +643,10 @@ export class BhaabiGameArena {
       }
 
       const cardBtn = document.createElement('button');
-      cardBtn.className = `playing-card group relative w-13 h-20 sm:w-16 sm:h-24 rounded-xl ${this.activeTheme.cardFaceClass} ${this.activeTheme.cardBorderClass} shadow-xl flex flex-col justify-between p-1.5 focus:outline-none transition-all ${
+      cardBtn.className = `playing-card group relative w-14 h-20 sm:w-16 sm:h-24 rounded-xl ${this.activeTheme.cardFaceClass} ${this.activeTheme.cardBorderClass} shadow-xl flex flex-col justify-between p-1.5 focus:outline-none transition-all ${
         !isLegal
           ? 'opacity-35 grayscale-[50%] cursor-not-allowed'
-          : 'hover:-translate-y-3 cursor-pointer shadow-2xl ring-1 ring-[#08BCEB]/50 active:scale-95'
+          : '-translate-y-2 sm:-translate-y-3 cursor-pointer shadow-2xl ring-2 ring-[#08BCEB] shadow-[0_0_15px_rgba(8,188,235,0.45)] active:scale-95'
       }`;
 
       cardBtn.innerHTML = `
@@ -772,10 +781,11 @@ export class BhaabiGameArena {
       const thokaTriggeredEvent = result.events.find((e) => e.type === 'THOKA_TRIGGERED');
 
       if (thokaTriggeredEvent || trickCompletedEvent) {
-        const trickCards = [...result.nextState.currentTrick.cards];
-        if (trickCards.length === 0) {
-          const playedCard = this.state.hands[actorSeat]?.find((c) => c.id === cardId);
-          if (playedCard) trickCards.push({ seatIndex: actorSeat, card: playedCard, playedAt: Date.now() });
+        // Reconstruct complete trick cards (including earlier cards in trick + the card just played)
+        const playedCard = this.state.hands[actorSeat]?.find((c) => c.id === cardId);
+        const trickCards: PlayedCard[] = [...this.state.currentTrick.cards];
+        if (playedCard && !trickCards.some((pc) => pc.card.id === cardId)) {
+          trickCards.push({ seatIndex: actorSeat, card: playedCard, playedAt: Date.now() });
         }
 
         if (thokaTriggeredEvent) {

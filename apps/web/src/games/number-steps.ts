@@ -267,11 +267,11 @@ function handleGameOver() {
 
   if (isExact) {
     playWinFanfare();
-    resultTitleEl.textContent = '🎉 Exact Target Reached!';
+    resultTitleEl.textContent = 'Exact Target Reached!';
     resultCopyEl.textContent = `You reached ${currentConfig.targetNumber} in ${currentState.moves.length} moves! (Par was ${currentConfig.parMoves})`;
   } else {
     playTone(261.63, 'sine', 0.25, 0.12);
-    resultTitleEl.textContent = '🏁 Target Missed';
+    resultTitleEl.textContent = 'Target Missed';
     resultCopyEl.textContent = `You finished ${currentState.bestDistance} away from the target in ${currentState.moves.length} moves.`;
   }
 

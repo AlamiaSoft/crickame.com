@@ -294,7 +294,7 @@ async function shareResult() {
   const shareUrl = `${getSiteUrl()}/gridlock.html`;
   const shareTitle = isPractice ? 'GAMEPAD.win GridLock Practice' : 'GAMEPAD.win GridLock';
   const label = isPractice ? `Practice (${challenge.size}×${challenge.size})` : challenge.date;
-  const shareBody = `GAMEPAD.win GridLock · ${label}\n🟩 Board cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve this board?`;
+  const shareBody = `GAMEPAD.win GridLock · ${label}\nBoard cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve this board?`;
 
   try {
     const nativeShare = (navigator as unknown as { share?: (data: ShareData) => Promise<void> }).share;

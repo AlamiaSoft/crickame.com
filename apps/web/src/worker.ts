@@ -22,6 +22,16 @@ export default {
     const host = url.hostname.toLowerCase();
     const pathname = url.pathname;
 
+    // 0. API Reverse Proxy for Play Subdomain & Local/Staging (/api/*)
+    if (pathname.startsWith('/api/')) {
+      const targetApiOrigin = 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const apiUrl = new URL(request.url);
+      apiUrl.protocol = 'https:';
+      apiUrl.host = new URL(targetApiOrigin).host;
+      apiUrl.port = '';
+      return fetch(new Request(apiUrl.toString(), request));
+    }
+
     // 1. Apex Marketing Domain (gamepad.win, www.gamepad.win)
     if (host === 'gamepad.win' || host === 'www.gamepad.win') {
       // Redirect /play to dedicated play.gamepad.win subdomain

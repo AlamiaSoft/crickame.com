@@ -82,7 +82,7 @@ Per product owner directive, **Merge Rush** is prioritized as candidate #1 on th
 - **Scoring & Streaks:** Merged tile values multiplied by combo speed factor; counts toward platform daily streak and Grand Slam completion.
 
 ### 3.3 Daily Mind Sports Suite
-- **GridLock:** $4\times4$ cricket/sports trivia grid matrix with intersection constraints.
+- **GridLock:** Sequential numbered checkpoint path puzzle on a logic grid, connecting nodes in order without crossing trails (conforming to docs/rnd/expansion/04-gridlock-specification.md).
 - **Daily Flip:** Spatial memory tile-flipping challenge with move-budget constraints.
 - **Target Six:** Arithmetic pathfinding puzzle combining numbers to hit a target of 6.
 - **Word Ladder:** Transform a 4-letter word to a target word one letter at a time via valid dictionary words.

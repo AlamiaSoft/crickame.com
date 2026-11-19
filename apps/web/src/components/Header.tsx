@@ -12,7 +12,7 @@ export const Header: React.FC<HeaderProps> = ({ currentStreak, onOpenStats, onOp
     <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-20">
       <div className="max-w-md mx-auto px-4 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-2xl">🏏</span>
+          <span className="material-symbols-outlined text-2xl text-emerald-400">sports_cricket</span>
           <div>
             <h1 className="font-bold text-lg leading-tight tracking-tight bg-gradient-to-r from-emerald-400 to-amber-300 bg-clip-text text-transparent">
               CrickIQ

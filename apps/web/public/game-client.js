@@ -757,7 +757,7 @@
       // 4. Scorecard & Share Grid
       const shareGridText =
         result.shareGrid ||
-        `CrickIQ 🏏 ${result.attemptsCount}/6\n🔥 Streak: ${localStorage.getItem(STREAK_KEY) || 0} day\nPlay daily: ${SITE_URL}/play.html`;
+        `GAMEPAD.win | Daily Puzzle ${result.attemptsCount}/6\nStreak: ${localStorage.getItem(STREAK_KEY) || 0} day\nPlay daily: ${SITE_URL}/play.html`;
 
       if (shareGridPre) {
         shareGridPre.textContent = shareGridText;
@@ -936,12 +936,12 @@
       const code = data.code || 'ch_' + Math.random().toString(36).substring(2, 8);
       window.CrickIQAnalytics?.trackDuelCreated(code, puzzleId);
       const text = encodeURIComponent(
-        `🏏 CrickIQ 1v1 Showdown: Can you beat my score on today's Daily Wicket? Takes ~60s: ${SITE_URL}/play.html?duel=${code}`
+        `GAMEPAD 1v1 Showdown: Can you beat my score on today's Daily Puzzle? Takes ~60s: ${SITE_URL}/play.html?duel=${code}`
       );
       window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     } catch {
       const text = encodeURIComponent(
-        `🏏 CrickIQ Showdown: Can you solve today's Daily Wicket in fewer balls? ${SITE_URL}/play.html`
+        `GAMEPAD Showdown: Can you solve today's Daily Puzzle in fewer turns? ${SITE_URL}/play.html`
       );
       window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     }

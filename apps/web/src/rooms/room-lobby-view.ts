@@ -33,12 +33,12 @@ export function renderRoomLobby(container: HTMLElement, client: RoomClient): voi
 
   const copyBtn = document.createElement('button');
   copyBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-200 transition-all';
-  copyBtn.innerHTML = '📋 <span>Copy Invite Link</span>';
+  copyBtn.innerHTML = '<span class="material-symbols-outlined text-sm">content_copy</span><span>Copy Invite Link</span>';
   copyBtn.onclick = async () => {
     const ok = await client.copyInviteLink();
-    copyBtn.innerHTML = ok ? '✓ <span>Copied!</span>' : '✕ <span>Copy Failed</span>';
+    copyBtn.innerHTML = ok ? '<span class="material-symbols-outlined text-sm text-green-400">check</span><span>Copied!</span>' : '<span class="material-symbols-outlined text-sm text-red-400">close</span><span>Copy Failed</span>';
     setTimeout(() => {
-      copyBtn.innerHTML = '📋 <span>Copy Invite Link</span>';
+      copyBtn.innerHTML = '<span class="material-symbols-outlined text-sm">content_copy</span><span>Copy Invite Link</span>';
     }, 2000);
   };
 
@@ -88,7 +88,11 @@ export function renderRoomLobby(container: HTMLElement, client: RoomClient): voi
     if (seat.playerId) {
       const avatar = document.createElement('div');
       avatar.className = 'w-8 h-8 rounded-full bg-[#182E6E] border border-[#08BCEB]/50 flex items-center justify-center text-xs font-bold font-mono text-white';
-      avatar.textContent = seat.isBot ? '🤖' : seat.nickname.slice(0, 2).toUpperCase();
+      if (seat.isBot) {
+        avatar.innerHTML = '<span class="material-symbols-outlined text-sm">smart_toy</span>';
+      } else {
+        avatar.textContent = seat.nickname.slice(0, 2).toUpperCase();
+      }
 
       const name = document.createElement('span');
       name.className = 'text-xs font-bold text-white truncate max-w-[110px]';

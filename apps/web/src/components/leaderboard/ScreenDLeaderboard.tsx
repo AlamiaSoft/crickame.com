@@ -49,13 +49,14 @@ export const ScreenDLeaderboard: React.FC<ScreenDLeaderboardProps> = ({ onGoHome
       <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-surface-container-low border border-outline-variant/30">
         <button
           onClick={() => setActiveTab('weekly')}
-          className={`py-2 rounded-lg font-headline text-[15px] font-bold uppercase tracking-wider transition-all ${
+          className={`py-2 rounded-lg font-headline text-[15px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
             activeTab === 'weekly'
               ? 'bg-primary text-surface shadow-[0_0_12px_rgba(204,255,0,0.3)]'
               : 'text-on-surface-variant hover:text-white'
           }`}
         >
-          {t('weeklyBlitz')} ⚡
+          <span>{t('weeklyBlitz')}</span>
+          <span className="material-symbols-outlined text-sm">bolt</span>
         </button>
         <button
           onClick={() => setActiveTab('daily')}
@@ -117,8 +118,8 @@ export const ScreenDLeaderboard: React.FC<ScreenDLeaderboardProps> = ({ onGoHome
             <span className="font-mono text-[10px] text-secondary font-bold">
               {top3[1]?.totalScore} pts
             </span>
-            <div className="w-full h-16 rounded-t-xl bg-surface-container-high border border-outline-variant/30 mt-2 flex items-center justify-center font-headline text-[18px] text-on-surface-variant">
-              🥈
+            <div className="w-full h-16 rounded-t-xl bg-surface-container-high border border-outline-variant/30 mt-2 flex items-center justify-center font-headline text-[18px] text-slate-300">
+              <span className="material-symbols-outlined text-2xl text-slate-300">military_tech</span>
             </div>
           </div>
 
@@ -136,7 +137,7 @@ export const ScreenDLeaderboard: React.FC<ScreenDLeaderboardProps> = ({ onGoHome
               {top3[0]?.totalScore} pts
             </span>
             <div className="w-full h-22 rounded-t-xl bg-secondary-container/90 border border-primary/50 mt-2 flex items-center justify-center font-headline text-[24px] shadow-[0_0_20px_rgba(204,255,0,0.2)]">
-              🥇
+              <span className="material-symbols-outlined text-3xl text-yellow-400">trophy</span>
             </div>
           </div>
 
@@ -151,8 +152,8 @@ export const ScreenDLeaderboard: React.FC<ScreenDLeaderboardProps> = ({ onGoHome
             <span className="font-mono text-[10px] text-secondary font-bold">
               {top3[2]?.totalScore} pts
             </span>
-            <div className="w-full h-12 rounded-t-xl bg-surface-container-high border border-outline-variant/30 mt-2 flex items-center justify-center font-headline text-[18px] text-on-surface-variant">
-              🥉
+            <div className="w-full h-12 rounded-t-xl bg-surface-container-high border border-outline-variant/30 mt-2 flex items-center justify-center font-headline text-[18px] text-amber-600">
+              <span className="material-symbols-outlined text-2xl text-amber-600">workspace_premium</span>
             </div>
           </div>
         </section>

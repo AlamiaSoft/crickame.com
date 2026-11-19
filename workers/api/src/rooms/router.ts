@@ -3,7 +3,7 @@ import { roomService } from './room-service';
 import type { RoomPrivacy, RoomSettings, JoinRole, UpdateRoomSettingsRequest } from '@crickiq/shared';
 import { deductBootAmount, grantCredits, recordCardMatchCompletion } from '../wallet';
 
-export const roomsRouter = new Hono<{ Bindings: { DB?: D1Database } }>();
+export const roomsRouter = new Hono<{ Bindings: { DB?: D1Database; GAMEPAD_ROOM?: DurableObjectNamespace } }>();
 
 // Helper to extract player identity from headers
 function getPlayerAuth(c: any): { playerId: string; nickname: string } {
@@ -11,6 +11,28 @@ function getPlayerAuth(c: any): { playerId: string; nickname: string } {
   const nickname = c.req.header('X-Player-Nickname') || 'Player ' + playerId.slice(-4);
   return { playerId, nickname };
 }
+
+// 0. GET /api/rooms/ws - Realtime Durable Object WebSocket connection (GP-ADR-003, Spec 004)
+roomsRouter.get('/ws', async (c) => {
+  const upgrade = c.req.header('Upgrade');
+  if (!upgrade || upgrade.toLowerCase() !== 'websocket') {
+    return c.text('Expected WebSocket connection', 426);
+  }
+
+  const roomCode = c.req.query('room') || c.req.query('roomId') || c.req.query('code');
+  if (!roomCode) {
+    return c.text('Missing room code query parameter', 400);
+  }
+
+  const doNamespace = c.env?.GAMEPAD_ROOM;
+  if (!doNamespace) {
+    return c.text('Durable Objects not available in this environment', 503);
+  }
+
+  const id = doNamespace.idFromName(roomCode.toUpperCase());
+  const stub = doNamespace.get(id);
+  return stub.fetch(c.req.raw);
+});
 
 // 1. POST /api/rooms - Create a new room (P8-02, P8-03, P8-04)
 roomsRouter.post('/', async (c) => {

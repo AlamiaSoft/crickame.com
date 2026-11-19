@@ -132,7 +132,7 @@
               <span class="font-body-md text-xs font-semibold truncate">CodeBreak</span>
             </a>
             <a href="/learn.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-gradient-to-r from-[#2a174a] to-[#121c42] hover:from-[#35205f] hover:to-[#17204a] border border-[#9b78e8]/50 text-white transition-all" data-match="/learn.html">
-              <span class="text-sm shrink-0">🎈</span>
+              <span class="material-symbols-outlined text-[#ffe18a] text-[18px] shrink-0">smart_toy</span>
               <span class="font-body-md text-xs font-semibold text-[#ffe18a] truncate">Play &amp; Learn</span>
             </a>
           </div>

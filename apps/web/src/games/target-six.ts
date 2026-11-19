@@ -195,7 +195,7 @@ function render() {
   targetValueEl.textContent = String(state.target);
   parStepsEl.textContent = `Par: ${config.parSteps}`;
   closestValueEl.textContent = `Best: ${state.bestValue ?? '---'}`;
-  distanceValueEl.textContent = `Diff: ${state.bestDistance === 0 ? '0 🎯' : state.bestDistance}`;
+  distanceValueEl.textContent = `Diff: ${state.bestDistance === 0 ? '0 (Exact)' : state.bestDistance}`;
 
   // Numbers Grid
   tilesGridEl.replaceChildren();
@@ -311,7 +311,7 @@ async function executeCommand(command: TargetSixCommand) {
       }
       render();
       showResult();
-      say(state.bestDistance === 0 ? 'Target Reached Exactly! 🎉' : 'Puzzle Submitted.', 'success');
+      say(state.bestDistance === 0 ? 'Target Reached Exactly!' : 'Puzzle Submitted.', 'success');
     } else {
       render();
       say('Calculation applied.');
@@ -364,7 +364,7 @@ async function complete() {
     result = data.result;
     sessionStorage.removeItem('gamepad_session_cache');
     showResult();
-    say(state.bestDistance === 0 ? 'Target Reached Exactly! 🎉' : 'Puzzle Submitted.', 'success');
+    say(state.bestDistance === 0 ? 'Target Reached Exactly!' : 'Puzzle Submitted.', 'success');
   } catch (err) {
     say(err instanceof Error ? err.message : 'Could not save score', 'error');
   }
@@ -374,7 +374,7 @@ function showResult() {
   resultPanel.removeAttribute('hidden');
   resultPanel.classList.add('motion-success-reveal');
   const exact = state.bestDistance === 0;
-  resultTitleEl.textContent = exact ? '🎯 Target Reached Exactly!' : 'Puzzle Completed';
+  resultTitleEl.textContent = exact ? 'Target Reached Exactly!' : 'Puzzle Completed';
 
   const scored = scoreState(state);
   const scoreVal = result?.score ?? scored.score;
@@ -398,7 +398,7 @@ shareResultBtn.addEventListener('click', async () => {
       await navigator.share({ title: 'GAMEPAD.win Target Six', text: fullText });
     } else {
       await navigator.clipboard.writeText(fullText);
-      say('Result copied to clipboard! 📋', 'success');
+      say('Result copied to clipboard!', 'success');
     }
     window.CrickIQAnalytics?.track('game_shared', { game_id: 'target-six' });
   } catch {

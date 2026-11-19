@@ -44,12 +44,12 @@ describe('GamepadRoomState (Durable Objects Lifecycle Spike)', () => {
 
   it('allows adding computer AI bots to vacant seats', () => {
     room.joinRoom('p1', 'Human 1');
-    const botAdded = room.addBot(1, '🤖 Bot_Tariq');
+    const botAdded = room.addBot(1, 'Bot_Tariq');
 
     expect(botAdded).toBe(true);
     const state = room.getState();
     expect(state.seats[1].isBot).toBe(true);
-    expect(state.seats[1].nickname).toBe('🤖 Bot_Tariq');
+    expect(state.seats[1].nickname).toBe('Bot_Tariq');
     expect(state.seats[1].isReady).toBe(true);
   });
 

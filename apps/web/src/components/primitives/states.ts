@@ -102,8 +102,8 @@ export function createEmptyState(options: EmptyStateOptions): HTMLElement {
   container.setAttribute('role', 'status');
 
   const iconEl = document.createElement('div');
-  iconEl.className = 'text-4xl mb-3';
-  iconEl.textContent = options.icon || '🎮';
+  iconEl.className = 'text-4xl mb-3 flex items-center justify-center material-symbols-outlined text-cyan-400';
+  iconEl.textContent = options.icon || 'sports_esports';
   iconEl.setAttribute('aria-hidden', 'true');
 
   const title = document.createElement('h4');
@@ -175,8 +175,8 @@ export function createMaintenanceState(options: MaintenanceStateOptions = {}): H
   container.setAttribute('role', 'alert');
 
   const icon = document.createElement('div');
-  icon.className = 'text-5xl mb-4';
-  icon.textContent = '🛠️';
+  icon.className = 'text-5xl mb-4 flex items-center justify-center material-symbols-outlined text-amber-400';
+  icon.textContent = 'build';
   icon.setAttribute('aria-hidden', 'true');
 
   const title = document.createElement('h2');

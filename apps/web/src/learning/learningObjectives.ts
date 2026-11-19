@@ -18,14 +18,14 @@ export const LEARNING_OBJECTIVES: Record<'pictures' | 'letters' | 'numbers', Rec
       pillar: 'Visual Logic',
       ageGroup: '3-4',
       description: 'Recognize familiar animals, foods, and everyday items and connect them to their natural partners.',
-      tag: '👀 Visual Logic'
+      tag: 'Visual Logic'
     },
     '5+': {
       title: 'Categorization & Functional Relationships',
       pillar: 'Visual Logic',
       ageGroup: '5+',
       description: 'Identify conceptual relationships (animals to habitats, foods to origins, tools to purpose).',
-      tag: '🧠 Logic & Reasoning'
+      tag: 'Logic & Reasoning'
     }
   },
   letters: {
@@ -34,14 +34,14 @@ export const LEARNING_OBJECTIVES: Record<'pictures' | 'letters' | 'numbers', Rec
       pillar: 'Early Phonics',
       ageGroup: '3-4',
       description: 'Discover uppercase letters and their lowercase partners through friendly visual matching.',
-      tag: '🔤 Letter Friends'
+      tag: 'Letter Friends'
     },
     '5+': {
       title: 'Phonetic Pairing & Case Mapping',
       pillar: 'Early Phonics',
       ageGroup: '5+',
       description: 'Master uppercase and lowercase correspondence across the alphabet.',
-      tag: '📖 Early Phonics'
+      tag: 'Early Phonics'
     }
   },
   numbers: {
@@ -50,14 +50,14 @@ export const LEARNING_OBJECTIVES: Record<'pictures' | 'letters' | 'numbers', Rec
       pillar: 'Number Sense',
       ageGroup: '3-4',
       description: 'Connect numerals 1 through 4 with tangible groups of cheerful items.',
-      tag: '🔢 Counting Fun'
+      tag: 'Counting Fun'
     },
     '5+': {
       title: 'Quantity Mapping & Number Sense',
       pillar: 'Number Sense',
       ageGroup: '5+',
       description: 'Quickly estimate and connect quantities up to 6 with their corresponding numeral.',
-      tag: '📐 Number Sense'
+      tag: 'Number Sense'
     }
   }
 };

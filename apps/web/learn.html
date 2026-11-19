@@ -20,22 +20,26 @@
 
   <main class="learn-shell pb-28">
     <section class="learn-welcome" id="welcome-screen">
-      <div class="welcome-art" aria-hidden="true"><span>🌈</span><span>🧸</span><span>⭐</span></div>
+      <div class="welcome-art" aria-hidden="true">
+        <span class="material-symbols-outlined text-4xl text-[#ffe18a]">child_care</span>
+        <span class="material-symbols-outlined text-4xl text-[#79d9ff]">smart_toy</span>
+        <span class="material-symbols-outlined text-4xl text-[#ff6fae]">auto_awesome</span>
+      </div>
       <p class="learn-kicker">A LITTLE PLAY, A LOT OF LEARNING</p>
       <h1>Let's match<br><span>and have fun!</span></h1>
       <p class="welcome-copy">Find the pairs, collect stars and celebrate every little win.</p>
       <h2>Who is playing today?</h2>
       <div class="age-options">
         <button class="age-option" data-age="3" type="button">
-          <span class="age-emoji">🐣</span><strong>I'm 3–4</strong><small>Little Learner · 4 pairs</small>
+          <span class="material-symbols-outlined text-xl align-middle text-[#ffe18a] mr-2">child_care</span><strong>I'm 3–4</strong><small>Little Learner · 4 pairs</small>
         </button>
         <button class="age-option" data-age="5" type="button">
-          <span class="age-emoji">🦋</span><strong>I'm 5+</strong><small>Super Matcher · 6 pairs</small>
+          <span class="material-symbols-outlined text-xl align-middle text-[#79d9ff] mr-2">flutter_dash</span><strong>I'm 5+</strong><small>Super Matcher · 6 pairs</small>
         </button>
       </div>
       <div class="welcome-actions mt-4">
         <button id="welcome-trophy-btn" class="trophy-case-btn" type="button">
-          <span>🏆</span>
+          <span class="material-symbols-outlined text-yellow-400">emoji_events</span>
           <span>My Trophy Case</span>
           <span id="welcome-trophy-count" class="text-[#ffe18a] font-black text-xs bg-[#ffffff20] px-2 py-0.5 rounded-full">0/9</span>
         </button>
@@ -48,7 +52,7 @@
         <button id="change-player" class="text-button" type="button">← Change player</button>
         <div class="flex items-center gap-2">
           <button id="game-trophy-btn" class="trophy-case-btn text-xs py-1.5 px-3" type="button">
-            <span>🏆</span>
+            <span class="material-symbols-outlined text-yellow-400 text-sm">emoji_events</span>
             <span id="game-trophy-count">0/9</span>
           </button>
           <span id="level-label" class="level-pill">LITTLE LEARNER</span>
@@ -59,13 +63,13 @@
         <h1 id="activity-title">Picture Pairs</h1>
         <p id="activity-prompt">Find the picture that belongs with each one.</p>
         <div id="learning-objective-container" class="mt-2">
-          <span id="learning-objective-pill" class="objective-pill">👀 Visual Logic: Recognize familiar pairs</span>
+          <span id="learning-objective-pill" class="objective-pill"><span class="material-symbols-outlined text-sm align-middle mr-1">visibility</span> Visual Logic: Recognize familiar pairs</span>
         </div>
       </div>
       <div class="activity-picker" aria-label="Choose an activity">
         <button type="button" class="activity-tab active flex items-center justify-center gap-1.5" data-activity="pictures"><span class="material-symbols-outlined text-[18px] text-[#ffe18a]" style="font-variation-settings: 'FILL' 1;">pets</span> Pictures</button>
-        <button type="button" class="activity-tab" data-activity="letters">🔤 Letters</button>
-        <button type="button" class="activity-tab" data-activity="numbers">🔢 Numbers</button>
+        <button type="button" class="activity-tab flex items-center justify-center gap-1.5" data-activity="letters"><span class="material-symbols-outlined text-[18px]">spellcheck</span> Letters</button>
+        <button type="button" class="activity-tab flex items-center justify-center gap-1.5" data-activity="numbers"><span class="material-symbols-outlined text-[18px]">pin</span> Numbers</button>
       </div>
       <div class="progress-row">
         <span id="match-progress">0 of 4 matched</span>
@@ -76,22 +80,28 @@
         <div class="match-column" id="right-column" aria-label="Second column"></div>
       </div>
       <p class="gentle-hint" id="game-feedback" role="status" aria-live="polite">Tap one card, then find its matching friend!</p>
-      <button id="new-round" class="new-round-button" type="button">🔄 New puzzle</button>
+      <button id="new-round" class="new-round-button" type="button"><span class="material-symbols-outlined text-base align-middle mr-1">refresh</span> New puzzle</button>
     </section>
   </main>
 
   <section class="celebration" id="celebration" hidden aria-live="assertive">
     <div class="celebration-backdrop"></div>
     <div class="celebration-content">
-      <div class="celebration-stars">✨ ⭐ ✨</div>
-      <div class="celebration-mascot">🦄</div>
+      <div class="celebration-stars flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-2xl text-yellow-300">auto_awesome</span>
+        <span class="material-symbols-outlined text-3xl text-yellow-400">grade</span>
+        <span class="material-symbols-outlined text-2xl text-yellow-300">auto_awesome</span>
+      </div>
+      <div class="celebration-mascot">
+        <span class="material-symbols-outlined text-6xl text-yellow-300">auto_awesome</span>
+      </div>
       <p class="celebration-kicker">YOU DID IT!</p>
       <h2 id="celebration-title">Wonderful matching!</h2>
       <p id="celebration-copy">You found every pair. Hooray!</p>
       <div id="new-award-container" hidden></div>
       <div class="celebration-actions">
-        <button id="play-again" type="button">Play again 🎈</button>
-        <button id="view-trophies-celebration" type="button" class="bg-[#ffffff20] text-[#ffe18a]">View Trophy Case 🏆</button>
+        <button id="play-again" type="button">Play again</button>
+        <button id="view-trophies-celebration" type="button" class="bg-[#ffffff20] text-[#ffe18a]">View Trophy Case</button>
         <button id="back-to-activities" type="button">Choose another game</button>
       </div>
     </div>
@@ -104,12 +114,15 @@
     <div class="trophy-modal-backdrop" id="trophy-modal-backdrop"></div>
     <div class="trophy-modal-dialog">
       <div class="trophy-modal-header">
-        <h2 id="trophy-modal-title" class="trophy-modal-title">🏆 My Trophy Case</h2>
+        <h2 id="trophy-modal-title" class="trophy-modal-title flex items-center gap-2">
+          <span class="material-symbols-outlined text-yellow-400">emoji_events</span>
+          <span>My Trophy Case</span>
+        </h2>
         <button id="close-trophy-modal" class="trophy-close-btn" type="button" aria-label="Close Trophy Case">✕</button>
       </div>
       <div class="trophy-stats-bar">
         <span>Unlocked: <strong id="trophy-unlocked-count">0</strong> / 9</span>
-        <span>⭐ Total Stars: <strong id="trophy-total-stars">0</strong></span>
+        <span><span class="material-symbols-outlined text-sm text-yellow-400 align-middle mr-1">grade</span>Total Stars: <strong id="trophy-total-stars">0</strong></span>
       </div>
       <div id="trophy-grid" class="trophy-grid">
         <!-- Rendered by matching.ts -->

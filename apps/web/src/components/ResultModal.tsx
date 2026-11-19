@@ -113,7 +113,10 @@ export const ResultModal: React.FC<ResultModalProps> = ({ puzzleId, result, onCl
           </div>
           <div className="bg-slate-800/50 border border-slate-700/60 p-3 rounded-xl">
             <span className="text-[10px] text-slate-400 uppercase font-semibold">Current Streak</span>
-            <p className="text-xl font-black text-amber-400">🔥 {result.streak.current} Days</p>
+            <p className="text-xl font-black text-amber-400 flex items-center justify-center gap-1">
+              <span className="material-symbols-outlined text-amber-400 text-lg">local_fire_department</span>
+              <span>{result.streak.current} Days</span>
+            </p>
           </div>
         </div>
 

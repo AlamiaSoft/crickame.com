@@ -4,12 +4,15 @@
  */
 
 import type { RoomDescriptor, RoomInvitation } from '@crickiq/shared';
-import { getApiBaseUrl } from '../services/storage';
+import { getApiBaseUrl, getPlayerId } from '../services/storage';
 
 export class RoomClient {
   private apiBase: string;
   private currentRoom: RoomDescriptor | null = null;
   private currentInvitation: RoomInvitation | null = null;
+  private ws: WebSocket | null = null;
+  private pingInterval: any = null;
+  private listeners: Array<(event: any) => void> = [];
 
   constructor(apiBase: string = getApiBaseUrl()) {
     this.apiBase = apiBase;
@@ -21,6 +24,94 @@ export class RoomClient {
 
   public getCurrentInvitation(): RoomInvitation | null {
     return this.currentInvitation;
+  }
+
+  /**
+   * Connects to Authoritative Realtime Durable Object Room via WebSocket
+   * Conforms to GP-ADR-003 and Spec 004
+   */
+  public connectWebSocket(roomCode: string, onEvent?: (event: any) => void): WebSocket | null {
+    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+      if (onEvent) this.listeners.push(onEvent);
+      return this.ws;
+    }
+
+    if (onEvent) this.listeners.push(onEvent);
+
+    try {
+      const pid = this.getPlayerId();
+      const nick = this.getNickname();
+      let wsBase = this.apiBase;
+      if (!wsBase || wsBase.startsWith('/')) {
+        wsBase = window.location.origin;
+      }
+      const wsUrl = new URL(`${wsBase}/api/rooms/ws`);
+      wsUrl.protocol = wsUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+      wsUrl.searchParams.set('room', roomCode);
+      wsUrl.searchParams.set('playerId', pid);
+      wsUrl.searchParams.set('nickname', nick);
+
+      this.ws = new WebSocket(wsUrl.toString());
+
+      this.ws.addEventListener('open', () => {
+        // Start keepalive heartbeat
+        this.pingInterval = setInterval(() => {
+          if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+            this.ws.send(JSON.stringify({ type: 'PING' }));
+          }
+        }, 15000);
+      });
+
+      this.ws.addEventListener('message', (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          for (const listener of this.listeners) {
+            listener(data);
+          }
+          if (data.type === 'ROOM_SNAPSHOT') {
+            this.dispatchUpdate();
+          }
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('gamepad:room-ws-event', { detail: data }));
+          }
+        } catch {
+          // ignore non-json messages
+        }
+      });
+
+      this.ws.addEventListener('close', () => {
+        if (this.pingInterval) {
+          clearInterval(this.pingInterval);
+          this.pingInterval = null;
+        }
+        this.ws = null;
+      });
+
+      return this.ws;
+    } catch (err) {
+      console.warn('WebSocket connection not supported in this environment, falling back to HTTP polling.', err);
+      return null;
+    }
+  }
+
+  public sendAction(type: string, payload?: any): boolean {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({ type, payload }));
+      return true;
+    }
+    return false;
+  }
+
+  public disconnect(): void {
+    if (this.pingInterval) {
+      clearInterval(this.pingInterval);
+      this.pingInterval = null;
+    }
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
+    this.listeners = [];
   }
 
   /**
@@ -172,19 +263,15 @@ export class RoomClient {
   }
 
   private getPlayerId(): string {
-    if (typeof localStorage !== 'undefined') {
-      const existing = localStorage.getItem('crickiq_player_id');
-      if (existing) return existing;
-    }
-    return 'guest_' + Math.random().toString(36).substring(2, 9);
+    return getPlayerId();
   }
 
   private getNickname(): string {
     if (typeof localStorage !== 'undefined') {
-      const existing = localStorage.getItem('crickiq_player_nickname');
+      const existing = localStorage.getItem('gamepad_player_nickname') || localStorage.getItem('crickiq_player_nickname');
       if (existing) return existing;
     }
-    return 'Player_' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    return 'Player ' + this.getPlayerId().slice(-4);
   }
 }
 

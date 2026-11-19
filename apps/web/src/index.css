@@ -103,6 +103,16 @@
     display: flex;
     flex-direction: column;
     overflow-x: clip; /* Alamia Fluid Design: prevents horizontal page blowout without breaking sticky headers */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Preserve text selection for inputs, code blocks, and designated prose */
+  input, textarea, [contenteditable="true"], .selectable-text, pre, code {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
   }
 
   [dir="rtl"] {

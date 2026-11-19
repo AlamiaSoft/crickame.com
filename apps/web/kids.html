@@ -68,7 +68,11 @@
   <main class="kids-shell">
     <!-- Hero Banner -->
     <section class="kids-hero">
-      <div class="welcome-art" aria-hidden="true"><span>🌈</span><span>🧸</span><span>⭐</span></div>
+      <div class="welcome-art" aria-hidden="true">
+        <span class="material-symbols-outlined text-4xl text-[#ffe18a]">child_care</span>
+        <span class="material-symbols-outlined text-4xl text-[#79d9ff]">smart_toy</span>
+        <span class="material-symbols-outlined text-4xl text-[#ff6fae]">auto_awesome</span>
+      </div>
       <div class="kids-hero-badge">A LITTLE PLAY, A LOT OF LEARNING</div>
       <h1 class="kids-title">Welcome to<br><span>Play &amp; Learn!</span></h1>
       <p class="kids-subtitle">Find the pairs, discover letters and numbers, collect shiny stars, and meet cute animal friends.</p>
@@ -76,10 +80,10 @@
       <!-- Age Group Quick Selector -->
       <div class="age-options max-w-sm mx-auto mb-6">
         <button class="age-option active" data-age="3" type="button" onclick="selectAge(3, this)">
-          <span class="age-emoji">🐣</span><strong>Ages 3–4</strong><small>Little Learner · 4 pairs</small>
+          <span class="material-symbols-outlined text-xl align-middle text-[#ffe18a] mr-2">child_care</span><strong>Ages 3–4</strong><small>Little Learner · 4 pairs</small>
         </button>
         <button class="age-option" data-age="5" type="button" onclick="selectAge(5, this)">
-          <span class="age-emoji">🦋</span><strong>Ages 5+</strong><small>Super Matcher · 6 pairs</small>
+          <span class="material-symbols-outlined text-xl align-middle text-[#79d9ff] mr-2">flutter_dash</span><strong>Ages 5+</strong><small>Super Matcher · 6 pairs</small>
         </button>
       </div>
     </section>
@@ -105,7 +109,7 @@
 
         <a id="link-letters" href="/learn.html?activity=letters" class="activity-card">
           <div>
-            <div class="activity-card-icon">🔤</div>
+            <div class="activity-card-icon"><span class="material-symbols-outlined text-[34px] leading-none text-[#ffe18a]">spellcheck</span></div>
             <h3 class="activity-card-title">Letter Friends</h3>
             <p class="activity-card-desc">Connect big uppercase letters with their cheerful little lowercase partners.</p>
           </div>
@@ -117,7 +121,7 @@
 
         <a id="link-numbers" href="/learn.html?activity=numbers" class="activity-card">
           <div>
-            <div class="activity-card-icon">🔢</div>
+            <div class="activity-card-icon"><span class="material-symbols-outlined text-[34px] leading-none text-[#ffe18a]">pin</span></div>
             <h3 class="activity-card-title">Count &amp; Match</h3>
             <p class="activity-card-desc">Count sweet strawberries, stars, and playful chicks to match the right numbers.</p>
           </div>
@@ -133,7 +137,7 @@
     <section class="trophy-shelf" id="kids-trophy-shelf">
       <div class="trophy-shelf-header">
         <h2 class="trophy-shelf-title">
-          <span>🏆</span>
+          <span class="material-symbols-outlined text-yellow-400 align-middle mr-1.5">emoji_events</span>
           <span>My Mascot Trophy Case</span>
         </h2>
         <span id="shelf-unlocked-badge" class="trophy-shelf-badge">0 of 9 Friends Unlocked</span>
@@ -197,11 +201,11 @@
         const card = document.createElement('div');
         card.className = `trophy-card ${item.unlocked ? 'unlocked' : 'locked'}`;
         card.innerHTML = `
-          <div class="trophy-card-emoji">${item.emoji}</div>
+          <div class="trophy-card-emoji"><span class="material-symbols-outlined text-3xl text-yellow-400">${item.icon || 'military_tech'}</span></div>
           <div class="trophy-card-title">${item.title}</div>
           <div class="trophy-card-name">${item.name}</div>
           <div class="trophy-card-desc">${item.unlocked ? item.description : item.howToUnlock}</div>
-          ${!item.unlocked ? `<div class="trophy-card-hint">🔒 Keep playing to unlock!</div>` : ''}
+          ${!item.unlocked ? `<div class="trophy-card-hint"><span class="material-symbols-outlined text-xs align-middle mr-1">lock</span> Keep playing to unlock!</div>` : ''}
         `;
         if (item.unlocked) {
           card.style.cursor = 'pointer';

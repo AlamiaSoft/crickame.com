@@ -114,7 +114,7 @@ describe('GamePad Rooms API & Lifecycle Router (Phase P8)', () => {
         'Content-Type': 'application/json',
         'X-Player-ID': 'h1'
       },
-      body: JSON.stringify({ seatIndex: 2, botName: '🤖 Alpha' })
+      body: JSON.stringify({ seatIndex: 2, botName: 'Bot Alpha' })
     });
     expect(bot1Res.status).toBe(200);
 
@@ -124,7 +124,7 @@ describe('GamePad Rooms API & Lifecycle Router (Phase P8)', () => {
         'Content-Type': 'application/json',
         'X-Player-ID': 'h1'
       },
-      body: JSON.stringify({ seatIndex: 3, botName: '🤖 Beta' })
+      body: JSON.stringify({ seatIndex: 3, botName: 'Bot Beta' })
     });
     expect(bot2Res.status).toBe(200);
 

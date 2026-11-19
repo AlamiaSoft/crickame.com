@@ -104,7 +104,7 @@ export class GamepadHeader extends BaseElement {
             <a href="/stats.html" 
                class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-bold hover:bg-cyan-500/25 transition-colors" 
                title="Gems Balance: ${this.gemsCount} • Coins: ${this.coinsCount}">
-              <span class="text-xs">💎</span>
+              <span class="material-symbols-outlined text-xs">diamond</span>
               <span id="header-gems-val">${this.gemsCount}</span>
             </a>
 
@@ -112,7 +112,7 @@ export class GamepadHeader extends BaseElement {
             <a href="/stats.html" 
                class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold hover:bg-amber-500/25 transition-colors" 
                title="Active Daily Streak">
-              <span class="text-sm">🔥</span>
+              <span class="material-symbols-outlined text-sm">local_fire_department</span>
               <span id="header-streak-val">${this.streakCount}</span>
             </a>
 

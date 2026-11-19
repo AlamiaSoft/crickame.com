@@ -178,7 +178,7 @@ function updateStats() {
   statParEl.textContent = String(state.par);
   statExtraEl.textContent = `+${extraSteps}`;
   statUndosEl.textContent = String(state.undos);
-  starCountEl.textContent = '⭐'.repeat(scored.stars) || '☆☆☆';
+  starCountEl.textContent = '★'.repeat(scored.stars) + '☆'.repeat(Math.max(0, 3 - scored.stars));
 
   // Distance to target
   try {
@@ -261,7 +261,7 @@ async function complete() {
     result = data.result;
     sessionStorage.removeItem('gamepad_session_cache');
     showResult();
-    say('Ladder Complete! 🎉', 'success');
+    say('Ladder Complete!', 'success');
   } catch (err) {
     say(err instanceof Error ? err.message : 'Could not save score', 'error');
   }
@@ -275,7 +275,7 @@ function showResult() {
   const timeVal = result?.durationSeconds ?? Math.max(1, Math.round((Date.now() - pageLoadTime) / 1000));
   const stepsTaken = state.path.length - 1;
 
-  resultTitleEl.textContent = '🪜 Ladder Completed!';
+  resultTitleEl.textContent = 'Ladder Completed!';
   resultCopyEl.textContent = `Climbed in ${stepsTaken} steps (Par ${state.par}) · Score: ${scoreVal} pts · Time: ${timeVal}s`;
 }
 
@@ -291,7 +291,7 @@ shareResultBtn.addEventListener('click', async () => {
       await navigator.share({ title: 'GAMEPAD.win Word Ladder Duel', text: fullText });
     } else {
       await navigator.clipboard.writeText(fullText);
-      say('Result copied to clipboard! 📋', 'success');
+      say('Result copied to clipboard!', 'success');
     }
     window.CrickIQAnalytics?.track('game_shared', { game_id: 'word-ladder-duel' });
   } catch {

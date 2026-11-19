@@ -43,7 +43,7 @@ export const ScreenEDuels: React.FC<ScreenEDuelsProps> = ({
     try {
       const challenge = await createFriendChallenge(puzzle.id, 600, 2);
       const duelUrl = `${window.location.origin}/?duel=${challenge.code}`;
-      const text = `🏏 CrickIQ 1v1 Challenge!\nI challenge you to today's mystery wicket!\nCan you solve it in fewer balls than me?\n\nAccept here: ${duelUrl}`;
+      const text = `CrickIQ 1v1 Challenge!\nI challenge you to today's mystery wicket!\nCan you solve it in fewer balls than me?\n\nAccept here: ${duelUrl}`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
       // Refresh list
       const updated = await fetchPlayerDuels();

@@ -124,13 +124,13 @@
         
         <div class="grid grid-cols-3 gap-1.5 mb-3" id="matchmaking-game-tabs">
           <button type="button" class="ghost-game-tab active flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#1769F5] text-white text-xs font-bold transition shadow-sm" data-game="gridlock">
-            <span>⚡ GridLock</span>
+            <span>GridLock</span>
           </button>
           <button type="button" class="ghost-game-tab flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#050B2B] border border-[#26365F] text-[#AAB7D4] text-xs font-semibold hover:text-white transition" data-game="minefield">
-            <span>💣 Minefield</span>
+            <span>Minefield</span>
           </button>
           <button type="button" class="ghost-game-tab flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#050B2B] border border-[#26365F] text-[#AAB7D4] text-xs font-semibold hover:text-white transition" data-game="codebreak">
-            <span>🔐 CodeBreak</span>
+            <span>CodeBreak</span>
           </button>
         </div>
 
@@ -181,7 +181,7 @@
         <div class="p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]/60 flex items-center gap-2 relative z-10 min-w-0">
           <span class="material-symbols-outlined text-[#08BCEB] text-base shrink-0">format_quote</span>
           <p id="duel-preview-quote" class="font-mono text-xs text-[#F8FAFF] truncate m-0">
-            "⚡ I mastered today's GridLock path! Can you beat my time?"
+            "I mastered today's GridLock path! Can you beat my time?"
           </p>
         </div>
 
@@ -321,9 +321,9 @@
     let selectedDuelGame = 'gridlock';
 
     const previewQuotes = {
-      gridlock: "⚡ I mastered today's GridLock path! Can you beat my time?",
-      minefield: "💣 I navigated the grid with 0 faults! Can you survive Minefield?",
-      codebreak: "🔐 I cracked today's CodeBreak sequence! Can you solve it in fewer attempts?"
+      gridlock: "I mastered today's GridLock path! Can you beat my time?",
+      minefield: "I navigated the grid with 0 faults! Can you survive Minefield?",
+      codebreak: "I cracked today's CodeBreak sequence! Can you solve it in fewer attempts?"
     };
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -350,10 +350,10 @@
       }
     });
 
-    const DUELS_SITE_URL = ((window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://gamespad-win.amr-shah.workers.dev').replace(/\/+$/, '');
+    const DUELS_SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL) || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://gamepad-staging.amr-shah.workers.dev').replace(/\/+$/, '');
 
     async function loadIncomingDuel(code) {
-      const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://gamespad-win-api.amr-shah.workers.dev';
+      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://gamepad-staging-api.amr-shah.workers.dev';
       try {
         const res = await fetch(`${API_BASE}/api/challenges/${encodeURIComponent(code)}`);
         if (res.ok) {
@@ -366,7 +366,7 @@
           if (banner && title && desc && cta) {
             const creator = data.creatorNickname || 'A friend';
             const game = (data.gameId || 'gridlock').toUpperCase();
-            title.textContent = `⚔️ ${creator} challenged you to ${game}!`;
+            title.textContent = `${creator} challenged you to ${game}!`;
             desc.textContent = data.creatorScore
               ? `Their target: ${data.creatorScore} pts in ${data.durationSeconds || 0}s. Beat it on the identical board!`
               : `They started a 1v1 showdown on today's puzzle. Accept now to duel!`;
@@ -380,8 +380,8 @@
     }
 
     async function getOrCreateDuelData() {
-      const API_BASE = (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://crickiq-api.amr-shah.workers.dev';
-      const playerId = localStorage.getItem('crickiq_player_id') || 'player_anon';
+      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const playerId = localStorage.getItem('gamepad_player_id') || localStorage.getItem('crickiq_player_id') || 'player_anon';
       try {
         const res = await fetch(`${API_BASE}/api/challenges`, {
           method: 'POST',
@@ -526,7 +526,7 @@
             const playUrl = `/${selectedGhostGame}.html`;
             ghostMatchResult.innerHTML = `
               <div class="text-center py-2 space-y-2">
-                <p class="text-xs text-[#F8FAFF] m-0">🌟 You're the pioneer! No rivals have completed today's ${selectedGhostGame} board yet.</p>
+                <p class="text-xs text-[#F8FAFF] m-0">You're the pioneer! No rivals have completed today's ${selectedGhostGame} board yet.</p>
                 <p class="text-[11px] text-[#AAB7D4] m-0">Solve it now to set the ghost target record for future challengers.</p>
                 <a href="${playUrl}" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-4 rounded-lg bg-[#FFC21C] text-[#050B2B] font-display text-xs font-bold uppercase tracking-wider text-decoration-none mt-1">
                   <span>Play ${selectedGhostGame.toUpperCase()} Now</span>

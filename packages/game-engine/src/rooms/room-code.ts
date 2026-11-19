@@ -55,7 +55,7 @@ export class RoomCodeGenerator {
     ttlMs: number = DEFAULT_ROOM_TTL_MS
   ): RoomInvitation {
     const inviteUrl = `${baseUrl.replace(/\/$/, '')}/play.html?join=${roomCode}`;
-    const shareableText = `🎮 Join my GamePad room for ${gameName}! Code: ${roomCode} 👉 ${inviteUrl}`;
+    const shareableText = `Join my GamePad room for ${gameName}! Code: ${roomCode} | ${inviteUrl}`;
     const expiresAt = Date.now() + ttlMs;
 
     return {
