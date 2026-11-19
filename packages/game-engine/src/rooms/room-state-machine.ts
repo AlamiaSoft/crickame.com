@@ -1,22 +1,30 @@
 /**
  * GamePad Core Room Entity & State Machine (P8-01, P8-02, P8-05 to P8-08, P8-10, P8-13)
- * Full lifecycle, seating, host authorization, disconnect grace, and multi-match support.
+ * Full lifecycle, seating, audience guests, in-room settings, and international AI integration.
  */
 
 import type {
   GameManifest,
   RoomDescriptor,
+  RoomGuest,
   RoomPhase,
+  RoomPreview,
   RoomPrivacy,
   RoomSeat,
-  RoomSettings
+  RoomSettings,
+  JoinRole,
+  UpdateRoomSettingsRequest,
+  PotSettlementResult
 } from '@crickiq/shared';
 import { RoomCodeGenerator } from './room-code';
+import { ComputerPlayerRegistry } from '../ai/computer-player-registry';
 
 export interface JoinResult {
   success: boolean;
+  role?: JoinRole;
   seatIndex?: number;
   error?: string;
+  canJoinAsGuest?: boolean;
   isReconnection?: boolean;
 }
 
@@ -47,8 +55,9 @@ export class RoomStateMachine {
 
     const privacy: RoomPrivacy = customSettings?.privacy || 'PUBLIC';
     const allowBots = customSettings?.allowBots !== undefined ? customSettings.allowBots : true;
-    const turnTimeoutSeconds = customSettings?.turnTimeoutSeconds || 30;
+    const turnTimeoutSeconds = customSettings?.turnTimeoutSeconds || 15;
     const teamMode = customSettings?.teamMode || (manifest.category === 'cards' && maxPlayers === 4 ? 'PAIRS_2V2' : 'INDIVIDUAL');
+    const bootAmount = Math.max(100, customSettings?.bootAmount || 100);
 
     const settings: RoomSettings = {
       gameId: manifest.id,
@@ -59,7 +68,12 @@ export class RoomStateMachine {
       allowBots,
       turnTimeoutSeconds,
       roundLimit: customSettings?.roundLimit,
-      teamMode
+      teamMode,
+      rulesetId: customSettings?.rulesetId,
+      openingLeadRule: customSettings?.openingLeadRule || 'SPADE_ACE_MANDATORY',
+      thullaLeadRule: customSettings?.thullaLeadRule || 'PENALTY_RECIPIENT_LEADS',
+      deckType: customSettings?.deckType || 'standard_52',
+      bootAmount
     };
 
     const seats: RoomSeat[] = Array.from({ length: maxPlayers }, (_, i) => {
@@ -92,8 +106,12 @@ export class RoomStateMachine {
       privacy,
       settings,
       seats,
+      guests: [],
+      guestCount: 0,
       currentMatchId: null,
       matchCount: 0,
+      bootAmount,
+      potAmount: bootAmount * maxPlayers,
       createdAt: now,
       updatedAt: now,
       expiresAt
@@ -112,30 +130,83 @@ export class RoomStateMachine {
     return [...this.descriptor.seats];
   }
 
+  public getGuests(): ReadonlyArray<RoomGuest> {
+    return [...this.descriptor.guests];
+  }
+
   public getHostPlayerId(): string {
     return this.descriptor.hostPlayerId;
   }
 
+  public getPreview(): RoomPreview {
+    const occupied = this.descriptor.seats.filter(s => s.playerId !== null).length;
+    const maxPlayers = this.descriptor.settings.maxPlayers;
+    const isFull = occupied >= maxPlayers;
+    const canJoinAsPlayer = !isFull && this.descriptor.phase === 'LOBBY';
+    const hostSeat = this.descriptor.seats.find(s => s.isHost);
+
+    return {
+      roomId: this.descriptor.roomId,
+      roomCode: this.descriptor.roomCode,
+      gameId: this.descriptor.gameId,
+      gameName: this.descriptor.gameName,
+      status: this.descriptor.phase,
+      hostNickname: hostSeat?.nickname || 'Host',
+      playerCount: occupied,
+      maxPlayers,
+      guestCount: this.descriptor.guests.length,
+      isFull,
+      canJoinAsPlayer,
+      settings: { ...this.descriptor.settings }
+    };
+  }
+
   /**
-   * P8-06: Join room with capacity and duplicate check
+   * P8-06: Join room with role choice (Player vs. Audience Guest)
    */
-  public join(playerId: string, nickname: string, preferredSeatIndex?: number): JoinResult {
+  public join(
+    playerId: string,
+    nickname: string,
+    preferredSeatIndex?: number,
+    requestedRole?: JoinRole
+  ): JoinResult {
     if (this.descriptor.phase === 'CLOSED') {
       return { success: false, error: 'Room is closed.' };
     }
 
-    // Check for existing seated player (reconnection / duplicate session)
+    // Check for existing seated player (reconnection)
     const existing = this.descriptor.seats.find(s => s.playerId === playerId);
     if (existing) {
       existing.isConnected = true;
       existing.disconnectedAt = undefined;
       this.touch();
-      return { success: true, seatIndex: existing.seatIndex, isReconnection: true };
+      return { success: true, role: 'PLAYER', seatIndex: existing.seatIndex, isReconnection: true };
     }
 
-    // If game is in match, joining new players is rejected (must wait for lobby/rematch)
+    // Check for existing Audience Guest (reconnection)
+    const existingGuest = this.descriptor.guests.find(g => g.playerId === playerId);
+    if (existingGuest) {
+      existingGuest.isConnected = true;
+      this.touch();
+      return { success: true, role: 'GUEST', seatIndex: -1, isReconnection: true };
+    }
+
+    // Explicit request to join as Audience Guest
+    if (requestedRole === 'GUEST') {
+      this.descriptor.guests.push({
+        playerId,
+        nickname,
+        joinedAt: Date.now(),
+        isConnected: true
+      });
+      this.descriptor.guestCount = this.descriptor.guests.length;
+      this.touch();
+      return { success: true, role: 'GUEST', seatIndex: -1 };
+    }
+
+    // If game is in match, joining as new Player is rejected; Audience Guest is offered
     if (this.descriptor.phase === 'IN_MATCH' || this.descriptor.phase === 'STARTING') {
-      return { success: false, error: 'Match is already in progress.' };
+      return { success: false, error: 'Match is already in progress.', canJoinAsGuest: true };
     }
 
     // Specific seat requested
@@ -145,7 +216,7 @@ export class RoomStateMachine {
         return { success: false, error: `Seat index ${preferredSeatIndex} does not exist.` };
       }
       if (targetSeat.playerId !== null) {
-        return { success: false, error: `Seat ${preferredSeatIndex} is already occupied.` };
+        return { success: false, error: `Seat ${preferredSeatIndex} is already occupied.`, canJoinAsGuest: true };
       }
       targetSeat.playerId = playerId;
       targetSeat.nickname = nickname;
@@ -153,13 +224,13 @@ export class RoomStateMachine {
       targetSeat.isReady = false;
       targetSeat.isBot = false;
       this.touch();
-      return { success: true, seatIndex: preferredSeatIndex };
+      return { success: true, role: 'PLAYER', seatIndex: preferredSeatIndex };
     }
 
     // Auto-allocate first vacant seat
     const vacant = this.descriptor.seats.find(s => s.playerId === null);
     if (!vacant) {
-      return { success: false, error: 'Room is full.' };
+      return { success: false, error: 'Room is full.', canJoinAsGuest: true };
     }
 
     vacant.playerId = playerId;
@@ -168,13 +239,32 @@ export class RoomStateMachine {
     vacant.isReady = false;
     vacant.isBot = false;
     this.touch();
-    return { success: true, seatIndex: vacant.seatIndex };
+    return { success: true, role: 'PLAYER', seatIndex: vacant.seatIndex };
+  }
+
+  /**
+   * Leave Audience Guest role
+   */
+  public leaveGuest(playerId: string): boolean {
+    const idx = this.descriptor.guests.findIndex(g => g.playerId === playerId);
+    if (idx !== -1) {
+      this.descriptor.guests.splice(idx, 1);
+      this.descriptor.guestCount = this.descriptor.guests.length;
+      this.touch();
+      return true;
+    }
+    return false;
   }
 
   /**
    * P8-06 & P8-07: Leave room or kick player
    */
   public leave(playerId: string): { success: boolean; newHostId?: string; error?: string } {
+    // If player was an Audience Guest
+    if (this.leaveGuest(playerId)) {
+      return { success: true };
+    }
+
     const seat = this.descriptor.seats.find(s => s.playerId === playerId);
     if (!seat) {
       return { success: false, error: 'Player is not in room.' };
@@ -208,6 +298,54 @@ export class RoomStateMachine {
   }
 
   /**
+   * P8-07: Fill open seats with curated international AI players (Host only)
+   */
+  public fillOpenSeatsWithAI(actorPlayerId: string): { success: boolean; addedCount: number; error?: string } {
+    if (actorPlayerId !== this.descriptor.hostPlayerId) {
+      return { success: false, addedCount: 0, error: 'Only the room host can add AI players.' };
+    }
+    if (this.descriptor.phase !== 'LOBBY') {
+      return { success: false, addedCount: 0, error: 'AI players can only be added during LOBBY.' };
+    }
+    if (!this.descriptor.settings.allowBots) {
+      return { success: false, addedCount: 0, error: 'Bots are disabled for this room.' };
+    }
+
+    const emptySeats = this.descriptor.seats.filter(s => s.playerId === null);
+    if (emptySeats.length === 0) {
+      return { success: true, addedCount: 0 };
+    }
+
+    const existingBotIds = this.descriptor.seats
+      .filter(s => s.isBot && s.playerId !== null)
+      .map(s => s.playerId!);
+
+    const profiles = ComputerPlayerRegistry.selectDistinctProfiles(emptySeats.length, existingBotIds);
+
+    let addedCount = 0;
+    for (let i = 0; i < emptySeats.length; i++) {
+      const seat = emptySeats[i];
+      if (!seat) continue;
+      const profile = profiles[i] || {
+        id: `ai_guest_${Date.now()}_${seat.seatIndex}`,
+        displayName: `AI Player ${seat.seatIndex + 1}`,
+        avatarUrl: '/assets/avatars/bot-default.svg'
+      };
+
+      seat.playerId = profile.id;
+      seat.nickname = `${profile.displayName} [AI]`;
+      seat.avatarUrl = profile.avatarUrl;
+      seat.isBot = true;
+      seat.isReady = true;
+      seat.isConnected = true;
+      addedCount++;
+    }
+
+    this.touch();
+    return { success: true, addedCount };
+  }
+
+  /**
    * P8-07: Add AI bot to a vacant seat (Host only)
    */
   public addBot(actorPlayerId: string, seatIndex: number, botName?: string): boolean {
@@ -218,8 +356,15 @@ export class RoomStateMachine {
     const seat = this.descriptor.seats[seatIndex];
     if (!seat || seat.playerId !== null) return false;
 
-    seat.playerId = `bot_${Date.now()}_${seatIndex}`;
-    seat.nickname = botName || `🤖 Bot ${seatIndex + 1}`;
+    const existingBotIds = this.descriptor.seats
+      .filter(s => s.isBot && s.playerId !== null)
+      .map(s => s.playerId!);
+
+    const profile = ComputerPlayerRegistry.selectDistinctProfiles(1, existingBotIds)[0];
+
+    seat.playerId = profile?.id || `bot_${Date.now()}_${seatIndex}`;
+    seat.nickname = botName || (profile ? `${profile.displayName} [AI]` : `🤖 Bot ${seatIndex + 1}`);
+    seat.avatarUrl = profile?.avatarUrl;
     seat.isBot = true;
     seat.isReady = true;
     seat.isConnected = true;
@@ -239,11 +384,102 @@ export class RoomStateMachine {
 
     seat.playerId = null;
     seat.nickname = `Empty Seat ${seatIndex + 1}`;
+    seat.avatarUrl = undefined;
     seat.isBot = false;
     seat.isReady = false;
     seat.isConnected = false;
     this.touch();
     return true;
+  }
+
+  /**
+   * Update In-Room Game Settings (Host only, without re-creating room)
+   */
+  public updateSettings(
+    actorPlayerId: string,
+    updates: UpdateRoomSettingsRequest
+  ): { success: boolean; error?: string } {
+    if (actorPlayerId !== this.descriptor.hostPlayerId) {
+      return { success: false, error: 'Only the room host can modify game settings.' };
+    }
+
+    if (updates.turnTimeoutSeconds !== undefined) {
+      this.descriptor.settings.turnTimeoutSeconds = updates.turnTimeoutSeconds;
+    }
+    if (updates.openingLeadRule !== undefined) {
+      this.descriptor.settings.openingLeadRule = updates.openingLeadRule;
+    }
+    if (updates.thullaLeadRule !== undefined) {
+      this.descriptor.settings.thullaLeadRule = updates.thullaLeadRule;
+    }
+    if (updates.deckType !== undefined) {
+      this.descriptor.settings.deckType = updates.deckType;
+    }
+    if (updates.allowBots !== undefined) {
+      this.descriptor.settings.allowBots = updates.allowBots;
+    }
+    if (updates.bootAmount !== undefined) {
+      const boot = Math.max(100, Math.floor(updates.bootAmount));
+      this.descriptor.settings.bootAmount = boot;
+      this.descriptor.bootAmount = boot;
+      this.descriptor.potAmount = boot * this.descriptor.seats.length;
+    }
+
+    this.touch();
+    return { success: true };
+  }
+
+  /**
+   * Calculate pot distributions and placement ranks at end of match.
+   * Rank 1: 70% of pot
+   * Rank 2: 30% of pot
+   * Rank 3: 0
+   * Bhaabi: 0
+   */
+  public settlePot(clearedSeats: number[], bhaabiSeat: number): PotSettlementResult {
+    const boot = this.descriptor.settings.bootAmount || 100;
+    const totalPot = this.descriptor.potAmount || (boot * this.descriptor.seats.length);
+    const payouts: PotSettlementResult['payouts'] = [];
+
+    const firstSeat = clearedSeats[0];
+    const secondSeat = clearedSeats[1];
+    const thirdSeat = clearedSeats[2];
+
+    const firstPayout = Math.floor(totalPot * 0.70);
+    const secondPayout = Math.floor(totalPot * 0.30);
+
+    for (const seat of this.descriptor.seats) {
+      let rankLabel: '1st' | '2nd' | '3rd' | 'Bhaabi' = '3rd';
+      let payoutCoins = 0;
+
+      if (seat.seatIndex === firstSeat) {
+        rankLabel = '1st';
+        payoutCoins = firstPayout;
+      } else if (seat.seatIndex === secondSeat) {
+        rankLabel = '2nd';
+        payoutCoins = secondPayout;
+      } else if (seat.seatIndex === bhaabiSeat) {
+        rankLabel = 'Bhaabi';
+        payoutCoins = 0;
+      } else if (seat.seatIndex === thirdSeat) {
+        rankLabel = '3rd';
+        payoutCoins = 0;
+      }
+
+      payouts.push({
+        seatIndex: seat.seatIndex,
+        playerId: seat.playerId || `bot_${seat.seatIndex}`,
+        nickname: seat.nickname,
+        rankLabel,
+        payoutCoins
+      });
+    }
+
+    return {
+      bootAmount: boot,
+      totalPot,
+      payouts
+    };
   }
 
   /**
@@ -314,11 +550,18 @@ export class RoomStateMachine {
    */
   public handleDisconnect(playerId: string, timestamp: number = Date.now()): void {
     const seat = this.descriptor.seats.find(s => s.playerId === playerId);
-    if (!seat) return;
+    if (seat) {
+      seat.isConnected = false;
+      seat.disconnectedAt = timestamp;
+      this.touch();
+      return;
+    }
 
-    seat.isConnected = false;
-    seat.disconnectedAt = timestamp;
-    this.touch();
+    const guest = this.descriptor.guests.find(g => g.playerId === playerId);
+    if (guest) {
+      guest.isConnected = false;
+      this.touch();
+    }
   }
 
   /**
@@ -333,7 +576,7 @@ export class RoomStateMachine {
         if (now - seat.disconnectedAt >= 10000) {
           // Grace expired: substitute with bot proxy
           seat.isBot = true;
-          seat.nickname = `🤖 ${seat.nickname} (Bot)`;
+          seat.nickname = `${seat.nickname} [AI Bot Proxy]`;
           seat.isConnected = true;
           seat.disconnectedAt = undefined;
           substituted.push(seat.seatIndex);

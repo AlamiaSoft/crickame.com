@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
 import { roomService } from './room-service';
-import type { RoomPrivacy, RoomSettings } from '@crickiq/shared';
+import type { RoomPrivacy, RoomSettings, JoinRole, UpdateRoomSettingsRequest } from '@crickiq/shared';
+import { deductBootAmount, grantCredits, recordCardMatchCompletion } from '../wallet';
 
-export const roomsRouter = new Hono();
+export const roomsRouter = new Hono<{ Bindings: { DB?: D1Database } }>();
 
 // Helper to extract player identity from headers
 function getPlayerAuth(c: any): { playerId: string; nickname: string } {
@@ -24,9 +25,14 @@ roomsRouter.post('/', async (c) => {
     privacy: (body.privacy as RoomPrivacy) || 'PUBLIC',
     accessCode: body.accessCode,
     allowBots: body.allowBots !== undefined ? Boolean(body.allowBots) : true,
-    turnTimeoutSeconds: body.turnTimeoutSeconds ? Number(body.turnTimeoutSeconds) : 30,
+    turnTimeoutSeconds: body.turnTimeoutSeconds ? Number(body.turnTimeoutSeconds) : 15,
     roundLimit: body.roundLimit ? Number(body.roundLimit) : undefined,
-    teamMode: body.teamMode
+    teamMode: body.teamMode,
+    rulesetId: body.rulesetId,
+    openingLeadRule: body.openingLeadRule || 'SPADE_ACE_MANDATORY',
+    thullaLeadRule: body.thullaLeadRule || 'PENALTY_RECIPIENT_LEADS',
+    deckType: body.deckType || 'standard_52',
+    bootAmount: body.bootAmount ? Math.max(100, Number(body.bootAmount)) : 100
   };
 
   try {
@@ -45,7 +51,17 @@ roomsRouter.get('/', async (c) => {
   return c.json({ rooms: publicRooms });
 });
 
-// 3. GET /api/rooms/:roomIdOrCode - Inspect room metadata and seats
+// 3. GET /api/rooms/:roomIdOrCode/preview - Room preview for join choices
+roomsRouter.get('/:roomIdOrCode/preview', async (c) => {
+  const idOrCode = c.req.param('roomIdOrCode');
+  const room = roomService.getRoom(idOrCode);
+  if (!room) {
+    return c.json({ error: `Room "${idOrCode}" not found or expired.` }, 404);
+  }
+  return c.json({ preview: room.getPreview() });
+});
+
+// 4. GET /api/rooms/:roomIdOrCode - Inspect room metadata and seats
 roomsRouter.get('/:roomIdOrCode', async (c) => {
   const idOrCode = c.req.param('roomIdOrCode');
   const room = roomService.getRoom(idOrCode);
@@ -55,7 +71,7 @@ roomsRouter.get('/:roomIdOrCode', async (c) => {
   return c.json({ room: room.getDescriptor() });
 });
 
-// 4. POST /api/rooms/join - Join room by code or ID (P8-04, P8-06)
+// 5. POST /api/rooms/join - Join room with Player vs. Audience Guest choice (P8-04, P8-06)
 roomsRouter.post('/join', async (c) => {
   const { playerId, nickname } = getPlayerAuth(c);
   const body = await c.req.json().catch(() => ({}));
@@ -78,20 +94,65 @@ roomsRouter.post('/join', async (c) => {
     }
   }
 
-  const joinResult = room.join(playerId, nickname, body.preferredSeatIndex);
+  const requestedRole: JoinRole | undefined = body.requestedRole;
+  const joinResult = room.join(playerId, nickname, body.preferredSeatIndex, requestedRole);
+
   if (!joinResult.success) {
-    return c.json({ error: joinResult.error }, 400);
+    return c.json({
+      success: false,
+      error: joinResult.error,
+      canJoinAsGuest: joinResult.canJoinAsGuest || false,
+      roomPreview: room.getPreview()
+    }, 400);
   }
 
   return c.json({
     success: true,
+    role: joinResult.role,
     seatIndex: joinResult.seatIndex,
     isReconnection: joinResult.isReconnection,
     room: room.getDescriptor()
   });
 });
 
-// 5. POST /api/rooms/:roomIdOrCode/ready - Toggle ready state (P8-08)
+// 6. PATCH /api/rooms/:roomIdOrCode/settings - In-room game settings update (Host only)
+roomsRouter.patch('/:roomIdOrCode/settings', async (c) => {
+  const { playerId } = getPlayerAuth(c);
+  const idOrCode = c.req.param('roomIdOrCode');
+  const body = await c.req.json().catch(() => ({})) as UpdateRoomSettingsRequest;
+
+  const room = roomService.getRoom(idOrCode);
+  if (!room) return c.json({ error: 'Room not found' }, 404);
+
+  const res = room.updateSettings(playerId, body);
+  if (!res.success) {
+    return c.json({ error: res.error }, 400);
+  }
+
+  return c.json({ success: true, room: room.getDescriptor() });
+});
+
+// 7. POST /api/rooms/:roomIdOrCode/fill-ai - Fill open seats with curated international AI (Host only)
+roomsRouter.post('/:roomIdOrCode/fill-ai', async (c) => {
+  const { playerId } = getPlayerAuth(c);
+  const idOrCode = c.req.param('roomIdOrCode');
+
+  const room = roomService.getRoom(idOrCode);
+  if (!room) return c.json({ error: 'Room not found' }, 404);
+
+  const res = room.fillOpenSeatsWithAI(playerId);
+  if (!res.success) {
+    return c.json({ error: res.error }, 400);
+  }
+
+  return c.json({
+    success: true,
+    addedCount: res.addedCount,
+    room: room.getDescriptor()
+  });
+});
+
+// 8. POST /api/rooms/:roomIdOrCode/ready - Toggle ready state (P8-08)
 roomsRouter.post('/:roomIdOrCode/ready', async (c) => {
   const { playerId } = getPlayerAuth(c);
   const idOrCode = c.req.param('roomIdOrCode');
@@ -107,7 +168,7 @@ roomsRouter.post('/:roomIdOrCode/ready', async (c) => {
   return c.json({ success: true, room: room.getDescriptor() });
 });
 
-// 6. POST /api/rooms/:roomIdOrCode/bot - Add/remove bot (P8-07)
+// 9. POST /api/rooms/:roomIdOrCode/bot - Add/remove bot (P8-07)
 roomsRouter.post('/:roomIdOrCode/bot', async (c) => {
   const { playerId } = getPlayerAuth(c);
   const idOrCode = c.req.param('roomIdOrCode');
@@ -130,7 +191,7 @@ roomsRouter.post('/:roomIdOrCode/bot', async (c) => {
   }
 });
 
-// 7. POST /api/rooms/:roomIdOrCode/start - Host starts match (P8-07, P8-08)
+// 10. POST /api/rooms/:roomIdOrCode/start - Host starts match (P8-07, P8-08)
 roomsRouter.post('/:roomIdOrCode/start', async (c) => {
   const { playerId } = getPlayerAuth(c);
   const idOrCode = c.req.param('roomIdOrCode');
@@ -150,7 +211,7 @@ roomsRouter.post('/:roomIdOrCode/start', async (c) => {
   });
 });
 
-// 8. POST /api/rooms/:roomIdOrCode/leave - Player leaves room
+// 11. POST /api/rooms/:roomIdOrCode/leave - Player or Audience Guest leaves room
 roomsRouter.post('/:roomIdOrCode/leave', async (c) => {
   const { playerId } = getPlayerAuth(c);
   const idOrCode = c.req.param('roomIdOrCode');
@@ -166,7 +227,7 @@ roomsRouter.post('/:roomIdOrCode/leave', async (c) => {
   });
 });
 
-// 9. POST /api/rooms/:roomIdOrCode/rematch - Rematch in persistent room (P8-13)
+// 12. POST /api/rooms/:roomIdOrCode/rematch - Rematch in persistent room (P8-13)
 roomsRouter.post('/:roomIdOrCode/rematch', async (c) => {
   const { playerId } = getPlayerAuth(c);
   const idOrCode = c.req.param('roomIdOrCode');
@@ -174,7 +235,6 @@ roomsRouter.post('/:roomIdOrCode/rematch', async (c) => {
   const room = roomService.getRoom(idOrCode);
   if (!room) return c.json({ error: 'Room not found' }, 404);
 
-  // If match was in progress, conclude it first
   if (room.getPhase() === 'IN_MATCH') {
     room.endMatch();
   }
@@ -185,5 +245,68 @@ roomsRouter.post('/:roomIdOrCode/rematch', async (c) => {
   return c.json({
     success: true,
     room: room.getDescriptor()
+  });
+});
+
+// 13. POST /api/rooms/:roomIdOrCode/boot-deduct - Deduct boot amount for player entering match
+roomsRouter.post('/:roomIdOrCode/boot-deduct', async (c) => {
+  const { playerId } = getPlayerAuth(c);
+  const idOrCode = c.req.param('roomIdOrCode');
+  const body = await c.req.json().catch(() => ({}));
+
+  const room = roomService.getRoom(idOrCode);
+  if (!room) return c.json({ error: 'Room not found' }, 404);
+
+  const desc = room.getDescriptor();
+  const bootAmount = desc.settings.bootAmount || 100;
+  const matchId = body.matchId || desc.currentMatchId || `match_${idOrCode}_${Date.now()}`;
+
+  const result = await deductBootAmount(playerId, bootAmount, matchId, c.env?.DB);
+  if (!result.success) {
+    return c.json({ error: result.error || 'Failed to deduct boot fee.' }, 400);
+  }
+
+  return c.json({
+    success: true,
+    bootAmount,
+    balanceRemaining: result.balanceRemaining,
+    potAmount: desc.potAmount || (bootAmount * desc.seats.length)
+  });
+});
+
+// 14. POST /api/rooms/:roomIdOrCode/settle - Settle table pot and grant rewards
+roomsRouter.post('/:roomIdOrCode/settle', async (c) => {
+  const { playerId } = getPlayerAuth(c);
+  const idOrCode = c.req.param('roomIdOrCode');
+  const body = await c.req.json().catch(() => ({}));
+
+  const room = roomService.getRoom(idOrCode);
+  if (!room) return c.json({ error: 'Room not found' }, 404);
+
+  const clearedSeats: number[] = Array.isArray(body.clearedSeats) ? body.clearedSeats : [];
+  const bhaabiSeat: number = Number(body.bhaabiSeat ?? 0);
+  const matchId: string = body.matchId || room.getDescriptor().currentMatchId || `match_${idOrCode}`;
+
+  const settlement = room.settlePot(clearedSeats, bhaabiSeat);
+
+  // Credit winners who are human players (non-bot)
+  for (const payout of settlement.payouts) {
+    if (payout.payoutCoins > 0 && payout.playerId && !payout.playerId.startsWith('bot_')) {
+      await grantCredits({
+        playerId: payout.playerId,
+        amount: payout.payoutCoins,
+        reason: `card_table_pot_${payout.rankLabel}`,
+        idempotencyKey: `settle_${matchId}_${payout.seatIndex}_${payout.payoutCoins}`
+      }, c.env?.DB);
+    }
+  }
+
+  // Record match completion loyalty milestone for requesting player if non-guest
+  const loyalty = await recordCardMatchCompletion(playerId, c.env?.DB);
+
+  return c.json({
+    success: true,
+    settlement,
+    loyalty
   });
 });

@@ -166,4 +166,51 @@ describe('GamePad Rooms API & Lifecycle Router (Phase P8)', () => {
     expect(rematchData.room.phase).toBe('LOBBY');
     expect(rematchData.room.seats[1].playerId).toBe('p2'); // Bob retained his seat!
   });
+
+  it('deducts boot fee and settles table pot payouts (1st: 70%, 2nd: 30%) with loyalty awards', async () => {
+    // Give player starting wallet balance
+    const { grantCredits } = await import('../src/wallet');
+    await grantCredits({ playerId: 'p_host', amount: 500, reason: 'test_welcome_coins' });
+
+    const { room } = roomService.createRoom('p_host', 'HostUser', 'bhaabi', { bootAmount: 100 });
+    const roomId = room.roomId;
+
+    // Deduct boot
+    const bootRes = await roomsRouter.request(`/${roomId}/boot-deduct`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': 'p_host'
+      },
+      body: JSON.stringify({ matchId: 'm1' })
+    });
+    expect(bootRes.status).toBe(200);
+    const bootData = await bootRes.json() as any;
+    expect(bootData.success).toBe(true);
+    expect(bootData.bootAmount).toBe(100);
+    expect(bootData.potAmount).toBe(400);
+
+    // Settle match
+    const settleRes = await roomsRouter.request(`/${roomId}/settle`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': 'p_host'
+      },
+      body: JSON.stringify({
+        clearedSeats: [0, 1, 2], // Host seat 0 is 1st
+        bhaabiSeat: 3,
+        matchId: 'm1'
+      })
+    });
+    expect(settleRes.status).toBe(200);
+    const settleData = await settleRes.json() as any;
+    expect(settleData.success).toBe(true);
+    expect(settleData.settlement.totalPot).toBe(400);
+
+    const firstPayout = settleData.settlement.payouts.find((p: any) => p.seatIndex === 0);
+    expect(firstPayout.rankLabel).toBe('1st');
+    expect(firstPayout.payoutCoins).toBe(280);
+    expect(settleData.loyalty.matchesToday).toBeGreaterThanOrEqual(1);
+  });
 });

@@ -1,4 +1,4 @@
-name = "gamespad-win-api"
+name = "gamepad-win-api"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -21,6 +21,9 @@ migrations_dir = "../../database/migrations"
 # Revamp Staging Environment (Isolated)
 [env.revamp-staging]
 name = "gamepad-staging-api"
+routes = [
+  { pattern = "staging-api.gamepad.win", custom_domain = true }
+]
 [env.revamp-staging.vars]
 ENVIRONMENT = "staging"
 APP_DOMAIN = "staging.gamepad.win"
@@ -33,29 +36,35 @@ database_name = "gamepad-db-staging"
 database_id = "d9087df0-fb30-4ad6-abbe-9619fe90f014"
 migrations_dir = "../../database/migrations"
 
-# Staging Environment (Legacy CrickIQ)
+# Staging Environment (Alias to revamp-staging)
 [env.staging]
-name = "gamespad-win-api-staging"
+name = "gamepad-staging-api"
+routes = [
+  { pattern = "staging-api.gamepad.win", custom_domain = true }
+]
 [env.staging.vars]
 ENVIRONMENT = "staging"
 APP_DOMAIN = "staging.gamepad.win"
-WEB_APP_URL = "https://gamespad-win-staging.amr-shah.workers.dev"
-ADMIN_KEY = "crickiq-admin-secret-staging"
+WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
+ADMIN_KEY = "gamepad-admin-secret-staging"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
 [[env.staging.d1_databases]]
 binding = "DB"
-database_name = "crickiq-db-staging"
-database_id = "b0d0399a-359e-49e4-af1e-d14f206345d6"
+database_name = "gamepad-db-staging"
+database_id = "d9087df0-fb30-4ad6-abbe-9619fe90f014"
 migrations_dir = "../../database/migrations"
 
 # Production Environment
 [env.production]
-name = "gamespad-win-api"
+name = "gamepad-win-api"
+routes = [
+  { pattern = "api.gamepad.win", custom_domain = true }
+]
 [env.production.vars]
 ENVIRONMENT = "production"
 APP_DOMAIN = "gamepad.win"
-WEB_APP_URL = "https://gamespad-win.amr-shah.workers.dev"
-ADMIN_KEY = "crickiq-admin-secret-2026"
+WEB_APP_URL = "https://play.gamepad.win"
+ADMIN_KEY = "gamepad-admin-secret-2026"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
 [[env.production.d1_databases]]
 binding = "DB"

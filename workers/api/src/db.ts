@@ -522,7 +522,10 @@ export async function updatePlayerProfile(
 ): Promise<PlayerRecord> {
   const player = await ensurePlayer(playerId, db);
   if (updates.nickname && updates.nickname.trim().length > 0) {
-    player.nickname = updates.nickname.trim().slice(0, 30);
+    const sanitized = updates.nickname.trim().replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 16);
+    if (sanitized.length >= 2) {
+      player.nickname = sanitized;
+    }
   }
   if (updates.preferredLanguage && ['en', 'ur', 'hi'].includes(updates.preferredLanguage)) {
     player.preferredLanguage = updates.preferredLanguage;

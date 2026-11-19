@@ -30,5 +30,6 @@ export function getApiBaseUrl(): string {
   if (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_URL) {
     return (import.meta as any).env.VITE_API_URL;
   }
-  return 'https://gamespad-win-api.amr-shah.workers.dev';
+  const isStaging = typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging'));
+  return isStaging ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win';
 }

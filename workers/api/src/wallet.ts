@@ -471,6 +471,132 @@ export async function grantCredits(
   };
 }
 
+const memoryCardDailyMatches = new Map<string, number>();
+
+/**
+ * Deduct table boot amount from player wallet.
+ */
+export async function deductBootAmount(
+  playerId: string,
+  bootAmount: number,
+  matchId: string,
+  db?: D1Database
+): Promise<{ success: boolean; balanceRemaining: number; error?: string }> {
+  const currentWallet = await getOrCreateWallet(playerId, db);
+  if (currentWallet.balance < bootAmount) {
+    return { success: false, balanceRemaining: currentWallet.balance, error: 'Insufficient coin balance for table boot.' };
+  }
+
+  const now = new Date().toISOString();
+  const idempotencyKey = `boot_${playerId}_${matchId}`;
+  const ledgerId = `cld_${crypto.randomUUID()}`;
+  const newBalance = currentWallet.balance - bootAmount;
+
+  if (db) {
+    try {
+      const prior = await db.prepare(
+        'SELECT balance_after FROM credit_ledger WHERE idempotency_key = ? LIMIT 1'
+      ).bind(idempotencyKey).first<{ balance_after: number }>();
+      if (prior) {
+        return { success: true, balanceRemaining: prior.balance_after };
+      }
+
+      const updateWallet = db.prepare(`
+        UPDATE player_wallets
+        SET balance_credits = balance_credits - ?,
+            lifetime_spent = lifetime_spent + ?,
+            updated_at = ?
+        WHERE player_id = ?
+      `).bind(bootAmount, bootAmount, now, playerId);
+
+      const insertLedger = db.prepare(`
+        INSERT INTO credit_ledger (
+          id, player_id, delta, reason, transaction_type, reference_id, idempotency_key, balance_after, created_at
+        ) VALUES (?, ?, ?, 'table_boot_fee', 'debit', ?, ?, ?, ?)
+      `).bind(ledgerId, playerId, -bootAmount, matchId, idempotencyKey, newBalance, now);
+
+      await db.batch([updateWallet, insertLedger]);
+      return { success: true, balanceRemaining: newBalance };
+    } catch (err: any) {
+      console.error('[Wallet] Error in deductBootAmount:', err);
+    }
+  }
+
+  // Memory store fallback
+  memoryWallets.set(playerId, {
+    balance: newBalance,
+    lifetimeEarned: currentWallet.lifetimeEarned,
+    lifetimeSpent: currentWallet.lifetimeSpent + bootAmount,
+    updatedAt: now
+  });
+
+  return { success: true, balanceRemaining: newBalance };
+}
+
+/**
+ * Record card match completion and award daily loyalty milestones (regardless of win/loss).
+ * 3 matches = 150 coins, 5 matches = 500 coins, 10 matches = 1000 coins.
+ */
+export async function recordCardMatchCompletion(
+  playerId: string,
+  db?: D1Database
+): Promise<{ matchesToday: number; milestoneAwarded?: { coins: number; milestone: number } }> {
+  const today = getTodayUTCDateString();
+  const key = `card_matches_${playerId}_${today}`;
+  let count = (memoryCardDailyMatches.get(key) || 0) + 1;
+  memoryCardDailyMatches.set(key, count);
+
+  if (db) {
+    try {
+      await db.prepare(`
+        INSERT INTO player_daily_practice (player_id, game_id, play_date, free_plays_used, credits_spent, updated_at)
+        VALUES (?, 'card_matches_daily', ?, 1, 0, ?)
+        ON CONFLICT(player_id, game_id, play_date)
+        DO UPDATE SET free_plays_used = free_plays_used + 1, updated_at = ?
+      `).bind(playerId, today, new Date().toISOString(), new Date().toISOString()).run();
+
+      const row = await db.prepare(
+        'SELECT free_plays_used FROM player_daily_practice WHERE player_id = ? AND game_id = ? AND play_date = ? LIMIT 1'
+      ).bind(playerId, 'card_matches_daily', today).first<{ free_plays_used: number }>();
+      if (row && row.free_plays_used) {
+        count = row.free_plays_used;
+      }
+    } catch {
+      // Memory fallback
+    }
+  }
+
+  let milestoneAwarded: { coins: number; milestone: number } | undefined;
+
+  if (count === 3) {
+    await grantCredits({
+      playerId,
+      amount: 150,
+      reason: 'card_loyalty_milestone_3_matches',
+      idempotencyKey: `milestone_card_3_${playerId}_${today}`
+    }, db);
+    milestoneAwarded = { coins: 150, milestone: 3 };
+  } else if (count === 5) {
+    await grantCredits({
+      playerId,
+      amount: 500,
+      reason: 'card_loyalty_milestone_5_matches',
+      idempotencyKey: `milestone_card_5_${playerId}_${today}`
+    }, db);
+    milestoneAwarded = { coins: 500, milestone: 5 };
+  } else if (count === 10) {
+    await grantCredits({
+      playerId,
+      amount: 1000,
+      reason: 'card_loyalty_milestone_10_matches',
+      idempotencyKey: `milestone_card_10_${playerId}_${today}`
+    }, db);
+    milestoneAwarded = { coins: 1000, milestone: 10 };
+  }
+
+  return { matchesToday: count, milestoneAwarded };
+}
+
 /**
  * Resets memory store for test suite isolation.
  */
@@ -478,6 +604,7 @@ export function resetMemoryWalletStore(): void {
   memoryWallets.clear();
   memoryLedger.clear();
   memoryDailyPractice.clear();
+  memoryCardDailyMatches.clear();
 }
 
 /**

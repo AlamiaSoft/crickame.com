@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" name="viewport">
   <title>Bhaabi Dhola Arena — GAMEPAD.win (4-Player Multiplayer Table)</title>
-  <meta name="description" content="Play classic 4-player Bhaabi Dhola (Get Away) with real-time rules, automated 10s grace bots, and live trick animations.">
+  <meta name="description" content="Play classic 4-player Bhaabi Dhola (Get Away) with real-time rules, automated 15s grace bots, and live trick animations.">
   <link rel="canonical" href="https://play.gamepad.win/card-table.html">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,8 +24,9 @@
       -webkit-user-select: none;
     }
     .felt-table {
-      background: radial-gradient(circle at center, #134e2c 0%, #0b331c 70%, #061d10 100%);
+      background: radial-gradient(circle at center, #0B3824 0%, #062316 60%, #020F09 100%);
       box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8), 0 0 0 8px #2d2013, 0 0 0 10px #d4af37;
+      transition: background 0.3s ease;
     }
     .playing-card {
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
@@ -51,28 +52,54 @@
 <body class="flex flex-col h-screen w-screen bg-[#050B2B] text-white overflow-hidden">
 
   <!-- Top Table Header Bar -->
-  <header class="flex items-center justify-between px-4 py-2 pt-safe bg-[#050B2B]/90 backdrop-blur-md border-b border-[#26365F] z-40 shrink-0">
-    <div class="flex items-center gap-2.5">
+  <header class="flex items-center justify-between px-3 sm:px-4 py-2 pt-safe bg-[#050B2B]/90 backdrop-blur-md border-b border-[#26365F] z-40 shrink-0">
+    <div class="flex items-center gap-2 sm:gap-3">
       <a href="/cards.html" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-white transition-colors" aria-label="Exit Table">
         <span class="material-symbols-outlined text-[20px]">arrow_back</span>
       </a>
       <div>
-        <h1 class="text-xs font-extrabold uppercase tracking-wider text-white font-headline flex items-center gap-1.5">
-          <span>Bhaabi Dhola</span>
-          <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-mono border border-[#08BCEB]/40">TABLE #402</span>
-        </h1>
-        <p class="text-[10px] text-[#AAB7D4] font-mono">4-Player Casual • ♠A Opening Rule</p>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xs font-extrabold uppercase tracking-wider text-white font-headline">Bhaabi Dhola</h1>
+          <button id="btn-copy-room-code" class="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#08BCEB]/20 text-[#08BCEB] font-mono border border-[#08BCEB]/40 hover:bg-[#08BCEB]/30 transition-colors" title="Click to copy room code">
+            <span id="room-code-label">ROOM: LIVE</span>
+            <span class="material-symbols-outlined text-[12px]">content_copy</span>
+          </button>
+          <span id="audience-guest-count-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono border border-indigo-500/40">
+            👁️ <span id="guest-count-num">0</span> Guests
+          </span>
+        </div>
+        <p id="table-subtitle" class="text-[10px] text-[#AAB7D4] font-mono">4-Player Casual • ♠A Opening Rule</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <!-- Dynamic Lead Status Badge -->
-      <div id="table-status-badge" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono">
-        <span class="text-amber-400 font-bold">♠</span>
-        <span class="text-[11px] text-amber-300">♠A Opening Lead</span>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Central Felt Pot Badge -->
+      <div id="pot-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-black shadow-sm" title="Table Pot Pool">
+        <span class="text-sm">🪙</span>
+        <span id="pot-amount-label">POT: 400</span>
       </div>
-      <!-- Quick Chat & Voice Overlay Button -->
-      <button id="btn-toggle-chat" onclick="window.dispatchEvent(new CustomEvent('gamepad:toggle-comm'))" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] border border-[#26365F] text-[#08BCEB] hover:bg-[#12224F] transition-all" aria-label="Open Communication">
-        <span class="material-symbols-outlined text-[18px]">chat</span>
+
+      <!-- Dynamic Lead Status Badge -->
+      <div id="table-status-badge" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0B1742] border border-[#26365F] text-xs font-mono">
+        <span class="text-amber-400 font-bold">♠</span>
+        <span class="text-[10px] sm:text-[11px] text-amber-300">♠A Opening Lead</span>
+      </div>
+
+      <!-- Invite Friends Button -->
+      <button id="btn-open-invite" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 text-xs font-bold transition-all" aria-label="Invite Friends">
+        <span class="material-symbols-outlined text-[16px]">share</span>
+        <span class="hidden sm:inline">Invite</span>
+      </button>
+
+      <!-- In-Room Game Settings Button -->
+      <button id="btn-open-settings" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-white hover:bg-[#12224F] transition-all" aria-label="Game Settings">
+        <span class="material-symbols-outlined text-[18px]">settings</span>
+      </button>
+
+      <!-- Profile Nickname Button -->
+      <button id="btn-open-profile" onclick="window.dispatchEvent(new CustomEvent('gamepad:open-profile'))" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] text-xs font-bold text-white transition-all" title="Edit Profile Nickname">
+        <div id="header-avatar" class="w-5 h-5 rounded-full bg-gradient-to-tr from-[#08BCEB] to-[#1769F5] flex items-center justify-center text-[10px] font-black">Y</div>
+        <span id="header-nickname" class="max-w-[70px] truncate font-mono text-[11px]">You</span>
       </button>
     </div>
   </header>
@@ -85,66 +112,90 @@
     </div>
   </div>
 
-  <!-- Main Game Arena: The Felt Table -->
+  <!-- Main Game Arena: Horizontal Felt Table -->
   <main class="flex-1 relative flex items-center justify-center p-2 sm:p-4 overflow-hidden">
     <!-- Oval Felt Table -->
     <div id="card-table" class="felt-table relative w-full max-w-[840px] h-[92%] sm:h-[88%] rounded-[48px] sm:rounded-[80px] flex items-center justify-center border-4 border-[#1B5E20]">
       
-      <!-- North Seat (Seat 2: Rashid Bot) -->
+      <!-- North Seat (Seat 2: Kenji Takahashi) -->
       <div id="seat-north" class="absolute top-2 sm:top-4 flex flex-col items-center gap-1 z-20">
         <div class="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#050B2B]/90 border border-[#26365F] shadow-lg">
           <div class="seat-avatar-container w-7 h-7 rounded-full bg-[#182C66] border border-[#08BCEB] flex items-center justify-center text-xs font-bold font-mono">
-            P2
+            KT
           </div>
           <div class="text-left">
-            <div class="text-[11px] font-bold text-white leading-tight">Rashid (Bot)</div>
-            <div class="card-count-badge text-[9px] text-[#AAB7D4] font-mono">13 cards</div>
+            <div class="flex items-center gap-1">
+              <span id="seat-north-name" class="text-[11px] font-bold text-white leading-tight max-w-[85px] truncate">Kenji Takahashi</span>
+              <span id="seat-north-ai-badge" class="inline-flex items-center text-[#08BCEB]" title="AI Player">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2 2 0 0 1 2 2v1h1a3 3 0 0 1 3 3v1h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1v1a3 3 0 0 1-3 3h-1v1a2 2 0 0 1-4 0v-1H9a3 3 0 0 1-3-3v-1H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1V8a3 3 0 0 1 3-3h1V4a2 2 0 0 1 2-2m-3 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-5 6h4a1 1 0 0 0 0-2h-4a1 1 0 0 0 0 2Z"/></svg>
+              </span>
+            </div>
+            <div class="flex items-center gap-1 text-[9px] font-mono text-amber-300">
+              🪙 <span id="seat-north-coins">15.2k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
+            </div>
           </div>
+          <span id="seat-north-rank" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1st 🥇</span>
         </div>
         <!-- Facedown Hand (Opponent cards) -->
         <div class="flex -space-x-4 scale-75 sm:scale-90 opacity-90">
-          <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
-          <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
-          <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+          <div class="opponent-card-back w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+          <div class="opponent-card-back w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+          <div class="opponent-card-back w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
         </div>
       </div>
 
-      <!-- West Seat (Seat 1: Zaid Bot) -->
+      <!-- West Seat (Seat 1: Elena Rostova) -->
       <div id="seat-west" class="absolute left-2 sm:left-4 flex items-center gap-2 z-20">
         <div class="flex flex-col items-center">
           <div class="relative flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#050B2B]/90 border border-[#26365F] shadow-lg mb-1">
             <div class="seat-avatar-container w-6 h-6 rounded-full bg-[#12224F] border border-[#AAB7D4] flex items-center justify-center text-[10px] font-bold font-mono">
-              P1
+              ER
             </div>
             <div class="text-left">
-              <div class="text-[10px] font-bold text-white">Zaid (Bot)</div>
-              <div class="card-count-badge text-[8px] text-[#AAB7D4] font-mono">13 cards</div>
+              <div class="flex items-center gap-1">
+                <span id="seat-west-name" class="text-[10px] font-bold text-white max-w-[75px] truncate">Elena Rostova</span>
+                <span id="seat-west-ai-badge" class="inline-flex items-center text-[#08BCEB]" title="AI Player">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2 2 0 0 1 2 2v1h1a3 3 0 0 1 3 3v1h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1v1a3 3 0 0 1-3 3h-1v1a2 2 0 0 1-4 0v-1H9a3 3 0 0 1-3-3v-1H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1V8a3 3 0 0 1 3-3h1V4a2 2 0 0 1 2-2m-3 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-5 6h4a1 1 0 0 0 0-2h-4a1 1 0 0 0 0 2Z"/></svg>
+                </span>
+              </div>
+              <div class="flex items-center gap-1 text-[8px] font-mono text-amber-300">
+                🪙 <span id="seat-west-coins">2.4k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
+              </div>
             </div>
+            <span id="seat-west-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1st 🥇</span>
           </div>
           <!-- Vertical card fan -->
           <div class="flex flex-col -space-y-7 scale-75">
-            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
-            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+            <div class="opponent-card-back w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+            <div class="opponent-card-back w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
           </div>
         </div>
       </div>
 
-      <!-- East Seat (Seat 3: Hamza Bot) -->
+      <!-- East Seat (Seat 3: Marcus Vance) -->
       <div id="seat-east" class="absolute right-2 sm:right-4 flex items-center gap-2 z-20">
         <div class="flex flex-col items-center">
           <div class="relative flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#050B2B]/90 border border-[#26365F] shadow-lg mb-1">
             <div class="seat-avatar-container w-6 h-6 rounded-full bg-[#12224F] border border-[#AAB7D4] flex items-center justify-center text-[10px] font-bold font-mono">
-              P3
+              MV
             </div>
             <div class="text-left">
-              <div class="text-[10px] font-bold text-white">Hamza (Bot)</div>
-              <div class="card-count-badge text-[8px] text-[#AAB7D4] font-mono">13 cards</div>
+              <div class="flex items-center gap-1">
+                <span id="seat-east-name" class="text-[10px] font-bold text-white max-w-[75px] truncate">Marcus Vance</span>
+                <span id="seat-east-ai-badge" class="inline-flex items-center text-[#08BCEB]" title="AI Player">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2 2 0 0 1 2 2v1h1a3 3 0 0 1 3 3v1h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1v1a3 3 0 0 1-3 3h-1v1a2 2 0 0 1-4 0v-1H9a3 3 0 0 1-3-3v-1H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1V8a3 3 0 0 1 3-3h1V4a2 2 0 0 1 2-2m-3 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-5 6h4a1 1 0 0 0 0-2h-4a1 1 0 0 0 0 2Z"/></svg>
+                </span>
+              </div>
+              <div class="flex items-center gap-1 text-[8px] font-mono text-amber-300">
+                🪙 <span id="seat-east-coins">8.5k</span> • <span class="card-count-badge text-[#AAB7D4]">13 cards</span>
+              </div>
             </div>
+            <span id="seat-east-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1st 🥇</span>
           </div>
           <!-- Vertical card fan -->
           <div class="flex flex-col -space-y-7 scale-75">
-            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
-            <div class="w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+            <div class="opponent-card-back w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
+            <div class="opponent-card-back w-8 h-12 rounded bg-[#0B1742] border border-[#08BCEB]/50 shadow-md"></div>
           </div>
         </div>
       </div>
@@ -154,7 +205,7 @@
         <!-- Rendered played cards populate dynamically -->
       </div>
 
-      <!-- South Seat (Seat 0: Hero / Active Player Avatar & Timer) -->
+      <!-- South Seat (Seat 0: Player Avatar & Timer) -->
       <div id="seat-south" class="absolute bottom-24 sm:bottom-28 flex items-center gap-2 z-30">
         <div class="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#050B2B]/95 border-2 border-[#08BCEB] shadow-2xl">
           <!-- Circular SVG Turn Timer -->
@@ -163,14 +214,19 @@
               <path class="text-[#12224F]" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
               <path id="turn-timer-ring" class="timer-ring-circle text-[#08BCEB]" stroke-dasharray="100, 100" stroke-dashoffset="0" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
             </svg>
-            <span id="turn-seconds" class="absolute text-[10px] font-mono font-bold text-white">10s</span>
+            <span id="turn-seconds" class="absolute text-[10px] font-mono font-bold text-white">15s</span>
           </div>
           <div>
-            <div class="text-xs font-bold text-white flex items-center gap-1">
-              <span>You (Hero)</span>
+            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+              <span id="hero-display-name" class="max-w-[85px] truncate">You</span>
+              <span id="seat-south-rank" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1st 🥇</span>
               <span id="hero-card-count" class="text-[9px] px-1 rounded bg-[#08BCEB]/20 text-[#08BCEB] uppercase font-mono">13 cards</span>
             </div>
-            <div class="text-[10px] text-[#AAB7D4] font-mono">Shed all cards to win!</div>
+            <div class="flex items-center gap-1 text-[10px] text-amber-300 font-mono">
+              <span>🪙 <span id="hero-coins">150</span></span>
+              <span class="text-slate-500">•</span>
+              <span id="hero-tagline" class="text-[#AAB7D4]">Shed all cards to win!</span>
+            </div>
           </div>
         </div>
       </div>
@@ -179,31 +235,241 @@
   </main>
 
   <!-- Player Hand Dock (Interactive Card Fan at Bottom) -->
-  <footer class="w-full pb-safe bg-[#050B2B]/95 border-t border-[#26365F] px-2 py-2 flex flex-col items-center z-40 shrink-0">
-    <!-- Active Cards Fan (Populates dynamically) -->
+  <footer id="table-footer" class="w-full pb-safe bg-[#050B2B]/95 border-t border-[#26365F] px-2 py-2 flex flex-col items-center z-40 shrink-0">
+    <!-- Active Cards Fan (Populates dynamically for seated players) -->
     <div id="player-hand" class="w-full max-w-2xl flex justify-center -space-x-3 sm:-space-x-4 py-2 px-4 overflow-x-auto" role="region" aria-label="Your Playing Cards">
     </div>
 
-    <!-- Turn Guidance Bar (Single-tap to play; no extra click required) -->
+    <!-- Audience Guest Dock (Rendered when viewing as Audience Guest) -->
+    <div id="audience-guest-dock" class="hidden w-full max-w-md flex flex-col items-center gap-2 py-2">
+      <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-950/80 border border-indigo-500/50 text-xs font-mono text-indigo-200 shadow-lg">
+        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+        <span>👁️ Audience Guest — Watching Live</span>
+      </div>
+      <!-- Quick Emoji Reactions -->
+      <div class="flex items-center gap-3">
+        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="👏">👏</button>
+        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="🔥">🔥</button>
+        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="😂">😂</button>
+        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="🎯">🎯</button>
+        <button class="emoji-btn text-xl hover:scale-125 transition-transform" data-emoji="⚡">⚡</button>
+      </div>
+    </div>
+
+    <!-- Turn Guidance Bar -->
     <div id="turn-guidance-bar" class="flex items-center gap-2 mt-1 px-4 py-1 rounded-full bg-[#0B1742]/90 border border-[#26365F] text-[11px] font-mono text-[#AAB7D4] shadow-md">
       <span id="turn-status-dot" class="w-2 h-2 rounded-full bg-[#08BCEB] animate-pulse"></span>
       <span id="turn-guidance-text">Your turn! Tap any highlighted card to play</span>
     </div>
   </footer>
 
-  <!-- Game Over / Podium Modal -->
-  <div id="game-over-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-3xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col gap-5 text-center animate-scale-up">
+  <!-- ========================================== -->
+  <!-- MODALS                                      -->
+  <!-- ========================================== -->
+
+  <!-- 1. Interactive Audience Guest Choice Modal -->
+  <div id="guest-choice-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col gap-4 text-center animate-scale-up">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 mx-auto flex items-center justify-center text-2xl">
+        👁️
+      </div>
       <div class="space-y-1">
-        <h2 id="modal-title" class="text-2xl font-black text-white font-headline">MATCH CONCLUDED! 🏆</h2>
-        <p id="modal-desc" class="text-xs text-slate-300 font-mono">Final standings for Table #402</p>
+        <h2 class="text-xl font-black text-white font-headline">Table is Currently in Match</h2>
+        <p id="guest-modal-desc" class="text-xs text-slate-300">
+          This table currently has 4 active players. Would you like to enter as an Audience Guest to watch the game live?
+        </p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <a href="/cards.html" class="flex-1 py-2.5 rounded-xl bg-[#050B2B] hover:bg-[#12224F] text-slate-300 font-bold text-xs uppercase tracking-wider border border-[#26365F] transition-colors">
+          Return to Lounge
+        </a>
+        <button id="btn-confirm-watch-guest" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-700 hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all">
+          Watch as Guest 👁️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Share & Invite Modal -->
+  <div id="invite-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col gap-4 text-center">
+      <div class="flex items-center justify-between pb-2 border-b border-[#26365F]">
+        <h3 class="text-sm font-bold text-white font-headline uppercase tracking-wider">Invite Friends to Table</h3>
+        <button id="btn-close-invite" class="text-slate-400 hover:text-white">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
       </div>
 
-      <div id="modal-podium-list" class="space-y-2 py-2">
+      <div class="space-y-2 py-2">
+        <div class="text-[11px] text-[#AAB7D4] uppercase font-mono tracking-wider">Room Code</div>
+        <div id="invite-code-display" class="text-3xl font-black font-mono tracking-widest text-[#08BCEB] bg-[#050B2B] py-3 rounded-2xl border border-[#26365F]">
+          ------
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-copy-invite-url" class="w-full py-2.5 rounded-xl bg-[#12224F] hover:bg-[#1A306D] text-white font-bold text-xs flex items-center justify-center gap-2 border border-[#26365F] transition-colors">
+          <span class="material-symbols-outlined text-[16px]">link</span>
+          <span>Copy Invite Link</span>
+        </button>
+
+        <a id="btn-share-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-colors">
+          <span>Share to WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. In-Room Game Settings Modal (Deck Appearance, Table Cloth Felt, and Match Rules) -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-3xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col gap-4 my-auto" role="dialog" aria-modal="true">
+      <div class="flex items-center justify-between pb-2 border-b border-[#26365F]">
+        <h3 class="text-sm font-bold text-white font-headline uppercase tracking-wider">Table & Match Settings</h3>
+        <button id="btn-close-settings" class="text-slate-400 hover:text-white">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Settings Section 1: Deck Theme Selector -->
+      <div class="space-y-2">
+        <label class="text-[11px] font-bold text-[#AAB7D4] uppercase tracking-wider">Card Deck Theme</label>
+        <div class="grid grid-cols-3 gap-2">
+          <!-- Imperial Dark Gold (Default) -->
+          <button class="theme-card-btn p-2.5 rounded-xl border text-left flex flex-col gap-1 transition-all border-amber-400 bg-amber-500/10" data-theme="imperial-gold">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black text-amber-300 leading-tight">Imperial Gold</span>
+              <span class="text-[8px] px-1 rounded bg-amber-400/20 text-amber-200 font-mono">STAR</span>
+            </div>
+            <p class="text-[9px] text-slate-400 leading-tight">Burnished gold, luminous numbers.</p>
+          </button>
+
+          <!-- Classic Dark Ivory -->
+          <button class="theme-card-btn p-2.5 rounded-xl border text-left flex flex-col gap-1 transition-all border-[#26365F] bg-[#050B2B] hover:border-slate-400" data-theme="classic-dark">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-white leading-tight">Ivory</span>
+            </div>
+            <p class="text-[9px] text-slate-400 leading-tight">Classic high-contrast faces.</p>
+          </button>
+
+          <!-- Cyber Neon Navy -->
+          <button class="theme-card-btn p-2.5 rounded-xl border text-left flex flex-col gap-1 transition-all border-[#26365F] bg-[#050B2B] hover:border-[#08BCEB]" data-theme="cyber-gold">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-[#08BCEB] leading-tight">Cyber</span>
+            </div>
+            <p class="text-[9px] text-slate-400 leading-tight">Neon cyan & navy.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Section 2: Table Cloth Felt Color Selector -->
+      <div class="space-y-2 pt-2 border-t border-[#26365F]">
+        <label class="text-[11px] font-bold text-[#AAB7D4] uppercase tracking-wider">Table Felt Cloth</label>
+        <div class="flex items-center justify-between gap-2">
+          <button class="felt-color-btn flex-1 flex flex-col items-center gap-1 p-1.5 rounded-xl border border-emerald-400 bg-emerald-500/20 transition-all" data-felt="casino-green" title="Casino Emerald Green">
+            <span class="w-6 h-6 rounded-full bg-[#0B3824] border border-emerald-400 shadow-md"></span>
+            <span class="text-[9px] font-bold text-emerald-300">Green</span>
+          </button>
+          <button class="felt-color-btn flex-1 flex flex-col items-center gap-1 p-1.5 rounded-xl border border-[#26365F] bg-[#050B2B] hover:border-purple-400 transition-all" data-felt="royal-purple" title="Royal Amethyst Purple">
+            <span class="w-6 h-6 rounded-full bg-[#2C1654] border border-purple-400 shadow-md"></span>
+            <span class="text-[9px] font-bold text-slate-300">Purple</span>
+          </button>
+          <button class="felt-color-btn flex-1 flex flex-col items-center gap-1 p-1.5 rounded-xl border border-[#26365F] bg-[#050B2B] hover:border-rose-400 transition-all" data-felt="imperial-maroon" title="Imperial Burgundy Maroon">
+            <span class="w-6 h-6 rounded-full bg-[#3E101B] border border-rose-400 shadow-md"></span>
+            <span class="text-[9px] font-bold text-slate-300">Maroon</span>
+          </button>
+          <button class="felt-color-btn flex-1 flex flex-col items-center gap-1 p-1.5 rounded-xl border border-[#26365F] bg-[#050B2B] hover:border-[#08BCEB] transition-all" data-felt="midnight-sapphire" title="Midnight Sapphire Blue">
+            <span class="w-6 h-6 rounded-full bg-[#0F254B] border border-[#08BCEB] shadow-md"></span>
+            <span class="text-[9px] font-bold text-slate-300">Sapphire</span>
+          </button>
+          <button class="felt-color-btn flex-1 flex flex-col items-center gap-1 p-1.5 rounded-xl border border-[#26365F] bg-[#050B2B] hover:border-slate-300 transition-all" data-felt="obsidian-carbon" title="Obsidian Carbon">
+            <span class="w-6 h-6 rounded-full bg-[#1E1F29] border border-slate-400 shadow-md"></span>
+            <span class="text-[9px] font-bold text-slate-300">Carbon</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Section 3: In-Room Match Rules & Boot Amount (Host Control) -->
+      <div class="space-y-2 pt-2 border-t border-[#26365F]">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-bold text-[#AAB7D4] uppercase tracking-wider">Match Rules & Boot</label>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono">Host Controls</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <!-- Boot Amount Selector -->
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
+            <div>
+              <span class="text-slate-300 font-bold">Boot Amount</span>
+              <p class="text-[10px] text-slate-500">Entry cost per player (pooled on felt)</p>
+            </div>
+            <select id="setting-boot-amount" class="bg-[#0B1742] border border-[#26365F] text-amber-300 font-bold font-mono text-xs rounded-lg px-2 py-1 outline-none">
+              <option value="100" selected>🪙 100</option>
+              <option value="200">🪙 200</option>
+              <option value="500">🪙 500</option>
+              <option value="1000">🪙 1,000</option>
+            </select>
+          </div>
+
+          <!-- Turn Timeout -->
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
+            <div>
+              <span class="text-slate-300 font-bold">Turn Timeout</span>
+              <p class="text-[10px] text-slate-500">Grace timer before AI fallback move</p>
+            </div>
+            <select id="setting-turn-timeout" class="bg-[#0B1742] border border-[#26365F] text-amber-300 font-bold font-mono text-xs rounded-lg px-2 py-1 outline-none">
+              <option value="10">10 Seconds</option>
+              <option value="15" selected>15 Seconds</option>
+              <option value="20">20 Seconds</option>
+              <option value="30">30 Seconds</option>
+            </select>
+          </div>
+
+          <!-- Opening Rule -->
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
+            <span class="text-slate-300">Opening Lead</span>
+            <span class="text-amber-300 font-mono font-bold">Mandatory ♠A</span>
+          </div>
+
+          <!-- Thulla Lead Rule -->
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
+            <span class="text-slate-300">Thulla Penalty</span>
+            <span class="text-amber-300 font-mono font-bold">Penalty Recipient Leads</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Game Over / Podium & Economy Settlement Modal -->
+  <div id="game-over-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#0B1742] border border-[#26365F] p-6 shadow-2xl flex flex-col gap-4 text-center animate-scale-up">
+      <div class="space-y-1">
+        <h2 id="modal-title" class="text-2xl font-black text-white font-headline">MATCH CONCLUDED! 🏆</h2>
+        <p id="modal-desc" class="text-xs text-slate-300 font-mono">Final table standings & pot distribution</p>
+      </div>
+
+      <!-- Pot Distribution & Loyalty Milestone Banner -->
+      <div id="modal-pot-banner" class="bg-gradient-to-r from-amber-500/20 via-amber-600/10 to-amber-500/20 border border-amber-500/40 rounded-2xl p-3 flex items-center justify-between">
+        <div class="text-left">
+          <span class="text-[10px] text-amber-300 font-mono uppercase tracking-wider">Total Pot Settled</span>
+          <div class="text-base font-black text-amber-400">🪙 <span id="modal-pot-amount">400</span> Coins</div>
+        </div>
+        <div class="text-right text-[11px] font-mono text-slate-300">
+          <div>1st: <span class="text-amber-300 font-bold">70%</span></div>
+          <div>2nd: <span class="text-amber-300 font-bold">30%</span></div>
+        </div>
+      </div>
+
+      <!-- Daily Loyalty Milestone Banner (If awarded) -->
+      <div id="modal-loyalty-banner" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-2.5 text-center text-xs text-emerald-200 font-bold">
+        🎉 Loyalty Milestone Reached! <span id="modal-loyalty-text">+150 Coins Awarded!</span>
+      </div>
+
+      <div id="modal-podium-list" class="space-y-2 py-1">
         <!-- Standings injected dynamically -->
       </div>
 
-      <div class="flex items-center justify-center gap-3 pt-3 border-t border-[#26365F]">
+      <div class="flex items-center justify-center gap-3 pt-2 border-t border-[#26365F]">
         <a href="/cards.html" class="flex-1 py-3 rounded-xl bg-[#050B2B] hover:bg-[#12224F] text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider border border-[#26365F] transition-colors">
           Return to Lounge
         </a>
@@ -214,8 +480,14 @@
     </div>
   </div>
 
-  <!-- In-Game Communication Overlay (Decoupled chat & voice notes) -->
+  <!-- Profile Modal Web Component -->
+  <gamepad-profile-modal></gamepad-profile-modal>
+
+  <!-- In-Game Communication Overlay -->
   <gamepad-communication-overlay room-id="bhaabi-room-402"></gamepad-communication-overlay>
+
+  <!-- Central Session Store -->
+  <script src="/session-store.js"></script>
 
   <!-- Scripts -->
   <script type="module" src="/src/components/shell/index.ts"></script>

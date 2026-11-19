@@ -4,14 +4,22 @@
  * Eliminates waterfalls: 1 network request hydrates headers, lobbies, stats, duels, and leaderboards.
  */
 (function initSessionStore() {
+  if (typeof localStorage !== 'undefined') {
+    const oldBase = localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base');
+    if (oldBase && oldBase.includes('gamespad-win-api')) {
+      localStorage.removeItem('gamepad_api_base');
+      localStorage.removeItem('crickiq_api_base');
+    }
+  }
+  const isStaging = typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
   const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
     || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
     || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
-    || 'https://gamespad-win-api.amr-shah.workers.dev';
+    || (isStaging ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win');
   const SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
     || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL)
     || (window.location && window.location.origin)
-    || 'https://gamespad-win.amr-shah.workers.dev').replace(/\/+$/, '');
+    || (isStaging ? 'https://gamepad-staging.amr-shah.workers.dev' : 'https://play.gamepad.win')).replace(/\/+$/, '');
   const CACHE_KEY = 'gamepad_session_cache';
   const CACHE_TIME_KEY = 'gamepad_session_time';
   const TTL_MS = 60 * 1000; // 60 seconds cache
@@ -64,6 +72,7 @@
         if (data.player) {
           localStorage.setItem('crickiq_streak', String(data.player.streak.current));
           localStorage.setItem('crickiq_player_nickname', data.player.nickname);
+          localStorage.setItem('gamepad_player_nickname', data.player.nickname);
           if (data.player.email) localStorage.setItem('crickiq_player_email', data.player.email);
           if (data.player.avatarUrl) localStorage.setItem('crickiq_player_avatar', data.player.avatarUrl);
           if (data.player.googleSub) localStorage.setItem('crickiq_google_sub', data.player.googleSub);
@@ -1136,10 +1145,45 @@
     }[tag] || tag));
   }
 
-  window.CrickIQSession = {
+  async function updateNickname(newNickname) {
+    const trimmed = String(newNickname || '').trim();
+    if (trimmed.length < 2 || trimmed.length > 16) {
+      throw new Error('Nickname must be between 2 and 16 characters.');
+    }
+    if (!/^[a-zA-Z0-9 _-]+$/.test(trimmed)) {
+      throw new Error('Nickname can only contain letters, numbers, spaces, underscores, and hyphens.');
+    }
+    const playerId = resolvePlayerId();
+    const res = await fetch(`${API_BASE}/api/players/${encodeURIComponent(playerId)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': playerId
+      },
+      body: JSON.stringify({ nickname: trimmed })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to update nickname');
+    }
+    const updated = await res.json();
+    localStorage.setItem('crickiq_player_nickname', updated.nickname);
+    localStorage.setItem('gamepad_player_nickname', updated.nickname);
+    
+    // Invalidate session cache and re-hydrate
+    sessionStorage.removeItem(CACHE_KEY);
+    sessionStorage.removeItem('crickiq_session_cache');
+    await fetchSession(true);
+    window.dispatchEvent(new CustomEvent('gamepad-nickname-updated', { detail: { nickname: updated.nickname } }));
+    return updated;
+  }
+
+  window.gamepadSession = window.CrickIQSession = {
     get: fetchSession,
     refresh: () => fetchSession(true),
-    hydrate: hydrateAll
+    hydrate: hydrateAll,
+    updateNickname,
+    resolvePlayerId
   };
 
   function prehydrate() {

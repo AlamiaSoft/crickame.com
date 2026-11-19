@@ -481,6 +481,13 @@ app.post('/api/auth/google', async (c) => {
 app.patch('/api/players/:id', async (c) => {
   const playerId = c.req.param('id');
   const body = await c.req.json().catch(() => ({}));
+  if (body.nickname !== undefined) {
+    const trimmed = String(body.nickname).trim();
+    if (trimmed.length < 2) {
+      return c.json({ error: 'Nickname must be at least 2 characters.' }, 400);
+    }
+    body.nickname = trimmed.replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 16);
+  }
   const updated = await updatePlayerProfile(playerId, body, c.env?.DB);
   return c.json(updated);
 });

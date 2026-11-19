@@ -10,7 +10,7 @@
   const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
     || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
     || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
-    || 'https://gamespad-win-api.amr-shah.workers.dev';
+    || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win');
 
   const SESSION_KEY = 'crickiq_session_id';
   const PLAYER_ID_KEY = 'crickiq_player_id';

@@ -103,15 +103,21 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between pt-4 border-t border-[#26365F]">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#26365F]">
             <a href="/how-to-play.html" class="text-xs font-mono text-slate-400 hover:text-white flex items-center gap-1 transition-colors">
               <span class="material-symbols-outlined text-[16px]">help</span>
               <span>Rules Guide</span>
             </a>
-            <a href="/card-table.html" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-black text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-lg shadow-rose-950/40 flex items-center gap-1.5 min-h-[44px]">
-              <span>ENTER BHAABI TABLE</span>
-              <span class="material-symbols-outlined text-[18px]">play_arrow</span>
-            </a>
+            <div class="flex items-center gap-2">
+              <button onclick="createPrivateTable()" class="px-4 py-2.5 rounded-xl bg-[#12224F] hover:bg-[#1A306D] text-[#08BCEB] font-bold text-xs uppercase tracking-wider border border-[#26365F] transition-colors flex items-center gap-1.5 min-h-[44px]">
+                <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                <span>Create Table</span>
+              </button>
+              <a href="/card-table.html" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-black text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-lg shadow-rose-950/40 flex items-center gap-1.5 min-h-[44px]">
+                <span>Play Casual</span>
+                <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -181,6 +187,24 @@
       const code = document.getElementById('join-room-input').value.trim().toUpperCase();
       if (code) {
         window.location.href = '/card-table.html?join=' + encodeURIComponent(code);
+      }
+    }
+
+    async function createPrivateTable() {
+      try {
+        const res = await fetch('/api/rooms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gameId: 'bhaabi', privacy: 'PRIVATE' })
+        });
+        const data = await res.json();
+        if (data.room && data.room.roomCode) {
+          window.location.href = '/card-table.html?join=' + encodeURIComponent(data.room.roomCode);
+        } else {
+          window.location.href = '/card-table.html';
+        }
+      } catch (err) {
+        window.location.href = '/card-table.html';
       }
     }
   </script>

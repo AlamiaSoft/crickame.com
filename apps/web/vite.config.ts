@@ -181,6 +181,8 @@ export default defineConfig({
         numberSteps: resolve(__dirname, 'number-steps.html'),
         cardTable: resolve(__dirname, 'card-table.html'),
         landing: resolve(__dirname, 'landing.html'),
+        privacy: resolve(__dirname, 'privacy.html'),
+        terms: resolve(__dirname, 'terms.html'),
         offline: resolve(__dirname, 'offline.html')
       }
     }

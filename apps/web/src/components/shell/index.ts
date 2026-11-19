@@ -17,6 +17,7 @@ export * from './drawer';
 export * from './focus-shell';
 export * from './communication-overlay';
 export * from './replay-viewer';
+export * from './profile-modal';
 
 // Auto-register custom elements in browser context
 if (typeof window !== 'undefined') {

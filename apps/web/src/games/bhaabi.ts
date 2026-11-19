@@ -1,6 +1,7 @@
 /**
  * GamePad Bhaabi Dhola Table Arena & Interactive Game Controller (P11-05)
- * Connects authoritative rules, 3 autonomous bots, Web Audio synthesis, and Focus Mode.
+ * Connects authoritative rules, international AI personas, Audience Guest flow, Dual Deck Themes,
+ * Table Cloth Felts, Pot settlement, and 2-12 char Player Nickname System.
  */
 
 import type { PlayedCard } from '@crickiq/shared';
@@ -12,8 +13,18 @@ import {
   type BhaabiState,
   BhaabiBotStrategy,
   BotParticipant,
-  BotTurnScheduler
+  BotTurnScheduler,
+  CURATED_INTERNATIONAL_AI_POPULATION
 } from '@crickiq/game-engine';
+import {
+  getActiveDeckTheme,
+  setActiveDeckTheme,
+  getActiveTableFelt,
+  setActiveTableFelt,
+  type DeckThemeDefinition,
+  type DeckThemeId,
+  type TableFeltId
+} from '../themes/deck-themes';
 
 // Sound synthesis using Web Audio API
 class CardAudioSynthesizer {
@@ -90,8 +101,16 @@ export class BhaabiGameArena {
   private readonly botScheduler = new BotTurnScheduler<BhaabiState, any>();
   private readonly bots: Map<number, BotParticipant<any, any>> = new Map();
   private isProcessingTurn = false;
-  private turnTimerSeconds = 10;
+  private maxTurnTimeoutSeconds = 15;
+  private turnTimerSeconds = 15;
   private timerInterval?: ReturnType<typeof setInterval>;
+  private roomCode: string = 'LIVE';
+  private isAudienceGuest: boolean = false;
+  private activeTheme: DeckThemeDefinition = getActiveDeckTheme();
+  private playerNames: string[] = ['You', 'Elena Rostova', 'Kenji Takahashi', 'Marcus Vance'];
+  private bootAmount: number = 100;
+  private potAmount: number = 400;
+  private playerCoins: number[] = [150, 2400, 15200, 8500];
 
   constructor() {
     this.state = createInitialBhaabiState({
@@ -99,21 +118,321 @@ export class BhaabiGameArena {
       seed: Date.now()
     });
 
-    // Initialize 3 autonomous AI bots for seats 1, 2, 3
-    this.bots.set(1, new BotParticipant({ botPlayerId: 'bot-west', displayName: 'Zaid (Bot)', difficulty: 'intermediate' }, this.botStrategy));
-    this.bots.set(2, new BotParticipant({ botPlayerId: 'bot-north', displayName: 'Rashid (Bot)', difficulty: 'expert' }, this.botStrategy));
-    this.bots.set(3, new BotParticipant({ botPlayerId: 'bot-east', displayName: 'Hamza (Bot)', difficulty: 'novice' }, this.botStrategy));
+    const humanNick = this.getStoredNickname();
+
+    // Select distinct international AI personas for bot seats
+    const p1 = CURATED_INTERNATIONAL_AI_POPULATION[0];
+    const p2 = CURATED_INTERNATIONAL_AI_POPULATION[2];
+    const p3 = CURATED_INTERNATIONAL_AI_POPULATION[1];
+
+    if (p1 && p2 && p3) {
+      this.playerNames = [humanNick, p1.displayName, p2.displayName, p3.displayName];
+      this.bots.set(1, new BotParticipant({
+        botPlayerId: p1.id,
+        displayName: p1.displayName,
+        difficulty: 'intermediate',
+        minThinkingMs: 1500,
+        maxThinkingMs: 2200
+      }, this.botStrategy));
+      this.bots.set(2, new BotParticipant({
+        botPlayerId: p2.id,
+        displayName: p2.displayName,
+        difficulty: 'expert',
+        minThinkingMs: 1500,
+        maxThinkingMs: 2200
+      }, this.botStrategy));
+      this.bots.set(3, new BotParticipant({
+        botPlayerId: p3.id,
+        displayName: p3.displayName,
+        difficulty: 'intermediate',
+        minThinkingMs: 1500,
+        maxThinkingMs: 2200
+      }, this.botStrategy));
+    }
+
+    this.readWalletBalance();
   }
 
-  init(): void {
+  private getStoredNickname(): string {
+    if (typeof localStorage === 'undefined') return 'You';
+    const nick = localStorage.getItem('gamepad_player_nickname') || localStorage.getItem('crickiq_player_nickname');
+    return nick ? nick.trim().slice(0, 12) : 'You';
+  }
+
+  private readWalletBalance(): void {
+    if (typeof localStorage === 'undefined') return;
+    const creds = localStorage.getItem('gamepad_wallet_credits') || localStorage.getItem('gamepad_wallet_coins');
+    if (creds) {
+      this.playerCoins[0] = Math.max(0, parseInt(creds, 10));
+    }
+  }
+
+  private formatCoins(n: number): string {
+    if (n >= 10000000) return `${(n / 10000000).toFixed(1)}Cr`;
+    if (n >= 100000) return `${(n / 100000).toFixed(1)}L`;
+    if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
+    return String(n);
+  }
+
+  async init(): Promise<void> {
+    this.setupRoomStateFromUrl();
+    this.applyActiveDeckTheme();
+    this.applyActiveFelt();
+    this.updateIdentityDisplay();
+    this.deductBootAmount();
     this.renderTable();
     this.bindEvents();
     this.checkNextTurn();
   }
 
+  private updateIdentityDisplay(): void {
+    const nick = this.getStoredNickname();
+    this.playerNames[0] = nick;
+    const headerNick = document.getElementById('header-nickname');
+    if (headerNick) headerNick.textContent = nick;
+    const headerAvatar = document.getElementById('header-avatar');
+    if (headerAvatar) headerAvatar.textContent = nick.charAt(0).toUpperCase();
+
+    const heroDisplayName = document.getElementById('hero-display-name');
+    if (heroDisplayName && !this.isAudienceGuest) {
+      heroDisplayName.textContent = nick;
+    }
+    const heroCoins = document.getElementById('hero-coins');
+    if (heroCoins) heroCoins.textContent = this.formatCoins(this.playerCoins[0] ?? 0);
+  }
+
+  private deductBootAmount(): void {
+    this.potAmount = this.bootAmount * 4;
+    const potLabel = document.getElementById('pot-amount-label');
+    if (potLabel) potLabel.textContent = `POT: ${this.formatCoins(this.potAmount)}`;
+
+    if (!this.isAudienceGuest) {
+      this.playerCoins[0] = Math.max(0, (this.playerCoins[0] ?? 150) - this.bootAmount);
+      localStorage.setItem('gamepad_wallet_credits', String(this.playerCoins[0]));
+      const heroCoins = document.getElementById('hero-coins');
+      if (heroCoins) heroCoins.textContent = this.formatCoins(this.playerCoins[0] ?? 0);
+    }
+  }
+
+  private setupRoomStateFromUrl(): void {
+    if (typeof window === 'undefined') return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('join') || urlParams.get('room') || urlParams.get('code');
+    const roleParam = urlParams.get('role');
+
+    if (code) {
+      this.roomCode = code.toUpperCase();
+      const codeLabel = document.getElementById('room-code-label');
+      if (codeLabel) codeLabel.textContent = `ROOM: ${this.roomCode}`;
+
+      const inviteCodeDisplay = document.getElementById('invite-code-display');
+      if (inviteCodeDisplay) inviteCodeDisplay.textContent = this.roomCode;
+
+      const waBtn = document.getElementById('btn-share-whatsapp') as HTMLAnchorElement;
+      if (waBtn) {
+        const shareUrl = `${window.location.origin}/card-table.html?join=${this.roomCode}`;
+        waBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Join my Bhaabi card table on GamePad! Room Code: ${this.roomCode} 👉 ${shareUrl}`)}`;
+      }
+    }
+
+    if (roleParam === 'GUEST') {
+      this.setAudienceGuestMode(true);
+    } else if (urlParams.get('promptGuest') === 'true') {
+      const modal = document.getElementById('guest-choice-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+  }
+
+  private setAudienceGuestMode(isGuest: boolean): void {
+    this.isAudienceGuest = isGuest;
+    const handContainer = document.getElementById('player-hand');
+    const guestDock = document.getElementById('audience-guest-dock');
+    const guestCountBadge = document.getElementById('audience-guest-count-badge');
+    const heroName = document.getElementById('hero-display-name');
+    const heroTagline = document.getElementById('hero-tagline');
+
+    if (isGuest) {
+      if (handContainer) handContainer.classList.add('hidden');
+      if (guestDock) guestDock.classList.remove('hidden');
+      if (guestCountBadge) guestCountBadge.classList.remove('hidden');
+      if (heroName) heroName.textContent = 'Seat 0 (Player)';
+      if (heroTagline) heroTagline.textContent = 'Audience Perspective';
+
+      // Set up autonomous bot for seat 0 in Audience Guest mode
+      const p0 = CURATED_INTERNATIONAL_AI_POPULATION[3];
+      if (p0) {
+        this.playerNames[0] = p0.displayName;
+        if (heroName) heroName.textContent = this.playerNames[0];
+        this.bots.set(0, new BotParticipant({
+          botPlayerId: p0.id,
+          displayName: p0.displayName,
+          difficulty: 'intermediate',
+          minThinkingMs: 1500,
+          maxThinkingMs: 2200
+        }, this.botStrategy));
+      }
+    } else {
+      if (handContainer) handContainer.classList.remove('hidden');
+      if (guestDock) guestDock.classList.add('hidden');
+      if (guestCountBadge) guestCountBadge.classList.add('hidden');
+      this.playerNames[0] = this.getStoredNickname();
+      if (heroName) heroName.textContent = this.playerNames[0];
+      if (heroTagline) heroTagline.textContent = 'Shed all cards to win!';
+      this.bots.delete(0);
+    }
+  }
+
   private bindEvents(): void {
+    // Reset match
     const resetBtn = document.getElementById('btn-restart-game');
     resetBtn?.addEventListener('click', () => this.resetGame());
+
+    // Copy room code button
+    const copyCodeBtn = document.getElementById('btn-copy-room-code');
+    copyCodeBtn?.addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(this.roomCode);
+        const codeLabel = document.getElementById('room-code-label');
+        if (codeLabel) {
+          const orig = codeLabel.textContent;
+          codeLabel.textContent = 'COPIED!';
+          setTimeout(() => { codeLabel.textContent = orig; }, 1500);
+        }
+      }
+    });
+
+    // Invite Modal
+    const openInviteBtn = document.getElementById('btn-open-invite');
+    const closeInviteBtn = document.getElementById('btn-close-invite');
+    const inviteModal = document.getElementById('invite-modal');
+    openInviteBtn?.addEventListener('click', () => inviteModal?.classList.remove('hidden'));
+    closeInviteBtn?.addEventListener('click', () => inviteModal?.classList.add('hidden'));
+
+    // Copy invite link
+    const copyUrlBtn = document.getElementById('btn-copy-invite-url');
+    copyUrlBtn?.addEventListener('click', () => {
+      const shareUrl = `${window.location.origin}/card-table.html?join=${this.roomCode}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl);
+        copyUrlBtn.textContent = 'Link Copied!';
+        setTimeout(() => {
+          copyUrlBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">link</span><span>Copy Invite Link</span>';
+        }, 1500);
+      }
+    });
+
+    // Settings Modal
+    const openSettingsBtn = document.getElementById('btn-open-settings');
+    const closeSettingsBtn = document.getElementById('btn-close-settings');
+    const settingsModal = document.getElementById('settings-modal');
+    openSettingsBtn?.addEventListener('click', () => settingsModal?.classList.remove('hidden'));
+    closeSettingsBtn?.addEventListener('click', () => settingsModal?.classList.add('hidden'));
+
+    // Theme selector buttons
+    const themeBtns = document.querySelectorAll('.theme-card-btn');
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const themeId = btn.getAttribute('data-theme') as DeckThemeId;
+        if (themeId) {
+          setActiveDeckTheme(themeId);
+          this.activeTheme = getActiveDeckTheme();
+          this.applyActiveDeckTheme();
+          this.renderTable();
+
+          themeBtns.forEach(b => {
+            b.classList.remove('border-amber-400', 'bg-amber-500/10');
+            b.classList.add('border-[#26365F]', 'bg-[#050B2B]');
+          });
+          btn.classList.add('border-amber-400', 'bg-amber-500/10');
+          btn.classList.remove('border-[#26365F]', 'bg-[#050B2B]');
+        }
+      });
+    });
+
+    // Felt color buttons
+    const feltBtns = document.querySelectorAll('.felt-color-btn');
+    feltBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const feltId = btn.getAttribute('data-felt') as TableFeltId;
+        if (feltId) {
+          setActiveTableFelt(feltId);
+          this.applyActiveFelt();
+
+          feltBtns.forEach(b => {
+            b.classList.remove('border-emerald-400', 'bg-emerald-500/20');
+            b.classList.add('border-[#26365F]', 'bg-[#050B2B]');
+          });
+          btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
+          btn.classList.remove('border-[#26365F]', 'bg-[#050B2B]');
+        }
+      });
+    });
+
+    // Boot amount selector
+    const bootSelect = document.getElementById('setting-boot-amount') as HTMLSelectElement | null;
+    bootSelect?.addEventListener('change', () => {
+      this.bootAmount = parseInt(bootSelect.value, 10) || 100;
+      this.potAmount = this.bootAmount * 4;
+      const potLabel = document.getElementById('pot-amount-label');
+      if (potLabel) potLabel.textContent = `POT: ${this.formatCoins(this.potAmount)}`;
+    });
+
+    // Turn timeout selector
+    const timeoutSelect = document.getElementById('setting-turn-timeout') as HTMLSelectElement | null;
+    timeoutSelect?.addEventListener('change', () => {
+      this.maxTurnTimeoutSeconds = parseInt(timeoutSelect.value, 10) || 15;
+    });
+
+    // Audience Guest choice confirmation
+    const confirmGuestBtn = document.getElementById('btn-confirm-watch-guest');
+    confirmGuestBtn?.addEventListener('click', () => {
+      const modal = document.getElementById('guest-choice-modal');
+      modal?.classList.add('hidden');
+      this.setAudienceGuestMode(true);
+      this.renderTable();
+      this.checkNextTurn();
+    });
+
+    // Emoji reactions
+    const emojiBtns = document.querySelectorAll('.emoji-btn');
+    emojiBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const emoji = btn.getAttribute('data-emoji') || '👏';
+        this.spawnFloatingEmoji(emoji);
+      });
+    });
+
+    // Listen to profile nickname updates
+    window.addEventListener('gamepad-nickname-updated', () => {
+      this.updateIdentityDisplay();
+      this.renderTable();
+    });
+  }
+
+  private spawnFloatingEmoji(emoji: string): void {
+    const arena = document.getElementById('trick-arena');
+    if (!arena) return;
+
+    const el = document.createElement('div');
+    el.textContent = emoji;
+    el.className = 'absolute text-3xl pointer-events-none z-50 animate-bounce';
+    el.style.left = `${30 + Math.random() * 40}%`;
+    el.style.top = `${30 + Math.random() * 40}%`;
+    arena.appendChild(el);
+
+    setTimeout(() => { el.remove(); }, 1200);
+  }
+
+  private applyActiveDeckTheme(): void {
+    // Theme applied dynamically to cards
+  }
+
+  private applyActiveFelt(): void {
+    const tableEl = document.getElementById('card-table');
+    if (tableEl) {
+      const felt = getActiveTableFelt();
+      tableEl.style.background = felt.gradient;
+    }
   }
 
   private resetGame(): void {
@@ -126,31 +445,53 @@ export class BhaabiGameArena {
     this.hideTrickBanner();
     const modal = document.getElementById('game-over-modal');
     if (modal) modal.classList.add('hidden');
+
+    // Deduct boot fee for the new match
+    this.deductBootAmount();
+
+    // Reset placement rank labels
+    ['seat-north-rank', 'seat-west-rank', 'seat-east-rank', 'seat-south-rank'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+
     this.renderTable();
     this.checkNextTurn();
-  }
-
-  getPlayerName(seatIndex: number): string {
-    const names = ['You', 'Zaid', 'Rashid', 'Hamza'];
-    return names[seatIndex] ?? `Player ${seatIndex}`;
   }
 
   private renderTable(overrideState?: BhaabiState): void {
     const s = overrideState ?? this.state;
     this.renderOpponents(s);
     this.renderCenterTrick(s.currentTrick.cards);
-    this.renderPlayerHand(s);
+    if (!this.isAudienceGuest) {
+      this.renderPlayerHand(s);
+    }
     this.renderStatusBadge(s);
     this.updateTurnGuidance(s);
   }
 
   private renderOpponents(s: BhaabiState): void {
-    this.updateSeatUI('seat-west', 1, 'Zaid (Bot)', s);
-    this.updateSeatUI('seat-north', 2, 'Rashid (Bot)', s);
-    this.updateSeatUI('seat-east', 3, 'Hamza (Bot)', s);
+    this.updateSeatUI('seat-west', 1, s, 'seat-west-rank');
+    this.updateSeatUI('seat-north', 2, s, 'seat-north-rank');
+    this.updateSeatUI('seat-east', 3, s, 'seat-east-rank');
+    this.updateSeatUI('seat-south', 0, s, 'seat-south-rank');
+
+    // Update names on labels
+    const nWest = document.getElementById('seat-west-name');
+    if (nWest) nWest.textContent = this.playerNames[1] ?? 'Seat 1';
+    const nNorth = document.getElementById('seat-north-name');
+    if (nNorth) nNorth.textContent = this.playerNames[2] ?? 'Seat 2';
+    const nEast = document.getElementById('seat-east-name');
+    if (nEast) nEast.textContent = this.playerNames[3] ?? 'Seat 3';
+
+    // Apply active deck back style to opponent cards
+    const backs = document.querySelectorAll('.opponent-card-back');
+    backs.forEach((b) => {
+      b.className = `opponent-card-back w-8 h-12 rounded ${this.activeTheme.cardBackClass}`;
+    });
   }
 
-  private updateSeatUI(elementId: string, seatIndex: number, _name: string, s: BhaabiState): void {
+  private updateSeatUI(elementId: string, seatIndex: number, s: BhaabiState, rankBadgeId: string): void {
     const el = document.getElementById(elementId);
     if (!el) return;
 
@@ -159,14 +500,34 @@ export class BhaabiGameArena {
     const isActive = s.activeSeatIndex === seatIndex && !s.isGameOver;
 
     const badge = el.querySelector('.card-count-badge');
+    const rankBadge = document.getElementById(rankBadgeId);
+
     if (badge) {
       if (isCleared) {
-        const place = s.clearedPlayers.indexOf(seatIndex) + 1;
-        badge.textContent = `SAFE (${place}${this.getOrdinal(place)})`;
-        badge.className = 'card-count-badge text-[9px] font-mono font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/40';
+        badge.textContent = '0 cards';
+        badge.className = 'card-count-badge text-[9px] font-mono font-bold text-slate-500';
       } else {
         badge.textContent = `${cardsCount} cards`;
         badge.className = 'card-count-badge text-[9px] text-[#AAB7D4] font-mono';
+      }
+    }
+
+    // Rank label (1st, 2nd, 3rd, or Bhaabi)
+    if (rankBadge) {
+      if (isCleared) {
+        const place = s.clearedPlayers.indexOf(seatIndex) + 1;
+        const placeLabels: Record<number, string> = {
+          1: '1st 🥇',
+          2: '2nd 🥈',
+          3: '3rd 🥉'
+        };
+        rankBadge.textContent = placeLabels[place] || `${place}th`;
+        rankBadge.className = 'text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        rankBadge.classList.remove('hidden');
+      } else if (s.isGameOver && s.bhaabiSeatIndex === seatIndex) {
+        rankBadge.textContent = 'Bhaabi 🤡';
+        rankBadge.className = 'text-[9px] font-black px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        rankBadge.classList.remove('hidden');
       }
     }
 
@@ -194,7 +555,8 @@ export class BhaabiGameArena {
 
     trickCards.forEach((pc) => {
       const cardEl = document.createElement('div');
-      const isRed = pc.card.suit === 'hearts' || pc.card.suit === 'diamonds';
+      const suit = pc.card.suit;
+      const suitColorClass = this.activeTheme.suitColors[suit] || 'text-white';
       const suitSymbol = this.getSuitSymbol(pc.card.suit);
 
       // Seat-specific positioning in center
@@ -205,28 +567,28 @@ export class BhaabiGameArena {
       else if (pc.seatIndex === 3) { posClass = 'right-2'; rotClass = 'rotate-6'; }
 
       // Highlight winning card or thoka/penalty card
-      let borderGlow = 'border-gray-300 shadow-2xl';
+      let borderGlow = this.activeTheme.cardBorderClass;
       let tagHtml = '';
 
       if (winningSeatIndex !== undefined && pc.seatIndex === winningSeatIndex) {
-        borderGlow = 'border-amber-400 ring-2 ring-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)] bg-amber-50';
-        tagHtml = '<div class="text-[8px] font-bold text-amber-600 uppercase tracking-tighter">👑 SENIOR</div>';
+        borderGlow = 'border-amber-400 ring-2 ring-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.7)] bg-amber-500/10';
+        tagHtml = '<div class="text-[8px] font-bold text-amber-400 uppercase tracking-tighter">👑 SENIOR</div>';
       } else if (thokaSeatIndex !== undefined && pc.seatIndex === thokaSeatIndex) {
-        borderGlow = 'border-red-500 ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.7)] bg-red-50';
-        tagHtml = '<div class="text-[8px] font-bold text-red-600 uppercase tracking-tighter">⚡ THULLA</div>';
+        borderGlow = 'border-red-500 ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.7)] bg-red-500/10';
+        tagHtml = '<div class="text-[8px] font-bold text-red-400 uppercase tracking-tighter">⚡ THULLA</div>';
       } else if (penaltySeatIndex !== undefined && pc.seatIndex === penaltySeatIndex) {
         borderGlow = 'border-amber-500 ring-2 ring-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]';
-        tagHtml = '<div class="text-[8px] font-bold text-amber-700 uppercase tracking-tighter">🎯 HIT</div>';
+        tagHtml = '<div class="text-[8px] font-bold text-amber-500 uppercase tracking-tighter">🎯 HIT</div>';
       }
 
-      cardEl.className = `absolute ${posClass} w-13 h-19 sm:w-15 sm:h-21 bg-white rounded-lg ${borderGlow} flex flex-col justify-between p-1.5 font-bold ${rotClass} card-played z-20`;
+      cardEl.className = `absolute ${posClass} w-13 h-19 sm:w-15 sm:h-21 ${this.activeTheme.cardFaceClass} rounded-lg ${borderGlow} flex flex-col justify-between p-1.5 font-bold ${rotClass} card-played z-20`;
       cardEl.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="text-[11px] leading-none ${isRed ? 'text-red-600' : 'text-black'}">${pc.card.rank}${suitSymbol}</span>
+          <span class="text-[11px] leading-none ${suitColorClass} ${this.activeTheme.rankTextClass}">${pc.card.rank}${suitSymbol}</span>
           ${tagHtml}
         </div>
-        <div class="text-center text-lg sm:text-xl leading-none ${isRed ? 'text-red-600' : 'text-black'}">${suitSymbol}</div>
-        <div class="text-[9px] font-mono font-bold text-slate-600 text-right truncate">${this.getPlayerName(pc.seatIndex)}</div>
+        <div class="text-center text-lg sm:text-xl leading-none ${suitColorClass}">${suitSymbol}</div>
+        <div class="text-[9px] font-mono font-bold text-[#AAB7D4] text-right truncate">${this.getPlayerName(pc.seatIndex)}</div>
       `;
       arena.appendChild(cardEl);
     });
@@ -252,7 +614,7 @@ export class BhaabiGameArena {
     }
 
     myHand.forEach((card) => {
-      const isRed = card.suit === 'hearts' || card.suit === 'diamonds';
+      const suitColorClass = this.activeTheme.suitColors[card.suit] || 'text-white';
       const suitSymbol = this.getSuitSymbol(card.suit);
 
       // Validate legality
@@ -263,19 +625,18 @@ export class BhaabiGameArena {
       }
 
       const cardBtn = document.createElement('button');
-      cardBtn.className = `playing-card group relative w-13 h-20 sm:w-16 sm:h-24 rounded-xl bg-white border border-gray-300 shadow-xl flex flex-col justify-between p-1.5 focus:outline-none transition-all ${
+      cardBtn.className = `playing-card group relative w-13 h-20 sm:w-16 sm:h-24 rounded-xl ${this.activeTheme.cardFaceClass} ${this.activeTheme.cardBorderClass} shadow-xl flex flex-col justify-between p-1.5 focus:outline-none transition-all ${
         !isLegal
           ? 'opacity-35 grayscale-[50%] cursor-not-allowed'
           : 'hover:-translate-y-3 cursor-pointer shadow-2xl ring-1 ring-[#08BCEB]/50 active:scale-95'
       }`;
 
       cardBtn.innerHTML = `
-        <div class="text-xs font-extrabold leading-none ${isRed ? 'text-red-600' : 'text-black'}">${card.rank}${suitSymbol}</div>
-        <div class="text-center text-xl ${isRed ? 'text-red-600' : 'text-black'}">${suitSymbol}</div>
-        <div class="text-xs font-extrabold leading-none text-right ${isRed ? 'text-red-600' : 'text-black'}">${card.rank}${suitSymbol}</div>
+        <div class="text-xs leading-none ${suitColorClass} ${this.activeTheme.rankTextClass}">${card.rank}${suitSymbol}</div>
+        <div class="text-center text-xl ${suitColorClass}">${suitSymbol}</div>
+        <div class="text-xs leading-none text-right ${suitColorClass} ${this.activeTheme.rankTextClass}">${card.rank}${suitSymbol}</div>
       `;
 
-      // Single-tap to play: tapping any legal card directly throws it into play
       cardBtn.addEventListener('click', async () => {
         if (!isLegal || this.isProcessingTurn) return;
         await this.executePlayCard(card.id, 0);
@@ -285,7 +646,6 @@ export class BhaabiGameArena {
       handContainer.appendChild(cardBtn);
     });
 
-    // Update bottom south seat card count badge
     const countBadge = document.getElementById('hero-card-count');
     if (countBadge) countBadge.textContent = `${myHand.length} cards`;
   }
@@ -297,7 +657,7 @@ export class BhaabiGameArena {
     if (s.openingTrickPending) {
       badge.innerHTML = `
         <span class="text-amber-400 font-bold">♠</span>
-        <span class="text-[11px] text-amber-300 font-mono">♠A Opening Lead</span>
+        <span class="text-[10px] sm:text-[11px] text-amber-300 font-mono">♠A Opening Lead</span>
       `;
       return;
     }
@@ -307,12 +667,12 @@ export class BhaabiGameArena {
       const isRed = leadSuit === 'hearts' || leadSuit === 'diamonds';
       badge.innerHTML = `
         <span class="${isRed ? 'text-red-400' : 'text-[#08BCEB]'}">${this.getSuitSymbol(leadSuit)}</span>
-        <span class="text-[11px] text-[#AAB7D4] font-mono capitalize">${leadSuit} Lead</span>
+        <span class="text-[10px] sm:text-[11px] text-[#AAB7D4] font-mono capitalize">${leadSuit} Lead</span>
       `;
     } else {
       badge.innerHTML = `
         <span class="text-[#08BCEB]">🎲</span>
-        <span class="text-[11px] text-[#AAB7D4] font-mono">Any Card Lead</span>
+        <span class="text-[10px] sm:text-[11px] text-[#AAB7D4] font-mono">Any Card Lead</span>
       `;
     }
   }
@@ -325,8 +685,14 @@ export class BhaabiGameArena {
     const isHeroCleared = s.clearedPlayers.includes(0) || (s.hands[0]?.length ?? 0) === 0;
 
     if (s.isGameOver) {
-      textEl.textContent = 'Match concluded! Review podium standings below.';
+      textEl.textContent = 'Match concluded! Review podium standings.';
       if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      return;
+    }
+
+    if (this.isAudienceGuest) {
+      if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-pulse';
+      textEl.textContent = `Audience Guest view: Waiting for ${this.getPlayerName(s.activeSeatIndex)} to play...`;
       return;
     }
 
@@ -385,39 +751,24 @@ export class BhaabiGameArena {
     if (banner) banner.classList.add('hidden');
   }
 
-  /**
-   * Executes a card play from human (seat 0) or bot (seats 1-3).
-   * Ensures that completed tricks and 4th card plays remain visible for 1.5s
-   * along with a clear banner showing who won the trick or took the Thulla penalty.
-   */
-  async executePlayCard(cardId: string, actorSeat: number): Promise<void> {
+  private async executePlayCard(cardId: string, actorSeat: number): Promise<void> {
     if (this.isProcessingTurn) return;
     this.isProcessingTurn = true;
 
     try {
-      const result = applyBhaabiCommand(
-        this.state,
-        { type: 'PLAY_CARD', cardId },
-        { playerCount: 4 },
-        actorSeat
-      );
-
       this.audio.playCardSnap();
 
-      // Check if this card play completed a trick or triggered a Thoka
+      const result = applyBhaabiCommand(this.state, { type: 'PLAY_CARD', cardId }, { playerCount: 4 }, actorSeat);
       const trickCompletedEvent = result.events.find((e) => e.type === 'TRICK_COMPLETED');
       const thokaTriggeredEvent = result.events.find((e) => e.type === 'THOKA_TRIGGERED');
 
-      if (trickCompletedEvent || thokaTriggeredEvent) {
-        // Retrieve the trick cards from trickHistory
-        const completedTrick = result.nextState.trickHistory[result.nextState.trickHistory.length - 1];
-        const trickCards = completedTrick ? completedTrick.cards : [];
+      if (thokaTriggeredEvent || trickCompletedEvent) {
+        const trickCards = [...result.nextState.currentTrick.cards];
+        if (trickCards.length === 0) {
+          const playedCard = this.state.hands[actorSeat]?.find((c) => c.id === cardId);
+          if (playedCard) trickCards.push({ seatIndex: actorSeat, card: playedCard, playedAt: Date.now() });
+        }
 
-        // 1. Immediately update hands in UI so played card leaves player hand
-        this.renderOpponents(result.nextState);
-        this.renderPlayerHand(result.nextState);
-
-        // 2. Render all trick cards (including 4th card or thulla card) in trick arena!
         if (thokaTriggeredEvent) {
           this.audio.playThokaImpact();
           const { penaltySeatIndex, thokaSeatIndex, cardsCount } = thokaTriggeredEvent;
@@ -442,22 +793,19 @@ export class BhaabiGameArena {
           });
         }
 
-        // Celebrate if human got away
         const gotAway = result.events.find((e) => e.type === 'PLAYER_GOT_AWAY' && e.seatIndex === 0);
-        if (gotAway) this.audio.playVictoryChime();
+        if (gotAway && !this.isAudienceGuest) this.audio.playVictoryChime();
 
-        // 3. Pause for 1500ms so human player can easily see the 4th card and results banner!
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        // 1.8s calibrated resolution pause so players can clearly read trick banner
+        await new Promise((resolve) => setTimeout(resolve, 1800));
 
-        // 4. Sweep away trick and transition to clean next trick state
         this.hideTrickBanner();
         this.state = result.nextState;
         this.renderTable();
       } else {
-        // Normal mid-trick card play (cards 1, 2, or 3)
         this.state = result.nextState;
         const gotAway = result.events.find((e) => e.type === 'PLAYER_GOT_AWAY' && e.seatIndex === 0);
-        if (gotAway) this.audio.playVictoryChime();
+        if (gotAway && !this.isAudienceGuest) this.audio.playVictoryChime();
         this.renderTable();
       }
 
@@ -465,7 +813,7 @@ export class BhaabiGameArena {
     } catch (err: any) {
       this.isProcessingTurn = false;
       console.error('Play card error:', err);
-      if (actorSeat === 0) {
+      if (actorSeat === 0 && !this.isAudienceGuest) {
         alert(err.message || 'Invalid card play');
       }
     }
@@ -480,7 +828,7 @@ export class BhaabiGameArena {
     const activeSeat = this.state.activeSeatIndex;
     const isHeroCleared = this.state.clearedPlayers.includes(0) || (this.state.hands[0]?.length ?? 0) === 0;
 
-    // Safety guard: if the designated active seat has 0 cards, advance immediately to the next active player with cards
+    // Safety guard: if designated active seat has 0 cards, advance to next player with cards
     if ((this.state.hands[activeSeat]?.length ?? 0) === 0) {
       const clearedSet = new Set(this.state.clearedPlayers);
       for (let s = 0; s < 4; s++) {
@@ -499,13 +847,13 @@ export class BhaabiGameArena {
       }
     }
 
-    // Only start human turn countdown if it is ACTUALLY seat 0's turn AND human still has cards!
-    if (activeSeat === 0 && !isHeroCleared) {
+    // Only start human turn countdown if it is ACTUALLY seat 0's turn AND human still has cards AND not in guest mode!
+    if (activeSeat === 0 && !isHeroCleared && !this.isAudienceGuest) {
       this.startTurnCountdown();
       return;
     }
 
-    // If hero is cleared or it's a bot turn, ensure human countdown timer does NOT count down
+    // Stop countdown timer
     if (this.timerInterval) clearInterval(this.timerInterval);
     const timerEl = document.getElementById('turn-seconds');
     if (timerEl) {
@@ -516,7 +864,7 @@ export class BhaabiGameArena {
       ringEl.style.strokeDashoffset = '0';
     }
 
-    // If activeSeat is 0 but hero has cleared, advance to next bot
+    // Advance if activeSeat is 0 but hero has cleared
     if (activeSeat === 0 && isHeroCleared) {
       const clearedSet = new Set(this.state.clearedPlayers);
       for (let s = 0; s < 4; s++) {
@@ -533,7 +881,7 @@ export class BhaabiGameArena {
       return;
     }
 
-    // Bot turn (Seats 1, 2, 3)
+    // Autonomous Bot Turn (Seats 1, 2, 3 or Seat 0 in Audience Guest mode)
     const bot = this.bots.get(activeSeat);
     if (!bot) return;
 
@@ -547,19 +895,18 @@ export class BhaabiGameArena {
       }
     });
 
-    // Check next turn after bot move finishes
     this.checkNextTurn();
   }
 
   private async handleHumanTimeout(): Promise<void> {
-    if (this.state.activeSeatIndex !== 0 || (this.state.hands[0]?.length ?? 0) === 0) {
+    if (this.state.activeSeatIndex !== 0 || (this.state.hands[0]?.length ?? 0) === 0 || this.isAudienceGuest) {
       return;
     }
 
     const decision = this.botStrategy.decideMove({
       matchId: 'bhaabi-room-live',
       botPlayerId: 'hero-fallback',
-      botName: 'You',
+      botName: this.playerNames[0] || 'You',
       seatIndex: 0,
       state: this.state,
       difficulty: 'novice'
@@ -571,34 +918,110 @@ export class BhaabiGameArena {
     }
   }
 
-  private handleGameOver(): void {
+  private async handleGameOver(): Promise<void> {
     if (this.timerInterval) clearInterval(this.timerInterval);
 
     const modal = document.getElementById('game-over-modal');
     if (!modal) return;
 
     const bhaabiSeat = this.state.bhaabiSeatIndex ?? 0;
-    const isHumanBhaabi = bhaabiSeat === 0;
+    const isHumanBhaabi = bhaabiSeat === 0 && !this.isAudienceGuest;
 
     const titleEl = document.getElementById('modal-title');
     const descEl = document.getElementById('modal-desc');
 
     if (titleEl) {
       titleEl.textContent = isHumanBhaabi ? 'YOU ARE THE BHAABI! 🤡' : 'MATCH CONCLUDED! 🏆';
-      titleEl.className = isHumanBhaabi ? 'text-2xl font-black text-red-400 font-headline' : 'text-2xl font-black text-emerald-400 font-headline';
+      titleEl.className = isHumanBhaabi ? 'text-2xl font-black text-rose-400 font-headline' : 'text-2xl font-black text-emerald-400 font-headline';
     }
 
     if (descEl) {
-      descEl.textContent = `${this.getPlayerName(bhaabiSeat)} is the designated Bhaabi of the match.`;
+      descEl.textContent = `${this.getPlayerName(bhaabiSeat)} is the designated Bhaabi of the table.`;
     }
 
+    // Pot Settlement calculation (70% 1st, 30% 2nd, 0 3rd, 0 Bhaabi)
+    const totalPot = this.potAmount;
+    const firstPayout = Math.floor(totalPot * 0.70);
+    const secondPayout = Math.floor(totalPot * 0.30);
+
+    const potEl = document.getElementById('modal-pot-amount');
+    if (potEl) potEl.textContent = this.formatCoins(totalPot);
+
+    const cleared = this.state.clearedPlayers;
+    const firstSeat = cleared[0] ?? -1;
+    const secondSeat = cleared[1] ?? -1;
+    const thirdSeat = cleared[2] ?? -1;
+
+    // Credit human player if won 1st or 2nd place
+    let humanWinnings = 0;
+    if (firstSeat === 0 && !this.isAudienceGuest) {
+      humanWinnings = firstPayout;
+    } else if (secondSeat === 0 && !this.isAudienceGuest) {
+      humanWinnings = secondPayout;
+    }
+
+    if (humanWinnings > 0) {
+      this.playerCoins[0] = (this.playerCoins[0] ?? 0) + humanWinnings;
+      localStorage.setItem('gamepad_wallet_credits', String(this.playerCoins[0]));
+      const heroCoins = document.getElementById('hero-coins');
+      if (heroCoins) heroCoins.textContent = this.formatCoins(this.playerCoins[0] ?? 0);
+    }
+
+    // Server-side settlement and loyalty milestone call
+    try {
+      const apiBase = (window as any).GAMEPAD_CONFIG?.API_BASE || 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const playerId = localStorage.getItem('gamepad_player_id') || localStorage.getItem('crickiq_player_id') || 'guest_user';
+      const res = await fetch(`${apiBase}/api/rooms/${this.roomCode}/settle`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': playerId
+        },
+        body: JSON.stringify({
+          clearedSeats: cleared,
+          bhaabiSeat,
+          matchId: `match_${this.roomCode}_${Date.now()}`
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.loyalty?.milestoneAwarded) {
+          const loyaltyBanner = document.getElementById('modal-loyalty-banner');
+          const loyaltyText = document.getElementById('modal-loyalty-text');
+          if (loyaltyBanner && loyaltyText) {
+            loyaltyText.textContent = `+${data.loyalty.milestoneAwarded.coins} Coins Milestone Awarded! (${data.loyalty.matchesToday} matches played)`;
+            loyaltyBanner.classList.remove('hidden');
+          }
+        }
+      }
+    } catch {
+      // Offline fallback
+    }
+
+    // Render podium list
     const podiumList = document.getElementById('modal-podium-list');
     if (podiumList) {
-      podiumList.innerHTML = this.state.clearedPlayers
-        .map((seat, idx) => `
-          <div class="flex items-center justify-between p-2 rounded-xl bg-[#0B1742] border border-[#26365F]">
-            <span class="text-xs font-mono font-bold text-amber-300">#${idx + 1} Safe</span>
-            <span class="text-xs font-bold text-white">${this.getPlayerName(seat)}</span>
+      const rows = [
+        { rank: '1st', icon: '🥇', seat: firstSeat, payout: firstPayout, pct: '70% Pot' },
+        { rank: '2nd', icon: '🥈', seat: secondSeat, payout: secondPayout, pct: '30% Pot' },
+        { rank: '3rd', icon: '🥉', seat: thirdSeat, payout: 0, pct: '0% Pot' },
+        { rank: 'Bhaabi', icon: '🤡', seat: bhaabiSeat, payout: 0, pct: 'Bhaabi (Last)' }
+      ];
+
+      podiumList.innerHTML = rows
+        .map((r) => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]">
+            <div class="flex items-center gap-2.5">
+              <span class="text-base">${r.icon}</span>
+              <div class="text-left">
+                <div class="text-xs font-bold text-white">${this.getPlayerName(r.seat)}</div>
+                <span class="text-[10px] text-slate-400 font-mono">${r.rank} Place • ${r.pct}</span>
+              </div>
+            </div>
+            <div class="text-xs font-mono font-black ${r.payout > 0 ? 'text-amber-400' : 'text-slate-500'}">
+              ${r.payout > 0 ? `+${this.formatCoins(r.payout)} 🪙` : '0 🪙'}
+            </div>
           </div>
         `)
         .join('');
@@ -610,7 +1033,7 @@ export class BhaabiGameArena {
 
   private startTurnCountdown(): void {
     if (this.timerInterval) clearInterval(this.timerInterval);
-    this.turnTimerSeconds = 10;
+    this.turnTimerSeconds = this.maxTurnTimeoutSeconds;
     const timerEl = document.getElementById('turn-seconds');
     const ringEl = document.getElementById('turn-timer-ring');
 
@@ -618,7 +1041,7 @@ export class BhaabiGameArena {
       this.turnTimerSeconds = Math.max(0, this.turnTimerSeconds - 1);
       if (timerEl) timerEl.textContent = `${this.turnTimerSeconds}s`;
       if (ringEl) {
-        const offset = (this.turnTimerSeconds / 10) * 100;
+        const offset = (this.turnTimerSeconds / this.maxTurnTimeoutSeconds) * 100;
         ringEl.style.strokeDashoffset = String(100 - offset);
       }
 
@@ -641,18 +1064,15 @@ export class BhaabiGameArena {
     }
   }
 
-  private getOrdinal(n: number): string {
-    const s = ['th', 'st', 'nd', 'rd'];
-    const v = n % 100;
-    return s[(v - 20) % 10] || s[v] || s[0]!;
+  private getPlayerName(seatIndex: number): string {
+    return this.playerNames[seatIndex] ?? `Seat ${seatIndex}`;
   }
 }
 
-// Auto-bootstrap on DOM load
+// Auto-bootstrap
 if (typeof window !== 'undefined') {
   window.addEventListener('DOMContentLoaded', () => {
     const arena = new BhaabiGameArena();
     arena.init();
-    (window as any).__bhaabiArena = arena;
   });
 }
