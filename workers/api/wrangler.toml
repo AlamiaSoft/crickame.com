@@ -19,7 +19,7 @@ bindings = [
 
 [[migrations]]
 tag = "v1-durable-objects"
-new_classes = ["GamepadRoomDO"]
+new_sqlite_classes = ["GamepadRoomDO"]
 
 [[d1_databases]]
 binding = "DB"
@@ -39,6 +39,13 @@ APP_DOMAIN = "staging.gamepad.win"
 WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
 ADMIN_KEY = "gamepad-admin-secret-staging"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
+[env.revamp-staging.durable_objects]
+bindings = [
+  { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
+]
+[[env.revamp-staging.migrations]]
+tag = "v1-durable-objects"
+new_sqlite_classes = ["GamepadRoomDO"]
 [[env.revamp-staging.d1_databases]]
 binding = "DB"
 database_name = "gamepad-db-staging"
@@ -57,6 +64,13 @@ APP_DOMAIN = "staging.gamepad.win"
 WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
 ADMIN_KEY = "gamepad-admin-secret-staging"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
+[env.staging.durable_objects]
+bindings = [
+  { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
+]
+[[env.staging.migrations]]
+tag = "v1-durable-objects"
+new_sqlite_classes = ["GamepadRoomDO"]
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "gamepad-db-staging"
@@ -75,6 +89,13 @@ APP_DOMAIN = "gamepad.win"
 WEB_APP_URL = "https://play.gamepad.win"
 ADMIN_KEY = "gamepad-admin-secret-2026"
 GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
+[env.production.durable_objects]
+bindings = [
+  { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
+]
+[[env.production.migrations]]
+tag = "v1-durable-objects"
+new_sqlite_classes = ["GamepadRoomDO"]
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "crickiq-db"

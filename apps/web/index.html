@@ -69,8 +69,8 @@
         <div class="absolute -top-16 -right-16 w-52 h-52 rounded-full bg-[#08BCEB]/20 blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-16 -left-16 w-52 h-52 rounded-full bg-[#7928E8]/20 blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div class="flex flex-col items-center md:items-start text-center md:text-left max-w-xl">
+        <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="flex flex-col items-center lg:items-start text-center lg:text-left max-w-xl flex-1">
             <div class="flex items-center gap-2 mb-3">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#08BCEB]/20 border border-[#08BCEB]/50 text-xs font-mono font-black text-[#08BCEB] uppercase tracking-wider shadow-sm">
                 <span class="material-symbols-outlined text-[14px] text-[#FFC21C]">bolt</span>
@@ -86,7 +86,7 @@
               Connect sequential numbered checkpoints across the logic grid without crossing your trail. Fast, elegant, daily mind sport.
             </p>
 
-            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 w-full sm:w-auto">
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
               <a href="/gridlock" class="inline-flex items-center justify-center font-display font-black text-sm px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] hover:opacity-95 text-white shadow-xl shadow-cyan-950/40 transition-all transform hover:scale-[1.02] active:scale-[0.98] min-h-[44px]">
                 <span>PLAY GRIDLOCK</span>
                 <span class="material-symbols-outlined text-[18px] ml-1.5">play_arrow</span>
@@ -98,14 +98,30 @@
             </div>
           </div>
 
-          <!-- Quick Stats / Reset Tracker -->
-          <div class="flex flex-col items-center justify-center p-4 rounded-xl bg-[#050B2B]/70 border border-[#26365F] text-center min-w-[200px]">
-            <span class="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">Today's Grand Slam</span>
-            <span class="text-xl font-mono font-black text-[#FFC21C] mb-1" id="home-daily-progress-pill">0 of 7 Solved</span>
-            <span class="text-xs font-mono text-cyan-300 flex items-center gap-1" id="daily-countdown">
-              <span class="material-symbols-outlined text-[14px] text-[#FFC21C]">hourglass_top</span>
-              Resets in --:--:--
-            </span>
+          <!-- Hero Visual Artwork & Quick Tracker -->
+          <div class="flex flex-col items-center gap-3 w-full lg:w-[42%] shrink-0">
+            <div class="relative w-full rounded-xl overflow-hidden border border-[#08BCEB]/30 shadow-2xl group">
+              <img src="/assets/marketing/Web_platform_marketing_artwork_optimized.webp" 
+                   alt="GamePad Web Gaming Platform - Instant browser play across cards, logic puzzles, and brain games" 
+                   class="w-full h-48 sm:h-56 lg:h-52 object-cover object-center group-hover:scale-102 transition-transform duration-500" 
+                   fetchpriority="high" 
+                   width="1376" 
+                   height="768">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#050B2B]/85 via-transparent to-transparent pointer-events-none"></div>
+              <span class="absolute bottom-2.5 left-3 text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-300 bg-[#050B2B]/90 px-2 py-0.5 rounded border border-[#08BCEB]/40 pointer-events-none">Zero Install • Instant Play</span>
+            </div>
+
+            <!-- Quick Stats / Reset Tracker Strip -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#050B2B]/70 border border-[#26365F] w-full text-center">
+              <div class="flex flex-col text-left pl-1">
+                <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Grand Slam</span>
+                <span class="text-sm font-mono font-black text-[#FFC21C]" id="home-daily-progress-pill">0 of 7 Solved</span>
+              </div>
+              <span class="text-xs font-mono text-cyan-300 flex items-center gap-1" id="daily-countdown">
+                <span class="material-symbols-outlined text-[14px] text-[#FFC21C]">hourglass_top</span>
+                Resets in --:--:--
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -124,6 +140,25 @@
             <button onclick="filterCategory('cards')" id="tab-cat-cards" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0B1742] hover:bg-[#12224F] text-slate-300 hover:text-white border border-[#26365F] transition-all cursor-pointer">Cards (1)</button>
             <button onclick="filterCategory('puzzles')" id="tab-cat-puzzles" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0B1742] hover:bg-[#12224F] text-slate-300 hover:text-white border border-[#26365F] transition-all cursor-pointer">Puzzles (6)</button>
             <button onclick="filterCategory('kids')" id="tab-cat-kids" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0B1742] hover:bg-[#12224F] text-slate-300 hover:text-white border border-[#26365F] transition-all cursor-pointer">Kids Zone (1)</button>
+          </div>
+        </div>
+
+        <!-- Landing Games Catalogue Support Banner -->
+        <div class="relative rounded-2xl overflow-hidden border border-[#26365F] bg-[#0B1742] shadow-lg flex flex-col sm:flex-row items-center justify-between">
+          <div class="p-4 sm:p-5 flex flex-col gap-1.5 max-w-md z-10">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#FFC21C] bg-[#FFC21C]/10 border border-[#FFC21C]/30 px-2.5 py-0.5 rounded-full w-max">Authoritative Daily Roster</span>
+            <h3 class="text-base sm:text-lg font-bold text-white font-['Space_Grotesk']">Mind Sports, Card Arenas &amp; Kids Learning</h3>
+            <p class="text-xs text-slate-300 leading-relaxed font-['Nunito_Sans']">One synchronized puzzle seed every midnight UTC with fair skill leaderboards and zero ad interruptions.</p>
+          </div>
+          <div class="w-full sm:w-64 md:w-80 h-32 sm:h-36 relative shrink-0 overflow-hidden">
+            <img src="/assets/marketing/Game_marketing_artwork_with_puzz_optimized_2.webp" 
+                 alt="GamePad Multi-Category Games Catalogue featuring daily puzzles and board sports" 
+                 class="w-full h-full object-cover object-center" 
+                 loading="lazy" 
+                 width="1376" 
+                 height="768">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0B1742] via-transparent to-transparent hidden sm:block"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B1742] via-transparent to-transparent sm:hidden"></div>
           </div>
         </div>
 
@@ -345,9 +380,6 @@
         </div>
       </section>
 
-        </div>
-      </section>
-
       <!-- Kids Games Showcase: Play & Learn -->
       <section class="p-5 rounded-2xl border border-[#9b78e8]/50 bg-gradient-to-br from-[#35205f] to-[#17204a] shadow-lg relative overflow-hidden">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -368,6 +400,44 @@
             <span>KIDS HUB</span>
             <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
           </a>
+        </div>
+      </section>
+
+      <!-- Platform Overview Showcase (GP-ADR-001) -->
+      <section class="relative rounded-2xl overflow-hidden border border-[#08BCEB]/30 bg-gradient-to-br from-[#0B1742] via-[#0D1B4B] to-[#12224F] p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div class="w-full lg:w-[46%] rounded-xl overflow-hidden border border-[#26365F] shadow-lg shrink-0 group">
+            <img src="/assets/marketing/GamePad_marketing_artwork_design_optimized (3).webp" 
+                 alt="GamePad Unified Platform Experience with instant browser gameplay and cross-device streaks" 
+                 class="w-full h-44 sm:h-52 object-cover object-center group-hover:scale-102 transition-transform duration-500" 
+                 loading="lazy" 
+                 width="1376" 
+                 height="768">
+          </div>
+          <div class="flex flex-col gap-2.5 flex-1 text-left">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#08BCEB] bg-[#08BCEB]/15 border border-[#08BCEB]/30 px-2.5 py-0.5 rounded-full">Unified Gaming Destination</span>
+              <span class="text-[10px] font-mono text-[#AAB7D4]">EDGE HYDRATED</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-white font-['Space_Grotesk'] leading-tight">Instant Browser Play. Zero Installs.</h3>
+            <p class="text-xs text-slate-300 leading-relaxed font-['Nunito_Sans']">
+              GamePad combines real-time multiplayer card tables, daily logic and math mind sports, and safe early learning into a single high-performance Progressive Web App. Synchronized across desktop and mobile.
+            </p>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#26365F]/60 text-xs font-mono">
+              <div class="p-2 rounded-lg bg-[#050B2B]/60 border border-[#26365F]/40 text-center">
+                <span class="text-[#08BCEB] font-bold block text-sm">&lt;20ms</span>
+                <span class="text-slate-400 text-[10px] uppercase">Cold Reads</span>
+              </div>
+              <div class="p-2 rounded-lg bg-[#050B2B]/60 border border-[#26365F]/40 text-center">
+                <span class="text-[#FFC21C] font-bold block text-sm">Non-Cash</span>
+                <span class="text-slate-400 text-[10px] uppercase">Play Credits</span>
+              </div>
+              <div class="p-2 rounded-lg bg-[#050B2B]/60 border border-[#26365F]/40 text-center">
+                <span class="text-emerald-400 font-bold block text-sm">Ad-Free</span>
+                <span class="text-slate-400 text-[10px] uppercase">Kids Safe</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
