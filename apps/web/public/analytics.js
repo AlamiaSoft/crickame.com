@@ -1,24 +1,56 @@
 /**
- * CrickIQ Client-Side Telemetry & Event Analytics
- * Single, unified instrumentation engine for CrickIQ:
+ * GamePad Client-Side Telemetry & Event Analytics
+ * Single, unified instrumentation engine for GAMEPAD.win:
  * - Dispatches authoritative first-party events to Cloudflare Workers (/api/analytics/events)
  * - Proxies to Google Analytics 4 (gtag) when configured
  * - Captures PWA lifecycle (standalone launch, install prompt acceptance)
  * - Zero PII: strictly uses anonymous cryptographic player UUID
+ * - COPPA & Child-Safety Invariant: strictly disabled on /kids and /learn routes
  */
-(function initCrickIQAnalytics() {
+(function initGamePadAnalytics() {
+  // 0. Child-Safety & COPPA Protection Guard
+  const isKidsRoute = typeof window !== 'undefined' && (
+    window.location.pathname.startsWith('/kids') ||
+    window.location.pathname.startsWith('/learn') ||
+    document.documentElement.dataset.audience === 'kids'
+  );
+
+  if (isKidsRoute) {
+    // Strictly disable all telemetry, tracking, beacons, and storage writes in Kids mode
+    const noopAnalytics = {
+      track: () => {},
+      trackGameViewed: () => {},
+      trackGameStarted: () => {},
+      trackGuessSubmitted: () => {},
+      trackHintRevealed: () => {},
+      trackGameWon: () => {},
+      trackGameLost: () => {},
+      trackGameConceded: () => {},
+      trackResultShared: () => {},
+      trackDuelCreated: () => {},
+      trackDuelCompleted: () => {},
+      trackPwaInstallAccepted: () => {},
+      trackPwaInstalled: () => {},
+      trackPwaUninstalled: () => {},
+      trackStandaloneLaunch: () => {},
+      trackGoogleLinked: () => {}
+    };
+    window.GamePadAnalytics = noopAnalytics;
+    window.CrickIQAnalytics = noopAnalytics;
+    return;
+  }
+
   const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
-    || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE)
-    || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
+    || (typeof localStorage !== 'undefined' && localStorage.getItem('gamepad_api_base'))
     || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://gamepad-staging-api.amr-shah.workers.dev' : 'https://api.gamepad.win');
 
-  const SESSION_KEY = 'crickiq_session_id';
-  const PLAYER_ID_KEY = 'crickiq_player_id';
-  const QUEUE_KEY = 'crickiq_pending_analytics_events';
+  const SESSION_KEY = 'gamepad_session_id';
+  const PLAYER_ID_KEY = 'gamepad_player_id';
+  const QUEUE_KEY = 'gamepad_pending_analytics_events';
 
   // 1. Session ID management (expires after 30 mins of inactivity)
   function getSessionId() {
-    let sid = sessionStorage.getItem(SESSION_KEY);
+    let sid = sessionStorage.getItem(SESSION_KEY) || sessionStorage.getItem('crickiq_session_id');
     if (!sid) {
       sid = 'ses_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
       sessionStorage.setItem(SESSION_KEY, sid);
@@ -27,7 +59,7 @@
   }
 
   function getPlayerId() {
-    return localStorage.getItem('gamepad_player_id') || localStorage.getItem(PLAYER_ID_KEY) || 'anonymous_guest';
+    return localStorage.getItem(PLAYER_ID_KEY) || localStorage.getItem('crickiq_player_id') || 'anonymous_guest';
   }
 
   function isStandalone() {
@@ -41,7 +73,7 @@
   // 2. Event queue and flushing
   function getQueue() {
     try {
-      return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+      return JSON.parse(localStorage.getItem(QUEUE_KEY) || localStorage.getItem('crickiq_pending_analytics_events') || '[]');
     } catch {
       return [];
     }
@@ -72,6 +104,7 @@
 
       if (res.ok) {
         localStorage.removeItem(QUEUE_KEY);
+        localStorage.removeItem('crickiq_pending_analytics_events');
       }
     } catch {
       // Leave queued for next attempt
@@ -134,7 +167,7 @@
   }
 
   // 4. Expose Global Analytics API
-  window.CrickIQAnalytics = {
+  const api = {
     track,
     trackGameViewed: (puzzleId, category) => track('game_viewed', { puzzle_id: puzzleId, category }),
     trackGameStarted: (puzzleId) => track('game_started', { puzzle_id: puzzleId }),
@@ -166,12 +199,15 @@
       track('google_account_linked', { recovered_existing: !!recovered })
   };
 
+  window.GamePadAnalytics = api;
+  window.CrickIQAnalytics = api;
+
   // 5. Automatic Lifecycle Events
   if (isStandalone()) {
     // Check if we logged standalone open this session
-    if (!sessionStorage.getItem('crickiq_standalone_logged')) {
-      window.CrickIQAnalytics.trackStandaloneLaunch();
-      sessionStorage.setItem('crickiq_standalone_logged', 'true');
+    if (!sessionStorage.getItem('gamepad_standalone_logged')) {
+      api.trackStandaloneLaunch();
+      sessionStorage.setItem('gamepad_standalone_logged', 'true');
     }
   }
 

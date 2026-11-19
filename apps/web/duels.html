@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#050B2B">
   <title>1v1 Duels & Friend Challenges — GAMEPAD.win</title>
   <meta name="description" content="Challenge your friends to 1v1 board game and logic puzzle showdowns. Share via WhatsApp and compare scores on identical daily puzzles on GAMEPAD.win.">
-  <link rel="canonical" href="https://gamepad.win/duels.html">
+  <link rel="canonical" href="https://play.gamepad.win/duels">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GAMEPAD.win">
   <meta property="og:title" content="1v1 Duels & Friend Challenges — GAMEPAD.win">
   <meta property="og:description" content="Challenge your friends to 1v1 board game and logic puzzle showdowns. Share via WhatsApp and compare scores on identical daily puzzles on GAMEPAD.win.">
-  <meta property="og:url" content="https://gamepad.win/duels.html">
+  <meta property="og:url" content="https://play.gamepad.win/duels">
   <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="1v1 Duels & Friend Challenges — GAMEPAD.win">
@@ -25,7 +25,7 @@
     "name": "GAMEPAD.win 1v1 Duels",
     "applicationCategory": "GameApplication",
     "operatingSystem": "All",
-    "url": "https://gamepad.win/duels.html",
+    "url": "https://play.gamepad.win/duels",
     "description": "Challenge your friends to 1v1 board game and logic puzzle showdowns on GAMEPAD.win."
   }
   </script>
@@ -350,10 +350,10 @@
       }
     });
 
-    const DUELS_SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL) || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://gamepad-staging.amr-shah.workers.dev').replace(/\/+$/, '');
+    const DUELS_SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://gamepad-staging.amr-shah.workers.dev').replace(/\/+$/, '');
 
     async function loadIncomingDuel(code) {
-      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || 'https://gamepad-staging-api.amr-shah.workers.dev';
       try {
         const res = await fetch(`${API_BASE}/api/challenges/${encodeURIComponent(code)}`);
         if (res.ok) {
@@ -380,8 +380,8 @@
     }
 
     async function getOrCreateDuelData() {
-      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || (window.CRICKIQ_CONFIG && window.CRICKIQ_CONFIG.API_BASE) || 'https://gamepad-staging-api.amr-shah.workers.dev';
-      const playerId = localStorage.getItem('gamepad_player_id') || localStorage.getItem('crickiq_player_id') || 'player_anon';
+      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || 'https://gamepad-staging-api.amr-shah.workers.dev';
+      const playerId = localStorage.getItem('gamepad_player_id') || 'player_anon';
       try {
         const res = await fetch(`${API_BASE}/api/challenges`, {
           method: 'POST',
@@ -463,7 +463,7 @@
 
     if (findGhostBtn && ghostMatchResult) {
       findGhostBtn.addEventListener('click', async () => {
-        const playerId = localStorage.getItem('crickiq_player_id') || 'player_anon';
+        const playerId = localStorage.getItem('gamepad_player_id') || 'player_anon';
         findGhostBtn.disabled = true;
         findGhostBtnText.textContent = 'Searching real rivals...';
         ghostMatchResult.classList.remove('hidden');
