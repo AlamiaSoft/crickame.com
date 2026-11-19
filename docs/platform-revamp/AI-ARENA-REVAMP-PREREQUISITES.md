@@ -120,7 +120,26 @@ A feature being documented, a unit test passing, or a Durable Object spike exist
 - [ ] Match result finalization is idempotent and safe under retries.
 - [ ] Data retention, deletion and export policies are documented.
 
-## Gate 8 — Bot foundation cleanup (needed before agent generalization)
+## Gate 8 — Persistent computer-player population (mandatory before AI Arena)
+
+- [ ] Stable participant identity supports both human and computer players without fabricating human accounts; existing human IDs/history are preserved.
+- [ ] Persistent Computer Player Registry exists with stable IDs, fictional gamer profiles, curated avatars, game/ruleset compatibility, skill/style metadata and lifecycle controls.
+- [ ] Computer-player identity is separate from controller/agent implementation and from temporary AI proxy control of a disconnected human seat.
+- [ ] Participant, seat, match and event contracts record participant type, seat owner, action issuer and controller attribution explicitly.
+- [ ] A versioned seat-scoped observation/action contract is shared by baseline heuristic controllers and future AI Arena agents; no raw unrestricted game state crosses the boundary.
+- [ ] A controller-assignment layer can change the strategy/runtime behind a computer player without changing its player ID, profile or history.
+- [ ] Population Orchestrator applies game/ruleset compatibility, skill matching, cooldown/repetition, concurrency caps, availability and cost budgets.
+- [ ] Quick Play/practice and the agreed public matchmaking path can offer suitable computer opponents so a new user can start without inviting friends.
+- [ ] Computer seats in rooms obey host/queue policy; bots never displace humans or enter private friend rooms without permission.
+- [ ] Computer-player presence is not misrepresented as human online presence; no fake human chat, reviews, testimonials or social proof.
+- [ ] Human-only, computer-only and mixed matches are classified explicitly; rating and competition eligibility policies are documented.
+- [ ] Baseline controllers use the same authoritative engine, legal-action validation, hidden-information boundary and durable turn scheduling as future agents.
+- [ ] Match records pin controller/version, game engine and ruleset metadata; participant identity and history survive restarts and controller upgrades.
+- [ ] Operational controls include per-game/global kill switches, rollout controls, concurrency limits, telemetry and cost/latency budgets.
+- [ ] End-to-end staging proves new-user-to-computer-opponent flow, identity continuity, human priority, privacy, recovery and load/cost limits.
+- [ ] Product owner signs off computer-player population as part of revamp exit criteria.
+
+## Gate 9 — Bot foundation cleanup (needed before agent generalization)
 
 - [ ] Existing bot code is covered by stable tests and no longer assumes raw unrestricted game state.
 - [ ] Bot identity is separate from human seat ownership and temporary proxy status.
@@ -131,7 +150,7 @@ A feature being documented, a unit test passing, or a Durable Object spike exist
 - [ ] Existing heuristic agents remain usable through the future versioned agent adapter.
 - [ ] AI does not enter friend rooms unless the host enables an AI seat or a declared disconnect proxy rule applies.
 
-## Gate 9 — Quality, operations and staging proof
+## Gate 10 — Quality, operations and staging proof
 
 - [ ] Monorepo typecheck passes.
 - [ ] All existing unit/integration tests pass with no unexplained skips.
@@ -147,7 +166,7 @@ A feature being documented, a unit test passing, or a Durable Object spike exist
 - [ ] Rollback, migration recovery, backup and incident procedures are documented.
 - [ ] Product owner signs off the social multiplayer vertical slice.
 
-## Gate 10 — AI Arena prerequisites
+## Gate 11 — AI Arena prerequisites
 
 These are the final revamp outputs required before starting AI Arena implementation:
 
@@ -166,7 +185,7 @@ These are the final revamp outputs required before starting AI Arena implementat
 
 ## Go/no-go rule
 
-**GO** only when every checkbox in Gates 0–10 is checked with a linked implementation/test/staging artifact and the product owner signs off.
+**GO** only when every checkbox in Gates 0–11 is checked with a linked implementation/test/staging artifact and the product owner signs off.
 
 **NO-GO** if live friend rooms, remote gameplay, durable recovery, communication safety or seat-scoped secrecy are incomplete. Do not start agent marketplace, expert training or AI tournaments to compensate for an unfinished multiplayer foundation.
 
