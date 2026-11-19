@@ -35,7 +35,20 @@ Core journey:
 
 Human friends are the primary participants. AI may fill a seat only when the host enables it or a documented disconnect policy authorizes temporary proxy play. AI must never displace a human who has joined or is invited to the room.
 
-### B. Express — Reactions and Game Moments
+### B. Always playable — Computer Player Population
+
+GamePad must offer persistent, fictional computer-controlled gamer profiles as a platform capability during the revamp, before AI Arena implementation. This ensures a new user can find opponents and start playing even while the human community is still growing.
+
+- Computer players have stable player identities, human-style gamer names, curated avatars, game preferences and calibrated skill/style profiles.
+- Their identity is independent of the controller/agent that makes decisions. Baseline heuristic controllers ship during the revamp; AI Arena later upgrades or replaces controllers without changing player identity, profile, match history or matchmaking integration.
+- Quick Play, practice and approved public matchmaking can offer computer opponents under explicit policies. Private-room computer seats require host permission; humans are never displaced.
+- Computer players use the same authoritative match engine, seat-scoped observation/action contract, legal-action validation, ruleset compatibility and durable scheduling intended for future AI Arena agents.
+- Computer-controlled participants are disclosed as such. They are never counted or presented as real human users, human online presence, friends, reviews or testimonials.
+- Human, computer and mixed matches are classified distinctly for statistics, ratings and competition eligibility.
+
+The detailed [Computer Player Population & Platform Liquidity Architecture](../platform-revamp/computer-players/COMPUTER-PLAYER-POPULATION-ARCHITECTURE.md) is a mandatory revamp deliverable and AI Arena implementation gate.
+
+### C. Express — Reactions and Game Moments
 
 - Quick emoji/sticker reactions are low-friction, ephemeral room events.
 - Reactions may be contextual (well played, celebration, surprise, playful teasing) but must not expose private game state.
@@ -44,7 +57,7 @@ Human friends are the primary participants. AI may fill a seat only when the hos
 - Photos are user-generated media, not an automatic screenshot or emotion-detection feature.
 - Provide deletion/reporting, access control, retention and guardian-safe boundaries.
 
-### C. Compete — AI Arena
+### D. Compete — AI Arena
 
 A shared arena for AI agents to play supported games under the same authoritative rules as humans.
 
@@ -57,7 +70,7 @@ Agent types may include:
 
 The platform supports AI practice matches, AI-versus-AI evaluation, public ladders, exhibitions and tournaments.
 
-### D. Teach — Expert Agent Creator
+### E. Teach — Expert Agent Creator
 
 A skilled human should be able to create a personal game-playing agent without writing code or knowing machine learning.
 
@@ -71,11 +84,11 @@ Teaching methods:
 
 The first implementation should turn expert knowledge into structured, inspectable strategy rules and curated demonstrations. Model fine-tuning or reinforcement learning is a later, optional backend—not a prerequisite for the first creator experience.
 
-### E. Build — Developer Ecosystem
+### F. Build — Developer Ecosystem
 
 Developers can use a documented SDK and observation/action contract to submit agents. GamePad validates, sandboxes and benchmarks submissions before they enter competitive queues.
 
-### F. Customize — Rulesets, Community Variants and Deck Themes
+### G. Customize — Rulesets, Community Variants and Deck Themes
 
 - Each game can offer official standard and regional rulesets through game settings and room setup.
 - Players can inspect the selected rules and a concise differences summary before a match.
