@@ -24,10 +24,10 @@ describe('GamePad Universal Platform Shell Components (P9-00)', () => {
       const ranksTab = CANONICAL_TABS.find(t => t.id === 'ranks');
 
       expect(homeTab?.href).toBe('/');
-      expect(cardsTab?.href).toBe('/cards.html');
-      expect(puzzlesTab?.href).toBe('/puzzles.html');
-      expect(kidsTab?.href).toBe('/kids.html');
-      expect(ranksTab?.href).toBe('/ranks.html');
+      expect(cardsTab?.href).toBe('/cards');
+      expect(puzzlesTab?.href).toBe('/puzzles');
+      expect(kidsTab?.href).toBe('/kids');
+      expect(ranksTab?.href).toBe('/ranks');
     });
   });
 

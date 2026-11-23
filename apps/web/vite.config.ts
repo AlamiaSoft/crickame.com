@@ -1,10 +1,67 @@
 import { resolve } from 'path';
-import { defineConfig } from 'vite';
+import fs from 'fs';
+import { defineConfig, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { resolveHtmlFileForPath, isStaticAssetPath } from './src/routes';
+
+function gamepadRouterPlugin(): Plugin {
+  return {
+    name: 'gamepad-router-plugin',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url || req.method !== 'GET') return next();
+
+        const url = new URL(req.url, 'http://localhost:3000');
+        const pathname = url.pathname;
+
+        // Skip static assets, APIs, and Vite internal requests
+        if (isStaticAssetPath(pathname)) {
+          return next();
+        }
+
+        // Check if clean or legacy path resolves to an HTML entry
+        const matchedHtml = resolveHtmlFileForPath(pathname);
+        if (matchedHtml) {
+          req.url = '/' + matchedHtml + url.search;
+          return next();
+        }
+
+        // Explicit 404 route
+        if (pathname === '/404' || pathname === '/404.html') {
+          req.url = '/404.html' + url.search;
+          return next();
+        }
+
+        // Handle navigation requests for unmatched routes with branded 404
+        const accept = req.headers.accept || '';
+        const isHtmlReq = accept.includes('text/html') || !pathname.includes('.');
+
+        if (isHtmlReq) {
+          try {
+            const notFoundPath = resolve(__dirname, '404.html');
+            if (fs.existsSync(notFoundPath)) {
+              let html = fs.readFileSync(notFoundPath, 'utf-8');
+              html = await server.transformIndexHtml('/404.html', html, req.originalUrl);
+              res.statusCode = 404;
+              res.setHeader('Content-Type', 'text/html');
+              res.end(html);
+              return;
+            }
+          } catch (e) {
+            console.error('[RouterPlugin] Error serving 404.html:', e);
+          }
+        }
+
+        next();
+      });
+    }
+  };
+}
 
 export default defineConfig({
   plugins: [
+    gamepadRouterPlugin(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -179,11 +236,14 @@ export default defineConfig({
         wordLadder: resolve(__dirname, 'word-ladder.html'),
         dailyFlip: resolve(__dirname, 'daily-flip.html'),
         numberSteps: resolve(__dirname, 'number-steps.html'),
+        mergeRush: resolve(__dirname, 'merge-rush.html'),
+        circuitRun: resolve(__dirname, 'circuit-run.html'),
         cardTable: resolve(__dirname, 'card-table.html'),
         landing: resolve(__dirname, 'landing.html'),
         privacy: resolve(__dirname, 'privacy.html'),
         terms: resolve(__dirname, 'terms.html'),
-        offline: resolve(__dirname, 'offline.html')
+        offline: resolve(__dirname, 'offline.html'),
+        notFound: resolve(__dirname, '404.html')
       }
     }
   }

@@ -55,11 +55,11 @@
 
   <!-- Child-Safe Navigation Bar -->
   <header class="games-header flex items-center justify-between px-4 sm:px-6">
-    <a href="/kids.html" class="flex items-center gap-2 text-decoration-none">
+    <a href="/kids" class="flex items-center gap-2 text-decoration-none">
       <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-9 sm:h-10 w-auto object-contain drop-shadow">
       <span class="bg-[#ffe18a] text-[#37204f] font-black text-[10px] tracking-wider px-2 py-0.5 rounded-full uppercase">KIDS</span>
     </a>
-    <a href="/games.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ffffff14] border border-[#ffffff29] text-[#e4d9ff] hover:text-white font-bold text-xs text-decoration-none transition">
+    <a href="/games" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ffffff14] border border-[#ffffff29] text-[#e4d9ff] hover:text-white font-bold text-xs text-decoration-none transition">
       <span class="material-symbols-outlined text-[16px]">home</span>
       <span>Grown-Up Hub</span>
     </a>
@@ -119,7 +119,7 @@
       </div>
 
       <div class="activities-grid">
-        <a id="link-pictures" href="/learn.html?activity=pictures" class="activity-card">
+        <a id="link-pictures" href="/learn?activity=pictures" class="activity-card">
           <div>
             <div class="activity-card-icon"><span class="material-symbols-outlined text-[34px] leading-none text-[#ffe18a]" style="font-variation-settings: 'FILL' 1;">pets</span></div>
             <h3 class="activity-card-title">Picture Pairs</h3>
@@ -131,7 +131,7 @@
           </div>
         </a>
 
-        <a id="link-letters" href="/learn.html?activity=letters" class="activity-card">
+        <a id="link-letters" href="/learn?activity=letters" class="activity-card">
           <div>
             <div class="activity-card-icon"><span class="material-symbols-outlined text-[34px] leading-none text-[#ffe18a]">spellcheck</span></div>
             <h3 class="activity-card-title">Letter Friends</h3>
@@ -143,7 +143,7 @@
           </div>
         </a>
 
-        <a id="link-numbers" href="/learn.html?activity=numbers" class="activity-card">
+        <a id="link-numbers" href="/learn?activity=numbers" class="activity-card">
           <div>
             <div class="activity-card-icon"><span class="material-symbols-outlined text-[34px] leading-none text-[#ffe18a]">pin</span></div>
             <h3 class="activity-card-title">Count &amp; Match</h3>
@@ -203,9 +203,9 @@
       btn.classList.add('active');
       localStorage.setItem('gamepad_learn_age', String(age));
       // Update activity links to pass chosen age
-      document.getElementById('link-pictures').href = `/learn.html?activity=pictures&age=${age}`;
-      document.getElementById('link-letters').href = `/learn.html?activity=letters&age=${age}`;
-      document.getElementById('link-numbers').href = `/learn.html?activity=numbers&age=${age}`;
+      document.getElementById('link-pictures').href = `/learn?activity=pictures&age=${age}`;
+      document.getElementById('link-letters').href = `/learn?activity=letters&age=${age}`;
+      document.getElementById('link-numbers').href = `/learn?activity=numbers&age=${age}`;
     };
 
     function renderShelf() {

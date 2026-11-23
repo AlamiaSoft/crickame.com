@@ -10,7 +10,7 @@
   <meta property="og:site_name" content="GAMEPAD.win">
   <meta property="og:title" content="GAMEPAD.win — Universal Game Arena">
   <meta property="og:description" content="Play daily logic puzzles, card games, and mind sports on GAMEPAD.win.">
-  <meta property="og:url" content="https://gamepad.win/play.html">
+  <meta property="og:url" content="https://gamepad.win/play">
   <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="theme-color" content="#050B2B">
 
@@ -100,11 +100,11 @@
       <!-- Quick Category Links Switcher -->
       <div class="flex items-center justify-center gap-3 pt-3 text-xs text-slate-400">
         <span>Try other games:</span>
-        <a href="/bhaabi" class="text-rose-400 hover:underline">Bhaabi (Cards)</a>
+        <a href="/cards/bhaabi" class="text-rose-400 hover:underline">Bhaabi (Cards)</a>
         <span>·</span>
-        <a href="/daily-flip.html" class="text-cyan-400 hover:underline">Daily Flip</a>
+        <a href="/puzzles/daily-flip" class="text-cyan-400 hover:underline">Daily Flip</a>
         <span>·</span>
-        <a href="/kids.html" class="text-amber-400 hover:underline">Kids Zone</a>
+        <a href="/kids" class="text-amber-400 hover:underline">Kids Zone</a>
       </div>
 
     </main>
@@ -262,7 +262,7 @@
         moves,
         isWin: true,
         message: "Outstanding! You reached the 512 tile in today's daily puzzle.",
-        nextGameUrl: '/daily-flip.html',
+        nextGameUrl: '/puzzles/daily-flip',
         nextGameTitle: 'Daily Flip'
       });
     }
@@ -273,7 +273,7 @@
         moves,
         isWin: false,
         message: 'Grid filled with no further moves. Great effort!',
-        nextGameUrl: '/daily-flip.html',
+        nextGameUrl: '/puzzles/daily-flip',
         nextGameTitle: 'Daily Flip'
       });
     }

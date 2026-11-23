@@ -110,21 +110,21 @@ export class GamepadDrawer extends BaseElement {
                 <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">home</span>
                 <span>Home Hub</span>
               </a>
-              <a href="/puzzles.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+              <a href="/puzzles" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">extension</span>
                   <span>Daily Puzzles</span>
                 </div>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-bold uppercase">8 Games</span>
               </a>
-              <a href="/cards.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+              <a href="/cards" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-rose-400 text-[20px]">style</span>
                   <span>Card Games Lounge</span>
                 </div>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">Lounge</span>
               </a>
-              <a href="/kids.html" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+              <a href="/kids" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-amber-300 text-[20px]">child_care</span>
                   <span>Kids Zone (Play & Learn)</span>
@@ -138,30 +138,37 @@ export class GamepadDrawer extends BaseElement {
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">All Puzzles</span>
             <div class="mt-1 space-y-1">
-              <a href="/play.html?game=merge-rush" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/puzzles/circuit-run" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
-                  <span class="material-symbols-outlined text-[18px] text-[#08BCEB]">bolt</span>
+                  <img src="/circuit-run.svg" alt="Circuit Run" class="w-[18px] h-[18px] rounded object-contain shrink-0" />
+                  <span>Circuit Run</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">Daily</span>
+              </a>
+              <a href="/puzzles/merge-rush" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-[#22C55E]">call_merge</span>
                   <span>Merge Rush</span>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">Coming Soon</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold uppercase">Daily</span>
               </a>
-              <a href="/target-six.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/puzzles/target-six" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-[#FFC21C]">track_changes</span>
                 <span>Target Six</span>
               </a>
-              <a href="/daily-flip.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/puzzles/daily-flip" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-[#22C55E]">flip</span>
                 <span>Daily Flip</span>
               </a>
-              <a href="/word-ladder.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/puzzles/word-ladder" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-[#A855F7]">swap_vertical_circle</span>
                 <span>Word Ladder Duel</span>
               </a>
-              <a href="/number-steps.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/kids/number-steps" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-[#EC4899]">pin</span>
                 <span>Number Steps</span>
               </a>
-              <a href="/gridlock.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/puzzles/gridlock" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-[#08BCEB]">grid_on</span>
                 <span>GridLock</span>
               </a>
@@ -172,7 +179,7 @@ export class GamepadDrawer extends BaseElement {
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Card Tables</span>
             <div class="mt-1 space-y-1">
-              <a href="/bhaabi" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/cards/bhaabi" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[18px] text-rose-400">style</span>
                   <span>Bhaabi 4P Room Table</span>
@@ -186,15 +193,15 @@ export class GamepadDrawer extends BaseElement {
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Community & Stats</span>
             <div class="mt-1 space-y-1">
-              <a href="/ranks.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/ranks" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[18px]">trophy</span>
                 <span>Leaderboards</span>
               </a>
-              <a href="/stats.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/stats" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
                 <span>Player Profile & Wallet</span>
               </a>
-              <a href="/how-to-play.html" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+              <a href="/how-to-play" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[18px]">help</span>
                 <span>Game Rules & Guides</span>
               </a>

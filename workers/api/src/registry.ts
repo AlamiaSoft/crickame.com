@@ -4,6 +4,8 @@ import {
   WordLadderAdapter,
   DailyFlipAdapter,
   NumberStepsAdapter,
+  MergeRushAdapter,
+  CircuitRunAdapter,
 } from '@crickiq/game-engine';
 import { GridLockAdapter } from './games/gridlock';
 import { MinefieldAdapter } from './games/minefield';
@@ -17,6 +19,8 @@ gameRegistry.register(TargetSixAdapter);
 gameRegistry.register(WordLadderAdapter);
 gameRegistry.register(DailyFlipAdapter);
 gameRegistry.register(NumberStepsAdapter);
+gameRegistry.register(new MergeRushAdapter());
+gameRegistry.register(new CircuitRunAdapter());
 
 /**
  * Dynamically resolves all active daily game IDs registered in the game registry.

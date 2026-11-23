@@ -1,0 +1,6 @@
+{
+  "name": "Bhabhi — Get Away",
+  "description": "Mobile-first South Asian card game Bhabhi (Get Away) with a deterministic N-player AI engine, vector SVG playing cards, live bot memory inspector, and benchmarking lab.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

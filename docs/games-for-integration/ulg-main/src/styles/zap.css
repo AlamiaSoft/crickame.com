@@ -1,0 +1,157 @@
+/* ---------------- Zap ---------------- */
+
+.game-zap {
+  --zap-path: #ff8a4c;
+}
+
+.z-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  aspect-ratio: var(--cols) / var(--rows);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+  background-size: calc(100% / var(--cols)) calc(100% / var(--rows));
+  background-position: -1px -1px;
+  border-radius: 2.4cqi;
+  overflow: hidden;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.z-grid:focus-visible {
+  outline: 0.8cqi solid var(--focus);
+  outline-offset: 0.6cqi;
+}
+
+.z-cell {
+  aspect-ratio: 1;
+  position: relative;
+  z-index: 2;
+}
+
+.z-cell.on {
+  background: color-mix(in srgb, var(--zap-path) 22%, transparent);
+}
+
+.z-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.z-path polyline {
+  fill: none;
+  stroke: var(--zap-path);
+  stroke-width: 0.36;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.z-head {
+  fill: var(--zap-path);
+  stroke: #fff8e8;
+  stroke-width: 0.07;
+}
+
+.z-num {
+  position: absolute;
+  z-index: 4;
+  left: calc((var(--c) + 0.5) * 100% / var(--cols));
+  top: calc((var(--r) + 0.5) * 100% / var(--rows));
+  translate: -50% -50%;
+  width: calc(62% / var(--cols));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #1d1d1f;
+  color: #fff8e8;
+  font-weight: 800;
+  font-size: calc(93cqi / var(--cols) * 0.3);
+  line-height: 1;
+  pointer-events: none;
+  box-shadow: 0 0 0 0.5cqi #fff8e8;
+}
+
+.z-num.reached {
+  background: #1d1d1f;
+  box-shadow: 0 0 0 0.6cqi var(--zap-path);
+}
+
+.z-tray.won .z-path polyline {
+  animation: z-glow 1.2s ease-in-out 2;
+}
+
+@keyframes z-glow {
+  50% {
+    stroke: #ffc04c;
+  }
+}
+
+/* rules demo */
+.z-demo {
+  width: 150px;
+  height: 75px;
+}
+
+.z-demo polyline {
+  fill: none;
+  stroke: #ff8a4c;
+  stroke-width: 0.36;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.z-demo circle {
+  fill: #1d1d1f;
+}
+
+.z-demo text {
+  fill: #fff8e8;
+  font-size: 0.32px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+/* the line from the last cell to the finger: same stroke as the path, so they read as one */
+.z-lead {
+  stroke: var(--zap-path);
+  stroke-width: 0.36;
+  stroke-linecap: round;
+}
+
+.z-grid.drawing {
+  cursor: grabbing;
+}
+
+.z-grid.drawing .z-head {
+  r: 0.24;
+}
+
+.z-num.reached {
+  animation: z-reach 360ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes z-reach {
+  50% {
+    scale: 1.25;
+  }
+}
+
+/* the cells flash gold in a wave rather than moving, so the path stays put */
+.board-wrap.celebrate .z-cell.fx-cell {
+  animation: z-flash 760ms ease-out both;
+  animation-delay: calc(var(--d, 0) * 45ms);
+}
+
+@keyframes z-flash {
+  40% {
+    background-color: rgba(244, 197, 66, 0.6);
+  }
+}

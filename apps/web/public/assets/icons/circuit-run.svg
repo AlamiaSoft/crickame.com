@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Circuit Glow Filters -->
+    <filter id="cr-wire-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feColorMatrix type="matrix" values="
+        1 0 0 0 1
+        0 0.54 0 0 0.2
+        0 0 0.2 0 0
+        0 0 0 0.6 0" />
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="cr-node-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feColorMatrix type="matrix" values="
+        1 0 0 0 1
+        0 0.54 0 0 0.2
+        0 0 0.2 0 0
+        0 0 0 0.5 0" />
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <!-- Background Gradient -->
+    <linearGradient id="cr-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c1220" />
+      <stop offset="100%" stop-color="#060a12" />
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle Arena Base (8x8 Grid Arena) -->
+  <rect x="12" y="12" width="488" height="488" rx="42" fill="url(#cr-bg)" stroke="#1a253a" stroke-width="2.5" />
+
+  <!-- Subtle 8x8 Grid Lines -->
+  <g stroke="#152033" stroke-width="1.2">
+    <!-- Verticals at x = 16 + c * 60 -->
+    <line x1="76" y1="16" x2="76" y2="496" />
+    <line x1="136" y1="16" x2="136" y2="496" />
+    <line x1="196" y1="16" x2="196" y2="496" />
+    <line x1="256" y1="16" x2="256" y2="496" />
+    <line x1="316" y1="16" x2="316" y2="496" />
+    <line x1="376" y1="16" x2="376" y2="496" />
+    <line x1="436" y1="16" x2="436" y2="496" />
+    <!-- Horizontals at y = 16 + r * 60 -->
+    <line x1="16" y1="76" x2="496" y2="76" />
+    <line x1="16" y1="136" x2="496" y2="136" />
+    <line x1="16" y1="196" x2="496" y2="196" />
+    <line x1="16" y1="256" x2="496" y2="256" />
+    <line x1="16" y1="316" x2="496" y2="316" />
+    <line x1="16" y1="376" x2="496" y2="376" />
+    <line x1="16" y1="436" x2="496" y2="436" />
+  </g>
+
+  <!-- Energized Circuit Area Shading -->
+  <path d="M 16 16 H 496 V 196 H 316 V 256 H 16 Z" fill="rgba(255, 138, 76, 0.09)" />
+
+  <!-- The Continuous Orange Circuit Wire (Polyline) -->
+  <polyline
+    points="
+      406,106
+      406,46
+      166,46
+      166,166
+      106,166
+      106,46
+      46,46
+      46,226
+      226,226
+      226,106
+      286,106
+      286,166
+      466,166
+      466,46
+    "
+    fill="none"
+    stroke="#ff8a4c"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#cr-wire-glow)"
+  />
+
+  <!-- High-Contrast Blocker Walls (White Barriers) -->
+  <g stroke="#ffffff" stroke-width="7" stroke-linecap="round">
+    <!-- Blocker 1: Row 5-6 at Col 0 (x: 16 -> 76, y: 376) -->
+    <line x1="16" y1="376" x2="76" y2="376" />
+    <!-- Blocker 2: Row 5-6 at Col 6 above Node 6 (x: 376 -> 436, y: 376) -->
+    <line x1="376" y1="376" x2="436" y2="376" />
+    <!-- Blocker 3: Vertical between Col 3-4 at Row 7 (x: 256, y: 436 -> 496) -->
+    <line x1="256" y1="436" x2="256" y2="496" />
+  </g>
+
+  <!-- Number Text Formatting -->
+  <style>
+    .cr-num {
+      font-family: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+  </style>
+
+  <!-- Energized Checkpoint Badges (Nodes 1, 2, 3, 4, 5) -->
+  <!-- Node 1 (Row 1, Col 6) -->
+  <g filter="url(#cr-node-glow)">
+    <circle cx="406" cy="106" r="22" fill="#080c14" stroke="#ff8a4c" stroke-width="3.5" />
+    <text x="406" y="106" class="cr-num" font-size="20" fill="#ff8a4c">1</text>
+  </g>
+
+  <!-- Node 2 (Row 1, Col 2) -->
+  <g filter="url(#cr-node-glow)">
+    <circle cx="166" cy="106" r="22" fill="#080c14" stroke="#ff8a4c" stroke-width="3.5" />
+    <text x="166" y="106" class="cr-num" font-size="20" fill="#ff8a4c">2</text>
+  </g>
+
+  <!-- Node 3 (Row 2, Col 1) -->
+  <g filter="url(#cr-node-glow)">
+    <circle cx="106" cy="166" r="22" fill="#080c14" stroke="#ff8a4c" stroke-width="3.5" />
+    <text x="106" y="166" class="cr-num" font-size="20" fill="#ff8a4c">3</text>
+  </g>
+
+  <!-- Node 4 (Row 1, Col 4) -->
+  <g filter="url(#cr-node-glow)">
+    <circle cx="286" cy="106" r="22" fill="#080c14" stroke="#ff8a4c" stroke-width="3.5" />
+    <text x="286" y="106" class="cr-num" font-size="20" fill="#ff8a4c">4</text>
+  </g>
+
+  <!-- Node 5 (Row 0, Col 7) -->
+  <g filter="url(#cr-node-glow)">
+    <circle cx="466" cy="46" r="22" fill="#080c14" stroke="#ff8a4c" stroke-width="3.5" />
+    <text x="466" y="46" class="cr-num" font-size="20" fill="#ff8a4c">5</text>
+  </g>
+
+  <!-- Unreached Checkpoint Badges (Nodes 7, 9, 8, 6, 10) -->
+  <!-- Node 7 (Row 4, Col 6) -->
+  <circle cx="406" cy="286" r="21" fill="#080c14" stroke="#ffffff" stroke-width="3" />
+  <text x="406" y="286" class="cr-num" font-size="20" fill="#ffffff">7</text>
+
+  <!-- Node 9 (Row 5, Col 1) -->
+  <circle cx="106" cy="346" r="21" fill="#080c14" stroke="#ffffff" stroke-width="3" />
+  <text x="106" y="346" class="cr-num" font-size="20" fill="#ffffff">9</text>
+
+  <!-- Node 8 (Row 5, Col 4) -->
+  <circle cx="286" cy="346" r="21" fill="#080c14" stroke="#ffffff" stroke-width="3" />
+  <text x="286" y="346" class="cr-num" font-size="20" fill="#ffffff">8</text>
+
+  <!-- Node 6 (Row 6, Col 6) -->
+  <circle cx="406" cy="406" r="21" fill="#080c14" stroke="#ffffff" stroke-width="3" />
+  <text x="406" y="406" class="cr-num" font-size="20" fill="#ffffff">6</text>
+
+  <!-- Node 10 (Row 7, Col 5) -->
+  <circle cx="346" cy="466" r="21" fill="#080c14" stroke="#ffffff" stroke-width="3" />
+  <text x="346" y="466" class="cr-num" font-size="16" fill="#ffffff">10</text>
+</svg>

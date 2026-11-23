@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gamepad-getaway",
+  "main": "src/worker.ts",
+  "compatibility_date": "2024-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "account_id": "be941241fb3499e9567c7ec28528c984",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "GETAWAY_HUB", "class_name": "GetawayHubDO" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["GetawayHubDO"]
+    }
+  ],
+  "routes": [
+    { "pattern": "getaway.gamepad.win", "custom_domain": true }
+  ],
+  "env": {
+    "production": {
+      "name": "gamepad-getaway",
+      "routes": [
+        { "pattern": "getaway.gamepad.win", "custom_domain": true }
+      ]
+    }
+  }
+}

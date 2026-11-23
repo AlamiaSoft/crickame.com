@@ -8,6 +8,17 @@ export function hashSeed(input: string): number {
   return h >>> 0;
 }
 
+export function mulberry32(seed: number | string): () => number {
+  let a = typeof seed === 'number' ? (seed >>> 0) : hashSeed(seed);
+  return (): number => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export interface Rng {
   next(): number;
   int(min: number, maxInclusive: number): number;
@@ -16,14 +27,7 @@ export interface Rng {
 }
 
 export function createRng(seed: string): Rng {
-  let a = hashSeed(seed);
-  const next = (): number => { // mulberry32
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const next = mulberry32(seed);
   const int = (min: number, maxInclusive: number) => min + Math.floor(next() * (maxInclusive - min + 1));
   const pick = <T,>(items: readonly T[]): T => {
     if (items.length === 0) throw new Error('pick() from empty list');

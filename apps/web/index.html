@@ -182,7 +182,7 @@
                 <span class="w-2 h-2 rounded-full bg-[#08BCEB] animate-pulse"></span>
                 <span>Active Daily</span>
               </span>
-              <a href="/gridlock" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md flex items-center gap-1 min-h-[44px]">
+              <a href="/puzzles/gridlock" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md flex items-center gap-1 min-h-[44px]">
                 <span>PLAY</span>
                 <span class="material-symbols-outlined text-[16px]">play_arrow</span>
               </a>
@@ -211,7 +211,7 @@
                 <span class="w-2 h-2 rounded-full bg-[#E11D48] animate-pulse"></span>
                 <span>Room Ready</span>
               </span>
-              <a href="/bhaabi" class="px-5 py-2 rounded-xl bg-[#E11D48] hover:bg-[#be123c] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md flex items-center gap-1 min-h-[44px]">
+              <a href="/cards/bhaabi" class="px-5 py-2 rounded-xl bg-[#E11D48] hover:bg-[#be123c] text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md flex items-center gap-1 min-h-[44px]">
                 <span>ENTER ROOM</span>
                 <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
               </a>
@@ -237,7 +237,7 @@
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
               <span class="text-[11px] font-mono text-[#AAB7D4]" id="status-daily-flip">Ready to play</span>
-              <a href="/daily-flip.html" class="px-5 py-2 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
+              <a href="/puzzles/daily-flip" class="px-5 py-2 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
                 <span>PLAY</span>
                 <span class="material-symbols-outlined text-[16px]">play_arrow</span>
               </a>
@@ -263,7 +263,7 @@
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
               <span class="text-[11px] font-mono text-[#AAB7D4]" id="status-target-six">Ready to play</span>
-              <a href="/target-six.html" class="px-5 py-2 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
+              <a href="/puzzles/target-six" class="px-5 py-2 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
                 <span>PLAY</span>
                 <span class="material-symbols-outlined text-[16px]">play_arrow</span>
               </a>
@@ -289,7 +289,7 @@
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
               <span class="text-[11px] font-mono text-[#AAB7D4]" id="status-word-ladder">Ready to play</span>
-              <a href="/word-ladder.html" class="px-5 py-2 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
+              <a href="/puzzles/word-ladder" class="px-5 py-2 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
                 <span>PLAY</span>
                 <span class="material-symbols-outlined text-[16px]">play_arrow</span>
               </a>
@@ -315,35 +315,36 @@
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
               <span class="text-[11px] font-mono text-[#AAB7D4]" id="status-number-steps">Ready to play</span>
-              <a href="/number-steps.html" class="px-5 py-2 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
+              <a href="/kids/number-steps" class="px-5 py-2 rounded-xl bg-[#1769F5] hover:bg-[#1255cc] text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
                 <span>PLAY</span>
                 <span class="material-symbols-outlined text-[16px]">play_arrow</span>
               </a>
             </div>
           </div>
 
-          <!-- 7. Merge Rush (Puzzles - Coming Soon) -->
-          <div data-category="puzzles" class="p-5 rounded-2xl bg-[#0B1742]/70 border border-[#26365F] flex flex-col justify-between gap-4 shadow-md group relative overflow-hidden opacity-85">
+          <!-- 7. Merge Rush (Puzzles - Active) -->
+          <div data-category="puzzles" class="p-5 rounded-2xl bg-[#0B1742] border border-[#26365F] hover:border-emerald-400 transition-all flex flex-col justify-between gap-4 shadow-md group relative overflow-hidden">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-[#12224F]/50 border border-[#26365F] text-[#AAB7D4] flex items-center justify-center text-2xl font-bold font-mono shrink-0">
-                  <span class="material-symbols-outlined text-2xl text-[#AAB7D4]">blur_linear</span>
+                <div class="w-12 h-12 rounded-xl bg-[#0B2535] border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-2xl font-bold font-mono shrink-0 group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-2xl text-emerald-400">call_merge</span>
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">COMING SOON</span>
+                    <span class="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25">NEW DAILY</span>
                     <span class="text-[10px] font-mono text-[#AAB7D4]">~3 MIN</span>
                   </div>
-                  <h3 class="text-xl font-bold text-white mt-0.5 font-['Space_Grotesk']">Merge Rush</h3>
-                  <p class="text-xs text-[#AAB7D4] line-clamp-2">Slide & merge matching numbered tiles to trigger combos and hit the daily target.</p>
+                  <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors mt-0.5 font-['Space_Grotesk']">Merge Rush</h3>
+                  <p class="text-xs text-[#AAB7D4] line-clamp-2">Slide & merge matching numbered tiles to clear the pastel board.</p>
                 </div>
               </div>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-[#26365F]/60">
-              <span class="text-[11px] font-mono text-[#AAB7D4]">In Development</span>
-              <button disabled class="px-5 py-2 rounded-xl bg-[#26365F] text-[#AAB7D4] font-bold text-xs uppercase tracking-wider cursor-not-allowed opacity-75 min-h-[44px]">
-                <span>COMING SOON</span>
-              </button>
+              <span class="text-[11px] font-mono text-[#AAB7D4]" id="status-merge-rush">Ready to play</span>
+              <a href="/puzzles/merge-rush" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider transition-all min-h-[44px] flex items-center gap-1">
+                <span>PLAY</span>
+                <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+              </a>
             </div>
           </div>
 
@@ -392,7 +393,7 @@
               <p class="text-xs text-[#e1d6ff] mt-0.5">Interactive picture, letter, and number matching puzzles for toddlers and early learners.</p>
             </div>
           </div>
-          <a href="/kids.html" class="px-5 py-2.5 rounded-xl bg-[#ffe18a] hover:bg-[#ffd766] text-[#35205f] font-extrabold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md shrink-0 flex items-center gap-1.5">
+          <a href="/kids" class="px-5 py-2.5 rounded-xl bg-[#ffe18a] hover:bg-[#ffd766] text-[#35205f] font-extrabold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-md shrink-0 flex items-center gap-1.5">
             <span>KIDS HUB</span>
             <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
           </a>
@@ -453,7 +454,7 @@
         </div>
 
         <!-- Leaderboard Card -->
-        <a href="/ranks.html" class="bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] p-4 rounded-2xl flex flex-col justify-between shadow-md transition-all group">
+        <a href="/ranks" class="bg-[#0B1742] border border-[#26365F] hover:border-[#08BCEB] p-4 rounded-2xl flex flex-col justify-between shadow-md transition-all group">
           <div class="flex items-center justify-between">
             <span class="font-mono text-[10px] uppercase tracking-widest text-[#AAB7D4]">Podium</span>
             <span class="material-symbols-outlined text-[#08BCEB] text-[18px]">trophy</span>
@@ -476,7 +477,7 @@
               <p class="text-xs text-[#AAB7D4]">Send a direct 1v1 challenge link to see who solves today's games faster.</p>
             </div>
           </div>
-          <a href="/duels.html" class="w-full py-2.5 rounded-xl bg-[#12224F] hover:bg-[#182C66] border border-[#26365F] hover:border-[#08BCEB] text-xs font-bold text-center text-[#08BCEB] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5">
+          <a href="/duels" class="w-full py-2.5 rounded-xl bg-[#12224F] hover:bg-[#182C66] border border-[#26365F] hover:border-[#08BCEB] text-xs font-bold text-center text-[#08BCEB] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5">
             <span class="material-symbols-outlined text-[16px]">share</span>
             <span>CREATE FRIEND CHALLENGE</span>
           </a>

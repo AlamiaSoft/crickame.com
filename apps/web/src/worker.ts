@@ -1,14 +1,17 @@
 /**
  * Edge Router for GAMEPAD.win
  * 
- * Handles multi-host routing and security at Cloudflare Edge:
+ * Handles multi-host routing, clean URL resolution, and security at Cloudflare Edge:
  * - gamepad.win (or www.gamepad.win) -> serves landing.html (Marketing Showcase)
  * - gamepad.win/play -> 302 redirect to https://play.gamepad.win/
- * - play.gamepad.win -> serves index.html (Gaming Platform & Hub)
- * - /bhaabi -> serves card-table.html (4-Player Arena)
- * - Enforces noindex, nofollow header on marketing and platform pages during preview review
+ * - play.gamepad.win -> serves index.html (Gaming Platform Hub)
+ * - Clean canonical game routes (/puzzles/merge-rush, /cards/bhaabi, /puzzles/gridlock, etc.)
+ * - Unmatched paths -> serves branded 404.html with status 404
  * - Passes through all static assets (JS, CSS, images, PWA manifests) with zero latency
+ * - Enforces noindex, nofollow header on marketing and platform pages during preview review
  */
+
+import { resolveHtmlFileForPath, isStaticAssetPath } from './routes';
 
 export interface Env {
   ASSETS: {
@@ -69,9 +72,17 @@ export default {
       }
     }
 
-    // 3. Clean alias for Bhaabi arena
-    if (pathname === '/bhaabi') {
-      const res = await env.ASSETS.fetch(new URL('/card-table.html', request.url).toString());
+    // 3. Static Assets pass-through (images, fonts, scripts, stylesheets, manifests)
+    if (isStaticAssetPath(pathname)) {
+      return env.ASSETS.fetch(request);
+    }
+
+    // 4. Resolve clean path via Platform Route Map
+    const resolvedHtml = resolveHtmlFileForPath(pathname);
+    if (resolvedHtml) {
+      const assetUrl = new URL('/' + resolvedHtml, request.url);
+      assetUrl.search = url.search;
+      const res = await env.ASSETS.fetch(assetUrl.toString());
       const headers = new Headers(res.headers);
       headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
       return new Response(res.body, {
@@ -81,26 +92,15 @@ export default {
       });
     }
 
-    // 3b. Canonical 301 redirect for legacy /card-table and /card-table.html -> /bhaabi
-    if (pathname === '/card-table' || pathname === '/card-table.html') {
-      const targetUrl = new URL('/bhaabi', request.url);
-      targetUrl.search = url.search;
-      return Response.redirect(targetUrl.toString(), 301);
-    }
-
-    // 4. Default: pass-through to Cloudflare static assets with indexing protection header
-    const res = await env.ASSETS.fetch(request);
-    const contentType = res.headers.get('content-type') || '';
-    if (contentType.includes('text/html')) {
-      const headers = new Headers(res.headers);
-      headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-      return new Response(res.body, {
-        status: res.status,
-        statusText: res.statusText,
-        headers
-      });
-    }
-
-    return res;
+    // 5. 404 Not Found fallback for any unmatched non-asset route
+    const notFoundUrl = new URL('/404.html', request.url);
+    const notFoundRes = await env.ASSETS.fetch(notFoundUrl.toString());
+    const notFoundHeaders = new Headers(notFoundRes.headers);
+    notFoundHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    return new Response(notFoundRes.body, {
+      status: 404,
+      statusText: 'Not Found',
+      headers: notFoundHeaders
+    });
   }
 };

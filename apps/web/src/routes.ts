@@ -1,0 +1,149 @@
+/**
+ * GAMEPAD.win Platform Routing Table & Canonical URL Map
+ * 
+ * Single source of truth for:
+ * 1. Clean, extension-less canonical URLs (SEO & PWA compliance)
+ * 2. Short convenient aliases (e.g. /merge-rush, /bhaabi)
+ * 3. Physical HTML entry file mapping
+ */
+
+export interface RouteEntry {
+  path: string;
+  file: string;
+  category?: 'core' | 'category-hub' | 'puzzle' | 'card' | 'kid';
+  isCanonical?: boolean;
+}
+
+export const PLATFORM_ROUTES: RouteEntry[] = [
+  // --- Core & Hub Routes ---
+  { path: '/', file: 'index.html', category: 'core', isCanonical: true },
+  { path: '/play', file: 'play.html', category: 'core', isCanonical: true },
+  { path: '/results', file: 'results.html', category: 'core', isCanonical: true },
+  { path: '/ranks', file: 'ranks.html', category: 'core', isCanonical: true },
+  { path: '/duels', file: 'duels.html', category: 'core', isCanonical: true },
+  { path: '/stats', file: 'stats.html', category: 'core', isCanonical: true },
+  { path: '/how-to-play', file: 'how-to-play.html', category: 'core', isCanonical: true },
+  { path: '/games', file: 'games.html', category: 'core', isCanonical: true },
+  { path: '/offline', file: 'offline.html', category: 'core', isCanonical: true },
+  { path: '/landing', file: 'landing.html', category: 'core', isCanonical: true },
+  { path: '/privacy', file: 'privacy.html', category: 'core', isCanonical: true },
+  { path: '/terms', file: 'terms.html', category: 'core', isCanonical: true },
+  { path: '/trivia', file: 'trivia.html', category: 'core', isCanonical: true },
+  { path: '/learn', file: 'learn.html', category: 'core', isCanonical: true },
+
+  // --- Category Hubs ---
+  { path: '/puzzles', file: 'puzzles.html', category: 'category-hub', isCanonical: true },
+  { path: '/cards', file: 'cards.html', category: 'category-hub', isCanonical: true },
+  { path: '/kids', file: 'kids.html', category: 'category-hub', isCanonical: true },
+
+  // --- Canonical Game Arenas ---
+  { path: '/puzzles/circuit-run', file: 'circuit-run.html', category: 'puzzle', isCanonical: true },
+  { path: '/puzzles/merge-rush', file: 'merge-rush.html', category: 'puzzle', isCanonical: true },
+  { path: '/puzzles/gridlock', file: 'gridlock.html', category: 'puzzle', isCanonical: true },
+  { path: '/puzzles/target-six', file: 'target-six.html', category: 'puzzle', isCanonical: true },
+  { path: '/puzzles/daily-flip', file: 'daily-flip.html', category: 'puzzle', isCanonical: true },
+  { path: '/puzzles/word-ladder', file: 'word-ladder.html', category: 'puzzle', isCanonical: true },
+  { path: '/puzzles/minefield', file: 'minefield.html', category: 'puzzle', isCanonical: true },
+  { path: '/puzzles/codebreak', file: 'codebreak.html', category: 'puzzle', isCanonical: true },
+  { path: '/cards/bhaabi', file: 'card-table.html', category: 'card', isCanonical: true },
+  { path: '/kids/number-steps', file: 'number-steps.html', category: 'kid', isCanonical: true },
+
+  // --- Short Clean Aliases ---
+  { path: '/circuit-run', file: 'circuit-run.html', isCanonical: false },
+  { path: '/merge-rush', file: 'merge-rush.html', isCanonical: false },
+  { path: '/gridlock', file: 'gridlock.html', isCanonical: false },
+  { path: '/bhaabi', file: 'card-table.html', isCanonical: false },
+  { path: '/card-table', file: 'card-table.html', isCanonical: false },
+  { path: '/target-six', file: 'target-six.html', isCanonical: false },
+  { path: '/daily-flip', file: 'daily-flip.html', isCanonical: false },
+  { path: '/word-ladder', file: 'word-ladder.html', isCanonical: false },
+  { path: '/minefield', file: 'minefield.html', isCanonical: false },
+  { path: '/codebreak', file: 'codebreak.html', isCanonical: false },
+  { path: '/number-steps', file: 'number-steps.html', isCanonical: false },
+];
+
+/**
+ * Key-value mapping of paths to HTML files for instant O(1) lookup
+ */
+export const ROUTE_MAP: Record<string, string> = Object.fromEntries(
+  PLATFORM_ROUTES.map((r) => [r.path, r.file])
+);
+
+/**
+ * Canonical game slug to clean URL mapper
+ */
+export const GAME_SLUG_TO_CANONICAL_URL: Record<string, string> = {
+  'circuit-run': '/puzzles/circuit-run',
+  'merge-rush': '/puzzles/merge-rush',
+  'gridlock': '/puzzles/gridlock',
+  'target-six': '/puzzles/target-six',
+  'daily-flip': '/puzzles/daily-flip',
+  'word-ladder': '/puzzles/word-ladder',
+  'word-ladder-duel': '/puzzles/word-ladder',
+  'minefield': '/puzzles/minefield',
+  'codebreak': '/puzzles/codebreak',
+  'bhaabi': '/cards/bhaabi',
+  'number-steps': '/kids/number-steps',
+  'kids': '/kids',
+  'play-and-learn': '/kids',
+};
+
+/**
+ * Normalize an incoming pathname and resolve it to a physical HTML file name.
+ * Handles trailing slashes, stripping legacy .html extensions, and route lookup.
+ * Returns null if the route is unknown (404).
+ */
+export function resolveHtmlFileForPath(pathname: string): string | null {
+  let normalized = pathname.trim();
+  if (normalized.length > 1 && normalized.endsWith('/')) {
+    normalized = normalized.slice(0, -1);
+  }
+
+  // 1. Direct match in route map
+  if (ROUTE_MAP[normalized]) {
+    return ROUTE_MAP[normalized] ?? null;
+  }
+
+  // 2. Strip legacy .html extension if present and recheck
+  if (normalized.endsWith('.html')) {
+    const stripped = normalized.slice(0, -5) || '/';
+    if (ROUTE_MAP[stripped]) {
+      return ROUTE_MAP[stripped] ?? null;
+    }
+    // Also check if stripped directly matches a file name in ROUTE_MAP values
+    const fileName = normalized.slice(1); // e.g. "puzzles.html"
+    const match = PLATFORM_ROUTES.find((r) => r.file === fileName);
+    if (match) {
+      return match.file;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Check if a path corresponds to a static asset (JS, CSS, images, fonts, manifests)
+ */
+export function isStaticAssetPath(pathname: string): boolean {
+  if (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/@') ||
+    pathname.startsWith('/src/') ||
+    pathname.startsWith('/node_modules/') ||
+    pathname.startsWith('/assets/') ||
+    pathname.startsWith('/browser_evidence/')
+  ) {
+    return true;
+  }
+
+  // File extension check (excluding .html which is handled as page route)
+  const lastSegment = pathname.split('/').pop() || '';
+  if (lastSegment.includes('.')) {
+    const ext = lastSegment.split('.').pop()?.toLowerCase();
+    if (ext && ext !== 'html') {
+      return true;
+    }
+  }
+
+  return false;
+}

@@ -14,6 +14,12 @@ import {
   createDailyNumberSteps,
   generateNumberStepsPuzzle,
   toNumberStepsPublicChallenge,
+  getOrGenerateMergeRushConfig,
+  generateMergeRushPuzzle,
+  type MergeRushDifficulty,
+  getOrGenerateCircuitRunConfig,
+  generateCircuitRunPuzzle,
+  type Difficulty as CircuitRunDifficulty,
 } from '@crickiq/game-engine';
 import { ensurePlayer, getTodayUTCDate, type Env } from './db';
 import { authorizePlay } from './wallet';
@@ -30,6 +36,8 @@ const challengeFactories: Record<string, (date: string) => any> = {
   'word-ladder-duel': createDailyWordLadder,
   'daily-flip': createDailyFlip,
   'number-steps': createDailyNumberSteps,
+  'merge-rush': (date: string) => getOrGenerateMergeRushConfig(date),
+  'circuit-run': (date: string) => getOrGenerateCircuitRunConfig(date),
 };
 function createDailyChallenge(gameId: string, date: string): any {
   const factory = challengeFactories[gameId];
@@ -49,7 +57,7 @@ async function isEnabled(db: D1Database | undefined, gameId: string): Promise<bo
     const row = await db.prepare('SELECT status FROM games WHERE id = ? LIMIT 1').bind(gameId).first<{ status: string }>();
     if (row) return row.status === 'active';
   } catch {}
-  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six', 'word-ladder-duel', 'daily-flip', 'number-steps'].includes(gameId);
+  return ['crickiq', 'gridlock', 'minefield', 'codebreak', 'target-six', 'word-ladder-duel', 'daily-flip', 'number-steps', 'merge-rush', 'circuit-run'].includes(gameId);
 }
 
 gamesRouter.get('/', async (c) => {
@@ -138,6 +146,34 @@ gamesRouter.get('/number-steps/generate', (c) => {
     return c.json({ challenge: toNumberStepsPublicChallenge(config), mode: 'practice' });
   } catch (error) {
     return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Number Steps puzzle.' }, 400);
+  }
+});
+
+gamesRouter.get('/merge-rush/generate', (c) => {
+  const difficulty = (c.req.query('difficulty') || 'medium') as MergeRushDifficulty;
+  const seedNum = Number(c.req.query('seed')) || (Math.floor(Math.random() * 0xffffffff) >>> 0) || 1;
+  if (!['easy', 'medium', 'hard'].includes(difficulty)) {
+    return c.json({ error: 'Difficulty must be easy, medium or hard.' }, 400);
+  }
+  try {
+    const puzzle = generateMergeRushPuzzle(difficulty, seedNum);
+    return c.json({ challenge: puzzle, mode: 'practice' });
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Merge Rush puzzle.' }, 400);
+  }
+});
+
+gamesRouter.get('/circuit-run/generate', (c) => {
+  const difficulty = (c.req.query('difficulty') || 'medium') as CircuitRunDifficulty;
+  const seedNum = Number(c.req.query('seed')) || (Math.floor(Math.random() * 0xffffffff) >>> 0) || 1;
+  if (!['easy', 'medium', 'hard'].includes(difficulty)) {
+    return c.json({ error: 'Difficulty must be easy, medium or hard.' }, 400);
+  }
+  try {
+    const puzzle = generateCircuitRunPuzzle(difficulty, seedNum);
+    return c.json({ challenge: puzzle, mode: 'practice' });
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Unable to generate Circuit Run puzzle.' }, 400);
   }
 });
 

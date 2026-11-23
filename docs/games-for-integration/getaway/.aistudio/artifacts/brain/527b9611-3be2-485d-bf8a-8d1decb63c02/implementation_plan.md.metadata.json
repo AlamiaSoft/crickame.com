@@ -1,0 +1,6 @@
+{
+  "summary":  "Revised implementation plan for Getaway incorporating open-ended Auto-Match waiting with a Start Game button, strictly SIL OFL Google Fonts, viewport-adaptive (vw/vh) table perspective, hidden-by-default compact top bar toggled via an info (i) button, balance-capped boot slider, public-only live spectating, conditional guest counter, and a game-dev audit recommending which debug tools to hide behind a dev flag.",
+  "updatedAt":  "2026-11-23T12:28:43.199249628Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

@@ -464,7 +464,7 @@ export class GamepadFocusShell extends BaseElement {
           <!-- Actions -->
           <div class="flex flex-col gap-2 w-full pt-1">
             <a id="shell-complete-next" 
-               href="/games.html" 
+               href="/puzzles" 
                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-slate-950 font-black text-xs uppercase tracking-wider hover:brightness-110 active:scale-98 transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer text-decoration-none">
               <span>Next Daily Game →</span>
             </a>
@@ -475,7 +475,7 @@ export class GamepadFocusShell extends BaseElement {
                       class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold uppercase tracking-wider cursor-pointer">
                 Replay
               </button>
-              <a href="/ranks.html" 
+              <a href="/ranks" 
                  class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[#08BCEB] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer text-decoration-none">
                 <span>Ranks</span>
                 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>

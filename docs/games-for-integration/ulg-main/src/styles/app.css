@@ -1,0 +1,531 @@
+/* ---------------- Feels like an app ---------------- */
+
+/* No text selection, long-press menus or double-tap zoom while playing. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button,
+a,
+[role="application"] {
+  touch-action: manipulation;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* Dialog text (rules, menu) can still be selected. */
+dialog {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.btn.small {
+  padding: 8px 14px;
+  font-size: 14px;
+  gap: 6px;
+}
+
+.btn.small svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn.accent {
+  background: var(--focus);
+  border-color: var(--focus);
+  color: #1d1a10;
+  font-weight: 700;
+}
+
+/* ---------------- Splash screen ---------------- */
+
+/* Plain HTML in the layout, so it's up before any script runs. The logo sits where
+   the iPhone launch image and Android's splash put it, so the hand-over is seamless.
+   It never blocks a tap; the CSS fallback hides it even if scripts never run. */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  padding-bottom: 9vh;
+  background: var(--page);
+  pointer-events: none;
+  animation: splash-out 380ms ease 3s forwards;
+}
+
+html.no-splash #splash,
+#splash.gone {
+  display: none;
+}
+
+#splash.leaving {
+  animation: splash-out 380ms ease forwards;
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+    visibility: hidden;
+  }
+}
+
+.splash-logo {
+  width: min(30vw, 30vh, 168px);
+  height: auto;
+  border-radius: 23%;
+  box-shadow: 0 18px 36px -16px rgba(10, 40, 38, 0.55);
+  animation: splash-pop 640ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes splash-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+.splash-word {
+  font-size: min(15vw, 64px);
+}
+
+/* ---------------- Wordmark ---------------- */
+
+.wordmark {
+  position: relative;
+  display: inline-block;
+  font-weight: 900;
+  font-stretch: 118%;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  padding-top: 0.12em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.wm-base,
+.wm-fill {
+  display: block;
+}
+
+.wm-i {
+  position: relative;
+}
+
+/* the i's dot: the orange dot from the logo */
+.wm-dot {
+  position: absolute;
+  left: 50%;
+  /* sits where Archivo's own dot would: from the l's height down to just above the stem */
+  top: 0.1em;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: -0.1em;
+  border-radius: 50%;
+  background: #ff8a4c;
+  box-shadow: inset 0 -0.04em 0 rgba(120, 40, 0, 0.28);
+}
+
+/* Splash: the word fills up from the bottom, then the dot drops on. */
+.wordmark.filling .wm-base {
+  color: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+
+.wm-fill {
+  position: absolute;
+  inset: 0;
+  padding-top: inherit;
+  clip-path: inset(100% 0 0 0);
+  animation: wm-fill 640ms cubic-bezier(0.45, 0, 0.25, 1) 220ms forwards;
+}
+
+@keyframes wm-fill {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.wordmark.filling .wm-dot {
+  animation: wm-drop 420ms cubic-bezier(0.3, 1.3, 0.5, 1) 820ms both;
+}
+
+@keyframes wm-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.9em) scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .wordmark.filling .wm-dot {
+    animation: none;
+  }
+  .wm-fill {
+    animation: none;
+    clip-path: none;
+  }
+}
+
+/* ---------------- Install card (home screen) ---------------- */
+
+.install-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 40px 14px 14px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #1f5f5b, #173f3c);
+  color: #fff8e8;
+  box-shadow: 0 10px 24px -14px rgba(10, 40, 38, 0.7);
+  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both;
+}
+
+.install-card img {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+}
+
+.install-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.install-text b {
+  font-size: 16px;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+.install-text span {
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(255, 248, 232, 0.78);
+}
+
+.install-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  cursor: pointer;
+}
+
+.install-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Phones: the button sits under the text, so the text gets the full width. */
+@media (max-width: 480px) {
+  .install-card {
+    grid-template-columns: 52px 1fr;
+    align-items: start;
+  }
+  .install-card .btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.install-card.busy,
+.install-card.done {
+  padding-right: 14px;
+}
+
+.install-card.done {
+  padding-right: 40px;
+}
+
+.install-card.done b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.install-card.done b svg {
+  width: 18px;
+  height: 18px;
+  color: var(--focus);
+}
+
+/* An indeterminate progress bar: the browser doesn't report how far along it is. */
+.busy-bar {
+  position: relative;
+  display: block;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.busy-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: inherit;
+  background: var(--focus);
+  animation: busy 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(270%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy-bar::after {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ---------------- Update banner (every screen) ---------------- */
+
+.update-banner {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: min(calc(100% - 24px), 480px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 18px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.5);
+  animation: banner-in 420ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.update-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--focus) 85%, transparent);
+  color: #1d1a10;
+}
+
+.update-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.update-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.update-text b {
+  font-size: 15px;
+}
+
+.update-text span {
+  opacity: 0.75;
+}
+
+.update-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.update-banner .btn.ghost {
+  color: inherit;
+  border-color: color-mix(in srgb, var(--primary-ink) 25%, transparent);
+  background: transparent;
+}
+
+/* ---------------- Settings (gear menu in each game) ---------------- */
+
+.switches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.switches li + li {
+  border-top: 1px solid var(--line);
+}
+
+.switches label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.switches label > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.switches b {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.switches small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+/* A plain checkbox drawn as a switch. */
+.switches input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.switches input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.switches input:checked {
+  background: var(--felt, #2d8a5f);
+}
+
+.switches input:checked::after {
+  transform: translateX(18px);
+}
+
+.switches input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.settings .btn.primary {
+  margin-top: 8px;
+}
+
+.timer.hidden {
+  visibility: hidden;
+}
+
+/* ---------------- App menu ---------------- */
+
+.app-menu section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-menu h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.menu-line {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.menu-line svg {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+
+.menu-line.ok {
+  color: var(--felt, #2d8a5f);
+  font-weight: 600;
+}
+
+.menu-line .muted {
+  color: var(--ink-soft);
+}
+
+.steps {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 2px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--button);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.key svg {
+  width: 16px;
+  height: 16px;
+}

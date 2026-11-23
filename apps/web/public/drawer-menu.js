@@ -119,19 +119,19 @@
         <div class="flex flex-col gap-1.5">
           <span class="font-label-sm-mono text-[10px] uppercase tracking-widest text-[#AAB7D4] px-1 font-bold">Games</span>
           <div class="grid grid-cols-2 gap-1.5">
-            <a href="/gridlock.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#08BCEB]/50 text-white transition-all" data-match="/gridlock.html">
+            <a href="/puzzles/gridlock" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#08BCEB]/50 text-white transition-all" data-match="/puzzles/gridlock">
               <span class="font-mono text-[#08BCEB] text-base font-bold shrink-0">⌁</span>
               <span class="font-body-md text-xs font-semibold truncate">GridLock</span>
             </a>
-            <a href="/minefield.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#FFC21C]/50 text-white transition-all" data-match="/minefield.html">
+            <a href="/puzzles/minefield" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#FFC21C]/50 text-white transition-all" data-match="/puzzles/minefield">
               <span class="font-mono text-[#FFC21C] text-base font-bold shrink-0">▦</span>
               <span class="font-body-md text-xs font-semibold truncate">Minefield</span>
             </a>
-            <a href="/codebreak.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#7928E8]/50 text-white transition-all" data-match="/codebreak.html">
+            <a href="/puzzles/codebreak" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-[#0B1742] hover:bg-[#12224F] border border-[#26365F] hover:border-[#7928E8]/50 text-white transition-all" data-match="/puzzles/codebreak">
               <span class="font-mono text-[#7928E8] text-base font-bold shrink-0">⌘</span>
               <span class="font-body-md text-xs font-semibold truncate">CodeBreak</span>
             </a>
-            <a href="/learn.html" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-gradient-to-r from-[#2a174a] to-[#121c42] hover:from-[#35205f] hover:to-[#17204a] border border-[#9b78e8]/50 text-white transition-all" data-match="/learn.html">
+            <a href="/kids" class="drawer-nav-item flex items-center gap-2 p-2 rounded-xl bg-gradient-to-r from-[#2a174a] to-[#121c42] hover:from-[#35205f] hover:to-[#17204a] border border-[#9b78e8]/50 text-white transition-all" data-match="/kids">
               <span class="material-symbols-outlined text-[#ffe18a] text-[18px] shrink-0">smart_toy</span>
               <span class="font-body-md text-xs font-semibold text-[#ffe18a] truncate">Play &amp; Learn</span>
             </a>
@@ -145,19 +145,19 @@
             <span class="material-symbols-outlined text-[#08BCEB] text-[18px]">home</span>
             <span class="font-body-md text-[13px] font-medium">Home Lobby</span>
           </a>
-          <a href="/games.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/games.html">
+          <a href="/games" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/games">
             <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">grid_view</span>
             <span class="font-body-md text-[13px] font-medium">All Games</span>
           </a>
-          <a href="/ranks.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/ranks.html">
+          <a href="/ranks" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/ranks">
             <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">trophy</span>
             <span class="font-body-md text-[13px] font-medium">Leaderboard</span>
           </a>
-          <a href="/duels.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/duels.html">
+          <a href="/duels" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/duels">
             <span class="material-symbols-outlined text-[#99d3b2] text-[18px]">swords</span>
             <span class="font-body-md text-[13px] font-medium">Challenge a Friend</span>
           </a>
-          <a href="/stats.html" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/stats.html">
+          <a href="/stats" class="drawer-nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#dde3ed] hover:bg-[#0B1742] hover:text-white transition-colors" data-match="/stats">
             <span class="material-symbols-outlined text-[#FFC21C] text-[18px]">bar_chart</span>
             <span class="font-body-md text-[13px] font-medium">My Stats</span>
           </a>

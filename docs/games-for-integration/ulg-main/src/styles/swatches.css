@@ -1,0 +1,285 @@
+/* ---------------- Swatches ---------------- */
+
+.p-tray {
+  --cell: calc((100cqi - 2 * var(--pad)) / var(--cols));
+}
+
+.p-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  aspect-ratio: var(--cols) / var(--rows);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+  background-size: calc(100% / var(--cols)) calc(100% / var(--rows));
+  background-position: -1px -1px;
+  border-radius: 2.4cqi;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.p-grid:focus-visible {
+  outline: none;
+}
+
+.p-grid.kbd:focus-visible {
+  outline: 0.8cqi solid var(--focus);
+  outline-offset: 0.6cqi;
+}
+
+.p-cell {
+  aspect-ratio: 1;
+}
+
+.p-swatch,
+.p-preview {
+  position: absolute;
+  left: calc(var(--c0) * 100% / var(--cols));
+  top: calc(var(--r0) * 100% / var(--rows));
+  width: calc(var(--w) * 100% / var(--cols));
+  height: calc(var(--h) * 100% / var(--rows));
+  pointer-events: none;
+}
+
+.p-swatch {
+  z-index: 1;
+  padding: 0.5cqi;
+  background-clip: content-box;
+}
+
+.p-swatch::before {
+  content: "";
+  position: absolute;
+  inset: 0.5cqi;
+  border-radius: 1.6cqi;
+  background: color-mix(in srgb, var(--pc) 48%, var(--paper));
+  box-shadow: inset 0 0 0 0.6cqi var(--pc);
+  animation: p-place 180ms ease-out;
+}
+
+@keyframes p-place {
+  from {
+    transform: scale(0.92);
+    opacity: 0.4;
+  }
+}
+
+.p-swatch.bad::before {
+  box-shadow: inset 0 0 0 0.7cqi var(--n-red);
+  background:
+    repeating-linear-gradient(45deg, rgba(195, 49, 59, 0.22) 0 0.8cqi, transparent 0.8cqi 1.8cqi),
+    color-mix(in srgb, var(--pc) 35%, var(--paper));
+}
+
+.p-swatch.winner::before {
+  animation: p-win 900ms ease-in-out 2;
+}
+
+@keyframes p-win {
+  50% {
+    filter: brightness(1.12) saturate(1.2);
+  }
+}
+
+.p-preview {
+  z-index: 3;
+  border-radius: 1.6cqi;
+  border: 0.6cqi dashed #1d1d1f;
+  background: rgba(29, 29, 31, 0.08);
+  display: grid;
+  place-items: end end;
+}
+
+.p-preview span {
+  margin: 0.8cqi 1.2cqi;
+  font-size: 3.4cqi;
+  font-weight: 800;
+  color: #1d1d1f;
+}
+
+.p-preview.no {
+  border-color: var(--n-red);
+  background: rgba(195, 49, 59, 0.1);
+}
+
+.p-clue-slot {
+  position: absolute;
+  z-index: 4;
+  left: calc((var(--c) + 0.5) * 100% / var(--cols));
+  top: calc((var(--r) + 0.5) * 100% / var(--rows));
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+/* A clue: the cell is tinted with its colour, with a darker shape behind the number.
+   Square, wide and tall are solid; "any" is two crossed dashed bars. */
+.p-clue {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--cell) * 0.9);
+  height: calc(var(--cell) * 0.9);
+  border-radius: calc(var(--cell) * 0.16);
+  background: color-mix(in srgb, var(--pc) 30%, var(--paper));
+  color: #1d1d1f;
+}
+
+.p-clue svg {
+  position: absolute;
+  inset: calc(var(--cell) * 0.06);
+  width: calc(100% - var(--cell) * 0.12);
+  height: calc(100% - var(--cell) * 0.12);
+  overflow: visible;
+}
+
+.p-clue rect {
+  fill: color-mix(in srgb, var(--pc) 82%, #1d1d1f);
+}
+
+.p-clue rect.bar {
+  fill: color-mix(in srgb, var(--pc) 34%, transparent);
+  stroke: color-mix(in srgb, var(--pc) 62%, #1d1d1f);
+  stroke-width: 5;
+  stroke-dasharray: 9 6;
+  stroke-linecap: round;
+}
+
+.p-clue b {
+  position: relative;
+  font-weight: 800;
+  font-size: calc(var(--cell) * 0.34);
+  line-height: 1;
+  text-shadow: 0 0 calc(var(--cell) * 0.08) color-mix(in srgb, var(--pc) 55%, #fff);
+}
+
+.p-cell.hinted {
+  background: rgba(244, 197, 66, 0.4);
+}
+
+.p-flag {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--c) * 100% / var(--cols));
+  top: calc(var(--r) * 100% / var(--rows));
+  width: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  border-radius: 1.2cqi;
+  background: color-mix(in srgb, var(--n-red) 10%, transparent);
+  pointer-events: none;
+}
+
+.p-swatch.flagged {
+  z-index: 2;
+  border-radius: 2cqi;
+  outline-offset: 0;
+}
+
+.p-focus {
+  display: block;
+  position: absolute;
+  z-index: 5;
+  left: calc(var(--c) * 100% / var(--cols));
+  top: calc(var(--r) * 100% / var(--rows));
+  width: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  border-radius: 1cqi;
+  box-shadow:
+    inset 0 0 0 0.7cqi var(--focus),
+    inset 0 0 0 1.2cqi rgba(29, 29, 31, 0.5);
+  pointer-events: none;
+  transition:
+    left 90ms ease,
+    top 90ms ease;
+}
+
+/* rules legend */
+.p-legend {
+  --cell: 42px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  font-size: 14px;
+}
+
+.p-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.p-legend .p-clue {
+  flex: none;
+}
+
+.p-preview {
+  transition:
+    left 70ms ease,
+    top 70ms ease,
+    width 70ms ease,
+    height 70ms ease,
+    border-color 120ms ease;
+}
+
+.p-preview.ok {
+  border-style: solid;
+  border-color: var(--pc, #2d8a5f);
+  background: color-mix(in srgb, var(--pc, #2d8a5f) 38%, transparent);
+}
+
+.p-swatch.bad::before {
+  animation: p-place 180ms ease-out, wiggle 420ms ease 180ms;
+}
+
+.board-wrap.celebrate .p-swatch::before {
+  animation: p-celebrate 760ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation-delay: calc(var(--d, 0) * 70ms);
+}
+
+@keyframes p-celebrate {
+  40% {
+    transform: scale(1.06);
+    filter: brightness(1.15) saturate(1.2);
+  }
+}
+
+/* Solved: like Patches, the board turns into an abstract picture. The swatches
+   close up into flat blocks of colour with bold black lines between them, and the
+   clues fade away. */
+.p-grid.won {
+  background-image: none;
+  background-color: #1d1d1f;
+}
+
+.p-grid.won .p-swatch {
+  padding: 0;
+}
+
+.p-grid.won .p-swatch::before {
+  inset: 0;
+  border-radius: 0;
+  background: var(--pc);
+  box-shadow: inset 0 0 0 0.75cqi #1d1d1f;
+  transition:
+    inset 520ms cubic-bezier(0.3, 0.8, 0.3, 1),
+    border-radius 520ms ease,
+    background-color 520ms ease,
+    box-shadow 520ms ease;
+}
+
+.p-grid.won .p-clue {
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 380ms ease 200ms,
+    scale 380ms ease 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-grid.won .p-swatch::before,
+  .p-grid.won .p-clue {
+    transition: none;
+  }
+}

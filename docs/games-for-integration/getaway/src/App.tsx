@@ -1,0 +1,1396 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BarChart3,
+  Bot,
+  Brain,
+  Coins,
+  Crown,
+  Flame,
+  Gauge,
+  Info,
+  LogOut,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  ShieldCheck,
+  Sliders,
+  Smartphone,
+  User,
+  Volume2,
+  VolumeX,
+  WifiOff,
+  X,
+} from 'lucide-react';
+import { BenchmarkDrawer } from './components/BenchmarkDrawer';
+import { CenterTrick } from './components/CenterTrick';
+import { GameOverModal } from './components/GameOverModal';
+import { JoinRoomModal } from './components/JoinRoomModal';
+import { MainMenu } from './components/MainMenu';
+import { MatchInvitePopup } from './components/MatchInvitePopup';
+import { MemoryInspectorDrawer } from './components/MemoryInspectorDrawer';
+import { MultiplayerTable } from './components/MultiplayerTable';
+import { PlayerHand } from './components/PlayerHand';
+import { PWAModal } from './components/PWAModal';
+import { RoomLobby } from './components/RoomLobby';
+import { SetupDrawer } from './components/SetupDrawer';
+import { TableSeat } from './components/TableSeat';
+import { TurnTimerBar } from './components/TurnTimerBar';
+import { sharedBotEngine } from './engine/botEngine';
+import { TableMemoryManager } from './engine/botMemory';
+import { SUIT_NAME, SUIT_SYMBOL } from './engine/deck';
+import { clampBootAmount, formatCoins, MIN_BOOT } from './engine/economy';
+import {
+  applyMove,
+  buildSeatTiers,
+  createGameState,
+  getCurrentTrickHighPlay,
+  getLegalMoves,
+} from './engine/gameEngine';
+import { soundEngine } from './engine/sound';
+import {
+  AnimationSpeed,
+  BotTier,
+  clampPaceSeconds,
+  DEFAULT_PACE_SECONDS,
+  GameConfig,
+  GameState,
+  LastTrickSummary,
+} from './engine/types';
+import { useAdaptiveTablePerspective } from './hooks/useAdaptiveTablePerspective';
+import { useMultiplayerRoom } from './hooks/useMultiplayerRoom';
+import {
+  HandSettlementSummary,
+  usePlayerProfile,
+} from './hooks/usePlayerProfile';
+import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
+import { isDevModeEnabled } from './utils/devMode';
+
+interface SeatCoord {
+  left: number; // percent 0..100
+  top: number; // percent 0..100
+}
+
+const OPPONENT_COORDS: Record<number, SeatCoord[]> = {
+  2: [{ left: 50, top: 15 }],
+  3: [
+    { left: 24, top: 21 },
+    { left: 76, top: 21 },
+  ],
+  4: [
+    { left: 12, top: 48 },
+    { left: 50, top: 14 },
+    { left: 88, top: 48 },
+  ],
+  5: [
+    { left: 12, top: 57 },
+    { left: 31, top: 15 },
+    { left: 69, top: 15 },
+    { left: 88, top: 57 },
+  ],
+  6: [
+    { left: 11, top: 61 },
+    { left: 24, top: 19 },
+    { left: 50, top: 12 },
+    { left: 76, top: 19 },
+    { left: 89, top: 61 },
+  ],
+  7: [
+    { left: 11, top: 63 },
+    { left: 18, top: 26 },
+    { left: 39, top: 12 },
+    { left: 61, top: 12 },
+    { left: 82, top: 26 },
+    { left: 89, top: 63 },
+  ],
+  8: [
+    { left: 10, top: 65 },
+    { left: 14, top: 31 },
+    { left: 32, top: 13 },
+    { left: 50, top: 11 },
+    { left: 68, top: 13 },
+    { left: 86, top: 31 },
+    { left: 90, top: 65 },
+  ],
+};
+
+const PACE_STORAGE_KEY = 'getaway_pace_seconds_v1';
+
+function loadSavedPaceSeconds(): number {
+  try {
+    const raw = window.localStorage.getItem(PACE_STORAGE_KEY);
+    if (raw === null) return DEFAULT_PACE_SECONDS;
+    return clampPaceSeconds(Number(raw));
+  } catch {
+    return DEFAULT_PACE_SECONDS;
+  }
+}
+
+function savePaceSeconds(seconds: number): void {
+  try {
+    window.localStorage.setItem(PACE_STORAGE_KEY, String(clampPaceSeconds(seconds)));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const SPEED_TIMINGS: Record<
+  AnimationSpeed,
+  {
+    aceLeadDelay: number;
+    cleanHold: number;
+    thullaHold: number;
+    sweepDuration: number;
+  }
+> = {
+  normal: {
+    aceLeadDelay: 1000,
+    cleanHold: 1350,
+    thullaHold: 2050,
+    sweepDuration: 340,
+  },
+  fast: {
+    aceLeadDelay: 450,
+    cleanHold: 720,
+    thullaHold: 1200,
+    sweepDuration: 220,
+  },
+  instant: {
+    aceLeadDelay: 90,
+    cleanHold: 220,
+    thullaHold: 360,
+    sweepDuration: 90,
+  },
+};
+
+function resolveBotDelayMs(
+  speed: AnimationSpeed,
+  paceSeconds?: number
+): number {
+  if (speed === 'instant') return 120;
+  if (speed === 'fast') return 1000;
+  return clampPaceSeconds(paceSeconds ?? DEFAULT_PACE_SECONDS) * 1000;
+}
+
+const HUMAN_TURN_TIMEOUT_MS = 15000;
+
+const TIER_SHORT: Record<BotTier, string> = {
+  casual: 'Casual',
+  tactical: 'Tactical',
+  grandmaster: 'GM',
+};
+
+function formatOrdinal(n: number | null | undefined): string {
+  if (!n || n <= 0) return 'Safe';
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
+}
+
+function createDefaultConfig(): GameConfig {
+  return {
+    playerCount: 4,
+    seat0Mode: 'human',
+    difficulty: 'medium',
+    useDifficultyMode: true,
+    expertisePreset: 'mixed',
+    seatTiers: buildSeatTiers(4, 'mixed'),
+    rules: {
+      thullaLeadRule: 'victim',
+      lastCardEscapeRule: 'immediate',
+    },
+    speed: 'normal',
+    paceSeconds: loadSavedPaceSeconds(),
+    bootAmount: MIN_BOOT,
+  };
+}
+
+export default function App() {
+  useAdaptiveTablePerspective();
+  const devMode = useMemo(() => isDevModeEnabled(), []);
+
+  const [screen, setScreen] = useState<'menu' | 'playing'>('menu');
+  const [config, setConfig] = useState<GameConfig>(createDefaultConfig);
+  const [gameState, setGameState] = useState<GameState>(() =>
+    createGameState(createDefaultConfig())
+  );
+  const memoryRef = useRef<TableMemoryManager>(new TableMemoryManager(4));
+  const [memoryVersion, setMemoryVersion] = useState(0);
+
+  // Trick resolution animation state
+  const [resolvingSummary, setResolvingSummary] =
+    useState<LastTrickSummary | null>(null);
+  const [sweepTargetOffset, setSweepTargetOffset] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const [lastBotNote, setLastBotNote] = useState<string | null>(null);
+  const [botPaused, setBotPaused] = useState(false);
+
+  // Audio, collapsible in-game info bar, exit confirm, & UI drawers
+  const [soundOn, setSoundOn] = useState(true);
+  const [soloInfoBarOpen, setSoloInfoBarOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [memoryOpen, setMemoryOpen] = useState(false);
+  const [benchmarkOpen, setBenchmarkOpen] = useState(false);
+  const [pwaOpen, setPwaOpen] = useState(false);
+  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+  const [inspectorSeatId, setInspectorSeatId] = useState(0);
+
+  // Mobile portrait orientation notice
+  const [isPortraitMobile, setIsPortraitMobile] = useState(false);
+  const [portraitBannerDismissed, setPortraitBannerDismissed] = useState(false);
+
+  // Persistent localStorage Win Tracker & Coins Profile
+  const {
+    profile,
+    canAffordBoot,
+    deductBoot,
+    settleStakedHand,
+    settleOnlineHand,
+    claimRefillBonus,
+  } = usePlayerProfile();
+  const soloDealIdRef = useRef(0);
+  const settledSoloDealIdRef = useRef(0);
+  const soloDealStakedRef = useRef(false);
+  const soloDealBootRef = useRef(MIN_BOOT);
+  const [soloSettlement, setSoloSettlement] =
+    useState<HandSettlementSummary | null>(null);
+  const settledOnlineDealKeyRef = useRef<string | null>(null);
+  const [onlineSettlement, setOnlineSettlement] =
+    useState<HandSettlementSummary | null>(null);
+
+  // Persistent Online Presence & Multiplayer Room Hook
+  const mp = useMultiplayerRoom();
+  const [joinModalOpen, setJoinModalOpen] = useState(false);
+  const [joinModalCode, setJoinModalCode] = useState('');
+
+  // Keep server online presence synced whenever local coins or streak change
+  useEffect(() => {
+    mp.syncPresence({
+      coins: profile.coins,
+      currentStreak: profile.currentStreak,
+    });
+  }, [mp.syncPresence, profile.coins, profile.currentStreak]);
+
+  // Auto-open Join Room modal when landing on an invite URL (/?room=CODE)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam) {
+        const clean = roomParam.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (clean.length >= 4) {
+          setJoinModalCode(clean);
+          setJoinModalOpen(true);
+        }
+      }
+    } catch {
+      // ignore URL parsing errors
+    }
+  }, []);
+
+  // Automatically close Join modal once joined into a room
+  useEffect(() => {
+    if (mp.room) {
+      setJoinModalOpen(false);
+    }
+  }, [mp.room]);
+
+  // Settle completed Solo human hand strictly once per deal into localStorage
+  useEffect(() => {
+    if (
+      mp.room !== null ||
+      screen !== 'playing' ||
+      !gameState.isGameOver ||
+      gameState.bhabhiId === null ||
+      !soloDealStakedRef.current
+    ) {
+      return;
+    }
+    if (settledSoloDealIdRef.current === soloDealIdRef.current) return;
+    settledSoloDealIdRef.current = soloDealIdRef.current;
+
+    const seat0Player = gameState.players[0];
+    const summary = settleStakedHand({
+      escapeOrder: seat0Player.escapeOrder,
+      isBhabhi: gameState.bhabhiId === 0,
+      playerCount: gameState.players.length,
+      bootAmount: soloDealBootRef.current,
+    });
+    setSoloSettlement(summary);
+  }, [mp.room, screen, gameState, settleStakedHand]);
+
+  // Settle completed Online hand strictly once per deal into localStorage
+  useEffect(() => {
+    const room = mp.room;
+    const game = room?.game;
+    if (
+      !room ||
+      !game ||
+      !game.isGameOver ||
+      game.bhabhiId === null ||
+      room.myRole !== 'player' ||
+      room.mySeatIndex === null
+    ) {
+      if (!game?.isGameOver) {
+        setOnlineSettlement(null);
+      }
+      return;
+    }
+
+    const dealKey = `${room.code}-${game.dealNumber}`;
+    if (settledOnlineDealKeyRef.current === dealKey) return;
+    settledOnlineDealKeyRef.current = dealKey;
+
+    const mySeat = game.players[room.mySeatIndex];
+    if (!mySeat) return;
+
+    const summary = settleOnlineHand({
+      escapeOrder: mySeat.escapeOrder,
+      isBhabhi: game.bhabhiId === room.mySeatIndex,
+      playerCount: game.players.length,
+      bootAmount: game.bootAmount,
+      serverBalance: mySeat.coins,
+      serverStreakBonus: mySeat.streakBonus,
+    });
+    setOnlineSettlement(summary);
+  }, [mp.room, settleOnlineHand]);
+
+  const isOnline = useOnlineStatus();
+  const { isInstallable, isInstalled, install: promptInstall } = usePWAInstall();
+
+  const timersRef = useRef<number[]>([]);
+  const clearAllTimers = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    const checkOrientation = () => {
+      const portrait =
+        window.innerHeight > window.innerWidth && window.innerWidth < 768;
+      setIsPortraitMobile(portrait);
+      if (!portrait) {
+        setPortraitBannerDismissed(false);
+      }
+    };
+    checkOrientation();
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', checkOrientation);
+    return () => {
+      window.removeEventListener('resize', checkOrientation);
+      window.removeEventListener('orientationchange', checkOrientation);
+    };
+  }, []);
+
+  useEffect(() => {
+    soundEngine.setEnabled(soundOn);
+  }, [soundOn]);
+
+  useEffect(() => {
+    return () => clearAllTimers();
+  }, [clearAllTimers]);
+
+  const startNewDeal = useCallback(
+    (nextConfig: GameConfig, enterGame = true) => {
+      const effectiveMode = devMode ? nextConfig.seat0Mode : 'human';
+      const isHumanStaked = enterGame && effectiveMode === 'human';
+      const activeBoot = clampBootAmount(nextConfig.bootAmount, profile.coins);
+      const normalizedConfig: GameConfig = {
+        ...nextConfig,
+        seat0Mode: effectiveMode,
+        bootAmount: activeBoot,
+      };
+
+      if (isHumanStaked) {
+        if (!deductBoot(activeBoot)) {
+          setScreen('menu');
+          return;
+        }
+      }
+
+      clearAllTimers();
+      soloDealIdRef.current += 1;
+      soloDealStakedRef.current = isHumanStaked;
+      soloDealBootRef.current = activeBoot;
+      setSoloSettlement(null);
+      setSoloInfoBarOpen(false);
+      setConfig(normalizedConfig);
+      memoryRef.current = new TableMemoryManager(normalizedConfig.playerCount);
+      setGameState(createGameState(normalizedConfig));
+      setResolvingSummary(null);
+      setSweepTargetOffset(null);
+      setLastBotNote(null);
+      setBotPaused(false);
+      setExitConfirmOpen(false);
+      setInspectorSeatId(0);
+      setMemoryVersion((v) => v + 1);
+      if (enterGame) {
+        setScreen('playing');
+      }
+    },
+    [clearAllTimers, deductBoot, devMode, profile.coins]
+  );
+
+  const handleConfirmExitToMenu = useCallback(() => {
+    clearAllTimers();
+    setResolvingSummary(null);
+    setSweepTargetOffset(null);
+    setExitConfirmOpen(false);
+    setSoloInfoBarOpen(false);
+    setMemoryOpen(false);
+    setScreen('menu');
+  }, [clearAllTimers]);
+
+  const handleUpdateConfig = useCallback((next: GameConfig) => {
+    const cleanPace = clampPaceSeconds(next.paceSeconds ?? DEFAULT_PACE_SECONDS);
+    savePaceSeconds(cleanPace);
+    setConfig({ ...next, paceSeconds: cleanPace });
+  }, []);
+
+  const cycleSpeed = useCallback(() => {
+    if (devMode && config.speed === 'instant') {
+      setConfig((prev) => ({ ...prev, speed: 'normal' }));
+      return;
+    }
+    setSetupOpen(true);
+  }, [devMode, config.speed]);
+
+  const getSweepOffsetForSeat = useCallback(
+    (seatId: number, playerCount: number): { x: number; y: number } => {
+      if (seatId === 0) return { x: 0, y: 150 };
+      const coords = OPPONENT_COORDS[playerCount] ?? OPPONENT_COORDS[4];
+      const coord = coords[seatId - 1];
+      if (!coord) return { x: 0, y: -140 };
+      return {
+        x: Math.round((coord.left - 50) * 4.5),
+        y: Math.round((coord.top - 48) * 3.8),
+      };
+    },
+    []
+  );
+
+  const commitMove = useCallback(
+    (cardId: string, note?: string) => {
+      setGameState((prev) => {
+        if (prev.isGameOver) return prev;
+        const next = applyMove(prev, cardId);
+        const playedCard = prev.players[prev.currentTurnId].hand.find(
+          (c) => c.id === cardId
+        );
+        if (playedCard) {
+          memoryRef.current.observeMove(prev, playedCard, next);
+          setMemoryVersion((v) => v + 1);
+        }
+        if (note) {
+          setLastBotNote(note);
+        }
+
+        const trickCompleted =
+          next.trickNumber > prev.trickNumber && next.lastTrick !== null;
+
+        if (!trickCompleted) {
+          soundEngine.playCardFlick();
+        } else if (next.lastTrick) {
+          const summary = next.lastTrick;
+          const timing = SPEED_TIMINGS[config.speed];
+
+          if (summary.type === 'thulla') {
+            soundEngine.playThulla();
+          } else {
+            soundEngine.playCleanTrick();
+          }
+
+          if (summary.newlyEscapedIds.length > 0 && !next.isGameOver) {
+            soundEngine.playEscape();
+          }
+          if (next.isGameOver && next.bhabhiId !== null) {
+            soundEngine.playGameOver(next.players[next.bhabhiId].isHuman);
+          }
+
+          setResolvingSummary(summary);
+          setSweepTargetOffset(null);
+
+          const holdMs =
+            summary.type === 'thulla' ? timing.thullaHold : timing.cleanHold;
+          const sweepStart = Math.max(40, holdMs - timing.sweepDuration);
+
+          const sweepTimer = window.setTimeout(() => {
+            const offset =
+              summary.type === 'thulla'
+                ? getSweepOffsetForSeat(
+                    summary.winnerOrVictimId,
+                    next.players.length
+                  )
+                : { x: 0, y: -130 };
+            setSweepTargetOffset(offset);
+          }, sweepStart);
+
+          const clearTimer = window.setTimeout(() => {
+            setResolvingSummary(null);
+            setSweepTargetOffset(null);
+          }, holdMs);
+
+          timersRef.current.push(sweepTimer, clearTimer);
+        }
+
+        return next;
+      });
+    },
+    [config.speed, getSweepOffsetForSeat]
+  );
+
+  const anyOverlayOpen =
+    exitConfirmOpen || setupOpen || memoryOpen || benchmarkOpen || pwaOpen;
+
+  // Bot turn delay driven by configured paceSeconds (default 3s, 1-20s)
+  const turnTimerKey = `${gameState.trickNumber}-${gameState.turnNumber}-${gameState.currentTurnId}-${config.speed}-${config.paceSeconds ?? DEFAULT_PACE_SECONDS}`;
+  const currentBotDelayMs = resolveBotDelayMs(config.speed, config.paceSeconds);
+
+  // Automatic turn scheduler (runs ONLY while actively in solo game mode and not paused/overlay open)
+  useEffect(() => {
+    if (
+      mp.room !== null ||
+      screen !== 'playing' ||
+      gameState.isGameOver ||
+      resolvingSummary !== null ||
+      anyOverlayOpen
+    ) {
+      return;
+    }
+
+    const currentPlayer = gameState.players[gameState.currentTurnId];
+    if (!currentPlayer) return;
+
+    const isAutoAceSpadesLead =
+      gameState.trickNumber === 1 && gameState.currentTrick.length === 0;
+
+    if (!isAutoAceSpadesLead && currentPlayer.isHuman) {
+      return;
+    }
+
+    if (!isAutoAceSpadesLead && config.seat0Mode === 'bot' && botPaused) {
+      return;
+    }
+
+    const timing = SPEED_TIMINGS[config.speed];
+    const delay = isAutoAceSpadesLead ? timing.aceLeadDelay : currentBotDelayMs;
+
+    const timer = window.setTimeout(() => {
+      if (isAutoAceSpadesLead) {
+        commitMove(
+          'AS',
+          `${currentPlayer.name} automatically opened Trick 1 with A♠`
+        );
+        return;
+      }
+
+      const mem = memoryRef.current.getSeatMemory(currentPlayer.id);
+      const decision = sharedBotEngine.chooseMove(
+        gameState,
+        currentPlayer.id,
+        currentPlayer.tier,
+        mem,
+        currentPlayer.expertisePct
+      );
+      const botLabel =
+        currentPlayer.expertisePct !== null
+          ? currentPlayer.expertisePct <= 25
+            ? 'Easy'
+            : currentPlayer.expertisePct <= 50
+            ? 'Medium'
+            : 'Hard'
+          : TIER_SHORT[currentPlayer.tier];
+      commitMove(
+        decision.card.id,
+        `${currentPlayer.name} (${botLabel}): ${decision.reason}`
+      );
+    }, delay);
+
+    timersRef.current.push(timer);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [
+    mp.room,
+    screen,
+    gameState,
+    resolvingSummary,
+    anyOverlayOpen,
+    config.speed,
+    config.seat0Mode,
+    currentBotDelayMs,
+    botPaused,
+    commitMove,
+  ]);
+
+  const seat0 = gameState.players[0];
+  const isAutoAceLead =
+    gameState.trickNumber === 1 && gameState.currentTrick.length === 0;
+  const isHumanTurn =
+    screen === 'playing' &&
+    !gameState.isGameOver &&
+    resolvingSummary === null &&
+    !exitConfirmOpen &&
+    seat0.isHuman &&
+    gameState.currentTurnId === 0 &&
+    !isAutoAceLead;
+
+  const legalMovesSeat0 = useMemo(() => {
+    if (!isHumanTurn) return new Set<string>();
+    return new Set(getLegalMoves(gameState, 0).map((c) => c.id));
+  }, [gameState, isHumanTurn]);
+
+  const handleHumanTurnTimeout = useCallback(() => {
+    if (
+      screen !== 'playing' ||
+      gameState.isGameOver ||
+      resolvingSummary !== null ||
+      !seat0.isHuman ||
+      gameState.currentTurnId !== 0
+    ) {
+      return;
+    }
+    const legal = getLegalMoves(gameState, 0);
+    if (legal.length === 0) return;
+    const mem = memoryRef.current.getSeatMemory(0);
+    const decision = sharedBotEngine.chooseMove(gameState, 0, 'tactical', mem);
+    commitMove(
+      decision.card.id,
+      `Time expired — auto-played ${decision.card.id}`
+    );
+  }, [screen, gameState, resolvingSummary, seat0.isHuman, commitMove]);
+
+  const currentActor = gameState.players[gameState.currentTurnId];
+  const currentTiming = SPEED_TIMINGS[config.speed];
+  const turnTimerDurationMs = isHumanTurn
+    ? HUMAN_TURN_TIMEOUT_MS
+    : isAutoAceLead
+    ? currentTiming.aceLeadDelay
+    : currentBotDelayMs;
+  const turnTimerActive =
+    screen === 'playing' &&
+    !gameState.isGameOver &&
+    resolvingSummary === null;
+  const turnTimerPaused =
+    anyOverlayOpen ||
+    (config.seat0Mode === 'bot' && botPaused && !isAutoAceLead);
+  const turnTimerStatusLabel = resolvingSummary
+    ? resolvingSummary.type === 'thulla'
+      ? 'THULLA! Picking up pile'
+      : 'Clean trick burned'
+    : isAutoAceLead
+    ? 'Opening with A♠'
+    : isHumanTurn
+    ? gameState.ledSuit === null
+      ? 'Lead any card'
+      : seat0.hand.some((c) => c.suit === gameState.ledSuit)
+      ? `Follow ${SUIT_SYMBOL[gameState.ledSuit]} ${SUIT_NAME[gameState.ledSuit]}`
+      : 'Void — play THULLA!'
+    : 'Making a move';
+
+  const seat0Snapshot = useMemo(() => {
+    void memoryVersion;
+    return memoryRef.current.getSeatMemory(0).snapshot(gameState);
+  }, [gameState, memoryVersion]);
+
+  const inspectorSnapshot = useMemo(() => {
+    void memoryVersion;
+    const safeId = Math.min(inspectorSeatId, gameState.players.length - 1);
+    return memoryRef.current.getSeatMemory(safeId).snapshot(gameState);
+  }, [gameState, inspectorSeatId, memoryVersion]);
+
+  const opponentCoords =
+    OPPONENT_COORDS[gameState.players.length] ?? OPPONENT_COORDS[4];
+
+  const highestTrickPlayerId = useMemo(() => {
+    const activePlays = resolvingSummary
+      ? resolvingSummary.plays
+      : gameState.currentTrick;
+    const activeLed = resolvingSummary
+      ? resolvingSummary.ledSuit
+      : gameState.ledSuit;
+    return getCurrentTrickHighPlay(activePlays, activeLed)?.playerId ?? null;
+  }, [resolvingSummary, gameState.currentTrick, gameState.ledSuit]);
+
+  const turnPrompt = useMemo(() => {
+    if (gameState.isGameOver && gameState.bhabhiId !== null) {
+      return `${gameState.players[gameState.bhabhiId].name} is the Bhabhi`;
+    }
+    if (gameState.trickNumber === 1 && gameState.currentTrick.length === 0) {
+      const holder = gameState.players[gameState.currentTurnId];
+      return `${holder.name} holds A♠ — opening first trick`;
+    }
+    const actor = gameState.players[gameState.currentTurnId];
+    if (isHumanTurn) {
+      if (gameState.ledSuit === null) {
+        return 'Your lead — play any card';
+      }
+      const hasSuit = seat0.hand.some((c) => c.suit === gameState.ledSuit);
+      if (hasSuit) {
+        return `Your turn — follow ${SUIT_SYMBOL[gameState.ledSuit]} ${SUIT_NAME[gameState.ledSuit]}`;
+      }
+      return `Void in ${SUIT_SYMBOL[gameState.ledSuit]} — play any card to deliver THULLA!`;
+    }
+    return `${actor.name} to play`;
+  }, [gameState, isHumanTurn, seat0.hand]);
+
+  const handleOpenSeatInspector = (seatId: number) => {
+    if (!devMode) return;
+    setInspectorSeatId(seatId);
+    setMemoryOpen(true);
+  };
+
+  const handleInstallAction = async () => {
+    if (!devMode && isInstallable && !isInstalled) {
+      await promptInstall();
+      return;
+    }
+    setPwaOpen(true);
+  };
+
+  const inFullScreenGame =
+    (mp.room !== null && mp.room.phase === 'playing') ||
+    (mp.room === null && screen === 'playing');
+
+  const showMatchInvites = mp.room === null && screen === 'menu';
+
+  const nextSoloBoot = clampBootAmount(config.bootAmount, profile.coins);
+
+  return (
+    <div className="relative h-[100dvh] w-screen overflow-hidden flex flex-col bg-[#0b0705] text-stone-100 select-none">
+      {/* Header shown ONLY on the Main Screen & Room Lobby (hidden in active Game Mode) */}
+      {!inFullScreenGame && (
+        <header className="relative z-30 h-12 shrink-0 flex items-center justify-between gap-3 px-3 sm:px-5 bg-[#0f1311]/95 border-b border-amber-200/15">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-amber-100 whitespace-nowrap shrink-0">
+              Getaway
+            </span>
+            <div className="flex items-center gap-2.5 text-xs font-mono-tabular text-stone-300">
+              <span
+                title={`${profile.coins.toLocaleString('en-US')} coins`}
+                className="flex items-center gap-1 text-amber-200 font-semibold whitespace-nowrap"
+              >
+                <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                {formatCoins(profile.coins)}
+              </span>
+              <span aria-hidden="true" className="text-stone-600">
+                ·
+              </span>
+              <span
+                title={`Current win streak (Best: ${profile.bestStreak})`}
+                className="flex items-center gap-1 text-emerald-300 font-semibold whitespace-nowrap"
+              >
+                <Flame
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    profile.currentStreak > 0
+                      ? 'text-amber-400'
+                      : 'text-stone-500'
+                  }`}
+                />
+                {profile.currentStreak}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {devMode && (
+              <button
+                type="button"
+                onClick={() => setBenchmarkOpen(true)}
+                title="Bot Performance Benchmark Lab (Dev)"
+                className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-xs font-medium text-stone-200 hover:bg-stone-800/90 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <BarChart3 className="w-4 h-4 text-sky-400" />
+                <span className="hidden sm:inline">Benchmark</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setSetupOpen(true)}
+              title="House Rules & Table Settings"
+              className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-xs font-medium text-stone-200 hover:bg-stone-800/90 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              <Sliders className="w-4 h-4 text-amber-300" />
+              <span className="hidden sm:inline">Rules</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSoundOn((s) => !s)}
+              title={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
+              aria-label={
+                soundOn ? 'Mute sound effects' : 'Enable sound effects'
+              }
+              className="flex items-center justify-center w-9 h-9 rounded-lg text-stone-300 hover:bg-stone-800/90 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              {soundOn ? (
+                <Volume2 className="w-4 h-4" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-stone-500" />
+              )}
+            </button>
+
+            {((isInstallable && !isInstalled) || devMode) && (
+              <button
+                type="button"
+                onClick={handleInstallAction}
+                title={devMode ? 'Install PWA & Dev Export' : 'Install Getaway App'}
+                className={`flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                  isInstallable && !isInstalled
+                    ? 'bg-amber-500 text-stone-950 hover:bg-amber-400'
+                    : 'border border-amber-300/25 text-amber-200 hover:bg-amber-500/15'
+                }`}
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {isInstallable && !isInstalled ? 'Install App' : 'PWA'}
+                </span>
+              </button>
+            )}
+          </div>
+        </header>
+      )}
+
+      {/* Non-blocking Mobile Portrait Orientation Prompt */}
+      {isPortraitMobile && !portraitBannerDismissed && (
+        <div className="relative z-30 flex items-center justify-between gap-2 px-3 py-1.5 bg-amber-950/95 border-b border-amber-400/35 text-xs text-amber-100">
+          <div className="flex items-center gap-2">
+            <RotateCw className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span>Rotate Device to Landscape for Best Table View</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPortraitBannerDismissed(true)}
+            className="px-2 py-0.5 rounded text-[11px] font-semibold text-amber-200 hover:bg-amber-900/70 whitespace-nowrap"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Offline Status Notice */}
+      {!isOnline && (
+        <div className="fixed bottom-3 left-3 z-40 flex items-center gap-2 rounded-lg bg-amber-600/95 px-3 py-1.5 text-xs font-semibold text-stone-950 shadow-lg">
+          <WifiOff className="w-3.5 h-3.5" />
+          Offline Mode
+        </div>
+      )}
+
+      {/* MULTIPLAYER ROOM LOBBY / LIVE TABLE vs SOLO MAIN MENU / SOLO TABLE */}
+      {mp.room !== null ? (
+        mp.room.phase === 'lobby' ? (
+          <RoomLobby
+            room={mp.room}
+            myCoins={profile.coins}
+            devMode={devMode}
+            error={mp.error}
+            onDismissError={mp.clearError}
+            onFillBot={mp.fillBotSeat}
+            onClearSeat={mp.clearBotSeat}
+            onSwitchRole={mp.switchRole}
+            onUpdateSettings={mp.updateSettings}
+            onStartGame={mp.startGame}
+            onLeaveRoom={mp.leaveRoom}
+          />
+        ) : (
+          <MultiplayerTable
+            room={mp.room}
+            connectionStatus={mp.status}
+            serverOffsetMs={mp.serverOffsetMs}
+            soundOn={soundOn}
+            settlement={onlineSettlement}
+            onToggleSound={() => setSoundOn((s) => !s)}
+            onPlayCard={mp.playCard}
+            onToggleAutoBot={mp.toggleAutoBot}
+            onDealAgain={mp.dealAgain}
+            onReturnToLobby={mp.returnToLobby}
+            onLeaveRoom={mp.leaveRoom}
+          />
+        )
+      ) : screen === 'menu' ? (
+        <MainMenu
+          config={config}
+          profile={profile}
+          lobby={mp.lobby}
+          devMode={devMode}
+          canInstallPWA={isInstallable && !isInstalled}
+          onClaimRefill={claimRefillBonus}
+          onUpdateConfig={handleUpdateConfig}
+          onStartGame={(cfg) => {
+            savePaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS);
+            startNewDeal(cfg, true);
+          }}
+          onCreatePublicMatch={(displayName, cfg) => {
+            mp.createPublicMatch({
+              displayName,
+              maxPlayers: cfg.playerCount,
+              bootAmount: cfg.bootAmount,
+              difficulty: cfg.difficulty,
+              rules: cfg.rules,
+              speed: cfg.speed,
+              paceSeconds: clampPaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS),
+            });
+          }}
+          onWatchPublicMatch={(code, displayName) => {
+            mp.watchPublicMatch(code, displayName);
+          }}
+          onCreateRoom={async (displayName, cfg) => {
+            await mp.createRoom({
+              displayName,
+              visibility: 'private',
+              maxPlayers: cfg.playerCount,
+              bootAmount: cfg.bootAmount,
+              difficulty: cfg.difficulty,
+              rules: cfg.rules,
+              speed: cfg.speed,
+              paceSeconds: clampPaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS),
+            });
+          }}
+          onOpenJoinRoom={(code) => {
+            mp.clearError();
+            setJoinModalCode(code);
+            setJoinModalOpen(true);
+          }}
+          onDisplayNameChange={(name) => {
+            if (name.trim()) {
+              mp.syncPresence({ name: name.trim() });
+            }
+          }}
+          roomConnecting={mp.status === 'connecting'}
+          roomError={mp.error}
+          onOpenSetup={() => setSetupOpen(true)}
+          onOpenBenchmark={() => setBenchmarkOpen(true)}
+          onOpenPWA={handleInstallAction}
+        />
+      ) : (
+        <main className="relative flex-1 min-h-0 flex flex-col justify-between px-2 sm:px-4 pt-1.5 pb-0.5">
+          {/* Circular Turn Timer tucked cleanly in the Top-Right Corner */}
+          {!gameState.isGameOver && (
+            <div className="absolute top-2 right-2.5 z-30">
+              <TurnTimerBar
+                turnKey={turnTimerKey}
+                durationMs={turnTimerDurationMs}
+                active={turnTimerActive}
+                paused={turnTimerPaused}
+                isHumanTurn={isHumanTurn}
+                actorName={
+                  isHumanTurn ? 'Your turn' : currentActor?.name ?? 'Player'
+                }
+                statusLabel={turnTimerStatusLabel}
+                onTimeout={isHumanTurn ? handleHumanTurnTimeout : undefined}
+              />
+            </div>
+          )}
+
+          {/* Hidden-by-Default Compact Top Info Bar toggled via minimal 'i' icon */}
+          <div className="absolute top-2 left-2.5 z-30 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSoloInfoBarOpen((open) => !open)}
+              aria-expanded={soloInfoBarOpen}
+              aria-label={
+                soloInfoBarOpen ? 'Hide game info bar' : 'Show game info bar'
+              }
+              title={soloInfoBarOpen ? 'Hide info bar' : 'Game info & controls'}
+              className={`flex items-center justify-center w-8 h-8 rounded-full border backdrop-blur-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                soloInfoBarOpen
+                  ? 'bg-amber-500 border-amber-300 text-stone-950 shadow'
+                  : 'bg-black/55 hover:bg-stone-800/90 border-stone-600/70 text-stone-200'
+              }`}
+            >
+              {soloInfoBarOpen ? (
+                <X className="w-3.5 h-3.5" />
+              ) : (
+                <Info className="w-3.5 h-3.5" />
+              )}
+            </button>
+
+            {soloInfoBarOpen && (
+              <div className="flex items-center gap-1.5 rounded-xl bg-[#0e1311]/92 border border-amber-200/20 px-2 py-1 shadow-xl backdrop-blur-md overflow-x-auto max-w-[calc(100vw-68px)]">
+                <button
+                  type="button"
+                  onClick={() => setExitConfirmOpen(true)}
+                  title="Exit to Main Menu"
+                  aria-label="Exit game to main screen"
+                  className="flex items-center gap-1 h-7 px-2 rounded-lg bg-stone-900/90 hover:bg-red-950/80 border border-stone-700/70 hover:border-red-400/50 text-[11px] font-semibold text-stone-200 hover:text-red-100 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <LogOut className="w-3 h-3" />
+                  <span>Exit</span>
+                </button>
+
+                <div className="flex items-center gap-1.5 px-1 text-[11px] text-stone-300 font-mono-tabular whitespace-nowrap shrink-0">
+                  <span>T{gameState.trickNumber}</span>
+                  <span aria-hidden="true" className="text-stone-600">
+                    ·
+                  </span>
+                  <span>{gameState.burnedPile.length} burned</span>
+                  {soloDealStakedRef.current && (
+                    <>
+                      <span aria-hidden="true" className="text-stone-600">
+                        ·
+                      </span>
+                      <span className="text-amber-300">
+                        Boot {formatCoins(soloDealBootRef.current)}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={cycleSpeed}
+                  title="Adjust card throw pace in Settings"
+                  className="flex items-center gap-1 h-7 px-2 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-stone-700/70 text-[11px] font-mono-tabular font-semibold text-amber-200 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Gauge className="w-3 h-3 text-amber-400" />
+                  <span>
+                    {config.speed === 'instant'
+                      ? 'Max'
+                      : `${clampPaceSeconds(config.paceSeconds ?? DEFAULT_PACE_SECONDS)}s`}
+                  </span>
+                </button>
+
+                {devMode && (
+                  <button
+                    type="button"
+                    onClick={() => setMemoryOpen(true)}
+                    title="Live Bot Memory Inspector (Dev)"
+                    aria-label="Open Live Bot Memory Inspector"
+                    className="flex items-center justify-center w-7 h-7 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-stone-700/70 text-emerald-400 transition-colors shrink-0"
+                  >
+                    <Brain className="w-3.5 h-3.5" />
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => startNewDeal(config, true)}
+                  title="Deal new hand"
+                  aria-label="Deal new hand"
+                  className="flex items-center justify-center w-7 h-7 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-stone-700/70 text-amber-300 transition-colors shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSoundOn((s) => !s)}
+                  title={soundOn ? 'Mute sound' : 'Unmute sound'}
+                  aria-label={soundOn ? 'Mute sound' : 'Unmute sound'}
+                  className="flex items-center justify-center w-7 h-7 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-stone-700/70 text-stone-300 transition-colors shrink-0"
+                >
+                  {soundOn ? (
+                    <Volume2 className="w-3.5 h-3.5" />
+                  ) : (
+                    <VolumeX className="w-3.5 h-3.5 text-stone-500" />
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Oval Casino Table Stage (vw/vh adaptive 3D perspective strictly on felt surface) */}
+          <div className="relative flex-1 min-h-0 w-full max-w-[1380px] mx-auto flex items-center justify-center">
+            <div className="relative w-full h-full max-h-[760px]">
+              <div
+                className="absolute inset-x-1 sm:inset-x-3 top-2 bottom-2 rounded-[48px] sm:rounded-[115px] md:rounded-[165px] p-[10px] sm:p-[14px] md:p-[18px] wood-rail table-surface-skewed pointer-events-none"
+                aria-hidden="true"
+              >
+                <div className="relative w-full h-full rounded-[38px] sm:rounded-[100px] md:rounded-[146px] casino-felt casino-felt-grain border border-amber-300/35">
+                  <div className="absolute inset-5 sm:inset-8 md:inset-11 rounded-[28px] sm:rounded-[84px] md:rounded-[126px] border border-amber-200/18" />
+                </div>
+              </div>
+
+              {/* Crisp Interactive Foreground Layer */}
+              <div className="relative w-full h-full">
+                {gameState.players.slice(1).map((opp, idx) => {
+                  const coord = opponentCoords[idx] ?? { left: 50, top: 14 };
+                  const knownCount = devMode
+                    ? seat0Snapshot.knownCards[opp.id]?.length ?? 0
+                    : 0;
+                  return (
+                    <TableSeat
+                      key={opp.id}
+                      player={opp}
+                      isCurrentTurn={
+                        !gameState.isGameOver &&
+                        resolvingSummary === null &&
+                        gameState.currentTurnId === opp.id
+                      }
+                      isTrickLeader={gameState.trickLeaderId === opp.id}
+                      isHighestInTrick={highestTrickPlayerId === opp.id}
+                      isBhabhi={gameState.bhabhiId === opp.id}
+                      knownCardCount={knownCount}
+                      compact={gameState.players.length >= 7}
+                      positionStyle={{
+                        left: `${coord.left}%`,
+                        top: `${coord.top}%`,
+                      }}
+                      onInspectSeat={
+                        devMode ? handleOpenSeatInspector : undefined
+                      }
+                    />
+                  );
+                })}
+
+                <div className="absolute inset-0 flex items-center justify-center px-16 sm:px-28 pt-8 pb-10">
+                  <CenterTrick
+                    plays={gameState.currentTrick}
+                    ledSuit={gameState.ledSuit}
+                    players={gameState.players}
+                    resolvingSummary={resolvingSummary}
+                    sweepTargetOffset={sweepTargetOffset}
+                    statusHint={turnPrompt}
+                  />
+                </div>
+
+                {/* Compact Seat 0 Status Badge Anchored on Bottom Felt Rim */}
+                <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 max-w-[92%]">
+                  <div
+                    role={devMode ? 'button' : undefined}
+                    tabIndex={devMode ? 0 : undefined}
+                    onClick={devMode ? () => handleOpenSeatInspector(0) : undefined}
+                    className={`flex items-center gap-1.5 rounded-full border pl-2.5 pr-1 py-1 text-[11px] sm:text-xs transition-all whitespace-nowrap ${
+                      devMode ? 'cursor-pointer' : ''
+                    } ${
+                      gameState.bhabhiId === 0
+                        ? 'bg-red-950/92 border-red-400 text-red-100'
+                        : seat0.escaped
+                        ? 'bg-emerald-950/85 border-emerald-400/60 text-emerald-100'
+                        : isHumanTurn ||
+                          (gameState.currentTurnId === 0 &&
+                            !gameState.isGameOver &&
+                            resolvingSummary === null)
+                        ? 'bg-[#1a130d]/95 border-amber-400 shadow-[0_0_18px_rgba(245,158,11,0.45)] text-amber-100'
+                        : 'bg-[#120e0b]/88 border-stone-600/45 text-stone-200'
+                    }`}
+                  >
+                    <span className="font-semibold leading-none">
+                      {seat0.name}
+                    </span>
+                    {highestTrickPlayerId === 0 && (
+                      <span
+                        className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-400 text-stone-950 text-[9px] font-mono-tabular font-extrabold leading-none shrink-0 shadow-[0_0_8px_rgba(251,191,36,0.45)]"
+                        title="Highest card in current trick"
+                      >
+                        H
+                      </span>
+                    )}
+                    {gameState.bhabhiId === 0 ? (
+                      <span className="inline-flex items-center justify-center h-5 px-1.5 rounded-full bg-red-500/25 border border-red-400/40 text-[9px] font-bold tracking-wide text-red-200 leading-none">
+                        BHABHI
+                      </span>
+                    ) : seat0.escaped ? (
+                      <span className="inline-flex items-center justify-center h-5 px-1.5 rounded-full bg-emerald-500 text-stone-950 text-[10px] font-mono-tabular font-extrabold leading-none shadow-[0_0_10px_rgba(16,185,129,0.4)]">
+                        {formatOrdinal(seat0.escapeOrder)}
+                      </span>
+                    ) : (
+                      <span
+                        className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full font-mono-tabular font-bold text-[11px] leading-none ${
+                          seat0.hand.length <= 2
+                            ? 'bg-amber-400 text-stone-950'
+                            : 'bg-amber-500/20 text-amber-200 border border-amber-400/35'
+                        }`}
+                      >
+                        {seat0.hand.length}
+                      </span>
+                    )}
+                  </div>
+
+                  {devMode && config.seat0Mode === 'bot' && !gameState.isGameOver ? (
+                    <button
+                      type="button"
+                      onClick={() => setBotPaused((p) => !p)}
+                      className="flex items-center gap-1.5 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-stone-700 px-3 py-1 text-xs font-semibold text-amber-200 transition-colors whitespace-nowrap"
+                    >
+                      {botPaused ? (
+                        <>
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          Resume AI
+                        </>
+                      ) : (
+                        <>
+                          <Pause className="w-3.5 h-3.5" />
+                          Pause AI
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    isHumanTurn && (
+                      <span className="hidden sm:inline-block rounded-xl bg-amber-500/20 border border-amber-400/50 px-3 py-1 text-xs font-semibold text-amber-100 whitespace-nowrap">
+                        {turnPrompt}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Compact Horizontal Player Hand (Seat 0) — hidden completely once player has escaped */}
+          {seat0.hand.length > 0 && (
+            <section
+              aria-label="Your playing hand"
+              className="relative z-20 shrink-0 w-full max-w-[1380px] mx-auto"
+            >
+              <PlayerHand
+                hand={seat0.hand}
+                legalCardIds={legalMovesSeat0}
+                isMyTurn={isHumanTurn}
+                isHuman={seat0.isHuman}
+                onPlayCard={(cardId) => commitMove(cardId)}
+              />
+            </section>
+          )}
+        </main>
+      )}
+
+      {/* Global Incoming Public Match Request Popup (for online idle players who can afford boot) */}
+      {showMatchInvites && (
+        <MatchInvitePopup
+          invites={mp.lobby.invites}
+          onAccept={(code) => mp.acceptMatchInvite(code)}
+          onDecline={mp.declineMatchInvite}
+        />
+      )}
+
+      {/* Exit Game Confirmation Dialog */}
+      {exitConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
+            onClick={() => setExitConfirmOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm exit to main screen"
+            className="relative z-10 w-full max-w-sm rounded-2xl bg-[#111513] border border-amber-200/20 p-5 shadow-2xl space-y-4"
+          >
+            <div>
+              <h2 className="font-display text-lg font-semibold text-stone-100">
+                Exit current hand?
+              </h2>
+              <p className="mt-1.5 text-xs text-stone-400 leading-relaxed">
+                Leave the table and return to the main screen? Progress in the
+                active deal will not be saved.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setExitConfirmOpen(false)}
+                className="px-3.5 py-2 rounded-xl border border-stone-700 text-xs font-semibold text-stone-200 hover:bg-stone-800 transition-colors whitespace-nowrap"
+              >
+                Keep Playing
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmExitToMenu}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition-colors whitespace-nowrap"
+              >
+                Exit to Menu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Slide-Over Drawers & Modals (Dev drawers strictly mounted when devMode === true) */}
+      <SetupDrawer
+        open={setupOpen}
+        config={config}
+        maxBalance={profile.coins}
+        devMode={devMode}
+        onClose={() => setSetupOpen(false)}
+        onApplyAndDeal={(nextCfg) => {
+          savePaceSeconds(nextCfg.paceSeconds ?? DEFAULT_PACE_SECONDS);
+          startNewDeal(nextCfg, true);
+        }}
+        onSpeedChangeImmediate={(speed) =>
+          setConfig((prev) => ({ ...prev, speed }))
+        }
+        onPaceChangeImmediate={(paceSeconds) => {
+          const clean = clampPaceSeconds(paceSeconds);
+          savePaceSeconds(clean);
+          setConfig((prev) => ({
+            ...prev,
+            speed: 'normal',
+            paceSeconds: clean,
+          }));
+        }}
+      />
+
+      {devMode && (
+        <>
+          <MemoryInspectorDrawer
+            open={memoryOpen}
+            state={gameState}
+            observerId={Math.min(inspectorSeatId, gameState.players.length - 1)}
+            snapshot={inspectorSnapshot}
+            lastBotNote={lastBotNote}
+            onSelectObserver={setInspectorSeatId}
+            onClose={() => setMemoryOpen(false)}
+          />
+
+          <BenchmarkDrawer
+            open={benchmarkOpen}
+            config={config}
+            onClose={() => setBenchmarkOpen(false)}
+            onApplyMixedPreset={(nextConfig) =>
+              startNewDeal(nextConfig, screen === 'playing')
+            }
+          />
+        </>
+      )}
+
+      <PWAModal open={pwaOpen} onClose={() => setPwaOpen(false)} />
+
+      <JoinRoomModal
+        open={joinModalOpen && mp.room === null}
+        initialCode={joinModalCode}
+        serverError={mp.error}
+        connecting={mp.status === 'connecting'}
+        onFetchPreview={mp.fetchRoomPreview}
+        onJoin={mp.joinRoom}
+        onClose={() => {
+          mp.clearError();
+          setJoinModalOpen(false);
+        }}
+      />
+
+      {mp.room === null && screen === 'playing' && (
+        <GameOverModal
+          state={gameState}
+          settlement={soloSettlement}
+          bootAmount={soloDealBootRef.current}
+          canAffordNextBoot={
+            (devMode && config.seat0Mode === 'bot') ||
+            canAffordBoot(nextSoloBoot)
+          }
+          onClaimRefill={claimRefillBonus}
+          onDealAgain={() =>
+            startNewDeal({ ...config, bootAmount: nextSoloBoot }, true)
+          }
+          onOpenSetup={() => setSetupOpen(true)}
+          onExitToMenu={handleConfirmExitToMenu}
+        />
+      )}
+    </div>
+  );
+}

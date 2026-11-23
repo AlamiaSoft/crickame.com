@@ -78,8 +78,17 @@ const FALLBACK_GAMES: GameCard[] = [
     slug: 'merge-rush',
     name: 'Merge Rush',
     category: 'puzzles',
-    description: 'Fast-paced tile merging puzzle. Combine matching numbered tiles before the board fills up!',
-    badge: 'COMING SOON',
+    description: 'Drag and merge adjacent matching numbers and wildcards until exactly one final number remains.',
+    badge: 'DAILY',
+    estimatedMinutes: 2
+  },
+  {
+    id: 'circuit-run',
+    slug: 'circuit-run',
+    name: 'Circuit Run',
+    category: 'puzzles',
+    description: 'Connect numbered checkpoints in sequential order to complete a continuous power circuit without crossing barriers.',
+    badge: 'DAILY',
     estimatedMinutes: 3
   },
   {
@@ -101,36 +110,49 @@ function renderGameCards(games: GameCard[]) {
     return;
   }
   games.forEach((game) => {
-    const isComingSoon = game.badge === 'COMING SOON' || game.slug === 'merge-rush';
+    const isComingSoon = game.badge === 'COMING SOON';
     const link = isComingSoon ? document.createElement('div') : document.createElement('a');
     link.className = `game-card ${isComingSoon ? 'opacity-75 cursor-default' : ''}`;
     if (!isComingSoon && (link instanceof HTMLAnchorElement)) {
       link.href =
-        game.slug === 'gridlock' ? '/gridlock' :
-        game.slug === 'bhaabi' ? '/bhaabi' :
+        game.slug === 'gridlock' ? '/puzzles/gridlock' :
+        game.slug === 'bhaabi' ? '/cards/bhaabi' :
+        game.slug === 'merge-rush' ? '/puzzles/merge-rush' :
+        game.slug === 'circuit-run' ? '/puzzles/circuit-run' :
         game.slug === 'kids' ? '/kids' :
-        game.slug === 'target-six' ? '/target-six.html' :
-        game.slug === 'word-ladder-duel' ? '/word-ladder.html' :
-        game.slug === 'daily-flip' ? '/daily-flip.html' :
-        game.slug === 'number-steps' ? '/number-steps.html' :
-        `/play.html?game=${encodeURIComponent(game.slug)}`;
+        game.slug === 'target-six' ? '/puzzles/target-six' :
+        game.slug === 'word-ladder-duel' ? '/puzzles/word-ladder' :
+        game.slug === 'daily-flip' ? '/puzzles/daily-flip' :
+        game.slug === 'number-steps' ? '/kids/number-steps' :
+        `/play?game=${encodeURIComponent(game.slug)}`;
     }
 
     const iconSymbolMap: Record<string, string> = {
       'gridlock': 'grid_on',
       'bhaabi': 'style',
+      'merge-rush': 'call_merge',
+      'circuit-run': 'electric_bolt',
       'daily-flip': 'flip',
       'target-six': 'track_changes',
       'word-ladder-duel': 'swap_vertical_circle',
       'number-steps': 'pin',
-      'merge-rush': 'blur_linear',
       'kids': 'smart_toy',
       'play-and-learn': 'smart_toy'
     };
 
-    const icon = document.createElement('span');
-    icon.className = 'game-card-icon material-symbols-outlined';
-    icon.textContent = iconSymbolMap[game.slug] || 'sports_esports';
+    let icon: HTMLElement;
+    if (game.slug === 'circuit-run') {
+      const img = document.createElement('img');
+      img.src = '/circuit-run.svg';
+      img.alt = game.name;
+      img.className = 'game-card-icon w-8 h-8 rounded-lg object-contain';
+      icon = img;
+    } else {
+      const span = document.createElement('span');
+      span.className = 'game-card-icon material-symbols-outlined';
+      span.textContent = iconSymbolMap[game.slug] || 'sports_esports';
+      icon = span;
+    }
 
     const title = document.createElement('h3');
     title.textContent = game.name;

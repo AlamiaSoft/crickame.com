@@ -19,6 +19,8 @@ This document maps high-level game and business concepts to their planned source
 | **Multi-Format Puzzle Schemas** | `packages/puzzle-schema/` | `tests/unit/puzzle-schema/` | [ADR-002](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-002-server-side-validation-puzzle-payloads.md) |
 | **Contract DTOs & Types** | `packages/shared/` | `packages/shared/src/types/` | [.ai/permanent/architecture/01-system-architecture.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/01-system-architecture.md#4-component-boundaries--monorepo-structure) |
 | **Curated 30+ Seed Puzzles** | `packages/content/` | `packages/content/puzzles/` | [Instructions.txt](file:///e:/Alamia/crickame.com/Instructions.txt) |
+| **ULG Logic Puzzle Suite Integration** | `docs/platform-revamp/ulg-integration/` | `docs/games-for-integration/ulg-main/` | [ULG Suite Integration Guide](file:///e:/Alamia/crickame.com/docs/platform-revamp/ulg-integration/README.md) & [gamepad-ulg-adapter Skill](file:///e:/Alamia/crickame.com/skills/gamepad-ulg-adapter/SKILL.md) |
+| **Getaway (Bhabhi) Standalone PWA & DO** | `apps/getaway/` | `docs/games-for-integration/getaway/` | [getaway.gamepad.win](https://getaway.gamepad.win) - Cloudflare Durable Objects multiplayer & solo PWA |
 | **D1 Database Migrations & Seeds** | `database/migrations/` | `database/seeds/` | [.ai/permanent/architecture/01-system-architecture.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/01-system-architecture.md#3-core-architectural-invariants) |
 | **Automated Test Suites** | `tests/` | `tests/unit/`, `tests/e2e/` | [.ai/permanent/standards/01-coding-standards.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/01-coding-standards.md#4-testing-discipline) |
 

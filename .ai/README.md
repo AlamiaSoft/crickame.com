@@ -41,6 +41,12 @@ For product positioning, audience boundaries, and the candidate backlog, follow 
 
 Generic contracts, registry and runtime live in `packages/game-engine`; game-specific adapters and Worker routing live under `workers/api/src/games/` and `workers/api/src/games.ts`.
 
+### ULG Logic Puzzle Suite (Whitelabel Integration)
+- **Authority Knowledge Base:** [docs/platform-revamp/ulg-integration/](file:///e:/Alamia/crickame.com/docs/platform-revamp/ulg-integration/README.md)
+- **Dedicated Adaptation Skill:** [skills/gamepad-ulg-adapter/](file:///e:/Alamia/crickame.com/skills/gamepad-ulg-adapter/SKILL.md)
+- **Approved Whitelabel Suite:** Merge Rush (#1, Sumbroke), Circuit Run (#2, Zap), Crowns (Kings), DuoGrid (Tangle), Tile Patch (Swatches), Mini Sudoku (Sixdoku).
+- **Untouched Reference:** `docs/games-for-integration/ulg-main/` remains 100% preserved. Canonical URLs follow `/puzzles/<slug>`.
+
 ## Directory Structure
 
 ### Permanent Knowledge (Lives for Years)

@@ -1011,7 +1011,7 @@
           } else if (!isCreator && duel.status === 'waiting') {
             statusBadge = '<span class="px-2 py-0.5 rounded-full bg-[#1769F5] text-white font-mono text-[10px] font-bold uppercase animate-pulse">YOUR TURN</span>';
             actionBtn = `
-              <a href="/${duel.gameId || 'gridlock'}.html?duel=${duel.code}" class="px-4 py-2 rounded-xl bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs font-bold uppercase tracking-wider flex items-center gap-1 shadow-md transition-colors text-decoration-none">
+              <a href="/${duel.gameId || 'gridlock'}?duel=${duel.code}" class="px-4 py-2 rounded-xl bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs font-bold uppercase tracking-wider flex items-center gap-1 shadow-md transition-colors text-decoration-none">
                 <span>Play Now</span>
                 <span class="material-symbols-outlined text-sm leading-none">arrow_forward</span>
               </a>

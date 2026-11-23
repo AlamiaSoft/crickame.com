@@ -24,13 +24,13 @@ export const CANONICAL_TABS: TabItem[] = [
   {
     id: 'cards',
     label: 'Cards',
-    href: '/cards.html',
+    href: '/cards',
     icon: 'style'
   },
   {
     id: 'puzzles',
     label: 'Puzzles',
-    href: '/puzzles.html',
+    href: '/puzzles',
     icon: 'extension',
     badge: '8 GAMES',
     badgeClass: 'bg-[#08BCEB]/20 text-[#08BCEB]'
@@ -38,7 +38,7 @@ export const CANONICAL_TABS: TabItem[] = [
   {
     id: 'kids',
     label: 'Kids',
-    href: '/kids.html',
+    href: '/kids',
     icon: 'child_care',
     badge: 'SAFE',
     badgeClass: 'bg-amber-500/20 text-amber-300'
@@ -46,7 +46,7 @@ export const CANONICAL_TABS: TabItem[] = [
   {
     id: 'ranks',
     label: 'Ranks',
-    href: '/ranks.html',
+    href: '/ranks',
     icon: 'trophy'
   }
 ];

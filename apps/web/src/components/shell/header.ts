@@ -101,7 +101,7 @@ export class GamepadHeader extends BaseElement {
           <!-- Right: Live Streak, Wallet & Profile -->
           <div class="flex items-center gap-2">
             <!-- Wallet Gems Pill -->
-            <a href="/stats.html" 
+            <a href="/stats" 
                class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-bold hover:bg-cyan-500/25 transition-colors" 
                title="Gems Balance: ${this.gemsCount} • Coins: ${this.coinsCount}">
               <span class="material-symbols-outlined text-xs">diamond</span>
@@ -109,7 +109,7 @@ export class GamepadHeader extends BaseElement {
             </a>
 
             <!-- Streak Flame Badge -->
-            <a href="/stats.html" 
+            <a href="/stats" 
                class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold hover:bg-amber-500/25 transition-colors" 
                title="Active Daily Streak">
               <span class="material-symbols-outlined text-sm">local_fire_department</span>
@@ -117,7 +117,7 @@ export class GamepadHeader extends BaseElement {
             </a>
 
             <!-- Profile Avatar / Stats Link -->
-            <a href="/stats.html" 
+            <a href="/stats" 
                class="flex items-center justify-center w-8 h-8 rounded-full bg-[#1769F5] border border-white/20 text-white font-bold text-xs hover:brightness-110 transition-all" 
                aria-label="My Player Stats">
               <span class="material-symbols-outlined text-[18px]">person</span>
