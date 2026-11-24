@@ -6,6 +6,7 @@
 
 import { recordKidsActivity } from './kids-progress';
 import { awardRandomCollectible, getTrophyCatalog } from './collectibles';
+import { kidsSound, haptics, particles } from '@crickiq/game-engine';
 
 export interface CircuitCell {
   index: number;
@@ -46,7 +47,6 @@ export const DEFAULT_MASCOT_BUDDIES: MascotBuddy[] = [
 ];
 
 export class CircuitRunKidsEngine {
-  private audioCtx: AudioContext | null = null;
   public rows: number = 3;
   public cols: number = 3;
   public cells: CircuitCell[] = [];
@@ -94,52 +94,25 @@ export class CircuitRunKidsEngine {
     return this.mascotHelperEnabled;
   }
 
-  private initAudio() {
-    if (!this.audioCtx && typeof window !== 'undefined') {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        this.audioCtx = new AudioCtx();
-      }
-    }
-    if (this.audioCtx && this.audioCtx.state === 'suspended') {
-      void this.audioCtx.resume();
-    }
+  public playTone(_freq: number = 440, _type: OscillatorType = 'sine', _duration: number = 0.18): void {
+    kidsSound.playPop();
+    haptics.step();
   }
 
-  public playTone(freq: number, type: OscillatorType = 'sine', duration: number = 0.18): void {
-    try {
-      this.initAudio();
-      if (!this.audioCtx) return;
-      const osc = this.audioCtx.createOscillator();
-      const gain = this.audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.1, this.audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(this.audioCtx.destination);
-      osc.start();
-      osc.stop(this.audioCtx.currentTime + duration);
-    } catch {
-      // Audio autoplay gracefully handled
+  public playCheckpointChime(_checkpointNum: number): void {
+    kidsSound.playCheckpoint();
+    haptics.checkpoint();
+    if (typeof window !== 'undefined') {
+      particles.createStars(window.innerWidth / 2, window.innerHeight * 0.45, 8);
     }
-  }
-
-  public playCheckpointChime(checkpointNum: number): void {
-    const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 659.25];
-    const freq = scale[(checkpointNum - 1) % scale.length] ?? 440;
-    this.playTone(freq, 'triangle', 0.25);
   }
 
   public playWinFanfare(): void {
-    const notes = [392.0, 523.25, 659.25, 783.99]; // G4, C5, E5, G5
-    notes.forEach((freq, idx) => {
-      setTimeout(() => {
-        this.playTone(freq, 'triangle', 0.35);
-      }, idx * 100);
-    });
+    kidsSound.playVictory();
+    haptics.victory();
+    if (typeof window !== 'undefined') {
+      particles.createConfetti();
+    }
   }
 
   public initLevel(age: number): void {
@@ -294,7 +267,8 @@ export class CircuitRunKidsEngine {
 
     // Must be adjacent to current cell
     if (!this.isAdjacent(current, targetIndex)) {
-      this.playTone(180, 'sine', 0.1);
+      kidsSound.playMismatch();
+      haptics.error();
       const hintCell = this.getHint();
       return {
         success: false,
@@ -310,8 +284,9 @@ export class CircuitRunKidsEngine {
     // Checkpoint order enforcement
     if (targetCell.checkpointNumber > 0 && targetCell.checkpointNumber !== this.nextCheckpoint) {
       if (targetCell.checkpointNumber > this.nextCheckpoint) {
-        // Trying to skip a checkpoint: playful chime reminder
-        this.playTone(220, 'sine', 0.15);
+        // Trying to skip a checkpoint: playful wobble reminder
+        kidsSound.playMismatch();
+        haptics.error();
         const nextCpCell = this.cells.find((c) => c.checkpointNumber === this.nextCheckpoint);
         return {
           success: false,
@@ -332,7 +307,8 @@ export class CircuitRunKidsEngine {
       this.playCheckpointChime(this.nextCheckpoint);
       this.nextCheckpoint += 1;
     } else {
-      this.playTone(330, 'triangle', 0.08);
+      kidsSound.playStep(this.path.length);
+      haptics.step();
     }
 
     onUpdate();

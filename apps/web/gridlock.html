@@ -35,7 +35,7 @@
         </div>
       </div>
 
-      <!-- Mode Toggle Buttons -->
+      <!-- Mode Toggle Buttons & Audio Mute -->
       <div class="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
         <button type="button" onclick="switchGridlockMode('daily')" id="btn-mode-daily" class="mode-tab active h-8 px-3 rounded-lg text-xs font-['Space_Grotesk'] font-bold border border-[#1769F5] bg-[#1769F5] text-white cursor-pointer shadow-sm flex items-center gap-1.5 transition-all">
           <span class="material-symbols-outlined text-[14px]">calendar_today</span>
@@ -44,6 +44,9 @@
         <button type="button" onclick="switchGridlockMode('practice')" id="btn-mode-practice" class="mode-tab h-8 px-3 rounded-lg text-xs font-['Space_Grotesk'] font-bold bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer flex items-center gap-1.5 transition-all">
           <span class="material-symbols-outlined text-[14px]">tune</span>
           <span>Practice</span>
+        </button>
+        <button type="button" id="gridlock-mute-toggle" class="h-8 w-8 rounded-lg bg-[#141B33] hover:bg-[#1A2240] border border-[#1F2850] text-[#8E9BC2] hover:text-[#FFC857] flex items-center justify-center transition-all shrink-0 cursor-pointer" title="Toggle Sound" aria-label="Toggle Sound">
+          <span class="material-symbols-outlined text-[16px]" id="gridlock-mute-icon">volume_up</span>
         </button>
       </div>
     </div>

@@ -2,7 +2,10 @@ import {
   transitionLifecycleState,
   canAcceptGameplayCommands,
   isTerminalLifecycleState,
-  type GameLifecycleState
+  type GameLifecycleState,
+  adultSound,
+  haptics,
+  particles
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
@@ -138,12 +141,27 @@ function renderBoard() {
     nextButton?.focus();
     addCell(nextCell);
   });
+function triggerCellWobble(cell: number) {
+  adultSound.playMismatch();
+  haptics.error();
+  const cellBtn = board.querySelector(`[data-cell="${cell}"]`) as HTMLElement | null;
+  if (cellBtn) {
+    cellBtn.classList.remove('juice-wobble');
+    // Force reflow for retriggering
+    void cellBtn.offsetWidth;
+    cellBtn.classList.add('juice-wobble');
+    setTimeout(() => cellBtn.classList.remove('juice-wobble'), 320);
+  }
+}
+
 function addCell(cell: number) {
   if (!canAcceptGameplayCommands(lifecycleState) || !Number.isInteger(cell)) return;
   const existingIndex = path.indexOf(cell);
   if (existingIndex >= 0) {
     if (existingIndex < path.length - 1) {
       path = path.slice(0, existingIndex + 1);
+      adultSound.playStep(path.length);
+      haptics.step();
       saveProgress();
       renderBoard();
       setStatus('Path shortened. Continue from here.');
@@ -152,25 +170,48 @@ function addCell(cell: number) {
   }
   const last = path[path.length - 1];
   if (last === undefined || !isAdjacent(last, cell)) {
+    triggerCellWobble(cell);
     setStatus('Choose a cell directly above, below, left or right.', 'error');
     return;
   }
   if (challenge.blockedCells.includes(cell)) {
+    triggerCellWobble(cell);
     setStatus('That cell is blocked.', 'error');
     return;
   }
   if (cell === challenge.endCell && path.length + 1 !== challenge.size * challenge.size) {
+    triggerCellWobble(cell);
     setStatus('Save the final checkpoint for your last move.', 'error');
     return;
   }
   const checkpoint = checkpointNumber(cell);
   if (checkpoint !== null && checkpoint !== nextCheckpointIndex() + 1) {
+    triggerCellWobble(cell);
     setStatus('Visit the numbered checkpoints in order.', 'error');
     return;
   }
   path.push(cell);
   saveProgress();
   renderBoard();
+
+  const currentBtn = board.querySelector(`[data-cell="${cell}"]`) as HTMLElement | null;
+  if (currentBtn) {
+    currentBtn.classList.add('juice-pop');
+    setTimeout(() => currentBtn.classList.remove('juice-pop'), 260);
+  }
+
+  if (checkpoint !== null) {
+    adultSound.playCheckpoint();
+    haptics.checkpoint();
+    if (currentBtn) {
+      const rect = currentBtn.getBoundingClientRect();
+      particles.createSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, '#FFC857');
+    }
+  } else {
+    adultSound.playStep(path.length);
+    haptics.step();
+  }
+
   if (path.length === challenge.size * challenge.size) completeGame();
   else setStatus(`Good. ${challenge.size * challenge.size - path.length} cells left.`);
 }
@@ -242,6 +283,9 @@ async function completeGame() {
     if (transition.accepted) lifecycleState = transition.state;
     renderBoard();
     showResult(lastResult);
+    adultSound.playVictory();
+    haptics.victory();
+    particles.createConfetti();
     setStatus(`Practice board cleared in ${formatTime(durationSeconds)}! Try another size or difficulty.`, 'success');
     return;
   }
@@ -270,6 +314,9 @@ async function completeGame() {
     localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path, result: lastResult }));
     renderBoard();
     showResult(lastResult!);
+    adultSound.playVictory();
+    haptics.victory();
+    particles.createConfetti();
     window.CrickIQAnalytics?.track('game_session_completed', { game_id: 'gridlock', score: lastResult!.score, duration_seconds: lastResult!.durationSeconds });
     setStatus('Board cleared. Your result is saved.', 'success');
     loadLeaderboard();
@@ -381,11 +428,43 @@ async function boot() {
   };
   board.addEventListener('pointerup', stopDrawing);
   board.addEventListener('pointercancel', stopDrawing);
+  // Audio mute toggle control
+  const muteToggle = document.getElementById('gridlock-mute-toggle');
+  const muteIcon = document.getElementById('gridlock-mute-icon');
+  function updateMuteUi() {
+    if (muteIcon) {
+      const isMuted = adultSound.isMuted();
+      muteIcon.textContent = isMuted ? 'volume_off' : 'volume_up';
+      muteIcon.className = `material-symbols-outlined text-[16px] ${isMuted ? 'text-[#FF5A5F]' : 'text-[#8E9BC2]'}`;
+    }
+  }
+  if (muteToggle) {
+    updateMuteUi();
+    muteToggle.addEventListener('click', () => {
+      adultSound.toggleMute();
+      updateMuteUi();
+    });
+  }
+
   undoButton.addEventListener('click', () => {
-    if (path.length > 1 && canAcceptGameplayCommands(lifecycleState)) { path.pop(); saveProgress(); renderBoard(); setStatus('Last step undone.'); }
+    if (path.length > 1 && canAcceptGameplayCommands(lifecycleState)) {
+      path.pop();
+      adultSound.playStep(path.length);
+      haptics.step();
+      saveProgress();
+      renderBoard();
+      setStatus('Last step undone.');
+    }
   });
   resetButton.addEventListener('click', () => {
-    if (canAcceptGameplayCommands(lifecycleState)) { path = [challenge.startCell]; saveProgress(); renderBoard(); setStatus('Path reset. Start again at checkpoint 1.'); }
+    if (canAcceptGameplayCommands(lifecycleState)) {
+      path = [challenge.startCell];
+      adultSound.playMismatch();
+      haptics.error();
+      saveProgress();
+      renderBoard();
+      setStatus('Path reset. Start again at checkpoint 1.');
+    }
   });
   try {
     const response = await fetch(`${API_BASE}/api/games/gridlock/daily`);

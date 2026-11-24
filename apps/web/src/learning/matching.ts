@@ -7,6 +7,15 @@ import {
 import { DailyFlipKidsEngine } from './daily-flip-kids';
 import { CircuitRunKidsEngine } from './circuit-run-kids';
 import { rhymePairs } from './rhymes-data';
+import {
+  kidsSound,
+  kidsMusic,
+  haptics,
+  particles,
+  MascotController
+} from '@crickiq/game-engine';
+
+const mascotController = new MascotController('leo');
 
 type Activity = KidsActivityType;
 type Pair = { id: string; left: string; right: string; leftLabel?: string; rightLabel?: string; leftKind?: 'art' | 'letter'; rightKind?: 'art' | 'letter'; category?: string };
@@ -200,19 +209,30 @@ function initMascotCompanionUI(): void {
   }
   updateMascotAutonomyBtn();
 
+  if (mascotAvatar) {
+    mascotController.attach(mascotAvatar);
+  }
+
   try {
     const catalog = getTrophyCatalog();
     const unlocked = catalog.find((c) => c.unlocked);
     if (unlocked) {
+      const uId = unlocked.id.toLowerCase();
+      if (uId.includes('pip')) mascotController.setMascot('pip');
+      else if (uId.includes('sparky') || uId.includes('robot')) mascotController.setMascot('sparky');
+      else if (uId.includes('ollie') || uId.includes('owl')) mascotController.setMascot('ollie');
+      else if (uId.includes('unicorn') || uId.includes('sparkle')) mascotController.setMascot('unicorn_sparkle');
+      else mascotController.setMascot('leo');
+
       if (mascotAvatar) {
-        const iconVal = unlocked.icon || '🦁';
+        const iconVal = unlocked.icon || mascotController.getMascot().emoji || '🦁';
         if (iconVal.length > 2 && !iconVal.match(/\p{Emoji}/u)) {
           mascotAvatar.innerHTML = `<span class="material-symbols-outlined text-2xl">${iconVal}</span>`;
         } else {
           mascotAvatar.textContent = iconVal;
         }
       }
-      if (mascotName) mascotName.textContent = unlocked.title;
+      if (mascotName) mascotName.textContent = unlocked.title || mascotController.getMascot().name;
       if (mascotCheerText) mascotCheerText.textContent = `Cheering for you! Have fun!`;
     }
   } catch {}
@@ -223,15 +243,20 @@ function initMascotCompanionUI(): void {
       localStorage.setItem('gpad_kids_mascot_helper', mascotHelperEnabled ? 'on' : 'off');
     }
     updateMascotAutonomyBtn();
-    playTone(mascotHelperEnabled, mascotHelperEnabled ? 523 : 329);
+    if (mascotHelperEnabled) {
+      kidsSound.playPop();
+      haptics.step();
+      mascotController.hop("I'm here to help!");
+    } else {
+      kidsSound.playPop();
+      haptics.step();
+      mascotController.wave("You've got this!");
+    }
   });
 
   mascotBuddyPill?.addEventListener('click', () => {
-    playTone(true, 659);
-    if (mascotAvatar) {
-      mascotAvatar.style.transform = 'scale(1.2) rotate(10deg)';
-      setTimeout(() => { if (mascotAvatar) mascotAvatar.style.transform = ''; }, 250);
-    }
+    mascotController.wave();
+    haptics.step();
     if (mascotHelperEnabled) {
       if (activity === 'circuit' && circuitRunEngine) {
         const hint = circuitRunEngine.getHint();
@@ -447,18 +472,42 @@ function choose(card:HTMLButtonElement){
   const id=card.dataset.id!;
   const side=card.dataset.side as 'left'|'right';
   if(matched.has(id)||card===selected?.button)return;
-  if(!selected){selected={side,id,button:card};card.classList.add('selected');feedback.textContent='Great choice! Now find its matching friend.';return;}
-  if(selected.side===side){selected.button.classList.remove('selected');selected={side,id,button:card};card.classList.add('selected');feedback.textContent='Now find the matching card in the other column!';return;}
+  if(!selected){
+    selected={side,id,button:card};
+    card.classList.add('selected');
+    kidsSound.playPop();
+    haptics.step();
+    feedback.textContent='Great choice! Now find its matching friend.';
+    return;
+  }
+  if(selected.side===side){
+    selected.button.classList.remove('selected');
+    selected={side,id,button:card};
+    card.classList.add('selected');
+    kidsSound.playPop();
+    haptics.step();
+    feedback.textContent='Now find the matching card in the other column!';
+    return;
+  }
   if(selected.id===id){
     const first=selected.button;
     first.classList.remove('selected');
-    first.classList.add('matched');
-    card.classList.add('matched');
+    first.classList.add('matched', 'juice-pop');
+    card.classList.add('matched', 'juice-pop');
     first.disabled=true;
     card.disabled=true;
     matched.add(id);
     selected=null;
-    playTone(true);
+
+    kidsSound.playMatch();
+    haptics.match();
+    mascotController.hop();
+
+    const rect1 = first.getBoundingClientRect();
+    const rect2 = card.getBoundingClientRect();
+    particles.createStars(rect1.left + rect1.width / 2, rect1.top + rect1.height / 2, 6);
+    particles.createStars(rect2.left + rect2.width / 2, rect2.top + rect2.height / 2, 6);
+
     const total=age<=4?4:6;
     progress.textContent=matched.size+' of '+total+' matched';
     stars.textContent=Array.from({length:total},(_,i)=>i<matched.size?'⭐':'☆').join(' ');
@@ -469,28 +518,30 @@ function choose(card:HTMLButtonElement){
   currentRoundMistakes++;
   const first=selected.button;
   first.classList.remove('selected');
-  first.classList.add('wrong');
-  card.classList.add('wrong');
+  first.classList.add('wrong', 'juice-wobble');
+  card.classList.add('wrong', 'juice-wobble');
   selected=null;
-  playTone(false);
+
+  kidsSound.playMismatch();
+  haptics.error();
+
   if (mascotHelperEnabled) {
-    if (mascotAvatar) {
-      mascotAvatar.classList.remove('mascot-avatar-wiggle');
-      void mascotAvatar.offsetWidth;
-      mascotAvatar.classList.add('mascot-avatar-wiggle');
-    }
     const cheers = [
       'Almost! Look closely at the pictures! 🐾',
       'Take your time! You can find the right match! ⭐',
       'Good try! Let us find the matching friend together! 🐥'
     ];
     const cheer = cheers[currentRoundMistakes % cheers.length]!;
+    mascotController.think();
     if (mascotCheerText) mascotCheerText.textContent = cheer;
     feedback.textContent = cheer;
   } else {
     feedback.textContent='Almost! Have another look. You can do it!';
   }
-  window.setTimeout(()=>{first.classList.remove('wrong');card.classList.remove('wrong');},420);
+  window.setTimeout(()=>{
+    first.classList.remove('wrong', 'juice-wobble');
+    card.classList.remove('wrong', 'juice-wobble');
+  }, 420);
 }
 
 function playTone(correct:boolean, freq?:number){
@@ -514,6 +565,11 @@ function playTone(correct:boolean, freq?:number){
 }
 
 function launchCelebration(){
+  kidsSound.playVictory();
+  haptics.victory();
+  particles.createConfetti();
+  mascotController.victory();
+
   balloonLayer.replaceChildren();
   confettiLayer.replaceChildren();
   const colors=['#ff6fae','#ffd45c','#79d9ff','#a98bff','#8de6c2','#ff9a70'];
@@ -579,9 +635,14 @@ function openTrophyModal(){
     if(item.unlocked) {
       card.style.cursor = 'pointer';
       card.addEventListener('click', () => {
-        playTone(true, 880);
-        card.style.transform = 'scale(1.08)';
-        window.setTimeout(() => { card.style.transform = ''; }, 200);
+        kidsSound.playTwinkle();
+        haptics.checkpoint();
+        const rect = card.getBoundingClientRect();
+        particles.createStars(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
+        card.classList.remove('juice-pop');
+        void card.offsetWidth;
+        card.classList.add('juice-pop');
+        window.setTimeout(() => { card.classList.remove('juice-pop'); }, 260);
       });
     }
     trophyGrid.append(card);
@@ -691,7 +752,28 @@ $('view-trophies-celebration')?.addEventListener('click', () => { hideCelebratio
 $('close-trophy-modal')?.addEventListener('click', closeTrophyModal);
 $('trophy-modal-backdrop')?.addEventListener('click', closeTrophyModal);
 
+// Music Box Toggle
+function initKidsMusicToggle(): void {
+  const musicBtn = document.getElementById('kids-music-toggle');
+  const musicIcon = document.getElementById('kids-music-icon');
+  function updateMusicUi() {
+    if (musicIcon) {
+      const isPlaying = kidsMusic.isMusicEnabled();
+      musicIcon.textContent = isPlaying ? 'music_note' : 'music_off';
+      musicIcon.className = `material-symbols-outlined text-[18px] ${isPlaying ? 'text-[#FFD66B]' : 'text-white/40'}`;
+    }
+  }
+  if (musicBtn) {
+    updateMusicUi();
+    musicBtn.addEventListener('click', () => {
+      kidsMusic.toggle();
+      updateMusicUi();
+    });
+  }
+}
+
 // Initial setups
+initKidsMusicToggle();
 initMascotCompanionUI();
 updateTrophyBadges();
 

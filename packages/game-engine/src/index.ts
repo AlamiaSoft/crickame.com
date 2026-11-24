@@ -173,3 +173,5 @@ export {
   type Problem as CircuitRunProblem,
   type HintResult as CircuitRunHintResult,
 } from './games/circuit-run';
+
+export * from './juice';

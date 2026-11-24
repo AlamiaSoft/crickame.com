@@ -6,6 +6,7 @@
 
 import { recordKidsActivity } from './kids-progress';
 import { awardRandomCollectible } from './collectibles';
+import { kidsSound, haptics, particles } from '@crickiq/game-engine';
 
 export interface FlipCard {
   id: string;
@@ -30,7 +31,6 @@ export const KIDS_FLIP_EMOJIS = [
 ];
 
 export class DailyFlipKidsEngine {
-  private audioCtx: AudioContext | null = null;
   public cards: FlipCard[] = [];
   public flippedCardIndices: number[] = [];
   public matchedPairsCount: number = 0;
@@ -44,46 +44,14 @@ export class DailyFlipKidsEngine {
     this.initGame(age);
   }
 
-  private initAudio() {
-    if (!this.audioCtx && typeof window !== 'undefined') {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        this.audioCtx = new AudioCtx();
-      }
-    }
-    if (this.audioCtx && this.audioCtx.state === 'suspended') {
-      void this.audioCtx.resume();
-    }
-  }
-
-  public playChime(freq: number, type: OscillatorType = 'sine', duration: number = 0.2): void {
-    try {
-      this.initAudio();
-      if (!this.audioCtx) return;
-      const osc = this.audioCtx.createOscillator();
-      const gain = this.audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.12, this.audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(this.audioCtx.destination);
-      osc.start();
-      osc.stop(this.audioCtx.currentTime + duration);
-    } catch {
-      // Audio autoplay gracefully handled
-    }
+  public playChime(_freq: number = 440, _type: OscillatorType = 'sine', _duration: number = 0.2): void {
+    kidsSound.playPop();
+    haptics.step();
   }
 
   public playMatchSuccessFanfare(): void {
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
-    notes.forEach((freq, idx) => {
-      setTimeout(() => {
-        this.playChime(freq, 'triangle', 0.3);
-      }, idx * 90);
-    });
+    kidsSound.playMatch();
+    haptics.match();
   }
 
   public initGame(age: number): void {
@@ -141,7 +109,8 @@ export class DailyFlipKidsEngine {
     // Flip this card
     card.isFlipped = true;
     this.flippedCardIndices.push(cardIndex);
-    this.playChime(440, 'sine', 0.1);
+    kidsSound.playPop();
+    haptics.step();
     onUpdate();
 
     if (this.flippedCardIndices.length === 2) {
@@ -162,11 +131,20 @@ export class DailyFlipKidsEngine {
         c2.isMatched = true;
         this.matchedPairsCount += 1;
         this.flippedCardIndices = [];
-        this.playMatchSuccessFanfare();
+        kidsSound.playMatch();
+        haptics.match();
+        if (typeof window !== 'undefined') {
+          particles.createStars(window.innerWidth / 2, window.innerHeight * 0.45, 12);
+        }
         onUpdate();
 
         if (this.matchedPairsCount === this.totalPairs) {
           // Completed board!
+          kidsSound.playVictory();
+          haptics.victory();
+          if (typeof window !== 'undefined') {
+            particles.createConfetti();
+          }
           const durationSeconds = Math.max(5, Math.round((Date.now() - this.startTime) / 1000));
           recordKidsActivity({
             activityId: 'daily-flip-kids',
@@ -185,7 +163,8 @@ export class DailyFlipKidsEngine {
       } else {
         // No match - gentle flip back
         this.isBusy = true;
-        this.playChime(220, 'sine', 0.15);
+        kidsSound.playMismatch();
+        haptics.error();
         setTimeout(() => {
           c1.isFlipped = false;
           c2.isFlipped = false;

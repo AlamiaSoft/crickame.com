@@ -8,112 +8,35 @@ import {
   parseBoardDimensions,
   scoreDailyFlipState,
   starsForDailyFlipScore,
+  adultSound,
+  haptics,
+  particles,
 } from '@crickiq/game-engine';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
 
 // --------------------------------------------------------------------------
-// Web Audio Synthesizer
+// Central Audio & Juice Synthesizer Integration
 // --------------------------------------------------------------------------
-class SoundEffects {
-  private ctx: AudioContext | null = null;
-
-  private initCtx() {
-    if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
-    }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
+const sfx = {
+  playFlip: () => {
+    adultSound.playPop();
+    haptics.step();
+  },
+  playMatch: () => {
+    adultSound.playMatch();
+    haptics.match();
+  },
+  playMismatch: () => {
+    adultSound.playMismatch();
+    haptics.error();
+  },
+  playVictory: () => {
+    adultSound.playVictory();
+    haptics.victory();
+    particles.createConfetti();
   }
+};
 
-  playFlip() {
-    this.initCtx();
-    if (!this.ctx) return;
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(320, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(540, this.ctx.currentTime + 0.08);
-
-      gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.08);
-    } catch {}
-  }
-
-  playMatch() {
-    this.initCtx();
-    if (!this.ctx) return;
-    try {
-      const now = this.ctx.currentTime;
-      // High bright chord
-      [523.25, 659.25, 783.99].forEach((freq, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const gain = this.ctx!.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.06);
-
-        gain.gain.setValueAtTime(0.16, now + idx * 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.25);
-
-        osc.connect(gain);
-        gain.connect(this.ctx!.destination);
-        osc.start(now + idx * 0.06);
-        osc.stop(now + idx * 0.06 + 0.25);
-      });
-    } catch {}
-  }
-
-  playMismatch() {
-    this.initCtx();
-    if (!this.ctx) return;
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(220, this.ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(160, this.ctx.currentTime + 0.16);
-
-      gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.16);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.16);
-    } catch {}
-  }
-
-  playVictory() {
-    this.initCtx();
-    if (!this.ctx) return;
-    try {
-      const notes = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, i) => {
-        const osc = this.ctx!.createOscillator();
-        const gain = this.ctx!.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, this.ctx!.currentTime + i * 0.09);
-
-        gain.gain.setValueAtTime(0.2, this.ctx!.currentTime + i * 0.09);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx!.currentTime + i * 0.09 + 0.35);
-
-        osc.connect(gain);
-        gain.connect(this.ctx!.destination);
-        osc.start(this.ctx!.currentTime + i * 0.09);
-        osc.stop(this.ctx!.currentTime + i * 0.09 + 0.35);
-      });
-    } catch {}
-  }
-}
-
-const sfx = new SoundEffects();
 
 // --------------------------------------------------------------------------
 // Controller State
@@ -330,14 +253,24 @@ function handleCardClick(index: number, cardEl: HTMLElement) {
 
   if (isMatch) {
     sfx.playMatch();
+    const rect1 = firstEl.getBoundingClientRect();
+    const rect2 = cardEl.getBoundingClientRect();
+    particles.createSparks(rect1.left + rect1.width / 2, rect1.top + rect1.height / 2, 8, '#FFC21C');
+    particles.createSparks(rect2.left + rect2.width / 2, rect2.top + rect2.height / 2, 8, '#FFC21C');
+
     localState.matchedPairsCount += 1;
     localState.matchedCardIndices.push(firstIndex, index);
     localState.faceUpCardIndices = [];
 
     firstEl.classList.remove('up');
-    firstEl.classList.add('done');
+    firstEl.classList.add('done', 'juice-pop');
     cardEl.classList.remove('up');
-    cardEl.classList.add('done');
+    cardEl.classList.add('done', 'juice-pop');
+
+    setTimeout(() => {
+      firstEl.classList.remove('juice-pop');
+      cardEl.classList.remove('juice-pop');
+    }, 280);
 
     updateStatsView();
 
@@ -348,12 +281,12 @@ function handleCardClick(index: number, cardEl: HTMLElement) {
     // Mismatch
     sfx.playMismatch();
     isBoardLocked = true;
-    firstEl.classList.add('shake');
-    cardEl.classList.add('shake');
+    firstEl.classList.add('shake', 'juice-wobble');
+    cardEl.classList.add('shake', 'juice-wobble');
 
     setTimeout(() => {
-      firstEl.classList.remove('up', 'shake');
-      cardEl.classList.remove('up', 'shake');
+      firstEl.classList.remove('up', 'shake', 'juice-wobble');
+      cardEl.classList.remove('up', 'shake', 'juice-wobble');
       localState.faceUpCardIndices = [];
       isBoardLocked = false;
     }, 650);

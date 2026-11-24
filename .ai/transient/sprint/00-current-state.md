@@ -146,11 +146,30 @@
     - Timeframe tab switching on `ranks.html` (`daily`, `weekly`, `alltime`) with dynamic API routing.
     - Applied D1 migration `0016_seed_circuit_run.sql` across production and staging databases.
 
+- [x] **Milestone 10: Centralized Juice & Game-Feel Engine, Kids Liveliness & Ambient Music**:
+  - Built centralized, reusable, zero-asset juice subsystem in `packages/game-engine/src/juice/`:
+    - `audio.ts`: Procedural Web Audio API sound synthesis with dual audience profiles (`'adult'` vs. `'kids'`), pentatonic scales, chords, twinkles, and persistent mute controls.
+    - `kids-music.ts`: Procedural 16-step pentatonic music-box ambient background loop (calming, gentle, toddler/kid-friendly, -18dB volume) with mute/play toggle.
+    - `haptics.ts`: Micro-haptics wrapper for tactile mobile feedback (`step`, `checkpoint`, `match`, `error`, `victory`).
+    - `particles.ts`: 60fps canvas particles overlay (gold sparks, stars, victory confetti) with auto-cleanup and `prefers-reduced-motion` detection.
+    - `mascot-controller.ts`: State machine governing Kids Zone companions (Leo 🦁, Pip 🐥, Sparky 🤖, Ollie 🦉, Sparkle 🦄) with idle breathing, tap wave greetings with speech bubbles, thinking head-tilts after 7s pause, joyful hops with star eyes on matches, and celebratory 360 victory spins.
+    - `juice.css`: GPU-accelerated micro-animations (`.juice-pop`, `.juice-wobble`, `.juice-pulse-glow`, `.mascot-idle`, `.mascot-wave`, `.mascot-hop`, `.mascot-think`, `.mascot-spin`, `.mascot-speech-bubble`).
+  - Added unit test suite `packages/game-engine/tests/juice.test.ts` (10 tests passing).
+  - Integrated into adult games:
+    - **GridLock**: Wired sleek acoustic step notes (`adultSound.playStep`), checkpoint bells & sparks, mismatch wobbles, confetti on board cleared, and audio mute toggle button in header.
+    - **Daily Flip**: Replaced local synthesizer with `adultSound`, wired card pop on flip, dual sparks on match, shake wobble on mismatch, and confetti on victory.
+  - Integrated into Kids Zone:
+    - **Circuit Run Kids**: Connected mascot companion to `MascotController`, wired pentatonic path steps, star sparks on checkpoints, and celebration fanfare.
+    - **Daily Flip Kids**: Connected cheerful pops, star particles on pairs, and victory fanfare.
+    - **Rhyme Hop & Learning Hub (`learn.html`)**: Connected `MascotController` to `mascotAvatar`, animated card pops & star bursts on rhyming matches, wobbles on incorrect choices, and added Kids Music Box toggle in safe header.
+    - **Kids Zone Hub (`kids.html`)**: Added Kids Music Box toggle in header and animated Mascot Trophy Shelf friends with chime twinkles and star sparkles on tap.
+  - Verified across desktop and mobile viewports via browser subagent.
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 495 / 495 passing across 53 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 505 / 505 passing across 54 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
 - **Production Deployments**:

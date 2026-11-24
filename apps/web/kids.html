@@ -277,6 +277,11 @@
       <span class="bg-[#FFD66B] text-[#1B1150] font-black text-[10px] tracking-wider px-2.5 py-0.5 rounded-full uppercase shadow-sm">KIDS ZONE</span>
     </div>
     <div class="flex items-center gap-2">
+      <!-- Music Box Toggle -->
+      <button type="button" id="kids-music-toggle" class="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#FFD66B] flex items-center justify-center transition-all cursor-pointer" title="Play Music Box" aria-label="Toggle Music Box">
+        <span class="material-symbols-outlined text-[18px]" id="kids-music-icon">music_note</span>
+      </button>
+
       <!-- Kid's Current Streak & Expert Level Pill -->
       <div id="kids-header-stats-pill" class="inline-flex items-center gap-1.5 sm:gap-2 bg-[#1B1150] border border-[#FFD66B]/40 px-3 py-1 rounded-full shadow-inner">
         <span class="material-symbols-outlined text-[15px] text-[#FF5A5F]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
@@ -722,6 +727,25 @@
     import { getTrophyCatalog, loadKidsAwards, syncAwardsToServer } from '/src/learning/collectibles.ts';
     import { getParentPin, isCustomPinSet, setParentPin, resetParentPin, verifyParentPin, changeParentPin, DEFAULT_PARENT_PIN } from '/src/learning/parent-gate.ts';
     import { getParentInsights, loadKidsProgress } from '/src/learning/kids-progress.ts';
+    import { kidsSound, kidsMusic, particles } from '@crickiq/game-engine';
+
+    // Music Box Toggle in Kids Zone
+    const musicBtn = document.getElementById('kids-music-toggle');
+    const musicIcon = document.getElementById('kids-music-icon');
+    function updateMusicUi() {
+      if (musicIcon) {
+        const isPlaying = kidsMusic.isMusicEnabled();
+        musicIcon.textContent = isPlaying ? 'music_note' : 'music_off';
+        musicIcon.className = `material-symbols-outlined text-[18px] ${isPlaying ? 'text-[#FFD66B]' : 'text-white/40'}`;
+      }
+    }
+    if (musicBtn) {
+      updateMusicUi();
+      musicBtn.addEventListener('click', () => {
+        kidsMusic.toggle();
+        updateMusicUi();
+      });
+    }
 
     let soundContext = null;
     function playChime(freq = 660) {
@@ -1090,15 +1114,21 @@
         `;
         if (item.unlocked) {
           card.addEventListener('click', () => {
-            playChime(notes[index % notes.length]);
-            card.style.transform = 'scale(1.08)';
-            setTimeout(() => { card.style.transform = ''; }, 200);
+            kidsSound.playTwinkle();
+            const rect = card.getBoundingClientRect();
+            particles.createStars(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
+            card.classList.remove('juice-pop');
+            void card.offsetWidth;
+            card.classList.add('juice-pop');
+            setTimeout(() => { card.classList.remove('juice-pop'); }, 260);
           });
         } else {
           card.addEventListener('click', () => {
-            playChime(330);
-            card.style.transform = 'scale(0.97)';
-            setTimeout(() => { card.style.transform = ''; }, 160);
+            kidsSound.playMismatch();
+            card.classList.remove('juice-wobble');
+            void card.offsetWidth;
+            card.classList.add('juice-wobble');
+            setTimeout(() => { card.classList.remove('juice-wobble'); }, 320);
           });
         }
         shelfGrid.append(card);

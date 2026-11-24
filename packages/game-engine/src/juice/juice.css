@@ -1,0 +1,258 @@
+/**
+ * GamePad Centralized Juice & Motion CSS Stylesheet
+ * High-performance, GPU-accelerated micro-animations (transform & opacity only).
+ * Designed for 60fps on mid-range mobile and desktop, strictly respecting prefers-reduced-motion.
+ */
+
+/* ==========================================================================
+   Micro-Interaction Spring & Feedback Animations
+   ========================================================================== */
+
+@keyframes juice-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.18);
+  }
+  65% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.juice-pop {
+  animation: juice-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes juice-wobble {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.juice-wobble {
+  animation: juice-wobble 300ms ease-in-out forwards;
+  will-change: transform;
+}
+
+@keyframes juice-pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 194, 28, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px 4px rgba(255, 194, 28, 0.65);
+    transform: scale(1.04);
+  }
+}
+
+.juice-pulse-glow {
+  animation: juice-pulse-glow 1.4s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+@keyframes juice-path-glow {
+  0% {
+    filter: drop-shadow(0 0 2px #00F0FF);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px #00F0FF) drop-shadow(0 0 14px rgba(0, 240, 255, 0.6));
+  }
+  100% {
+    filter: drop-shadow(0 0 2px #00F0FF);
+  }
+}
+
+.juice-path-glow {
+  animation: juice-path-glow 1.6s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Kids Zone Mascot Liveliness & Gestures
+   ========================================================================== */
+
+.mascot-animated {
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+  transform-origin: center bottom;
+  transition: filter 0.2s ease;
+}
+
+.mascot-animated:hover {
+  filter: drop-shadow(0 4px 10px rgba(255, 194, 28, 0.4));
+}
+
+@keyframes mascot-idle {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.02, 0.98);
+  }
+}
+
+.mascot-idle {
+  animation: mascot-idle 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes mascot-wave {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-14deg) scale(1.12);
+  }
+  40% {
+    transform: rotate(14deg) scale(1.12);
+  }
+  60% {
+    transform: rotate(-10deg) scale(1.08);
+  }
+  80% {
+    transform: rotate(10deg) scale(1.05);
+  }
+}
+
+.mascot-wave {
+  animation: mascot-wave 750ms ease-in-out forwards;
+  will-change: transform;
+}
+
+@keyframes mascot-hop {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-16px) scale(1.15, 1.1);
+  }
+  60% {
+    transform: translateY(0) scale(0.95, 1.05);
+  }
+  80% {
+    transform: translateY(-6px) scale(1.05, 0.98);
+  }
+}
+
+.mascot-hop {
+  animation: mascot-hop 600ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes mascot-think {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg) translateY(-2px);
+  }
+  75% {
+    transform: rotate(-8deg) translateY(-2px);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.mascot-think {
+  animation: mascot-think 3000ms ease-in-out forwards;
+  will-change: transform;
+}
+
+@keyframes mascot-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.25) translateY(-10px);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.mascot-spin {
+  animation: mascot-spin 1000ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  will-change: transform;
+}
+
+/* Comic Speech Bubble */
+.mascot-speech-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #FFFFFF;
+  color: #1E293B;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15), 0 0 0 2px #FFD700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 100;
+  animation: bubble-pop-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.mascot-speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px 6px 0 6px;
+  border-style: solid;
+  border-color: #FFFFFF transparent transparent transparent;
+}
+
+@keyframes bubble-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Prefers Reduced Motion Accessibility Override
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .juice-pop,
+  .juice-wobble,
+  .juice-pulse-glow,
+  .juice-path-glow,
+  .mascot-idle,
+  .mascot-wave,
+  .mascot-hop,
+  .mascot-think,
+  .mascot-spin,
+  .mascot-speech-bubble {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
