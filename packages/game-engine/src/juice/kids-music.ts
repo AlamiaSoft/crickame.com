@@ -53,13 +53,24 @@ export class KidsMusicEngine {
     if (typeof window !== 'undefined') {
       try {
         const stored = localStorage.getItem(this.storageKey);
-        // Default music off until user or kid taps music toggle, or remembers preference
-        this.isMuted = stored !== 'true';
+        // Default music ON unless user explicitly turned it off ('false')
+        this.isMuted = stored === 'false';
       } catch {
-        this.isMuted = true;
+        this.isMuted = false;
       }
+
+      // Auto-start music on first user interaction if enabled
+      const startOnGesture = () => {
+        if (!this.isMuted && !this.isPlaying) {
+          this.start();
+        }
+        window.removeEventListener('pointerdown', startOnGesture);
+        window.removeEventListener('keydown', startOnGesture);
+      };
+      window.addEventListener('pointerdown', startOnGesture, { passive: true });
+      window.addEventListener('keydown', startOnGesture, { passive: true });
     } else {
-      this.isMuted = true;
+      this.isMuted = false;
     }
   }
 
@@ -96,7 +107,7 @@ export class KidsMusicEngine {
   }
 
   public toggle(): boolean {
-    if (this.isMuted || !this.isPlaying) {
+    if (this.isMuted) {
       this.isMuted = false;
       try {
         localStorage.setItem(this.storageKey, 'true');
@@ -114,7 +125,7 @@ export class KidsMusicEngine {
   }
 
   public isMusicEnabled(): boolean {
-    return !this.isMuted && this.isPlaying;
+    return !this.isMuted;
   }
 
   private scheduleNextStep(): void {

@@ -278,6 +278,8 @@ export default defineConfig({
         gridlock: resolve(__dirname, 'gridlock.html'),
         minefield: resolve(__dirname, 'minefield.html'),
         codebreak: resolve(__dirname, 'codebreak.html'),
+        piano: resolve(__dirname, 'piano.html'),
+        bubbles: resolve(__dirname, 'bubbles.html'),
         kids: resolve(__dirname, 'kids.html'),
         learn: resolve(__dirname, 'learn.html'),
         targetSix: resolve(__dirname, 'target-six.html'),

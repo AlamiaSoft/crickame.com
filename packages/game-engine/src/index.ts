@@ -175,3 +175,6 @@ export {
 } from './games/circuit-run';
 
 export * from './juice';
+export * from './audio';
+export * from './games/virtual-piano';
+export * from './games/melody-bubbles';

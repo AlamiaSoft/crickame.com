@@ -119,3 +119,5 @@ export function registerKidsNavComponent(): void {
     customElements.define('gamepad-kids-nav', GamepadKidsNav);
   }
 }
+
+registerKidsNavComponent();

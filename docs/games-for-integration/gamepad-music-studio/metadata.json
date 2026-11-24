@@ -1,0 +1,6 @@
+{
+  "name": "GAMEPAD Music Studio",
+  "description": "Interactive Web Audio Virtual Piano, Melody Bubbles rhythm game, and procedural drum engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

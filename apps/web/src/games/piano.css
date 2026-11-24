@@ -1,0 +1,188 @@
+/**
+ * GamePad Virtual Piano & Studio Stylesheet
+ * Responsive 2-3 Octave Piano, Rainbow Solfege & Studio Ebony-Ivory Skins
+ */
+
+.piano-container {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  user-select: none;
+  touch-action: none;
+}
+
+.piano-bed {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  background: #101426;
+  border-radius: 16px;
+  padding: 12px 14px 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.05);
+  border: 1px solid #1E284D;
+  display: flex;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .piano-bed {
+    height: 290px;
+    padding: 16px 20px 22px;
+  }
+}
+
+.piano-keys-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+/* White Key Base */
+.piano-white-key {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, #FFFFFF 0%, #F8FAFC 85%, #E2E8F0 100%);
+  border: 1px solid #CBD5E1;
+  border-bottom: 5px solid #94A3B8;
+  border-radius: 0 0 8px 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 12px;
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.05s ease, background 0.05s ease, border-bottom-color 0.05s ease;
+  box-sizing: border-box;
+}
+
+.piano-white-key:active,
+.piano-white-key.is-active {
+  background: linear-gradient(to bottom, #E2E8F0 0%, #CBD5E1 100%);
+  border-bottom-width: 2px;
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Black Key Base */
+.piano-black-key {
+  position: absolute;
+  top: 0;
+  height: 60%;
+  background: linear-gradient(to bottom, #1E293B 0%, #0F172A 70%, #020617 100%);
+  border: 1px solid #334155;
+  border-bottom: 4px solid #000000;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 8px;
+  cursor: pointer;
+  z-index: 20;
+  transition: transform 0.05s ease, background 0.05s ease;
+  box-sizing: border-box;
+}
+
+.piano-black-key:active,
+.piano-black-key.is-active {
+  background: linear-gradient(to bottom, #0F172A 0%, #000000 100%);
+  border-bottom-width: 1px;
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Kids Rainbow Skin */
+.skin-rainbow .piano-white-key {
+  border-bottom-width: 6px;
+}
+
+.skin-rainbow .key-note-C { background: linear-gradient(to bottom, #FFF 0%, #FFE4E6 75%, #F43F5E 100%); border-bottom-color: #BE123C; }
+.skin-rainbow .key-note-D { background: linear-gradient(to bottom, #FFF 0%, #FFEDD5 75%, #FB923C 100%); border-bottom-color: #C2410C; }
+.skin-rainbow .key-note-E { background: linear-gradient(to bottom, #FFF 0%, #FEF9C3 75%, #FACC15 100%); border-bottom-color: #A16207; }
+.skin-rainbow .key-note-F { background: linear-gradient(to bottom, #FFF 0%, #DCFCE7 75%, #4ADE80 100%); border-bottom-color: #15803D; }
+.skin-rainbow .key-note-G { background: linear-gradient(to bottom, #FFF 0%, #E0F2FE 75%, #38BDF8 100%); border-bottom-color: #0369A1; }
+.skin-rainbow .key-note-A { background: linear-gradient(to bottom, #FFF 0%, #E0E7FF 75%, #818CF8 100%); border-bottom-color: #4338CA; }
+.skin-rainbow .key-note-B { background: linear-gradient(to bottom, #FFF 0%, #F3E8FF 75%, #C084FC 100%); border-bottom-color: #7E22CE; }
+
+.skin-rainbow .piano-black-key {
+  background: linear-gradient(to bottom, #334155 0%, #1E1B4B 100%);
+  border-color: #6366F1;
+}
+
+/* Key Labels */
+.key-label-note {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1E293B;
+  pointer-events: none;
+}
+
+.piano-black-key .key-label-note {
+  color: #F8FAFC;
+  font-size: 11px;
+}
+
+.key-label-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748B;
+  pointer-events: none;
+}
+
+.piano-black-key .key-label-sub {
+  color: #94A3B8;
+  font-size: 9px;
+}
+
+.key-label-emoji {
+  font-size: 16px;
+  line-height: 1;
+  margin-bottom: 2px;
+  pointer-events: none;
+}
+
+/* Guided Mode Highlight */
+.piano-white-key.is-target {
+  background: linear-gradient(to bottom, #FEF08A 0%, #FDE047 100%) !important;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.8) !important;
+  border-color: #EAB308 !important;
+  animation: target-pulse 0.8s ease-in-out infinite alternate;
+}
+
+.piano-black-key.is-target {
+  background: linear-gradient(to bottom, #CA8A04 0%, #A16207 100%) !important;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.8) !important;
+  border-color: #FDE047 !important;
+  animation: target-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes target-pulse {
+  0% { transform: scale(1); filter: brightness(1); }
+  100% { transform: scale(1.02); filter: brightness(1.2); }
+}
+
+/* Falling Notes Canvas */
+.guided-canvas-container {
+  width: 100%;
+  height: 160px;
+  background: #0B0F1E;
+  border-radius: 12px 12px 0 0;
+  border: 1px solid #1E284D;
+  border-bottom: none;
+  overflow: hidden;
+  position: relative;
+}
+
+#piano-guided-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

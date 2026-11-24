@@ -277,9 +277,9 @@
       <span class="bg-[#FFD66B] text-[#1B1150] font-black text-[10px] tracking-wider px-2.5 py-0.5 rounded-full uppercase shadow-sm">KIDS ZONE</span>
     </div>
     <div class="flex items-center gap-2">
-      <!-- Music Box Toggle -->
-      <button type="button" id="kids-music-toggle" class="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#FFD66B] flex items-center justify-center transition-all cursor-pointer" title="Play Music Box" aria-label="Toggle Music Box">
-        <span class="material-symbols-outlined text-[18px]" id="kids-music-icon">music_note</span>
+      <!-- Music Box Toggle (Clean borderless/backgroundless icon) -->
+      <button type="button" id="kids-music-toggle" class="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center text-[#FFD66B] hover:text-white transition-all cursor-pointer bg-transparent border-0 p-0 shadow-none hover:scale-110 active:scale-95" title="Play Music Box" aria-label="Toggle Music Box">
+        <span class="material-symbols-outlined text-[20px] sm:text-[22px]" id="kids-music-icon">music_note</span>
       </button>
 
       <!-- Kid's Current Streak & Expert Level Pill -->
@@ -466,44 +466,101 @@
           </div>
         </a>
 
-        <!-- Number Steps Junior -->
+        <!-- Count & Match -->
         <a id="link-steps" href="/learn?activity=numbers&amp;age=5" class="kid-card" style="background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%); color: #FFFFFF;">
           <div class="kid-card-bg-circle"></div>
           <div>
             <div class="flex items-center justify-between mb-3">
               <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-white">stairs</span>
+                <span class="material-symbols-outlined text-3xl text-white">calculate</span>
               </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">AGES 4+</span>
+              <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">AGES 5+</span>
             </div>
-            <h3 class="font-display text-xl font-black mb-1">Number Steps</h3>
+            <h3 class="font-display text-xl font-black mb-1">Count &amp; Match</h3>
             <p class="text-xs text-white/90 font-medium leading-snug">
-              Help Froggy hop across lily pads in number order and skip counts (+2, +5).
+              Match numbers with cute groups of animals, stars, and counting friends.
             </p>
           </div>
           <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Hop Numbers</span>
+            <span>Match Numbers</span>
             <span class="material-symbols-outlined text-sm">arrow_forward</span>
           </div>
         </a>
 
-        <!-- Animal Bloom (Merge Blox) -->
+        <!-- Picture Explorer -->
         <a id="link-merge" href="/learn?activity=pictures&amp;age=5" class="kid-card" style="background: linear-gradient(135deg, #F472B6 0%, #BE185D 100%); color: #FFFFFF;">
           <div class="kid-card-bg-circle"></div>
           <div>
             <div class="flex items-center justify-between mb-3">
               <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-white">grid_view</span>
+                <span class="material-symbols-outlined text-3xl text-white">explore</span>
               </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">AGES 4+</span>
+              <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">AGES 5+</span>
             </div>
-            <h3 class="font-display text-xl font-black mb-1">Animal Bloom</h3>
+            <h3 class="font-display text-xl font-black mb-1">Picture Explorer</h3>
             <p class="text-xs text-white/90 font-medium leading-snug">
-              Swipe and combine friendly seeds into sprouts, blossoms, and friendly critters!
+              Discover and match pairs of animals, tasty snacks, and everyday items.
             </p>
           </div>
           <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Bloom Animals</span>
+            <span>Explore Pictures</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Category 3: Music & Rhythm -->
+    <section class="mb-10" id="music-games">
+      <div class="flex items-center justify-between mb-4 px-1">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white tracking-wide flex items-center gap-2 m-0">
+            <span>🎵 Music &amp; Rhythm</span>
+          </h2>
+          <p class="text-xs text-[#E0D9FF] m-0 mt-0.5">Rainbow piano keys, buoyant bubble taps, and cheerful nursery melodies.</p>
+        </div>
+        <span class="text-[11px] text-[#FFD66B] font-bold bg-white/10 px-2.5 py-1 rounded-full border border-white/15">Melody Guaranteed</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Virtual Piano (Music Studio) -->
+        <a id="link-piano" href="/piano" class="kid-card" style="background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%); color: #FFFFFF;">
+          <div class="kid-card-bg-circle"></div>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl text-white">piano</span>
+              </div>
+              <span class="text-[10px] font-black uppercase tracking-wider bg-[#1B1150] text-[#FFD66B] px-2 py-0.5 rounded-full">NEW · ALL AGES</span>
+            </div>
+            <h3 class="font-display text-xl font-black mb-1">Piano Safari</h3>
+            <p class="text-xs text-white/90 font-medium leading-snug">
+              Tap vibrant rainbow keys, follow guided falling stars, and play songs with cute animal hints!
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
+            <span>Play Piano</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- Melody Bubbles -->
+        <a id="link-bubbles" href="/bubbles" class="kid-card" style="background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%); color: #FFFFFF;">
+          <div class="kid-card-bg-circle"></div>
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl text-white">bubble_chart</span>
+              </div>
+              <span class="text-[10px] font-black uppercase tracking-wider bg-[#1B1150] text-[#8DF0B0] px-2 py-0.5 rounded-full">NEW · ALL AGES</span>
+            </div>
+            <h3 class="font-display text-xl font-black mb-1">Melody Bubbles</h3>
+            <p class="text-xs text-white/90 font-medium leading-snug">
+              Pop buoyant floating balloons to play iconic melodies! Each pop keeps the tune singing.
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
+            <span>Pop Melodies</span>
             <span class="material-symbols-outlined text-sm">arrow_forward</span>
           </div>
         </a>

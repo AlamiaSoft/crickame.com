@@ -165,6 +165,19 @@
     - **Kids Zone Hub (`kids.html`)**: Added Kids Music Box toggle in header and animated Mascot Trophy Shelf friends with chime twinkles and star sparkles on tap.
   - Verified across desktop and mobile viewports via browser subagent.
 
+- [x] **Milestone 10: GamePad Music Studio, Virtual Piano & Melody Bubbles Integration**:
+  - Authored and integrated zero-dependency audio and music subsystem:
+    - `packages/game-engine/src/audio/song-catalog.ts`: Typed database of 15 iconic songs (5 Kids, 5 Cross-Over, 5 Adult/Lofi) with exact note frequencies, durations, BPM, and groove metadata.
+    - `packages/game-engine/src/juice/drums.ts`: Procedural Web Audio drum synthesizer (Kick, Snare, Hi-hat, Shaker, Pop) with adaptive groove step sequencers (`nursery_bounce`, `cadence_march`, `folk_swing`, `lofi_acoustic`, `gentle_waltz`).
+    - `packages/game-engine/src/games/virtual-piano/`: 2–3 octave virtual piano engine with polyphonic harmonic overtone synthesis, multi-touch glissando, desktop QWERTY bindings, `🎹 Studio` vs `🌈 Rainbow` skins, and falling-note guided mode.
+    - `packages/game-engine/src/games/melody-bubbles/`: 60fps upward bubble floating physics, guaranteed sequential melody progression on tap, and timing ring accuracy scoring.
+  - Built web arenas:
+    - `apps/web/piano.html` & `apps/web/src/games/piano.ts`: Responsive Virtual Piano arena outfitted with the standard **Kids Safe Header** (back to `/kids`, GamePad KIDS badge, streak pill) and dedicated `<gamepad-kids-nav>` bottom navigation bar.
+    - `apps/web/bubbles.html` & `apps/web/src/games/bubbles.ts`: Melody Bubbles tap arena with `Kids Pop` vs `Adult Drift` mode switch, beats accompaniment, and Kids Safe Header / `<gamepad-kids-nav>`.
+  - Mounted cards in `apps/web/kids.html` under the new **🎵 Music & Rhythm** category (**Piano Safari** and **Melody Bubbles**).
+  - Added clean canonical routing in `apps/web/src/routes.ts` (`/piano`, `/bubbles`, `/kids/piano`, `/kids/bubbles`).
+  - Added Vitest unit test suites: `virtual-piano.test.ts` and `melody-bubbles.test.ts` (340 / 340 tests passing across 32 test files in `packages/game-engine`).
+
 ---
 
 ## 2. Quality Verification Gates

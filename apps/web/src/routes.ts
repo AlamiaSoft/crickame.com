@@ -47,6 +47,12 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/puzzles/codebreak', file: 'codebreak.html', category: 'puzzle', isCanonical: true },
   { path: '/cards/bhaabi', file: 'bhaabi.html', category: 'card', isCanonical: true },
   { path: '/kids/number-steps', file: 'number-steps.html', category: 'kid', isCanonical: true },
+  { path: '/piano', file: 'piano.html', category: 'kid', isCanonical: true },
+  { path: '/bubbles', file: 'bubbles.html', category: 'kid', isCanonical: true },
+  { path: '/kids/piano', file: 'piano.html', category: 'kid', isCanonical: false },
+  { path: '/kids/bubbles', file: 'bubbles.html', category: 'kid', isCanonical: false },
+  { path: '/piano.html', file: 'piano.html', isCanonical: false },
+  { path: '/bubbles.html', file: 'bubbles.html', isCanonical: false },
 
   // --- Short Clean Aliases ---
   { path: '/circuit-run', file: 'circuit-run.html', isCanonical: false },

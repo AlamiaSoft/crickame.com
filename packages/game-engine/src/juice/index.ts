@@ -8,3 +8,4 @@ export * from './kids-music';
 export * from './haptics';
 export * from './particles';
 export * from './mascot-controller';
+export * from './drums';

@@ -1,0 +1,135 @@
+/**
+ * GamePad Melody Bubbles Stylesheet
+ * High-performance 60fps upward-floating rhythm arena
+ */
+
+.bubbles-arena-container {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background: radial-gradient(circle at 50% 100%, #172554 0%, #0B1020 80%);
+  border-radius: 20px;
+  border: 1px solid #1E293B;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+@media (min-width: 640px) {
+  .bubbles-arena-container {
+    height: 600px;
+  }
+}
+
+.bubbles-field {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+/* Base Bubble Element */
+.melody-bubble {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease;
+  will-change: transform, left, top;
+}
+
+.melody-bubble:active {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+/* Kids Star Bubble */
+.bubble-kids {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 4px 8px rgba(255, 255, 255, 0.5), inset 0 -6px 12px rgba(0, 0, 0, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  animation: bubble-float 3s ease-in-out infinite alternate;
+}
+
+@keyframes bubble-float {
+  0% { filter: brightness(1); }
+  100% { filter: brightness(1.15); }
+}
+
+.bubble-kids-badge {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.bubble-kids-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Adult Harmonic Glass Orb */
+.bubble-adult {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6) 0%, rgba(147, 197, 253, 0.3) 40%, rgba(30, 58, 138, 0.6) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 32px rgba(147, 197, 253, 0.3), inset 0 2px 8px rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+.bubble-adult-note {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 12px rgba(147, 197, 253, 0.8);
+}
+
+.bubble-adult-lyric {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: #93C5FD;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Timing Ring for Adult Harmonic Mode */
+.bubble-timing-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px dashed rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+/* Pop Feedback Banner */
+.pop-feedback-banner {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 50;
+  animation: banner-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes banner-pop {
+  0% { transform: translateX(-50%) translateY(-10px) scale(0.8); opacity: 0; }
+  100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}

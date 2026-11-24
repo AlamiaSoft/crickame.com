@@ -22,6 +22,10 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/puzzles/word-ladder')).toBe('word-ladder.html');
     expect(resolveHtmlFileForPath('/cards/bhaabi')).toBe('bhaabi.html');
     expect(resolveHtmlFileForPath('/kids/number-steps')).toBe('number-steps.html');
+    expect(resolveHtmlFileForPath('/piano')).toBe('piano.html');
+    expect(resolveHtmlFileForPath('/bubbles')).toBe('bubbles.html');
+    expect(resolveHtmlFileForPath('/kids/piano')).toBe('piano.html');
+    expect(resolveHtmlFileForPath('/kids/bubbles')).toBe('bubbles.html');
   });
 
   it('resolves short clean aliases', () => {
