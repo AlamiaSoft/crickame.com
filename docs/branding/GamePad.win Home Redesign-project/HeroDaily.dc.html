@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HeroDaily</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(3deg)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,95,.7)}100%{box-shadow:0 0 0 8px rgba(255,90,95,0)}}@keyframes ring{from{stroke-dashoffset:138}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.5)}50%{box-shadow:0 0 0 10px rgba(255,200,87,0)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}a:active,button:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+</helmet>
+<div style="width:358px;height:264px;box-sizing:border-box;border-radius:24px;padding:20px;background:linear-gradient(160deg,#1E3A8A,#12204A);font-family:Inter,sans-serif;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="font-size:12px;font-weight:600;color:#FFC857">{{label}}</span>
+<span style="font-size:13px;color:#D6DEFF">{{note}}</span>
+</div>
+<div style="display:flex;gap:16px;align-items:center">
+<div style="width:104px;height:104px;flex:none;border-radius:16px;background:#0B1020;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px;box-sizing:border-box;animation:float 3s ease-in-out infinite">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="16"><i style="border-radius:50%;background:{{d}}"></i></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:#fff">GridLogic</span>
+<span style="font-size:14px;color:#D6DEFF;line-height:20px">Connect the numbers without crossing your trail.</span>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px">
+<a href="#" style="flex:1;height:52px;border-radius:26px;background:#FFC857;color:#0B1020;font:700 16px 'Space Grotesk',sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none;animation:glow 2s infinite">{{cta}}</a>
+<sc-if value="{{showRing}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;width:52px;height:52px">
+<svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="2 of 8 dailies done"><circle cx="26" cy="26" r="22" fill="none" stroke="#2A3F7A" stroke-width="5"></circle><circle cx="26" cy="26" r="22" fill="none" stroke="#FFC857" stroke-width="5" stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="104" transform="rotate(-90 26 26)" style="animation:ring 1.2s ease-out both"></circle></svg>
+<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff">2/8</span>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"first":{"editor":null,"default":"false"},"$preview":{"width":358,"height":264}}'>
+class Component extends DCLogic{renderVals(){const f=String(this.props.first)==='true';const b='#4C8DFF',o='#2A3560';
+return{showRing:!f,label:f?'YOUR FIRST DAILY':'DAILY CHALLENGE',note:f?'About 4 min':'New in 16:43:03',cta:f?'Start your streak':"Play today's puzzle",dots:[b,b,o,o,o,b,b,o,o,o,b,'#FFC857',o,o,o,o]};}}
+</script>
+</body>
+</html>

@@ -681,6 +681,14 @@ export class BhaabiGameArena {
       `;
       arena.appendChild(cardEl);
     });
+
+    // If it's local player's turn to play into this trick and hasn't played yet, render drop slot target
+    if (this.state.activeSeatIndex === 0 && !this.state.isGameOver && !trickCards.some(pc => pc.seatIndex === 0)) {
+      const slotEl = document.createElement('div');
+      slotEl.className = 'absolute bottom-6 sm:bottom-4 w-14 h-20 sm:w-16 sm:h-24 rounded-xl border-2 border-dashed border-[#FFC857] bg-[#FFC857]/10 flex flex-col items-center justify-center animate-pulse pointer-events-none z-10';
+      slotEl.innerHTML = '<span class="text-[9px] font-bold text-[#FFC857] font-mono tracking-wider">PLAY CARD</span>';
+      arena.appendChild(slotEl);
+    }
   }
 
   private renderPlayerHand(s: BhaabiState): void {
@@ -717,8 +725,8 @@ export class BhaabiGameArena {
       const cardBtn = document.createElement('button');
       cardBtn.className = `playing-card group relative w-14 h-20 sm:w-16 sm:h-24 rounded-xl ${this.activeTheme.cardFaceClass} ${this.activeTheme.cardBorderClass} shadow-xl flex flex-col justify-between p-1.5 focus:outline-none transition-all ${
         !isLegal
-          ? 'opacity-35 grayscale-[50%] cursor-not-allowed'
-          : '-translate-y-2 sm:-translate-y-3 cursor-pointer shadow-2xl ring-2 ring-[#08BCEB] shadow-[0_0_15px_rgba(8,188,235,0.45)] active:scale-95'
+          ? 'opacity-55 cursor-not-allowed'
+          : '-translate-y-3 sm:-translate-y-3.5 cursor-pointer shadow-2xl ring-2 ring-[#FFC857] shadow-[0_0_0_3px_rgba(255,200,87,0.35),0_6px_14px_rgba(0,0,0,0.4)] active:scale-95'
       }`;
 
       cardBtn.innerHTML = `

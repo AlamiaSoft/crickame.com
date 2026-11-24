@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EmptyState</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(3deg)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,95,.7)}100%{box-shadow:0 0 0 8px rgba(255,90,95,0)}}@keyframes ring{from{stroke-dashoffset:138}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.5)}50%{box-shadow:0 0 0 10px rgba(255,200,87,0)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}a:active,button:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+</helmet>
+<div style="width:358px;height:164px;box-sizing:border-box;border-radius:20px;background:#141B33;border:1px dashed #3A4678;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-family:Inter,sans-serif;animation:rise .5s both">
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#8FB4FF" stroke-width="2" aria-hidden="true" style="animation:float 3s ease-in-out infinite"><circle cx="18" cy="18" r="15" stroke-dasharray="4 4"></circle><path d="M18 11v14M11 18h14"></path></svg>
+<b style="font-family:'Space Grotesk',sans-serif;font-size:16px;color:#F1F4FF">{{title}}</b>
+<span style="font-size:13px;color:#B4BEE0;line-height:18px">{{body}}</span>
+<a href="#" style="height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#8FB4FF;text-decoration:none">{{cta}}</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":null,"default":"Nothing here yet"},"body":{"editor":null,"default":"Play a game to fill this in."},"cta":{"editor":null,"default":"Pick a game"},"$preview":{"width":358,"height":164}}'>
+class Component extends DCLogic{renderVals(){return{title:this.props.title??'Nothing here yet',body:this.props.body??'Play a game to fill this in.',cta:this.props.cta??'Pick a game'};}}
+</script>
+</body>
+</html>

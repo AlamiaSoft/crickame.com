@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlayerSeat</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes drop{from{opacity:0;transform:translateY(-34px) scale(1.15)}}@keyframes count{to{stroke-dashoffset:151}}@keyframes slot{0%,100%{border-color:#FFC857}50%{border-color:rgba(255,200,87,.25)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.45)}50%{box-shadow:0 0 0 8px rgba(255,200,87,0)}}a:active,button:active{transform:scale(.95)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+</helmet>
+<div style="width:84px;height:100px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:Inter,sans-serif">
+<div style="position:relative;width:52px;height:52px">
+<sc-if value="{{active}}" hint-placeholder-val="{{ false }}"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" style="position:absolute;inset:0"><circle cx="26" cy="26" r="24" fill="none" stroke="#FFC857" stroke-width="3" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="0" transform="rotate(-90 26 26)" style="animation:count 10s linear both"></circle></svg></sc-if>
+<div style="position:absolute;left:4px;top:4px;width:44px;height:44px;border-radius:22px;background:{{color}};display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;color:#0B1020">{{initial}}</div>
+</div>
+<b style="font-size:13px;font-weight:600;color:{{nameColor}};white-space:nowrap">{{name}}</b>
+<span style="height:22px;padding:0 8px;border-radius:11px;background:rgba(11,16,32,.75);color:#F1F4FF;font-size:12px;display:flex;align-items:center;gap:5px"><i style="width:9px;height:12px;border-radius:2px;background:#4C8DFF"></i>{{count}}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"item":{"editor":null,"default":{"name":"Hamza","count":8,"color":"#A78BFA","active":false}},"$preview":{"width":84,"height":100}}'>
+class Component extends DCLogic{renderVals(){const i=this.props.item||{name:'Hamza',count:8,color:'#A78BFA',active:false};
+return{name:i.name,count:i.count,color:i.color,active:!!i.active,initial:String(i.name).charAt(0),nameColor:i.active?'#FFC857':'#F1F4FF'};}}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BhaabiTable</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes drop{from{opacity:0;transform:translateY(-34px) scale(1.15)}}@keyframes count{to{stroke-dashoffset:151}}@keyframes slot{0%,100%{border-color:#FFC857}50%{border-color:rgba(255,200,87,.25)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.45)}50%{box-shadow:0 0 0 8px rgba(255,200,87,0)}}a:active,button:active{transform:scale(.95)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+</helmet>
+<div style="width:844px;height:390px;box-sizing:border-box;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#16213F,#0B1020 70%);font-family:Inter,sans-serif">
+
+<a href="Main.dc.html" aria-label="Leave table" style="position:absolute;left:16px;top:0;width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F1F4FF" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<span style="position:absolute;left:64px;top:0;height:44px;display:flex;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#F1F4FF">Bhaabi · Room 4821</span>
+<div style="position:absolute;left:0;right:0;top:6px;display:flex;justify-content:center"><div style="height:32px;padding:0 16px;border-radius:16px;background:#FFC857;color:#0B1020;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;animation:glow 2s infinite">Your turn · follow <span style="font-size:18px;color:#C81E2B">♥</span></div></div>
+<button aria-label="Pause" style="position:absolute;right:16px;top:0;width:44px;height:44px;border:0;border-radius:22px;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F1F4FF" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></button>
+
+<div style="position:absolute;left:110px;top:70px;width:624px;height:226px;border-radius:113px;background:radial-gradient(ellipse at 50% 40%,#1A6B52,#0C3B2E);border:6px solid #1F2850;box-sizing:border-box;box-shadow:inset 0 0 40px rgba(0,0,0,.4)"></div>
+
+<div style="position:absolute;left:380px;top:40px"><dc-import name="PlayerSeat" item="{{ top }}" hint-size="84px,100px"></dc-import></div>
+<div style="position:absolute;left:20px;top:135px"><dc-import name="PlayerSeat" item="{{ left }}" hint-size="84px,100px"></dc-import></div>
+<div style="position:absolute;left:740px;top:135px"><dc-import name="PlayerSeat" item="{{ right }}" hint-size="84px,100px"></dc-import></div>
+<div style="position:absolute;left:20px;top:288px"><dc-import name="PlayerSeat" item="{{ me }}" hint-size="84px,100px"></dc-import></div>
+
+<div style="position:absolute;left:394px;top:136px"><dc-import name="PlayingCard" item="{{ pileTop }}" hint-size="56px,80px"></dc-import></div>
+<div style="position:absolute;left:442px;top:168px"><dc-import name="PlayingCard" item="{{ pileRight }}" hint-size="56px,80px"></dc-import></div>
+<div style="position:absolute;left:346px;top:168px"><dc-import name="PlayingCard" item="{{ slot }}" hint-size="56px,80px"></dc-import></div>
+<div style="position:absolute;left:394px;top:204px;width:56px;height:80px;box-sizing:border-box;border-radius:8px;border:2px dashed #FFC857;background:rgba(255,200,87,.1);animation:slot 1.5s infinite"></div>
+
+<div style="position:absolute;left:282px;top:300px;display:flex;align-items:flex-end">
+<sc-for list="{{hand}}" as="c" hint-placeholder-count="9"><div style="margin-left:{{c.ml}}px"><dc-import name="PlayingCard" item="{{ c }}" hint-size="56px,80px"></dc-import></div></sc-for>
+</div>
+
+<div style="position:absolute;left:676px;top:336px;display:flex;gap:8px">
+<button aria-label="Sort hand" style="width:44px;height:44px;border:0;border-radius:22px;background:#1A2240;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F1F4FF" stroke-width="2" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"></path></svg></button>
+<button aria-label="Hint" style="width:44px;height:44px;border:0;border-radius:22px;background:#1A2240;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC857" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"></path></svg></button>
+<button aria-label="Voice chat" style="width:44px;height:44px;border:0;border-radius:22px;background:#1A2240;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F1F4FF" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic{renderVals(){
+const h=[['3','H','playable'],['8','H','playable'],['K','H','playable'],['2','S','dim'],['6','S','dim'],['Q','S','dim'],['4','D','dim'],['10','D','dim'],['A','C','dim']];
+return{
+top:{name:'Hamza',count:8,color:'#A78BFA'},
+left:{name:'Ayesha',count:9,color:'#FF8FA3'},
+right:{name:'Zara (bot)',count:8,color:'#5EEAD4'},
+me:{name:'You',count:9,color:'#FFC857',active:true},
+pileTop:{rank:'5',suit:'H',state:'face',w:56,rot:-5,anim:'drop'},
+pileRight:{rank:'9',suit:'H',state:'face',w:56,rot:7,anim:'drop'},
+slot:{rank:'',suit:'',state:'ghost',w:56},
+hand:h.map((c,n)=>({rank:c[0],suit:c[1],state:c[2],w:56,ml:n?-26:0,delay:(n*0.05)+'s'}))};}}
+</script>
+</body>
+</html>

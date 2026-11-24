@@ -120,7 +120,7 @@
             <span class="material-symbols-outlined text-[#FFC21C] text-lg leading-none">military_tech</span>
             <span class="font-display text-sm tracking-wider uppercase text-[#F8FAFF] font-bold">Championship Podium</span>
           </div>
-          <button id="open-rules-btn" class="flex items-center gap-1 text-[#08BCEB] hover:underline font-mono text-[11px] uppercase tracking-wider cursor-pointer">
+          <button id="open-rules-btn" class="flex items-center gap-1 text-[#08BCEB] hover:underline font-mono text-[11px] uppercase tracking-wider cursor-pointer shrink-0 whitespace-nowrap">
             <span class="material-symbols-outlined text-xs leading-none">help_outline</span>
             <span>Scoring Rules</span>
           </button>
@@ -137,9 +137,12 @@
               </div>
               <div class="w-5 h-5 rounded-full bg-[#dde3ed] text-[#050B2B] flex items-center justify-center text-xs font-bold font-display shadow -mt-2 z-10">2</div>
             </div>
-            <span id="podium-rank-2-name" class="font-display text-xs text-[#F8FAFF] font-bold truncate max-w-full text-center">Challenger</span>
-            <span id="podium-rank-2-score" class="font-mono text-sm text-[#FFC21C] font-bold leading-none mt-1 tabular-nums">0 pts</span>
-            <span id="podium-rank-2-streak" class="font-mono text-[10px] text-[#AAB7D4] uppercase mt-1">7 Games Open</span>
+            <div class="flex items-center gap-1 justify-center max-w-full">
+              <span id="podium-rank-2-name" class="font-display text-[11px] sm:text-xs text-[#F8FAFF] font-bold truncate text-center">Open Slot</span>
+              <span id="podium-rank-2-bot" class="hidden text-[9px] font-mono px-1 py-0.2 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold items-center gap-0.5 shrink-0"><span class="material-symbols-outlined text-[10px] leading-none">smart_toy</span>BOT</span>
+            </div>
+            <span id="podium-rank-2-score" class="font-mono text-sm text-[#FFC21C] font-bold leading-none mt-1 tabular-nums">— pts</span>
+            <span id="podium-rank-2-streak" class="font-mono text-[10px] text-[#AAB7D4] uppercase mt-1">Open</span>
             <div class="w-full h-14 mt-2 rounded-t-xl bg-gradient-to-t from-[#12224F] to-[#0B1742] border-t border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-inner">
               <span id="podium-rank-2-attempts" class="font-mono text-xs text-[#dde3ed] font-bold">Silver</span>
             </div>
@@ -156,9 +159,12 @@
               </div>
               <div class="w-5 h-5 rounded-full bg-[#FFC21C] text-[#050B2B] flex items-center justify-center font-bold font-display text-xs shadow -mt-2 z-10">1</div>
             </div>
-            <span id="podium-rank-1-name" class="font-display text-sm text-[#F8FAFF] font-extrabold truncate max-w-full text-center">Champion</span>
-            <span id="podium-rank-1-score" class="font-mono text-base text-[#FFC21C] font-extrabold leading-none mt-1 tabular-nums">0 pts</span>
-            <span id="podium-rank-1-streak" class="font-mono text-[11px] text-[#08BCEB] font-bold uppercase mt-1">Daily Gold</span>
+            <div class="flex items-center gap-1 justify-center max-w-full">
+              <span id="podium-rank-1-name" class="font-display text-xs sm:text-sm text-[#F8FAFF] font-extrabold truncate text-center">Awaiting Solves</span>
+              <span id="podium-rank-1-bot" class="hidden text-[9px] font-mono px-1 py-0.2 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold items-center gap-0.5 shrink-0"><span class="material-symbols-outlined text-[10px] leading-none">smart_toy</span>BOT</span>
+            </div>
+            <span id="podium-rank-1-score" class="font-mono text-base text-[#FFC21C] font-extrabold leading-none mt-1 tabular-nums">— pts</span>
+            <span id="podium-rank-1-streak" class="font-mono text-[11px] text-[#08BCEB] font-bold uppercase mt-1">Open</span>
             <div class="w-full h-20 mt-2 rounded-t-xl bg-gradient-to-t from-[#182C66] via-[#12224F] to-[#0B1742] border-t-2 border-[#FFC21C] border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-lg relative overflow-hidden">
               <span id="podium-rank-1-attempts" class="font-mono text-xs text-[#FFC21C] font-extrabold">Gold Rank</span>
               <span class="mt-0.5 px-2 py-0.5 rounded bg-[#050B2B]/70 font-mono text-[9px] text-[#08BCEB] font-bold">1st Place</span>
@@ -173,9 +179,12 @@
               </div>
               <div class="w-5 h-5 rounded-full bg-[#FF9417] text-[#050B2B] flex items-center justify-center text-xs font-bold font-display shadow -mt-2 z-10">3</div>
             </div>
-            <span id="podium-rank-3-name" class="font-display text-xs text-[#F8FAFF] font-bold truncate max-w-full text-center">All-Rounder</span>
-            <span id="podium-rank-3-score" class="font-mono text-sm text-[#FFC21C] font-bold leading-none mt-1 tabular-nums">0 pts</span>
-            <span id="podium-rank-3-streak" class="font-mono text-[10px] text-[#AAB7D4] uppercase mt-1">7 Games Open</span>
+            <div class="flex items-center gap-1 justify-center max-w-full">
+              <span id="podium-rank-3-name" class="font-display text-[11px] sm:text-xs text-[#F8FAFF] font-bold truncate text-center">Open Slot</span>
+              <span id="podium-rank-3-bot" class="hidden text-[9px] font-mono px-1 py-0.2 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold items-center gap-0.5 shrink-0"><span class="material-symbols-outlined text-[10px] leading-none">smart_toy</span>BOT</span>
+            </div>
+            <span id="podium-rank-3-score" class="font-mono text-sm text-[#FFC21C] font-bold leading-none mt-1 tabular-nums">— pts</span>
+            <span id="podium-rank-3-streak" class="font-mono text-[10px] text-[#AAB7D4] uppercase mt-1">Open</span>
             <div class="w-full h-11 mt-2 rounded-t-xl bg-gradient-to-t from-[#12224F] to-[#0B1742] border-t border-l border-r border-[#26365F] flex flex-col items-center justify-center shadow-inner">
               <span id="podium-rank-3-attempts" class="font-mono text-xs text-[#FF9417] font-bold">Bronze</span>
             </div>
@@ -210,15 +219,15 @@
           <div class="flex items-center gap-3 min-w-0">
             <div class="flex flex-col items-center justify-center w-10 h-10 rounded-xl bg-[#050B2B] border border-[#26365F] shadow-inner shrink-0">
               <span class="font-mono text-[9px] text-[#AAB7D4] uppercase leading-none">Rank</span>
-              <span id="user-sticky-rank" class="font-display text-base text-[#FFC21C] leading-none font-extrabold mt-0.5">#1</span>
+              <span id="user-sticky-rank" class="font-display text-base text-[#FFC21C] leading-none font-extrabold mt-0.5">—</span>
             </div>
             <div class="relative shrink-0">
               <img id="user-sticky-avatar" alt="Profile Avatar" class="w-10 h-10 rounded-full object-cover border border-[#26365F] shadow" src="/assets/avatars/avatar-1.svg">
             </div>
             <div class="flex flex-col min-w-0">
               <div class="flex items-center gap-1.5">
-                <span id="user-sticky-name" class="font-display text-sm text-[#F8FAFF] font-bold truncate">You (Player)</span>
-                <span id="user-sticky-percentile" class="px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-mono text-[10px] font-bold uppercase tracking-wider">Top 10%</span>
+                <span id="user-sticky-name" class="font-display text-sm text-[#F8FAFF] font-bold truncate">You</span>
+                <span id="user-sticky-percentile" class="px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-mono text-[10px] font-bold uppercase tracking-wider">Unranked</span>
               </div>
               <span id="user-sticky-status" class="font-mono text-[11px] text-[#AAB7D4] truncate mt-0.5">Unplayed today</span>
             </div>
@@ -227,7 +236,7 @@
           <!-- Right: Player Score & Streak -->
           <div class="flex items-center gap-3 shrink-0 text-right">
             <div class="flex flex-col">
-              <span id="user-sticky-score" class="font-display text-lg text-[#FFC21C] font-bold leading-none tabular-nums">1,200</span>
+              <span id="user-sticky-score" class="font-display text-lg text-[#FFC21C] font-bold leading-none tabular-nums">0</span>
               <span class="font-mono text-[10px] text-[#AAB7D4] uppercase">PTS</span>
             </div>
             <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#050B2B] border border-[#26365F] shadow-inner">

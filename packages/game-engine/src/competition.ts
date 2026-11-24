@@ -17,6 +17,7 @@ export interface WeeklyLeaderboardEntry {
   lastSolvedAt: string | null;
   rank?: number;
   percentile?: number;
+  isBot?: boolean;
 }
 
 /**

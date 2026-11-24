@@ -106,6 +106,19 @@ export function recordGameCompletion(result: RoundResult): {
   return { newlyUnlocked, state };
 }
 
+export function awardRandomCollectible(): void {
+  const state = loadKidsAwards();
+  const locked = CANONICAL_KIDS_AWARDS.filter((a) => !state.unlockedIds.includes(a.id));
+  if (locked.length > 0) {
+    const nextAward = locked[0]!;
+    state.unlockedIds.push(nextAward.id);
+    state.totalStars += 4;
+    state.roundsPlayed += 1;
+    saveKidsAwards(state);
+    syncAwardsToServer([nextAward.id]);
+  }
+}
+
 export function getTrophyCatalog(): (KidsAwardDefinition & { unlocked: boolean })[] {
   const state = loadKidsAwards();
   const unlockedSet = new Set(state.unlockedIds);

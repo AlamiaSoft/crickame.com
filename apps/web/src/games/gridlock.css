@@ -1,113 +1,121 @@
-/* GAMEPAD.win GridLock Arena Styles (Option 2 Design System) */
+/* GAMEPAD.win GridLock Arena Modern Styles (#0B1020 Design System) */
+
 .gridlock-shell {
   width: 100%;
-  max-width: var(--fluid-max-arena, 1120px);
   margin: 0 auto;
-  padding: clamp(12px, 2.5vh, 28px) var(--fluid-gutter, 18px) 70px;
-  flex: 1 0 auto;
-}
-
-.gridlock-back {
-  color: #AAB7D4;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: color 0.15s;
-}
-
-.gridlock-back:hover {
-  color: #08BCEB;
-}
-
-.gridlock-heading {
-  text-align: center;
-  padding: clamp(14px, 2.5vh, 24px) 0 clamp(10px, 2vh, 20px);
-}
-
-.gridlock-heading h1 {
-  font-size: clamp(2rem, 1.6rem + 2.4vw, 3.25rem);
-  line-height: 1.05;
-  font-weight: 950;
-  letter-spacing: -0.05em;
-  margin: 0;
-  color: #F8FAFF;
-}
-
-.gridlock-heading h1 span {
-  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.gridlock-heading > p:last-child {
-  color: #AAB7D4;
-  font-size: clamp(12.5px, 0.75rem + 0.25vw, 14px);
-  margin: 8px 0 0;
-}
-
-.gridlock-panel {
-  padding: clamp(14px, 2vmin, 22px);
-  border: 1px solid #26365F;
-  border-radius: clamp(14px, 2vmin, 20px);
-  background: #0B1742;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-}
-
-.gridlock-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: #AAB7D4;
-  font: 700 11px ui-monospace, monospace;
-  letter-spacing: 0.12em;
-  margin-bottom: 16px;
-}
-
-.gridlock-timer {
-  color: #FFC21C;
-  font-variant-numeric: tabular-nums;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .gridlock-arena {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md, 20px);
+  gap: 16px;
   width: 100%;
-  container-type: inline-size;
-  container-name: gridlock-arena;
 }
 
-/* Orientation-aware: only use 2-column arena when width is ample AND in landscape */
-@media (min-width: 860px) and (orientation: landscape) {
+@media (min-width: 880px) {
   .gridlock-arena {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: clamp(20px, 2.5vw, 36px);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    gap: 24px;
     align-items: start;
   }
 }
 
-.gridlock-board {
-  display: grid;
-  grid-template-columns: repeat(var(--gridlock-size, 5), minmax(0, 1fr));
-  gap: clamp(6px, 1.4vmin, 12px);
-  touch-action: none;
-  user-select: none;
-  width: 100%;
-  max-width: min(100%, min(640px, 60dvh));
-  aspect-ratio: 1;
-  margin: 0 auto;
+/* Play Column & Primary Puzzle Panel */
+.gridlock-panel {
+  padding: clamp(10px, 1.8vw, 16px);
+  border: 1px solid #1F2850;
+  border-radius: 20px;
+  background: #141B33;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  position: relative;
 }
 
-@media (min-width: 860px) and (orientation: landscape) {
+/* Top Meta HUD */
+.gridlock-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  color: #8E9BC2;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  padding: 6px 10px;
+  background: rgba(11, 16, 32, 0.75);
+  border: 1px solid #1F2850;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.gridlock-timer-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #FFC857;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 11px;
+  background: rgba(255, 200, 87, 0.1);
+  border: 1px solid rgba(255, 200, 87, 0.25);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gridlock-progress-box {
+  display: inline-flex;
+  align-items: center;
+  color: #08BCEB;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  background: rgba(8, 188, 235, 0.1);
+  border: 1px solid rgba(8, 188, 235, 0.25);
+  padding: 2px 7px;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+}
+
+/* Realtime Status Banner */
+.gridlock-status {
+  min-height: 18px;
+  margin: 0 0 8px;
+  text-align: center;
+  color: #8E9BC2;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: color 0.15s ease;
+}
+
+.gridlock-status.is-error {
+  color: #F87171;
+  font-weight: 600;
+}
+
+.gridlock-status.is-success {
+  color: #08BCEB;
+  font-weight: 700;
+}
+
+/* Board Grid - Sized specifically to fit inside viewport above the fold */
+.gridlock-board {
+  display: grid;
+  gap: clamp(4px, 1vw, 8px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 100%;
+  max-width: min(86vw, 360px, calc(100dvh - 330px));
+  aspect-ratio: 1;
+  margin: 0 auto;
+  padding: 2px;
+}
+
+@media (max-width: 480px) {
   .gridlock-board {
-    max-width: min(100%, min(580px, 68dvh));
+    max-width: min(84vw, 272px, calc(100dvh - 315px));
+    gap: 4px;
   }
 }
 
@@ -118,278 +126,310 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  border: 1px solid #26365F;
-  border-radius: clamp(8px, 1.5vmin, 16px);
-  background: #12224F;
-  color: #F8FAFF;
-  font: 800 clamp(16px, min(4vw, 4vh), 28px) ui-monospace, monospace;
+  border: 1.5px solid #233058;
+  border-radius: clamp(6px, 1.2vw, 12px);
+  background: #151D38;
+  color: #F1F4FF;
+  font: 800 clamp(14px, min(3.8vw, 3.5vh), 24px) 'Space Grotesk', ui-monospace, monospace;
   display: grid;
   place-items: center;
   padding: 0;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 0.12s, border-color 0.12s, transform 0.1s;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease, box-shadow 0.12s ease;
 }
 
 .gridlock-cell:focus-visible {
-  outline: 3px solid #08BCEB;
+  outline: 2px solid #08BCEB;
   outline-offset: 2px;
 }
 
+.gridlock-cell:hover:not(:disabled) {
+  border-color: #08BCEB;
+  background: #1D284E;
+  transform: translateY(-1px);
+}
+
 .gridlock-cell.is-checkpoint {
-  border-color: #FFC21C;
-  color: #FFC21C;
-  background: rgba(255, 194, 28, 0.15);
+  background: radial-gradient(circle at center, rgba(255, 200, 87, 0.22) 0%, rgba(255, 200, 87, 0.08) 70%, #172142 100%);
+  border-color: #FFC857;
+  color: #FFC857;
   font-weight: 900;
+  box-shadow: 0 0 14px rgba(255, 200, 87, 0.25), inset 0 0 8px rgba(255, 200, 87, 0.15);
 }
 
 .gridlock-cell.is-visited {
-  background: #08BCEB;
-  color: #050B2B;
+  background: linear-gradient(135deg, #08BCEB 0%, #1769F5 100%);
+  color: #FFFFFF;
   border-color: #6CE3FF;
   font-weight: 900;
+  box-shadow: 0 3px 12px rgba(8, 188, 235, 0.4);
 }
 
 .gridlock-cell.is-current {
-  box-shadow: 0 0 0 3px #FFC21C, 0 0 24px rgba(255, 194, 28, 0.6);
-  z-index: 2;
-  border-color: #FFC21C;
+  box-shadow: 0 0 0 3px #FFC857, 0 0 20px rgba(255, 200, 87, 0.75);
+  border-color: #FFC857;
+  z-index: 4;
+  animation: gridlock-pulse 1.8s infinite ease-in-out;
 }
 
-.gridlock-cell.is-start:after {
+@keyframes gridlock-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px #FFC857, 0 0 14px rgba(255, 200, 87, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 3px #FFC857, 0 0 24px rgba(255, 200, 87, 0.85);
+  }
+}
+
+.gridlock-cell.is-start::after {
   content: 'START';
   position: absolute;
-  bottom: 4px;
-  font: 700 7px ui-monospace, monospace;
+  bottom: 2.5px;
+  font-size: 7px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 800;
   letter-spacing: 0.08em;
-  opacity: 0.85;
+  color: rgba(255, 255, 255, 0.85);
 }
 
+.gridlock-cell.is-blocked {
+  background: repeating-linear-gradient(45deg, #0E1325, #0E1325 5px, #18203B 5px, #18203B 10px);
+  border-color: #1F2850;
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Actions Row */
 .gridlock-actions {
   display: flex;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 10px;
 }
 
-.gridlock-actions button,
-.gridlock-result button {
+.btn-undo, .btn-reset {
   flex: 1;
-  border: 1px solid #26365F;
-  border-radius: 12px;
-  padding: 12px;
-  background: #12224F;
-  color: #F8FAFF;
-  font: 700 12px ui-monospace, monospace;
+  height: 38px;
+  border-radius: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
   letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: all 0.15s ease;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
 }
 
-.gridlock-actions button:hover:not(:disabled) {
+.btn-undo {
+  background: #1A2240;
+  border: 1px solid #273560;
+  color: #FFFFFF;
+}
+
+.btn-undo:hover:not(:disabled) {
+  background: #222C52;
   border-color: #08BCEB;
-  background: #182C66;
+  transform: translateY(-1px);
 }
 
-.gridlock-actions button:disabled {
+.btn-undo:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-.gridlock-actions button:last-child {
-  color: #FFC21C;
-  border-color: rgba(255, 194, 28, 0.35);
+.btn-reset {
+  background: #1A2240;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #FDA4AF;
 }
 
-.gridlock-status {
-  min-height: 22px;
-  margin: 14px 0 0;
-  text-align: center;
-  color: #AAB7D4;
-  font-size: 13px;
-  font-weight: 500;
+.btn-reset:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: #F43F5E;
+  color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
-.gridlock-status.is-error {
-  color: #F33B43;
+.btn-reset:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
-.gridlock-status.is-success {
-  color: #08BCEB;
-  font-weight: 700;
-}
-
-.gridlock-loading {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: #AAB7D4;
-  padding: 50px 10px;
-}
-
-.gridlock-howto,
-.gridlock-leaderboard {
-  margin-top: 24px;
-  padding: 20px;
-  border: 1px solid #26365F;
+/* Right Column Card Styles */
+.gridlock-card {
+  background: #141B33;
+  border: 1px solid #1F2850;
   border-radius: 18px;
-  background: #0B1742;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  transition: all 0.2s ease;
 }
 
-.gridlock-howto ol {
-  padding-left: 20px;
-  color: #AAB7D4;
-  font-size: 13.5px;
-  line-height: 1.8;
-}
-
-.gridlock-howto p {
-  color: #AAB7D4;
+.custom-select {
+  width: 100%;
+  border: 1px solid #273560;
+  border-radius: 10px;
+  background: #0E1428;
+  color: #F1F4FF;
+  padding: 8px 10px;
   font-size: 12.5px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
 }
 
+.custom-select:focus {
+  border-color: #08BCEB;
+  box-shadow: 0 0 0 2px rgba(8, 188, 235, 0.2);
+}
+
+.gridlock-practice-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.gridlock-practice-controls label {
+  display: grid;
+  gap: 4px;
+  color: #8E9BC2;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.btn-generate {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  width: 100%;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 55%, #7928E8 100%);
+  color: #FFFFFF;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(8, 188, 235, 0.3);
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.btn-generate:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.btn-generate:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+/* Result Screen Overlay Card */
 .gridlock-result {
-  margin-top: 20px;
-  padding: 24px;
-  border: 1px solid #08BCEB;
+  margin-top: 14px;
+  padding: 20px;
+  border: 1.5px solid #08BCEB;
   border-radius: 18px;
-  background: #12224F;
+  background: linear-gradient(135deg, #101835 0%, #17244F 100%);
   text-align: center;
   box-shadow: 0 16px 40px rgba(8, 188, 235, 0.25);
-}
-
-.gridlock-result h2 {
-  font-size: 26px;
-  font-weight: 900;
-  margin: 0 0 18px;
-  color: #F8FAFF;
 }
 
 .gridlock-result-stats {
   display: flex;
   justify-content: center;
-  gap: 44px;
-  margin-bottom: 20px;
+  gap: clamp(14px, 3.5vw, 32px);
+  margin-bottom: 16px;
 }
 
 .gridlock-result-stats div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .gridlock-result-stats strong {
-  font: 900 32px ui-monospace, monospace;
-  color: #FFC21C;
+  font: 900 clamp(22px, 3.8vw, 30px) 'JetBrains Mono', monospace;
+  color: #FFC857;
 }
 
 .gridlock-result-stats span {
-  font: 700 10px ui-monospace, monospace;
-  color: #AAB7D4;
-  letter-spacing: 0.14em;
+  font: 700 9.5px 'Space Grotesk', sans-serif;
+  color: #8E9BC2;
+  letter-spacing: 0.12em;
 }
 
-.gridlock-result button {
+.btn-share {
   max-width: 240px;
-  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
-  color: #FFFFFF;
-  border: 0;
-  font-weight: 800;
-  box-shadow: 0 6px 20px rgba(8, 188, 235, 0.35);
-}
-
-.gridlock-leaderboard ol {
-  padding-left: 24px;
-  color: #F8FAFF;
-  font-size: 13px;
-  line-height: 2;
-}
-
-.gridlock-leaderboard li span {
-  color: #AAB7D4;
-}
-
-@media (max-width: 360px) {
-  .gridlock-shell {
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-  .gridlock-panel {
-    padding: 10px;
-  }
-  .gridlock-board {
-    gap: 4px;
-  }
-  .gridlock-cell {
-    border-radius: 6px;
-    font-size: 15px;
-  }
-}
-
-/* Landscape Smartphone Height Compaction (< 480px height) */
-@media (max-height: 480px) and (orientation: landscape) {
-  .gridlock-shell {
-    padding-top: 8px;
-    padding-bottom: 24px;
-  }
-  .gridlock-heading {
-    padding: 4px 0 8px;
-  }
-  .gridlock-heading h1 {
-    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
-  }
-  .gridlock-heading > p:last-child {
-    display: none;
-  }
-  .gridlock-panel {
-    padding: 10px;
-  }
-  .gridlock-meta {
-    margin-bottom: 8px;
-  }
-  .gridlock-board {
-    max-width: min(100%, min(380px, 66dvh));
-    gap: 4px;
-  }
-  .gridlock-cell {
-    border-radius: 6px;
-    font-size: clamp(12px, 3.5vh, 16px);
-  }
-}
-
-
-.gridlock-practice-controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0 0 14px;
-}
-.gridlock-practice-controls label {
-  display: grid;
-  gap: 5px;
-  color: #AAB7D4;
-  font: 700 10px ui-monospace, monospace;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.gridlock-practice-controls select {
-  min-width: 0;
   width: 100%;
-  border: 1px solid #26365F;
-  border-radius: 9px;
-  background: #12224F;
-  color: #F8FAFF;
-  padding: 9px 10px;
-  font: 600 13px ui-sans-serif, sans-serif;
-}
-.gridlock-practice-controls button {
-  grid-column: 1 / -1;
+  height: 40px;
+  margin: 0 auto;
+  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 50%, #7928E8 100%);
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 55%, #7928E8 100%);
-  color: white;
-  padding: 11px 14px;
-  font: 800 11px ui-monospace, monospace;
-  letter-spacing: .06em;
+  color: #FFFFFF;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   cursor: pointer;
+  box-shadow: 0 6px 18px rgba(8, 188, 235, 0.35);
+  transition: filter 0.15s ease, transform 0.1s ease;
 }
-.gridlock-practice-controls button:disabled { opacity: .55; cursor: wait; }
+
+.btn-share:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* Leaderboard List */
+#gridlock-leaderboard li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: rgba(11, 16, 32, 0.5);
+  border-radius: 8px;
+  border: 1px solid rgba(31, 40, 80, 0.6);
+  font-size: 11.5px;
+}
+
+#gridlock-leaderboard li span {
+  color: #8E9BC2;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+}
+
+/* Mobile & Small Screen Tweaks */
+@media (max-width: 480px) {
+  .gridlock-meta {
+    padding: 5px 8px;
+  }
+  .gridlock-cell {
+    border-radius: 7px;
+  }
+}

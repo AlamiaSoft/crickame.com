@@ -1,16 +1,23 @@
-import { getObjective } from './learningObjectives';
+import { getObjective, type KidsActivityType } from './learningObjectives';
 import {
   recordGameCompletion,
   getTrophyCatalog,
   loadKidsAwards
 } from './collectibles';
+import { DailyFlipKidsEngine } from './daily-flip-kids';
+import { CircuitRunKidsEngine } from './circuit-run-kids';
+import { rhymePairs } from './rhymes-data';
 
-type Activity = 'pictures' | 'letters' | 'numbers';
+type Activity = KidsActivityType;
 type Pair = { id: string; left: string; right: string; leftLabel?: string; rightLabel?: string; leftKind?: 'art' | 'letter'; rightKind?: 'art' | 'letter'; category?: string };
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const welcome = $('welcome-screen');
 const game = $('game-screen');
 const celebration = $('celebration');
+const matchBoard = $('match-board');
+const flipBoard = $('flip-board');
+const circuitBoard = $('circuit-board');
+const circuitUndoBtn = $('circuit-undo-btn');
 const leftColumn = $('left-column');
 const rightColumn = $('right-column');
 const feedback = $('game-feedback');
@@ -26,118 +33,107 @@ const trophyGrid = $('trophy-grid');
 const newAwardContainer = $('new-award-container');
 const objectivePill = $('learning-objective-pill');
 
+// Mascot Companion Elements
+const mascotBuddyPill = $('mascot-buddy-pill');
+const mascotAvatar = $('mascot-avatar');
+const mascotName = $('mascot-name');
+const mascotCheerText = $('mascot-cheer-text');
+const mascotAutonomyToggle = $('mascot-autonomy-toggle');
+
 const picturePairs: Pair[] = [
   {id:'cat',left:'🐱',right:'🐾',leftLabel:'CAT',rightLabel:'PAWS',leftKind:'art',rightKind:'art',category:'animals'},
   {id:'sun',left:'☀️',right:'🌞',leftLabel:'SUN',rightLabel:'SUN',leftKind:'art',rightKind:'art',category:'nature'},
   {id:'apple',left:'🍎',right:'🍏',leftLabel:'APPLE',rightLabel:'APPLE',leftKind:'art',rightKind:'art',category:'food'},
   {id:'car',left:'🚗',right:'🛞',leftLabel:'CAR',rightLabel:'WHEEL',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'fish',left:'🐟',right:'🐠',leftLabel:'FISH',rightLabel:'FISH',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'flower',left:'🌻',right:'🌼',leftLabel:'FLOWER',rightLabel:'FLOWER',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'flower',left:'🌸',right:'🐝',leftLabel:'FLOWER',rightLabel:'BEE',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'star',left:'⭐',right:'🌙',leftLabel:'STAR',rightLabel:'MOON',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'tree',left:'🌳',right:'🍃',leftLabel:'TREE',rightLabel:'LEAF',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'fish',left:'🐟',right:'🌊',leftLabel:'FISH',rightLabel:'WATER',leftKind:'art',rightKind:'art',category:'animals'},
   {id:'bird',left:'🐦',right:'🪺',leftLabel:'BIRD',rightLabel:'NEST',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'milk',left:'🥛',right:'🐄',leftLabel:'MILK',rightLabel:'COW',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'house',left:'🏠',right:'🚪',leftLabel:'HOUSE',rightLabel:'DOOR',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'lion',left:'🦁',right:'🦁',leftLabel:'LION',rightLabel:'LION',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'elephant',left:'🐘',right:'🐘',leftLabel:'ELEPHANT',rightLabel:'ELEPHANT',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'giraffe',left:'🦒',right:'🦒',leftLabel:'GIRAFFE',rightLabel:'GIRAFFE',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'zebra',left:'🦓',right:'🦓',leftLabel:'ZEBRA',rightLabel:'ZEBRA',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'monkey',left:'🐒',right:'🍌',leftLabel:'MONKEY',rightLabel:'BANANA',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'panda',left:'🐼',right:'🎋',leftLabel:'PANDA',rightLabel:'BAMBOO',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'tiger',left:'🐯',right:'🐅',leftLabel:'TIGER',rightLabel:'TIGER',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'bear',left:'🐻',right:'🍯',leftLabel:'BEAR',rightLabel:'HONEY',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'dog',left:'🐶',right:'🦴',leftLabel:'DOG',rightLabel:'BONE',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'frog',left:'🐸',right:'🪷',leftLabel:'FROG',rightLabel:'LILYPAD',leftKind:'art',rightKind:'art',category:'animals'},
   {id:'rabbit',left:'🐰',right:'🥕',leftLabel:'RABBIT',rightLabel:'CARROT',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'fox',left:'🦊',right:'🦊',leftLabel:'FOX',rightLabel:'FOX',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'frog',left:'🐸',right:'🪷',leftLabel:'FROG',rightLabel:'POND',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'turtle',left:'🐢',right:'🐢',leftLabel:'TURTLE',rightLabel:'TURTLE',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'whale',left:'🐳',right:'🌊',leftLabel:'WHALE',rightLabel:'OCEAN',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'dolphin',left:'🐬',right:'🌊',leftLabel:'DOLPHIN',rightLabel:'OCEAN',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'octopus',left:'🐙',right:'🐚',leftLabel:'OCTOPUS',rightLabel:'SHELL',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'crab',left:'🦀',right:'🏖️',leftLabel:'CRAB',rightLabel:'BEACH',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'penguin',left:'🐧',right:'🧊',leftLabel:'PENGUIN',rightLabel:'ICE',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'owl',left:'🦉',right:'🌙',leftLabel:'OWL',rightLabel:'NIGHT',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'butterfly',left:'🦋',right:'🌸',leftLabel:'BUTTERFLY',rightLabel:'FLOWER',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'bee',left:'🐝',right:'🍯',leftLabel:'BEE',rightLabel:'HONEY',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'snail',left:'🐌',right:'🐚',leftLabel:'SNAIL',rightLabel:'SHELL',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'horse',left:'🐴',right:'🧲',leftLabel:'HORSE',rightLabel:'SHOE',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'sheep',left:'🐑',right:'🧶',leftLabel:'SHEEP',rightLabel:'WOOL',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'pig',left:'🐷',right:'🐽',leftLabel:'PIG',rightLabel:'PIG',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'chicken',left:'🐔',right:'🥚',leftLabel:'HEN',rightLabel:'EGG',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'duck',left:'🦆',right:'💧',leftLabel:'DUCK',rightLabel:'WATER',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'camel',left:'🐫',right:'🏜️',leftLabel:'CAMEL',rightLabel:'DESERT',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'koala',left:'🐨',right:'🌿',leftLabel:'KOALA',rightLabel:'LEAVES',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'kangaroo',left:'🦘',right:'🦘',leftLabel:'KANGAROO',rightLabel:'KANGAROO',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'deer',left:'🦌',right:'🌲',leftLabel:'DEER',rightLabel:'FOREST',leftKind:'art',rightKind:'art',category:'animals'},
-  {id:'banana',left:'🍌',right:'🍌',leftLabel:'BANANA',rightLabel:'BANANA',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'orange',left:'🍊',right:'🍊',leftLabel:'ORANGE',rightLabel:'ORANGE',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'grapes',left:'🍇',right:'🍇',leftLabel:'GRAPES',rightLabel:'GRAPES',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'watermelon',left:'🍉',right:'🍉',leftLabel:'MELON',rightLabel:'MELON',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'strawberry',left:'🍓',right:'🍓',leftLabel:'BERRY',rightLabel:'BERRY',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'pineapple',left:'🍍',right:'🍍',leftLabel:'PINEAPPLE',rightLabel:'PINEAPPLE',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'pear',left:'🍐',right:'🍐',leftLabel:'PEAR',rightLabel:'PEAR',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'peach',left:'🍑',right:'🍑',leftLabel:'PEACH',rightLabel:'PEACH',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'cherries',left:'🍒',right:'🍒',leftLabel:'CHERRIES',rightLabel:'CHERRIES',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'lemon',left:'🍋',right:'🍋',leftLabel:'LEMON',rightLabel:'LEMON',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'corn',left:'🌽',right:'🌽',leftLabel:'CORN',rightLabel:'CORN',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'carrot',left:'🥕',right:'🥕',leftLabel:'CARROT',rightLabel:'CARROT',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'broccoli',left:'🥦',right:'🥦',leftLabel:'BROCCOLI',rightLabel:'BROCCOLI',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'bread',left:'🍞',right:'🥪',leftLabel:'BREAD',rightLabel:'SANDWICH',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'cheese',left:'🧀',right:'🐭',leftLabel:'CHEESE',rightLabel:'MOUSE',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'chicken',left:'🐔',right:'🥚',leftLabel:'CHICKEN',rightLabel:'EGG',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'cow',left:'🐮',right:'🥛',leftLabel:'COW',rightLabel:'MILK',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'bear',left:'🐻',right:'🍯',leftLabel:'BEAR',rightLabel:'HONEY',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'mouse',left:'🐭',right:'🧀',leftLabel:'MOUSE',rightLabel:'CHEESE',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'monkey',left:'🐵',right:'🍌',leftLabel:'MONKEY',rightLabel:'BANANA',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'penguin',left:'🐧',right:'❄️',leftLabel:'PENGUIN',rightLabel:'ICE',leftKind:'art',rightKind:'art',category:'animals'},
+  {id:'train',left:'🚂',right:'🛤️',leftLabel:'TRAIN',rightLabel:'TRACK',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'plane',left:'✈️',right:'☁️',leftLabel:'PLANE',rightLabel:'CLOUD',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'boat',left:'⛵',right:'⚓',leftLabel:'BOAT',rightLabel:'ANCHOR',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'rocket',left:'🚀',right:'🪐',leftLabel:'ROCKET',rightLabel:'PLANET',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'bicycle',left:'🚲',right:'🪖',leftLabel:'BIKE',rightLabel:'HELMET',leftKind:'art',rightKind:'art',category:'transport'},
+  {id:'bread',left:'🍞',right:'🧈',leftLabel:'BREAD',rightLabel:'BUTTER',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'tea',left:'🫖',right:'🍵',leftLabel:'TEAPOT',rightLabel:'TEA',leftKind:'art',rightKind:'art',category:'food'},
+  {id:'pot',left:'🍲',right:'🥄',leftLabel:'SOUP',rightLabel:'SPOON',leftKind:'art',rightKind:'art',category:'food'},
   {id:'cake',left:'🎂',right:'🕯️',leftLabel:'CAKE',rightLabel:'CANDLE',leftKind:'art',rightKind:'art',category:'food'},
   {id:'cookie',left:'🍪',right:'🥛',leftLabel:'COOKIE',rightLabel:'MILK',leftKind:'art',rightKind:'art',category:'food'},
   {id:'pizza',left:'🍕',right:'🧀',leftLabel:'PIZZA',rightLabel:'CHEESE',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'icecream',left:'🍦',right:'🍨',leftLabel:'ICE CREAM',rightLabel:'DESSERT',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'egg',left:'🥚',right:'🍳',leftLabel:'EGG',rightLabel:'FRIED EGG',leftKind:'art',rightKind:'art',category:'food'},
-  {id:'bus',left:'🚌',right:'🚏',leftLabel:'BUS',rightLabel:'BUS STOP',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'train',left:'🚂',right:'🚆',leftLabel:'TRAIN',rightLabel:'TRAIN',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'airplane',left:'✈️',right:'🧳',leftLabel:'PLANE',rightLabel:'TRAVEL',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'helicopter',left:'🚁',right:'🚁',leftLabel:'HELICOPTER',rightLabel:'HELICOPTER',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'bicycle',left:'🚲',right:'🪖',leftLabel:'BICYCLE',rightLabel:'HELMET',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'boat',left:'⛵',right:'⚓',leftLabel:'BOAT',rightLabel:'ANCHOR',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'rocket',left:'🚀',right:'🌙',leftLabel:'ROCKET',rightLabel:'MOON',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'tractor',left:'🚜',right:'🌾',leftLabel:'TRACTOR',rightLabel:'FARM',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'firetruck',left:'🚒',right:'🔥',leftLabel:'FIRE TRUCK',rightLabel:'FIRE',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'ambulance',left:'🚑',right:'➕',leftLabel:'AMBULANCE',rightLabel:'HELP',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'scooter',left:'🛴',right:'🛞',leftLabel:'SCOOTER',rightLabel:'WHEEL',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'taxi',left:'🚕',right:'🛣️',leftLabel:'TAXI',rightLabel:'ROAD',leftKind:'art',rightKind:'art',category:'transport'},
-  {id:'rainbow',left:'🌈',right:'🌦️',leftLabel:'RAINBOW',rightLabel:'RAIN',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'cloud',left:'☁️',right:'🌧️',leftLabel:'CLOUD',rightLabel:'RAIN',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'snowflake',left:'❄️',right:'⛄',leftLabel:'SNOW',rightLabel:'SNOWMAN',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'lightning',left:'⚡',right:'⛈️',leftLabel:'LIGHTNING',rightLabel:'STORM',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'moon',left:'🌙',right:'🌌',leftLabel:'MOON',rightLabel:'NIGHT SKY',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'star',left:'⭐',right:'🌟',leftLabel:'STAR',rightLabel:'SHINING STAR',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'tree',left:'🌳',right:'🍃',leftLabel:'TREE',rightLabel:'LEAF',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'cactus',left:'🌵',right:'🏜️',leftLabel:'CACTUS',rightLabel:'DESERT',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'mountain',left:'🏔️',right:'⛺',leftLabel:'MOUNTAIN',rightLabel:'CAMPING',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'volcano',left:'🌋',right:'🔥',leftLabel:'VOLCANO',rightLabel:'LAVA',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'mushroom',left:'🍄',right:'🌲',leftLabel:'MUSHROOM',rightLabel:'FOREST',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'shell',left:'🐚',right:'🏖️',leftLabel:'SHELL',rightLabel:'BEACH',leftKind:'art',rightKind:'art',category:'nature'},
-  {id:'clock',left:'🕒',right:'⏰',leftLabel:'CLOCK',rightLabel:'ALARM',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'key',left:'🔑',right:'🔒',leftLabel:'KEY',rightLabel:'LOCK',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'book',left:'📚',right:'🔖',leftLabel:'BOOK',rightLabel:'BOOKMARK',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'pencil',left:'✏️',right:'📒',leftLabel:'PENCIL',rightLabel:'NOTEBOOK',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'scissors',left:'✂️',right:'📄',leftLabel:'SCISSORS',rightLabel:'PAPER',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'umbrella',left:'☂️',right:'🌧️',leftLabel:'UMBRELLA',rightLabel:'RAIN',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'toothbrush',left:'🪥',right:'🦷',leftLabel:'TOOTHBRUSH',rightLabel:'TOOTH',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'lamp',left:'💡',right:'🛋️',leftLabel:'LAMP',rightLabel:'SOFA',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'telephone',left:'☎️',right:'📞',leftLabel:'PHONE',rightLabel:'CALL',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'camera',left:'📷',right:'🖼️',leftLabel:'CAMERA',rightLabel:'PICTURE',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'gift',left:'🎁',right:'🎀',leftLabel:'GIFT',rightLabel:'RIBBON',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'ball',left:'⚽',right:'🥅',leftLabel:'BALL',rightLabel:'GOAL',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'drum',left:'🥁',right:'🎵',leftLabel:'DRUM',rightLabel:'MUSIC',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'guitar',left:'🎸',right:'🎶',leftLabel:'GUITAR',rightLabel:'MUSIC',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'crown',left:'👑',right:'🏰',leftLabel:'CROWN',rightLabel:'CASTLE',leftKind:'art',rightKind:'art',category:'home'},
-  {id:'paint',left:'🎨',right:'🖌️',leftLabel:'PAINT',rightLabel:'BRUSH',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'paint',left:'🎨',right:'🖌️',leftLabel:'PALETTE',rightLabel:'BRUSH',leftKind:'art',rightKind:'art',category:'art'},
+  {id:'paper',left:'📄',right:'✏️',leftLabel:'PAPER',rightLabel:'PENCIL',leftKind:'art',rightKind:'art',category:'art'},
+  {id:'music',left:'🎵',right:'🎧',leftLabel:'MUSIC',rightLabel:'HEADPHONES',leftKind:'art',rightKind:'art',category:'art'},
+  {id:'camera',left:'📷',right:'🖼️',leftLabel:'CAMERA',rightLabel:'PHOTO',leftKind:'art',rightKind:'art',category:'art'},
+  {id:'book',left:'📖',right:'🔖',leftLabel:'BOOK',rightLabel:'BOOKMARK',leftKind:'art',rightKind:'art',category:'art'},
+  {id:'rain',left:'🌧️',right:'☂️',leftLabel:'RAIN',rightLabel:'UMBRELLA',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'night',left:'🌌',right:'🛌',leftLabel:'NIGHT',rightLabel:'BED',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'fire',left:'🔥',right:'🪵',leftLabel:'FIRE',rightLabel:'LOG',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'rainbow',left:'🌈',right:'🌦️',leftLabel:'RAINBOW',rightLabel:'SUNNY RAIN',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'plant',left:'🪴',right:'🚿',leftLabel:'PLANT',rightLabel:'WATER CAN',leftKind:'art',rightKind:'art',category:'nature'},
+  {id:'clock',left:'⏰',right:'🔔',leftLabel:'CLOCK',rightLabel:'ALARM',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'key',left:'🗝️',right:'🚪',leftLabel:'KEY',rightLabel:'DOOR',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'lamp',left:'💡',right:'🔌',leftLabel:'BULB',rightLabel:'PLUG',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'tooth',left:'🪥',right:'🫧',leftLabel:'TOOTHBRUSH',rightLabel:'BUBBLES',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'bath',left:'🛁',right:'🧼',leftLabel:'BATHTUB',rightLabel:'SOAP',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'shirt',left:'👕',right:'👖',leftLabel:'SHIRT',rightLabel:'PANTS',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'mail',left:'✉️',right:'📮',leftLabel:'LETTER',rightLabel:'MAILBOX',leftKind:'art',rightKind:'art',category:'home'},
+  {id:'gift',left:'🎁',right:'🎀',leftLabel:'GIFT',rightLabel:'BOW',leftKind:'art',rightKind:'art',category:'home'},
   {id:'glasses',left:'👓',right:'👀',leftLabel:'GLASSES',rightLabel:'EYES',leftKind:'art',rightKind:'art',category:'home'},
   {id:'shoe',left:'👟',right:'🧦',leftLabel:'SHOE',rightLabel:'SOCK',leftKind:'art',rightKind:'art',category:'home'}
 ];
-const letterPairs: Pair[] = 'ABCDEFGH'.split('').map(letter => ({id:letter,left:letter,right:letter.toLowerCase(),leftKind:'letter',rightKind:'letter'}));
+const letterPairs: Pair[] = [
+  {id:'A',left:'A',right:'a',leftLabel:'A · APPLE',rightLabel:'a',leftKind:'letter',rightKind:'letter'},
+  {id:'B',left:'B',right:'b',leftLabel:'B · BALL',rightLabel:'b',leftKind:'letter',rightKind:'letter'},
+  {id:'C',left:'C',right:'c',leftLabel:'C · CAT',rightLabel:'c',leftKind:'letter',rightKind:'letter'},
+  {id:'D',left:'D',right:'d',leftLabel:'D · DOG',rightLabel:'d',leftKind:'letter',rightKind:'letter'},
+  {id:'E',left:'E',right:'e',leftLabel:'E · EGG',rightLabel:'e',leftKind:'letter',rightKind:'letter'},
+  {id:'F',left:'F',right:'f',leftLabel:'F · FISH',rightLabel:'f',leftKind:'letter',rightKind:'letter'},
+  {id:'G',left:'G',right:'g',leftLabel:'G · GIFT',rightLabel:'g',leftKind:'letter',rightKind:'letter'},
+  {id:'H',left:'H',right:'h',leftLabel:'H · HAT',rightLabel:'h',leftKind:'letter',rightKind:'letter'},
+  {id:'I',left:'I',right:'i',leftLabel:'I · ICE',rightLabel:'i',leftKind:'letter',rightKind:'letter'},
+  {id:'J',left:'J',right:'j',leftLabel:'J · JAM',rightLabel:'j',leftKind:'letter',rightKind:'letter'},
+  {id:'K',left:'K',right:'k',leftLabel:'K · KITE',rightLabel:'k',leftKind:'letter',rightKind:'letter'},
+  {id:'L',left:'L',right:'l',leftLabel:'L · LION',rightLabel:'l',leftKind:'letter',rightKind:'letter'},
+  {id:'M',left:'M',right:'m',leftLabel:'M · MOON',rightLabel:'m',leftKind:'letter',rightKind:'letter'},
+  {id:'N',left:'N',right:'n',leftLabel:'N · NEST',rightLabel:'n',leftKind:'letter',rightKind:'letter'},
+  {id:'O',left:'O',right:'o',leftLabel:'O · OWL',rightLabel:'o',leftKind:'letter',rightKind:'letter'},
+  {id:'P',left:'P',right:'p',leftLabel:'P · PANDA',rightLabel:'p',leftKind:'letter',rightKind:'letter'},
+  {id:'Q',left:'Q',right:'q',leftLabel:'Q · QUEEN',rightLabel:'q',leftKind:'letter',rightKind:'letter'},
+  {id:'R',left:'R',right:'r',leftLabel:'R · ROCKET',rightLabel:'r',leftKind:'letter',rightKind:'letter'},
+  {id:'S',left:'S',right:'s',leftLabel:'S · STAR',rightLabel:'s',leftKind:'letter',rightKind:'letter'},
+  {id:'T',left:'T',right:'t',leftLabel:'T · TREE',rightLabel:'t',leftKind:'letter',rightKind:'letter'},
+  {id:'U',left:'U',right:'u',leftLabel:'U · UMBRELLA',rightLabel:'u',leftKind:'letter',rightKind:'letter'},
+  {id:'V',left:'V',right:'v',leftLabel:'V · VIOLIN',rightLabel:'v',leftKind:'letter',rightKind:'letter'},
+  {id:'W',left:'W',right:'w',leftLabel:'W · WATER',rightLabel:'w',leftKind:'letter',rightKind:'letter'},
+  {id:'X',left:'X',right:'x',leftLabel:'X · X-RAY',rightLabel:'x',leftKind:'letter',rightKind:'letter'},
+  {id:'Y',left:'Y',right:'y',leftLabel:'Y · YAK',rightLabel:'y',leftKind:'letter',rightKind:'letter'},
+  {id:'Z',left:'Z',right:'z',leftLabel:'Z · ZEBRA',rightLabel:'z',leftKind:'letter',rightKind:'letter'}
+];
 const numberPairs: Pair[] = [
   {id:'1',left:'1',right:'🍓',leftKind:'letter',rightKind:'art',rightLabel:'ONE'},
-  {id:'2',left:'2',right:'🐥🐥',leftKind:'letter',rightKind:'art',rightLabel:'TWO'},
+  {id:'2',left:'2',right:'🐥 🐥',leftKind:'letter',rightKind:'art',rightLabel:'TWO'},
   {id:'3',left:'3',right:'⭐ ⭐ ⭐',leftKind:'letter',rightKind:'art',rightLabel:'THREE'},
   {id:'4',left:'4',right:'🦋 🦋 🦋 🦋',leftKind:'letter',rightKind:'art',rightLabel:'FOUR'},
   {id:'5',left:'5',right:'🍎 🍎 🍎 🍎 🍎',leftKind:'letter',rightKind:'art',rightLabel:'FIVE'},
-  {id:'6',left:'6',right:'🐞 🐞 🐞 🐞 🐞 🐞',leftKind:'letter',rightKind:'art',rightLabel:'SIX'}
+  {id:'6',left:'6',right:'🐞 🐞 🐞 🐞 🐞 🐞',leftKind:'letter',rightKind:'art',rightLabel:'SIX'},
+  {id:'7',left:'7',right:'🌸 🌸 🌸 🌸 🌸 🌸 🌸',leftKind:'letter',rightKind:'art',rightLabel:'SEVEN'},
+  {id:'8',left:'8',right:'🎈 🎈 🎈 🎈 🎈 🎈 🎈 🎈',leftKind:'letter',rightKind:'art',rightLabel:'EIGHT'},
+  {id:'9',left:'9',right:'🚗 🚗 🚗 🚗 🚗 🚗 🚗 🚗 🚗',leftKind:'letter',rightKind:'art',rightLabel:'NINE'},
+  {id:'10',left:'10',right:'🍪 🍪 🍪 🍪 🍪 🍪 🍪 🍪 🍪 🍪',leftKind:'letter',rightKind:'art',rightLabel:'TEN'}
 ];
+
+
+
 let age = 3;
 let activity: Activity = 'pictures';
 let selected: {side:'left'|'right';id:string;button:HTMLButtonElement}|null = null;
@@ -148,10 +144,18 @@ const RECENT_KEY = 'gamepad_learn_recent_pairs_v2';
 const RECENT_LIMIT = 24;
 let soundContext: AudioContext | null = null;
 
+// Game Engines
+let dailyFlipEngine: DailyFlipKidsEngine | null = null;
+let circuitRunEngine: CircuitRunKidsEngine | null = null;
+let currentCircuitUpdater: (() => void) | null = null;
+let mascotHelperEnabled = true;
+
 function shuffle<T>(items:T[]):T[]{const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const current=copy[i]!;copy[i]=copy[j]!;copy[j]=current;}return copy;}
+
 function getPairs():Pair[]{
- const source=activity==='pictures'?picturePairs:activity==='letters'?letterPairs:numberPairs;
- const count=age===3?4:6;
+ const source=activity==='pictures'?picturePairs:activity==='letters'?letterPairs:activity==='rhymes'?rhymePairs:numberPairs;
+ const count=age<=4?4:6;
+ const recentLimit = activity === 'rhymes' ? 120 : RECENT_LIMIT;
  const recent=JSON.parse(localStorage.getItem(RECENT_KEY)||'{}') as Record<string,string[]>;
  const history=recent[activity]||[];
  const fresh=source.filter(pair=>!history.includes(pair.id));
@@ -162,24 +166,271 @@ function getPairs():Pair[]{
   for(const pair of shuffle(candidates)){const key=pair.category||'other';const group=byCategory.get(key)||[];group.push(pair);byCategory.set(key,group);}
   chosen=[];const groups=shuffle([...byCategory.values()]);
   while(chosen.length<count&&groups.some(group=>group.length)){for(const group of groups){const next=group.shift();if(next&&chosen.length<count)chosen.push(next);}}
- }else chosen=shuffle(candidates).slice(0,count);
- recent[activity]=[...chosen.map(pair=>pair.id),...history.filter(id=>!chosen.some(pair=>pair.id===id))].slice(0,RECENT_LIMIT);
+  if(chosen.length<count){for(const pair of candidates){if(chosen.length>=count)break;if(!chosen.some(existing=>existing.id===pair.id))chosen.push(pair);}}
+ }else{chosen=shuffle(candidates).slice(0,count);}
+ recent[activity]=[...chosen.map(pair=>pair.id),...history.filter(id=>!chosen.some(pair=>pair.id===id))].slice(0,recentLimit);
  localStorage.setItem(RECENT_KEY,JSON.stringify(recent));return chosen;
 }
+
 function makeCard(pair:Pair,side:'left'|'right'):HTMLButtonElement{
   const card=document.createElement('button');card.type='button';card.className='match-card';card.dataset.id=pair.id;card.dataset.side=side;
-  const value=pair[side];const kind=side==='left'?pair.leftKind:pair.rightKind;const label=side==='left'?pair.leftLabel:pair.rightLabel;
-  const art=document.createElement('span');art.className=kind==='letter'?'card-letter':'card-art';art.textContent=value;card.append(art);
-  if(label){const word=document.createElement('span');word.className='card-word';word.textContent=label;card.append(word);}
-  card.setAttribute('aria-label',label?value+' '+label:value);
+  const rawValue=pair[side];const kind=side==='left'?pair.leftKind:pair.rightKind;let label=side==='left'?pair.leftLabel:pair.rightLabel;
+
+  let artContent = rawValue;
+  let wordContent = label;
+
+  // Standardize card layout: split into icon on top and word below, horizontally centered
+  const parts = rawValue.trim().split(/\s+(.+)/);
+  if (parts.length >= 2 && parts[1]) {
+    artContent = parts[0]!;
+    wordContent = parts[1];
+  }
+
+  const art=document.createElement('span');art.className=kind==='letter'?'card-letter':'card-art';art.textContent=artContent;card.append(art);
+  if(wordContent){const word=document.createElement('span');word.className='card-word';word.textContent=wordContent;card.append(word);}
+  const ariaText = wordContent && !artContent.includes(wordContent) ? `${artContent} ${wordContent}` : rawValue;
+  card.setAttribute('aria-label',ariaText);
   card.addEventListener('click',()=>choose(card));
   return card;
 }
+
+function initMascotCompanionUI(): void {
+  if (typeof localStorage !== 'undefined') {
+    mascotHelperEnabled = localStorage.getItem('gpad_kids_mascot_helper') !== 'off';
+  }
+  updateMascotAutonomyBtn();
+
+  try {
+    const catalog = getTrophyCatalog();
+    const unlocked = catalog.find((c) => c.unlocked);
+    if (unlocked) {
+      if (mascotAvatar) {
+        const iconVal = unlocked.icon || '🦁';
+        if (iconVal.length > 2 && !iconVal.match(/\p{Emoji}/u)) {
+          mascotAvatar.innerHTML = `<span class="material-symbols-outlined text-2xl">${iconVal}</span>`;
+        } else {
+          mascotAvatar.textContent = iconVal;
+        }
+      }
+      if (mascotName) mascotName.textContent = unlocked.title;
+      if (mascotCheerText) mascotCheerText.textContent = `Cheering for you! Have fun!`;
+    }
+  } catch {}
+
+  mascotAutonomyToggle?.addEventListener('click', () => {
+    mascotHelperEnabled = !mascotHelperEnabled;
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('gpad_kids_mascot_helper', mascotHelperEnabled ? 'on' : 'off');
+    }
+    updateMascotAutonomyBtn();
+    playTone(mascotHelperEnabled, mascotHelperEnabled ? 523 : 329);
+  });
+
+  mascotBuddyPill?.addEventListener('click', () => {
+    playTone(true, 659);
+    if (mascotAvatar) {
+      mascotAvatar.style.transform = 'scale(1.2) rotate(10deg)';
+      setTimeout(() => { if (mascotAvatar) mascotAvatar.style.transform = ''; }, 250);
+    }
+    if (mascotHelperEnabled) {
+      if (activity === 'circuit' && circuitRunEngine) {
+        const hint = circuitRunEngine.getHint();
+        if (hint !== null) {
+          feedback.textContent = `Mascot hint: Try stepping towards cell #${hint + 1}!`;
+          return;
+        }
+      }
+      feedback.textContent = `Mascot cheers: You are doing amazing!`;
+    } else {
+      feedback.textContent = `Mascot smiles: You can do it all by yourself!`;
+    }
+  });
+}
+
+function updateMascotAutonomyBtn(): void {
+  if (!mascotAutonomyToggle) return;
+  if (mascotHelperEnabled) {
+    mascotAutonomyToggle.textContent = 'Mascot Helper: ON';
+    mascotAutonomyToggle.className = 'mascot-autonomy-btn active';
+  } else {
+    mascotAutonomyToggle.textContent = 'I Can Do It Myself! 🌟';
+    mascotAutonomyToggle.className = 'mascot-autonomy-btn';
+  }
+}
+
+function renderDailyFlipKids(): void {
+  if (!flipBoard) return;
+  matchBoard?.classList.add('hidden');
+  circuitBoard?.classList.add('hidden');
+  circuitUndoBtn?.classList.add('hidden');
+  flipBoard.classList.remove('hidden');
+
+  dailyFlipEngine = new DailyFlipKidsEngine(age);
+  const total = dailyFlipEngine.totalPairs;
+  progress.textContent = `0 of ${total} matched`;
+  stars.textContent = Array.from({ length: total }, () => '☆').join(' ');
+  feedback.textContent = 'Tap any card to flip it over and find its matching friend!';
+
+  flipBoard.className = `flip-grid ${total <= 4 ? 'flip-grid-2x3' : total <= 6 ? 'flip-grid-3x4' : 'flip-grid-4x4'}`;
+  flipBoard.replaceChildren();
+
+  const updateFlipBoard = () => {
+    if (!dailyFlipEngine) return;
+    const cards = dailyFlipEngine.cards;
+    progress.textContent = `${dailyFlipEngine.matchedPairsCount} of ${dailyFlipEngine.totalPairs} matched`;
+    stars.textContent = Array.from({ length: dailyFlipEngine.totalPairs }, (_, i) =>
+      i < dailyFlipEngine!.matchedPairsCount ? '⭐' : '☆'
+    ).join(' ');
+
+    cards.forEach((card, idx) => {
+      let cardEl = flipBoard.children[idx] as HTMLElement | undefined;
+      if (!cardEl) {
+        cardEl = document.createElement('button');
+        cardEl.className = 'kids-flip-card';
+        cardEl.innerHTML = `
+          <div class="kids-flip-inner">
+            <div class="kids-flip-front">
+              <span class="material-symbols-outlined text-3xl">star</span>
+            </div>
+            <div class="kids-flip-back">
+              <span class="text-3xl sm:text-4xl">${card.emoji}</span>
+              <span class="text-[10px] font-bold mt-1 tracking-wider uppercase text-[#1B1150]/70">${card.label}</span>
+            </div>
+          </div>
+        `;
+        cardEl.addEventListener('click', () => {
+          dailyFlipEngine?.flipCard(idx, updateFlipBoard, () => {
+            showCelebration();
+          });
+        });
+        flipBoard.append(cardEl);
+      }
+
+      if (card.isFlipped || card.isMatched) {
+        cardEl.classList.add('flipped');
+      } else {
+        cardEl.classList.remove('flipped');
+      }
+      if (card.isMatched) {
+        cardEl.classList.add('matched');
+      }
+    });
+  };
+
+  updateFlipBoard();
+}
+
+function renderCircuitRunKids(): void {
+  if (!circuitBoard) return;
+  matchBoard?.classList.add('hidden');
+  flipBoard?.classList.add('hidden');
+  circuitBoard.classList.remove('hidden');
+  circuitUndoBtn?.classList.remove('hidden');
+
+  circuitRunEngine = new CircuitRunKidsEngine(age);
+  const total = circuitRunEngine.totalCheckpoints;
+  progress.textContent = `Follow checkpoints 1 to ${total}`;
+  stars.textContent = Array.from({ length: total }, () => '☆').join(' ');
+  feedback.textContent = 'Step through checkpoints in order: 1 ➔ 2 ➔ 3! Undos anytime.';
+
+  circuitBoard.style.gridTemplateColumns = `repeat(${circuitRunEngine.cols}, 1fr)`;
+  circuitBoard.replaceChildren();
+
+  const updateCircuitBoard = () => {
+    if (!circuitRunEngine) return;
+    const completedCheckpoints = Math.min(total, circuitRunEngine.nextCheckpoint - 1);
+    progress.textContent = `Reached Checkpoint ${completedCheckpoints} of ${total}`;
+    stars.textContent = Array.from({ length: total }, (_, i) =>
+      i < completedCheckpoints ? '⭐' : '☆'
+    ).join(' ');
+
+    circuitRunEngine.cells.forEach((cell, idx) => {
+      let cellEl = circuitBoard.children[idx] as HTMLElement | undefined;
+      if (!cellEl) {
+        cellEl = document.createElement('div');
+        cellEl.className = 'circuit-cell';
+        cellEl.addEventListener('click', () => {
+          document.querySelectorAll('.hint-pulse').forEach((el) => el.classList.remove('hint-pulse'));
+          const res = circuitRunEngine?.stepTo(idx, updateCircuitBoard, () => {
+            showCelebration();
+          });
+          if (res && !res.success && res.message && mascotHelperEnabled) {
+            if (mascotAvatar) {
+              mascotAvatar.classList.remove('mascot-avatar-wiggle');
+              void mascotAvatar.offsetWidth;
+              mascotAvatar.classList.add('mascot-avatar-wiggle');
+            }
+            if (mascotCheerText) mascotCheerText.textContent = res.message;
+            feedback.textContent = `${circuitRunEngine?.activeMascot.name || 'Buddy'}: ${res.message}`;
+
+            if (res.suggestedCell !== undefined && circuitBoard) {
+              const targetEl = circuitBoard.children[res.suggestedCell] as HTMLElement | undefined;
+              if (targetEl) {
+                targetEl.classList.add('hint-pulse');
+                setTimeout(() => targetEl.classList.remove('hint-pulse'), 2400);
+              }
+            }
+          } else if (res && res.success && res.reason === 'rewound') {
+            if (mascotCheerText) mascotCheerText.textContent = res.message || 'Backing up!';
+            feedback.textContent = res.message || 'Backing up!';
+          }
+        });
+        circuitBoard.append(cellEl);
+      }
+
+      let content = '';
+      if (cell.checkpointNumber > 0) {
+        content = cell.checkpointLabel || `${cell.checkpointNumber} ⭐`;
+        cellEl.classList.add('checkpoint');
+      } else if (cell.isCurrent) {
+        content = '🐥';
+      }
+      cellEl.textContent = content;
+
+      if (cell.isVisited) {
+        cellEl.classList.add('visited');
+      } else {
+        cellEl.classList.remove('visited');
+      }
+
+      if (cell.isCurrent) {
+        cellEl.classList.add('current');
+      } else {
+        cellEl.classList.remove('current');
+      }
+    });
+  };
+
+  currentCircuitUpdater = updateCircuitBoard;
+  updateCircuitBoard();
+}
+
 function startRound(){
   round++;
   currentRoundMistakes = 0;
   selected=null;
   matched=new Set();
+
+  if (activity === 'flip') {
+    renderDailyFlipKids();
+    updateObjectiveDisplay();
+    updateTrophyBadges();
+    return;
+  }
+
+  if (activity === 'circuit') {
+    renderCircuitRunKids();
+    updateObjectiveDisplay();
+    updateTrophyBadges();
+    return;
+  }
+
+  // Classic Matching (Pictures / Letters / Numbers)
+  flipBoard?.classList.add('hidden');
+  circuitBoard?.classList.add('hidden');
+  circuitUndoBtn?.classList.add('hidden');
+  matchBoard?.classList.remove('hidden');
+
   leftColumn.replaceChildren();
   rightColumn.replaceChildren();
   const pairs=getPairs();
@@ -191,6 +442,7 @@ function startRound(){
   updateObjectiveDisplay();
   updateTrophyBadges();
 }
+
 function choose(card:HTMLButtonElement){
   const id=card.dataset.id!;
   const side=card.dataset.side as 'left'|'right';
@@ -207,7 +459,7 @@ function choose(card:HTMLButtonElement){
     matched.add(id);
     selected=null;
     playTone(true);
-    const total=age===3?4:6;
+    const total=age<=4?4:6;
     progress.textContent=matched.size+' of '+total+' matched';
     stars.textContent=Array.from({length:total},(_,i)=>i<matched.size?'⭐':'☆').join(' ');
     feedback.textContent=(['Hooray! A perfect match!','You found it! Well done!','Super matching!'] as const)[matched.size%3]!;
@@ -221,9 +473,26 @@ function choose(card:HTMLButtonElement){
   card.classList.add('wrong');
   selected=null;
   playTone(false);
-  feedback.textContent='Almost! Have another look. You can do it!';
+  if (mascotHelperEnabled) {
+    if (mascotAvatar) {
+      mascotAvatar.classList.remove('mascot-avatar-wiggle');
+      void mascotAvatar.offsetWidth;
+      mascotAvatar.classList.add('mascot-avatar-wiggle');
+    }
+    const cheers = [
+      'Almost! Look closely at the pictures! 🐾',
+      'Take your time! You can find the right match! ⭐',
+      'Good try! Let us find the matching friend together! 🐥'
+    ];
+    const cheer = cheers[currentRoundMistakes % cheers.length]!;
+    if (mascotCheerText) mascotCheerText.textContent = cheer;
+    feedback.textContent = cheer;
+  } else {
+    feedback.textContent='Almost! Have another look. You can do it!';
+  }
   window.setTimeout(()=>{first.classList.remove('wrong');card.classList.remove('wrong');},420);
 }
+
 function playTone(correct:boolean, freq?:number){
   try{
     const AudioCtor=window.AudioContext;
@@ -243,6 +512,7 @@ function playTone(correct:boolean, freq?:number){
     oscillator.stop(soundContext.currentTime+.19);
   }catch{/* Sound is an optional enhancement. */}
 }
+
 function launchCelebration(){
   balloonLayer.replaceChildren();
   confettiLayer.replaceChildren();
@@ -280,24 +550,27 @@ function updateTrophyBadges(){
   const gameCount = $('game-trophy-count');
   if(welcomeCount) welcomeCount.textContent = `${unlocked}/9`;
   if(gameCount) gameCount.textContent = `${unlocked}/9`;
+
+  const shelfBadge = $('shelf-unlocked-badge');
+  if(shelfBadge) shelfBadge.textContent = `${unlocked} of 9 Friends Unlocked`;
 }
 
 function openTrophyModal(){
   if(!trophyModal || !trophyGrid) return;
   const catalog = getTrophyCatalog();
-  const state = loadKidsAwards();
-  
-  const unCount = $('trophy-unlocked-count');
-  const totStars = $('trophy-total-stars');
-  if(unCount) unCount.textContent = String(state.unlockedIds.length);
-  if(totStars) totStars.textContent = String(state.totalStars);
-
   trophyGrid.replaceChildren();
+
+  const state = loadKidsAwards();
+  const unlockedCountEl = $('trophy-unlocked-count');
+  const totalStarsEl = $('trophy-total-stars');
+  if(unlockedCountEl) unlockedCountEl.textContent = String(state.unlockedIds.length);
+  if(totalStarsEl) totalStarsEl.textContent = String(state.totalStars);
+
   catalog.forEach(item => {
     const card = document.createElement('div');
     card.className = `trophy-card ${item.unlocked ? 'unlocked' : 'locked'}`;
     card.innerHTML = `
-      <div class="trophy-card-emoji"><span class="material-symbols-outlined text-3xl text-yellow-400">${item.icon || 'military_tech'}</span></div>
+      <div class="trophy-card-emoji">${item.unlocked ? (item.icon || '🏆') : '🔒'}</div>
       <div class="trophy-card-title">${item.title}</div>
       <div class="trophy-card-name">${item.name}</div>
       <div class="trophy-card-desc">${item.unlocked ? item.description : item.howToUnlock}</div>
@@ -322,16 +595,18 @@ function closeTrophyModal(){
 }
 
 function showCelebration(){
-  const pairsTotal = age === 3 ? 4 : 6;
+  const pairsTotal = age <= 4 ? 4 : 6;
+  const collectibleActivity: 'pictures' | 'letters' | 'numbers' =
+    activity === 'letters' || activity === 'rhymes' ? 'letters' : activity === 'numbers' ? 'numbers' : 'pictures';
   const { newlyUnlocked } = recordGameCompletion({
     age,
-    activity,
+    activity: collectibleActivity,
     pairsCount: pairsTotal,
     mistakes: currentRoundMistakes
   });
 
-  $('celebration-title').textContent = age === 3 ? 'You are a little superstar!' : 'Amazing work, super matcher!';
-  $('celebration-copy').textContent = `You matched every pair. You earned ${pairsTotal} shiny stars!`;
+  $('celebration-title').textContent = age <= 4 ? 'You are a little superstar!' : 'Amazing work, super explorer!';
+  $('celebration-copy').textContent = `You completed the activity. You earned ${pairsTotal} shiny stars!`;
 
   if(newAwardContainer){
     if(newlyUnlocked.length > 0){
@@ -374,6 +649,9 @@ function chooseActivity(next:Activity){
   document.querySelectorAll<HTMLButtonElement>('.activity-tab').forEach(button=>button.classList.toggle('active',button.dataset.activity===next));
   const titles:Record<Activity,[string,string]>={
     pictures:['Picture Pairs','Find the picture that belongs with each one.'],
+    flip:['Daily Flip (Kids)','Flip cards and match cheerful animal friends.'],
+    circuit:['Circuit Run (Kids)','Trace paths through numbered checkpoints (1 ➔ 2 ➔ 3).'],
+    rhymes:['Rhyme Hop','Connect rhyming word friends (CAT 🐱 ➔ HAT 🎩).'],
     letters:['Letter Friends','Match the big letter with its little friend.'],
     numbers:['Count & Match','Match each number with the right group.']
   };
@@ -388,13 +666,21 @@ document.querySelectorAll<HTMLButtonElement>('.age-option').forEach(button=>butt
   age=Number(button.dataset.age);
   welcome.hidden=true;
   game.hidden=false;
-  levelLabel.textContent=age===3?'LITTLE LEARNER · 4 PAIRS':'SUPER MATCHER · 6 PAIRS';
+  levelLabel.textContent=age<=4?'LITTLE LEARNER · AGES 2–4':'SUPER MATCHER · AGES 5+';
   chooseActivity('pictures');
 }));
 
 document.querySelectorAll<HTMLButtonElement>('.activity-tab').forEach(button=>button.addEventListener('click',()=>chooseActivity(button.dataset.activity as Activity)));
 $('change-player').addEventListener('click',()=>{hideCelebration();game.hidden=true;welcome.hidden=false;updateTrophyBadges();});
 $('new-round').addEventListener('click',startRound);
+circuitUndoBtn?.addEventListener('click', () => {
+  if (circuitRunEngine) {
+    const undone = circuitRunEngine.undoOneStep();
+    if (undone && currentCircuitUpdater) {
+      currentCircuitUpdater();
+    }
+  }
+});
 $('play-again').addEventListener('click',()=>{hideCelebration();startRound();});
 $('back-to-activities').addEventListener('click',()=>{hideCelebration();chooseActivity('pictures');game.scrollIntoView({behavior:'smooth'});});
 
@@ -405,21 +691,20 @@ $('view-trophies-celebration')?.addEventListener('click', () => { hideCelebratio
 $('close-trophy-modal')?.addEventListener('click', closeTrophyModal);
 $('trophy-modal-backdrop')?.addEventListener('click', closeTrophyModal);
 
-// Initial badge update
+// Initial setups
+initMascotCompanionUI();
 updateTrophyBadges();
 
 // URL Query Params Auto-Start (from /kids.html)
 const urlParams = new URLSearchParams(window.location.search);
 const queryActivity = urlParams.get('activity') as Activity | null;
 const queryAge = urlParams.get('age');
-if (queryAge && (queryAge === '3' || queryAge === '5')) {
+if (queryAge) {
   age = Number(queryAge);
 }
-if (queryActivity && ['pictures', 'letters', 'numbers'].includes(queryActivity)) {
+if (queryActivity && ['pictures', 'flip', 'circuit', 'rhymes', 'letters', 'numbers'].includes(queryActivity)) {
   welcome.hidden = true;
   game.hidden = false;
-  levelLabel.textContent = age === 3 ? 'LITTLE LEARNER · 4 PAIRS' : 'SUPER MATCHER · 6 PAIRS';
+  levelLabel.textContent = age <= 4 ? 'LITTLE LEARNER · AGES 2–4' : 'SUPER EXPLORER · AGES 5+';
   chooseActivity(queryActivity);
 }
-
-

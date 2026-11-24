@@ -1610,57 +1610,208 @@ export async function syncPlayerAchievements(
 
 /**
  * Returns weekly competition leaderboard with prizes & personal rank.
+ * Aggregates actual human and computer/bot completions across all platform games for the current ISO week.
  */
 export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
   const week = getCurrentWeekRange();
+  const playerMap = new Map<string, WeeklyLeaderboardEntry>();
 
-  // Combine database weekly scores with memory store (no invented dummy records)
-  const entries: WeeklyLeaderboardEntry[] = [];
+  // 1. In-memory store entries (from test runs or in-memory game sessions)
   for (const s of memoryStore.weeklyScores.values()) {
-    entries.push(s);
+    playerMap.set(s.playerId, {
+      ...s,
+      isBot: s.playerId.startsWith('bot_')
+    });
   }
 
+  // Also incorporate in-memory dailyResults if present
+  for (const [key, res] of memoryStore.dailyResults.entries()) {
+    const pid = res.playerId;
+    if (!pid) continue;
+    const existing = playerMap.get(pid) ?? {
+      playerId: pid,
+      nickname: memoryStore.players.get(pid)?.nickname || (pid.startsWith('bot_') ? `Bot ${pid.slice(4, 9)}` : `Player_${pid.slice(0, 5)}`),
+      totalScore: 0,
+      puzzlesSolved: 0,
+      totalAttempts: 0,
+      totalTimeSeconds: 0,
+      lastSolvedAt: null,
+      isBot: pid.startsWith('bot_')
+    };
+    if (res.status === 'WON' && !memoryStore.weeklyScores.has(pid)) {
+      existing.totalScore += res.score || 0;
+      existing.puzzlesSolved += 1;
+      existing.totalAttempts += res.attemptsCount || 1;
+      existing.totalTimeSeconds += res.timeTakenSeconds || 0;
+      existing.lastSolvedAt = res.completedAt || res.createdAt || null;
+      playerMap.set(pid, existing);
+    }
+  }
+
+  // 2. D1 Multi-Game Authoritative Aggregation over current week window
   if (db) {
     try {
       const compId = `comp_${week.year}_w${week.weekNumber}`;
-      const rows = await db
+
+      // A. Query game_sessions completed within current week
+      const sessionQuery = await db
+        .prepare(`
+          SELECT s.player_id, p.nickname,
+                 SUM(s.score) AS total_score,
+                 COUNT(s.id) AS puzzles_solved,
+                 SUM(s.duration_seconds) AS total_time_seconds,
+                 MAX(s.completed_at) AS last_solved_at
+          FROM game_sessions s
+          LEFT JOIN players p ON s.player_id = p.id
+          WHERE s.status = 'completed' AND s.score > 0
+            AND s.challenge_date >= ? AND s.challenge_date <= ?
+          GROUP BY s.player_id
+        `)
+        .bind(week.startDate, week.endDate)
+        .all<any>();
+
+      if (sessionQuery?.results) {
+        for (const row of sessionQuery.results) {
+          const pid = row.player_id;
+          const isBot = pid.startsWith('bot_');
+          const existing = playerMap.get(pid) ?? {
+            playerId: pid,
+            nickname: row.nickname || (isBot ? `Bot ${pid.slice(4, 9)}` : `Player_${pid.slice(0, 5)}`),
+            totalScore: 0,
+            puzzlesSolved: 0,
+            totalAttempts: 0,
+            totalTimeSeconds: 0,
+            lastSolvedAt: null,
+            isBot
+          };
+          existing.totalScore += Number(row.total_score || 0);
+          existing.puzzlesSolved += Number(row.puzzles_solved || 0);
+          existing.totalAttempts += Number(row.puzzles_solved || 0);
+          existing.totalTimeSeconds += Number(row.total_time_seconds || 0);
+          if (row.last_solved_at && (!existing.lastSolvedAt || row.last_solved_at > existing.lastSolvedAt)) {
+            existing.lastSolvedAt = row.last_solved_at;
+          }
+          playerMap.set(pid, existing);
+        }
+      }
+
+      // B. Query daily_results (CrickIQ) completed within current week
+      const dailyQuery = await db
+        .prepare(`
+          SELECT dr.player_id, p.nickname,
+                 SUM(dr.score) AS total_score,
+                 COUNT(dr.id) AS puzzles_solved,
+                 SUM(dr.attempts_count) AS total_attempts,
+                 SUM(dr.time_taken_seconds) AS total_time_seconds,
+                 MAX(dr.created_at) AS last_solved_at
+          FROM daily_results dr
+          JOIN puzzles pz ON pz.id = dr.puzzle_id
+          LEFT JOIN players p ON dr.player_id = p.id
+          WHERE dr.status = 'WON'
+            AND pz.scheduled_date >= ? AND pz.scheduled_date <= ?
+          GROUP BY dr.player_id
+        `)
+        .bind(week.startDate, week.endDate)
+        .all<any>();
+
+      if (dailyQuery?.results) {
+        for (const row of dailyQuery.results) {
+          const pid = row.player_id;
+          const isBot = pid.startsWith('bot_');
+          const existing = playerMap.get(pid) ?? {
+            playerId: pid,
+            nickname: row.nickname || (isBot ? `Bot ${pid.slice(4, 9)}` : `Player_${pid.slice(0, 5)}`),
+            totalScore: 0,
+            puzzlesSolved: 0,
+            totalAttempts: 0,
+            totalTimeSeconds: 0,
+            lastSolvedAt: null,
+            isBot
+          };
+          existing.totalScore += Number(row.total_score || 0);
+          existing.puzzlesSolved += Number(row.puzzles_solved || 0);
+          existing.totalAttempts += Number(row.total_attempts || 0);
+          existing.totalTimeSeconds += Number(row.total_time_seconds || 0);
+          if (row.last_solved_at && (!existing.lastSolvedAt || row.last_solved_at > existing.lastSolvedAt)) {
+            existing.lastSolvedAt = row.last_solved_at;
+          }
+          playerMap.set(pid, existing);
+        }
+      }
+
+      // C. Query card matches (Bhaabi & Trick-taking, including bots)
+      const cardQuery = await db
+        .prepare(`
+          SELECT cmp.player_id, cmp.is_bot,
+                 p.nickname,
+                 SUM(CASE WHEN cmp.placement = 1 THEN 300 WHEN cmp.placement = 2 THEN 150 WHEN cmp.placement = 3 THEN 50 ELSE 0 END) AS card_score,
+                 MAX(cm.settled_at) AS last_solved_at
+          FROM card_match_participants cmp
+          JOIN card_matches cm ON cmp.match_id = cm.id
+          LEFT JOIN players p ON cmp.player_id = p.id
+          WHERE substr(cm.settled_at, 1, 10) >= ? AND substr(cm.settled_at, 1, 10) <= ?
+          GROUP BY cmp.player_id
+        `)
+        .bind(week.startDate, week.endDate)
+        .all<any>();
+
+      if (cardQuery?.results) {
+        for (const row of cardQuery.results) {
+          const pid = row.player_id;
+          const isBot = Boolean(row.is_bot || pid.startsWith('bot_'));
+          const existing = playerMap.get(pid) ?? {
+            playerId: pid,
+            nickname: row.nickname || (isBot ? (pid.startsWith('bot_') ? `Bot ${pid.slice(4, 9)}` : 'AI Opponent') : `Player_${pid.slice(0, 5)}`),
+            totalScore: 0,
+            puzzlesSolved: 0,
+            totalAttempts: 0,
+            totalTimeSeconds: 0,
+            lastSolvedAt: null,
+            isBot
+          };
+          existing.totalScore += Number(row.card_score || 0);
+          if (row.last_solved_at && (!existing.lastSolvedAt || row.last_solved_at > existing.lastSolvedAt)) {
+            existing.lastSolvedAt = row.last_solved_at;
+          }
+          playerMap.set(pid, existing);
+        }
+      }
+
+      // D. Query direct weekly_scores table if populated
+      const weeklyScoresQuery = await db
         .prepare(`
           SELECT ws.*, p.nickname
           FROM weekly_scores ws
-          JOIN players p ON ws.player_id = p.id
+          LEFT JOIN players p ON ws.player_id = p.id
           WHERE ws.competition_id = ?
-          ORDER BY ws.total_score DESC, ws.puzzles_solved DESC, ws.total_attempts ASC, ws.total_time_seconds ASC, ws.last_solved_at ASC
-          LIMIT 50
         `)
         .bind(compId)
         .all<any>();
 
-      if (rows && rows.results) {
-        for (const r of rows.results) {
-          if (!entries.some((e) => e.playerId === r.player_id)) {
-            entries.push({
-              playerId: r.player_id,
-              nickname: r.nickname || `Player_${r.player_id.slice(0, 5)}`,
-              totalScore: r.total_score,
-              puzzlesSolved: r.puzzles_solved,
-              totalAttempts: r.total_attempts,
-              totalTimeSeconds: r.total_time_seconds,
-              lastSolvedAt: r.last_solved_at
+      if (weeklyScoresQuery?.results) {
+        for (const row of weeklyScoresQuery.results) {
+          const pid = row.player_id;
+          if (!playerMap.has(pid)) {
+            const isBot = pid.startsWith('bot_');
+            playerMap.set(pid, {
+              playerId: pid,
+              nickname: row.nickname || (isBot ? `Bot ${pid.slice(4, 9)}` : `Player_${pid.slice(0, 5)}`),
+              totalScore: Number(row.total_score || 0),
+              puzzlesSolved: Number(row.puzzles_solved || 0),
+              totalAttempts: Number(row.total_attempts || 0),
+              totalTimeSeconds: Number(row.total_time_seconds || 0),
+              lastSolvedAt: row.last_solved_at,
+              isBot
             });
           }
         }
       }
-    } catch {
-      // Fallback to memory
+    } catch (err) {
+      console.warn('[Weekly Leaderboard] D1 aggregation fallback:', err);
     }
   }
 
-  // Add all from memory store
-  for (const s of memoryStore.weeklyScores.values()) {
-    if (!entries.some((e) => e.playerId === s.playerId)) {
-      entries.push(s);
-    }
-  }
+  const entries: WeeklyLeaderboardEntry[] = Array.from(playerMap.values()).filter(e => e.totalScore > 0);
 
   // Sort deterministically using game engine tie-breaker comparator
   entries.sort(compareWeeklyRanks);
@@ -1685,7 +1836,8 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
         totalTimeSeconds: 0,
         lastSolvedAt: null,
         rank: ranked.length + 1,
-        percentile: 100
+        percentile: 100,
+        isBot: playerId.startsWith('bot_')
       };
     }
   }
@@ -3034,7 +3186,10 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       competitionTitle: 'Daily Grand Slam',
       game: 'all',
       gamesTotal: activeGameIds.length,
-      entries: gsRankedList,
+      entries: gsRankedList.map((r: any) => ({
+        ...r,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_'))
+      })),
       podium: gsRankedList.slice(0, 3).map((r: any) => ({
         rank: r.rank,
         nickname: r.nickname,
@@ -3044,7 +3199,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         totalDurationSeconds: r.durationSeconds,
         tries: r.durationSeconds ? `${r.durationSeconds}s` : '1 try',
         solved: r.gamesSolved,
-        gamesSolved: r.gamesSolved
+        gamesSolved: r.gamesSolved,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_'))
       })),
       topPlayers: gsRankedList.slice(3, 8).map((r: any) => ({
         rank: r.rank,
@@ -3055,7 +3211,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         totalDurationSeconds: r.durationSeconds,
         tries: r.durationSeconds ? `${r.durationSeconds}s` : '1 try',
         solved: r.gamesSolved,
-        gamesSolved: r.gamesSolved
+        gamesSolved: r.gamesSolved,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_'))
       })),
       userRank: grandSlamData.personal ? {
         rank: grandSlamData.personal.rank,
@@ -3080,7 +3237,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         totalDurationSeconds: r.totalTimeSeconds,
         tries: r.totalAttempts ? `${r.totalAttempts} tries` : '1 try',
         solved: r.puzzlesSolved,
-        gamesSolved: r.puzzlesSolved
+        gamesSolved: r.puzzlesSolved,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_'))
       })),
       podium: rankedList.slice(0, 3).map((r: any) => ({
         rank: r.rank,
@@ -3091,7 +3249,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         totalDurationSeconds: r.totalTimeSeconds,
         tries: r.totalAttempts ? `${r.totalAttempts} tries` : '1 try',
         solved: r.puzzlesSolved,
-        gamesSolved: r.puzzlesSolved
+        gamesSolved: r.puzzlesSolved,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_'))
       })),
       topPlayers: rankedList.slice(3, 8).map((r: any) => ({
         rank: r.rank,
@@ -3102,7 +3261,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         totalDurationSeconds: r.totalTimeSeconds,
         tries: r.totalAttempts ? `${r.totalAttempts} tries` : '1 try',
         solved: r.puzzlesSolved,
-        gamesSolved: r.puzzlesSolved
+        gamesSolved: r.puzzlesSolved,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_'))
       })),
       userRank: weeklyData.personal ? {
         rank: weeklyData.personal.rank,
@@ -3110,6 +3270,49 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         totalScore: weeklyData.personal.totalScore,
         tries: weeklyData.personal.totalAttempts,
         percentile: weeklyData.personal.percentile ? `Top ${weeklyData.personal.percentile}%` : 'Unranked'
+      } : null
+    },
+    weekly: {
+      competition: weeklyData.competition,
+      entries: rankedList.map((r: any) => ({
+        rank: r.rank,
+        playerId: r.playerId,
+        nickname: r.nickname,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_')),
+        score: r.totalScore,
+        totalScore: r.totalScore,
+        puzzlesSolved: r.puzzlesSolved,
+        totalTimeSeconds: r.totalTimeSeconds,
+        percentile: r.percentile
+      })),
+      leaderboard: rankedList.map((r: any) => ({
+        rank: r.rank,
+        playerId: r.playerId,
+        nickname: r.nickname,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_')),
+        score: r.totalScore,
+        totalScore: r.totalScore,
+        puzzlesSolved: r.puzzlesSolved,
+        totalTimeSeconds: r.totalTimeSeconds,
+        percentile: r.percentile
+      })),
+      podium: rankedList.slice(0, 3).map((r: any) => ({
+        rank: r.rank,
+        playerId: r.playerId,
+        nickname: r.nickname,
+        isBot: Boolean(r.isBot || r.playerId?.startsWith('bot_')),
+        score: r.totalScore,
+        totalScore: r.totalScore
+      })),
+      personal: weeklyData.personal ? {
+        rank: weeklyData.personal.rank,
+        playerId: weeklyData.personal.playerId,
+        nickname: weeklyData.personal.nickname,
+        isBot: Boolean(weeklyData.personal.isBot),
+        score: weeklyData.personal.totalScore,
+        totalScore: weeklyData.personal.totalScore,
+        puzzlesSolved: weeklyData.personal.puzzlesSolved,
+        percentile: weeklyData.personal.percentile
       } : null
     },
     platform: {
@@ -3258,6 +3461,7 @@ export async function getGrandSlamLeaderboard(
       totalScore: s.totalGrandSlamScore,
       gamesSolved: s.gamesSolvedCount,
       isGrandSlam: s.isGrandSlam,
+      isBot: Boolean(s.playerId?.startsWith('bot_')),
       bonusScore: s.bonusScore,
       durationSeconds: s.totalDurationSeconds,
       totalDurationSeconds: s.totalDurationSeconds,

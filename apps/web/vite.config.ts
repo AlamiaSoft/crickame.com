@@ -55,6 +55,53 @@ function gamepadRouterPlugin(): Plugin {
 
         next();
       });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url || req.method !== 'GET') return next();
+
+        const url = new URL(req.url, 'http://localhost:4173');
+        const pathname = url.pathname;
+
+        // Skip static assets, APIs, and Vite internal requests
+        if (isStaticAssetPath(pathname)) {
+          return next();
+        }
+
+        // Check if clean or legacy path resolves to an HTML entry
+        const matchedHtml = resolveHtmlFileForPath(pathname);
+        if (matchedHtml) {
+          req.url = '/' + matchedHtml + url.search;
+          return next();
+        }
+
+        // Explicit 404 route
+        if (pathname === '/404' || pathname === '/404.html') {
+          req.url = '/404.html' + url.search;
+          return next();
+        }
+
+        // Handle navigation requests for unmatched routes with branded 404
+        const accept = req.headers.accept || '';
+        const isHtmlReq = accept.includes('text/html') || !pathname.includes('.');
+
+        if (isHtmlReq) {
+          try {
+            const notFoundPath = resolve(__dirname, 'dist', '404.html');
+            if (fs.existsSync(notFoundPath)) {
+              const html = fs.readFileSync(notFoundPath, 'utf-8');
+              res.statusCode = 404;
+              res.setHeader('Content-Type', 'text/html');
+              res.end(html);
+              return;
+            }
+          } catch (e) {
+            console.error('[RouterPlugin Preview] Error serving 404.html:', e);
+          }
+        }
+
+        next();
+      });
     }
   };
 }
@@ -96,6 +143,7 @@ export default defineConfig({
         ]
       },
       workbox: {
+        navigateFallback: null,
         inlineWorkboxRuntime: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,json}'],
         runtimeCaching: [
@@ -238,6 +286,7 @@ export default defineConfig({
         numberSteps: resolve(__dirname, 'number-steps.html'),
         mergeRush: resolve(__dirname, 'merge-rush.html'),
         circuitRun: resolve(__dirname, 'circuit-run.html'),
+        bhaabi: resolve(__dirname, 'bhaabi.html'),
         cardTable: resolve(__dirname, 'card-table.html'),
         landing: resolve(__dirname, 'landing.html'),
         privacy: resolve(__dirname, 'privacy.html'),

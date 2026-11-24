@@ -211,10 +211,10 @@ export class GamepadDrawer extends BaseElement {
 
         <!-- Footer -->
         <div class="p-4 border-t border-white/10 space-y-2 bg-[#050A22]">
-          <button data-pwa-install 
-                  class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-slate-950 font-black text-xs uppercase tracking-wide shadow-md hover:brightness-110 active:scale-98 transition-all hidden flex items-center justify-center gap-2">
-            <span class="material-symbols-outlined text-sm">download</span>
-            <span>Install GamePad App</span>
+          <button data-action="install-pwa" 
+                  class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#FF5A5F] to-[#FF383E] text-[#0B1020] font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider shadow-md hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-base">download</span>
+            <span>Install GamePad.win</span>
           </button>
           <div class="text-center text-[10px] font-mono text-slate-400">
             GAMEPAD.win • Revamp v2.0

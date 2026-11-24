@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DailyCard</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(3deg)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,95,.7)}100%{box-shadow:0 0 0 8px rgba(255,90,95,0)}}@keyframes ring{from{stroke-dashoffset:138}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.5)}50%{box-shadow:0 0 0 10px rgba(255,200,87,0)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}a:active,button:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+</helmet>
+<a href="#" style="width:132px;height:168px;box-sizing:border-box;border-radius:18px;background:#141B33;padding:12px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;font-family:Inter,sans-serif;animation:rise .5s both;animation-delay:{{delay}}">
+<div style="height:84px;border-radius:12px;background:{{bg}}"></div>
+<div><b style="font-family:'Space Grotesk',sans-serif;font-size:15px;color:#F1F4FF">{{title}}</b><div style="font-size:12px;font-weight:600;margin-top:4px;color:{{sc}}">{{status}}</div></div>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"item":{"editor":null,"default":{"title":"Daily Flip","status":"Done","sc":"#8DF0B0","c1":"#FFC857","c2":"#F59E0B"}},"$preview":{"width":132,"height":168}}'>
+class Component extends DCLogic{renderVals(){const i=this.props.item||{title:'Daily Flip',status:'Done',sc:'#8DF0B0',c1:'#FFC857',c2:'#F59E0B'};
+return{title:i.title,status:i.status,sc:i.sc,delay:i.delay||'0s',bg:'linear-gradient(135deg,'+i.c1+','+i.c2+')'};}}
+</script>
+</body>
+</html>

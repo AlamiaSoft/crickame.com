@@ -15,11 +15,13 @@
 .age-option:active{transform:scale(.97)}.age-option:hover,.age-option:focus-visible{border-color:#ffe18a;background:#ffffff20;outline:none}.age-emoji{font-size:42px}.age-option strong{font-size:19px}.age-option small{color:#e3d7ff;font-size:12px}.grownup-note{font-size:12px;color:#c9bde7;margin:20px auto 0;max-width:380px}
 .game-topline{display:flex;align-items:center;justify-content:space-between}.text-button{border:0;background:none;color:#e5d9ff;font:700 13px 'Nunito','Nunito Sans',sans-serif;padding:10px 0;cursor:pointer}.level-pill{border:1px solid #ffe18a66;background:#ffe18a18;color:#ffe18a;padding:7px 11px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.1em}
 .game-heading{margin:18px 0}.game-heading h1{font-size:clamp(32px,7vw,46px);margin:6px 0}.game-heading p:last-child{color:#e4d9ff;margin:0}
-.activity-picker{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:20px 0}.activity-tab{border:1px solid #ffffff30;border-radius:999px;padding:10px 15px;background:#ffffff12;color:#fff;font:700 13px 'Nunito','Nunito Sans',sans-serif;cursor:pointer;min-height:44px}.activity-tab.active{background:#ffe18a;color:#37204f;border-color:#ffe18a}
-.progress-row{display:flex;justify-content:space-between;align-items:center;color:#f6eaff;font-size:13px;font-weight:800;margin:20px 2px 12px}.progress-row span:last-child{color:#ffe18a;letter-spacing:3px}
-.match-board{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;border-radius:26px;background:#ffffff0e;border:1px solid #ffffff20;box-shadow:0 18px 50px #08031f55}
-.match-column{display:grid;gap:12px;align-content:start}.match-card{min-height:clamp(82px,15vw,112px);border:2px solid #ffffff35;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#f5edff 100%);color:#35204f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 5px;font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 0 #b9a5d7;transition:transform .14s,border-color .14s,background .14s;user-select:none}
-.match-card .card-art{font-size:clamp(30px,7vw,46px);line-height:1.1}.match-card .card-word{font-size:clamp(13px,3vw,17px);line-height:1.1}.match-card .card-letter{font-size:clamp(28px,7vw,42px);line-height:1}.match-card:active{transform:translateY(3px);box-shadow:0 2px 0 #b9a5d7}.match-card.selected{border-color:#ff9ac7;background:#fff0f7;box-shadow:0 5px 0 #e18ab6;transform:translateY(-2px)}.match-card.matched{border-color:#70d8b1;background:#e4fff3;box-shadow:0 4px 0 #75c9a8;opacity:.78;cursor:default}.match-card.wrong{animation:wiggle .28s ease;border-color:#ff8b8b;background:#fff0f0}
+.activity-picker{display:flex;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 2px;margin:8px 0 10px;justify-content:flex-start}
+.activity-picker::-webkit-scrollbar{display:none}
+.activity-tab{flex-shrink:0;white-space:nowrap;border:1px solid #ffffff30;border-radius:999px;padding:6px 12px;background:#ffffff12;color:#fff;font:700 12px 'Nunito','Nunito Sans',sans-serif;cursor:pointer;min-height:36px}.activity-tab.active{background:#ffe18a;color:#37204f;border-color:#ffe18a}
+.progress-row{display:flex;justify-content:space-between;align-items:center;color:#f6eaff;font-size:12px;font-weight:800;margin:8px 2px 8px}.progress-row span:last-child{color:#ffe18a;letter-spacing:2px}
+.match-board{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border-radius:20px;background:#ffffff0e;border:1px solid #ffffff20;box-shadow:0 18px 50px #08031f55}
+.match-column{display:grid;gap:8px;align-content:start}.match-card{min-height:68px;border:2px solid #ffffff35;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#f5edff 100%);color:#35204f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;padding:6px 4px;font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #b9a5d7;transition:transform .14s,border-color .14s,background .14s;user-select:none}
+.match-card .card-art{font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;text-align:center}.match-card .card-word{font-size:11px;line-height:1.1;font-weight:900;letter-spacing:0.04em;color:#35204f;text-align:center;max-width:100%}.match-card .card-letter{font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;text-align:center}.match-card:active{transform:translateY(3px);box-shadow:0 2px 0 #b9a5d7}.match-card.selected{border-color:#ff9ac7;background:#fff0f7;box-shadow:0 5px 0 #e18ab6;transform:translateY(-2px)}.match-card.matched{border-color:#70d8b1;background:#e4fff3;box-shadow:0 4px 0 #75c9a8;opacity:.78;cursor:default}.match-card.wrong{animation:wiggle .28s ease;border-color:#ff8b8b;background:#fff0f0}
 .match-card:focus-visible,.activity-tab:focus-visible,.new-round-button:focus-visible{outline:4px solid #ffe18a;outline-offset:3px}
 .gentle-hint{min-height:26px;color:#f2eaff;font-size:14px;font-weight:600;margin:18px 0 12px}.new-round-button{border:1px solid #ffffff35;background:#ffffff12;color:#fff;border-radius:14px;padding:12px 18px;font:700 13px 'Nunito','Nunito Sans',sans-serif;cursor:pointer;min-height:46px}
 .celebration{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#663a9c 0%,#29134e 70%)}.celebration[hidden]{display:none}.celebration-backdrop{position:absolute;inset:0;background:linear-gradient(135deg,#ff7eb3aa,#8b70ffaa,#52c7eaaa);opacity:.28}
@@ -27,7 +29,18 @@
 .balloon-layer,.confetti-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}.balloon{position:absolute;bottom:-150px;width:48px;height:62px;border-radius:50% 50% 46% 46%;background:var(--balloon-color);animation:balloon-rise var(--duration) linear forwards;left:var(--left);animation-delay:var(--delay);filter:drop-shadow(0 6px 5px #0002)}.balloon:before{content:"";position:absolute;left:50%;bottom:-8px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--balloon-color);transform:translateX(-50%) rotate(180deg)}.balloon:after{content:"";position:absolute;width:1px;height:75px;background:#ffffff99;left:50%;top:62px}
 .confetti{position:absolute;top:-20px;left:var(--left);width:9px;height:14px;background:var(--confetti-color);animation:confetti-fall var(--duration) linear forwards;animation-delay:var(--delay);transform:rotate(var(--rotation))}
 @keyframes balloon-rise{to{transform:translate3d(var(--drift),-120vh,0) rotate(18deg)}}@keyframes confetti-fall{to{transform:translateY(115vh) rotate(720deg)}}@keyframes pop-in{from{opacity:0;transform:scale(.7) translateY(25px)}to{opacity:1;transform:scale(1) translateY(0)}}@keyframes wiggle{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}} 
-@media(min-width:700px){.learn-shell{padding-top:40px}.match-board{gap:20px;padding:24px;max-width:860px;margin:0 auto;width:100%}.match-column{gap:16px}.match-card{min-height:clamp(100px, 15vh, 136px)}}
+@media(min-width:640px){
+  .activity-picker{justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .activity-tab{font-size:13px;padding:8px 16px;min-height:42px}
+  .progress-row{margin:16px 2px 12px;font-size:13px}
+  .match-board{gap:14px;padding:16px;border-radius:24px}
+  .match-column{gap:12px}
+  .match-card{min-height:86px;border-radius:18px;padding:8px 6px;gap:4px;box-shadow:0 5px 0 #b9a5d7}
+  .match-card .card-art{font-size:30px}
+  .match-card .card-word{font-size:13px}
+  .match-card .card-letter{font-size:32px}
+}
+@media(min-width:768px){.learn-shell{padding-top:40px}.match-board{gap:20px;padding:24px;max-width:860px;margin:0 auto;width:100%}.match-column{gap:16px}.match-card{min-height:clamp(100px, 15vh, 136px)}.match-card .card-art{font-size:38px}.match-card .card-word{font-size:14px}}
 @media (max-height: 480px) and (orientation: landscape) {
   .learn-shell { padding-top: 10px; padding-bottom: 24px; }
   .welcome-art { height: 60px; font-size: 36px; }
@@ -43,6 +56,11 @@
 .trophy-case-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#ffffff1a;border:1px solid #ffffff33;color:#fff;font:800 13px 'Nunito',sans-serif;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
 .trophy-case-btn:hover{background:#ffffff2b;border-color:#ffe18a;transform:scale(1.03)}
 .trophy-case-btn:active{transform:scale(.97)}
+
+/* High-contrast celebration View Trophy Case button */
+#view-trophies-celebration{background:#FEF3C7;border:2px solid #F59E0B;color:#78350F;font:800 15px 'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(245,158,11,0.3);transition:transform .15s,background-color .15s,border-color .15s}
+#view-trophies-celebration:hover{background:#FDE68A;border-color:#D97706;transform:translateY(-2px)}
+#view-trophies-celebration:active{transform:scale(.97)}
 
 /* Trophy Case Modal */
 .trophy-modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px}
@@ -72,3 +90,224 @@
 .new-award-tag{font-size:9px;font-weight:900;letter-spacing:.15em;color:#ffe18a;background:#6c3bc5;padding:2px 6px;border-radius:4px;display:inline-block;margin-bottom:3px}
 .new-award-name{font-size:14px;font-weight:900;color:#35204f;line-height:1.2}
 .new-award-how{font-size:11px;color:#5a3f78;line-height:1.2}
+
+
+/* Daily Flip (Kids) Card Styles */
+.flip-grid {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+.flip-grid-2x3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.flip-grid-3x4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.flip-grid-4x4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.kids-flip-card {
+  perspective: 1000px;
+  min-height: clamp(86px, 18vw, 130px);
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+}
+.kids-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-style: preserve-3d;
+  border-radius: 20px;
+}
+.kids-flip-card.flipped .kids-flip-inner,
+.kids-flip-card.matched .kids-flip-inner {
+  transform: rotateY(180deg);
+}
+.kids-flip-front, .kids-flip-back {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.kids-flip-front {
+  background: linear-gradient(145deg, #372064 0%, #20113F 100%);
+  border: 2px solid #8B7CF0;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+  color: #FFD66B;
+}
+.kids-flip-back {
+  background: linear-gradient(145deg, #FFFFFF 0%, #F5EEFF 100%);
+  border: 2px solid #FFD66B;
+  box-shadow: 0 6px 20px rgba(255,214,107,0.35);
+  color: #1B1150;
+  transform: rotateY(180deg);
+}
+.kids-flip-card.matched .kids-flip-back {
+  background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+  border: 2px solid #10B981;
+  box-shadow: 0 6px 20px rgba(16,185,129,0.35);
+}
+
+/* Circuit Run (Kids) Grid Styles */
+.circuit-grid {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  max-width: 440px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 26px;
+  touch-action: none;
+}
+.circuit-cell {
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: rgba(27, 17, 80, 0.7);
+  border: 2px solid rgba(139, 124, 240, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  user-select: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: #FFFFFF;
+  position: relative;
+}
+.circuit-cell:active {
+  transform: scale(0.94);
+}
+.circuit-cell.visited {
+  background: linear-gradient(135deg, rgba(255, 214, 107, 0.3) 0%, rgba(245, 158, 11, 0.25) 100%);
+  border-color: #FFD66B;
+}
+.circuit-cell.current {
+  background: #FFD66B;
+  color: #1B1150;
+  border-color: #FFE394;
+  box-shadow: 0 0 18px rgba(255, 214, 107, 0.6);
+  transform: scale(1.05);
+}
+.circuit-cell.checkpoint {
+  border-color: #8DF0B0;
+  font-weight: 800;
+}
+
+/* Mascot Companion & Autonomy Widget */
+.mascot-companion-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+.mascot-buddy-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  min-width: 0;
+}
+.mascot-buddy-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #FFD66B 0%, #F59E0B 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.4);
+  flex-shrink: 0;
+}
+.mascot-autonomy-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.mascot-autonomy-btn.active {
+  background: #FFD66B;
+  color: #1B1150;
+  border-color: #FFE394;
+}
+@media (min-width: 640px) {
+  .mascot-companion-bar {
+    border-radius: 20px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+  }
+  .mascot-buddy-pill {
+    gap: 8px;
+  }
+  .mascot-buddy-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    font-size: 22px;
+  }
+  .mascot-autonomy-btn {
+    padding: 6px 14px;
+    font-size: 11px;
+  }
+}
+
+
+/* Active Mascot Helper Hint Pulse */
+@keyframes hintPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 214, 107, 0.7);
+    border-color: #FFD66B;
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 18px 6px rgba(255, 214, 107, 0.95);
+    border-color: #FFE394;
+    background: rgba(255, 214, 107, 0.4);
+  }
+}
+.circuit-cell.hint-pulse {
+  animation: hintPulse 0.8s ease-in-out 3;
+  z-index: 10;
+}
+
+@keyframes mascotWiggle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.18) rotate(-10deg); }
+  75% { transform: scale(1.18) rotate(10deg); }
+}
+.mascot-avatar-wiggle {
+  animation: mascotWiggle 0.45s ease-in-out;
+}

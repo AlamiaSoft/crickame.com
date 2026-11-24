@@ -35,6 +35,8 @@
     } else {
       cleanupDrawerInstallButtons();
     }
+    // Expose manual trigger even in standalone for previews & testing
+    window.crickiqShowInstallPrompt = window.gamepadShowInstallPrompt = () => showInstallAlert(isIOS, true);
     return;
   }
 
@@ -141,84 +143,84 @@
     const showIOSGuide = forceIOS || (isIOS && !deferredPrompt);
 
     promptContainer.innerHTML = `
-      <div class="relative overflow-hidden rounded-2xl bg-[#090f15]/95 backdrop-blur-2xl border border-[#FFC21C]/40 p-4 shadow-[0_16px_50px_rgba(0,0,0,0.92)] text-left">
-        <!-- Stadium Floodlight Ambient Glow -->
-        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#FFC21C]/15 blur-2xl pointer-events-none"></div>
-        <div class="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-[#195339]/40 blur-xl pointer-events-none"></div>
+      <div class="relative overflow-hidden rounded-3xl bg-[#141B33]/95 backdrop-blur-2xl border border-[#1A2240] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.85)] text-left font-['Inter',sans-serif]">
+        <!-- Ambient Brand Glow -->
+        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#4C8DFF]/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-[#FF5A5F]/10 blur-xl pointer-events-none"></div>
 
-        <!-- Top Micro Tag & Close Button -->
-        <div class="relative z-10 flex items-center justify-between pb-2 mb-2 border-b border-[#444933]/40">
-          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#161c23] border border-[#FFC21C]/30 text-[#FFC21C]">
-            <span class="material-symbols-outlined text-[13px] leading-none" style="font-variation-settings: 'FILL' 1;">bolt</span>
-            <span class="font-['JetBrains_Mono'] text-[10px] font-bold tracking-widest uppercase">FAST PWA APP • ZERO LAG</span>
+        <!-- Top Tag & Close Button -->
+        <div class="relative z-10 flex items-center justify-between pb-3 mb-3 border-b border-[#1A2240]">
+          <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1A2240] border border-[#4C8DFF]/30 text-[#8FB4FF]">
+            <span class="material-symbols-outlined text-[14px] text-[#4C8DFF]">bolt</span>
+            <span class="font-['Space_Grotesk'] text-[10px] font-bold tracking-widest uppercase">FAST &amp; FREE · NO APP STORE</span>
           </div>
-          <button id="pwa-alert-close-btn" class="w-6 h-6 rounded-full bg-[#1a2027] hover:bg-[#242a32] text-[#8e9379] hover:text-[#dde3ed] flex items-center justify-center transition-colors" aria-label="Close Install Prompt">
-            <span class="material-symbols-outlined text-[15px]">close</span>
+          <button id="pwa-alert-close-btn" class="w-7 h-7 rounded-full bg-[#1A2240] hover:bg-[#253058] text-[#B4BEE0] hover:text-white flex items-center justify-center transition-colors active-press" aria-label="Close Install Prompt">
+            <span class="material-symbols-outlined text-[16px]">close</span>
           </button>
         </div>
 
         <!-- Main Card Content -->
-        <div class="relative z-10 flex items-start gap-3">
-          <div class="w-12 h-12 rounded-xl bg-[#161c23] border border-[#FFC21C]/40 p-1 flex-shrink-0 flex items-center justify-center shadow-[0_0_14px_rgba(255, 194, 28,0.25)]">
-            <img src="/assets/gamepad-icon-192.png" alt="GAMEPAD.win" class="w-10 h-10 object-contain rounded-lg">
+        <div class="relative z-10 flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-[#0B1020] border border-[#1A2240] p-1.5 flex-shrink-0 flex items-center justify-center shadow-lg">
+            <img src="/assets/gamepad-icon-192.png" alt="GAMEPAD.win" class="w-9 h-9 object-contain rounded-xl">
           </div>
           <div class="flex flex-col flex-1 min-w-0">
-            <h3 class="font-['Space_Grotesk'] text-[18px] font-bold uppercase tracking-wider text-white leading-tight">
+            <h3 class="font-['Space_Grotesk'] text-lg font-bold uppercase tracking-wide text-[#F1F4FF] leading-tight">
               INSTALL GAMEPAD.win
             </h3>
-            <p class="font-['Nunito_Sans'] text-[12px] text-[#c4c9ac] leading-snug mt-0.5">
-              Add to your home screen for full-screen play, instant offline games, and daily challenge notifications.
+            <p class="text-xs text-[#B4BEE0] leading-snug mt-1">
+              Add to your home screen for full-screen games, fast offline play, and daily challenges.
             </p>
           </div>
         </div>
 
-        <!-- Feature Chips Pill Row -->
-        <div class="relative z-10 grid grid-cols-3 gap-1.5 my-3 pt-1">
-          <div class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-[#161c23] border border-[#444933]/30 text-center">
-            <span class="material-symbols-outlined text-[13px] text-[#FFC21C] leading-none">offline_bolt</span>
-            <span class="font-['JetBrains_Mono'] text-[9px] font-bold text-white uppercase tracking-tight">Offline Mode</span>
+        <!-- Feature Chips Row -->
+        <div class="relative z-10 grid grid-cols-3 gap-2 my-3.5">
+          <div class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-[#0B1020] border border-[#1A2240] text-center">
+            <span class="material-symbols-outlined text-[14px] text-[#8DF0B0]">offline_bolt</span>
+            <span class="text-[10px] font-semibold text-[#F1F4FF]">Offline Play</span>
           </div>
-          <div class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-[#161c23] border border-[#444933]/30 text-center">
-            <span class="material-symbols-outlined text-[13px] text-[#99d3b2] leading-none">fullscreen</span>
-            <span class="font-['JetBrains_Mono'] text-[9px] font-bold text-white uppercase tracking-tight">Full Screen</span>
+          <div class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-[#0B1020] border border-[#1A2240] text-center">
+            <span class="material-symbols-outlined text-[14px] text-[#4C8DFF]">fullscreen</span>
+            <span class="text-[10px] font-semibold text-[#F1F4FF]">Full Screen</span>
           </div>
-          <div class="flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-[#161c23] border border-[#444933]/30 text-center">
-            <span class="material-symbols-outlined text-[13px] text-[#FFC21C] leading-none">notification_important</span>
-            <span class="font-['JetBrains_Mono'] text-[9px] font-bold text-white uppercase tracking-tight">Daily Puzzles</span>
+          <div class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-[#0B1020] border border-[#1A2240] text-center">
+            <span class="material-symbols-outlined text-[14px] text-[#FFC857]">verified</span>
+            <span class="text-[10px] font-semibold text-[#F1F4FF]">100% Ad-Free</span>
           </div>
         </div>
 
         <!-- Action Area -->
-        <div class="relative z-10 flex flex-col gap-2">
+        <div class="relative z-10 flex flex-col gap-2.5">
           ${
             showIOSGuide
               ? `
             <!-- iOS Safari Specific Instructions -->
-            <div class="rounded-xl bg-[#161c23] border border-[#FFC21C]/30 p-2.5 flex flex-col gap-1.5">
-              <div class="flex items-center gap-2 text-[12px] text-[#dde3ed] font-['Nunito_Sans']">
-                <span class="w-5 h-5 rounded-full bg-[#1a2027] border border-[#444933] flex items-center justify-center font-['JetBrains_Mono'] text-[10px] text-[#FFC21C] font-bold">1</span>
-                <span>Tap the <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#242a32] text-[#FFC21C] font-semibold"><span class="material-symbols-outlined text-[13px]">ios_share</span> Share</span> button at the bottom of Safari</span>
+            <div class="rounded-2xl bg-[#0B1020] border border-[#1A2240] p-3 flex flex-col gap-2">
+              <div class="flex items-center gap-2 text-xs text-[#F1F4FF]">
+                <span class="w-5 h-5 rounded-full bg-[#1A2240] border border-[#4C8DFF]/40 flex items-center justify-center font-bold text-[10px] text-[#8FB4FF]">1</span>
+                <span>Tap the <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#1A2240] text-[#8FB4FF] font-semibold"><span class="material-symbols-outlined text-[13px]">ios_share</span> Share</span> button in Safari</span>
               </div>
-              <div class="flex items-center gap-2 text-[12px] text-[#dde3ed] font-['Nunito_Sans']">
-                <span class="w-5 h-5 rounded-full bg-[#1a2027] border border-[#444933] flex items-center justify-center font-['JetBrains_Mono'] text-[10px] text-[#FFC21C] font-bold">2</span>
-                <span>Scroll down and tap <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#242a32] text-white font-bold"><span class="material-symbols-outlined text-[13px] text-[#FFC21C]">add_box</span> Add to Home Screen</span></span>
+              <div class="flex items-center gap-2 text-xs text-[#F1F4FF]">
+                <span class="w-5 h-5 rounded-full bg-[#1A2240] border border-[#4C8DFF]/40 flex items-center justify-center font-bold text-[10px] text-[#8FB4FF]">2</span>
+                <span>Scroll down and tap <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#1A2240] text-white font-bold"><span class="material-symbols-outlined text-[13px] text-[#8DF0B0]">add_box</span> Add to Home Screen</span></span>
               </div>
             </div>
           `
               : `
             <!-- Android / Desktop Native Trigger -->
-            <button id="pwa-install-action-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#FFC21C] text-[#050B2B] hover:bg-[#E5A600] font-['Space_Grotesk'] text-[16px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(255, 194, 28,0.4)] active:scale-[0.98] transition-all select-none">
-              <span class="material-symbols-outlined text-[20px] leading-none" style="font-variation-settings: 'FILL' 1;">download</span>
-              <span>ADD TO HOME SCREEN</span>
+            <button id="pwa-install-action-btn" class="w-full h-12 rounded-2xl bg-[#FF5A5F] hover:bg-[#FF454B] text-[#0B1020] font-['Space_Grotesk'] text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-rose-950/40 active:scale-[0.98] transition-all select-none cursor-pointer">
+              <span class="material-symbols-outlined text-[20px] leading-none">download</span>
+              <span>INSTALL GAMEPAD.win</span>
             </button>
           `
           }
 
-          <div class="flex items-center justify-between px-1 pt-0.5">
-            <button id="pwa-alert-later-btn" class="font-['JetBrains_Mono'] text-[10px] text-[#8e9379] hover:text-[#dde3ed] uppercase tracking-wider transition-colors">
+          <div class="flex items-center justify-between px-1 pt-1">
+            <button id="pwa-alert-later-btn" class="text-xs text-[#B4BEE0] hover:text-white uppercase tracking-wider transition-colors cursor-pointer bg-transparent border-none">
               MAYBE LATER
             </button>
-            <span class="font-['JetBrains_Mono'] text-[9px] text-[#444933] uppercase">~500 KB • NO APP STORE NEEDED</span>
+            <span class="text-[10px] text-[#B4BEE0]/70 uppercase tracking-wide">FREE · NO APP STORE NEEDED</span>
           </div>
         </div>
       </div>
@@ -301,12 +303,14 @@
   function showInstalledToast() {
     const toast = document.createElement('div');
     toast.className =
-      'fixed top-6 inset-x-4 z-50 max-w-sm mx-auto bg-[#195339] border border-[#FFC21C] text-white p-3 rounded-xl shadow-2xl flex items-center gap-2.5 transition-all transform duration-300';
+      'fixed top-6 inset-x-4 z-50 max-w-sm mx-auto bg-[#141B33] border border-[#4C8DFF]/60 text-white p-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transition-all transform duration-300';
     toast.innerHTML = `
-      <span class="material-symbols-outlined text-[#FFC21C] text-[22px]">check_circle</span>
+      <div class="w-9 h-9 rounded-xl bg-[#8DF0B0]/20 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-[#8DF0B0] text-[22px]">check_circle</span>
+      </div>
       <div class="flex flex-col">
-        <span class="font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[15px] text-white">GAMEPAD.win INSTALLED!</span>
-        <span class="font-['Nunito_Sans'] text-[11px] text-[#99d3b2]">Launch anytime from your phone's home screen.</span>
+        <span class="font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[14px] text-white">GAMEPAD.win INSTALLED!</span>
+        <span class="text-[11px] text-[#B4BEE0]">Launch anytime from your phone's home screen.</span>
       </div>
     `;
     document.body.appendChild(toast);

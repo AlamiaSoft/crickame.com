@@ -45,15 +45,15 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/puzzles/word-ladder', file: 'word-ladder.html', category: 'puzzle', isCanonical: true },
   { path: '/puzzles/minefield', file: 'minefield.html', category: 'puzzle', isCanonical: true },
   { path: '/puzzles/codebreak', file: 'codebreak.html', category: 'puzzle', isCanonical: true },
-  { path: '/cards/bhaabi', file: 'card-table.html', category: 'card', isCanonical: true },
+  { path: '/cards/bhaabi', file: 'bhaabi.html', category: 'card', isCanonical: true },
   { path: '/kids/number-steps', file: 'number-steps.html', category: 'kid', isCanonical: true },
 
   // --- Short Clean Aliases ---
   { path: '/circuit-run', file: 'circuit-run.html', isCanonical: false },
   { path: '/merge-rush', file: 'merge-rush.html', isCanonical: false },
   { path: '/gridlock', file: 'gridlock.html', isCanonical: false },
-  { path: '/bhaabi', file: 'card-table.html', isCanonical: false },
-  { path: '/card-table', file: 'card-table.html', isCanonical: false },
+  { path: '/bhaabi', file: 'bhaabi.html', isCanonical: false },
+  { path: '/card-table', file: 'bhaabi.html', isCanonical: false },
   { path: '/target-six', file: 'target-six.html', isCanonical: false },
   { path: '/daily-flip', file: 'daily-flip.html', isCanonical: false },
   { path: '/word-ladder', file: 'word-ladder.html', isCanonical: false },

@@ -32,7 +32,7 @@ export const CANONICAL_TABS: TabItem[] = [
     label: 'Puzzles',
     href: '/puzzles',
     icon: 'extension',
-    badge: '8 GAMES',
+    badge: '9 GAMES',
     badgeClass: 'bg-[#08BCEB]/20 text-[#08BCEB]'
   },
   {
@@ -52,6 +52,14 @@ export const CANONICAL_TABS: TabItem[] = [
 ];
 
 const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
+
+const TAB_SVGS: Record<NavigationTab, string> = {
+  home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"></path></svg>`,
+  cards: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"></rect><path d="M8 6h.01M16 18h.01M12 10l2 2-2 2-2-2 2-2z"></path></svg>`,
+  puzzles: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>`,
+  kids: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"></path></svg>`,
+  ranks: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v5M8 20h8"></path></svg>`
+};
 
 export class GamepadBottomNav extends BaseElement {
   static get observedAttributes(): string[] {
@@ -78,32 +86,31 @@ export class GamepadBottomNav extends BaseElement {
     const activeTab = this.active;
 
     this.innerHTML = `
-      <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#050B2B]/95 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-[#26365F]/80">
-        <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-16 px-[var(--fluid-gutter)]">
+      <nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-[#0F1530]/95 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.7)] border-t border-[#1F2850] font-['Inter',sans-serif]">
+        <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto flex justify-around items-center h-[68px] sm:h-[72px] px-2 sm:px-4">
           ${CANONICAL_TABS.map((tab) => {
             const isActive = tab.id === activeTab;
             const textClass = isActive
-              ? 'text-[#08BCEB] font-bold'
-              : 'text-[#AAB7D4] hover:text-[#F8FAFF] font-medium';
-            const iconClass = isActive
-              ? 'text-[#08BCEB] scale-110'
-              : 'text-[#AAB7D4]';
+              ? 'text-[#F1F4FF] font-semibold'
+              : 'text-[#B4BEE0] hover:text-[#F1F4FF] font-normal';
+            const iconColor = isActive ? 'text-[#4C8DFF]' : 'text-[#B4BEE0]';
             const ariaCurrent = isActive ? 'aria-current="page"' : '';
+            const svgIcon = TAB_SVGS[tab.id] || '';
 
             return `
               <a href="${tab.href}" 
                  data-tab="${tab.id}" 
                  ${ariaCurrent}
-                 class="flex flex-col items-center justify-center min-w-[56px] min-h-[48px] py-1 transition-all ${textClass} relative group">
+                 class="flex flex-col items-center justify-center min-w-[56px] min-h-[48px] py-1 transition-all ${textClass} relative group active-press">
                 ${tab.badge ? `
-                  <span class="absolute -top-1.5 px-1 py-0.2 rounded-full text-[8px] font-mono font-black uppercase tracking-tight scale-90 ${tab.badgeClass}">
+                  <span class="absolute -top-1 px-1.5 py-0.2 rounded-full text-[8px] font-mono font-black uppercase tracking-tight scale-90 ${tab.badgeClass}">
                     ${tab.badge}
                   </span>
                 ` : ''}
-                <span class="material-symbols-outlined text-2xl transition-transform ${iconClass}">
-                  ${tab.icon}
+                <span class="transition-transform ${iconColor} ${isActive ? 'scale-110' : 'group-hover:scale-105'}">
+                  ${svgIcon}
                 </span>
-                <span class="font-mono text-[10px] uppercase tracking-wider mt-0.5">
+                <span class="text-[11px] sm:text-[12px] tracking-tight mt-1">
                   ${tab.label}
                 </span>
               </a>

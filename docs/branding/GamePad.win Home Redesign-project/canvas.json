@@ -1,0 +1,123 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 8,
+      "y": -52,
+      "w": 390,
+      "h": 1780,
+      "title": "Home (redesign)"
+    },
+    {
+      "file": "FirstRun.dc.html",
+      "x": 478,
+      "y": -52,
+      "w": 390,
+      "h": 1320,
+      "title": "First run"
+    },
+    {
+      "file": "Kids.dc.html",
+      "x": 948,
+      "y": -52,
+      "w": 390,
+      "h": 960,
+      "title": "Kids entry"
+    },
+    {
+      "file": "TopBar.dc.html",
+      "x": 0,
+      "y": 2100,
+      "w": 390,
+      "h": 64,
+      "title": "TopBar"
+    },
+    {
+      "file": "HeroDaily.dc.html",
+      "x": 470,
+      "y": 2100,
+      "w": 358,
+      "h": 264,
+      "title": "HeroDaily"
+    },
+    {
+      "file": "GameTile.dc.html",
+      "x": 908,
+      "y": 2100,
+      "w": 173,
+      "h": 176,
+      "title": "GameTile"
+    },
+    {
+      "file": "DailyCard.dc.html",
+      "x": 1161,
+      "y": 2100,
+      "w": 132,
+      "h": 168,
+      "title": "DailyCard"
+    },
+    {
+      "file": "EmptyState.dc.html",
+      "x": 1373,
+      "y": 2100,
+      "w": 358,
+      "h": 164,
+      "title": "EmptyState"
+    },
+    {
+      "file": "BottomNav.dc.html",
+      "x": 1811,
+      "y": 2100,
+      "w": 390,
+      "h": 72,
+      "title": "BottomNav"
+    },
+    {
+      "file": "BhaabiTable.dc.html",
+      "x": 1418,
+      "y": -52,
+      "w": 844,
+      "h": 390,
+      "title": "Bhaabi table (landscape)"
+    },
+    {
+      "file": "PlayingCard.dc.html",
+      "x": 2281,
+      "y": 2100,
+      "w": 56,
+      "h": 96,
+      "title": "PlayingCard"
+    },
+    {
+      "file": "PlayerSeat.dc.html",
+      "x": 2417,
+      "y": 2100,
+      "w": 84,
+      "h": 100,
+      "title": "PlayerSeat"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "n1",
+      "x": 8,
+      "y": -312,
+      "w": 240,
+      "maxW": 1330,
+      "text": "Screens",
+      "kind": "title1"
+    },
+    {
+      "id": "n2",
+      "x": 0,
+      "y": 1840,
+      "w": 240,
+      "maxW": 2200,
+      "text": "Components",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

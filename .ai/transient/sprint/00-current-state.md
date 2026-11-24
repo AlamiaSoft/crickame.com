@@ -126,19 +126,37 @@
     - Multi-environment staging sync deployed to both `gamepad-staging` and `gamespad-win-staging`.
   - Unit test suite expanded to **434 tests passing 100% across 42 test files** with 0 typecheck errors.
 
+- [x] **Milestone 8: Kids Zone Uplift, Puzzles & GridLock Refresh, and Real Player Ranks Engine**:
+  - **Kids Zone Uplift**:
+    - Expanded Rhyme Hop vocabulary dataset to 200+ phonetically clustered words (`apps/web/src/learning/rhymes-data.ts`) with randomized round generation.
+    - Standardized card art/text layout with centered icon on top and target word below.
+    - Fixed Rhyme Hop card routing (`/learn?activity=rhymes&age=4`) and eliminated redundant duplicate word elements.
+    - Hardened Parent Gate PIN security (`parent-gate.ts`) by requiring old PIN verification prior to setting/changing PINs.
+    - Fixed 390px mobile layout for Rhymes activity.
+  - **Puzzles & GridLock Visual Refresh**:
+    - Uplifted `apps/web/puzzles.html` to align with the home screen and card lounge design language.
+    - Uplifted `apps/web/gridlock.html` and `gridlock.css`: modern header, responsive arena, checkpoints styling, and touch optimization.
+  - **Weekly Ranks & Ranks Screen Overhaul**:
+    - Documented cross-screen audit in `docs/audits/leaderboard-and-weekly-ranks-audit.md`.
+    - Eliminated invented/fake player names (`"Ayesha"`, `"Hamza"`, `"Champion"`, `"Challenger"`, `"Strategist"`, `"All-Rounder"`).
+    - Multi-game weekly aggregation engine across 8 daily puzzle games, CrickIQ Daily Wickets, and card matches in `workers/api/src/db.ts`.
+    - Transparent computer/bot player representation with `[BOT]` badge pills and robot icon (`smart_toy`).
+    - Empty podium slots display `Awaiting Solves · Open Slot` with `— pts` rather than synthetic personas.
+    - Single edge hydration (`GET /api/session`) delivering both Daily Grand Slam and Weekly Blitz Championship without round-trip waterfalls.
+    - Timeframe tab switching on `ranks.html` (`daily`, `weekly`, `alltime`) with dynamic API routing.
+    - Applied D1 migration `0016_seed_circuit_run.sql` across production and staging databases.
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 434 / 434 passing across 42 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 495 / 495 passing across 53 test files (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
-- **Live Deployments**:
-  - Web Staging: `https://gamepad-staging.amr-shah.workers.dev/`
-  - Cards Hub: `https://gamepad-staging.amr-shah.workers.dev/cards`
-  - Bhaabi Table: `https://gamepad-staging.amr-shah.workers.dev/card-table`
-  - Puzzles Hub: `https://gamepad-staging.amr-shah.workers.dev/puzzles`
-  - Secondary Staging: `https://gamespad-win-staging.amr-shah.workers.dev/card-table`
+- **Production Deployments**:
+  - Web Production: `https://play.gamepad.win/` & `https://gamepad.win/`
+  - API Production: `https://api.gamepad.win/`
+  - Verified on live browsers via subagent testing.
 
 ---
 

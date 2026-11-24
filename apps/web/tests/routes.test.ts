@@ -20,14 +20,15 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/puzzles/target-six')).toBe('target-six.html');
     expect(resolveHtmlFileForPath('/puzzles/daily-flip')).toBe('daily-flip.html');
     expect(resolveHtmlFileForPath('/puzzles/word-ladder')).toBe('word-ladder.html');
-    expect(resolveHtmlFileForPath('/cards/bhaabi')).toBe('card-table.html');
+    expect(resolveHtmlFileForPath('/cards/bhaabi')).toBe('bhaabi.html');
     expect(resolveHtmlFileForPath('/kids/number-steps')).toBe('number-steps.html');
   });
 
   it('resolves short clean aliases', () => {
     expect(resolveHtmlFileForPath('/merge-rush')).toBe('merge-rush.html');
     expect(resolveHtmlFileForPath('/gridlock')).toBe('gridlock.html');
-    expect(resolveHtmlFileForPath('/bhaabi')).toBe('card-table.html');
+    expect(resolveHtmlFileForPath('/bhaabi')).toBe('bhaabi.html');
+    expect(resolveHtmlFileForPath('/card-table')).toBe('bhaabi.html');
     expect(resolveHtmlFileForPath('/target-six')).toBe('target-six.html');
     expect(resolveHtmlFileForPath('/daily-flip')).toBe('daily-flip.html');
     expect(resolveHtmlFileForPath('/word-ladder')).toBe('word-ladder.html');
@@ -42,7 +43,8 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
   it('gracefully resolves legacy .html paths without crashing', () => {
     expect(resolveHtmlFileForPath('/puzzles.html')).toBe('puzzles.html');
     expect(resolveHtmlFileForPath('/merge-rush.html')).toBe('merge-rush.html');
-    expect(resolveHtmlFileForPath('/card-table.html')).toBe('card-table.html');
+    expect(resolveHtmlFileForPath('/card-table.html')).toBe('bhaabi.html');
+    expect(resolveHtmlFileForPath('/bhaabi.html')).toBe('bhaabi.html');
   });
 
   it('returns null for unknown routes to trigger 404', () => {

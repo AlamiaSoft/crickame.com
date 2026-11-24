@@ -39,4 +39,31 @@ describe('GET /api/leaderboard', () => {
     expect(data.game).toBe('gridlock');
     expect(Array.isArray(data.entries)).toBe(true);
   });
+
+  it('returns Weekly Championship leaderboard when timeframe=weekly', async () => {
+    const res = await app.request('/api/leaderboard?game=all&timeframe=weekly', {
+      method: 'GET',
+      headers: { 'X-Player-ID': 'test_player_leaderboard' }
+    });
+
+    expect(res.status).toBe(200);
+    const data = await res.json() as any;
+    expect(data.timeframe).toBe('weekly');
+    expect(data.game).toBe('all');
+    expect(data.title).toContain('Weekly');
+    expect(Array.isArray(data.entries)).toBe(true);
+    expect(Array.isArray(data.podium)).toBe(true);
+  });
+
+  it('returns All-Time leaderboard when timeframe=alltime', async () => {
+    const res = await app.request('/api/leaderboard?game=all&timeframe=alltime', {
+      method: 'GET',
+      headers: { 'X-Player-ID': 'test_player_leaderboard' }
+    });
+
+    expect(res.status).toBe(200);
+    const data = await res.json() as any;
+    expect(data.timeframe).toBe('alltime');
+    expect(Array.isArray(data.entries)).toBe(true);
+  });
 });

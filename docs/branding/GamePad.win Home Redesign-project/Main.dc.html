@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(3deg)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,95,.7)}100%{box-shadow:0 0 0 8px rgba(255,90,95,0)}}@keyframes ring{from{stroke-dashoffset:138}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.5)}50%{box-shadow:0 0 0 10px rgba(255,200,87,0)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}a:active,button:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}.chip{flex:none;height:44px;padding:0 18px;border-radius:22px;border:0;background:#1A2240;color:#C9D2F0;font:500 14px Inter,sans-serif}.sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 16px 12px}.sec b{font-family:"Space Grotesk",sans-serif;font-size:18px;color:#F1F4FF}.sec a{font-size:13px;color:#8FB4FF;text-decoration:none}</style>
+</helmet>
+<div style="width:390px;height:1780px;box-sizing:border-box;background:#0B1020;font-family:Inter,sans-serif;position:relative;overflow:hidden">
+<dc-import name="TopBar" streak="3" coins="240" hint-size="390px,64px"></dc-import>
+<div style="margin:4px 16px 20px"><dc-import name="HeroDaily" first="false" hint-size="358px,264px"></dc-import></div>
+<div style="display:flex;gap:8px;overflow-x:auto;padding:0 16px 20px">
+<button class="chip" style="background:#F1F4FF;color:#0B1020;font-weight:600">All</button><button class="chip">Cards</button><button class="chip">Puzzles</button><button class="chip">Words</button><button class="chip">Kids</button>
+</div>
+<div class="sec"><b>Today's dailies</b><a href="#">See all</a></div>
+<div style="display:flex;gap:12px;overflow-x:auto;padding:0 16px;margin-bottom:24px">
+<sc-for list="{{dailies}}" as="d" hint-placeholder-count="4"><dc-import name="DailyCard" item="{{ d }}" hint-size="132px,168px"></dc-import></sc-for>
+</div>
+<div class="sec"><b>Play with friends</b><a href="#">Rooms</a></div>
+<a href="#" style="margin:0 16px 24px;border-radius:20px;background:#141B33;padding:16px;display:flex;align-items:center;gap:14px;text-decoration:none">
+<div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#FF5A5F,#9F1239);flex:none"></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px"><b style="font-family:'Space Grotesk',sans-serif;font-size:17px;color:#F1F4FF">Bhaabi Card Game</b>
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#FFB4B6"><i style="width:8px;height:8px;border-radius:50%;background:#FF5A5F;animation:pulse 1.5s infinite"></i>Live room · 3 of 4 seated</div></div>
+<span style="height:44px;padding:0 18px;border-radius:22px;background:#FF5A5F;color:#0B1020;font-weight:700;font-size:14px;display:flex;align-items:center">Join</span>
+</a>
+<div class="sec"><b>All games</b><a href="#">8 games</a></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:0 16px;margin-bottom:24px">
+<sc-for list="{{tiles}}" as="g" hint-placeholder-count="6"><dc-import name="GameTile" item="{{ g }}" hint-size="173px,176px"></dc-import></sc-for>
+</div>
+<div class="sec"><b>Weekly ranks</b><a href="#">Full board</a></div>
+<div style="margin:0 16px 16px;border-radius:20px;background:#141B33;padding:8px 16px">
+<div style="display:flex;justify-content:space-between;height:44px;align-items:center;color:#F1F4FF;font-size:14px"><span>1 · Ayesha</span><b>2,840</b></div>
+<div style="display:flex;justify-content:space-between;height:44px;align-items:center;color:#F1F4FF;font-size:14px"><span>2 · Hamza</span><b>2,610</b></div>
+<div style="display:flex;justify-content:space-between;height:44px;align-items:center;color:#FFC857;font-size:14px"><span>14 · You</span><b>980</b></div>
+</div>
+<a href="#" style="margin:0 16px;height:52px;border-radius:26px;border:2px solid #4C8DFF;color:#8FB4FF;font:700 15px 'Space Grotesk',sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none">Challenge a friend</a>
+<div style="position:absolute;left:0;bottom:0"><dc-import name="BottomNav" hint-size="390px,72px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1780}}'>
+class Component extends DCLogic{renderVals(){return{
+dailies:[{title:'Daily Flip',status:'Done',sc:'#8DF0B0',c1:'#FFC857',c2:'#F59E0B',delay:'0s'},{title:'Target Six',status:'2 min',sc:'#B4BEE0',c1:'#4C8DFF',c2:'#1E3A8A',delay:'.08s'},{title:'Word Ladder',status:'3 min',sc:'#B4BEE0',c1:'#A78BFA',c2:'#5B21B6',delay:'.16s'},{title:'Merge Rush',status:'New',sc:'#FFC857',c1:'#34D399',c2:'#047857',delay:'.24s'}],
+tiles:[{title:'GridLogic',meta:'Puzzles · 4 min',c1:'#4C8DFF',c2:'#1E3A8A',delay:'0s'},{title:'Daily Flip',meta:'Memory · 2 min',c1:'#FFC857',c2:'#F59E0B',delay:'.06s'},{title:'Target Six',meta:'Math · 4 min',c1:'#60A5FA',c2:'#2563EB',delay:'.12s'},{title:'Word Ladder',meta:'Words · 3 min',c1:'#A78BFA',c2:'#5B21B6',delay:'.18s'},{title:'Number Steps',meta:'Logic · 3 min',c1:'#38BDF8',c2:'#0369A1',delay:'.24s'},{title:'Kids Zone',meta:'Ages 4–12',c1:'#FFA94D',c2:'#C2410C',delay:'.3s'}]};}}
+</script>
+</body>
+</html>

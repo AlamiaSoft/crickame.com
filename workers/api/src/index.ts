@@ -666,12 +666,104 @@ app.post('/api/challenges/:code/play', async (c) => {
   }
 });
 
-// GET /api/leaderboard - Canonical Multi-Game & Daily Grand Slam Leaderboard
+// GET /api/leaderboard - Canonical Multi-Game, Daily Grand Slam, & Weekly Leaderboard
 app.get('/api/leaderboard', async (c) => {
   const game = (c.req.query('game') || 'all').toLowerCase();
   const date = c.req.query('date') || getTodayUTCDate();
+  const timeframe = (c.req.query('timeframe') || 'daily').toLowerCase();
   const playerId = c.req.header('X-Player-ID');
 
+  // 1. Weekly Championship Standings
+  if (timeframe === 'weekly') {
+    if (game === 'all' || game === 'grand_slam') {
+      const data = await getWeeklyCompetition(playerId, c.env?.DB);
+      return c.json({
+        timeframe: 'weekly',
+        game: 'all',
+        title: 'Weekly Blitz Championship',
+        competition: data.competition,
+        entries: data.leaderboard.map((e) => ({
+          rank: e.rank,
+          playerId: e.playerId,
+          nickname: e.nickname,
+          score: e.totalScore,
+          totalScore: e.totalScore,
+          puzzlesSolved: e.puzzlesSolved,
+          durationSeconds: e.totalTimeSeconds,
+          isBot: Boolean(e.isBot || e.playerId?.startsWith('bot_')),
+          percentile: e.percentile
+        })),
+        podium: data.leaderboard.slice(0, 3).map((e) => ({
+          rank: e.rank,
+          playerId: e.playerId,
+          nickname: e.nickname,
+          score: e.totalScore,
+          totalScore: e.totalScore,
+          isBot: Boolean(e.isBot || e.playerId?.startsWith('bot_'))
+        })),
+        userRank: data.personal ? {
+          rank: data.personal.rank,
+          score: data.personal.totalScore,
+          totalScore: data.personal.totalScore,
+          percentile: data.personal.percentile
+        } : null
+      });
+    }
+
+    // Individual game weekly leaderboard
+    const db = c.env?.DB;
+    const week = getCurrentWeekRange();
+    if (db) {
+      const rows = await db.prepare(
+        `SELECT s.player_id, pl.nickname, SUM(s.score) AS totalScore,
+                SUM(s.duration_seconds) AS durationSeconds, COUNT(s.id) AS solvesCount
+         FROM game_sessions s
+         LEFT JOIN players pl ON pl.id = s.player_id
+         WHERE s.game_id = ? AND s.challenge_date >= ? AND s.challenge_date <= ? AND s.status = 'completed' AND s.score > 0
+         GROUP BY s.player_id
+         ORDER BY totalScore DESC, durationSeconds ASC LIMIT 50`
+      ).bind(game, week.startDate, week.endDate).all<any>();
+
+      const entries = (rows.results || []).map((r, i) => ({
+        rank: i + 1,
+        nickname: r.nickname || (r.player_id.startsWith('bot_') ? `Bot ${r.player_id.slice(4, 9)}` : 'Player'),
+        score: r.totalScore,
+        durationSeconds: r.durationSeconds,
+        isBot: Boolean(r.player_id.startsWith('bot_'))
+      }));
+      return c.json({ timeframe: 'weekly', game, entries });
+    }
+    return c.json({ timeframe: 'weekly', game, entries: [] });
+  }
+
+  // 2. All-Time Standings
+  if (timeframe === 'alltime') {
+    const db = c.env?.DB;
+    if (db) {
+      const whereClause = (game === 'all' || game === 'grand_slam') ? '' : 'WHERE s.game_id = ?';
+      const stmt = db.prepare(
+        `SELECT s.player_id, pl.nickname, SUM(s.score) AS totalScore,
+                COUNT(s.id) AS solvesCount, SUM(s.duration_seconds) AS durationSeconds
+         FROM game_sessions s
+         LEFT JOIN players pl ON pl.id = s.player_id
+         ${whereClause ? whereClause + ' AND' : 'WHERE'} s.status = 'completed' AND s.score > 0
+         GROUP BY s.player_id
+         ORDER BY totalScore DESC, durationSeconds ASC LIMIT 50`
+      );
+      const rows = (game === 'all' || game === 'grand_slam') ? await stmt.all<any>() : await stmt.bind(game).all<any>();
+      const entries = (rows.results || []).map((r, i) => ({
+        rank: i + 1,
+        nickname: r.nickname || (r.player_id.startsWith('bot_') ? `Bot ${r.player_id.slice(4, 9)}` : 'Player'),
+        score: r.totalScore,
+        durationSeconds: r.durationSeconds,
+        isBot: Boolean(r.player_id.startsWith('bot_'))
+      }));
+      return c.json({ timeframe: 'alltime', game, entries });
+    }
+    return c.json({ timeframe: 'alltime', game, entries: [] });
+  }
+
+  // 3. Daily Grand Slam
   if (game === 'all' || game === 'grand_slam') {
     const data = await getGrandSlamLeaderboard(date, playerId, c.env?.DB);
     return c.json(data);
@@ -694,7 +786,8 @@ app.get('/api/leaderboard', async (c) => {
         nickname: r.nickname || 'Player',
         score: r.score,
         attemptsCount: r.attemptsCount,
-        durationSeconds: r.durationSeconds
+        durationSeconds: r.durationSeconds,
+        isBot: Boolean(r.player_id.startsWith('bot_'))
       }));
       return c.json({ date, game: 'crickiq', title: 'CrickIQ Daily Wicket', entries });
     }
@@ -705,7 +798,7 @@ app.get('/api/leaderboard', async (c) => {
     });
   }
 
-  // Other individual games: gridlock, minefield, codebreak
+  // Other individual games: gridlock, minefield, codebreak, target-six, etc.
   const db = c.env?.DB;
   if (db) {
     const rows = await db.prepare(
@@ -719,7 +812,8 @@ app.get('/api/leaderboard', async (c) => {
       rank: i + 1,
       nickname: r.nickname || 'Player',
       score: r.score,
-      durationSeconds: r.durationSeconds
+      durationSeconds: r.durationSeconds,
+      isBot: Boolean(r.player_id.startsWith('bot_'))
     }));
     return c.json({ date, game, entries });
   }

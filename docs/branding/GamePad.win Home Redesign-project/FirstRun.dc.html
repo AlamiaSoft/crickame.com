@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FirstRun</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(3deg)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,95,.7)}100%{box-shadow:0 0 0 8px rgba(255,90,95,0)}}@keyframes ring{from{stroke-dashoffset:138}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.5)}50%{box-shadow:0 0 0 10px rgba(255,200,87,0)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}a:active,button:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}.chip{flex:none;height:44px;padding:0 18px;border-radius:22px;border:0;background:#1A2240;color:#C9D2F0;font:500 14px Inter,sans-serif}.sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 16px 12px}.sec b{font-family:"Space Grotesk",sans-serif;font-size:18px;color:#F1F4FF}.sec a{font-size:13px;color:#8FB4FF;text-decoration:none}</style>
+</helmet>
+<div style="width:390px;height:1320px;box-sizing:border-box;background:#0B1020;font-family:Inter,sans-serif;position:relative;overflow:hidden">
+<dc-import name="TopBar" streak="0" coins="0" hint-size="390px,64px"></dc-import>
+<div style="padding:4px 16px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:#F1F4FF">Welcome to GamePad</span><span style="font-size:14px;color:#B4BEE0">One puzzle a day. No sign-up needed.</span></div>
+<div style="margin:0 16px 24px"><dc-import name="HeroDaily" first="true" hint-size="358px,264px"></dc-import></div>
+<div class="sec"><b>Pick a first game</b></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:0 16px;margin-bottom:24px">
+<sc-for list="{{tiles}}" as="g" hint-placeholder-count="4"><dc-import name="GameTile" item="{{ g }}" hint-size="173px,176px"></dc-import></sc-for>
+</div>
+<div class="sec"><b>Your dailies</b></div>
+<div style="margin:0 16px 24px"><dc-import name="EmptyState" title="Finish one to see it here" body="Completed dailies show up with a checkmark." cta="Start GridLogic" hint-size="358px,164px"></dc-import></div>
+<div class="sec"><b>Friends</b></div>
+<div style="margin:0 16px"><dc-import name="EmptyState" title="Play with someone" body="Send a link and see who solves today's puzzle faster." cta="Challenge a friend" hint-size="358px,164px"></dc-import></div>
+<div style="position:absolute;left:0;bottom:0"><dc-import name="BottomNav" hint-size="390px,72px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic{renderVals(){return{tiles:[{title:'GridLogic',meta:'Puzzles · 4 min',c1:'#4C8DFF',c2:'#1E3A8A',delay:'0s'},{title:'Daily Flip',meta:'Memory · 2 min',c1:'#FFC857',c2:'#F59E0B',delay:'.06s'},{title:'Word Ladder',meta:'Words · 3 min',c1:'#A78BFA',c2:'#5B21B6',delay:'.12s'},{title:'Merge Rush',meta:'Puzzles · 3 min',c1:'#34D399',c2:'#047857',delay:'.18s'}]};}}
+</script>
+</body>
+</html>

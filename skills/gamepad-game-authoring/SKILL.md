@@ -46,8 +46,14 @@ Every authored game must strictly respect the approved platform foundation decis
 4. **Server Authority & Secrecy:**
    - Server-side code is authoritative for all competitive moves, state transitions, and scoring.
    - Any private challenge data (card hands, puzzle answers, hidden codes) must be cleanly separated via `toPublicChallenge()`.
-5. **Child Safety Invariant:**
-   - Any game targeting Kids (`audience: "kids"` or `category: "kids"`) must specify age bands and learning objectives. It must contain ZERO financial hooks, wallet dependencies, wagering, or unrestricted open communication.
+5. **Child Safety & Progressive Learning Invariant:**
+   - Any game targeting Kids (`audience: "kids"` or `category: "kids"`) must specify exact age bands (`2-4`, `5-8`, `9-12`) and clear pedagogical learning objectives across cognitive pillars (Visual Logic, Phonics, Number Sense).
+   - **Zero Failure States & Forgiving Physics:** Kids games must never impose sudden-death game-over screens, punishing timers, or dead-end "STUCK" states. Use 1-tap reversible undo, soft wall bounces, and gentle mascot hints.
+   - **Mascot Companion Assistance & Child Autonomy ("I Can Do It Myself!" Mode):**
+     - Kids' unlocked mascot trophy friends (e.g. Leo the Lion 🦁, Pip the Chick 🐥, Sparky the Robot 🤖) can appear as on-screen companions to cheer them on, assist with 1-tap undos, or demonstrate gentle hints.
+     - **Child-Led Autonomy:** Children frequently prefer to explore and solve puzzles entirely on their own. Games MUST provide an accessible on-screen toggle (e.g. `Mascot Helper: ON / OFF` or "Quiet Mode: I want to solve it myself!") so young solvers who cherish independence are never interrupted by unsolicited hints.
+   - **Progress Telemetry Interface:** Games must record structured telemetry (pillar, level, attempts, hints used, duration) to the centralized Kids Progress Store (`gpad_kids_progress`) to empower parents to review historical proficiency from Day 1 to current date.
+   - **Zero Exploitation:** Must contain ZERO financial hooks, wallet dependencies, wagering, ads, or unrestricted outbound communication.
 6. **Multiplayer Room & Seating Invariant (P8):**
    - Declare `minPlayers`, `maxPlayers`, `defaultSeats`, and capabilities (`multiplayer_turn_based` or `multiplayer_realtime`) in `GameManifest`.
    - If game supports partner teams (e.g. 4-player trick taking like Bhaabi/Rung), specify team allocation convention (`teamMode: 'PAIRS_2V2'`).

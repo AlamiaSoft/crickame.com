@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlayingCard</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes drop{from{opacity:0;transform:translateY(-34px) scale(1.15)}}@keyframes count{to{stroke-dashoffset:151}}@keyframes slot{0%,100%{border-color:#FFC857}50%{border-color:rgba(255,200,87,.25)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.45)}50%{box-shadow:0 0 0 8px rgba(255,200,87,0)}}a:active,button:active{transform:scale(.95)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+</helmet>
+<div style="{{rs}}">
+<sc-if value="{{face}}" hint-placeholder-val="{{ true }}">
+<span style="position:absolute;left:6px;top:4px;font-family:'Space Grotesk',sans-serif;font-weight:700;line-height:1;font-size:{{fr}}px;color:{{ink}}">{{rank}}</span>
+<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:8px;font-size:{{fs}}px;color:{{ink}}">{{suit}}</span>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"item":{"editor":null,"default":{"rank":"K","suit":"H","state":"playable","w":56}},"$preview":{"width":56,"height":96}}'>
+class Component extends DCLogic{renderVals(){const i=this.props.item||{rank:'K',suit:'H',state:'playable',w:56};
+const w=i.w||56,h=Math.round(w*1.43),st=i.state||'face',S={H:'♥',D:'♦',S:'♠',C:'♣'};
+const red=i.suit==='H'||i.suit==='D';const face=st==='face'||st==='playable'||st==='dim';
+let bg='#F8FAFF',bd='1px solid #C9D2F0',sh='0 2px 6px rgba(0,0,0,.35)',op=1,lift=0;
+if(st==='playable'){bd='2px solid #FFC857';sh='0 0 0 3px rgba(255,200,87,.35),0 6px 14px rgba(0,0,0,.4)';lift=-14;}
+if(st==='dim'){op=.55;bg='#DDE3F5';}
+if(st==='back'){bg='repeating-linear-gradient(45deg,#1E3A8A 0 6px,#2A4FB5 6px 12px)';bd='2px solid #F1F4FF';}
+if(st==='ghost'){bg='rgba(11,16,32,.25)';bd='2px dashed #FFC857';sh='none';}
+const an=i.anim==='drop'?'animation:drop .45s ease-out both;':(i.delay?'animation:rise .5s both;animation-delay:'+i.delay+';':'');
+const rs='position:relative;box-sizing:border-box;width:'+w+'px;height:'+h+'px;border-radius:'+Math.round(w*.14)+'px;background:'+bg+';border:'+bd+';box-shadow:'+sh+';opacity:'+op+';transform:translateY('+lift+'px) rotate('+(i.rot||0)+'deg);'+an;
+return{rs,face,rank:i.rank,suit:S[i.suit]||'',ink:red?'#C81E2B':'#141B33',fr:Math.round(w*.34),fs:Math.round(w*.5)};}}
+</script>
+</body>
+</html>

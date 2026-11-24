@@ -662,12 +662,12 @@
     }
 
     const stickyName = document.getElementById('user-sticky-name');
-    if (stickyName) stickyName.textContent = `You (${player?.nickname || 'Player'})`;
+    if (stickyName) stickyName.textContent = player?.nickname ? `${player.nickname} (You)` : 'You';
 
     const stickyPercentile = document.getElementById('user-sticky-percentile');
     if (stickyPercentile) {
-      if (leaderboard.userRank?.rank) {
-        stickyPercentile.textContent = leaderboard.userRank.percentile || 'Top 10%';
+      if (leaderboard.userRank?.rank && leaderboard.userRank.rank > 0 && leaderboard.userRank.percentile) {
+        stickyPercentile.textContent = `Top ${leaderboard.userRank.percentile}%`;
       } else {
         stickyPercentile.textContent = 'Unranked';
       }
@@ -731,10 +731,10 @@
     }
   }
 
-  async function fetchLeaderboardForGame(gameId) {
+  async function fetchLeaderboardForGame(gameId = 'all', timeframe = 'daily') {
     try {
       const playerId = localStorage.getItem('crickiq_player_id') || '';
-      const res = await fetch(`${API_BASE}/api/leaderboard?game=${encodeURIComponent(gameId)}`, {
+      const res = await fetch(`${API_BASE}/api/leaderboard?game=${encodeURIComponent(gameId)}&timeframe=${encodeURIComponent(timeframe)}`, {
         headers: {
           'X-Player-ID': playerId
         }
@@ -751,7 +751,9 @@
     if (!data) return;
     const entries = Array.isArray(data.entries) && data.entries.length > 0
       ? data.entries
-      : (Array.isArray(data.podium) ? data.podium.concat(data.topPlayers || []) : []);
+      : (Array.isArray(data.leaderboard) && data.leaderboard.length > 0
+        ? data.leaderboard
+        : (Array.isArray(data.podium) ? data.podium.concat(data.topPlayers || []) : []));
     if (!Array.isArray(entries)) return;
 
     const isGrandSlam = data.game === 'all' || data.game === 'grand_slam' || Boolean(data.competitionId?.includes('grand_slam'));
@@ -771,16 +773,23 @@
       return (e.totalScore ?? e.score ?? 0);
     }
 
+    function getDisplayName(e, fallback) {
+      if (e.nickname && e.nickname.trim()) return e.nickname.trim();
+      if (e.isBot) return 'Bot Player';
+      return fallback;
+    }
+
     // Podium 1
     const p1Name = document.getElementById('podium-rank-1-name');
     const p1Score = document.getElementById('podium-rank-1-score');
     const p1Streak = document.getElementById('podium-rank-1-streak');
     const p1Tries = document.getElementById('podium-rank-1-attempts');
+    const p1Bot = document.getElementById('podium-rank-1-bot');
     if (entries.length >= 1) {
       const e = entries[0];
       const dur = getEntryDuration(e);
-      if (p1Name) p1Name.textContent = e.nickname || 'Champion';
-      if (p1Score) p1Score.textContent = `${getEntryScore(e)} pts`;
+      if (p1Name) p1Name.textContent = getDisplayName(e, 'Player 1');
+      if (p1Score) p1Score.textContent = `${getEntryScore(e).toLocaleString()} pts`;
       if (p1Streak) {
         p1Streak.textContent = isGrandSlam
           ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
@@ -789,11 +798,13 @@
       if (p1Tries) {
         p1Tries.textContent = `${dur}s`;
       }
+      if (p1Bot) p1Bot.classList.toggle('hidden', !e.isBot);
     } else {
       if (p1Name) p1Name.textContent = 'Awaiting Solves';
-      if (p1Score) p1Score.textContent = '0 pts';
+      if (p1Score) p1Score.textContent = '— pts';
       if (p1Streak) p1Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
       if (p1Tries) p1Tries.textContent = '—';
+      if (p1Bot) p1Bot.classList.add('hidden');
     }
 
     // Podium 2
@@ -801,11 +812,12 @@
     const p2Score = document.getElementById('podium-rank-2-score');
     const p2Streak = document.getElementById('podium-rank-2-streak');
     const p2Tries = document.getElementById('podium-rank-2-attempts');
+    const p2Bot = document.getElementById('podium-rank-2-bot');
     if (entries.length >= 2) {
       const e = entries[1];
       const dur = getEntryDuration(e);
-      if (p2Name) p2Name.textContent = e.nickname || 'Challenger';
-      if (p2Score) p2Score.textContent = `${getEntryScore(e)} pts`;
+      if (p2Name) p2Name.textContent = getDisplayName(e, 'Player 2');
+      if (p2Score) p2Score.textContent = `${getEntryScore(e).toLocaleString()} pts`;
       if (p2Streak) {
         p2Streak.textContent = isGrandSlam
           ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
@@ -814,11 +826,13 @@
       if (p2Tries) {
         p2Tries.textContent = `${dur}s`;
       }
+      if (p2Bot) p2Bot.classList.toggle('hidden', !e.isBot);
     } else {
-      if (p2Name) p2Name.textContent = 'Awaiting Solves';
-      if (p2Score) p2Score.textContent = '0 pts';
+      if (p2Name) p2Name.textContent = 'Open Slot';
+      if (p2Score) p2Score.textContent = '— pts';
       if (p2Streak) p2Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
       if (p2Tries) p2Tries.textContent = '—';
+      if (p2Bot) p2Bot.classList.add('hidden');
     }
 
     // Podium 3
@@ -826,11 +840,12 @@
     const p3Score = document.getElementById('podium-rank-3-score');
     const p3Streak = document.getElementById('podium-rank-3-streak');
     const p3Tries = document.getElementById('podium-rank-3-attempts');
+    const p3Bot = document.getElementById('podium-rank-3-bot');
     if (entries.length >= 3) {
       const e = entries[2];
       const dur = getEntryDuration(e);
-      if (p3Name) p3Name.textContent = e.nickname || 'Strategist';
-      if (p3Score) p3Score.textContent = `${getEntryScore(e)} pts`;
+      if (p3Name) p3Name.textContent = getDisplayName(e, 'Player 3');
+      if (p3Score) p3Score.textContent = `${getEntryScore(e).toLocaleString()} pts`;
       if (p3Streak) {
         p3Streak.textContent = isGrandSlam
           ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
@@ -839,11 +854,13 @@
       if (p3Tries) {
         p3Tries.textContent = `${dur}s`;
       }
+      if (p3Bot) p3Bot.classList.toggle('hidden', !e.isBot);
     } else {
-      if (p3Name) p3Name.textContent = 'Awaiting Solves';
-      if (p3Score) p3Score.textContent = '0 pts';
+      if (p3Name) p3Name.textContent = 'Open Slot';
+      if (p3Score) p3Score.textContent = '— pts';
       if (p3Streak) p3Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
       if (p3Tries) p3Tries.textContent = '—';
+      if (p3Bot) p3Bot.classList.add('hidden');
     }
 
     // High density table (entries from index 3 onwards, or empty state if no entries)
@@ -894,17 +911,23 @@
               badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
             }
 
+            const displayName = getDisplayName(entry, `Player #${rankNum}`);
+            const botBadge = entry.isBot
+              ? `<span class="flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0"><span class="material-symbols-outlined text-[10px] leading-none">smart_toy</span>BOT</span>`
+              : '';
+
             row.innerHTML = `
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="font-stat-display text-headline-md text-on-surface-variant w-6 text-center shrink-0">#${rankNum}</span>
                 <div class="relative shrink-0">
                   <div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-headline-md text-primary font-bold text-sm">
-                    ${escapeHTML((entry.nickname || 'P').charAt(0).toUpperCase())}
+                    ${escapeHTML(displayName.charAt(0).toUpperCase())}
                   </div>
                 </div>
                 <div class="flex flex-col min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(entry.nickname)}</span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-title-md text-body-md text-primary font-semibold truncate">${escapeHTML(displayName)}</span>
+                    ${botBadge}
                     <span class="px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold border ${badgeCls}">${badgeLabel}</span>
                   </div>
                   <div class="flex items-center gap-2 mt-0.5">
@@ -914,7 +937,7 @@
               </div>
               <div class="flex items-center gap-2.5 shrink-0">
                 <div class="flex flex-col text-right w-16">
-                  <span class="font-stat-display text-headline-md text-primary leading-none">${score}</span>
+                  <span class="font-stat-display text-headline-md text-primary leading-none">${score.toLocaleString()}</span>
                   <span class="font-label-sm-mono text-label-sm-mono text-on-surface-variant uppercase">PTS</span>
                 </div>
               </div>
@@ -926,12 +949,26 @@
     }
 
     // User rank if present
-    if (data.userRank) {
+    const personal = data.personal || data.userRank;
+    if (personal) {
       const stickyRank = document.getElementById('user-sticky-rank');
-      if (stickyRank && data.userRank.rank) stickyRank.textContent = `#${data.userRank.rank}`;
+      if (stickyRank) {
+        stickyRank.textContent = (personal.rank && personal.rank > 0) ? `#${personal.rank}` : '—';
+      }
       const stickyScore = document.getElementById('user-sticky-score');
-      if (stickyScore && (data.userRank.totalScore !== undefined || data.userRank.score !== undefined)) {
-        stickyScore.textContent = (data.userRank.totalScore ?? data.userRank.score).toLocaleString();
+      if (stickyScore) {
+        const score = personal.totalScore ?? personal.score ?? 0;
+        stickyScore.textContent = Number(score).toLocaleString();
+      }
+      const stickyPercentile = document.getElementById('user-sticky-percentile');
+      if (stickyPercentile) {
+        if (personal.percentile !== undefined && personal.percentile !== null && personal.percentile <= 100) {
+          stickyPercentile.textContent = `Top ${personal.percentile}%`;
+        } else if (personal.rank && personal.rank > 0) {
+          stickyPercentile.textContent = `Rank #${personal.rank}`;
+        } else {
+          stickyPercentile.textContent = 'Unranked';
+        }
       }
     }
   }

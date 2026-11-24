@@ -15,10 +15,32 @@
   <link rel="stylesheet" href="/src/learning/matching.css">
 </head>
 <body class="learn-page">
-  <!-- Universal Header -->
-  <gamepad-header variant="hub"></gamepad-header>
+  <!-- Kids Safe Header: Returns safely to /kids -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#24134d]/90 border-b border-white/10 px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <a href="/kids" aria-label="Back to Kids Zone" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white transition text-decoration-none" title="Return to Kids Zone">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </a>
+      <a href="/kids" class="flex items-center gap-1.5 sm:gap-2 text-decoration-none">
+        <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-7 sm:h-9 w-auto object-contain drop-shadow">
+        <span class="bg-[#FFD66B] text-[#1B1150] font-black text-[9px] sm:text-[10px] tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full uppercase">KIDS</span>
+      </a>
+    </div>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Kid's Streak & Expert Level Pill -->
+      <div id="learn-header-stats-pill" class="inline-flex items-center gap-1 sm:gap-2 bg-[#1B1150] border border-[#FFD66B]/40 px-2.5 sm:px-3 py-1 rounded-full shadow-inner text-xs whitespace-nowrap">
+        <span class="material-symbols-outlined text-[14px] sm:text-[15px] text-[#FF5A5F]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+        <span id="learn-streak-val" class="font-['Space_Grotesk'] font-bold text-[#FFD66B] text-[11px] sm:text-xs">1D Streak</span>
+        <span class="text-white/30 text-[10px] hidden sm:inline">•</span>
+        <span class="material-symbols-outlined text-[13px] sm:text-[14px] text-[#8DF0B0] hidden sm:inline">military_tech</span>
+        <span id="learn-expert-level-val" class="font-['Space_Grotesk'] text-[10px] sm:text-[11px] font-bold text-white uppercase tracking-wider hidden sm:inline">Super Matcher</span>
+      </div>
+    </div>
+  </header>
 
-  <main class="learn-shell pb-28">
+  <main class="learn-shell pb-36">
     <section class="learn-welcome" id="welcome-screen">
       <div class="welcome-art" aria-hidden="true">
         <span class="material-symbols-outlined text-4xl text-[#ffe18a]">child_care</span>
@@ -48,39 +70,64 @@
     </section>
 
     <section class="learn-game" id="game-screen" hidden>
-      <div class="game-topline">
-        <button id="change-player" class="text-button" type="button">← Change player</button>
-        <div class="flex items-center gap-2">
-          <button id="game-trophy-btn" class="trophy-case-btn text-xs py-1.5 px-3" type="button">
-            <span class="material-symbols-outlined text-yellow-400 text-sm">emoji_events</span>
+      <div class="game-topline mb-2 flex items-center justify-between gap-2">
+        <button id="change-player" class="text-button text-xs py-1 whitespace-nowrap shrink-0" type="button">← Change player</button>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="game-trophy-btn" class="trophy-case-btn text-[11px] py-1 px-2.5 whitespace-nowrap" type="button">
+            <span class="material-symbols-outlined text-yellow-400 text-xs">emoji_events</span>
             <span id="game-trophy-count">0/9</span>
           </button>
-          <span id="level-label" class="level-pill">LITTLE LEARNER</span>
+          <span id="level-label" class="level-pill text-[9px] sm:text-[10px] py-1 px-2 sm:px-2.5 whitespace-nowrap">LITTLE LEARNER</span>
         </div>
       </div>
-      <div class="game-heading">
-        <p class="learn-kicker">MATCH THE PAIRS</p>
-        <h1 id="activity-title">Picture Pairs</h1>
-        <p id="activity-prompt">Find the picture that belongs with each one.</p>
-        <div id="learning-objective-container" class="mt-2">
-          <span id="learning-objective-pill" class="objective-pill"><span class="material-symbols-outlined text-sm align-middle mr-1">visibility</span> Visual Logic: Recognize familiar pairs</span>
+      <div class="game-heading my-1.5 sm:my-3">
+        <h1 id="activity-title" class="text-xl sm:text-3xl font-extrabold m-0">Rhyme Hop</h1>
+        <p id="activity-prompt" class="text-xs sm:text-sm text-[#E0D9FF] m-0 mt-0.5">Connect rhyming word friends (CAT 🐱 ➔ HAT 🎩).</p>
+        <div id="learning-objective-container" class="mt-1">
+          <span id="learning-objective-pill" class="objective-pill text-[10px] sm:text-xs py-0.5 px-2.5"><span class="material-symbols-outlined text-xs align-middle mr-1">visibility</span> Visual Logic: Recognize familiar pairs</span>
         </div>
       </div>
       <div class="activity-picker" aria-label="Choose an activity">
         <button type="button" class="activity-tab active flex items-center justify-center gap-1.5" data-activity="pictures"><span class="material-symbols-outlined text-[18px] text-[#ffe18a]" style="font-variation-settings: 'FILL' 1;">pets</span> Pictures</button>
-        <button type="button" class="activity-tab flex items-center justify-center gap-1.5" data-activity="letters"><span class="material-symbols-outlined text-[18px]">spellcheck</span> Letters</button>
+        <button type="button" class="activity-tab flex items-center justify-center gap-1.5" data-activity="flip"><span class="material-symbols-outlined text-[18px]">flip</span> Daily Flip</button>
+        <button type="button" class="activity-tab flex items-center justify-center gap-1.5" data-activity="circuit"><span class="material-symbols-outlined text-[18px]">route</span> Circuit Run</button>
+        <button type="button" class="activity-tab flex items-center justify-center gap-1.5" data-activity="rhymes"><span class="material-symbols-outlined text-[18px]">music_note</span> Rhyme Hop</button>
         <button type="button" class="activity-tab flex items-center justify-center gap-1.5" data-activity="numbers"><span class="material-symbols-outlined text-[18px]">pin</span> Numbers</button>
+        <button type="button" class="activity-tab flex items-center justify-center gap-1.5" data-activity="letters"><span class="material-symbols-outlined text-[18px]">spellcheck</span> Letters</button>
       </div>
+
+      <!-- Mascot Companion & Autonomy Widget ("I Can Do It Myself!" Mode) -->
+      <div id="mascot-bar" class="mascot-companion-bar max-w-[680px] mx-auto">
+        <div class="mascot-buddy-pill min-w-0" id="mascot-buddy-pill" title="Tap to hear mascot cheer!">
+          <div class="mascot-buddy-avatar shrink-0" id="mascot-avatar">🦁</div>
+          <div class="text-left min-w-0">
+            <div class="text-xs font-bold text-white flex items-center gap-1 whitespace-nowrap">
+              <span id="mascot-name" class="truncate max-w-[110px] sm:max-w-none">Leo the Lion</span>
+              <span class="text-[9px] text-[#FFD66B] bg-white/10 px-1.5 py-0.2 rounded-full font-bold shrink-0">BUDDY</span>
+            </div>
+            <div id="mascot-cheer-text" class="text-[10px] sm:text-[11px] text-[#E0D9FF] truncate max-w-[140px] sm:max-w-none">Let's have fun exploring!</div>
+          </div>
+        </div>
+        <button type="button" id="mascot-autonomy-toggle" class="mascot-autonomy-btn active shrink-0" title="Toggle mascot hints on or off">
+          Mascot Helper: ON
+        </button>
+      </div>
+
       <div class="progress-row">
         <span id="match-progress">0 of 4 matched</span>
         <span id="star-progress" aria-label="Stars earned">☆ ☆ ☆ ☆</span>
       </div>
-      <div class="match-board" aria-label="Matching board">
+      <div class="match-board" id="match-board" aria-label="Matching board">
         <div class="match-column" id="left-column" aria-label="First column"></div>
         <div class="match-column" id="right-column" aria-label="Second column"></div>
       </div>
+      <div id="flip-board" class="flip-grid hidden" aria-label="Daily Flip Board"></div>
+      <div id="circuit-board" class="circuit-grid hidden" aria-label="Circuit Run Board"></div>
       <p class="gentle-hint" id="game-feedback" role="status" aria-live="polite">Tap one card, then find its matching friend!</p>
-      <button id="new-round" class="new-round-button" type="button"><span class="material-symbols-outlined text-base align-middle mr-1">refresh</span> New puzzle</button>
+      <div class="flex items-center justify-center gap-3">
+        <button id="circuit-undo-btn" class="new-round-button hidden" type="button"><span class="material-symbols-outlined text-base align-middle mr-1">undo</span> Undo step</button>
+        <button id="new-round" class="new-round-button" type="button"><span class="material-symbols-outlined text-base align-middle mr-1">refresh</span> New puzzle</button>
+      </div>
     </section>
   </main>
 
@@ -101,7 +148,10 @@
       <div id="new-award-container" hidden></div>
       <div class="celebration-actions">
         <button id="play-again" type="button">Play again</button>
-        <button id="view-trophies-celebration" type="button" class="bg-[#ffffff20] text-[#ffe18a]">View Trophy Case</button>
+        <button id="view-trophies-celebration" type="button" class="view-trophies-btn flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-xl text-[#B45309]">emoji_events</span>
+          <span>View Trophy Case</span>
+        </button>
         <button id="back-to-activities" type="button">Choose another game</button>
       </div>
     </div>
@@ -130,13 +180,44 @@
     </div>
   </section>
 
-  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
-  <gamepad-bottom-nav active="kids"></gamepad-bottom-nav>
-  <gamepad-drawer></gamepad-drawer>
+  <!-- Dedicated Kids Mode Bottom Navigation Bar -->
+  <gamepad-kids-nav id="kids-bottom-nav" active="pictures"></gamepad-kids-nav>
 
   <script type="module" src="/src/components/shell/index.ts"></script>
-  <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
   <script type="module" src="/src/learning/matching.ts"></script>
+  <script type="module">
+    import { loadKidsAwards } from '/src/learning/collectibles.ts';
+
+    // Hydrate kids header streak & expert level
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const awards = loadKidsAwards();
+        const streakCurrent = Number(localStorage.getItem('crickiq_streak_current')) || (awards.roundsPlayed > 0 ? Math.min(awards.roundsPlayed, 7) : 1);
+        const rounds = awards.roundsPlayed || 0;
+        let expertLevel = 'Little Learner';
+        if (rounds >= 10 || awards.unlockedIds.length >= 5) {
+          expertLevel = 'Junior Genius';
+        } else if (rounds >= 3 || awards.unlockedIds.length >= 2) {
+          expertLevel = 'Super Matcher';
+        } else if (rounds >= 1) {
+          expertLevel = 'Star Matcher';
+        }
+
+        const streakEl = document.getElementById('learn-streak-val');
+        const levelEl = document.getElementById('learn-expert-level-val');
+        if (streakEl) streakEl.textContent = `${streakCurrent}D Streak`;
+        if (levelEl) levelEl.textContent = expertLevel;
+      } catch (e) {}
+
+      // Sync kids-nav active tab with activity query parameter
+      const urlParams = new URLSearchParams(window.location.search);
+      const activity = urlParams.get('activity') || 'pictures';
+      const kidsNav = document.getElementById('kids-bottom-nav');
+      if (kidsNav && ['pictures', 'numbers', 'letters'].includes(activity)) {
+        kidsNav.setAttribute('active', activity);
+      }
+    });
+  </script>
 </body>
 </html>

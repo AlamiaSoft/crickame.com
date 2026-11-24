@@ -79,18 +79,22 @@ export class GamepadHeader extends BaseElement {
       return;
     }
 
-    // Default Hub Header
+    // Default Hub Header with original brand logo preserved
+    const showDrawer = this.getAttribute('show-drawer') === 'true';
+
     this.innerHTML = `
-      <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl border-b border-[#26365F] pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)]">
-        <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-[var(--fluid-gutter)] flex items-center justify-between">
-          <!-- Left: Menu Drawer Toggle & Brand Logo -->
+      <header class="fixed top-0 inset-x-0 z-50 bg-[#0B1020]/95 backdrop-blur-xl border-b border-[#1A2240] pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)] font-['Inter',sans-serif]">
+        <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">
+          <!-- Left: Original Brand Logo & Optional Archived Drawer Toggle -->
           <div class="flex items-center gap-2 sm:gap-3">
-            <button id="header-menu-btn" 
-                    type="button" 
-                    class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 hover:text-white transition-all min-w-[40px] cursor-pointer" 
-                    aria-label="Open Navigation Menu">
-              <span class="material-symbols-outlined text-[20px]">menu</span>
-            </button>
+            ${showDrawer ? `
+              <button id="header-menu-btn" 
+                      type="button" 
+                      class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 hover:text-white transition-all min-w-[40px] cursor-pointer" 
+                      aria-label="Open Navigation Menu">
+                <span class="material-symbols-outlined text-[20px]">menu</span>
+              </button>
+            ` : ''}
             <a href="/" class="flex items-center" aria-label="GamePad Home">
               <img src="/assets/gamepad-logo.webp" 
                    alt="GAMEPAD.win" 
@@ -99,28 +103,45 @@ export class GamepadHeader extends BaseElement {
           </div>
 
           <!-- Right: Live Streak, Wallet & Profile -->
-          <div class="flex items-center gap-2">
-            <!-- Wallet Gems Pill -->
+          <div class="flex items-center gap-2 sm:gap-2.5">
+            <!-- Streak Flame Badge (animated flick) -->
             <a href="/stats" 
-               class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-bold hover:bg-cyan-500/25 transition-colors" 
-               title="Gems Balance: ${this.gemsCount} • Coins: ${this.coinsCount}">
-              <span class="material-symbols-outlined text-xs">diamond</span>
-              <span id="header-gems-val">${this.gemsCount}</span>
-            </a>
-
-            <!-- Streak Flame Badge -->
-            <a href="/stats" 
-               class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold hover:bg-amber-500/25 transition-colors" 
+               class="flex items-center gap-1.5 px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
                title="Active Daily Streak">
-              <span class="material-symbols-outlined text-sm">local_fire_department</span>
-              <span id="header-streak-val">${this.streakCount}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="animate-flick shrink-0">
+                <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"></path>
+              </svg>
+              <span id="header-streak-val" class="font-mono-tabular font-bold">${this.streakCount}</span>
             </a>
 
-            <!-- Profile Avatar / Stats Link -->
+            <!-- Wallet Gems Pill (desktop/tablet) -->
             <a href="/stats" 
-               class="flex items-center justify-center w-8 h-8 rounded-full bg-[#1769F5] border border-white/20 text-white font-bold text-xs hover:brightness-110 transition-all" 
-               aria-label="My Player Stats">
-              <span class="material-symbols-outlined text-[18px]">person</span>
+               class="hidden sm:flex items-center gap-1.5 px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-cyan-300 text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
+               title="Gems Balance: ${this.gemsCount}">
+              <span class="material-symbols-outlined text-xs">diamond</span>
+              <span id="header-gems-val" class="font-mono-tabular font-bold">${this.gemsCount}</span>
+            </a>
+
+            <!-- Wallet Credits/Coins Pill -->
+            <a href="/stats" 
+               class="flex items-center gap-1.5 px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
+               title="Play Credits: ${this.coinsCount}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
+                <circle cx="12" cy="12" r="9"></circle>
+              </svg>
+              <span id="header-coins-val" class="font-mono-tabular font-bold">${this.coinsCount}</span>
+            </a>
+
+            <!-- Profile Avatar (44px tap target) -->
+            <a href="/stats" 
+               class="flex items-center justify-center w-11 h-11 rounded-full text-[#F1F4FF] hover:brightness-110 active-press transition-all cursor-pointer" 
+               aria-label="My Player Profile & Stats">
+              <span class="flex items-center justify-center w-9 h-9 rounded-full bg-[#4C8DFF] text-white font-bold shadow">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </span>
             </a>
           </div>
         </div>

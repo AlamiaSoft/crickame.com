@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kids</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>body{margin:0}@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(3deg)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,95,.7)}100%{box-shadow:0 0 0 8px rgba(255,90,95,0)}}@keyframes ring{from{stroke-dashoffset:138}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.5)}50%{box-shadow:0 0 0 10px rgba(255,200,87,0)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}a:active,button:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*{animation:none!important}}.chip{flex:none;height:44px;padding:0 18px;border-radius:22px;border:0;background:#1A2240;color:#C9D2F0;font:500 14px Inter,sans-serif}.sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 16px 12px}.sec b{font-family:"Space Grotesk",sans-serif;font-size:18px;color:#F1F4FF}.sec a{font-size:13px;color:#8FB4FF;text-decoration:none}</style>
+</helmet>
+<div style="width:390px;height:960px;box-sizing:border-box;background:linear-gradient(180deg,#34208A,#1B1150);font-family:Inter,sans-serif;padding:0 16px">
+<div style="height:64px;display:flex;align-items:center;gap:12px">
+<a href="Main.dc.html" aria-label="Back to home" style="width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<span style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#fff">Kids Zone</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;padding:8px 0 16px"><span style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:#FFD66B;animation:float 3s ease-in-out infinite">Play &amp; Learn</span><span style="font-size:15px;color:#E0D9FF">Games for little hands. Ad-free.</span></div>
+<div style="display:flex;gap:8px;padding-bottom:20px">
+<button class="chip" style="background:#FFD66B;color:#1B1150;font-weight:600;height:48px">Ages 4–6</button><button class="chip" style="height:48px;background:rgba(255,255,255,.16);color:#fff">Ages 7–9</button><button class="chip" style="height:48px;background:rgba(255,255,255,.16);color:#fff">Ages 10–12</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin-bottom:24px">
+<sc-for list="{{tiles}}" as="g" hint-placeholder-count="4"><dc-import name="GameTile" item="{{ g }}" hint-size="173px,176px"></dc-import></sc-for>
+</div>
+<div style="border-radius:20px;background:rgba(255,255,255,.1);padding:16px;display:flex;flex-direction:column;gap:12px">
+<b style="font-family:'Space Grotesk',sans-serif;font-size:16px;color:#fff">Grown-ups area</b>
+<span style="font-size:13px;color:#E0D9FF">Enter your PIN to change settings or leave Kids Zone.</span>
+<div style="display:flex;gap:10px"><i style="width:44px;height:44px;border-radius:12px;background:#1B1150;border:2px solid #8B7CF0"></i><i style="width:44px;height:44px;border-radius:12px;background:#1B1150;border:2px solid #8B7CF0"></i><i style="width:44px;height:44px;border-radius:12px;background:#1B1150;border:2px solid #8B7CF0"></i><i style="width:44px;height:44px;border-radius:12px;background:#1B1150;border:2px solid #8B7CF0"></i></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic{renderVals(){return{tiles:[{title:'Memory Match',meta:'Pairs · 2 min',c1:'#FFD66B',c2:'#F59E0B',delay:'0s'},{title:'Color Pop',meta:'Colors · 2 min',c1:'#F472B6',c2:'#BE185D',delay:'.08s'},{title:'Count Along',meta:'Numbers · 3 min',c1:'#34D399',c2:'#047857',delay:'.16s'},{title:'Letter Hunt',meta:'Letters · 3 min',c1:'#60A5FA',c2:'#1D4ED8',delay:'.24s'}]};}}
+</script>
+</body>
+</html>

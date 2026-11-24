@@ -11,7 +11,9 @@ export interface LearningObjective {
   tag: string;
 }
 
-export const LEARNING_OBJECTIVES: Record<'pictures' | 'letters' | 'numbers', Record<'3-4' | '5+', LearningObjective>> = {
+export type KidsActivityType = 'pictures' | 'letters' | 'numbers' | 'flip' | 'circuit' | 'rhymes';
+
+export const LEARNING_OBJECTIVES: Record<KidsActivityType, Record<'3-4' | '5+', LearningObjective>> = {
   pictures: {
     '3-4': {
       title: 'Visual Logic & Object Association',
@@ -26,6 +28,54 @@ export const LEARNING_OBJECTIVES: Record<'pictures' | 'letters' | 'numbers', Rec
       ageGroup: '5+',
       description: 'Identify conceptual relationships (animals to habitats, foods to origins, tools to purpose).',
       tag: 'Logic & Reasoning'
+    }
+  },
+  flip: {
+    '3-4': {
+      title: 'Working Memory & Visual Retention',
+      pillar: 'Visual Logic',
+      ageGroup: '3-4',
+      description: 'Remember friendly animal positions across a tactile flip grid without move limits.',
+      tag: 'Memory Fun'
+    },
+    '5+': {
+      title: 'Spatial Recall & Pattern Mapping',
+      pillar: 'Visual Logic',
+      ageGroup: '5+',
+      description: 'Form mental coordinate maps to match thematic pairs across larger grids.',
+      tag: 'Memory Master'
+    }
+  },
+  circuit: {
+    '3-4': {
+      title: 'Sequential Checkpoints & Hand-Eye Coordination',
+      pillar: 'Number Sense',
+      ageGroup: '3-4',
+      description: 'Trace joyful trails connecting friendly animals from 1 to 3 with zero sudden death.',
+      tag: 'Trail Runner'
+    },
+    '5+': {
+      title: 'Spatial Pathfinding & Checkpoint Planning',
+      pillar: 'Number Sense',
+      ageGroup: '5+',
+      description: 'Navigate robots and rockets through checkpoints 1 to 4 with forgiving 1-tap rewinds.',
+      tag: 'Circuit Cadet'
+    }
+  },
+  rhymes: {
+    '3-4': {
+      title: 'Auditory Rhyme Discovery',
+      pillar: 'Early Phonics',
+      ageGroup: '3-4',
+      description: 'Discover word sounds that rhyme together (CAT ➔ HAT, STAR ➔ CAR).',
+      tag: 'Rhyme Friends'
+    },
+    '5+': {
+      title: 'Phonemic Awareness & Word Families',
+      pillar: 'Early Phonics',
+      ageGroup: '5+',
+      description: 'Connect rhyming word families and spellings (CVC rhyming endings).',
+      tag: 'Phonics Master'
     }
   },
   letters: {
@@ -62,7 +112,7 @@ export const LEARNING_OBJECTIVES: Record<'pictures' | 'letters' | 'numbers', Rec
   }
 };
 
-export function getObjective(activity: 'pictures' | 'letters' | 'numbers', age: number): LearningObjective {
+export function getObjective(activity: KidsActivityType, age: number): LearningObjective {
   const ageGroup = age <= 4 ? '3-4' : '5+';
-  return LEARNING_OBJECTIVES[activity][ageGroup];
+  return LEARNING_OBJECTIVES[activity]?.[ageGroup] ?? LEARNING_OBJECTIVES.pictures[ageGroup];
 }

@@ -23,6 +23,18 @@ export default {
         "brand-muted": "#AAB7D4",
         "brand-green": "#18B957",
         "brand-red": "#F33B43",
+        // Redesign Theme Tokens (gamepad-game-designer)
+        "gamepad-bg": "#0B1020",
+        "gamepad-surface": "#141B33",
+        "gamepad-surface-2": "#1A2240",
+        "gamepad-text": "#F1F4FF",
+        "gamepad-muted": "#B4BEE0",
+        "accent-cards": "#FF5A5F",
+        "accent-puzzles": "#4C8DFF",
+        "accent-words": "#A78BFA",
+        "accent-kids": "#FFA94D",
+        "accent-gold": "#FFC857",
+        "accent-mint": "#8DF0B0",
         // Backwards compatibility aliases
         "brand-gold": "#FFC21C",
         "brand-gold-hover": "#E5A600",
