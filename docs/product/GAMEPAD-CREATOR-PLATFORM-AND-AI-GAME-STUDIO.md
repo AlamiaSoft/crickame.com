@@ -201,3 +201,44 @@ Not initial scope:
 - [Current Product Direction](./GAMEPAD-PLATFORM-DIRECTION.md)
 
 The creator-platform workstream and its dependency-ordered tasks are tracked as **P14** in the master DAG.
+
+
+## 11. Phaser AE and external coding-agent interoperability
+
+Phaser AE is a useful reference implementation for an agent-native game-creation workflow, but it must not be confused with the open-source Phaser library or treated as a required GamePad dependency.
+
+Its public workflow demonstrates two capabilities worth adopting:
+
+1. **Bring your own coding agent:** a creator can use an existing local agent (for example Claude Code, Codex, Cursor, Antigravity, or another supported agent) to build a game in a local project workspace. Phaser AE's CLI installs an agent-specific skill, provisions the required engine/packs, and exposes project commands.
+2. **A creative production toolbox:** focused tools cover the design brief, game specification, controls, world, characters, mood board, images, sprites, vector art, textures, layers, 3D models, logos, title screens, game UI, shaders, video, music, sound effects, and synthesis. Tools can be used directly or through an agent, with outputs flowing into the game project.
+
+### GamePad product requirements derived from this model
+
+- Support both **GamePad-hosted AI creation** and **bring-your-own-agent (BYOA)** workflows. A creator should not have to abandon their preferred coding agent to publish on GamePad.
+- Explore a GamePad CLI that can authenticate a creator, create/clone/open a GamePad project, fetch the approved brief/GDD and agent instructions, install or expose GamePad skills, sync permitted project files/assets, run local validation, upload a build, and request publication.
+- Keep the local workspace creator-controlled. The CLI must use scoped, revocable credentials and explicit project permissions; it must not expose production secrets or unrestricted platform administration.
+- Publish through GamePad's own build validation, immutable artifact, moderation, catalogue, identity, analytics, and runtime-isolation pipeline. An external agent or local CLI must never bypass these controls.
+- Define a stable, engine-neutral project manifest and machine-readable, versioned GDD. Engine adapters may add engine-specific manifests and instructions.
+- Provide a capability-based creative tools layer. Tools may be native GamePad services, local integrations, or approved third-party providers. Agents should discover available capabilities and constraints rather than assume every tool exists for every project.
+- Treat image, sprite, character, world, UI, music, sound, video, shader, and 3D generation as distinct capabilities with explicit input/output schemas, usage limits, cost disclosure, asset metadata, provenance, and licensing.
+- Allow a creator to use external tools and import assets where rights permit. Preserve source/provider, creator, generation/edit history where available, license/usage terms, and any required attribution.
+- Make generated and imported assets first-class project resources that can be previewed, replaced, versioned, and reused across builds.
+- Keep a human-readable design brief and a structured GDD in the project. The brief is the creator-facing summary; the GDD is the implementation contract consumed by agents and validators.
+
+### Phaser AE integration boundary
+
+Phaser AE's CLI, account authentication, engine downloads, expansion packs, hosted design tools, credits, and publishing service are external product dependencies. Do not assume that they are open source, self-hostable, API-accessible, or redistributable. Verify each capability, license, terms, API, and technical boundary before proposing direct integration.
+
+GamePad should initially support Phaser as an optional engine target through its own adapter and build/runtime contract. A later optional Phaser AE interoperability experiment may test local agent workflows or asset import/export, but GamePad must remain fully usable without a Phaser account or Phaser AE service. Never make Phaser AE-generated assets or proprietary packs mandatory for GamePad templates.
+
+### Agent setup and lifecycle
+
+The GamePad BYOA experience should be designed around a small, portable project contract:
+- Project root contains a GamePad manifest, approved brief/GDD, engine-specific instructions, and the game source.
+- Agent instructions are provided in standard files such as `AGENTS.md` and, where useful, agent-specific skill packages.
+- The CLI detects supported local agents where feasible, but does not require one particular vendor or agent runtime.
+- The creator chooses which local agent to use and approves local file/network permissions.
+- Local builds are untrusted until uploaded and revalidated in GamePad's controlled build environment.
+- Sync conflicts, project ownership, asset uploads, build provenance, and publish approvals are explicit and auditable.
+
+This is a product capability to validate incrementally—not a commitment to support every coding agent or engine in the first release.
