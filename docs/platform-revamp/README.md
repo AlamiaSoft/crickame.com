@@ -75,5 +75,6 @@ Use [GitHub Spec Kit](https://github.com/github/spec-kit) as the feature specifi
 See:
 - [DAG.md](./DAG.md)
 - [Approved architecture decisions](./architecture-decisions.md)
+- [Creator platform, remix templates, and AI Game Studio](../product/GAMEPAD-CREATOR-PLATFORM-AND-AI-GAME-STUDIO.md)
 - [OSS foundation assessment](./oss-foundation-assessment.md)
 - [R&D screenshot index](https://github.com/AlamiaSoft/card-games-ui-ux-features-research)
