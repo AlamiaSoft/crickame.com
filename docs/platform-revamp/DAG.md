@@ -401,7 +401,7 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 |---|---|---|---:|:---:|---|
 | P14-01 | Create creator-platform product spec: audiences, journeys, template/remix model, AI creation, KPIs, and non-goals | P1, owner approval | S | **To Do** | Spec Kit feature spec |
 | P14-02 | Define creator project, engine adapter, template provenance, version, license, remix permission, and published-build contracts | P3, P14-01 | S | **To Do** | Versioned contracts and ADR |
-| P14-03 | Evaluate current GDevelop editor/runtime integration boundaries, exact versions, licenses, cloud-service dependencies, and self-hosting requirements | P2, P14-01 | S | **To Do** | GDevelop integration assessment |
+| P14-03 | Evaluate GDevelop and Phaser AE integration boundaries, versions, licenses, APIs/CLI, cloud-service dependencies, agent interoperability, asset/tool access, and self-hosting/portability limits | P2, P14-01 | S | **To Do** | Engine and external-service integration assessment |
 | P14-04 | Build a bounded GDevelop web-editor integration spike using GamePad identity/project handoff; do not fork or rebrand before evidence | P14-03, P6 | S | **To Do** | Working isolated editor proof and gap report |
 | P14-05 | Prove GDevelop export/build packaging and isolated GamePad playback without requiring the editor at runtime | P14-03, P4, P7 | S | **To Do** | Reproducible build and sandboxed playback proof |
 | P14-06 | Define template intake, license/asset provenance review, moderation, attribution, and remix eligibility workflow | P14-01, P14-02, P13 | S | **To Do** | Template governance spec/checklist |
@@ -409,11 +409,11 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 | P14-08 | Implement creator project storage, template forking, ownership, version history, and remix lineage | P14-02, P6, P4 | S | **To Do** | Project service and tests |
 | P14-09 | Implement creator asset upload/processing with quotas, validation, scanning, and provenance | P14-02, P4, P13 | S | **To Do** | Secure asset pipeline |
 | P14-10 | Implement engine adapter registry and GDevelop project/export adapter | P14-02, P14-05 | S | **To Do** | Adapter contract and integration tests |
-| P14-11 | Define AI Game Studio architecture, orchestrator responsibilities, approval checkpoints, project workspace, and agent boundaries | P14-01, P14-02, GP-ADR-013 | S | **To Do** | AI Studio architecture spec |
-| P14-12 | Define typed creator tools and expose approved operations through existing WebMCP/Remote MCP tiers | P14-11, P10, P6 | S | **To Do** | Tool schemas, auth tests, audit events |
-| P14-13 | Create versioned agent skills for game design, template selection, GDevelop, Phaser, assets, testing, publishing, and Kids safety | P14-11, P14-12 | S | **To Do** | Skill library with fixtures/evaluation tests |
+| P14-11 | Define AI Game Studio architecture: adaptive discovery and versioned GDD, hosted agents, bring-your-own-agent/local workspace, orchestration, approval checkpoints, and agent boundaries | P14-01, P14-02, GP-ADR-013 | S | **To Do** | AI Studio, GDD, and BYOA architecture spec |
+| P14-12 | Define typed creator tools, capability discovery, creative asset-tool interfaces, and approved WebMCP/Remote MCP operations; assess a scoped GamePad CLI for local agents | P14-11, P10, P6 | S | **To Do** | Tool schemas, CLI scope, auth tests, audit events |
+| P14-13 | Create portable, versioned agent skills/instructions for discovery/GDD, template selection, GDevelop, Phaser, creative assets, testing, publishing, and Kids safety | P14-11, P14-12 | S | **To Do** | Agent skill packages with fixtures/evaluation tests |
 | P14-14 | Implement isolated agent workspace and constrained patch/build/test/preview tool execution | P14-11, P14-12, P4, P13 | S | **To Do** | Disposable sandbox and security test report |
-| P14-15 | Prototype conversational game creation/remixing against one approved engine/template family | P14-13, P14-14 | S | **To Do** | End-to-end AI creation demo with recorded evidence |
+| P14-15 | Prototype adaptive discovery → approved GDD → agent build → creative asset use → preview/playtest, including one hosted-agent and one bounded BYOA/local-agent path where feasible | P14-13, P14-14 | S | **To Do** | End-to-end AI/BYOA creation demo with recorded evidence |
 | P14-16 | Implement creator preview, build validation, publish request, moderation state, and immutable release artifacts | P14-05, P14-08, P14-10, P13 | S | **To Do** | Publish pipeline and lifecycle tests |
 | P14-17 | Integrate public creator/template/game pages into the shared GamePad catalogue with attribution and reporting | P7, P14-02, P14-16 | S | **To Do** | Catalogue and creator-page E2E |
 | P14-18 | Implement remix permissions, source attribution, lineage display, and opt-in template sharing | P14-06, P14-08, P14-17 | S | **To Do** | Remix/provenance E2E |
