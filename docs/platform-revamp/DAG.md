@@ -43,6 +43,13 @@ flowchart TD
   P10 --> P13
   P11 --> P13
   P12 --> P13
+  P3 --> P14["P14 Creator platform, GDevelop & AI Game Studio"]
+  P4 --> P14
+  P5 --> P14
+  P6 --> P14
+  P7 --> P14
+  P10 --> P14
+  P13 --> P14
 ```
 
 Some discovery, documentation, and isolated POCs can run in parallel within a phase. Production implementation must respect dependency edges and acceptance gates.
@@ -384,6 +391,37 @@ A phase closes only when its exit criteria are met and the next phase's inputs a
 
 **Phase exit:** Production readiness is demonstrated with security, privacy, performance, recovery, operational, and product acceptance evidence.
 
+### P14 — Creator platform, GDevelop templates, and AI Game Studio
+
+**Goal:** Add user-generated games without replacing the existing GamePad engines or compromising the platform's security boundaries. Support both visual/no-code creation through optional GDevelop integration and conversational AI-assisted creation through reusable agents, tools, and skills. Both paths publish into the shared GamePad catalogue.
+
+**Dependencies:** P3 platform contracts; P4 delivery/sandbox foundation; P5 Base Engine/GDK; P6 creator identity/permissions; P7 PWA/catalogue shell; P10 agent-native tools and audit/event foundations; P13 security, moderation, operations, and launch controls. Product discovery and isolated prototypes may begin earlier, but public publishing depends on the relevant security and moderation gates.
+
+| ID | Leaf task | Depends on | Effort | Status | Exit evidence / Verified Artifact |
+|---|---|---|---:|:---:|---|
+| P14-01 | Create creator-platform product spec: audiences, journeys, template/remix model, AI creation, KPIs, and non-goals | P1, owner approval | S | **To Do** | Spec Kit feature spec |
+| P14-02 | Define creator project, engine adapter, template provenance, version, license, remix permission, and published-build contracts | P3, P14-01 | S | **To Do** | Versioned contracts and ADR |
+| P14-03 | Evaluate current GDevelop editor/runtime integration boundaries, exact versions, licenses, cloud-service dependencies, and self-hosting requirements | P2, P14-01 | S | **To Do** | GDevelop integration assessment |
+| P14-04 | Build a bounded GDevelop web-editor integration spike using GamePad identity/project handoff; do not fork or rebrand before evidence | P14-03, P6 | S | **To Do** | Working isolated editor proof and gap report |
+| P14-05 | Prove GDevelop export/build packaging and isolated GamePad playback without requiring the editor at runtime | P14-03, P4, P7 | S | **To Do** | Reproducible build and sandboxed playback proof |
+| P14-06 | Define template intake, license/asset provenance review, moderation, attribution, and remix eligibility workflow | P14-01, P14-02, P13 | S | **To Do** | Template governance spec/checklist |
+| P14-07 | Create 5–10 original GDevelop templates covering distinct game mechanics and document their assets/licenses | P14-04, P14-06 | M | **To Do** | Reviewed GamePad template collection |
+| P14-08 | Implement creator project storage, template forking, ownership, version history, and remix lineage | P14-02, P6, P4 | S | **To Do** | Project service and tests |
+| P14-09 | Implement creator asset upload/processing with quotas, validation, scanning, and provenance | P14-02, P4, P13 | S | **To Do** | Secure asset pipeline |
+| P14-10 | Implement engine adapter registry and GDevelop project/export adapter | P14-02, P14-05 | S | **To Do** | Adapter contract and integration tests |
+| P14-11 | Define AI Game Studio architecture, orchestrator responsibilities, approval checkpoints, project workspace, and agent boundaries | P14-01, P14-02, GP-ADR-013 | S | **To Do** | AI Studio architecture spec |
+| P14-12 | Define typed creator tools and expose approved operations through existing WebMCP/Remote MCP tiers | P14-11, P10, P6 | S | **To Do** | Tool schemas, auth tests, audit events |
+| P14-13 | Create versioned agent skills for game design, template selection, GDevelop, Phaser, assets, testing, publishing, and Kids safety | P14-11, P14-12 | S | **To Do** | Skill library with fixtures/evaluation tests |
+| P14-14 | Implement isolated agent workspace and constrained patch/build/test/preview tool execution | P14-11, P14-12, P4, P13 | S | **To Do** | Disposable sandbox and security test report |
+| P14-15 | Prototype conversational game creation/remixing against one approved engine/template family | P14-13, P14-14 | S | **To Do** | End-to-end AI creation demo with recorded evidence |
+| P14-16 | Implement creator preview, build validation, publish request, moderation state, and immutable release artifacts | P14-05, P14-08, P14-10, P13 | S | **To Do** | Publish pipeline and lifecycle tests |
+| P14-17 | Integrate public creator/template/game pages into the shared GamePad catalogue with attribution and reporting | P7, P14-02, P14-16 | S | **To Do** | Catalogue and creator-page E2E |
+| P14-18 | Implement remix permissions, source attribution, lineage display, and opt-in template sharing | P14-06, P14-08, P14-17 | S | **To Do** | Remix/provenance E2E |
+| P14-19 | Run end-to-end tests for template → fork → edit → preview → publish → play → remix across GDevelop and AI-assisted paths | P14-07, P14-15–P14-18 | S | **To Do** | Creator journey acceptance report |
+| P14-20 | Complete sandbox escape, origin isolation, asset abuse, agent permission, child safety, quota, and moderation review | P14-09, P14-14, P14-16–P14-19, P13 | S | **To Do** | Security/safety sign-off |
+
+**Phase exit:** A user can start from an approved template or create/modify a supported game with an AI agent, preview and validate it, publish a versioned build into GamePad, and allow others to remix it under explicit permissions. The published game runs in an isolated execution context and cannot access privileged platform services. GDevelop remains optional; existing GamePad-native games continue to use the Base/Category Engine architecture.
+
 ## 5. Initial Spec Kit feature backlog
 
 Use one Spec Kit feature directory per bounded capability. Proposed sequence:
@@ -414,6 +452,7 @@ Use one Spec Kit feature directory per bounded capability. Proposed sequence:
 | 022 | Kids matching and learning game integrations | 012, 013 |
 | 023 | Admin, analytics, moderation, and operations | 006–018 |
 | 024 | Security, compliance, QA, and production launch | 019–023 |
+| 025 | Creator platform, GDevelop integration, and AI Game Studio | 003–018, 023–024 |
 
 The feature sequence is a planning index, not a requirement to serialize all work. Tasks may run in parallel when their contracts and prerequisites are complete.
 
@@ -429,6 +468,9 @@ The feature sequence is a planning index, not a requirement to serialize all wor
 - Re-estimate tasks after the first implementation batches; keep leaf tasks small.
 - Any cashable reward or prize feature remains blocked until the explicit compliance gate is passed.
 - Any kids feature remains blocked until the child safety and guardian-control requirements are reviewed.
+- Creator projects, AI-generated code, and third-party templates are untrusted. Public publishing remains blocked until sandbox isolation, license/provenance, moderation, and creator-permission gates pass.
+- GDevelop remains an optional authoring integration. Do not fork it or make it a mandatory runtime until P14 evidence and a superseding ADR justify that change.
+- AI agents must use scoped, auditable tools and versioned skills; no unrestricted production credentials, shell, filesystem, or network access.
 
 ## 7. Immediate next batch
 
