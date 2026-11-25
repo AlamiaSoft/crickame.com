@@ -506,3 +506,10 @@ When asked to update GAMEPAD.win:
 - Existing active games retain their mechanics and appropriate identities.
 - Candidate games remain unimplemented until explicitly approved.
 - Actual rendered validation and any remaining limitations are documented.
+
+
+## 7. Creator platform and AI-assisted game creation
+
+**Owner-approved expansion — 25 November 2026.** GAMEPAD.win will support user-generated games through two complementary creation paths: (1) optional GDevelop visual/no-code authoring with remixable templates, and (2) conversational AI-assisted creation using GamePad agents, scoped tools, and reusable skills. Both paths publish into the shared GamePad catalogue. Existing GamePad Base/Category Engines remain the foundation for first-party lightweight games; GDevelop does not replace them. Phaser remains an optional engine/rendering path behind the approved adapter.
+
+The authoritative product journeys, template provenance/licensing, creator project/version model, AI agent roles, tools/skills, sandbox/security requirements, scope boundaries, and success measures are documented in [GAMEPAD-CREATOR-PLATFORM-AND-AI-GAME-STUDIO.md](./GAMEPAD-CREATOR-PLATFORM-AND-AI-GAME-STUDIO.md). Execution is tracked as P14 in [the master platform DAG](../platform-revamp/DAG.md).
