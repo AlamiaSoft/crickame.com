@@ -66,6 +66,19 @@ The agent should:
 
 The agent must work against a real project workspace and produce inspectable changes. It must not merely return code snippets or claim a game works without executing verification.
 
+### 3.3.1 Adaptive discovery and persistent Game Design Document
+
+The Game Director should guide a staged, adaptive conversation before implementation—not present a long intake form.
+
+- Ask one meaningful question at a time. Begin with the game idea, then discover audience/age where relevant, world and theme, genre, core loop/objective, player actions and controls, target devices, visual/audio direction, progression, scope, accessibility, and safety constraints.
+- Adapt follow-up questions to prior answers. Skip details already supplied; accept free-form answers and offer examples or sensible choices to creators who need guidance.
+- Summarize the design and ask the creator to approve or correct it before implementation. Do not keep interviewing once the brief is sufficiently clear.
+- Let experienced creators skip discovery, paste an existing specification, or import a GDD. Ask for clarification only when a material ambiguity blocks safe or correct implementation.
+- Persist an approved, versioned GDD as project data—not merely chat history. Keep both a human-readable brief and a structured representation containing concept, audience, world, mechanics, gameplay loop, controls, platforms, art/audio direction, levels/progression, constraints, scope, assumptions, and acceptance criteria.
+- Allow decisions to be revised later. Preserve revision history, identify downstream work affected by a change, and ensure agents use the latest approved GDD rather than stale conversation context.
+- Model the lifecycle explicitly, for example: `discovery → brief_draft → approval → plan → build → preview/playtest → iteration → publish_review → published`. Record material transitions and approvals.
+- The Game Director owns the conversation and approval state; the Game Designer capability helps turn the brief into mechanics and acceptance criteria. These may initially be capabilities of one orchestrated agent, not separate autonomous agents.
+
 ### 3.4 Remix and publish
 
 - Every project has an owner, source/template relationship, engine and engine version, project version, visibility, and explicit remix permissions.
