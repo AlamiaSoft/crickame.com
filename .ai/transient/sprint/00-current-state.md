@@ -201,9 +201,14 @@
     - Prefixed exports to protect existing platform functions, added unit test suite `packages/game-engine/tests/cosmic-dash.test.ts` (2/2 passed).
     - Registered `cosmicDashAdapter` in `workers/api/src/registry.ts`.
   - **PWA Arena (`apps/web/`)**:
-    - Built `apps/web/cosmic-dash.html` with `<gamepad-header variant="hub">`, responsive arena canvas, sound toggle chip, share run button, instructions, and `<gamepad-bottom-nav>`.
+    - Built `apps/web/cosmic-dash.html` with immersive edge-to-edge canvas stage (`width: 100%; height: 100%; max-height: 100dvh;`), omitting static discovery bars in favor of floating translucent top controls (Exit to Arcade Hub, Sound, Directives, Share, Fullscreen).
+    - Moved mission directives and hazard rules into a sleek modal dialog popup (`#modal-directives`), freeing 100% of the mobile screen height for gameplay.
+    - Responsive canvas auto-scaling: dynamically scales logical coordinates to match the exact physical aspect ratio on mobile portrait (390×844 bounding box: 100% full screen coverage).
     - Created `apps/web/src/games/cosmic-dash.ts` importing from `@crickiq/game-engine`.
-    - Registered in `apps/web/vite.config.ts`, `apps/web/src/routes.ts` (`/cosmic-dash`), `apps/web/src/games/lobby.ts`, and `apps/web/public/sitemap.xml`.
+    - Created `apps/web/arcade.html` (Arcade Games Lounge) as the canonical category hub for high-velocity 60 FPS arcade titles.
+    - Upgraded `<gamepad-bottom-nav>` to canonical 6-tab navigation (`home`, `cards`, `puzzles`, `arcade`, `kids`, `ranks`).
+    - Fixed hardcoded games count badge on `index.html` to dynamically calculate visible count from DOM tiles and category filters.
+    - Registered in `apps/web/vite.config.ts`, `apps/web/src/routes.ts` (`/cosmic-dash`, `/arcade`), `apps/web/src/games/lobby.ts`, and `apps/web/public/sitemap.xml`.
   - **Database Migration**:
     - Added and locally executed D1 migration `0017_seed_cosmic_dash.sql`.
   - **Game Studio Discovery**:
