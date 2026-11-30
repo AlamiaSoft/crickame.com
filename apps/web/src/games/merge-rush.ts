@@ -18,6 +18,7 @@ import {
   type MergeRushMove,
   type MergeRushPuzzle,
 } from '@crickiq/game-engine';
+import { getSiteUrl } from '../services/siteConfig';
 
 // Web Audio Synthesis Kit
 class MergeRushAudio {
@@ -515,7 +516,7 @@ document.getElementById('btn-share-whatsapp')?.addEventListener('click', () => {
     hintsUsed,
     difficulty,
     dateStr: mode === 'daily' ? new Date().toISOString().slice(0, 10) : undefined,
-    url: 'https://play.gamepad.win/puzzles/merge-rush',
+    url: `${getSiteUrl()}/puzzles/merge-rush`,
   });
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
 });
@@ -531,7 +532,7 @@ document.getElementById('btn-share-clipboard')?.addEventListener('click', async 
     hintsUsed,
     difficulty,
     dateStr: mode === 'daily' ? new Date().toISOString().slice(0, 10) : undefined,
-    url: 'https://play.gamepad.win/puzzles/merge-rush',
+    url: `${getSiteUrl()}/puzzles/merge-rush`,
   });
   await navigator.clipboard.writeText(shareText);
   const btn = document.getElementById('btn-share-clipboard');

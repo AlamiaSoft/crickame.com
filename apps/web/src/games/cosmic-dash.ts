@@ -7,6 +7,7 @@ import {
   type CosmicConfig,
   type CosmicState,
 } from '@crickiq/game-engine';
+import { getSiteUrl } from '../services/siteConfig';
 
 // Central Web Audio Synthesizer
 let audioCtx: AudioContext | null = null;
@@ -271,13 +272,14 @@ audioBtn?.addEventListener('click', () => {
 // Share Run Button
 const shareBtn = document.getElementById('btn-share-run') as HTMLButtonElement | null;
 shareBtn?.addEventListener('click', async () => {
-  const shareText = generateCosmicDashShareGrid(state);
+  const shareUrl = `${getSiteUrl()}/cosmic-dash`;
+  const shareText = generateCosmicDashShareGrid(state, { url: shareUrl });
   if (navigator.share) {
     try {
       await navigator.share({
         title: 'Cosmic Dash — GAMEPAD.win',
         text: shareText,
-        url: 'https://play.gamepad.win/cosmic-dash',
+        url: shareUrl,
       });
       return;
     } catch {}
