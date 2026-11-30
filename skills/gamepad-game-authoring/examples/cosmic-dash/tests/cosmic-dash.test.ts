@@ -32,7 +32,7 @@ describe('Cosmic Dash - Domain & Physics Rules', () => {
   });
 
   it('activates shield when energy is available and deactivates when depleted', () => {
-    let state = createInitialState(DEFAULT_CONFIG);
+    let state = createInitialState(DEFAULT_CONFIG, true);
     state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: true }, DEFAULT_CONFIG);
     expect(state.ship.shieldActive).toBe(true);
 
@@ -45,7 +45,7 @@ describe('Cosmic Dash - Domain & Physics Rules', () => {
   });
 
   it('collects energy crystal, increases combo and replenishes shield', () => {
-    let state = createInitialState(DEFAULT_CONFIG);
+    let state = createInitialState(DEFAULT_CONFIG, true);
     state.ship.shieldEnergy = 50;
 
     // Place a crystal right at the ship's coordinates
@@ -69,7 +69,7 @@ describe('Cosmic Dash - Domain & Physics Rules', () => {
   });
 
   it('deflects asteroid when shield is active without taking damage', () => {
-    let state = createInitialState(DEFAULT_CONFIG);
+    let state = createInitialState(DEFAULT_CONFIG, true);
     state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: true }, DEFAULT_CONFIG);
 
     // Place asteroid directly hitting the ship
@@ -94,7 +94,7 @@ describe('Cosmic Dash - Domain & Physics Rules', () => {
   });
 
   it('takes hull damage on collision without shield, losing life and setting game over on 0 lives', () => {
-    let state = createInitialState(DEFAULT_CONFIG);
+    let state = createInitialState(DEFAULT_CONFIG, true);
     state.lives = 1;
 
     // Place asteroid hitting ship
@@ -128,7 +128,9 @@ describe('Cosmic Dash - Domain & Physics Rules', () => {
 
   it('formats share grid correctly', () => {
     const state = createInitialState(DEFAULT_CONFIG);
-    state.score = 2600;
+    state.score = 15000;
+    state.currentSector = 5;
+    state.isVictory = true;
     state.crystalsCollected = 8;
     const share = generateShareGrid(state);
     expect(share).toContain('Cosmic Dash');

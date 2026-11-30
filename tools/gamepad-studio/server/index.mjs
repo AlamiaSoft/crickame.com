@@ -51,6 +51,46 @@ function createHttpError(message, statusCode, extra = {}) {
 
 export { getDefaultWorkspace, resolveWorkspaceInfo, discoverPlayableGames };
 
+export function handleFsList(dirInput, filter = 'all') {
+  const targetDir = normalizeWorkspacePath(dirInput);
+  const info = resolveWorkspaceInfo(targetDir);
+  const subDirs = [];
+  const files = [];
+
+  try {
+    const entries = fs.readdirSync(targetDir, { withFileTypes: true });
+    for (const e of entries) {
+      if (e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'dist') continue;
+      if (e.isDirectory()) {
+        subDirs.push({ name: e.name, path: path.join(targetDir, e.name) });
+      } else if (e.isFile()) {
+        files.push({ name: e.name, path: path.join(targetDir, e.name) });
+      }
+    }
+  } catch {}
+
+  const parentDir = path.dirname(targetDir);
+  return {
+    dir: targetDir,
+    parentDir: parentDir !== targetDir ? parentDir : null,
+    directories: subDirs,
+    files,
+    packages: info.packages,
+    defaultPkg: info.pkg,
+    hasPackageJson: info.hasPackageJson,
+    games: info.games,
+  };
+}
+
+export function handleFsInfo() {
+  const ws = getDefaultWorkspace();
+  return {
+    workspaceDir: ws,
+    defaultDir: ws,
+    commonDirs: [ws],
+  };
+}
+
 export function getAppDataDir() {
   if (process.env.ANTIGRAVITY_APP_DATA_DIR) {
     const envDir = process.env.ANTIGRAVITY_APP_DATA_DIR.trim();
@@ -847,6 +887,8 @@ export function configureSidecarApp(app, ResponseClass) {
 
   app.api('/api/session/active', wrapApi(() => ({ sessionId: getActiveSessionId() })), 'GET');
   app.api('/api/sessions', wrapApi(() => ({ sessions: getRecentSessions() })), 'GET');
+  app.api('/api/fs/info', wrapApi(() => handleFsInfo()), 'GET');
+  app.api('/api/fs/list', wrapApi((data) => handleFsList(data.dir, data.filter)), 'GET');
   app.api('/api/workspace/resolve', wrapApi((data) => resolveWorkspaceInfo(data.workspaceUri || data.workspace)), 'POST');
 
   app.api('/api/playtest/build', wrapApi((data) => {
@@ -929,6 +971,20 @@ export async function handleRequest(req, res) {
     if (pathname === '/api/sessions' && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ sessions: getRecentSessions() }));
+      return;
+    }
+
+    if (pathname === '/api/fs/info' && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(handleFsInfo()));
+      return;
+    }
+
+    if (pathname === '/api/fs/list' && req.method === 'GET') {
+      const dir = searchParams.get('dir') || '';
+      const filter = searchParams.get('filter') || 'all';
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(handleFsList(dir, filter)));
       return;
     }
 

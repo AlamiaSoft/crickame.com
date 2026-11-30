@@ -1625,7 +1625,8 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
   }
 
   // Also incorporate in-memory dailyResults if present
-  for (const [key, res] of memoryStore.dailyResults.entries()) {
+  for (const [, resultItem] of memoryStore.dailyResults.entries()) {
+    const res = resultItem as any;
     const pid = res.playerId;
     if (!pid) continue;
     const existing = playerMap.get(pid) ?? {

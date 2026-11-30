@@ -66,6 +66,15 @@ const FALLBACK_GAMES: GameCard[] = [
     estimatedMinutes: 3
   },
   {
+    id: 'cosmic-dash',
+    slug: 'cosmic-dash',
+    name: 'Cosmic Dash',
+    category: 'puzzles',
+    description: 'Pilot your starship across 5 progressive deep-space hazard sectors, dodging asteroids with force shields and crystals.',
+    badge: '60 FPS ARCADE',
+    estimatedMinutes: 2
+  },
+  {
     id: 'number-steps',
     slug: 'number-steps',
     name: 'Number Steps',

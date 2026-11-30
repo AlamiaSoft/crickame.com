@@ -334,9 +334,15 @@ export class PlaytestStudioUI {
       if (resolved.workspace) {
         setWorkspacePath(resolved.workspace);
       }
-      this.activePkg = '.';
+      if (resolved.packages && resolved.packages.length > 0) {
+        const preferred = resolved.packages.find((p) => p.includes('cosmic')) || resolved.packages[0];
+        this.activePkg = preferred;
+      } else {
+        this.activePkg = 'module:cosmic-dash';
+      }
+      this.populateGameDropdown(resolved.games);
       this.updateHeaderInputsUI();
-      return Boolean(resolved.hasGoMod);
+      return Boolean(resolved.hasPackageJson);
     } catch (err) {
       console.warn('[PlaytestStudioUI] Failed to resolve workspace URI:', err);
       return false;
@@ -659,23 +665,33 @@ export class PlaytestStudioUI {
 
           <div class="ready-form-row">
             <div class="ready-field">
-              <label for="ready-workspace-input">GAMEPAD Workspace or Game Target</label>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <input
-                  type="text"
-                  id="ready-workspace-input"
-                  class="input-text"
-                  style="flex: 1;"
-                  placeholder="gridlock, circuit-run, piano, bubbles, or module:slug"
-                  value="${this.escapeAttr(ws)}"
-                />
+              <label for="ready-game-select">Select GAMEPAD Game</label>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <select
+                  id="ready-game-select"
+                  class="input-select"
+                  style="flex: 1; padding: 10px 12px; font-size: 14px; background: var(--studio-surface-raised, #1e293b); color: #f8fafc; border: 1px solid var(--studio-border, #334155); border-radius: 8px; cursor: pointer;"
+                >
+                  <option value="module:cosmic-dash" selected>📦 Cosmic Dash (Standalone Preview)</option>
+                  <option value="gridlock">🧩 GridLock</option>
+                  <option value="circuit-run">⚡ Circuit Run</option>
+                  <option value="merge-rush">🔢 Merge Rush</option>
+                  <option value="daily-flip">🎴 Daily Flip</option>
+                  <option value="target-six">🎯 Target Six</option>
+                  <option value="word-ladder">🔤 Word Ladder</option>
+                  <option value="bhaabi">🃏 Bhaabi (Card Arena)</option>
+                  <option value="piano">🎹 Piano Safari</option>
+                  <option value="bubbles">🫧 Melody Bubbles</option>
+                  <option value="number-steps">🔢 Number Steps</option>
+                  <option value="__calibration__">🎯 QA Calibration Scene (640x360 @ 60 FPS)</option>
+                </select>
                 <button
                   type="button"
                   id="btn-ready-open-project"
                   class="btn btn-outline btn-sm"
-                  title="Browse GAMEPAD Games"
+                  title="Browse All GAMEPAD Games"
                 >
-                  📂 Games
+                  📂 All Games
                 </button>
               </div>
             </div>
@@ -813,6 +829,21 @@ export class PlaytestStudioUI {
     `;
   }
 
+  private populateGameDropdown(games?: any[]): void {
+    const gameSelect = this.viewportEl.querySelector('#ready-game-select') as HTMLSelectElement | null;
+    if (!gameSelect || !Array.isArray(games) || games.length === 0) return;
+
+    gameSelect.innerHTML = games
+      .map((g) => {
+        const selected = g.id === this.activePkg ? 'selected' : '';
+        return `<option value="${this.escapeAttr(g.id)}" ${selected}>${this.escapeHtml(g.title || g.id)}</option>`;
+      })
+      .join('');
+    if (this.activePkg) {
+      gameSelect.value = this.activePkg;
+    }
+  }
+
   private bindEvents(): void {
     // Synchronize unified project path input between Header and Ready screen
     const headerWsInput = this.headerEl.querySelector('#workspace-input') as HTMLInputElement;
@@ -833,6 +864,12 @@ export class PlaytestStudioUI {
         syncWs(readyWsInput.value);
         void this.handleBuildAndRun();
       }
+    });
+
+    const gameSelect = this.viewportEl.querySelector('#ready-game-select') as HTMLSelectElement | null;
+    gameSelect?.addEventListener('change', () => {
+      this.activePkg = gameSelect.value;
+      this.updateHeaderInputsUI();
     });
 
     this.headerEl.querySelector('#btn-open-project')?.addEventListener('click', () => {

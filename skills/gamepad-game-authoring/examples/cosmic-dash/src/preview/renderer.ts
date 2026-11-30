@@ -1,4 +1,5 @@
 import { CosmicState } from '../domain/types';
+import { getSectorConfig } from '../domain/rules';
 
 interface Star {
   x: number;
@@ -73,13 +74,17 @@ export class CosmicCanvasRenderer {
       ctx.fill();
     }
 
+    if (state.phase === 'START') {
+      this.renderStartScreen(state);
+      return;
+    }
+
     // 3. Render Asteroids
     for (const ast of state.asteroids) {
       ctx.save();
       ctx.translate(ast.x, ast.y);
       ctx.rotate(ast.rotation);
 
-      // Shadow / ambient glow
       ctx.fillStyle = '#1e293b';
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 2;
@@ -116,7 +121,6 @@ export class CosmicCanvasRenderer {
       ctx.save();
       ctx.translate(cry.x, cry.y);
 
-      // Pulsing outer halo
       const haloScale = Math.sin(this.pulseTimer * 1.5) * 3 + cry.radius + 4;
       const crystalGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, haloScale);
       crystalGlow.addColorStop(0, 'rgba(250, 204, 21, 0.8)');
@@ -126,7 +130,6 @@ export class CosmicCanvasRenderer {
       ctx.arc(0, 0, haloScale, 0, Math.PI * 2);
       ctx.fill();
 
-      // Diamond Polygon
       ctx.fillStyle = '#fde047';
       ctx.strokeStyle = '#ca8a04';
       ctx.lineWidth = 1.5;
@@ -139,7 +142,6 @@ export class CosmicCanvasRenderer {
       ctx.fill();
       ctx.stroke();
 
-      // Inner gleam
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(-2, -3, 2, 0, Math.PI * 2);
@@ -174,7 +176,6 @@ export class CosmicCanvasRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Thruster core
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.moveTo(-ship.radius * 0.25, ship.radius * 0.7);
@@ -183,10 +184,8 @@ export class CosmicCanvasRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Ship Body (Futuristic Sleek Triangle)
     const isFlashing = ship.invincibleTimer > 0 && Math.floor(ship.invincibleTimer * 12) % 2 === 0;
     if (!isFlashing) {
-      // Outer hull
       ctx.fillStyle = '#0284c7';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2.5;
@@ -202,14 +201,12 @@ export class CosmicCanvasRenderer {
       ctx.fill();
       ctx.stroke();
 
-      // Canopy cockpit
       ctx.fillStyle = '#e0f2fe';
       ctx.beginPath();
       ctx.ellipse(0, -ship.radius * 0.2, ship.radius * 0.3, ship.radius * 0.55, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Shield Dome when active
     if (ship.shieldActive) {
       const shieldR = ship.radius * 1.65;
       const shieldPulse = Math.sin(this.pulseTimer * 3) * 2;
@@ -229,55 +226,138 @@ export class CosmicCanvasRenderer {
 
     ctx.restore();
 
-    // 7. Heads-Up Display (HUD)
+    // 7. Heads-Up Display (HUD) with Sector Progress Track
     this.renderHUD(state);
 
-    // 8. Game Over / Victory Modal
-    if (state.isGameOver) {
+    // 8. Overlays
+    if (state.phase === 'SECTOR_CLEAR') {
+      this.renderSectorClear(state);
+    } else if (state.phase === 'GAME_OVER') {
       this.renderGameOver(state);
-    } else if (state.isVictory) {
+    } else if (state.phase === 'VICTORY') {
       this.renderVictory(state);
     }
+  }
+
+  private renderStartScreen(state: CosmicState) {
+    const ctx = this.ctx;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.textAlign = 'center';
+
+    // GamePad Badge
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('🎮 GAMEPAD.WIN ARCADE', w / 2, h / 2 - 120);
+
+    // Title
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 40px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('COSMIC DASH', w / 2, h / 2 - 75);
+
+    // Subtitle
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '14px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Dodge asteroids across 5 deep space sectors & escape the void', w / 2, h / 2 - 40);
+
+    // Instructions Box
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1;
+    ctx.fillRect(w / 2 - 200, h / 2 - 15, 400, 75);
+    ctx.strokeRect(w / 2 - 200, h / 2 - 15, 400, 75);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('🕹️ Steer: Mouse, Arrow Keys, or Touch Drag', w / 2, h / 2 + 10);
+    ctx.fillText('🛡️ Energy Shield: Hold SPACE or Click (vaporizes asteroids)', w / 2, h / 2 + 30);
+    ctx.fillText('💎 Crystals: Boost Score & Combo Multiplier (up to 10×)', w / 2, h / 2 + 50);
+
+    if (state.highScore > 0) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 13px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(`🏆 Personal Best: ${state.highScore.toLocaleString()} pts`, w / 2, h / 2 + 110);
+    }
+
+    // Launch Button Callout
+    const btnPulse = Math.sin(this.pulseTimer * 2) * 3;
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(w / 2 - 120, h / 2 + 130 - btnPulse / 2, 240, 44 + btnPulse);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(w / 2 - 120, h / 2 + 130 - btnPulse / 2, 240, 44 + btnPulse);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 16px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('🚀 LAUNCH MISSION', w / 2, h / 2 + 158);
   }
 
   private renderHUD(state: CosmicState) {
     const ctx = this.ctx;
     const w = this.canvas.width;
+    const sector = getSectorConfig(state.currentSector);
 
     // Top Bar Background
-    ctx.fillStyle = 'rgba(5, 8, 22, 0.75)';
-    ctx.fillRect(0, 0, w, 54);
+    ctx.fillStyle = 'rgba(5, 8, 22, 0.85)';
+    ctx.fillRect(0, 0, w, 56);
 
-    // Score
+    // Sector Track (Center Top)
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`SECTOR ${state.currentSector} / ${state.totalSectors}: ${sector.name.toUpperCase()}`, w / 2, 20);
+
+    // Progress bar for current sector score
+    const targetPrev = state.sectorScoreStart;
+    const targetCurr = sector.targetScore;
+    const sectorProgress = Math.max(0, Math.min(1, (state.score - targetPrev) / (targetCurr - targetPrev)));
+
+    const trackWidth = 140;
+    const trackHeight = 5;
+    const trackX = w / 2 - trackWidth / 2;
+    const trackY = 28;
+
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(trackX, trackY, trackWidth, trackHeight);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(trackX, trackY, trackWidth * sectorProgress, trackHeight);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(trackX, trackY, trackWidth, trackHeight);
+
+    // Score (Top Left)
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`${state.score}`, 16, 32);
+    ctx.fillText(`${state.score.toLocaleString()}`, 16, 32);
 
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '11px "Segoe UI", system-ui, sans-serif';
+    ctx.font = '10px "Segoe UI", system-ui, sans-serif';
     ctx.fillText('SCORE', 16, 46);
 
     // Combo Badge
     if (state.comboMultiplier > 1) {
       ctx.fillStyle = '#f59e0b';
-      ctx.font = 'bold 15px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(`⚡ x${state.comboMultiplier}`, 120, 32);
+      ctx.font = 'bold 14px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(`⚡ x${state.comboMultiplier}`, 110, 32);
     }
 
     // Lives (Hearts)
-    ctx.textAlign = 'center';
     let hearts = '';
     for (let i = 0; i < 3; i++) {
       hearts += i < state.lives ? '❤️ ' : '🖤 ';
     }
-    ctx.font = '16px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(hearts.trim(), w / 2, 32);
+    ctx.font = '14px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(hearts.trim(), w / 2, 48);
 
     // Shield Meter (Top Right)
-    const barWidth = 90;
+    const barWidth = 85;
     const barHeight = 8;
-    const barX = w - barWidth - 20;
+    const barX = w - barWidth - 16;
     const barY = 24;
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
@@ -294,7 +374,50 @@ export class CosmicCanvasRenderer {
     ctx.fillStyle = '#94a3b8';
     ctx.font = '10px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`SHIELD [SPACE]`, w - 20, 18);
+    ctx.fillText(`SHIELD [SPACE]`, w - 16, 18);
+  }
+
+  private renderSectorClear(state: CosmicState) {
+    const ctx = this.ctx;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const cleared = getSectorConfig(state.currentSector);
+    const nextSector = getSectorConfig(state.currentSector + 1);
+
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 14px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`SECTOR ${state.currentSector} OF 5 CLEARED!`, w / 2, h / 2 - 80);
+
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 32px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`${cleared.name.toUpperCase()} ESCAPED! 🌟`, w / 2, h / 2 - 40);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '18px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Total Accumulated Score: ${state.score.toLocaleString()} pts`, w / 2, h / 2);
+
+    ctx.fillStyle = '#22c55e';
+    ctx.font = '14px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`✓ Sector Bonus +500 pts | Hull Repaired (+1 Life) | Shield Recharged`, w / 2, h / 2 + 28);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Next: Sector ${state.currentSector + 1} — ${nextSector.name}`, w / 2, h / 2 + 65);
+
+    // Continue Button
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(w / 2 - 130, h / 2 + 95, 260, 44);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(w / 2 - 130, h / 2 + 95, 260, 44);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 15px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('CONTINUE TO NEXT SECTOR ⏩', w / 2, h / 2 + 122);
   }
 
   private renderGameOver(state: CosmicState) {
@@ -302,25 +425,29 @@ export class CosmicCanvasRenderer {
     const w = this.canvas.width;
     const h = this.canvas.height;
 
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
     ctx.fillRect(0, 0, w, h);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ef4444';
     ctx.font = 'bold 36px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('MISSION FAILED', w / 2, h / 2 - 50);
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '20px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(`Final Score: ${state.score}`, w / 2, h / 2 - 10);
+    ctx.fillText('MISSION FAILED', w / 2, h / 2 - 60);
 
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '14px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(`Crystals: ${state.crystalsCollected}  |  Near Misses: ${state.nearMissCount}`, w / 2, h / 2 + 20);
+    ctx.font = '15px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Destroyed in Sector ${state.currentSector} / 5 (${getSectorConfig(state.currentSector).name})`, w / 2, h / 2 - 25);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 22px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Final Score: ${state.score.toLocaleString()} pts`, w / 2, h / 2 + 10);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '13px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Crystals: ${state.crystalsCollected}  |  Near Misses: ${state.nearMissCount}  |  Survival: ${Math.floor(state.elapsedSeconds)}s`, w / 2, h / 2 + 40);
 
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 16px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('Tap or Click to Launch Next Mission 🚀', w / 2, h / 2 + 70);
+    ctx.fillText('Tap or Click to Restart Mission 🚀', w / 2, h / 2 + 85);
   }
 
   private renderVictory(state: CosmicState) {
@@ -328,20 +455,28 @@ export class CosmicCanvasRenderer {
     const w = this.canvas.width;
     const h = this.canvas.height;
 
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
     ctx.fillRect(0, 0, w, h);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#22c55e';
     ctx.font = 'bold 36px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('SECTOR CLEARED! 🌟', w / 2, h / 2 - 50);
+    ctx.fillText('ALL 5 SECTORS CLEARED! 🌟', w / 2, h / 2 - 60);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '22px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(`Victory Score: ${state.score}`, w / 2, h / 2 - 10);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '16px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('HYPERSPACE JUMP SUCCESSFUL — SECTOR SURVIVOR', w / 2, h / 2 - 25);
+
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Grand Victory Score: ${state.score.toLocaleString()} pts`, w / 2, h / 2 + 15);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '14px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`Crystals: ${state.crystalsCollected}  |  Near Misses: ${state.nearMissCount}  |  Time: ${Math.floor(state.elapsedSeconds)}s`, w / 2, h / 2 + 45);
 
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 16px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('Tap or Click to Play Again 🚀', w / 2, h / 2 + 65);
+    ctx.fillText('Tap or Click to Launch New Mission 🚀', w / 2, h / 2 + 90);
   }
 }

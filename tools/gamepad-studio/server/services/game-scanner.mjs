@@ -23,6 +23,7 @@ export const CANONICAL_GAMEPAD_GAMES = [
   { id: 'piano', title: 'Piano Safari', category: 'kids', route: '/piano.html', cleanUrl: '/piano' },
   { id: 'bubbles', title: 'Melody Bubbles', category: 'kids', route: '/bubbles.html', cleanUrl: '/bubbles' },
   { id: 'number-steps', title: 'Number Steps', category: 'kids', route: '/number-steps.html', cleanUrl: '/kids/number-steps' },
+  { id: 'cosmic-dash', title: 'Cosmic Dash', category: 'arcade', route: '/cosmic-dash.html', cleanUrl: '/cosmic-dash' },
 ];
 
 export function normalizeWorkspacePath(rawPath) {

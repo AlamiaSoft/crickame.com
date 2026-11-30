@@ -22,7 +22,7 @@ const config: CosmicConfig = {
   arenaHeight: canvas.height || 480,
 };
 
-let state: CosmicState = createInitialState(config);
+let state: CosmicState = createInitialState(config, false); // Start at start screen
 const renderer = new CosmicCanvasRenderer(canvas);
 
 // Mouse & Touch Controls
@@ -38,7 +38,7 @@ function handlePointerMove(e: MouseEvent | TouchEvent) {
   pointerX = ((clientX - rect.left) / rect.width) * config.arenaWidth;
   pointerY = ((clientY - rect.top) / rect.height) * config.arenaHeight;
 
-  if (isPointerDown || 'touches' in e) {
+  if (state.phase === 'PLAYING') {
     state = applyCommand(state, {
       type: 'MOVE_TARGET',
       targetX: pointerX,
@@ -48,35 +48,43 @@ function handlePointerMove(e: MouseEvent | TouchEvent) {
 }
 
 canvas.addEventListener('mousemove', (e) => {
-  pointerX = ((e.clientX - canvas.getBoundingClientRect().left) / canvas.clientWidth) * config.arenaWidth;
-  pointerY = ((e.clientY - canvas.getBoundingClientRect().top) / canvas.clientHeight) * config.arenaHeight;
-  state = applyCommand(state, { type: 'MOVE_TARGET', targetX: pointerX, targetY: pointerY }, config);
+  if (state.phase === 'PLAYING') {
+    pointerX = ((e.clientX - canvas.getBoundingClientRect().left) / canvas.clientWidth) * config.arenaWidth;
+    pointerY = ((e.clientY - canvas.getBoundingClientRect().top) / canvas.clientHeight) * config.arenaHeight;
+    state = applyCommand(state, { type: 'MOVE_TARGET', targetX: pointerX, targetY: pointerY }, config);
+  }
 });
+
+function handleActionTrigger() {
+  if (state.phase === 'START') {
+    state = applyCommand(state, { type: 'START_GAME' }, config);
+  } else if (state.phase === 'SECTOR_CLEAR') {
+    state = applyCommand(state, { type: 'NEXT_SECTOR' }, config);
+  } else if (state.phase === 'GAME_OVER' || state.phase === 'VICTORY') {
+    state = applyCommand(state, { type: 'RESET', seed: Date.now() }, config);
+  } else if (state.phase === 'PLAYING') {
+    state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: true }, config);
+  }
+}
 
 canvas.addEventListener('mousedown', (e) => {
   isPointerDown = true;
-  if (state.isGameOver || state.isVictory) {
-    state = applyCommand(state, { type: 'RESET', seed: Date.now() }, config);
-  } else {
-    // Left click can pulse shield
-    if (e.button === 0) {
-      state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: true }, config);
-    }
+  if (e.button === 0) {
+    handleActionTrigger();
   }
 });
 
 window.addEventListener('mouseup', () => {
   isPointerDown = false;
-  state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: false }, config);
+  if (state.phase === 'PLAYING') {
+    state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: false }, config);
+  }
 });
 
 canvas.addEventListener('touchstart', (e) => {
   isPointerDown = true;
-  if (state.isGameOver || state.isVictory) {
-    state = applyCommand(state, { type: 'RESET', seed: Date.now() }, config);
-  } else {
-    handlePointerMove(e);
-  }
+  handleActionTrigger();
+  handlePointerMove(e);
 }, { passive: false });
 
 canvas.addEventListener('touchmove', (e) => {
@@ -86,25 +94,24 @@ canvas.addEventListener('touchmove', (e) => {
 
 canvas.addEventListener('touchend', () => {
   isPointerDown = false;
-  state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: false }, config);
+  if (state.phase === 'PLAYING') {
+    state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: false }, config);
+  }
 });
 
 // Keyboard Controls
 const keys: Record<string, boolean> = {};
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
-  if (e.code === 'Space') {
+  if (e.code === 'Space' || e.code === 'Enter') {
     e.preventDefault();
-    state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: true }, config);
-  }
-  if ((state.isGameOver || state.isVictory) && (e.code === 'Enter' || e.code === 'Space')) {
-    state = applyCommand(state, { type: 'RESET', seed: Date.now() }, config);
+    handleActionTrigger();
   }
 });
 
 window.addEventListener('keyup', (e) => {
   keys[e.code] = false;
-  if (e.code === 'Space') {
+  if (e.code === 'Space' && state.phase === 'PLAYING') {
     state = applyCommand(state, { type: 'TRIGGER_SHIELD', active: false }, config);
   }
 });
@@ -116,34 +123,32 @@ function gameLoop(now: number) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  // Process keyboard movement
-  let dx = 0;
-  let dy = 0;
-  const speed = 280 * dt;
-  if (keys['ArrowLeft'] || keys['KeyA']) dx -= speed;
-  if (keys['ArrowRight'] || keys['KeyD']) dx += speed;
-  if (keys['ArrowUp'] || keys['KeyW']) dy -= speed;
-  if (keys['ArrowDown'] || keys['KeyS']) dy += speed;
+  if (state.phase === 'PLAYING') {
+    let dx = 0;
+    let dy = 0;
+    const speed = 290 * dt;
+    if (keys['ArrowLeft'] || keys['KeyA']) dx -= speed;
+    if (keys['ArrowRight'] || keys['KeyD']) dx += speed;
+    if (keys['ArrowUp'] || keys['KeyW']) dy -= speed;
+    if (keys['ArrowDown'] || keys['KeyS']) dy += speed;
 
-  if (dx !== 0 || dy !== 0) {
-    state = applyCommand(state, { type: 'MOVE_DELTA', dx, dy }, config);
+    if (dx !== 0 || dy !== 0) {
+      state = applyCommand(state, { type: 'MOVE_DELTA', dx, dy }, config);
+    }
+
+    state = applyCommand(state, { type: 'TICK', dt }, config);
+
+    for (const event of state.events) {
+      if (event.type === 'CRYSTAL_COLLECTED') playCrystalPickup();
+      else if (event.type === 'SHIELD_DEFLECT') playShieldDeflect();
+      else if (event.type === 'SHIP_HIT') playShipDamage();
+      else if (event.type === 'NEAR_MISS') playNearMiss();
+      else if (event.type === 'SECTOR_CLEARED') playCrystalPickup();
+      else if (event.type === 'GAME_OVER') playGameOver();
+    }
   }
 
-  // Tick physics
-  state = applyCommand(state, { type: 'TICK', dt }, config);
-
-  // Dispatch events to audio
-  for (const event of state.events) {
-    if (event.type === 'CRYSTAL_COLLECTED') playCrystalPickup();
-    else if (event.type === 'SHIELD_DEFLECT') playShieldDeflect();
-    else if (event.type === 'SHIP_HIT') playShipDamage();
-    else if (event.type === 'NEAR_MISS') playNearMiss();
-    else if (event.type === 'GAME_OVER') playGameOver();
-  }
-
-  // Render to canvas
   renderer.render(state, dt);
-
   requestAnimationFrame(gameLoop);
 }
 

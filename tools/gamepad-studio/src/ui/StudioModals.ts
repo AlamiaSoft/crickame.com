@@ -193,7 +193,11 @@ export function openStudioProjectModal(options: StudioProjectModalOptions): void
 
       const pkgs = pkgData.packages.length > 0 ? pkgData.packages : ['.'];
       pkgSelect.innerHTML = pkgs
-        .map((p) => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`)
+        .map((p) => {
+          const gameObj = pkgData.games?.find((g: any) => g.id === p);
+          const label = gameObj ? `${gameObj.title}` : p;
+          return `<option value="${escapeAttr(p)}">${escapeHtml(label)}</option>`;
+        })
         .join('');
       if (pkgs.includes(selectedPkg)) {
         pkgSelect.value = selectedPkg;

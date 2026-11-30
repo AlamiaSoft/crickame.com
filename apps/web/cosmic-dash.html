@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#050B2B">
+  <title>Cosmic Dash — 60 FPS Retro Space Dodger | GAMEPAD.win</title>
+  <meta name="description" content="Navigate across 5 deep space sectors dodging tumbling asteroids, deflecting with energy shields, and collecting crystals on GAMEPAD.win.">
+  <link rel="canonical" href="https://play.gamepad.win/cosmic-dash">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/games/puzzle-games.css">
+  <script src="/analytics.js" defer></script>
+  <style>
+    .cosmic-arena-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      background: #050814;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.15);
+      touch-action: none;
+    }
+    .cosmic-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cosmic-control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 640px;
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: rgba(11, 23, 66, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .cosmic-btn-chip {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .cosmic-btn-chip:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#050B2B] text-[#dde3ed] flex flex-col font-ui">
+  <!-- Universal GAMEPAD Header -->
+  <gamepad-header variant="hub"></gamepad-header>
+
+  <main class="puzzle-shell flex-grow flex flex-col items-center justify-center px-4 py-4 max-w-4xl mx-auto w-full">
+    <div class="flex items-center justify-between w-full max-w-[640px] mb-3">
+      <a class="puzzle-back" href="/games">← Arcade Hub</a>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 px-2.5 py-1 rounded-full">
+          🚀 60 FPS ARCADE
+        </span>
+        <button id="btn-audio-toggle" type="button" class="cosmic-btn-chip" title="Toggle Sound">
+          <span class="material-symbols-outlined text-[16px]">volume_up</span> Sound ON
+        </button>
+      </div>
+    </div>
+
+    <!-- Active 60 FPS Game Arena -->
+    <div class="cosmic-arena-wrap">
+      <canvas id="cosmic-game-canvas" class="cosmic-canvas" width="640" height="480"></canvas>
+    </div>
+
+    <!-- Action Hints & Sector Summary -->
+    <div class="cosmic-control-bar">
+      <div>
+        <span class="font-bold text-slate-200">Controls:</span> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px]">Mouse / Touch</kbd> to steer &nbsp;•&nbsp; <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px]">SPACE / Click</kbd> for Force Shield
+      </div>
+      <div>
+        <button id="btn-share-run" type="button" class="cosmic-btn-chip" title="Share Score">
+          <span class="material-symbols-outlined text-[15px]">share</span> Share Run
+        </button>
+      </div>
+    </div>
+
+    <!-- How to Play Card -->
+    <div class="w-full max-w-[640px] mt-6 p-4 rounded-xl bg-[#0B1742]/60 border border-[#26365F] text-xs text-slate-300 space-y-2">
+      <h3 class="font-bold text-white text-sm flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-amber-400 text-base">info</span>
+        Mission Directives — The 5 Deep Space Sectors
+      </h3>
+      <p>
+        Guide your spacecraft through progressive deep-space hazard corridors. Asteroids increase in velocity and tumble inertia with every sector cleared.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+        <div class="p-2 rounded bg-slate-900/60 border border-slate-800">
+          <strong class="text-cyan-300">🛡️ Force Shield:</strong> Hold Space or Click to vaporize asteroids on impact. Consumes energy from your shield bar.
+        </div>
+        <div class="p-2 rounded bg-slate-900/60 border border-slate-800">
+          <strong class="text-amber-300">💎 Energy Crystals:</strong> Drifting golden gems boost score, replenish shield, and increase combo multiplier (up to 10×).
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Universal Footer -->
+  <gamepad-bottom-nav active="arcade"></gamepad-bottom-nav>
+
+  <script type="module" src="/src/games/cosmic-dash.ts"></script>
+</body>
+</html>

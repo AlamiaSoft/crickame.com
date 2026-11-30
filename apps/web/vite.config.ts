@@ -286,6 +286,7 @@ export default defineConfig({
         wordLadder: resolve(__dirname, 'word-ladder.html'),
         dailyFlip: resolve(__dirname, 'daily-flip.html'),
         numberSteps: resolve(__dirname, 'number-steps.html'),
+        cosmicDash: resolve(__dirname, 'cosmic-dash.html'),
         mergeRush: resolve(__dirname, 'merge-rush.html'),
         circuitRun: resolve(__dirname, 'circuit-run.html'),
         bhaabi: resolve(__dirname, 'bhaabi.html'),

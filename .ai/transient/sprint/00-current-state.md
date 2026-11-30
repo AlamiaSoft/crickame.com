@@ -187,11 +187,34 @@
   - **Skills & MCP Tools**: Created `skills/gamepad-studio/SKILL.md` (surfaces `[GAMEPAD Game Studio](sidecar://gamepad-studio/studio/playtest)`), `skills/vibe-game-developer/SKILL.md` (workflow orchestrator), and stdio MCP server exposing 7 game tools (`sound_presets`, `sfx_synthesize`, `music_validate`, `sprite_inspect`, `sprite_extract_palette`, `sprite_normalize`, `game_catalog`).
   - **Full Test & Build Verification**: Server unit tests passing (8/8 in `tests/studio-server.test.mjs`), monorepo tests passing (519/519 across 56 test files), and web PWA precache build clean (89 assets).
 
+- [x] **Milestone 12: Cosmic Dash Arcade Platform Integration & Studio Discovery (`feat/game-studio-integration`)**:
+  - **Authoring Upgrade (`skills/gamepad-game-authoring/examples/cosmic-dash/`)**:
+    - Upgraded `types.ts`, `rules.ts`, `renderer.ts`, `scoring.ts`, and `main.ts` with:
+      - **Start Screen** (`phase: 'START'`) with title directives, high-score, and "🚀 LAUNCH MISSION" action.
+      - **5 Progressive Sectors**: Sector 1 (Asteroid Outskirts, 2k pts), Sector 2 (Kuiper Belt, 5k pts), Sector 3 (Solar Flare Corridor, 9k pts), Sector 4 (Nebula Storm, 14k pts), Sector 5 (Deep Core Event Horizon, 20k pts) with scaling obstacle density and speeds.
+      - **Cumulative Scoring**: Score accumulates continuously across sectors; sector clearance gives `+500 * combo` bonus, +1 life repair, and full shield recharge.
+      - **HUD Sector Track**: Displays `SECTOR X / 5` with segmented progress bar and sector name.
+      - **Intermission Overlay**: Celebratory sector clearance overlay with "CONTINUE TO NEXT SECTOR ⏩".
+    - Standalone preview bundle built & inlined: `preview.html` (21.5 KB JS bundle), standalone Vitest suite passing (9/9).
+  - **Platform Engine Integration (`packages/game-engine/`)**:
+    - Created `packages/game-engine/src/games/cosmic-dash/` (`adapter.ts`, `rules.ts`, `scoring.ts`, `types.ts`, `prng.ts`, `index.ts`).
+    - Prefixed exports to protect existing platform functions, added unit test suite `packages/game-engine/tests/cosmic-dash.test.ts` (2/2 passed).
+    - Registered `cosmicDashAdapter` in `workers/api/src/registry.ts`.
+  - **PWA Arena (`apps/web/`)**:
+    - Built `apps/web/cosmic-dash.html` with `<gamepad-header variant="hub">`, responsive arena canvas, sound toggle chip, share run button, instructions, and `<gamepad-bottom-nav>`.
+    - Created `apps/web/src/games/cosmic-dash.ts` importing from `@crickiq/game-engine`.
+    - Registered in `apps/web/vite.config.ts`, `apps/web/src/routes.ts` (`/cosmic-dash`), `apps/web/src/games/lobby.ts`, and `apps/web/public/sitemap.xml`.
+  - **Database Migration**:
+    - Added and locally executed D1 migration `0017_seed_cosmic_dash.sql`.
+  - **Game Studio Discovery**:
+    - Added `/api/fs/info` and `/api/fs/list` routes in `tools/gamepad-studio/server/index.mjs` returning all 12 monorepo games (`packages` & `games`).
+    - Added dropdown picker `<select id="ready-game-select">` to `PlaytestStudioUI.ts` home card.
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 519 / 519 passing across 56 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 521 / 521 passing across 57 test files (100% pass rate).
 - **Studio Server Suite**: 8 / 8 passing (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.

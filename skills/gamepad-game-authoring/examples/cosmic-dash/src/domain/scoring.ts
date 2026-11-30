@@ -5,14 +5,18 @@ export function calculateScore(state: CosmicState): number {
 }
 
 export function generateShareGrid(state: CosmicState): string {
-  const stars = state.score >= 2500 ? '⭐⭐⭐' : state.score >= 1200 ? '⭐⭐' : '⭐';
-  const crystalRow = '💎'.repeat(Math.min(5, Math.ceil(state.crystalsCollected / 4)));
+  const stars = state.score >= 14000 ? '⭐⭐⭐' : state.score >= 5000 ? '⭐⭐' : '⭐';
+  const sectorsCleared = state.currentSector - (state.isVictory ? 0 : 1);
+  const sectorIcons = '🪐'.repeat(Math.max(1, Math.min(5, sectorsCleared)));
+  const crystalRow = '💎'.repeat(Math.min(5, Math.ceil(state.crystalsCollected / 5)));
+
   return [
-    `🚀 Cosmic Dash - Arcade Run`,
-    `Score: ${state.score} ${stars}`,
+    `🚀 Cosmic Dash - GAMEPAD.win`,
+    `Sector ${state.currentSector}/5 ${sectorIcons}`,
+    `Score: ${state.score.toLocaleString()} ${stars}`,
     `Crystals: ${state.crystalsCollected} ${crystalRow}`,
     `Near Misses: ${state.nearMissCount}`,
     `Time: ${Math.floor(state.elapsedSeconds)}s`,
-    `🎮 gamepad.win/arcade`,
+    `🎮 gamepad.win/cosmic-dash`,
   ].join('\n');
 }
