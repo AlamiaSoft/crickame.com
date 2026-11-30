@@ -17,7 +17,7 @@ export const DEFAULT_CONFIG: CosmicConfig = {
   arenaWidth: 640,
   arenaHeight: 480,
   maxLives: 3,
-  totalSectors: 5,
+  totalSectors: 35,
 };
 
 export function getSectorConfig(sectorNumber: number): SectorConfig {

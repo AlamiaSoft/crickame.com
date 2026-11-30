@@ -61,6 +61,7 @@ const config: CosmicConfig = {
   ...DEFAULT_COSMIC_DASH_CONFIG,
   arenaWidth: 480,
   arenaHeight: 720,
+  totalSectors: 35,
 };
 
 let state: CosmicState = createInitialCosmicDashState(config, false); // Start at start screen
@@ -487,7 +488,7 @@ function renderStartScreen() {
 
   ctx!.fillStyle = '#94a3b8';
   ctx!.font = '13px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText('Navigate across 5 deep space hazard corridors to survive', w / 2, h / 2 - 45);
+  ctx!.fillText('Navigate across 35 progressive sectors spanning 4 hazard tiers', w / 2, h / 2 - 45);
 
   // High score pill
   ctx!.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -677,7 +678,7 @@ function renderGameOver() {
 
   ctx!.fillStyle = '#94a3b8';
   ctx!.font = '13px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText(`Reached Sector ${state.currentSector} / 5 • ${state.crystalsCollected} Crystals`, w / 2, h / 2 + 15);
+  ctx!.fillText(`Reached Sector ${state.currentSector} / ${state.totalSectors} • ${state.crystalsCollected} Crystals`, w / 2, h / 2 + 15);
 
   ctx!.fillStyle = '#0284c7';
   ctx!.fillRect(w / 2 - 100, h / 2 + 45, 200, 40);
@@ -704,7 +705,7 @@ function renderVictory() {
 
   ctx!.fillStyle = '#94a3b8';
   ctx!.font = '13px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText(`All 5 Deep Space Sectors Conquered!`, w / 2, h / 2 + 15);
+  ctx!.fillText(`All ${state.totalSectors} Deep Space Sectors Conquered! Galactic Champion! 🏆`, w / 2, h / 2 + 15);
 
   ctx!.fillStyle = '#0284c7';
   ctx!.fillRect(w / 2 - 100, h / 2 + 45, 200, 40);
