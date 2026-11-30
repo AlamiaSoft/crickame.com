@@ -101,6 +101,15 @@ const FALLBACK_GAMES: GameCard[] = [
     estimatedMinutes: 3
   },
   {
+    id: 'courtyard-craft',
+    slug: 'courtyard-craft',
+    name: 'Courtyard Craft',
+    category: 'puzzles',
+    description: 'Match botanical tiles, clear moss blockers, earn stars, and restore your courtyard garden.',
+    badge: 'NEW',
+    estimatedMinutes: 4
+  },
+  {
     id: 'play-and-learn',
     slug: 'kids',
     name: 'Play & Learn',
@@ -128,6 +137,7 @@ function renderGameCards(games: GameCard[]) {
         game.slug === 'bhaabi' ? '/cards/bhaabi' :
         game.slug === 'merge-rush' ? '/puzzles/merge-rush' :
         game.slug === 'circuit-run' ? '/puzzles/circuit-run' :
+        game.slug === 'courtyard-craft' ? '/puzzles/courtyard-craft' :
         game.slug === 'kids' ? '/kids' :
         game.slug === 'target-six' ? '/puzzles/target-six' :
         game.slug === 'word-ladder-duel' ? '/puzzles/word-ladder' :
@@ -142,6 +152,7 @@ function renderGameCards(games: GameCard[]) {
       'bhaabi': 'style',
       'merge-rush': 'call_merge',
       'circuit-run': 'electric_bolt',
+      'courtyard-craft': 'yard',
       'daily-flip': 'flip',
       'target-six': 'track_changes',
       'word-ladder-duel': 'swap_vertical_circle',

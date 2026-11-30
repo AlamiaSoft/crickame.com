@@ -20,6 +20,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/puzzles/target-six')).toBe('target-six.html');
     expect(resolveHtmlFileForPath('/puzzles/daily-flip')).toBe('daily-flip.html');
     expect(resolveHtmlFileForPath('/puzzles/word-ladder')).toBe('word-ladder.html');
+    expect(resolveHtmlFileForPath('/puzzles/courtyard-craft')).toBe('courtyard-craft.html');
     expect(resolveHtmlFileForPath('/cards/bhaabi')).toBe('bhaabi.html');
     expect(resolveHtmlFileForPath('/kids/number-steps')).toBe('number-steps.html');
     expect(resolveHtmlFileForPath('/piano')).toBe('piano.html');
@@ -36,6 +37,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/target-six')).toBe('target-six.html');
     expect(resolveHtmlFileForPath('/daily-flip')).toBe('daily-flip.html');
     expect(resolveHtmlFileForPath('/word-ladder')).toBe('word-ladder.html');
+    expect(resolveHtmlFileForPath('/courtyard-craft')).toBe('courtyard-craft.html');
   });
 
   it('handles trailing slashes gracefully', () => {

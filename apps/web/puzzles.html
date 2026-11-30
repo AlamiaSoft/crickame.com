@@ -120,8 +120,8 @@
       </div>
 
       <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" id="puzzle-filter-tabs">
-        <button onclick="filterPuzzles('all')" id="tab-puz-all" class="filter-tab active h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 border border-[#1769F5] cursor-pointer">All (9)</button>
-        <button onclick="filterPuzzles('logic')" id="tab-puz-logic" class="filter-tab h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer">Logic &amp; Memory (5)</button>
+        <button onclick="filterPuzzles('all')" id="tab-puz-all" class="filter-tab active h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 border border-[#1769F5] cursor-pointer">All (10)</button>
+        <button onclick="filterPuzzles('logic')" id="tab-puz-logic" class="filter-tab h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer">Logic &amp; Memory (6)</button>
         <button onclick="filterPuzzles('math')" id="tab-puz-math" class="filter-tab h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer">Numbers &amp; Math (3)</button>
         <button onclick="filterPuzzles('words')" id="tab-puz-words" class="filter-tab h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer">Words &amp; Letters (1)</button>
       </div>
@@ -129,6 +129,35 @@
 
     <!-- Puzzles Grid -->
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="puzzles-grid">
+
+      <!-- NEW: Courtyard Craft (Match-3 & Garden Builder) -->
+      <div data-puzzle-type="logic" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-lime-500/40 hover:border-lime-400 flex flex-col justify-between gap-4 shadow-xl group relative overflow-hidden">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-[#16331F] border border-lime-500/40 text-lime-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
+              <span class="material-symbols-outlined text-2xl text-lime-400">yard</span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-['Space_Grotesk'] font-black text-lime-300 uppercase tracking-wider bg-lime-500/20 px-2 py-0.5 rounded border border-lime-500/30">NEW • MATCH-3</span>
+                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~4 MIN</span>
+              </div>
+              <h3 class="text-xl font-bold text-white group-hover:text-lime-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">Courtyard Craft</h3>
+              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Match botanical tiles, clear moss blockers, earn stars, and restore your courtyard garden.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
+          <span class="text-[11px] font-['Space_Grotesk'] text-lime-400 flex items-center gap-1.5 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+            <span>Match-3 &amp; Builder</span>
+          </span>
+          <a href="/puzzles/courtyard-craft" class="h-10 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-lime-600 hover:from-emerald-500 hover:to-lime-500 text-white font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press shadow-md flex items-center gap-1 shrink-0 text-decoration-none">
+            <span>PLAY</span>
+            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+          </a>
+        </div>
+      </div>
 
       <!-- 0. Merge Rush (#1 Logic Merge Puzzle) -->
       <div data-puzzle-type="math" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-emerald-500/40 hover:border-emerald-400 flex flex-col justify-between gap-4 shadow-xl group relative overflow-hidden">

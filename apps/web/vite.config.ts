@@ -290,6 +290,7 @@ export default defineConfig({
         cosmicDash: resolve(__dirname, 'cosmic-dash.html'),
         mergeRush: resolve(__dirname, 'merge-rush.html'),
         circuitRun: resolve(__dirname, 'circuit-run.html'),
+        courtyardCraft: resolve(__dirname, 'courtyard-craft.html'),
         bhaabi: resolve(__dirname, 'bhaabi.html'),
         cardTable: resolve(__dirname, 'card-table.html'),
         landing: resolve(__dirname, 'landing.html'),
