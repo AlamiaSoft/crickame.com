@@ -1,0 +1,12 @@
+{
+  "name": "gamepad-studio",
+  "displayName": "GAMEPAD Game Studio",
+  "version": "1.0.0",
+  "description": "Unified 2D game development & visual QA studio plugin for GAMEPAD.win and Antigravity, featuring 60 FPS live canvas runner, 10s DVR rewind buffer, visual bug annotation, and TypeScript MCP asset tools.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the GAMEPAD Game Studio Playtest panel to run games at 60 FPS and capture a 10s DVR GIF bug report",
+    "Design and author a new TypeScript game module conforming to GameAdapter Contract v1 and test it in Game Studio",
+    "Synthesize procedural game audio effects (.wav) using the game-studio MCP tools"
+  ]
+}

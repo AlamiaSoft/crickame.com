@@ -1,0 +1,18 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "GAMEPAD Game Studio",
+  "description": "Live 60 FPS Canvas & Web Game Playtest panel with a 10-second DVR rewind buffer, visual bug annotation, and animated GIF export for GAMEPAD.win.",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "GAMEPAD Game Studio",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "GAMEPAD Game Studio"
+      }
+    ]
+  }
+}

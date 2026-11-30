@@ -20,6 +20,7 @@ instructions.txt
 
 # Production builds & Cloudflare local state
 dist/
+!tools/gamepad-studio/dist/
 dist-preview/
 dev-dist/
 .vite/

@@ -1,0 +1,41 @@
+{
+  "name": "@gamepad/studio",
+  "displayName": "GAMEPAD Game Studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified 2D game development & visual QA studio plugin for GAMEPAD.win and Antigravity, featuring 60 FPS live canvas runner, 10s DVR rewind buffer, visual bug annotation, and TypeScript MCP asset tools.",
+  "type": "module",
+  "main": "sidecars/studio/main.mjs",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node sidecars/studio/main.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "antigravity",
+    "plugin",
+    "sidecar",
+    "gamepad",
+    "game-studio",
+    "playtest",
+    "dvr",
+    "canvas",
+    "phaser",
+    "mcp"
+  ],
+  "author": "GAMEPAD Team",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

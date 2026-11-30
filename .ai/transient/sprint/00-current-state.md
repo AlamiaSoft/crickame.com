@@ -178,11 +178,21 @@
   - Added clean canonical routing in `apps/web/src/routes.ts` (`/piano`, `/bubbles`, `/kids/piano`, `/kids/bubbles`).
   - Added Vitest unit test suites: `virtual-piano.test.ts` and `melody-bubbles.test.ts` (340 / 340 tests passing across 32 test files in `packages/game-engine`).
 
+- [x] **Milestone 11: GAMEPAD Game Studio Adaptation & Integration (`feat/game-studio-integration`)**:
+  - Forked and adapted upstream `agy-game-studio` (`danicat/agy-game-studio`) into pure TypeScript/Node.js monorepo package `tools/gamepad-studio/` (`@gamepad/studio`).
+  - **Eliminated Go compiler prerequisite**: Replaced Go WASM build step and Go MCP server with pure Node.js MCP server using `@modelcontextprotocol/sdk`, `pngjs`, and standard PCM WAV audio synthesizer (`sfx-synth.mjs`).
+  - **Dynamic Web Game Runner**: Serves game HTML with injected 60fps canvas interception harness (`preserveDrawingBuffer: true`, `window.__ACTIVE_GAME_CANVAS__`), WebAudio suspension tracking, zero-encoding GPU blit 10-second DVR ring buffer (250 slots @ ~25 FPS), hotkey pause (`F8` / `` ` ``), and parent postMessage bridge.
+  - **Auto-Discovery Service (`game-scanner.mjs`)**: Discovers all 10 canonical GAMEPAD PWA games (`gridlock`, `circuit-run`, `merge-rush`, `daily-flip`, `target-six`, `word-ladder`, `bhaabi`, `piano`, `bubbles`, `number-steps`), built-in 60 FPS physics QA Calibration scene (`__calibration__`), and standalone authoring preview modules (`skills/gamepad-game-authoring/examples/*/preview.html`).
+  - **Rebranded Playtest UI & Antigravity Sidecar**: Upgraded `sidecars/studio/` with clean dark-mode UI, 10s timeline scrubber, visual canvas annotator (pen, arrow, box, text), animated GIF exporter, and Antigravity sidecar manifest (`sidecar.json`).
+  - **Skills & MCP Tools**: Created `skills/gamepad-studio/SKILL.md` (surfaces `[GAMEPAD Game Studio](sidecar://gamepad-studio/studio/playtest)`), `skills/vibe-game-developer/SKILL.md` (workflow orchestrator), and stdio MCP server exposing 7 game tools (`sound_presets`, `sfx_synthesize`, `music_validate`, `sprite_inspect`, `sprite_extract_palette`, `sprite_normalize`, `game_catalog`).
+  - **Full Test & Build Verification**: Server unit tests passing (8/8 in `tests/studio-server.test.mjs`), monorepo tests passing (519/519 across 56 test files), and web PWA precache build clean (89 assets).
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 505 / 505 passing across 54 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 519 / 519 passing across 56 test files (100% pass rate).
+- **Studio Server Suite**: 8 / 8 passing (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
 - **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
 - **Production Deployments**:
