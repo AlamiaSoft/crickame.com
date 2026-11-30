@@ -133,6 +133,7 @@ function renderGameCards(games: GameCard[]) {
         game.slug === 'word-ladder-duel' ? '/puzzles/word-ladder' :
         game.slug === 'daily-flip' ? '/puzzles/daily-flip' :
         game.slug === 'number-steps' ? '/kids/number-steps' :
+        game.slug === 'cosmic-dash' ? '/cosmic-dash' :
         `/play?game=${encodeURIComponent(game.slug)}`;
     }
 
@@ -145,6 +146,7 @@ function renderGameCards(games: GameCard[]) {
       'target-six': 'track_changes',
       'word-ladder-duel': 'swap_vertical_circle',
       'number-steps': 'pin',
+      'cosmic-dash': 'rocket_launch',
       'kids': 'smart_toy',
       'play-and-learn': 'smart_toy'
     };

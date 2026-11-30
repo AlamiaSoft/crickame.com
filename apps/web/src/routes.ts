@@ -93,6 +93,7 @@ export const GAME_SLUG_TO_CANONICAL_URL: Record<string, string> = {
   'codebreak': '/puzzles/codebreak',
   'bhaabi': '/cards/bhaabi',
   'number-steps': '/kids/number-steps',
+  'cosmic-dash': '/cosmic-dash',
   'kids': '/kids',
   'play-and-learn': '/kids',
 };
