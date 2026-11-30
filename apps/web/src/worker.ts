@@ -39,12 +39,13 @@ export default {
 
     // 1. Apex Marketing Domain (gamepad.win, www.gamepad.win)
     if (host === 'gamepad.win' || host === 'www.gamepad.win') {
-      // Redirect /play to dedicated play.gamepad.win subdomain
-      if (pathname === '/play' || pathname === '/play.html') {
-        return Response.redirect('https://play.gamepad.win/', 302);
+      // 1a. Static Assets pass-through on apex (images, fonts, scripts, stylesheets, manifests)
+      if (isStaticAssetPath(pathname)) {
+        return env.ASSETS.fetch(request);
       }
 
-      if (pathname === '/' || pathname === '') {
+      // 1b. Landing Showcase Page
+      if (pathname === '/' || pathname === '' || pathname === '/landing' || pathname === '/landing.html') {
         const landingUrl = new URL('/landing.html', request.url);
         const res = await env.ASSETS.fetch(landingUrl.toString());
         const headers = new Headers(res.headers);
@@ -55,6 +56,21 @@ export default {
           headers
         });
       }
+
+      // 1c. Legal & Compliance Pages on Apex
+      if (pathname === '/privacy' || pathname === '/privacy.html') {
+        const privUrl = new URL('/privacy.html', request.url);
+        return env.ASSETS.fetch(privUrl.toString());
+      }
+      if (pathname === '/terms' || pathname === '/terms.html') {
+        const termsUrl = new URL('/terms.html', request.url);
+        return env.ASSETS.fetch(termsUrl.toString());
+      }
+
+      // 1d. Any other platform route, game route, or app screen requested on apex
+      // redirects immediately to the dedicated gaming platform on play.gamepad.win
+      const targetPath = (pathname === '/play' || pathname === '/play.html') ? '/' : pathname;
+      return Response.redirect(`https://play.gamepad.win${targetPath}${url.search}`, 302);
     }
 
     // 2. Play Subdomain (play.gamepad.win)

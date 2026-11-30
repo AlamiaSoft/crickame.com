@@ -39,7 +39,7 @@ export function formatShareGrid(params: MergeRushShareParams): string {
     }
   }
 
-  const shareUrl = url ?? 'https://gamepad.win/puzzles/merge-rush';
+  const shareUrl = url ?? 'https://play.gamepad.win/puzzles/merge-rush';
   const headerDate = dateStr ? ` ${dateStr}` : '';
 
   return [

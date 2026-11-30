@@ -337,7 +337,7 @@ export class CosmicCanvasRenderer {
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '10px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('SCORE', 16, 46);
+    ctx.fillText('TOTAL SCORE', 16, 46);
 
     // Combo Badge
     if (state.comboMultiplier > 1) {

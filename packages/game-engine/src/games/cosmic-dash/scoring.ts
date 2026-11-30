@@ -17,6 +17,6 @@ export function generateShareGrid(state: CosmicState): string {
     `Crystals: ${state.crystalsCollected} ${crystalRow}`,
     `Near Misses: ${state.nearMissCount}`,
     `Time: ${Math.floor(state.elapsedSeconds)}s`,
-    `🎮 gamepad.win/cosmic-dash`,
+    `🎮 https://play.gamepad.win/cosmic-dash`,
   ].join('\n');
 }

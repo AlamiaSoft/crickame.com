@@ -22,6 +22,6 @@ export function buildNumberStepsShareText(
     `${starsStr} · ${score.rawScore} PTS`,
     verdict,
     stepsVisual,
-    opts.url ?? 'https://gamepad.win/number-steps',
+    opts.url ?? 'https://play.gamepad.win/number-steps',
   ].filter(Boolean).join('\n');
 }

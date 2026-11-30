@@ -67,7 +67,10 @@ describe('Circuit Run Kids Engine', () => {
   it('supports 1-tap undo step', () => {
     const engine = new CircuitRunKidsEngine(4);
     const startIdx = engine.path[0]!;
-    const validAdjacent = engine.getAdjacentNeighbors(startIdx)[0]!;
+    const validAdjacent = engine.getAdjacentNeighbors(startIdx).find((n) => {
+      const c = engine.cells[n]!;
+      return c.checkpointNumber === 0 || c.checkpointNumber === engine.nextCheckpoint;
+    }) ?? engine.getHint()!;
 
     engine.stepTo(validAdjacent, () => {}, () => {});
     expect(engine.path).toEqual([startIdx, validAdjacent]);

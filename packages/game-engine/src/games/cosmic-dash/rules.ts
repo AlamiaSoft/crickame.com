@@ -7,6 +7,7 @@ import {
   CosmicParticle,
   SECTORS,
   SectorConfig,
+  generateProceduralSector,
 } from './types';
 import { SeededPRNG } from './prng';
 
@@ -16,19 +17,21 @@ export const DEFAULT_CONFIG: CosmicConfig = {
   arenaWidth: 640,
   arenaHeight: 480,
   maxLives: 3,
+  totalSectors: 5,
 };
 
 export function getSectorConfig(sectorNumber: number): SectorConfig {
-  const index = Math.max(0, Math.min(SECTORS.length - 1, sectorNumber - 1));
-  const found = SECTORS[index];
-  if (found) return found;
-  return SECTORS[0]!;
+  if (sectorNumber <= SECTORS.length && sectorNumber >= 1) {
+    return SECTORS[sectorNumber - 1]!;
+  }
+  return generateProceduralSector(sectorNumber);
 }
 
 export function createInitialState(
   config: CosmicConfig = DEFAULT_CONFIG,
   startImmediate = false
 ): CosmicState {
+  const totalSectors = config.totalSectors ?? SECTORS.length;
   return {
     phase: startImmediate ? 'PLAYING' : 'START',
     tickCount: 0,
@@ -36,7 +39,7 @@ export function createInitialState(
     score: 0,
     highScore: 0,
     currentSector: 1,
-    totalSectors: SECTORS.length,
+    totalSectors,
     sectorScoreStart: 0,
     crystalsCollected: 0,
     comboMultiplier: 1,

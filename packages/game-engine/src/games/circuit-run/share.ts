@@ -21,7 +21,7 @@ export function formatCircuitRunShareText(options: ShareOptions): string {
     `⏱️ ${timeStr} • ${starStr} • ${hintsUsed === 0 ? 'Zero Hints' : `${hintsUsed} Hint${hintsUsed > 1 ? 's' : ''}`}`,
     '🔌 Circuit Complete: 100% Grid Powered',
     '',
-    'Play today at: https://gamepad.win/puzzles/circuit-run',
+    'Play today at: https://play.gamepad.win/puzzles/circuit-run',
   ];
 
   return lines.join('\n');

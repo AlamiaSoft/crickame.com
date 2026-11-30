@@ -515,7 +515,7 @@ document.getElementById('btn-share-whatsapp')?.addEventListener('click', () => {
     hintsUsed,
     difficulty,
     dateStr: mode === 'daily' ? new Date().toISOString().slice(0, 10) : undefined,
-    url: 'https://gamepad.win/puzzles/merge-rush',
+    url: 'https://play.gamepad.win/puzzles/merge-rush',
   });
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
 });
@@ -531,7 +531,7 @@ document.getElementById('btn-share-clipboard')?.addEventListener('click', async 
     hintsUsed,
     difficulty,
     dateStr: mode === 'daily' ? new Date().toISOString().slice(0, 10) : undefined,
-    url: 'https://gamepad.win/puzzles/merge-rush',
+    url: 'https://play.gamepad.win/puzzles/merge-rush',
   });
   await navigator.clipboard.writeText(shareText);
   const btn = document.getElementById('btn-share-clipboard');

@@ -6,6 +6,7 @@ import {
   DEFAULT_COSMIC_DASH_CONFIG,
   COSMIC_DASH_SECTORS,
   generateCosmicDashShareGrid,
+  getSectorConfig,
 } from '../src/games/cosmic-dash';
 
 describe('Cosmic Dash Engine Integration', () => {
@@ -33,7 +34,7 @@ describe('Cosmic Dash Engine Integration', () => {
     expect(started.state.phase).toBe('PLAYING');
 
     // Simulate sector 1 clearance without reset of score
-    started.state.score = 2500;
+    started.state.score = 4500;
     const ticked = cosmicDashAdapter.applyCommand(started.state, { type: 'TICK', dt: 0.1 }, DEFAULT_COSMIC_DASH_CONFIG, context);
     expect(ticked.state.phase).toBe('SECTOR_CLEAR');
     expect(ticked.state.events.some((e) => e.type === 'SECTOR_CLEARED')).toBe(true);
@@ -42,7 +43,20 @@ describe('Cosmic Dash Engine Integration', () => {
     const sector2 = cosmicDashAdapter.applyCommand(ticked.state, { type: 'NEXT_SECTOR' }, DEFAULT_COSMIC_DASH_CONFIG, context);
     expect(sector2.state.phase).toBe('PLAYING');
     expect(sector2.state.currentSector).toBe(2);
-    expect(sector2.state.score).toBeGreaterThanOrEqual(2500); // Cumulative score preserved!
+    expect(sector2.state.score).toBeGreaterThanOrEqual(4500); // Cumulative score preserved!
+  });
+
+  it('procedurally generates extended sectors beyond 5 with escalating difficulty', () => {
+    const s6 = getSectorConfig(6);
+    expect(s6.sector).toBe(6);
+    expect(s6.speedMultiplier).toBeGreaterThan(2.2);
+    expect(s6.spawnRate).toBeGreaterThan(0.085);
+    expect(s6.targetScore).toBeGreaterThan(35000);
+
+    const s10 = getSectorConfig(10);
+    expect(s10.sector).toBe(10);
+    expect(s10.speedMultiplier).toBeGreaterThan(s6.speedMultiplier);
+    expect(s10.targetScore).toBeGreaterThan(s6.targetScore);
   });
 
   it('generates rich share grid with sector counts and stars', () => {
