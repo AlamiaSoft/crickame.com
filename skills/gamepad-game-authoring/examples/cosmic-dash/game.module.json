@@ -1,0 +1,11 @@
+{
+  "name": "cosmic-dash",
+  "title": "Cosmic Dash",
+  "version": "1.0.0",
+  "category": "arcade",
+  "description": "60 FPS arcade canvas space dodger featuring dual parallax starfields, procedural physics obstacles, shield deflections, crystal score combos, and procedural Web Audio synthesis.",
+  "author": "GAMEPAD Studio",
+  "contractVersion": "1.0.0",
+  "entrypoint": "src/adapter/index.ts",
+  "preview": "preview.html"
+}

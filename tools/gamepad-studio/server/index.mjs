@@ -1051,3 +1051,11 @@ export function startServer(options = {}) {
     });
   });
 }
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const port = process.env.PORT ? Number.parseInt(process.env.PORT, 10) : 4177;
+  startServer({ port }).catch((err) => {
+    console.error('[GAMEPAD Studio] Failed to start:', err);
+    process.exit(1);
+  });
+}
