@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0B1020">
+  <title>Arcade Games Lounge — GAMEPAD.win (60 FPS Retro Action)</title>
+  <meta name="description" content="Experience high-velocity 60 FPS retro arcade action on GAMEPAD.win. Pilot starships in Cosmic Dash, break bricks, and survive deep space with zero ad latency.">
+  <link rel="canonical" href="https://play.gamepad.win/arcade">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <script src="/analytics.js" defer></script>
+  <style>
+    body {
+      margin: 0;
+      background: #0B1020;
+      color: #F1F4FF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    @keyframes arcadeGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.4), inset 0 0 15px rgba(56, 189, 248, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(56, 189, 248, 0.7), inset 0 0 25px rgba(56, 189, 248, 0.35); }
+    }
+    .arcade-glow {
+      animation: arcadeGlow 2.5s infinite;
+    }
+    .active-press:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0B1020] text-[#F1F4FF]">
+  <!-- Universal Top Header -->
+  <gamepad-header variant="hub"></gamepad-header>
+
+  <!-- Main Content Lounge -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-[calc(64px+env(safe-area-inset-top,0px)+0.75rem)] pb-28">
+    
+    <!-- Hero Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F1D40] via-[#0B1226] to-[#060A17] border border-cyan-500/20 p-6 sm:p-8 mb-8 shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+      <div class="absolute -right-12 -top-12 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold uppercase tracking-wider mb-4">
+          <span class="material-symbols-outlined text-[16px]">rocket_launch</span>
+          ARCADE ARENA • 60 FPS
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white font-['Space_Grotesk'] tracking-tight mb-3">
+          High-Velocity Retro Action
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
+          Zero ad latency, instantaneous browser physics, and synchronized progressive scoring across mobile touch and desktop.
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="/cosmic-dash" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-['Space_Grotesk'] font-bold text-sm shadow-[0_4px_16px_rgba(6,182,212,0.4)] active-press transition-all">
+            <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+            PLAY COSMIC DASH
+          </a>
+          <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>1 Active Title • 2 In Dev</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured & Upcoming Games Roster -->
+    <div class="mb-10">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-white font-['Space_Grotesk'] flex items-center gap-2">
+          <span class="material-symbols-outlined text-cyan-400">sports_esports</span>
+          Arcade Games Catalog
+        </h2>
+        <span class="text-xs text-slate-400 font-mono">100% Free • No Download</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        
+        <!-- Active Game: Cosmic Dash -->
+        <div class="group relative rounded-xl bg-[#0F172A]/80 border border-cyan-500/30 hover:border-cyan-400 p-5 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-cyan-500/10">
+          <div>
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-12 h-12 rounded-xl bg-cyan-950/80 border border-cyan-500/40 flex items-center justify-center text-cyan-400 text-2xl">
+                🚀
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                  ACTIVE
+                </span>
+                <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  60 FPS
+                </span>
+              </div>
+            </div>
+
+            <h3 class="text-lg font-bold text-white font-['Space_Grotesk'] mb-1.5 group-hover:text-cyan-300 transition-colors">
+              Cosmic Dash
+            </h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              Pilot your starship through 5 sectors of asteroid fields and deep space anomalies. Collect crystals, manage energy shields, and survive.
+            </p>
+
+            <div class="grid grid-cols-2 gap-2 mb-4 text-[11px] font-mono text-slate-400">
+              <div class="p-2 rounded bg-slate-900/60 border border-slate-800">
+                <span class="text-slate-500 block">Corridors</span>
+                <span class="text-white font-bold">5 Progressive</span>
+              </div>
+              <div class="p-2 rounded bg-slate-900/60 border border-slate-800">
+                <span class="text-slate-500 block">Controls</span>
+                <span class="text-white font-bold">Touch / Mouse</span>
+              </div>
+            </div>
+          </div>
+
+          <a href="/cosmic-dash" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider transition-colors active-press">
+            <span>Play Now</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Coming Soon: Neon Breaker -->
+        <div class="rounded-xl bg-[#0B1020]/60 border border-slate-800 p-5 flex flex-col justify-between opacity-75">
+          <div>
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400 text-2xl">
+                🧱
+              </div>
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                COMING SOON
+              </span>
+            </div>
+
+            <h3 class="text-lg font-bold text-slate-200 font-['Space_Grotesk'] mb-1.5">
+              Neon Breaker
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Classic retro breakout with neon visual effects, multi-ball frenzy, laser paddles, and responsive physics.
+            </p>
+
+            <div class="grid grid-cols-2 gap-2 mb-4 text-[11px] font-mono text-slate-500">
+              <div class="p-2 rounded bg-slate-900/40 border border-slate-800">
+                <span class="block">Category</span>
+                <span class="text-slate-400 font-bold">Brick Physics</span>
+              </div>
+              <div class="p-2 rounded bg-slate-900/40 border border-slate-800">
+                <span class="block">Status</span>
+                <span class="text-slate-400 font-bold">Prototype</span>
+              </div>
+            </div>
+          </div>
+
+          <button disabled class="w-full py-2.5 rounded-lg bg-slate-800 text-slate-500 font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider cursor-not-allowed">
+            In Development
+          </button>
+        </div>
+
+        <!-- Coming Soon: Galaxy Invaders -->
+        <div class="rounded-xl bg-[#0B1020]/60 border border-slate-800 p-5 flex flex-col justify-between opacity-75">
+          <div>
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400 text-2xl">
+                👾
+              </div>
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                COMING SOON
+              </span>
+            </div>
+
+            <h3 class="text-lg font-bold text-slate-200 font-['Space_Grotesk'] mb-1.5">
+              Galaxy Invaders
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Tactical wave defense against descending alien swarms with adaptive AI patterns and weapon upgrades.
+            </p>
+
+            <div class="grid grid-cols-2 gap-2 mb-4 text-[11px] font-mono text-slate-500">
+              <div class="p-2 rounded bg-slate-900/40 border border-slate-800">
+                <span class="block">Category</span>
+                <span class="text-slate-400 font-bold">Space Shooter</span>
+              </div>
+              <div class="p-2 rounded bg-slate-900/40 border border-slate-800">
+                <span class="block">Status</span>
+                <span class="text-slate-400 font-bold">Planning</span>
+              </div>
+            </div>
+          </div>
+
+          <button disabled class="w-full py-2.5 rounded-lg bg-slate-800 text-slate-500 font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider cursor-not-allowed">
+            In Development
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Quick Directives Featurette -->
+    <div class="p-5 rounded-xl bg-[#0F172A]/60 border border-[#1E293B] text-xs text-slate-300">
+      <h3 class="font-bold text-white text-sm font-['Space_Grotesk'] mb-2 flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-cyan-400 text-base">bolt</span>
+        Gamepad Arcade Standards
+      </h3>
+      <p class="text-slate-400 leading-relaxed mb-3">
+        Every game in the Arcade Lounge runs with an edge-to-edge immersive canvas, pure zero-lag Web Audio synthesis, and touch-optimized steering.
+      </p>
+      <div class="flex flex-wrap gap-4 text-[11px] font-mono text-cyan-300">
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">speed</span> 60 FPS Engine</span>
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">volume_up</span> Zero-Audio Lag</span>
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">fullscreen</span> Immersive Stage</span>
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">block</span> 100% Ad-Free</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Universal Footer -->
+  <gamepad-bottom-nav active="arcade"></gamepad-bottom-nav>
+
+  <script type="module" src="/src/components/shell/index.ts"></script>
+  <script src="/drawer-menu.js"></script>
+  <script src="/session-store.js"></script>
+</body>
+</html>

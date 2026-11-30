@@ -10,7 +10,7 @@
 export interface RouteEntry {
   path: string;
   file: string;
-  category?: 'core' | 'category-hub' | 'puzzle' | 'card' | 'kid';
+  category?: 'core' | 'category-hub' | 'puzzle' | 'card' | 'kid' | 'arcade';
   isCanonical?: boolean;
 }
 
@@ -34,6 +34,7 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   // --- Category Hubs ---
   { path: '/puzzles', file: 'puzzles.html', category: 'category-hub', isCanonical: true },
   { path: '/cards', file: 'cards.html', category: 'category-hub', isCanonical: true },
+  { path: '/arcade', file: 'arcade.html', category: 'category-hub', isCanonical: true },
   { path: '/kids', file: 'kids.html', category: 'category-hub', isCanonical: true },
 
   // --- Canonical Game Arenas ---
@@ -47,8 +48,8 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/puzzles/codebreak', file: 'codebreak.html', category: 'puzzle', isCanonical: true },
   { path: '/cards/bhaabi', file: 'bhaabi.html', category: 'card', isCanonical: true },
   { path: '/kids/number-steps', file: 'number-steps.html', category: 'kid', isCanonical: true },
-  { path: '/cosmic-dash', file: 'cosmic-dash.html', category: 'puzzle', isCanonical: true },
-  { path: '/arcade/cosmic-dash', file: 'cosmic-dash.html', category: 'puzzle', isCanonical: false },
+  { path: '/cosmic-dash', file: 'cosmic-dash.html', category: 'arcade', isCanonical: true },
+  { path: '/arcade/cosmic-dash', file: 'cosmic-dash.html', category: 'arcade', isCanonical: false },
   { path: '/piano', file: 'piano.html', category: 'kid', isCanonical: true },
   { path: '/bubbles', file: 'bubbles.html', category: 'kid', isCanonical: true },
   { path: '/kids/piano', file: 'piano.html', category: 'kid', isCanonical: false },
@@ -68,6 +69,7 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/minefield', file: 'minefield.html', isCanonical: false },
   { path: '/codebreak', file: 'codebreak.html', isCanonical: false },
   { path: '/number-steps', file: 'number-steps.html', isCanonical: false },
+  { path: '/arcade.html', file: 'arcade.html', isCanonical: false },
   { path: '/cosmic-dash.html', file: 'cosmic-dash.html', isCanonical: false },
 ];
 

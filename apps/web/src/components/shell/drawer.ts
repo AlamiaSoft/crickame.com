@@ -124,6 +124,13 @@ export class GamepadDrawer extends BaseElement {
                 </div>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">Lounge</span>
               </a>
+              <a href="/arcade" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-cyan-400 text-[20px]">rocket_launch</span>
+                  <span>Arcade Arena</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">60 FPS</span>
+              </a>
               <a href="/kids" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-amber-300 text-[20px]">child_care</span>
@@ -185,6 +192,20 @@ export class GamepadDrawer extends BaseElement {
                   <span>Bhaabi 4P Room Table</span>
                 </div>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">Live</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Arcade Action -->
+          <div>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Arcade Action</span>
+            <div class="mt-1 space-y-1">
+              <a href="/cosmic-dash" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-cyan-400">rocket_launch</span>
+                  <span>Cosmic Dash</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">60 FPS</span>
               </a>
             </div>
           </div>

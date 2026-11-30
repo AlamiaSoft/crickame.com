@@ -158,6 +158,10 @@
                 class="chip-btn flex-none h-11 px-5 rounded-full text-xs sm:text-sm font-medium transition-all active-press cursor-pointer bg-[#1A2240] text-[#C9D2F0] hover:text-[#F1F4FF]">
           Puzzles
         </button>
+        <button onclick="filterCategory('arcade')" id="chip-arcade" 
+                class="chip-btn flex-none h-11 px-5 rounded-full text-xs sm:text-sm font-medium transition-all active-press cursor-pointer bg-[#1A2240] text-[#C9D2F0] hover:text-[#F1F4FF]">
+          Arcade
+        </button>
         <button onclick="filterCategory('words')" id="chip-words" 
                 class="chip-btn flex-none h-11 px-5 rounded-full text-xs sm:text-sm font-medium transition-all active-press cursor-pointer bg-[#1A2240] text-[#C9D2F0] hover:text-[#F1F4FF]">
           Words
@@ -336,9 +340,7 @@
           <h2 class="font-['Space_Grotesk'] text-lg font-bold text-[#F1F4FF]">
             All games
           </h2>
-          <span class="text-xs sm:text-sm text-[#B4BEE0]" id="games-count-badge">
-            9 games
-          </span>
+          <span class="text-xs sm:text-sm text-[#B4BEE0]" id="games-count-badge"></span>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" id="all-games-grid">
@@ -496,6 +498,23 @@
             </span>
           </a>
 
+          <!-- 10. Cosmic Dash -->
+          <a href="/cosmic-dash" 
+             data-category="arcade"
+             class="game-catalog-tile rounded-2xl bg-[#141B33] hover:bg-[#18213F] p-2 sm:p-2.5 flex flex-col gap-1.5 text-decoration-none transition-all active-press border border-cyan-500/30 shadow group">
+            <div class="h-[104px] sm:h-[114px] rounded-[14px] relative overflow-hidden flex items-center justify-center"
+                 style="background: linear-gradient(135deg, #0284C7, #0369A1);">
+              <span class="material-symbols-outlined text-4xl text-cyan-200 font-bold group-hover:scale-110 transition-transform">rocket_launch</span>
+              <i class="absolute -right-3.5 -bottom-3.5 w-16 h-16 rounded-full bg-white/20 pointer-events-none"></i>
+            </div>
+            <b class="font-['Space_Grotesk'] text-sm sm:text-base font-bold text-[#F1F4FF] px-1 truncate">
+              Cosmic Dash
+            </b>
+            <span class="text-[11px] sm:text-xs text-cyan-300 px-1 pb-1 truncate">
+              Arcade • 60 FPS
+            </span>
+          </a>
+
         </div>
       </section>
 
@@ -556,7 +575,7 @@
   <script>
     // Category Filter Chip Handler
     window.filterCategory = function(category) {
-      const categories = ['all', 'cards', 'puzzles', 'words', 'kids'];
+      const categories = ['all', 'cards', 'puzzles', 'arcade', 'words', 'kids'];
       categories.forEach(cat => {
         const btn = document.getElementById('chip-' + cat);
         if (btn) {
@@ -586,12 +605,13 @@
       }
     };
 
-    // Auto-activate category from URL search params (e.g. /?category=puzzles)
-    (function checkUrlCategory() {
+    // Initialize category filter and compute live games count dynamically
+    (function initCategoryState() {
       const urlCat = new URLSearchParams(window.location.search).get('category');
-      if (urlCat && ['all', 'cards', 'puzzles', 'words', 'kids'].includes(urlCat)) {
-        window.filterCategory(urlCat);
-      }
+      const targetCategory = (urlCat && ['all', 'cards', 'puzzles', 'arcade', 'words', 'kids'].includes(urlCat))
+        ? urlCat
+        : 'all';
+      window.filterCategory(targetCategory);
     })();
 
     // Live Universal Reset Countdown (00:00 UTC)

@@ -3,7 +3,7 @@ import { getApiBaseUrl } from '../services/storage';
 export {};
 const API_BASE = getApiBaseUrl();
 
-export type GameCategory = 'all' | 'cards' | 'puzzles' | 'kids';
+export type GameCategory = 'all' | 'cards' | 'puzzles' | 'arcade' | 'kids';
 
 let currentCategory: GameCategory = 'all';
 let cachedGames: GameCard[] = [];
@@ -12,7 +12,7 @@ type GameCard = {
   id: string;
   slug: string;
   name: string;
-  category: 'cards' | 'puzzles' | 'kids';
+  category: 'cards' | 'puzzles' | 'arcade' | 'kids';
   description: string;
   badge?: string;
   estimatedMinutes?: number;
@@ -69,7 +69,7 @@ const FALLBACK_GAMES: GameCard[] = [
     id: 'cosmic-dash',
     slug: 'cosmic-dash',
     name: 'Cosmic Dash',
-    category: 'puzzles',
+    category: 'arcade',
     description: 'Pilot your starship across 5 progressive deep-space hazard sectors, dodging asteroids with force shields and crystals.',
     badge: '60 FPS ARCADE',
     estimatedMinutes: 2

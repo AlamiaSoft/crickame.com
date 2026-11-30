@@ -10,22 +10,24 @@ import {
 // In Node/Vitest environment, customElements might be mocked or polyfilled
 describe('GamePad Universal Platform Shell Components (P9-00)', () => {
   describe('CANONICAL_TABS specification', () => {
-    it('defines the canonical 5-tab category navigation', () => {
-      expect(CANONICAL_TABS).toHaveLength(5);
+    it('defines the canonical 6-tab category navigation', () => {
+      expect(CANONICAL_TABS).toHaveLength(6);
       const tabIds = CANONICAL_TABS.map(t => t.id);
-      expect(tabIds).toEqual(['home', 'cards', 'puzzles', 'kids', 'ranks']);
+      expect(tabIds).toEqual(['home', 'cards', 'puzzles', 'arcade', 'kids', 'ranks']);
     });
 
     it('points to correct revamped URLs for each category', () => {
       const homeTab = CANONICAL_TABS.find(t => t.id === 'home');
       const cardsTab = CANONICAL_TABS.find(t => t.id === 'cards');
       const puzzlesTab = CANONICAL_TABS.find(t => t.id === 'puzzles');
+      const arcadeTab = CANONICAL_TABS.find(t => t.id === 'arcade');
       const kidsTab = CANONICAL_TABS.find(t => t.id === 'kids');
       const ranksTab = CANONICAL_TABS.find(t => t.id === 'ranks');
 
       expect(homeTab?.href).toBe('/');
       expect(cardsTab?.href).toBe('/cards');
       expect(puzzlesTab?.href).toBe('/puzzles');
+      expect(arcadeTab?.href).toBe('/arcade');
       expect(kidsTab?.href).toBe('/kids');
       expect(ranksTab?.href).toBe('/ranks');
     });

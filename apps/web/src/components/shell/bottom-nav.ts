@@ -3,7 +3,7 @@
  * Native Web Component `<gamepad-bottom-nav active="home|cards|puzzles|kids|ranks">`
  */
 
-export type NavigationTab = 'home' | 'cards' | 'puzzles' | 'kids' | 'ranks';
+export type NavigationTab = 'home' | 'cards' | 'puzzles' | 'arcade' | 'kids' | 'ranks';
 
 interface TabItem {
   id: NavigationTab;
@@ -36,6 +36,14 @@ export const CANONICAL_TABS: TabItem[] = [
     badgeClass: 'bg-[#08BCEB]/20 text-[#08BCEB]'
   },
   {
+    id: 'arcade',
+    label: 'Arcade',
+    href: '/arcade',
+    icon: 'rocket_launch',
+    badge: 'NEW',
+    badgeClass: 'bg-cyan-500/20 text-cyan-300'
+  },
+  {
     id: 'kids',
     label: 'Kids',
     href: '/kids',
@@ -57,6 +65,7 @@ const TAB_SVGS: Record<NavigationTab, string> = {
   home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"></path></svg>`,
   cards: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"></rect><path d="M8 6h.01M16 18h.01M12 10l2 2-2 2-2-2 2-2z"></path></svg>`,
   puzzles: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>`,
+  arcade: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 11h4m-2-2v4m7-2h.01m3 0h.01M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path></svg>`,
   kids: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"></path></svg>`,
   ranks: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v5M8 20h8"></path></svg>`
 };

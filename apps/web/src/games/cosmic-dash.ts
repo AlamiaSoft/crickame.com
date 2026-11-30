@@ -49,6 +49,7 @@ function playTone(freqStart: number, freqEnd: number, duration: number, type: Os
   osc.stop(now + duration);
 }
 
+const viewport = document.getElementById('cosmic-arena-viewport') as HTMLElement | null;
 const canvas = document.getElementById('cosmic-game-canvas') as HTMLCanvasElement;
 if (!canvas) throw new Error('#cosmic-game-canvas element not found');
 
@@ -57,8 +58,8 @@ if (!ctx) throw new Error('2D canvas context unavailable');
 
 const config: CosmicConfig = {
   ...DEFAULT_COSMIC_DASH_CONFIG,
-  arenaWidth: 640,
-  arenaHeight: 480,
+  arenaWidth: 480,
+  arenaHeight: 720,
 };
 
 let state: CosmicState = createInitialCosmicDashState(config, false); // Start at start screen
@@ -72,25 +73,106 @@ interface Star {
   brightness: number;
 }
 const stars: Star[] = [];
-for (let i = 0; i < 90; i++) {
-  stars.push({
-    x: Math.random() * config.arenaWidth,
-    y: Math.random() * config.arenaHeight,
-    speed: Math.random() * 60 + 20,
-    size: Math.random() * 1.8 + 0.6,
-    brightness: Math.random() * 0.7 + 0.3,
-  });
+
+function initStars() {
+  stars.length = 0;
+  for (let i = 0; i < 90; i++) {
+    stars.push({
+      x: Math.random() * config.arenaWidth,
+      y: Math.random() * config.arenaHeight,
+      speed: Math.random() * 60 + 20,
+      size: Math.random() * 1.8 + 0.6,
+      brightness: Math.random() * 0.7 + 0.3,
+    });
+  }
+}
+initStars();
+
+// Responsive Canvas Resizing for Maximum Play Stage
+function resizeCanvas() {
+  const rect = viewport ? viewport.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+  const w = rect.width || window.innerWidth;
+  const h = rect.height || window.innerHeight;
+  const isPortrait = h > w;
+
+  if (isPortrait) {
+    // Mobile portrait: fixed coordinate width of 480, height dynamically matches physical aspect ratio
+    config.arenaWidth = 480;
+    config.arenaHeight = Math.max(640, Math.min(1080, Math.round(480 * (h / w))));
+  } else {
+    // Desktop / horizontal: maintain clean arcade proportions fitting full screen height
+    config.arenaHeight = 640;
+    config.arenaWidth = Math.max(480, Math.min(800, Math.round(640 * (w / h))));
+  }
+
+  canvas.width = config.arenaWidth;
+  canvas.height = config.arenaHeight;
+
+  initStars();
+
+  if (state.ship) {
+    state.ship.x = Math.max(state.ship.radius, Math.min(config.arenaWidth - state.ship.radius, state.ship.x));
+    state.ship.y = Math.max(state.ship.radius, Math.min(config.arenaHeight - state.ship.radius, state.ship.y));
+  }
 }
 
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', resizeCanvas);
+resizeCanvas();
+
 let pulseTimer = 0;
+
+// Directives Modal Logic
+const directivesModal = document.getElementById('modal-directives') as HTMLElement | null;
+const openDirectivesBtn = document.getElementById('btn-open-directives') as HTMLButtonElement | null;
+const closeDirectivesBtn = document.getElementById('btn-close-directives') as HTMLButtonElement | null;
+const ackDirectivesBtn = document.getElementById('btn-ack-directives') as HTMLButtonElement | null;
+
+function showDirectives(show: boolean) {
+  if (!directivesModal) return;
+  if (show) {
+    directivesModal.classList.remove('hidden');
+  } else {
+    directivesModal.classList.add('hidden');
+  }
+}
+
+openDirectivesBtn?.addEventListener('click', () => showDirectives(true));
+closeDirectivesBtn?.addEventListener('click', () => showDirectives(false));
+ackDirectivesBtn?.addEventListener('click', () => showDirectives(false));
+directivesModal?.addEventListener('click', (e) => {
+  if (e.target === directivesModal) showDirectives(false);
+});
+
+// Fullscreen Toggle
+const fullscreenBtn = document.getElementById('btn-fullscreen-toggle') as HTMLButtonElement | null;
+fullscreenBtn?.addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+});
 
 // Input tracking
 let pointerX = config.arenaWidth / 2;
 let pointerY = config.arenaHeight - 80;
 const keys: Record<string, boolean> = {};
 
-function handleAction() {
+function handleAction(clientX?: number, clientY?: number) {
   if (state.phase === 'START') {
+    if (clientX !== undefined && clientY !== undefined) {
+      const rect = canvas.getBoundingClientRect();
+      const px = ((clientX - rect.left) / rect.width) * config.arenaWidth;
+      const py = ((clientY - rect.top) / rect.height) * config.arenaHeight;
+      const w = config.arenaWidth;
+      const h = config.arenaHeight;
+      // Directives button check: w/2 - 120 to w/2 + 120, y: h/2 + 80 to h/2 + 130
+      if (px >= w / 2 - 120 && px <= w / 2 + 120 && py >= h / 2 + 80 && py <= h / 2 + 130) {
+        showDirectives(true);
+        return;
+      }
+    }
     state = applyCosmicDashCommand(state, { type: 'START_GAME' }, config);
     playTone(330, 880, 0.25, 'triangle', 0.25);
   } else if (state.phase === 'SECTOR_CLEAR') {
@@ -125,7 +207,7 @@ canvas.addEventListener('mousemove', (e) => {
 
 canvas.addEventListener('mousedown', (e) => {
   if (e.button === 0) {
-    handleAction();
+    handleAction(e.clientX, e.clientY);
   }
 });
 
@@ -136,8 +218,10 @@ window.addEventListener('mouseup', () => {
 });
 
 canvas.addEventListener('touchstart', (e) => {
-  handleAction();
-  if (e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+  if (e.touches[0]) {
+    handleAction(e.touches[0].clientX, e.touches[0].clientY);
+    handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+  }
 }, { passive: false });
 
 canvas.addEventListener('touchmove', (e) => {
@@ -172,8 +256,9 @@ audioBtn?.addEventListener('click', () => {
   isMuted = !isMuted;
   if (audioBtn) {
     audioBtn.innerHTML = isMuted
-      ? '<span class="material-symbols-outlined text-[16px]">volume_off</span> Sound OFF'
-      : '<span class="material-symbols-outlined text-[16px]">volume_up</span> Sound ON';
+      ? '<span class="material-symbols-outlined text-[18px]">volume_off</span>'
+      : '<span class="material-symbols-outlined text-[18px]">volume_up</span>';
+    audioBtn.title = isMuted ? 'Sound OFF' : 'Sound ON';
   }
 });
 
@@ -259,132 +344,112 @@ function render(dt: number) {
     ctx!.fill();
     ctx!.stroke();
 
+    // Crater details
     ctx!.fillStyle = '#0f172a';
     ctx!.beginPath();
-    ctx!.arc(ast.radius * 0.25, -ast.radius * 0.2, ast.radius * 0.22, 0, Math.PI * 2);
-    ctx!.fill();
-    ctx!.beginPath();
-    ctx!.arc(-ast.radius * 0.3, ast.radius * 0.25, ast.radius * 0.16, 0, Math.PI * 2);
+    ctx!.arc(ast.radius * 0.3, ast.radius * 0.2, ast.radius * 0.22, 0, Math.PI * 2);
     ctx!.fill();
 
     ctx!.restore();
   }
 
-  // Energy Crystals
+  // Crystals
   for (const cry of state.crystals) {
     ctx!.save();
     ctx!.translate(cry.x, cry.y);
 
-    const haloScale = Math.sin(pulseTimer * 1.5) * 3 + cry.radius + 4;
-    const crystalGlow = ctx!.createRadialGradient(0, 0, 2, 0, 0, haloScale);
-    crystalGlow.addColorStop(0, 'rgba(250, 204, 21, 0.8)');
-    crystalGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
-    ctx!.fillStyle = crystalGlow;
+    const spin = pulseTimer * 2;
+    ctx!.rotate(spin);
+
+    const size = cry.radius;
+    ctx!.fillStyle = '#fbbf24';
+    ctx!.shadowColor = '#f59e0b';
+    ctx!.shadowBlur = 10;
+
     ctx!.beginPath();
-    ctx!.arc(0, 0, haloScale, 0, Math.PI * 2);
+    ctx!.moveTo(0, -size);
+    ctx!.lineTo(size * 0.75, 0);
+    ctx!.lineTo(0, size);
+    ctx!.lineTo(-size * 0.75, 0);
+    ctx!.closePath();
     ctx!.fill();
 
-    ctx!.fillStyle = '#fde047';
-    ctx!.strokeStyle = '#ca8a04';
-    ctx!.lineWidth = 1.5;
+    ctx!.fillStyle = '#ffffff';
     ctx!.beginPath();
-    ctx!.moveTo(0, -cry.radius);
-    ctx!.lineTo(cry.radius * 0.8, 0);
-    ctx!.lineTo(0, cry.radius);
-    ctx!.lineTo(-cry.radius * 0.8, 0);
+    ctx!.arc(0, 0, size * 0.3, 0, Math.PI * 2);
+    ctx!.fill();
+
+    ctx!.shadowBlur = 0;
+    ctx!.restore();
+  }
+
+  // Particles
+  for (const p of state.particles) {
+    const alpha = Math.max(0, p.life / p.maxLife);
+    ctx!.fillStyle = p.color.replace('rgb', 'rgba').replace(')', `, ${alpha})`);
+    ctx!.beginPath();
+    ctx!.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx!.fill();
+  }
+
+  // Ship
+  if (state.lives > 0 && !state.isGameOver) {
+    const ship = state.ship;
+    ctx!.save();
+    ctx!.translate(ship.x, ship.y);
+
+    // Thruster trail
+    const flameLen = 14 + Math.sin(pulseTimer * 8) * 6;
+    ctx!.fillStyle = '#38bdf8';
+    ctx!.beginPath();
+    ctx!.moveTo(-6, 12);
+    ctx!.lineTo(6, 12);
+    ctx!.lineTo(0, 12 + flameLen);
+    ctx!.closePath();
+    ctx!.fill();
+
+    // Hull
+    ctx!.fillStyle = '#0284c7';
+    ctx!.strokeStyle = '#38bdf8';
+    ctx!.lineWidth = 2;
+
+    ctx!.beginPath();
+    ctx!.moveTo(0, -ship.radius - 2);
+    ctx!.lineTo(ship.radius, ship.radius);
+    ctx!.lineTo(0, ship.radius * 0.6);
+    ctx!.lineTo(-ship.radius, ship.radius);
     ctx!.closePath();
     ctx!.fill();
     ctx!.stroke();
 
+    // Cockpit
     ctx!.fillStyle = '#ffffff';
     ctx!.beginPath();
-    ctx!.arc(-2, -3, 2, 0, Math.PI * 2);
+    ctx!.arc(0, -2, 4, 0, Math.PI * 2);
     ctx!.fill();
+
+    // Force Shield Bubble
+    if (ship.shieldActive) {
+      ctx!.strokeStyle = '#38bdf8';
+      ctx!.lineWidth = 3;
+      ctx!.shadowColor = '#38bdf8';
+      ctx!.shadowBlur = 15;
+
+      ctx!.beginPath();
+      ctx!.arc(0, 0, ship.radius + 10, 0, Math.PI * 2);
+      ctx!.stroke();
+
+      ctx!.fillStyle = 'rgba(56, 189, 248, 0.2)';
+      ctx!.fill();
+      ctx!.shadowBlur = 0;
+    }
 
     ctx!.restore();
   }
 
-  // Particle Sparks
-  for (const p of state.particles) {
-    const alpha = Math.max(0, p.life / p.maxLife);
-    ctx!.fillStyle = p.color;
-    ctx!.globalAlpha = alpha;
-    ctx!.beginPath();
-    ctx!.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx!.fill();
-    ctx!.globalAlpha = 1.0;
-  }
-
-  // Player Ship
-  const ship = state.ship;
-  ctx!.save();
-  ctx!.translate(ship.x, ship.y);
-
-  // Thruster flame
-  const flicker = Math.random() * 8 + 14;
-  ctx!.fillStyle = 'rgba(56, 189, 248, 0.85)';
-  ctx!.beginPath();
-  ctx!.moveTo(-ship.radius * 0.45, ship.radius * 0.7);
-  ctx!.lineTo(0, ship.radius * 0.7 + flicker);
-  ctx!.lineTo(ship.radius * 0.45, ship.radius * 0.7);
-  ctx!.closePath();
-  ctx!.fill();
-
-  ctx!.fillStyle = '#ffffff';
-  ctx!.beginPath();
-  ctx!.moveTo(-ship.radius * 0.25, ship.radius * 0.7);
-  ctx!.lineTo(0, ship.radius * 0.7 + flicker * 0.55);
-  ctx!.lineTo(ship.radius * 0.25, ship.radius * 0.7);
-  ctx!.closePath();
-  ctx!.fill();
-
-  const isFlashing = ship.invincibleTimer > 0 && Math.floor(ship.invincibleTimer * 12) % 2 === 0;
-  if (!isFlashing) {
-    ctx!.fillStyle = '#0284c7';
-    ctx!.strokeStyle = '#38bdf8';
-    ctx!.lineWidth = 2.5;
-
-    ctx!.beginPath();
-    ctx!.moveTo(0, -ship.radius * 1.3);
-    ctx!.lineTo(ship.radius, ship.radius * 0.85);
-    ctx!.lineTo(ship.radius * 0.35, ship.radius * 0.5);
-    ctx!.lineTo(0, ship.radius * 0.7);
-    ctx!.lineTo(-ship.radius * 0.35, ship.radius * 0.5);
-    ctx!.lineTo(-ship.radius, ship.radius * 0.85);
-    ctx!.closePath();
-    ctx!.fill();
-    ctx!.stroke();
-
-    ctx!.fillStyle = '#e0f2fe';
-    ctx!.beginPath();
-    ctx!.ellipse(0, -ship.radius * 0.2, ship.radius * 0.3, ship.radius * 0.55, 0, 0, Math.PI * 2);
-    ctx!.fill();
-  }
-
-  // Shield
-  if (ship.shieldActive) {
-    const shieldR = ship.radius * 1.65;
-    const shieldPulse = Math.sin(pulseTimer * 3) * 2;
-    const shieldGrad = ctx!.createRadialGradient(0, 0, shieldR * 0.6, 0, 0, shieldR + shieldPulse);
-    shieldGrad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
-    shieldGrad.addColorStop(0.85, 'rgba(56, 189, 248, 0.45)');
-    shieldGrad.addColorStop(1, 'rgba(186, 230, 253, 0.9)');
-
-    ctx!.fillStyle = shieldGrad;
-    ctx!.strokeStyle = '#38bdf8';
-    ctx!.lineWidth = 2;
-    ctx!.beginPath();
-    ctx!.arc(0, 0, shieldR + shieldPulse, 0, Math.PI * 2);
-    ctx!.fill();
-    ctx!.stroke();
-  }
-
-  ctx!.restore();
-
-  // Top HUD
+  // HUD & Sector Overlays
   renderHUD();
 
-  // Overlays
   if (state.phase === 'SECTOR_CLEAR') renderSectorClear();
   else if (state.phase === 'GAME_OVER') renderGameOver();
   else if (state.phase === 'VICTORY') renderVictory();
@@ -394,58 +459,76 @@ function renderStartScreen() {
   const w = config.arenaWidth;
   const h = config.arenaHeight;
 
-  ctx!.fillStyle = 'rgba(2, 6, 23, 0.82)';
+  ctx!.fillStyle = 'rgba(2, 6, 23, 0.88)';
   ctx!.fillRect(0, 0, w, h);
 
   ctx!.textAlign = 'center';
 
+  // Platform Tag
   ctx!.fillStyle = '#38bdf8';
   ctx!.font = 'bold 12px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('🎮 GAMEPAD.WIN ARCADE ARENA', w / 2, h / 2 - 120);
+  ctx!.fillText('🚀 GAMEPAD.WIN ARCADE ARENA', w / 2, h / 2 - 130);
 
+  // Main Title
   ctx!.fillStyle = '#f8fafc';
-  ctx!.font = 'bold 40px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('COSMIC DASH', w / 2, h / 2 - 75);
+  ctx!.font = 'bold 42px "Space Grotesk", system-ui, sans-serif';
+  ctx!.shadowColor = 'rgba(56, 189, 248, 0.6)';
+  ctx!.shadowBlur = 20;
+  ctx!.fillText('COSMIC DASH', w / 2, h / 2 - 80);
+  ctx!.shadowBlur = 0;
 
   ctx!.fillStyle = '#94a3b8';
-  ctx!.font = '14px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText('Navigate across 5 deep space hazard sectors to reach safety', w / 2, h / 2 - 40);
+  ctx!.font = '13px "Nunito Sans", system-ui, sans-serif';
+  ctx!.fillText('Navigate across 5 deep space hazard corridors to survive', w / 2, h / 2 - 45);
 
-  ctx!.fillStyle = 'rgba(15, 23, 42, 0.7)';
-  ctx!.strokeStyle = '#334155';
+  // High score pill
+  ctx!.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx!.strokeStyle = '#1e293b';
   ctx!.lineWidth = 1;
-  ctx!.fillRect(w / 2 - 200, h / 2 - 15, 400, 75);
-  ctx!.strokeRect(w / 2 - 200, h / 2 - 15, 400, 75);
+  ctx!.fillRect(w / 2 - 110, h / 2 - 25, 220, 32);
+  ctx!.strokeRect(w / 2 - 110, h / 2 - 25, 220, 32);
 
-  ctx!.fillStyle = '#cbd5e1';
-  ctx!.font = '12px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText('🕹️ Steer: Mouse, Arrow Keys, or Touch Drag', w / 2, h / 2 + 10);
-  ctx!.fillText('🛡️ Energy Shield: Hold SPACE or Click to vaporize asteroids', w / 2, h / 2 + 30);
-  ctx!.fillText('💎 Crystals: Boost Score & Combo Multiplier (up to 10×)', w / 2, h / 2 + 50);
+  ctx!.fillStyle = '#f59e0b';
+  ctx!.font = 'bold 12px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText(`🏆 BEST RUN: ${state.highScore.toLocaleString()} PTS`, w / 2, h / 2 - 4);
 
+  // Launch Button (Pulse)
   const btnPulse = Math.sin(pulseTimer * 2) * 3;
   ctx!.fillStyle = '#0284c7';
-  ctx!.fillRect(w / 2 - 120, h / 2 + 125 - btnPulse / 2, 240, 44 + btnPulse);
+  ctx!.fillRect(w / 2 - 130, h / 2 + 25 - btnPulse / 2, 260, 48 + btnPulse);
   ctx!.strokeStyle = '#38bdf8';
   ctx!.lineWidth = 2;
-  ctx!.strokeRect(w / 2 - 120, h / 2 + 125 - btnPulse / 2, 240, 44 + btnPulse);
+  ctx!.strokeRect(w / 2 - 130, h / 2 + 25 - btnPulse / 2, 260, 48 + btnPulse);
 
   ctx!.fillStyle = '#ffffff';
-  ctx!.font = 'bold 16px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('🚀 LAUNCH MISSION', w / 2, h / 2 + 152);
+  ctx!.font = 'bold 17px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText('🚀 LAUNCH MISSION', w / 2, h / 2 + 55);
+
+  // Directives Trigger Button
+  ctx!.fillStyle = 'rgba(15, 23, 42, 0.7)';
+  ctx!.fillRect(w / 2 - 120, h / 2 + 90, 240, 36);
+  ctx!.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+  ctx!.lineWidth = 1;
+  ctx!.strokeRect(w / 2 - 120, h / 2 + 90, 240, 36);
+
+  ctx!.fillStyle = '#38bdf8';
+  ctx!.font = 'bold 12px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText('📖 MISSION DIRECTIVES & RULES', w / 2, h / 2 + 113);
 }
 
 function renderHUD() {
   const w = config.arenaWidth;
   const sector = getSectorConfig(state.currentSector);
 
+  // Top Safe Spacing for Floating Top Bar
+  const hudY = 56;
   ctx!.fillStyle = 'rgba(5, 8, 22, 0.85)';
-  ctx!.fillRect(0, 0, w, 56);
+  ctx!.fillRect(0, hudY, w, 52);
 
   ctx!.textAlign = 'center';
   ctx!.fillStyle = '#38bdf8';
-  ctx!.font = 'bold 12px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText(`SECTOR ${state.currentSector} / ${state.totalSectors}: ${sector.name.toUpperCase()}`, w / 2, 20);
+  ctx!.font = 'bold 11px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText(`SECTOR ${state.currentSector} / ${state.totalSectors}: ${sector.name.toUpperCase()}`, w / 2, hudY + 18);
 
   const targetPrev = state.sectorScoreStart;
   const targetCurr = sector.targetScore;
@@ -454,7 +537,7 @@ function renderHUD() {
   const trackWidth = 140;
   const trackHeight = 5;
   const trackX = w / 2 - trackWidth / 2;
-  const trackY = 28;
+  const trackY = hudY + 26;
 
   ctx!.fillStyle = '#1e293b';
   ctx!.fillRect(trackX, trackY, trackWidth, trackHeight);
@@ -467,18 +550,18 @@ function renderHUD() {
   // Score
   ctx!.textAlign = 'left';
   ctx!.fillStyle = '#ffffff';
-  ctx!.font = 'bold 20px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText(`${state.score.toLocaleString()}`, 16, 32);
+  ctx!.font = 'bold 18px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText(`${state.score.toLocaleString()}`, 16, hudY + 28);
 
   ctx!.fillStyle = '#94a3b8';
   ctx!.font = '10px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText('SCORE', 16, 46);
+  ctx!.fillText('SCORE', 16, hudY + 42);
 
   // Combo
   if (state.comboMultiplier > 1) {
     ctx!.fillStyle = '#f59e0b';
-    ctx!.font = 'bold 14px "Space Grotesk", system-ui, sans-serif';
-    ctx!.fillText(`⚡ x${state.comboMultiplier}`, 110, 32);
+    ctx!.font = 'bold 13px "Space Grotesk", system-ui, sans-serif';
+    ctx!.fillText(`⚡ x${state.comboMultiplier}`, 100, hudY + 28);
   }
 
   // Lives
@@ -486,14 +569,14 @@ function renderHUD() {
   for (let i = 0; i < 3; i++) {
     hearts += i < state.lives ? '❤️ ' : '🖤 ';
   }
-  ctx!.font = '14px system-ui, sans-serif';
-  ctx!.fillText(hearts.trim(), w / 2, 48);
+  ctx!.font = '13px system-ui, sans-serif';
+  ctx!.fillText(hearts.trim(), w / 2, hudY + 45);
 
-  // Shield
-  const barWidth = 85;
-  const barHeight = 8;
+  // Shield Bar
+  const barWidth = 75;
+  const barHeight = 7;
   const barX = w - barWidth - 16;
-  const barY = 24;
+  const barY = hudY + 22;
 
   ctx!.fillStyle = 'rgba(15, 23, 42, 0.8)';
   ctx!.fillRect(barX, barY, barWidth, barHeight);
@@ -507,50 +590,54 @@ function renderHUD() {
   ctx!.strokeRect(barX, barY, barWidth, barHeight);
 
   ctx!.fillStyle = '#94a3b8';
-  ctx!.font = '10px "Space Grotesk", system-ui, sans-serif';
+  ctx!.font = '9px "Space Grotesk", system-ui, sans-serif';
   ctx!.textAlign = 'right';
-  ctx!.fillText(`SHIELD [SPACE]`, w - 16, 18);
+  ctx!.fillText('SHIELD', w - 16, hudY + 42);
 }
 
 function renderSectorClear() {
   const w = config.arenaWidth;
   const h = config.arenaHeight;
-  const cleared = getSectorConfig(state.currentSector);
-  const nextSector = getSectorConfig(state.currentSector + 1);
+  const clearedSector = getSectorConfig(state.currentSector);
 
-  ctx!.fillStyle = 'rgba(2, 6, 23, 0.88)';
+  ctx!.fillStyle = 'rgba(2, 6, 23, 0.85)';
   ctx!.fillRect(0, 0, w, h);
 
   ctx!.textAlign = 'center';
   ctx!.fillStyle = '#38bdf8';
-  ctx!.font = 'bold 14px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText(`SECTOR ${state.currentSector} OF 5 CLEARED!`, w / 2, h / 2 - 80);
+  ctx!.font = 'bold 12px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText('✨ CORRIDOR COMPLETED', w / 2, h / 2 - 90);
 
-  ctx!.fillStyle = '#facc15';
-  ctx!.font = 'bold 30px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText(`${cleared.name.toUpperCase()} ESCAPED! 🌟`, w / 2, h / 2 - 40);
-
-  ctx!.fillStyle = '#f8fafc';
-  ctx!.font = '17px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText(`Total Accumulated Score: ${state.score.toLocaleString()} pts`, w / 2, h / 2);
-
-  ctx!.fillStyle = '#22c55e';
-  ctx!.font = '13px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText(`✓ Sector Bonus +500 pts | Hull Repaired (+1 Life) | Shield Recharged`, w / 2, h / 2 + 28);
+  ctx!.fillStyle = '#ffffff';
+  ctx!.font = 'bold 32px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText(`SECTOR ${state.currentSector} CLEARED!`, w / 2, h / 2 - 50);
 
   ctx!.fillStyle = '#94a3b8';
   ctx!.font = '13px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText(`Next: Sector ${state.currentSector + 1} — ${nextSector.name}`, w / 2, h / 2 + 65);
+  ctx!.fillText(`Passed through ${clearedSector.name}`, w / 2, h / 2 - 20);
 
+  ctx!.fillStyle = 'rgba(56, 189, 248, 0.1)';
+  ctx!.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+  ctx!.lineWidth = 1;
+  ctx!.fillRect(w / 2 - 140, h / 2, 280, 50);
+  ctx!.strokeRect(w / 2 - 140, h / 2, 280, 50);
+
+  ctx!.fillStyle = '#38bdf8';
+  ctx!.font = 'bold 12px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText(`REPAIR +1 LIFE • SHIELD FULLY RECHARGED`, w / 2, h / 2 + 22);
+  ctx!.fillStyle = '#fbbf24';
+  ctx!.fillText(`CUMULATIVE SCORE: ${state.score.toLocaleString()} PTS`, w / 2, h / 2 + 40);
+
+  const btnPulse = Math.sin(pulseTimer * 3) * 2;
   ctx!.fillStyle = '#0284c7';
-  ctx!.fillRect(w / 2 - 130, h / 2 + 95, 260, 44);
+  ctx!.fillRect(w / 2 - 120, h / 2 + 75 - btnPulse / 2, 240, 42 + btnPulse);
   ctx!.strokeStyle = '#38bdf8';
   ctx!.lineWidth = 2;
-  ctx!.strokeRect(w / 2 - 130, h / 2 + 95, 260, 44);
+  ctx!.strokeRect(w / 2 - 120, h / 2 + 75 - btnPulse / 2, 240, 42 + btnPulse);
 
   ctx!.fillStyle = '#ffffff';
-  ctx!.font = 'bold 15px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('CONTINUE TO NEXT SECTOR ⏩', w / 2, h / 2 + 122);
+  ctx!.font = 'bold 14px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText('ENTER NEXT SECTOR ⏩', w / 2, h / 2 + 101);
 }
 
 function renderGameOver() {
@@ -563,85 +650,84 @@ function renderGameOver() {
   ctx!.textAlign = 'center';
   ctx!.fillStyle = '#ef4444';
   ctx!.font = 'bold 36px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('MISSION FAILED', w / 2, h / 2 - 60);
+  ctx!.fillText('HULL DESTROYED', w / 2, h / 2 - 60);
+
+  ctx!.fillStyle = '#ffffff';
+  ctx!.font = 'bold 24px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText(`FINAL SCORE: ${state.score.toLocaleString()}`, w / 2, h / 2 - 15);
 
   ctx!.fillStyle = '#94a3b8';
-  ctx!.font = '15px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText(`Destroyed in Sector ${state.currentSector} / 5 (${getSectorConfig(state.currentSector).name})`, w / 2, h / 2 - 25);
-
-  ctx!.fillStyle = '#f8fafc';
-  ctx!.font = 'bold 22px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText(`Final Score: ${state.score.toLocaleString()} pts`, w / 2, h / 2 + 10);
-
-  ctx!.fillStyle = '#cbd5e1';
   ctx!.font = '13px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText(`Crystals: ${state.crystalsCollected}  |  Near Misses: ${state.nearMissCount}  |  Survival: ${Math.floor(state.elapsedSeconds)}s`, w / 2, h / 2 + 40);
+  ctx!.fillText(`Reached Sector ${state.currentSector} / 5 • ${state.crystalsCollected} Crystals`, w / 2, h / 2 + 15);
 
-  ctx!.fillStyle = '#38bdf8';
-  ctx!.font = 'bold 16px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('Tap or Click to Restart Mission 🚀', w / 2, h / 2 + 85);
+  ctx!.fillStyle = '#0284c7';
+  ctx!.fillRect(w / 2 - 100, h / 2 + 45, 200, 40);
+  ctx!.fillStyle = '#ffffff';
+  ctx!.font = 'bold 14px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText('PLAY AGAIN', w / 2, h / 2 + 70);
 }
 
 function renderVictory() {
   const w = config.arenaWidth;
   const h = config.arenaHeight;
 
-  ctx!.fillStyle = 'rgba(2, 6, 23, 0.9)';
+  ctx!.fillStyle = 'rgba(2, 6, 23, 0.88)';
   ctx!.fillRect(0, 0, w, h);
 
   ctx!.textAlign = 'center';
-  ctx!.fillStyle = '#22c55e';
-  ctx!.font = 'bold 36px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('ALL 5 SECTORS CLEARED! 🌟', w / 2, h / 2 - 60);
-
   ctx!.fillStyle = '#38bdf8';
-  ctx!.font = '16px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('HYPERSPACE JUMP SUCCESSFUL — SECTOR SURVIVOR', w / 2, h / 2 - 25);
+  ctx!.font = 'bold 34px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText('MISSION COMPLETE!', w / 2, h / 2 - 60);
 
-  ctx!.fillStyle = '#facc15';
+  ctx!.fillStyle = '#ffffff';
   ctx!.font = 'bold 24px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText(`Grand Victory Score: ${state.score.toLocaleString()} pts`, w / 2, h / 2 + 15);
+  ctx!.fillText(`FINAL SCORE: ${state.score.toLocaleString()}`, w / 2, h / 2 - 15);
 
-  ctx!.fillStyle = '#cbd5e1';
-  ctx!.font = '14px "Nunito Sans", system-ui, sans-serif';
-  ctx!.fillText(`Crystals: ${state.crystalsCollected}  |  Near Misses: ${state.nearMissCount}  |  Time: ${Math.floor(state.elapsedSeconds)}s`, w / 2, h / 2 + 45);
+  ctx!.fillStyle = '#94a3b8';
+  ctx!.font = '13px "Nunito Sans", system-ui, sans-serif';
+  ctx!.fillText(`All 5 Deep Space Sectors Conquered!`, w / 2, h / 2 + 15);
 
-  ctx!.fillStyle = '#38bdf8';
-  ctx!.font = 'bold 16px "Space Grotesk", system-ui, sans-serif';
-  ctx!.fillText('Tap or Click to Launch New Mission 🚀', w / 2, h / 2 + 90);
+  ctx!.fillStyle = '#0284c7';
+  ctx!.fillRect(w / 2 - 100, h / 2 + 45, 200, 40);
+  ctx!.fillStyle = '#ffffff';
+  ctx!.font = 'bold 14px "Space Grotesk", system-ui, sans-serif';
+  ctx!.fillText('PLAY AGAIN', w / 2, h / 2 + 70);
 }
 
-function gameLoop(now: number) {
-  const dt = Math.min((now - lastTime) / 1000, 0.05);
-  lastTime = now;
+function loop(currentTime: number) {
+  const dt = Math.min((currentTime - lastTime) / 1000, 0.1);
+  lastTime = currentTime;
 
+  // Process keyboard motion
+  let dx = 0;
+  let dy = 0;
+  if (keys['ArrowLeft'] || keys['KeyA']) dx -= 360 * dt;
+  if (keys['ArrowRight'] || keys['KeyD']) dx += 360 * dt;
+  if (keys['ArrowUp'] || keys['KeyW']) dy -= 360 * dt;
+  if (keys['ArrowDown'] || keys['KeyS']) dy += 360 * dt;
+
+  if ((dx !== 0 || dy !== 0) && state.phase === 'PLAYING') {
+    state = applyCosmicDashCommand(state, { type: 'MOVE_DELTA', dx, dy }, config);
+  }
+
+  // Engine Physics Tick
   if (state.phase === 'PLAYING') {
-    let dx = 0;
-    let dy = 0;
-    const speed = 290 * dt;
-    if (keys['ArrowLeft'] || keys['KeyA']) dx -= speed;
-    if (keys['ArrowRight'] || keys['KeyD']) dx += speed;
-    if (keys['ArrowUp'] || keys['KeyW']) dy -= speed;
-    if (keys['ArrowDown'] || keys['KeyS']) dy += speed;
-
-    if (dx !== 0 || dy !== 0) {
-      state = applyCosmicDashCommand(state, { type: 'MOVE_DELTA', dx, dy }, config);
-    }
-
     state = applyCosmicDashCommand(state, { type: 'TICK', dt }, config);
 
-    for (const event of state.events) {
-      if (event.type === 'CRYSTAL_COLLECTED') playTone(587, 1174, 0.18, 'triangle', 0.2);
-      else if (event.type === 'SHIELD_DEFLECT') playTone(320, 750, 0.15, 'sine', 0.2);
-      else if (event.type === 'SHIP_HIT') playTone(180, 40, 0.35, 'sawtooth', 0.35);
-      else if (event.type === 'NEAR_MISS') playTone(440, 660, 0.1, 'sine', 0.1);
-      else if (event.type === 'SECTOR_CLEARED') playTone(523, 1046, 0.35, 'sine', 0.25);
-      else if (event.type === 'GAME_OVER') playTone(300, 80, 0.6, 'sawtooth', 0.4);
+    // Audio SFX on events
+    for (const ev of state.events) {
+      if (ev.type === 'SHIELD_DEFLECT') {
+        playTone(380, 150, 0.18, 'sawtooth', 0.25);
+      } else if (ev.type === 'SHIP_HIT') {
+        playTone(180, 60, 0.35, 'sawtooth', 0.3);
+      } else if (ev.type === 'SECTOR_CLEARED') {
+        playTone(523, 1046, 0.4, 'sine', 0.3);
+      }
     }
   }
 
   render(dt);
-  requestAnimationFrame(gameLoop);
+  requestAnimationFrame(loop);
 }
 
-requestAnimationFrame(gameLoop);
+requestAnimationFrame(loop);
