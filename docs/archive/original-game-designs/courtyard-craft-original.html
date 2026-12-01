@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4c7c59">
+<title>Courtyard Craft — Match-3 &amp; Garden Builder | GAMEPAD.win</title>
+<meta name="description" content="Play Courtyard Craft on GAMEPAD.win — a relaxing botanical Match-3 puzzle and courtyard garden builder with moss blockers, star renovations, and a custom level designer.">
+<link rel="canonical" href="https://play.gamepad.win/puzzles/courtyard-craft">
+<script src="/analytics.js" defer></script>
+<script type="module">
+  import { bootPlatformBrandSkin } from '/src/services/brand-skin';
+  bootPlatformBrandSkin();
+</script>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --panel: #fcfaf5;
+    --panel-alt: #ebe4d5;
+    --text: #2e332b;
+    --muted: #687063;
+    --accent: #4c7c59;
+    --accent-hover: #3b6346;
+    --gold: #d49b27;
+    --danger: #c0564b;
+    --border: #d5ccb8;
+    --shadow: 0 8px 24px rgba(46, 51, 43, 0.08);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    width: 100%;
+    max-width: 960px;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+
+  .back-hub-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .back-hub-link:hover { background: #e1d8c5; }
+  .back-hub-link:active { transform: scale(0.97); }
+
+  .brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+  }
+
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    background: var(--panel-alt);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 9px 15px;
+    transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+  }
+
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+  .btn-secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover:not(:disabled) { background: #e1d8c5; }
+
+  .btn-icon { padding: 8px 11px; font-size: 1rem; }
+
+  main {
+    width: 100%;
+    max-width: 960px;
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Views */
+  .view { display: none; flex-direction: column; gap: 18px; }
+  .view.active { display: flex; }
+
+  /* Hub View */
+  .hub-hero {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hub-hero h2 { font-size: 1.25rem; margin-bottom: 4px; }
+  .hub-hero p { color: var(--muted); font-size: 0.92rem; }
+
+  .zones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
+  }
+
+  .zone-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+
+  .zone-card.locked { opacity: 0.65; }
+
+  .zone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .zone-title { font-weight: 700; font-size: 1.05rem; }
+  .zone-progress { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+  .zone-preview {
+    height: 110px;
+    border-radius: 10px;
+    background: #e4decb;
+    border: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px;
+    transition: background 0.3s ease;
+  }
+
+  .zone-preview.renovated {
+    background: linear-gradient(135deg, #dce8d8, #e9e4d4);
+    border-style: solid;
+  }
+
+  .preview-slot {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .preview-slot span {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .task-item {
+    background: var(--panel-alt);
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .style-picker {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .style-btn {
+    flex: 1;
+    padding: 6px 4px;
+    font-size: 0.75rem;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .style-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Match-3 Game View */
+  .game-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hud {
+    width: 100%;
+    max-width: 520px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .moves-box {
+    background: var(--accent);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .moves-box .num { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+  .moves-box .lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .objectives {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .obj-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel-alt);
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .obj-chip.done {
+    background: #d6eadb;
+    color: #255232;
+  }
+
+  .board-wrapper {
+    position: relative;
+    background: var(--panel);
+    padding: 12px;
+    border-radius: 18px;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    touch-action: none;
+  }
+
+  .board {
+    position: relative;
+    width: min(86vw, 464px);
+    height: min(86vw, 464px);
+    background: #e5dec9;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .cell-bg {
+    position: absolute;
+    border: 1px solid rgba(130, 120, 100, 0.14);
+    transition: background 0.2s ease;
+  }
+
+  .cell-bg.alt { background: rgba(255, 255, 255, 0.22); }
+
+  .cell-bg.blocker {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(95, 133, 86, 0.35),
+      rgba(95, 133, 86, 0.35) 6px,
+      rgba(74, 107, 66, 0.45) 6px,
+      rgba(74, 107, 66, 0.45) 12px
+    );
+    box-shadow: inset 0 0 0 2px rgba(74, 107, 66, 0.55);
+  }
+
+  .tile {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    z-index: 2;
+  }
+
+  .tile:active { cursor: grabbing; }
+
+  .tile-inner {
+    width: 82%;
+    height: 82%;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.12), inset 0 2px 3px rgba(255,255,255,0.45);
+    transition: transform 0.15s ease;
+  }
+
+  .tile.selected .tile-inner {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 3px var(--text), 0 6px 12px rgba(0,0,0,0.2);
+  }
+
+  .tile.matching .tile-inner {
+    animation: popOut 0.28s ease forwards;
+  }
+
+  .tile.shake {
+    animation: shakeTile 0.32s ease;
+  }
+
+  @keyframes popOut {
+    0% { transform: scale(1); opacity: 1; }
+    45% { transform: scale(1.28); opacity: 0.95; }
+    100% { transform: scale(0.1); opacity: 0; }
+  }
+
+  @keyframes shakeTile {
+    0%, 100% { margin-left: 0; }
+    25% { margin-left: -6px; }
+    50% { margin-left: 6px; }
+    75% { margin-left: -4px; }
+  }
+
+  .particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10;
+    animation: flyParticle 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes flyParticle {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  .float-score {
+    position: absolute;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #2c4c34;
+    text-shadow: 0 1px 2px #fff;
+    pointer-events: none;
+    z-index: 12;
+    animation: floatUp 0.75s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.8); opacity: 1; }
+    100% { transform: translateY(-34px) scale(1.15); opacity: 0; }
+  }
+
+  /* Level Designer View */
+  .designer-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .designer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 720px) {
+    .designer-grid { grid-template-columns: 1fr; }
+  }
+
+  .shape-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+  }
+
+  .shape-option {
+    border: 1px solid var(--border);
+    background: var(--panel-alt);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .shape-option.active {
+    border-color: var(--accent);
+    background: #dcebdd;
+  }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    width: 240px;
+    height: 240px;
+    background: #d8d0be;
+    padding: 6px;
+    border-radius: 10px;
+  }
+
+  .mini-cell {
+    background: #f8f5ed;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .mini-cell.blocker {
+    background: #618957;
+  }
+
+  textarea {
+    width: 100%;
+    height: 120px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #f9f7f1;
+    color: var(--text);
+    resize: vertical;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .form-row label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  input[type="number"], select {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 35, 28, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--panel);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Level Map View */
+  .levels-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chapter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chapter-tab {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    border-radius: 999px;
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .chapter-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: 10px;
+  }
+
+  .level-tile {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    position: relative;
+  }
+
+  .level-tile:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: #eef5ec;
+  }
+
+  .level-tile.current {
+    border: 2px solid var(--accent);
+    background: #e6f2e4;
+    box-shadow: 0 4px 12px rgba(76, 124, 89, 0.18);
+  }
+
+  .level-tile.cleared {
+    background: #f4f9f2;
+    border-color: #9ec0a3;
+  }
+
+  .level-tile.boss::after {
+    content: "👑";
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 0.65rem;
+  }
+
+  .level-tile.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: var(--panel-alt);
+  }
+
+  .level-tile .lvl-num {
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.1;
+  }
+
+  .level-tile .lvl-stars {
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+    color: var(--gold);
+    min-height: 13px;
+  }
+
+  .stage-banner {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 10px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .stage-banner strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="/puzzles" class="back-hub-link" aria-label="Back to Puzzles Hub">← Puzzles</a>
+    <div class="brand-badge">🌿</div>
+    <span>Courtyard Craft</span>
+  </div>
+  <div class="stats-bar">
+    <div class="pill">⭐ <span id="starCount">3</span> Stars</div>
+    <div class="pill">🏆 Level <span id="levelNum">1</span> / <span id="levelTotal">100</span></div>
+    <button class="btn-secondary" id="navHubBtn">🏡 Garden Hub</button>
+    <button class="btn-secondary" id="navLevelsBtn">🗺️ 100 Levels</button>
+    <button class="btn-secondary" id="navDesignerBtn">🛠️ Level Designer</button>
+    <button class="btn-secondary btn-icon" id="muteBtn" title="Toggle Sound">🔊</button>
+  </div>
+</header>
+
+<main>
+  <!-- GARDEN HUB VIEW -->
+  <section id="hubView" class="view active">
+    <div class="hub-hero">
+      <div>
+        <h2>Restore Your Courtyard</h2>
+        <p>Complete Match-3 stages to earn Stars, clear overgrowth, and pick your favorite architectural style.</p>
+      </div>
+      <button class="btn-primary" id="playNextBtn">▶ Play Level 1</button>
+    </div>
+    <div class="zones-grid" id="zonesContainer"></div>
+  </section>
+
+  <!-- MATCH-3 GAME VIEW -->
+  <section id="gameView" class="view">
+    <div class="game-layout">
+      <div class="stage-banner">
+        <span><strong id="stageTitle">Level 1</strong> · <span id="stageChapter">Sunlit Entry</span></span>
+        <span id="stageMeta">5 Shapes</span>
+      </div>
+      <div class="hud">
+        <div class="moves-box">
+          <div class="num" id="movesLeft">22</div>
+          <div class="lbl">Moves</div>
+        </div>
+        <div class="objectives" id="objectivesContainer"></div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div class="pill">Score: <span id="scoreDisplay">0</span></div>
+          <button class="btn-secondary" id="exitLevelBtn">Exit</button>
+        </div>
+      </div>
+
+      <div class="board-wrapper">
+        <div class="board" id="board"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL MAP (100 SEEDED STAGES) VIEW -->
+  <section id="levelsView" class="view">
+    <div class="designer-card">
+      <div class="levels-toolbar">
+        <div>
+          <h2>Campaign Map — 100 Seeded Levels</h2>
+          <p style="color:var(--muted); font-size:0.9rem;">Progress through 5 botanical chapters. Replay any unlocked stage to earn 3 Stars.</p>
+        </div>
+        <div class="pill">⭐ <span id="campaignStarsDisplay">0</span> / 300 Campaign Stars</div>
+      </div>
+      <div class="chapter-tabs" id="chapterTabs"></div>
+      <div class="levels-grid" id="levelsGrid"></div>
+    </div>
+  </section>
+
+  <!-- LEVEL DESIGNER & JSON CONFIG VIEW -->
+  <section id="designerView" class="view">
+    <div class="designer-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2>Level Designer & Shape Configurator</h2>
+          <p style="color:var(--muted); font-size:0.9rem;">Customize active tile shapes, paint moss blockers, and export/import JSON configs.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label style="font-size:0.8rem; font-weight:600; display:flex; align-items:center; gap:6px;">
+            Seed #
+            <input type="number" id="designerSeedNum" min="1" max="100" value="2" style="width:68px;">
+          </label>
+          <button class="btn-secondary" id="loadSeedLevelBtn">Load Level</button>
+          <button class="btn-secondary" id="presetShapesBtn">Preset: Geometric</button>
+          <button class="btn-primary" id="playtestBtn">▶ Playtest Custom Level</button>
+        </div>
+      </div>
+
+      <div class="designer-grid">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <strong style="font-size:0.9rem; display:block; margin-bottom:6px;">1. Select Active Tile Shapes (Pick 4–6)</strong>
+            <div class="shape-selector" id="shapeSelector"></div>
+          </div>
+
+          <div class="form-row">
+            <label>Moves Limit
+              <input type="number" id="cfgMoves" min="8" max="60" value="22">
+            </label>
+            <label>Target Shape 1
+              <select id="cfgTarget1"></select>
+            </label>
+            <label>Count 1
+              <input type="number" id="cfgCount1" min="5" max="80" value="18">
+            </label>
+            <label>Target Shape 2
+              <select id="cfgTarget2"></select>
+            </label>
+            <label>Count 2
+              <input type="number" id="cfgCount2" min="0" max="80" value="15">
+            </label>
+          </div>
+
+          <div>
+            <strong style="font-size:0.9rem; display:block; margin-bottom:6px;">3. Level JSON Config (Export / Import)</strong>
+            <textarea id="jsonBox" spellcheck="false"></textarea>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="btn-secondary" id="copyJsonBtn">Copy JSON</button>
+              <button class="btn-secondary" id="importJsonBtn">Load from JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <strong style="font-size:0.9rem;">2. Paint Moss Blockers (Click cells)</strong>
+          <div class="mini-grid" id="miniGrid"></div>
+          <button class="btn-secondary" id="clearBlockersBtn" style="font-size:0.8rem; padding:6px 12px;">Clear All Blockers</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- END OF LEVEL MODAL -->
+<div class="modal-backdrop" id="resultModal">
+  <div class="modal">
+    <h2 id="modalTitle">Level Complete!</h2>
+    <p id="modalBody" style="color:var(--muted);">You earned 2 Stars for your courtyard.</p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-secondary" id="modalRetryBtn">Replay</button>
+      <button class="btn-secondary" id="modalContinueBtn">Back to Garden</button>
+      <button class="btn-primary" id="modalNextBtn" style="display:none;">Next Level ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   1. SHAPE LIBRARY & CONFIG
+   ========================================================================== */
+const SHAPE_CATALOG = {
+  leaf: {
+    id: 'leaf', name: 'Sage Leaf', color: '#5c8d67',
+    svg: `<svg viewBox="0 0 36 36" width="28" height="28"><path d="M18 4C10 8 7 18 11 26c3 5 11 6 15 1 5-6 3-17-8-23zm0 5v18" fill="#ffffff" fill-opacity="0.9" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>`
+  },
+  drop: {
+    id: 'drop', name: 'Water Drop', color: '#4d7ea8',
+    svg: `<svg viewBox="0 0 36 36" width="28" height="28"><path d="M18 5C18 5 8 16 8 23a10 10 0 0 0 20 0c0-7-10-18-10-18z" fill="#ffffff" fill-opacity="0.92"/></svg>`
+  },
+  sun: {
+    id: 'sun', name: 'Amber Seed', color: '#d99636',
+    svg: `<svg viewBox="0 0 36 36" width="28" height="28"><circle cx="18" cy="18" r="8" fill="#ffffff"/><path d="M18 3v4M18 29v4M3 18h4M29 18h4M7.5 7.5l3 3M25.5 25.5l3 3M28.5 7.5l-3 3M10.5 25.5l-3 3" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/></svg>`
+  },
+  stone: {
+    id: 'stone', name: 'Lavender Pebble', color: '#8474a1',
+    svg: `<svg viewBox="0 0 36 36" width="28" height="28"><rect x="7" y="9" width="22" height="18" rx="9" fill="#ffffff" fill-opacity="0.92"/></svg>`
+  },
+  pot: {
+    id: 'pot', name: 'Terracotta Acorn', color: '#c46849',
+    svg: `<svg viewBox="0 0 36 36" width="28" height="28"><path d="M10 14h16l-2 15H12L10 14zm-2-4h20v4H8v-4z" fill="#ffffff" fill-opacity="0.92"/></svg>`
+  },
+  hex: {
+    id: 'hex', name: 'Hexagon', color: '#3b8c88',
+    svg: `<svg viewBox="0 0 36 36" width="28" height="28"><polygon points="18,4 30,11 30,25 18,32 6,25 6,11" fill="#ffffff" fill-opacity="0.92"/></svg>`
+  },
+  diamond: {
+    id: 'diamond', name: 'Diamond', color: '#b85d79',
+    svg: `<svg viewBox="0 0 36 36" width="28" height="28"><polygon points="18,4 31,18 18,32 5,18" fill="#ffffff" fill-opacity="0.92"/></svg>`
+  },
+  triangle: {
+    id: 'triangle', name: 'Triangle', color: '#6b8e4e',
+    svg: `<svg viewBox="0 0 36 36" width="28" height="28"><polygon points="18,5 31,29 5,29" fill="#ffffff" fill-opacity="0.92"/></svg>`
+  }
+};
+
+const CHAPTERS = [
+  { id: 0, name: 'Sunlit Entry', range: [1, 20], palette: ['leaf', 'drop', 'sun', 'stone', 'pot'] },
+  { id: 1, name: 'Mossy Basin', range: [21, 40], palette: ['leaf', 'drop', 'sun', 'stone', 'pot', 'hex'] },
+  { id: 2, name: 'Botanical Terrace', range: [41, 60], palette: ['leaf', 'drop', 'sun', 'stone', 'pot', 'hex', 'diamond'] },
+  { id: 3, name: 'Conservatory Maze', range: [61, 80], palette: ['leaf', 'drop', 'sun', 'stone', 'pot', 'hex', 'diamond', 'triangle'] },
+  { id: 4, name: 'Grand Courtyard Master', range: [81, 100], palette: ['leaf', 'drop', 'sun', 'stone', 'pot', 'hex', 'diamond', 'triangle'] }
+];
+
+function createSeededRng(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function dedupeCoords(coords) {
+  const seen = new Set();
+  const out = [];
+  for (const [r, c] of coords) {
+    if (r < 0 || r >= 8 || c < 0 || c >= 8) continue;
+    const key = `${r},${c}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push([r, c]);
+    }
+  }
+  return out;
+}
+
+function getBlockerPattern(patternIdx) {
+  switch (patternIdx % 18) {
+    case 0: // Center quad
+      return [[3,3],[3,4],[4,3],[4,4]];
+    case 1: // Center vertical bar
+      return [[2,3],[2,4],[3,3],[3,4],[4,3],[4,4],[5,3],[5,4]];
+    case 2: // Center horizontal bar
+      return [[3,2],[3,3],[3,4],[3,5],[4,2],[4,3],[4,4],[4,5]];
+    case 3: // Diagonal X
+      return [[1,1],[1,6],[2,2],[2,5],[3,3],[3,4],[4,3],[4,4],[5,2],[5,5],[6,1],[6,6]];
+    case 4: // Four corner beds
+      return [[1,1],[1,2],[2,1],[1,5],[1,6],[2,6],[5,1],[6,1],[6,2],[5,6],[6,5],[6,6]];
+    case 5: // Courtyard cross
+      return [[1,3],[1,4],[2,3],[2,4],[3,1],[3,2],[3,5],[3,6],[4,1],[4,2],[4,5],[4,6],[5,3],[5,4],[6,3],[6,4]];
+    case 6: // Diamond ring
+      return [[1,3],[1,4],[2,2],[2,5],[3,1],[3,6],[4,1],[4,6],[5,2],[5,5],[6,3],[6,4]];
+    case 7: // Twin islands
+      return [[2,1],[2,2],[3,1],[3,2],[4,5],[4,6],[5,5],[5,6],[2,5],[2,6],[5,1],[5,2]];
+    case 8: // Garden pillars
+      return [[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5]];
+    case 9: // Bottom hedge terrace
+      return [[5,1],[5,2],[5,3],[5,4],[5,5],[5,6],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6]];
+    case 10: // Inner checkerboard
+      return [[2,2],[2,4],[2,6],[3,1],[3,3],[3,5],[4,2],[4,4],[4,6],[5,1],[5,3],[5,5]];
+    case 11: // Hollow square frame
+      return [[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[2,1],[3,1],[4,1],[5,1],[2,6],[3,6],[4,6],[5,6]];
+    case 12: // Bowtie arches
+      return [[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[2,2],[3,2],[4,2],[5,2],[2,5],[3,5],[4,5],[5,5],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6]];
+    case 13: // Stepping stone zig-zag
+      return [[1,1],[1,2],[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,5],[5,6],[6,6],[6,5],[1,6],[2,5],[5,2],[6,1]];
+    case 14: // Double terrace bands
+      return [[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[5,1],[5,2],[5,3],[5,4],[5,5],[5,6],[3,3],[3,4],[4,3],[4,4]];
+    case 15: // Sunburst medallion
+      return [[1,3],[1,4],[2,2],[2,3],[2,4],[2,5],[3,1],[3,2],[3,5],[3,6],[4,1],[4,2],[4,5],[4,6],[5,2],[5,3],[5,4],[5,5],[6,3],[6,4]];
+    case 16: // Four quadrants
+      return [[1,1],[1,2],[2,1],[2,2],[1,5],[1,6],[2,5],[2,6],[5,1],[5,2],[6,1],[6,2],[5,5],[5,6],[6,5],[6,6],[3,3],[3,4],[4,3],[4,4]];
+    default: // Grand courtyard mosaic (24 cells)
+      return [[1,1],[1,2],[1,5],[1,6],[2,1],[2,3],[2,4],[2,6],[3,2],[3,3],[3,4],[3,5],[4,2],[4,3],[4,4],[4,5],[5,1],[5,3],[5,4],[5,6],[6,1],[6,2],[6,5],[6,6]];
+  }
+}
+
+function buildCampaignLevels(totalCount = 100) {
+  const levels = [
+    {
+      level: 1, chapter: 0, chapterName: CHAPTERS[0].name, boss: false,
+      moves: 20,
+      shapes: ['leaf', 'drop', 'sun', 'stone', 'pot'],
+      targets: [{ type: 'leaf', count: 16 }, { type: 'drop', count: 14 }],
+      blockers: []
+    },
+    {
+      level: 2, chapter: 0, chapterName: CHAPTERS[0].name, boss: false,
+      moves: 22,
+      shapes: ['leaf', 'drop', 'sun', 'stone', 'pot'],
+      targets: [{ type: 'sun', count: 18 }, { type: 'blocker', count: 8 }],
+      blockers: [[3,3],[3,4],[4,3],[4,4],[2,3],[2,4],[5,3],[5,4]]
+    },
+    {
+      level: 3, chapter: 0, chapterName: CHAPTERS[0].name, boss: false,
+      moves: 24,
+      shapes: ['leaf', 'drop', 'sun', 'stone', 'pot'],
+      targets: [{ type: 'pot', count: 20 }, { type: 'blocker', count: 12 }],
+      blockers: [[1,1],[1,6],[2,2],[2,5],[3,3],[3,4],[4,3],[4,4],[5,2],[5,5],[6,1],[6,6]]
+    }
+  ];
+
+  for (let lvl = 4; lvl <= totalCount; lvl++) {
+    const rng = createSeededRng(20261130 + lvl * 7919);
+    const chapterIdx = Math.min(CHAPTERS.length - 1, Math.floor((lvl - 1) / 20));
+    const chapter = CHAPTERS[chapterIdx];
+    const localPos = (lvl - 1) % 20; // 0..19 within chapter
+    const isBoss = lvl % 10 === 0;
+    const isBreather = !isBoss && lvl % 5 === 1;
+
+    // Pick 5 shapes early, mix in 6 shapes progressively from Chapter 2 onward
+    const useSixShapes = chapterIdx >= 3 ? (isBoss || rng() < 0.65)
+      : chapterIdx === 2 ? (isBoss || rng() < 0.45)
+      : chapterIdx === 1 ? (isBoss || rng() < 0.25)
+      : false;
+    const shapeCount = useSixShapes ? 6 : 5;
+
+    // Deterministically pick shapeCount distinct shapes from the chapter's unlocked palette
+    const pool = [...chapter.palette];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const shapes = pool.slice(0, shapeCount);
+
+    // Determine moss blockers layout
+    const hasBlockers = !isBreather && (chapterIdx > 0 || lvl >= 5);
+    let blockers = [];
+    if (hasBlockers) {
+      const patternTier = Math.min(17, chapterIdx * 3 + Math.floor(rng() * (chapterIdx >= 3 ? 8 : 6)) + (isBoss ? 3 : 0));
+      let raw = dedupeCoords(getBlockerPattern(patternTier));
+      // Add subtle deterministic symmetry extras on higher chapters/boss levels
+      if ((chapterIdx >= 3 || isBoss) && raw.length < 24) {
+        const extras = [[0,3],[0,4],[7,3],[7,4],[3,0],[4,0],[3,7],[4,7]];
+        const addPairs = isBoss ? 2 : 1;
+        for (let k = 0; k < addPairs; k++) {
+          const p = Math.floor(rng() * 4) * 2;
+          raw.push(extras[p], extras[p + 1]);
+        }
+        raw = dedupeCoords(raw);
+      }
+      // Trim for early levels so difficulty ramps smoothly
+      const maxBlockers = isBoss
+        ? Math.min(24, 12 + chapterIdx * 3)
+        : Math.min(20, 6 + chapterIdx * 3 + Math.floor(localPos / 5) * 2);
+      blockers = raw.slice(0, maxBlockers);
+    }
+
+    // Build 2 or 3 targets (guaranteed to exist in active shapes / blockers)
+    const difficultyFactor = (lvl - 1) / (totalCount - 1); // 0..1
+    const baseTarget = Math.round(15 + difficultyFactor * 16 + (isBoss ? 4 : 0) - (isBreather ? 2 : 0));
+    const targets = [];
+
+    if (blockers.length > 0) {
+      targets.push({ type: shapes[0], count: baseTarget });
+      if (chapterIdx >= 2 && (isBoss || rng() < 0.45)) {
+        targets.push({ type: shapes[1], count: Math.max(12, Math.round(baseTarget * 0.78)) });
+      }
+      targets.push({ type: 'blocker', count: blockers.length });
+    } else {
+      targets.push({ type: shapes[0], count: baseTarget + 2 });
+      targets.push({ type: shapes[1], count: Math.max(12, Math.round(baseTarget * 0.9)) });
+      if (chapterIdx >= 2 && rng() < 0.5) {
+        targets.push({ type: shapes[2], count: Math.max(10, Math.round(baseTarget * 0.7)) });
+      }
+    }
+
+    // Fair move economy scaled to objectives, blockers, and 6-shape entropy
+    const shapeTotal = targets.filter(t => t.type !== 'blocker').reduce((s, t) => s + t.count, 0);
+    const blockerTotal = blockers.length;
+    const rawMoves = Math.round(
+      12 +
+      shapeTotal * 0.24 +
+      blockerTotal * 0.42 +
+      (shapeCount === 6 ? 3 : 0) +
+      (isBoss ? 2 : 0) -
+      chapterIdx * 0.5
+    );
+    const moves = Math.max(18, Math.min(34, rawMoves));
+
+    levels.push({
+      level: lvl,
+      chapter: chapterIdx,
+      chapterName: chapter.name,
+      boss: isBoss,
+      moves,
+      shapes,
+      targets,
+      blockers
+    });
+  }
+
+  return levels;
+}
+
+const DEFAULT_LEVELS = buildCampaignLevels(100);
+
+/* ==========================================================================
+   2. WEB AUDIO SYNTHESIZER
+   ========================================================================== */
+const SoundFX = (() => {
+  let ctx = null;
+  let muted = false;
+
+  function ensureCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  function playTone(freq, type = 'sine', duration = 0.14, delay = 0, vol = 0.14) {
+    if (muted) return;
+    ensureCtx();
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + duration);
+  }
+
+  return {
+    toggleMute() { muted = !muted; return muted; },
+    swap() { playTone(320, 'triangle', 0.1, 0, 0.1); playTone(420, 'triangle', 0.1, 0.05, 0.08); },
+    invalid() { playTone(190, 'sawtooth', 0.12, 0, 0.08); playTone(150, 'sawtooth', 0.14, 0.08, 0.08); },
+    match(combo = 1) {
+      const base = 440 * Math.pow(1.12, Math.min(combo - 1, 6));
+      playTone(base, 'sine', 0.18, 0, 0.14);
+      playTone(base * 1.25, 'triangle', 0.2, 0.05, 0.1);
+    },
+    win() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', 0.25, i * 0.09, 0.14));
+    },
+    renovate() {
+      [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 'sine', 0.22, i * 0.07, 0.14));
+    }
+  };
+})();
+
+/* ==========================================================================
+   3. GAME STATE & PERSISTENCE
+   ========================================================================== */
+const DEFAULT_ZONES = [
+  {
+    id: 'path', name: 'Entry Stone Pathway', unlocked: true,
+    tasks: [
+      { id: 't1', label: 'Clear Overgrown Brush', cost: 1, done: false, styles: ['🌿 Timber', '🪨 Slate', '🎍 Bamboo'], chosen: 0 },
+      { id: 't2', label: 'Lay Stepping Stones', cost: 2, done: false, styles: ['Cobble', 'Flagstone', 'Gravel'], chosen: 0 }
+    ]
+  },
+  {
+    id: 'fountain', name: 'Central Courtyard Basin', unlocked: false,
+    tasks: [
+      { id: 't3', label: 'Repair Basin Rim', cost: 2, done: false, styles: ['Limestone', 'Cedar', 'Basalt'], chosen: 0 },
+      { id: 't4', label: 'Add Water Feature', cost: 2, done: false, styles: ['Spout', 'Cascade', 'Still Pool'], chosen: 0 }
+    ]
+  },
+  {
+    id: 'nook', name: 'Botanical Reading Nook', unlocked: false,
+    tasks: [
+      { id: 't5', label: 'Build Seating Bench', cost: 2, done: false, styles: ['Oak Bench', 'Modern Slats', 'Stone Seat'], chosen: 0 },
+      { id: 't6', label: 'Arrange Planter Boxes', cost: 3, done: false, styles: ['Ferns', 'Herbs', 'Succulents'], chosen: 0 }
+    ]
+  },
+  {
+    id: 'pergola', name: 'Wisteria Pergola Walk', unlocked: false,
+    tasks: [
+      { id: 't7', label: 'Raise Timber Arches', cost: 3, done: false, styles: ['Redwood', 'Whitewashed', 'Ironwork'], chosen: 0 },
+      { id: 't8', label: 'Train Climbing Vines', cost: 3, done: false, styles: ['Wisteria', 'Jasmine', 'Ivy'], chosen: 0 }
+    ]
+  },
+  {
+    id: 'greenhouse', name: 'Glass Conservatory', unlocked: false,
+    tasks: [
+      { id: 't9', label: 'Restore Glass Panes', cost: 4, done: false, styles: ['Victorian', 'Botanical', 'Minimal'], chosen: 0 },
+      { id: 't10', label: 'Curate Rare Orchids', cost: 4, done: false, styles: ['Orchids', 'Citrus', 'Bonsai'], chosen: 0 }
+    ]
+  },
+  {
+    id: 'observatory', name: 'Moonlight Lantern Terrace', unlocked: false,
+    tasks: [
+      { id: 't11', label: 'Place Stone Lanterns', cost: 5, done: false, styles: ['Toro', 'Brass', 'Terracotta'], chosen: 0 },
+      { id: 't12', label: 'Crown Courtyard Gazebo', cost: 6, done: false, styles: ['Pavilion', 'Tea House', 'Rotunda'], chosen: 0 }
+    ]
+  }
+];
+
+let state = {
+  stars: 3,
+  levelIndex: 0,
+  unlockedLevel: 0,
+  levelStars: {},
+  zones: JSON.parse(JSON.stringify(DEFAULT_ZONES))
+};
+
+function saveState() {
+  try { localStorage.setItem('courtyard_craft_v1', JSON.stringify(state)); } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('courtyard_craft_v1');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      state = {
+        ...state,
+        ...saved,
+        levelIndex: Math.min(DEFAULT_LEVELS.length - 1, Math.max(0, Number(saved.levelIndex) || 0)),
+        unlockedLevel: Math.min(DEFAULT_LEVELS.length - 1, Math.max(Number(saved.unlockedLevel) || 0, Number(saved.levelIndex) || 0)),
+        levelStars: saved.levelStars && typeof saved.levelStars === 'object' ? saved.levelStars : {}
+      };
+      // Non-destructively append newly added courtyard zones for existing players
+      const existingIds = new Set((state.zones || []).map(z => z.id));
+      DEFAULT_ZONES.forEach(z => {
+        if (!existingIds.has(z.id)) state.zones.push(JSON.parse(JSON.stringify(z)));
+      });
+    }
+  } catch (e) {}
+}
+
+loadState();
+
+/* ==========================================================================
+   4. HUB & LEVEL MAP RENDERING & NAVIGATION
+   ========================================================================== */
+const hubView = document.getElementById('hubView');
+const levelsView = document.getElementById('levelsView');
+const gameView = document.getElementById('gameView');
+const designerView = document.getElementById('designerView');
+let selectedChapterFilter = 'all';
+
+function showView(viewEl) {
+  [hubView, levelsView, gameView, designerView].forEach(v => v.classList.remove('active'));
+  viewEl.classList.add('active');
+  updateHeader();
+}
+
+function updateHeader() {
+  document.getElementById('starCount').textContent = state.stars;
+  document.getElementById('levelNum').textContent = state.levelIndex + 1;
+  document.getElementById('levelTotal').textContent = DEFAULT_LEVELS.length;
+  const curLvl = DEFAULT_LEVELS[state.levelIndex];
+  document.getElementById('playNextBtn').textContent = `▶ Play Level ${state.levelIndex + 1}${curLvl?.boss ? ' 👑' : ''}`;
+}
+
+function renderLevels() {
+  updateHeader();
+  const totalEarned = Object.values(state.levelStars || {}).reduce((sum, s) => sum + Number(s || 0), 0);
+  document.getElementById('campaignStarsDisplay').textContent = totalEarned;
+
+  const tabsEl = document.getElementById('chapterTabs');
+  const tabs = [{ id: 'all', label: `All (${DEFAULT_LEVELS.length})` }].concat(
+    CHAPTERS.map(ch => ({ id: String(ch.id), label: `Ch ${ch.id + 1}: ${ch.name} (${ch.range[0]}–${ch.range[1]})` }))
+  );
+  tabsEl.innerHTML = tabs.map(t =>
+    `<button class="chapter-tab ${selectedChapterFilter === t.id ? 'active' : ''}" data-chapter="${t.id}">${t.label}</button>`
+  ).join('');
+  tabsEl.querySelectorAll('.chapter-tab').forEach(btn => {
+    btn.onclick = () => {
+      selectedChapterFilter = btn.dataset.chapter;
+      renderLevels();
+    };
+  });
+
+  const gridEl = document.getElementById('levelsGrid');
+  gridEl.innerHTML = '';
+  DEFAULT_LEVELS.forEach((lvl, idx) => {
+    if (selectedChapterFilter !== 'all' && String(lvl.chapter) !== selectedChapterFilter) return;
+    const unlocked = idx <= state.unlockedLevel;
+    const earned = Number(state.levelStars[idx] || 0);
+    const isCurrent = idx === state.levelIndex;
+
+    const btn = document.createElement('button');
+    btn.className = `level-tile ${unlocked ? '' : 'locked'} ${earned > 0 ? 'cleared' : ''} ${isCurrent ? 'current' : ''} ${lvl.boss ? 'boss' : ''}`;
+    btn.disabled = !unlocked;
+    btn.title = unlocked
+      ? `Level ${lvl.level} — ${lvl.chapterName} (${lvl.moves} moves, ${lvl.shapes.length} shapes)`
+      : `Complete Level ${idx} to unlock`;
+    const starsStr = unlocked
+      ? (earned > 0 ? '★'.repeat(earned) + '☆'.repeat(3 - earned) : '☆☆☆')
+      : '🔒';
+    btn.innerHTML = `<span class="lvl-num">${lvl.level}</span><span class="lvl-stars">${starsStr}</span>`;
+    if (unlocked) {
+      btn.onclick = () => {
+        state.levelIndex = idx;
+        saveState();
+        startLevel(DEFAULT_LEVELS[idx], false, idx);
+      };
+    }
+    gridEl.appendChild(btn);
+  });
+}
+
+function renderHub() {
+  updateHeader();
+  const container = document.getElementById('zonesContainer');
+  container.innerHTML = '';
+
+  state.zones.forEach((zone, zIdx) => {
+    const completedCount = zone.tasks.filter(t => t.done).length;
+    const allDone = completedCount === zone.tasks.length;
+    if (allDone && state.zones[zIdx + 1]) state.zones[zIdx + 1].unlocked = true;
+
+    const card = document.createElement('div');
+    card.className = `zone-card ${zone.unlocked ? '' : 'locked'}`;
+
+    const previewSlots = zone.tasks.map(t => {
+      if (!t.done) return `<div class="preview-slot">🌱<span>Unbuilt</span></div>`;
+      return `<div class="preview-slot">✨<span>${t.styles[t.chosen]}</span></div>`;
+    }).join('');
+
+    let tasksHtml = '';
+    if (!zone.unlocked) {
+      tasksHtml = `<div class="task-item" style="color:var(--muted);">🔒 Complete previous zone to unlock</div>`;
+    } else {
+      tasksHtml = zone.tasks.map(t => {
+        if (!t.done) {
+          const canAfford = state.stars >= t.cost;
+          return `
+            <div class="task-item">
+              <span>${t.label}</span>
+              <button class="btn-primary" ${canAfford ? '' : 'disabled'} onclick="completeTask('${zone.id}','${t.id}')">
+                Build (${t.cost} ⭐)
+              </button>
+            </div>`;
+        } else {
+          const btns = t.styles.map((s, sIdx) =>
+            `<button class="style-btn ${t.chosen === sIdx ? 'active' : ''}" onclick="pickStyle('${zone.id}','${t.id}',${sIdx})">${s}</button>`
+          ).join('');
+          return `
+            <div class="task-item" style="flex-direction:column; align-items:stretch;">
+              <div style="display:flex; justify-content:space-between;">
+                <strong>✓ ${t.label}</strong>
+                <span style="font-size:0.75rem; color:var(--accent);">Style</span>
+              </div>
+              <div class="style-picker">${btns}</div>
+            </div>`;
+        }
+      }).join('');
+    }
+
+    card.innerHTML = `
+      <div class="zone-header">
+        <span class="zone-title">${zone.name}</span>
+        <span class="zone-progress">${completedCount}/${zone.tasks.length} Done</span>
+      </div>
+      <div class="zone-preview ${completedCount > 0 ? 'renovated' : ''}">${previewSlots}</div>
+      <div class="task-list">${tasksHtml}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+window.completeTask = (zoneId, taskId) => {
+  const zone = state.zones.find(z => z.id === zoneId);
+  const task = zone.tasks.find(t => t.id === taskId);
+  if (task && !task.done && state.stars >= task.cost) {
+    state.stars -= task.cost;
+    task.done = true;
+    SoundFX.renovate();
+    saveState();
+    renderHub();
+  }
+};
+
+window.pickStyle = (zoneId, taskId, styleIdx) => {
+  const zone = state.zones.find(z => z.id === zoneId);
+  const task = zone.tasks.find(t => t.id === taskId);
+  if (task) {
+    task.chosen = styleIdx;
+    SoundFX.swap();
+    saveState();
+    renderHub();
+  }
+};
+
+/* ==========================================================================
+   5. MATCH-3 ENGINE WITH DRAG-AND-DROP & ANIMATIONS
+   ========================================================================== */
+const GRID_SIZE = 8;
+let boardData = [];
+let blockerGrid = [];
+let activeConfig = null;
+let activeLevelIndex = 0;
+let isCustomPlaytest = false;
+let moves = 20;
+let score = 0;
+let progress = {};
+let busy = false;
+let selectedCell = null;
+let dragStart = null;
+
+const boardEl = document.getElementById('board');
+
+function startLevel(cfg, custom = false, lvlIdx = state.levelIndex) {
+  activeConfig = JSON.parse(JSON.stringify(cfg));
+  activeLevelIndex = lvlIdx;
+  isCustomPlaytest = custom;
+  moves = activeConfig.moves;
+  score = 0;
+  busy = false;
+  selectedCell = null;
+  progress = {};
+  activeConfig.targets.forEach(t => progress[t.type] = 0);
+
+  blockerGrid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+  (activeConfig.blockers || []).forEach(([r, c]) => {
+    if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) blockerGrid[r][c] = true;
+  });
+
+  document.getElementById('stageTitle').textContent = custom
+    ? 'Custom Playtest'
+    : `Level ${lvlIdx + 1}${activeConfig.boss ? ' 👑 Boss' : ''}`;
+  document.getElementById('stageChapter').textContent = custom
+    ? 'Level Designer'
+    : (activeConfig.chapterName || CHAPTERS[0].name);
+  document.getElementById('stageMeta').textContent = `${activeConfig.shapes.length} Shapes${activeConfig.blockers?.length ? ` · ${activeConfig.blockers.length} Moss` : ''}`;
+
+  window.CrickIQAnalytics?.track('game_started', { game_id: 'courtyard-craft', level: custom ? 'custom' : lvlIdx + 1 });
+
+  generateInitialBoard();
+  renderBoardDOM();
+  updateHUD();
+  showView(gameView);
+}
+
+function randomShape() {
+  const list = activeConfig.shapes;
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function generateInitialBoard() {
+  boardData = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      let s;
+      do {
+        s = randomShape();
+      } while (
+        (c >= 2 && boardData[r][c - 1]?.type === s && boardData[r][c - 2]?.type === s) ||
+        (r >= 2 && boardData[r - 1][c]?.type === s && boardData[r - 2][c]?.type === s)
+      );
+      boardData[r][c] = { type: s, id: Math.random().toString(36).slice(2) };
+    }
+  }
+}
+
+function renderBoardDOM() {
+  boardEl.innerHTML = '';
+  const cellPct = 100 / GRID_SIZE;
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const bg = document.createElement('div');
+      bg.className = `cell-bg ${(r + c) % 2 === 1 ? 'alt' : ''} ${blockerGrid[r][c] ? 'blocker' : ''}`;
+      bg.dataset.r = r;
+      bg.dataset.c = c;
+      bg.style.width = `${cellPct}%`;
+      bg.style.height = `${cellPct}%`;
+      bg.style.left = `${c * cellPct}%`;
+      bg.style.top = `${r * cellPct}%`;
+      boardEl.appendChild(bg);
+    }
+  }
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const item = boardData[r][c];
+      if (!item) continue;
+      createTileElement(item, r, c);
+    }
+  }
+}
+
+function createTileElement(item, r, c, spawnOffsetRows = 0) {
+  const cellPct = 100 / GRID_SIZE;
+  const shape = SHAPE_CATALOG[item.type] || SHAPE_CATALOG.leaf;
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.id = `tile-${item.id}`;
+  tile.style.width = `${cellPct}%`;
+  tile.style.height = `${cellPct}%`;
+  tile.style.transform = `translate(${c * 100}%, ${(r - spawnOffsetRows) * 100}%)`;
+
+  tile.innerHTML = `<div class="tile-inner" style="background:${shape.color}">${shape.svg}</div>`;
+
+  tile.addEventListener('pointerdown', (e) => onTilePointerDown(e, item.id));
+  boardEl.appendChild(tile);
+
+  if (spawnOffsetRows > 0) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        tile.style.transform = `translate(${c * 100}%, ${r * 100}%)`;
+      });
+    });
+  }
+  return tile;
+}
+
+function findTileCoords(tileId) {
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (boardData[r][c]?.id === tileId) return { r, c };
+    }
+  }
+  return null;
+}
+
+function onTilePointerDown(e, tileId) {
+  if (busy) return;
+  const coords = findTileCoords(tileId);
+  if (!coords) return;
+
+  dragStart = { x: e.clientX, y: e.clientY, r: coords.r, c: coords.c, tileId };
+
+  if (selectedCell) {
+    const dr = Math.abs(selectedCell.r - coords.r);
+    const dc = Math.abs(selectedCell.c - coords.c);
+    if (dr + dc === 1) {
+      const prev = selectedCell;
+      clearSelection();
+      attemptSwap(prev.r, prev.c, coords.r, coords.c);
+      dragStart = null;
+      return;
+    }
+  }
+
+  clearSelection();
+  selectedCell = coords;
+  document.getElementById(`tile-${tileId}`)?.classList.add('selected');
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!dragStart || busy) return;
+  const dx = e.clientX - dragStart.x;
+  const dy = e.clientY - dragStart.y;
+  const threshold = 22;
+
+  if (Math.abs(dx) > threshold || Math.abs(dy) > threshold) {
+    let tr = dragStart.r;
+    let tc = dragStart.c;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      tc += dx > 0 ? 1 : -1;
+    } else {
+      tr += dy > 0 ? 1 : -1;
+    }
+    const sr = dragStart.r;
+    const sc = dragStart.c;
+    dragStart = null;
+    clearSelection();
+
+    if (tr >= 0 && tr < GRID_SIZE && tc >= 0 && tc < GRID_SIZE) {
+      attemptSwap(sr, sc, tr, tc);
+    }
+  }
+});
+
+window.addEventListener('pointerup', () => { dragStart = null; });
+
+function clearSelection() {
+  selectedCell = null;
+  document.querySelectorAll('.tile.selected').forEach(el => el.classList.remove('selected'));
+}
+
+function updateTilePositions() {
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const item = boardData[r][c];
+      if (!item) continue;
+      const el = document.getElementById(`tile-${item.id}`);
+      if (el) el.style.transform = `translate(${c * 100}%, ${r * 100}%)`;
+    }
+  }
+}
+
+const wait = (ms) => new Promise(res => setTimeout(res, ms));
+
+async function attemptSwap(r1, c1, r2, c2) {
+  if (busy) return;
+  busy = true;
+
+  const t1 = boardData[r1][c1];
+  const t2 = boardData[r2][c2];
+  boardData[r1][c1] = t2;
+  boardData[r2][c2] = t1;
+  updateTilePositions();
+  SoundFX.swap();
+
+  await wait(230);
+
+  const matches = findAllMatches();
+  if (matches.length === 0) {
+    // Revert swap with shake
+    SoundFX.invalid();
+    boardData[r1][c1] = t1;
+    boardData[r2][c2] = t2;
+    updateTilePositions();
+    document.getElementById(`tile-${t1.id}`)?.classList.add('shake');
+    document.getElementById(`tile-${t2.id}`)?.classList.add('shake');
+    await wait(320);
+    document.querySelectorAll('.tile.shake').forEach(el => el.classList.remove('shake'));
+    busy = false;
+    return;
+  }
+
+  moves--;
+  updateHUD();
+  await resolveCascades(matches, 1);
+
+  if (!checkEndConditions()) {
+    if (!hasValidMoves()) {
+      shuffleBoard();
+    }
+    busy = false;
+  }
+}
+
+function findAllMatches() {
+  const matchedSet = new Set();
+
+  // Horizontal
+  for (let r = 0; r < GRID_SIZE; r++) {
+    let streak = 1;
+    for (let c = 1; c <= GRID_SIZE; c++) {
+      const cur = c < GRID_SIZE ? boardData[r][c]?.type : null;
+      const prev = boardData[r][c - 1]?.type;
+      if (cur && cur === prev) {
+        streak++;
+      } else {
+        if (streak >= 3) {
+          for (let k = c - streak; k < c; k++) matchedSet.add(`${r},${k}`);
+        }
+        streak = 1;
+      }
+    }
+  }
+
+  // Vertical
+  for (let c = 0; c < GRID_SIZE; c++) {
+    let streak = 1;
+    for (let r = 1; r <= GRID_SIZE; r++) {
+      const cur = r < GRID_SIZE ? boardData[r][c]?.type : null;
+      const prev = boardData[r - 1][c]?.type;
+      if (cur && cur === prev) {
+        streak++;
+      } else {
+        if (streak >= 3) {
+          for (let k = r - streak; k < r; k++) matchedSet.add(`${k},${c}`);
+        }
+        streak = 1;
+      }
+    }
+  }
+
+  return Array.from(matchedSet).map(str => {
+    const [r, c] = str.split(',').map(Number);
+    return { r, c };
+  });
+}
+
+function spawnParticles(r, c, color) {
+  const cellPx = boardEl.clientWidth / GRID_SIZE;
+  const cx = (c + 0.5) * cellPx;
+  const cy = (r + 0.5) * cellPx;
+
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.background = color;
+    p.style.left = `${cx}px`;
+    p.style.top = `${cy}px`;
+    const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+    const dist = 24 + Math.random() * 24;
+    p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+    boardEl.appendChild(p);
+    setTimeout(() => p.remove(), 580);
+  }
+}
+
+function spawnFloatingScore(r, c, pts) {
+  const cellPx = boardEl.clientWidth / GRID_SIZE;
+  const el = document.createElement('div');
+  el.className = 'float-score';
+  el.textContent = `+${pts}`;
+  el.style.left = `${(c + 0.2) * cellPx}px`;
+  el.style.top = `${(r + 0.2) * cellPx}px`;
+  boardEl.appendChild(el);
+  setTimeout(() => el.remove(), 760);
+}
+
+async function resolveCascades(matches, combo) {
+  while (matches.length > 0) {
+    SoundFX.match(combo);
+    const pts = matches.length * 25 * combo;
+    score += pts;
+
+    const first = matches[0];
+    spawnFloatingScore(first.r, first.c, pts);
+
+    for (const { r, c } of matches) {
+      const item = boardData[r][c];
+      if (!item) continue;
+      const shape = SHAPE_CATALOG[item.type];
+      if (progress[item.type] !== undefined) progress[item.type]++;
+
+      if (blockerGrid[r][c]) {
+        blockerGrid[r][c] = false;
+        if (progress['blocker'] !== undefined) progress['blocker']++;
+        const bgCell = boardEl.querySelector(`.cell-bg[data-r="${r}"][data-c="${c}"]`);
+        bgCell?.classList.remove('blocker');
+      }
+
+      spawnParticles(r, c, shape ? shape.color : '#ffffff');
+      const tileEl = document.getElementById(`tile-${item.id}`);
+      tileEl?.classList.add('matching');
+    }
+
+    updateHUD();
+    await wait(270);
+
+    for (const { r, c } of matches) {
+      const item = boardData[r][c];
+      if (item) {
+        document.getElementById(`tile-${item.id}`)?.remove();
+        boardData[r][c] = null;
+      }
+    }
+
+    // Gravity & Refill
+    for (let c = 0; c < GRID_SIZE; c++) {
+      let writeRow = GRID_SIZE - 1;
+      for (let r = GRID_SIZE - 1; r >= 0; r--) {
+        if (boardData[r][c] !== null) {
+          if (writeRow !== r) {
+            boardData[writeRow][c] = boardData[r][c];
+            boardData[r][c] = null;
+          }
+          writeRow--;
+        }
+      }
+      const missing = writeRow + 1;
+      for (let r = writeRow; r >= 0; r--) {
+        const newItem = { type: randomShape(), id: Math.random().toString(36).slice(2) };
+        boardData[r][c] = newItem;
+        createTileElement(newItem, r, c, missing);
+      }
+    }
+
+    updateTilePositions();
+    await wait(260);
+
+    matches = findAllMatches();
+    combo++;
+  }
+}
+
+function hasValidMoves() {
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (c + 1 < GRID_SIZE) {
+        swapTemp(r, c, r, c + 1);
+        const ok = findAllMatches().length > 0;
+        swapTemp(r, c, r, c + 1);
+        if (ok) return true;
+      }
+      if (r + 1 < GRID_SIZE) {
+        swapTemp(r, c, r + 1, c);
+        const ok = findAllMatches().length > 0;
+        swapTemp(r, c, r + 1, c);
+        if (ok) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function swapTemp(r1, c1, r2, c2) {
+  const tmp = boardData[r1][c1];
+  boardData[r1][c1] = boardData[r2][c2];
+  boardData[r2][c2] = tmp;
+}
+
+function shuffleBoard() {
+  generateInitialBoard();
+  renderBoardDOM();
+}
+
+function updateHUD() {
+  document.getElementById('movesLeft').textContent = moves;
+  document.getElementById('scoreDisplay').textContent = score;
+
+  const container = document.getElementById('objectivesContainer');
+  container.innerHTML = activeConfig.targets.map(t => {
+    const cur = Math.min(progress[t.type] || 0, t.count);
+    const done = cur >= t.count;
+    const icon = t.type === 'blocker'
+      ? '🟩'
+      : `<span style="display:inline-flex;width:20px;height:20px;border-radius:5px;background:${SHAPE_CATALOG[t.type].color};align-items:center;justify-content:center;">${SHAPE_CATALOG[t.type].svg}</span>`;
+    return `<div class="obj-chip ${done ? 'done' : ''}">${icon} <span>${cur}/${t.count}</span></div>`;
+  }).join('');
+}
+
+function checkEndConditions() {
+  const allMet = activeConfig.targets.every(t => (progress[t.type] || 0) >= t.count);
+  const modal = document.getElementById('resultModal');
+  const nextBtn = document.getElementById('modalNextBtn');
+
+  if (allMet) {
+    SoundFX.win();
+    const earnedStars = moves >= 8 ? 3 : moves >= 4 ? 2 : 1;
+    const bossBonus = (!isCustomPlaytest && activeConfig.boss) ? 1 : 0;
+    const totalStars = earnedStars + bossBonus;
+    if (!isCustomPlaytest) {
+      state.stars += totalStars;
+      state.levelStars[activeLevelIndex] = Math.max(Number(state.levelStars[activeLevelIndex] || 0), earnedStars);
+      const nextIdx = Math.min(DEFAULT_LEVELS.length - 1, activeLevelIndex + 1);
+      state.unlockedLevel = Math.max(state.unlockedLevel || 0, nextIdx);
+      state.levelIndex = (activeLevelIndex + 1) % DEFAULT_LEVELS.length;
+      saveState();
+      updateHeader();
+    }
+    window.CrickIQAnalytics?.track('level_completed', {
+      game_id: 'courtyard-craft',
+      level: isCustomPlaytest ? 'custom' : activeLevelIndex + 1,
+      stars: earnedStars,
+      score
+    });
+    document.getElementById('modalTitle').textContent = activeConfig.boss && !isCustomPlaytest
+      ? `Boss Stage ${activeLevelIndex + 1} Cleared! 👑`
+      : 'Stage Cleared! 🎉';
+    document.getElementById('modalBody').textContent = isCustomPlaytest
+      ? `Custom level cleared with ${moves} moves left!`
+      : `You earned ${earnedStars} Star${earnedStars > 1 ? 's' : ''}${bossBonus ? ' (+1 Boss Bonus ⭐)' : ''} for your courtyard.`;
+    nextBtn.style.display = (!isCustomPlaytest && activeLevelIndex + 1 < DEFAULT_LEVELS.length) ? 'inline-block' : 'none';
+    modal.classList.add('open');
+    return true;
+  }
+
+  if (moves <= 0) {
+    SoundFX.invalid();
+    document.getElementById('modalTitle').textContent = 'Out of Moves';
+    document.getElementById('modalBody').textContent = 'So close! Try again to clear the remaining targets.';
+    nextBtn.style.display = 'none';
+    modal.classList.add('open');
+    return true;
+  }
+
+  return false;
+}
+
+/* ==========================================================================
+   6. LEVEL DESIGNER & JSON CONFIG EXPORTER
+   ========================================================================== */
+let designerConfig = JSON.parse(JSON.stringify(DEFAULT_LEVELS[1]));
+
+function initDesigner() {
+  const shapeSelector = document.getElementById('shapeSelector');
+  const sel1 = document.getElementById('cfgTarget1');
+  const sel2 = document.getElementById('cfgTarget2');
+
+  shapeSelector.innerHTML = '';
+  sel1.innerHTML = '';
+  sel2.innerHTML = '';
+
+  Object.values(SHAPE_CATALOG).forEach(s => {
+    const chip = document.createElement('div');
+    chip.className = `shape-option ${designerConfig.shapes.includes(s.id) ? 'active' : ''}`;
+    chip.innerHTML = `<span style="width:22px;height:22px;border-radius:6px;background:${s.color};display:grid;place-items:center;">${s.svg}</span><span>${s.name}</span>`;
+    chip.onclick = () => {
+      const idx = designerConfig.shapes.indexOf(s.id);
+      if (idx >= 0 && designerConfig.shapes.length > 4) {
+        designerConfig.shapes.splice(idx, 1);
+      } else if (idx < 0 && designerConfig.shapes.length < 6) {
+        designerConfig.shapes.push(s.id);
+      }
+      syncDesignerUI();
+    };
+    shapeSelector.appendChild(chip);
+
+    sel1.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    sel2.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+  });
+  sel2.innerHTML += `<option value="blocker">Moss Blockers</option>`;
+
+  const miniGrid = document.getElementById('miniGrid');
+  miniGrid.innerHTML = '';
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'mini-cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      cell.onclick = () => {
+        const existIdx = designerConfig.blockers.findIndex(([br, bc]) => br === r && bc === c);
+        if (existIdx >= 0) designerConfig.blockers.splice(existIdx, 1);
+        else designerConfig.blockers.push([r, c]);
+        syncDesignerUI();
+      };
+      miniGrid.appendChild(cell);
+    }
+  }
+
+  ['cfgMoves', 'cfgTarget1', 'cfgCount1', 'cfgTarget2', 'cfgCount2'].forEach(id => {
+    document.getElementById(id).onchange = readDesignerInputs;
+  });
+
+  syncDesignerUI();
+}
+
+function readDesignerInputs() {
+  designerConfig.moves = Math.max(5, Number(document.getElementById('cfgMoves').value) || 20);
+  const t1 = document.getElementById('cfgTarget1').value;
+  const c1 = Math.max(1, Number(document.getElementById('cfgCount1').value) || 15);
+  const t2 = document.getElementById('cfgTarget2').value;
+  const c2 = Number(document.getElementById('cfgCount2').value) || 0;
+
+  if (!designerConfig.shapes.includes(t1)) designerConfig.shapes[0] = t1;
+  if (t2 !== 'blocker' && !designerConfig.shapes.includes(t2)) designerConfig.shapes[1] = t2;
+
+  designerConfig.targets = [{ type: t1, count: c1 }];
+  if (c2 > 0) {
+    designerConfig.targets.push({
+      type: t2,
+      count: t2 === 'blocker' ? Math.max(c2, designerConfig.blockers.length) : c2
+    });
+  }
+  syncDesignerUI();
+}
+
+function syncDesignerUI() {
+  document.querySelectorAll('.shape-option').forEach((el, idx) => {
+    const id = Object.keys(SHAPE_CATALOG)[idx];
+    el.classList.toggle('active', designerConfig.shapes.includes(id));
+  });
+
+  document.getElementById('cfgMoves').value = designerConfig.moves;
+  if (designerConfig.targets[0]) {
+    document.getElementById('cfgTarget1').value = designerConfig.targets[0].type;
+    document.getElementById('cfgCount1').value = designerConfig.targets[0].count;
+  }
+  if (designerConfig.targets[1]) {
+    document.getElementById('cfgTarget2').value = designerConfig.targets[1].type;
+    document.getElementById('cfgCount2').value = designerConfig.targets[1].count;
+  }
+
+  document.querySelectorAll('.mini-cell').forEach(cell => {
+    const r = Number(cell.dataset.r);
+    const c = Number(cell.dataset.c);
+    const has = designerConfig.blockers.some(([br, bc]) => br === r && bc === c);
+    cell.classList.toggle('blocker', has);
+  });
+
+  document.getElementById('jsonBox').value = JSON.stringify(designerConfig, null, 2);
+}
+
+/* ==========================================================================
+   7. EVENT WIRING
+   ========================================================================== */
+document.getElementById('navHubBtn').onclick = () => { renderHub(); showView(hubView); };
+document.getElementById('navLevelsBtn').onclick = () => { renderLevels(); showView(levelsView); };
+document.getElementById('navDesignerBtn').onclick = () => { syncDesignerUI(); showView(designerView); };
+document.getElementById('playNextBtn').onclick = () => startLevel(DEFAULT_LEVELS[state.levelIndex], false, state.levelIndex);
+document.getElementById('exitLevelBtn').onclick = () => { renderHub(); showView(hubView); };
+
+document.getElementById('loadSeedLevelBtn').onclick = () => {
+  const num = Math.max(1, Math.min(DEFAULT_LEVELS.length, Number(document.getElementById('designerSeedNum').value) || 1));
+  document.getElementById('designerSeedNum').value = num;
+  const lvl = DEFAULT_LEVELS[num - 1];
+  designerConfig = {
+    moves: lvl.moves,
+    shapes: [...lvl.shapes],
+    targets: lvl.targets.slice(0, 2).map(t => ({ ...t })),
+    blockers: lvl.blockers.map(([r, c]) => [r, c])
+  };
+  syncDesignerUI();
+};
+
+document.getElementById('muteBtn').onclick = (e) => {
+  const muted = SoundFX.toggleMute();
+  e.target.textContent = muted ? '🔇' : '🔊';
+};
+
+document.getElementById('presetShapesBtn').onclick = () => {
+  designerConfig.shapes = ['hex', 'diamond', 'triangle', 'sun', 'stone'];
+  designerConfig.targets[0].type = 'hex';
+  syncDesignerUI();
+};
+
+document.getElementById('clearBlockersBtn').onclick = () => {
+  designerConfig.blockers = [];
+  syncDesignerUI();
+};
+
+document.getElementById('copyJsonBtn').onclick = () => {
+  const box = document.getElementById('jsonBox');
+  box.select();
+  navigator.clipboard?.writeText(box.value);
+};
+
+document.getElementById('importJsonBtn').onclick = () => {
+  try {
+    const parsed = JSON.parse(document.getElementById('jsonBox').value);
+    if (Array.isArray(parsed.shapes) && parsed.shapes.length >= 3 && Array.isArray(parsed.targets)) {
+      designerConfig = parsed;
+      syncDesignerUI();
+    } else {
+      alert('JSON must include "shapes" (min 3) and "targets" arrays.');
+    }
+  } catch (err) {
+    alert('Invalid JSON format.');
+  }
+};
+
+document.getElementById('playtestBtn').onclick = () => startLevel(designerConfig, true);
+
+document.getElementById('modalRetryBtn').onclick = () => {
+  document.getElementById('resultModal').classList.remove('open');
+  startLevel(activeConfig, isCustomPlaytest, activeLevelIndex);
+};
+
+document.getElementById('modalNextBtn').onclick = () => {
+  document.getElementById('resultModal').classList.remove('open');
+  const nextIdx = Math.min(DEFAULT_LEVELS.length - 1, activeLevelIndex + 1);
+  state.levelIndex = nextIdx;
+  saveState();
+  startLevel(DEFAULT_LEVELS[nextIdx], false, nextIdx);
+};
+
+document.getElementById('modalContinueBtn').onclick = () => {
+  document.getElementById('resultModal').classList.remove('open');
+  if (isCustomPlaytest) {
+    showView(designerView);
+  } else {
+    renderHub();
+    showView(hubView);
+  }
+};
+
+// Boot
+initDesigner();
+renderHub();
+</script>
+</body>
+</html>

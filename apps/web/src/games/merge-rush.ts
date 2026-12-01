@@ -17,94 +17,42 @@ import {
   type MergeRushGrid,
   type MergeRushMove,
   type MergeRushPuzzle,
+  adultSound,
+  haptics,
+  juice,
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
+import { bootPlatformBrandSkin } from '../services/brand-skin';
+bootPlatformBrandSkin();
 
-// Web Audio Synthesis Kit
+// Centralized Ear-Safe Mobile Mastered Audio & Juice Bridge
 class MergeRushAudio {
-  private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  public enabled: boolean = true;
-
-  constructor() {
-    this.enabled = localStorage.getItem('gpad_sound') !== 'off';
-  }
-
-  private initContext() {
-    if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.ctx = new AudioCtx();
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.connect(this.ctx.destination);
-    }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume();
-    }
+  get enabled(): boolean {
+    return !adultSound.isMuted();
   }
 
   setMuted(muted: boolean) {
-    this.enabled = !muted;
-    localStorage.setItem('gpad_sound', this.enabled ? 'on' : 'off');
+    adultSound.setMuted(muted);
   }
 
   tap() {
-    if (!this.enabled) return;
-    this.initContext();
-    if (!this.ctx || !this.masterGain) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(320, this.ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.05);
+    adultSound.playTileSlide();
+    haptics.step();
   }
 
   mergeChime(step: number = 1) {
-    if (!this.enabled) return;
-    this.initContext();
-    if (!this.ctx || !this.masterGain) return;
-    const baseFreq = 261.63; // C4
-    const notes = [1, 1.25, 1.333, 1.5, 1.667, 2.0, 2.25, 2.5];
-    const freq = baseFreq * (notes[step % notes.length] || 1);
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.28);
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.28);
+    adultSound.playTileMerge(step);
+    haptics.match();
   }
 
   stuck() {
-    if (!this.enabled) return;
-    this.initContext();
-    if (!this.ctx || !this.masterGain) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(130, this.ctx.currentTime);
-    osc.frequency.linearRampToValueAtTime(75, this.ctx.currentTime + 0.2);
-    gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.2);
+    adultSound.playMismatch();
+    haptics.error();
+    juice.shake(document.getElementById('board'), 0.5);
   }
 
   victory() {
-    if (!this.enabled) return;
-    [0, 4, 7, 12].forEach((interval, i) => {
-      setTimeout(() => this.mergeChime(interval), i * 85);
-    });
+    juice.celebrate(document.getElementById('board'));
   }
 }
 

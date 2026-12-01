@@ -12,23 +12,25 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/juice.css">
   <style>
     :root {
-      --page: #0a0e17;
-      --felt: #0f172a;
-      --felt-deep: #050811;
-      --paper: #131b2e;
+      /* Inherits GAMEPAD Standard Skin (--gp-*) by default; original snapshot archived in docs/archive/original-game-designs/ */
+      --page: var(--gp-bg, #070B1E);
+      --felt: var(--gp-surface, #101733);
+      --felt-deep: var(--gp-surface-2, #18224A);
+      --paper: var(--gp-surface, #101733);
       --paper-line: rgba(255, 255, 255, 0.06);
-      --ink: #f1f5f9;
-      --ink-soft: #94a3b8;
-      --wire-color: #ff8a4c;
-      --wire-head: #ffb076;
-      --wire-glow: rgba(255, 138, 76, 0.4);
-      --wall-col: #f8fafc;
+      --ink: var(--gp-text, #F8FAFF);
+      --ink-soft: var(--gp-muted, #9FB0D9);
+      --wire-color: var(--gp-gold, #FFC21C);
+      --wire-head: #FFE07D;
+      --wire-glow: color-mix(in srgb, var(--gp-gold, #FFC21C) 45%, transparent);
+      --wall-col: var(--gp-text, #F8FAFF);
       --wall-glow: rgba(248, 250, 252, 0.35);
-      --checkpoint-bg: #0f172a;
-      --checkpoint-border: #f8fafc;
-      --focus: #38bdf8;
+      --checkpoint-bg: var(--gp-surface-2, #18224A);
+      --checkpoint-border: var(--gp-text, #F8FAFF);
+      --focus: var(--gp-accent, #08BCEB);
 
       /* Pastel Palette Tokens */
       --gpad-pastel-peach: #f4b7a2;

@@ -4,6 +4,13 @@
  * Zero external audio files, completely procedural, loopable, and toddler/kid-friendly.
  */
 
+import {
+  AUDIO_SETTINGS_EVENT,
+  createEarSafeMasterBus,
+  getMasterVolume,
+  type EarSafeMasterBus,
+} from './audio';
+
 export interface KidsMusicOptions {
   bpm?: number;
   volume?: number;
@@ -12,6 +19,7 @@ export interface KidsMusicOptions {
 
 export class KidsMusicEngine {
   private ctx: AudioContext | null = null;
+  private bus: EarSafeMasterBus | null = null;
   private isPlaying: boolean = false;
   private isMuted: boolean = false;
   private timerId: ReturnType<typeof setTimeout> | null = null;
@@ -48,7 +56,7 @@ export class KidsMusicEngine {
   ];
 
   constructor(options: KidsMusicOptions = {}) {
-    this.volume = options.volume ?? 0.12; // Very gentle background volume (-18dB)
+    this.volume = options.volume ?? 0.34; // Calibrated warm mobile-audible level through ear-safe compressor
 
     if (typeof window !== 'undefined') {
       try {
@@ -58,6 +66,12 @@ export class KidsMusicEngine {
       } catch {
         this.isMuted = false;
       }
+
+      window.addEventListener(AUDIO_SETTINGS_EVENT, () => {
+        if (this.bus) {
+          this.bus.setGain(this.isMuted ? 0 : getMasterVolume());
+        }
+      });
 
       // Auto-start music on first user interaction if enabled
       const startOnGesture = () => {
@@ -80,10 +94,14 @@ export class KidsMusicEngine {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
+        this.bus = createEarSafeMasterBus(this.ctx, this.isMuted ? 0 : getMasterVolume());
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
+    }
+    if (this.bus) {
+      this.bus.setGain(this.isMuted ? 0 : getMasterVolume());
     }
     return this.ctx;
   }
@@ -161,8 +179,8 @@ export class KidsMusicEngine {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    // Sine with a touch of triangle harmonic for a music-box chime bell feel
-    osc.type = 'sine';
+    // Warm triangle music-box chime that projects clearly on mobile speakers without harshness
+    osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, startTime);
 
     const masterGain = this.volume * brightness;
@@ -171,7 +189,7 @@ export class KidsMusicEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.bus ? this.bus.input : ctx.destination);
 
     osc.start(startTime);
     osc.stop(startTime + duration + 0.05);
@@ -190,7 +208,7 @@ export class KidsMusicEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.bus ? this.bus.input : ctx.destination);
 
     osc.start(startTime);
     osc.stop(startTime + duration + 0.05);

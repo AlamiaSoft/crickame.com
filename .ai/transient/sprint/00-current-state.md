@@ -1,9 +1,9 @@
-# Current Sprint State: Sprint 10 - Staging & Production CI/CD Setup and Platform Games Integration
+# Current Sprint State: Sprint 11 - Play Platform Visual Direction SSOT, Brand Skins, 3D SVG Icons & Ear-Safe Audio/Juice
 
-**Current Phase:** `Milestone 2 Complete: Target Six, Word Ladder Duel, and Daily Flip Fully Integrated, Deployed, and Verified Live.`  
-**Active Branch:** `main` (synced with `origin/main`, `origin/staging`, and `origin/production` at `eb7c081`)  
-**Standard:** `responsive-pwa-engineering` (v1.1.0) & AGENTS.md Bootstrap Protocols  
-**Rule Compliance:** Full compliance with minimal-API central session store, source preservation invariant, zero invented data invariant, zero financial mutations, 100% test pass rate (230/230 tests across 20 test files), 100% monorepo typecheck clean.
+**Current Phase:** `Milestone 13 Complete: Luminous Arcade-Console OS Visual SSOT, /labs Brand Configurator, 15 Studio 3D SVG Icons, and Ear-Safe Audio/Juice Overhaul Verified & Deployed.`  
+**Active Branch:** `feat/game-studio-integration`  
+**Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
+**Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant, 100% test pass rate (545/545 tests across 60 test files), 100% monorepo typecheck clean.
 
 ---
 
@@ -215,29 +215,48 @@
     - Added `/api/fs/info` and `/api/fs/list` routes in `tools/gamepad-studio/server/index.mjs` returning all 12 monorepo games (`packages` & `games`).
     - Added dropdown picker `<select id="ready-game-select">` to `PlaytestStudioUI.ts` home card.
 
+- [x] **Milestone 13: GAMEPAD Luminous Arcade-Console OS SSOT, `/labs` Brand Configurator, 15 Studio 3D SVG Icons & Ear-Safe Audio/Juice Overhaul (`feat/game-studio-integration`)**:
+  - **Visual Direction SSOT & Governance**:
+    - Created canonical `docs/design/VISUAL-DIRECTION.md` aligning all Play Platform screens and game arenas with the Luminous 3D marketing artwork.
+    - Archived obsolete CrickIQ/Option 2 design docs into `docs/archive/legacy-design/` (`REMOVAL-CANDIDATES.md`) and preserved unmodified originals (`merge-rush.html`, `circuit-run.html`, `courtyard-craft.html`) in `docs/archive/original-game-designs/`.
+    - Recorded `ADR-007` (`.ai/permanent/adr/ADR-007-parametric-svg-first-game-ui-assets.md`) and enforced Rule 7 in `.agents/AGENTS.md` + Invariant 8 in `skills/gamepad-game-authoring/SKILL.md`.
+  - **Flagship Standard Skin & `/labs` Brand Configurator**:
+    - Shipped `gamepad-luminous-os-dark` and `gamepad-luminous-os-light` in `apps/web/src/labs/skin-engine.ts` and wired `gamepad-luminous-os-dark` as the automatic Play Platform default via `bootPlatformBrandSkin()` (`apps/web/src/services/brand-skin.ts`), keeping marketing pages untouched and `/kids` isolated.
+    - Locked flagship defaults: Bottom Nav = Docked Bar (`navStyle: 'docked'`, `floatingDock: false`), Active Tab = Neon Glow (`navActiveStyle: 'glow'`), Typography = `'Bricolage Grotesque'` / `'Plus Jakarta Sans'` / `'DM Mono'`.
+    - Added D1 migration `database/migrations/0018_platform_brand_skins.sql`, `/api/brand-skin` routes (`workers/api/src/brand-skins.ts`), consolidated session hydration, and interactive `/labs` configurator (`apps/web/labs.html`).
+    - Mounted `<gamepad-header>` on `ranks.html`, `codebreak.html`, and `minefield.html`, and bridged `puzzle-games.css`, `gridlock.css`, `merge-rush.html`, `circuit-run.html`, and `courtyard-craft.html` onto semantic `--gp-*` tokens.
+  - **Parametric 3D SVG Assets & 15-Game Studio Icon Pack**:
+    - Built parametric Emblem 3D SVG engine (`apps/web/src/labs/emblem-3d-svg.ts`) with 6 distinct 9-slice board frames (`varied` auto-per-game mode + Shuffle) and 8 unique 3D SVG card cover motifs, plus reusable CLI sprite/QA tooling in `scripts/assets/`.
+    - Authored complete 15-game outline-free Luminous 3D Studio SVG icon pack (`apps/web/src/assets/game-icons.ts`) and codified `skills/gamepad-game-icon-authoring/`.
+  - **Ear-Safe Mobile Loudness Audio Bus, Header Audio Mixer & JuiceDirector**:
+    - Upgraded `packages/game-engine/src/juice/` with an ear-safe mobile mastering chain (`80 Hz` HPF → `+3.5 dB @ 1.8 kHz` → `4.4 kHz` ear-care LPF → soft-knee compressor + persistent `0–100%` Master Volume), `SoundEngine v2` (`audio.ts`), opt-in `PlatformBgmEngine` (`bgm.ts`), upgraded `KidsMusicEngine` (`kids-music.ts`), and `JuiceDirector` (`director.ts` + `apps/web/src/juice.css`).
+    - Added crisp opaque **Audio Mixer Popover** (SFX ON/OFF, BGM ON/OFF, Master Volume slider) to `<gamepad-header>`.
+    - Wired audio & juice across `codebreak.ts`, `minefield.ts`, `merge-rush.ts`, `circuit-run.ts`, `daily-flip.ts`, and hub clicks.
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 521 / 521 passing across 57 test files (100% pass rate).
+- **Vitest Unit & Integration Suites**: 545 / 545 passing across 60 test files (100% pass rate).
 - **Studio Server Suite**: 8 / 8 passing (100% pass rate).
 - **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
-- **Monorepo Build**: `pnpm build` passed cleanly across all packages and apps.
+- **Monorepo Build**: `pnpm --filter @crickiq/web run build` passed cleanly (PWA precache: 99 entries).
 - **Production Deployments**:
   - Web Production: `https://play.gamepad.win/` & `https://gamepad.win/`
   - API Production: `https://api.gamepad.win/`
-  - Verified on live browsers via subagent testing.
+  - Verified locally via Playwright visual audit and live production smoke tests.
 
 ---
 
 ## 3. Next Session Priorities
 
+- [ ] **Merge & Branch Hygiene**: Review and merge `feat/game-studio-integration` into `main` (and sync release branches as needed).
 - [ ] **Top Priority: Bhaabi Multiplayer Room Creation & Friend Inviting**:
   - Room creation dialog/modal with custom 6-character room code.
   - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
   - Lobby waiting table with seated players, vacant slots, and host "Start Match" / bot-toggle controls.
   - Real-time multiplayer synchronization via Cloudflare Durable Object WebSockets (`RoomDurableObject`).
-- [ ] P11-13: Brand & game icon integration: evaluate and adopt SVG brand icon pack from `docs/brand/gamepad-brand-icon-pack-v3` across game cards, hubs, and HUD to replace provisional emoji icons.
+- [ ] Roll out 15-game Studio 3D SVG icons (`apps/web/src/assets/game-icons.ts`) directly onto any remaining static hub cards/secondary screens.
 - [ ] P11-07: Rung (Court Piece) 2v2 trump-calling game module (Coming Soon / Deferred for initial release).
 - [ ] P11-08: GridLock sliding puzzle adapter.
 - [ ] P11-09 to P11-10: Kids Interactive Math & Animal matching games.

@@ -48,18 +48,10 @@
 <body class="bg-[#050B2B] text-[#dde3ed] font-ui min-h-screen flex flex-col">
 
   <!-- Universal Header -->
-  <header class="games-header">
-    <button id="menu-drawer-btn" type="button" aria-label="Open menu">
-      <span class="material-symbols-outlined text-[20px]">menu</span>
-    </button>
-    <a href="/" class="games-brand" aria-label="GAMEPAD.win Home">
-      <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow">
-    </a>
-    <a class="games-header-label" href="/games">ALL GAMES</a>
-  </header>
+  <gamepad-header variant="hub"></gamepad-header>
 
   <!-- Main Ranks Container -->
-  <main class="ranks-shell">
+  <main class="ranks-shell pt-20">
 
     <!-- Page Heading -->
     <section class="text-center py-2 sm:py-3 mb-2">

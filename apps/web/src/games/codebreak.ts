@@ -1,4 +1,7 @@
 import {
+  adultSound,
+  haptics,
+  juice,
   transitionLifecycleState,
   canAcceptGameplayCommands,
   isTerminalLifecycleState,
@@ -6,6 +9,8 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
+import { bootPlatformBrandSkin } from '../services/brand-skin';
+bootPlatformBrandSkin();
 
 type Config = { id: string; date: string; length: number; symbols: string[]; maxAttempts: number };
 type Guess = { value: string; exact: number; misplaced: number };
@@ -100,6 +105,12 @@ async function complete() {
   }
 }
 
+input.addEventListener('input', () => {
+  if (input.value.length > 0) {
+    adultSound.playVaultClick();
+  }
+});
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!canAcceptGameplayCommands(lifecycleState)) return;
@@ -119,19 +130,36 @@ form.addEventListener('submit', async (e) => {
       if (state.status === 'won') {
         const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
         if (tr.accepted) lifecycleState = tr.state;
+        render();
+        juice.celebrate(history);
       } else {
         const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_FAILED', reason: 'Attempts exhausted' });
         if (tr.accepted) lifecycleState = tr.state;
+        render();
+        adultSound.playDefeat();
+        juice.shake(history, 0.7);
       }
-      render();
       await complete();
     } else {
       render();
+      const latest = state.guesses[state.guesses.length - 1];
+      const lastRow = history.lastElementChild as HTMLElement | null;
+      if (latest && latest.exact > 0) {
+        adultSound.playMatch();
+        haptics.match();
+        juice.pop(lastRow);
+        juice.sparkOn(lastRow, '#22E58B', `${latest.exact} EXACT!`);
+      } else {
+        adultSound.playStep(state.guesses.length);
+        haptics.step();
+        juice.pop(lastRow);
+      }
       say('Clues added. Think carefully.');
     }
   } catch (err) {
-    input.classList.add('motion-shake-feedback');
-    setTimeout(() => input.classList.remove('motion-shake-feedback'), 300);
+    adultSound.playMismatch();
+    haptics.error();
+    juice.shake(form, 0.55);
     say(err instanceof Error ? err.message : 'Guess rejected', 'error');
   }
 });

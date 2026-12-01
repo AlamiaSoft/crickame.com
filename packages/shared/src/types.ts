@@ -143,3 +143,33 @@ export interface PlayAuthorizationResponseDTO {
   cost?: number;
 }
 
+/** Platform Brand Identity & Live Skin DTOs */
+export type BrandSkinSlot = 'default' | 'dark' | 'light';
+
+export interface BrandSkinRecordDTO {
+  id: string;
+  name: string;
+  slot: BrandSkinSlot;
+  config: Record<string, unknown>;
+  isActive: boolean;
+  appliedBy: string;
+  updatedAt: string;
+}
+
+export interface PlatformBrandSkinsDTO {
+  version: string;
+  activeDefault: BrandSkinRecordDTO | null;
+  activeDark: BrandSkinRecordDTO | null;
+  activeLight: BrandSkinRecordDTO | null;
+  history: BrandSkinRecordDTO[];
+}
+
+export interface ApplyBrandSkinRequestDTO {
+  id?: string;
+  name: string;
+  slot: BrandSkinSlot;
+  config: Record<string, unknown>;
+  appliedBy?: string;
+}
+
+

@@ -1,6 +1,11 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import {
+  applyPlatformBrandSkin,
+  getActivePlatformBrandSkins,
+  resetPlatformBrandSkin,
+} from './brand-skins';
+import {
   Env,
   getTodayUTCDate,
   getPuzzleByScheduledDate,
@@ -931,6 +936,13 @@ app.post('/api/admin/auth/verify', async (c) => {
   return c.json({ authenticated: false, error: 'Invalid admin credentials' }, 401);
 });
 
+// GET /api/brand-skin - Public read of active platform brand skins (cached in isolate)
+app.get('/api/brand-skin', async (c) => {
+  const brandSkins = await getActivePlatformBrandSkins(c.env?.DB);
+  c.header('Cache-Control', 'public, max-age=30');
+  return c.json(brandSkins);
+});
+
 // Admin Authentication Guard Middleware
 app.use('/api/admin/*', async (c, next) => {
   if (c.req.path === '/api/admin/auth/verify') {
@@ -945,6 +957,28 @@ app.use('/api/admin/*', async (c, next) => {
   }
 
   return next();
+});
+
+// POST /api/admin/brand-skin/apply - Admin-guarded platform-wide brand skin publish
+app.post('/api/admin/brand-skin/apply', async (c) => {
+  const body = await c.req.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
+    return c.json({ error: 'Invalid JSON payload' }, 400);
+  }
+  try {
+    const brandSkins = await applyPlatformBrandSkin(c.env?.DB, body);
+    return c.json({ ok: true, brandSkins });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Failed to apply brand skin' }, 400);
+  }
+});
+
+// POST /api/admin/brand-skin/reset - Admin-guarded revert to factory default styling
+app.post('/api/admin/brand-skin/reset', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const slot = body?.slot === 'dark' || body?.slot === 'light' || body?.slot === 'default' ? body.slot : undefined;
+  const brandSkins = await resetPlatformBrandSkin(c.env?.DB, slot);
+  return c.json({ ok: true, brandSkins });
 });
 
 // GET /api/admin/overview - Real queue metrics, coverage and health

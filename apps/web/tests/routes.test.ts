@@ -12,6 +12,8 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/how-to-play')).toBe('how-to-play.html');
     expect(resolveHtmlFileForPath('/games')).toBe('games.html');
     expect(resolveHtmlFileForPath('/offline')).toBe('offline.html');
+    expect(resolveHtmlFileForPath('/labs')).toBe('labs.html');
+    expect(resolveHtmlFileForPath('/ui-sandbox')).toBe('labs.html');
   });
 
   it('resolves canonical game URLs', () => {

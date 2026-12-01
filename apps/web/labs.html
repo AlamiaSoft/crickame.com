@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B1020">
+  <title>GAMEPAD Labs — UI/UX &amp; Game-Feel Experimental Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="/src/index.css">
+  <style>
+    :root {
+      --lab-bg: #070910;
+      --lab-bar: rgba(12, 15, 24, 0.92);
+      --lab-border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--lab-bg);
+      color: #F1F4FF;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Lab Top Control Bar */
+    .lab-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: var(--lab-bar);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--lab-border);
+    }
+
+    .lab-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: #B4BEE0;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      min-height: 32px;
+      white-space: nowrap;
+    }
+
+    .lab-pill-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: #FFFFFF;
+    }
+
+    .lab-pill-btn[aria-pressed="true"],
+    .lab-pill-btn.is-active {
+      background: #4C8DFF;
+      border-color: #6EA3FF;
+      color: #FFFFFF;
+      box-shadow: 0 2px 12px rgba(76, 141, 255, 0.35);
+    }
+
+    .lab-pill-btn.is-active-emerald {
+      background: #10B981;
+      border-color: #34D399;
+      color: #06281E;
+    }
+
+    .lab-pill-btn.is-active-amber {
+      background: #FFC857;
+      border-color: #FFE08A;
+      color: #1A1405;
+    }
+
+    /* Viewport Frame Wrapper */
+    .lab-stage-outer {
+      min-height: calc(100vh - 110px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(76, 141, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 100%, rgba(255, 90, 95, 0.06), transparent 40%),
+        #070910;
+    }
+
+    .lab-viewport-frame {
+      width: 100%;
+      max-width: 1240px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      transition: max-width 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      position: relative;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .lab-viewport-frame.frame-phone {
+      max-width: 390px;
+      border-radius: 36px;
+      border: 8px solid #1C2030;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 32px 80px rgba(0,0,0,0.75);
+    }
+
+    .lab-viewport-frame.frame-tablet {
+      max-width: 768px;
+      border-radius: 28px;
+      border: 6px solid #1C2030;
+    }
+
+    /* Simulated Safe-Area Notch when in Phone Mode */
+    .phone-notch-bar {
+      display: none;
+      height: 28px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      position: relative;
+      z-index: 30;
+    }
+
+    .frame-phone .phone-notch-bar {
+      display: flex;
+    }
+
+    .phone-notch-pill {
+      width: 84px;
+      height: 18px;
+      border-radius: 999px;
+      background: #000000;
+      position: absolute;
+      left: 50%;
+      top: 5px;
+      transform: translateX(-50%);
+    }
+
+    /* =====================================================================
+       SHARED MOTION & GAME-FEEL PRIMITIVES (awesome-gamedev + gamepad)
+       ===================================================================== */
+    @keyframes lab-rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes lab-pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.13); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes lab-wobble {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @keyframes lab-flick {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      50% { transform: scale(1.16) rotate(3deg); }
+    }
+
+    @keyframes lab-pulse-dot {
+      0% { box-shadow: 0 0 0 0 rgba(255, 90, 95, 0.75); }
+      100% { box-shadow: 0 0 0 9px rgba(255, 90, 95, 0); }
+    }
+
+    @keyframes lab-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes lab-score-float {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      30% { opacity: 1; transform: translateY(-14px) scale(1.12); }
+      100% { opacity: 0; transform: translateY(-34px) scale(0.95); }
+    }
+
+    .anim-rise { animation: lab-rise 0.38s ease-out both; }
+    .anim-pop { animation: lab-pop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-wobble { animation: lab-wobble 0.22s ease-in-out; }
+    .anim-flick { animation: lab-flick 1.8s ease-in-out infinite; }
+    .anim-pulse-dot { animation: lab-pulse-dot 1.7s ease-out infinite; }
+    .anim-float { animation: lab-float 3s ease-in-out infinite; }
+
+    /* Reduced Motion Override */
+    .reduce-motion *,
+    .reduce-motion *::before,
+    .reduce-motion *::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* =====================================================================
+       FOCUS RING AUDIT & DISTINCT KEYBOARD/GAMEPAD FOCUS (game-ui-ux)
+       ===================================================================== */
+    .strict-focus :focus-visible {
+      outline: 3px solid #8FB4FF !important;
+      outline-offset: 3px !important;
+      box-shadow: 0 0 0 6px rgba(143, 180, 255, 0.25) !important;
+    }
+
+    .focus-audit-mode button,
+    .focus-audit-mode a,
+    .focus-audit-mode [tabindex="0"] {
+      outline: 1.5px dashed rgba(141, 240, 176, 0.65);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       VARIANT C: TACTILE ARCADE-CONSOLE (OBSIDIAN VELVET + DAYLIGHT PAPER)
+       ===================================================================== */
+    .vc-root {
+      --vc-bg: #0D0E12;
+      --vc-surface: #171921;
+      --vc-surface-2: #212430;
+      --vc-border: #2C3040;
+      --vc-text: #F7F7F5;
+      --vc-muted: #9FA5B8;
+      --vc-gold: #FFC83D;
+      --vc-gold-lip: #B88200;
+      --vc-coral: #FF4D5A;
+      --vc-coral-lip: #A61B29;
+      --vc-cobalt: #4785FF;
+      --vc-cobalt-lip: #1D4ED8;
+      --vc-cyan: #06D6E0;
+      --vc-cyan-lip: #087E8B;
+      --vc-mint: #38E58D;
+      --vc-mint-lip: #128C4E;
+      --vc-dock-bg: rgba(23, 25, 33, 0.88);
+      background: var(--vc-bg);
+      color: var(--vc-text);
+    }
+
+    .vc-root.vc-daylight {
+      --vc-bg: #F4F2EC;
+      --vc-surface: #FFFFFF;
+      --vc-surface-2: #ECE9E0;
+      --vc-border: #DBD6C8;
+      --vc-text: #14161F;
+      --vc-muted: #5A6073;
+      --vc-gold: #FFB703;
+      --vc-gold-lip: #C78500;
+      --vc-coral: #E63946;
+      --vc-coral-lip: #9E1924;
+      --vc-cobalt: #2563EB;
+      --vc-cobalt-lip: #1E40AF;
+      --vc-cyan: #0891B2;
+      --vc-cyan-lip: #155E75;
+      --vc-mint: #16A34A;
+      --vc-mint-lip: #166534;
+      --vc-dock-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    .vc-push-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      user-select: none;
+      min-height: 46px;
+    }
+
+    .vc-push-btn:active {
+      transform: translateY(4px);
+    }
+
+    .vc-push-gold {
+      background: var(--vc-gold);
+      color: #161103;
+      box-shadow: 0 5px 0 var(--vc-gold-lip), 0 10px 24px rgba(255, 200, 61, 0.22);
+    }
+    .vc-push-gold:active {
+      box-shadow: 0 1px 0 var(--vc-gold-lip);
+    }
+
+    .vc-push-cobalt {
+      background: var(--vc-cobalt);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 var(--vc-cobalt-lip), 0 10px 22px rgba(71, 133, 255, 0.25);
+    }
+    .vc-push-cobalt:active {
+      box-shadow: 0 1px 0 var(--vc-cobalt-lip);
+    }
+
+    .vc-push-coral {
+      background: var(--vc-coral);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 var(--vc-coral-lip);
+    }
+    .vc-push-coral:active {
+      box-shadow: 0 1px 0 var(--vc-coral-lip);
+    }
+
+    .vc-push-surface {
+      background: var(--vc-surface-2);
+      color: var(--vc-text);
+      border: 1.5px solid var(--vc-border);
+      box-shadow: 0 4px 0 var(--vc-border);
+    }
+    .vc-push-surface:active {
+      box-shadow: 0 1px 0 var(--vc-border);
+    }
+
+    .vc-card {
+      background: var(--vc-surface);
+      border: 1.5px solid var(--vc-border);
+      border-radius: 22px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .vc-cartridge {
+      background: var(--vc-surface);
+      border: 1.5px solid var(--vc-border);
+      border-radius: 20px;
+      box-shadow: 0 5px 0 var(--vc-border);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+    }
+
+    .vc-cartridge:hover {
+      transform: translateY(-2px);
+    }
+
+    .vc-cartridge:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--vc-border);
+    }
+
+    .vc-tile-cell {
+      background: var(--vc-surface-2);
+      border: 1.5px solid var(--vc-border);
+      border-radius: 14px;
+      box-shadow: 0 4px 0 var(--vc-border);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--vc-text);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+      cursor: pointer;
+    }
+
+    .vc-tile-cell:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--vc-border);
+    }
+
+    .vc-tile-cell.is-solved {
+      background: var(--vc-mint);
+      border-color: var(--vc-mint-lip);
+      color: #052615;
+      box-shadow: 0 2px 0 var(--vc-mint-lip);
+      transform: translateY(2px);
+    }
+
+    .vc-floating-dock {
+      background: var(--vc-dock-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--vc-border);
+      border-radius: 999px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Confetti canvas overlay inside viewport */
+    #lab-confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .floating-score-tag {
+      position: absolute;
+      pointer-events: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      color: #FFC857;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+      animation: lab-score-float 0.7s ease-out forwards;
+      z-index: 55;
+    }
+
+    /* Configurator Accordion Groups */
+    .cfg-group {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .cfg-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #E2E8F0;
+      user-select: none;
+      transition: background 0.14s ease;
+    }
+
+    .cfg-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .cfg-summary:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .cfg-chevron {
+      transition: transform 0.16s ease;
+      font-size: 16px;
+      color: #94A3B8;
+    }
+
+    .cfg-group[open] .cfg-chevron {
+      transform: rotate(180deg);
+    }
+
+    .cfg-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Permanent GAMEPAD Labs Control Bar -->
+  <header class="lab-topbar">
+    <div class="max-w-[1400px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand & Back -->
+      <div class="flex items-center gap-3">
+        <a href="/" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 transition-colors">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          Hub
+        </a>
+        <div class="flex items-center gap-2">
+          <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-7 sm:h-8 w-auto max-w-[140px] object-contain drop-shadow">
+          <span class="font-['Space_Grotesk'] font-extrabold text-xs sm:text-sm tracking-wide uppercase px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">
+            Labs
+          </span>
+        </div>
+      </div>
+
+      <!-- Lab Module Switcher (Extensible beyond UI/UX) -->
+      <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Lab Modules">
+        <button id="mod-live" type="button" class="lab-pill-btn is-active" data-module="live" aria-pressed="true">
+          <span class="material-symbols-outlined text-[15px]">preview</span>
+          Live Game &amp; Page Studio
+        </button>
+        <button id="mod-uiux" type="button" class="lab-pill-btn" data-module="uiux" aria-pressed="false">
+          <span class="material-symbols-outlined text-[15px]">palette</span>
+          UI/UX Concepts (A/B/C)
+        </button>
+        <button id="mod-juice" type="button" class="lab-pill-btn" data-module="juice" aria-pressed="false">
+          <span class="material-symbols-outlined text-[15px]">bolt</span>
+          Juice &amp; Audio
+        </button>
+        <button id="mod-experiments" type="button" class="lab-pill-btn" data-module="experiments" aria-pressed="false">
+          <span class="material-symbols-outlined text-[15px]">science</span>
+          Experiments
+        </button>
+      </div>
+
+      <!-- Viewport & Accessibility Controls -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="inline-flex items-center rounded-full bg-white/5 p-0.5 border border-white/10" role="group" aria-label="Viewport Size">
+          <button type="button" class="lab-pill-btn !border-0 !min-h-[28px] !py-1 !px-2.5 is-active" data-frame="full" aria-pressed="true" title="Desktop Full Width">
+            <span class="material-symbols-outlined text-[14px]">desktop_windows</span>
+            <span class="hidden sm:inline">Desktop</span>
+          </button>
+          <button type="button" class="lab-pill-btn !border-0 !min-h-[28px] !py-1 !px-2.5" data-frame="tablet" aria-pressed="false" title="Tablet 768px">
+            <span class="material-symbols-outlined text-[14px]">tablet_mac</span>
+            <span class="hidden sm:inline">768px</span>
+          </button>
+          <button type="button" class="lab-pill-btn !border-0 !min-h-[28px] !py-1 !px-2.5" data-frame="phone" aria-pressed="false" title="Mobile 390x844">
+            <span class="material-symbols-outlined text-[14px]">smartphone</span>
+            <span class="hidden sm:inline">390px</span>
+          </button>
+        </div>
+
+        <button id="toggle-sfx" type="button" class="lab-pill-btn is-active-emerald" aria-pressed="true" title="Toggle Procedural Web Audio SFX">
+          <span class="material-symbols-outlined text-[15px]">volume_up</span>
+          SFX
+        </button>
+        <button id="toggle-shake" type="button" class="lab-pill-btn is-active-emerald" aria-pressed="true" title="Toggle Trauma Screen Shake">
+          <span class="material-symbols-outlined text-[15px]">vibration</span>
+          Shake
+        </button>
+        <button id="toggle-motion" type="button" class="lab-pill-btn" aria-pressed="false" title="Simulate prefers-reduced-motion">
+          <span class="material-symbols-outlined text-[15px]">motion_photos_off</span>
+          <span class="hidden lg:inline">Reduce Motion</span>
+        </button>
+        <button id="toggle-focus-audit" type="button" class="lab-pill-btn" aria-pressed="false" title="Highlight Focusable Controls">
+          <span class="material-symbols-outlined text-[15px]">center_focus_strong</span>
+          <span class="hidden lg:inline">Focus Audit</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-bar for Live Game & Page Studio -->
+    <div id="live-studio-bar" class="border-t border-white/5 bg-black/40">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-toggle-sidebar" type="button" class="lab-pill-btn is-active" aria-pressed="true" title="Toggle Skin Configurator Panel">
+            <span class="material-symbols-outlined text-[15px]">tune</span>
+            Skin Controls
+          </button>
+
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300">
+            <span class="font-mono text-[11px] text-slate-400">Page/Game:</span>
+            <select id="live-target-select" class="bg-[#141824] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-cyan-400 max-w-[230px]"></select>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300">
+            <span class="font-mono text-[11px] text-slate-400">Skin:</span>
+            <select id="live-skin-select" class="bg-[#141824] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-cyan-400 max-w-[250px]"></select>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btn-live-flip-mode" type="button" class="lab-pill-btn" title="Flip active skin between Dark and Light mode">
+            <span class="material-symbols-outlined text-[15px]">contrast</span>
+            <span id="live-mode-label">Dark Mode</span>
+          </button>
+          <button id="btn-compare-original" type="button" class="lab-pill-btn" aria-pressed="false" title="Toggle unmodified original page for Before/After comparison">
+            <span class="material-symbols-outlined text-[15px]">compare</span>
+            Show Original
+          </button>
+          <a id="btn-open-target-tab" href="/" target="_blank" rel="noopener" class="lab-pill-btn" title="Open page in new tab">
+            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+            Open
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-bar for UI/UX Variant Selection (shown when UI/UX module is active) -->
+    <div id="uiux-variant-bar" class="hidden border-t border-white/5 bg-black/35">
+      <div class="max-w-[1400px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Compare Variant:</span>
+          <button type="button" class="lab-pill-btn" data-variant="A" aria-pressed="false">
+            <span class="font-mono text-[11px] opacity-75">A</span>
+            GamePad Baseline
+          </button>
+          <button type="button" class="lab-pill-btn" data-variant="B" aria-pressed="false">
+            <span class="font-mono text-[11px] opacity-75">B</span>
+            Hybrid (GamePad + awesome-gamedev + Studio)
+          </button>
+          <button type="button" class="lab-pill-btn is-active-amber" data-variant="C" aria-pressed="true">
+            <span class="font-mono text-[11px] opacity-80">C</span>
+            NEW: Tactile Arcade-Console OS
+          </button>
+        </div>
+
+        <!-- Variant C Surface Mode Toggle (Only visible when C is active) -->
+        <div id="vc-surface-controls" class="flex items-center gap-1.5">
+          <span class="text-[11px] font-mono text-slate-400">Surface:</span>
+          <button type="button" class="lab-pill-btn is-active" data-vc-surface="obsidian" aria-pressed="true">
+            Obsidian Dark
+          </button>
+          <button type="button" class="lab-pill-btn" data-vc-surface="daylight" aria-pressed="false">
+            Daylight Paper
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="lab-stage-outer">
+    <!-- Active Variant Spec Banner -->
+    <div id="lab-spec-banner" class="w-full max-w-[1440px] mb-3 px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+      <div id="lab-spec-summary" class="flex items-center gap-2 flex-wrap"></div>
+      <div id="lab-stack-indicator" class="font-mono text-[11px] text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 px-2.5 py-1 rounded-full">
+        Stack: [Hub]
+      </div>
+    </div>
+
+    <!-- Workbench Shell: Optional Live Skin Sidebar + Viewport Frame -->
+    <div class="w-full max-w-[1440px] flex flex-col lg:flex-row items-start justify-center gap-4">
+      <!-- Brand Identity Configurator Sidebar (Categorized Accordion Groups) -->
+      <aside id="live-skin-sidebar" class="w-full lg:w-[325px] shrink-0 rounded-2xl bg-[#0F121D] border border-white/10 p-3.5 space-y-2.5 text-xs shadow-2xl max-h-[84vh] overflow-y-auto">
+        <div class="flex items-center justify-between px-1 pb-2 border-b border-white/10">
+          <div>
+            <div class="font-['Space_Grotesk'] font-bold text-sm text-white">Brand Identity Configurator</div>
+            <div class="text-[11px] text-slate-400">Palette · Cards · Typography · 2D Uplift</div>
+          </div>
+          <button id="btn-reset-skin" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 border border-white/10" title="Reset current preset">
+            Reset
+          </button>
+        </div>
+
+        <!-- Group 0: Quick Jump -->
+        <details class="cfg-group" open>
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-cyan-400">explore</span>
+              Quick Jump Pages
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body">
+            <div id="live-quick-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </details>
+
+        <!-- Group 1: Palette & Colors -->
+        <details class="cfg-group" open>
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-amber-400">palette</span>
+              Palette &amp; Brand Colors
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Page Bg</span>
+                <input id="ctrl-bg" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Card Base</span>
+                <input id="ctrl-surface" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Surface 2</span>
+                <input id="ctrl-surface2" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Border</span>
+                <input id="ctrl-border" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Accent</span>
+                <input id="ctrl-accent" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Gold CTA</span>
+                <input id="ctrl-gold" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Group 1b: Category Accents -->
+        <details class="cfg-group">
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-pink-400">category</span>
+              Category Accents (5 Genres)
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Cards</span>
+                <input id="ctrl-accent-cards" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Puzzles</span>
+                <input id="ctrl-accent-puzzles" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Arcade</span>
+                <input id="ctrl-accent-arcade" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Words</span>
+                <input id="ctrl-accent-words" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Kids</span>
+                <input id="ctrl-accent-kids" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Success</span>
+                <input id="ctrl-accent-success" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Group 1c: Page Backdrop & Atmosphere -->
+        <details class="cfg-group">
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-indigo-400">blur_on</span>
+              Page Backdrop &amp; Atmosphere
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body space-y-2.5">
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Backdrop Style</span>
+              <select id="ctrl-backdrop-style" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="solid">Solid Clean</option>
+                <option value="radial-glow">Radial Spotlight Glow</option>
+                <option value="ambient-mesh">Ambient Multi-Color Mesh</option>
+                <option value="arcade-grid">Subtle Arcade Grid</option>
+                <option value="starlight-dots">Starlight Dot Matrix</option>
+              </select>
+            </label>
+            <div class="grid grid-cols-2 gap-2 items-center">
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Glow</span>
+                <input id="ctrl-backdrop-glow" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="block space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-300">Intensity</span>
+                  <span id="val-backdrop-strength" class="font-mono text-cyan-300">35%</span>
+                </div>
+                <input id="ctrl-backdrop-strength" type="range" min="0" max="100" step="5" class="w-full accent-cyan-400">
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Group 2: Cards & Game Covers (NEW) -->
+        <details class="cfg-group" open>
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-rose-400">style</span>
+              Cards &amp; Game Covers
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-300">Card Fill Style</span>
+                <select id="ctrl-card-style" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                  <option value="solid">Solid Surface</option>
+                  <option value="gradient">Linear Gradient</option>
+                  <option value="glass">Glass Blur</option>
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-300">Surface Pattern</span>
+                <select id="ctrl-card-pattern" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                  <option value="none">None</option>
+                  <option value="dots">Dot Matrix</option>
+                  <option value="grid">Arcade Grid</option>
+                  <option value="stripes">Diagonal Mesh</option>
+                  <option value="spotlight">Accent Spotlight</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Gradient Controls -->
+            <div class="grid grid-cols-2 gap-2 items-center">
+              <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+                <span class="text-[11px] text-slate-300">Grad End</span>
+                <input id="ctrl-card-grad-end" type="color" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+              </label>
+              <label class="block space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-300">Angle</span>
+                  <span id="val-card-grad-angle" class="font-mono text-cyan-300">145°</span>
+                </div>
+                <input id="ctrl-card-grad-angle" type="range" min="0" max="360" step="15" class="w-full accent-cyan-400">
+              </label>
+            </div>
+
+            <!-- Card Background Image Preset + Custom URL -->
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Card Background Texture / Art</span>
+              <select id="ctrl-card-bg-preset" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+            </label>
+
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Custom Image URL (optional)</span>
+              <input id="ctrl-card-bg-url" type="url" placeholder="https://... or /assets/..." class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400">
+            </label>
+
+            <label class="block space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-300">Image Tint Overlay (Readability)</span>
+                <span id="val-card-bg-opacity" class="font-mono text-cyan-300">72%</span>
+              </div>
+              <input id="ctrl-card-bg-opacity" type="range" min="15" max="95" step="5" class="w-full accent-cyan-400">
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-300">Card Radius</span>
+                  <span id="val-radius-card" class="font-mono text-cyan-300">20px</span>
+                </div>
+                <input id="ctrl-radius-card" type="range" min="0" max="28" step="2" class="w-full accent-cyan-400">
+              </label>
+              <label class="block space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-300">Border</span>
+                  <span id="val-border-w" class="font-mono text-cyan-300">2px</span>
+                </div>
+                <input id="ctrl-border-w" type="range" min="0" max="3" step="1" class="w-full accent-cyan-400">
+              </label>
+            </div>
+
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Game Cover Art Treatment</span>
+              <select id="ctrl-cover-style" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="original">Original Gradients</option>
+                <option value="vibrant">Vibrant Arcade Pop</option>
+                <option value="matte">Matte Editorial</option>
+                <option value="bordered">Crisp Inset Frame</option>
+              </select>
+            </label>
+
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Game Card 3D SVG Art Motif</span>
+              <select id="ctrl-card-motif-style" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="varied-3d">★ Varied Per-Card 3D SVG (8 Unique Motifs)</option>
+                <option value="uniform-cubes">Uniform 3D Isometric Cubes</option>
+                <option value="original">Original Corner Circle</option>
+              </select>
+              <p class="text-[10px] text-slate-400">Replaces the identical bottom-right circle on Home &amp; Puzzle cards with tailored 3D SVG artwork per game.</p>
+            </label>
+
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Game Icon Pack (15 Games)</span>
+              <select id="ctrl-game-icon-style" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="studio-3d-svg">★ Luminous 3D Studio SVGs (Marketing-Aligned)</option>
+                <option value="material-flat">Material Flat Icons (Original)</option>
+              </select>
+              <p class="text-[10px] text-slate-400">Replaces flat Material glyphs across Home, Dailies &amp; Puzzles with bespoke luminous 3D SVG game icons.</p>
+            </label>
+          </div>
+        </details>
+
+        <!-- Group 2b: In-Game 3D UI Elements (Cells, Tiles & Boards) -->
+        <details class="cfg-group">
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-cyan-300">view_in_ar</span>
+              In-Game 3D Cells &amp; Boards
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body space-y-2.5">
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Grid Cell / Tile Style (Banner-Inspired)</span>
+              <select id="ctrl-game-cell-style" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="flat">Flat Modern</option>
+                <option value="tactile-3d">3D Tactile Keycap (Beveled)</option>
+                <option value="glossy-gem">3D Glossy Arcade Gem</option>
+                <option value="glass-crystal">Frosted Glass Crystal</option>
+                <option value="soft-clay">Playful Soft Clay 3D</option>
+                <option value="emblem-3d-sprite">★ Emblem 3D Kit (Parametric SVG)</option>
+              </select>
+              <p class="text-[10px] text-slate-400">Zero-network <strong class="text-cyan-300">Parametric SVG</strong> cubes + 9-slice bezel that auto-tint from your active skin palette.</p>
+            </label>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-300">Board Frame Architecture (9-Slice SVG)</span>
+                <button id="btn-shuffle-board-frame" type="button" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/30 transition-colors cursor-pointer" title="Try a random board frame silhouette">🎲 Shuffle</button>
+              </div>
+              <select id="ctrl-board-frame-style" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <option value="varied">★ Auto-Varied Per Game (6 Shapes)</option>
+                <option value="chamfered-sapphire">Chamfered Octagon Gem (Arcade Metal)</option>
+                <option value="riveted-console">Riveted Handheld Console Chassis</option>
+                <option value="notched-cyber">Stepped Cyber Blueprint (Neon L-Brackets)</option>
+                <option value="tabletop-brass">Tabletop Felt &amp; Brass Inlay Tray</option>
+                <option value="soft-pillow">Playful Soft-Clay Cushion Tray</option>
+                <option value="carved-botanical">Carved Botanical Mitered Wood Tray</option>
+                <option value="none">None (Simple Recessed Border)</option>
+              </select>
+            </div>
+            <label class="block space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-300">Recessed Board Well Depth</span>
+                <span id="val-board-well" class="font-mono text-cyan-300">65%</span>
+              </div>
+              <input id="ctrl-board-well" type="range" min="0" max="100" step="5" class="w-full accent-cyan-400">
+            </label>
+          </div>
+        </details>
+
+        <!-- Group 3: Typography -->
+        <details class="cfg-group">
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-violet-400">text_fields</span>
+              Typography &amp; Type Scale
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body space-y-2.5">
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Display / Headings Font</span>
+              <select id="ctrl-font-display" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+            </label>
+
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Body / UI Font</span>
+              <select id="ctrl-font-body" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+            </label>
+
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Numbers / Scoreboard Mono</span>
+              <select id="ctrl-font-mono" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+            </label>
+
+            <label class="block space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-300">Base Type Scale</span>
+                <span id="val-font-scale" class="font-mono text-cyan-300">100%</span>
+              </div>
+              <input id="ctrl-font-scale" type="range" min="90" max="115" step="1" class="w-full accent-cyan-400">
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-300">Weight</span>
+                  <span id="val-heading-weight" class="font-mono text-cyan-300">700</span>
+                </div>
+                <input id="ctrl-heading-weight" type="range" min="600" max="800" step="100" class="w-full accent-cyan-400">
+              </label>
+              <label class="block space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-300">Tracking</span>
+                  <span id="val-heading-tracking" class="font-mono text-cyan-300">-0.02em</span>
+                </div>
+                <input id="ctrl-heading-tracking" type="range" min="-4" max="4" step="1" class="w-full accent-cyan-400">
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Group 4: Buttons, Depth, Density & Juice -->
+        <details class="cfg-group">
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-emerald-400">layers</span>
+              Buttons, Density &amp; Juice
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body space-y-2.5">
+            <label class="block space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-300">2D / 3D Tactile Uplift (Lip)</span>
+                <span id="val-uplift" class="font-mono text-cyan-300">4px</span>
+              </div>
+              <input id="ctrl-uplift" type="range" min="0" max="6" step="1" class="w-full accent-cyan-400">
+            </label>
+
+            <label class="block space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-300">Button Corner Radius</span>
+                <span id="val-radius-btn" class="font-mono text-cyan-300">16px</span>
+              </div>
+              <input id="ctrl-radius-btn" type="range" min="4" max="32" step="2" class="w-full accent-cyan-400">
+            </label>
+
+            <label class="block space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-300">Shadow / Elevation</span>
+                <span id="val-shadow" class="font-mono text-cyan-300">55%</span>
+              </div>
+              <input id="ctrl-shadow" type="range" min="0" max="100" step="5" class="w-full accent-cyan-400">
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-300">UI Density</span>
+                <select id="ctrl-density" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="compact">Compact</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="airy">Airy</option>
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-300">Min Touch</span>
+                <select id="ctrl-min-touch" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="44">44px (Std)</option>
+                  <option value="48">48px (Large)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-300">Juice Tier</span>
+                <select id="ctrl-juice-tier" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="subtle">Subtle</option>
+                  <option value="tactile">Tactile</option>
+                  <option value="arcade">Arcade</option>
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-300">Tap SFX</span>
+                <select id="ctrl-tap-sfx" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="off">Off</option>
+                  <option value="pop">Soft Pop</option>
+                  <option value="mechanical">Mechanical</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Group 5: Header, Navigation & Policy -->
+        <details class="cfg-group">
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-sky-400">dock_to_bottom</span>
+              Header, Nav &amp; Theme Policy
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-300">Bottom Nav</span>
+                <select id="ctrl-nav-style" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="floating-pill">Floating Pill</option>
+                  <option value="docked">Docked Bar</option>
+                  <option value="compact">Compact Bar</option>
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="text-[11px] text-slate-300">Active Tab</span>
+                <select id="ctrl-nav-active" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="pill">Filled Pill</option>
+                  <option value="top-bar">Top Accent Bar</option>
+                  <option value="glow">Neon Glow</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="block space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-300">Header Glass Blur</span>
+                <span id="val-header-blur" class="font-mono text-cyan-300">16px</span>
+              </div>
+              <input id="ctrl-header-blur" type="range" min="0" max="24" step="2" class="w-full accent-cyan-400">
+            </label>
+
+            <label class="block space-y-1">
+              <span class="text-[11px] text-slate-300">Player Dark / Light Policy</span>
+              <select id="ctrl-theme-policy" class="w-full bg-[#171B2A] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="player-toggle">Player Toggle in Header</option>
+                <option value="force-dark">Force Dark Mode</option>
+                <option value="force-light">Force Light Mode</option>
+                <option value="system">Follow OS / System</option>
+              </select>
+            </label>
+
+            <label class="flex items-center justify-between p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+              <span class="text-[11px] text-slate-200">Isolate Kids Zone Safe Theme</span>
+              <input id="ctrl-isolate-kids" type="checkbox" class="accent-cyan-400 w-4 h-4">
+            </label>
+            <label class="flex items-center justify-between p-2 rounded-lg bg-white/[0.03] border border-white/10 cursor-pointer">
+              <span class="text-[11px] text-slate-200">Strict Focus Rings (game-ui-ux)</span>
+              <input id="ctrl-strict-focus" type="checkbox" class="accent-cyan-400 w-4 h-4">
+            </label>
+          </div>
+        </details>
+
+        <!-- Group 6: Apply, Publish & Export Identity -->
+        <details class="cfg-group" open>
+          <summary class="cfg-summary">
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-emerald-300">rocket_launch</span>
+              Apply, Publish &amp; Export
+            </span>
+            <span class="material-symbols-outlined cfg-chevron">expand_more</span>
+          </summary>
+          <div class="cfg-body space-y-2.5">
+            <!-- Local Browser Apply (Instant, Safe, Only This Browser) -->
+            <div class="grid grid-cols-1 gap-1.5">
+              <button id="btn-apply-local" type="button" class="w-full py-2.5 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-['Space_Grotesk'] font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/20">
+                <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                Apply Locally (All Tabs, This Browser)
+              </button>
+              <button id="btn-clear-local" type="button" class="hidden w-full py-1.5 px-3 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-300 font-semibold text-[11px]">
+                Clear Local Browser Override
+              </button>
+            </div>
+
+            <!-- Admin-Guarded Platform-Wide Publish -->
+            <button id="btn-open-admin-publish" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 text-slate-950 font-['Space_Grotesk'] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20">
+              <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+              Publish Platform-Wide (Admin Guard)
+            </button>
+
+            <!-- Save Preset & Export -->
+            <div class="pt-1 border-t border-white/10 space-y-2">
+              <div class="flex gap-1.5">
+                <input id="input-custom-skin-name" type="text" placeholder="Save preset name..." class="flex-1 min-w-0 bg-[#171B2A] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400">
+                <button id="btn-save-skin" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shrink-0">
+                  Save
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-copy-css" type="button" class="py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200">
+                  Copy CSS
+                </button>
+                <button id="btn-copy-json" type="button" class="py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200">
+                  Copy JSON
+                </button>
+              </div>
+              <div id="skin-export-toast" class="text-[11px] font-mono text-emerald-300 min-h-[16px]"></div>
+            </div>
+          </div>
+        </details>
+      </aside>
+
+      <!-- Viewport Frame Container -->
+      <div id="lab-viewport-frame" class="lab-viewport-frame flex-1">
+        <!-- Simulated Mobile Notch (visible only in 390px mode) -->
+        <div id="phone-notch-bar" class="phone-notch-bar bg-[#0D0E12] text-white">
+          <span>9:41</span>
+          <div class="phone-notch-pill" aria-hidden="true"></div>
+          <span class="flex items-center gap-1 text-[10px]">
+            <span class="material-symbols-outlined text-[13px]">signal_cellular_alt</span>
+            <span class="material-symbols-outlined text-[13px]">wifi</span>
+            <span class="material-symbols-outlined text-[13px]">battery_full</span>
+          </span>
+        </div>
+
+        <!-- Trauma Shake Wrapper -->
+        <div id="lab-shake-target" class="relative w-full">
+          <div id="lab-mount" class="w-full min-h-[760px]"></div>
+          <canvas id="lab-confetti-canvas" aria-hidden="true"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Admin Password Guardrail Modal for Platform-Wide Brand Skin Publish -->
+  <div id="modal-admin-apply" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="admin-apply-title">
+    <div class="w-full max-w-md rounded-2xl bg-[#111524] border border-amber-400/35 p-5 sm:p-6 shadow-2xl space-y-4 text-xs text-slate-200">
+      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">shield_lock</span>
+          </span>
+          <div>
+            <h2 id="admin-apply-title" class="font-['Space_Grotesk'] font-bold text-base text-white">Publish Brand Skin Platform-Wide</h2>
+            <p class="text-[11px] text-slate-400">Admin password required to prevent accidental live updates.</p>
+          </div>
+        </div>
+        <button id="btn-close-admin-modal" type="button" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center" aria-label="Close">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <!-- Diff Summary -->
+      <div id="admin-skin-summary" class="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-1 font-mono text-[11px] text-slate-300"></div>
+
+      <div class="space-y-2.5">
+        <label class="block space-y-1">
+          <span class="text-[11px] text-slate-300 font-semibold">Skin Label (Saved in Version History)</span>
+          <input id="admin-skin-name" type="text" class="w-full bg-[#171C2E] border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+        </label>
+
+        <label class="block space-y-1">
+          <span class="text-[11px] text-slate-300 font-semibold">Target Platform Slot</span>
+          <select id="admin-skin-slot" class="w-full bg-[#171C2E] border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+            <option value="default">Primary Default Skin (All Users)</option>
+            <option value="dark">Active Dark Theme Slot</option>
+            <option value="light">Active Light Theme Slot</option>
+          </select>
+        </label>
+
+        <label class="block space-y-1">
+          <span class="text-[11px] text-slate-300 font-semibold">Admin Password (X-Admin-Key)</span>
+          <input id="admin-password-input" type="password" autocomplete="off" placeholder="Enter platform admin password..." class="w-full bg-[#171C2E] border border-white/15 rounded-lg px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400">
+        </label>
+
+        <label class="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-400/25 cursor-pointer">
+          <input id="admin-confirm-check" type="checkbox" class="mt-0.5 accent-amber-400 w-4 h-4 shrink-0">
+          <span class="text-[11px] text-amber-100 leading-snug">
+            I confirm applying this skin to <strong>play.gamepad.win</strong> for all players. Marketing pages (<code>gamepad.win/landing</code>, privacy, terms) remain untouched.
+          </span>
+        </label>
+      </div>
+
+      <div id="admin-apply-status" class="text-[11px] font-mono min-h-[16px]"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
+        <button id="btn-admin-revert-default" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 font-semibold text-xs">
+          Revert Live to Default
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-admin-modal" type="button" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 font-semibold text-xs">
+            Cancel
+          </button>
+          <button id="btn-confirm-admin-publish" type="button" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-['Space_Grotesk'] font-extrabold text-xs shadow-lg shadow-amber-400/20">
+            Publish Live Skin
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/labs/index.ts"></script>
+</body>
+</html>

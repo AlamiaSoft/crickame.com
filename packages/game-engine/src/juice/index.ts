@@ -4,6 +4,8 @@
  */
 
 export * from './audio';
+export * from './bgm';
+export * from './director';
 export * from './kids-music';
 export * from './haptics';
 export * from './particles';

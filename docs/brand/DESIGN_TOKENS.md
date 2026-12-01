@@ -1,3 +1,6 @@
+> [!CAUTION]
+> **ARCHIVED & MARKED FOR REMOVAL:** Superseded by [`docs/design/VISUAL-DIRECTION.md`](../design/VISUAL-DIRECTION.md) and executable `--gp-*` tokens in `apps/web/src/labs/skin-engine.ts` (see [`docs/archive/legacy-design/REMOVAL-CANDIDATES.md`](../archive/legacy-design/REMOVAL-CANDIDATES.md)).
+
 # GAMEPAD.win Design Tokens & Brand System
 
 > **Status:** Authoritative Design Specification (Option 2 Design System)  

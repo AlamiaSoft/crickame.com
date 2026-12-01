@@ -1,4 +1,7 @@
 import {
+  adultSound,
+  haptics,
+  juice,
   transitionLifecycleState,
   canAcceptGameplayCommands,
   isTerminalLifecycleState,
@@ -6,6 +9,8 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
+import { bootPlatformBrandSkin } from '../services/brand-skin';
+bootPlatformBrandSkin();
 
 type Config = { id: string; date: string; rows: number; columns: number; mineCount: number };
 type State = { revealed: number[]; flagged: number[]; clues: Record<string, number>; status: 'playing' | 'won' | 'lost' };
@@ -48,8 +53,9 @@ async function request(path: string, init: RequestInit = {}) {
   return data;
 }
 
-async function command(cmd: unknown) {
+async function command(cmd: { type: 'flag' | 'reveal'; cell: number }, originEl?: HTMLElement) {
   if (!canAcceptGameplayCommands(lifecycleState)) return;
+  const prevRevealed = state.revealed.length;
   try {
     const data = await request('/sessions/' + sessionId + '/command', {
       method: 'POST',
@@ -57,17 +63,35 @@ async function command(cmd: unknown) {
     });
     state = data.state;
     render();
+    const revealedDelta = Math.max(0, state.revealed.length - prevRevealed);
     if (data.complete) {
       if (state.status === 'won') {
         const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
         if (tr.accepted) lifecycleState = tr.state;
+        juice.celebrate(board);
       } else {
         const tr = transitionLifecycleState(lifecycleState, { type: 'SOLVE_FAILED', reason: 'Mine triggered' });
         if (tr.accepted) lifecycleState = tr.state;
+        adultSound.playExplosion();
+        haptics.error();
+        juice.shake(board, 0.95);
+        juice.sparkOn(originEl ?? board, '#FF4D5A', 'BOOM!', 18);
       }
       await complete();
+    } else if (cmd.type === 'flag') {
+      adultSound.playFlagToggle();
+      haptics.step();
+    } else if (revealedDelta >= 4) {
+      adultSound.playMatch();
+      haptics.match();
+      juice.sparkOn(originEl ?? board, '#22E58B', `+${revealedDelta} CLEAR!`, 12);
+    } else {
+      adultSound.playStep(Math.min(state.revealed.length % 8, 7));
+      haptics.step();
     }
   } catch (err) {
+    adultSound.playMismatch();
+    juice.shake(board, 0.4);
     say(err instanceof Error ? err.message : 'Move failed', 'error');
   }
 }
@@ -125,8 +149,8 @@ function render() {
 
     btn.disabled = isTerminal || state.revealed.includes(cell);
     btn.addEventListener('click', () => {
-      btn.classList.add('motion-pop');
-      void command({ type: flagMode ? 'flag' : 'reveal', cell });
+      juice.pop(btn);
+      void command({ type: flagMode ? 'flag' : 'reveal', cell }, btn);
     });
     board.appendChild(btn);
   }
@@ -145,6 +169,8 @@ function showResult() {
 mode.onclick = () => {
   flagMode = !flagMode;
   mode.textContent = 'Mode: ' + (flagMode ? 'Flag' : 'Reveal');
+  adultSound.playFlagToggle();
+  juice.pop(mode);
 };
 
 document.getElementById('share-result')!.addEventListener('click', async () => {
@@ -181,6 +207,7 @@ async function init() {
     }
 
     render();
+    juice.staggerEnter(board, '.mine-cell', 14);
     say('Reveal safe cells. Avoid the mines.');
     if (state.status !== 'playing' && !isTerminalLifecycleState(lifecycleState)) {
       await complete();

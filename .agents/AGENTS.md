@@ -42,3 +42,10 @@ Instead, you must strictly follow this read order:
 - Follow verified patterns for D1 atomic batching (`references/d1-patterns.md`), financial immutability (`references/idempotent-ledger-rules.md`), and consolidated session reads (`references/session-store-patterns.md`).
 - Pass all monorepo typecheck and Vitest suites before concluding.
 
+## 7. Play Platform Visual Direction, Audio & Juice SSOT
+- **`docs/design/VISUAL-DIRECTION.md`** is the single authoritative visual, motion, and audio standard for the entire Play Platform (`play.gamepad.win`). Do NOT reference archived legacy design docs in `docs/archive/legacy-design/`.
+- Every Play Platform hub, social screen, and game arena MUST consume semantic `--gp-*` tokens (never hardcode legacy `#0B1020`, `#141B33`, or CrickIQ `#c3f400` hexes), inherit the standard **`gamepad-luminous-os`** skin via `bootPlatformBrandSkin()`, and mount `<gamepad-header>` (providing Theme, SFX, BGM, and Master Volume controls).
+- Every new game MUST register a bespoke outline-free **Luminous 3D Isometric SVG** icon in `apps/web/src/assets/game-icons.ts`, use a parametric 9-slice board frame (`emblem-3d-svg.ts`), and wire centralized **`SoundEngine`** (ear-safe mobile mastering bus) + **`JuiceDirector`** for core verbs (tap, progress, mismatch/shake, victory celebration).
+- **Hard Boundaries:** Marketing pages (`/landing`, `/privacy`, `/terms`) stay untouched by Play Platform skins; Kids Zone (`/kids`, `/piano`, `/bubbles`, `/learn`) maintains COPPA-safe visual isolation when `isolateKids: true`.
+
+

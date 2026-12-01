@@ -3,6 +3,12 @@ import {
   SoundEngine,
   adultSound,
   kidsSound,
+  getMasterVolume,
+  setMasterVolume,
+  PlatformBgmEngine,
+  platformBgm,
+  JuiceDirector,
+  juice,
   KidsMusicEngine,
   kidsMusic,
   HapticsEngine,
@@ -49,6 +55,52 @@ describe('Central Juice Subsystem', () => {
       expect(() => kidsSound.playCheckpoint()).not.toThrow();
       expect(() => kidsSound.playTwinkle()).not.toThrow();
       expect(() => kidsSound.playVictory()).not.toThrow();
+
+      // New SoundEngine v2 layered verb cues
+      expect(() => adultSound.playUiTap()).not.toThrow();
+      expect(() => adultSound.playUiConfirm()).not.toThrow();
+      expect(() => adultSound.playTileSlide()).not.toThrow();
+      expect(() => adultSound.playCardFlip()).not.toThrow();
+      expect(() => adultSound.playTileMerge(3)).not.toThrow();
+      expect(() => adultSound.playCircuitNode(2)).not.toThrow();
+      expect(() => adultSound.playFlagToggle()).not.toThrow();
+      expect(() => adultSound.playVaultClick()).not.toThrow();
+      expect(() => adultSound.playExplosion()).not.toThrow();
+      expect(() => adultSound.playDefeat()).not.toThrow();
+    });
+
+    it('persists and clamps master volume safely in [0, 1]', () => {
+      const prev = getMasterVolume();
+      expect(setMasterVolume(1.5)).toBe(1);
+      expect(getMasterVolume()).toBe(1);
+      expect(setMasterVolume(-0.4)).toBe(0);
+      expect(getMasterVolume()).toBe(0);
+      expect(setMasterVolume(0.75)).toBe(0.75);
+      expect(getMasterVolume()).toBe(0.75);
+      setMasterVolume(prev);
+    });
+  });
+
+  describe('PlatformBgmEngine & JuiceDirector', () => {
+    it('manages opt-in BGM toggle and mood switching safely', () => {
+      const bgm = new PlatformBgmEngine('puzzle');
+      expect(bgm.getMood()).toBe('puzzle');
+      bgm.setMood('arcade');
+      expect(bgm.getMood()).toBe('arcade');
+      const next = bgm.toggle();
+      expect(bgm.isEnabled()).toBe(next);
+      bgm.setEnabled(false);
+      expect(bgm.isEnabled()).toBe(false);
+      expect(() => platformBgm.stop()).not.toThrow();
+    });
+
+    it('executes JuiceDirector animations safely in headless environments', () => {
+      const director = new JuiceDirector();
+      expect(() => director.pop(null)).not.toThrow();
+      expect(() => director.shake(null, 0.8)).not.toThrow();
+      expect(() => director.staggerEnter(null, '.cell')).not.toThrow();
+      expect(() => director.callout(100, 100, '+50')).not.toThrow();
+      expect(() => juice.celebrate(null, 'adult')).not.toThrow();
     });
   });
 

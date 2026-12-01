@@ -19,7 +19,7 @@ import { getPlayerId, getApiBaseUrl } from '../services/storage';
 // --------------------------------------------------------------------------
 const sfx = {
   playFlip: () => {
-    adultSound.playPop();
+    adultSound.playCardFlip();
     haptics.step();
   },
   playMatch: () => {

@@ -1,0 +1,776 @@
+/**
+ * GAMEPAD — Complete 15-Game Luminous 3D Isometric SVG Icon Collection
+ *
+ * Art-directed directly from GAMEPAD's marketing artwork:
+ * - Zero thick black comic/emoji outlines
+ * - True sculpted 3D isometric lighting, rim-lit glass/neon edges & SVG bloom filters
+ * - Signature sweeping cyan → violet → molten-gold kinetic energy ribbons & star flares
+ * - Subtle dark-indigo radial backdrop aura so every icon pops cleanly on Obsidian Dark,
+ *   vibrant gradient game cards, and Daylight Paper surfaces at 26px–128px.
+ */
+
+export type GameIconId =
+  | 'gridlock'
+  | 'merge-rush'
+  | 'daily-flip'
+  | 'target-six'
+  | 'word-ladder'
+  | 'number-steps'
+  | 'circuit-run'
+  | 'courtyard-craft'
+  | 'bhaabi'
+  | 'cosmic-dash'
+  | 'codebreak'
+  | 'minefield'
+  | 'kids-zone'
+  | 'piano-safari'
+  | 'melody-bubbles';
+
+export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
+
+export interface GameIconMeta {
+  id: GameIconId;
+  title: string;
+  subtitle: string;
+  cardGradient: string;
+  motifId:
+    | 'iso-cubes'
+    | 'flip-tiles'
+    | 'letter-steps'
+    | 'circuit-traces'
+    | 'fanned-cards'
+    | 'orbital-rings'
+    | 'hex-gems'
+    | 'arcade-ribbons';
+  hrefMatchers: readonly string[];
+}
+
+export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
+  {
+    id: 'gridlock',
+    title: 'GridLock',
+    subtitle: 'Luminous Isometric Board',
+    cardGradient: 'linear-gradient(135deg, #4C8DFF, #1E3A8A)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/puzzles/gridlock', 'gridlock'],
+  },
+  {
+    id: 'merge-rush',
+    title: 'Merge Rush',
+    subtitle: 'Fusing 3D Energy Cubes',
+    cardGradient: 'linear-gradient(135deg, #34D399, #047857)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/puzzles/merge-rush', 'merge-rush'],
+  },
+  {
+    id: 'daily-flip',
+    title: 'Daily Flip',
+    subtitle: 'Mid-Flip Holographic Tiles',
+    cardGradient: 'linear-gradient(135deg, #FFC857, #D97706)',
+    motifId: 'flip-tiles',
+    hrefMatchers: ['/puzzles/daily-flip', 'daily-flip'],
+  },
+  {
+    id: 'target-six',
+    title: 'Target Six',
+    subtitle: 'Orbital Bullseye Prism',
+    cardGradient: 'linear-gradient(135deg, #60A5FA, #2563EB)',
+    motifId: 'letter-steps',
+    hrefMatchers: ['/puzzles/target-six', 'target-six'],
+  },
+  {
+    id: 'word-ladder',
+    title: 'Word Ladder',
+    subtitle: 'Ascending Letter Prisms',
+    cardGradient: 'linear-gradient(135deg, #A78BFA, #5B21B6)',
+    motifId: 'letter-steps',
+    hrefMatchers: ['/puzzles/word-ladder', 'word-ladder'],
+  },
+  {
+    id: 'number-steps',
+    title: 'Number Steps',
+    subtitle: 'Crystal Staircase Steps',
+    cardGradient: 'linear-gradient(135deg, #38BDF8, #0369A1)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/kids/number-steps', 'number-steps'],
+  },
+  {
+    id: 'circuit-run',
+    title: 'Circuit Run',
+    subtitle: 'Neon Blueprint & Bolt',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #B45309)',
+    motifId: 'circuit-traces',
+    hrefMatchers: ['/puzzles/circuit-run', 'circuit-run'],
+  },
+  {
+    id: 'courtyard-craft',
+    title: 'Courtyard Craft',
+    subtitle: 'Botanical Crystal Lotus',
+    cardGradient: 'linear-gradient(135deg, #65A30D, #2F5D3A)',
+    motifId: 'hex-gems',
+    hrefMatchers: ['/puzzles/courtyard-craft', 'courtyard-craft'],
+  },
+  {
+    id: 'bhaabi',
+    title: 'Bhabi Thulla',
+    subtitle: 'Holographic Ace & Swirl',
+    cardGradient: 'linear-gradient(135deg, #FF5A5F, #9F1239)',
+    motifId: 'fanned-cards',
+    hrefMatchers: ['getaway.gamepad.win', '/cards/bhaabi', 'bhaabi'],
+  },
+  {
+    id: 'cosmic-dash',
+    title: 'Cosmic Dash',
+    subtitle: 'Warp Starfighter Rocket',
+    cardGradient: 'linear-gradient(135deg, #0284C7, #1E1B4B)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/cosmic-dash', 'cosmic-dash'],
+  },
+  {
+    id: 'codebreak',
+    title: 'CodeBreak',
+    subtitle: 'Cipher Vault & Jewel Orbs',
+    cardGradient: 'linear-gradient(135deg, #6366F1, #1E1B4B)',
+    motifId: 'circuit-traces',
+    hrefMatchers: ['/puzzles/codebreak', 'codebreak'],
+  },
+  {
+    id: 'minefield',
+    title: 'Minefield',
+    subtitle: 'Radar Tile & Crimson Flag',
+    cardGradient: 'linear-gradient(135deg, #F43F5E, #4C0519)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/puzzles/minefield', 'minefield'],
+  },
+  {
+    id: 'kids-zone',
+    title: 'Kids Zone',
+    subtitle: 'Luminous Orbital Star',
+    cardGradient: 'linear-gradient(135deg, #FFA94D, #C2410C)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/kids"', '/kids'],
+  },
+  {
+    id: 'piano-safari',
+    title: 'Piano Safari',
+    subtitle: 'Glowing 3D Keys & Note',
+    cardGradient: 'linear-gradient(135deg, #EC4899, #6D28D9)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/piano', 'piano'],
+  },
+  {
+    id: 'melody-bubbles',
+    title: 'Melody Bubbles',
+    subtitle: 'Iridescent Glass Spheres',
+    cardGradient: 'linear-gradient(135deg, #06B6D4, #7C3AED)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/bubbles', 'bubbles'],
+  },
+] as const;
+
+export const FLAGSHIP_GAME_ICON_META = ALL_GAME_ICON_META;
+
+export function encodeGameIconDataUri(svg: string): string {
+  const compact = svg.replace(/\s+/g, ' ').replace(/>\s+</g, '><').trim();
+  return `data:image/svg+xml,${encodeURIComponent(compact)}`;
+}
+
+// Shared luminous isometric 3D cube primitive (zero black outlines)
+function isoCube(
+  cx: number,
+  cy: number,
+  w: number,
+  d: number,
+  h: number,
+  t: string,
+  l: string,
+  r: string,
+  e: string
+): string {
+  return `<polygon points="${cx - w},${cy} ${cx},${cy + d} ${cx},${cy + d + h} ${cx - w},${cy + h}" fill="${l}"/><polygon points="${cx + w},${cy} ${cx},${cy + d} ${cx},${cy + d + h} ${cx + w},${cy + h}" fill="${r}"/><polygon points="${cx},${cy - d} ${cx + w},${cy} ${cx},${cy + d} ${cx - w},${cy}" fill="${t}"/><polyline points="${cx - w},${cy} ${cx},${cy + d} ${cx + w},${cy}" fill="none" stroke="${e}" stroke-opacity=".9" stroke-width="1.2" stroke-linejoin="round"/><line x1="${cx}" y1="${cy + d}" x2="${cx}" y2="${cy + d + h}" stroke="${e}" stroke-opacity=".48" stroke-width=".95"/><polyline points="${cx - w},${cy} ${cx},${cy - d} ${cx + w},${cy}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".95" stroke-linejoin="round"/>`;
+}
+
+// Shared SVG filter + backdrop aura block (unique prefix `p` avoids ID collision if inlined)
+function studioDefs(p: string): string {
+  return `
+    <filter id="${p}B" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="${p}S" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="${p}Bg" cx="50%" cy="54%" r="48%"><stop offset="0%" stop-color="#09102A" stop-opacity=".76"/><stop offset="60%" stop-color="#1A1744" stop-opacity=".44"/><stop offset="100%" stop-color="#09102A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${p}St" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="45%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>`;
+}
+
+// Shared 4-point star flare primitive
+function star4(cx: number, cy: number, r: number, fill: string): string {
+  const ir = (r * 0.28).toFixed(1);
+  return `<path d="M${cx} ${cy - r}L${cx + Number(ir)} ${cy - Number(ir)}L${cx + r} ${cy}L${cx + Number(ir)} ${cy + Number(ir)}L${cx} ${cy + r}L${cx - Number(ir)} ${cy + Number(ir)}L${cx - r} ${cy}L${cx - Number(ir)} ${cy - Number(ir)}Z" fill="${fill}"/>`;
+}
+
+/** 1. GridLock — Luminous Isometric 3×3 Board with Hovering Locking Cyan Cube */
+function buildGridLockIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('gl')}
+    <linearGradient id="glR" x1="0%" y1="40%" x2="100%" y2="60%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="48%" stop-color="#4F8DFF"/><stop offset="100%" stop-color="#E879F9"/></linearGradient>
+    <linearGradient id="glSL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#19D8FF"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="glSR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A855F7"/><stop offset="100%" stop-color="#31105E"/></linearGradient>
+    <linearGradient id="glD" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#172554"/><stop offset="55%" stop-color="#0C132E"/><stop offset="100%" stop-color="#1D1247"/></linearGradient>
+    <linearGradient id="cCT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B8FAFF"/><stop offset="100%" stop-color="#22D3EE"/></linearGradient>
+    <linearGradient id="cCL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="cCR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="cMT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F7B3FF"/><stop offset="100%" stop-color="#C026D3"/></linearGradient>
+    <linearGradient id="cML" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#A855F7"/><stop offset="100%" stop-color="#581C87"/></linearGradient>
+    <linearGradient id="cMR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#7E22CE"/><stop offset="100%" stop-color="#3B0764"/></linearGradient>
+    <linearGradient id="cGT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF7B2"/><stop offset="100%" stop-color="#FBBF24"/></linearGradient>
+    <linearGradient id="cGL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="cGR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#EA580C"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient>
+    <linearGradient id="cBT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#93C5FD"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient>
+    <linearGradient id="cBL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="cBR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#172554"/></linearGradient>
+    <linearGradient id="glBm" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#38F2FF" stop-opacity=".75"/><stop offset="65%" stop-color="#38BDF8" stop-opacity=".22"/><stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="glSB" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="52%" stop-color="#6366F1"/><stop offset="100%" stop-color="#D946EF"/></linearGradient>
+    <linearGradient id="glSF" x1="0%" y1="60%" x2="100%" y2="20%"><stop offset="0%" stop-color="#22F2FF" stop-opacity=".95"/><stop offset="48%" stop-color="#A855F7" stop-opacity=".96"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="67" r="53" fill="url(#glBg)"/>
+  <path d="M16 74C12 36 42 14 78 20 98 23 112 37 112 54 106 39 92 29 73 27 43 24 21 44 23 74Z" fill="url(#glSB)" opacity=".84" filter="url(#glB)"/>
+  <polygon points="64,52 114,80 64,108 14,80" fill="#04081A" fill-opacity=".62" filter="url(#glS)"/>
+  <polygon points="15,74 64,102 64,111 15,83" fill="url(#glSL)"/><polygon points="113,74 64,102 64,111 113,83" fill="url(#glSR)"/>
+  <polygon points="64,46 113,74 64,102 15,74" fill="url(#glD)"/>
+  <polygon points="64,46 113,74 64,102 15,74" fill="none" stroke="url(#glR)" stroke-width="2.7" stroke-linejoin="round" filter="url(#glB)"/>
+  <g stroke="#38BDF8" stroke-opacity=".34" stroke-width="1.15"><line x1="49.5" y1="57.7" x2="93" y2="82.2"/><line x1="35" y1="65.8" x2="78.5" y2="90.3"/><line x1="78.5" y1="57.7" x2="35" y2="82.2"/><line x1="93" y1="65.8" x2="49.5" y2="90.3"/></g>
+  <polygon points="64,63 77.5,70.6 64,78.2 50.5,70.6" fill="#22F2FF" fill-opacity=".32" stroke="#67E8F9" stroke-opacity=".88" stroke-width="1.1" filter="url(#glB)"/>
+  ${isoCube(64, 53.5, 13.5, 7.6, 11.5, 'url(#cMT)', 'url(#cML)', 'url(#cMR)', '#F5D0FE')}
+  ${isoCube(78.5, 61.7, 13.5, 7.6, 11.5, 'url(#cMT)', 'url(#cML)', 'url(#cMR)', '#F0ABFC')}
+  ${isoCube(49.5, 61.7, 13.5, 7.6, 11.5, 'url(#cBT)', 'url(#cBL)', 'url(#cBR)', '#BFDBFE')}
+  ${isoCube(35, 69.8, 13.5, 7.6, 11.5, 'url(#cCT)', 'url(#cCL)', 'url(#cCR)', '#CCFBF1')}
+  ${isoCube(49.5, 78, 13.5, 7.6, 12.5, 'url(#cGT)', 'url(#cGL)', 'url(#cGR)', '#FEF08A')}
+  ${isoCube(93, 69.8, 13.5, 7.6, 11.5, 'url(#cCT)', 'url(#cCL)', 'url(#cCR)', '#A5F3FC')}
+  ${isoCube(64, 86, 13.5, 7.6, 12.5, 'url(#cGT)', 'url(#cGL)', 'url(#cGR)', '#FEF9C3')}
+  <polygon points="50.5,39 77.5,39 77.5,70.6 64,78.2 50.5,70.6" fill="url(#glBm)"/>
+  <g filter="url(#glB)">${isoCube(64, 34, 14.5, 8.2, 13.5, 'url(#cCT)', 'url(#cCL)', 'url(#cCR)', '#FFFFFF')}</g>
+  <circle cx="64" cy="33.2" r="2.7" fill="#fff"/><path d="M62.6 34.4h2.8l-.5 2.8h-1.8Z" fill="#fff" fill-opacity=".92"/>
+  <path d="M22 86C40 112 88 112 110 82 117 72 119 56 114 44 115 58 109 73 98 83 77 102 44 102 25 84Z" fill="url(#glSF)" filter="url(#glB)"/>
+  <path d="M32 95C54 108 86 105 104 86" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.35" stroke-linecap="round"/>
+  <g filter="url(#glB)">${star4(96, 26, 11, 'url(#glSt)')}</g>
+  ${star4(26, 37, 6, '#7DD3FC')}
+  <polygon points="109,38 115,43 107,46" fill="#E879F9" fill-opacity=".9"/>
+  <polygon points="15,54 22,50 20,58" fill="#38F2FF" fill-opacity=".88"/>
+  <circle cx="84" cy="19" r="1.8" fill="#FDE047"/><circle cx="106" cy="94" r="1.9" fill="#F472B6"/>
+</svg>`;
+}
+
+/** 2. Merge Rush — Sculpted Emerald/Cyan/Gold Isometric Tiles Fusing Along Energy Wave */
+function buildMergeRushIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('mr')}
+    <linearGradient id="mrET" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A7F3D0"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+    <linearGradient id="mrEL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#064E3B"/></linearGradient>
+    <linearGradient id="mrER" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#022C22"/></linearGradient>
+    <linearGradient id="mrCT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+    <linearGradient id="mrCL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="mrCR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#172554"/></linearGradient>
+    <linearGradient id="mrGT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF9C4"/><stop offset="45%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+    <linearGradient id="mrGL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="mrGR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#EA580C"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient>
+    <linearGradient id="mrMT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F5D0FE"/><stop offset="100%" stop-color="#C026D3"/></linearGradient>
+    <linearGradient id="mrML" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#9333EA"/><stop offset="100%" stop-color="#4C1D95"/></linearGradient>
+    <linearGradient id="mrMR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#7E22CE"/><stop offset="100%" stop-color="#3B0764"/></linearGradient>
+    <linearGradient id="mrArc" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#34D399" stop-opacity=".1"/><stop offset="45%" stop-color="#38F2FF"/><stop offset="80%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F97316"/></linearGradient>
+    <linearGradient id="mrRing" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#10B981"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#FBBF24"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#mrBg)"/>
+  <!-- Orbiting merge energy ribbon -->
+  <path d="M18 82C16 44 48 16 90 22 104 24 114 34 114 48 106 34 94 28 78 27 46 25 24 48 26 82Z" fill="url(#mrRing)" opacity=".8" filter="url(#mrB)"/>
+  <!-- Glowing kinetic merge comet trail curving bottom-left to top-right -->
+  <path d="M22 92C44 92 64 78 86 46L96 54C74 88 50 104 20 98Z" fill="url(#mrArc)" filter="url(#mrB)"/>
+  <!-- Lower-left Cyan "2" isometric tile sliding in -->
+  ${isoCube(33, 73, 18, 10.5, 13, 'url(#mrCT)', 'url(#mrCL)', 'url(#mrCR)', '#BAE6FD')}
+  <text x="33" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="11" fill="#082F49" transform="rotate(-14 33 73)">2</text>
+  <!-- Upper-left Emerald "4" isometric tile sliding in -->
+  ${isoCube(46, 44, 17, 9.8, 12.5, 'url(#mrET)', 'url(#mrEL)', 'url(#mrER)', '#A7F3D0')}
+  <text x="46" y="47.2" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="10.5" fill="#022C22">4</text>
+  <!-- Lower-right Magenta "8" tile -->
+  ${isoCube(89, 75, 17, 9.8, 12.5, 'url(#mrMT)', 'url(#mrML)', 'url(#mrMR)', '#F5D0FE')}
+  <text x="89" y="78" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="10.5" fill="#FFFFFF">8</text>
+  <!-- Hero elevated radiant Gold "16" fused crystal cube -->
+  <g filter="url(#mrB)">${isoCube(72, 48, 22, 12.6, 17, 'url(#mrGT)', 'url(#mrGL)', 'url(#mrGR)', '#FFFBEB')}</g>
+  <text x="72" y="52.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13.5" fill="#451A03">16</text>
+  <!-- Sweeping foreground gold-emerald ribbon -->
+  <path d="M26 94C52 114 96 106 112 76 104 94 68 106 34 92Z" fill="url(#mrRing)" filter="url(#mrB)"/>
+  <!-- Impact starbursts & shards -->
+  <g filter="url(#mrB)">${star4(94, 24, 11, 'url(#mrSt)')}</g>
+  ${star4(26, 46, 6.5, '#6EE7B7')}
+  ${star4(58, 86, 5.5, '#FDE047')}
+  <polygon points="107,46 114,42 111,51" fill="#FBBF24" fill-opacity=".9"/>
+  <circle cx="22" cy="64" r="2" fill="#38BDF8"/><circle cx="104" cy="96" r="1.8" fill="#E879F9"/>
+</svg>`;
+}
+
+/** 3. Daily Flip — Two Luminous 3D Holographic Tiles Mid-Flip with Energy Vortex */
+function buildDailyFlipIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('df')}
+    <linearGradient id="dfBack" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="52%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#4C1D95"/></linearGradient>
+    <linearGradient id="dfFront" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF7B2"/><stop offset="48%" stop-color="#FFC83D"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="dfEdgeB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient>
+    <linearGradient id="dfEdgeF" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient>
+    <linearGradient id="dfArc" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#dfBg)"/>
+  <!-- Orbiting flip-motion ring behind cards -->
+  <ellipse cx="64" cy="68" rx="48" ry="22" transform="rotate(-18 64 68)" fill="none" stroke="url(#dfArc)" stroke-width="3.2" stroke-dasharray="62 18" filter="url(#dfB)"/>
+  <!-- Back-left Sapphire Tile (tilted away) -->
+  <g transform="translate(22, 26) rotate(-14)">
+    <rect x="4" y="6" width="44" height="58" rx="11" fill="url(#dfEdgeB)"/>
+    <rect x="0" y="0" width="44" height="58" rx="11" fill="url(#dfBack)" stroke="#93C5FD" stroke-opacity=".85" stroke-width="1.4"/>
+    <rect x="6" y="6" width="32" height="46" rx="7" fill="none" stroke="#E0F2FE" stroke-opacity=".42" stroke-width="1.2"/>
+    <path d="M22 18L29 29L22 40L15 29Z" fill="#BAE6FD" fill-opacity=".85" filter="url(#dfB)"/>
+  </g>
+  <!-- Foreground-right Radiant Gold Revealed Tile (flipping forward) -->
+  <g transform="translate(56, 30) rotate(11)" filter="url(#dfB)">
+    <rect x="-4" y="6" width="48" height="62" rx="12" fill="url(#dfEdgeF)"/>
+    <rect x="0" y="0" width="48" height="62" rx="12" fill="url(#dfFront)" stroke="#FFFBEB" stroke-opacity=".92" stroke-width="1.5"/>
+    <path d="M4 4H44V26Q24 34 4 26Z" fill="#FFFFFF" fill-opacity=".28"/>
+    ${star4(24, 31, 14, '#FFFFFF')}
+  </g>
+  <!-- Luminous directional flip-arrow ribbon sweeping underneath -->
+  <path d="M24 94C46 112 88 108 106 84L98 81C83 99 50 102 31 89Z" fill="url(#dfArc)" filter="url(#dfB)"/>
+  <polygon points="109,78 107,90 98,82" fill="#FDE047"/>
+  <!-- Sparkles -->
+  <g filter="url(#dfB)">${star4(26, 28, 8, '#7DD3FC')}</g>
+  ${star4(104, 30, 7, 'url(#dfSt)')}
+  <circle cx="102" cy="96" r="2" fill="#F472B6"/><circle cx="22" cy="76" r="1.8" fill="#38BDF8"/>
+</svg>`;
+}
+
+/** 4. Target Six — 3D Concentric Luminous Bullseye Rings & Crystalline "6" Core */
+function buildTargetSixIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ts')}
+    <linearGradient id="tsOut" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="50%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient>
+    <linearGradient id="tsMid" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+    <linearGradient id="tsCore" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF7B2"/><stop offset="48%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="tsBeam" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="50%" stop-color="#38F2FF"/><stop offset="100%" stop-color="#38F2FF" stop-opacity="0"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#tsBg)"/>
+  <!-- Outer 3D tilted holographic bullseye disc -->
+  <ellipse cx="62" cy="70" rx="45" ry="43" fill="#0B1330" filter="url(#tsS)"/>
+  <circle cx="62" cy="66" r="44" fill="url(#tsMid)" stroke="url(#tsOut)" stroke-width="5.5" filter="url(#tsB)"/>
+  <!-- Inner glowing target rings -->
+  <circle cx="62" cy="66" r="32" fill="none" stroke="#38BDF8" stroke-opacity=".72" stroke-width="3.2"/>
+  <circle cx="62" cy="66" r="22" fill="#172554" stroke="#E879F9" stroke-opacity=".85" stroke-width="2.2"/>
+  <!-- Crosshair precision ticks -->
+  <g stroke="#7DD3FC" stroke-opacity=".75" stroke-width="2" stroke-linecap="round">
+    <line x1="62" y1="18" x2="62" y2="28"/><line x1="62" y1="104" x2="62" y2="114"/>
+    <line x1="14" y1="66" x2="24" y2="66"/><line x1="100" y1="66" x2="110" y2="66"/>
+  </g>
+  <!-- Radiant 3D Gold Center Jewel with bold "6" -->
+  <circle cx="62" cy="69" r="18" fill="#7C2D12"/>
+  <circle cx="62" cy="66" r="18" fill="url(#tsCore)" stroke="#FFFBEB" stroke-opacity=".9" stroke-width="1.6" filter="url(#tsB)"/>
+  <path d="M47 58A16 16 0 0 1 77 58Q62 66 47 58Z" fill="#FFFFFF" fill-opacity=".35"/>
+  <text x="62" y="73.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="22" fill="#2A1200">6</text>
+  <!-- Kinetic neon arrow dart piercing from top-right -->
+  <line x1="108" y1="20" x2="77" y2="51" stroke="url(#tsBeam)" stroke-width="4.5" stroke-linecap="round" filter="url(#tsB)"/>
+  <polygon points="103,15 113,15 107,25 99,23" fill="#22F2FF"/>
+  <polygon points="113,25 113,15 103,21 105,29" fill="#E879F9"/>
+  <g filter="url(#tsB)">${star4(104, 88, 8.5, 'url(#tsSt)')}</g>
+  ${star4(22, 30, 6.5, '#67E8F9')}
+</svg>`;
+}
+
+/** 5. Word Ladder — Ascending Sculpted 3D Lilac/Cyan/Gold Letter Cubes on Spiral Glow */
+function buildWordLadderIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('wl')}
+    <linearGradient id="wlPT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F5D0FE"/><stop offset="100%" stop-color="#A855F7"/></linearGradient>
+    <linearGradient id="wlPL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#7E22CE"/><stop offset="100%" stop-color="#3B0764"/></linearGradient>
+    <linearGradient id="wlPR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6B21A8"/><stop offset="100%" stop-color="#2E1065"/></linearGradient>
+    <linearGradient id="wlCT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+    <linearGradient id="wlCL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="wlCR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0369A1"/><stop offset="100%" stop-color="#172554"/></linearGradient>
+    <linearGradient id="wlGT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF9C4"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+    <linearGradient id="wlGL" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient>
+    <linearGradient id="wlGR" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#451A03"/></linearGradient>
+    <linearGradient id="wlRib" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#C084FC"/><stop offset="50%" stop-color="#38F2FF"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#wlBg)"/>
+  <!-- Rising spiral mutation ribbon -->
+  <path d="M24 102C52 108 98 94 102 64 105 42 84 24 58 22 80 28 94 44 92 64 89 88 52 98 28 95Z" fill="url(#wlRib)" opacity=".88" filter="url(#wlB)"/>
+  <!-- Step 1 (Bottom-Left): Lilac "A" Tile -->
+  ${isoCube(40, 82, 20, 11.5, 14, 'url(#wlPT)', 'url(#wlPL)', 'url(#wlPR)', '#F5D0FE')}
+  <text x="40" y="85.8" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#2E1065">A</text>
+  <!-- Step 2 (Center): Cyan "W" Tile -->
+  ${isoCube(62, 58, 20, 11.5, 14, 'url(#wlCT)', 'url(#wlCL)', 'url(#wlCR)', '#E0F2FE')}
+  <text x="62" y="61.8" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#082F49">W</text>
+  <!-- Step 3 (Top-Right): Radiant Gold "Z" Tile -->
+  <g filter="url(#wlB)">${isoCube(82, 34, 21, 12, 15, 'url(#wlGT)', 'url(#wlGL)', 'url(#wlGR)', '#FFFBEB')}</g>
+  <text x="82" y="38" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#451A03">Z</text>
+  <!-- Glowing upward mutation chevron connecting steps -->
+  <path d="M24 58L42 34L48 40" fill="none" stroke="url(#wlRib)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#wlB)"/>
+  <g filter="url(#wlB)">${star4(32, 30, 9, 'url(#wlSt)')}</g>
+  ${star4(102, 82, 6.5, '#E879F9')}
+  <circle cx="104" cy="48" r="2" fill="#38BDF8"/>
+</svg>`;
+}
+
+/** 6. Number Steps — Sculpted 3D Ascending Crystal Staircase (1 → 2 → 3 → ★) */
+function buildNumberStepsIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ns')}
+    <linearGradient id="ns1T" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#93C5FD"/><stop offset="100%" stop-color="#2563EB"/></linearGradient>
+    <linearGradient id="ns1L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#172554"/></linearGradient>
+    <linearGradient id="ns2T" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A5F8FF"/><stop offset="100%" stop-color="#06B6D4"/></linearGradient>
+    <linearGradient id="ns2L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#0C4A6E"/></linearGradient>
+    <linearGradient id="ns3T" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF7B2"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+    <linearGradient id="ns3L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient>
+    <linearGradient id="nsArc" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="55%" stop-color="#34D399"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#nsBg)"/>
+  <!-- Rising glowing bounce arc over stairs -->
+  <path d="M22 72Q40 44 58 54Q74 26 94 34" fill="none" stroke="url(#nsArc)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="6 5" filter="url(#nsB)"/>
+  <!-- Pillar 1 (Shortest) -->
+  ${isoCube(32, 76, 15, 8.8, 20, 'url(#ns1T)', 'url(#ns1L)', '#1E3A8A', '#BFDBFE')}
+  <text x="32" y="79.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="11.5" fill="#EFF6FF">1</text>
+  <!-- Pillar 2 (Medium) -->
+  ${isoCube(62, 60, 16, 9.2, 34, 'url(#ns2T)', 'url(#ns2L)', '#0369A1', '#CCFBF1')}
+  <text x="62" y="63.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#082F49">2</text>
+  <!-- Pillar 3 (Tallest Hero Gold) -->
+  <g filter="url(#nsB)">${isoCube(92, 42, 17, 9.8, 50, 'url(#ns3T)', 'url(#ns3L)', '#9A3412', '#FFFBEB')}</g>
+  <text x="92" y="45.8" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="12.5" fill="#451A03">3</text>
+  <!-- Radiant summit star above Pillar 3 -->
+  <g filter="url(#nsB)">${star4(92, 22, 10, 'url(#nsSt)')}</g>
+  <path d="M20 98C46 112 86 112 108 94 92 104 52 106 24 94Z" fill="url(#nsArc)" opacity=".85" filter="url(#nsB)"/>
+  ${star4(26, 38, 6, '#7DD3FC')}
+</svg>`;
+}
+
+/** 7. Circuit Run — Isometric Neon Blueprint Slab + Glowing Ember Bolt & Plasma Nodes */
+function buildCircuitRunIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('cr')}
+    <linearGradient id="crDeck" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#060B18"/></linearGradient>
+    <linearGradient id="crRim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#FF8A4C"/></linearGradient>
+    <linearGradient id="crBolt" x1="30%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="40%" stop-color="#FFC83D"/><stop offset="100%" stop-color="#FF5A1F"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#crBg)"/>
+  <!-- Isometric blueprint silicon chassis -->
+  <polygon points="15,72 64,100 64,108 15,80" fill="#0369A1"/>
+  <polygon points="113,72 64,100 64,108 113,80" fill="#9A3412"/>
+  <polygon points="64,44 113,72 64,100 15,72" fill="url(#crDeck)" stroke="url(#crRim)" stroke-width="2.6" stroke-linejoin="round" filter="url(#crB)"/>
+  <!-- Glowing amber & cyan isometric circuit traces -->
+  <polyline points="32,72 50,62 66,71 84,61 98,69" fill="none" stroke="#FF8A4C" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#crB)"/>
+  <polyline points="44,82 64,71 78,79" fill="none" stroke="#38F2FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#crB)"/>
+  <!-- Luminous numbered circuit nodes -->
+  <circle cx="32" cy="72" r="5" fill="#090E22" stroke="#38F2FF" stroke-width="2.2" filter="url(#crB)"/>
+  <circle cx="98" cy="69" r="5" fill="#090E22" stroke="#FF8A4C" stroke-width="2.2" filter="url(#crB)"/>
+  <circle cx="44" cy="82" r="4" fill="#38F2FF"/>
+  <!-- Sculpted floating 3D plasma lightning bolt rising above the circuit -->
+  <g filter="url(#crB)">
+    <polygon points="73,16 46,56 62,56 54,84 84,42 67,42" fill="url(#crBolt)" stroke="#FFFBEB" stroke-opacity=".85" stroke-width="1.2" stroke-linejoin="round"/>
+  </g>
+  <!-- Sweeping neon energy ring -->
+  <path d="M22 44C34 22 68 14 96 26 74 20 42 26 26 48Z" fill="url(#crRim)" opacity=".8" filter="url(#crB)"/>
+  <g filter="url(#crB)">${star4(98, 28, 8.5, 'url(#crSt)')}</g>
+  ${star4(24, 42, 6, '#38F2FF')}
+</svg>`;
+}
+
+/** 8. Courtyard Craft — Faceted Botanical Emerald Lotus & Golden Crystal Over Hex Tile */
+function buildCourtyardCraftIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('cc')}
+    <linearGradient id="ccHex" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34D399"/><stop offset="55%" stop-color="#15803D"/><stop offset="100%" stop-color="#14532D"/></linearGradient>
+    <linearGradient id="ccLeafL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#BEF264"/><stop offset="55%" stop-color="#22C55E"/><stop offset="100%" stop-color="#14532D"/></linearGradient>
+    <linearGradient id="ccLeafR" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="55%" stop-color="#10B981"/><stop offset="100%" stop-color="#064E3B"/></linearGradient>
+    <linearGradient id="ccGem" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="40%" stop-color="#FDE047"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+    <linearGradient id="ccSwirl" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4ADE80"/><stop offset="50%" stop-color="#A3E635"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#ccBg)"/>
+  <!-- Sculpted isometric hexagonal garden stone platform -->
+  <polygon points="22,74 43,92 85,92 106,74 106,83 85,101 43,101 22,83" fill="#064E3B"/>
+  <polygon points="43,56 85,56 106,74 85,92 43,92 22,74" fill="#0C2A1E" stroke="url(#ccHex)" stroke-width="2.6" stroke-linejoin="round" filter="url(#ccB)"/>
+  <!-- Layered faceted 3D emerald petals / leaves -->
+  <path d="M64 78C40 76 24 60 22 40 42 40 58 54 64 78Z" fill="url(#ccLeafL)" stroke="#ECFCCB" stroke-opacity=".75" stroke-width="1.1"/>
+  <path d="M64 78C88 76 104 60 106 40 86 40 70 54 64 78Z" fill="url(#ccLeafR)" stroke="#A7F3D0" stroke-opacity=".75" stroke-width="1.1"/>
+  <path d="M64 76C48 60 48 34 64 18 80 34 80 60 64 76Z" fill="url(#ccLeafL)" stroke="#FFFFFF" stroke-opacity=".82" stroke-width="1.2" filter="url(#ccB)"/>
+  <!-- Radiant faceted Golden Blossom Crystal in center -->
+  <g filter="url(#ccB)">
+    <polygon points="64,34 77,54 64,74 51,54" fill="url(#ccGem)" stroke="#FFFBEB" stroke-width="1.3"/>
+    <polygon points="64,34 71,54 64,66 57,54" fill="#FFFFFF" fill-opacity=".42"/>
+  </g>
+  <!-- Sweeping botanical gold-lime ribbon -->
+  <path d="M24 88C46 112 92 108 108 82 94 98 54 102 29 85Z" fill="url(#ccSwirl)" filter="url(#ccB)"/>
+  <g filter="url(#ccB)">${star4(96, 26, 9, 'url(#ccSt)')}</g>
+  ${star4(28, 28, 6, '#BEF264')}
+  <circle cx="102" cy="64" r="2" fill="#FDE047"/>
+</svg>`;
+}
+
+/** 9. Bhabi Thulla (Getaway) — Sculpted Floating Holographic Cards, Metallic Spade & Kinetic Swirl */
+function buildBhaabiIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('bh')}
+    <linearGradient id="bhSpL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+    <linearGradient id="bhSpR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+    <linearGradient id="bhCardL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="bhCardR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#881337"/></linearGradient>
+    <linearGradient id="bhSw1" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#EC4899"/></linearGradient>
+    <linearGradient id="bhSw2" x1="0%" y1="60%" x2="100%" y2="30%"><stop offset="0%" stop-color="#7C3AED"/><stop offset="52%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#bhBg)"/>
+  <!-- Back sweeping neon cyan-violet-magenta vortex (matching Gaming_emblem_badges_set_optimized.webp) -->
+  <path d="M20 76C14 38 44 16 84 24 102 28 114 44 112 64 106 46 92 34 74 32 44 28 24 48 27 76Z" fill="url(#bhSw1)" filter="url(#bhB)"/>
+  <!-- Floating fanned translucent sapphire & ruby cards -->
+  <g transform="translate(22, 34) rotate(-18)">
+    <rect x="0" y="0" width="38" height="54" rx="8" fill="url(#bhCardL)" stroke="#BAE6FD" stroke-opacity=".85" stroke-width="1.3"/>
+  </g>
+  <g transform="translate(72, 32) rotate(18)">
+    <rect x="0" y="0" width="38" height="54" rx="8" fill="url(#bhCardR)" stroke="#FECDD3" stroke-opacity=".85" stroke-width="1.3"/>
+    <polygon points="19,17 26,27 19,37 12,27" fill="#FFF1F2" fill-opacity=".85"/>
+  </g>
+  <!-- Hero 3D Sculpted Dual-Tone Metallic Spade Emblem (split specular highlight + obsidian depth) -->
+  <g filter="url(#bhB)">
+    <path d="M64 31C64 31 39 53 39 67C39 76 46 82 54 82C58 82 61.5 80 63.5 77.5L57.5 91H70.5L64.5 77.5C66.5 80 70 82 74 82C82 82 89 76 89 67C89 53 64 31 64 31Z" fill="url(#bhSpR)" stroke="#E2E8F0" stroke-opacity=".75" stroke-width="1.4" stroke-linejoin="round"/>
+    <!-- Left luminous platinum facet -->
+    <path d="M64 31C64 31 39 53 39 67C39 76 46 82 54 82C58 82 61.5 80 63.5 77.5L57.5 91H64V31Z" fill="url(#bhSpL)"/>
+  </g>
+  <!-- Foreground golden-violet sweeping ribbon -->
+  <path d="M22 86C44 114 96 110 112 72 102 94 64 104 30 85Z" fill="url(#bhSw2)" filter="url(#bhB)"/>
+  <!-- Signature gleaming 5-point/4-point golden star crown above spade -->
+  <g filter="url(#bhB)">
+    <polygon points="64,12 68,21 78,22 70.5,28.5 72.5,38 64,33 55.5,38 57.5,28.5 50,22 60,21" fill="url(#bhSt)" stroke="#FFFBEB" stroke-width="1"/>
+  </g>
+  ${star4(98, 28, 6.5, '#FDE047')}
+  ${star4(26, 30, 5.5, '#67E8F9')}
+</svg>`;
+}
+
+/** 10. Cosmic Dash — Sleek Sculpted 3D Metallic Starfighter Blasting Through Warp Ring */
+function buildCosmicDashIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('cd')}
+    <linearGradient id="cdHullT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+    <linearGradient id="cdWing" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="52%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#4C1D95"/></linearGradient>
+    <linearGradient id="cdNose" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F472B6"/><stop offset="55%" stop-color="#E11D48"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient>
+    <linearGradient id="cdGlass" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#CCFBF1"/><stop offset="50%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="cdFire" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="35%" stop-color="#FDE047"/><stop offset="70%" stop-color="#F97316"/><stop offset="100%" stop-color="#E11D48" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="cdRing" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="50%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#F472B6"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#cdBg)"/>
+  <!-- Back half of luminous warp gate ring -->
+  <ellipse cx="64" cy="66" rx="46" ry="20" transform="rotate(-38 64 66)" fill="none" stroke="url(#cdRing)" stroke-width="3.6" opacity=".82" filter="url(#cdB)"/>
+  <!-- Volumetric plasma exhaust trail -->
+  <path d="M46 72C28 76 16 90 14 108 32 106 46 94 52 78Z" fill="url(#cdFire)" filter="url(#cdB)"/>
+  <path d="M45 75C34 79 27 87 25 97 35 95 43 88 48 79Z" fill="#FFFBEB"/>
+  <!-- Swept luminous neon delta wings -->
+  <polygon points="48,44 20,52 30,68 54,62" fill="url(#cdWing)" stroke="#BAE6FD" stroke-opacity=".85" stroke-width="1.1"/>
+  <polygon points="82,78 74,106 58,96 64,72" fill="url(#cdWing)" stroke="#BAE6FD" stroke-opacity=".85" stroke-width="1.1"/>
+  <!-- Streamlined sculpted metallic hull -->
+  <path d="M108 18C86 18 62 30 46 48L36 64L62 90L78 80C96 64 108 40 108 18Z" fill="url(#cdHullT)" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.2" filter="url(#cdB)"/>
+  <!-- Crimson-magenta nosecone -->
+  <path d="M108 18C95 18 82 23 72 30L96 54C103 44 108 31 108 18Z" fill="url(#cdNose)" stroke="#FECDD3" stroke-opacity=".8" stroke-width="1.1"/>
+  <!-- 3D shaded underbelly -->
+  <path d="M52 80L62 90L78 80C90 69 99 56 104 42C94 55 82 67 68 75Z" fill="#1E293B" fill-opacity=".42"/>
+  <!-- Glowing glass cockpit canopy -->
+  <circle cx="69" cy="57" r="12" fill="url(#cdGlass)" stroke="#E0F2FE" stroke-width="2" filter="url(#cdB)"/>
+  <path d="M62 55A8 8 0 0 1 71 49" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Starlight sparkles -->
+  <g filter="url(#cdB)">${star4(30, 28, 9, 'url(#cdSt)')}</g>
+  ${star4(98, 92, 7, '#67E8F9')}
+  <polygon points="104,64 112,68 103,72" fill="#E879F9" fill-opacity=".9"/>
+</svg>`;
+}
+
+/** 11. CodeBreak — Sculpted 3D Holographic Vault Prism & 4 Glowing Cipher Jewels */
+function buildCodeBreakIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('cb')}
+    <linearGradient id="cbVault" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#334155"/><stop offset="50%" stop-color="#1E293B"/><stop offset="100%" stop-color="#090E22"/></linearGradient>
+    <linearGradient id="cbRim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="55%" stop-color="#818CF8"/><stop offset="100%" stop-color="#E879F9"/></linearGradient>
+    <radialGradient id="cbOr1" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FECDD3"/><stop offset="55%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#881337"/></radialGradient>
+    <radialGradient id="cbOr2" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="55%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#B45309"/></radialGradient>
+    <radialGradient id="cbOr3" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#A7F3D0"/><stop offset="55%" stop-color="#10B981"/><stop offset="100%" stop-color="#064E3B"/></radialGradient>
+    <radialGradient id="cbOr4" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#CFFAFE"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#1E3A8A"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#cbBg)"/>
+  <!-- Outer holographic lock shackle -->
+  <path d="M44 48V34A20 20 0 0 1 84 34V48" fill="none" stroke="url(#cbRim)" stroke-width="7" stroke-linecap="round" filter="url(#cbB)"/>
+  <path d="M44 48V34A20 20 0 0 1 84 34V48" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+  <!-- Sculpted chamfered 3D vault prism body -->
+  <path d="M32 48H96L106 58V94L96 104H32L22 94V58Z" fill="url(#cbVault)" stroke="url(#cbRim)" stroke-width="2.4" filter="url(#cbB)"/>
+  <path d="M34 52H94L101 59V76H27V59Z" fill="#FFFFFF" fill-opacity=".07"/>
+  <!-- 4 Luminous Jewel Cipher Orbs -->
+  <g filter="url(#cbB)">
+    <circle cx="38" cy="76" r="7.5" fill="url(#cbOr1)" stroke="#FFE4E6" stroke-width="1"/>
+    <circle cx="55.3" cy="76" r="7.5" fill="url(#cbOr2)" stroke="#FEF9C3" stroke-width="1"/>
+    <circle cx="72.7" cy="76" r="7.5" fill="url(#cbOr3)" stroke="#D1FAE5" stroke-width="1"/>
+    <circle cx="90" cy="76" r="7.5" fill="url(#cbOr4)" stroke="#CFFAFE" stroke-width="1"/>
+  </g>
+  <!-- Scanning laser highlight bar -->
+  <line x1="26" y1="90" x2="102" y2="90" stroke="#38F2FF" stroke-opacity=".75" stroke-width="2" stroke-dasharray="14 6" filter="url(#cbB)"/>
+  <g filter="url(#cbB)">${star4(98, 28, 8.5, 'url(#cbSt)')}</g>
+  ${star4(24, 38, 6, '#38F2FF')}
+</svg>`;
+}
+
+/** 12. Minefield — Isometric Tactical Radar Tile + Glowing Crimson Pennant Flag */
+function buildMinefieldIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('mf')}
+    <linearGradient id="mfT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+    <linearGradient id="mfFlag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF7A8A"/><stop offset="50%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#9F1239"/></linearGradient>
+    <linearGradient id="mfRim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="55%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#FBBF24"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#mfBg)"/>
+  <!-- Isometric tactical radar slab -->
+  ${isoCube(64, 72, 46, 26, 11, 'url(#mfT)', '#1E293B', '#090E22', '#38BDF8')}
+  <polygon points="64,46 110,72 64,98 18,72" fill="none" stroke="url(#mfRim)" stroke-width="2.4" stroke-linejoin="round" filter="url(#mfB)"/>
+  <!-- Pulsing cyan/crimson concentric radar scan ellipses -->
+  <ellipse cx="64" cy="72" rx="30" ry="16" fill="none" stroke="#38F2FF" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="10 6"/>
+  <ellipse cx="64" cy="72" rx="16" ry="8.5" fill="#F43F5E" fill-opacity=".28" stroke="#FB7185" stroke-width="1.6" filter="url(#mfB)"/>
+  <!-- Sculpted Glowing Metallic Flagpole + Luminous Crimson Pennant -->
+  <line x1="56" y1="22" x2="56" y2="74" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+  <g filter="url(#mfB)">
+    <path d="M58 22L102 36L58 54Z" fill="url(#mfFlag)" stroke="#FFE4E6" stroke-opacity=".88" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M58 22L88 33L58 40Z" fill="#FFFFFF" fill-opacity=".22"/>
+  </g>
+  <circle cx="56" cy="21" r="4" fill="url(#mfSt)" filter="url(#mfB)"/>
+  <!-- Subtle glowing mine-clue numerals on corners -->
+  <text x="39" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="11" fill="#38F2FF">1</text>
+  <text x="89" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="11" fill="#FDE047">2</text>
+  <g filter="url(#mfB)">${star4(26, 34, 7.5, '#38F2FF')}</g>
+  ${star4(100, 22, 6.5, 'url(#mfSt)')}
+</svg>`;
+}
+
+/** 13. Kids Zone — Luminous Faceted Golden Star Emblem with Joyful Orbital Spheres */
+function buildKidsZoneIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('kz')}
+    <linearGradient id="kzStar" x1="30%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="35%" stop-color="#FDE047"/><stop offset="75%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="kzSw1" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="50%" stop-color="#EC4899"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#kzBg)"/>
+  <!-- Joyful swirling neon orbital rings (echoing Gaming_emblem_badges_set_optimized.webp) -->
+  <ellipse cx="64" cy="68" rx="48" ry="20" transform="rotate(-24 64 68)" fill="none" stroke="url(#kzSw1)" stroke-width="4.2" filter="url(#kzB)"/>
+  <ellipse cx="64" cy="68" rx="44" ry="18" transform="rotate(20 64 68)" fill="none" stroke="#38F2FF" stroke-opacity=".68" stroke-width="2.6"/>
+  <!-- Sculpted 3D Faceted Radiant Golden Star -->
+  <g filter="url(#kzB)">
+    <polygon points="64,18 76.5,45 106,49 84.5,69.5 90,99 64,84.5 38,99 43.5,69.5 22,49 51.5,45" fill="url(#kzStar)" stroke="#FFFBEB" stroke-opacity=".88" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Top specular crystal facets -->
+    <polygon points="64,18 70,56 51.5,45" fill="#FFFFFF" fill-opacity=".35"/>
+    <polygon points="22,49 64,58 51.5,45" fill="#FFFFFF" fill-opacity=".24"/>
+  </g>
+  <!-- Friendly sparkling glowing eyes & joyful smile -->
+  <circle cx="55" cy="59" r="4.2" fill="#1E1B4B"/><circle cx="53.6" cy="57.4" r="1.6" fill="#FFFFFF"/>
+  <circle cx="73" cy="59" r="4.2" fill="#1E1B4B"/><circle cx="71.6" cy="57.4" r="1.6" fill="#FFFFFF"/>
+  <path d="M56 68Q64 75 72 68" fill="none" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>
+  <!-- Orbiting glossy rainbow spheres -->
+  <circle cx="22" cy="80" r="5.5" fill="#38F2FF" stroke="#E0F2FE" stroke-width="1.2" filter="url(#kzB)"/>
+  <circle cx="105" cy="44" r="5" fill="#F472B6" stroke="#FCE7F3" stroke-width="1.2" filter="url(#kzB)"/>
+  <circle cx="96" cy="92" r="4.5" fill="#A78BFA"/>
+  <g filter="url(#kzB)">${star4(28, 28, 8, 'url(#kzSt)')}</g>
+</svg>`;
+}
+
+/** 14. Piano Safari — Sculpted 3D Isometric Luminous Keys + Floating Golden Music Note */
+function buildPianoSafariIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ps')}
+    <linearGradient id="psKey" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+    <linearGradient id="psBlk" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#090E22"/></linearGradient>
+    <linearGradient id="psGlow" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="50%" stop-color="#EC4899"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#psBg)"/>
+  <!-- Rainbow soundwave energy ribbon -->
+  <path d="M18 76C22 36 56 16 96 28 74 24 38 38 26 76Z" fill="url(#psGlow)" opacity=".82" filter="url(#psB)"/>
+  <!-- Sculpted tilted 3D keyboard deck -->
+  <g transform="translate(18, 52) rotate(-8)">
+    <rect x="0" y="6" width="88" height="46" rx="11" fill="#1E1B4B" stroke="url(#psGlow)" stroke-width="2.2" filter="url(#psB)"/>
+    <!-- 5 Glossy Ivory/Neon White Keys -->
+    <rect x="5" y="10" width="14.5" height="36" rx="4" fill="url(#psKey)"/>
+    <rect x="21" y="10" width="14.5" height="36" rx="4" fill="#A5F3FC" filter="url(#psB)"/>
+    <rect x="37" y="10" width="14.5" height="36" rx="4" fill="url(#psKey)"/>
+    <rect x="53" y="10" width="14.5" height="36" rx="4" fill="#FBCFE8" filter="url(#psB)"/>
+    <rect x="69" y="10" width="14.5" height="36" rx="4" fill="url(#psKey)"/>
+    <!-- Sculpted Ebony Sharp Keys -->
+    <rect x="15" y="9" width="9.5" height="22" rx="3" fill="url(#psBlk)" stroke="#64748B" stroke-width=".8"/>
+    <rect x="31" y="9" width="9.5" height="22" rx="3" fill="url(#psBlk)" stroke="#64748B" stroke-width=".8"/>
+    <rect x="63" y="9" width="9.5" height="22" rx="3" fill="url(#psBlk)" stroke="#64748B" stroke-width=".8"/>
+  </g>
+  <!-- Floating radiant golden double eighth-note crystal -->
+  <g filter="url(#psB)">
+    <path d="M58 50V24L92 18V44" fill="none" stroke="url(#psSt)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="52" cy="51" rx="8" ry="6" transform="rotate(-18 52 51)" fill="url(#psSt)" stroke="#FFFBEB" stroke-width="1"/>
+    <ellipse cx="86" cy="45" rx="8" ry="6" transform="rotate(-18 86 45)" fill="url(#psSt)" stroke="#FFFBEB" stroke-width="1"/>
+  </g>
+  <g filter="url(#psB)">${star4(28, 32, 7.5, '#38F2FF')}</g>
+  ${star4(104, 78, 6.5, '#F472B6')}
+</svg>`;
+}
+
+/** 15. Melody Bubbles — Cluster of 3 Iridescent Luminous 3D Glass Spheres & Musical Sparkle */
+function buildMelodyBubblesIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('mb')}
+    <radialGradient id="mbCyan" cx="32%" cy="28%" r="68%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".92"/><stop offset="28%" stop-color="#67E8F9" stop-opacity=".72"/><stop offset="72%" stop-color="#0284C7" stop-opacity=".45"/><stop offset="100%" stop-color="#38F2FF" stop-opacity=".95"/></radialGradient>
+    <radialGradient id="mbPink" cx="32%" cy="28%" r="68%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".92"/><stop offset="28%" stop-color="#F9A8D4" stop-opacity=".72"/><stop offset="72%" stop-color="#A855F7" stop-opacity=".48"/><stop offset="100%" stop-color="#F472B6" stop-opacity=".95"/></radialGradient>
+    <radialGradient id="mbGold" cx="32%" cy="28%" r="68%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".92"/><stop offset="28%" stop-color="#FEF08A" stop-opacity=".76"/><stop offset="72%" stop-color="#F59E0B" stop-opacity=".48"/><stop offset="100%" stop-color="#FDE047" stop-opacity=".95"/></radialGradient>
+    <linearGradient id="mbArc" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="50%" stop-color="#E879F9"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#mbBg)"/>
+  <!-- Sweeping iridescent shimmer ring -->
+  <path d="M22 92C44 114 96 106 108 70 96 94 56 102 28 88Z" fill="url(#mbArc)" opacity=".85" filter="url(#mbB)"/>
+  <!-- Bubble 1 (Top-Right Magenta-Violet Glass Sphere) -->
+  <g filter="url(#mbB)">
+    <circle cx="84" cy="42" r="22" fill="url(#mbPink)" stroke="#F5D0FE" stroke-opacity=".85" stroke-width="1.5"/>
+    <path d="M71 36A14 14 0 0 1 83 25" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Bubble 2 (Bottom-Right Gold Glass Sphere) -->
+  <g filter="url(#mbB)">
+    <circle cx="82" cy="84" r="16" fill="url(#mbGold)" stroke="#FEF9C3" stroke-opacity=".85" stroke-width="1.4"/>
+    <path d="M73 80A10 10 0 0 1 81 72" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <!-- Bubble 3 (Hero Foreground Cyan Iridescent Glass Sphere) -->
+  <g filter="url(#mbB)">
+    <circle cx="48" cy="66" r="28" fill="url(#mbCyan)" stroke="#E0F2FE" stroke-opacity=".92" stroke-width="1.8"/>
+    <path d="M31 58A18 18 0 0 1 47 43" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
+    <circle cx="30" cy="66" r="2.6" fill="#FFFFFF" fill-opacity=".9"/>
+    <!-- Subtle inner musical note floating inside hero bubble -->
+    <path d="M51 74V56L61 53V69" fill="none" stroke="#FFFFFF" stroke-opacity=".92" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="48" cy="74" r="3.6" fill="#FFFFFF"/><circle cx="58" cy="70" r="3.6" fill="#FFFFFF"/>
+  </g>
+  <g filter="url(#mbB)">${star4(32, 26, 8.5, 'url(#mbSt)')}</g>
+  ${star4(104, 62, 6, '#67E8F9')}
+</svg>`;
+}
+
+export function getGameIconSvg(id: GameIconId): string {
+  switch (id) {
+    case 'gridlock': return buildGridLockIconSvg();
+    case 'merge-rush': return buildMergeRushIconSvg();
+    case 'daily-flip': return buildDailyFlipIconSvg();
+    case 'target-six': return buildTargetSixIconSvg();
+    case 'word-ladder': return buildWordLadderIconSvg();
+    case 'number-steps': return buildNumberStepsIconSvg();
+    case 'circuit-run': return buildCircuitRunIconSvg();
+    case 'courtyard-craft': return buildCourtyardCraftIconSvg();
+    case 'bhaabi': return buildBhaabiIconSvg();
+    case 'cosmic-dash': return buildCosmicDashIconSvg();
+    case 'codebreak': return buildCodeBreakIconSvg();
+    case 'minefield': return buildMinefieldIconSvg();
+    case 'kids-zone': return buildKidsZoneIconSvg();
+    case 'piano-safari': return buildPianoSafariIconSvg();
+    case 'melody-bubbles': return buildMelodyBubblesIconSvg();
+  }
+}
+
+export function getGameIconDataUri(id: GameIconId): string {
+  return encodeGameIconDataUri(getGameIconSvg(id));
+}
+
+export function getAllGameIconDataUris(): Record<GameIconId, string> {
+  const map = {} as Record<GameIconId, string>;
+  for (const meta of ALL_GAME_ICON_META) {
+    map[meta.id] = getGameIconDataUri(meta.id);
+  }
+  return map;
+}

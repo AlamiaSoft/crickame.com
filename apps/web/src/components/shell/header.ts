@@ -1,9 +1,37 @@
 /**
- * GamePad Universal Top Header Component (P9-00)
+ * GamePad Universal Top Header Component (P9-00 + Luminous OS Audio Mixer)
  * Native Web Component `<gamepad-header variant="hub|arena" title="...">`
+ *
+ * Includes:
+ * - Compact Audio Mixer popover (SFX toggle, opt-in BGM toggle, 0–100% Master Volume slider)
+ * - Player Dark/Light theme toggle (when enabled by Brand Identity)
+ * - Live Streak & Wallet pills
  */
 
+import {
+  AUDIO_SETTINGS_EVENT,
+  adultSound,
+  getMasterVolume,
+  kidsSound,
+  platformBgm,
+  setMasterVolume,
+  type BgmMood,
+} from '@crickiq/game-engine';
+import { getActiveAppliedSkin, togglePlayerThemeMode } from '../../services/brand-skin';
+
 const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
+
+function detectBgmMood(): BgmMood {
+  if (typeof window === 'undefined') return 'puzzle';
+  const p = window.location.pathname.toLowerCase();
+  if (p.startsWith('/kids') || p.startsWith('/piano') || p.startsWith('/bubbles') || p.startsWith('/learn')) {
+    return 'kids';
+  }
+  if (p.includes('/arcade') || p.includes('/cosmic-dash') || p.includes('/merge-rush')) {
+    return 'arcade';
+  }
+  return 'puzzle';
+}
 
 export class GamepadHeader extends BaseElement {
   static get observedAttributes(): string[] {
@@ -13,11 +41,20 @@ export class GamepadHeader extends BaseElement {
   private streakCount = 0;
   private gemsCount = 0;
   private coinsCount = 0;
+  private audioMenuOpen = false;
+  private outsideClickHandler: ((e: MouseEvent) => void) | null = null;
 
   connectedCallback(): void {
     this.readLocalSession();
     this.render();
     this.listenToSessionUpdates();
+  }
+
+  disconnectedCallback(): void {
+    if (this.outsideClickHandler && typeof document !== 'undefined') {
+      document.removeEventListener('click', this.outsideClickHandler);
+      this.outsideClickHandler = null;
+    }
   }
 
   attributeChangedCallback(): void {
@@ -52,30 +89,223 @@ export class GamepadHeader extends BaseElement {
       }
       this.render();
     });
+
+    window.addEventListener('gamepad-brand-skin-updated', () => {
+      this.render();
+    });
+
+    window.addEventListener(AUDIO_SETTINGS_EVENT, () => {
+      this.syncAudioControlsUi();
+    });
+
+    if (!this.outsideClickHandler && typeof document !== 'undefined') {
+      this.outsideClickHandler = (ev: MouseEvent) => {
+        if (!this.audioMenuOpen) return;
+        const target = ev.target as Node | null;
+        if (target && !this.contains(target)) {
+          this.audioMenuOpen = false;
+          this.querySelector('#header-audio-popover')?.classList.add('hidden');
+        }
+      };
+      document.addEventListener('click', this.outsideClickHandler);
+    }
   }
 
   private toggleDrawer(): void {
     window.dispatchEvent(new CustomEvent('gamepad:toggle-drawer'));
   }
 
+  private buildAudioControlHtml(compact: boolean): string {
+    const sfxOn = !adultSound.isMuted();
+    const bgmOn = platformBgm.isEnabled();
+    const volPct = Math.round(getMasterVolume() * 100);
+    const iconName = !sfxOn || volPct === 0 ? 'volume_off' : volPct < 45 ? 'volume_down' : 'volume_up';
+    const btnSize = compact ? 'w-8 h-8 rounded-lg' : 'w-9 h-9 rounded-full';
+
+    return `
+      <div class="relative" id="header-audio-wrap">
+        <button id="header-audio-btn"
+                type="button"
+                class="relative flex items-center justify-center ${btnSize} bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] transition-colors shadow-sm cursor-pointer"
+                aria-label="Audio & Volume Settings"
+                aria-expanded="${this.audioMenuOpen ? 'true' : 'false'}"
+                title="Sound, Music & Volume (${volPct}%)">
+          <span id="header-audio-icon" class="material-symbols-outlined text-[18px]">${iconName}</span>
+          <span id="header-bgm-dot" class="${bgmOn ? '' : 'hidden '}absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#08BCEB]"></span>
+        </button>
+
+        <div id="header-audio-popover"
+             class="${this.audioMenuOpen ? '' : 'hidden '}absolute right-0 mt-2 w-64 rounded-2xl p-3.5 shadow-2xl z-[60] border"
+             style="background: var(--gp-surface, #101733); border-color: var(--gp-border, #28376B); color: var(--gp-text, #F8FAFF);"
+             role="dialog"
+             aria-label="Audio Mixer">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold tracking-wide uppercase text-cyan-300">Audio Mixer</span>
+            <span id="header-volume-val" class="text-xs font-mono font-bold text-[#FFC21C]">${volPct}%</span>
+          </div>
+
+          <div class="mb-3">
+            <label for="header-volume-slider" class="sr-only">Master Volume</label>
+            <input id="header-volume-slider"
+                   type="range"
+                   min="0"
+                   max="100"
+                   step="5"
+                   value="${volPct}"
+                   class="w-full accent-[#08BCEB] cursor-pointer h-2 rounded-lg" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="header-sfx-toggle"
+                    type="button"
+                    class="flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      sfxOn
+                        ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
+                        : 'bg-white/5 border-white/10 text-slate-400'
+                    }">
+              <span class="material-symbols-outlined text-[16px]">${sfxOn ? 'volume_up' : 'volume_off'}</span>
+              <span>SFX ${sfxOn ? 'ON' : 'OFF'}</span>
+            </button>
+
+            <button id="header-bgm-toggle"
+                    type="button"
+                    class="flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      bgmOn
+                        ? 'bg-violet-500/25 border-violet-400/50 text-violet-200'
+                        : 'bg-white/5 border-white/10 text-slate-400'
+                    }">
+              <span class="material-symbols-outlined text-[16px]">${bgmOn ? 'music_note' : 'music_off'}</span>
+              <span>BGM ${bgmOn ? 'ON' : 'OFF'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  private syncAudioControlsUi(): void {
+    const sfxOn = !adultSound.isMuted();
+    const bgmOn = platformBgm.isEnabled();
+    const volPct = Math.round(getMasterVolume() * 100);
+    const iconName = !sfxOn || volPct === 0 ? 'volume_off' : volPct < 45 ? 'volume_down' : 'volume_up';
+
+    const iconEl = this.querySelector('#header-audio-icon');
+    if (iconEl) iconEl.textContent = iconName;
+
+    const bgmDot = this.querySelector('#header-bgm-dot');
+    if (bgmDot) bgmDot.classList.toggle('hidden', !bgmOn);
+
+    const volVal = this.querySelector('#header-volume-val');
+    if (volVal) volVal.textContent = `${volPct}%`;
+
+    const slider = this.querySelector('#header-volume-slider') as HTMLInputElement | null;
+    if (slider && slider.value !== String(volPct)) slider.value = String(volPct);
+
+    const sfxBtn = this.querySelector('#header-sfx-toggle');
+    if (sfxBtn) {
+      sfxBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">${sfxOn ? 'volume_up' : 'volume_off'}</span><span>SFX ${sfxOn ? 'ON' : 'OFF'}</span>`;
+      sfxBtn.className = `flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+        sfxOn ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200' : 'bg-white/5 border-white/10 text-slate-400'
+      }`;
+    }
+
+    const bgmBtn = this.querySelector('#header-bgm-toggle');
+    if (bgmBtn) {
+      bgmBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">${bgmOn ? 'music_note' : 'music_off'}</span><span>BGM ${bgmOn ? 'ON' : 'OFF'}</span>`;
+      bgmBtn.className = `flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+        bgmOn ? 'bg-violet-500/25 border-violet-400/50 text-violet-200' : 'bg-white/5 border-white/10 text-slate-400'
+      }`;
+    }
+  }
+
+  private bindAudioListeners(): void {
+    const audioBtn = this.querySelector('#header-audio-btn');
+    const popover = this.querySelector('#header-audio-popover');
+    audioBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.audioMenuOpen = !this.audioMenuOpen;
+      popover?.classList.toggle('hidden', !this.audioMenuOpen);
+      audioBtn.setAttribute('aria-expanded', this.audioMenuOpen ? 'true' : 'false');
+      if (this.audioMenuOpen) {
+        adultSound.playUiTap();
+      }
+    });
+
+    popover?.addEventListener('click', (e) => e.stopPropagation());
+
+    const slider = this.querySelector('#header-volume-slider') as HTMLInputElement | null;
+    slider?.addEventListener('input', () => {
+      const pct = Number(slider.value);
+      setMasterVolume(pct / 100);
+      if (pct > 0 && adultSound.isMuted()) {
+        adultSound.setMuted(false);
+        kidsSound.setMuted(false);
+      }
+      this.syncAudioControlsUi();
+    });
+    slider?.addEventListener('change', () => {
+      if (Number(slider.value) > 0) {
+        adultSound.playUiConfirm();
+      }
+    });
+
+    const sfxBtn = this.querySelector('#header-sfx-toggle');
+    sfxBtn?.addEventListener('click', () => {
+      const nextMuted = !adultSound.isMuted();
+      adultSound.setMuted(nextMuted);
+      kidsSound.setMuted(nextMuted);
+      if (!nextMuted) {
+        adultSound.playUiConfirm();
+      }
+      this.syncAudioControlsUi();
+    });
+
+    const bgmBtn = this.querySelector('#header-bgm-toggle');
+    bgmBtn?.addEventListener('click', () => {
+      platformBgm.setMood(detectBgmMood());
+      platformBgm.toggle();
+      adultSound.playUiTap();
+      this.syncAudioControlsUi();
+    });
+  }
+
   private render(): void {
     const isArena = this.variant === 'arena';
     const titleText = this.getAttribute('title') || 'GamePad Arena';
+    const activeSkin = getActiveAppliedSkin();
+    const showThemeToggle = Boolean(activeSkin && activeSkin.themePolicy === 'player-toggle');
+    const isLightMode = activeSkin?.mode === 'light';
 
     if (isArena) {
       this.innerHTML = `
-        <header class="fixed top-0 inset-x-0 z-50 bg-[#050B2B]/90 backdrop-blur-xl border-b border-[#26365F] px-4 py-2.5 pt-safe shadow-md">
-          <div class="max-w-xl mx-auto flex items-center justify-between">
+        <header class="fixed top-0 inset-x-0 z-50 bg-[#070B1E]/92 backdrop-blur-xl border-b border-[#28376B] px-4 py-2.5 pt-safe shadow-md">
+          <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
             <a href="/" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors" aria-label="Exit to Hub">
               <span class="material-symbols-outlined text-[18px]">arrow_back</span>
             </a>
-            <h1 class="text-sm font-bold text-white font-['Space_Grotesk']">${titleText}</h1>
-            <button id="arena-pause-btn" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors" aria-label="Pause Game">
-              <span class="material-symbols-outlined text-[18px]">pause</span>
-            </button>
+            <h1 class="text-sm font-bold text-white font-['Space_Grotesk'] truncate">${titleText}</h1>
+            <div class="flex items-center gap-1.5">
+              ${this.buildAudioControlHtml(true)}
+              ${showThemeToggle ? `
+                <button id="header-theme-toggle-btn"
+                        type="button"
+                        class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                        aria-label="Switch to ${isLightMode ? 'Dark' : 'Light'} Mode">
+                  <span class="material-symbols-outlined text-[16px]">${isLightMode ? 'dark_mode' : 'light_mode'}</span>
+                </button>
+              ` : ''}
+              <button id="arena-pause-btn" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors" aria-label="Pause Game">
+                <span class="material-symbols-outlined text-[18px]">pause</span>
+              </button>
+            </div>
           </div>
         </header>
       `;
+      this.bindAudioListeners();
+      this.querySelector('#header-theme-toggle-btn')?.addEventListener('click', () => {
+        adultSound.playUiTap();
+        togglePlayerThemeMode();
+      });
       return;
     }
 
@@ -83,7 +313,7 @@ export class GamepadHeader extends BaseElement {
     const showDrawer = this.getAttribute('show-drawer') === 'true';
 
     this.innerHTML = `
-      <header class="fixed top-0 inset-x-0 z-50 bg-[#0B1020]/95 backdrop-blur-xl border-b border-[#1A2240] pt-safe shadow-[0_1px_16px_rgba(0,0,0,0.6)] font-['Inter',sans-serif]">
+      <header class="fixed top-0 inset-x-0 z-50 bg-[#070B1E]/94 backdrop-blur-xl border-b border-[#28376B] pt-safe shadow-[0_2px_18px_rgba(0,0,0,0.55)] font-['Inter',sans-serif]">
         <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">
           <!-- Left: Original Brand Logo & Optional Archived Drawer Toggle -->
           <div class="flex items-center gap-2 sm:gap-3">
@@ -98,17 +328,17 @@ export class GamepadHeader extends BaseElement {
             <a href="/" class="flex items-center" aria-label="GamePad Home">
               <img src="/assets/gamepad-logo.webp" 
                    alt="GAMEPAD.win" 
-                   class="h-9 sm:h-10 w-auto max-w-[150px] sm:max-w-[190px] object-contain drop-shadow transition-transform hover:scale-102">
+                   class="h-9 sm:h-10 w-auto max-w-[140px] sm:max-w-[190px] object-contain drop-shadow transition-transform hover:scale-102">
             </a>
           </div>
 
-          <!-- Right: Live Streak, Wallet & Profile -->
-          <div class="flex items-center gap-2 sm:gap-2.5">
-            <!-- Streak Flame Badge (animated flick) -->
+          <!-- Right: Live Streak, Wallet, Audio Mixer, Theme & Profile -->
+          <div class="flex items-center gap-1.5 sm:gap-2.5">
+            <!-- Streak Flame Badge -->
             <a href="/stats" 
-               class="flex items-center gap-1.5 px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
+               class="flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
                title="Active Daily Streak">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="animate-flick shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="animate-flick shrink-0">
                 <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"></path>
               </svg>
               <span id="header-streak-val" class="font-mono-tabular font-bold">${this.streakCount}</span>
@@ -124,17 +354,31 @@ export class GamepadHeader extends BaseElement {
 
             <!-- Wallet Credits/Coins Pill -->
             <a href="/stats" 
-               class="flex items-center gap-1.5 px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
+               class="hidden xs:flex sm:flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
                title="Play Credits: ${this.coinsCount}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
                 <circle cx="12" cy="12" r="9"></circle>
               </svg>
               <span id="header-coins-val" class="font-mono-tabular font-bold">${this.coinsCount}</span>
             </a>
 
+            <!-- Audio Mixer (SFX + BGM + Volume Slider) -->
+            ${this.buildAudioControlHtml(false)}
+
+            <!-- Optional Player Dark/Light Theme Toggle -->
+            ${showThemeToggle ? `
+              <button id="header-theme-toggle-btn"
+                      type="button"
+                      class="flex items-center justify-center w-9 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] transition-colors shadow-sm cursor-pointer"
+                      aria-label="Switch to ${isLightMode ? 'Dark' : 'Light'} Mode"
+                      title="Switch to ${isLightMode ? 'Dark' : 'Light'} Mode">
+                <span class="material-symbols-outlined text-[18px]">${isLightMode ? 'dark_mode' : 'light_mode'}</span>
+              </button>
+            ` : ''}
+
             <!-- Profile Avatar (44px tap target) -->
             <a href="/stats" 
-               class="flex items-center justify-center w-11 h-11 rounded-full text-[#F1F4FF] hover:brightness-110 active-press transition-all cursor-pointer" 
+               class="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-[#F1F4FF] hover:brightness-110 active-press transition-all cursor-pointer" 
                aria-label="My Player Profile & Stats">
               <span class="flex items-center justify-center w-9 h-9 rounded-full bg-[#4C8DFF] text-white font-bold shadow">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -145,13 +389,21 @@ export class GamepadHeader extends BaseElement {
             </a>
           </div>
         </div>
+        <div class="h-[2px] w-full opacity-75 pointer-events-none" style="background: linear-gradient(90deg, transparent 0%, #08BCEB 22%, #7928E8 62%, #FFC21C 88%, transparent 100%);"></div>
       </header>
     `;
 
-    const menuBtn = this.querySelector('#header-menu-btn');
-    if (menuBtn) {
-      menuBtn.addEventListener('click', () => this.toggleDrawer());
-    }
+    this.querySelector('#header-menu-btn')?.addEventListener('click', () => {
+      adultSound.playUiTap();
+      this.toggleDrawer();
+    });
+
+    this.querySelector('#header-theme-toggle-btn')?.addEventListener('click', () => {
+      adultSound.playUiTap();
+      togglePlayerThemeMode();
+    });
+
+    this.bindAudioListeners();
   }
 }
 

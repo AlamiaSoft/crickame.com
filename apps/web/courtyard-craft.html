@@ -8,20 +8,25 @@
 <meta name="description" content="Play Courtyard Craft on GAMEPAD.win — a relaxing botanical Match-3 puzzle and courtyard garden builder with moss blockers, star renovations, and a custom level designer.">
 <link rel="canonical" href="https://play.gamepad.win/puzzles/courtyard-craft">
 <script src="/analytics.js" defer></script>
+<script type="module">
+  import { bootPlatformBrandSkin } from '/src/services/brand-skin';
+  bootPlatformBrandSkin();
+</script>
 <style>
   :root {
-    --bg: #f3efe6;
-    --panel: #fcfaf5;
-    --panel-alt: #ebe4d5;
-    --text: #2e332b;
-    --muted: #687063;
-    --accent: #4c7c59;
-    --accent-hover: #3b6346;
-    --gold: #d49b27;
-    --danger: #c0564b;
-    --border: #d5ccb8;
-    --shadow: 0 8px 24px rgba(46, 51, 43, 0.08);
-    --radius: 14px;
+    /* Inherits GAMEPAD Standard Skin (--gp-*) by default; original snapshot archived in docs/archive/original-game-designs/ */
+    --bg: var(--gp-bg, #070B1E);
+    --panel: var(--gp-surface, #101733);
+    --panel-alt: var(--gp-surface-2, #18224A);
+    --text: var(--gp-text, #F8FAFF);
+    --muted: var(--gp-muted, #9FB0D9);
+    --accent: var(--gp-accent, #08BCEB);
+    --accent-hover: var(--gp-accent-lip, #0E7490);
+    --gold: var(--gp-gold, #FFC21C);
+    --danger: var(--accent-cards, #FF4D5A);
+    --border: var(--gp-border, #28376B);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --radius: var(--gp-radius-card, 16px);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }

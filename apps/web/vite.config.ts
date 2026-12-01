@@ -297,6 +297,7 @@ export default defineConfig({
         privacy: resolve(__dirname, 'privacy.html'),
         terms: resolve(__dirname, 'terms.html'),
         offline: resolve(__dirname, 'offline.html'),
+        labs: resolve(__dirname, 'labs.html'),
         notFound: resolve(__dirname, '404.html')
       }
     }

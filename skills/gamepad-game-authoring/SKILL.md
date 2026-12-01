@@ -68,6 +68,12 @@ Every authored game must strictly respect the approved platform foundation decis
      - In-progress sessions must preserve state across pause and tab visibility changes (`visibilitychange`). Top-left back clicks prompt confirmation to prevent accidental session loss.
 
 
+8. **Visual Direction, Luminous 3D Art & Ear-Safe Mobile Audio Invariant (`docs/design/VISUAL-DIRECTION.md`):**
+   - All integrated game arenas MUST consume `--gp-*` semantic tokens so they seamlessly inherit the standard **GAMEPAD Luminous Arcade-Console OS** skin (Dark & Light) without hardcoded background or card hexes.
+   - Boards and interactive cells MUST expose standard hooks (`.puzzle-board` / `.puzzle-cell` or game-specific selectors registered in `skin-engine.ts`) so the 9-slice parametric SVG board frames and 3D cells apply uniformly.
+   - Every integrated game MUST ship a bespoke outline-free **Luminous 3D SVG** icon in `apps/web/src/assets/game-icons.ts` (zero flat Material placeholders or thick black emoji outlines).
+   - All sound effects MUST route through the centralized **`SoundEngine` (`@crickiq/game-engine`)** Ear-Safe Mobile Mastering Bus (`80 Hz` HPF → warm `1.8 kHz` presence → `4.4 kHz` ear-care roll-off → soft-knee compressor + `getMasterVolume()` sync) and pair gameplay verbs with **`JuiceDirector`** (`pop`, `shake`, `staggerEnter`, `callout`, `celebrate`).
+
 ## 1. Input brief and discovery
 
 The requester should provide a game concept. If key details are missing, ask concise clarifying questions before coding. Do not invent product policy.

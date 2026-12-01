@@ -12,15 +12,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/juice.css">
   <link rel="stylesheet" href="/src/games/puzzle-games.css">
   <script src="/analytics.js" defer></script>
 </head>
-<body class="min-h-screen bg-[#050B2B] text-[#dde3ed]">
-  <header class="games-header">
-    <button id="menu-drawer-btn" type="button" aria-label="Open menu"><span class="material-symbols-outlined text-[20px]">menu</span></button>
-    <a href="/puzzles" class="games-brand"><img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-10 sm:h-11 w-auto max-w-[180px] sm:max-w-[210px] object-contain drop-shadow"></a>
-    <a class="games-header-label" href="/puzzles">ALL PUZZLES</a>
-  </header>
+<body class="min-h-screen bg-[#070B1E] text-[#F8FAFF] pb-24">
+  <gamepad-header variant="arena" title="Minefield"></gamepad-header>
   <main class="puzzle-shell">
     <a class="puzzle-back" href="/puzzles">← Daily Puzzles</a>
     <section class="puzzle-heading">
@@ -56,6 +53,8 @@
     </div>
   </main>
   <script src="/drawer-menu.js"></script>
+  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
+  <script type="module" src="/src/components/shell/index.ts"></script>
   <script type="module" src="/src/games/minefield.ts"></script>
 </body>
 </html>

@@ -1,3 +1,6 @@
+> [!CAUTION]
+> **ARCHIVED & MARKED FOR REMOVAL:** This legacy CrickIQ Stadium Night spec is superseded by [`docs/design/VISUAL-DIRECTION.md`](./VISUAL-DIRECTION.md) (see [`docs/archive/legacy-design/REMOVAL-CANDIDATES.md`](../archive/legacy-design/REMOVAL-CANDIDATES.md)). Do not use `#c3f400` or legacy CrickIQ tokens for GAMEPAD Play Platform work.
+
 # CrickIQ — Design System & Visual Standards
 
 > **Status**: Permanent Architectural Standard  

@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import fs from 'fs';
+import path from 'path';
 import {
   GamepadBottomNav,
   CANONICAL_TABS,
@@ -43,6 +45,13 @@ describe('GamePad Universal Platform Shell Components (P9-00)', () => {
     it('provides observedAttributes for variant and title', () => {
       expect(GamepadHeader.observedAttributes).toContain('variant');
       expect(GamepadHeader.observedAttributes).toContain('title');
+    });
+
+    it('is mounted cleanly on ranks.html, codebreak.html, and minefield.html', () => {
+      const webRoot = path.resolve(__dirname, '..');
+      expect(fs.readFileSync(path.join(webRoot, 'ranks.html'), 'utf8')).toContain('<gamepad-header variant="hub">');
+      expect(fs.readFileSync(path.join(webRoot, 'codebreak.html'), 'utf8')).toContain('<gamepad-header variant="arena" title="CodeBreak">');
+      expect(fs.readFileSync(path.join(webRoot, 'minefield.html'), 'utf8')).toContain('<gamepad-header variant="arena" title="Minefield">');
     });
   });
 

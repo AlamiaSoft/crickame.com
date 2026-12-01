@@ -27,7 +27,7 @@
 }
 
 .puzzle-back {
-  color: #AAB7D4;
+  color: var(--gp-muted, #9FB0D9);
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
@@ -38,7 +38,7 @@
 }
 
 .puzzle-back:hover {
-  color: #08BCEB;
+  color: var(--gp-accent, #08BCEB);
 }
 
 .puzzle-heading {
@@ -52,17 +52,17 @@
   font-weight: 950;
   letter-spacing: -0.05em;
   margin: 0;
-  color: #F8FAFF;
+  color: var(--gp-text, #F8FAFF);
 }
 
 .puzzle-heading h1 span {
-  background: linear-gradient(110deg, #08BCEB 0%, #1769F5 48%, #7928E8 100%);
+  background: linear-gradient(110deg, var(--gp-accent, #08BCEB) 0%, #4C8DFF 48%, #7928E8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .puzzle-heading > p:last-child {
-  color: #AAB7D4;
+  color: var(--gp-muted, #9FB0D9);
   font-size: clamp(12.5px, 0.75rem + 0.25vw, 14px);
   margin: 8px 0 0;
 }
@@ -70,18 +70,18 @@
 .puzzle-panel,
 .puzzle-howto {
   padding: clamp(14px, 2vmin, 22px);
-  border: 1px solid #26365F;
-  border-radius: clamp(14px, 2vmin, 20px);
-  background: #0B1742;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  border: var(--gp-border-w, 2px) solid var(--gp-border, #28376B);
+  border-radius: var(--gp-radius-card, 20px);
+  background: var(--gp-surface, #101733);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
 .puzzle-meta {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: #AAB7D4;
-  font: 700 11px ui-monospace, monospace;
+  color: var(--gp-muted, #9FB0D9);
+  font: 700 11px var(--gp-font-mono, 'JetBrains Mono', ui-monospace, monospace);
   letter-spacing: 0.12em;
   margin-bottom: 16px;
 }
@@ -90,7 +90,7 @@
   min-height: 22px;
   margin: 14px 0 0;
   text-align: center;
-  color: #AAB7D4;
+  color: var(--gp-muted, #9FB0D9);
   font-size: 13px;
   font-weight: 500;
 }

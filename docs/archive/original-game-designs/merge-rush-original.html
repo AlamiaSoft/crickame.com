@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#1f5f5b">
+  <title>Merge Rush — Daily Logic Puzzle | GAMEPAD.win</title>
+  <meta name="description" content="Drag and merge matching numbers and wildcards until exactly one final number remains. Play today's daily puzzle or unlimited practice modes on GAMEPAD.win.">
+  <link rel="canonical" href="https://gamepad.win/puzzles/merge-rush">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <style>
+    :root {
+      --page: #0e1716;
+      --ink: #e9efe9;
+      --ink-soft: #9fb1ad;
+      --line: #26413e;
+      --felt: #1f5f5b;
+      --felt-deep: #174a47;
+      --slot: rgba(0, 0, 0, 0.32);
+      --tile: #fff8e8;
+      --tile-top: #fffdf6;
+      --tile-edge: #dccaa6;
+      --tile-shadow: rgba(6, 30, 28, 0.45);
+      --joker: #f4c542;
+      --joker-top: #fbd96a;
+      --joker-edge: #c48d16;
+      --joker-ink: #3b2a04;
+      --n-blue: #1c3f94;
+      --n-red: #c3313b;
+      --n-orange: #c9650f;
+      --n-black: #1d1d1f;
+      --mint: #8fe0c2;
+      --focus: #f4c542;
+      --radius-ui: 999px;
+
+      /* Pastel Palette */
+      --gpad-pastel-peach: #f4b7a2;
+      --gpad-pastel-gold: #f7d67f;
+      --gpad-pastel-sage: #b9dd9a;
+      --gpad-pastel-sky: #9fd3e6;
+      --gpad-pastel-lilac: #c8b6ec;
+      --gpad-pastel-rose: #f2a8c9;
+      --gpad-pastel-mint: #a9e2cd;
+      --gpad-pastel-sand: #e6c39b;
+      --gpad-pastel-periwinkle: #b3c1f2;
+      --gpad-pastel-lime: #dfe59a;
+      --gpad-pastel-coral: #f0c2a8;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* GP-ADR-014 Gameplay Focus Layout */
+    .arena-container {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Floating Corner Navigation & Utilities */
+    .corner-nav-left {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      z-index: 40;
+    }
+    .corner-nav-right {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 40;
+      display: flex;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: var(--radius-ui);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .hud-btn:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+    .hud-btn.active {
+      background: rgba(99, 102, 241, 0.35);
+      border-color: #818cf8;
+      color: #a5b4fc;
+    }
+
+    /* Central Felt Board */
+    .board-wrapper {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 16px 70px;
+    }
+
+    .sb-board {
+      --cols: 3;
+      --board-size: min(90vw, calc(100dvh - 210px), 400px);
+      width: var(--board-size);
+      height: var(--board-size);
+      max-width: 420px;
+      max-height: 420px;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--cols), 1fr);
+      grid-template-rows: repeat(var(--cols), 1fr);
+      gap: 8px;
+      padding: 14px;
+      border-radius: 24px;
+      background:
+        radial-gradient(120% 90% at 30% 10%, color-mix(in srgb, var(--felt) 85%, white) 0%, transparent 60%),
+        var(--felt);
+      box-shadow:
+        0 8px 0 var(--felt-deep),
+        0 14px 28px rgba(10, 40, 38, 0.55);
+      touch-action: none;
+      margin: 0 auto;
+    }
+
+    .sb-board[data-cols="4"] {
+      gap: 7px;
+      padding: 12px;
+      --board-size: min(92vw, calc(100dvh - 210px), 420px);
+    }
+
+    .sb-board[data-cols="5"] {
+      gap: 6px;
+      padding: 10px;
+      --board-size: min(94vw, calc(100dvh - 210px), 430px);
+    }
+
+    .sb-cell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: rgba(0, 0, 0, 0.32);
+      border-radius: 18%;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      outline-offset: 3px;
+      transition: box-shadow 120ms ease;
+    }
+
+    .sb-cell.drop-ok {
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.45),
+        0 0 0 4px var(--mint);
+    }
+
+    .sb-tile {
+      position: absolute;
+      inset: 0;
+      border-radius: 18%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, var(--tile-top) 0%, var(--tile) 100%);
+      box-shadow:
+        0 4px 0 var(--tile-edge),
+        0 5px 8px var(--tile-shadow);
+      translate: 0 -2px;
+      cursor: grab;
+      will-change: transform;
+      z-index: 10;
+      color: var(--n-black);
+      font-weight: 800;
+      font-size: clamp(18px, 4.5vmin, 30px);
+      line-height: 1;
+      font-variant-numeric: lining-nums;
+      letter-spacing: -0.02em;
+      transition: transform 120ms cubic-bezier(.4,0,.6,1);
+    }
+    .sb-tile:active {
+      cursor: grabbing;
+    }
+
+    .sb-tile[data-digits="3"] { font-size: clamp(15px, 3.8vmin, 24px); }
+    .sb-tile[data-digits="4"] { font-size: clamp(13px, 3.2vmin, 20px); }
+
+    .sb-tile[data-tier="0"] { color: var(--n-blue); }
+    .sb-tile[data-tier="1"] { color: var(--n-red); }
+    .sb-tile[data-tier="2"] { color: var(--n-orange); }
+    .sb-tile[data-tier="3"] { color: var(--n-black); }
+
+    .sb-tile.wild {
+      background: linear-gradient(180deg, var(--joker-top) 0%, var(--joker) 100%);
+      box-shadow:
+        0 4px 0 var(--joker-edge),
+        0 5px 8px var(--tile-shadow);
+      color: var(--joker-ink);
+      font-size: clamp(16px, 4vmin, 26px);
+    }
+
+    .sb-tile.selected {
+      outline: 3px solid #f4c542;
+      outline-offset: 2px;
+      z-index: 20;
+    }
+
+    .sb-tile.moving {
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .sb-tile.pop {
+      animation: popMerge 260ms cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes popMerge {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* Bottom Control Bar */
+    .arena-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px max(14px, env(safe-area-inset-bottom));
+      background: rgba(10, 16, 26, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+    }
+
+    .mode-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .mode-chip.active {
+      background: #10b981;
+      border-color: #10b981;
+      color: #042f2e;
+    }
+
+    /* Warning/Problem Banner */
+    #problem-banner {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(225, 29, 72, 0.95);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 90vw;
+      text-align: center;
+    }
+  </style>
+  <script src="/session-store.js" defer></script>
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="gamepad-focus-mode">
+
+  <div class="arena-container">
+    <!-- Top-Left Exit Button -->
+    <div class="corner-nav-left">
+      <button type="button" class="hud-btn" id="btn-exit-table" aria-label="Exit Game to Hub">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        <span class="hidden sm:inline">Puzzles</span>
+      </button>
+    </div>
+
+    <!-- Top-Right Utilities HUD -->
+    <div class="corner-nav-right">
+      <button type="button" class="hud-btn" id="btn-mute" aria-label="Toggle Sound" title="Sound">
+        <span class="material-symbols-outlined text-[18px]" id="mute-icon">volume_up</span>
+      </button>
+      <button type="button" class="hud-btn" id="btn-undo" aria-label="Undo Move" title="Undo">
+        <span class="material-symbols-outlined text-[18px]">undo</span>
+        <span class="text-xs font-mono" id="undo-count">0</span>
+      </button>
+      <button type="button" class="hud-btn" id="btn-hint" aria-label="Take Hint" title="Hint">
+        <span class="material-symbols-outlined text-[18px] text-amber-400">lightbulb</span>
+        <span class="text-xs font-mono" id="hint-count">0</span>
+      </button>
+      <button type="button" class="hud-btn" id="btn-reset" aria-label="Reset Board" title="Restart">
+        <span class="material-symbols-outlined text-[18px]">restart_alt</span>
+      </button>
+    </div>
+
+    <!-- Problem Warning Banner -->
+    <div id="problem-banner" role="alert">
+      <span class="material-symbols-outlined text-[18px]">warning</span>
+      <span id="problem-text">No moves left!</span>
+      <button type="button" id="btn-banner-undo" class="ml-2 underline text-white font-bold">Undo</button>
+    </div>
+
+    <!-- Central Felt Board Arena -->
+    <main class="board-wrapper">
+      <div class="text-center mb-3">
+        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white m-0">MERGE <span class="text-emerald-400">RUSH</span></h1>
+        <div class="flex items-center justify-center gap-3 text-xs text-slate-400 font-mono mt-1">
+          <span id="display-mode">DAILY CHALLENGE</span>
+          <span>•</span>
+          <span id="display-moves">MOVES: 0</span>
+          <span>•</span>
+          <span id="display-timer">00:00</span>
+        </div>
+      </div>
+
+      <!-- The Board Grid -->
+      <div class="sb-board" id="board" data-cols="3">
+        <!-- Cells generated dynamically -->
+      </div>
+    </main>
+
+    <!-- Bottom Controls & Mode Selectors -->
+    <footer class="arena-footer">
+      <div class="flex gap-1.5" role="group" aria-label="Difficulty Selection">
+        <button type="button" class="mode-chip active" id="chip-daily" data-mode="daily">Daily</button>
+        <button type="button" class="mode-chip" id="chip-easy" data-mode="practice" data-diff="easy">3×3 Easy</button>
+        <button type="button" class="mode-chip" id="chip-medium" data-mode="practice" data-diff="medium">4×4 Med</button>
+        <button type="button" class="mode-chip" id="chip-hard" data-mode="practice" data-diff="hard">5×5 Hard</button>
+      </div>
+
+      <div class="text-xs text-slate-400 font-mono">
+        <span id="par-display">Par: 8 moves</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Exit Confirmation Modal (GP-ADR-014 Invariant) -->
+  <dialog id="exit-confirm-modal" class="bg-slate-900 text-slate-100 p-6 rounded-2xl border border-slate-700 backdrop:bg-black/75 max-w-sm w-full mx-auto">
+    <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+      <span class="material-symbols-outlined text-amber-400">warning</span>
+      Exit Puzzle?
+    </h3>
+    <p class="text-sm text-slate-300 mb-6">Leaving now will forfeit your active moves on this puzzle. Are you sure you want to return to Puzzles Hub?</p>
+    <div class="flex justify-end gap-3">
+      <button type="button" id="btn-cancel-exit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Continue</button>
+      <button type="button" id="btn-confirm-exit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500">Exit to Hub</button>
+    </div>
+  </dialog>
+
+  <!-- Victory & Progression Modal -->
+  <dialog id="victory-modal" class="bg-slate-900 text-slate-100 p-6 rounded-2xl border border-emerald-500/40 backdrop:bg-black/85 max-w-md w-full mx-auto text-center shadow-2xl">
+    <div class="text-5xl mb-3">👑</div>
+    <h2 class="text-2xl font-black text-white mb-1">PUZZLE SOLVED!</h2>
+    <p class="text-xs text-emerald-400 uppercase tracking-widest font-mono mb-4" id="victory-subtitle">PURE MATHEMATICAL CASCADE</p>
+
+    <div class="grid grid-cols-3 gap-2 bg-slate-800/80 p-3 rounded-xl border border-slate-700/60 mb-6">
+      <div>
+        <p class="text-[10px] text-slate-400 font-mono uppercase">Moves</p>
+        <p class="text-xl font-bold text-white" id="victory-moves">8</p>
+      </div>
+      <div>
+        <p class="text-[10px] text-slate-400 font-mono uppercase">Time</p>
+        <p class="text-xl font-bold text-amber-400" id="victory-time">00:45</p>
+      </div>
+      <div>
+        <p class="text-[10px] text-slate-400 font-mono uppercase">Final Tile</p>
+        <p class="text-xl font-bold text-emerald-400" id="victory-final-tile">256</p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2.5">
+      <button type="button" id="btn-share-whatsapp" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-emerald-600 text-white hover:bg-emerald-500 flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/30">
+        <span class="material-symbols-outlined text-[18px]">share</span> Share on WhatsApp
+      </button>
+      <button type="button" id="btn-share-clipboard" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">content_copy</span> Copy Results Grid
+      </button>
+      <button type="button" id="btn-play-again" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-indigo-600/80 text-white hover:bg-indigo-600 mt-2">
+        Next Practice Puzzle
+      </button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/games/merge-rush.ts"></script>
+</body>
+</html>

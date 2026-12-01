@@ -1,3 +1,6 @@
+> [!CAUTION]
+> **ARCHIVED & MARKED FOR REMOVAL:** Superseded by the canonical Play Platform SSOT at [`docs/design/VISUAL-DIRECTION.md`](../design/VISUAL-DIRECTION.md) (archived copy tracked in [`docs/archive/legacy-design/REMOVAL-CANDIDATES.md`](../archive/legacy-design/REMOVAL-CANDIDATES.md)).
+
 # GAMEPAD.win Design System
 
 > **Brand direction:** Approved Logo Option 2  

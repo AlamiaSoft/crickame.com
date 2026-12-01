@@ -11,6 +11,8 @@ import { registerBottomNavComponent } from './bottom-nav';
 import { registerDrawerComponent } from './drawer';
 import { registerFocusShellComponent } from './focus-shell';
 import { registerKidsNavComponent } from './kids-nav';
+import { bootPlatformBrandSkin } from '../../services/brand-skin';
+import { adultSound } from '@crickiq/game-engine';
 
 export * from './header';
 export * from './bottom-nav';
@@ -21,11 +23,28 @@ export * from './communication-overlay';
 export * from './replay-viewer';
 export * from './profile-modal';
 
-// Auto-register custom elements in browser context
+// Auto-register custom elements, brand skin applier & subtle hub UI tap SFX in browser context
 if (typeof window !== 'undefined') {
+  bootPlatformBrandSkin();
   registerHeaderComponent();
   registerBottomNavComponent();
   registerKidsNavComponent();
   registerDrawerComponent();
   registerFocusShellComponent();
+
+  // Tactile UI click feedback on hub buttons, filter chips, and game cards (excluding in-game board cells)
+  document.addEventListener(
+    'click',
+    (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const interactive = target.closest(
+        'gamepad-bottom-nav a, .chip-btn, .filter-tab, .game-catalog-tile, #dailies-carousel a, a[class*="rounded-full"], a[class*="rounded-xl"]'
+      );
+      if (interactive && !target.closest('[data-cell], .gridlock-cell, .sb-tile, .mine-cell, .target-six-tile')) {
+        adultSound.playUiTap();
+      }
+    },
+    { passive: true }
+  );
 }

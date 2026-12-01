@@ -1,4 +1,5 @@
 import { SEED_PUZZLES } from '@crickiq/content';
+import { getActivePlatformBrandSkins } from './brand-skins';
 import {
   PuzzleRecord,
   PublicPuzzleDTO,
@@ -3337,7 +3338,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         }
       },
       career: perGameTotals
-    }
+    },
+    brandSkins: await getActivePlatformBrandSkins(db)
   };
 }
 

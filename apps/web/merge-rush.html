@@ -12,29 +12,31 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/juice.css">
   <style>
     :root {
-      --page: #0e1716;
-      --ink: #e9efe9;
-      --ink-soft: #9fb1ad;
-      --line: #26413e;
-      --felt: #1f5f5b;
-      --felt-deep: #174a47;
-      --slot: rgba(0, 0, 0, 0.32);
+      /* Inherits GAMEPAD Standard Skin (--gp-*) by default; original snapshot archived in docs/archive/original-game-designs/ */
+      --page: var(--gp-bg, #070B1E);
+      --ink: var(--gp-text, #F8FAFF);
+      --ink-soft: var(--gp-muted, #9FB0D9);
+      --line: var(--gp-border, #28376B);
+      --felt: var(--gp-surface, #101733);
+      --felt-deep: var(--gp-surface-2, #18224A);
+      --slot: rgba(0, 0, 0, 0.34);
       --tile: #fff8e8;
       --tile-top: #fffdf6;
       --tile-edge: #dccaa6;
-      --tile-shadow: rgba(6, 30, 28, 0.45);
-      --joker: #f4c542;
+      --tile-shadow: rgba(6, 14, 34, 0.45);
+      --joker: var(--gp-gold, #FFC21C);
       --joker-top: #fbd96a;
-      --joker-edge: #c48d16;
+      --joker-edge: var(--gp-gold-lip, #B87800);
       --joker-ink: #3b2a04;
       --n-blue: #1c3f94;
       --n-red: #c3313b;
       --n-orange: #c9650f;
       --n-black: #1d1d1f;
-      --mint: #8fe0c2;
-      --focus: #f4c542;
+      --mint: var(--accent-mint, #22E58B);
+      --focus: var(--gp-gold, #FFC21C);
       --radius-ui: 999px;
 
       /* Pastel Palette */

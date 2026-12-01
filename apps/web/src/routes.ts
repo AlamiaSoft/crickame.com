@@ -30,6 +30,8 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/terms', file: 'terms.html', category: 'core', isCanonical: true },
   { path: '/trivia', file: 'trivia.html', category: 'core', isCanonical: true },
   { path: '/learn', file: 'learn.html', category: 'core', isCanonical: true },
+  { path: '/labs', file: 'labs.html', category: 'core', isCanonical: true },
+  { path: '/ui-sandbox', file: 'labs.html', category: 'core', isCanonical: false },
 
   // --- Category Hubs ---
   { path: '/puzzles', file: 'puzzles.html', category: 'category-hub', isCanonical: true },
