@@ -63,7 +63,7 @@
 #view-trophies-celebration:active{transform:scale(.97)}
 
 /* Trophy Case Modal */
-.trophy-modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px}
+.trophy-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px}
 .trophy-modal[hidden]{display:none}
 .trophy-modal-backdrop{position:absolute;inset:0;background:#09031fc0;backdrop-filter:blur(8px)}
 .trophy-modal-dialog{position:relative;z-index:2;background:#1e103a;border:2px solid #ffffff29;border-radius:28px;padding:24px;width:min(100%,560px);max-height:85vh;overflow-y:auto;box-shadow:0 24px 80px #000000aa;color:#fff;text-align:center}
@@ -75,9 +75,9 @@
 .trophy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .trophy-card{border-radius:20px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;transition:transform .15s}
 .trophy-card.unlocked{background:linear-gradient(145deg,#34185e 0%,#241144 100%);border:2px solid #ffe18a77;box-shadow:0 8px 24px #ffe18a22}
-.trophy-card.locked{background:#ffffff08;border:2px dashed #ffffff22;opacity:.55}
-.trophy-card-emoji{font-size:38px;line-height:1;margin-bottom:4px}
-.trophy-card.locked .trophy-card-emoji{filter:grayscale(1) contrast(.5)}
+.trophy-card.locked{background:#ffffff08;border:2px dashed #ffffff22;opacity:.7}
+.trophy-card-emoji{font-size:44px;line-height:1.1;margin-bottom:4px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.trophy-card.locked .trophy-card-emoji{filter:grayscale(1) contrast(.55) opacity(.65)}
 .trophy-card-name{font-size:13px;font-weight:900;color:#fff}
 .trophy-card-title{font-size:10px;font-weight:800;color:#ffe18a;letter-spacing:.08em;text-transform:uppercase}
 .trophy-card-desc{font-size:11px;color:#d9cbff;line-height:1.3;margin-top:2px}

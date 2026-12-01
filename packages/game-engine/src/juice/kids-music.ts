@@ -17,6 +17,26 @@ export interface KidsMusicOptions {
   key?: string;
 }
 
+/**
+ * Kids Music Box should only auto-play on Kids Hub (/kids) and Play & Learn (/learn),
+ * never on musical instrument games (/piano, /bubbles) or adult hubs/games.
+ */
+export function isKidsMusicBoxRoute(pathname?: string): boolean {
+  const path =
+    pathname ??
+    (typeof window !== 'undefined' ? window.location.pathname : '');
+  const lower = path.toLowerCase().replace(/\/+$/, '') || '/';
+  if (
+    lower.startsWith('/piano') ||
+    lower.startsWith('/bubbles') ||
+    lower.startsWith('/kids/piano') ||
+    lower.startsWith('/kids/bubbles')
+  ) {
+    return false;
+  }
+  return lower === '/kids' || lower === '/kids.html' || lower === '/learn' || lower === '/learn.html';
+}
+
 export class KidsMusicEngine {
   private ctx: AudioContext | null = null;
   private bus: EarSafeMasterBus | null = null;
@@ -73,16 +93,29 @@ export class KidsMusicEngine {
         }
       });
 
-      // Auto-start music on first user interaction if enabled
-      const startOnGesture = () => {
-        if (!this.isMuted && !this.isPlaying) {
-          this.start();
-        }
-        window.removeEventListener('pointerdown', startOnGesture);
-        window.removeEventListener('keydown', startOnGesture);
-      };
-      window.addEventListener('pointerdown', startOnGesture, { passive: true });
-      window.addEventListener('keydown', startOnGesture, { passive: true });
+      // Pause cleanly if the browser tab is backgrounded
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            this.stop();
+          } else if (!this.isMuted && isKidsMusicBoxRoute()) {
+            this.start();
+          }
+        });
+      }
+
+      // Auto-start music on first user interaction ONLY on Kids Hub & Play & Learn (never on Piano/Bubbles/Adult pages)
+      if (isKidsMusicBoxRoute()) {
+        const startOnGesture = () => {
+          if (!this.isMuted && !this.isPlaying && isKidsMusicBoxRoute()) {
+            this.start();
+          }
+          window.removeEventListener('pointerdown', startOnGesture);
+          window.removeEventListener('keydown', startOnGesture);
+        };
+        window.addEventListener('pointerdown', startOnGesture, { passive: true });
+        window.addEventListener('keydown', startOnGesture, { passive: true });
+      }
     } else {
       this.isMuted = false;
     }

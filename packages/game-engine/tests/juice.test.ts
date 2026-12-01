@@ -7,10 +7,12 @@ import {
   setMasterVolume,
   PlatformBgmEngine,
   platformBgm,
+  isDedicatedMusicRoute,
   JuiceDirector,
   juice,
   KidsMusicEngine,
   kidsMusic,
+  isKidsMusicBoxRoute,
   HapticsEngine,
   haptics,
   ParticleEngine,
@@ -114,6 +116,25 @@ describe('Central Juice Subsystem', () => {
 
       // Stop safely
       expect(() => music.stop()).not.toThrow();
+    });
+
+    it('isolates global BGM and Kids Music Box from Piano and Melody Bubbles routes', () => {
+      expect(isDedicatedMusicRoute('/piano')).toBe(true);
+      expect(isDedicatedMusicRoute('/bubbles')).toBe(true);
+      expect(isDedicatedMusicRoute('/kids/piano')).toBe(true);
+      expect(isDedicatedMusicRoute('/kids/bubbles')).toBe(true);
+      expect(isDedicatedMusicRoute('/kids')).toBe(true);
+      expect(isDedicatedMusicRoute('/learn')).toBe(true);
+      expect(isDedicatedMusicRoute('/')).toBe(false);
+      expect(isDedicatedMusicRoute('/puzzles/gridlock')).toBe(false);
+
+      expect(isKidsMusicBoxRoute('/kids')).toBe(true);
+      expect(isKidsMusicBoxRoute('/learn')).toBe(true);
+      expect(isKidsMusicBoxRoute('/piano')).toBe(false);
+      expect(isKidsMusicBoxRoute('/bubbles')).toBe(false);
+      expect(isKidsMusicBoxRoute('/kids/piano')).toBe(false);
+      expect(isKidsMusicBoxRoute('/kids/bubbles')).toBe(false);
+      expect(isKidsMusicBoxRoute('/')).toBe(false);
     });
   });
 

@@ -112,7 +112,7 @@ export class GamepadBottomNav extends BaseElement {
                  ${ariaCurrent}
                  class="flex flex-col items-center justify-center min-w-[56px] min-h-[48px] py-1 transition-all ${textClass} relative group active-press">
                 ${tab.badge ? `
-                  <span class="absolute -top-1 px-1.5 py-0.2 rounded-full text-[8px] font-mono font-black uppercase tracking-tight scale-90 ${tab.badgeClass}">
+                  <span class="pointer-events-none absolute -top-1.5 px-1.5 py-0.2 rounded-full text-[8px] font-mono font-black uppercase tracking-tight scale-90 ${tab.badgeClass}">
                     ${tab.badge}
                   </span>
                 ` : ''}

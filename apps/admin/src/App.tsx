@@ -662,6 +662,22 @@ export const App: React.FC = () => {
             Replenish Queue Inventory
           </button>
 
+          <a
+            href={
+              typeof window !== 'undefined' &&
+              (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? 'http://localhost:4173/labs'
+                : `https://play.gamepad.win/labs?admin_key=${encodeURIComponent(token || '')}`
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 hover:text-white text-xs font-semibold px-3 py-2.5 rounded-xl transition border border-sky-500/40"
+            title="Open GAMEPAD UI & Brand Labs (Admin Access)"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            Brand Labs
+          </a>
+
           <button
             onClick={handleLogout}
             className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold px-3 py-2.5 rounded-xl transition border border-slate-700"

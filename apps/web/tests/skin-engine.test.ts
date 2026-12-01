@@ -26,7 +26,9 @@ describe('GAMEPAD Labs Brand Identity & Skin Engine', () => {
     const darkCss = compileSkinCss(SKIN_PRESETS['vc-obsidian']!);
     expect(darkCss).toContain('--gp-bg: #0D0E12');
     expect(darkCss).toContain('--gp-uplift: 4px');
-    expect(darkCss).toContain('[class*="bg-[#FFC857]"]');
+    expect(darkCss).toContain('[class~="bg-[#FFC857]"]');
+    expect(darkCss).not.toContain('[class*="bg-amber-400"]');
+    expect(darkCss).not.toContain('[class*="bg-amber-500"]');
     expect(darkCss).toContain("--gp-font-display: 'Outfit'");
     expect(darkCss).toContain('--accent-cards: #FF4D5A');
     expect(darkCss).toContain('In-Game 3D Tactile Keycap Cells');

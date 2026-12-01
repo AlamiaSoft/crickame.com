@@ -10,6 +10,8 @@ import {
   DrumSynthesizer,
   getAllSongs,
   getSongById,
+  platformBgm,
+  kidsMusic,
   type PianoSkinId,
   type SongDefinition,
 } from '@crickiq/game-engine';
@@ -27,6 +29,10 @@ export class PianoApp {
   private activeTouchIds: Map<number, string> = new Map();
 
   constructor() {
+    // Ensure global BGM & Kids Music Box never overlap Piano audio
+    platformBgm.stop();
+    kidsMusic.stop();
+
     this.engine = new VirtualPianoEngine({
       startOctave: 3,
       octaveCount: 2,

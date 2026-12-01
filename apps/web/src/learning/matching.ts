@@ -626,7 +626,7 @@ function openTrophyModal(){
     const card = document.createElement('div');
     card.className = `trophy-card ${item.unlocked ? 'unlocked' : 'locked'}`;
     card.innerHTML = `
-      <div class="trophy-card-emoji">${item.unlocked ? (item.icon || '🏆') : '🔒'}</div>
+      <div class="trophy-card-emoji" aria-hidden="true">${item.emoji || '🏆'}</div>
       <div class="trophy-card-title">${item.title}</div>
       <div class="trophy-card-name">${item.name}</div>
       <div class="trophy-card-desc">${item.unlocked ? item.description : item.howToUnlock}</div>
@@ -675,7 +675,7 @@ function showCelebration(){
       newAwardContainer.hidden = false;
       newAwardContainer.innerHTML = `
         <div class="new-award-callout">
-          <div class="new-award-emoji"><span class="material-symbols-outlined text-4xl text-yellow-400">${latest.icon || 'military_tech'}</span></div>
+          <div class="new-award-emoji" aria-hidden="true">${latest.emoji || '🏆'}</div>
           <div class="new-award-info">
             <span class="new-award-tag"><span class="material-symbols-outlined text-xs align-middle mr-1">celebration</span>NEW FRIEND UNLOCKED!</span>
             <div class="new-award-name">${latest.name}</div>
@@ -684,7 +684,7 @@ function showCelebration(){
         </div>
       `;
       const mascotEl = document.querySelector('.celebration-mascot');
-      if(mascotEl) mascotEl.innerHTML = `<span class="material-symbols-outlined text-6xl text-yellow-300">${latest.icon || 'auto_awesome'}</span>`;
+      if(mascotEl) mascotEl.innerHTML = `<span class="text-6xl leading-none" aria-hidden="true">${latest.emoji || '🏆'}</span>`;
     } else {
       newAwardContainer.hidden = true;
       newAwardContainer.replaceChildren();

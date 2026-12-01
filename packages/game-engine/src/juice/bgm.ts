@@ -20,6 +20,26 @@ export type BgmMood = 'puzzle' | 'arcade' | 'kids';
 
 export const BGM_STORAGE_KEY = 'gpad_bgm_enabled';
 
+/**
+ * Routes that run their own interactive musical audio or dedicated Kids Music Box.
+ * Global platform BGM must stay silent on these routes so audio never intermingles.
+ */
+export function isDedicatedMusicRoute(pathname?: string): boolean {
+  const path =
+    pathname ??
+    (typeof window !== 'undefined' ? window.location.pathname : '');
+  const lower = path.toLowerCase();
+  return (
+    lower.startsWith('/piano') ||
+    lower.startsWith('/bubbles') ||
+    lower.startsWith('/kids/piano') ||
+    lower.startsWith('/kids/bubbles') ||
+    lower === '/kids' ||
+    lower.startsWith('/kids/') ||
+    lower.startsWith('/learn')
+  );
+}
+
 const MOOD_SCORES: Record<
   BgmMood,
   { bpm: number; bass: number[]; arp: number[]; padVol: number; arpVol: number }
@@ -75,15 +95,16 @@ export class PlatformBgmEngine {
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
             this.pauseLoop();
-          } else if (this.enabled) {
+          } else if (this.enabled && !isDedicatedMusicRoute()) {
             this.start();
           }
         });
       }
 
       // If user previously opted into BGM, resume seamlessly on first gesture
+      // (suppressed on interactive music games like Piano & Melody Bubbles)
       const unlock = () => {
-        if (this.enabled && !this.playing) {
+        if (this.enabled && !this.playing && !isDedicatedMusicRoute()) {
           this.start();
         }
         window.removeEventListener('pointerdown', unlock);
@@ -159,6 +180,7 @@ export class PlatformBgmEngine {
   public start(mood?: BgmMood): void {
     if (mood) this.mood = mood;
     if (!this.enabled || this.playing) return;
+    if (isDedicatedMusicRoute()) return;
     if (typeof document !== 'undefined' && document.hidden) return;
     this.playing = true;
     this.tick();

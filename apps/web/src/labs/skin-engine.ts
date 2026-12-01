@@ -1734,11 +1734,11 @@ section.rounded-2xl {
 }
 
 /* Category Accent Bindings */
-[class*="text-[#FF5A5F]"] { color: var(--accent-cards) !important; }
-[class*="bg-[#FF5A5F]"] { background-color: var(--accent-cards) !important; }
-[class*="text-[#A78BFA]"] { color: var(--accent-words) !important; }
-[class*="text-[#FFA94D]"] { color: var(--accent-kids) !important; }
-[class*="text-[#8DF0B0]"] { color: var(--accent-mint) !important; }
+[class~="text-[#FF5A5F]"] { color: var(--accent-cards) !important; }
+[class~="bg-[#FF5A5F]"]:not(body):not(html) { background-color: var(--accent-cards) !important; }
+[class~="text-[#A78BFA]"] { color: var(--accent-words) !important; }
+[class~="text-[#FFA94D]"] { color: var(--accent-kids) !important; }
+[class~="text-[#8DF0B0]"] { color: var(--accent-mint) !important; }
 
 /* Cover Art, Varied 3D Card Motifs, Studio SVG Icons & In-Game 3D Cells */
 ${coverStyleCss}
@@ -1766,27 +1766,28 @@ main a[class*="rounded-2xl"][class*="h-13"]:active {
   box-shadow: 0 1px 0 var(--gp-border) !important;
 }
 
-/* Gold / Reward Primary CTAs */
-[class*="bg-[#FFC857]"],
-[class*="bg-[#FFB703]"],
-[class*="bg-amber-400"],
-[class*="bg-amber-500"],
-.animate-glow-gold {
+/* Gold / Reward Primary CTAs (exact class tokens via ~= — never match selection:bg-amber-400 on body or translucent bg-amber-500/20 badges) */
+[class~="bg-[#FFC857]"]:not(body):not(html),
+[class~="bg-[#FFB703]"]:not(body):not(html),
+[class~="bg-amber-400"]:not(body):not(html),
+[class~="bg-amber-500"]:not(body):not(html),
+.animate-glow-gold:not(body):not(html) {
   background-color: var(--gp-gold) !important;
   color: ${goldText} !important;
   border-radius: var(--gp-radius-btn) !important;
   box-shadow: ${upliftPx > 0 ? `0 ${upliftPx}px 0 var(--gp-gold-lip), 0 8px 20px color-mix(in srgb, var(--gp-gold) 32%, transparent)` : `0 6px 18px color-mix(in srgb, var(--gp-gold) 30%, transparent)`} !important;
 }
 
-[class*="bg-[#FFC857]"]:active,
-[class*="bg-amber-400"]:active,
-[class*="bg-amber-500"]:active,
-.animate-glow-gold:active {
+[class~="bg-[#FFC857]"]:not(body):not(html):active,
+[class~="bg-[#FFB703]"]:not(body):not(html):active,
+[class~="bg-amber-400"]:not(body):not(html):active,
+[class~="bg-amber-500"]:not(body):not(html):active,
+.animate-glow-gold:not(body):not(html):active {
   transform: translateY(${activePressY}px) !important;
   box-shadow: 0 1px 0 var(--gp-gold-lip) !important;
 }
 
-[class*="text-[#FFC857]"]:not([class*="bg-[#FFC857]"]),
+[class~="text-[#FFC857]"]:not([class~="bg-[#FFC857]"]),
 .text-amber-400,
 .text-amber-300 {
   color: var(--gp-gold) !important;
@@ -1796,19 +1797,19 @@ svg [stroke="#FFC857"] {
   stroke: var(--gp-gold) !important;
 }
 
-/* Primary Accent CTAs & Active Tabs */
-[class*="bg-[#4C8DFF]"],
-[class*="bg-[#1769F5]"],
-.bg-cyan-600,
-.bg-blue-600 {
+/* Primary Accent CTAs & Active Tabs (exact class tokens — never hijack hover:bg-[#4C8DFF]/15 outline buttons) */
+[class~="bg-[#4C8DFF]"]:not(body):not(html),
+[class~="bg-[#1769F5]"]:not(body):not(html),
+.bg-cyan-600:not(body):not(html),
+.bg-blue-600:not(body):not(html) {
   background-color: var(--gp-accent) !important;
   color: ${accentText} !important;
   box-shadow: ${upliftPx > 0 ? `0 ${upliftPx}px 0 var(--gp-accent-lip)` : 'none'} !important;
 }
 
-[class*="text-[#4C8DFF]"],
-[class*="text-[#8FB4FF]"],
-[class*="text-[#08BCEB]"] {
+[class~="text-[#4C8DFF]"],
+[class~="text-[#8FB4FF]"],
+[class~="text-[#08BCEB]"] {
   color: var(--gp-accent) !important;
 }
 

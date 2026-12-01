@@ -17,6 +17,93 @@ export interface Env {
   ASSETS: {
     fetch: (request: Request | string) => Promise<Response>;
   };
+  ADMIN_KEY?: string;
+}
+
+const LABS_COOKIE_NAME = 'gp_labs_admin';
+const DEFAULT_ADMIN_KEY = 'gamepad-admin-secret-2026';
+
+export function isLabsPath(pathname: string): boolean {
+  const lower = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  return (
+    lower === '/labs' ||
+    lower === '/labs.html' ||
+    lower.startsWith('/labs/') ||
+    lower === '/ui-sandbox' ||
+    lower === '/ui-sandbox.html' ||
+    lower.startsWith('/ui-sandbox/')
+  );
+}
+
+function isLocalHost(host: string): boolean {
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '[::1]' ||
+    host.endsWith('.local')
+  );
+}
+
+function readCookie(cookieHeader: string | null, name: string): string | null {
+  if (!cookieHeader) return null;
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    if (k === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+}
+
+export function checkLabsAccess(
+  request: Request,
+  env?: Partial<Env>
+): { allowed: boolean; viaQuery?: boolean; cleanUrl?: string; cookieValue?: string } {
+  const url = new URL(request.url);
+  const host = url.hostname.toLowerCase();
+
+  if (isLocalHost(host)) {
+    return { allowed: true };
+  }
+
+  const expectedKey = (env?.ADMIN_KEY || DEFAULT_ADMIN_KEY).trim();
+  if (!expectedKey) {
+    return { allowed: false };
+  }
+
+  // 1. Header check (X-Admin-Key or Authorization: Bearer <key>)
+  const headerKey = request.headers.get('X-Admin-Key')?.trim();
+  if (headerKey && headerKey === expectedKey) {
+    return { allowed: true };
+  }
+  const authHeader = request.headers.get('Authorization')?.trim();
+  if (authHeader?.startsWith('Bearer ') && authHeader.slice(7).trim() === expectedKey) {
+    return { allowed: true };
+  }
+
+  // 2. HttpOnly admin session cookie
+  const cookieVal = readCookie(request.headers.get('Cookie'), LABS_COOKIE_NAME);
+  if (cookieVal && cookieVal === expectedKey) {
+    return { allowed: true };
+  }
+
+  // 3. Admin launcher handoff query param (?admin_key=<key>) -> mint HttpOnly cookie & strip from URL
+  const queryKey = url.searchParams.get('admin_key')?.trim();
+  if (queryKey && queryKey === expectedKey) {
+    const clean = new URL(request.url);
+    clean.searchParams.delete('admin_key');
+    return {
+      allowed: true,
+      viaQuery: true,
+      cleanUrl: clean.toString(),
+      cookieValue: expectedKey
+    };
+  }
+
+  return { allowed: false };
 }
 
 export default {
@@ -24,6 +111,33 @@ export default {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
     const pathname = url.pathname;
+
+    // 0a. Restrict /labs and /ui-sandbox to localhost or authenticated Admin only (no public access)
+    if (isLabsPath(pathname)) {
+      const access = checkLabsAccess(request, env);
+      if (!access.allowed) {
+        const notFoundUrl = new URL('/404.html', request.url);
+        const notFoundRes = await env.ASSETS.fetch(notFoundUrl.toString());
+        const notFoundHeaders = new Headers(notFoundRes.headers);
+        notFoundHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        notFoundHeaders.set('Cache-Control', 'no-store');
+        return new Response(notFoundRes.body, {
+          status: 404,
+          statusText: 'Not Found',
+          headers: notFoundHeaders
+        });
+      }
+      if (access.viaQuery && access.cleanUrl && access.cookieValue) {
+        const headers = new Headers();
+        headers.set('Location', access.cleanUrl);
+        headers.set('Cache-Control', 'no-store');
+        headers.set(
+          'Set-Cookie',
+          `${LABS_COOKIE_NAME}=${encodeURIComponent(access.cookieValue)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=28800`
+        );
+        return new Response(null, { status: 302, headers });
+      }
+    }
 
     // 0. API Reverse Proxy for Play Subdomain & Local/Staging (/api/*)
     if (pathname.startsWith('/api/')) {

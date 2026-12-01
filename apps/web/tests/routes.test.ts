@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { resolveHtmlFileForPath, isStaticAssetPath, ROUTE_MAP } from '../src/routes';
+import { isLabsPath, checkLabsAccess } from '../src/worker';
 
 describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
   it('resolves core and category clean routes to correct HTML files', () => {
@@ -71,5 +72,49 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(isStaticAssetPath('/style.css')).toBe(true);
     expect(isStaticAssetPath('/puzzles')).toBe(false);
     expect(isStaticAssetPath('/puzzles/merge-rush')).toBe(false);
+  });
+
+  it('locks /labs and /ui-sandbox to localhost or authenticated admin only', () => {
+    expect(isLabsPath('/labs')).toBe(true);
+    expect(isLabsPath('/labs.html')).toBe(true);
+    expect(isLabsPath('/ui-sandbox')).toBe(true);
+    expect(isLabsPath('/puzzles')).toBe(false);
+
+    // Local development always allowed
+    expect(checkLabsAccess(new Request('http://localhost:4173/labs')).allowed).toBe(true);
+    expect(checkLabsAccess(new Request('http://127.0.0.1:4173/labs')).allowed).toBe(true);
+
+    // Public production denied without admin credentials
+    const env = { ADMIN_KEY: 'test-admin-secret' };
+    expect(checkLabsAccess(new Request('https://play.gamepad.win/labs'), env).allowed).toBe(false);
+    expect(checkLabsAccess(new Request('https://play.gamepad.win/labs?admin_key=wrong'), env).allowed).toBe(false);
+
+    // Admin header, Bearer token, cookie, and launcher query param allowed
+    expect(
+      checkLabsAccess(
+        new Request('https://play.gamepad.win/labs', { headers: { 'X-Admin-Key': 'test-admin-secret' } }),
+        env
+      ).allowed
+    ).toBe(true);
+    expect(
+      checkLabsAccess(
+        new Request('https://play.gamepad.win/labs', { headers: { Authorization: 'Bearer test-admin-secret' } }),
+        env
+      ).allowed
+    ).toBe(true);
+    expect(
+      checkLabsAccess(
+        new Request('https://play.gamepad.win/labs', { headers: { Cookie: 'gp_labs_admin=test-admin-secret' } }),
+        env
+      ).allowed
+    ).toBe(true);
+
+    const viaQuery = checkLabsAccess(
+      new Request('https://play.gamepad.win/labs?admin_key=test-admin-secret'),
+      env
+    );
+    expect(viaQuery.allowed).toBe(true);
+    expect(viaQuery.viaQuery).toBe(true);
+    expect(viaQuery.cleanUrl).toBe('https://play.gamepad.win/labs');
   });
 });

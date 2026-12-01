@@ -12,6 +12,8 @@ import {
   getSongById,
   particles,
   haptics,
+  platformBgm,
+  kidsMusic,
   type MelodyBubblesMode,
   type SongDefinition,
 } from '@crickiq/game-engine';
@@ -27,6 +29,10 @@ export class MelodyBubblesApp {
   private field: HTMLElement | null = null;
 
   constructor() {
+    // Ensure global BGM & Kids Music Box never overlap Melody Bubbles audio
+    platformBgm.stop();
+    kidsMusic.stop();
+
     this.activeSong = getAllSongs()[0]!;
     this.engine = new MelodyBubblesEngine({
       mode: this.mode,
