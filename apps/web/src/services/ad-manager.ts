@@ -185,11 +185,11 @@ export function getAdsConfig(): GamepadAdsConfig {
   const globalCfg =
     typeof window !== 'undefined' ? window.GAMEPAD_ADS_CONFIG : undefined;
 
-  const provider: AdProvider = globalCfg?.provider ?? 'adsterra';
+  const provider: AdProvider = globalCfg?.provider ?? 'none';
   const enabled =
     globalCfg?.enabled !== undefined
       ? Boolean(globalCfg.enabled && provider !== 'none')
-      : provider === 'adsterra';
+      : false;
 
   const adsterra: AdsterraConfig = {
     ...DEFAULT_ADSTERRA_CONFIG,

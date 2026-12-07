@@ -863,6 +863,9 @@
     // ADSTERRA LIVE BANNERS & POPUNDER (Website ID: 6260796)
     // =========================================================================
     (function bootArcadeAds() {
+      // Paused until clean non-adult (Mainstream-only) Adsterra units replace the initial units
+      const ADS_PAUSED = true;
+      if (ADS_PAUSED) return;
       const host = location.hostname.toLowerCase();
       const isLocal = host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0";
       const params = new URLSearchParams(location.search);

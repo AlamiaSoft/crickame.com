@@ -76,10 +76,10 @@ describe('GAMEPAD Ad Manager (COPPA / GDPR-K Safe + Adsterra)', () => {
     expect(isLocalDevHost('arcade.gamepad.win')).toBe(false);
   });
 
-  it('exposes the live Adsterra 6260796 banner units and builds isolated srcdoc markup', () => {
+  it('keeps Adsterra paused by default until clean mainstream-only units are active, while preserving unit config & srcdoc builder', () => {
     const cfg = getAdsConfig();
-    expect(cfg.enabled).toBe(true);
-    expect(cfg.provider).toBe('adsterra');
+    expect(cfg.enabled).toBe(false);
+    expect(cfg.provider).toBe('none');
     expect(cfg.adsterra?.siteId).toBe('6260796');
 
     const desktopLeaderboard = selectAdsterraUnit('leaderboard', 1280, cfg.adsterra);
