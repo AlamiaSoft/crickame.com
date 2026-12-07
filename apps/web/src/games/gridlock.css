@@ -24,9 +24,9 @@
 /* Play Column & Primary Puzzle Panel */
 .gridlock-panel {
   padding: clamp(10px, 1.8vw, 16px);
-  border: var(--gp-border-w, 2px) solid var(--gp-border, #28376B);
-  border-radius: var(--gp-radius-card, 20px);
-  background: var(--gp-surface, #101733);
+  border: 1px solid #1F2850;
+  border-radius: 20px;
+  background: #141B33;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   position: relative;
 }
@@ -37,12 +37,12 @@
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  color: var(--gp-muted, #9FB0D9);
-  font-family: var(--gp-font-display, 'Outfit', 'Space Grotesk', sans-serif);
+  color: #8E9BC2;
+  font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   padding: 6px 10px;
-  background: var(--gp-surface-2, rgba(16, 23, 51, 0.8));
-  border: 1px solid var(--gp-border, #28376B);
+  background: rgba(11, 16, 32, 0.75);
+  border: 1px solid #1F2850;
   border-radius: 12px;
   margin-bottom: 8px;
 }
@@ -51,12 +51,12 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: var(--gp-gold, #FFC21C);
-  font-family: var(--gp-font-mono, 'JetBrains Mono', monospace);
+  color: #FFC857;
+  font-family: 'JetBrains Mono', monospace;
   font-weight: 700;
   font-size: 11px;
-  background: color-mix(in srgb, var(--gp-gold, #FFC21C) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gp-gold, #FFC21C) 32%, transparent);
+  background: rgba(255, 200, 87, 0.1);
+  border: 1px solid rgba(255, 200, 87, 0.25);
   padding: 2px 7px;
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
@@ -65,12 +65,12 @@
 .gridlock-progress-box {
   display: inline-flex;
   align-items: center;
-  color: var(--gp-accent, #08BCEB);
-  font-family: var(--gp-font-display, 'Outfit', 'Space Grotesk', sans-serif);
+  color: #08BCEB;
+  font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   font-size: 11px;
-  background: color-mix(in srgb, var(--gp-accent, #08BCEB) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gp-accent, #08BCEB) 32%, transparent);
+  background: rgba(8, 188, 235, 0.1);
+  border: 1px solid rgba(8, 188, 235, 0.25);
   padding: 2px 7px;
   border-radius: 6px;
   letter-spacing: 0.04em;
@@ -81,7 +81,7 @@
   min-height: 18px;
   margin: 0 0 8px;
   text-align: center;
-  color: var(--gp-muted, #9FB0D9);
+  color: #8E9BC2;
   font-size: 11.5px;
   font-weight: 500;
   line-height: 1.3;

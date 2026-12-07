@@ -4,9 +4,6 @@
  * Web Audio sound synthesis, daily state persistence, and spoiler-free sharing.
  */
 
-import { bootPlatformBrandSkin } from '../services/brand-skin';
-bootPlatformBrandSkin();
-
 import {
   canCircuitRunStep,
   checkCircuitRunProblem,

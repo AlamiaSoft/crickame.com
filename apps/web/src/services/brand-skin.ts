@@ -25,6 +25,21 @@ export const PLAYER_THEME_MODE_KEY = 'gamepad_theme_mode_v1';
 
 const MARKETING_PATHS = new Set(['/landing', '/landing.html', '/privacy', '/privacy.html', '/terms', '/terms.html']);
 const KIDS_PATH_PREFIXES = ['/kids', '/piano', '/bubbles', '/learn'];
+const PRESERVED_GAME_UI_PATHS = new Set([
+  '/gridlock',
+  '/gridlock.html',
+  '/puzzles/gridlock',
+  '/puzzles/gridlock.html',
+  '/circuit-run',
+  '/circuit-run.html',
+  '/puzzles/circuit-run',
+  '/puzzles/circuit-run.html',
+]);
+
+export function isPreservedGameUiRoute(pathname: string): boolean {
+  const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  return PRESERVED_GAME_UI_PATHS.has(normalized);
+}
 
 function isMarketingRoute(pathname: string, hostname: string): boolean {
   const host = hostname.toLowerCase();
@@ -181,13 +196,16 @@ export function applyActivePlatformBrandSkin(): SkinConfig | null {
   const pathname = window.location.pathname || '/';
   const hostname = window.location.hostname || '';
 
-  // Never override /labs itself, marketing site pages, or pages currently inside the /labs preview iframe
+  // Never override /labs itself, marketing site pages, preserved puzzle arenas (GridLock / Circuit Run), or pages inside the /labs preview iframe
   if (
     pathname.startsWith('/labs') ||
     pathname.startsWith('/ui-sandbox') ||
     isMarketingRoute(pathname, hostname) ||
+    isPreservedGameUiRoute(pathname) ||
     isInsideLabsIframe()
   ) {
+    document.getElementById('gamepad-platform-brand-skin')?.remove();
+    document.getElementById('gamepad-platform-brand-fonts')?.remove();
     return null;
   }
 

@@ -7,7 +7,7 @@ import {
   readableTextOnHex,
   SKIN_PRESETS,
 } from '../src/labs/skin-engine';
-import { resolveActiveBrandSkin } from '../src/services/brand-skin';
+import { isPreservedGameUiRoute, resolveActiveBrandSkin } from '../src/services/brand-skin';
 
 describe('GAMEPAD Labs Brand Identity & Skin Engine', () => {
   it('exposes all canonical platform pages and games for live preview', () => {
@@ -181,5 +181,14 @@ describe('GAMEPAD Labs Brand Identity & Skin Engine', () => {
     // Default active platform skin resolves to gamepad-luminous-os-dark out of the box
     const resolved = resolveActiveBrandSkin();
     expect(resolved?.id).toBe('gamepad-luminous-os-dark');
+
+    // GridLock & Circuit Run preserve their native hurdle/wall UI/UX
+    expect(isPreservedGameUiRoute('/gridlock')).toBe(true);
+    expect(isPreservedGameUiRoute('/puzzles/gridlock')).toBe(true);
+    expect(isPreservedGameUiRoute('/circuit-run')).toBe(true);
+    expect(isPreservedGameUiRoute('/puzzles/circuit-run')).toBe(true);
+    expect(isPreservedGameUiRoute('/')).toBe(false);
+    expect(isPreservedGameUiRoute('/puzzles')).toBe(false);
+    expect(isPreservedGameUiRoute('/puzzles/merge-rush')).toBe(false);
   });
 });
