@@ -104,78 +104,49 @@ export const App: React.FC = () => {
 
   // Live Ads & Monetization state is backed by D1 via /api/admin/ads
 
-  // Fetch admin overview and puzzles with current Bearer token
+  // Fetch admin sections independently so fast tabs (Ads, Games, Overview) hydrate immediately
   const loadAdminData = useCallback(async (authToken: string) => {
     setIsLoadingData(true);
-    try {
-      const headers = {
-        'Authorization': `Bearer ${authToken}`,
-        'Content-Type': 'application/json'
-      };
+    const headers = {
+      'Authorization': `Bearer ${authToken}`,
+      'Content-Type': 'application/json'
+    };
 
-      const [overviewRes, puzzlesRes, logsRes, analyticsRes, playersRes, gamesRes, gameAnalyticsRes, adsRes] = await Promise.all([
-        fetch(`${API_BASE}/api/admin/overview`, { headers }),
-        fetch(`${API_BASE}/api/admin/puzzles`, { headers }),
-        fetch(`${API_BASE}/api/admin/logs?limit=30`, { headers }),
-        fetch(`${API_BASE}/api/admin/analytics`, { headers }),
-        fetch(`${API_BASE}/api/admin/players?limit=200`, { headers }),
-        fetch(`${API_BASE}/api/admin/games`, { headers }),
-        fetch(`${API_BASE}/api/admin/games/analytics`, { headers }),
-        fetch(`${API_BASE}/api/admin/ads`, { headers })
-      ]);
+    const handleUnauthorized = () => {
+      sessionStorage.removeItem('crickiq_admin_token');
+      localStorage.removeItem('crickiq_admin_token');
+      setToken(null);
+      setAuthError('Admin session expired or token is invalid. Please sign in again.');
+    };
 
-      if (adsRes?.ok) {
-        const adsData = await adsRes.json();
-        if (adsData?.adConfig) setAdConfig(adsData.adConfig);
+    const loadOne = async (path: string, onJson: (data: any) => void) => {
+      try {
+        const res = await fetch(`${API_BASE}${path}`, { headers });
+        if (res.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          onJson(data);
+        }
+      } catch (err) {
+        console.error(`Admin fetch failed (${path}):`, err);
       }
+    };
 
-      if (playersRes && playersRes.ok) {
-        const playersData = await playersRes.json();
-        setPlayers(playersData.players || []);
-      }
+    await Promise.allSettled([
+      loadOne('/api/admin/ads', (d) => { if (d?.adConfig) setAdConfig(d.adConfig); }),
+      loadOne('/api/admin/overview', (d) => setOverview(d)),
+      loadOne('/api/admin/games', (d) => setGameCatalogue(d.games || [])),
+      loadOne('/api/admin/games/analytics', (d) => setGameAnalytics(d)),
+      loadOne('/api/admin/players?limit=200', (d) => setPlayers(d.players || [])),
+      loadOne('/api/admin/puzzles', (d) => setPuzzles(d.puzzles || [])),
+      loadOne('/api/admin/logs?limit=30', (d) => setPipelineLogs(d.logs || [])),
+      loadOne('/api/admin/analytics', (d) => setAnalytics(d)),
+    ]);
 
-      if (analyticsRes && analyticsRes.ok) {
-        const aData = await analyticsRes.json();
-        setAnalytics(aData);
-      }
-      if (gamesRes?.ok) {
-        const gamesData = await gamesRes.json();
-        setGameCatalogue(gamesData.games || []);
-      }
-      if (gameAnalyticsRes?.ok) {
-        const gameAnalyticsData = await gameAnalyticsRes.json();
-        setGameAnalytics(gameAnalyticsData);
-      }
-
-      if (overviewRes.status === 401 || puzzlesRes.status === 401 || logsRes.status === 401 || gamesRes.status === 401 || gameAnalyticsRes.status === 401) {
-        // Token expired or invalid
-        sessionStorage.removeItem('crickiq_admin_token');
-        localStorage.removeItem('crickiq_admin_token');
-        setToken(null);
-        setAuthError('Admin session expired or token is invalid. Please sign in again.');
-        setIsLoadingData(false);
-        return;
-      }
-
-      if (overviewRes.ok) {
-        const overviewData = await overviewRes.json();
-        setOverview(overviewData);
-      }
-
-      if (puzzlesRes.ok) {
-        const puzzlesData = await puzzlesRes.json();
-        setPuzzles(puzzlesData.puzzles || []);
-      }
-
-      if (logsRes.ok) {
-        const logsData = await logsRes.json();
-        setPipelineLogs(logsData.logs || []);
-      }
-    } catch (err: any) {
-      console.error('Failed to load admin data from API:', err);
-    } finally {
-      setIsLoadingData(false);
-    }
+    setIsLoadingData(false);
   }, []);
 
   // Verify token on mount or token change
