@@ -1474,7 +1474,7 @@ function buildGameIconPackCss(skin: SkinConfig): string {
     background-repeat: no-repeat !important;
     filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.38)) !important;
   }
-  #puzzles-grid > .puzzle-card .w-12.h-12 > span.material-symbols-outlined {
+  .puzzle-card .w-12.h-12 > span.material-symbols-outlined {
     font-size: 0 !important;
     line-height: 0 !important;
     color: transparent !important;

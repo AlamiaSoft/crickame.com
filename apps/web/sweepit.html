@@ -28,7 +28,9 @@
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: calc(64px + env(safe-area-inset-top, 0px) + 10px) 12px 96px;
+      padding: calc(64px + env(safe-area-inset-top, 0px) + 10px) 12px 24px;
+      box-sizing: border-box;
+      overflow-x: hidden;
     }
 
     .sweepit-stage {
@@ -42,13 +44,13 @@
     /* Fluid 2-column horizontal/landscape layout — no rotate blocker! */
     @media (min-width: 780px), (orientation: landscape) and (min-width: 640px) {
       .sweepit-main {
-        padding: calc(60px + env(safe-area-inset-top, 0px) + 8px) 18px 84px;
+        padding: calc(58px + env(safe-area-inset-top, 0px) + 6px) 18px 18px;
       }
       .sweepit-stage {
-        grid-template-columns: minmax(260px, auto) minmax(240px, 340px);
+        grid-template-columns: minmax(220px, auto) minmax(240px, 340px);
         justify-content: center;
         align-items: center;
-        gap: clamp(16px, 3vw, 32px);
+        gap: clamp(14px, 3vw, 32px);
       }
     }
 
@@ -66,11 +68,13 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
+      max-width: 100%;
+      box-sizing: border-box;
     }
 
     .sweepit-board {
-      width: min(92vw, 54dvh, 460px);
-      height: min(92vw, 54dvh, 460px);
+      width: min(calc(100vw - 48px), 54dvh, 460px);
+      height: min(calc(100vw - 48px), 54dvh, 460px);
       display: grid;
       background: #888888;
       border-top: 2px solid #555555;
@@ -84,9 +88,19 @@
 
     @media (min-width: 780px), (orientation: landscape) and (min-width: 640px) {
       .sweepit-board {
-        width: min(55vw, calc(100dvh - 175px), 520px);
-        height: min(55vw, calc(100dvh - 175px), 520px);
+        width: min(48vw, calc(100dvh - 185px), 490px);
+        height: min(48vw, calc(100dvh - 185px), 490px);
       }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .sweepit-main { padding: calc(52px + env(safe-area-inset-top, 0px)) 14px 10px; }
+      #sweepit-subtitle { display: none; }
+      .sweepit-board {
+        width: min(42vw, calc(100dvh - 148px), 270px);
+        height: min(42vw, calc(100dvh - 148px), 270px);
+      }
+      .sweepit-footer-ad { display: none; }
     }
 
     /* Classic SweepIt Tactile Cells (preserved as-is!) */
@@ -311,7 +325,6 @@
     </div>
   </main>
 
-  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 
   <script type="module" src="/src/components/shell/index.ts"></script>
