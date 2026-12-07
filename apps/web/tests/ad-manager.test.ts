@@ -1,16 +1,22 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import {
   buildAdsterraBannerSrcdoc,
   DEFAULT_ADSTERRA_CONFIG,
   getAdsConfig,
+  isAdAllowedOnRoute,
   isAdEligibleRoute,
   isAdsDebugMode,
   isLocalDevHost,
   isPopunderEligibleRoute,
   selectAdsterraUnit,
+  setRemoteAdConfigForTesting,
 } from '../src/services/ad-manager';
 
-describe('GAMEPAD Ad Manager (COPPA / GDPR-K Safe + Adsterra)', () => {
+describe('GAMEPAD Ad Manager (D1 Live Config + COPPA Airgap)', () => {
+  beforeEach(() => {
+    setRemoteAdConfigForTesting(null);
+  });
+
   it('strictly blocks both banners and popunder across all Kids Zone, legal, and internal routes', () => {
     const blockedRoutes = [
       '/kids',
@@ -34,34 +40,38 @@ describe('GAMEPAD Ad Manager (COPPA / GDPR-K Safe + Adsterra)', () => {
 
     for (const route of blockedRoutes) {
       expect(isAdEligibleRoute(route), `Expected ${route} to block banners`).toBe(false);
-      expect(isPopunderEligibleRoute(route, false), `Expected ${route} to block popunder`).toBe(false);
-      expect(isPopunderEligibleRoute(route, true), `Expected ${route} to block popunder even if arenas enabled`).toBe(false);
+      expect(isPopunderEligibleRoute(route, 'hubs'), `Expected ${route} to block popunder`).toBe(false);
+      expect(isPopunderEligibleRoute(route, 'all'), `Expected ${route} to block popunder even if mode=all`).toBe(false);
     }
   });
 
-  it('allows banners on adult hubs & arenas, and scopes popunder to adult hubs by default', () => {
-    const adultHubs = ['/', '/puzzles', '/cards', '/arcade', '/ranks', '/games'];
-    for (const route of adultHubs) {
-      expect(isAdEligibleRoute(route)).toBe(true);
-      expect(isPopunderEligibleRoute(route, false)).toBe(true);
-    }
+  it('honors live admin surface toggles, popunderMode, and per-game exclusions', () => {
+    setRemoteAdConfigForTesting({
+      version: 'live:adsterra:test',
+      enabled: true,
+      provider: 'adsterra',
+      surfaces: { playHubs: true, playArenas: true, arcadeSubdomain: true },
+      popunderMode: 'hubs',
+      disabledGames: ['sweepit'],
+      adsterra: DEFAULT_ADSTERRA_CONFIG,
+      adsense: { clientId: '', slots: {} },
+      adsTxt: '',
+      updatedBy: 'admin',
+      updatedAt: '2026-12-07T00:00:00Z',
+    });
 
-    const adultArenas = [
-      '/arcade/brickit',
-      '/brickit',
-      '/puzzles/floodit',
-      '/floodit',
-      '/puzzles/sweepit',
-      '/sweepit',
-      '/puzzles/minefield',
-      '/puzzles/gridlock',
-      '/cosmic-dash',
-    ];
-    for (const route of adultArenas) {
-      expect(isAdEligibleRoute(route)).toBe(true);
-      expect(isPopunderEligibleRoute(route, false)).toBe(false);
-      expect(isPopunderEligibleRoute(route, true)).toBe(true);
-    }
+    const cfg = getAdsConfig();
+    expect(cfg.enabled).toBe(true);
+    expect(cfg.provider).toBe('adsterra');
+
+    expect(isAdAllowedOnRoute(cfg, '/puzzles')).toBe(true);
+    expect(isAdAllowedOnRoute(cfg, '/puzzles/floodit')).toBe(true);
+    expect(isAdAllowedOnRoute(cfg, '/puzzles/sweepit')).toBe(false);
+    expect(isAdAllowedOnRoute(cfg, '/kids')).toBe(false);
+
+    expect(isPopunderEligibleRoute('/puzzles', cfg.popunderMode, cfg.disabledGames)).toBe(true);
+    expect(isPopunderEligibleRoute('/puzzles/floodit', cfg.popunderMode, cfg.disabledGames)).toBe(false);
+    expect(isPopunderEligibleRoute('/puzzles', 'off', cfg.disabledGames)).toBe(false);
   });
 
   it('detects ?ads_debug=1 and localhost dev hosts accurately', () => {
@@ -76,7 +86,7 @@ describe('GAMEPAD Ad Manager (COPPA / GDPR-K Safe + Adsterra)', () => {
     expect(isLocalDevHost('arcade.gamepad.win')).toBe(false);
   });
 
-  it('keeps Adsterra paused by default until clean mainstream-only units are active, while preserving unit config & srcdoc builder', () => {
+  it('defaults to paused until remote live config resolves, while exposing unit selection & srcdoc builder', () => {
     const cfg = getAdsConfig();
     expect(cfg.enabled).toBe(false);
     expect(cfg.provider).toBe('none');
@@ -85,17 +95,14 @@ describe('GAMEPAD Ad Manager (COPPA / GDPR-K Safe + Adsterra)', () => {
     const desktopLeaderboard = selectAdsterraUnit('leaderboard', 1280, cfg.adsterra);
     expect(desktopLeaderboard?.width).toBe(728);
     expect(desktopLeaderboard?.height).toBe(90);
-    expect(desktopLeaderboard?.key).toBe('73229f088a89da77ea47b313cb5c73b9');
 
     const mobileBanner = selectAdsterraUnit('leaderboard', 390, cfg.adsterra);
     expect(mobileBanner?.width).toBe(320);
     expect(mobileBanner?.height).toBe(50);
-    expect(mobileBanner?.key).toBe('16918e7c712ba4bf37d3bbcf3555d22c');
 
     const sidebarRect = selectAdsterraUnit('rectangle', 1280, cfg.adsterra);
     expect(sidebarRect?.width).toBe(300);
     expect(sidebarRect?.height).toBe(250);
-    expect(sidebarRect?.key).toBe('d24a002d69774270ebd05bcb66a1c52f');
 
     const html = buildAdsterraBannerSrcdoc(DEFAULT_ADSTERRA_CONFIG.banner728x90!);
     expect(html).toContain('73229f088a89da77ea47b313cb5c73b9');

@@ -172,4 +172,69 @@ export interface ApplyBrandSkinRequestDTO {
   appliedBy?: string;
 }
 
+/** Platform Live Ads & Monetization Configuration DTOs */
+export type AdProviderType = 'none' | 'adsterra' | 'adsense' | 'monetag' | 'custom';
+export type PopunderMode = 'off' | 'hubs' | 'all';
+
+export interface AdsterraBannerUnitDTO {
+  key: string;
+  src: string;
+  width: number;
+  height: number;
+}
+
+export interface AdsterraSettingsDTO {
+  siteId: string;
+  banner728x90?: AdsterraBannerUnitDTO | null;
+  banner320x50?: AdsterraBannerUnitDTO | null;
+  banner300x250?: AdsterraBannerUnitDTO | null;
+  popunderSrc?: string;
+}
+
+export interface AdSenseSettingsDTO {
+  clientId: string;
+  slots: {
+    'hub-bottom'?: string;
+    'arena-footer'?: string;
+    'arena-sidebar'?: string;
+  };
+}
+
+export interface AdSurfaceSettingsDTO {
+  playHubs: boolean;
+  playArenas: boolean;
+  arcadeSubdomain: boolean;
+}
+
+export interface PlatformAdConfigDTO {
+  version: string;
+  enabled: boolean;
+  provider: AdProviderType;
+  surfaces: AdSurfaceSettingsDTO;
+  popunderMode: PopunderMode;
+  disabledGames: string[];
+  adsterra: AdsterraSettingsDTO;
+  adsense: AdSenseSettingsDTO;
+  customScriptUrl?: string;
+  adsTxt: string;
+  notes?: string;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface UpdatePlatformAdConfigRequestDTO {
+  enabled?: boolean;
+  provider?: AdProviderType;
+  surfaces?: Partial<AdSurfaceSettingsDTO>;
+  popunderMode?: PopunderMode;
+  disabledGames?: string[];
+  adsterra?: Partial<AdsterraSettingsDTO>;
+  adsense?: Partial<AdSenseSettingsDTO>;
+  customScriptUrl?: string;
+  adsTxt?: string;
+  notes?: string;
+  updatedBy?: string;
+}
+
+
 

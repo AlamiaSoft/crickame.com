@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { PuzzleRecord } from '@crickiq/shared';
+import type { PlatformAdConfigDTO, PuzzleRecord } from '@crickiq/shared';
+import { AdsManagerTab } from './components/AdsManagerTab';
 import {
   ShieldAlert,
   Calendar,
@@ -46,7 +47,8 @@ export const App: React.FC = () => {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   // Operational Console State
-  const [activeTab, setActiveTab] = useState<'analytics' | 'players' | 'puzzles' | 'sponsors' | 'competitions' | 'logs' | 'games'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'ads' | 'games' | 'players' | 'puzzles' | 'logs'>('analytics');
+  const [adConfig, setAdConfig] = useState<PlatformAdConfigDTO | null>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [players, setPlayers] = useState<any[]>([]);
   const [gameCatalogue, setGameCatalogue] = useState<any[]>([]);
@@ -100,29 +102,7 @@ export const App: React.FC = () => {
     source_notes: ''
   });
 
-  // Mock sponsors state
-  const [sponsors] = useState([
-    {
-      id: 'sp_1',
-      name: 'Castrol Cricket',
-      campaign: 'Official Performance Partner',
-      dates: '2026-11-10 to 2026-11-20',
-      status: 'Active',
-      clicks: 412
-    },
-    {
-      id: 'sp_2',
-      name: 'Pepsi Pakistan',
-      campaign: 'Passion of the Subcontinent',
-      dates: '2026-11-21 to 2026-11-30',
-      status: 'Scheduled',
-      clicks: 0
-    }
-  ]);
-
-  // Weekly competition state
-  const [winnersApproved, setWinnersApproved] = useState(false);
-  const [weeklyWinners] = useState<any[]>([]);
+  // Live Ads & Monetization state is backed by D1 via /api/admin/ads
 
   // Fetch admin overview and puzzles with current Bearer token
   const loadAdminData = useCallback(async (authToken: string) => {
@@ -133,15 +113,21 @@ export const App: React.FC = () => {
         'Content-Type': 'application/json'
       };
 
-      const [overviewRes, puzzlesRes, logsRes, analyticsRes, playersRes, gamesRes, gameAnalyticsRes] = await Promise.all([
+      const [overviewRes, puzzlesRes, logsRes, analyticsRes, playersRes, gamesRes, gameAnalyticsRes, adsRes] = await Promise.all([
         fetch(`${API_BASE}/api/admin/overview`, { headers }),
         fetch(`${API_BASE}/api/admin/puzzles`, { headers }),
         fetch(`${API_BASE}/api/admin/logs?limit=30`, { headers }),
         fetch(`${API_BASE}/api/admin/analytics`, { headers }),
         fetch(`${API_BASE}/api/admin/players?limit=200`, { headers }),
         fetch(`${API_BASE}/api/admin/games`, { headers }),
-        fetch(`${API_BASE}/api/admin/games/analytics`, { headers })
+        fetch(`${API_BASE}/api/admin/games/analytics`, { headers }),
+        fetch(`${API_BASE}/api/admin/ads`, { headers })
       ]);
+
+      if (adsRes?.ok) {
+        const adsData = await adsRes.json();
+        if (adsData?.adConfig) setAdConfig(adsData.adConfig);
+      }
 
       if (playersRes && playersRes.ok) {
         const playersData = await playersRes.json();
@@ -610,28 +596,22 @@ export const App: React.FC = () => {
               )}
             </button>
             <button
-              onClick={() => setActiveTab('puzzles')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                activeTab === 'puzzles' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+              onClick={() => setActiveTab('ads')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 ${
+                activeTab === 'ads' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
               }`}
             >
-              Daily Puzzles
-            </button>
-            <button
-              onClick={() => setActiveTab('sponsors')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                activeTab === 'sponsors' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Sponsorships
-            </button>
-            <button
-              onClick={() => setActiveTab('competitions')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                activeTab === 'competitions' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Weekly Blitz & Prizes
+              <Zap className="w-3.5 h-3.5" />
+              Ads &amp; Monetization
+              <span
+                className={`ml-0.5 px-1.5 py-0.5 text-[9px] font-mono rounded-full border ${
+                  adConfig?.enabled
+                    ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40'
+                    : 'bg-amber-950 text-amber-300 border-amber-500/40'
+                }`}
+              >
+                {adConfig?.enabled ? 'LIVE' : 'PAUSED'}
+              </span>
             </button>
             <button
               onClick={() => setActiveTab('games')}
@@ -641,6 +621,14 @@ export const App: React.FC = () => {
             >
               <Activity className="w-3.5 h-3.5" />
               Games
+            </button>
+            <button
+              onClick={() => setActiveTab('puzzles')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition ${
+                activeTab === 'puzzles' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Legacy Trivia
             </button>
             <button
               onClick={() => setActiveTab('logs')}
@@ -1081,7 +1069,7 @@ export const App: React.FC = () => {
 
                 {/* Hub 4: PageSpeed Insights */}
                 <a
-                  href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fcrickame.com%2F"
+                  href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fplay.gamepad.win%2F"
                   target="_blank"
                   rel="noreferrer"
                   className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-purple-500/50 transition group flex flex-col justify-between"
@@ -1089,12 +1077,12 @@ export const App: React.FC = () => {
                   <div>
                     <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
                       <span className="font-semibold text-white group-hover:text-purple-400 transition flex items-center gap-1.5">
-                        PageSpeed & Vitals
+                        PageSpeed &amp; Vitals
                       </span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </div>
                     <p className="text-[11px] text-slate-400 leading-relaxed">
-                      Real-world Core Web Vitals audit: Interaction to Next Paint (INP), LCP, and mobile responsiveness.
+                      Real-world Core Web Vitals audit for play.gamepad.win: INP, LCP, CLS, and mobile responsiveness.
                     </p>
                   </div>
                   <div className="mt-3 pt-2 border-t border-slate-800/80 text-[10px] text-purple-400 font-mono">
@@ -1104,26 +1092,35 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* 5. Monetization & Commercial Reality */}
+            {/* 5. Live Ads & Monetization Status */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white">Monetization & Brand Partnerships</h3>
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-950 border border-blue-500/30 text-blue-400 font-mono text-[10px] font-semibold">
-                    {analytics?.monetization?.status || 'Pre-Monetization / Active Development'}
+                  <h3 className="text-sm font-bold text-white">Live Ads &amp; Monetization Control</h3>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold border ${
+                      adConfig?.enabled
+                        ? 'bg-emerald-950 border-emerald-500/40 text-emerald-300'
+                        : 'bg-amber-950 border-amber-500/40 text-amber-300'
+                    }`}
+                  >
+                    {adConfig?.enabled
+                      ? `LIVE · ${(adConfig.provider || 'adsterra').toUpperCase()}`
+                      : 'PAUSED GLOBALLY'}
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-                  Active commercial campaigns: Castrol Cricket ({analytics?.monetization?.sponsorImpressions ?? 0} verified impressions, {analytics?.monetization?.sponsorClicks ?? 0} clicks) and Pepsi Pakistan. Authoritative revenue reporting activates upon billing gateway cutover.
+                  {adConfig?.notes ||
+                    'Manage Adsterra / AdSense units, surface toggles, popunder scope, and dynamic ads.txt with 1-click pause/resume (Kids Zone always 100% ad-free).'}
                 </p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 <button
-                  onClick={() => setActiveTab('sponsors')}
-                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition border border-slate-700"
+                  onClick={() => setActiveTab('ads')}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
                 >
-                  Manage Sponsors
+                  Open Ads Manager
                 </button>
               </div>
             </div>
@@ -1538,114 +1535,15 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 2: Sponsorship Campaigns */}
-        {activeTab === 'sponsors' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-white">Sponsorship Campaigns</h2>
-                <p className="text-xs text-slate-400">Non-intrusive brand placements on Home & Results screens (Zero gameplay ads)</p>
-              </div>
-              <button
-                onClick={() => alert('New Campaign modal: Define brand name, tagline, logo URL, and active dates.')}
-                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
-              >
-                + Add Campaign
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider">
-                    <th className="py-3 px-3">Sponsor</th>
-                    <th className="py-3 px-3">Campaign Tagline</th>
-                    <th className="py-3 px-3">Flight Dates</th>
-                    <th className="py-3 px-3">Status</th>
-                    <th className="py-3 px-3 text-right">Clicks / CTR</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {sponsors.map((s) => (
-                    <tr key={s.id} className="hover:bg-slate-800/40 transition">
-                      <td className="py-3 px-3 font-semibold text-white">{s.name}</td>
-                      <td className="py-3 px-3 text-slate-300">{s.campaign}</td>
-                      <td className="py-3 px-3 font-mono text-slate-400">{s.dates}</td>
-                      <td className="py-3 px-3">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                          s.status === 'Active' ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'
-                        }`}>
-                          {s.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono text-emerald-400">{s.clicks}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 3: Weekly Blitz & Winners */}
-        {activeTab === 'competitions' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-white">Current Weekly Blitz (Audit Review)</h2>
-                <p className="text-xs text-slate-400">Deterministic tie-breakers: (1) Total score, (2) Solved count, (3) Total attempts, (4) Speed</p>
-              </div>
-              <button
-                onClick={() => setWinnersApproved(!winnersApproved)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
-                  winnersApproved ? 'bg-slate-800 text-slate-300' : 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                }`}
-              >
-                {winnersApproved ? 'Revoke Approval' : 'Approve Winner Payouts'}
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider">
-                    <th className="py-3 px-3">Podium</th>
-                    <th className="py-3 px-3">Player Nickname</th>
-                    <th className="py-3 px-3">Total Score</th>
-                    <th className="py-3 px-3">Attempts Used</th>
-                    <th className="py-3 px-3">Prize</th>
-                    <th className="py-3 px-3 text-right">Audit Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {weeklyWinners.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-6 text-center text-slate-400 text-sm">
-                        No competition winners pending review.
-                      </td>
-                    </tr>
-                  ) : (
-                    weeklyWinners.map((w) => (
-                      <tr key={w.rank} className="hover:bg-slate-800/40 transition">
-                        <td className="py-3 px-3 font-bold text-amber-400">#{w.rank}</td>
-                        <td className="py-3 px-3 font-semibold text-white">{w.nickname}</td>
-                        <td className="py-3 px-3 font-mono text-emerald-400">{w.score} pts</td>
-                        <td className="py-3 px-3 font-mono text-slate-300">{w.balls} balls</td>
-                        <td className="py-3 px-3 font-bold text-emerald-300">{w.prize}</td>
-                        <td className="py-3 px-3 text-right">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                            w.status === 'Approved' ? 'bg-emerald-950 text-emerald-400' : 'bg-amber-950 text-amber-400'
-                          }`}>
-                            {w.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+        {/* Tab: Live Ads & Monetization Manager */}
+        {activeTab === 'ads' && (
+          <AdsManagerTab
+            apiBase={API_BASE}
+            token={token || ''}
+            adminEmail={adminUser?.user || 'admin@gamepad.win'}
+            adConfig={adConfig}
+            onConfigChange={(next) => setAdConfig(next)}
+          />
         )}
 
         {/* Multi-game registry, activation controls and real D1 engagement metrics */}

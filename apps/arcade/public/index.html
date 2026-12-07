@@ -860,51 +860,61 @@
     renderRecent();
 
     // =========================================================================
-    // ADSTERRA LIVE BANNERS & POPUNDER (Website ID: 6260796)
+    // LIVE EDGE-MANAGED ADS (Admin-Controlled via api.gamepad.win/api/config/ads)
     // =========================================================================
-    (function bootArcadeAds() {
-      // Paused until clean non-adult (Mainstream-only) Adsterra units replace the initial units
-      const ADS_PAUSED = true;
-      if (ADS_PAUSED) return;
+    (async function bootArcadeAds() {
       const host = location.hostname.toLowerCase();
       const isLocal = host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0";
       const params = new URLSearchParams(location.search);
       if (isLocal && params.get("ads_live") !== "1") return;
 
-      const ADSTERRA = {
-        desktop: { key: "73229f088a89da77ea47b313cb5c73b9", src: "https://bauval.org/22/73229f088a89da77ea47b313cb5c73b9", w: 728, h: 90 },
-        mobile: { key: "16918e7c712ba4bf37d3bbcf3555d22c", src: "https://bauval.org/22/16918e7c712ba4bf37d3bbcf3555d22c", w: 320, h: 50 },
-        popunder: "https://abscloud.org/1/213e34da3fc54a52ad6f724af4ec2917",
-      };
-
-      function mountBanner(containerId) {
-        const el = document.getElementById(containerId);
-        if (!el) return;
-        const unit = window.innerWidth >= 768 ? ADSTERRA.desktop : ADSTERRA.mobile;
-        el.innerHTML = "";
-        const iframe = document.createElement("iframe");
-        iframe.title = "Advertisement";
-        iframe.width = String(unit.w);
-        iframe.height = String(unit.h);
-        iframe.frameBorder = "0";
-        iframe.scrolling = "no";
-        iframe.style.cssText = `width:${unit.w}px;max-width:100%;height:${unit.h}px;border:0;display:block;overflow:hidden;border-radius:10px;`;
-        iframe.srcdoc =
-          '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center;width:100%;height:100%;}</style></head><body>' +
-          `<script>atOptions={'key':'${unit.key}','format':'iframe','height':${unit.h},'width':${unit.w},'params':{}};<\/script>` +
-          `<script data-cfasync="false" src="${unit.src}"><\/script>` +
-          '</body></html>';
-        el.appendChild(iframe);
+      let cfg = null;
+      try {
+        const res = await fetch("https://api.gamepad.win/api/config/ads", { headers: { Accept: "application/json" } });
+        if (res.ok) cfg = await res.json();
+      } catch {
+        return;
       }
 
-      mountBanner("ad-slot-home-bottom");
-      mountBanner("ad-slot-player-bottom");
+      if (!cfg || !cfg.enabled || cfg.provider === "none" || !cfg.surfaces || !cfg.surfaces.arcadeSubdomain) {
+        return;
+      }
 
-      const pop = document.createElement("script");
-      pop.async = true;
-      pop.setAttribute("data-cfasync", "false");
-      pop.src = ADSTERRA.popunder;
-      document.head.appendChild(pop);
+      if (cfg.provider === "adsterra" && cfg.adsterra) {
+        const mountBanner = (containerId) => {
+          const el = document.getElementById(containerId);
+          if (!el) return;
+          const unit = window.innerWidth >= 768
+            ? (cfg.adsterra.banner728x90 || cfg.adsterra.banner320x50)
+            : (cfg.adsterra.banner320x50 || cfg.adsterra.banner728x90);
+          if (!unit || !unit.key || !unit.src) return;
+          el.innerHTML = "";
+          const iframe = document.createElement("iframe");
+          iframe.title = "Advertisement";
+          iframe.width = String(unit.width);
+          iframe.height = String(unit.height);
+          iframe.frameBorder = "0";
+          iframe.scrolling = "no";
+          iframe.style.cssText = `width:${unit.width}px;max-width:100%;height:${unit.height}px;border:0;display:block;overflow:hidden;border-radius:10px;`;
+          iframe.srcdoc =
+            '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center;width:100%;height:100%;}</style></head><body>' +
+            `<script>atOptions={'key':'${unit.key.replace(/[^a-zA-Z0-9_-]/g, "")}','format':'iframe','height':${unit.height},'width':${unit.width},'params':{}};<\/script>` +
+            `<script data-cfasync="false" src="${unit.src.replace(/"/g, "&quot;")}"><\/script>` +
+            '</body></html>';
+          el.appendChild(iframe);
+        };
+
+        mountBanner("ad-slot-home-bottom");
+        mountBanner("ad-slot-player-bottom");
+
+        if (cfg.popunderMode && cfg.popunderMode !== "off" && cfg.adsterra.popunderSrc) {
+          const pop = document.createElement("script");
+          pop.async = true;
+          pop.setAttribute("data-cfasync", "false");
+          pop.src = cfg.adsterra.popunderSrc;
+          document.head.appendChild(pop);
+        }
+      }
     })();
   </script>
 </body>

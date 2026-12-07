@@ -139,6 +139,31 @@ export default {
       }
     }
 
+    // 0b. Dynamic /ads.txt managed from Admin Console (falls back to static /ads.txt)
+    if (pathname === '/ads.txt') {
+      const targetApiOrigin = (host.includes('staging') || host.includes('gamepad-staging'))
+        ? 'https://staging-api.gamepad.win'
+        : 'https://api.gamepad.win';
+      try {
+        const res = await fetch(`${targetApiOrigin}/api/config/ads.txt`, {
+          headers: { Accept: 'text/plain' }
+        });
+        if (res.ok) {
+          const text = await res.text();
+          return new Response(text, {
+            status: 200,
+            headers: {
+              'Content-Type': 'text/plain; charset=utf-8',
+              'Cache-Control': 'public, max-age=60'
+            }
+          });
+        }
+      } catch {
+        // Fallback to static asset below
+      }
+      return env.ASSETS.fetch(request);
+    }
+
     // 0. API Reverse Proxy for Play Subdomain & Local/Staging (/api/*)
     if (pathname.startsWith('/api/')) {
       const targetApiOrigin = (host.includes('staging') || host.includes('gamepad-staging'))

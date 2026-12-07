@@ -1,44 +1,49 @@
 /**
- * GAMEPAD Platform Ad Manager (COPPA / GDPR-K Safe, Zero-CLS, Adsterra Live + Network-Agnostic)
+ * GAMEPAD Platform Ad Manager (D1 Live-Config Driven, COPPA / GDPR-K Safe, Zero-CLS)
  *
- * Enforces hard child-safety boundaries:
+ * Reads live configuration from `GET /api/config/ads` (managed from platformadmin.gamepad.win)
+ * so ads can be paused, resumed, switched across providers, or updated with zero code deploys.
+ *
+ * Immutable Child-Safety Invariants:
  * - Kids Zone (/kids, /kids/*, /learn, /piano, /bubbles, /number-steps) is ALWAYS 100% ad-free
- *   (no banners AND no popunder scripts ever injected).
+ *   (no banners AND no popunder scripts ever injected, regardless of remote config).
  * - Legal/compliance & internal routes (/privacy, /terms, /labs, /ui-sandbox, /offline, /404) never load ads.
- * - Popunder is restricted to adult hub/discovery routes by default so active gameplay canvases are never hijacked.
  * - Banners mount inside isolated per-slot iframes (`srcdoc`) so Adsterra's global `atOptions` never collides.
  * - Supports `?ads_debug=1` for visual placement auditing and `?ads_live=1` to force live scripts on localhost.
  */
 
-export type AdProvider = 'none' | 'adsense' | 'adsterra' | 'monetag' | 'custom';
+import type {
+  AdProviderType,
+  AdSenseSettingsDTO,
+  AdsterraBannerUnitDTO,
+  AdsterraSettingsDTO,
+  AdSurfaceSettingsDTO,
+  PlatformAdConfigDTO,
+  PopunderMode,
+} from '@crickiq/shared';
+import { getApiBaseUrl } from './storage';
 
+export type AdProvider = AdProviderType;
 export type AdPlacement = 'hub-bottom' | 'arena-footer' | 'arena-sidebar';
-
 export type AdFormat = 'leaderboard' | 'rectangle';
+export type AdsterraBannerUnit = AdsterraBannerUnitDTO;
 
-export interface AdsterraBannerUnit {
-  key: string;
-  src: string;
-  width: number;
-  height: number;
-}
-
-export interface AdsterraConfig {
-  siteId: string;
-  banner728x90?: AdsterraBannerUnit;
-  banner320x50?: AdsterraBannerUnit;
-  banner300x250?: AdsterraBannerUnit;
-  popunderSrc?: string;
+export interface AdsterraConfig extends AdsterraSettingsDTO {
   popunderOnArenas?: boolean;
 }
 
 export interface GamepadAdsConfig {
   enabled: boolean;
   provider: AdProvider;
+  surfaces: AdSurfaceSettingsDTO;
+  popunderMode: PopunderMode;
+  disabledGames: string[];
   clientId?: string;
   slots?: Partial<Record<AdPlacement, string>>;
   scriptUrl?: string;
   adsterra?: AdsterraConfig;
+  adsense?: AdSenseSettingsDTO;
+  version?: string;
 }
 
 declare global {
@@ -48,10 +53,6 @@ declare global {
   }
 }
 
-/**
- * Default live Adsterra publisher configuration for gamepad.win (Website ID: 6260796).
- * Can be overridden at runtime via `window.GAMEPAD_ADS_CONFIG`.
- */
 export const DEFAULT_ADSTERRA_CONFIG: AdsterraConfig = {
   siteId: '6260796',
   banner728x90: {
@@ -76,7 +77,7 @@ export const DEFAULT_ADSTERRA_CONFIG: AdsterraConfig = {
   popunderOnArenas: false,
 };
 
-const DISALLOWED_AD_PREFIXES = [
+export const DISALLOWED_AD_PREFIXES = [
   '/kids',
   '/learn',
   '/piano',
@@ -90,7 +91,7 @@ const DISALLOWED_AD_PREFIXES = [
   '/404',
 ];
 
-const POPUNDER_HUB_ROUTES = new Set([
+const HUB_ROUTES = new Set([
   '/',
   '/index.html',
   '/puzzles',
@@ -103,13 +104,35 @@ const POPUNDER_HUB_ROUTES = new Set([
   '/ranks.html',
   '/games',
   '/games.html',
+  '/stats',
+  '/stats.html',
+  '/duels',
+  '/duels.html',
 ]);
+
+const CACHE_KEY = 'gp_live_ad_config_v1';
+const CACHE_TTL_MS = 45_000;
+
+let remoteConfig: PlatformAdConfigDTO | null = null;
+let remoteFetchPromise: Promise<PlatformAdConfigDTO | null> | null = null;
 
 function normalizePathname(pathname?: string): string {
   const raw =
     pathname ??
     (typeof window !== 'undefined' ? window.location.pathname : '/');
   return raw.toLowerCase().replace(/\/+$/, '') || '/';
+}
+
+export function isHubRoute(pathname?: string): boolean {
+  return HUB_ROUTES.has(normalizePathname(pathname));
+}
+
+export function extractGameSlugFromPath(pathname?: string): string | null {
+  const norm = normalizePathname(pathname).replace(/\.html$/, '');
+  if (HUB_ROUTES.has(norm) || norm === '/') return null;
+  const segments = norm.split('/').filter(Boolean);
+  if (!segments.length) return null;
+  return segments[segments.length - 1] || null;
 }
 
 /**
@@ -140,16 +163,48 @@ export function isAdEligibleRoute(pathname?: string): boolean {
 }
 
 /**
- * Popunder route guard: strictly blocked on all Kids/legal routes,
- * and scoped to adult discovery hubs by default so gameplay taps aren't hijacked.
+ * Evaluates whether banner ads are permitted on the current route based on
+ * COPPA guard + live admin surface toggles + per-game exclusion list.
+ */
+export function isAdAllowedOnRoute(
+  cfg: GamepadAdsConfig,
+  pathname?: string
+): boolean {
+  if (!isAdEligibleRoute(pathname)) return false;
+  if (!cfg.enabled || cfg.provider === 'none') return false;
+
+  const isHub = isHubRoute(pathname);
+  if (isHub && !cfg.surfaces.playHubs) return false;
+  if (!isHub && !cfg.surfaces.playArenas) return false;
+
+  const slug = extractGameSlugFromPath(pathname);
+  if (slug && cfg.disabledGames.includes(slug)) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Popunder route guard: strictly blocked on all Kids/legal routes and disabled games,
+ * respects admin `popunderMode` ('off' | 'hubs' | 'all').
  */
 export function isPopunderEligibleRoute(
   pathname?: string,
-  allowOnArenas = false
+  mode: PopunderMode | boolean = 'hubs',
+  disabledGames: string[] = []
 ): boolean {
   if (!isAdEligibleRoute(pathname)) return false;
-  if (allowOnArenas) return true;
-  return POPUNDER_HUB_ROUTES.has(normalizePathname(pathname));
+
+  const resolvedMode: PopunderMode =
+    typeof mode === 'boolean' ? (mode ? 'all' : 'hubs') : mode;
+
+  if (resolvedMode === 'off') return false;
+
+  const slug = extractGameSlugFromPath(pathname);
+  if (slug && disabledGames.includes(slug)) return false;
+
+  if (resolvedMode === 'all') return true;
+  return isHubRoute(pathname);
 }
 
 export function isLocalDevHost(hostname?: string): boolean {
@@ -181,28 +236,122 @@ export function isAdsLiveForced(search?: string): boolean {
   }
 }
 
+function readCachedRemoteConfig(): PlatformAdConfigDTO | null {
+  if (remoteConfig) return remoteConfig;
+  if (typeof sessionStorage === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data: PlatformAdConfigDTO; expiresAt: number };
+    if (parsed && parsed.data && parsed.expiresAt > Date.now()) {
+      remoteConfig = parsed.data;
+      return remoteConfig;
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  return null;
+}
+
+export function setRemoteAdConfigForTesting(cfg: PlatformAdConfigDTO | null): void {
+  remoteConfig = cfg;
+  remoteFetchPromise = null;
+}
+
+/**
+ * Fetches live ad config from `GET /api/config/ads` (deduped once per page load).
+ * Fires `gamepad-ads-config-updated` when loaded so mounted `<gamepad-ad-slot>` elements react immediately.
+ */
+export function hydrateRemoteAdConfig(): Promise<PlatformAdConfigDTO | null> {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') {
+    return Promise.resolve(null);
+  }
+  if (!isAdEligibleRoute()) {
+    return Promise.resolve(null);
+  }
+
+  const cached = readCachedRemoteConfig();
+  if (cached) {
+    return Promise.resolve(cached);
+  }
+
+  if (remoteFetchPromise) return remoteFetchPromise;
+
+  const apiBase = getApiBaseUrl();
+  remoteFetchPromise = fetch(`${apiBase}/api/config/ads`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  })
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const data = (await res.json()) as PlatformAdConfigDTO;
+      if (!data || typeof data !== 'object') return null;
+      remoteConfig = data;
+      try {
+        sessionStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({ data, expiresAt: Date.now() + CACHE_TTL_MS })
+        );
+      } catch {
+        /* ignore quota */
+      }
+      window.dispatchEvent(new CustomEvent('gamepad-ads-config-updated', { detail: data }));
+      return data;
+    })
+    .catch(() => null);
+
+  return remoteFetchPromise;
+}
+
 export function getAdsConfig(): GamepadAdsConfig {
   const globalCfg =
     typeof window !== 'undefined' ? window.GAMEPAD_ADS_CONFIG : undefined;
+  const live = readCachedRemoteConfig();
 
-  const provider: AdProvider = globalCfg?.provider ?? 'none';
+  const provider: AdProvider = globalCfg?.provider ?? live?.provider ?? 'none';
   const enabled =
     globalCfg?.enabled !== undefined
       ? Boolean(globalCfg.enabled && provider !== 'none')
-      : false;
+      : Boolean(live?.enabled && provider !== 'none');
+
+  const surfaces: AdSurfaceSettingsDTO = {
+    playHubs: globalCfg?.surfaces?.playHubs ?? live?.surfaces?.playHubs ?? true,
+    playArenas: globalCfg?.surfaces?.playArenas ?? live?.surfaces?.playArenas ?? true,
+    arcadeSubdomain: globalCfg?.surfaces?.arcadeSubdomain ?? live?.surfaces?.arcadeSubdomain ?? true,
+  };
+
+  const popunderMode: PopunderMode =
+    globalCfg?.popunderMode ?? live?.popunderMode ?? 'hubs';
+
+  const disabledGames = globalCfg?.disabledGames ?? live?.disabledGames ?? [];
 
   const adsterra: AdsterraConfig = {
     ...DEFAULT_ADSTERRA_CONFIG,
+    ...(live?.adsterra ?? {}),
     ...(globalCfg?.adsterra ?? {}),
+  };
+
+  const adsense: AdSenseSettingsDTO = {
+    clientId: globalCfg?.clientId ?? globalCfg?.adsense?.clientId ?? live?.adsense?.clientId ?? '',
+    slots: {
+      ...(live?.adsense?.slots ?? {}),
+      ...(globalCfg?.adsense?.slots ?? {}),
+      ...(globalCfg?.slots ?? {}),
+    },
   };
 
   return {
     enabled,
     provider,
-    clientId: globalCfg?.clientId ?? '',
-    slots: globalCfg?.slots ?? {},
-    scriptUrl: globalCfg?.scriptUrl,
+    surfaces,
+    popunderMode,
+    disabledGames,
+    clientId: adsense.clientId,
+    slots: adsense.slots,
+    scriptUrl: globalCfg?.scriptUrl ?? live?.customScriptUrl ?? '',
     adsterra,
+    adsense,
+    version: live?.version,
   };
 }
 
@@ -256,13 +405,12 @@ export function ensureAdNetworkLoaded(pathname?: string): boolean {
   if (isLocalDevHost() && !isAdsLiveForced()) return false;
 
   const cfg = getAdsConfig();
-  if (!cfg.enabled || cfg.provider === 'none') return false;
+  if (!isAdAllowedOnRoute(cfg, pathname)) return false;
 
   if (cfg.provider === 'adsterra') {
     const popSrc = cfg.adsterra?.popunderSrc;
-    const allowOnArenas = Boolean(cfg.adsterra?.popunderOnArenas);
     if (!popSrc || popunderInjected) return popunderInjected;
-    if (!isPopunderEligibleRoute(pathname, allowOnArenas)) return false;
+    if (!isPopunderEligibleRoute(pathname, cfg.popunderMode, cfg.disabledGames)) return false;
 
     popunderInjected = true;
     const script = document.createElement('script');

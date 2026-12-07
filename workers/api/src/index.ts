@@ -6,6 +6,11 @@ import {
   resetPlatformBrandSkin,
 } from './brand-skins';
 import {
+  getPlatformAdConfig,
+  setPlatformAdsEnabled,
+  updatePlatformAdConfig,
+} from './ad-config';
+import {
   Env,
   getTodayUTCDate,
   getPuzzleByScheduledDate,
@@ -943,6 +948,21 @@ app.get('/api/brand-skin', async (c) => {
   return c.json(brandSkins);
 });
 
+// GET /api/config/ads - Public read of live platform ad configuration (edge-cached 30s)
+app.get('/api/config/ads', async (c) => {
+  const adConfig = await getPlatformAdConfig(c.env?.DB);
+  c.header('Cache-Control', 'public, max-age=30');
+  return c.json(adConfig);
+});
+
+// GET /api/config/ads.txt - Dynamic ads.txt managed from Admin Console
+app.get('/api/config/ads.txt', async (c) => {
+  const adConfig = await getPlatformAdConfig(c.env?.DB);
+  c.header('Content-Type', 'text/plain; charset=utf-8');
+  c.header('Cache-Control', 'public, max-age=60');
+  return c.body(adConfig.adsTxt || '# GAMEPAD.win ads.txt');
+});
+
 // Admin Authentication Guard Middleware
 app.use('/api/admin/*', async (c, next) => {
   if (c.req.path === '/api/admin/auth/verify') {
@@ -979,6 +999,50 @@ app.post('/api/admin/brand-skin/reset', async (c) => {
   const slot = body?.slot === 'dark' || body?.slot === 'light' || body?.slot === 'default' ? body.slot : undefined;
   const brandSkins = await resetPlatformBrandSkin(c.env?.DB, slot);
   return c.json({ ok: true, brandSkins });
+});
+
+// GET /api/admin/ads - Admin live uncached read of platform ad configuration
+app.get('/api/admin/ads', async (c) => {
+  const adConfig = await getPlatformAdConfig(c.env?.DB, { bypassCache: true });
+  return c.json({ ok: true, adConfig });
+});
+
+// PUT /api/admin/ads - Admin full/partial update of platform ad configuration
+app.put('/api/admin/ads', async (c) => {
+  const body = await c.req.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
+    return c.json({ error: 'Invalid JSON payload' }, 400);
+  }
+  try {
+    const adConfig = await updatePlatformAdConfig(c.env?.DB, body);
+    return c.json({ ok: true, adConfig });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Failed to update ad config' }, 400);
+  }
+});
+
+// POST /api/admin/ads/pause - 1-click instant global ad pause kill-switch
+app.post('/api/admin/ads/pause', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const adConfig = await setPlatformAdsEnabled(
+    c.env?.DB,
+    false,
+    typeof body?.updatedBy === 'string' ? body.updatedBy : 'admin',
+    typeof body?.notes === 'string' ? body.notes : undefined
+  );
+  return c.json({ ok: true, adConfig });
+});
+
+// POST /api/admin/ads/resume - 1-click instant global ad resume
+app.post('/api/admin/ads/resume', async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const adConfig = await setPlatformAdsEnabled(
+    c.env?.DB,
+    true,
+    typeof body?.updatedBy === 'string' ? body.updatedBy : 'admin',
+    typeof body?.notes === 'string' ? body.notes : undefined
+  );
+  return c.json({ ok: true, adConfig });
 });
 
 // GET /api/admin/overview - Real queue metrics, coverage and health
