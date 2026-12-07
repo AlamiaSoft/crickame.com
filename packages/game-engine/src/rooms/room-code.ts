@@ -51,10 +51,12 @@ export class RoomCodeGenerator {
     roomCode: string,
     gameId: string,
     gameName: string,
-    baseUrl: string = 'https://gamepad-staging.amr-shah.workers.dev',
+    baseUrl: string = 'https://play.gamepad.win',
     ttlMs: number = DEFAULT_ROOM_TTL_MS
   ): RoomInvitation {
-    const inviteUrl = `${baseUrl.replace(/\/$/, '')}/play.html?join=${roomCode}`;
+    const cleanBase = baseUrl.replace(/\/$/, '');
+    const roomPath = gameId === 'bhaabi' ? '/cards/bhaabi' : '/play';
+    const inviteUrl = `${cleanBase}${roomPath}?join=${roomCode}`;
     const shareableText = `Join my GamePad room for ${gameName}! Code: ${roomCode} | ${inviteUrl}`;
     const expiresAt = Date.now() + ttlMs;
 

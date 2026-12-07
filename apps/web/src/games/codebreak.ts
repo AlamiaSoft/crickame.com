@@ -165,7 +165,7 @@ form.addEventListener('submit', async (e) => {
 });
 
 document.getElementById('share-result')!.addEventListener('click', async () => {
-  const shareUrl = `${getSiteUrl()}/codebreak.html`;
+  const shareUrl = `${getSiteUrl()}/codebreak`;
   const pattern = state.guesses.map((g) => '●'.repeat(g.exact) + '○'.repeat(g.misplaced)).join(' / ');
   const msg = 'GAMEPAD.win CodeBreak · ' + config.date + '\n' + pattern + '\nCan you crack it?';
   try {

@@ -5,6 +5,7 @@
 
 import type { RoomDescriptor, RoomInvitation } from '@crickiq/shared';
 import { getApiBaseUrl, getPlayerId } from '../services/storage';
+import { getSiteUrl } from '../services/siteConfig';
 
 export class RoomClient {
   private apiBase: string;
@@ -247,7 +248,8 @@ export class RoomClient {
    */
   public async copyInviteLink(): Promise<boolean> {
     if (!this.currentRoom) return false;
-    const url = `${window.location.origin}/play.html?join=${this.currentRoom.roomCode}`;
+    const roomPath = this.currentRoom.gameId === 'bhaabi' ? '/cards/bhaabi' : '/play';
+    const url = `${getSiteUrl()}${roomPath}?join=${this.currentRoom.roomCode}`;
     try {
       await navigator.clipboard.writeText(url);
       return true;

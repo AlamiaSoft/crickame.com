@@ -58,7 +58,11 @@ roomsRouter.post('/', async (c) => {
   };
 
   try {
-    const baseUrl = c.req.header('Origin') || 'https://gamepad-staging.amr-shah.workers.dev';
+    const origin = c.req.header('Origin') || '';
+    const baseUrl =
+      origin && /^https:\/\/([a-z0-9-]+\.)?gamepad\.win$/i.test(origin)
+        ? origin
+        : 'https://play.gamepad.win';
     const result = roomService.createRoom(playerId, nickname, body.gameId, customSettings, baseUrl);
     return c.json(result, 201);
   } catch (err: any) {

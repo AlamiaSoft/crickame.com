@@ -283,7 +283,7 @@ function showResult() {
 shareResultBtn.addEventListener('click', async () => {
   const scored = scoreWordLadderState(state);
   const shareText = buildWordLadderShareText(defaultWordGraph, state, scored, { label: `Daily ${config.date || ''}`.trim() });
-  const shareUrl = `${getSiteUrl()}/word-ladder.html`;
+  const shareUrl = `${getSiteUrl()}/puzzles/word-ladder`;
   const fullText = `${shareText}\n${shareUrl}`;
 
   try {

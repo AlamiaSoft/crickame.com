@@ -57,7 +57,7 @@ const app = new Hono<{ Bindings: Env }>();
 export function getWebAppUrl(env?: Env): string {
   if (env?.WEB_APP_URL) return env.WEB_APP_URL.replace(/\/+$/, '');
   if (env?.APP_DOMAIN) return `https://${env.APP_DOMAIN}`.replace(/\/+$/, '');
-  return 'https://gamespad-win.amr-shah.workers.dev';
+  return 'https://play.gamepad.win';
 }
 
 // Enable CORS for PWA and Admin
@@ -594,7 +594,7 @@ app.post('/api/challenges', async (c) => {
 
   const resolvedGameId = challenge.gameId || 'crickiq';
   const webAppUrl = getWebAppUrl(c.env);
-  const shareUrl = `${webAppUrl}/duels.html?duel=${challenge.code}`;
+  const shareUrl = `${webAppUrl}/duels?duel=${challenge.code}`;
   const shareText = resolvedGameId === 'gridlock'
     ? `GAMEPAD.win GridLock Duel: I solved today's GridLock path! Can you beat my time? Duel me here: ${shareUrl}`
     : resolvedGameId === 'minefield'
@@ -649,7 +649,7 @@ app.get('/api/challenges/:code', async (c) => {
     opponentAttempts: challenge.opponentAttempts,
     winnerId: challenge.winnerId,
     status: challenge.status,
-    shareUrl: `${getWebAppUrl(c.env)}/duels.html?duel=${challenge.code}`
+    shareUrl: `${getWebAppUrl(c.env)}/duels?duel=${challenge.code}`
   });
 });
 

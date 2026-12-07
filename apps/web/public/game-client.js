@@ -12,9 +12,12 @@
   const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
     || (typeof localStorage !== 'undefined' && (localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base')))
     || (typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging')) ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
-  const SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
+  const rawOrigin = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
     || (window.location && window.location.origin)
-    || 'https://play.gamepad.win').replace(/\/+$/, '');
+    || '';
+  const SITE_URL = (/^https:\/\/([a-z0-9-]+\.)?gamepad\.win$/i.test(rawOrigin)
+    ? rawOrigin
+    : 'https://play.gamepad.win').replace(/\/+$/, '');
   const PLAYER_ID_KEY = 'crickiq_player_id';
   const STREAK_KEY = 'crickiq_streak';
   const MAX_STREAK_KEY = 'crickiq_max_streak';
@@ -755,7 +758,7 @@
       // 4. Scorecard & Share Grid
       const shareGridText =
         result.shareGrid ||
-        `GAMEPAD.win | Daily Puzzle ${result.attemptsCount}/6\nStreak: ${localStorage.getItem(STREAK_KEY) || 0} day\nPlay daily: ${SITE_URL}/play.html`;
+        `GAMEPAD.win | Daily Puzzle ${result.attemptsCount}/6\nStreak: ${localStorage.getItem(STREAK_KEY) || 0} day\nPlay daily: ${SITE_URL}/play`;
 
       if (shareGridPre) {
         shareGridPre.textContent = shareGridText;
@@ -934,12 +937,12 @@
       const code = data.code || 'ch_' + Math.random().toString(36).substring(2, 8);
       window.CrickIQAnalytics?.trackDuelCreated(code, puzzleId);
       const text = encodeURIComponent(
-        `GAMEPAD 1v1 Showdown: Can you beat my score on today's Daily Puzzle? Takes ~60s: ${SITE_URL}/play.html?duel=${code}`
+        `GAMEPAD 1v1 Showdown: Can you beat my score on today's Daily Puzzle? Takes ~60s: ${SITE_URL}/duels?duel=${code}`
       );
       window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     } catch {
       const text = encodeURIComponent(
-        `GAMEPAD Showdown: Can you solve today's Daily Puzzle in fewer turns? ${SITE_URL}/play.html`
+        `GAMEPAD Showdown: Can you solve today's Daily Puzzle in fewer turns? ${SITE_URL}/play`
       );
       window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     }

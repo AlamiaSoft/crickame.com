@@ -236,6 +236,6 @@ describe('Share Grid Generation', () => {
     expect(grid).toContain('CrickIQ #42 🏏 3/6');
     expect(grid).toContain('🟥🟥🟩');
     expect(grid).toContain('🔥 Streak: 7 days');
-    expect(grid).toContain('https://crickame.com');
+    expect(grid).toContain('https://play.gamepad.win');
   });
 });

@@ -338,7 +338,7 @@ function showResult(result: Result) {
 async function shareResult() {
   if (!lastResult) return;
   const isPractice = !sessionId;
-  const shareUrl = `${getSiteUrl()}/gridlock.html`;
+  const shareUrl = `${getSiteUrl()}/puzzles/gridlock`;
   const shareTitle = isPractice ? 'GAMEPAD.win GridLock Practice' : 'GAMEPAD.win GridLock';
   const label = isPractice ? `Practice (${challenge.size}×${challenge.size})` : challenge.date;
   const shareBody = `GAMEPAD.win GridLock · ${label}\nBoard cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve this board?`;

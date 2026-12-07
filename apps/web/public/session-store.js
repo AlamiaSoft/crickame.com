@@ -15,9 +15,12 @@
   const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
     || (typeof localStorage !== 'undefined' && localStorage.getItem('gamepad_api_base'))
     || (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
-  const SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
+  const rawOrigin = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
     || (window.location && window.location.origin)
-    || (isStaging ? 'https://staging.gamepad.win' : 'https://play.gamepad.win')).replace(/\/+$/, '');
+    || '';
+  const SITE_URL = (/^https:\/\/([a-z0-9-]+\.)?gamepad\.win$/i.test(rawOrigin)
+    ? rawOrigin
+    : (isStaging ? 'https://staging.gamepad.win' : 'https://play.gamepad.win')).replace(/\/+$/, '');
   const CACHE_KEY = 'gamepad_session_cache';
   const CACHE_TIME_KEY = 'gamepad_session_time';
   const TTL_MS = 60 * 1000; // 60 seconds cache

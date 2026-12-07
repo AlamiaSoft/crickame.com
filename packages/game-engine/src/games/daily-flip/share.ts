@@ -8,7 +8,7 @@ export interface BuildShareOptions {
 }
 
 export function buildDailyFlipShareText(options: BuildShareOptions): string {
-  const { puzzle, state, score, appUrl = 'https://gamespad-win.amr-shah.workers.dev/daily-flip' } = options;
+  const { puzzle, state, score, appUrl = 'https://play.gamepad.win/puzzles/daily-flip' } = options;
 
   const squares = puzzle.cards.map((card) => {
     const flips = state.flipsPerCard[card.index] || 0;

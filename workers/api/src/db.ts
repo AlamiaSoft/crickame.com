@@ -307,7 +307,7 @@ export async function getActiveSponsorForPuzzle(puzzleId: string, scheduledDate:
   return {
     name: 'Castrol Cricket',
     tagline: 'Official Performance Partner of The Daily Wicket',
-    ctaUrl: 'https://crickame.com'
+    ctaUrl: 'https://gamepad.win'
   };
 }
 
@@ -776,7 +776,7 @@ export async function submitGuessAttempt(
 
     const shareDomain = env?.WEB_APP_URL
       ? env.WEB_APP_URL.replace(/^https?:\/\//, '').replace(/\/+$/, '')
-      : (env?.APP_DOMAIN || 'gamespad-win.amr-shah.workers.dev');
+      : (env?.APP_DOMAIN || 'play.gamepad.win');
 
     const shareGrid = generateShareGrid({
       puzzleIdOrNumber: puzzle.scheduled_date,

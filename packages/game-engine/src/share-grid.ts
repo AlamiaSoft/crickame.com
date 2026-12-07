@@ -20,7 +20,7 @@ export function generateShareGrid(input: ShareGridInput): string {
     attempts,
     streakDays,
     challengeCode,
-    domain = 'crickame.com'
+    domain = 'play.gamepad.win'
   } = input;
 
   const totalUsed = attempts.length;

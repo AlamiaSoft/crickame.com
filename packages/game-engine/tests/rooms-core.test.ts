@@ -63,11 +63,11 @@ describe('GamePad Core Room Engine (Phase P8)', () => {
         'AB34XY',
         'bhaabi',
         'Bhaabi Card Game',
-        'https://gamepad-staging.amr-shah.workers.dev'
+        'https://play.gamepad.win'
       );
 
       expect(invite.roomCode).toBe('AB34XY');
-      expect(invite.inviteUrl).toContain('play.html?join=AB34XY');
+      expect(invite.inviteUrl).toBe('https://play.gamepad.win/cards/bhaabi?join=AB34XY');
       expect(invite.shareableText).toContain('Bhaabi Card Game');
       expect(invite.shareableText).toContain('AB34XY');
       expect(invite.expiresAt).toBeGreaterThan(Date.now());

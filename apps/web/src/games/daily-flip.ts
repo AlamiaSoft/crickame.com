@@ -13,6 +13,7 @@ import {
   particles,
 } from '@crickiq/game-engine';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
+import { getSiteUrl } from '../services/siteConfig';
 
 // --------------------------------------------------------------------------
 // Central Audio & Juice Synthesizer Integration
@@ -473,6 +474,7 @@ btnShareResult?.addEventListener('click', async () => {
     puzzle: currentPuzzle,
     state: localState,
     score: scoreObj,
+    appUrl: `${getSiteUrl()}/puzzles/daily-flip`,
   });
 
   if (navigator.share) {

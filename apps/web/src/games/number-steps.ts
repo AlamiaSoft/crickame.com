@@ -382,7 +382,7 @@ shareResultBtn?.addEventListener('click', async () => {
     : `Daily ${getTodayString()}`;
   const shareText = buildNumberStepsShareText(currentState, currentScore, {
     label,
-    url: `${siteUrl}/number-steps.html`,
+    url: `${siteUrl}/kids/number-steps`,
   });
 
   try {

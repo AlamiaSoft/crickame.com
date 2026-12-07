@@ -174,7 +174,7 @@ mode.onclick = () => {
 };
 
 document.getElementById('share-result')!.addEventListener('click', async () => {
-  const shareUrl = `${getSiteUrl()}/minefield.html`;
+  const shareUrl = `${getSiteUrl()}/puzzles/sweepit`;
   const msg = 'GAMEPAD.win Minefield · ' + config.date + ' · ' + (state.status === 'won' ? 'Cleared' : 'Mine hit') + ' · ' + (result?.score || 0) + ' points\nCan you survive the minefield?';
   try {
     if (navigator.share) await navigator.share({ title: 'GAMEPAD.win Minefield', text: msg, url: shareUrl });

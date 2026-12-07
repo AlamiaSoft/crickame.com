@@ -390,7 +390,7 @@ shareResultBtn.addEventListener('click', async () => {
   const scored = scoreState(state);
   const label = isPractice ? `Practice ${currentDifficulty.toUpperCase()}` : `Daily ${config.date || ''}`.trim();
   const shareText = buildShareText(state, scored, { label });
-  const shareUrl = `${getSiteUrl()}/target-six.html`;
+  const shareUrl = `${getSiteUrl()}/puzzles/target-six`;
   const fullText = `${shareText}\n${shareUrl}`;
 
   try {

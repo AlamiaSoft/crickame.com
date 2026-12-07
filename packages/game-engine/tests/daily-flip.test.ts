@@ -172,6 +172,8 @@ describe('Daily Flip - Share Card & Adapter', () => {
     const shareText = buildDailyFlipShareText({ puzzle, state, score });
 
     expect(shareText).toContain('Daily Flip 4x4');
+    expect(shareText).toContain('https://play.gamepad.win/puzzles/daily-flip');
+    expect(shareText).not.toContain('workers.dev');
     expect(shareText).toContain('🟩');
     expect(shareText.split('\n').filter((l) => l.includes('🟩')).length).toBe(4); // 4 rows
   });

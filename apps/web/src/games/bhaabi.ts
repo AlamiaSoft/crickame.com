@@ -5,6 +5,7 @@
  */
 
 import type { PlayedCard } from '@crickiq/shared';
+import { getSiteUrl } from '../services/siteConfig';
 import {
   createInitialBhaabiState,
   applyBhaabiCommand,
@@ -230,7 +231,7 @@ export class BhaabiGameArena {
 
       const waBtn = document.getElementById('btn-share-whatsapp') as HTMLAnchorElement;
       if (waBtn) {
-        const shareUrl = `${window.location.origin}/bhaabi?join=${this.roomCode}`;
+        const shareUrl = `${getSiteUrl()}/cards/bhaabi?join=${this.roomCode}`;
         waBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Join my Bhaabi card table on GamePad! Room Code: ${this.roomCode} - ${shareUrl}`)}`;
       }
     }
@@ -316,7 +317,7 @@ export class BhaabiGameArena {
     // Copy invite link
     const copyUrlBtn = document.getElementById('btn-copy-invite-url');
     copyUrlBtn?.addEventListener('click', () => {
-      const shareUrl = `${window.location.origin}/bhaabi?join=${this.roomCode}`;
+      const shareUrl = `${getSiteUrl()}/cards/bhaabi?join=${this.roomCode}`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(shareUrl);
         copyUrlBtn.textContent = 'Link Copied!';
