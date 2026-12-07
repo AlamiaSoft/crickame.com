@@ -530,7 +530,7 @@
     .stage-ad-slot {
       width: 100%;
       max-width: 728px;
-      height: 50px;
+      min-height: 50px;
       border-radius: 10px;
       background: rgba(30, 41, 59, 0.8);
       display: flex;
@@ -538,6 +538,13 @@
       justify-content: center;
       font-size: 11px;
       color: var(--text-muted);
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .stage-ad-slot {
+        min-height: 90px;
+      }
     }
 
     /* Footer */
@@ -611,10 +618,7 @@
       <section id="gameGrid" class="bento-grid"></section>
 
       <div class="ad-container">
-        <div id="ad-slot-home-bottom" class="ad-box">
-          <!-- Paste Adsterra / Monetag 728x90 or Mobile 320x50 Banner Script Here -->
-          AD SPACE (728x90 / Mobile 320x50)
-        </div>
+        <div id="ad-slot-home-bottom" class="ad-box" style="border:none;background:transparent;padding:0;"></div>
       </div>
     </main>
 
@@ -622,8 +626,8 @@
     <footer>
       <p>© 2026 <strong>gamepad.win</strong> — Instant Play HTML5 Games</p>
       <div class="footer-links">
-        <a href="#privacy" onclick="alert('Add your privacy.html file here before applying to ad networks.'); return false;">Privacy Policy</a>
-        <a href="#terms" onclick="alert('Add your terms.html file here.'); return false;">Terms</a>
+        <a href="https://play.gamepad.win/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://play.gamepad.win/terms" target="_blank" rel="noopener">Terms</a>
         <a href="mailto:hello@gamepad.win">Contact</a>
       </div>
     </footer>
@@ -656,10 +660,7 @@
     </div>
 
     <div class="stage-footer-ad">
-      <div id="ad-slot-player-bottom" class="stage-ad-slot">
-        <!-- Paste Monetag / Adsterra Mobile Sticky Banner Script Here -->
-        PLAYER STAGE AD SLOT (320x50 / 728x90)
-      </div>
+      <div id="ad-slot-player-bottom" class="stage-ad-slot" style="background:transparent;"></div>
     </div>
   </div>
 
@@ -857,6 +858,51 @@
     renderCategories();
     renderGrid();
     renderRecent();
+
+    // =========================================================================
+    // ADSTERRA LIVE BANNERS & POPUNDER (Website ID: 6260796)
+    // =========================================================================
+    (function bootArcadeAds() {
+      const host = location.hostname.toLowerCase();
+      const isLocal = host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0";
+      const params = new URLSearchParams(location.search);
+      if (isLocal && params.get("ads_live") !== "1") return;
+
+      const ADSTERRA = {
+        desktop: { key: "73229f088a89da77ea47b313cb5c73b9", src: "https://bauval.org/22/73229f088a89da77ea47b313cb5c73b9", w: 728, h: 90 },
+        mobile: { key: "16918e7c712ba4bf37d3bbcf3555d22c", src: "https://bauval.org/22/16918e7c712ba4bf37d3bbcf3555d22c", w: 320, h: 50 },
+        popunder: "https://abscloud.org/1/213e34da3fc54a52ad6f724af4ec2917",
+      };
+
+      function mountBanner(containerId) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const unit = window.innerWidth >= 768 ? ADSTERRA.desktop : ADSTERRA.mobile;
+        el.innerHTML = "";
+        const iframe = document.createElement("iframe");
+        iframe.title = "Advertisement";
+        iframe.width = String(unit.w);
+        iframe.height = String(unit.h);
+        iframe.frameBorder = "0";
+        iframe.scrolling = "no";
+        iframe.style.cssText = `width:${unit.w}px;max-width:100%;height:${unit.h}px;border:0;display:block;overflow:hidden;border-radius:10px;`;
+        iframe.srcdoc =
+          '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center;width:100%;height:100%;}</style></head><body>' +
+          `<script>atOptions={'key':'${unit.key}','format':'iframe','height':${unit.h},'width':${unit.w},'params':{}};<\/script>` +
+          `<script data-cfasync="false" src="${unit.src}"><\/script>` +
+          '</body></html>';
+        el.appendChild(iframe);
+      }
+
+      mountBanner("ad-slot-home-bottom");
+      mountBanner("ad-slot-player-bottom");
+
+      const pop = document.createElement("script");
+      pop.async = true;
+      pop.setAttribute("data-cfasync", "false");
+      pop.src = ADSTERRA.popunder;
+      document.head.appendChild(pop);
+    })();
   </script>
 </body>
 </html>
