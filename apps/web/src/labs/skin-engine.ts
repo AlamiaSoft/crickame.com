@@ -1400,13 +1400,13 @@ function buildGameCardMotifCss(skin: SkinConfig, kit: EmblemSvgKit): string {
   :is(a[href*="bhaabi"], a[href*="cards"]) > div:first-child::before {
     background-image: url("${m['fanned-cards']}") !important;
   }
-  :is(a[href*="cosmic-dash"], a[href*="arcade"]) > div:first-child::before {
+  :is(a[href*="cosmic-dash"], a[href*="brickit"], a[href*="arcade"]) > div:first-child::before {
     background-image: url("${m['orbital-rings']}") !important;
   }
-  :is(a[href*="courtyard-craft"]) > div:first-child::before {
+  :is(a[href*="courtyard-craft"], a[href*="floodit"]) > div:first-child::before {
     background-image: url("${m['hex-gems']}") !important;
   }
-  :is(a[href*="minefield"], a[href*="number-steps"], a[href*="kids"], a[href*="piano"], a[href*="bubbles"]) > div:first-child::before {
+  :is(a[href*="minefield"], a[href*="sweepit"], a[href*="number-steps"], a[href*="kids"], a[href*="piano"], a[href*="bubbles"]) > div:first-child::before {
     background-image: url("${m['arcade-ribbons']}") !important;
   }`;
 
@@ -1429,7 +1429,9 @@ function buildGameIconPackCss(skin: SkinConfig): string {
     { id: 'bhaabi', sel: 'a[href*="getaway.gamepad.win"], a[href*="bhaabi"]', puzzleHas: 'a[href*="bhaabi"]' },
     { id: 'cosmic-dash', sel: 'a[href*="cosmic-dash"]', puzzleHas: 'a[href*="cosmic-dash"]' },
     { id: 'codebreak', sel: 'a[href*="codebreak"]', puzzleHas: 'a[href*="codebreak"]' },
-    { id: 'minefield', sel: 'a[href*="minefield"]', puzzleHas: 'a[href*="minefield"]' },
+    { id: 'minefield', sel: 'a[href*="sweepit"], a[href*="minefield"]', puzzleHas: 'a[href*="sweepit"], a[href*="minefield"]' },
+    { id: 'brickit', sel: 'a[href*="brickit"]', puzzleHas: 'a[href*="brickit"]' },
+    { id: 'floodit', sel: 'a[href*="floodit"]', puzzleHas: 'a[href*="floodit"]' },
     { id: 'kids-zone', sel: 'a[href="/kids"]', puzzleHas: 'a[href="/kids"]' },
     { id: 'piano-safari', sel: 'a[href*="piano"]', puzzleHas: 'a[href*="piano"]' },
     { id: 'melody-bubbles', sel: 'a[href*="bubbles"]', puzzleHas: 'a[href*="bubbles"]' },
@@ -1447,7 +1449,7 @@ function buildGameIconPackCss(skin: SkinConfig): string {
     .join('\n');
 
   return `
-  /* GAMEPAD Luminous 3D Studio SVG Game Icons (15 Games — Zero HTTP Requests) */
+  /* GAMEPAD Luminous 3D Studio SVG Game Icons (${gameRoutes.length} Games — Zero HTTP Requests) */
   .game-catalog-tile > div:first-child > span.material-symbols-outlined {
     font-size: 0 !important;
     line-height: 0 !important;

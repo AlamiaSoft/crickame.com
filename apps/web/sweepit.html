@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0B1020">
+  <title>SweepIt — Classic Minesweeper Deduction | GAMEPAD.win</title>
+  <meta name="description" content="Clear every safe square and flag every hidden mine in SweepIt on GAMEPAD.win. Safe opening move, chord reveal, Daily & Practice boards.">
+  <link rel="canonical" href="https://play.gamepad.win/puzzles/sweepit">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500;700;900&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/juice.css">
+  <script src="/analytics.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #0B1020;
+      color: #F1F4FF;
+      font-family: 'Roboto', system-ui, sans-serif;
+    }
+
+    .sweepit-main {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(64px + env(safe-area-inset-top, 0px) + 10px) 12px 96px;
+    }
+
+    .sweepit-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      justify-items: center;
+      align-items: start;
+    }
+
+    /* Fluid 2-column horizontal/landscape layout — no rotate blocker! */
+    @media (min-width: 780px), (orientation: landscape) and (min-width: 640px) {
+      .sweepit-main {
+        padding: calc(60px + env(safe-area-inset-top, 0px) + 8px) 18px 84px;
+      }
+      .sweepit-stage {
+        grid-template-columns: minmax(260px, auto) minmax(240px, 340px);
+        justify-content: center;
+        align-items: center;
+        gap: clamp(16px, 3vw, 32px);
+      }
+    }
+
+    /* Preserved Classic SweepIt Board Shell */
+    .sweepit-board-frame {
+      background: #cfcfcf;
+      padding: 8px;
+      border-radius: 12px;
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #6b6b6b;
+      border-bottom: 3px solid #6b6b6b;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sweepit-board {
+      width: min(92vw, 54dvh, 460px);
+      height: min(92vw, 54dvh, 460px);
+      display: grid;
+      background: #888888;
+      border-top: 2px solid #555555;
+      border-left: 2px solid #555555;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 780px), (orientation: landscape) and (min-width: 640px) {
+      .sweepit-board {
+        width: min(55vw, calc(100dvh - 175px), 520px);
+        height: min(55vw, calc(100dvh - 175px), 520px);
+      }
+    }
+
+    /* Classic SweepIt Tactile Cells (preserved as-is!) */
+    .sweepit-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sweepit-cell.closed {
+      background-color: #e0e0e0;
+      border-right: 2px solid #555555;
+      border-bottom: 2px solid #555555;
+      border-left: 2px solid #ffffff;
+      border-top: 2px solid #ffffff;
+    }
+    .sweepit-cell.closed:active {
+      background-color: #d0d0d0;
+    }
+
+    .sweepit-cell.open {
+      background-color: #aaaaaa;
+      border: 1px solid #969696;
+      cursor: default;
+    }
+
+    .sweepit-cell.exploded {
+      background-color: #ebaeae;
+      border: 1px solid #b91c1c;
+    }
+
+    .sweepit-cell img {
+      width: 66%;
+      height: 66%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Classic SweepIt number colors */
+    .n1 { color: #1d4ed8; }
+    .n2 { color: #15803d; }
+    .n3 { color: #b91c1c; }
+    .n4 { color: #1e1b4b; }
+    .n5 { color: #7f1d1d; }
+    .n6 { color: #0f766e; }
+    .n7 { color: #111827; }
+    .n8 { color: #374151; }
+
+    .sweepit-classic-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: #b8b8b8;
+      border-top: 2px solid #666666;
+      border-left: 2px solid #666666;
+      border-right: 2px solid #eeeeee;
+      border-bottom: 2px solid #eeeeee;
+      color: #111111;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .sweepit-panel {
+      width: min(100%, 380px);
+      background: #141B33;
+      border: 1px solid #1F2850;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .sweepit-mode-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #28376B;
+      background: #0F172A;
+      color: #CBD5E1;
+      cursor: pointer;
+    }
+    .sweepit-mode-chip.active {
+      background: #0068b3;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .tool-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #28376B;
+      background: #0F172A;
+      color: #CBD5E1;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .tool-btn.active {
+      background: #0068b3;
+      border-color: #38bdf8;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(0, 104, 179, 0.4);
+    }
+
+    /* Classic SweepIt Blue Result Banner */
+    .sweepit-result-box {
+      background: rgba(0, 104, 179, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      color: #FFFFFF;
+      text-align: center;
+    }
+
+    .sweepit-sidebar-ad { display: none; }
+    .sweepit-footer-ad { display: block; margin-top: 14px; }
+    @media (min-width: 900px) {
+      .sweepit-sidebar-ad { display: block; }
+      .sweepit-footer-ad { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <gamepad-header variant="arena" title="SweepIt"></gamepad-header>
+
+  <main class="sweepit-main">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        <a href="/puzzles" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#141B33] border border-[#1F2850] text-slate-300 hover:text-cyan-400 transition-colors" aria-label="Back to Puzzles">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold m-0 leading-tight font-['Space_Grotesk']">
+            Sweep<span class="text-rose-400">It</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 m-0" id="sweepit-subtitle">Classic minesweeper · Safe opening move</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap justify-end">
+        <button type="button" class="sweepit-mode-chip active" data-mode="daily">Daily</button>
+        <button type="button" class="sweepit-mode-chip" data-mode="practice" data-diff="easy">8×8</button>
+        <button type="button" class="sweepit-mode-chip" data-mode="practice" data-diff="medium">10×10</button>
+        <button type="button" class="sweepit-mode-chip" data-mode="practice" data-diff="hard">12×12</button>
+      </div>
+    </div>
+
+    <div class="sweepit-stage">
+      <!-- Left / Top: Classic SweepIt Tactile Board -->
+      <section class="sweepit-board-frame" aria-label="SweepIt board">
+        <div class="sweepit-classic-bar">
+          <span>💣 <span id="hud-mines">10</span></span>
+          <span id="hud-safe">0 / 54</span>
+          <span>⏱ <span id="hud-timer">0s</span></span>
+        </div>
+        <div id="sweepit-board" class="sweepit-board" role="grid" aria-label="SweepIt minefield grid"></div>
+      </section>
+
+      <!-- Right / Bottom: Mode Controls, Result & Sidebar Ad -->
+      <aside class="sweepit-panel">
+        <div class="flex gap-2" role="group" aria-label="Tap tool mode">
+          <button type="button" id="btn-tool-dig" class="tool-btn active">
+            <span>⛏️</span> Dig
+          </button>
+          <button type="button" id="btn-tool-flag" class="tool-btn">
+            <img src="/assets/sweepit/flag.png" alt="" class="w-4 h-4 object-contain" /> Flag
+          </button>
+        </div>
+
+        <p id="sweepit-status" class="text-xs text-slate-300 text-center m-0 min-h-[18px]" role="status" aria-live="polite">
+          Tap to dig · Right-click or long-press to flag · Tap number to chord.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-restart" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">restart_alt</span> Restart
+          </button>
+          <button type="button" id="btn-new" class="py-2 px-3 rounded-xl bg-[#0068b3] hover:bg-sky-600 text-xs font-bold text-white flex items-center justify-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">shuffle</span> New Board
+          </button>
+        </div>
+
+        <section id="sweepit-result" class="sweepit-result-box space-y-2.5" hidden>
+          <h2 id="result-title" class="text-lg font-black m-0">You Swept It!</h2>
+          <p id="result-copy" class="text-xs text-sky-100 m-0"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-share" class="py-2 px-3 rounded-lg bg-white text-[#0068b3] font-extrabold text-xs cursor-pointer">Copy Share</button>
+            <button type="button" id="btn-play-again" class="py-2 px-3 rounded-lg bg-slate-950/40 border border-white/40 text-white font-bold text-xs cursor-pointer">Play Again</button>
+          </div>
+        </section>
+
+        <div class="sweepit-sidebar-ad">
+          <gamepad-ad-slot placement="arena-sidebar" format="rectangle"></gamepad-ad-slot>
+        </div>
+      </aside>
+    </div>
+
+    <div class="sweepit-footer-ad">
+      <gamepad-ad-slot placement="arena-footer" format="leaderboard"></gamepad-ad-slot>
+    </div>
+  </main>
+
+  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
+
+  <script type="module" src="/src/components/shell/index.ts"></script>
+  <script src="/session-store.js"></script>
+  <script type="module" src="/src/games/sweepit.ts"></script>
+</body>
+</html>

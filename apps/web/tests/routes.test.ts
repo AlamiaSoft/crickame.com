@@ -24,6 +24,10 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/puzzles/daily-flip')).toBe('daily-flip.html');
     expect(resolveHtmlFileForPath('/puzzles/word-ladder')).toBe('word-ladder.html');
     expect(resolveHtmlFileForPath('/puzzles/courtyard-craft')).toBe('courtyard-craft.html');
+    expect(resolveHtmlFileForPath('/arcade/brickit')).toBe('brickit.html');
+    expect(resolveHtmlFileForPath('/puzzles/floodit')).toBe('floodit.html');
+    expect(resolveHtmlFileForPath('/puzzles/sweepit')).toBe('sweepit.html');
+    expect(resolveHtmlFileForPath('/puzzles/minefield')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/cards/bhaabi')).toBe('bhaabi.html');
     expect(resolveHtmlFileForPath('/kids/number-steps')).toBe('number-steps.html');
     expect(resolveHtmlFileForPath('/piano')).toBe('piano.html');
@@ -41,6 +45,10 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/daily-flip')).toBe('daily-flip.html');
     expect(resolveHtmlFileForPath('/word-ladder')).toBe('word-ladder.html');
     expect(resolveHtmlFileForPath('/courtyard-craft')).toBe('courtyard-craft.html');
+    expect(resolveHtmlFileForPath('/brickit')).toBe('brickit.html');
+    expect(resolveHtmlFileForPath('/floodit')).toBe('floodit.html');
+    expect(resolveHtmlFileForPath('/sweepit')).toBe('sweepit.html');
+    expect(resolveHtmlFileForPath('/minefield')).toBe('sweepit.html');
   });
 
   it('handles trailing slashes gracefully', () => {

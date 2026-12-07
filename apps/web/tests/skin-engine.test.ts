@@ -133,17 +133,20 @@ describe('GAMEPAD Labs Brand Identity & Skin Engine', () => {
     expect(brassOnlyCss).not.toContain('GAMEPAD Luminous 3D Studio SVG Game Icons');
   });
 
-  it('compiles all 15 Luminous 3D Studio SVG Game Icons into Home, Dailies & Puzzles hubs', () => {
+  it('compiles all 17 Luminous 3D Studio SVG Game Icons into Home, Dailies & Puzzles hubs', () => {
     const iconCss = compileSkinCss({
       ...SKIN_PRESETS['vc-obsidian']!,
       gameIconStyle: 'studio-3d-svg',
     });
-    expect(iconCss).toContain('GAMEPAD Luminous 3D Studio SVG Game Icons (15 Games — Zero HTTP Requests)');
+    expect(iconCss).toContain('GAMEPAD Luminous 3D Studio SVG Game Icons (17 Games — Zero HTTP Requests)');
     expect(iconCss).toContain('a[href*="gridlock"]');
     expect(iconCss).toContain('a[href*="merge-rush"]');
     expect(iconCss).toContain('a[href*="courtyard-craft"]');
     expect(iconCss).toContain('a[href*="getaway.gamepad.win"]');
     expect(iconCss).toContain('a[href*="cosmic-dash"]');
+    expect(iconCss).toContain('a[href*="brickit"]');
+    expect(iconCss).toContain('a[href*="floodit"]');
+    expect(iconCss).toContain('a[href*="sweepit"]');
     expect(iconCss).toContain('a[href="/kids"]');
     expect(iconCss).toContain('a[href*="piano"]');
     expect(iconCss).toContain('a[href*="bubbles"]');
@@ -182,11 +185,15 @@ describe('GAMEPAD Labs Brand Identity & Skin Engine', () => {
     const resolved = resolveActiveBrandSkin();
     expect(resolved?.id).toBe('gamepad-luminous-os-dark');
 
-    // GridLock & Circuit Run preserve their native hurdle/wall UI/UX
+    // GridLock, Circuit Run & SweepIt preserve their native UI/UX
     expect(isPreservedGameUiRoute('/gridlock')).toBe(true);
     expect(isPreservedGameUiRoute('/puzzles/gridlock')).toBe(true);
     expect(isPreservedGameUiRoute('/circuit-run')).toBe(true);
     expect(isPreservedGameUiRoute('/puzzles/circuit-run')).toBe(true);
+    expect(isPreservedGameUiRoute('/sweepit')).toBe(true);
+    expect(isPreservedGameUiRoute('/puzzles/sweepit')).toBe(true);
+    expect(isPreservedGameUiRoute('/minefield')).toBe(true);
+    expect(isPreservedGameUiRoute('/puzzles/minefield')).toBe(true);
     expect(isPreservedGameUiRoute('/')).toBe(false);
     expect(isPreservedGameUiRoute('/puzzles')).toBe(false);
     expect(isPreservedGameUiRoute('/puzzles/merge-rush')).toBe(false);

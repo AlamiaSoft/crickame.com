@@ -244,14 +244,7 @@
 			}
 
 			#landscapeMode {
-				position: absolute;
-				z-index: 100;
-				top: 0px;
-				left: 0px;
-				bottom: 0px;
-				width: 100%;
-				background: rgb(0, 104, 179);
-				text-align: center;
+				display: none !important;
 			}
 		</style>
 	</head>
@@ -309,19 +302,37 @@
 			var loadedInWrongOrientation = false;
 			var gameStarted = false;
 
+			function computeGameWidth() {
+				var vw = window.innerWidth;
+				var vh = window.innerHeight;
+				// Ensure 8x8 board + timer + dig/flag bar + footer fit in landscape and portrait
+				var maxByHeight = Math.floor(vh - 130);
+				var maxByWidth = Math.floor(vw - 8);
+				return Math.max(220, Math.min(maxByWidth, maxByHeight, 540));
+			}
+
+			var lastGameWidth = 0;
 			function loadGame() {
-				if (window.orientation == -90 || window.orientation == 90) {
-					loadedInWrongOrientation = true;
-					document.getElementById('landscapeMode').style.display = '';
-				}
+				var landscapeDiv = document.getElementById('landscapeMode');
+				if (landscapeDiv) landscapeDiv.style.display = 'none';
 
-				var gameWidth = window.innerHeight < window.innerWidth ? window.innerHeight : window.innerWidth;
-
+				var gameWidth = computeGameWidth();
+				lastGameWidth = gameWidth;
 				SweepItInstance.main(gameWidth);
 			}
 
+			var resizeTimer = null;
 			window.onload = function () {
-				window.onorientationchange = checkOrientation;
+				window.addEventListener('resize', function () {
+					clearTimeout(resizeTimer);
+					resizeTimer = setTimeout(function () {
+						var nextWidth = computeGameWidth();
+						if (Math.abs(nextWidth - lastGameWidth) < 40) return;
+						var div = document.getElementById('SweepItDiv');
+						if (div) div.innerHTML = '';
+						loadGame();
+					}, 220);
+				});
 
 				loadGame();
 

@@ -137,9 +137,15 @@
 			
 			#BrickItDiv {
 				margin: 0 auto;
-				width: 100%;
-				max-width: 650px;
-				border: 1px solid #222222;
+				width: 100vw;
+				height: 100vh;
+				height: 100dvh;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				border: none;
+				box-sizing: border-box;
+				padding: 8px;
 			}
 
 			.BrickItError {
@@ -150,10 +156,12 @@
 			.BrickItGameCanvas {
 				background: #000000;
 				display: block;
-				width: 100%;
-				height: auto;
-				max-height: 100vh;
-				object-fit: contain;
+				width: min(calc(100vw - 16px), calc((100vh - 16px) * 650 / 455));
+				width: min(calc(100vw - 16px), calc((100dvh - 16px) * 650 / 455));
+				height: min(calc(100vh - 16px), calc((100vw - 16px) * 455 / 650));
+				height: min(calc(100dvh - 16px), calc((100vw - 16px) * 455 / 650));
+				border: 1px solid #222222;
+				box-sizing: border-box;
 			}
 
 			#iPadHeader {

@@ -22,6 +22,8 @@ export type GameIconId =
   | 'cosmic-dash'
   | 'codebreak'
   | 'minefield'
+  | 'brickit'
+  | 'floodit'
   | 'kids-zone'
   | 'piano-safari'
   | 'melody-bubbles';
@@ -136,11 +138,27 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
   },
   {
     id: 'minefield',
-    title: 'Minefield',
+    title: 'SweepIt',
     subtitle: 'Radar Tile & Crimson Flag',
     cardGradient: 'linear-gradient(135deg, #F43F5E, #4C0519)',
     motifId: 'arcade-ribbons',
-    hrefMatchers: ['/puzzles/minefield', 'minefield'],
+    hrefMatchers: ['/puzzles/sweepit', 'sweepit', '/puzzles/minefield', 'minefield'],
+  },
+  {
+    id: 'brickit',
+    title: 'BrickIt',
+    subtitle: 'Neon Paddle & Plasma Bricks',
+    cardGradient: 'linear-gradient(135deg, #06B6D4, #1E3A8A)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/brickit', 'brickit'],
+  },
+  {
+    id: 'floodit',
+    title: 'FloodIt',
+    subtitle: 'Chromatic Wave Mosaic',
+    cardGradient: 'linear-gradient(135deg, #10B981, #4338CA)',
+    motifId: 'flip-tiles',
+    hrefMatchers: ['/puzzles/floodit', 'floodit'],
   },
   {
     id: 'kids-zone',
@@ -743,6 +761,78 @@ function buildMelodyBubblesIconSvg(): string {
 </svg>`;
 }
 
+/** 16. BrickIt — Sculpted 3D Neon Bricks, Blazing Plasma Orb & Beveled Energy Paddle */
+function buildBrickItIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('bk')}
+    <linearGradient id="bkPad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="45%" stop-color="#38F2FF"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="bkOrb" x1="25%" y1="20%" x2="80%" y2="85%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="35%" stop-color="#FDE047"/><stop offset="75%" stop-color="#F97316"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
+    <linearGradient id="bkTrail" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#FDE047" stop-opacity=".95"/><stop offset="55%" stop-color="#38F2FF" stop-opacity=".55"/><stop offset="100%" stop-color="#38F2FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bkCyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A5F3FC"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="bkGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="45%" stop-color="#FFC83D"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="bkRuby" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FECDD3"/><stop offset="50%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#881337"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#bkBg)"/>
+  <!-- Sweeping neon kinetic arc -->
+  <path d="M20 76C18 38 48 16 90 22 70 20 34 36 28 76Z" fill="url(#bkCyan)" opacity=".65" filter="url(#bkB)"/>
+  <!-- Row of 3 beveled 3D glowing arcade bricks (center gold brick cracking under impact) -->
+  <g filter="url(#bkB)">
+    <rect x="20" y="28" width="26" height="15" rx="4.5" fill="url(#bkCyan)" stroke="#E0F2FE" stroke-opacity=".85" stroke-width="1.2"/>
+    <rect x="51" y="24" width="26" height="15" rx="4.5" fill="url(#bkGold)" stroke="#FFFBEB" stroke-opacity=".92" stroke-width="1.3"/>
+    <rect x="82" y="28" width="26" height="15" rx="4.5" fill="url(#bkRuby)" stroke="#FFE4E6" stroke-opacity=".85" stroke-width="1.2"/>
+    <rect x="34" y="47" width="24" height="14" rx="4" fill="url(#bkRuby)" stroke="#FFE4E6" stroke-opacity=".8" stroke-width="1.1"/>
+    <rect x="70" y="47" width="24" height="14" rx="4" fill="url(#bkCyan)" stroke="#E0F2FE" stroke-opacity=".8" stroke-width="1.1"/>
+  </g>
+  <!-- Shatter shards bursting off center brick -->
+  <polygon points="48,18 54,15 52,22" fill="#FDE047"/>
+  <polygon points="82,19 88,22 81,25" fill="#38F2FF"/>
+  <!-- Plasma comet trail from paddle to orb -->
+  <path d="M46 88L64 56L72 60L54 90Z" fill="url(#bkTrail)" filter="url(#bkB)"/>
+  <!-- Blazing 3D Plasma Ball -->
+  <g filter="url(#bkB)">
+    <circle cx="64" cy="62" r="10.5" fill="url(#bkOrb)" stroke="#FFFBEB" stroke-width="1.4"/>
+    <circle cx="60.5" cy="58.5" r="3" fill="#FFFFFF" fill-opacity=".9"/>
+  </g>
+  <!-- Sleek Sculpted 3D Beveled Energy Paddle -->
+  <g filter="url(#bkB)">
+    <rect x="26" y="88" width="76" height="15" rx="7.5" fill="#0F2557"/>
+    <rect x="26" y="85" width="76" height="14" rx="7" fill="url(#bkPad)" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="1.3"/>
+    <rect x="44" y="88.5" width="40" height="4" rx="2" fill="#FFFFFF" fill-opacity=".55"/>
+  </g>
+  <g filter="url(#bkB)">${star4(98, 22, 8, 'url(#bkSt)')}</g>
+  ${star4(24, 62, 6, '#38F2FF')}
+</svg>`;
+}
+
+/** 17. FloodIt — Sculpted 3D Chromatic Jewel Grid Under Flowing Luminous Wave */
+function buildFloodItIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('fl')}
+    <linearGradient id="flRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FCA5A5"/><stop offset="55%" stop-color="#EF4444"/><stop offset="100%" stop-color="#991B1B"/></linearGradient>
+    <linearGradient id="flGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="50%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="flGreen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#BBF7D0"/><stop offset="55%" stop-color="#22C55E"/><stop offset="100%" stop-color="#14532D"/></linearGradient>
+    <linearGradient id="flCyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#CFFAFE"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="flViolet" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E9D5FF"/><stop offset="55%" stop-color="#A855F7"/><stop offset="100%" stop-color="#4C1D95"/></linearGradient>
+    <linearGradient id="flWave" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#flBg)"/>
+  <!-- Isometric 3D chromatic jewel cubes flooding diagonally -->
+  ${isoCube(64, 34, 15, 8.6, 13, 'url(#flCyan)', '#0284C7', '#1E3A8A', '#CFFAFE')}
+  ${isoCube(46, 44, 15, 8.6, 13, 'url(#flCyan)', '#0284C7', '#1E3A8A', '#CFFAFE')}
+  ${isoCube(82, 44, 15, 8.6, 13, 'url(#flGold)', '#D97706', '#92400E', '#FEF9C3')}
+  ${isoCube(28, 54, 15, 8.6, 13, 'url(#flCyan)', '#0284C7', '#1E3A8A', '#CFFAFE')}
+  <g filter="url(#flB)">${isoCube(64, 54, 16, 9.2, 16, 'url(#flRed)', '#DC2626', '#7F1D1D', '#FEE2E2')}</g>
+  ${isoCube(100, 54, 15, 8.6, 13, 'url(#flGreen)', '#16A34A', '#14532D', '#DCFCE7')}
+  ${isoCube(46, 65, 15, 8.6, 13, 'url(#flViolet)', '#7C3AED', '#4C1D95', '#F3E8FF')}
+  ${isoCube(82, 65, 15, 8.6, 13, 'url(#flGreen)', '#16A34A', '#14532D', '#DCFCE7')}
+  ${isoCube(64, 76, 15, 8.6, 13, 'url(#flGold)', '#D97706', '#92400E', '#FEF9C3')}
+  <!-- Luminous flowing flood ribbon wrapping the lower contour -->
+  <path d="M20 82C42 110 92 110 110 78 96 98 54 102 26 80Z" fill="url(#flWave)" filter="url(#flB)"/>
+  <g filter="url(#flB)">${star4(96, 26, 9, 'url(#flSt)')}</g>
+  ${star4(28, 28, 6.5, '#67E8F9')}
+</svg>`;
+}
+
 export function getGameIconSvg(id: GameIconId): string {
   switch (id) {
     case 'gridlock': return buildGridLockIconSvg();
@@ -757,6 +847,8 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'cosmic-dash': return buildCosmicDashIconSvg();
     case 'codebreak': return buildCodeBreakIconSvg();
     case 'minefield': return buildMinefieldIconSvg();
+    case 'brickit': return buildBrickItIconSvg();
+    case 'floodit': return buildFloodItIconSvg();
     case 'kids-zone': return buildKidsZoneIconSvg();
     case 'piano-safari': return buildPianoSafariIconSvg();
     case 'melody-bubbles': return buildMelodyBubblesIconSvg();

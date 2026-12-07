@@ -179,3 +179,6 @@ export * from './audio';
 export * from './games/virtual-piano';
 export * from './games/melody-bubbles';
 export * from './games/cosmic-dash';
+export * from './games/brickit';
+export * from './games/floodit';
+export * from './games/sweepit';

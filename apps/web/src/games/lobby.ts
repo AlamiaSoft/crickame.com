@@ -66,6 +66,33 @@ const FALLBACK_GAMES: GameCard[] = [
     estimatedMinutes: 3
   },
   {
+    id: 'brickit',
+    slug: 'brickit',
+    name: 'BrickIt',
+    category: 'arcade',
+    description: 'Shatter 14 retro-neon brick formations with precision paddle physics, combos, and bonus stages.',
+    badge: '60 FPS ARCADE',
+    estimatedMinutes: 3
+  },
+  {
+    id: 'floodit',
+    slug: 'floodit',
+    name: 'FloodIt',
+    category: 'puzzles',
+    description: 'Flood the entire color matrix into a single hue within par moves across Daily and Practice grids.',
+    badge: 'DAILY',
+    estimatedMinutes: 2
+  },
+  {
+    id: 'sweepit',
+    slug: 'sweepit',
+    name: 'SweepIt',
+    category: 'puzzles',
+    description: 'Classic tactile minesweeper with safe first dig, quick flagging, and daily speedrun grids.',
+    badge: 'CLASSIC',
+    estimatedMinutes: 3
+  },
+  {
     id: 'cosmic-dash',
     slug: 'cosmic-dash',
     name: 'Cosmic Dash',
@@ -143,6 +170,9 @@ function renderGameCards(games: GameCard[]) {
         game.slug === 'word-ladder-duel' ? '/puzzles/word-ladder' :
         game.slug === 'daily-flip' ? '/puzzles/daily-flip' :
         game.slug === 'number-steps' ? '/kids/number-steps' :
+        game.slug === 'brickit' ? '/arcade/brickit' :
+        game.slug === 'floodit' ? '/puzzles/floodit' :
+        game.slug === 'sweepit' || game.slug === 'minefield' ? '/puzzles/sweepit' :
         game.slug === 'cosmic-dash' ? '/cosmic-dash' :
         `/play?game=${encodeURIComponent(game.slug)}`;
     }
@@ -157,6 +187,10 @@ function renderGameCards(games: GameCard[]) {
       'target-six': 'track_changes',
       'word-ladder-duel': 'swap_vertical_circle',
       'number-steps': 'pin',
+      'brickit': 'grid_view',
+      'floodit': 'palette',
+      'sweepit': 'flag',
+      'minefield': 'flag',
       'cosmic-dash': 'rocket_launch',
       'kids': 'smart_toy',
       'play-and-learn': 'smart_toy'

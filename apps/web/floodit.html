@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#070B1E">
+  <title>FloodIt — Chromatic Wave Puzzle | GAMEPAD.win</title>
+  <meta name="description" content="Flood the entire grid in one unified color within the turn limit. Daily challenges and unlimited practice on GAMEPAD.win.">
+  <link rel="canonical" href="https://play.gamepad.win/puzzles/floodit">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=DM+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <link rel="stylesheet" href="/src/juice.css">
+  <script src="/analytics.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--gp-bg, #070B1E);
+      color: var(--gp-text, #F8FAFF);
+      font-family: var(--gp-font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+    }
+
+    .floodit-main {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(64px + env(safe-area-inset-top, 0px) + 10px) 14px 96px;
+    }
+
+    /* Fluid portrait -> 2-column horizontal/landscape stage layout */
+    .floodit-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    @media (min-width: 780px), (orientation: landscape) and (min-width: 640px) {
+      .floodit-main {
+        padding: calc(60px + env(safe-area-inset-top, 0px) + 8px) 18px 84px;
+      }
+      .floodit-stage {
+        grid-template-columns: minmax(260px, auto) minmax(260px, 380px);
+        justify-content: center;
+        align-items: center;
+        gap: clamp(16px, 3vw, 32px);
+      }
+    }
+
+    .floodit-board-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--gp-radius-card, 20px);
+      background: var(--gp-surface, #101733);
+      border: 1.5px solid var(--gp-border, #28376B);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+
+    .floodit-board {
+      width: min(90vw, 52dvh, 480px);
+      height: min(90vw, 52dvh, 480px);
+      display: grid;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.35);
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 780px), (orientation: landscape) and (min-width: 640px) {
+      .floodit-board {
+        width: min(54vw, calc(100dvh - 180px), 520px);
+        height: min(54vw, calc(100dvh - 180px), 520px);
+      }
+    }
+
+    .floodit-cell {
+      width: 100%;
+      height: 100%;
+      transition: background-color 0.18s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+
+    .floodit-controls-panel {
+      width: min(100%, 420px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--gp-radius-card, 20px);
+      background: var(--gp-surface, #101733);
+      border: 1.5px solid var(--gp-border, #28376B);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 780px), (orientation: landscape) and (min-width: 640px) {
+      .swatch-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+    }
+
+    .swatch-btn {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-family: var(--gp-font-mono, 'DM Mono', monospace);
+      font-weight: 800;
+      font-size: 13px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.38);
+      transition: transform 0.08s ease, opacity 0.15s ease, box-shadow 0.12s ease;
+    }
+    .swatch-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+    .swatch-btn:active:not(:disabled) { transform: translateY(2px); }
+    .swatch-btn.is-active {
+      opacity: 0.42;
+      cursor: default;
+      box-shadow: inset 0 0 0 3px #FFFFFF;
+    }
+
+    .mode-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--gp-border, #28376B);
+      background: rgba(15, 23, 42, 0.7);
+      color: #CBD5E1;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .mode-pill.active {
+      background: var(--gp-accent, #08BCEB);
+      border-color: var(--gp-accent, #08BCEB);
+      color: #061224;
+    }
+
+    .floodit-sidebar-ad { display: none; }
+    .floodit-footer-ad { display: block; margin-top: 14px; }
+    @media (min-width: 900px) {
+      .floodit-sidebar-ad { display: block; }
+      .floodit-footer-ad { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <gamepad-header variant="arena" title="FloodIt"></gamepad-header>
+
+  <main class="floodit-main">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        <a href="/puzzles" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#141B33] border border-[#28376B] text-slate-300 hover:text-cyan-400 transition-colors" aria-label="Back to Puzzles">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold m-0 leading-tight" style="font-family: var(--gp-font-display, 'Bricolage Grotesque', sans-serif);">
+            Flood<span class="text-emerald-400">It</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 m-0" id="floodit-subtitle">Unify every tile from the top-left corner</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap justify-end">
+        <button type="button" class="mode-pill active" data-mode="daily">Daily</button>
+        <button type="button" class="mode-pill" data-mode="practice" data-diff="easy">10×10</button>
+        <button type="button" class="mode-pill" data-mode="practice" data-diff="standard">12×12</button>
+        <button type="button" class="mode-pill" data-mode="practice" data-diff="hard">14×14</button>
+      </div>
+    </div>
+
+    <div class="floodit-stage">
+      <!-- Left / Top: Responsive Square Flood Board -->
+      <section class="floodit-board-panel" aria-label="FloodIt board">
+        <div class="w-full flex items-center justify-between text-xs font-mono">
+          <span class="text-slate-300">TURNS: <strong id="hud-turns" class="text-amber-400">0 / 22</strong></span>
+          <span class="text-slate-300">FLOODED: <strong id="hud-coverage" class="text-emerald-400">1%</strong></span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-all duration-200" style="width: 2%;"></div>
+        </div>
+        <div id="floodit-board" class="floodit-board" role="grid" aria-label="Color flood puzzle grid"></div>
+      </section>
+
+      <!-- Right / Bottom: Swatch Picker, Actions & Result -->
+      <aside class="floodit-controls-panel">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">Choose Flood Color</span>
+          <span class="text-[10px] font-mono text-slate-400 hidden sm:inline">Keys 1–6</span>
+        </div>
+
+        <div id="swatch-grid" class="swatch-grid" role="group" aria-label="Color pickers"></div>
+
+        <p id="floodit-status" class="text-xs text-slate-300 text-center m-0 min-h-[18px]" role="status" aria-live="polite">
+          Tap a color swatch (or any tile) to expand from top-left.
+        </p>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="btn-undo" class="py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40" disabled>
+            <span class="material-symbols-outlined text-[16px]">undo</span> Undo
+          </button>
+          <button type="button" id="btn-reset" class="py-2 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">restart_alt</span> Reset
+          </button>
+          <button type="button" id="btn-new" class="py-2 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white flex items-center justify-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">shuffle</span> New
+          </button>
+        </div>
+
+        <!-- Inline Win/Loss Result Card -->
+        <section id="floodit-result" class="rounded-2xl p-4 bg-[#0B1020]/90 border border-emerald-400/40 text-center space-y-2.5" hidden>
+          <h2 id="result-title" class="text-lg font-extrabold text-white m-0">Board Flooded!</h2>
+          <p id="result-copy" class="text-xs text-slate-300 m-0"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-share" class="py-2 px-3 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">Copy Share</button>
+            <button type="button" id="btn-next-board" class="py-2 px-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">Next Board</button>
+          </div>
+        </section>
+
+        <div class="floodit-sidebar-ad">
+          <gamepad-ad-slot placement="arena-sidebar" format="rectangle"></gamepad-ad-slot>
+        </div>
+      </aside>
+    </div>
+
+    <div class="floodit-footer-ad">
+      <gamepad-ad-slot placement="arena-footer" format="leaderboard"></gamepad-ad-slot>
+    </div>
+  </main>
+
+  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
+
+  <script type="module" src="/src/components/shell/index.ts"></script>
+  <script src="/session-store.js"></script>
+  <script type="module" src="/src/games/floodit.ts"></script>
+</body>
+</html>

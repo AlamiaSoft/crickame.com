@@ -115,7 +115,7 @@ export class GamepadDrawer extends BaseElement {
                   <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">extension</span>
                   <span>Daily Puzzles</span>
                 </div>
-                <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-bold uppercase">10 Games</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-bold uppercase">11 Games</span>
               </a>
               <a href="/cards" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
@@ -145,6 +145,20 @@ export class GamepadDrawer extends BaseElement {
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">All Puzzles</span>
             <div class="mt-1 space-y-1">
+              <a href="/puzzles/floodit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-amber-400">palette</span>
+                  <span>FloodIt</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/puzzles/sweepit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-rose-400">flag</span>
+                  <span>SweepIt</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">Classic</span>
+              </a>
               <a href="/puzzles/courtyard-craft" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[18px] text-lime-400">yard</span>
@@ -207,6 +221,13 @@ export class GamepadDrawer extends BaseElement {
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Arcade Action</span>
             <div class="mt-1 space-y-1">
+              <a href="/arcade/brickit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-amber-400">grid_view</span>
+                  <span>BrickIt</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">New</span>
+              </a>
               <a href="/cosmic-dash" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[18px] text-cyan-400">rocket_launch</span>

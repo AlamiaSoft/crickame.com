@@ -7,6 +7,9 @@ import {
   MergeRushAdapter,
   CircuitRunAdapter,
   cosmicDashAdapter,
+  brickItAdapter,
+  floodItAdapter,
+  sweepItAdapter,
 } from '@crickiq/game-engine';
 import { GridLockAdapter } from './games/gridlock';
 import { MinefieldAdapter } from './games/minefield';
@@ -23,6 +26,9 @@ gameRegistry.register(NumberStepsAdapter);
 gameRegistry.register(new MergeRushAdapter());
 gameRegistry.register(new CircuitRunAdapter());
 gameRegistry.register(cosmicDashAdapter);
+gameRegistry.register(brickItAdapter);
+gameRegistry.register(floodItAdapter);
+gameRegistry.register(sweepItAdapter);
 
 /**
  * Dynamically resolves all active daily game IDs registered in the game registry.

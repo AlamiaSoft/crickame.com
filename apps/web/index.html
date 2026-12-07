@@ -532,6 +532,57 @@
             </span>
           </a>
 
+          <!-- 11. BrickIt -->
+          <a href="/arcade/brickit" 
+             data-category="arcade"
+             class="game-catalog-tile rounded-2xl bg-[#141B33] hover:bg-[#18213F] p-2 sm:p-2.5 flex flex-col gap-1.5 text-decoration-none transition-all active-press border border-cyan-500/30 shadow group">
+            <div class="h-[104px] sm:h-[114px] rounded-[14px] relative overflow-hidden flex items-center justify-center"
+                 style="background: linear-gradient(135deg, #06B6D4, #1E3A8A);">
+              <span class="material-symbols-outlined text-4xl text-white font-bold group-hover:scale-110 transition-transform">view_module</span>
+              <i class="absolute -right-3.5 -bottom-3.5 w-16 h-16 rounded-full bg-white/20 pointer-events-none"></i>
+            </div>
+            <b class="font-['Space_Grotesk'] text-sm sm:text-base font-bold text-[#F1F4FF] px-1 truncate">
+              BrickIt
+            </b>
+            <span class="text-[11px] sm:text-xs text-cyan-300 px-1 pb-1 truncate">
+              Arcade • 5 Stages
+            </span>
+          </a>
+
+          <!-- 12. FloodIt -->
+          <a href="/puzzles/floodit" 
+             data-category="puzzles"
+             class="game-catalog-tile rounded-2xl bg-[#141B33] hover:bg-[#18213F] p-2 sm:p-2.5 flex flex-col gap-1.5 text-decoration-none transition-all active-press border border-stone-800/80 shadow group">
+            <div class="h-[104px] sm:h-[114px] rounded-[14px] relative overflow-hidden flex items-center justify-center"
+                 style="background: linear-gradient(135deg, #10B981, #4338CA);">
+              <span class="material-symbols-outlined text-4xl text-white font-bold group-hover:scale-110 transition-transform">palette</span>
+              <i class="absolute -right-3.5 -bottom-3.5 w-16 h-16 rounded-full bg-white/20 pointer-events-none"></i>
+            </div>
+            <b class="font-['Space_Grotesk'] text-sm sm:text-base font-bold text-[#F1F4FF] px-1 truncate">
+              FloodIt
+            </b>
+            <span class="text-[11px] sm:text-xs text-[#B4BEE0] px-1 pb-1 truncate">
+              Color Flood · 2 min
+            </span>
+          </a>
+
+          <!-- 13. SweepIt (replaces Minefield, retains Minefield 3D icon) -->
+          <a href="/puzzles/sweepit" 
+             data-category="puzzles"
+             class="game-catalog-tile rounded-2xl bg-[#141B33] hover:bg-[#18213F] p-2 sm:p-2.5 flex flex-col gap-1.5 text-decoration-none transition-all active-press border border-stone-800/80 shadow group">
+            <div class="h-[104px] sm:h-[114px] rounded-[14px] relative overflow-hidden flex items-center justify-center"
+                 style="background: linear-gradient(135deg, #F43F5E, #4C0519);">
+              <span class="material-symbols-outlined text-4xl text-white font-bold group-hover:scale-110 transition-transform">warning</span>
+              <i class="absolute -right-3.5 -bottom-3.5 w-16 h-16 rounded-full bg-white/20 pointer-events-none"></i>
+            </div>
+            <b class="font-['Space_Grotesk'] text-sm sm:text-base font-bold text-[#F1F4FF] px-1 truncate">
+              SweepIt
+            </b>
+            <span class="text-[11px] sm:text-xs text-[#B4BEE0] px-1 pb-1 truncate">
+              Minesweeper · 3 min
+            </span>
+          </a>
+
         </div>
       </section>
 
@@ -578,6 +629,8 @@
           Challenge a friend
         </a>
       </section>
+
+      <gamepad-ad-slot placement="hub-bottom" format="leaderboard"></gamepad-ad-slot>
 
     </div>
   </main>

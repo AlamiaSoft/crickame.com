@@ -126,14 +126,7 @@
 			}
 
 			#landscapeMode {
-				position: absolute;
-				z-index: 100;
-				top: 0px;
-				left: 0px;
-				bottom: 0px;
-				width: 100%;
-				background: rgb(0, 104, 179);
-				text-align: center;
+				display: none !important;
 			}
 		</style>
 	</head>
@@ -192,24 +185,39 @@
 			var loadedInWrongOrientation = false;
 			var gameStarted = false;
 
-			function loadGame() {
-				var numRowsCols, maxTurns;
+			function computeGameWidth() {
+				var vw = window.innerWidth;
+				var vh = window.innerHeight;
+				// Ensure board + turn readout + color legend + footer fit in landscape and portrait
+				var maxByHeight = Math.floor((vh - 96) / 1.2);
+				var maxByWidth = Math.floor(vw - 8);
+				return Math.max(220, Math.min(maxByWidth, maxByHeight, 540));
+			}
 
+			var lastGameWidth = 0;
+			function loadGame() {
 				var numRowsCols = 12;
 				var maxTurns = 22;
+				var landscapeDiv = document.getElementById('landscapeMode');
+				if (landscapeDiv) landscapeDiv.style.display = 'none';
 
-				if (window.orientation == -90 || window.orientation == 90) {
-					loadedInWrongOrientation = true;
-					document.getElementById('landscapeMode').style.display = '';
-				}
-
-				var gameWidth = window.innerHeight < window.innerWidth ? window.innerHeight : window.innerWidth;
-
+				var gameWidth = computeGameWidth();
+				lastGameWidth = gameWidth;
 				FloodItInstance.main(numRowsCols, maxTurns, gameWidth);
 			}
 
+			var resizeTimer = null;
 			window.onload = function () {
-				window.onorientationchange = checkOrientation;
+				window.addEventListener('resize', function () {
+					clearTimeout(resizeTimer);
+					resizeTimer = setTimeout(function () {
+						var nextWidth = computeGameWidth();
+						if (Math.abs(nextWidth - lastGameWidth) < 40) return;
+						var div = document.getElementById('FloodItDiv');
+						if (div) div.innerHTML = '';
+						loadGame();
+					}, 220);
+				});
 
 				loadGame();
 

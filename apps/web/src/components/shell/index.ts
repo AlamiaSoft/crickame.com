@@ -11,6 +11,7 @@ import { registerBottomNavComponent } from './bottom-nav';
 import { registerDrawerComponent } from './drawer';
 import { registerFocusShellComponent } from './focus-shell';
 import { registerKidsNavComponent } from './kids-nav';
+import { registerAdSlotComponent } from './ad-slot';
 import { bootPlatformBrandSkin } from '../../services/brand-skin';
 import { adultSound } from '@crickiq/game-engine';
 
@@ -19,6 +20,7 @@ export * from './bottom-nav';
 export * from './kids-nav';
 export * from './drawer';
 export * from './focus-shell';
+export * from './ad-slot';
 export * from './communication-overlay';
 export * from './replay-viewer';
 export * from './profile-modal';
@@ -31,6 +33,7 @@ if (typeof window !== 'undefined') {
   registerKidsNavComponent();
   registerDrawerComponent();
   registerFocusShellComponent();
+  registerAdSlotComponent();
 
   // Tactile UI click feedback on hub buttons, filter chips, and game cards (excluding in-game board cells)
   document.addEventListener(

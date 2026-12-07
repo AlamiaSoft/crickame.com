@@ -34,6 +34,14 @@ const PRESERVED_GAME_UI_PATHS = new Set([
   '/circuit-run.html',
   '/puzzles/circuit-run',
   '/puzzles/circuit-run.html',
+  '/sweepit',
+  '/sweepit.html',
+  '/puzzles/sweepit',
+  '/puzzles/sweepit.html',
+  '/minefield',
+  '/minefield.html',
+  '/puzzles/minefield',
+  '/puzzles/minefield.html',
 ]);
 
 export function isPreservedGameUiRoute(pathname: string): boolean {
