@@ -86,6 +86,8 @@ class CircuitRunClient {
   private isWon: boolean = false;
   private hintsUsed: number = 0;
   private hintedCell: number | null = null;
+  private puzzleNonce: number = 0;
+  private renderedPuzzleKey: string = '';
 
   // Pointer drag tracking
   private isDragging: boolean = false;
@@ -610,9 +612,11 @@ class CircuitRunClient {
 
     const onPath = new Set(this.path);
     const existingCells = this.gridEl.querySelectorAll('.z-cell');
+    const currentPuzzleKey = `${this.puzzleNonce}:${this.config.id}:${rows}x${cols}:${this.config.seed}`;
 
-    // Build grid cells and walls if not present or grid size changed
-    if (existingCells.length !== n) {
+    // Build grid cells, walls, and checkpoint badges whenever the puzzle or grid size changes
+    if (existingCells.length !== n || this.renderedPuzzleKey !== currentPuzzleKey) {
+      this.renderedPuzzleKey = currentPuzzleKey;
       // Remove old cells and numbers
       this.gridEl.querySelectorAll('.z-cell, .z-num').forEach((el) => el.remove());
 
@@ -687,6 +691,7 @@ class CircuitRunClient {
   private switchDifficulty(level: CircuitRunDifficulty) {
     this.mode = 'practice';
     this.difficulty = level;
+    this.puzzleNonce++;
     this.isWon = false;
     this.timerSeconds = 0;
     this.hintsUsed = 0;
@@ -724,6 +729,7 @@ class CircuitRunClient {
 
   private switchToDaily() {
     this.mode = 'daily';
+    this.puzzleNonce++;
     this.isWon = false;
     this.timerSeconds = 0;
     this.hintsUsed = 0;
