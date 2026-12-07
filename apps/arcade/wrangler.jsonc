@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/wrangler@3/config-schema.json",
+  "name": "gamepad-arcade",
+  "compatibility_date": "2024-11-01",
+  "account_id": "be941241fb3499e9567c7ec28528c984",
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    { "pattern": "arcade.gamepad.win", "custom_domain": true }
+  ],
+  "env": {
+    "production": {
+      "name": "gamepad-arcade",
+      "routes": [
+        { "pattern": "arcade.gamepad.win", "custom_domain": true }
+      ]
+    }
+  }
+}

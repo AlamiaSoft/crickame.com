@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+		<meta name="mobile-web-app-capable" content="yes" />
+
+		<link rel="icon" type="image/png" href="img/bounceit-icon.png" />
+		<link rel="apple-touch-icon" href="img/bounceit-icon.png" />
+		<link rel="apple-touch-startup-image" href="img/bounceit-splash.png" />
+
+		<title>BounceIt</title>
+		<script type="text/javascript" src="bounceit.js"></script>
+		<script type="text/javascript">
+			var net;
+			if (!net) {
+				net = {};
+			}
+			else if (typeof net != 'object') {
+				throw new Error('net already exists and is not an object');
+			}
+
+			if (!net.pretopia) {
+				net.pretopia = {};
+			}
+			else if (typeof net.pretopia != 'object') {
+				throw new Error('net.pretopia already exists and is not an object');
+			}
+
+			if (net.pretopia.DEVICE) {
+				throw new Error('net.pretopia.DEVICE already exists');
+			}
+
+			net.pretopia.DEVICE = {
+				// public properties
+				isMobile: false,
+				isAppMode: false,
+				device: {
+					family: '',
+					generation: ''
+				},
+				OS: {
+					name: '',
+					version: ''
+				},
+
+				// private properties
+				_userAgent: navigator.userAgent,
+				_devices: [
+					{
+						regExpr: /iPhone/,
+						device: 'iPhone',
+						OS: 'iOS'
+					},
+					{
+						regExpr: /iPod/,
+						device: 'iPod',
+						OS: 'iOS'
+					},
+					{
+						regExpr: /iPad/,
+						device: 'iPad',
+						OS: 'iOS'
+					},
+					{
+						regExpr: /Android/,
+						device: '',
+						OS: 'Android'
+					}
+				],
+
+				_init: function () {
+					for (var i = 0; i < this._devices.length; i++) {
+						if (this._userAgent.match(this._devices[i].regExpr)) {
+							this.device.family = this._devices[i].device;
+							this.OS.name = this._devices[i].OS;
+							switch (this.OS.name) {
+								case 'iOS': {
+									this.isMobile = true;
+									var iosVer = this._userAgent.match(/OS\s(\S+)/);
+									this.OS.version = iosVer ? iosVer[1].replace(/_/g, '.') : '';
+									if (window.devicePixelRatio == 2 && (this.device.family == 'iPhone' || this.device.family == 'iPod')) {
+										// retina display iPhone/iPod
+										this.device.generation = '4';
+									}
+									break;
+								}
+								case 'Android': {
+									this.isMobile = true;
+									var androidVer = this._userAgent.match(/Android\s([^;\s)]+)/);
+									this.OS.version = androidVer ? androidVer[1] : '';
+									var androidDev = this._userAgent.match(/(\S+\s?\S*)\sBuild/);
+									this.device.family = androidDev ? androidDev[1] : '';
+									break;
+								}
+								default:
+									break;
+							}
+							break;
+						}
+					}
+					this.isAppMode = navigator.standalone || screen.height - document.documentElement.clientHeight < 40;
+				}
+			};
+
+			net.pretopia.DEVICE._init();
+		</script>
+
+		<style media="screen" type="text/css">
+			html, body {
+				margin: 0;
+				padding: 0;
+				width: 100%;
+				height: 100%;
+				overflow: hidden;
+				touch-action: none;
+				background: #000000;
+			}
+
+			body {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-family:
+					Helvetica Neue,
+					Helvetica,
+					Arial,
+					sans-serif;
+				-webkit-user-select: none;
+				-webkit-touch-callout: none;
+				-webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+			}
+
+			h2 {
+				font-size: 20px;
+			}
+
+			#landscapeMode {
+				display: none !important;
+			}
+
+			#BounceItDiv {
+				vertical-align: bottom;
+				width: 100%;
+				max-width: 500px;
+				margin: 0 auto;
+				border: 1px solid #555555;
+			}
+
+			.BounceItWrapper {
+			}
+
+			.BounceItGameCanvas {
+				display: block;
+				width: 100%;
+				height: auto;
+				max-height: 100vh;
+				object-fit: contain;
+			}
+		</style>
+	</head>
+
+	<body ontouchmove="BlockMove(event);">
+		<div id="landscapeMode" style="display: none">
+			<div style="margin: 0px auto; margin-top: 10px; margin-bottom: 30px; text-align: center; color: #ffffff">
+				<img src="img/bounceit-logo.png" alt="BounceIt" title="BounceIt" />
+			</div>
+
+			<div style="text-align: center; color: #ffffff; margin-bottom: 35px">
+				<h2>Please turn your device into portrait mode</h2>
+			</div>
+
+			<div style="margin: 0px auto; text-align: center; color: #ffffff">
+				<img src="img/BounceIt_icon_96.png" alt="BounceIt" title="BounceIt" />
+			</div>
+		</div>
+
+		<div id="BounceItDiv"></div>
+
+		<script type="text/javascript">
+			/* <![CDATA[ */
+			function BlockMove(event) {
+				// tell the mobile browser not to move the window on touches
+				event.preventDefault();
+			}
+
+			var BounceItInstance = new net.pretopia.BounceIt('BounceItDiv');
+			var params = {};
+			var myBrowser = net.pretopia.DEVICE;
+			var BounceItDiv = document.getElementById('BounceItDiv');
+
+			function checkOrientation() {
+				var orientation = window.orientation;
+				var landscapeDiv = document.getElementById('landscapeMode');
+
+				if (myBrowser.device.family != 'iPad') {
+					switch (orientation) {
+						case 0:
+						case 180:
+							landscapeDiv.style.display = 'none';
+							BounceItDiv.style.display = '';
+							break;
+						case -90:
+						case 90:
+							BounceItInstance.pause(true);
+							landscapeDiv.style.display = '';
+							BounceItDiv.style.display = 'none';
+							break;
+					}
+				} else {
+					BounceItInstance.pause(true);
+				}
+
+				resizeWindow();
+			}
+
+			function init() {
+				BounceItDiv.style.display = '';
+				params.gameAreaWidth = 500;
+				params.gameAreaHeight = 640;
+				params.platformWidth = 90;
+				params.platformHeight = 12;
+				params.lrSpeed = 9;
+				params.ballAmplitude = 165;
+				params.attachKeyboard = true;
+
+				BounceItInstance.main(params);
+			}
+
+			window.onload = init;
+			window.onblur = function () {
+				BounceItInstance.pause(true);
+			};
+			/* ]]> */
+		</script>
+	</body>
+</html>

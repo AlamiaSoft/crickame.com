@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>gamepad.win — Instant Browser & Mobile Games</title>
+  <link rel="icon" href="assets/gamepad-logo.webp" type="image/webp" />
+  <meta name="description" content="Play free instant HTML5 games on mobile and desktop at gamepad.win. No downloads, no lag." />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #0b1120;
+      --bg-card: #1e293b;
+      --bg-panel: rgba(15, 23, 42, 0.9);
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 35%),
+                        radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.12), transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 64px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* Header & Floating Brand Pill */
+    header {
+      padding-top: 16px;
+      padding-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .brand-pill {
+        width: auto;
+      }
+    }
+
+    .logo-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .logo-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .logo-img {
+      height: 30px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    @media (min-width: 640px) {
+      .search-wrap {
+        width: 240px;
+      }
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.9);
+      color: #ffffff;
+      font-size: 14px;
+      padding: 8px 12px 8px 34px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .random-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: none;
+      color: #e2e8f0;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .random-btn:hover {
+      background: #0ea5e9;
+    }
+
+    /* Category Pills */
+    .category-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0;
+      width: 100%;
+      scrollbar-width: none;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      .category-bar {
+        width: auto;
+      }
+    }
+
+    .cat-btn {
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cat-btn:hover {
+      background: #1e293b;
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Main Content */
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 8px;
+    }
+
+    /* Recently Played */
+    .recent-section.hidden {
+      display: none;
+    }
+
+    .recent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .recent-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover {
+      color: #ffffff;
+    }
+
+    .recent-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .recent-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .recent-item {
+      flex-shrink: 0;
+      width: 76px;
+      height: 76px;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .recent-item:hover {
+      border-color: var(--accent);
+      transform: scale(1.04);
+    }
+
+    /* Poki-style Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 115px;
+      grid-auto-flow: dense;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .bento-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-auto-rows: 145px;
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-auto-rows: 145px;
+        gap: 16px;
+      }
+    }
+
+    .tile-large {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .tile-wide {
+      grid-column: span 2;
+      grid-row: span 1;
+    }
+
+    .game-tile {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--bg-card);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .game-tile:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 14px 28px rgba(56, 189, 248, 0.25);
+      z-index: 10;
+    }
+
+    .game-tile:active {
+      transform: scale(0.97);
+    }
+
+    .tile-art {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s ease;
+    }
+
+    .tile-large .tile-art {
+      font-size: 56px;
+    }
+
+    .game-tile:hover .tile-art {
+      transform: scale(1.08);
+    }
+
+    .tile-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #fbbf24;
+      color: #090d16;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+    }
+
+    .tile-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.92), rgba(2, 6, 23, 0.25) 55%, transparent);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+      z-index: 3;
+    }
+
+    .game-tile:hover .tile-overlay {
+      opacity: 1;
+    }
+
+    .tile-cat {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .tile-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Ad Slots */
+    .ad-container {
+      max-width: 768px;
+      margin: 24px auto 0;
+      width: 100%;
+    }
+
+    .ad-box {
+      width: 100%;
+      min-height: 90px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    /* Fullscreen Game Player Modal */
+    .player-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.96);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .player-modal.hidden {
+      display: none;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .stage-left, .stage-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-back {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-back:hover {
+      background: #f43f5e;
+    }
+
+    .btn-restart {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-restart:hover {
+      background: #334155;
+    }
+
+    .btn-fs {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #090d16;
+      border: none;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-fs:hover {
+      background: var(--accent-hover);
+    }
+
+    .stage-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .stage-footer-ad {
+      background: #0f172a;
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .stage-ad-slot {
+      width: 100%;
+      max-width: 728px;
+      height: 50px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top Navigation & Floating Brand Pill -->
+    <header>
+      <div class="brand-pill">
+        <a href="#" onclick="resetFilters(); return false;" class="logo-btn" aria-label="GAMEPAD.win">
+          <img src="assets/gamepad-logo.webp" alt="GAMEPAD.win" class="logo-img" />
+        </a>
+
+        <div class="search-wrap">
+          <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            class="search-input"
+            placeholder="Search games..."
+            oninput="renderGrid()"
+          />
+        </div>
+
+        <button onclick="playRandomGame()" title="Play Random Game" class="random-btn">🎲</button>
+      </div>
+
+      <nav id="categoryBar" class="category-bar"></nav>
+    </header>
+
+    <!-- Main Bento Grid Content -->
+    <main>
+      <section id="recentSection" class="recent-section hidden">
+        <div class="recent-header">
+          <h2 class="recent-title">Continue Playing</h2>
+          <button onclick="clearRecent()" class="clear-btn">Clear</button>
+        </div>
+        <div id="recentRow" class="recent-row"></div>
+      </section>
+
+      <section id="gameGrid" class="bento-grid"></section>
+
+      <div class="ad-container">
+        <div id="ad-slot-home-bottom" class="ad-box">
+          <!-- Paste Adsterra / Monetag 728x90 or Mobile 320x50 Banner Script Here -->
+          AD SPACE (728x90 / Mobile 320x50)
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer for Ad-Network Approval -->
+    <footer>
+      <p>© 2026 <strong>gamepad.win</strong> — Instant Play HTML5 Games</p>
+      <div class="footer-links">
+        <a href="#privacy" onclick="alert('Add your privacy.html file here before applying to ad networks.'); return false;">Privacy Policy</a>
+        <a href="#terms" onclick="alert('Add your terms.html file here.'); return false;">Terms</a>
+        <a href="mailto:hello@gamepad.win">Contact</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Fullscreen Mobile & Desktop Game Stage Modal -->
+  <div id="playerModal" class="player-modal hidden">
+    <div class="stage-header">
+      <div class="stage-left">
+        <button onclick="closePlayer()" class="btn-back">← Back</button>
+        <div>
+          <h3 id="modalTitle" style="font-size: 14px; font-weight: 800;">Game Title</h3>
+          <span id="modalCategory" style="font-size: 11px; color: #38bdf8; font-weight: 700; text-transform: uppercase;">Arcade</span>
+        </div>
+      </div>
+
+      <div class="stage-right">
+        <button onclick="reloadGame()" class="btn-restart">↻ Restart</button>
+        <button onclick="toggleFullscreen()" class="btn-fs">⛶ Fullscreen</button>
+      </div>
+    </div>
+
+    <div id="stageWrapper" class="stage-wrapper">
+      <iframe
+        id="gameFrame"
+        src=""
+        allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope"
+        allowfullscreen
+      ></iframe>
+    </div>
+
+    <div class="stage-footer-ad">
+      <div id="ad-slot-player-bottom" class="stage-ad-slot">
+        <!-- Paste Monetag / Adsterra Mobile Sticky Banner Script Here -->
+        PLAYER STAGE AD SLOT (320x50 / 728x90)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GAME CATALOG
+    // Replace 'url' with your local /games/folder/index.html paths.
+    // You can also add an 'img: "/images/game.webp"' property to render cover art.
+    // =========================================================================
+    const GAMES = [
+      {
+        "id": "bounceit",
+        "title": "BounceIt",
+        "category": "Arcade",
+        "size": "normal",
+        "icon": "⚪",
+        "gradient": "linear-gradient(135deg, #f59e0b, #ea580c)",
+        "url": "games/bounceit/index.html"
+      },
+      {
+        "id": "brickit",
+        "title": "BrickIt",
+        "category": "Arcade",
+        "size": "normal",
+        "icon": "🧱",
+        "gradient": "linear-gradient(135deg, #06b6d4, #2563eb)",
+        "url": "games/brickit/index.html"
+      },
+      {
+        "id": "colour-pour",
+        "title": "Colour Pour",
+        "category": "Puzzle",
+        "size": "large",
+        "icon": "🧪",
+        "gradient": "linear-gradient(135deg, #10b981, #047857)",
+        "url": "games/colour-pour/index.html",
+        "badge": "NEW"
+      },
+      {
+        "id": "floodit",
+        "title": "FloodIt",
+        "category": "Puzzle",
+        "size": "normal",
+        "icon": "🎨",
+        "gradient": "linear-gradient(135deg, #10b981, #047857)",
+        "url": "games/floodit/index.html"
+      },
+      {
+        "id": "snakeit",
+        "title": "SnakeIt",
+        "category": "Arcade",
+        "size": "normal",
+        "icon": "🐍",
+        "gradient": "linear-gradient(135deg, #84cc16, #15803d)",
+        "url": "games/snakeit/index.html"
+      },
+      {
+        "id": "sweepit",
+        "title": "SweepIt",
+        "category": "Puzzle",
+        "size": "normal",
+        "icon": "💣",
+        "gradient": "linear-gradient(135deg, #8b5cf6, #5b21b6)",
+        "url": "games/sweepit/index.html"
+      }
+    ];
+
+    const CATEGORIES = ["All", "Arcade", "Puzzle", "Action", "Racing"];
+    let activeCategory = "All";
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `<button onclick="setCategory('${cat}')" class="cat-btn ${active ? "active" : ""}">${cat}</button>`;
+      }).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderGrid();
+    }
+
+    function resetFilters() {
+      activeCategory = "All";
+      document.getElementById("searchInput").value = "";
+      renderCategories();
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("gameGrid");
+
+      const filtered = GAMES.filter(g => {
+        const matchesCat = activeCategory === "All" || g.category === activeCategory;
+        const matchesQuery = g.title.toLowerCase().includes(query) || g.category.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      grid.innerHTML = filtered.map(game => {
+        const spanClass = game.size === "large" ? "tile-large" : game.size === "wide" ? "tile-wide" : "";
+        const visual = game.img
+          ? `<img src="${game.img}" alt="${game.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />`
+          : `<div class="tile-art" style="background:${game.gradient};">${game.icon}</div>`;
+
+        return `
+          <div onclick="openGame('${game.id}')" class="game-tile ${spanClass}">
+            ${visual}
+            ${game.badge ? `<span class="tile-badge">${game.badge}</span>` : ""}
+            <div class="tile-overlay">
+              <span class="tile-cat">${game.category}</span>
+              <h3 class="tile-title">${game.title}</h3>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openGame(id) {
+      const game = GAMES.find(g => g.id === id);
+      if (!game) return;
+
+      document.getElementById("modalTitle").textContent = game.title;
+      document.getElementById("modalCategory").textContent = game.category;
+      document.getElementById("gameFrame").src = game.url;
+      document.getElementById("playerModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+
+      saveRecent(game.id);
+    }
+
+    function closePlayer() {
+      document.getElementById("gameFrame").src = "";
+      document.getElementById("playerModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function reloadGame() {
+      const frame = document.getElementById("gameFrame");
+      frame.src = frame.src;
+    }
+
+    function toggleFullscreen() {
+      const wrapper = document.getElementById("stageWrapper");
+      if (!document.fullscreenElement) {
+        if (wrapper.requestFullscreen) wrapper.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    function playRandomGame() {
+      const random = GAMES[Math.floor(Math.random() * GAMES.length)];
+      openGame(random.id);
+    }
+
+    function saveRecent(id) {
+      let recent = JSON.parse(localStorage.getItem("gp_recent") || "[]");
+      recent = [id, ...recent.filter(item => item !== id)].slice(0, 6);
+      localStorage.setItem("gp_recent", JSON.stringify(recent));
+      renderRecent();
+    }
+
+    function clearRecent() {
+      localStorage.removeItem("gp_recent");
+      renderRecent();
+    }
+
+    function renderRecent() {
+      const recentIds = JSON.parse(localStorage.getItem("gp_recent") || "[]");
+      const section = document.getElementById("recentSection");
+      const row = document.getElementById("recentRow");
+
+      if (!recentIds.length) {
+        section.classList.add("hidden");
+        return;
+      }
+
+      section.classList.remove("hidden");
+      row.innerHTML = recentIds.map(id => {
+        const g = GAMES.find(item => item.id === id);
+        if (!g) return "";
+        return `
+          <div onclick="openGame('${g.id}')" class="recent-item">
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:28px;background:${g.gradient};">
+              ${g.icon}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    renderCategories();
+    renderGrid();
+    renderRecent();
+  </script>
+</body>
+</html>
