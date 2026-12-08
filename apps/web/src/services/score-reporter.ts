@@ -17,7 +17,7 @@ import {
 } from '@crickiq/game-engine';
 import { getApiBaseUrl, getPlayerId } from './storage';
 
-const GOOGLE_CLIENT_ID = '55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '618305443527-9dlvehoqkpfiqgfmid7fg23q98grhfih.apps.googleusercontent.com';
 const PENDING_SCORE_KEY = 'gamepad_pending_score_record';
 
 export interface ReportGameScoreInput {

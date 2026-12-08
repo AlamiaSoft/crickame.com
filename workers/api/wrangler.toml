@@ -10,7 +10,7 @@ ENVIRONMENT = "development"
 APP_DOMAIN = "localhost"
 WEB_APP_URL = "http://localhost:3000"
 ADMIN_KEY = "crickiq-admin-secret-2026"
-GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = "618305443527-9dlvehoqkpfiqgfmid7fg23q98grhfih.apps.googleusercontent.com"
 
 [durable_objects]
 bindings = [
@@ -38,7 +38,7 @@ ENVIRONMENT = "staging"
 APP_DOMAIN = "staging.gamepad.win"
 WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
 ADMIN_KEY = "gamepad-admin-secret-staging"
-GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = "618305443527-9dlvehoqkpfiqgfmid7fg23q98grhfih.apps.googleusercontent.com"
 [env.revamp-staging.durable_objects]
 bindings = [
   { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
@@ -63,7 +63,7 @@ ENVIRONMENT = "staging"
 APP_DOMAIN = "staging.gamepad.win"
 WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
 ADMIN_KEY = "gamepad-admin-secret-staging"
-GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = "618305443527-9dlvehoqkpfiqgfmid7fg23q98grhfih.apps.googleusercontent.com"
 [env.staging.durable_objects]
 bindings = [
   { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
@@ -88,7 +88,7 @@ ENVIRONMENT = "production"
 APP_DOMAIN = "gamepad.win"
 WEB_APP_URL = "https://play.gamepad.win"
 ADMIN_KEY = "gamepad-admin-secret-2026"
-GOOGLE_CLIENT_ID = "55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = "618305443527-9dlvehoqkpfiqgfmid7fg23q98grhfih.apps.googleusercontent.com"
 [env.production.durable_objects]
 bindings = [
   { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }

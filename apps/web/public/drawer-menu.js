@@ -480,7 +480,7 @@
 
   function initGoogleAuth() {
     if (!window.google?.accounts?.id) return;
-    const clientId = window.CRICKIQ_GOOGLE_CLIENT_ID || '55166359558-ls8qiialctcepta89cauheqkra21jl0g.apps.googleusercontent.com';
+    const clientId = window.CRICKIQ_GOOGLE_CLIENT_ID || '618305443527-9dlvehoqkpfiqgfmid7fg23q98grhfih.apps.googleusercontent.com';
     try {
       window.google.accounts.id.initialize({
         client_id: clientId,
