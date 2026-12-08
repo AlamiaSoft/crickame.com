@@ -231,6 +231,22 @@
       padding: 0 8px 4px;
     }
 
+    @media (max-width: 560px) {
+      .gi-topbar { padding: 6px 8px; gap: 4px; }
+      .hud-btn { height: 32px; min-width: 32px; padding: 0 7px; }
+      .hud-pill { padding: 3px 7px; font-size: 11px; }
+      .burst-btn {
+        position: fixed;
+        right: 14px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        height: 48px;
+        padding: 0 16px;
+        font-size: 13px;
+        z-index: 30;
+        box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+      }
+    }
+
     @media (max-height: 460px) {
       .gi-topbar { padding: 4px 10px; }
       .gi-stage-wrap { padding: 4px 8px; }

@@ -248,13 +248,21 @@ class GalaxyInvadersController {
     const pad = 16;
     const availW = Math.max(260, rect.width - pad);
     const availH = Math.max(200, rect.height - pad);
-    const aspect = this.config.worldWidth / this.config.worldHeight;
+    const isPortrait = availH > availW * 1.1;
 
     let cssW = availW;
-    let cssH = cssW / aspect;
-    if (cssH > availH) {
-      cssH = availH;
-      cssW = cssH * aspect;
+    let cssH: number;
+    if (isPortrait) {
+      // Generous tall arcade arena on portrait phones (matches BrickIt portrait feel)
+      cssH = Math.min(availH - 12, availW * 1.45);
+      cssW = availW;
+    } else {
+      const aspect = this.config.worldWidth / this.config.worldHeight;
+      cssH = cssW / aspect;
+      if (cssH > availH) {
+        cssH = availH;
+        cssW = cssH * aspect;
+      }
     }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
