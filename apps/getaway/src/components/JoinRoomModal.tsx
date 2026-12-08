@@ -102,7 +102,7 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain flex min-h-full items-center justify-center p-2 sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-[2px]"
         onClick={onClose}
@@ -112,7 +112,7 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Join Getaway Room"
-        className="relative z-10 w-full max-w-md my-auto rounded-2xl bg-[#111714] border border-amber-200/20 shadow-2xl overflow-hidden max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col"
+        className="relative z-10 w-full max-w-md rounded-2xl bg-[#111714] border border-amber-200/20 shadow-2xl overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-800/90">
@@ -134,7 +134,7 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5 sm:space-y-4 drawer-scroll">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {/* Room Code Input */}
           <div>
             <label
@@ -168,7 +168,10 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-emerald-300">
-                      Room {preview.code} ·{' '}
+                      {preview.gameType === 'rung'
+                        ? `Rung (${preview.rungVariant === 'double_sar' ? 'Double Sar' : 'Single Sar'})`
+                        : 'Getaway'}{' '}
+                      · Room {preview.code} ·{' '}
                       {preview.phase === 'lobby'
                         ? 'Waiting in Lobby'
                         : 'Hand in Progress'}

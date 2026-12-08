@@ -35,6 +35,7 @@ import { MultiplayerTable } from './components/MultiplayerTable';
 import { PlayerHand } from './components/PlayerHand';
 import { PWAModal } from './components/PWAModal';
 import { RoomLobby } from './components/RoomLobby';
+import { RungTable, type RungTableSeat } from './components/RungTable';
 import { SetupDrawer } from './components/SetupDrawer';
 import { TableSeat } from './components/TableSeat';
 import { TurnTimerBar } from './components/TurnTimerBar';
@@ -49,6 +50,15 @@ import {
   getCurrentTrickHighPlay,
   getLegalMoves,
 } from './engine/gameEngine';
+import { chooseRungMove, chooseRungTrump } from './engine/rungBotEngine';
+import {
+  applyRungMove,
+  createRungGameState,
+  getRungLegalMoves,
+  type RungGameState,
+  type RungLastTrickSummary,
+  selectRungTrump,
+} from './engine/rungEngine';
 import { soundEngine } from './engine/sound';
 import {
   AnimationSpeed,
@@ -57,7 +67,9 @@ import {
   DEFAULT_PACE_SECONDS,
   GameConfig,
   GameState,
+  GameType,
   LastTrickSummary,
+  Suit,
 } from './engine/types';
 import { useAdaptiveTablePerspective } from './hooks/useAdaptiveTablePerspective';
 import { useMultiplayerRoom } from './hooks/useMultiplayerRoom';
@@ -67,6 +79,13 @@ import {
 } from './hooks/usePlayerProfile';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import { useFullscreen } from './hooks/useFullscreen';
+import {
+  loadPlatformAuth,
+  type PlatformAuthState,
+  recordCardMatchScore,
+  signOutPlatform,
+  triggerGoogleSignIn,
+} from './services/gamepadPlatform';
 import { isDevModeEnabled } from './utils/devMode';
 
 interface SeatCoord {
@@ -214,6 +233,7 @@ function createDefaultConfig(): GameConfig {
     speed: 'normal',
     paceSeconds: loadSavedPaceSeconds(),
     bootAmount: MIN_BOOT,
+    rungVariant: 'single_sar',
   };
 }
 
@@ -221,11 +241,31 @@ export default function App() {
   useAdaptiveTablePerspective();
   const devMode = useMemo(() => isDevModeEnabled(), []);
 
+  const [activeGame, setActiveGame] = useState<GameType>(() => {
+    if (typeof window === 'undefined') return 'getaway';
+    const path = window.location.pathname.toLowerCase();
+    const qGame = new URLSearchParams(window.location.search).get('game')?.toLowerCase();
+    return path.startsWith('/rung') || qGame === 'rung' ? 'rung' : 'getaway';
+  });
   const [screen, setScreen] = useState<'menu' | 'playing'>('menu');
   const [config, setConfig] = useState<GameConfig>(createDefaultConfig);
   const [gameState, setGameState] = useState<GameState>(() =>
     createGameState(createDefaultConfig())
   );
+  const [rungState, setRungState] = useState<RungGameState>(() =>
+    createRungGameState({
+      variant: 'single_sar',
+      difficulty: 'medium',
+      seat0Mode: 'human',
+      trumpCallerId: 0,
+    })
+  );
+  const [rungResolvingSummary, setRungResolvingSummary] =
+    useState<RungLastTrickSummary | null>(null);
+  const [rungSweepOffset, setRungSweepOffset] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
   const memoryRef = useRef<TableMemoryManager>(new TableMemoryManager(4));
   const [memoryVersion, setMemoryVersion] = useState(0);
 
@@ -260,6 +300,8 @@ export default function App() {
     deductBoot,
     settleStakedHand,
     settleOnlineHand,
+    settleRungStakedHand,
+    settleRungOnlineHand,
     claimRefillBonus,
   } = usePlayerProfile();
   const soloDealIdRef = useRef(0);
@@ -268,12 +310,23 @@ export default function App() {
   const soloDealBootRef = useRef(MIN_BOOT);
   const [soloSettlement, setSoloSettlement] =
     useState<HandSettlementSummary | null>(null);
+
+  const soloRungDealIdRef = useRef(0);
+  const settledSoloRungDealIdRef = useRef(0);
+  const soloRungStakedRef = useRef(false);
+  const soloRungBootRef = useRef(MIN_BOOT);
+  const lastSoloRungCallerRef = useRef<number | null>(null);
+  const [soloRungSettlement, setSoloRungSettlement] =
+    useState<HandSettlementSummary | null>(null);
+
   const settledOnlineDealKeyRef = useRef<string | null>(null);
   const [onlineSettlement, setOnlineSettlement] =
     useState<HandSettlementSummary | null>(null);
 
   // Persistent Online Presence & Multiplayer Room Hook
   const mp = useMultiplayerRoom();
+  // Unified GamePad Google Auth state (shared with api.gamepad.win)
+  const [platformAuth, setPlatformAuth] = useState<PlatformAuthState>(loadPlatformAuth);
   // Fullscreen controller for immersive mobile play (hides system clock/status bar)
   const { isFullscreen, enterFullscreen, toggleFullscreen } = useFullscreen();
   const [joinModalOpen, setJoinModalOpen] = useState(false);
@@ -311,11 +364,12 @@ export default function App() {
     }
   }, [mp.room]);
 
-  // Settle completed Solo human hand strictly once per deal into localStorage
+  // Settle completed Solo Getaway human hand strictly once per deal into localStorage
   useEffect(() => {
     if (
       mp.room !== null ||
       screen !== 'playing' ||
+      activeGame !== 'getaway' ||
       !gameState.isGameOver ||
       gameState.bhabhiId === null ||
       !soloDealStakedRef.current
@@ -333,20 +387,94 @@ export default function App() {
       bootAmount: soloDealBootRef.current,
     });
     setSoloSettlement(summary);
-  }, [mp.room, screen, gameState, settleStakedHand]);
+    void recordCardMatchScore({
+      gameId: 'bhaabi',
+      won: gameState.bhabhiId !== 0,
+      placement: seat0Player.escapeOrder ?? gameState.players.length,
+      rawScore: summary.isWinner ? 1000 : 250,
+      difficulty: config.difficulty,
+      idempotencyKey: `bhaabi_solo_${soloDealIdRef.current}`,
+    });
+  }, [mp.room, screen, activeGame, gameState, config.difficulty, settleStakedHand]);
 
-  // Settle completed Online hand strictly once per deal into localStorage
+  // Settle completed Solo Rung human hand strictly once per deal into shared localStorage profile
+  useEffect(() => {
+    if (
+      mp.room !== null ||
+      screen !== 'playing' ||
+      activeGame !== 'rung' ||
+      !rungState.isGameOver ||
+      rungState.winnerTeam === null ||
+      !soloRungStakedRef.current
+    ) {
+      return;
+    }
+    if (settledSoloRungDealIdRef.current === soloRungDealIdRef.current) return;
+    settledSoloRungDealIdRef.current = soloRungDealIdRef.current;
+
+    const seat0Team = rungState.players[0]?.team ?? 'A';
+    const summary = settleRungStakedHand({
+      isWinner: rungState.winnerTeam === seat0Team,
+      bootAmount: soloRungBootRef.current,
+    });
+    setSoloRungSettlement(summary);
+    const wonRung = rungState.winnerTeam === seat0Team;
+    void recordCardMatchScore({
+      gameId: 'rung',
+      won: wonRung,
+      placement: wonRung ? 1 : 2,
+      rawScore: wonRung ? (rungState.isKot ? 1200 : 1000) : 250,
+      difficulty: config.difficulty,
+      idempotencyKey: `rung_solo_${soloRungDealIdRef.current}`,
+    });
+  }, [mp.room, screen, activeGame, rungState, config.difficulty, settleRungStakedHand]);
+
+  // Settle completed Online hand (Getaway or Rung) strictly once per deal into localStorage
   useEffect(() => {
     const room = mp.room;
-    const game = room?.game;
-    if (
-      !room ||
-      !game ||
-      !game.isGameOver ||
-      game.bhabhiId === null ||
-      room.myRole !== 'player' ||
-      room.mySeatIndex === null
-    ) {
+    if (!room || room.myRole !== 'player' || room.mySeatIndex === null) {
+      if (!room?.game?.isGameOver && !room?.rungGame?.isGameOver) {
+        setOnlineSettlement(null);
+      }
+      return;
+    }
+
+    if (room.gameType === 'rung') {
+      const rg = room.rungGame;
+      if (!rg || !rg.isGameOver || !rg.winnerTeam) {
+        if (!rg?.isGameOver) {
+          setOnlineSettlement(null);
+        }
+        return;
+      }
+
+      const dealKey = `rung-${room.code}-${rg.dealNumber}`;
+      if (settledOnlineDealKeyRef.current === dealKey) return;
+      settledOnlineDealKeyRef.current = dealKey;
+
+      const mySeat = rg.players[room.mySeatIndex];
+      if (!mySeat) return;
+
+      const summary = settleRungOnlineHand({
+        isWinner: rg.winnerTeam === mySeat.team,
+        bootAmount: rg.bootAmount,
+        serverBalance: mySeat.coins,
+        serverStreakBonus: mySeat.streakBonus,
+      });
+      const wonOnlineRung = rg.winnerTeam === mySeat.team;
+      void recordCardMatchScore({
+        gameId: 'rung',
+        won: wonOnlineRung,
+        placement: wonOnlineRung ? 1 : 2,
+        rawScore: wonOnlineRung ? (rg.isKot ? 1200 : 1000) : 250,
+        idempotencyKey: `rung_mp_${room.code}_${rg.dealNumber}`,
+      });
+      setOnlineSettlement(summary);
+      return;
+    }
+
+    const game = room.game;
+    if (!game || !game.isGameOver || game.bhabhiId === null) {
       if (!game?.isGameOver) {
         setOnlineSettlement(null);
       }
@@ -369,7 +497,14 @@ export default function App() {
       serverStreakBonus: mySeat.streakBonus,
     });
     setOnlineSettlement(summary);
-  }, [mp.room, settleOnlineHand]);
+    void recordCardMatchScore({
+      gameId: 'bhaabi',
+      won: game.bhabhiId !== room.mySeatIndex,
+      placement: mySeat.escapeOrder ?? game.players.length,
+      rawScore: summary.isWinner ? 1000 : 250,
+      idempotencyKey: `bhaabi_mp_${room.code}_${game.dealNumber}`,
+    });
+  }, [mp.room, settleOnlineHand, settleRungOnlineHand]);
 
   const isOnline = useOnlineStatus();
   const { isInstallable, isInstalled, install: promptInstall } = usePWAInstall();
@@ -430,6 +565,7 @@ export default function App() {
       soloDealIdRef.current += 1;
       soloDealStakedRef.current = isHumanStaked;
       soloDealBootRef.current = activeBoot;
+      setActiveGame('getaway');
       setSoloSettlement(null);
       setSoloInfoBarOpen(false);
       setConfig(normalizedConfig);
@@ -449,10 +585,65 @@ export default function App() {
     [clearAllTimers, deductBoot, devMode, profile.coins]
   );
 
+  const startNewRungDeal = useCallback(
+    (nextConfig: GameConfig, enterGame = true) => {
+      const effectiveMode = devMode ? nextConfig.seat0Mode : 'human';
+      const isHumanStaked = enterGame && effectiveMode === 'human';
+      const activeBoot = clampBootAmount(nextConfig.bootAmount, profile.coins);
+      const variant =
+        nextConfig.rungVariant === 'double_sar' ? 'double_sar' : 'single_sar';
+      const normalizedConfig: GameConfig = {
+        ...nextConfig,
+        seat0Mode: effectiveMode,
+        bootAmount: activeBoot,
+        rungVariant: variant,
+      };
+
+      if (isHumanStaked) {
+        if (!deductBoot(activeBoot)) {
+          setScreen('menu');
+          return;
+        }
+      }
+
+      clearAllTimers();
+      soloRungDealIdRef.current += 1;
+      soloRungStakedRef.current = isHumanStaked;
+      soloRungBootRef.current = activeBoot;
+      const nextCaller =
+        lastSoloRungCallerRef.current === null
+          ? 0
+          : (lastSoloRungCallerRef.current + 1) % 4;
+      lastSoloRungCallerRef.current = nextCaller;
+
+      setActiveGame('rung');
+      setSoloRungSettlement(null);
+      setSoloInfoBarOpen(false);
+      setConfig(normalizedConfig);
+      setRungState(
+        createRungGameState({
+          variant,
+          difficulty: normalizedConfig.difficulty,
+          seat0Mode: effectiveMode,
+          trumpCallerId: nextCaller,
+        })
+      );
+      setRungResolvingSummary(null);
+      setRungSweepOffset(null);
+      setExitConfirmOpen(false);
+      if (enterGame) {
+        setScreen('playing');
+      }
+    },
+    [clearAllTimers, deductBoot, devMode, profile.coins]
+  );
+
   const handleConfirmExitToMenu = useCallback(() => {
     clearAllTimers();
     setResolvingSummary(null);
     setSweepTargetOffset(null);
+    setRungResolvingSummary(null);
+    setRungSweepOffset(null);
     setExitConfirmOpen(false);
     setSoloInfoBarOpen(false);
     setMemoryOpen(false);
@@ -564,11 +755,12 @@ export default function App() {
   const turnTimerKey = `${gameState.trickNumber}-${gameState.turnNumber}-${gameState.currentTurnId}-${config.speed}-${config.paceSeconds ?? DEFAULT_PACE_SECONDS}`;
   const currentBotDelayMs = resolveBotDelayMs(config.speed, config.paceSeconds);
 
-  // Automatic turn scheduler (runs ONLY while actively in solo game mode and not paused/overlay open)
+  // Automatic turn scheduler for Solo Getaway
   useEffect(() => {
     if (
       mp.room !== null ||
       screen !== 'playing' ||
+      activeGame !== 'getaway' ||
       gameState.isGameOver ||
       resolvingSummary !== null ||
       anyOverlayOpen
@@ -631,6 +823,7 @@ export default function App() {
   }, [
     mp.room,
     screen,
+    activeGame,
     gameState,
     resolvingSummary,
     anyOverlayOpen,
@@ -640,6 +833,197 @@ export default function App() {
     botPaused,
     commitMove,
   ]);
+
+  // Solo Rung trump selection & card move handlers
+  const handleSoloSelectRungTrump = useCallback((suit: Suit) => {
+    soundEngine.playCardFlick();
+    setRungState((prev) => {
+      if (prev.phase !== 'CALLING_RUNG') return prev;
+      return selectRungTrump(prev, suit);
+    });
+  }, []);
+
+  const commitSoloRungMove = useCallback(
+    (cardId: string) => {
+      setRungState((prev) => {
+        if (prev.isGameOver || prev.phase !== 'PLAYING_TRICK') return prev;
+        const next = applyRungMove(prev, cardId);
+        const trickCompleted =
+          next.lastTrick !== null && next.lastTrick !== prev.lastTrick;
+
+        if (!trickCompleted) {
+          soundEngine.playCardFlick();
+        } else if (next.lastTrick) {
+          const summary = next.lastTrick;
+          const timing = SPEED_TIMINGS[config.speed];
+
+          if (summary.wasTrumpCut || summary.doubleSarCollected >= 2) {
+            soundEngine.playThulla();
+          } else {
+            soundEngine.playCleanTrick();
+          }
+
+          if (next.isGameOver && next.winnerTeam !== null) {
+            const seat0Team = next.players[0]?.team ?? 'A';
+            soundEngine.playGameOver(next.winnerTeam !== seat0Team);
+          }
+
+          setRungResolvingSummary(summary);
+          setRungSweepOffset(null);
+
+          const holdMs =
+            summary.wasTrumpCut || summary.doubleSarCollected >= 2
+              ? timing.thullaHold
+              : timing.cleanHold;
+          const sweepStart = Math.max(40, holdMs - timing.sweepDuration);
+
+          const sweepTimer = window.setTimeout(() => {
+            const offset = getSweepOffsetForSeat(summary.winnerId, 4);
+            setRungSweepOffset(offset);
+          }, sweepStart);
+
+          const clearTimer = window.setTimeout(() => {
+            setRungResolvingSummary(null);
+            setRungSweepOffset(null);
+          }, holdMs);
+
+          timersRef.current.push(sweepTimer, clearTimer);
+        }
+
+        return next;
+      });
+    },
+    [config.speed, getSweepOffsetForSeat]
+  );
+
+  // Automatic bot turn scheduler for Solo Rung (trump selection + trick play)
+  useEffect(() => {
+    if (
+      mp.room !== null ||
+      screen !== 'playing' ||
+      activeGame !== 'rung' ||
+      rungState.isGameOver ||
+      rungResolvingSummary !== null ||
+      anyOverlayOpen
+    ) {
+      return;
+    }
+
+    if (rungState.phase === 'CALLING_RUNG') {
+      const caller = rungState.players[rungState.trumpCallerId];
+      if (!caller || caller.isHuman) return;
+
+      const delay =
+        config.speed === 'instant'
+          ? 120
+          : config.speed === 'fast'
+          ? 900
+          : Math.min(currentBotDelayMs, 3500);
+
+      const timer = window.setTimeout(() => {
+        const picked = chooseRungTrump(caller.hand, caller.difficulty);
+        handleSoloSelectRungTrump(picked);
+      }, delay);
+      timersRef.current.push(timer);
+      return () => {
+        window.clearTimeout(timer);
+      };
+    }
+
+    if (rungState.phase === 'PLAYING_TRICK') {
+      const actor = rungState.players[rungState.currentTurnId];
+      if (!actor || actor.isHuman) return;
+
+      const timer = window.setTimeout(() => {
+        const decision = chooseRungMove(rungState, actor.id);
+        commitSoloRungMove(decision.card.id);
+      }, currentBotDelayMs);
+      timersRef.current.push(timer);
+      return () => {
+        window.clearTimeout(timer);
+      };
+    }
+  }, [
+    mp.room,
+    screen,
+    activeGame,
+    rungState,
+    rungResolvingSummary,
+    anyOverlayOpen,
+    config.speed,
+    currentBotDelayMs,
+    handleSoloSelectRungTrump,
+    commitSoloRungMove,
+  ]);
+
+  const isSoloRungHumanTurn =
+    mp.room === null &&
+    screen === 'playing' &&
+    activeGame === 'rung' &&
+    !rungState.isGameOver &&
+    rungResolvingSummary === null &&
+    !anyOverlayOpen &&
+    Boolean(rungState.players[0]?.isHuman) &&
+    ((rungState.phase === 'CALLING_RUNG' && rungState.trumpCallerId === 0) ||
+      (rungState.phase === 'PLAYING_TRICK' && rungState.currentTurnId === 0));
+
+  const soloRungLegalIds = useMemo(() => {
+    if (
+      !isSoloRungHumanTurn ||
+      rungState.phase !== 'PLAYING_TRICK' ||
+      rungState.currentTurnId !== 0
+    ) {
+      return new Set<string>();
+    }
+    return new Set(getRungLegalMoves(rungState, 0).map((c) => c.id));
+  }, [isSoloRungHumanTurn, rungState]);
+
+  const handleSoloRungTimeout = useCallback(() => {
+    if (
+      mp.room !== null ||
+      screen !== 'playing' ||
+      activeGame !== 'rung' ||
+      rungState.isGameOver ||
+      rungResolvingSummary !== null ||
+      !rungState.players[0]?.isHuman
+    ) {
+      return;
+    }
+    if (rungState.phase === 'CALLING_RUNG' && rungState.trumpCallerId === 0) {
+      const suit = chooseRungTrump(rungState.players[0].hand, 'medium');
+      handleSoloSelectRungTrump(suit);
+      return;
+    }
+    if (rungState.phase === 'PLAYING_TRICK' && rungState.currentTurnId === 0) {
+      const decision = chooseRungMove(rungState, 0);
+      commitSoloRungMove(decision.card.id);
+    }
+  }, [
+    mp.room,
+    screen,
+    activeGame,
+    rungState,
+    rungResolvingSummary,
+    handleSoloSelectRungTrump,
+    commitSoloRungMove,
+  ]);
+
+  const soloRungSeats: RungTableSeat[] = useMemo(
+    () =>
+      rungState.players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        team: p.team,
+        isHuman: p.isHuman,
+        connected: true,
+        botTakeover: false,
+        botTakeoverReason: null,
+        cardCount: p.hand.length,
+        hand: p.hand,
+        tricksWonPersonally: p.tricksWonPersonally,
+      })),
+    [rungState.players]
+  );
 
   const seat0 = gameState.players[0];
   const isAutoAceLead =
@@ -781,11 +1165,17 @@ export default function App() {
         <header className="relative z-30 h-12 shrink-0 flex items-center justify-between gap-3 px-3 sm:px-5 bg-[#0f1311]/95 border-b border-amber-200/15">
           <div className="flex items-center gap-3 min-w-0">
             <a
-              href="https://getaway.gamepad.win"
-              className="font-display text-lg sm:text-xl font-bold tracking-tight text-amber-100 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
-              title="Getaway Home"
+              href="https://play.gamepad.win/cards"
+              title="Back to GamePad Cards Hub"
+              className="text-xs font-semibold text-stone-400 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
             >
-              Getaway
+              ← GamePad
+            </a>
+            <a
+              href="https://cards.gamepad.win"
+              className="font-display text-lg sm:text-xl font-bold tracking-tight text-amber-100 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
+            >
+              {activeGame === 'rung' ? 'Rung' : 'Bhabi Thulla'}
             </a>
             <div className="flex items-center gap-2.5 text-xs font-mono-tabular text-stone-300">
               <span
@@ -837,6 +1227,65 @@ export default function App() {
               <span className="hidden sm:inline">Rules</span>
             </button>
 
+            {platformAuth.signedIn ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm(`Signed in as ${platformAuth.nickname || 'Player'}. Sign out?`)) {
+                    setPlatformAuth(signOutPlatform());
+                  }
+                }}
+                title={`Signed in as ${platformAuth.nickname || 'GamePad Player'} — scores sync to GamePad`}
+                className="flex items-center gap-1.5 h-8 pl-1 pr-2.5 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-xs font-semibold text-emerald-100 hover:bg-emerald-900/60 transition-colors shrink-0"
+              >
+                {platformAuth.picture ? (
+                  <img
+                    src={platformAuth.picture}
+                    alt=""
+                    className="w-6 h-6 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="w-6 h-6 rounded-full bg-emerald-600/80 flex items-center justify-center text-[10px] font-bold">
+                    {(platformAuth.nickname || 'P').slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <span className="hidden sm:inline max-w-[90px] truncate">
+                  {platformAuth.nickname || 'Player'}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  void triggerGoogleSignIn((nextAuth) => {
+                    setPlatformAuth(nextAuth);
+                    const modal = document.getElementById('gp-cards-gsi-modal');
+                    if (modal) modal.remove();
+                  });
+                }}
+                title="Sign in with Google to save scores & join GamePad leaderboards"
+                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-semibold text-amber-200 transition-colors whitespace-nowrap shrink-0"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Sign in</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen (Hide Status Bar)'}
+              aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+              className="flex items-center justify-center w-9 h-9 rounded-lg text-stone-300 hover:bg-stone-800/90 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              {isFullscreen ? (
+                <Minimize className="w-4 h-4 text-amber-300" />
+              ) : (
+                <Maximize className="w-4 h-4" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => setSoundOn((s) => !s)}
@@ -850,22 +1299,6 @@ export default function App() {
                 <Volume2 className="w-4 h-4" />
               ) : (
                 <VolumeX className="w-4 h-4 text-stone-500" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen (Hide Status Bar)'}
-              aria-label={
-                isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'
-              }
-              className="flex items-center justify-center w-9 h-9 rounded-lg text-stone-300 hover:bg-stone-800/90 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              {isFullscreen ? (
-                <Minimize className="w-4 h-4 text-amber-300" />
-              ) : (
-                <Maximize className="w-4 h-4" />
               )}
             </button>
 
@@ -927,10 +1360,95 @@ export default function App() {
             onFillBot={mp.fillBotSeat}
             onClearSeat={mp.clearBotSeat}
             onSwitchRole={mp.switchRole}
+            onSwapSeat={mp.swapSeat}
             onUpdateSettings={mp.updateSettings}
             onStartGame={mp.startGame}
             onLeaveRoom={mp.leaveRoom}
           />
+        ) : mp.room.gameType === 'rung' && mp.room.rungGame ? (
+          (() => {
+            const room = mp.room;
+            const rg = room.rungGame;
+            if (!rg) return null;
+            const isGuestViewer = room.myRole === 'guest';
+            const isHostViewer = room.hostClientId === room.myClientId;
+            const mySeat =
+              room.mySeatIndex !== null ? rg.players[room.mySeatIndex] : null;
+            const isLocalRungTurn =
+              !isGuestViewer &&
+              !rg.isGameOver &&
+              rg.resolvingSummary === null &&
+              ((rg.phase === 'CALLING_RUNG' && rg.canSelectTrump) ||
+                (rg.phase === 'PLAYING_TRICK' && rg.legalCardIds.length > 0));
+            const seats: RungTableSeat[] = rg.players.map((p) => ({
+              id: p.id,
+              name: p.name,
+              team: p.team,
+              isHuman: p.isHuman,
+              connected: p.connected,
+              botTakeover: p.botTakeover,
+              botTakeoverReason: p.botTakeoverReason,
+              cardCount: p.cardCount,
+              hand: p.hand,
+              tricksWonPersonally: p.tricksWonPersonally,
+            }));
+
+            return (
+              <RungTable
+                mode="multiplayer"
+                roomCode={room.code}
+                connectionStatus={mp.status}
+                guestCount={room.guests.length}
+                isGuest={isGuestViewer}
+                isHost={isHostViewer}
+                isPublicRoom={room.visibility === 'public'}
+                viewerSeatId={room.mySeatIndex}
+                variant={rg.variant}
+                phase={rg.phase}
+                players={seats}
+                trumpCallerId={rg.trumpCallerId}
+                trumpSuit={rg.trumpSuit}
+                canSelectTrump={rg.canSelectTrump}
+                currentTrick={rg.currentTrick}
+                ledSuit={rg.ledSuit}
+                trickLeaderId={rg.trickLeaderId}
+                currentTurnId={rg.currentTurnId}
+                trickNumber={rg.trickNumber}
+                teamTricks={rg.teamTricks}
+                doubleSarPile={rg.doubleSarPile}
+                doubleSarLastWinnerTeam={rg.doubleSarLastWinnerTeam}
+                resolvingSummary={rg.resolvingSummary}
+                isGameOver={rg.isGameOver}
+                winnerTeam={rg.winnerTeam}
+                isKot={rg.isKot}
+                legalCardIds={new Set(rg.legalCardIds)}
+                bootAmount={rg.bootAmount}
+                paceLabel={
+                  room.speed === 'instant'
+                    ? 'Max'
+                    : `${clampPaceSeconds(room.paceSeconds)}s`
+                }
+                soundOn={soundOn}
+                turnTimerKey={`mp-rung-${rg.dealNumber}-${rg.phase}-${rg.trickNumber}-${rg.turnNumber}-${rg.currentTurnId}`}
+                turnDurationMs={rg.turnDurationMs}
+                turnActive={!rg.isGameOver && rg.resolvingSummary === null}
+                isLocalHumanTurn={isLocalRungTurn}
+                turnEndsAtMs={rg.turnEndsAt}
+                serverOffsetMs={mp.serverOffsetMs}
+                settlement={onlineSettlement}
+                canAffordNextBoot={canAffordBoot(rg.bootAmount)}
+                myAutoBotEnabled={Boolean(mySeat?.botTakeover)}
+                onSelectTrump={mp.selectRungTrump}
+                onPlayCard={mp.playCard}
+                onToggleSound={() => setSoundOn((s) => !s)}
+                onToggleAutoBot={mp.toggleAutoBot}
+                onDealAgain={mp.dealAgain}
+                onReturnToLobby={mp.returnToLobby}
+                onClaimRefill={claimRefillBonus}
+                onExit={mp.leaveRoom}
+              />
+            );
+          })()
         ) : (
           <MultiplayerTable
             room={mp.room}
@@ -948,6 +1466,8 @@ export default function App() {
         )
       ) : screen === 'menu' ? (
         <MainMenu
+          activeGame={activeGame}
+          onSelectGame={setActiveGame}
           config={config}
           profile={profile}
           lobby={mp.lobby}
@@ -958,12 +1478,18 @@ export default function App() {
           onStartGame={(cfg) => {
             enterFullscreen();
             savePaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS);
-            startNewDeal(cfg, true);
+            if (activeGame === 'rung') {
+              startNewRungDeal(cfg, true);
+            } else {
+              startNewDeal(cfg, true);
+            }
           }}
           onCreatePublicMatch={(displayName, cfg) => {
             mp.createPublicMatch({
               displayName,
-              maxPlayers: cfg.playerCount,
+              gameType: activeGame,
+              rungVariant: cfg.rungVariant ?? 'single_sar',
+              maxPlayers: activeGame === 'rung' ? 4 : cfg.playerCount,
               bootAmount: cfg.bootAmount,
               difficulty: cfg.difficulty,
               rules: cfg.rules,
@@ -977,8 +1503,10 @@ export default function App() {
           onCreateRoom={async (displayName, cfg) => {
             await mp.createRoom({
               displayName,
+              gameType: activeGame,
+              rungVariant: cfg.rungVariant ?? 'single_sar',
               visibility: 'private',
-              maxPlayers: cfg.playerCount,
+              maxPlayers: activeGame === 'rung' ? 4 : cfg.playerCount,
               bootAmount: cfg.bootAmount,
               difficulty: cfg.difficulty,
               rules: cfg.rules,
@@ -1001,6 +1529,72 @@ export default function App() {
           onOpenSetup={() => setSetupOpen(true)}
           onOpenBenchmark={() => setBenchmarkOpen(true)}
           onOpenPWA={handleInstallAction}
+        />
+      ) : activeGame === 'rung' ? (
+        <RungTable
+          mode="solo"
+          viewerSeatId={0}
+          variant={rungState.variant}
+          phase={rungState.phase}
+          players={soloRungSeats}
+          trumpCallerId={rungState.trumpCallerId}
+          trumpSuit={rungState.trumpSuit}
+          canSelectTrump={
+            rungState.phase === 'CALLING_RUNG' &&
+            rungState.trumpCallerId === 0 &&
+            Boolean(rungState.players[0]?.isHuman)
+          }
+          currentTrick={rungState.currentTrick}
+          ledSuit={rungState.ledSuit}
+          trickLeaderId={rungState.trickLeaderId}
+          currentTurnId={rungState.currentTurnId}
+          trickNumber={rungState.trickNumber}
+          teamTricks={rungState.teamTricks}
+          doubleSarPile={rungState.doubleSarPile}
+          doubleSarLastWinnerTeam={rungState.doubleSarLastWinnerTeam}
+          resolvingSummary={rungResolvingSummary}
+          sweepTargetOffset={rungSweepOffset}
+          isGameOver={rungState.isGameOver}
+          winnerTeam={rungState.winnerTeam}
+          isKot={rungState.isKot}
+          legalCardIds={soloRungLegalIds}
+          bootAmount={soloRungBootRef.current}
+          paceLabel={
+            config.speed === 'instant'
+              ? 'Max'
+              : `${clampPaceSeconds(config.paceSeconds ?? DEFAULT_PACE_SECONDS)}s`
+          }
+          soundOn={soundOn}
+          turnTimerKey={`solo-rung-${soloRungDealIdRef.current}-${rungState.phase}-${rungState.trickNumber}-${rungState.turnNumber}-${rungState.currentTurnId}-${config.speed}-${config.paceSeconds ?? DEFAULT_PACE_SECONDS}`}
+          turnDurationMs={
+            isSoloRungHumanTurn
+              ? HUMAN_TURN_TIMEOUT_MS
+              : rungState.phase === 'CALLING_RUNG'
+              ? config.speed === 'instant'
+                ? 120
+                : config.speed === 'fast'
+                ? 900
+                : Math.min(currentBotDelayMs, 3500)
+              : currentBotDelayMs
+          }
+          turnActive={!rungState.isGameOver && rungResolvingSummary === null}
+          turnPaused={anyOverlayOpen}
+          isLocalHumanTurn={isSoloRungHumanTurn}
+          onLocalTurnTimeout={handleSoloRungTimeout}
+          settlement={soloRungSettlement}
+          canAffordNextBoot={
+            (devMode && config.seat0Mode === 'bot') ||
+            canAffordBoot(nextSoloBoot)
+          }
+          onSelectTrump={handleSoloSelectRungTrump}
+          onPlayCard={commitSoloRungMove}
+          onToggleSound={() => setSoundOn((s) => !s)}
+          onOpenSettings={() => setSetupOpen(true)}
+          onDealAgain={() =>
+            startNewRungDeal({ ...config, bootAmount: nextSoloBoot }, true)
+          }
+          onClaimRefill={claimRefillBonus}
+          onExit={handleConfirmExitToMenu}
         />
       ) : (
         <main className="relative flex-1 min-h-0 flex flex-col justify-between px-2 sm:px-4 pt-1.5 pb-0.5">
@@ -1049,9 +1643,7 @@ export default function App() {
               type="button"
               onClick={toggleFullscreen}
               title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen (Hide Status Bar)'}
-              aria-label={
-                isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'
-              }
+              aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
               className={`flex items-center justify-center w-8 h-8 rounded-full border backdrop-blur-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 isFullscreen
                   ? 'bg-amber-500/20 border-amber-300/50 text-amber-300'
@@ -1145,20 +1737,6 @@ export default function App() {
                     <VolumeX className="w-3.5 h-3.5 text-stone-500" />
                   )}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={toggleFullscreen}
-                  title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen (Hide Status Bar)'}
-                  aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-                  className="flex items-center justify-center w-7 h-7 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-stone-700/70 text-stone-300 transition-colors shrink-0"
-                >
-                  {isFullscreen ? (
-                    <Minimize className="w-3.5 h-3.5 text-amber-300" />
-                  ) : (
-                    <Maximize className="w-3.5 h-3.5" />
-                  )}
-                </button>
               </div>
             )}
           </div>
@@ -1212,9 +1790,7 @@ export default function App() {
                     plays={gameState.currentTrick}
                     ledSuit={gameState.ledSuit}
                     players={gameState.players}
-                    resolvingSummary={
-                      gameState.isGameOver ? null : resolvingSummary
-                    }
+                    resolvingSummary={resolvingSummary}
                     sweepTargetOffset={sweepTargetOffset}
                     statusHint={turnPrompt}
                   />
@@ -1376,13 +1952,18 @@ export default function App() {
       {/* Slide-Over Drawers & Modals (Dev drawers strictly mounted when devMode === true) */}
       <SetupDrawer
         open={setupOpen}
+        activeGame={activeGame}
         config={config}
         maxBalance={profile.coins}
         devMode={devMode}
         onClose={() => setSetupOpen(false)}
         onApplyAndDeal={(nextCfg) => {
           savePaceSeconds(nextCfg.paceSeconds ?? DEFAULT_PACE_SECONDS);
-          startNewDeal(nextCfg, true);
+          if (activeGame === 'rung') {
+            startNewRungDeal(nextCfg, true);
+          } else {
+            startNewDeal(nextCfg, true);
+          }
         }}
         onSpeedChangeImmediate={(speed) =>
           setConfig((prev) => ({ ...prev, speed }))
@@ -1436,7 +2017,7 @@ export default function App() {
         }}
       />
 
-      {mp.room === null && screen === 'playing' && (
+      {mp.room === null && screen === 'playing' && activeGame === 'getaway' && (
         <GameOverModal
           state={gameState}
           settlement={soloSettlement}

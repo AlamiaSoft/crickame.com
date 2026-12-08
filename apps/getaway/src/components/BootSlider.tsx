@@ -2,16 +2,19 @@ import React from 'react';
 import { Coins } from 'lucide-react';
 import {
   calculatePotPayouts,
+  calculateRungPotPayouts,
   clampBootAmount,
   formatCoins,
   getBootSliderStep,
   MIN_BOOT,
 } from '../engine/economy';
+import type { GameType } from '../engine/types';
 
 interface BootSliderProps {
   value: number;
   maxBalance: number;
   playerCount: number;
+  gameType?: GameType;
   disabled?: boolean;
   label?: string;
   onChange: (nextBoot: number) => void;
@@ -21,6 +24,7 @@ export const BootSlider: React.FC<BootSliderProps> = ({
   value,
   maxBalance,
   playerCount,
+  gameType = 'getaway',
   disabled = false,
   label = 'Table Boot',
   onChange,
@@ -28,7 +32,9 @@ export const BootSlider: React.FC<BootSliderProps> = ({
   const safeMax = Math.max(MIN_BOOT, Math.floor(maxBalance));
   const clamped = clampBootAmount(value, safeMax);
   const step = getBootSliderStep(safeMax);
+  const isRung = gameType === 'rung';
   const payouts = calculatePotPayouts(playerCount, clamped);
+  const rungPayouts = calculateRungPotPayouts(clamped);
 
   const pct =
     safeMax <= MIN_BOOT
@@ -83,15 +89,19 @@ export const BootSlider: React.FC<BootSliderProps> = ({
         <span>
           Pot{' '}
           <strong className="text-amber-200 font-semibold">
-            {formatCoins(payouts.pot)}
+            {formatCoins(isRung ? rungPayouts.pot : payouts.pot)}
           </strong>
         </span>
-        <span>
-          1st +{formatCoins(payouts.firstReward)}
-          {payouts.secondReward > 0
-            ? ` · 2nd +${formatCoins(payouts.secondReward)}`
-            : ' · Winner takes pot'}
-        </span>
+        {isRung ? (
+          <span>Winning team +{formatCoins(rungPayouts.winnerEach)} each</span>
+        ) : (
+          <span>
+            1st +{formatCoins(payouts.firstReward)}
+            {payouts.secondReward > 0
+              ? ` · 2nd +${formatCoins(payouts.secondReward)}`
+              : ' · Winner takes pot'}
+          </span>
+        )}
       </div>
     </div>
   );

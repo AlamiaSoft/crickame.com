@@ -79,6 +79,9 @@ export class GetawayHubDO implements DurableObject {
       const created = this.roomManager.createRoom({
         hostClientId:
           typeof body.hostClientId === 'string' ? body.hostClientId : undefined,
+        gameType: body.gameType === 'rung' ? 'rung' : 'getaway',
+        rungVariant:
+          body.rungVariant === 'double_sar' ? 'double_sar' : 'single_sar',
         visibility: body.visibility === 'public' ? 'public' : 'private',
         maxPlayers: Number(body.maxPlayers),
         bootAmount: Number(body.bootAmount),

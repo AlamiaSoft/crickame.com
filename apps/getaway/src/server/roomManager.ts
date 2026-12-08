@@ -1,8 +1,16 @@
+// Cloudflare Workers & Node-compatible WebSocket interface
+interface WSCompat {
+  readyState: number;
+  send(data: string): void;
+  close?(code?: number, reason?: string): void;
+}
+type WebSocket = WSCompat;
 import { sharedBotEngine } from '../engine/botEngine.ts';
 import { TableMemoryManager } from '../engine/botMemory.ts';
-import { cardLabel, PLAYER_NAMES } from '../engine/deck.ts';
+import { cardLabel, PLAYER_NAMES, SUIT_NAME, SUIT_SYMBOL } from '../engine/deck.ts';
 import {
   calculateStreakBonus,
+  evaluateRungTeamPayout,
   evaluateSeatPayout,
   formatCoins,
   MIN_BOOT,
@@ -15,6 +23,15 @@ import {
   getLegalMoves,
   tierForDifficulty,
 } from '../engine/gameEngine.ts';
+import { chooseRungMove, chooseRungTrump } from '../engine/rungBotEngine.ts';
+import {
+  applyRungMove,
+  createRungGameState,
+  getRungLegalMoves,
+  type RungGameState,
+  type RungLastTrickSummary,
+  selectRungTrump,
+} from '../engine/rungEngine.ts';
 import {
   clampPaceSeconds,
   DEFAULT_PACE_SECONDS,
@@ -25,8 +42,11 @@ import type {
   GameConfig,
   GameDifficulty,
   GameState,
+  GameType,
   HouseRules,
   LastTrickSummary,
+  RungVariant,
+  Suit,
 } from '../engine/types.ts';
 import type {
   ClientWSMessage,
@@ -43,6 +63,8 @@ import type {
   RoomVisibility,
   SanitizedGameState,
   SanitizedPlayerState,
+  SanitizedRungGameState,
+  SanitizedRungPlayerState,
   ServerWSMessage,
 } from '../multiplayer/types.ts';
 
@@ -127,6 +149,8 @@ interface PresenceRecord {
 
 interface RoomState {
   code: string;
+  gameType: GameType;
+  rungVariant: RungVariant;
   visibility: RoomVisibility;
   phase: RoomPhase;
   hostClientId: string;
@@ -144,6 +168,9 @@ interface RoomState {
   connections: Map<string, WebSocket>;
   declinedClientIds: Set<string>;
   game: GameState | null;
+  rungGame: RungGameState | null;
+  rungResolvingSummary: RungLastTrickSummary | null;
+  lastRungCallerSeat: number | null;
   activeSeats: ActiveSeatMeta[];
   memoryManager: TableMemoryManager | null;
   resolvingSummary: LastTrickSummary | null;
@@ -217,6 +244,8 @@ export class RoomManager {
 
   createRoom(options: {
     hostClientId?: string;
+    gameType?: GameType;
+    rungVariant?: RungVariant;
     visibility?: RoomVisibility;
     maxPlayers?: number;
     bootAmount?: number;
@@ -226,9 +255,15 @@ export class RoomManager {
     paceSeconds?: number;
   }): { code: string } {
     const code = this.generateUniqueCode();
+    const gameType: GameType = options.gameType === 'rung' ? 'rung' : 'getaway';
+    const rungVariant: RungVariant =
+      options.rungVariant === 'double_sar' ? 'double_sar' : 'single_sar';
     const visibility: RoomVisibility =
       options.visibility === 'public' ? 'public' : 'private';
-    const maxPlayers = Math.max(2, Math.min(8, Number(options.maxPlayers) || 4));
+    const maxPlayers =
+      gameType === 'rung'
+        ? 4
+        : Math.max(2, Math.min(8, Number(options.maxPlayers) || 4));
     const bootAmount = sanitizeBoot(options.bootAmount);
     const difficulty: GameDifficulty =
       options.difficulty === 'easy' ||
@@ -256,6 +291,8 @@ export class RoomManager {
     const now = Date.now();
     const room: RoomState = {
       code,
+      gameType,
+      rungVariant,
       visibility,
       phase: 'lobby',
       hostClientId: options.hostClientId || '',
@@ -273,6 +310,9 @@ export class RoomManager {
       connections: new Map(),
       declinedClientIds: new Set(),
       game: null,
+      rungGame: null,
+      rungResolvingSummary: null,
+      lastRungCallerSeat: null,
       activeSeats: [],
       memoryManager: null,
       resolvingSummary: null,
@@ -294,12 +334,14 @@ export class RoomManager {
   getOngoingPublicMatches(): OngoingPublicMatch[] {
     const matches: OngoingPublicMatch[] = [];
     for (const room of this.rooms.values()) {
-      if (
-        room.visibility !== 'public' ||
-        room.phase !== 'playing' ||
-        !room.game ||
-        room.game.isGameOver
-      ) {
+      if (room.visibility !== 'public' || room.phase !== 'playing') {
+        continue;
+      }
+      const isRung = room.gameType === 'rung';
+      const activeGameOver = isRung
+        ? !room.rungGame || room.rungGame.isGameOver
+        : !room.game || room.game.isGameOver;
+      if (activeGameOver) {
         continue;
       }
       const hostSeat = room.seats.find((s) => s.clientId === room.hostClientId);
@@ -311,16 +353,21 @@ export class RoomManager {
       if (humanCount === 0 && room.guests.size === 0) {
         continue;
       }
-      const playerCount = room.game.players.length;
+      const playerCount = isRung ? 4 : room.game!.players.length;
+      const trickNumber = isRung
+        ? room.rungGame!.trickNumber
+        : room.game!.trickNumber;
       matches.push({
         code: room.code,
+        gameType: room.gameType,
+        rungVariant: isRung ? room.rungVariant : undefined,
         hostName,
         playerCount,
         maxPlayers: room.maxPlayers,
         humanCount,
         bootAmount: room.bootAmount,
         potAmount: playerCount * room.bootAmount,
-        trickNumber: room.game.trickNumber,
+        trickNumber,
         guestCount: room.guests.size,
         difficulty: room.difficulty,
         startedAt: room.startedAt ?? room.createdAt,
@@ -344,6 +391,8 @@ export class RoomManager {
     return {
       exists: true,
       code: room.code,
+      gameType: room.gameType,
+      rungVariant: room.rungVariant,
       visibility: room.visibility,
       phase: room.phase,
       hostName,
@@ -390,6 +439,9 @@ export class RoomManager {
       case 'room:switch_role':
         this.handleSwitchRole(ws, msg.role, msg.seatIndex);
         break;
+      case 'room:swap_seat':
+        this.handleSwapSeat(ws, msg.seatIndex);
+        break;
       case 'room:fill_bot':
         this.handleFillBot(ws, msg.seatIndex);
         break;
@@ -401,6 +453,9 @@ export class RoomManager {
         break;
       case 'room:start_game':
         this.handleStartGame(ws);
+        break;
+      case 'room:select_trump':
+        this.handleSelectRungTrump(ws, msg.suit);
         break;
       case 'room:play_card':
         this.handlePlayCard(ws, msg.cardId);
@@ -531,8 +586,11 @@ export class RoomManager {
 
     const { code } = this.createRoom({
       hostClientId: clientId,
+      gameType: msg.gameType === 'rung' ? 'rung' : 'getaway',
+      rungVariant:
+        msg.rungVariant === 'double_sar' ? 'double_sar' : 'single_sar',
       visibility: 'public',
-      maxPlayers: msg.maxPlayers,
+      maxPlayers: msg.gameType === 'rung' ? 4 : msg.maxPlayers,
       bootAmount,
       difficulty: msg.difficulty,
       rules: msg.rules,
@@ -687,7 +745,16 @@ export class RoomManager {
         this.broadcastRoom(room);
         this.broadcastLobbyState();
 
-        if (
+        if (room.gameType === 'rung') {
+          if (
+            room.rungGame &&
+            !room.rungGame.isGameOver &&
+            room.rungResolvingSummary === null &&
+            room.rungGame.currentTurnId === activeSeat.gameSeatId
+          ) {
+            this.scheduleCurrentRungTurn(room);
+          }
+        } else if (
           room.game &&
           !room.game.isGameOver &&
           room.resolvingSummary === null &&
@@ -875,7 +942,16 @@ export class RoomManager {
             `${existingActive.name} reconnected — back in control`,
             'success'
           );
-          if (
+          if (room.gameType === 'rung') {
+            if (
+              room.rungGame &&
+              !room.rungGame.isGameOver &&
+              room.rungResolvingSummary === null &&
+              room.rungGame.currentTurnId === existingActive.gameSeatId
+            ) {
+              this.scheduleCurrentRungTurn(room);
+            }
+          } else if (
             room.game &&
             !room.game.isGameOver &&
             room.resolvingSummary === null &&
@@ -1050,6 +1126,46 @@ export class RoomManager {
     this.broadcastLobbyState();
   }
 
+  private handleSwapSeat(ws: WebSocket, targetSeatIndex: number): void {
+    const conn = this.socketToConn.get(ws);
+    if (!conn) return;
+    const room = this.rooms.get(conn.roomCode);
+    if (!room || room.phase !== 'lobby') return;
+
+    if (
+      !Number.isInteger(targetSeatIndex) ||
+      targetSeatIndex < 0 ||
+      targetSeatIndex >= room.seats.length
+    ) {
+      return;
+    }
+
+    const currentSeat = room.seats.find(
+      (s) => s.kind === 'human' && s.clientId === conn.clientId
+    );
+    const targetSeat = room.seats[targetSeatIndex];
+    if (!currentSeat || targetSeat.kind !== 'empty') return;
+    if (currentSeat.seatIndex === targetSeat.seatIndex) return;
+
+    targetSeat.kind = 'human';
+    targetSeat.name = currentSeat.name;
+    targetSeat.clientId = currentSeat.clientId;
+    targetSeat.connected = currentSeat.connected;
+    targetSeat.isHost = currentSeat.isHost;
+    targetSeat.coins = currentSeat.coins;
+
+    currentSeat.kind = 'empty';
+    currentSeat.name = `Seat ${currentSeat.seatIndex + 1}`;
+    currentSeat.clientId = undefined;
+    currentSeat.connected = undefined;
+    currentSeat.isHost = undefined;
+    currentSeat.coins = undefined;
+
+    room.lastActivityAt = Date.now();
+    this.broadcastRoom(room);
+    this.broadcastLobbyState();
+  }
+
   private handleFillBot(ws: WebSocket, seatIndex: number): void {
     const conn = this.socketToConn.get(ws);
     if (!conn) return;
@@ -1189,11 +1305,18 @@ export class RoomManager {
       room.speed = msg.speed;
     }
 
+    if (
+      msg.rungVariant === 'single_sar' ||
+      msg.rungVariant === 'double_sar'
+    ) {
+      room.rungVariant = msg.rungVariant;
+    }
+
     if (typeof msg.paceSeconds === 'number') {
       room.paceSeconds = clampPaceSeconds(msg.paceSeconds);
     }
 
-    if (typeof msg.maxPlayers === 'number') {
+    if (typeof msg.maxPlayers === 'number' && room.gameType !== 'rung') {
       const nextMax = Math.max(2, Math.min(8, Math.floor(msg.maxPlayers)));
       if (nextMax > room.seats.length) {
         for (let i = room.seats.length; i < nextMax; i++) {
@@ -1322,6 +1445,8 @@ export class RoomManager {
     this.clearRoomTimers(room);
     room.phase = 'lobby';
     room.game = null;
+    room.rungGame = null;
+    room.rungResolvingSummary = null;
     room.activeSeats = [];
     room.memoryManager = null;
     room.resolvingSummary = null;
@@ -1345,7 +1470,34 @@ export class RoomManager {
     this.broadcastLobbyState();
   }
 
+  private fillRemainingRungSeatsWithBots(room: RoomState): LobbySeat[] {
+    const usedNames = new Set(room.seats.map((s) => s.name));
+    for (let i = 0; i < 4; i++) {
+      const seat = room.seats[i];
+      if (!seat || seat.kind !== 'empty') continue;
+      const pickBase =
+        BOT_NAMES.find((n) => !usedNames.has(`${n} Bot`) && !usedNames.has(n)) ??
+        PLAYER_NAMES[i] ??
+        `Bot ${i + 1}`;
+      const botName = `${pickBase} Bot`;
+      usedNames.add(botName);
+      seat.kind = 'bot';
+      seat.name = botName;
+      seat.difficulty = room.difficulty;
+      seat.clientId = undefined;
+      seat.connected = true;
+      seat.isHost = false;
+      seat.coins = Math.max(STARTING_COINS, room.bootAmount * 10);
+    }
+    return room.seats.slice(0, 4);
+  }
+
   private launchDeal(room: RoomState, filledSeats: LobbySeat[]): void {
+    if (room.gameType === 'rung') {
+      this.launchRungDeal(room);
+      return;
+    }
+
     this.clearRoomTimers(room);
 
     const n = filledSeats.length;
@@ -1432,24 +1584,375 @@ export class RoomManager {
     this.broadcastLobbyState();
   }
 
-  private handlePlayCard(ws: WebSocket, cardId: string): void {
+  private launchRungDeal(room: RoomState): void {
+    this.clearRoomTimers(room);
+    const fourSeats = this.fillRemainingRungSeatsWithBots(room);
+    const boot = room.bootAmount;
+    room.dealNumber += 1;
+
+    room.activeSeats = fourSeats.map((lobbySeat, idx) => {
+      const isHuman = lobbySeat.kind === 'human';
+      const isConnected = isHuman
+        ? Boolean(lobbySeat.clientId && room.connections.has(lobbySeat.clientId))
+        : true;
+      const startingBal =
+        isHuman && lobbySeat.clientId
+          ? room.clientCoins.get(lobbySeat.clientId) ??
+            lobbySeat.coins ??
+            STARTING_COINS
+          : Math.max(lobbySeat.coins ?? STARTING_COINS, boot * 5);
+      const postBootBal = Math.max(0, startingBal - boot);
+
+      lobbySeat.coins = postBootBal;
+      if (isHuman && lobbySeat.clientId) {
+        room.clientCoins.set(lobbySeat.clientId, postBootBal);
+        const pres = this.presenceByClient.get(lobbySeat.clientId);
+        if (pres) pres.coins = postBootBal;
+      }
+
+      return {
+        gameSeatId: idx,
+        lobbySeatIndex: lobbySeat.seatIndex,
+        kind: isHuman ? 'human' : 'bot',
+        clientId: lobbySeat.clientId ?? null,
+        name: lobbySeat.name,
+        connected: isConnected,
+        botTakeover: isHuman && !isConnected,
+        botTakeoverReason: isHuman && !isConnected ? 'disconnected' : null,
+        coins: postBootBal,
+        coinReward: 0,
+        streakBonus: 0,
+        coinNetDelta: -boot,
+      };
+    });
+
+    const nextCaller =
+      room.lastRungCallerSeat === null
+        ? Math.floor(Math.random() * 4)
+        : (room.lastRungCallerSeat + 1) % 4;
+    room.lastRungCallerSeat = nextCaller;
+
+    const rungState = createRungGameState({
+      variant: room.rungVariant,
+      difficulty: room.difficulty,
+      trumpCallerId: nextCaller,
+      seatNames: room.activeSeats.map((s) => s.name),
+      humanSeats: room.activeSeats.map((s) => s.kind === 'human'),
+    });
+
+    room.phase = 'playing';
+    room.game = null;
+    room.rungGame = rungState;
+    room.rungResolvingSummary = null;
+    room.memoryManager = null;
+    room.resolvingSummary = null;
+    room.startedAt = Date.now();
+    room.lastActivityAt = Date.now();
+
+    const variantLabel =
+      room.rungVariant === 'double_sar' ? 'Double Sar' : 'Single Sar';
+    this.pushNotice(
+      room,
+      `Rung (${variantLabel}) Deal #${room.dealNumber} · Pot ${formatCoins(4 * boot)}`,
+      'success'
+    );
+    this.scheduleCurrentRungTurn(room);
+    this.broadcastRoom(room);
+    this.broadcastLobbyState();
+  }
+
+  private handleSelectRungTrump(ws: WebSocket, suit: Suit): void {
     const conn = this.socketToConn.get(ws);
     if (!conn) return;
     const room = this.rooms.get(conn.roomCode);
     if (
       !room ||
+      room.gameType !== 'rung' ||
       room.phase !== 'playing' ||
-      !room.game ||
-      room.game.isGameOver ||
-      room.resolvingSummary !== null
+      !room.rungGame ||
+      room.rungGame.phase !== 'CALLING_RUNG'
     ) {
+      return;
+    }
+
+    if (suit !== 'S' && suit !== 'H' && suit !== 'D' && suit !== 'C') {
       return;
     }
 
     const activeSeat = room.activeSeats.find(
       (s) => s.kind === 'human' && s.clientId === conn.clientId
     );
+    if (!activeSeat || activeSeat.gameSeatId !== room.rungGame.trumpCallerId) {
+      this.send(ws, {
+        type: 'room:error',
+        message: 'Only the Trump Caller can declare Rung.',
+      });
+      return;
+    }
+
+    if (activeSeat.botTakeover) {
+      activeSeat.botTakeover = false;
+      activeSeat.botTakeoverReason = null;
+    }
+
+    this.commitServerRungTrump(room, suit);
+  }
+
+  private commitServerRungTrump(room: RoomState, suit: Suit): void {
+    if (!room.rungGame || room.rungGame.phase !== 'CALLING_RUNG') return;
+    if (room.turnTimer) {
+      clearTimeout(room.turnTimer);
+      room.turnTimer = null;
+    }
+    const callerName =
+      room.activeSeats[room.rungGame.trumpCallerId]?.name ?? 'Caller';
+    room.rungGame = selectRungTrump(room.rungGame, suit);
+    room.lastActivityAt = Date.now();
+    this.pushNotice(
+      room,
+      `${callerName} called ${SUIT_SYMBOL[suit]} ${SUIT_NAME[suit]} as Rung`,
+      'success'
+    );
+    this.scheduleCurrentRungTurn(room);
+    this.broadcastRoom(room);
+  }
+
+  private scheduleCurrentRungTurn(room: RoomState): void {
+    if (room.turnTimer) {
+      clearTimeout(room.turnTimer);
+      room.turnTimer = null;
+    }
+
+    const rg = room.rungGame;
+    if (!rg || rg.isGameOver || room.rungResolvingSummary !== null) {
+      room.turnEndsAt = null;
+      room.turnDurationMs = 0;
+      return;
+    }
+
+    const actorId =
+      rg.phase === 'CALLING_RUNG' ? rg.trumpCallerId : rg.currentTurnId;
+    const meta = room.activeSeats[actorId];
+    const isBotControlled =
+      !meta || meta.kind === 'bot' || meta.botTakeover || !meta.connected;
+
+    if (rg.phase === 'CALLING_RUNG') {
+      if (isBotControlled) {
+        const delay = Math.min(
+          resolveBotDelayMs(room.speed, room.paceSeconds),
+          2500
+        );
+        room.turnDurationMs = delay;
+        room.turnEndsAt = Date.now() + delay;
+        room.turnTimer = setTimeout(() => {
+          room.turnTimer = null;
+          if (!room.rungGame || room.rungGame.phase !== 'CALLING_RUNG') return;
+          const callerHand = room.rungGame.players[actorId]?.hand ?? [];
+          const picked = chooseRungTrump(callerHand, room.difficulty);
+          this.commitServerRungTrump(room, picked);
+        }, delay);
+        return;
+      }
+
+      room.turnDurationMs = HUMAN_TURN_TIMEOUT_MS;
+      room.turnEndsAt = Date.now() + HUMAN_TURN_TIMEOUT_MS;
+      room.turnTimer = setTimeout(() => {
+        room.turnTimer = null;
+        if (!room.rungGame || room.rungGame.phase !== 'CALLING_RUNG') return;
+        const callerHand = room.rungGame.players[actorId]?.hand ?? [];
+        const picked = chooseRungTrump(callerHand, room.difficulty);
+        this.pushNotice(
+          room,
+          `${meta.name} timed out — auto-called ${SUIT_SYMBOL[picked]} ${SUIT_NAME[picked]}`,
+          'warning'
+        );
+        this.commitServerRungTrump(room, picked);
+      }, HUMAN_TURN_TIMEOUT_MS);
+      return;
+    }
+
+    // PLAYING_TRICK phase
+    if (isBotControlled) {
+      const botDelay = resolveBotDelayMs(room.speed, room.paceSeconds);
+      room.turnDurationMs = botDelay;
+      room.turnEndsAt = Date.now() + botDelay;
+      room.turnTimer = setTimeout(() => {
+        room.turnTimer = null;
+        if (
+          !room.rungGame ||
+          room.rungGame.isGameOver ||
+          room.rungResolvingSummary !== null ||
+          room.rungGame.currentTurnId !== actorId
+        ) {
+          return;
+        }
+        const decision = chooseRungMove(
+          room.rungGame,
+          actorId,
+          room.difficulty
+        );
+        this.commitServerRungMove(room, decision.card.id);
+      }, botDelay);
+      return;
+    }
+
+    room.turnDurationMs = HUMAN_TURN_TIMEOUT_MS;
+    room.turnEndsAt = Date.now() + HUMAN_TURN_TIMEOUT_MS;
+    room.turnTimer = setTimeout(() => {
+      room.turnTimer = null;
+      if (
+        !room.rungGame ||
+        room.rungGame.isGameOver ||
+        room.rungGame.currentTurnId !== actorId
+      ) {
+        return;
+      }
+      const decision = chooseRungMove(room.rungGame, actorId, room.difficulty);
+      this.pushNotice(
+        room,
+        `${meta.name} timed out — auto-played ${cardLabel(decision.card)}`,
+        'warning'
+      );
+      this.commitServerRungMove(room, decision.card.id);
+    }, HUMAN_TURN_TIMEOUT_MS);
+  }
+
+  private commitServerRungMove(room: RoomState, cardId: string): void {
+    if (
+      !room.rungGame ||
+      room.rungGame.isGameOver ||
+      room.rungGame.phase !== 'PLAYING_TRICK'
+    ) {
+      return;
+    }
+    if (room.turnTimer) {
+      clearTimeout(room.turnTimer);
+      room.turnTimer = null;
+    }
+
+    const prev = room.rungGame;
+    const next = applyRungMove(prev, cardId);
+    if (next === prev) return;
+
+    room.rungGame = next;
+    room.lastActivityAt = Date.now();
+
+    if (next.isGameOver && !prev.isGameOver && next.winnerTeam) {
+      for (let i = 0; i < 4; i++) {
+        const p = next.players[i];
+        const meta = room.activeSeats[i];
+        if (!meta) continue;
+        const isWinningTeam = p.team === next.winnerTeam;
+        const payout = evaluateRungTeamPayout(isWinningTeam, room.bootAmount);
+
+        let streakBonus = 0;
+        if (meta.kind === 'human' && meta.clientId) {
+          const prevStreak = room.clientStreaks.get(meta.clientId) ?? 0;
+          const nextStreak = payout.isWinner ? prevStreak + 1 : 0;
+          room.clientStreaks.set(meta.clientId, nextStreak);
+          streakBonus = calculateStreakBonus(nextStreak);
+        }
+
+        meta.coinReward = payout.reward;
+        meta.streakBonus = streakBonus;
+        meta.coinNetDelta = payout.netDelta + streakBonus;
+        meta.coins += payout.reward + streakBonus;
+
+        const lobbySeat = room.seats[meta.lobbySeatIndex];
+        if (lobbySeat) {
+          lobbySeat.coins = meta.coins;
+        }
+        if (meta.kind === 'human' && meta.clientId) {
+          room.clientCoins.set(meta.clientId, meta.coins);
+          const pres = this.presenceByClient.get(meta.clientId);
+          if (pres) pres.coins = meta.coins;
+        }
+      }
+    }
+
+    const trickCompleted =
+      next.trickNumber > prev.trickNumber && next.lastTrick !== null;
+
+    if (!trickCompleted) {
+      this.scheduleCurrentRungTurn(room);
+      this.broadcastRoom(room);
+      return;
+    }
+
+    const summary = next.lastTrick!;
+    const timing = SPEED_TIMINGS[room.speed];
+    const holdMs =
+      summary.wasTrumpCut || summary.doubleSarCollected > 1
+        ? timing.thullaHold
+        : timing.cleanHold;
+
+    room.rungResolvingSummary = summary;
+    room.turnEndsAt = null;
+    room.turnDurationMs = 0;
+    this.broadcastRoom(room);
+    if (room.visibility === 'public') {
+      this.broadcastLobbyState();
+    }
+
+    if (room.resolveTimer) clearTimeout(room.resolveTimer);
+    room.resolveTimer = setTimeout(() => {
+      room.resolveTimer = null;
+      room.rungResolvingSummary = null;
+      if (room.rungGame && !room.rungGame.isGameOver) {
+        this.scheduleCurrentRungTurn(room);
+      }
+      this.broadcastRoom(room);
+    }, holdMs);
+  }
+
+  private handlePlayCard(ws: WebSocket, cardId: string): void {
+    const conn = this.socketToConn.get(ws);
+    if (!conn) return;
+    const room = this.rooms.get(conn.roomCode);
+    if (!room || room.phase !== 'playing') return;
+
+    const activeSeat = room.activeSeats.find(
+      (s) => s.kind === 'human' && s.clientId === conn.clientId
+    );
     if (!activeSeat) return;
+
+    if (room.gameType === 'rung') {
+      if (
+        !room.rungGame ||
+        room.rungGame.isGameOver ||
+        room.rungGame.phase !== 'PLAYING_TRICK' ||
+        room.rungResolvingSummary !== null
+      ) {
+        return;
+      }
+      if (room.rungGame.currentTurnId !== activeSeat.gameSeatId) {
+        this.send(ws, { type: 'room:error', message: 'Wait for your turn.' });
+        return;
+      }
+      const legal = getRungLegalMoves(room.rungGame, activeSeat.gameSeatId);
+      if (!legal.some((c) => c.id === cardId)) {
+        this.send(ws, {
+          type: 'room:error',
+          message: 'That card is not a legal play.',
+        });
+        return;
+      }
+      if (activeSeat.botTakeover) {
+        activeSeat.botTakeover = false;
+        activeSeat.botTakeoverReason = null;
+        this.pushNotice(room, `${activeSeat.name} resumed manual play`, 'info');
+      }
+      this.commitServerRungMove(room, cardId);
+      return;
+    }
+
+    if (
+      !room.game ||
+      room.game.isGameOver ||
+      room.resolvingSummary !== null
+    ) {
+      return;
+    }
 
     if (room.game.currentTurnId !== activeSeat.gameSeatId) {
       this.send(ws, { type: 'room:error', message: 'Wait for your turn.' });
@@ -1482,8 +1985,13 @@ export class RoomManager {
     const conn = this.socketToConn.get(ws);
     if (!conn) return;
     const room = this.rooms.get(conn.roomCode);
-    if (!room || room.phase !== 'playing' || !room.game || room.game.isGameOver) {
-      return;
+    if (!room || room.phase !== 'playing') return;
+
+    const isRung = room.gameType === 'rung';
+    if (isRung) {
+      if (!room.rungGame || room.rungGame.isGameOver) return;
+    } else {
+      if (!room.game || room.game.isGameOver) return;
     }
 
     const activeSeat = room.activeSeats.find(
@@ -1501,9 +2009,16 @@ export class RoomManager {
       enabled ? 'warning' : 'success'
     );
 
-    if (
+    if (isRung) {
+      const rg = room.rungGame!;
+      const actorId =
+        rg.phase === 'CALLING_RUNG' ? rg.trumpCallerId : rg.currentTurnId;
+      if (room.rungResolvingSummary === null && actorId === activeSeat.gameSeatId) {
+        this.scheduleCurrentRungTurn(room);
+      }
+    } else if (
       room.resolvingSummary === null &&
-      room.game.currentTurnId === activeSeat.gameSeatId
+      room.game!.currentTurnId === activeSeat.gameSeatId
     ) {
       this.scheduleCurrentTurn(room);
     }
@@ -1555,7 +2070,21 @@ export class RoomManager {
           `${activeSeat.name} left the table — Bot Active`,
           'warning'
         );
-        if (
+        if (room.gameType === 'rung') {
+          if (
+            room.rungGame &&
+            !room.rungGame.isGameOver &&
+            room.rungResolvingSummary === null
+          ) {
+            const actorId =
+              room.rungGame.phase === 'CALLING_RUNG'
+                ? room.rungGame.trumpCallerId
+                : room.rungGame.currentTurnId;
+            if (actorId === activeSeat.gameSeatId) {
+              this.scheduleCurrentRungTurn(room);
+            }
+          }
+        } else if (
           room.game &&
           !room.game.isGameOver &&
           room.resolvingSummary === null &&
@@ -1855,6 +2384,8 @@ export class RoomManager {
         const firstHuman = room.seats.find((s) => s.kind === 'human');
         invites.push({
           code: room.code,
+          gameType: room.gameType,
+          rungVariant: room.gameType === 'rung' ? room.rungVariant : undefined,
           requesterClientId: room.hostClientId,
           requesterName: hostSeat?.name ?? firstHuman?.name ?? 'A Player',
           bootAmount: room.bootAmount,
@@ -1990,8 +2521,88 @@ export class RoomManager {
       };
     }
 
+    let sanitizedRungGame: SanitizedRungGameState | null = null;
+    if (room.rungGame) {
+      const rg = room.rungGame;
+      const myMeta =
+        mySeatIndex !== null ? room.activeSeats[mySeatIndex] : undefined;
+
+      const players: SanitizedRungPlayerState[] = rg.players.map((p, idx) => {
+        const meta = room.activeSeats[idx];
+        const isRecipientSeat = myRole === 'player' && mySeatIndex === idx;
+        return {
+          id: p.id,
+          name: meta?.name ?? p.name,
+          team: p.team,
+          isHuman: meta ? meta.kind === 'human' : p.isHuman,
+          connected: meta ? meta.connected : true,
+          botTakeover: meta ? meta.botTakeover : false,
+          botTakeoverReason: meta ? meta.botTakeoverReason : null,
+          cardCount: p.hand.length,
+          hand: isRecipientSeat ? p.hand : [],
+          tricksWonPersonally: p.tricksWonPersonally,
+          coins: meta ? meta.coins : STARTING_COINS,
+          coinReward: meta ? meta.coinReward : 0,
+          streakBonus: meta ? meta.streakBonus : 0,
+          coinNetDelta: meta ? meta.coinNetDelta : 0,
+        };
+      });
+
+      const canSelectTrump =
+        myRole === 'player' &&
+        mySeatIndex !== null &&
+        rg.phase === 'CALLING_RUNG' &&
+        rg.trumpCallerId === mySeatIndex &&
+        !(myMeta?.botTakeover && myMeta.botTakeoverReason === 'disconnected');
+
+      const canPlayNow =
+        myRole === 'player' &&
+        mySeatIndex !== null &&
+        rg.phase === 'PLAYING_TRICK' &&
+        !rg.isGameOver &&
+        room.rungResolvingSummary === null &&
+        rg.currentTurnId === mySeatIndex &&
+        !(myMeta?.botTakeover && myMeta.botTakeoverReason === 'disconnected');
+
+      const legalCardIds =
+        canPlayNow && mySeatIndex !== null
+          ? getRungLegalMoves(rg, mySeatIndex).map((c) => c.id)
+          : [];
+
+      sanitizedRungGame = {
+        dealNumber: room.dealNumber,
+        bootAmount: room.bootAmount,
+        variant: rg.variant,
+        phase: rg.phase,
+        players,
+        trumpCallerId: rg.trumpCallerId,
+        trumpSuit: rg.trumpSuit,
+        canSelectTrump,
+        currentTrick: rg.currentTrick,
+        ledSuit: rg.ledSuit,
+        trickLeaderId: rg.trickLeaderId,
+        currentTurnId: rg.currentTurnId,
+        trickNumber: rg.trickNumber,
+        turnNumber: rg.turnNumber,
+        teamTricks: rg.teamTricks,
+        doubleSarPile: rg.doubleSarPile,
+        doubleSarLastWinnerTeam: rg.doubleSarLastWinnerTeam,
+        doubleSarConsecutive: rg.doubleSarConsecutive,
+        lastTrick: rg.lastTrick,
+        resolvingSummary: room.rungResolvingSummary,
+        isGameOver: rg.isGameOver,
+        winnerTeam: rg.winnerTeam,
+        isKot: rg.isKot,
+        legalCardIds,
+        turnEndsAt: room.turnEndsAt,
+        turnDurationMs: room.turnDurationMs,
+      };
+    }
+
     return {
       code: room.code,
+      gameType: room.gameType,
+      rungVariant: room.rungVariant,
       visibility: room.visibility,
       phase: room.phase,
       hostClientId: room.hostClientId,
@@ -2010,6 +2621,7 @@ export class RoomManager {
       myRole,
       mySeatIndex,
       game: sanitizedGame,
+      rungGame: sanitizedRungGame,
       notices: room.notices,
       serverTime: Date.now(),
     };

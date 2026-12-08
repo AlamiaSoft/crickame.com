@@ -11,9 +11,11 @@ import {
   ExpertisePreset,
   GameConfig,
   GameDifficulty,
+  GameType,
   LastCardEscapeRule,
   MAX_PACE_SECONDS,
   MIN_PACE_SECONDS,
+  RungVariant,
   SeatMode,
   ThullaLeadRule,
 } from '../engine/types';
@@ -21,6 +23,7 @@ import { BootSlider } from './BootSlider';
 
 interface SetupDrawerProps {
   open: boolean;
+  activeGame?: GameType;
   config: GameConfig;
   maxBalance: number;
   devMode: boolean;
@@ -38,6 +41,7 @@ const TIER_OPTIONS: { value: BotTier; label: string }[] = [
 
 export const SetupDrawer: React.FC<SetupDrawerProps> = ({
   open,
+  activeGame = 'getaway',
   config,
   maxBalance,
   devMode,
@@ -47,6 +51,7 @@ export const SetupDrawer: React.FC<SetupDrawerProps> = ({
   onPaceChangeImmediate,
 }) => {
   const [draft, setDraft] = useState<GameConfig>(config);
+  const isRung = activeGame === 'rung';
 
   useEffect(() => {
     if (open) {
@@ -167,34 +172,78 @@ export const SetupDrawer: React.FC<SetupDrawerProps> = ({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto drawer-scroll px-5 py-5 space-y-6">
-          {/* 1. Player Count */}
-          <section>
-            <div className="flex items-baseline justify-between mb-2">
-              <label className="text-sm font-semibold text-stone-200">
-                Players at Table
-              </label>
-              <span className="text-xs text-stone-400 font-mono-tabular">
-                {draft.playerCount} seats · ~{Math.floor(52 / draft.playerCount)}{' '}
-                cards each
-              </span>
-            </div>
-            <div className="grid grid-cols-7 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
-              {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setPlayerCount(n)}
-                  className={`py-2 rounded-lg text-sm font-mono-tabular font-semibold transition-colors ${
-                    draft.playerCount === n
-                      ? 'bg-amber-500 text-stone-950 shadow-sm'
-                      : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </section>
+          {/* 1. Player Count (Getaway) or 2v2 Partnership Info (Rung) */}
+          {isRung ? (
+            <section>
+              <div className="flex items-baseline justify-between mb-2">
+                <label className="text-sm font-semibold text-stone-200">
+                  Rung Rule Variant
+                </label>
+                <span className="text-xs text-stone-400 font-mono-tabular">
+                  4 seats (2v2) · 5–4–4 deal
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
+                {(
+                  [
+                    { id: 'single_sar', label: 'Single Sar' },
+                    { id: 'double_sar', label: 'Double Sar' },
+                  ] as { id: RungVariant; label: string }[]
+                ).map((v) => {
+                  const active = (draft.rungVariant ?? 'single_sar') === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() =>
+                        setDraft((prev) => ({ ...prev, rungVariant: v.id }))
+                      }
+                      className={`py-2 px-2.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                        active
+                          ? 'bg-amber-500 text-stone-950 shadow-sm'
+                          : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'
+                      }`}
+                    >
+                      {v.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-stone-400 mt-1.5 leading-relaxed">
+                {(draft.rungVariant ?? 'single_sar') === 'double_sar'
+                  ? 'Double Sar (Court Piece): Tricks stack in the center until one team wins 2 consecutive tricks to sweep the pile. First team to 7+ collected tricks wins.'
+                  : 'Classic Single Sar: Every trick immediately scores +1 for the winning partnership. First team to 7 tricks wins (7–0 earns Kot).'}
+              </p>
+            </section>
+          ) : (
+            <section>
+              <div className="flex items-baseline justify-between mb-2">
+                <label className="text-sm font-semibold text-stone-200">
+                  Players at Table
+                </label>
+                <span className="text-xs text-stone-400 font-mono-tabular">
+                  {draft.playerCount} seats · ~{Math.floor(52 / draft.playerCount)}{' '}
+                  cards each
+                </span>
+              </div>
+              <div className="grid grid-cols-7 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
+                {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setPlayerCount(n)}
+                    className={`py-2 rounded-lg text-sm font-mono-tabular font-semibold transition-colors ${
+                      draft.playerCount === n
+                        ? 'bg-amber-500 text-stone-950 shadow-sm'
+                        : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* 2. Balance-Capped Boot Slider */}
           {(!devMode || draft.seat0Mode === 'human') && (
@@ -202,7 +251,8 @@ export const SetupDrawer: React.FC<SetupDrawerProps> = ({
               <BootSlider
                 value={draft.bootAmount}
                 maxBalance={maxBalance}
-                playerCount={draft.playerCount}
+                playerCount={isRung ? 4 : draft.playerCount}
+                gameType={activeGame}
                 onChange={(nextBoot) =>
                   setDraft((prev) => ({ ...prev, bootAmount: nextBoot }))
                 }
@@ -398,78 +448,80 @@ export const SetupDrawer: React.FC<SetupDrawerProps> = ({
             </section>
           )}
 
-          {/* 4. House Rules */}
-          <section className="space-y-4 pt-2 border-t border-stone-800">
-            <div>
-              <label className="block text-sm font-semibold text-stone-200 mb-1.5">
-                Thulla Lead Rule
-              </label>
-              <div className="grid grid-cols-2 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
-                <button
-                  type="button"
-                  onClick={() => setThullaRule('victim')}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                    draft.rules.thullaLeadRule === 'victim'
-                      ? 'bg-amber-500 text-stone-950'
-                      : 'text-stone-400 hover:text-stone-100'
-                  }`}
-                >
-                  Victim Leads
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setThullaRule('highest')}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                    draft.rules.thullaLeadRule === 'highest'
-                      ? 'bg-amber-500 text-stone-950'
-                      : 'text-stone-400 hover:text-stone-100'
-                  }`}
-                >
-                  Highest Card Leads
-                </button>
+          {/* 4. Getaway House Rules */}
+          {!isRung && (
+            <section className="space-y-4 pt-2 border-t border-stone-800">
+              <div>
+                <label className="block text-sm font-semibold text-stone-200 mb-1.5">
+                  Thulla Lead Rule
+                </label>
+                <div className="grid grid-cols-2 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
+                  <button
+                    type="button"
+                    onClick={() => setThullaRule('victim')}
+                    className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                      draft.rules.thullaLeadRule === 'victim'
+                        ? 'bg-amber-500 text-stone-950'
+                        : 'text-stone-400 hover:text-stone-100'
+                    }`}
+                  >
+                    Victim Leads
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setThullaRule('highest')}
+                    className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                      draft.rules.thullaLeadRule === 'highest'
+                        ? 'bg-amber-500 text-stone-950'
+                        : 'text-stone-400 hover:text-stone-100'
+                    }`}
+                  >
+                    Highest Card Leads
+                  </button>
+                </div>
+                <p className="text-[11px] text-stone-400 mt-1.5 leading-relaxed">
+                  {draft.rules.thullaLeadRule === 'victim'
+                    ? 'The player who picked up the Thulla pile leads the next trick (classic South Asian rule).'
+                    : 'The player holding the highest led-suit card (who absorbed the pile) leads next.'}
+                </p>
               </div>
-              <p className="text-[11px] text-stone-400 mt-1.5 leading-relaxed">
-                {draft.rules.thullaLeadRule === 'victim'
-                  ? 'The player who picked up the Thulla pile leads the next trick (classic South Asian rule).'
-                  : 'The player holding the highest led-suit card (who absorbed the pile) leads next.'}
-              </p>
-            </div>
 
-            <div>
-              <label className="block text-sm font-semibold text-stone-200 mb-1.5">
-                Last Card Escape Rule
-              </label>
-              <div className="grid grid-cols-2 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
-                <button
-                  type="button"
-                  onClick={() => setLastCardRule('immediate')}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                    draft.rules.lastCardEscapeRule === 'immediate'
-                      ? 'bg-amber-500 text-stone-950'
-                      : 'text-stone-400 hover:text-stone-100'
-                  }`}
-                >
-                  Immediate Escape
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLastCardRule('mustLead')}
-                  className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                    draft.rules.lastCardEscapeRule === 'mustLead'
-                      ? 'bg-amber-500 text-stone-950'
-                      : 'text-stone-400 hover:text-stone-100'
-                  }`}
-                >
-                  Must Lead (Draw 1)
-                </button>
+              <div>
+                <label className="block text-sm font-semibold text-stone-200 mb-1.5">
+                  Last Card Escape Rule
+                </label>
+                <div className="grid grid-cols-2 gap-1.5 bg-stone-900/90 p-1 rounded-xl border border-stone-800">
+                  <button
+                    type="button"
+                    onClick={() => setLastCardRule('immediate')}
+                    className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                      draft.rules.lastCardEscapeRule === 'immediate'
+                        ? 'bg-amber-500 text-stone-950'
+                        : 'text-stone-400 hover:text-stone-100'
+                    }`}
+                  >
+                    Immediate Escape
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLastCardRule('mustLead')}
+                    className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                      draft.rules.lastCardEscapeRule === 'mustLead'
+                        ? 'bg-amber-500 text-stone-950'
+                        : 'text-stone-400 hover:text-stone-100'
+                    }`}
+                  >
+                    Must Lead (Draw 1)
+                  </button>
+                </div>
+                <p className="text-[11px] text-stone-400 mt-1.5 leading-relaxed">
+                  {draft.rules.lastCardEscapeRule === 'immediate'
+                    ? 'Shedding your final card on a clean trick immediately makes you Safe; lead passes clockwise.'
+                    : 'If you win a clean trick with your last card, you must lead next by drawing the lowest card from that trick.'}
+                </p>
               </div>
-              <p className="text-[11px] text-stone-400 mt-1.5 leading-relaxed">
-                {draft.rules.lastCardEscapeRule === 'immediate'
-                  ? 'Shedding your final card on a clean trick immediately makes you Safe; lead passes clockwise.'
-                  : 'If you win a clean trick with your last card, you must lead next by drawing the lowest card from that trick.'}
-              </p>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* 5. Configurable Card Throw Pace (1s – 20s, Normal default 3s) */}
           <section className="pt-2 border-t border-stone-800 space-y-2.5">

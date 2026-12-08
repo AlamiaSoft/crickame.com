@@ -1,10 +1,18 @@
 import type {
+  RungLastTrickSummary,
+  RungPhase,
+  RungTrickPlay,
+} from '../engine/rungEngine.ts';
+import type {
   AnimationSpeed,
   BotTier,
   Card,
   GameDifficulty,
+  GameType,
   HouseRules,
   LastTrickSummary,
+  RungTeam,
+  RungVariant,
   Suit,
   TrickPlay,
 } from '../engine/types.ts';
@@ -78,6 +86,52 @@ export interface SanitizedGameState {
   turnDurationMs: number;
 }
 
+export interface SanitizedRungPlayerState {
+  id: number;
+  name: string;
+  team: RungTeam;
+  isHuman: boolean;
+  connected: boolean;
+  botTakeover: boolean;
+  botTakeoverReason: 'disconnected' | 'manual' | null;
+  cardCount: number;
+  hand: Card[];
+  tricksWonPersonally: number;
+  coins: number;
+  coinReward: number;
+  streakBonus: number;
+  coinNetDelta: number;
+}
+
+export interface SanitizedRungGameState {
+  dealNumber: number;
+  bootAmount: number;
+  variant: RungVariant;
+  phase: RungPhase;
+  players: SanitizedRungPlayerState[];
+  trumpCallerId: number;
+  trumpSuit: Suit | null;
+  canSelectTrump: boolean;
+  currentTrick: RungTrickPlay[];
+  ledSuit: Suit | null;
+  trickLeaderId: number;
+  currentTurnId: number;
+  trickNumber: number;
+  turnNumber: number;
+  teamTricks: Record<RungTeam, number>;
+  doubleSarPile: number;
+  doubleSarLastWinnerTeam: RungTeam | null;
+  doubleSarConsecutive: number;
+  lastTrick: RungLastTrickSummary | null;
+  resolvingSummary: RungLastTrickSummary | null;
+  isGameOver: boolean;
+  winnerTeam: RungTeam | null;
+  isKot: boolean;
+  legalCardIds: string[];
+  turnEndsAt: number | null;
+  turnDurationMs: number;
+}
+
 export interface RoomNotice {
   id: string;
   text: string;
@@ -87,6 +141,8 @@ export interface RoomNotice {
 
 export interface RoomSnapshot {
   code: string;
+  gameType: GameType;
+  rungVariant: RungVariant;
   visibility: RoomVisibility;
   phase: RoomPhase;
   hostClientId: string;
@@ -102,6 +158,7 @@ export interface RoomSnapshot {
   myRole: RoomRole;
   mySeatIndex: number | null;
   game: SanitizedGameState | null;
+  rungGame: SanitizedRungGameState | null;
   notices: RoomNotice[];
   serverTime: number;
 }
@@ -109,6 +166,8 @@ export interface RoomSnapshot {
 export interface PublicRoomPreview {
   exists: boolean;
   code: string;
+  gameType?: GameType;
+  rungVariant?: RungVariant;
   visibility?: RoomVisibility;
   phase?: RoomPhase;
   hostName?: string;
@@ -123,6 +182,8 @@ export interface PublicRoomPreview {
 
 export interface OngoingPublicMatch {
   code: string;
+  gameType: GameType;
+  rungVariant?: RungVariant;
   hostName: string;
   playerCount: number;
   maxPlayers: number;
@@ -137,6 +198,8 @@ export interface OngoingPublicMatch {
 
 export interface MatchInvite {
   code: string;
+  gameType: GameType;
+  rungVariant?: RungVariant;
   requesterClientId: string;
   requesterName: string;
   bootAmount: number;
@@ -174,6 +237,8 @@ export type ClientWSMessage =
       name: string;
       coins: number;
       currentStreak: number;
+      gameType?: GameType;
+      rungVariant?: RungVariant;
       maxPlayers: number;
       bootAmount: number;
       difficulty: GameDifficulty;
@@ -208,6 +273,10 @@ export type ClientWSMessage =
       seatIndex?: number;
     }
   | {
+      type: 'room:swap_seat';
+      seatIndex: number;
+    }
+  | {
       type: 'room:fill_bot';
       seatIndex: number;
     }
@@ -221,11 +290,16 @@ export type ClientWSMessage =
       bootAmount?: number;
       difficulty?: GameDifficulty;
       rules?: HouseRules;
+      rungVariant?: RungVariant;
       speed?: AnimationSpeed;
       paceSeconds?: number;
     }
   | {
       type: 'room:start_game';
+    }
+  | {
+      type: 'room:select_trump';
+      suit: Suit;
     }
   | {
       type: 'room:play_card';

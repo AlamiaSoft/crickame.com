@@ -93,6 +93,50 @@ export function evaluateSeatPayout(
   };
 }
 
+export interface RungPotPayouts {
+  boot: number;
+  pot: number;
+  winnerEach: number;
+}
+
+/**
+ * Computes 2v2 partnership payouts for 4-player Rung:
+ * All 4 seats boot in (pot = 4 × boot); the winning partnership (2 players)
+ * splits the pot equally (2 × boot each -> +1 × boot net each).
+ */
+export function calculateRungPotPayouts(
+  bootAmount: number = MIN_BOOT
+): RungPotPayouts {
+  const boot = Math.max(MIN_BOOT, Math.floor(bootAmount));
+  const pot = 4 * boot;
+  return {
+    boot,
+    pot,
+    winnerEach: 2 * boot,
+  };
+}
+
+export function evaluateRungTeamPayout(
+  isWinningTeam: boolean,
+  bootAmount: number = MIN_BOOT
+): SeatPayoutResult {
+  const payouts = calculateRungPotPayouts(bootAmount);
+  if (isWinningTeam) {
+    return {
+      rank: 1,
+      reward: payouts.winnerEach,
+      netDelta: payouts.winnerEach - payouts.boot,
+      isWinner: true,
+    };
+  }
+  return {
+    rank: 2,
+    reward: 0,
+    netDelta: -payouts.boot,
+    isWinner: false,
+  };
+}
+
 /**
  * Awards a milestone coin bonus when a player reaches a consecutive win streak of 3 or more:
  * 3 wins -> 200 (2H), 4 wins -> 300 (3H), 5 wins -> 500 (5H), 6+ -> +100 per extra win (capped at 1K).

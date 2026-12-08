@@ -43,6 +43,12 @@ export interface HouseRules {
   lastCardEscapeRule: LastCardEscapeRule;
 }
 
+export type GameType = 'getaway' | 'rung';
+
+export type RungVariant = 'single_sar' | 'double_sar';
+
+export type RungTeam = 'A' | 'B';
+
 export interface GameConfig {
   playerCount: number;
   seat0Mode: SeatMode;
@@ -54,6 +60,7 @@ export interface GameConfig {
   speed: AnimationSpeed;
   paceSeconds?: number;
   bootAmount: number;
+  rungVariant?: RungVariant;
 }
 
 export interface TrickPlay {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   calculateStreakBonus,
+  evaluateRungTeamPayout,
   evaluateSeatPayout,
   MIN_BOOT,
   REFILL_BONUS,
@@ -231,6 +232,96 @@ export function usePlayerProfile() {
     []
   );
 
+  /**
+   * Settles a completed Solo Rung hand (2v2 equal pot split) into the shared bankroll & streak.
+   */
+  const settleRungStakedHand = useCallback(
+    (params: {
+      isWinner: boolean;
+      bootAmount?: number;
+    }): HandSettlementSummary => {
+      const boot = Math.max(MIN_BOOT, Math.floor(params.bootAmount ?? MIN_BOOT));
+      const payout = evaluateRungTeamPayout(params.isWinner, boot);
+
+      const latest = loadPlayerProfile();
+      const newStreak = payout.isWinner ? latest.currentStreak + 1 : 0;
+      const streakBonus = calculateStreakBonus(newStreak);
+      const newBalance = latest.coins + payout.reward + streakBonus;
+      const next: PlayerProfile = {
+        coins: newBalance,
+        currentStreak: newStreak,
+        bestStreak: Math.max(latest.bestStreak, newStreak),
+        wins: latest.wins + (payout.isWinner ? 1 : 0),
+        losses: latest.losses + (payout.isWinner ? 0 : 1),
+        gamesPlayed: latest.gamesPlayed + 1,
+      };
+      savePlayerProfile(next);
+      setProfile(next);
+
+      return {
+        rank: payout.rank,
+        boot,
+        reward: payout.reward,
+        streakBonus,
+        netDelta: payout.netDelta + streakBonus,
+        isWinner: payout.isWinner,
+        newBalance,
+        newStreak,
+      };
+    },
+    []
+  );
+
+  /**
+   * Settles a completed Online Rung hand in one atomic step, honoring serverBalance when synced.
+   */
+  const settleRungOnlineHand = useCallback(
+    (params: {
+      isWinner: boolean;
+      bootAmount?: number;
+      serverBalance?: number;
+      serverStreakBonus?: number;
+    }): HandSettlementSummary => {
+      const boot = Math.max(MIN_BOOT, Math.floor(params.bootAmount ?? MIN_BOOT));
+      const payout = evaluateRungTeamPayout(params.isWinner, boot);
+
+      const latest = loadPlayerProfile();
+      const newStreak = payout.isWinner ? latest.currentStreak + 1 : 0;
+      const streakBonus =
+        typeof params.serverStreakBonus === 'number'
+          ? Math.max(0, Math.floor(params.serverStreakBonus))
+          : calculateStreakBonus(newStreak);
+      const computedBalance =
+        typeof params.serverBalance === 'number' &&
+        Number.isFinite(params.serverBalance)
+          ? Math.max(0, Math.floor(params.serverBalance))
+          : Math.max(0, latest.coins + payout.netDelta + streakBonus);
+
+      const next: PlayerProfile = {
+        coins: computedBalance,
+        currentStreak: newStreak,
+        bestStreak: Math.max(latest.bestStreak, newStreak),
+        wins: latest.wins + (payout.isWinner ? 1 : 0),
+        losses: latest.losses + (payout.isWinner ? 0 : 1),
+        gamesPlayed: latest.gamesPlayed + 1,
+      };
+      savePlayerProfile(next);
+      setProfile(next);
+
+      return {
+        rank: payout.rank,
+        boot,
+        reward: payout.reward,
+        streakBonus,
+        netDelta: payout.netDelta + streakBonus,
+        isWinner: payout.isWinner,
+        newBalance: computedBalance,
+        newStreak,
+      };
+    },
+    []
+  );
+
   const claimRefillBonus = useCallback(() => {
     updateProfile((prev) => {
       if (prev.coins >= MIN_BOOT) return prev;
@@ -247,6 +338,8 @@ export function usePlayerProfile() {
     deductBoot,
     settleStakedHand,
     settleOnlineHand,
+    settleRungStakedHand,
+    settleRungOnlineHand,
     claimRefillBonus,
   };
 }

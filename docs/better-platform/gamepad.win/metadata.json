@@ -1,0 +1,6 @@
+{
+  "name": "gamepad.win",
+  "description": "Mobile-first 2D arcade hub featuring Orbit Snap, Tiny Horde, Signal Zero, Daily Seeds, and 1v1 link duels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

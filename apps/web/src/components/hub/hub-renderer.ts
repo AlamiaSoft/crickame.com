@@ -28,6 +28,7 @@ const ICON_KEY_MAP: Record<string, GameIconId> = {
   'courtyard-craft': 'courtyard-craft',
   bhabi: 'bhaabi',
   bhaabi: 'bhaabi',
+  rung: 'rung',
   'cosmic-dash': 'cosmic-dash',
   codebreak: 'codebreak',
   sweepit: 'minefield',

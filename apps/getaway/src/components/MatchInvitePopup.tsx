@@ -43,6 +43,11 @@ export const MatchInvitePopup: React.FC<MatchInvitePopupProps> = ({
       ? 'Medium'
       : 'Hard';
 
+  const gameLabel =
+    primary.gameType === 'rung'
+      ? `Rung · ${primary.rungVariant === 'double_sar' ? 'Double Sar' : 'Single Sar'}`
+      : 'Getaway';
+
   return (
     <aside
       role="alertdialog"
@@ -56,6 +61,9 @@ export const MatchInvitePopup: React.FC<MatchInvitePopupProps> = ({
             <Users className="w-4 h-4" />
           </div>
           <div className="min-w-0">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              {gameLabel}
+            </div>
             <h3 className="font-display text-sm font-bold text-amber-100 leading-snug text-balance">
               {primary.requesterName} is asking for a match
             </h3>

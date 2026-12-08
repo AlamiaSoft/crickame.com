@@ -32,8 +32,10 @@ import {
   DEFAULT_PACE_SECONDS,
   GameConfig,
   GameDifficulty,
+  GameType,
   MAX_PACE_SECONDS,
   MIN_PACE_SECONDS,
+  RungVariant,
   SeatMode,
 } from '../engine/types';
 import { getSavedDisplayName } from '../hooks/useMultiplayerRoom';
@@ -43,6 +45,8 @@ import { BootSlider } from './BootSlider';
 import { PlayingCard } from './PlayingCard';
 
 interface MainMenuProps {
+  activeGame: GameType;
+  onSelectGame: (game: GameType) => void;
   config: GameConfig;
   profile: PlayerProfile;
   lobby: LobbySummary;
@@ -71,6 +75,8 @@ const SHOWCASE_CARDS = [
 ];
 
 export const MainMenu: React.FC<MainMenuProps> = ({
+  activeGame,
+  onSelectGame,
   config,
   profile,
   lobby,
@@ -95,6 +101,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   const [joinCode, setJoinCode] = useState('');
   const [creating, setCreating] = useState(false);
 
+  const isRung = activeGame === 'rung';
+  const currentRungVariant: RungVariant = config.rungVariant ?? 'single_sar';
   const canAffordMinBoot = profile.coins >= MIN_BOOT;
   const effectiveBoot = clampBootAmount(config.bootAmount, profile.coins);
 
@@ -147,6 +155,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     onUpdateConfig({
       ...config,
       bootAmount: clampBootAmount(bootAmount, profile.coins),
+    });
+  };
+
+  const setRungVariant = (rungVariant: RungVariant) => {
+    onUpdateConfig({
+      ...config,
+      rungVariant,
     });
   };
 
@@ -210,23 +225,18 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
 
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-amber-100 text-balance">
-            <a
-              href="https://getaway.gamepad.win"
-              className="hover:text-amber-300 transition-colors"
-              title="Getaway Home"
-            >
-              Getaway
-            </a>
+            {isRung ? 'Rung' : 'Getaway'}
           </h1>
           <p className="mt-2.5 text-sm text-stone-300 leading-relaxed max-w-sm">
-            Classic South Asian Bhabhi card game for 2 to 8 players — play solo,
-            auto-match online, or host private tables with friends.
+            {isRung
+              ? 'Classic South Asian 4-player partnership trump game — 5–4–4 deal, Single Sar or Double Sar, shared coins & streaks.'
+              : 'Classic South Asian Bhabhi card game for 2 to 8 players — play solo, auto-match online, or host private tables with friends.'}
           </p>
 
           <div className="mt-3.5 flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1 text-xs text-stone-400">
-            <span>A♠ Opening Lead</span>
+            <span>{isRung ? '5–4–4 Trump Call' : 'A♠ Opening Lead'}</span>
             <span aria-hidden="true">·</span>
-            <span>Thulla Interrupts</span>
+            <span>{isRung ? '2v2 Partnerships' : 'Thulla Interrupts'}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono-tabular">
               {lobby.onlineCount > 0
@@ -290,8 +300,56 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
         </div>
 
-        {/* Right Column: 3-Mode Table Launcher (Solo / Public / Private) */}
+        {/* Right Column: Game Switcher + 3-Mode Table Launcher (Solo / Public / Private) */}
         <div className="md:col-span-7 rounded-2xl bg-[#111714]/95 border border-amber-200/15 p-5 sm:p-6 shadow-2xl space-y-4">
+          {/* Game Switcher Tabs: Getaway | Rung */}
+          <div
+            role="tablist"
+            aria-label="Choose card game"
+            className="grid grid-cols-2 gap-1.5 bg-stone-950/95 p-1 rounded-xl border border-amber-200/15"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isRung}
+              onClick={() => onSelectGame('getaway')}
+              className={`min-h-[42px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-display font-bold transition-all whitespace-nowrap ${
+                !isRung
+                  ? 'bg-gradient-to-b from-amber-400 to-amber-500 text-stone-950 shadow-sm'
+                  : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900/70'
+              }`}
+            >
+              <span>♠ Getaway</span>
+              <span
+                className={`text-[10px] font-sans font-semibold ${
+                  !isRung ? 'text-stone-900/80' : 'text-stone-500'
+                }`}
+              >
+                2–8P
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isRung}
+              onClick={() => onSelectGame('rung')}
+              className={`min-h-[42px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-display font-bold transition-all whitespace-nowrap ${
+                isRung
+                  ? 'bg-gradient-to-b from-amber-400 to-amber-500 text-stone-950 shadow-sm'
+                  : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900/70'
+              }`}
+            >
+              <span>♥ Rung</span>
+              <span
+                className={`text-[10px] font-sans font-semibold ${
+                  isRung ? 'text-stone-900/80' : 'text-stone-500'
+                }`}
+              >
+                2v2
+              </span>
+            </button>
+          </div>
+
           {/* Mode Switcher */}
           <div className="grid grid-cols-3 gap-1 bg-stone-950/90 p-1 rounded-xl border border-stone-800">
             <button
@@ -343,34 +401,68 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
           {tab === 'solo' && (
             <>
-              {/* Player Count */}
-              <div>
-                <div className="flex items-baseline justify-between mb-1.5">
-                  <span className="text-xs font-semibold text-stone-200">
-                    Players at Table
-                  </span>
-                  <span className="text-xs font-mono-tabular text-stone-400">
-                    {config.playerCount} seats · ~
-                    {Math.floor(52 / config.playerCount)} cards each
-                  </span>
+              {/* Player Count (Getaway) OR Rung Rule Variant (Single Sar / Double Sar) */}
+              {isRung ? (
+                <div>
+                  <div className="flex items-baseline justify-between mb-1.5">
+                    <span className="text-xs font-semibold text-stone-200">
+                      Rule Variant
+                    </span>
+                    <span className="text-xs font-mono-tabular text-stone-400">
+                      4 Players (2v2) · 13 cards
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                    {(
+                      [
+                        { id: 'single_sar', label: 'Single Sar (Classic)' },
+                        { id: 'double_sar', label: 'Double Sar' },
+                      ] as { id: RungVariant; label: string }[]
+                    ).map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => setRungVariant(v.id)}
+                        className={`py-2 px-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                          currentRungVariant === v.id
+                            ? 'bg-amber-500 text-stone-950 shadow-sm'
+                            : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'
+                        }`}
+                      >
+                        {v.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-7 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
-                  {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setPlayerCount(n)}
-                      className={`py-2 rounded-lg text-xs sm:text-sm font-mono-tabular font-semibold transition-colors ${
-                        config.playerCount === n
-                          ? 'bg-amber-500 text-stone-950 shadow-sm'
-                          : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'
-                      }`}
-                    >
-                      {n}
-                    </button>
-                  ))}
+              ) : (
+                <div>
+                  <div className="flex items-baseline justify-between mb-1.5">
+                    <span className="text-xs font-semibold text-stone-200">
+                      Players at Table
+                    </span>
+                    <span className="text-xs font-mono-tabular text-stone-400">
+                      {config.playerCount} seats · ~
+                      {Math.floor(52 / config.playerCount)} cards each
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-7 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                    {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setPlayerCount(n)}
+                        className={`py-2 rounded-lg text-xs sm:text-sm font-mono-tabular font-semibold transition-colors ${
+                          config.playerCount === n
+                            ? 'bg-amber-500 text-stone-950 shadow-sm'
+                            : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'
+                        }`}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Difficulty & Throw Pace */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -495,7 +587,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 <BootSlider
                   value={effectiveBoot}
                   maxBalance={profile.coins}
-                  playerCount={config.playerCount}
+                  playerCount={isRung ? 4 : config.playerCount}
+                  gameType={activeGame}
                   disabled={!canAffordMinBoot}
                   onChange={setBootAmount}
                 />
@@ -576,25 +669,56 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 </div>
 
                 <div className="sm:col-span-6">
-                  <span className="block text-xs font-semibold text-stone-200 mb-1">
-                    Max Table Seats ({config.playerCount})
-                  </span>
-                  <div className="grid grid-cols-7 gap-0.5 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
-                    {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => setPlayerCount(n)}
-                        className={`py-1.5 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
-                          config.playerCount === n
-                            ? 'bg-emerald-600 text-white'
-                            : 'text-stone-400 hover:text-stone-100'
-                        }`}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
+                  {isRung ? (
+                    <>
+                      <span className="block text-xs font-semibold text-stone-200 mb-1">
+                        Rung Variant (4P 2v2)
+                      </span>
+                      <div className="grid grid-cols-2 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                        {(
+                          [
+                            { id: 'single_sar', label: 'Single Sar' },
+                            { id: 'double_sar', label: 'Double Sar' },
+                          ] as { id: RungVariant; label: string }[]
+                        ).map((v) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => setRungVariant(v.id)}
+                            className={`py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                              currentRungVariant === v.id
+                                ? 'bg-emerald-600 text-white'
+                                : 'text-stone-400 hover:text-stone-100'
+                            }`}
+                          >
+                            {v.label}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span className="block text-xs font-semibold text-stone-200 mb-1">
+                        Max Table Seats ({config.playerCount})
+                      </span>
+                      <div className="grid grid-cols-7 gap-0.5 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                        {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onClick={() => setPlayerCount(n)}
+                            className={`py-1.5 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
+                              config.playerCount === n
+                                ? 'bg-emerald-600 text-white'
+                                : 'text-stone-400 hover:text-stone-100'
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -602,7 +726,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <BootSlider
                 value={effectiveBoot}
                 maxBalance={profile.coins}
-                playerCount={config.playerCount}
+                playerCount={isRung ? 4 : config.playerCount}
+                gameType={activeGame}
                 disabled={!canAffordMinBoot}
                 label="Match Boot"
                 onChange={setBootAmount}
@@ -626,7 +751,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                   className="w-full min-h-[44px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-stone-800 disabled:text-stone-500 text-white text-sm font-bold transition-colors shadow-[0_8px_22px_rgba(16,185,129,0.28)] whitespace-nowrap"
                 >
                   <Zap className="w-4 h-4" />
-                  Auto-Match Online ({formatCoins(effectiveBoot)} Boot)
+                  Auto-Match {isRung ? 'Rung' : 'Online'} ({formatCoins(effectiveBoot)} Boot)
                 </button>
               )}
 
@@ -658,6 +783,16 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 text-xs text-stone-100 font-semibold truncate">
+                            <span className="text-emerald-300 shrink-0">
+                              {m.gameType === 'rung'
+                                ? m.rungVariant === 'double_sar'
+                                  ? 'Rung 2×'
+                                  : 'Rung'
+                                : 'Getaway'}
+                            </span>
+                            <span aria-hidden="true" className="text-stone-600">
+                              ·
+                            </span>
                             <span className="font-mono-tabular text-amber-200">
                               {m.code}
                             </span>
@@ -732,28 +867,59 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 />
               </div>
 
-              {/* Seats & Bot Difficulty for private room */}
+              {/* Seats (Getaway) or Rung Variant & Bot Difficulty for private room */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <span className="block text-xs font-semibold text-stone-200 mb-1">
-                    Table Size ({config.playerCount} seats)
-                  </span>
-                  <div className="grid grid-cols-7 gap-0.5 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
-                    {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => setPlayerCount(n)}
-                        className={`py-1.5 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
-                          config.playerCount === n
-                            ? 'bg-amber-500 text-stone-950'
-                            : 'text-stone-400 hover:text-stone-100'
-                        }`}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
+                  {isRung ? (
+                    <>
+                      <span className="block text-xs font-semibold text-stone-200 mb-1">
+                        Rung Variant (4P 2v2)
+                      </span>
+                      <div className="grid grid-cols-2 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                        {(
+                          [
+                            { id: 'single_sar', label: 'Single Sar' },
+                            { id: 'double_sar', label: 'Double Sar' },
+                          ] as { id: RungVariant; label: string }[]
+                        ).map((v) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => setRungVariant(v.id)}
+                            className={`py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                              currentRungVariant === v.id
+                                ? 'bg-amber-500 text-stone-950'
+                                : 'text-stone-400 hover:text-stone-100'
+                            }`}
+                          >
+                            {v.label}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span className="block text-xs font-semibold text-stone-200 mb-1">
+                        Table Size ({config.playerCount} seats)
+                      </span>
+                      <div className="grid grid-cols-7 gap-0.5 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                        {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onClick={() => setPlayerCount(n)}
+                            className={`py-1.5 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
+                              config.playerCount === n
+                                ? 'bg-amber-500 text-stone-950'
+                                : 'text-stone-400 hover:text-stone-100'
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div>
@@ -789,7 +955,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <BootSlider
                 value={effectiveBoot}
                 maxBalance={profile.coins}
-                playerCount={config.playerCount}
+                playerCount={isRung ? 4 : config.playerCount}
+                gameType={activeGame}
                 disabled={!canAffordMinBoot}
                 label="Private Room Boot"
                 onChange={setBootAmount}
@@ -810,7 +977,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 ) : (
                   <>
                     <PlusCircle className="w-4 h-4" />
-                    Create Private Room ({formatCoins(effectiveBoot)} Boot)
+                    Create {isRung ? 'Rung' : 'Private'} Room ({formatCoins(effectiveBoot)} Boot)
                   </>
                 )}
               </button>

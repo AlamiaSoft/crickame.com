@@ -19,6 +19,7 @@ export type GameIconId =
   | 'circuit-run'
   | 'courtyard-craft'
   | 'bhaabi'
+  | 'rung'
   | 'cosmic-dash'
   | 'codebreak'
   | 'minefield'
@@ -119,7 +120,15 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     subtitle: 'Holographic Ace & Swirl',
     cardGradient: 'linear-gradient(135deg, #FF5A5F, #9F1239)',
     motifId: 'fanned-cards',
-    hrefMatchers: ['getaway.gamepad.win', '/cards/bhaabi', 'bhaabi'],
+    hrefMatchers: ['cards.gamepad.win', 'getaway.gamepad.win', '/cards/bhaabi', 'bhaabi'],
+  },
+  {
+    id: 'rung',
+    title: 'Rung (Court Piece)',
+    subtitle: 'Royal Trump Crown & Cards',
+    cardGradient: 'linear-gradient(135deg, #10B981, #064E3B)',
+    motifId: 'fanned-cards',
+    hrefMatchers: ['cards.gamepad.win/rung', '/cards/rung', 'rung'],
   },
   {
     id: 'cosmic-dash',
@@ -570,6 +579,44 @@ function buildBhaabiIconSvg(): string {
 </svg>`;
 }
 
+/** 9b. Rung (Court Piece) — Royal Molten-Gold Trump Crown Over Fanned Emerald & Sapphire Holographic Cards */
+function buildRungIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('rg')}
+    <linearGradient id="rgCardL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#065F46"/></linearGradient>
+    <linearGradient id="rgCardC" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="65%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+    <linearGradient id="rgCardR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="rgCrownL" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="rgCrownR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#92400E"/></linearGradient>
+    <linearGradient id="rgSw" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22E58B"/><stop offset="52%" stop-color="#08BCEB"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#rgBg)"/>
+  <!-- Sweeping emerald-cyan-gold kinetic ribbon -->
+  <path d="M18 82C26 110 88 112 110 74 96 96 58 102 26 84Z" fill="url(#rgSw)" filter="url(#rgB)"/>
+  <!-- Three fanned holographic trump cards -->
+  <g transform="translate(20, 44) rotate(-18)">
+    <rect x="0" y="0" width="36" height="50" rx="8" fill="url(#rgCardL)" stroke="#A7F3D0" stroke-opacity=".85" stroke-width="1.3"/>
+    <path d="M18 16L24 25L18 34L12 25Z" fill="#ECFDF5" fill-opacity=".85"/>
+  </g>
+  <g transform="translate(74, 42) rotate(18)">
+    <rect x="0" y="0" width="36" height="50" rx="8" fill="url(#rgCardR)" stroke="#BAE6FD" stroke-opacity=".85" stroke-width="1.3"/>
+    <circle cx="18" cy="24" r="6" fill="#E0F2FE" fill-opacity=".85"/>
+  </g>
+  <g transform="translate(46, 38)">
+    <rect x="0" y="0" width="36" height="52" rx="8" fill="url(#rgCardC)" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="1.4"/>
+    <path d="M18 17C14 12 8 16 11 23C13 27 18 32 18 32C18 32 23 27 25 23C28 16 22 12 18 17Z" fill="#E11D48"/>
+  </g>
+  <!-- Sculpted 3D Royal Gold Trump Crown hovering above cards -->
+  <g filter="url(#rgB)">
+    <path d="M36 42L42 22L54 32L64 16L74 32L86 22L92 42Z" fill="url(#rgCrownR)" stroke="#FEF9C3" stroke-opacity=".85" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M36 42L42 22L54 32L64 16V42Z" fill="url(#rgCrownL)"/>
+    <rect x="38" y="42" width="52" height="6" rx="3" fill="url(#rgCrownL)" stroke="#FEF9C3" stroke-opacity=".8" stroke-width="1"/>
+  </g>
+  ${star4(98, 26, 6.5, '#FDE047')}
+  ${star4(26, 28, 5.5, '#34D399')}
+</svg>`;
+}
+
 /** 10. Cosmic Dash — Sleek Sculpted 3D Metallic Starfighter Blasting Through Warp Ring */
 function buildCosmicDashIconSvg(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
@@ -898,6 +945,7 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'circuit-run': return buildCircuitRunIconSvg();
     case 'courtyard-craft': return buildCourtyardCraftIconSvg();
     case 'bhaabi': return buildBhaabiIconSvg();
+    case 'rung': return buildRungIconSvg();
     case 'cosmic-dash': return buildCosmicDashIconSvg();
     case 'codebreak': return buildCodeBreakIconSvg();
     case 'minefield': return buildMinefieldIconSvg();

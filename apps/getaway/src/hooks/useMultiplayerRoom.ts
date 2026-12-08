@@ -3,7 +3,10 @@ import { MIN_BOOT } from '../engine/economy';
 import type {
   AnimationSpeed,
   GameDifficulty,
+  GameType,
   HouseRules,
+  RungVariant,
+  Suit,
 } from '../engine/types';
 import { getApiUrl, getWebSocketUrl } from '../multiplayer/serverUrl';
 import type {
@@ -67,6 +70,8 @@ function setRoomUrlParam(code: string | null): void {
 
 export interface CreateRoomParams {
   displayName: string;
+  gameType?: GameType;
+  rungVariant?: RungVariant;
   maxPlayers: number;
   bootAmount: number;
   difficulty: GameDifficulty;
@@ -354,8 +359,10 @@ export function useMultiplayerRoom() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             hostClientId: clientId,
+            gameType: params.gameType ?? 'getaway',
+            rungVariant: params.rungVariant ?? 'single_sar',
             visibility: params.visibility ?? 'private',
-            maxPlayers: params.maxPlayers,
+            maxPlayers: params.gameType === 'rung' ? 4 : params.maxPlayers,
             bootAmount: Math.max(MIN_BOOT, Math.floor(params.bootAmount)),
             difficulty: params.difficulty,
             rules: params.rules,
@@ -391,7 +398,9 @@ export function useMultiplayerRoom() {
         name: cleanName,
         coins: prof.coins,
         currentStreak: prof.currentStreak,
-        maxPlayers: params.maxPlayers,
+        gameType: params.gameType ?? 'getaway',
+        rungVariant: params.rungVariant ?? 'single_sar',
+        maxPlayers: params.gameType === 'rung' ? 4 : params.maxPlayers,
         bootAmount: Math.max(MIN_BOOT, Math.floor(params.bootAmount)),
         difficulty: params.difficulty,
         rules: params.rules,
@@ -482,12 +491,20 @@ export function useMultiplayerRoom() {
     [sendMessage]
   );
 
+  const swapSeat = useCallback(
+    (seatIndex: number) => {
+      sendMessage({ type: 'room:swap_seat', seatIndex });
+    },
+    [sendMessage]
+  );
+
   const updateSettings = useCallback(
     (patch: {
       maxPlayers?: number;
       bootAmount?: number;
       difficulty?: GameDifficulty;
       rules?: HouseRules;
+      rungVariant?: RungVariant;
       speed?: AnimationSpeed;
       paceSeconds?: number;
     }) => {
@@ -499,6 +516,13 @@ export function useMultiplayerRoom() {
   const startGame = useCallback(() => {
     sendMessage({ type: 'room:start_game' });
   }, [sendMessage]);
+
+  const selectRungTrump = useCallback(
+    (suit: Suit) => {
+      sendMessage({ type: 'room:select_trump', suit });
+    },
+    [sendMessage]
+  );
 
   const playCard = useCallback(
     (cardId: string) => {
@@ -544,8 +568,10 @@ export function useMultiplayerRoom() {
     fillBotSeat,
     clearBotSeat,
     switchRole,
+    swapSeat,
     updateSettings,
     startGame,
+    selectRungTrump,
     playCard,
     toggleAutoBot,
     dealAgain,

@@ -26,6 +26,7 @@ import {
   HouseRules,
   MAX_PACE_SECONDS,
   MIN_PACE_SECONDS,
+  RungVariant,
 } from '../engine/types';
 import type { RoomRole, RoomSnapshot } from '../multiplayer/types';
 import { BootSlider } from './BootSlider';
@@ -39,11 +40,13 @@ interface RoomLobbyProps {
   onFillBot: (seatIndex: number) => void;
   onClearSeat: (seatIndex: number) => void;
   onSwitchRole: (role: RoomRole, seatIndex?: number) => void;
+  onSwapSeat?: (seatIndex: number) => void;
   onUpdateSettings: (patch: {
     maxPlayers?: number;
     bootAmount?: number;
     difficulty?: GameDifficulty;
     rules?: HouseRules;
+    rungVariant?: RungVariant;
     speed?: AnimationSpeed;
     paceSeconds?: number;
   }) => void;
@@ -66,6 +69,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
   onFillBot,
   onClearSeat,
   onSwitchRole,
+  onSwapSeat,
   onUpdateSettings,
   onStartGame,
   onLeaveRoom,
@@ -73,6 +77,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
+  const isRung = room.gameType === 'rung';
   const isHost = room.myClientId === room.hostClientId;
   const isPublic = room.visibility === 'public';
   const isSeatedPlayer = room.myRole === 'player';
@@ -163,6 +168,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h1 className="font-display text-xl sm:text-2xl font-bold text-amber-100">
+                  {isRung ? 'Rung · ' : ''}
                   {isPublic ? 'Public Match' : 'Private Room'}{' '}
                   <span className="font-mono-tabular tracking-[0.16em] text-amber-300">
                     {room.code}
@@ -176,6 +182,9 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                   )}
                   <span>
                     {filledSeats}/{room.maxPlayers} seated
+                    {isRung
+                      ? ` · ${room.rungVariant === 'double_sar' ? 'Double Sar' : 'Single Sar'}`
+                      : ''}
                   </span>
                 </span>
               </div>
@@ -328,6 +337,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                     seat.kind === 'human' && seat.clientId === room.myClientId;
 
                   if (seat.kind === 'empty') {
+                    const teamLabel = seat.seatIndex % 2 === 0 ? 'Team A' : 'Team B';
                     return (
                       <div
                         key={seat.seatIndex}
@@ -338,8 +348,19 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                             {seat.seatIndex + 1}
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-medium text-stone-400">
-                              Open Seat
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-stone-400">
+                              <span>Open Seat</span>
+                              {isRung && (
+                                <span
+                                  className={`text-[10px] font-bold ${
+                                    seat.seatIndex % 2 === 0
+                                      ? 'text-emerald-300'
+                                      : 'text-amber-300'
+                                  }`}
+                                >
+                                  · {teamLabel}
+                                </span>
+                              )}
                             </div>
                             <div className="text-[10px] text-stone-500">
                               {isPublic ? 'Inviting online' : 'Waiting for friend'}
@@ -360,6 +381,16 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                               Sit
                             </button>
                           )}
+                          {isRung && isSeatedPlayer && onSwapSeat && (
+                            <button
+                              type="button"
+                              onClick={() => onSwapSeat(seat.seatIndex)}
+                              title={`Move to Seat ${seat.seatIndex + 1} (${teamLabel})`}
+                              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-[11px] font-semibold text-amber-200 transition-colors whitespace-nowrap"
+                            >
+                              Move
+                            </button>
+                          )}
                           {canManageBots && (
                             <button
                               type="button"
@@ -378,6 +409,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                   }
 
                   if (seat.kind === 'bot') {
+                    const teamLabel = seat.seatIndex % 2 === 0 ? 'Team A' : 'Team B';
                     return (
                       <div
                         key={seat.seatIndex}
@@ -388,8 +420,19 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                             <Bot className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-stone-100 truncate">
-                              {seat.name}
+                            <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-100 truncate">
+                              <span className="truncate">{seat.name}</span>
+                              {isRung && (
+                                <span
+                                  className={`text-[10px] font-bold shrink-0 ${
+                                    seat.seatIndex % 2 === 0
+                                      ? 'text-emerald-300'
+                                      : 'text-amber-300'
+                                  }`}
+                                >
+                                  {teamLabel}
+                                </span>
+                              )}
                             </div>
                             <div className="text-[10px] text-emerald-300/90 font-mono-tabular">
                               AI Bot · {botDifficultyTag}
@@ -414,6 +457,7 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
 
                   const shortOnCoins =
                     (seat.coins ?? STARTING_COINS) < room.bootAmount;
+                  const teamLabel = seat.seatIndex % 2 === 0 ? 'Team A' : 'Team B';
 
                   return (
                     <div
@@ -467,9 +511,22 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                         </div>
                       </div>
 
-                      <span className="text-[10px] font-mono-tabular text-stone-500 shrink-0">
-                        Seat {seat.seatIndex + 1}
-                      </span>
+                      <div className="text-right shrink-0">
+                        {isRung && (
+                          <div
+                            className={`text-[10px] font-bold ${
+                              seat.seatIndex % 2 === 0
+                                ? 'text-emerald-300'
+                                : 'text-amber-300'
+                            }`}
+                          >
+                            {teamLabel}
+                          </div>
+                        )}
+                        <span className="text-[10px] font-mono-tabular text-stone-500">
+                          Seat {seat.seatIndex + 1}
+                        </span>
+                      </div>
                     </div>
                   );
                 })}
@@ -531,7 +588,8 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
             <BootSlider
               value={room.bootAmount}
               maxBalance={isHost ? myCoins : Math.max(myCoins, room.bootAmount)}
-              playerCount={Math.max(2, filledSeats)}
+              playerCount={isRung ? 4 : Math.max(2, filledSeats)}
+              gameType={room.gameType}
               disabled={!isHost}
               label="Table Boot"
               onChange={(nextBoot) =>
@@ -539,36 +597,73 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
               }
             />
 
-            {/* Max Seats */}
-            <div>
-              <div className="flex items-baseline justify-between mb-1.5">
-                <span className="text-xs font-semibold text-stone-200">
-                  Max Seats
-                </span>
-                <span className="text-[11px] font-mono-tabular text-stone-400">
-                  {room.maxPlayers} seats
-                </span>
+            {/* Max Seats (Getaway) or Rung Variant (Rung 2v2) */}
+            {isRung ? (
+              <div>
+                <div className="flex items-baseline justify-between mb-1.5">
+                  <span className="text-xs font-semibold text-stone-200">
+                    Rung Rule Variant
+                  </span>
+                  <span className="text-[11px] font-mono-tabular text-stone-400">
+                    4 seats (2v2)
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                  {(
+                    [
+                      { id: 'single_sar', label: 'Single Sar' },
+                      { id: 'double_sar', label: 'Double Sar' },
+                    ] as { id: RungVariant; label: string }[]
+                  ).map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      disabled={!isHost}
+                      onClick={() => onUpdateSettings({ rungVariant: v.id })}
+                      className={`py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                        room.rungVariant === v.id
+                          ? 'bg-amber-500 text-stone-950'
+                          : isHost
+                          ? 'text-stone-300 hover:bg-stone-800'
+                          : 'text-stone-500 cursor-default'
+                      }`}
+                    >
+                      {v.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-7 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
-                {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    disabled={!isHost}
-                    onClick={() => onUpdateSettings({ maxPlayers: n })}
-                    className={`py-1.5 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
-                      room.maxPlayers === n
-                        ? 'bg-amber-500 text-stone-950'
-                        : isHost
-                        ? 'text-stone-300 hover:bg-stone-800'
-                        : 'text-stone-500 cursor-default'
-                    }`}
-                  >
-                    {n}
-                  </button>
-                ))}
+            ) : (
+              <div>
+                <div className="flex items-baseline justify-between mb-1.5">
+                  <span className="text-xs font-semibold text-stone-200">
+                    Max Seats
+                  </span>
+                  <span className="text-[11px] font-mono-tabular text-stone-400">
+                    {room.maxPlayers} seats
+                  </span>
+                </div>
+                <div className="grid grid-cols-7 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                  {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={!isHost}
+                      onClick={() => onUpdateSettings({ maxPlayers: n })}
+                      className={`py-1.5 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
+                        room.maxPlayers === n
+                          ? 'bg-amber-500 text-stone-950'
+                          : isHost
+                          ? 'text-stone-300 hover:bg-stone-800'
+                          : 'text-stone-500 cursor-default'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Bot Difficulty */}
             <div>
@@ -663,102 +758,104 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
               </div>
             </div>
 
-            {/* House Rules */}
-            <div className="space-y-2.5 pt-1 border-t border-stone-800/80">
-              <div>
-                <span className="block text-[11px] font-semibold text-stone-300 mb-1">
-                  Thulla Lead Rule
-                </span>
-                <div className="grid grid-cols-2 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
-                  <button
-                    type="button"
-                    disabled={!isHost}
-                    onClick={() =>
-                      onUpdateSettings({
-                        rules: { ...room.rules, thullaLeadRule: 'victim' },
-                      })
-                    }
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
-                      room.rules.thullaLeadRule === 'victim'
-                        ? 'bg-stone-700 text-amber-200'
-                        : isHost
-                        ? 'text-stone-400 hover:text-stone-200'
-                        : 'text-stone-500 cursor-default'
-                    }`}
-                  >
-                    Victim Leads
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!isHost}
-                    onClick={() =>
-                      onUpdateSettings({
-                        rules: { ...room.rules, thullaLeadRule: 'highest' },
-                      })
-                    }
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
-                      room.rules.thullaLeadRule === 'highest'
-                        ? 'bg-stone-700 text-amber-200'
-                        : isHost
-                        ? 'text-stone-400 hover:text-stone-200'
-                        : 'text-stone-500 cursor-default'
-                    }`}
-                  >
-                    Highest Card Leads
-                  </button>
+            {/* Getaway House Rules (hidden in Rung rooms) */}
+            {!isRung && (
+              <div className="space-y-2.5 pt-1 border-t border-stone-800/80">
+                <div>
+                  <span className="block text-[11px] font-semibold text-stone-300 mb-1">
+                    Thulla Lead Rule
+                  </span>
+                  <div className="grid grid-cols-2 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                    <button
+                      type="button"
+                      disabled={!isHost}
+                      onClick={() =>
+                        onUpdateSettings({
+                          rules: { ...room.rules, thullaLeadRule: 'victim' },
+                        })
+                      }
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
+                        room.rules.thullaLeadRule === 'victim'
+                          ? 'bg-stone-700 text-amber-200'
+                          : isHost
+                          ? 'text-stone-400 hover:text-stone-200'
+                          : 'text-stone-500 cursor-default'
+                      }`}
+                    >
+                      Victim Leads
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!isHost}
+                      onClick={() =>
+                        onUpdateSettings({
+                          rules: { ...room.rules, thullaLeadRule: 'highest' },
+                        })
+                      }
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
+                        room.rules.thullaLeadRule === 'highest'
+                          ? 'bg-stone-700 text-amber-200'
+                          : isHost
+                          ? 'text-stone-400 hover:text-stone-200'
+                          : 'text-stone-500 cursor-default'
+                      }`}
+                    >
+                      Highest Card Leads
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <span className="block text-[11px] font-semibold text-stone-300 mb-1">
-                  Last Card Escape Rule
-                </span>
-                <div className="grid grid-cols-2 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
-                  <button
-                    type="button"
-                    disabled={!isHost}
-                    onClick={() =>
-                      onUpdateSettings({
-                        rules: {
-                          ...room.rules,
-                          lastCardEscapeRule: 'immediate',
-                        },
-                      })
-                    }
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
-                      room.rules.lastCardEscapeRule === 'immediate'
-                        ? 'bg-stone-700 text-amber-200'
-                        : isHost
-                        ? 'text-stone-400 hover:text-stone-200'
-                        : 'text-stone-500 cursor-default'
-                    }`}
-                  >
-                    Immediate Escape
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!isHost}
-                    onClick={() =>
-                      onUpdateSettings({
-                        rules: {
-                          ...room.rules,
-                          lastCardEscapeRule: 'mustLead',
-                        },
-                      })
-                    }
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
-                      room.rules.lastCardEscapeRule === 'mustLead'
-                        ? 'bg-stone-700 text-amber-200'
-                        : isHost
-                        ? 'text-stone-400 hover:text-stone-200'
-                        : 'text-stone-500 cursor-default'
-                    }`}
-                  >
-                    Must Lead
-                  </button>
+                <div>
+                  <span className="block text-[11px] font-semibold text-stone-300 mb-1">
+                    Last Card Escape Rule
+                  </span>
+                  <div className="grid grid-cols-2 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                    <button
+                      type="button"
+                      disabled={!isHost}
+                      onClick={() =>
+                        onUpdateSettings({
+                          rules: {
+                            ...room.rules,
+                            lastCardEscapeRule: 'immediate',
+                          },
+                        })
+                      }
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
+                        room.rules.lastCardEscapeRule === 'immediate'
+                          ? 'bg-stone-700 text-amber-200'
+                          : isHost
+                          ? 'text-stone-400 hover:text-stone-200'
+                          : 'text-stone-500 cursor-default'
+                      }`}
+                    >
+                      Immediate Escape
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!isHost}
+                      onClick={() =>
+                        onUpdateSettings({
+                          rules: {
+                            ...room.rules,
+                            lastCardEscapeRule: 'mustLead',
+                          },
+                        })
+                      }
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
+                        room.rules.lastCardEscapeRule === 'mustLead'
+                          ? 'bg-stone-700 text-amber-200'
+                          : isHost
+                          ? 'text-stone-400 hover:text-stone-200'
+                          : 'text-stone-500 cursor-default'
+                      }`}
+                    >
+                      Must Lead
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Start Game Action */}
             <div className="pt-1">
@@ -772,6 +869,8 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                   <Play className="w-4 h-4 fill-current" />
                   {filledSeats < 2
                     ? 'Waiting for 1+ player (or + Fill Bot)'
+                    : isRung && filledSeats < 4
+                    ? `Start Rung 2v2 (${4 - filledSeats} Bot Fill · ${formatCoins(room.bootAmount)})`
                     : `Start Game (${filledSeats}P · ${formatCoins(room.bootAmount)} Boot)`}
                 </button>
               ) : isHost ? (
@@ -784,6 +883,8 @@ export const RoomLobby: React.FC<RoomLobbyProps> = ({
                   <Play className="w-4 h-4 fill-current" />
                   {filledSeats < 2
                     ? 'Fill at least 2 seats to start'
+                    : isRung && filledSeats < 4
+                    ? `Deal Rung 2v2 (${4 - filledSeats} Bot Fill · ${formatCoins(room.bootAmount)})`
                     : `Deal & Start (${filledSeats}P · ${formatCoins(room.bootAmount)} Boot)`}
                 </button>
               ) : (

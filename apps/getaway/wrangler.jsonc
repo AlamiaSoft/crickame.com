@@ -22,13 +22,18 @@
     }
   ],
   "routes": [
-    { "pattern": "getaway.gamepad.win", "custom_domain": true }
+    { "pattern": "cards.gamepad.win", "custom_domain": true }
   ],
   "env": {
     "production": {
       "name": "gamepad-getaway",
+      "durable_objects": {
+        "bindings": [
+          { "name": "GETAWAY_HUB", "class_name": "GetawayHubDO" }
+        ]
+      },
       "routes": [
-        { "pattern": "getaway.gamepad.win", "custom_domain": true }
+        { "pattern": "cards.gamepad.win", "custom_domain": true }
       ]
     }
   }
