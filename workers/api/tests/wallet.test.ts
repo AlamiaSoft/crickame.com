@@ -55,47 +55,19 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     expect(data.reason).toBe('FREE_PLAY');
   });
 
-  it('enforces 3 free practice plays per day before requiring credits', async () => {
-    const play1 = await app.request('/api/wallet/authorize-play', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
-      body: JSON.stringify({ gameId: 'number-steps', mode: 'practice' })
-    });
-    expect(play1.status).toBe(200);
-    const data1 = await play1.json() as any;
-    expect(data1.authorized).toBe(true);
-    expect(data1.creditsDeducted).toBe(0);
-    expect(data1.freePracticeRemainingToday).toBe(2);
-
-    const play2 = await app.request('/api/wallet/authorize-play', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
-      body: JSON.stringify({ gameId: 'number-steps', mode: 'practice' })
-    });
-    expect(play2.status).toBe(200);
-    const data2 = await play2.json() as any;
-    expect(data2.freePracticeRemainingToday).toBe(1);
-
-    const play3 = await app.request('/api/wallet/authorize-play', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
-      body: JSON.stringify({ gameId: 'number-steps', mode: 'practice' })
-    });
-    expect(play3.status).toBe(200);
-    const data3 = await play3.json() as any;
-    expect(data3.freePracticeRemainingToday).toBe(0);
-
-    // 4th practice play: free allowance exhausted & zero wallet balance -> 402
-    const play4 = await app.request('/api/wallet/authorize-play', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
-      body: JSON.stringify({ gameId: 'number-steps', mode: 'practice' })
-    });
-    expect(play4.status).toBe(402);
-    const data4 = await play4.json() as any;
-    expect(data4.authorized).toBe(false);
-    expect(data4.reason).toBe('INSUFFICIENT_CREDITS');
-    expect(data4.cost).toBe(5);
+  it('authorizes unlimited practice mode as 100% free (SOT v2 Free Practice Policy)', async () => {
+    for (let i = 0; i < 5; i++) {
+      const play = await app.request('/api/wallet/authorize-play', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+        body: JSON.stringify({ gameId: 'number-steps', mode: 'practice' })
+      });
+      expect(play.status).toBe(200);
+      const data = await play.json() as any;
+      expect(data.authorized).toBe(true);
+      expect(data.creditsDeducted).toBe(0);
+      expect(data.reason).toBe('FREE_PLAY');
+    }
   });
 
   it('grants credits and respects idempotency keys', async () => {
@@ -141,16 +113,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
       body: JSON.stringify({ amount: 20, reason: 'test_topup' })
     });
 
-    // 2. Exhaust 3 free practice plays
-    for (let i = 0; i < 3; i++) {
-      await app.request('/api/wallet/authorize-play', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
-        body: JSON.stringify({ gameId: 'target-six', mode: 'practice' })
-      });
-    }
-
-    // 3. 4th play should debit 5 credits atomically
+    // 2. Explicit paid coin debit (e.g., hint/cosmetic unlock with cost = 5) debits atomically
     const paidPlayIdempotency = 'paid_play_tx_999';
     const paidRes = await app.request('/api/wallet/authorize-play', {
       method: 'POST',
@@ -158,6 +121,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
       body: JSON.stringify({
         gameId: 'target-six',
         mode: 'practice',
+        cost: 5,
         idempotencyKey: paidPlayIdempotency
       })
     });
@@ -168,13 +132,14 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     expect(paidData.balanceRemaining).toBe(15);
     expect(paidData.reason).toBe('CREDITS_DEBITED');
 
-    // 4. Repeated call with same idempotency key must not debit again
+    // 3. Repeated call with same idempotency key must not debit again
     const repeatRes = await app.request('/api/wallet/authorize-play', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
       body: JSON.stringify({
         gameId: 'target-six',
         mode: 'practice',
+        cost: 5,
         idempotencyKey: paidPlayIdempotency
       })
     });
@@ -205,7 +170,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     const data = await res.json() as any;
     expect(data.gameId).toBe('gridlock');
     expect(data.freePlaysUsed).toBeDefined();
-    expect(data.freePracticeLimit).toBe(3);
+    expect(data.freePracticeLimit).toBeGreaterThan(0);
     expect(data.freePracticeRemainingToday).toBeDefined();
   });
 });

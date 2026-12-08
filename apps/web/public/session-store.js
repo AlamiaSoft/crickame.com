@@ -688,17 +688,74 @@
       }
     }
 
-    // Wire Timeframe Selector
+    // Show Guest Auth Prompt Banner on /ranks when not Google-authenticated
+    const authBanner = document.getElementById('ranks-auth-banner');
+    const syncRanksAuthBanner = () => {
+      if (!authBanner) return;
+      const isSignedIn = Boolean(localStorage.getItem('crickiq_google_sub'));
+      authBanner.classList.toggle('hidden', isSignedIn);
+    };
+    syncRanksAuthBanner();
+    const ranksSigninBtn = document.getElementById('ranks-google-signin-btn');
+    if (ranksSigninBtn && !ranksSigninBtn.dataset.bound) {
+      ranksSigninBtn.dataset.bound = 'true';
+      ranksSigninBtn.addEventListener('click', () => {
+        if (typeof window.triggerGoogleSignIn === 'function') {
+          window.triggerGoogleSignIn();
+        }
+      });
+      window.addEventListener('gamepad-auth-changed', () => {
+        syncRanksAuthBanner();
+        fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
+      });
+    }
+
+    const syncGamePillsForTimeframe = (tf) => {
+      const gameSel = document.getElementById('ranks-game-selector');
+      if (!gameSel) return;
+      if (tf === 'weekly') {
+        gameSel.classList.add('hidden');
+        currentRanksGame = 'all';
+        return;
+      }
+      gameSel.classList.remove('hidden');
+      const targetGroup = tf === 'arcade' ? 'arcade' : 'puzzle';
+      let firstMatch = null;
+      gameSel.querySelectorAll('button[data-game]').forEach((b) => {
+        const grp = b.getAttribute('data-group') || 'puzzle';
+        if (grp === targetGroup) {
+          b.classList.remove('hidden');
+          b.classList.add('flex');
+          if (!firstMatch) firstMatch = b;
+        } else {
+          b.classList.add('hidden');
+          b.classList.remove('flex');
+        }
+      });
+      const currentBtn = gameSel.querySelector(`button[data-game="${currentRanksGame}"][data-group="${targetGroup}"]`);
+      const activeBtn = currentBtn || firstMatch;
+      if (activeBtn) {
+        currentRanksGame = activeBtn.getAttribute('data-game') || 'all';
+        gameSel.querySelectorAll(`button[data-group="${targetGroup}"]`).forEach((b) => {
+          b.className = b === activeBtn
+            ? 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer'
+            : 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer';
+        });
+      }
+    };
+
+    // Wire Timeframe Selector (Daily Puzzles, Arcade High Scores, Weekly All-Stars XP)
     const timeframeSelector = document.getElementById('ranks-timeframe-selector');
     if (timeframeSelector && !timeframeSelector.dataset.bound) {
       timeframeSelector.dataset.bound = 'true';
       timeframeSelector.querySelectorAll('button[data-timeframe]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           timeframeSelector.querySelectorAll('button[data-timeframe]').forEach((b) => {
-            b.className = 'flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-headline text-xs tracking-wider uppercase text-center transition-all cursor-pointer';
+            b.className = 'flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer';
           });
-          btn.className = 'flex-1 py-2 rounded-lg bg-[#12224F] text-[#08BCEB] border border-[#08BCEB]/50 font-headline text-xs tracking-wider uppercase text-center shadow-md transition-all font-bold cursor-pointer';
+          btn.className = 'flex-1 py-2 rounded-lg bg-[#12224F] text-[#08BCEB] border border-[#08BCEB]/50 font-display text-xs tracking-wider uppercase text-center shadow-md transition-all font-bold cursor-pointer';
           currentRanksTimeframe = btn.getAttribute('data-timeframe') || 'daily';
+          syncGamePillsForTimeframe(currentRanksTimeframe);
           await fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
         });
       });
@@ -710,7 +767,8 @@
       gameSelector.dataset.bound = 'true';
       gameSelector.querySelectorAll('button[data-game]').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          gameSelector.querySelectorAll('button[data-game]').forEach((b) => {
+          const targetGroup = btn.getAttribute('data-group') || 'puzzle';
+          gameSelector.querySelectorAll(`button[data-group="${targetGroup}"]`).forEach((b) => {
             b.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer';
           });
           btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer';
@@ -718,6 +776,7 @@
           await fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
         });
       });
+      syncGamePillsForTimeframe(currentRanksTimeframe);
       // Initial fetch for selected game & timeframe
       fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
     }

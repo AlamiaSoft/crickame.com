@@ -19,6 +19,7 @@ import {
   type FloodItDifficulty,
   type FloodItState,
 } from '@crickiq/game-engine';
+import { reportGameScore } from '../services/score-reporter';
 
 class FloodItApp {
   private mode: 'daily' | 'practice' = 'daily';
@@ -164,11 +165,18 @@ class FloodItApp {
       adultSound.playVictory();
       haptics.victory();
       juice.celebrate(this.boardEl);
-      const score = calculateFloodItScore(this.state);
+      const rawScore = calculateFloodItScore(this.state);
       this.resultTitleEl.textContent = 'Board Unified!';
-      this.resultCopyEl.textContent = `Solved in ${this.state.turnsUsed} / ${this.state.maxTurns} turns · ${score} pts`;
+      this.resultCopyEl.textContent = `Solved in ${this.state.turnsUsed} / ${this.state.maxTurns} turns`;
       this.resultEl.hidden = false;
       this.statusEl.textContent = 'Brilliant color cascade!';
+      void reportGameScore({
+        gameId: 'floodit',
+        rawScore,
+        won: true,
+        mode: this.mode,
+        mountEl: this.resultEl,
+      });
     } else if (this.state.status === 'lost') {
       adultSound.playMismatch();
       haptics.error();

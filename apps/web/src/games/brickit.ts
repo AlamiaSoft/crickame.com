@@ -15,6 +15,7 @@ import {
   type BrickItState,
 } from '@crickiq/game-engine';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { reportGameScore } from '../services/score-reporter';
 
 interface Spark {
   x: number;
@@ -327,6 +328,13 @@ class BrickItApp {
           'PLAY AGAIN',
           true
         );
+        void reportGameScore({
+          gameId: 'brickit',
+          rawScore: this.state.score,
+          won: true,
+          mode: 'arcade',
+          mountEl: this.overlay.querySelector('.overlay-card') as HTMLElement | null,
+        });
       } else if (ev.type === 'game_over') {
         adultSound.playMismatch();
         haptics.error();
@@ -337,6 +345,15 @@ class BrickItApp {
           'TRY AGAIN',
           true
         );
+        if (this.state.score > 0) {
+          void reportGameScore({
+            gameId: 'brickit',
+            rawScore: this.state.score,
+            won: false,
+            mode: 'arcade',
+            mountEl: this.overlay.querySelector('.overlay-card') as HTMLElement | null,
+          });
+        }
       }
     }
     this.syncHud();

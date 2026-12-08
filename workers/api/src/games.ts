@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import {
   evaluateRuntimeCompletion,
+  evaluatePlatformScore,
+  PLATFORM_SCORING_CONFIG,
   type GameContext,
   type RuntimeSession,
   createDailyTargetSix,
@@ -21,8 +23,9 @@ import {
   generateCircuitRunPuzzle,
   type Difficulty as CircuitRunDifficulty,
 } from '@crickiq/game-engine';
-import { ensurePlayer, getTodayUTCDate, type Env } from './db';
+import { ensurePlayer, getPlayerAuthStatus, getTodayUTCDate, type Env } from './db';
 import { authorizePlay } from './wallet';
+import { recordAuthenticatedScore } from './scoring';
 import { gameRegistry as registry } from './registry';
 import { createDailyGridLockPuzzle, createGridLockPuzzle } from './games/gridlock';
 import { createDailyMinefield } from './games/minefield';
@@ -384,21 +387,78 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   };
   const evaluation = evaluateRuntimeCompletion(adapter, runtimeSession, challenge, context);
   if (!evaluation.valid) return c.json({ error: 'Path does not satisfy game rules.', details: evaluation.errors }, 422);
-  const score = evaluation.score ?? 0;
-  const result = { gameId: session.game_id, challengeDate: session.challenge_date, status: (submittedState as any).status || 'completed', score, durationSeconds: elapsedSeconds, completedAt };
+  const rawScore = evaluation.score ?? 0;
+  const sotEval = evaluatePlatformScore({
+    gameId: session.game_id,
+    rawScore,
+    won: rawScore > 0 && (submittedState as any).status !== 'lost',
+    mode: 'daily',
+  });
+  const score = sotEval.canonicalScore;
+  const result = {
+    gameId: session.game_id,
+    challengeDate: session.challenge_date,
+    status: (submittedState as any).status || 'completed',
+    score,
+    rawScore,
+    stars: sotEval.stars,
+    starsDisplay: sotEval.starsDisplay,
+    durationSeconds: elapsedSeconds,
+    completedAt,
+  };
+
+  // Enforce Google Auth gate: guests receive live score & stars without persisting to D1 leaderboards
+  const authStatus = await getPlayerAuthStatus(playerId, db);
+  if (PLATFORM_SCORING_CONFIG.REQUIRE_GOOGLE_AUTH_FOR_PERSISTENCE && !authStatus.isGoogleAuthenticated) {
+    return c.json({
+      result,
+      evaluation: sotEval,
+      persisted: false,
+      requiresAuth: true,
+      reason: 'SIGN_IN_TO_SAVE_SCORES',
+      idempotent: false,
+    });
+  }
+
   const resultJson = JSON.stringify(result);
   const submittedStateJson = JSON.stringify(submittedState);
   const update = db.prepare(`UPDATE game_sessions SET status = 'completed', completed_at = ?, duration_seconds = ?, score = ?, state_json = ?, result_json = ?, updated_at = ? WHERE id = ? AND player_id = ? AND status = 'active'`)
     .bind(completedAt, elapsedSeconds, score, submittedStateJson, resultJson, completedAt, sessionId, playerId);
   const event = db.prepare('INSERT OR IGNORE INTO game_events (id, game_id, session_id, player_id, event_name, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(crypto.randomUUID(), session.game_id, sessionId, playerId, 'game_session_completed', JSON.stringify({ score, durationSeconds: elapsedSeconds }), completedAt);
+    .bind(crypto.randomUUID(), session.game_id, sessionId, playerId, 'game_session_completed', JSON.stringify({ score, stars: sotEval.stars, durationSeconds: elapsedSeconds }), completedAt);
   const results = await db.batch([update, event]);
   if (!(results[0]?.meta?.changes || 0)) {
     const latest = await db.prepare('SELECT status, result_json FROM game_sessions WHERE id = ?').bind(sessionId).first<any>();
-    if (latest?.status === 'completed' && latest.result_json) return c.json({ result: JSON.parse(latest.result_json), idempotent: true });
+    if (latest?.status === 'completed' && latest.result_json) return c.json({ result: JSON.parse(latest.result_json), persisted: true, requiresAuth: false, idempotent: true });
     return c.json({ error: 'Session completion conflicted; reload and retry.' }, 409);
   }
-  return c.json({ result, idempotent: false });
+
+  // Record into centralized scoring SOT tables (Personal Bests, Unified Coins, Weekly XP & Sweep Bonus)
+  const scoreRecord = await recordAuthenticatedScore(
+    {
+      playerId,
+      gameId: session.game_id,
+      rawScore,
+      won: rawScore > 0 && (submittedState as any).status !== 'lost',
+      mode: 'daily',
+      durationSeconds: elapsedSeconds,
+      challengeDate: session.challenge_date,
+      idempotencyKey: `session_${sessionId}`,
+    },
+    db
+  );
+
+  return c.json({
+    result,
+    evaluation: scoreRecord.evaluation,
+    persisted: true,
+    requiresAuth: false,
+    coinsAwarded: scoreRecord.coinsAwarded,
+    xpAwarded: scoreRecord.xpAwarded,
+    sweepBonusAwarded: scoreRecord.sweepBonusAwarded,
+    walletBalance: scoreRecord.walletBalance,
+    idempotent: false,
+  });
 });
 
 gamesRouter.get('/:slug/stats', async (c) => {
@@ -428,6 +488,7 @@ gamesRouter.get('/:slug/leaderboard', async (c) => {
   const rows = await db.prepare(`SELECT p.nickname, s.score, s.duration_seconds AS durationSeconds, s.completed_at AS completedAt
     FROM game_sessions s JOIN players p ON p.id = s.player_id
     WHERE s.game_id = ? AND s.challenge_date = ? AND s.status = 'completed' AND s.score > 0
+      AND p.google_sub IS NOT NULL AND p.is_anonymous = 0
     ORDER BY s.score DESC, s.duration_seconds ASC, s.completed_at ASC LIMIT 20`)
     .bind(adapter.manifest.id, date).all<any>();
   return c.json({ date, entries: rows.results || [] });

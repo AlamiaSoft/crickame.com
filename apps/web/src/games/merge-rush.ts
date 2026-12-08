@@ -8,6 +8,7 @@ import {
   applyMergeRushMove,
   canMergeRushTiles,
   checkMergeRushProblem,
+  evaluateMergeRushScore,
   findMergeRushHintStates,
   formatMergeRushShareGrid,
   generateMergeRushPuzzle,
@@ -25,6 +26,7 @@ import {
 import { getSiteUrl } from '../services/siteConfig';
 import { bootPlatformBrandSkin } from '../services/brand-skin';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { reportGameScore } from '../services/score-reporter';
 bootPlatformBrandSkin();
 
 // Centralized Ear-Safe Mobile Mastered Audio & Juice Bridge
@@ -314,7 +316,30 @@ function handleVictory() {
   victoryTime.textContent = formattedTime;
   victoryFinalTile.textContent = String(finalVal);
 
+  const rawScore = evaluateMergeRushScore(
+    {
+      grid: currentGrid,
+      status: 'won',
+      moveCount,
+      hintsUsed,
+      startTime,
+      completedAt: Date.now(),
+      history: [],
+    } as any,
+    currentPuzzle.solution.length,
+    difficulty
+  );
+
   victoryModal.showModal();
+  void reportGameScore({
+    gameId: 'merge-rush',
+    rawScore,
+    won: true,
+    mode,
+    difficulty,
+    durationSeconds: elapsedSec,
+    mountEl: victoryModal.querySelector('div') as HTMLElement | null,
+  });
 }
 
 async function loadPuzzle(newMode: 'daily' | 'practice', diff: MergeRushDifficulty) {

@@ -65,8 +65,9 @@ export class GamepadHeader extends BaseElement {
   }
 
   private streakCount = 0;
-  private gemsCount = 0;
   private coinsCount = 0;
+  private isGoogleAuthed = false;
+  private avatarUrl = '';
   private audioMenuOpen = false;
   private outsideClickHandler: ((e: MouseEvent) => void) | null = null;
   private cleanupFullscreen: (() => void) | null = null;
@@ -100,8 +101,14 @@ export class GamepadHeader extends BaseElement {
     if (typeof localStorage === 'undefined') return;
     try {
       this.streakCount = parseInt(localStorage.getItem('crickiq_streak') || '0', 10);
-      this.gemsCount = parseInt(localStorage.getItem('gamepad_wallet_gems') || '10', 10);
-      this.coinsCount = parseInt(localStorage.getItem('gamepad_wallet_coins') || '150', 10);
+      this.coinsCount = parseInt(
+        localStorage.getItem('gamepad_wallet_credits') ||
+          localStorage.getItem('gamepad_wallet_coins') ||
+          '0',
+        10
+      );
+      this.isGoogleAuthed = Boolean(localStorage.getItem('crickiq_google_sub'));
+      this.avatarUrl = localStorage.getItem('crickiq_player_avatar') || '';
     } catch {
       // ignore
     }
@@ -111,13 +118,33 @@ export class GamepadHeader extends BaseElement {
     if (typeof window === 'undefined') return;
     window.addEventListener('gamepad-session-updated', (e: Event) => {
       const detail = (e as CustomEvent).detail;
-      if (detail?.player?.streaks) {
+      if (detail?.player?.streak?.current !== undefined) {
+        this.streakCount = detail.player.streak.current || 0;
+      } else if (detail?.player?.streaks) {
         this.streakCount = detail.player.streaks.currentStreak || 0;
       }
-      if (detail?.wallet) {
-        this.gemsCount = detail.wallet.gems || 0;
-        this.coinsCount = detail.wallet.coins || 0;
+      if (detail?.player?.wallet?.balance !== undefined) {
+        this.coinsCount = detail.player.wallet.balance || 0;
+      } else if (detail?.wallet) {
+        this.coinsCount = detail.wallet.balance ?? detail.wallet.coins ?? 0;
       }
+      if (detail?.player) {
+        this.isGoogleAuthed = Boolean(detail.player.googleSub);
+        if (detail.player.avatarUrl) this.avatarUrl = detail.player.avatarUrl;
+      }
+      this.render();
+    });
+
+    window.addEventListener('gamepad-wallet-updated', (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (typeof detail?.balance === 'number') {
+        this.coinsCount = detail.balance;
+        this.render();
+      }
+    });
+
+    window.addEventListener('gamepad-auth-changed', () => {
+      this.readLocalSession();
       this.render();
     });
 
@@ -408,18 +435,10 @@ export class GamepadHeader extends BaseElement {
               <span id="header-streak-val" class="font-mono-tabular font-bold">${this.streakCount}</span>
             </a>
 
-            <!-- Wallet Gems Pill (desktop/tablet) -->
+            <!-- Unified Coins Pill (Gems retired — Coins is the single soft currency) -->
             <a href="/stats" 
-               class="hidden sm:flex items-center gap-1.5 px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-cyan-300 text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
-               title="Gems Balance: ${this.gemsCount}">
-              <span class="material-symbols-outlined text-xs">diamond</span>
-              <span id="header-gems-val" class="font-mono-tabular font-bold">${this.gemsCount}</span>
-            </a>
-
-            <!-- Wallet Credits/Coins Pill -->
-            <a href="/stats" 
-               class="hidden xs:flex sm:flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
-               title="Play Credits: ${this.coinsCount}">
+               class="flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
+               title="Coins Balance: ${this.coinsCount}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
                 <circle cx="12" cy="12" r="9"></circle>
               </svg>
@@ -440,16 +459,22 @@ export class GamepadHeader extends BaseElement {
               </button>
             ` : ''}
 
-            <!-- Profile Avatar (44px tap target) -->
+            <!-- Profile Avatar / Google Sign-In Indicator -->
             <a href="/stats" 
                class="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-[#F1F4FF] hover:brightness-110 active-press transition-all cursor-pointer" 
-               aria-label="My Player Profile & Stats">
-              <span class="flex items-center justify-center w-9 h-9 rounded-full bg-[#4C8DFF] text-white font-bold shadow">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-              </span>
+               aria-label="${this.isGoogleAuthed ? 'My Player Profile & Stats' : 'Sign in with Google to save scores'}"
+               title="${this.isGoogleAuthed ? 'Google Signed In · Profile & Stats' : 'Guest Mode · Sign in with Google to save scores'}">
+              ${
+                this.isGoogleAuthed && this.avatarUrl
+                  ? `<img src="${this.avatarUrl}" alt="Profile" class="w-9 h-9 rounded-full object-cover border-2 border-[#FFC21C] shadow" />`
+                  : `<span class="relative flex items-center justify-center w-9 h-9 rounded-full bg-[#4C8DFF] text-white font-bold shadow">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                      ${this.isGoogleAuthed ? '<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#070B1E]"></span>' : ''}
+                    </span>`
+              }
             </a>
           </div>
         </div>

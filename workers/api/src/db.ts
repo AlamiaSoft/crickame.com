@@ -374,6 +374,41 @@ export async function ensurePlayer(playerId: string, db?: D1Database): Promise<P
 }
 
 /**
+ * Checks whether a playerId is linked to a verified Google account (read-only, never creates a guest row).
+ */
+export async function getPlayerAuthStatus(
+  playerId: string,
+  db?: D1Database
+): Promise<{ isGoogleAuthenticated: boolean; googleSub: string | null; nickname: string | null }> {
+  if (!playerId || !/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return { isGoogleAuthenticated: false, googleSub: null, nickname: null };
+  }
+
+  if (db) {
+    try {
+      const row = await db
+        .prepare('SELECT google_sub, is_anonymous, nickname FROM players WHERE id = ? LIMIT 1')
+        .bind(playerId)
+        .first<{ google_sub: string | null; is_anonymous: number; nickname: string | null }>();
+      if (row) {
+        const authed = Boolean(row.google_sub && row.is_anonymous === 0);
+        return { isGoogleAuthenticated: authed, googleSub: row.google_sub || null, nickname: row.nickname || null };
+      }
+      return { isGoogleAuthenticated: false, googleSub: null, nickname: null };
+    } catch {
+      // fall through to memoryStore
+    }
+  }
+
+  const mem = memoryStore.players.get(playerId);
+  if (mem) {
+    const authed = Boolean(mem.googleSub && !mem.isAnonymous);
+    return { isGoogleAuthenticated: authed, googleSub: mem.googleSub || null, nickname: mem.nickname || null };
+  }
+  return { isGoogleAuthenticated: false, googleSub: null, nickname: null };
+}
+
+/**
  * Looks up player by Google subject identifier.
  */
 export async function getPlayerByGoogleSub(googleSub: string, db?: D1Database): Promise<PlayerRecord | null> {
@@ -3385,13 +3420,13 @@ export async function getGrandSlamLeaderboard(
              FROM daily_results r
              JOIN puzzles p ON p.id = r.puzzle_id
              JOIN players pl ON pl.id = r.player_id
-             WHERE p.scheduled_date = ? AND r.status = 'WON'`
+             WHERE p.scheduled_date = ? AND r.status = 'WON' AND pl.google_sub IS NOT NULL AND pl.is_anonymous = 0`
           ).bind(dateStr).all<any>(),
           db.prepare(
             `SELECT s.player_id, pl.nickname, s.game_id, s.status, s.score, s.duration_seconds, s.completed_at
              FROM game_sessions s
              JOIN players pl ON pl.id = s.player_id
-             WHERE s.challenge_date = ? AND s.status = 'completed' AND s.score > 0`
+             WHERE s.challenge_date = ? AND s.status = 'completed' AND s.score > 0 AND pl.google_sub IS NOT NULL AND pl.is_anonymous = 0`
           ).bind(dateStr).all<any>()
         ]);
 

@@ -12,6 +12,7 @@ import {
   computeCircuitRunHint,
   evaluateCircuitRunScore,
   formatCircuitRunShareText,
+  formatFiveStars,
   generateCircuitRunPuzzle,
   getOrGenerateCircuitRunConfig,
   AUDIO_SETTINGS_EVENT,
@@ -23,6 +24,7 @@ import {
   type CircuitRunPuzzle,
 } from '@crickiq/game-engine';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { reportGameScore } from '../services/score-reporter';
 
 // Centralized Ear-Safe Mobile Mastered Audio & Juice Bridge
 class CircuitRunAudio {
@@ -602,6 +604,20 @@ class CircuitRunClient {
     if (this.victoryModal && typeof this.victoryModal.showModal === 'function') {
       this.victoryModal.showModal();
     }
+
+    void reportGameScore({
+      gameId: 'circuit-run',
+      rawScore: scoreResult.score,
+      won: true,
+      mode: this.mode,
+      difficulty: this.difficulty,
+      durationSeconds: this.timerSeconds,
+      mountEl: this.victoryModal?.querySelector('div') as HTMLElement | null,
+    }).then((outcome) => {
+      if (starsEl) {
+        starsEl.textContent = formatFiveStars(outcome.evaluation.stars);
+      }
+    });
   }
 
   private render() {

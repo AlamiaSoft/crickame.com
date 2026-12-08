@@ -1,15 +1,24 @@
 /**
- * Pure deterministic Grand Slam scoring and normalization module (Formula v1).
- * Standardizes raw game scores to a [0, 700] range per game.
- * Grants a +200 Grand Slam completion bonus when all 3 distinct board games are solved on the same UTC date.
- * Enforces a strict theoretical maximum score cap of 2,300 points (3 * 700 + 200).
+ * Pure deterministic Daily Grand Slam scoring and aggregation module (SOT v2).
+ *
+ * Delegates all score normalization & 5-star ratings to `scoring-sot.ts`:
+ * - Every qualifying daily puzzle score is normalized directly to [0, 1000] (no hidden 0–700 conversion).
+ * - Grants a +200 Grand Slam sweep bonus when 3+ distinct daily puzzles are solved on the same UTC date.
  */
 
-export const GRAND_SLAM_FORMULA_VERSION = 1;
-export const MAX_GAME_SCORE = 700;
-export const GRAND_SLAM_BONUS = 200;
+import {
+  PLATFORM_SCORING_CONFIG,
+  calculatePlatformStars,
+  normalizePuzzleScoreTo1000,
+  type StarRating,
+} from './scoring-sot';
+
+export const GRAND_SLAM_FORMULA_VERSION = 2;
+export const MAX_GAME_SCORE = PLATFORM_SCORING_CONFIG.PUZZLE_MAX_SCORE; // 1,000
+export const GRAND_SLAM_BONUS = PLATFORM_SCORING_CONFIG.GRAND_SLAM_SWEEP_BONUS; // 200
+export const GRAND_SLAM_SWEEP_MIN_GAMES = PLATFORM_SCORING_CONFIG.GRAND_SLAM_SWEEP_MIN_GAMES; // 3
 export const REQUIRED_GAMES_COUNT = 7;
-export const MAX_GRAND_SLAM_SCORE = (REQUIRED_GAMES_COUNT * MAX_GAME_SCORE) + GRAND_SLAM_BONUS; // 5,100
+export const MAX_GRAND_SLAM_SCORE = REQUIRED_GAMES_COUNT * MAX_GAME_SCORE + GRAND_SLAM_BONUS; // 7,200
 
 export const DEFAULT_ACTIVE_GAME_IDS: string[] = [
   'gridlock',
@@ -18,7 +27,11 @@ export const DEFAULT_ACTIVE_GAME_IDS: string[] = [
   'target-six',
   'word-ladder-duel',
   'daily-flip',
-  'number-steps'
+  'number-steps',
+  'floodit',
+  'sweepit',
+  'merge-rush',
+  'circuit-run',
 ];
 
 export type GameId =
@@ -29,7 +42,11 @@ export type GameId =
   | 'target-six'
   | 'word-ladder-duel'
   | 'daily-flip'
-  | 'number-steps';
+  | 'number-steps'
+  | 'floodit'
+  | 'sweepit'
+  | 'merge-rush'
+  | 'circuit-run';
 
 export interface RawGameResult {
   gameId: string;
@@ -45,6 +62,7 @@ export interface NormalizedGameScore {
   won: boolean;
   rawScore: number;
   normalizedScore: number;
+  stars: StarRating;
   durationSeconds: number;
   completedAt: string;
 }
@@ -64,39 +82,15 @@ export interface DailyGrandSlamPlayerSummary {
 }
 
 /**
- * Normalizes raw game score to [0, 700].
+ * Normalizes any daily puzzle raw score directly to the unified [0, 1000] scale.
  */
 export function normalizeScore(gameId: string, rawScore: number, won: boolean): number {
-  if (!won || rawScore <= 0) return 0;
-
-  let normalized = 0;
-  switch (gameId) {
-    case 'crickiq': {
-      // CrickIQ max raw score is 650 (600 base + 50 speed bonus)
-      normalized = Math.round((rawScore / 650) * MAX_GAME_SCORE);
-      break;
-    }
-    case 'gridlock':
-    case 'minefield':
-    case 'codebreak':
-    case 'target-six':
-    case 'word-ladder-duel':
-    case 'daily-flip':
-    case 'number-steps': {
-      // Raw scores range up to 1000
-      normalized = Math.round((rawScore / 1000) * MAX_GAME_SCORE);
-      break;
-    }
-    default: {
-      normalized = Math.min(MAX_GAME_SCORE, Math.round(rawScore));
-    }
-  }
-
-  return Math.max(0, Math.min(MAX_GAME_SCORE, normalized));
+  return normalizePuzzleScoreTo1000(gameId, rawScore, won);
 }
 
 /**
- * Aggregates a player's daily results across all games on a single UTC date.
+ * Aggregates a player's daily results across active daily puzzles on a single UTC date.
+ * Awards the +200 Grand Slam Sweep Bonus once 3+ distinct daily puzzles are solved (or all active games if fewer than 3).
  */
 export function calculateDailyGrandSlam(
   playerId: string,
@@ -108,11 +102,15 @@ export function calculateDailyGrandSlam(
   const activeSet = new Set(activeGameIds);
   const bestResultsByGame = new Map<string, RawGameResult>();
 
-  // Process unique qualifying results (deduplicate)
+  // Deduplicate: keep best result per gameId for the UTC challengeDate
   results.forEach((res) => {
     if (res.challengeDate !== challengeDate || !activeSet.has(res.gameId)) return;
     const existing = bestResultsByGame.get(res.gameId);
-    if (!existing || (res.won && !existing.won) || (res.won === existing.won && res.rawScore > existing.rawScore)) {
+    if (
+      !existing ||
+      (res.won && !existing.won) ||
+      (res.won === existing.won && res.rawScore > existing.rawScore)
+    ) {
       bestResultsByGame.set(res.gameId, res);
     }
   });
@@ -127,13 +125,15 @@ export function calculateDailyGrandSlam(
     const res = bestResultsByGame.get(gameId);
     if (res && res.won) {
       const norm = normalizeScore(gameId, res.rawScore, true);
+      const stars = calculatePlatformStars(gameId, norm, true);
       gameScores[gameId] = {
         gameId,
         won: true,
         rawScore: res.rawScore,
         normalizedScore: norm,
+        stars,
         durationSeconds: res.durationSeconds,
-        completedAt: res.completedAt
+        completedAt: res.completedAt,
       };
       totalGameScore += norm;
       totalDurationSeconds += Math.max(0, res.durationSeconds);
@@ -147,15 +147,17 @@ export function calculateDailyGrandSlam(
         won: false,
         rawScore: 0,
         normalizedScore: 0,
+        stars: 0,
         durationSeconds: 0,
-        completedAt: ''
+        completedAt: '',
       };
     }
   });
 
-  const isGrandSlam = gamesSolvedCount >= activeGameIds.length && activeGameIds.length > 0;
+  const sweepRequired = Math.min(GRAND_SLAM_SWEEP_MIN_GAMES, activeGameIds.length);
+  const isGrandSlam = activeGameIds.length > 0 && gamesSolvedCount >= sweepRequired;
   const bonusScore = isGrandSlam ? GRAND_SLAM_BONUS : 0;
-  const maxCap = (activeGameIds.length * MAX_GAME_SCORE) + GRAND_SLAM_BONUS;
+  const maxCap = activeGameIds.length * MAX_GAME_SCORE + GRAND_SLAM_BONUS;
   const totalGrandSlamScore = Math.min(maxCap, totalGameScore + bonusScore);
 
   return {
@@ -169,7 +171,7 @@ export function calculateDailyGrandSlam(
     bonusScore,
     totalGrandSlamScore,
     totalDurationSeconds,
-    lastSolvedAt
+    lastSolvedAt,
   };
 }
 

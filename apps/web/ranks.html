@@ -57,48 +57,77 @@
     <section class="text-center py-2 sm:py-3 mb-2">
       <p class="font-mono text-[11px] text-[#08BCEB] font-bold tracking-[0.22em] uppercase m-0">CHAMPIONSHIP STANDINGS</p>
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFF] my-1 font-display">Leader<span class="brand-gradient-text">board</span></h1>
-      <p class="text-sm text-[#AAB7D4] max-w-lg mx-auto m-0">Daily Grand Slam solves, individual board ranks, and weekly honors.</p>
+      <p class="text-sm text-[#AAB7D4] max-w-lg mx-auto m-0">Daily Puzzles (0–1,000 · 5★), Arcade High Scores, and Weekly All-Stars XP.</p>
     </section>
 
-    <!-- Timeframe Segmented Control -->
-    <div id="ranks-timeframe-selector" class="bg-[#0B1742] border border-[#26365F] p-1 rounded-xl flex items-center justify-between shadow-inner mb-3 max-w-md mx-auto w-full">
+    <!-- Guest Google Sign-In Banner (auto-hidden once signed in with Google) -->
+    <div id="ranks-auth-banner" class="hidden max-w-2xl mx-auto w-full mb-4 rounded-2xl bg-gradient-to-r from-[#0B1742] to-[#12224F] border border-[#FFC21C]/45 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+      <div class="text-center sm:text-left">
+        <div class="text-xs font-bold text-[#FFC21C] uppercase tracking-wider">Sign in with Google to Record Scores</div>
+        <p class="text-xs text-[#CBD5E1] m-0 mt-0.5">Guests can play freely, but only Google-signed-in players save 5-star scores, earn Coins &amp; appear on Leaderboards.</p>
+      </div>
+      <button id="ranks-google-signin-btn" type="button" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-100 text-[#1f1f1f] text-xs font-bold shadow cursor-pointer transition-all">
+        <span>Sign in with Google</span>
+      </button>
+    </div>
+
+    <!-- 3-Tab Leaderboard Segmented Control -->
+    <div id="ranks-timeframe-selector" class="bg-[#0B1742] border border-[#26365F] p-1 rounded-xl flex items-center justify-between shadow-inner mb-3 max-w-lg mx-auto w-full">
       <button class="flex-1 py-2 rounded-lg bg-[#12224F] text-[#08BCEB] border border-[#08BCEB]/50 font-display text-xs tracking-wider uppercase text-center shadow-md transition-all font-bold cursor-pointer" data-timeframe="daily" type="button">
-        Daily Challenge
+        Daily Puzzles
+      </button>
+      <button class="flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer" data-timeframe="arcade" type="button">
+        Arcade High Scores
       </button>
       <button class="flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer" data-timeframe="weekly" type="button">
-        Weekly Blitz
-      </button>
-      <button class="flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer" data-timeframe="alltime" type="button">
-        All-Time
+        Weekly All-Stars XP
       </button>
     </div>
 
     <!-- Horizontal Game Selector -->
     <div id="ranks-game-selector" class="flex items-center gap-2 mb-5 w-full max-w-full overflow-x-auto pb-1 scrollbar-none justify-start sm:justify-center">
-      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer" data-game="all" type="button">
+      <!-- Puzzle Pills -->
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer" data-game="all" data-group="puzzle" type="button">
         <span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">stars</span>
         <span>Daily Grand Slam</span>
       </button>
-      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="gridlock" type="button">
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="gridlock" data-group="puzzle" type="button">
         <span>GridLock</span>
       </button>
-      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="minefield" type="button">
-        <span>Minefield</span>
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="sweepit" data-group="puzzle" type="button">
+        <span>SweepIt</span>
       </button>
-      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="codebreak" type="button">
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="floodit" data-group="puzzle" type="button">
+        <span>FloodIt</span>
+      </button>
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="merge-rush" data-group="puzzle" type="button">
+        <span>Merge Rush</span>
+      </button>
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="circuit-run" data-group="puzzle" type="button">
+        <span>Circuit Run</span>
+      </button>
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="codebreak" data-group="puzzle" type="button">
         <span>CodeBreak</span>
       </button>
-      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="target-six" type="button">
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="target-six" data-group="puzzle" type="button">
         <span>Target Six</span>
       </button>
-      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="word-ladder-duel" type="button">
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="word-ladder-duel" data-group="puzzle" type="button">
         <span>Word Ladder</span>
       </button>
-      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="daily-flip" type="button">
+      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="daily-flip" data-group="puzzle" type="button">
         <span>Daily Flip</span>
       </button>
-      <button class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="number-steps" type="button">
-        <span>Number Steps</span>
+
+      <!-- Arcade High Score Pills -->
+      <button class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer" data-game="galaxy-invaders" data-group="arcade" type="button">
+        <span>Galaxy Invaders</span>
+      </button>
+      <button class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="brickit" data-group="arcade" type="button">
+        <span>BrickIt</span>
+      </button>
+      <button class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer" data-game="cosmic-dash" data-group="arcade" type="button">
+        <span>Cosmic Dash</span>
       </button>
     </div>
 
@@ -302,52 +331,48 @@
           </p>
         </div>
 
-        <!-- Section 1: Daily Board Games -->
+        <!-- Section 1: Daily Puzzles -->
         <div>
           <div class="flex items-center gap-2 mb-1.5">
             <span class="material-symbols-outlined text-[#FFC21C] text-base">sports_esports</span>
-            <h4 class="font-display text-xs text-[#F8FAFF] font-bold uppercase tracking-wider m-0">1. Daily Board Games (0 – 700 PTS Each)</h4>
+            <h4 class="font-display text-xs text-[#F8FAFF] font-bold uppercase tracking-wider m-0">1. Daily Puzzles (0 – 1,000 PTS · ★★★★★)</h4>
           </div>
           <p class="text-[#AAB7D4] m-0">
-            Each daily puzzle (GridLock, Minefield, CodeBreak) awards up to 700 normalized points based on solve accuracy, minimal mistakes, and solve efficiency.
+            Every daily puzzle scores directly on a unified <strong>0 – 1,000</strong> scale with a <strong>5-Star rating</strong> (900+ = ★★★★★, 750+ = ★★★★, 550+ = ★★★, 350+ = ★★, Win = ★). Practice Mode is 100% free!
           </p>
         </div>
 
-        <!-- Section 2: Daily Grand Slam Bonus -->
+        <!-- Section 2: Daily Grand Slam Sweep -->
         <div>
           <div class="flex items-center gap-2 mb-1.5">
             <span class="material-symbols-outlined text-[#08BCEB] text-base">stars</span>
-            <h4 class="font-display text-xs text-[#F8FAFF] font-bold uppercase tracking-wider m-0">2. Daily Grand Slam (+200 PTS Bonus)</h4>
+            <h4 class="font-display text-xs text-[#F8FAFF] font-bold uppercase tracking-wider m-0">2. Daily 3-Game Sweep (+200 PTS · +50 Coins)</h4>
           </div>
           <p class="text-[#AAB7D4] m-0">
-            Solve all platform daily board games on the same UTC calendar date to trigger a Daily Grand Slam. Adds +200 bonus points for a theoretical daily maximum of <strong>5,100 PTS</strong> (7 × 700 + 200).
+            Solve any <strong>3+ distinct daily puzzles</strong> on the same UTC date to unlock the Grand Slam Sweep bonus: <strong>+200 Grand Slam PTS</strong>, <strong>+50 Coins</strong>, and <strong>+100 Weekly XP</strong>.
           </p>
         </div>
 
-        <!-- Section 3: Weekly Blitz Championship -->
+        <!-- Section 3: Arcade High Scores & Weekly All-Stars XP -->
         <div>
           <div class="flex items-center gap-2 mb-1.5">
             <span class="material-symbols-outlined text-[#FFC21C] text-base">trophy</span>
-            <h4 class="font-display text-xs text-[#F8FAFF] font-bold uppercase tracking-wider m-0">3. Weekly Blitz Championship</h4>
+            <h4 class="font-display text-xs text-[#F8FAFF] font-bold uppercase tracking-wider m-0">3. Arcade High Scores &amp; Weekly All-Stars XP</h4>
           </div>
           <p class="text-[#AAB7D4] m-0">
-            Runs Monday 00:00 UTC to Sunday 23:59 UTC. Cumulative score across the week rewards consistent daily mastery without latency bias.
+            <strong>Arcade games</strong> (Galaxy Invaders, BrickIt, Cosmic Dash) track unbounded high scores per game. <strong>Weekly All-Stars XP</strong> combines every genre fairly: Daily Win = 100 XP (+25 for ★★★★★), Arcade Run = 50 XP, Bhabi Win = 75 XP.
           </p>
         </div>
 
-        <!-- Section 4: Deterministic Tie-Breakers -->
+        <!-- Section 4: Google Sign-In & Fair Play -->
         <div>
           <div class="flex items-center gap-2 mb-1.5">
-            <span class="material-symbols-outlined text-[#08BCEB] text-base">balance</span>
-            <h4 class="font-display text-xs text-[#F8FAFF] font-bold uppercase tracking-wider m-0">4. Deterministic Tie-Breakers</h4>
+            <span class="material-symbols-outlined text-[#08BCEB] text-base">verified_user</span>
+            <h4 class="font-display text-xs text-[#F8FAFF] font-bold uppercase tracking-wider m-0">4. Google Sign-In &amp; Unified Coins</h4>
           </div>
-          <ol class="space-y-1 list-decimal list-inside text-[#AAB7D4] font-medium m-0 pl-1">
-            <li><strong>Total Score:</strong> Highest score ranks first.</li>
-            <li><strong>Puzzles Solved:</strong> Player with more solved puzzles wins.</li>
-            <li><strong>Fewer Attempts / Errors:</strong> Player with cleaner attempts wins.</li>
-            <li><strong>Cumulative Seconds:</strong> Lower total solve time wins.</li>
-            <li><strong>Server Clock:</strong> Earliest solve timestamp on Cloudflare edge clock.</li>
-          </ol>
+          <p class="text-[#AAB7D4] m-0">
+            Anyone can play freely as a guest, but <strong>Google Sign-In is required</strong> to save scores, earn unified <strong>Coins</strong> (for Bhabi tables, hints &amp; unlocks), and appear on public leaderboards.
+          </p>
         </div>
       </div>
 

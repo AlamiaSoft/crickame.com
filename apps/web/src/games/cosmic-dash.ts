@@ -11,6 +11,7 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { reportGameScore } from '../services/score-reporter';
 
 // Central Web Audio Synthesizer (synced with global adultSound mute state)
 let audioCtx: AudioContext | null = null;
@@ -750,10 +751,20 @@ function loop(currentTime: number) {
     }
   }
 
-  // Track phase transitions to prevent immediate tap-through
+  // Track phase transitions to prevent immediate tap-through & report terminal runs via SOT
   if (state.phase !== lastPhase) {
     if (state.phase !== 'PLAYING') {
       phaseCooldownUntil = performance.now() + 650;
+    }
+    if ((state.phase === 'GAME_OVER' || state.phase === 'VICTORY') && state.score > 0) {
+      void reportGameScore({
+        gameId: 'cosmic-dash',
+        rawScore: state.score,
+        won: state.phase === 'VICTORY',
+        mode: 'arcade',
+        durationSeconds: Math.round(state.elapsedSeconds),
+        showToastFallback: true,
+      });
     }
     lastPhase = state.phase;
   }

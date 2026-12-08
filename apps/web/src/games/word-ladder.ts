@@ -12,6 +12,7 @@ import {
   type WordLadderState
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
+import { presentSessionScoreOutcome } from '../services/score-reporter';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
 
 const API = getApiBaseUrl();
@@ -261,6 +262,11 @@ async function complete() {
     result = data.result;
     sessionStorage.removeItem('gamepad_session_cache');
     showResult();
+    presentSessionScoreOutcome(
+      data,
+      { gameId: 'word-ladder-duel', rawScore: result?.score ?? scoreWordLadderState(state).score, won: true, mode: 'daily', durationSeconds },
+      resultPanelEl
+    );
     say('Ladder Complete!', 'success');
   } catch (err) {
     say(err instanceof Error ? err.message : 'Could not save score', 'error');

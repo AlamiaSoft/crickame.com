@@ -5,10 +5,11 @@ import type {
   PlayAuthorizationResponseDTO,
   WalletDTO
 } from '@crickiq/shared';
+import { PLATFORM_SCORING_CONFIG } from '@crickiq/game-engine';
 import { ensurePlayer, type Env } from './db';
 
-const DEFAULT_FREE_PRACTICE_LIMIT = 3;
-const DEFAULT_PRACTICE_CREDIT_COST = 5;
+const DEFAULT_FREE_PRACTICE_LIMIT = 999999;
+const DEFAULT_PRACTICE_CREDIT_COST = PLATFORM_SCORING_CONFIG.PRACTICE_COIN_COST; // 0 (Practice is 100% Free)
 
 // In-memory fallback structures for testing & offline mode
 const memoryWallets = new Map<string, { balance: number; lifetimeEarned: number; lifetimeSpent: number; updatedAt: string }>();
@@ -139,19 +140,16 @@ export async function authorizePlay(
   const idempotencyKey = params.idempotencyKey || `play_${playerId}_${gameId}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const sessionId = params.sessionId || crypto.randomUUID();
 
-  // 1. Daily Ranked Play: Always 100% Free
-  if (mode === 'daily') {
+  // 1. Daily Ranked & Free Practice Play: Always 100% Free unless an explicit positive paid cost is passed
+  if (mode === 'daily' || (PLATFORM_SCORING_CONFIG.PRACTICE_IS_FREE && cost <= 0)) {
     const wallet = await getOrCreateWallet(playerId, db);
-    const usage = await getDailyPracticeUsage(playerId, gameId, today, db);
-    const freeLeft = Math.max(0, maxFreePractice - usage.freePlaysUsed);
-
     return {
       authorized: true,
       gameId,
-      mode: 'daily',
+      mode,
       creditsDeducted: 0,
       balanceRemaining: wallet.balance,
-      freePracticeRemainingToday: freeLeft,
+      freePracticeRemainingToday: DEFAULT_FREE_PRACTICE_LIMIT,
       sessionId,
       reason: 'FREE_PLAY'
     };
@@ -195,46 +193,9 @@ export async function authorizePlay(
     };
   }
 
-  // 3. Practice Play Usage Assessment
-  const usage = await getDailyPracticeUsage(playerId, gameId, today, db);
+  // 3. Explicit Paid Feature Authorization (e.g. Hints / Unlock with cost > 0)
   const wallet = await getOrCreateWallet(playerId, db);
 
-  // Case A: Free practice allowance remains
-  if (usage.freePlaysUsed < maxFreePractice) {
-    if (db) {
-      try {
-        await db.prepare(`
-          INSERT INTO player_daily_practice (player_id, game_id, play_date, free_plays_used, credits_spent, updated_at)
-          VALUES (?, ?, ?, 1, 0, ?)
-          ON CONFLICT(player_id, game_id, play_date) DO UPDATE SET
-            free_plays_used = free_plays_used + 1,
-            updated_at = ?
-        `).bind(playerId, gameId, today, now, now).run();
-      } catch (err) {
-        console.error('[Wallet] Error updating free play usage in D1:', err);
-      }
-    } else {
-      const key = `${playerId}_${gameId}_${today}`;
-      const mem = memoryDailyPractice.get(key) || { freePlaysUsed: 0, creditsSpent: 0, updatedAt: now };
-      mem.freePlaysUsed += 1;
-      mem.updatedAt = now;
-      memoryDailyPractice.set(key, mem);
-    }
-
-    const freeLeft = Math.max(0, maxFreePractice - (usage.freePlaysUsed + 1));
-    return {
-      authorized: true,
-      gameId,
-      mode: 'practice',
-      creditsDeducted: 0,
-      balanceRemaining: wallet.balance,
-      freePracticeRemainingToday: freeLeft,
-      sessionId,
-      reason: 'FREE_PLAY'
-    };
-  }
-
-  // Case B: Free plays exhausted -> Credits required
   if (wallet.balance < cost) {
     return {
       authorized: false,
@@ -242,7 +203,7 @@ export async function authorizePlay(
       mode: 'practice',
       creditsDeducted: 0,
       balanceRemaining: wallet.balance,
-      freePracticeRemainingToday: 0,
+      freePracticeRemainingToday: DEFAULT_FREE_PRACTICE_LIMIT,
       reason: 'INSUFFICIENT_CREDITS',
       cost
     };

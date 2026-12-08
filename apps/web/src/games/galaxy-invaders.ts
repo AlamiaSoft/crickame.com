@@ -14,6 +14,7 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { reportGameScore } from '../services/score-reporter';
 
 interface Particle {
   x: number;
@@ -373,11 +374,29 @@ class GalaxyInvadersController {
       this.overlayCtaLabel.textContent = 'PLAY AGAIN';
       this.overlaySecondaryBtn.textContent = 'Restart';
       this.overlaySecondaryRow.hidden = false;
+      void reportGameScore({
+        gameId: 'galaxy-invaders',
+        rawScore: score,
+        won: true,
+        mode: 'arcade',
+        durationSeconds: Math.round(this.state.elapsedSeconds),
+        mountEl: this.overlay.querySelector('.gi-card') as HTMLElement | null,
+      });
     } else if (p === 'GAME_OVER') {
       const score = calculateGalaxyInvadersScore(this.state);
       this.overlayBadge.textContent = this.state.inEndless
         ? `ENDLESS RUN ENDED · WAVE ${this.state.wave}`
         : `SECTOR OVERWHELMED · WAVE ${this.state.wave}`;
+      if (score > 0) {
+        void reportGameScore({
+          gameId: 'galaxy-invaders',
+          rawScore: score,
+          won: false,
+          mode: 'arcade',
+          durationSeconds: Math.round(this.state.elapsedSeconds),
+          mountEl: this.overlay.querySelector('.gi-card') as HTMLElement | null,
+        });
+      }
       this.overlayTitle.textContent = `${score.toLocaleString()} PTS`;
       this.overlayCopy.textContent = `Destroyed ${this.state.kills} alien craft with a ×${Math.max(1, this.state.maxCombo)} max combo. Ready for another sortie?`;
       this.overlayCtaLabel.textContent = 'RETRY MISSION';

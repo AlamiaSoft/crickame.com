@@ -563,10 +563,12 @@
         window.CrickIQAnalytics?.trackGoogleLinked(data.recovered);
         if (data.player.id) {
           localStorage.setItem('crickiq_player_id', data.player.id);
+          localStorage.setItem('gamepad_player_id', data.player.id);
         }
         localStorage.setItem('crickiq_google_sub', data.player.googleSub || '');
         localStorage.setItem('crickiq_player_email', data.player.email || '');
         localStorage.setItem('crickiq_player_nickname', data.player.nickname || '');
+        localStorage.setItem('gamepad_player_nickname', data.player.nickname || '');
         if (data.player.avatarUrl) {
           localStorage.setItem('crickiq_player_avatar', data.player.avatarUrl);
         }
@@ -593,7 +595,9 @@
     // Generate fresh anonymous ID
     const freshAnonId = 'player_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
     localStorage.setItem('crickiq_player_id', freshAnonId);
+    localStorage.setItem('gamepad_player_id', freshAnonId);
     localStorage.setItem('crickiq_player_nickname', `Player_${freshAnonId.slice(7, 12)}`);
+    localStorage.setItem('gamepad_player_nickname', `Player_${freshAnonId.slice(7, 12)}`);
     localStorage.setItem('crickiq_streak', '0');
 
     renderAuthSection();

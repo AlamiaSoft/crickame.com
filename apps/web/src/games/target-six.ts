@@ -16,6 +16,7 @@ import {
   type Difficulty
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
+import { presentSessionScoreOutcome, reportGameScore } from '../services/score-reporter';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
 import { ensurePlayAuthorized, initWalletUI } from '../components/wallet-modal';
 
@@ -311,6 +312,15 @@ async function executeCommand(command: TargetSixCommand) {
       }
       render();
       showResult();
+      const practiceScored = scoreState(state);
+      void reportGameScore({
+        gameId: 'target-six',
+        rawScore: practiceScored.score,
+        won: practiceScored.score > 0,
+        mode: 'practice',
+        durationSeconds: Math.max(1, Math.round((Date.now() - pageLoadTime) / 1000)),
+        mountEl: resultPanel,
+      });
       say(state.bestDistance === 0 ? 'Target Reached Exactly!' : 'Puzzle Submitted.', 'success');
     } else {
       render();
@@ -364,6 +374,11 @@ async function complete() {
     result = data.result;
     sessionStorage.removeItem('gamepad_session_cache');
     showResult();
+    presentSessionScoreOutcome(
+      data,
+      { gameId: 'target-six', rawScore: result?.score ?? scoreState(state).score, won: (result?.score ?? 0) > 0, mode: 'daily', durationSeconds },
+      resultPanel
+    );
     say(state.bestDistance === 0 ? 'Target Reached Exactly!' : 'Puzzle Submitted.', 'success');
   } catch (err) {
     say(err instanceof Error ? err.message : 'Could not save score', 'error');

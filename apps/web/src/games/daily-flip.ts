@@ -13,6 +13,7 @@ import {
   particles,
 } from '@crickiq/game-engine';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
+import { presentSessionScoreOutcome, reportGameScore } from '../services/score-reporter';
 import { getSiteUrl } from '../services/siteConfig';
 
 // --------------------------------------------------------------------------
@@ -335,7 +336,7 @@ async function handleVictory() {
     try {
       const playerId = getPlayerId();
       if (currentSessionId) {
-        await fetch(`${API_BASE}/api/games/sessions/${encodeURIComponent(currentSessionId)}/complete`, {
+        const res = await fetch(`${API_BASE}/api/games/sessions/${encodeURIComponent(currentSessionId)}/complete`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -346,6 +347,21 @@ async function handleVictory() {
             durationSeconds: elapsedSecs,
           }),
         });
+        const data = res.ok ? await res.json() : null;
+        presentSessionScoreOutcome(
+          data,
+          { gameId: 'daily-flip', rawScore: scoreObj.rawScore, won: true, mode: 'daily', durationSeconds: elapsedSecs },
+          gameResultEl
+        );
+      } else {
+        void reportGameScore({
+          gameId: 'daily-flip',
+          rawScore: scoreObj.rawScore,
+          won: true,
+          mode: 'daily',
+          durationSeconds: elapsedSecs,
+          mountEl: gameResultEl,
+        });
       }
       sessionStorage.removeItem('gamepad_session_cache');
     } catch (err) {
@@ -353,7 +369,15 @@ async function handleVictory() {
     }
   } else {
     resultTitleEl.textContent = 'Board Cleared!';
-    resultCopyEl.textContent = `Custom ${currentPuzzle.size} board cleared in ${elapsedSecs}s with ${scoreObj.moves} moves · Score: ${scoreObj.rawScore} pts (${'★'.repeat(scoreObj.stars)}).`;
+    resultCopyEl.textContent = `Custom ${currentPuzzle.size} board cleared in ${elapsedSecs}s with ${scoreObj.moves} moves.`;
+    void reportGameScore({
+      gameId: 'daily-flip',
+      rawScore: scoreObj.rawScore,
+      won: true,
+      mode: 'practice',
+      durationSeconds: elapsedSecs,
+      mountEl: gameResultEl,
+    });
   }
 
   gameResultEl.removeAttribute('hidden');

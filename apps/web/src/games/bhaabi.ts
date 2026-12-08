@@ -20,6 +20,7 @@ import {
   CURATED_INTERNATIONAL_AI_POPULATION
 } from '@crickiq/game-engine';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { reportGameScore } from '../services/score-reporter';
 import {
   getActiveDeckTheme,
   setActiveDeckTheme,
@@ -1091,6 +1092,20 @@ export class BhaabiGameArena {
       localStorage.setItem('gamepad_wallet_credits', String(this.playerCoins[0]));
       const heroCoins = document.getElementById('hero-coins');
       if (heroCoins) heroCoins.textContent = this.formatCoins(this.playerCoins[0] ?? 0);
+    }
+
+    // Record Bhabi match placement via centralized Scoring SOT (awards Weekly XP for Google-signed-in players)
+    if (!this.isAudienceGuest) {
+      const placement = firstSeat === 0 ? 1 : secondSeat === 0 ? 2 : thirdSeat === 0 ? 3 : 4;
+      void reportGameScore({
+        gameId: 'bhaabi',
+        rawScore: humanWinnings > 0 ? humanWinnings : placement <= 2 ? 500 : 100,
+        won: placement <= 2,
+        mode: 'match',
+        placement,
+        mountEl: document.getElementById('game-over-modal')?.querySelector('.rounded-2xl') as HTMLElement | null,
+        showToastFallback: false,
+      });
     }
 
     // Server-side settlement and loyalty milestone call

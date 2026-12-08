@@ -8,6 +8,7 @@ import {
   type GameLifecycleState
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
+import { presentSessionScoreOutcome } from '../services/score-reporter';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
 import { bootPlatformBrandSkin } from '../services/brand-skin';
 bootPlatformBrandSkin();
@@ -99,6 +100,13 @@ async function complete() {
     }
     render();
     showResult();
+    if (state.status === 'won') {
+      presentSessionScoreOutcome(
+        data,
+        { gameId: 'codebreak', rawScore: result?.score ?? 0, won: true, mode: 'daily', durationSeconds },
+        document.getElementById('game-result')
+      );
+    }
     say('Challenge finished.', 'success');
   } catch (err) {
     say(err instanceof Error ? err.message : 'Could not save result', 'error');

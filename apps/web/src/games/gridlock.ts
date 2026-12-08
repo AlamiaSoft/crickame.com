@@ -10,6 +10,7 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
+import { presentSessionScoreOutcome, reportGameScore } from '../services/score-reporter';
 
 type Challenge = {
   id: string; date: string; size: number; startCell: number; endCell: number;
@@ -287,6 +288,14 @@ async function completeGame() {
     adultSound.playVictory();
     haptics.victory();
     particles.createConfetti();
+    void reportGameScore({
+      gameId: 'gridlock',
+      rawScore: score,
+      won: true,
+      mode: 'practice',
+      durationSeconds,
+      mountEl: resultPanel,
+    });
     setStatus(`Practice board cleared in ${formatTime(durationSeconds)}! Try another size or difficulty.`, 'success');
     return;
   }
@@ -315,11 +324,16 @@ async function completeGame() {
     localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path, result: lastResult }));
     renderBoard();
     showResult(lastResult!);
+    presentSessionScoreOutcome(
+      data,
+      { gameId: 'gridlock', rawScore: lastResult!.score, won: true, mode: 'daily', durationSeconds: lastResult!.durationSeconds },
+      resultPanel
+    );
     adultSound.playVictory();
     haptics.victory();
     particles.createConfetti();
     window.CrickIQAnalytics?.track('game_session_completed', { game_id: 'gridlock', score: lastResult!.score, duration_seconds: lastResult!.durationSeconds });
-    setStatus('Board cleared. Your result is saved.', 'success');
+    setStatus(data.persisted ? 'Board cleared. Your result is saved.' : 'Board cleared! Sign in with Google to save your score.', 'success');
     loadLeaderboard();
   } catch {
     renderBoard();

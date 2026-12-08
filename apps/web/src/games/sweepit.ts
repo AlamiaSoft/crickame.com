@@ -18,6 +18,7 @@ import {
   type SweepItDifficulty,
   type SweepItState,
 } from '@crickiq/game-engine';
+import { reportGameScore } from '../services/score-reporter';
 
 class SweepItApp {
   private mode: 'daily' | 'practice' = 'daily';
@@ -242,11 +243,19 @@ class SweepItApp {
       adultSound.playVictory();
       haptics.victory();
       juice.celebrate(this.boardEl);
-      const score = calculateSweepItScore(this.state);
+      const rawScore = calculateSweepItScore(this.state);
       this.resultTitleEl.textContent = 'You Swept It!';
-      this.resultCopyEl.textContent = `Cleared in ${this.state.elapsedSeconds}s · ${score} pts`;
+      this.resultCopyEl.textContent = `Cleared in ${this.state.elapsedSeconds}s`;
       this.resultEl.hidden = false;
       this.statusEl.textContent = 'All safe tiles cleared!';
+      void reportGameScore({
+        gameId: 'sweepit',
+        rawScore,
+        won: true,
+        mode: this.mode,
+        durationSeconds: this.state.elapsedSeconds,
+        mountEl: this.resultEl,
+      });
     } else if (this.state.status === 'lost') {
       this.stopTimer();
       adultSound.playMismatch();
