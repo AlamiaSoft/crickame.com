@@ -359,7 +359,34 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
   const session = await db.prepare('SELECT * FROM game_sessions WHERE id = ? LIMIT 1').bind(sessionId).first<any>();
   if (!session) return c.json({ error: 'Game session not found.' }, 404);
   if (session.player_id !== playerId) return c.json({ error: 'Session does not belong to this player.' }, 403);
-  if (session.status === 'completed' && session.result_json) return c.json({ result: JSON.parse(session.result_json), idempotent: true });
+  if (session.status === 'completed' && session.result_json) {
+    const parsedResult = JSON.parse(session.result_json);
+    const idempScoreRecord = await recordAuthenticatedScore(
+      {
+        playerId,
+        gameId: session.game_id,
+        rawScore: Number(parsedResult.rawScore ?? parsedResult.score ?? session.score ?? 0),
+        won: Number(parsedResult.score ?? session.score ?? 0) > 0,
+        mode: 'daily',
+        durationSeconds: Number(parsedResult.durationSeconds ?? session.duration_seconds ?? 1),
+        challengeDate: session.challenge_date,
+        idempotencyKey: `session_${sessionId}`,
+        skipSessionMirror: true,
+      },
+      db
+    ).catch(() => null);
+    return c.json({
+      result: parsedResult,
+      evaluation: idempScoreRecord?.evaluation,
+      persisted: true,
+      requiresAuth: false,
+      coinsAwarded: idempScoreRecord?.coinsAwarded ?? 0,
+      xpAwarded: idempScoreRecord?.xpAwarded ?? 0,
+      sweepBonusAwarded: idempScoreRecord?.sweepBonusAwarded ?? false,
+      walletBalance: idempScoreRecord?.walletBalance,
+      idempotent: true,
+    });
+  }
   if (session.challenge_date !== getTodayUTCDate()) return c.json({ error: 'This daily challenge has expired.' }, 410);
   if (session.status !== 'active') return c.json({ error: 'Game session is not active.' }, 409);
   const adapter = registry.getById(session.game_id);
@@ -445,6 +472,7 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
       durationSeconds: elapsedSeconds,
       challengeDate: session.challenge_date,
       idempotencyKey: `session_${sessionId}`,
+      skipSessionMirror: true,
     },
     db
   );

@@ -41,6 +41,8 @@ export interface RecordScoreInput {
   placement?: number;
   challengeDate?: string;
   idempotencyKey?: string;
+  /** True when called from `/api/games/sessions/:id/complete` where `game_sessions` & `game_player_stats` were already updated */
+  skipSessionMirror?: boolean;
   meta?: Record<string, unknown>;
 }
 
@@ -272,6 +274,7 @@ export async function recordAuthenticatedScore(
   let walletBalance: number | undefined;
 
   if (db) {
+    // Core SOT tables (only depend on players(id) — zero risk of legacy games(id) FK or UNIQUE collisions)
     const batch: D1PreparedStatement[] = [
       db
         .prepare(
@@ -338,69 +341,82 @@ export async function recordAuthenticatedScore(
           evaluation.stars === 5 ? 1 : 0,
           now
         ),
-      // Keep unified per-game / platform daily streak fresh
-      db
-        .prepare(
-          `INSERT INTO game_player_stats (
-             game_id, player_id, current_streak, max_streak, last_played_date, total_sessions_started, total_sessions_completed, updated_at
-           ) VALUES (?, ?, 1, 1, ?, 1, 1, ?)
-           ON CONFLICT(game_id, player_id) DO UPDATE SET
-             current_streak = CASE
-               WHEN last_played_date = excluded.last_played_date THEN current_streak
-               WHEN date(last_played_date, '+1 day') = excluded.last_played_date THEN current_streak + 1
-               ELSE 1
-             END,
-             max_streak = MAX(max_streak, CASE
-               WHEN last_played_date = excluded.last_played_date THEN current_streak
-               WHEN date(last_played_date, '+1 day') = excluded.last_played_date THEN current_streak + 1
-               ELSE 1
-             END),
-             last_played_date = excluded.last_played_date,
-             total_sessions_completed = total_sessions_completed + 1,
-             updated_at = excluded.updated_at`
-        )
-        .bind(gameId, input.playerId, challengeDate, now),
     ];
 
-    // Also mirror daily puzzle completions into game_sessions so Daily Grand Slam & per-game daily boards include FloodIt, SweepIt, Merge Rush, Circuit Run
-    if (evaluation.qualifiesForGrandSlam) {
-      const sessionId = `daily_${gameId}_${input.playerId}_${challengeDate}`;
-      batch.push(
-        db
+    await db.batch(batch);
+
+    // Best-effort sync to legacy game_player_stats & game_sessions (skipped when already updated by /sessions/:id/complete)
+    if (!input.skipSessionMirror) {
+      try {
+        await db
           .prepare(
-            `INSERT INTO game_sessions (
-               id, game_id, game_version, player_id, challenge_date, status,
-               started_at, completed_at, state_json, revision, score, duration_seconds, result_json, updated_at
-             ) VALUES (?, ?, '2.0.0', ?, ?, 'completed', ?, ?, '{}', 1, ?, ?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET
-               score = MAX(score, excluded.score),
-               duration_seconds = CASE WHEN excluded.score > score THEN excluded.duration_seconds ELSE duration_seconds END,
-               completed_at = excluded.completed_at,
+            `INSERT INTO game_player_stats (
+               game_id, player_id, current_streak, max_streak, last_played_date, total_sessions_started, total_sessions_completed, updated_at
+             ) VALUES (?, ?, 1, 1, ?, 1, 1, ?)
+             ON CONFLICT(game_id, player_id) DO UPDATE SET
+               current_streak = CASE
+                 WHEN last_played_date = excluded.last_played_date THEN current_streak
+                 WHEN date(last_played_date, '+1 day') = excluded.last_played_date THEN current_streak + 1
+                 ELSE 1
+               END,
+               max_streak = MAX(max_streak, CASE
+                 WHEN last_played_date = excluded.last_played_date THEN current_streak
+                 WHEN date(last_played_date, '+1 day') = excluded.last_played_date THEN current_streak + 1
+                 ELSE 1
+               END),
+               last_played_date = excluded.last_played_date,
+               total_sessions_completed = total_sessions_completed + 1,
                updated_at = excluded.updated_at`
           )
-          .bind(
-            sessionId,
-            gameId,
-            input.playerId,
-            challengeDate,
-            now,
-            now,
-            evaluation.canonicalScore,
-            durationSeconds,
-            JSON.stringify({
-              gameId,
-              challengeDate,
-              score: evaluation.canonicalScore,
-              stars: evaluation.stars,
-              durationSeconds,
-              completedAt: now,
-            }),
-            now
-          )
-      );
-    }
+          .bind(gameId, input.playerId, challengeDate, now)
+          .run();
+      } catch (err) {
+        console.warn('[Scoring] Skipping game_player_stats sync (game not in legacy games table):', gameId, err);
+      }
 
-    await db.batch(batch);
+      if (evaluation.qualifiesForGrandSlam) {
+        try {
+          const sessionId = `daily_${gameId}_${input.playerId}_${challengeDate}`;
+          await db
+            .prepare(
+              `INSERT INTO game_sessions (
+                 id, game_id, game_version, player_id, challenge_date, status,
+                 started_at, completed_at, state_json, revision, score, duration_seconds, result_json, created_at, updated_at
+               ) VALUES (?, ?, '2.0.0', ?, ?, 'completed', ?, ?, '{}', 1, ?, ?, ?, ?, ?)
+               ON CONFLICT(game_id, player_id, challenge_date) DO UPDATE SET
+                 status = 'completed',
+                 score = MAX(COALESCE(score, 0), excluded.score),
+                 duration_seconds = CASE WHEN excluded.score > COALESCE(score, 0) THEN excluded.duration_seconds ELSE duration_seconds END,
+                 completed_at = excluded.completed_at,
+                 result_json = excluded.result_json,
+                 updated_at = excluded.updated_at`
+            )
+            .bind(
+              sessionId,
+              gameId,
+              input.playerId,
+              challengeDate,
+              now,
+              now,
+              evaluation.canonicalScore,
+              durationSeconds,
+              JSON.stringify({
+                gameId,
+                challengeDate,
+                score: evaluation.canonicalScore,
+                stars: evaluation.stars,
+                durationSeconds,
+                completedAt: now,
+              }),
+              now,
+              now
+            )
+            .run();
+        } catch (err) {
+          console.warn('[Scoring] Skipping game_sessions mirror:', gameId, err);
+        }
+      }
+    }
 
     // Grant unified Coins via audited financial ledger
     if (evaluation.coinsEarned > 0) {
