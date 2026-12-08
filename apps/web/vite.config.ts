@@ -107,6 +107,7 @@ function gamepadRouterPlugin(): Plugin {
 }
 
 export default defineConfig({
+  envDir: resolve(__dirname, '../..'),
   plugins: [
     gamepadRouterPlugin(),
     react(),

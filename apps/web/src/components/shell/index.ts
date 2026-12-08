@@ -27,6 +27,11 @@ export * from './profile-modal';
 
 // Auto-register custom elements, brand skin applier & subtle hub UI tap SFX in browser context
 if (typeof window !== 'undefined') {
+  const envGoogleClientId = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID || '';
+  if (envGoogleClientId) {
+    (window as any).GAMEPAD_GOOGLE_CLIENT_ID = envGoogleClientId;
+    (window as any).CRICKIQ_GOOGLE_CLIENT_ID = envGoogleClientId;
+  }
   bootPlatformBrandSkin();
   registerHeaderComponent();
   registerBottomNavComponent();

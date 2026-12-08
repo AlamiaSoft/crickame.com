@@ -56,6 +56,7 @@ import { gamesRouter } from './games';
 import { walletRouter } from './wallet';
 import { roomsRouter } from './rooms/router';
 import { scoringRouter, getArcadeLeaderboard, getWeeklyXpLeaderboard } from './scoring';
+import { getPlatformAuthConfig, updatePlatformAuthConfig } from './auth-config';
 
 
 const app = new Hono<{ Bindings: Env }>();
@@ -434,8 +435,23 @@ app.get('/api/players/:id/stats', async (c) => {
   return c.json(stats);
 });
 
+// GET /api/auth/config - Public live Google Auth config (managed in Platform Admin / D1, never exposes secret)
+app.get('/api/auth/config', async (c) => {
+  const authConfig = await getPlatformAuthConfig(c.env?.DB, c.env);
+  return c.json({
+    googleAuthEnabled: authConfig.googleAuthEnabled,
+    googleClientId: authConfig.googleAuthEnabled ? authConfig.googleClientId : '',
+    requireGoogleAuthForScores: authConfig.requireGoogleAuthForScores,
+  });
+});
+
 // POST /api/auth/google - Verify Google ID token and link or recover player account (AUTH-2)
 app.post('/api/auth/google', async (c) => {
+  const authConfig = await getPlatformAuthConfig(c.env?.DB, c.env);
+  if (!authConfig.googleAuthEnabled) {
+    return c.json({ error: 'Google Sign-In is currently disabled by administrator.' }, 503);
+  }
+
   const body = await c.req.json().catch(() => ({}));
   const credential = (body.credential || '').trim();
   const playerId = (body.playerId || c.req.header('X-Player-ID') || '').trim();
@@ -448,7 +464,7 @@ app.post('/api/auth/google', async (c) => {
     return c.json({ error: 'playerId is required' }, 400);
   }
 
-  const tokenPayload = await verifyGoogleToken(credential, c.env);
+  const tokenPayload = await verifyGoogleToken(credential, c.env, authConfig.googleClientId);
   if (!tokenPayload || !tokenPayload.sub) {
     return c.json({ error: 'Invalid Google credential' }, 401);
   }
@@ -996,6 +1012,32 @@ app.post('/api/admin/brand-skin/reset', async (c) => {
   const slot = body?.slot === 'dark' || body?.slot === 'light' || body?.slot === 'default' ? body.slot : undefined;
   const brandSkins = await resetPlatformBrandSkin(c.env?.DB, slot);
   return c.json({ ok: true, brandSkins });
+});
+
+// GET /api/admin/auth-config - Admin live read of Google Auth & Score Persistence settings
+app.get('/api/admin/auth-config', async (c) => {
+  const authConfig = await getPlatformAuthConfig(c.env?.DB, c.env, {
+    bypassCache: true,
+    includeSecretStatus: true,
+  });
+  return c.json({ ok: true, authConfig });
+});
+
+// PUT /api/admin/auth-config - Admin live update of Google Auth Client ID & score persistence policy
+app.put('/api/admin/auth-config', async (c) => {
+  const body = await c.req.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
+    return c.json({ error: 'Invalid JSON payload' }, 400);
+  }
+  try {
+    const authConfig = await updatePlatformAuthConfig(c.env?.DB, c.env, body);
+    return c.json({ ok: true, authConfig });
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : 'Failed to update auth config' },
+      400
+    );
+  }
 });
 
 // GET /api/admin/ads - Admin live uncached read of platform ad configuration

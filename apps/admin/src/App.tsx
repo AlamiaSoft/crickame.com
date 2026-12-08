@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import type { PlatformAdConfigDTO, PuzzleRecord } from '@crickiq/shared';
 import { AdsManagerTab } from './components/AdsManagerTab';
+import { AuthSettingsTab, type PlatformAuthConfig } from './components/AuthSettingsTab';
 import {
   ShieldAlert,
   Calendar,
@@ -47,8 +48,9 @@ export const App: React.FC = () => {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   // Operational Console State
-  const [activeTab, setActiveTab] = useState<'analytics' | 'ads' | 'games' | 'players' | 'puzzles' | 'logs'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'ads' | 'auth' | 'games' | 'players' | 'puzzles' | 'logs'>('analytics');
   const [adConfig, setAdConfig] = useState<PlatformAdConfigDTO | null>(null);
+  const [authConfig, setAuthConfig] = useState<PlatformAuthConfig | null>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [players, setPlayers] = useState<any[]>([]);
   const [gameCatalogue, setGameCatalogue] = useState<any[]>([]);
@@ -137,6 +139,7 @@ export const App: React.FC = () => {
 
     await Promise.allSettled([
       loadOne('/api/admin/ads', (d) => { if (d?.adConfig) setAdConfig(d.adConfig); }),
+      loadOne('/api/admin/auth-config', (d) => { if (d?.authConfig) setAuthConfig(d.authConfig); }),
       loadOne('/api/admin/overview', (d) => setOverview(d)),
       loadOne('/api/admin/games', (d) => setGameCatalogue(d.games || [])),
       loadOne('/api/admin/games/analytics', (d) => setGameAnalytics(d)),
@@ -583,6 +586,15 @@ export const App: React.FC = () => {
               >
                 {adConfig?.enabled ? 'LIVE' : 'PAUSED'}
               </span>
+            </button>
+            <button
+              onClick={() => setActiveTab('auth')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 ${
+                activeTab === 'auth' ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Key className="w-3.5 h-3.5" />
+              Auth &amp; Scoring
             </button>
             <button
               onClick={() => setActiveTab('games')}
@@ -1514,6 +1526,17 @@ export const App: React.FC = () => {
             adminEmail={adminUser?.user || 'admin@gamepad.win'}
             adConfig={adConfig}
             onConfigChange={(next) => setAdConfig(next)}
+          />
+        )}
+
+        {/* Tab: Live Google Auth & Score Persistence Settings */}
+        {activeTab === 'auth' && (
+          <AuthSettingsTab
+            apiBase={API_BASE}
+            token={token || ''}
+            adminEmail={adminUser?.user || 'admin@gamepad.win'}
+            authConfig={authConfig}
+            onConfigChange={(next) => setAuthConfig(next)}
           />
         )}
 

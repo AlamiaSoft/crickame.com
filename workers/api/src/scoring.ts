@@ -28,6 +28,7 @@ import {
   type Env,
 } from './db';
 import { grantCredits } from './wallet';
+import { getPlatformAuthConfig } from './auth-config';
 
 export interface RecordScoreInput {
   playerId: string;
@@ -125,9 +126,10 @@ export async function recordAuthenticatedScore(
     };
   }
 
-  // 3. Enforce Google Auth gate for ALL server-side score persistence
+  // 3. Enforce Google Auth gate for ALL server-side score persistence (live Admin toggle + SOT default)
+  const authCfg = await getPlatformAuthConfig(db);
   const authStatus = await getPlayerAuthStatus(input.playerId, db);
-  if (PLATFORM_SCORING_CONFIG.REQUIRE_GOOGLE_AUTH_FOR_PERSISTENCE && !authStatus.isGoogleAuthenticated) {
+  if (authCfg.requireGoogleAuthForScores && !authStatus.isGoogleAuthenticated) {
     return {
       persisted: false,
       requiresAuth: true,

@@ -2,7 +2,6 @@ import { Hono } from 'hono';
 import {
   evaluateRuntimeCompletion,
   evaluatePlatformScore,
-  PLATFORM_SCORING_CONFIG,
   type GameContext,
   type RuntimeSession,
   createDailyTargetSix,
@@ -26,6 +25,7 @@ import {
 import { ensurePlayer, getPlayerAuthStatus, getTodayUTCDate, type Env } from './db';
 import { authorizePlay } from './wallet';
 import { recordAuthenticatedScore } from './scoring';
+import { getPlatformAuthConfig } from './auth-config';
 import { gameRegistry as registry } from './registry';
 import { createDailyGridLockPuzzle, createGridLockPuzzle } from './games/gridlock';
 import { createDailyMinefield } from './games/minefield';
@@ -407,9 +407,10 @@ gamesRouter.post('/sessions/:sessionId/complete', async (c) => {
     completedAt,
   };
 
-  // Enforce Google Auth gate: guests receive live score & stars without persisting to D1 leaderboards
+  // Enforce Google Auth gate (live Admin toggle + SOT default): guests receive live score & stars without persisting to D1
+  const authCfg = await getPlatformAuthConfig(db, c.env);
   const authStatus = await getPlayerAuthStatus(playerId, db);
-  if (PLATFORM_SCORING_CONFIG.REQUIRE_GOOGLE_AUTH_FOR_PERSISTENCE && !authStatus.isGoogleAuthenticated) {
+  if (authCfg.requireGoogleAuthForScores && !authStatus.isGoogleAuthenticated) {
     return c.json({
       result,
       evaluation: sotEval,

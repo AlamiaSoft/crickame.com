@@ -17,7 +17,8 @@ export interface GoogleTokenPayload {
  */
 export async function verifyGoogleToken(
   credential: string,
-  env?: any
+  env?: any,
+  expectedClientIdOverride?: string
 ): Promise<GoogleTokenPayload | null> {
   if (!credential || typeof credential !== 'string') {
     return null;
@@ -68,8 +69,8 @@ export async function verifyGoogleToken(
       return null;
     }
 
-    // Validate Audience if GOOGLE_CLIENT_ID is configured and not wildcard
-    const expectedClientId = env?.GOOGLE_CLIENT_ID;
+    // Validate Audience against live Admin/D1 GOOGLE_CLIENT_ID or Worker env fallback
+    const expectedClientId = expectedClientIdOverride || env?.GOOGLE_CLIENT_ID;
     if (expectedClientId && expectedClientId !== '*' && info.aud !== expectedClientId) {
       return null;
     }

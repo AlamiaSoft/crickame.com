@@ -188,4 +188,31 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     expect(data.coinsAwarded).toBe(0);
     expect(data.xpAwarded).toBe(0);
   });
+
+  it('serves and updates live Google Auth config via Admin API without exposing secrets', async () => {
+    const putRes = await app.request('/api/admin/auth-config', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Key': 'crickiq-admin-secret-2026',
+      },
+      body: JSON.stringify({
+        googleAuthEnabled: true,
+        googleClientId: '1234567890-test.apps.googleusercontent.com',
+        requireGoogleAuthForScores: true,
+        updatedBy: 'test-admin',
+      }),
+    });
+    expect(putRes.status).toBe(200);
+    const putData = (await putRes.json()) as any;
+    expect(putData.authConfig.googleClientId).toBe('1234567890-test.apps.googleusercontent.com');
+
+    const pubRes = await app.request('/api/auth/config');
+    expect(pubRes.status).toBe(200);
+    const pubData = (await pubRes.json()) as any;
+    expect(pubData.googleClientId).toBe('1234567890-test.apps.googleusercontent.com');
+    expect(pubData.googleAuthEnabled).toBe(true);
+    expect(pubData.requireGoogleAuthForScores).toBe(true);
+    expect(pubData.googleClientSecret).toBeUndefined();
+  });
 });

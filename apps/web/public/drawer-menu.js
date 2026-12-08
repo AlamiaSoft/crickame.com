@@ -478,9 +478,30 @@
     }
   }
 
-  function initGoogleAuth() {
+  async function resolveClientIdFromConfig() {
+    try {
+      const isStaging = window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging');
+      const apiBase = window.GAMEPAD_API_BASE || window.CRICKIQ_API_BASE || (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
+      const res = await fetch(`${apiBase}/api/auth/config`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.googleAuthEnabled === false) return '';
+        if (data.googleClientId) {
+          window.GAMEPAD_GOOGLE_CLIENT_ID = data.googleClientId;
+          window.CRICKIQ_GOOGLE_CLIENT_ID = data.googleClientId;
+          return data.googleClientId;
+        }
+      }
+    } catch {
+      // fall through to env-injected window var
+    }
+    return window.GAMEPAD_GOOGLE_CLIENT_ID || window.CRICKIQ_GOOGLE_CLIENT_ID || '';
+  }
+
+  async function initGoogleAuth() {
     if (!window.google?.accounts?.id) return;
-    const clientId = window.CRICKIQ_GOOGLE_CLIENT_ID || '618305443527-9dlvehoqkpfiqgfmid7fg23q98grhfih.apps.googleusercontent.com';
+    const clientId = await resolveClientIdFromConfig();
+    if (!clientId) return;
     try {
       window.google.accounts.id.initialize({
         client_id: clientId,

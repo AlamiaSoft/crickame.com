@@ -17,8 +17,44 @@ import {
 } from '@crickiq/game-engine';
 import { getApiBaseUrl, getPlayerId } from './storage';
 
-const GOOGLE_CLIENT_ID = '618305443527-9dlvehoqkpfiqgfmid7fg23q98grhfih.apps.googleusercontent.com';
+const ENV_GOOGLE_CLIENT_ID: string =
+  (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID) || '';
 const PENDING_SCORE_KEY = 'gamepad_pending_score_record';
+let resolvedGoogleClientId: string = ENV_GOOGLE_CLIENT_ID;
+
+async function resolveGoogleClientId(): Promise<string> {
+  if (resolvedGoogleClientId && resolvedGoogleClientId !== ENV_GOOGLE_CLIENT_ID) {
+    return resolvedGoogleClientId;
+  }
+  // Prefer live Platform Admin / D1 config so changes take effect without redeploying frontend
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/api/auth/config`);
+    if (res.ok) {
+      const data = (await res.json()) as { googleClientId?: string; googleAuthEnabled?: boolean };
+      if (data.googleAuthEnabled === false) {
+        return '';
+      }
+      if (data.googleClientId) {
+        resolvedGoogleClientId = data.googleClientId;
+        if (typeof window !== 'undefined') {
+          (window as any).GAMEPAD_GOOGLE_CLIENT_ID = data.googleClientId;
+        }
+        return resolvedGoogleClientId;
+      }
+    }
+  } catch {
+    // fall through to build env fallback
+  }
+  if (typeof window !== 'undefined') {
+    const w = window as any;
+    const fromWindow = w.GAMEPAD_GOOGLE_CLIENT_ID || w.CRICKIQ_GOOGLE_CLIENT_ID || '';
+    if (fromWindow) {
+      resolvedGoogleClientId = fromWindow;
+      return resolvedGoogleClientId;
+    }
+  }
+  return ENV_GOOGLE_CLIENT_ID;
+}
 
 export interface ReportGameScoreInput {
   gameId: string;
@@ -112,9 +148,11 @@ export function ensureGoogleIdentityLoaded(): Promise<void> {
   if (typeof window === 'undefined' || typeof document === 'undefined') return Promise.resolve();
   const w = window as any;
 
-  const initGsi = () => {
+  const initGsi = async () => {
     if (!w.google?.accounts?.id) return;
     if (w.__gpGsiInitialized) return;
+    const clientId = await resolveGoogleClientId();
+    if (!clientId) return;
     w.__gpGsiInitialized = true;
     const callback =
       typeof w.handleGoogleCredentialResponse === 'function'
@@ -126,7 +164,7 @@ export function ensureGoogleIdentityLoaded(): Promise<void> {
 
     try {
       w.google.accounts.id.initialize({
-        client_id: w.CRICKIQ_GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID,
+        client_id: clientId,
         callback,
         auto_select: false,
         cancel_on_tap_outside: true,
@@ -138,8 +176,7 @@ export function ensureGoogleIdentityLoaded(): Promise<void> {
   };
 
   if (w.google?.accounts?.id) {
-    initGsi();
-    return Promise.resolve();
+    return initGsi();
   }
 
   if (gsiLoadingPromise) return gsiLoadingPromise;
