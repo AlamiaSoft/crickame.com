@@ -103,6 +103,15 @@
     .hud-btn:hover { border-color: #08BCEB; background: rgba(30, 45, 96, 0.95); }
     .hud-btn:active { transform: scale(0.95); }
 
+    @media (max-width: 560px) {
+      .brickit-topbar { padding: 6px 6px; gap: 4px; }
+      .brickit-topbar > div { gap: 4px; }
+      .brickit-hud-stats { gap: 4px; }
+      .hud-btn { height: 30px; width: 30px; min-width: 30px; padding: 0; }
+      .hud-btn .material-symbols-outlined { font-size: 16px; }
+      .hud-pill { padding: 2px 6px; font-size: 10px; gap: 3px; }
+    }
+
     /* Full-width, full-height responsive stage — fills horizontal screens cleanly! */
     .brickit-stage-wrap {
       position: relative;
