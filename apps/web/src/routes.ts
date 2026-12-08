@@ -57,6 +57,8 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/arcade/cosmic-dash', file: 'cosmic-dash.html', category: 'arcade', isCanonical: false },
   { path: '/arcade/brickit', file: 'brickit.html', category: 'arcade', isCanonical: true },
   { path: '/brickit', file: 'brickit.html', category: 'arcade', isCanonical: false },
+  { path: '/arcade/galaxy-invaders', file: 'galaxy-invaders.html', category: 'arcade', isCanonical: true },
+  { path: '/galaxy-invaders', file: 'galaxy-invaders.html', category: 'arcade', isCanonical: false },
   { path: '/piano', file: 'piano.html', category: 'kid', isCanonical: true },
   { path: '/bubbles', file: 'bubbles.html', category: 'kid', isCanonical: true },
   { path: '/kids/piano', file: 'piano.html', category: 'kid', isCanonical: false },

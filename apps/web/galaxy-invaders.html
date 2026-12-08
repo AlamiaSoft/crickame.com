@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Galaxy Invaders — 60 FPS Tactical Space Shooter | GAMEPAD.win</title>
+  <meta name="description" content="Defend the galaxy across 5 escalating alien waves, adaptive dive-bombers, weapon upgrades, Sector 5 Dreadnought Boss, and Endless Mode on GAMEPAD.win." />
+  <link rel="canonical" href="https://play.gamepad.win/arcade/galaxy-invaders" />
+  <link rel="icon" type="image/png" href="/assets/gamepad-icon-192.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#070B1E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=DM+Mono:wght@500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/index.css" />
+  <link rel="stylesheet" href="/src/juice.css" />
+  <script src="/analytics.js" defer></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--gp-bg, #070B1E);
+      color: var(--gp-text, #F8FAFF);
+      font-family: var(--gp-font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .gi-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(139, 92, 246, 0.22), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 100% 100%, rgba(8, 188, 235, 0.16), transparent 65%),
+        var(--gp-bg, #070B1E);
+    }
+
+    .gi-topbar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(7, 11, 30, 0.84);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.28);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+
+    .gi-hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      font-family: var(--gp-font-mono, 'DM Mono', monospace);
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(16, 23, 51, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #F8FAFF;
+      white-space: nowrap;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: rgba(24, 34, 74, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #F8FAFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .hud-btn:hover { border-color: #A855F7; background: rgba(45, 36, 96, 0.95); }
+    .hud-btn:active { transform: scale(0.95); }
+
+    .burst-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 194, 28, 0.6);
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #070B1E;
+      font-family: var(--gp-font-display, 'Bricolage Grotesque', sans-serif);
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .burst-btn:disabled {
+      opacity: 0.42;
+      box-shadow: none;
+      cursor: not-allowed;
+      background: rgba(30, 41, 59, 0.9);
+      color: #94A3B8;
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    /* Full-width, full-height responsive stage — fills horizontal & portrait cleanly! */
+    .gi-stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    #gi-canvas {
+      display: block;
+      border-radius: 16px;
+      border: 1.5px solid rgba(168, 85, 247, 0.35);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9), 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 36px rgba(139, 92, 246, 0.14);
+      background: #050816;
+      touch-action: none;
+    }
+
+    .gi-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 22, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 15;
+      padding: 16px;
+    }
+    .gi-overlay[hidden] { display: none; }
+
+    .gi-card {
+      width: min(92%, 440px);
+      background: linear-gradient(160deg, rgba(19, 27, 61, 0.96), rgba(10, 15, 36, 0.96));
+      border: 1.5px solid rgba(168, 85, 247, 0.45);
+      border-radius: 22px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .gi-card h1, .gi-card h2 {
+      font-family: var(--gp-font-display, 'Bricolage Grotesque', sans-serif);
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .gi-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: #CBD5E1;
+      line-height: 1.5;
+    }
+
+    .overlay-cta {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #A855F7, #08BCEB);
+      color: #060918;
+      font-family: var(--gp-font-display, 'Bricolage Grotesque', sans-serif);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #3B0764, 0 10px 24px rgba(168, 85, 247, 0.35);
+      transition: transform 0.1s ease;
+    }
+    .overlay-cta:active { transform: translateY(2px); }
+
+    .overlay-secondary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.85);
+      color: #E2E8F0;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .gi-ad-footer {
+      flex: none;
+      width: 100%;
+      padding: 0 8px 4px;
+    }
+
+    @media (max-height: 460px) {
+      .gi-topbar { padding: 4px 10px; }
+      .gi-stage-wrap { padding: 4px 8px; }
+      .hud-btn { height: 30px; min-width: 30px; padding: 0 8px; font-size: 11px; }
+      .burst-btn { height: 30px; padding: 0 9px; font-size: 10px; }
+      .hud-pill { padding: 2px 7px; font-size: 11px; }
+      .gi-ad-footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gi-shell" id="gi-shell">
+    <header class="gi-topbar">
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="/arcade" class="hud-btn" aria-label="Back to Arcade">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span class="hidden sm:inline">Arcade</span>
+        </a>
+        <span class="font-bold text-sm sm:text-base tracking-tight text-white hidden md:inline" style="font-family: var(--gp-font-display, 'Bricolage Grotesque', sans-serif);">
+          Galaxy <span class="text-purple-400">Invaders</span>
+        </span>
+      </div>
+
+      <div class="gi-hud-stats">
+        <span class="hud-pill"><span class="text-purple-400">WAVE</span> <strong id="hud-wave">1/5</strong></span>
+        <span class="hud-pill"><span class="text-amber-400">SCORE</span> <strong id="hud-score">0</strong></span>
+        <span class="hud-pill"><span class="text-rose-400">♥</span> <strong id="hud-lives">3</strong></span>
+        <span class="hud-pill hidden sm:inline-flex"><span class="text-cyan-400">WPN</span> <strong id="hud-weapon">LASER</strong></span>
+        <span class="hud-pill hidden md:inline-flex"><span class="text-emerald-400">COMBO</span> <strong id="hud-combo">×1</strong></span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-burst" type="button" class="burst-btn" title="Unleash 5-Bolt Plasma Burst (Space)">
+          <span class="material-symbols-outlined text-[15px]">bolt</span>
+          <span id="burst-label">BURST</span>
+        </button>
+        <button id="btn-sound" type="button" class="hud-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <span class="material-symbols-outlined text-[18px]" id="sound-icon">volume_up</span>
+        </button>
+        <button id="btn-pause" type="button" class="hud-btn" aria-label="Pause" title="Pause">
+          <span class="material-symbols-outlined text-[18px]" id="pause-icon">pause</span>
+        </button>
+        <button id="btn-restart" type="button" class="hud-btn" aria-label="Restart" title="Restart">
+          <span class="material-symbols-outlined text-[18px]">refresh</span>
+        </button>
+        <button id="btn-fullscreen" type="button" class="hud-btn hidden sm:inline-flex" aria-label="Fullscreen" title="Fullscreen">
+          <span class="material-symbols-outlined text-[18px]">fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="gi-stage-wrap" id="gi-stage-wrap">
+      <canvas id="gi-canvas" aria-label="Galaxy Invaders arcade playfield"></canvas>
+
+      <!-- Start / Wave / Boss / Game Over Overlay -->
+      <div class="gi-overlay" id="gi-overlay">
+        <div class="gi-card">
+          <div id="overlay-badge" class="text-[11px] font-mono uppercase tracking-[0.2em] text-purple-300 mb-1">
+            ARCADE · 60 FPS · SECTOR DEFENSE
+          </div>
+          <h1 id="overlay-title">Galaxy Invaders</h1>
+          <p id="overlay-copy">
+            Slide or use ←/→ to steer &amp; auto-fire. Tap <strong>BURST</strong> (or Space) for a 5-bolt plasma fan. Defeat 5 waves &amp; the Sector 5 Dreadnought to unlock Endless Mode!
+          </p>
+          <div class="flex flex-col gap-2">
+            <button id="btn-overlay-primary" type="button" class="overlay-cta">
+              <span class="material-symbols-outlined align-middle text-[18px] mr-1">play_arrow</span>
+              <span id="overlay-cta-label">LAUNCH SECTOR 1</span>
+            </button>
+            <div id="overlay-secondary-row" class="grid grid-cols-2 gap-2" hidden>
+              <button id="btn-overlay-secondary" type="button" class="overlay-secondary">Claim Victory</button>
+              <button id="btn-share-run" type="button" class="overlay-secondary">Copy Share</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="gi-ad-footer">
+      <gamepad-ad-slot placement="arena-footer" format="leaderboard"></gamepad-ad-slot>
+    </div>
+  </div>
+
+  <script type="module" src="/src/components/shell/index.ts"></script>
+  <script src="/session-store.js"></script>
+  <script type="module" src="/src/games/galaxy-invaders.ts"></script>
+</body>
+</html>

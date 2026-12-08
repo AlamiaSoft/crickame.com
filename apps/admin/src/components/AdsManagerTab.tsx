@@ -28,6 +28,7 @@ interface AdsManagerTabProps {
 }
 
 const ADULT_GAME_SLUGS = [
+  { slug: 'galaxy-invaders', label: 'Galaxy Invaders' },
   { slug: 'brickit', label: 'BrickIt' },
   { slug: 'floodit', label: 'FloodIt' },
   { slug: 'sweepit', label: 'SweepIt' },

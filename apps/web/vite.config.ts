@@ -281,6 +281,7 @@ export default defineConfig({
         sweepit: resolve(__dirname, 'sweepit.html'),
         floodit: resolve(__dirname, 'floodit.html'),
         brickit: resolve(__dirname, 'brickit.html'),
+        galaxyInvaders: resolve(__dirname, 'galaxy-invaders.html'),
         codebreak: resolve(__dirname, 'codebreak.html'),
         piano: resolve(__dirname, 'piano.html'),
         bubbles: resolve(__dirname, 'bubbles.html'),

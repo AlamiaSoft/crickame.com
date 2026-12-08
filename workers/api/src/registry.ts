@@ -10,6 +10,7 @@ import {
   brickItAdapter,
   floodItAdapter,
   sweepItAdapter,
+  galaxyInvadersAdapter,
 } from '@crickiq/game-engine';
 import { GridLockAdapter } from './games/gridlock';
 import { MinefieldAdapter } from './games/minefield';
@@ -29,6 +30,7 @@ gameRegistry.register(cosmicDashAdapter);
 gameRegistry.register(brickItAdapter);
 gameRegistry.register(floodItAdapter);
 gameRegistry.register(sweepItAdapter);
+gameRegistry.register(galaxyInvadersAdapter);
 
 /**
  * Dynamically resolves all active daily game IDs registered in the game registry.

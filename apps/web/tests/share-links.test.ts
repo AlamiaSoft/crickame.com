@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   buildDailyFlipShareText,
   buildFloodItShareText,
+  buildGalaxyInvadersShareText,
   buildNumberStepsShareText,
   buildSweepItShareText,
   formatCircuitRunShareText,
@@ -108,6 +109,12 @@ describe('Platform-Wide Canonical Share Links (gamepad.win / play.gamepad.win)',
     assertCanonicalGamepadUrl(
       buildSweepItShareText({ status: 'WON', elapsedSeconds: 42, safeTotal: 54, revealedSafe: 54 } as any, 'Daily'),
       'https://play.gamepad.win/puzzles/sweepit'
+    );
+
+    // Galaxy Invaders
+    assertCanonicalGamepadUrl(
+      buildGalaxyInvadersShareText({ wave: 5, inEndless: false, phase: 'VICTORY', score: 3400, lives: 3, kills: 42, maxCombo: 9 } as any),
+      'https://play.gamepad.win/arcade/galaxy-invaders'
     );
 
     // Core Daily Share Grid

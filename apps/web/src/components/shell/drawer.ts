@@ -221,6 +221,13 @@ export class GamepadDrawer extends BaseElement {
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Arcade Action</span>
             <div class="mt-1 space-y-1">
+              <a href="/arcade/galaxy-invaders" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-purple-400">sports_esports</span>
+                  <span>Galaxy Invaders</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold uppercase">New</span>
+              </a>
               <a href="/arcade/brickit" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[18px] text-amber-400">grid_view</span>

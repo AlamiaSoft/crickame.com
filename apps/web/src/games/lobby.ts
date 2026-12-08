@@ -66,6 +66,15 @@ const FALLBACK_GAMES: GameCard[] = [
     estimatedMinutes: 3
   },
   {
+    id: 'galaxy-invaders',
+    slug: 'galaxy-invaders',
+    name: 'Galaxy Invaders',
+    category: 'arcade',
+    description: 'Defend the galaxy across 5 escalating alien waves, adaptive dive-bombers, weapon upgrades, Sector 5 Boss, and Endless Mode.',
+    badge: '60 FPS ARCADE',
+    estimatedMinutes: 4
+  },
+  {
     id: 'brickit',
     slug: 'brickit',
     name: 'BrickIt',
@@ -170,6 +179,7 @@ function renderGameCards(games: GameCard[]) {
         game.slug === 'word-ladder-duel' ? '/puzzles/word-ladder' :
         game.slug === 'daily-flip' ? '/puzzles/daily-flip' :
         game.slug === 'number-steps' ? '/kids/number-steps' :
+        game.slug === 'galaxy-invaders' ? '/arcade/galaxy-invaders' :
         game.slug === 'brickit' ? '/arcade/brickit' :
         game.slug === 'floodit' ? '/puzzles/floodit' :
         game.slug === 'sweepit' || game.slug === 'minefield' ? '/puzzles/sweepit' :
@@ -187,6 +197,7 @@ function renderGameCards(games: GameCard[]) {
       'target-six': 'track_changes',
       'word-ladder-duel': 'swap_vertical_circle',
       'number-steps': 'pin',
+      'galaxy-invaders': 'sports_esports',
       'brickit': 'grid_view',
       'floodit': 'palette',
       'sweepit': 'flag',

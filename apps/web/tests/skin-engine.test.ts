@@ -133,12 +133,12 @@ describe('GAMEPAD Labs Brand Identity & Skin Engine', () => {
     expect(brassOnlyCss).not.toContain('GAMEPAD Luminous 3D Studio SVG Game Icons');
   });
 
-  it('compiles all 17 Luminous 3D Studio SVG Game Icons into Home, Dailies & Puzzles hubs', () => {
+  it('compiles all 18 Luminous 3D Studio SVG Game Icons into Home, Dailies & Puzzles hubs', () => {
     const iconCss = compileSkinCss({
       ...SKIN_PRESETS['vc-obsidian']!,
       gameIconStyle: 'studio-3d-svg',
     });
-    expect(iconCss).toContain('GAMEPAD Luminous 3D Studio SVG Game Icons (17 Games — Zero HTTP Requests)');
+    expect(iconCss).toContain('GAMEPAD Luminous 3D Studio SVG Game Icons (18 Games — Zero HTTP Requests)');
     expect(iconCss).toContain('a[href*="gridlock"]');
     expect(iconCss).toContain('a[href*="merge-rush"]');
     expect(iconCss).toContain('a[href*="courtyard-craft"]');
@@ -147,6 +147,7 @@ describe('GAMEPAD Labs Brand Identity & Skin Engine', () => {
     expect(iconCss).toContain('a[href*="brickit"]');
     expect(iconCss).toContain('a[href*="floodit"]');
     expect(iconCss).toContain('a[href*="sweepit"]');
+    expect(iconCss).toContain('a[href*="galaxy-invaders"]');
     expect(iconCss).toContain('a[href="/kids"]');
     expect(iconCss).toContain('a[href*="piano"]');
     expect(iconCss).toContain('a[href*="bubbles"]');

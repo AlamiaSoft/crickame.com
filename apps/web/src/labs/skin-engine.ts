@@ -1432,6 +1432,7 @@ function buildGameIconPackCss(skin: SkinConfig): string {
     { id: 'minefield', sel: 'a[href*="sweepit"], a[href*="minefield"]', puzzleHas: 'a[href*="sweepit"], a[href*="minefield"]' },
     { id: 'brickit', sel: 'a[href*="brickit"]', puzzleHas: 'a[href*="brickit"]' },
     { id: 'floodit', sel: 'a[href*="floodit"]', puzzleHas: 'a[href*="floodit"]' },
+    { id: 'galaxy-invaders', sel: 'a[href*="galaxy-invaders"]', puzzleHas: 'a[href*="galaxy-invaders"]' },
     { id: 'kids-zone', sel: 'a[href="/kids"]', puzzleHas: 'a[href="/kids"]' },
     { id: 'piano-safari', sel: 'a[href*="piano"]', puzzleHas: 'a[href*="piano"]' },
     { id: 'melody-bubbles', sel: 'a[href*="bubbles"]', puzzleHas: 'a[href*="bubbles"]' },

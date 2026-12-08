@@ -24,6 +24,7 @@ export type GameIconId =
   | 'minefield'
   | 'brickit'
   | 'floodit'
+  | 'galaxy-invaders'
   | 'kids-zone'
   | 'piano-safari'
   | 'melody-bubbles';
@@ -159,6 +160,14 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #10B981, #4338CA)',
     motifId: 'flip-tiles',
     hrefMatchers: ['/puzzles/floodit', 'floodit'],
+  },
+  {
+    id: 'galaxy-invaders',
+    title: 'Galaxy Invaders',
+    subtitle: 'Neon Swarm & Plasma Fighter',
+    cardGradient: 'linear-gradient(135deg, #8B5CF6, #0F172A)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/galaxy-invaders', 'galaxy-invaders'],
   },
   {
     id: 'kids-zone',
@@ -833,6 +842,51 @@ function buildFloodItIconSvg(): string {
 </svg>`;
 }
 
+/** 18. Galaxy Invaders — Sculpted 3D Armored Neon Alien & Plasma Interceptor */
+function buildGalaxyInvadersIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('gi')}
+    <linearGradient id="giBody" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E9D5FF"/><stop offset="45%" stop-color="#9333EA"/><stop offset="100%" stop-color="#3B0764"/></linearGradient>
+    <linearGradient id="giWing" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#67E8F9"/><stop offset="55%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="giEye" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="60%" stop-color="#34D399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+    <linearGradient id="giShip" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="giArc" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38F2FF"/><stop offset="50%" stop-color="#C084FC"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#giBg)"/>
+  <!-- Sweeping orbital energy arc -->
+  <path d="M18 78C38 108 92 108 110 74 96 96 48 100 24 76Z" fill="url(#giArc)" fill-opacity=".85" filter="url(#giB)"/>
+  <!-- Sculpted 3D Neon Alien Invader (beveled depth + crisp glass sheen) -->
+  <g filter="url(#giB)">
+    <!-- Antennae -->
+    <rect x="44" y="23" width="6" height="14" rx="3" transform="rotate(-18 47 30)" fill="url(#giWing)"/>
+    <rect x="78" y="23" width="6" height="14" rx="3" transform="rotate(18 81 30)" fill="url(#giWing)"/>
+    <circle cx="44" cy="23" r="4" fill="#67E8F9"/>
+    <circle cx="84" cy="23" r="4" fill="#67E8F9"/>
+    <!-- Lower 3D extrusion shadow -->
+    <path d="M31 48C31 36 44 31 64 31S97 36 97 48V62C97 68 91 72 84 72H78L74 80H54L50 72H44C37 72 31 68 31 62Z" fill="#2E1065" transform="translate(0,4)"/>
+    <!-- Sculpted invader carapace -->
+    <path d="M31 48C31 36 44 31 64 31S97 36 97 48V62C97 68 91 72 84 72H78L74 80H54L50 72H44C37 72 31 68 31 62Z" fill="url(#giBody)" stroke="#F5D0FE" stroke-opacity=".8" stroke-width="1.3"/>
+    <!-- Side wings -->
+    <rect x="21" y="47" width="12" height="22" rx="5" fill="url(#giWing)" stroke="#E0F2FE" stroke-opacity=".75" stroke-width="1"/>
+    <rect x="95" y="47" width="12" height="22" rx="5" fill="url(#giWing)" stroke="#E0F2FE" stroke-opacity=".75" stroke-width="1"/>
+    <!-- Glowing emerald plasma eyes -->
+    <rect x="44" y="46" width="13" height="11" rx="4" fill="url(#giEye)"/>
+    <rect x="71" y="46" width="13" height="11" rx="4" fill="url(#giEye)"/>
+    <circle cx="48" cy="49.5" r="2.2" fill="#FFFFFF"/>
+    <circle cx="75" cy="49.5" r="2.2" fill="#FFFFFF"/>
+  </g>
+  <!-- Twin plasma laser bolts streaking up from player interceptor -->
+  <g filter="url(#giB)">
+    <rect x="52" y="76" width="4.5" height="14" rx="2.2" fill="#FDE047"/>
+    <rect x="71.5" y="76" width="4.5" height="14" rx="2.2" fill="#FDE047"/>
+    <!-- Sleek Starfighter nose at bottom -->
+    <path d="M64 82L78 103L64 98L50 103Z" fill="url(#giShip)" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="1.2"/>
+  </g>
+  <g filter="url(#giB)">${star4(100, 26, 8.5, 'url(#giSt)')}</g>
+  ${star4(25, 32, 6, '#38F2FF')}
+</svg>`;
+}
+
 export function getGameIconSvg(id: GameIconId): string {
   switch (id) {
     case 'gridlock': return buildGridLockIconSvg();
@@ -849,6 +903,7 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'minefield': return buildMinefieldIconSvg();
     case 'brickit': return buildBrickItIconSvg();
     case 'floodit': return buildFloodItIconSvg();
+    case 'galaxy-invaders': return buildGalaxyInvadersIconSvg();
     case 'kids-zone': return buildKidsZoneIconSvg();
     case 'piano-safari': return buildPianoSafariIconSvg();
     case 'melody-bubbles': return buildMelodyBubblesIconSvg();
