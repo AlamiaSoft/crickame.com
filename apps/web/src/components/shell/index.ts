@@ -10,13 +10,16 @@ import { registerHeaderComponent } from './header';
 import { registerBottomNavComponent } from './bottom-nav';
 import { registerDrawerComponent } from './drawer';
 import { registerFocusShellComponent } from './focus-shell';
+import { registerKidsHeaderComponent } from './kids-header';
 import { registerKidsNavComponent } from './kids-nav';
 import { registerAdSlotComponent } from './ad-slot';
 import { bootPlatformBrandSkin } from '../../services/brand-skin';
+import { initPlatformStateBinder } from '../../services/platform-state';
 import { adultSound } from '@crickiq/game-engine';
 
 export * from './header';
 export * from './bottom-nav';
+export * from './kids-header';
 export * from './kids-nav';
 export * from './drawer';
 export * from './focus-shell';
@@ -33,8 +36,10 @@ if (typeof window !== 'undefined') {
     (window as any).CRICKIQ_GOOGLE_CLIENT_ID = envGoogleClientId;
   }
   bootPlatformBrandSkin();
+  initPlatformStateBinder();
   registerHeaderComponent();
   registerBottomNavComponent();
+  registerKidsHeaderComponent();
   registerKidsNavComponent();
   registerDrawerComponent();
   registerFocusShellComponent();

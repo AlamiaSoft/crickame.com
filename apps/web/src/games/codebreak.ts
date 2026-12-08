@@ -119,6 +119,23 @@ input.addEventListener('input', () => {
   }
 });
 
+// Tactile A–F symbol keypad buttons (mobile-first, alongside keyboard input)
+document.querySelectorAll<HTMLButtonElement>('#codebreak-pegs button[data-peg]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const ch = btn.dataset.peg || '';
+    if (ch && input.value.length < 4) {
+      input.value = (input.value + ch).toUpperCase().slice(0, 4);
+      adultSound.playVaultClick();
+    }
+  });
+});
+document.getElementById('codebreak-peg-back')?.addEventListener('click', () => {
+  if (input.value.length > 0) {
+    input.value = input.value.slice(0, -1);
+    adultSound.playUiTap();
+  }
+});
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!canAcceptGameplayCommands(lifecycleState)) return;

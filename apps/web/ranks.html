@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#050B2B">
   <title>Leaderboard &amp; Daily Grand Slam Standings — GAMEPAD.win</title>
-  <meta name="description" content="Check the Daily Grand Slam standings, podium winners, and global leaderboard rankings across GridLock, Minefield, and CodeBreak on GAMEPAD.win.">
+  <meta name="description" content="Check today's daily puzzle standings, arcade high scores, and weekly leaders on GAMEPAD.win.">
   <link rel="canonical" href="https://play.gamepad.win/ranks">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GAMEPAD.win">
-  <meta property="og:title" content="Leaderboard &amp; Daily Grand Slam Standings — GAMEPAD.win">
-  <meta property="og:description" content="Check the Daily Grand Slam standings, podium winners, and global leaderboard rankings across GridLock, Minefield, and CodeBreak on GAMEPAD.win.">
-  <meta property="og:url" content="https://gamepad.win/ranks.html">
+  <meta property="og:title" content="Leaderboard — GAMEPAD.win">
+  <meta property="og:description" content="Check today's daily puzzle standings, arcade high scores, and weekly leaders on GAMEPAD.win.">
+  <meta property="og:url" content="https://play.gamepad.win/ranks">
   <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Leaderboard &amp; Daily Grand Slam Standings — GAMEPAD.win">
@@ -55,16 +55,15 @@
 
     <!-- Page Heading -->
     <section class="text-center py-2 sm:py-3 mb-2">
-      <p class="font-mono text-[11px] text-[#08BCEB] font-bold tracking-[0.22em] uppercase m-0">CHAMPIONSHIP STANDINGS</p>
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFF] my-1 font-display">Leader<span class="brand-gradient-text">board</span></h1>
-      <p class="text-sm text-[#AAB7D4] max-w-lg mx-auto m-0">Daily Puzzles (0–1,000 · 5★), Arcade High Scores, and Weekly All-Stars XP.</p>
+      <p class="text-sm text-[#AAB7D4] max-w-lg mx-auto m-0">Daily puzzles, arcade high scores, and weekly leaders.</p>
     </section>
 
     <!-- Guest Google Sign-In Banner (auto-hidden once signed in with Google) -->
     <div id="ranks-auth-banner" class="hidden max-w-2xl mx-auto w-full mb-4 rounded-2xl bg-gradient-to-r from-[#0B1742] to-[#12224F] border border-[#FFC21C]/45 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
       <div class="text-center sm:text-left">
-        <div class="text-xs font-bold text-[#FFC21C] uppercase tracking-wider">Sign in with Google to Record Scores</div>
-        <p class="text-xs text-[#CBD5E1] m-0 mt-0.5">Guests can play freely, but only Google-signed-in players save 5-star scores, earn Coins &amp; appear on Leaderboards.</p>
+        <div class="text-xs font-bold text-[#FFC21C] uppercase tracking-wider">Sign in with Google to Save Scores</div>
+        <p class="text-xs text-[#CBD5E1] m-0 mt-0.5">Play freely as a guest, or sign in to record scores, earn Coins, and join the leaderboard.</p>
       </div>
       <button id="ranks-google-signin-btn" type="button" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-slate-100 text-[#1f1f1f] text-xs font-bold shadow cursor-pointer transition-all">
         <span>Sign in with Google</span>
@@ -73,14 +72,14 @@
 
     <!-- 3-Tab Leaderboard Segmented Control -->
     <div id="ranks-timeframe-selector" class="bg-[#0B1742] border border-[#26365F] p-1 rounded-xl flex items-center justify-between shadow-inner mb-3 max-w-lg mx-auto w-full">
-      <button class="flex-1 py-2 rounded-lg bg-[#12224F] text-[#08BCEB] border border-[#08BCEB]/50 font-display text-xs tracking-wider uppercase text-center shadow-md transition-all font-bold cursor-pointer" data-timeframe="daily" type="button">
-        Daily Puzzles
+      <button class="flex-1 py-2 rounded-lg bg-[#12224F] text-[#08BCEB] border border-[#08BCEB]/50 font-display text-xs tracking-wider uppercase text-center shadow-md transition-all font-bold cursor-pointer whitespace-nowrap" data-timeframe="daily" type="button">
+        Daily
       </button>
-      <button class="flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer" data-timeframe="arcade" type="button">
-        Arcade High Scores
+      <button class="flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer whitespace-nowrap" data-timeframe="arcade" type="button">
+        Arcade
       </button>
-      <button class="flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer" data-timeframe="weekly" type="button">
-        Weekly All-Stars XP
+      <button class="flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer whitespace-nowrap" data-timeframe="weekly" type="button">
+        Weekly
       </button>
     </div>
 
@@ -141,9 +140,9 @@
             <span class="material-symbols-outlined text-[#FFC21C] text-lg leading-none">military_tech</span>
             <span class="font-display text-sm tracking-wider uppercase text-[#F8FAFF] font-bold">Championship Podium</span>
           </div>
-          <button id="open-rules-btn" class="flex items-center gap-1 text-[#08BCEB] hover:underline font-mono text-[11px] uppercase tracking-wider cursor-pointer shrink-0 whitespace-nowrap">
+          <button id="open-rules-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#12224F] hover:bg-[#1A2D66] border border-[#26365F] text-[#08BCEB] font-mono text-[11px] uppercase tracking-wider cursor-pointer shrink-0 whitespace-nowrap transition-colors">
             <span class="material-symbols-outlined text-xs leading-none">help_outline</span>
-            <span>Scoring Rules</span>
+            <span>Rules</span>
           </button>
         </div>
 
@@ -169,14 +168,11 @@
             </div>
           </div>
 
-          <!-- Rank #1 - Gold Centerpiece -->
+          <!-- Rank #1 - Gold Centerpiece (single clean trophy badge) -->
           <div class="flex flex-col items-center relative -top-2">
-            <div class="flex items-center justify-center w-6 h-6 rounded-full bg-[#FFC21C] text-[#050B2B] shadow-[0_0_12px_rgba(255,194,28,0.5)] mb-1">
-              <span class="material-symbols-outlined text-sm leading-none" style="font-variation-settings: 'FILL' 1;">trophy</span>
-            </div>
             <div class="relative mb-1 flex flex-col items-center">
               <div class="w-13 h-13 rounded-full overflow-hidden shadow-xl bg-[#FFC21C]/20 border-2 border-[#FFC21C] p-0.5 flex items-center justify-center font-display font-extrabold text-lg text-[#FFC21C]">
-                <span class="material-symbols-outlined text-3xl text-[#FFC21C]">trophy</span>
+                <span class="material-symbols-outlined text-3xl text-[#FFC21C]" style="font-variation-settings: 'FILL' 1;">trophy</span>
               </div>
               <div class="w-5 h-5 rounded-full bg-[#FFC21C] text-[#050B2B] flex items-center justify-center font-bold font-display text-xs shadow -mt-2 z-10">1</div>
             </div>
@@ -232,8 +228,8 @@
         </div>
       </div>
 
-      <!-- 3. User Standing Card: Section Showing Scores for the Player -->
-      <div class="relative w-full rounded-2xl bg-gradient-to-r from-[#0B1742] via-[#12224F] to-[#0B1742] p-4 border border-[#26365F] shadow-xl overflow-hidden">
+      <!-- 3. User Standing Card (hidden for signed-out guests — shown once Google-signed-in) -->
+      <div id="user-standing-card" class="hidden relative w-full rounded-2xl bg-gradient-to-r from-[#0B1742] via-[#12224F] to-[#0B1742] p-4 border border-[#26365F] shadow-xl overflow-hidden">
         <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#08BCEB]/10 blur-xl pointer-events-none"></div>
         <div class="flex items-center justify-between gap-3 relative z-10">
           <!-- Left: Rank & Avatar -->
@@ -298,7 +294,7 @@
       <!-- 5. Bottom Footer Info -->
       <div class="pt-2 text-center">
         <p class="font-mono text-[11px] text-[#AAB7D4] uppercase tracking-wider m-0">
-          Rankings calibrated server-side • Daily reset at 00:00 UTC
+          Leaderboards reset daily
         </p>
       </div>
 
@@ -410,7 +406,7 @@
           if (navigator.share) {
             navigator.share({
               title: 'GAMEPAD.win Leaderboard',
-              text: 'Can you beat my score on GAMEPAD.win today? Play GridLock, Minefield, and CodeBreak for the Daily Grand Slam!',
+              text: 'Can you beat my score on GAMEPAD.win today? Play GridLock, SweepIt, and CodeBreak for the Daily Grand Slam!',
               url: window.location.href
             }).catch(() => {});
           } else {

@@ -1,0 +1,587 @@
+/**
+ * GAMEPAD.win — Centralized Game Catalog Single Source of Truth (SOT)
+ *
+ * Powers Home, Category Hubs (/puzzles, /arcade, /cards, /kids), Leaderboards (/ranks),
+ * 1v1 Duels (/duels), How to Play (/how-to-play), 404 quick-picks, and canonical metadata.
+ *
+ * Zero hardcoded game lists in HTML templates.
+ */
+
+import { PLATFORM_SCORING_CONFIG } from './scoring-sot';
+
+export type GameCategory = 'puzzles' | 'arcade' | 'cards' | 'kids';
+export type PuzzleSubcategory = 'logic' | 'math' | 'words';
+export type KidsSection = 'mind' | 'logic' | 'music';
+
+export interface GameCatalogEntry {
+  /** Canonical game slug used across routes & icons (matches game-icons.ts key) */
+  id: string;
+  /** Backend API / scoring game_id when legacy alias differs (defaults to `id`) */
+  apiId?: string;
+  /** Canonical player-facing display name */
+  name: string;
+  /** Primary hub category */
+  category: GameCategory;
+  /** Puzzle filter group (for /puzzles hub) */
+  puzzleGroup?: PuzzleSubcategory;
+  /** Kids section (for /kids hub) */
+  kidsSection?: KidsSection;
+  /** Concise mechanic / genre tag (e.g. 'Path Logic', 'Space Shooter') */
+  subgenre: string;
+  /** Concise play time or mode tag (e.g. '4 min', '5 stages', '2–8 players') */
+  metaLabel: string;
+  /** Natural 1-sentence hook (zero AI slop, zero technical specs) */
+  shortDescription: string;
+  /** Short 2–3 step player guide for /how-to-play and in-arena '?' modal */
+  howToPlay: string[];
+  /** Canonical URL path (or full external URL for cards.gamepad.win) */
+  route: string;
+  /** Canonical SEO URL */
+  canonicalUrl: string;
+  /** True if route opens a separate GamePad subdomain */
+  external?: boolean;
+  /** Accent gradient for card artwork tiles */
+  gradient: [string, string];
+  /** Key in apps/web/src/assets/game-icons.ts */
+  iconKey: string;
+  /** Included in Daily Challenge progress & Grand Slam */
+  dailyEligible?: boolean;
+  /** Shown in Home "Today's dailies" rail */
+  featuredDaily?: boolean;
+  /** Supported in 1v1 Duels (/duels) */
+  duelEligible?: boolean;
+  /** Shown in Home "All games" grid */
+  showInHomeAll?: boolean;
+  /** Shown in /ranks leaderboard selector */
+  leaderboardGroup?: 'puzzle' | 'arcade';
+  /** Coming soon teaser (not yet playable) */
+  comingSoon?: boolean;
+  /** Kids activity age minimum (for /kids) */
+  minAge?: number;
+}
+
+export const CARDS_APP_ORIGIN = 'https://cards.gamepad.win';
+export const PLAY_ORIGIN = 'https://play.gamepad.win';
+
+export const GAME_CATALOG: readonly GameCatalogEntry[] = [
+  // =========================================================================
+  // DAILY PUZZLES (11)
+  // =========================================================================
+  {
+    id: 'gridlock',
+    name: 'GridLock',
+    category: 'puzzles',
+    puzzleGroup: 'logic',
+    subgenre: 'Path Logic',
+    metaLabel: '4 min',
+    shortDescription: 'Connect the numbers in order without crossing your path.',
+    howToPlay: [
+      'Start at 1 and drag through every square on the board.',
+      'Hit each numbered checkpoint in ascending order without crossing your trail.',
+      'Fill 100% of the grid to complete today’s puzzle.',
+    ],
+    route: '/puzzles/gridlock',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/gridlock`,
+    gradient: ['#4C8DFF', '#1E3A8A'],
+    iconKey: 'gridlock',
+    dailyEligible: true,
+    featuredDaily: false, // Featured as Hero Daily Challenge on Home
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'merge-rush',
+    name: 'Merge Rush',
+    category: 'puzzles',
+    puzzleGroup: 'math',
+    subgenre: 'Tile Merge',
+    metaLabel: '2 min',
+    shortDescription: 'Merge matching numbers and wildcards until one final tile remains.',
+    howToPlay: [
+      'Drag a tile onto an adjacent matching number (or wildcard) to combine them.',
+      'Plan ahead so no isolated tiles get stranded.',
+      'Clear the board down to a single tile in as few moves as possible.',
+    ],
+    route: '/puzzles/merge-rush',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/merge-rush`,
+    gradient: ['#34D399', '#047857'],
+    iconKey: 'merge-rush',
+    dailyEligible: true,
+    featuredDaily: true,
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'daily-flip',
+    name: 'Daily Flip',
+    category: 'puzzles',
+    puzzleGroup: 'logic',
+    subgenre: 'Memory',
+    metaLabel: '2 min',
+    shortDescription: 'Flip cards to match every pair in the fewest moves.',
+    howToPlay: [
+      'Tap any two cards to reveal their icons.',
+      'Remember card positions to match all pairs with minimal flips.',
+      'Play today’s Daily Board or practice custom grid sizes.',
+    ],
+    route: '/puzzles/daily-flip',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/daily-flip`,
+    gradient: ['#FFC857', '#F59E0B'],
+    iconKey: 'daily-flip',
+    dailyEligible: true,
+    featuredDaily: true,
+    duelEligible: false,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'target-six',
+    name: 'Target Six',
+    category: 'puzzles',
+    puzzleGroup: 'math',
+    subgenre: 'Math',
+    metaLabel: '4 min',
+    shortDescription: 'Combine six numbers with + − × ÷ to hit the exact target.',
+    howToPlay: [
+      'Pick two numbers and an operator (+, −, ×, ÷) to build a new number.',
+      'Each tile can be used once per chain.',
+      'Hit the exact daily target in par steps for a 5-star score.',
+    ],
+    route: '/puzzles/target-six',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/target-six`,
+    gradient: ['#60A5FA', '#2563EB'],
+    iconKey: 'target-six',
+    dailyEligible: true,
+    featuredDaily: true,
+    duelEligible: false,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'word-ladder',
+    apiId: 'word-ladder-duel',
+    name: 'Word Ladder',
+    category: 'puzzles',
+    puzzleGroup: 'words',
+    subgenre: 'Words',
+    metaLabel: '3 min',
+    shortDescription: 'Change one letter at a time to reach the target word.',
+    howToPlay: [
+      'Enter a valid word that differs by exactly one letter from the previous word.',
+      'Climb from the starting word to the target word.',
+      'Match or beat par steps to earn top stars.',
+    ],
+    route: '/puzzles/word-ladder',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/word-ladder`,
+    gradient: ['#A78BFA', '#5B21B6'],
+    iconKey: 'word-ladder',
+    dailyEligible: true,
+    featuredDaily: true,
+    duelEligible: false,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'circuit-run',
+    name: 'Circuit Run',
+    category: 'puzzles',
+    puzzleGroup: 'logic',
+    subgenre: 'Logic',
+    metaLabel: '3 min',
+    shortDescription: 'Connect numbered nodes in order to power the full board.',
+    howToPlay: [
+      'Trace one continuous line from node 1 through every checkpoint in order.',
+      'Respect wall barriers and visit every cell on the grid.',
+      'Finish quickly with zero hints for a 5-star run.',
+    ],
+    route: '/puzzles/circuit-run',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/circuit-run`,
+    gradient: ['#F59E0B', '#B45309'],
+    iconKey: 'circuit-run',
+    dailyEligible: true,
+    featuredDaily: true,
+    duelEligible: false,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'number-steps',
+    name: 'Number Steps',
+    category: 'puzzles',
+    puzzleGroup: 'math',
+    subgenre: 'Numbers',
+    metaLabel: '3 min',
+    shortDescription: 'Reach the target number in the fewest add and subtract steps.',
+    howToPlay: [
+      'Tap the available + and − step buttons to move from Start to Target.',
+      'Reach the exact target within the move limit.',
+      'Hit par moves for a 5-star rating.',
+    ],
+    route: '/puzzles/number-steps',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/number-steps`,
+    gradient: ['#38BDF8', '#0369A1'],
+    iconKey: 'number-steps',
+    dailyEligible: true,
+    featuredDaily: true,
+    duelEligible: false,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'floodit',
+    name: 'FloodIt',
+    category: 'puzzles',
+    puzzleGroup: 'logic',
+    subgenre: 'Color Flood',
+    metaLabel: '2 min',
+    shortDescription: 'Fill the whole board with one color before you run out of moves.',
+    howToPlay: [
+      'Tap a color swatch to flood outward from the top-left corner.',
+      'Absorb neighboring clusters of the same color each turn.',
+      'Unify the entire board within the move limit.',
+    ],
+    route: '/puzzles/floodit',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/floodit`,
+    gradient: ['#10B981', '#4338CA'],
+    iconKey: 'floodit',
+    dailyEligible: true,
+    featuredDaily: false,
+    duelEligible: false,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'sweepit',
+    name: 'SweepIt',
+    category: 'puzzles',
+    puzzleGroup: 'logic',
+    subgenre: 'Minesweeper',
+    metaLabel: '3 min',
+    shortDescription: 'Flag hidden mines and clear every safe square on the grid.',
+    howToPlay: [
+      'Your first tap is always safe and opens a clear starting pocket.',
+      'Use number clues to deduce and flag hidden mines.',
+      'Tap a satisfied number to chord-reveal adjacent safe squares.',
+    ],
+    route: '/puzzles/sweepit',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/sweepit`,
+    gradient: ['#F43F5E', '#4C0519'],
+    iconKey: 'sweepit',
+    dailyEligible: true,
+    featuredDaily: false,
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'codebreak',
+    name: 'CodeBreak',
+    category: 'puzzles',
+    puzzleGroup: 'logic',
+    subgenre: 'Deduction',
+    metaLabel: '3 min',
+    shortDescription: 'Crack the secret 4-letter code (A–F) in eight guesses.',
+    howToPlay: [
+      'Pick 4 letters from A–F and submit your guess.',
+      'Exact clues mean right letter in the right spot; Misplaced means right letter in another spot.',
+      'Deduce the hidden code in as few tries as possible.',
+    ],
+    route: '/puzzles/codebreak',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/codebreak`,
+    gradient: ['#EC4899', '#701A75'],
+    iconKey: 'codebreak',
+    dailyEligible: true,
+    featuredDaily: false,
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'puzzle',
+  },
+  {
+    id: 'courtyard-craft',
+    name: 'Courtyard Craft',
+    category: 'puzzles',
+    puzzleGroup: 'logic',
+    subgenre: 'Match-3',
+    metaLabel: '4 min',
+    shortDescription: 'Beat Match-3 levels to earn stars and restore your garden.',
+    howToPlay: [
+      'Swap adjacent tiles to match 3 or more and clear moss blockers.',
+      'Earn stars from completed stages to restore courtyard areas.',
+      'Create custom stages anytime in the Level Designer.',
+    ],
+    route: '/puzzles/courtyard-craft',
+    canonicalUrl: `${PLAY_ORIGIN}/puzzles/courtyard-craft`,
+    gradient: ['#65A30D', '#2F5D3A'],
+    iconKey: 'courtyard-craft',
+    dailyEligible: false,
+    featuredDaily: false,
+    duelEligible: false,
+    showInHomeAll: true,
+  },
+
+  // =========================================================================
+  // ARCADE (3)
+  // =========================================================================
+  {
+    id: 'cosmic-dash',
+    name: 'Cosmic Dash',
+    category: 'arcade',
+    subgenre: 'Space Runner',
+    metaLabel: 'Endless',
+    shortDescription: 'Dodge asteroids, collect crystals, and survive as far as you can.',
+    howToPlay: [
+      'Slide or steer your ship through incoming asteroid fields.',
+      'Collect crystals for bonus points and manage your energy shield.',
+      'Survive deeper sectors to set a new high score.',
+    ],
+    route: '/cosmic-dash',
+    canonicalUrl: `${PLAY_ORIGIN}/cosmic-dash`,
+    gradient: ['#0284C7', '#0369A1'],
+    iconKey: 'cosmic-dash',
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
+  {
+    id: 'brickit',
+    name: 'BrickIt',
+    category: 'arcade',
+    subgenre: 'Brick Breaker',
+    metaLabel: '5 stages',
+    shortDescription: 'Break through 5 stages of glowing bricks, stack combos, and catch power-ups.',
+    howToPlay: [
+      'Slide or move the paddle to keep the orb in play.',
+      'Shatter armored and bonus bricks to build combo multipliers.',
+      'Clear all 5 stages to complete the run.',
+    ],
+    route: '/arcade/brickit',
+    canonicalUrl: `${PLAY_ORIGIN}/arcade/brickit`,
+    gradient: ['#06B6D4', '#1E3A8A'],
+    iconKey: 'brickit',
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
+  {
+    id: 'galaxy-invaders',
+    name: 'Galaxy Invaders',
+    category: 'arcade',
+    subgenre: 'Space Shooter',
+    metaLabel: '5 waves + Endless',
+    shortDescription: 'Blast alien waves, collect upgrades, defeat the Sector 5 Boss, and unlock Endless Mode.',
+    howToPlay: [
+      'Slide or use arrow keys to steer and auto-fire.',
+      'Trigger Burst when charged for a 5-bolt plasma spread.',
+      'Defeat 5 escalating waves and the boss to enter Endless Mode.',
+    ],
+    route: '/arcade/galaxy-invaders',
+    canonicalUrl: `${PLAY_ORIGIN}/arcade/galaxy-invaders`,
+    gradient: ['#8B5CF6', '#0F172A'],
+    iconKey: 'galaxy-invaders',
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
+
+  // =========================================================================
+  // CARDS (1 Live + 1 Coming Soon on cards.gamepad.win)
+  // =========================================================================
+  {
+    id: 'bhabi-thulla',
+    apiId: 'bhaabi',
+    name: 'Bhabi Thulla',
+    category: 'cards',
+    subgenre: 'Card Game',
+    metaLabel: '2–8 players',
+    shortDescription: 'Classic trick-taking & shedding card game with friends or bots.',
+    howToPlay: [
+      'Ace of Spades leads the first trick; follow the led suit if you can.',
+      'Play off-suit to trigger a Thulla — the highest led-suit card picks up the pile.',
+      'Shed all your cards to get away safe; the last player holding cards is the Bhabi.',
+    ],
+    route: CARDS_APP_ORIGIN,
+    canonicalUrl: `${PLAY_ORIGIN}/cards`,
+    external: true,
+    gradient: ['#FF5A5F', '#9F1239'],
+    iconKey: 'bhabi',
+    showInHomeAll: true,
+  },
+  {
+    id: 'rung',
+    name: 'Rung (Court Piece)',
+    category: 'cards',
+    subgenre: 'Card Game',
+    metaLabel: '2v2 teams',
+    shortDescription: 'Classic South Asian 2v2 trump card game — coming soon to Cards.',
+    howToPlay: [
+      'Team up 2v2 and call the trump suit (Rung) from your opening hand.',
+      'Win tricks to claim 7+ hands and take the court.',
+    ],
+    route: `${CARDS_APP_ORIGIN}/rung`,
+    canonicalUrl: `${PLAY_ORIGIN}/cards`,
+    external: true,
+    comingSoon: true,
+    gradient: ['#4C8DFF', '#1E3A8A'],
+    iconKey: 'bhabi',
+    showInHomeAll: false,
+  },
+
+  // =========================================================================
+  // KIDS ZONE HUB TILE (for Home "All games" balanced 16-tile grid)
+  // =========================================================================
+  {
+    id: 'kids-zone',
+    name: 'Kids Zone',
+    category: 'kids',
+    subgenre: 'Play & Learn',
+    metaLabel: 'Ages 4–12',
+    shortDescription: 'Safe, ad-free matching, letters, counting, and music games for kids.',
+    howToPlay: [
+      'Pick an age group (4–6, 7–9, or 10–12) for gentle, kid-friendly activities.',
+      'Play matching, letter, counting, and music games with zero timers.',
+      'Collect cheerful animal mascot trophies as you explore.',
+    ],
+    route: '/kids',
+    canonicalUrl: `${PLAY_ORIGIN}/kids`,
+    gradient: ['#FFA94D', '#C2410C'],
+    iconKey: 'kids',
+    showInHomeAll: true,
+  },
+];
+
+// =========================================================================
+// KIDS ZONE DEDICATED ACTIVITIES CATALOG (zero duplicates, no Number Steps)
+// =========================================================================
+export interface KidsActivityEntry {
+  id: string;
+  name: string;
+  section: KidsSection;
+  description: string;
+  ctaLabel: string;
+  /** Route builder receiving selected age */
+  getRoute: (age: number) => string;
+  icon: string;
+  gradient: [string, string];
+  textDark?: boolean;
+  minAge?: number;
+}
+
+export const KIDS_ACTIVITIES: readonly KidsActivityEntry[] = [
+  {
+    id: 'flip',
+    name: 'Daily Flip (Kids)',
+    section: 'mind',
+    description: 'Flip cheerful cards to match animals, berries, and stars.',
+    ctaLabel: 'Play Flip',
+    getRoute: (age) => `/learn?activity=flip&age=${age}`,
+    icon: 'flip',
+    gradient: ['#FFD66B', '#F59E0B'],
+    textDark: true,
+  },
+  {
+    id: 'pictures',
+    name: 'Picture Pairs',
+    section: 'mind',
+    description: 'Match cute animals, fruits, and everyday objects.',
+    ctaLabel: 'Play Pairs',
+    getRoute: (age) => `/learn?activity=pictures&age=${age}`,
+    icon: 'pets',
+    gradient: ['#34D399', '#059669'],
+  },
+  {
+    id: 'letters',
+    name: 'Letter Hunt',
+    section: 'mind',
+    description: 'Connect big uppercase letters with little lowercase friends.',
+    ctaLabel: 'Find Letters',
+    getRoute: (age) => `/learn?activity=letters&age=${age}`,
+    icon: 'spellcheck',
+    gradient: ['#60A5FA', '#1D4ED8'],
+  },
+  {
+    id: 'rhymes',
+    name: 'Rhyme Hop',
+    section: 'mind',
+    description: 'Hop through rhyming word pairs like CAT, BAT, and HAT.',
+    ctaLabel: 'Hop Rhymes',
+    getRoute: (age) => `/learn?activity=rhymes&age=${Math.max(5, age)}`,
+    icon: 'music_note',
+    gradient: ['#A78BFA', '#6D28D9'],
+    minAge: 5,
+  },
+  {
+    id: 'circuit',
+    name: 'Circuit Run (Kids)',
+    section: 'logic',
+    description: 'Guide friendly bots along star checkpoints (1 → 2 → 3).',
+    ctaLabel: 'Run Trails',
+    getRoute: (age) => `/learn?activity=circuit&age=${age}`,
+    icon: 'route',
+    gradient: ['#38BDF8', '#0284C7'],
+  },
+  {
+    id: 'numbers',
+    name: 'Count Along',
+    section: 'logic',
+    description: 'Count playful animals, stars, and balloons to pick the right number.',
+    ctaLabel: 'Count Now',
+    getRoute: (age) => `/learn?activity=numbers&age=${age}`,
+    icon: 'pin',
+    gradient: ['#2DD4BF', '#0F766E'],
+  },
+  {
+    id: 'piano',
+    name: 'Piano Safari',
+    section: 'music',
+    description: 'Tap rainbow keys and follow falling stars to play cheerful songs.',
+    ctaLabel: 'Play Piano',
+    getRoute: () => '/piano',
+    icon: 'piano',
+    gradient: ['#EC4899', '#8B5CF6'],
+  },
+  {
+    id: 'bubbles',
+    name: 'Melody Bubbles',
+    section: 'music',
+    description: 'Pop floating bubbles to play classic melodies note by note.',
+    ctaLabel: 'Pop Bubbles',
+    getRoute: () => '/bubbles',
+    icon: 'bubble_chart',
+    gradient: ['#06B6D4', '#3B82F6'],
+  },
+];
+
+// =========================================================================
+// DERIVED QUERY HELPERS (Single Source of Truth)
+// =========================================================================
+
+export const DAILY_PUZZLE_GAMES = GAME_CATALOG.filter((g) => g.dailyEligible && !g.comingSoon);
+export const DAILY_PUZZLE_IDS = DAILY_PUZZLE_GAMES.map((g) => g.id);
+export const DAILY_PUZZLE_COUNT = DAILY_PUZZLE_GAMES.length;
+export const GRAND_SLAM_TARGET_COUNT = PLATFORM_SCORING_CONFIG.GRAND_SLAM_SWEEP_MIN_GAMES;
+
+export function getGameById(id: string): GameCatalogEntry | undefined {
+  const norm = id.trim().toLowerCase();
+  return GAME_CATALOG.find((g) => g.id === norm || g.apiId === norm);
+}
+
+export function getGamesByCategory(category: GameCategory, includeComingSoon = false): GameCatalogEntry[] {
+  return GAME_CATALOG.filter(
+    (g) => g.category === category && (includeComingSoon || !g.comingSoon)
+  );
+}
+
+export function getFeaturedDailyGames(): GameCatalogEntry[] {
+  return GAME_CATALOG.filter((g) => g.featuredDaily && !g.comingSoon);
+}
+
+export function getHomeAllGames(): GameCatalogEntry[] {
+  return GAME_CATALOG.filter((g) => g.showInHomeAll && !g.comingSoon);
+}
+
+export function getDuelGames(): GameCatalogEntry[] {
+  return GAME_CATALOG.filter((g) => g.duelEligible && !g.comingSoon);
+}
+
+export function getLeaderboardGames(group: 'puzzle' | 'arcade'): GameCatalogEntry[] {
+  return GAME_CATALOG.filter((g) => g.leaderboardGroup === group && !g.comingSoon);
+}

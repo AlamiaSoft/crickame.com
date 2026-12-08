@@ -9,7 +9,7 @@
   <meta property="og:site_name" content="GAMEPAD.win">
   <meta property="og:title" content="Career Stats & Trophy Room — GAMEPAD.win">
   <meta property="og:description" content="Track your brain puzzle career stats, game completion records, winning streaks, and trophy cabinet on GAMEPAD.win.">
-  <meta property="og:url" content="https://gamepad.win/stats.html">
+  <meta property="og:url" content="https://play.gamepad.win/stats">
   <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Career Stats & Trophy Room — GAMEPAD.win">
@@ -23,7 +23,7 @@
     "name": "GAMEPAD.win",
     "applicationCategory": "GameApplication",
     "operatingSystem": "All",
-    "url": "https://gamepad.win/stats.html",
+    "url": "https://play.gamepad.win/stats",
     "description": "Track your brain puzzle career stats, game completion records, winning streaks, and trophy cabinet on GAMEPAD.win."
   }
   </script>
@@ -92,7 +92,7 @@
               <span class="font-body-md text-[11px] text-[#AAB7D4] mt-0.5 leading-tight truncate">Sign in with Google to sync stats across devices</span>
             </div>
           </div>
-          <button onclick="if(window.toggleNavDrawer) window.toggleNavDrawer();" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-headline-md text-[12px] font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95 shadow-md shadow-[#08BCEB]/20 cursor-pointer">
+          <button onclick="if(window.triggerGoogleSignIn){window.triggerGoogleSignIn();}else if(window.toggleNavDrawer){window.toggleNavDrawer();}" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-headline-md text-[12px] font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95 shadow-md shadow-[#08BCEB]/20 cursor-pointer">
             Sign In
           </button>
         </div>
@@ -204,8 +204,8 @@
               <span id="profile-duels-rate" class="font-label-mono text-label-mono text-primary font-bold">0% WR</span>
             </div>
             <div class="flex items-baseline gap-1.5 my-1">
-              <span id="profile-duels-record" class="font-stat-display text-stat-display font-extrabold text-primary leading-none">0-0</span>
-              <span id="profile-duels-sub" class="font-label-sm-mono text-[10px] text-secondary font-bold">No duels</span>
+              <span id="profile-duels-record" class="font-stat-display text-stat-display font-extrabold text-primary leading-none whitespace-nowrap">0-0</span>
+              <span id="profile-duels-sub" class="font-label-sm-mono text-[10px] text-secondary font-bold truncate">No duels</span>
             </div>
             <span id="profile-duels-total" class="font-body-sm text-[11px] text-on-surface-variant leading-tight">0 matches completed</span>
           </div>
@@ -225,146 +225,22 @@
         </div>
       </section>
 
-      <!-- 3. Daily Board Games & Cognitive Disciplines (2-Column Grid) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm items-start">
-        <!-- Daily Board Game Completion -->
-        <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-primary-container text-body-md">sports_esports</span>
-              <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Game Solves</span>
-            </div>
-            <span id="profile-guess-mode" class="font-label-sm-mono text-[11px] text-on-surface-variant">Daily Platform Breakdown</span>
+      <!-- 3. Real Game Solves Breakdown (hydrated from /api/session — zero fabricated radar bars) -->
+      <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-primary-container text-body-md">sports_esports</span>
+            <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Game Solves</span>
           </div>
+          <span class="font-label-sm-mono text-[11px] text-on-surface-variant">Recorded Career</span>
+        </div>
 
-          <div class="flex flex-col gap-2 mt-1 font-label-mono" id="profile-games-breakdown">
-            <!-- GridLock -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-body-sm">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono text-[#08BCEB] font-bold text-[14px]">⌁</span>
-                  <span class="font-title-md text-[13px] text-primary font-medium">GridLock</span>
-                </div>
-                <span id="game-val-gridlock" class="font-label-mono text-[11px] font-bold text-[#08BCEB]">Active</span>
-              </div>
-              <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-                <div id="game-bar-gridlock" class="bg-[#08BCEB] h-full rounded-full" style="width: 100%"></div>
-              </div>
-            </div>
-
-            <!-- Minefield -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-body-sm">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono text-[#FFC21C] font-bold text-[14px]">▦</span>
-                  <span class="font-title-md text-[13px] text-primary font-medium">Minefield</span>
-                </div>
-                <span id="game-val-minefield" class="font-label-mono text-[11px] font-bold text-[#FFC21C]">Active</span>
-              </div>
-              <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-                <div id="game-bar-minefield" class="bg-[#FFC21C] h-full rounded-full" style="width: 100%"></div>
-              </div>
-            </div>
-
-            <!-- CodeBreak -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-body-sm">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono text-[#7928E8] font-bold text-[14px]">⌘</span>
-                  <span class="font-title-md text-[13px] text-primary font-medium">CodeBreak</span>
-                </div>
-                <span id="game-val-codebreak" class="font-label-mono text-[11px] font-bold text-[#7928E8]">Active</span>
-              </div>
-              <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-                <div id="game-bar-codebreak" class="bg-[#7928E8] h-full rounded-full" style="width: 100%"></div>
-              </div>
-            </div>
-
-            <!-- Play & Learn -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-body-sm">
-                <div class="flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[15px] text-[#FFC21C]">smart_toy</span>
-                  <span class="font-title-md text-[13px] text-primary font-medium">Play &amp; Learn (Kids)</span>
-                </div>
-                <span id="game-val-learn" class="font-label-mono text-[11px] font-bold text-[#ffe18a]">Unlimited</span>
-              </div>
-              <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-                <div id="game-bar-learn" class="bg-[#ffe18a] h-full rounded-full" style="width: 100%"></div>
-              </div>
-            </div>
+        <div class="flex flex-col gap-1.5 mt-1" id="profile-games-breakdown">
+          <div class="p-4 rounded-xl bg-surface-container-low text-center text-xs text-on-surface-variant">
+            Loading career solves…
           </div>
-        </section>
-
-        <!-- Cognitive Disciplines Radar -->
-        <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-primary-container text-body-md">psychology</span>
-              <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Cognitive Disciplines</span>
-            </div>
-            <span class="font-label-sm-mono text-[10px] text-secondary font-bold uppercase">Mastery Radar</span>
-          </div>
-
-          <div class="flex flex-col gap-space-sm mt-1">
-            <!-- Path Planning -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-body-sm">
-                <div class="flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[#08BCEB] text-[16px]">timeline</span>
-                  <span class="font-title-md text-[13px] text-primary font-medium">Spatial Path Planning (GridLock)</span>
-                </div>
-                <span class="font-label-mono text-label-mono font-bold text-primary-container">Master</span>
-              </div>
-              <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-                <div class="bg-primary-container h-full rounded-full" style="width: 95%"></div>
-              </div>
-            </div>
-
-            <!-- Deductive Logic -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-body-sm">
-                <div class="flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[#FFC21C] text-[16px]">grid_on</span>
-                  <span class="font-title-md text-[13px] text-primary font-medium">Grid Deduction (Minefield)</span>
-                </div>
-                <span class="font-label-mono text-label-mono font-bold text-secondary">Specialist</span>
-              </div>
-              <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-                <div class="bg-secondary h-full rounded-full" style="width: 90%"></div>
-              </div>
-            </div>
-
-            <!-- Sequence Cracking -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-body-sm">
-                <div class="flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[#7928E8] text-[16px]">lock_reset</span>
-                  <span class="font-title-md text-[13px] text-primary font-medium">Cipher Decryption (CodeBreak)</span>
-                </div>
-                <span class="font-label-mono text-label-mono font-bold text-on-surface">Proficient</span>
-              </div>
-              <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-                <div class="bg-surface-variant h-full rounded-full" style="width: 85%"></div>
-              </div>
-            </div>
-
-            <!-- Pattern Recognition -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-body-sm">
-                <div class="flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[#ffe18a] text-[16px]">auto_stories</span>
-                  <span class="font-title-md text-[13px] text-primary font-medium">Pattern Recognition (Play &amp; Learn)</span>
-                </div>
-                <span class="font-label-mono text-label-mono font-bold text-[#ffe18a]">Foundational</span>
-              </div>
-              <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
-                <div class="bg-[#ffe18a] h-full rounded-full" style="width: 100%"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <!-- 4. Trophy Cabinet & Honor Badges -->
       <section class="flex flex-col gap-space-sm">
@@ -374,19 +250,6 @@
             <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Honor Cabinet</span>
           </div>
           <span id="profile-badges-summary" class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">0 / 10 Unlocked</span>
-        </div>
-
-        <!-- Honor Cabinet Visual Showcase Banner -->
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-surface-container-high to-surface-container border border-outline-variant/30 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
-          <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden border border-outline-variant/50 shadow-lg bg-[#050B2B]">
-            <img src="/assets/marketing/Gaming_emblem_badges_set_optimized.webp" alt="GamePad Emblem Badges and Honors" class="w-full h-full object-cover object-center" loading="lazy" />
-          </div>
-          <div class="flex flex-col text-center sm:text-left min-w-0">
-            <span class="font-title-md text-base sm:text-lg font-bold text-primary">Hall of Accomplishments</span>
-            <p class="font-body-sm text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">
-              Earn exclusive metallic badges and tournament honors by conquering daily puzzles, card arenas, and Grand Slam masteries across the GamePad network.
-            </p>
-          </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-space-sm">
@@ -413,8 +276,8 @@
               <span id="badge-pill-walking_cricinfo" class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-bold uppercase">0/1</span>
             </div>
             <div class="flex flex-col min-w-0 mt-1">
-              <span class="font-title-md text-[14px] font-bold text-primary leading-tight">First-Ball Genius</span>
-              <span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Cracked mystery puzzle on attempt #1 with no clues.</span>
+              <span class="font-title-md text-[14px] font-bold text-primary leading-tight">First-Try Ace</span>
+              <span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Solved a daily puzzle on the first try with no hints.</span>
             </div>
           </div>
 
@@ -470,7 +333,7 @@
             </div>
             <div class="flex flex-col min-w-0 mt-1">
               <span class="font-title-md text-[14px] font-bold text-primary leading-tight">Grand Master</span>
-              <span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Solve 25 bonus challenge legends.</span>
+              <span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Solve 25 daily puzzles across the platform.</span>
             </div>
           </div>
 
@@ -497,8 +360,8 @@
               <span id="badge-pill-grand_slam_architect" class="font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-bold uppercase">0/1</span>
             </div>
             <div class="flex flex-col min-w-0 mt-1">
-              <span class="font-title-md text-[14px] font-bold text-primary leading-tight">Grand Slam Architect</span>
-              <span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Solve all daily board games on the same UTC date.</span>
+              <span class="font-title-md text-[14px] font-bold text-primary leading-tight">Grand Slam Sweep</span>
+              <span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5 line-clamp-2">Solve 3+ daily puzzles in a single day.</span>
             </div>
           </div>
 
@@ -532,21 +395,6 @@
         </div>
       </section>
 
-      <!-- 4.5. Mascot Trophy Case & Collectibles -->
-      <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px] text-[#08BCEB] leading-none">pets</span>
-            <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Mascot Trophy Case</span>
-          </div>
-          <span id="profile-mascots-summary" class="font-label-sm-mono text-label-sm-mono text-primary-container font-bold">0 / 9 Companions</span>
-        </div>
-        <p class="font-body-sm text-[11px] text-on-surface-variant m-0">Permanent animal companions and awards unlocked across GAMEPAD Play &amp; Learn.</p>
-        <div id="stats-mascot-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-space-xs mt-1">
-          <!-- Populated by session-store.js -->
-        </div>
-      </section>
-
       <!-- 5. Social Player Card Sharing -->
       <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
         <div class="flex items-center justify-between">
@@ -576,43 +424,9 @@
         </button>
       </section>
 
-      <!-- 6. Account Preferences & Actions -->
+      <!-- 6. Data Actions (Audio & Theme live in the top header — zero placebo toggles) -->
       <section class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-high shadow-md">
-        <div class="flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-primary-container text-body-md">settings</span>
-          <span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface">Preferences &amp; System</span>
-        </div>
-
-        <!-- Settings Row: Audio & Haptics -->
-        <div class="flex items-center justify-between py-space-xs">
-          <div class="flex items-center gap-space-sm">
-            <span class="material-symbols-outlined text-on-surface-variant text-[20px]">vibration</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-primary font-medium">Haptic Feedback &amp; Sound FX</span>
-              <span class="font-label-sm-mono text-[10px] text-on-surface-variant">Tactile click on move, chime on solve</span>
-            </div>
-          </div>
-          <button class="w-12 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors cursor-pointer" id="haptics-toggle" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-surface-variant'); this.querySelector('div').classList.toggle('translate-x-0'); this.querySelector('div').classList.toggle('-translate-x-6');">
-            <div class="w-5 h-5 rounded-full bg-surface shadow-md transform transition-transform"></div>
-          </button>
-        </div>
-
-        <!-- Settings Row: Instant Reset Notifications -->
-        <div class="flex items-center justify-between py-space-xs">
-          <div class="flex items-center gap-space-sm">
-            <span class="material-symbols-outlined text-on-surface-variant text-[20px]">notifications_active</span>
-            <div class="flex flex-col">
-              <span class="font-body-md text-primary font-medium">Daily Game Reset Alert</span>
-              <span class="font-label-sm-mono text-[10px] text-on-surface-variant">Instant drop ping at 00:00 UTC</span>
-            </div>
-          </div>
-          <button class="w-12 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors cursor-pointer" id="notify-toggle" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-surface-variant'); this.querySelector('div').classList.toggle('translate-x-0'); this.querySelector('div').classList.toggle('-translate-x-6');">
-            <div class="w-5 h-5 rounded-full bg-surface shadow-md transform transition-transform"></div>
-          </button>
-        </div>
-
-        <!-- Data Export & Streak Management Actions -->
-        <div class="flex items-center justify-between pt-space-sm mt-1 border-t border-outline-variant/30">
+        <div class="flex items-center justify-between">
           <button id="btn-export-stats" class="font-label-sm-mono text-label-sm-mono text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 cursor-pointer">
             <span class="material-symbols-outlined text-[14px]">download</span>
             <span>Export Stats JSON</span>
@@ -632,12 +446,13 @@
     </div>
   </main>
 
-  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
-  <gamepad-bottom-nav active="ranks"></gamepad-bottom-nav>
+  <!-- Platform Bottom Navigation Bar (no active category tab highlighted on Profile) -->
+  <gamepad-bottom-nav active="none"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 
   <!-- Script Modules -->
   <script type="module" src="/src/components/shell/index.ts"></script>
+  <script type="module" src="/src/hubs/stats-hub.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
   <script src="/pwa-install-prompt.js"></script>

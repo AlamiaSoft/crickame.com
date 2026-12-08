@@ -3,555 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#050B2B">
-  <title>1v1 Duels & Friend Challenges — GAMEPAD.win</title>
-  <meta name="description" content="Challenge your friends to 1v1 board game and logic puzzle showdowns. Share via WhatsApp and compare scores on identical daily puzzles on GAMEPAD.win.">
+  <meta name="theme-color" content="#070B1E">
+  <title>1v1 Duels — GAMEPAD.win</title>
+  <meta name="description" content="Challenge a friend on today's puzzle and compare scores on identical daily boards on GAMEPAD.win.">
   <link rel="canonical" href="https://play.gamepad.win/duels">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="GAMEPAD.win">
-  <meta property="og:title" content="1v1 Duels & Friend Challenges — GAMEPAD.win">
-  <meta property="og:description" content="Challenge your friends to 1v1 board game and logic puzzle showdowns. Share via WhatsApp and compare scores on identical daily puzzles on GAMEPAD.win.">
-  <meta property="og:url" content="https://play.gamepad.win/duels">
-  <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="1v1 Duels & Friend Challenges — GAMEPAD.win">
-  <meta name="twitter:description" content="Challenge your friends to 1v1 board game and logic puzzle showdowns. Share via WhatsApp and compare scores on identical daily puzzles on GAMEPAD.win.">
-  <meta name="twitter:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "GAMEPAD.win 1v1 Duels",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "All",
-    "url": "https://play.gamepad.win/duels",
-    "description": "Challenge your friends to 1v1 board game and logic puzzle showdowns on GAMEPAD.win."
-  }
-  </script>
-
-  <!-- Google Tag Manager / GA4 -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NK32JPR9"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
-  <script src="/analytics.js" defer></script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <link rel="stylesheet" href="/src/index.css">
+  <script src="/analytics.js" defer></script>
 </head>
-<body class="bg-[#050B2B] text-[#dde3ed] font-ui min-h-screen flex flex-col">
-
-  <!-- Universal Header -->
+<body class="bg-[#070B1E] text-[#F8FAFF] font-['Inter',sans-serif] min-h-screen flex flex-col">
   <gamepad-header variant="hub"></gamepad-header>
 
-  <!-- Main Duels Container -->
-  <main class="duels-shell">
+  <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-20 pb-28 space-y-5">
 
-    <!-- Toast Notification -->
-    <div id="duel-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform scale-95 flex items-center gap-2 px-4 py-2 rounded-full bg-[#12224F] border border-[#26365F] shadow-2xl text-[#F8FAFF]">
+    <!-- Toast -->
+    <div id="duel-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 scale-95 flex items-center gap-2 px-4 py-2 rounded-full bg-[#12224F] border border-[#28376B] shadow-2xl text-[#F8FAFF]">
       <span class="material-symbols-outlined text-[#08BCEB] text-base">check_circle</span>
-      <span id="duel-toast-text" class="font-mono text-xs text-[#F8FAFF]">Challenge link ready!</span>
+      <span id="duel-toast-text" class="text-xs font-semibold">Challenge link ready!</span>
     </div>
 
-    <!-- Page Heading -->
-    <section class="text-center py-2 sm:py-3 mb-2">
-      <p class="font-mono text-[11px] text-[#08BCEB] font-bold tracking-[0.22em] uppercase m-0">CHALLENGE A FRIEND</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFF] my-1 font-display">1v1 <span class="brand-gradient-text">Duels</span></h1>
-      <p class="text-sm text-[#AAB7D4] max-w-lg mx-auto m-0">Real-time board puzzle showdowns on identical daily puzzles. Share via WhatsApp or direct link.</p>
+    <!-- Heading -->
+    <section class="text-center py-1">
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFF] my-1 font-['Space_Grotesk']">
+        1v1 <span class="brand-gradient-text">Duels</span>
+      </h1>
+      <p class="text-sm text-[#B4BEE0] m-0">
+        Challenge a friend on today's puzzle and compare scores.
+      </p>
     </section>
 
-    <!-- Centered Layout: Max-width 680px for desktop and mobile -->
-    <div class="duels-layout">
-
-      <!-- Dynamic Incoming Challenge Hero (Revealed if ?duel=CODE is present) -->
-      <div id="incoming-duel-banner" class="hidden relative w-full p-4 rounded-2xl bg-gradient-to-r from-[#182C66] via-[#12224F] to-[#0B1742] border-2 border-[#08BCEB] shadow-xl overflow-hidden animate-fadeIn">
-        <div class="flex items-start justify-between gap-3">
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[#FFC21C] text-lg leading-none">military_tech</span>
-              <span class="font-display text-xs text-[#08BCEB] tracking-wider uppercase font-extrabold">Incoming Duel Challenge</span>
-            </div>
-            <h3 id="incoming-duel-title" class="font-display text-base text-[#F8FAFF] font-bold tracking-wide m-0">
-              A friend has challenged you!
-            </h3>
-            <p id="incoming-duel-desc" class="font-body text-xs text-[#AAB7D4] leading-relaxed m-0">
-              Can you beat their solve time on today's puzzle?
-            </p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-[#050B2B] border border-[#26365F] flex items-center justify-center text-[#FFC21C] shrink-0 shadow-inner">
-            <span class="material-symbols-outlined text-xl">swords</span>
-          </div>
-        </div>
-        <div class="mt-3.5 flex items-center gap-2">
-          <a id="incoming-duel-cta" href="#" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs tracking-wider uppercase font-bold shadow-md transition-colors text-decoration-none">
-            <span class="material-symbols-outlined text-base leading-none">play_arrow</span>
-            <span>Accept & Play Duel</span>
-          </a>
-        </div>
+    <!-- Incoming Challenge Banner (?duel=CODE) -->
+    <div id="incoming-duel-banner" class="hidden p-4 rounded-2xl bg-gradient-to-r from-[#182C66] to-[#0B1742] border-2 border-[#08BCEB] shadow-xl space-y-3">
+      <div>
+        <span class="text-[11px] font-bold text-[#08BCEB] uppercase tracking-wider font-['Space_Grotesk']">Incoming Duel</span>
+        <h2 id="incoming-duel-title" class="font-['Space_Grotesk'] text-base font-bold text-white mt-0.5 mb-0">A friend challenged you!</h2>
+        <p id="incoming-duel-desc" class="text-xs text-[#B4BEE0] mt-1 mb-0"></p>
       </div>
-
-      <!-- Quick 1v1 Record Counter -->
-      <div class="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-sm">
-        <div class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]/40 text-center">
-          <span class="font-mono text-[10px] text-[#AAB7D4] uppercase tracking-wider">Active Duels</span>
-          <span id="duels-active-count" class="font-display text-xl text-[#F8FAFF] font-bold leading-tight mt-0.5">0</span>
-          <span class="font-mono text-[9px] text-[#08BCEB] font-semibold">In Progress</span>
-        </div>
-        <div class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]/40 text-center">
-          <span class="font-mono text-[10px] text-[#AAB7D4] uppercase tracking-wider">1v1 Record</span>
-          <span id="duels-record" class="font-display text-xl text-[#FFC21C] font-bold leading-tight mt-0.5">0-0</span>
-          <span id="duels-win-rate" class="font-mono text-[9px] text-emerald-400 font-semibold">0% Win rate</span>
-        </div>
-      </div>
-
-      <!-- Instant 1v1 Ghost Matchmaker (Race Verified Player Solves) -->
-      <section class="p-4 rounded-2xl bg-gradient-to-br from-[#12224F] via-[#0D1C42] to-[#0B1742] border border-[#08BCEB]/40 shadow-xl relative overflow-hidden">
-        <div class="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-[#08BCEB]/10 blur-xl pointer-events-none"></div>
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[#FFC21C] text-lg">bolt</span>
-            <span class="font-display text-sm font-bold text-[#F8FAFF] tracking-wide">Instant 1v1 Ghost Duel</span>
-          </div>
-          <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-[#08BCEB] bg-[#08BCEB]/10 border border-[#08BCEB]/30 px-2 py-0.5 rounded-full">Real Opponents</span>
-        </div>
-        <p class="text-xs text-[#AAB7D4] mb-3">Race against an actual verified player's solve on today's board. Can you beat their recorded time?</p>
-        
-        <div class="grid grid-cols-3 gap-1.5 mb-3" id="matchmaking-game-tabs">
-          <button type="button" class="ghost-game-tab active flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#1769F5] text-white text-xs font-bold transition shadow-sm" data-game="gridlock">
-            <span>GridLock</span>
-          </button>
-          <button type="button" class="ghost-game-tab flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#050B2B] border border-[#26365F] text-[#AAB7D4] text-xs font-semibold hover:text-white transition" data-game="minefield">
-            <span>Minefield</span>
-          </button>
-          <button type="button" class="ghost-game-tab flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#050B2B] border border-[#26365F] text-[#AAB7D4] text-xs font-semibold hover:text-white transition" data-game="codebreak">
-            <span>CodeBreak</span>
-          </button>
-        </div>
-
-        <button id="find-ghost-match-btn" type="button" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#FFC21C] to-[#FFA000] text-[#050B2B] font-display text-xs font-extrabold uppercase tracking-wider hover:opacity-95 active:scale-[0.98] transition shadow-md">
-          <span class="material-symbols-outlined text-base">sports_score</span>
-          <span id="find-ghost-btn-text">Find Rival Now</span>
-        </button>
-
-        <div id="ghost-match-result" class="hidden mt-3 p-3 rounded-xl bg-[#050B2B] border border-[#26365F] text-xs animate-fadeIn">
-          <!-- Populated by script -->
-        </div>
-      </section>
-
-      <!-- Instant Rivalry Challenge Generator Card -->
-      <div class="flex flex-col p-4 rounded-2xl bg-gradient-to-br from-[#0B1742] via-[#12224F] to-[#0B1742] border border-[#26365F] shadow-xl gap-3 relative overflow-hidden">
-        <div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#08BCEB]/10 blur-2xl pointer-events-none"></div>
-
-        <div class="flex items-start justify-between relative z-10">
-          <div class="flex flex-col gap-0.5">
-            <span class="font-mono text-[10px] uppercase tracking-widest text-[#08BCEB] font-bold flex items-center gap-1">
-              <span class="material-symbols-outlined text-[13px]">bolt</span> INSTANT RIVALRY CHALLENGE
-            </span>
-            <h3 class="font-display text-base text-[#F8FAFF] font-bold tracking-wide m-0">Challenge a friend</h3>
-          </div>
-          <div class="w-9 h-9 rounded-full bg-[#12224F] border border-[#26365F] flex items-center justify-center text-[#FFC21C] shadow-inner">
-            <span class="material-symbols-outlined text-[18px]">sports_esports</span>
-          </div>
-        </div>
-
-        <p class="font-body text-xs text-[#AAB7D4] leading-relaxed relative z-10 m-0">
-          Pick today's puzzle, share your challenge link on WhatsApp, and duel on identical daily boards. Zero app install or registration needed for your friend.
-        </p>
-
-        <!-- Multi-Game Selector Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none relative z-10" id="duel-game-picker">
-          <button type="button" data-game="gridlock" class="px-3 py-1.5 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer">
-            GridLock
-          </button>
-          <button type="button" data-game="minefield" class="px-3 py-1.5 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer">
-            Minefield
-          </button>
-          <button type="button" data-game="codebreak" class="px-3 py-1.5 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer">
-            CodeBreak
-          </button>
-        </div>
-
-        <!-- Ready-to-share preview quote pill -->
-        <div class="p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F]/60 flex items-center gap-2 relative z-10 min-w-0">
-          <span class="material-symbols-outlined text-[#08BCEB] text-base shrink-0">format_quote</span>
-          <p id="duel-preview-quote" class="font-mono text-xs text-[#F8FAFF] truncate m-0">
-            "I mastered today's GridLock path! Can you beat my time?"
-          </p>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="grid grid-cols-5 gap-2 pt-1 relative z-10">
-          <button class="col-span-3 py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.98] transition-all text-[#062410] font-display text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-md cursor-pointer font-bold" onclick="shareWhatsAppChallenge()" type="button">
-            <span class="material-symbols-outlined text-[18px]">chat</span>
-            <span>Share on WhatsApp</span>
-          </button>
-          <button class="col-span-2 py-2.5 px-3 rounded-xl bg-[#12224F] hover:bg-[#182C66] border border-[#26365F] active:scale-[0.98] transition-all text-[#F8FAFF] font-display text-xs tracking-wider uppercase flex items-center justify-center gap-1.5 cursor-pointer font-semibold" onclick="copyChallengeLink()" type="button">
-            <span class="material-symbols-outlined text-[18px] text-[#08BCEB]">link</span>
-            <span>Copy Link</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Segmented Filter Pills -->
-      <div class="flex items-center gap-1.5 w-full max-w-full overflow-x-auto pb-1 no-scrollbar">
-        <button class="filter-tab px-3.5 py-1.5 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold flex items-center gap-1 whitespace-nowrap shadow-sm transition-all cursor-pointer" onclick="setDuelTab(this, 'active')" type="button">
-          <span>Active Duels</span>
-          <span id="duels-tab-active-count" class="px-1.5 py-0.2 rounded-full bg-white/20 text-white text-[10px]">0</span>
-        </button>
-        <button class="filter-tab px-3.5 py-1.5 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition-all cursor-pointer" onclick="setDuelTab(this, 'pending')" type="button">
-          <span>Pending</span>
-          <span id="duels-tab-pending-count" class="px-1.5 py-0.2 rounded-full bg-[#12224F] text-[#AAB7D4] text-[10px]">0</span>
-        </button>
-        <button class="filter-tab px-3.5 py-1.5 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-all cursor-pointer" onclick="setDuelTab(this, 'completed')" type="button">
-          <span id="duels-tab-completed-count">Completed (0)</span>
-        </button>
-      </div>
-
-      <!-- Section Title -->
-      <div class="flex items-center justify-between px-1">
-        <div class="flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-[#08BCEB] text-base">sports_score</span>
-          <span class="font-display text-sm tracking-wider uppercase text-[#F8FAFF] font-bold">1v1 Matches</span>
-        </div>
-        <span class="font-mono text-[11px] text-[#AAB7D4]">Live Opponent Roster</span>
-      </div>
-
-      <!-- Dynamic Duels Container (Zero hardcoded names: hydrates from session) -->
-      <div id="active-duels-container" class="flex flex-col gap-3">
-        <!-- Default Clean Empty State (Hydrated dynamically if items exist) -->
-        <div class="flex flex-col items-center justify-center p-8 rounded-2xl bg-[#0B1742] border border-[#26365F] text-center gap-3.5 shadow-sm">
-          <div class="w-12 h-12 rounded-full bg-[#12224F] border border-[#26365F] flex items-center justify-center text-[#08BCEB] shadow-inner">
-            <span class="material-symbols-outlined text-[24px]">swords</span>
-          </div>
-          <div class="flex flex-col gap-1 max-w-sm">
-            <h4 class="font-display text-base text-[#F8FAFF] font-bold tracking-wide m-0">No Active 1v1 Duels</h4>
-            <p class="font-body text-xs text-[#AAB7D4] leading-relaxed m-0">
-              Pick today's GridLock, Minefield, or CodeBreak above and share your challenge link on WhatsApp!
-            </p>
-          </div>
-          <button onclick="shareWhatsAppChallenge()" class="mt-1 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] active:scale-95 transition-all text-[#062410] font-display text-xs uppercase tracking-wider font-bold flex items-center gap-2 shadow-md cursor-pointer" type="button">
-            <span class="material-symbols-outlined text-[18px]">chat</span>
-            <span>Send WhatsApp Challenge</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- How 1v1 Duels Work (3-Step Viral Guide) -->
-      <div class="flex flex-col p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-sm gap-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-full bg-[#08BCEB]/20 flex items-center justify-center text-[#08BCEB]">
-            <span class="material-symbols-outlined text-[18px]">help_outline</span>
-          </div>
-          <div class="flex flex-col">
-            <span class="font-display text-sm uppercase tracking-wider text-[#F8FAFF] font-bold">How 1v1 Duels Work</span>
-            <span class="font-mono text-[11px] text-[#AAB7D4]">Zero-friction challenge protocol</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <div class="p-3 rounded-xl bg-[#050B2B] border border-[#26365F]/40 flex flex-col gap-1">
-            <span class="w-5 h-5 rounded-full bg-[#1769F5] text-white flex items-center justify-center text-[10px] font-bold font-mono">1</span>
-            <span class="font-display text-xs text-[#F8FAFF] font-bold mt-1">Pick Any Puzzle</span>
-            <span class="font-body text-[11px] text-[#AAB7D4] leading-relaxed">Choose GridLock, Minefield, or CodeBreak.</span>
-          </div>
-          <div class="p-3 rounded-xl bg-[#050B2B] border border-[#26365F]/40 flex flex-col gap-1">
-            <span class="w-5 h-5 rounded-full bg-[#1769F5] text-white flex items-center justify-center text-[10px] font-bold font-mono">2</span>
-            <span class="font-display text-xs text-[#F8FAFF] font-bold mt-1">Share the Link</span>
-            <span class="font-body text-[11px] text-[#AAB7D4] leading-relaxed">Send challenge link via WhatsApp or direct chat.</span>
-          </div>
-          <div class="p-3 rounded-xl bg-[#050B2B] border border-[#26365F]/40 flex flex-col gap-1">
-            <span class="w-5 h-5 rounded-full bg-[#1769F5] text-white flex items-center justify-center text-[10px] font-bold font-mono">3</span>
-            <span class="font-display text-xs text-[#F8FAFF] font-bold mt-1">Instant Showdown</span>
-            <span class="font-body text-[11px] text-[#AAB7D4] leading-relaxed">Your friend plays right away on the identical board!</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Head-to-Head Analytics Section -->
-      <div class="flex flex-col p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-sm gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[#FFC21C] text-base leading-none">local_fire_department</span>
-            <span class="font-display text-sm uppercase tracking-wider text-[#F8FAFF] font-bold">Head-to-Head Analytics</span>
-          </div>
-          <span class="font-mono text-[10px] text-[#08BCEB] font-bold uppercase">Lifetime Series</span>
-        </div>
-
-        <div id="duels-analytics-container">
-          <div class="p-4 rounded-xl bg-[#050B2B] border border-[#26365F] text-center text-[#AAB7D4] font-mono text-xs">
-            Complete your first 1v1 challenge to unlock live head-to-head match analytics.
-          </div>
-        </div>
-      </div>
-
-      <!-- Footer Info -->
-      <div class="pt-2 text-center">
-        <p class="font-mono text-[11px] text-[#AAB7D4] uppercase tracking-wider m-0">
-          Puzzles reset daily at 00:00 UTC • Same puzzle for both players to guarantee fair play
-        </p>
-      </div>
-
+      <a id="incoming-duel-cta" href="#" class="w-full h-11 rounded-xl bg-[#1769F5] hover:bg-[#08BCEB] text-white font-['Space_Grotesk'] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 text-decoration-none">
+        <span class="material-symbols-outlined text-base">play_arrow</span>
+        <span>Accept &amp; Play</span>
+      </a>
     </div>
+
+    <!-- Section 1: Unified Game Picker + Friend / Rival Actions -->
+    <section class="p-5 rounded-3xl bg-[#141B33] border border-[#28376B] shadow-xl space-y-4">
+      <div>
+        <h2 class="font-['Space_Grotesk'] text-base font-bold text-[#F8FAFF] m-0">Pick a daily puzzle</h2>
+        <p class="text-xs text-[#9FB0D9] mt-0.5 mb-0">Both players get the exact same board.</p>
+      </div>
+
+      <div id="duel-game-picker" class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+        <button id="btn-share-whatsapp" type="button" class="h-11 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-[#062410] font-['Space_Grotesk'] text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer active-press transition-all">
+          <span class="material-symbols-outlined text-[18px]">chat</span>
+          <span>WhatsApp</span>
+        </button>
+        <button id="btn-copy-link" type="button" class="h-11 px-4 rounded-xl bg-[#1A2240] hover:bg-[#253058] border border-[#28376B] text-[#F8FAFF] font-['Space_Grotesk'] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer active-press transition-all">
+          <span class="material-symbols-outlined text-[18px] text-[#08BCEB]">link</span>
+          <span>Copy Link</span>
+        </button>
+        <button id="find-ghost-match-btn" type="button" class="h-11 px-4 rounded-xl bg-[#FFC857] hover:bg-[#ffbe3b] text-[#0B1020] font-['Space_Grotesk'] text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer active-press transition-all">
+          <span class="material-symbols-outlined text-[18px]">bolt</span>
+          <span id="find-ghost-btn-text">Race a Rival</span>
+        </button>
+      </div>
+
+      <div id="ghost-match-result" class="hidden p-3.5 rounded-2xl bg-[#0B1020] border border-[#28376B]"></div>
+    </section>
+
+    <!-- Section 2: Compact Record & Filtered Matches -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <h2 class="font-['Space_Grotesk'] text-base font-bold text-[#F8FAFF] m-0">Your matches</h2>
+        <div class="flex items-center gap-3 text-xs text-[#9FB0D9]">
+          <span>Active: <strong id="duels-active-count" class="text-white">0</strong></span>
+          <span>Record: <strong id="duels-record" class="text-[#FFC857]">0-0</strong> (<span id="duels-win-rate">0% win rate</span>)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" data-duel-tab="active" class="px-3.5 py-1.5 rounded-full bg-[#F8FAFF] text-[#0B1020] font-['Space_Grotesk'] text-xs font-bold cursor-pointer">Active</button>
+        <button type="button" data-duel-tab="pending" class="px-3.5 py-1.5 rounded-full bg-[#1A2240] text-[#B4BEE0] hover:text-white font-['Space_Grotesk'] text-xs font-semibold cursor-pointer">Pending</button>
+        <button type="button" data-duel-tab="completed" class="px-3.5 py-1.5 rounded-full bg-[#1A2240] text-[#B4BEE0] hover:text-white font-['Space_Grotesk'] text-xs font-semibold cursor-pointer">Completed</button>
+      </div>
+
+      <div id="active-duels-container" class="flex flex-col gap-2.5">
+        <div class="p-6 rounded-2xl bg-[#141B33] border border-[#28376B]/80 text-center text-xs text-[#9FB0D9]">
+          No active duels yet. Pick a puzzle above and invite a friend.
+        </div>
+      </div>
+    </section>
+
+    <p class="text-center text-xs text-[#9FB0D9] pt-1 m-0">
+      Both players get the exact same daily puzzle.
+    </p>
   </main>
 
-  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
-  <gamepad-bottom-nav active="cards"></gamepad-bottom-nav>
+  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 
-  <script>
-    function showToast(message) {
-      const toast = document.getElementById('duel-toast');
-      const toastText = document.getElementById('duel-toast-text');
-      if (!toast || !toastText) return;
-      toastText.textContent = message;
-      toast.classList.remove('opacity-0', 'scale-95');
-      toast.classList.add('opacity-100', 'scale-100');
-      setTimeout(() => {
-        toast.classList.remove('opacity-100', 'scale-100');
-        toast.classList.add('opacity-0', 'scale-95');
-      }, 2400);
-    }
-
-    let selectedDuelGame = 'gridlock';
-
-    const previewQuotes = {
-      gridlock: "I mastered today's GridLock path! Can you beat my time?",
-      minefield: "I navigated the grid with 0 faults! Can you survive Minefield?",
-      codebreak: "I cracked today's CodeBreak sequence! Can you solve it in fewer attempts?"
-    };
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const picker = document.getElementById('duel-game-picker');
-      if (picker) {
-        picker.querySelectorAll('button[data-game]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            picker.querySelectorAll('button[data-game]').forEach((b) => {
-              b.className = 'px-3 py-1.5 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer';
-            });
-            btn.className = 'px-3 py-1.5 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer';
-            selectedDuelGame = btn.getAttribute('data-game') || 'gridlock';
-            const quoteEl = document.getElementById('duel-preview-quote');
-            if (quoteEl) quoteEl.textContent = `"${previewQuotes[selectedDuelGame] || previewQuotes.gridlock}"`;
-          });
-        });
-      }
-
-      // Check for incoming duel parameter (?duel=CODE)
-      const urlParams = new URLSearchParams(window.location.search);
-      const incomingDuelCode = urlParams.get('duel');
-      if (incomingDuelCode) {
-        loadIncomingDuel(incomingDuelCode);
-      }
-    });
-
-    const DUELS_SITE_URL = ((window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL) || (window.location && window.location.origin) || 'https://play.gamepad.win').replace(/\/+$/, '');
-
-    async function loadIncomingDuel(code) {
-      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || 'https://api.gamepad.win';
-      try {
-        const res = await fetch(`${API_BASE}/api/challenges/${encodeURIComponent(code)}`);
-        if (res.ok) {
-          const data = await res.json();
-          const banner = document.getElementById('incoming-duel-banner');
-          const title = document.getElementById('incoming-duel-title');
-          const desc = document.getElementById('incoming-duel-desc');
-          const cta = document.getElementById('incoming-duel-cta');
-
-          if (banner && title && desc && cta) {
-            const creator = data.creatorNickname || 'A friend';
-            const game = (data.gameId || 'gridlock').toUpperCase();
-            title.textContent = `${creator} challenged you to ${game}!`;
-            desc.textContent = data.creatorScore
-              ? `Their target: ${data.creatorScore} pts in ${data.durationSeconds || 0}s. Beat it on the identical board!`
-              : `They started a 1v1 showdown on today's puzzle. Accept now to duel!`;
-            cta.href = `/${data.gameId || 'gridlock'}.html?duel=${encodeURIComponent(code)}`;
-            banner.classList.remove('hidden');
-          }
-        }
-      } catch (err) {
-        console.warn('Failed to load incoming challenge details:', err);
-      }
-    }
-
-    async function getOrCreateDuelData() {
-      const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE) || 'https://api.gamepad.win';
-      const playerId = localStorage.getItem('gamepad_player_id') || 'player_anon';
-      try {
-        const res = await fetch(`${API_BASE}/api/challenges`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Player-ID': playerId
-          },
-          body: JSON.stringify({
-            gameId: selectedDuelGame,
-            challengeDate: new Date().toISOString().split('T')[0]
-          })
-        });
-        if (res.ok) {
-          return await res.json();
-        }
-      } catch (e) {
-        console.warn('Duel creation fallback:', e);
-      }
-      const fallbackCode = 'ch_' + Math.random().toString(36).substring(2, 8);
-      return {
-        code: fallbackCode,
-        shareUrl: `${DUELS_SITE_URL}/duels.html?duel=${fallbackCode}`,
-        shareText: `${previewQuotes[selectedDuelGame] || previewQuotes.gridlock} Play here: ${DUELS_SITE_URL}/duels.html?duel=${fallbackCode}`
-      };
-    }
-
-    window.shareWhatsAppChallenge = async function() {
-      showToast('Generating challenge link…');
-      const data = await getOrCreateDuelData();
-      const shareText = encodeURIComponent(data.shareText || data.shareUrl);
-      window.open(`https://api.whatsapp.com/send?text=${shareText}`, '_blank');
-    };
-
-    window.copyChallengeLink = async function() {
-      showToast('Generating challenge link…');
-      const data = await getOrCreateDuelData();
-      const url = data.shareUrl || `${DUELS_SITE_URL}/duels.html?duel=${data.code}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(() => {
-          showToast('Challenge link copied to clipboard!');
-        }).catch(() => {
-          showToast(`Link ready: ${url}`);
-        });
-      } else {
-        showToast('Challenge link ready to paste!');
-      }
-    };
-
-    window.nudgeFriend = function(friendName) {
-      const msg = encodeURIComponent(`⏰ Hey ${friendName}, clock is ticking on our GAMEPAD.win 1v1 showdown! Play your turn now: ${DUELS_SITE_URL}/duels.html`);
-      window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
-    };
-
-    window.setDuelTab = function(tabEl, filterKey) {
-      document.querySelectorAll('.filter-tab').forEach(el => {
-        el.className = 'filter-tab px-3.5 py-1.5 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-all cursor-pointer';
-      });
-      tabEl.className = 'filter-tab px-3.5 py-1.5 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold whitespace-nowrap shadow-sm transition-all cursor-pointer';
-      showToast(`Showing ${filterKey} matches`);
-    };
-
-    // Ghost Matchmaking Controller
-    let selectedGhostGame = 'gridlock';
-    document.querySelectorAll('.ghost-game-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.ghost-game-tab').forEach(b => {
-          b.className = 'ghost-game-tab flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#050B2B] border border-[#26365F] text-[#AAB7D4] text-xs font-semibold hover:text-white transition';
-        });
-        btn.className = 'ghost-game-tab active flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#1769F5] text-white text-xs font-bold transition shadow-sm';
-        selectedGhostGame = btn.dataset.game || 'gridlock';
-        const resBox = document.getElementById('ghost-match-result');
-        if (resBox) resBox.classList.add('hidden');
-      });
-    });
-
-    const findGhostBtn = document.getElementById('find-ghost-match-btn');
-    const findGhostBtnText = document.getElementById('find-ghost-btn-text');
-    const ghostMatchResult = document.getElementById('ghost-match-result');
-
-    if (findGhostBtn && ghostMatchResult) {
-      findGhostBtn.addEventListener('click', async () => {
-        const playerId = localStorage.getItem('gamepad_player_id') || 'player_anon';
-        findGhostBtn.disabled = true;
-        findGhostBtnText.textContent = 'Searching real rivals...';
-        ghostMatchResult.classList.remove('hidden');
-        ghostMatchResult.innerHTML = `
-          <div class="flex items-center justify-center gap-2 py-3 text-[#AAB7D4]">
-            <span class="material-symbols-outlined animate-spin text-sm text-[#08BCEB]">sync</span>
-            <span>Querying verified player solves on today's board...</span>
-          </div>
-        `;
-
-        try {
-          const res = await fetch(`${API_BASE}/api/matchmaking/find`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Player-ID': playerId
-            },
-            body: JSON.stringify({ gameId: selectedGhostGame })
-          });
-
-          if (!res.ok) throw new Error('Failed to find match');
-          const data = await res.json();
-
-          if (data.status === 'matched' && data.opponent) {
-            const opp = data.opponent;
-            const targetTime = opp.duration_seconds > 0 ? `${opp.duration_seconds}s` : 'Unrated';
-            const duelUrl = `/${data.game_id || selectedGhostGame}.html?duel=${data.duel_code || data.match_id}`;
-            ghostMatchResult.innerHTML = `
-              <div class="space-y-2">
-                <div class="flex items-center justify-between border-b border-[#26365F] pb-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-full bg-[#1769F5]/30 border border-[#1769F5] flex items-center justify-center text-xs font-bold text-[#F8FAFF]">
-                      ${(opp.nickname || 'R').charAt(0).toUpperCase()}
-                    </span>
-                    <div>
-                      <div class="font-display font-bold text-white text-xs">${opp.nickname}</div>
-                      <div class="text-[10px] text-[#AAB7D4] font-mono">Rating: ${opp.elo_rating || 1200} ELO</div>
-                    </div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Verified Solve</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 text-center py-1">
-                  <div class="bg-[#050B2B]/60 p-1.5 rounded border border-[#26365F]/60">
-                    <div class="text-[10px] text-[#AAB7D4] uppercase font-mono">Their Score</div>
-                    <div class="font-bold text-sm text-[#FFC21C]">${opp.score} pts</div>
-                  </div>
-                  <div class="bg-[#050B2B]/60 p-1.5 rounded border border-[#26365F]/60">
-                    <div class="text-[10px] text-[#AAB7D4] uppercase font-mono">Their Time</div>
-                    <div class="font-bold text-sm text-[#08BCEB]">${targetTime}</div>
-                  </div>
-                </div>
-                <a href="${duelUrl}" class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs font-bold uppercase tracking-wider transition text-decoration-none shadow-md mt-1">
-                  <span class="material-symbols-outlined text-sm">swords</span>
-                  <span>Race Opponent Now</span>
-                </a>
-              </div>
-            `;
-          } else {
-            // No opponents yet
-            const playUrl = `/${selectedGhostGame}.html`;
-            ghostMatchResult.innerHTML = `
-              <div class="text-center py-2 space-y-2">
-                <p class="text-xs text-[#F8FAFF] m-0">You're the pioneer! No rivals have completed today's ${selectedGhostGame} board yet.</p>
-                <p class="text-[11px] text-[#AAB7D4] m-0">Solve it now to set the ghost target record for future challengers.</p>
-                <a href="${playUrl}" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-4 rounded-lg bg-[#FFC21C] text-[#050B2B] font-display text-xs font-bold uppercase tracking-wider text-decoration-none mt-1">
-                  <span>Play ${selectedGhostGame.toUpperCase()} Now</span>
-                </a>
-              </div>
-            `;
-          }
-        } catch (e) {
-          ghostMatchResult.innerHTML = `
-            <div class="text-center py-2 text-rose-400 text-xs">
-              Unable to reach matchmaking server. Please try again in a moment.
-            </div>
-          `;
-        } finally {
-          findGhostBtn.disabled = false;
-          findGhostBtnText.textContent = 'Find Rival Now';
-        }
-      });
-    }
-  </script>
-
   <script type="module" src="/src/components/shell/index.ts"></script>
+  <script type="module" src="/src/hubs/duels-hub.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
-  <script src="/game-client.js"></script>
   <script src="/pwa-install-prompt.js"></script>
 </body>
 </html>

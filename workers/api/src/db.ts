@@ -1690,19 +1690,20 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
     try {
       const compId = `comp_${week.year}_w${week.weekNumber}`;
 
-      // A. Query game_sessions completed within current week
+      // A. Query game_sessions completed within current week (Google-signed-in players only, deduplicated by google_sub)
       const sessionQuery = await db
         .prepare(`
-          SELECT s.player_id, p.nickname,
+          SELECT s.player_id, p.nickname, p.google_sub,
                  SUM(s.score) AS total_score,
                  COUNT(s.id) AS puzzles_solved,
                  SUM(s.duration_seconds) AS total_time_seconds,
                  MAX(s.completed_at) AS last_solved_at
           FROM game_sessions s
-          LEFT JOIN players p ON s.player_id = p.id
+          JOIN players p ON s.player_id = p.id
           WHERE s.status = 'completed' AND s.score > 0
+            AND p.google_sub IS NOT NULL AND p.google_sub != '' AND p.is_anonymous = 0
             AND s.challenge_date >= ? AND s.challenge_date <= ?
-          GROUP BY s.player_id
+          GROUP BY COALESCE(p.google_sub, s.player_id)
         `)
         .bind(week.startDate, week.endDate)
         .all<any>();
@@ -1710,16 +1711,16 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
       if (sessionQuery?.results) {
         for (const row of sessionQuery.results) {
           const pid = row.player_id;
-          const isBot = pid.startsWith('bot_');
-          const existing = playerMap.get(pid) ?? {
+          const dedupKey = row.google_sub || pid;
+          const existing = playerMap.get(dedupKey) ?? {
             playerId: pid,
-            nickname: row.nickname || (isBot ? `Bot ${pid.slice(4, 9)}` : `Player_${pid.slice(0, 5)}`),
+            nickname: row.nickname || 'Player',
             totalScore: 0,
             puzzlesSolved: 0,
             totalAttempts: 0,
             totalTimeSeconds: 0,
             lastSolvedAt: null,
-            isBot
+            isBot: false
           };
           existing.totalScore += Number(row.total_score || 0);
           existing.puzzlesSolved += Number(row.puzzles_solved || 0);
@@ -1728,14 +1729,14 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
           if (row.last_solved_at && (!existing.lastSolvedAt || row.last_solved_at > existing.lastSolvedAt)) {
             existing.lastSolvedAt = row.last_solved_at;
           }
-          playerMap.set(pid, existing);
+          playerMap.set(dedupKey, existing);
         }
       }
 
-      // B. Query daily_results (CrickIQ) completed within current week
+      // B. Query daily_results (CrickIQ) completed within current week (Google-signed-in players only)
       const dailyQuery = await db
         .prepare(`
-          SELECT dr.player_id, p.nickname,
+          SELECT dr.player_id, p.nickname, p.google_sub,
                  SUM(dr.score) AS total_score,
                  COUNT(dr.id) AS puzzles_solved,
                  SUM(dr.attempts_count) AS total_attempts,
@@ -1743,10 +1744,11 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
                  MAX(dr.created_at) AS last_solved_at
           FROM daily_results dr
           JOIN puzzles pz ON pz.id = dr.puzzle_id
-          LEFT JOIN players p ON dr.player_id = p.id
+          JOIN players p ON dr.player_id = p.id
           WHERE dr.status = 'WON'
+            AND p.google_sub IS NOT NULL AND p.google_sub != '' AND p.is_anonymous = 0
             AND pz.scheduled_date >= ? AND pz.scheduled_date <= ?
-          GROUP BY dr.player_id
+          GROUP BY COALESCE(p.google_sub, dr.player_id)
         `)
         .bind(week.startDate, week.endDate)
         .all<any>();
@@ -1754,16 +1756,16 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
       if (dailyQuery?.results) {
         for (const row of dailyQuery.results) {
           const pid = row.player_id;
-          const isBot = pid.startsWith('bot_');
-          const existing = playerMap.get(pid) ?? {
+          const dedupKey = row.google_sub || pid;
+          const existing = playerMap.get(dedupKey) ?? {
             playerId: pid,
-            nickname: row.nickname || (isBot ? `Bot ${pid.slice(4, 9)}` : `Player_${pid.slice(0, 5)}`),
+            nickname: row.nickname || 'Player',
             totalScore: 0,
             puzzlesSolved: 0,
             totalAttempts: 0,
             totalTimeSeconds: 0,
             lastSolvedAt: null,
-            isBot
+            isBot: false
           };
           existing.totalScore += Number(row.total_score || 0);
           existing.puzzlesSolved += Number(row.puzzles_solved || 0);
@@ -1772,22 +1774,24 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
           if (row.last_solved_at && (!existing.lastSolvedAt || row.last_solved_at > existing.lastSolvedAt)) {
             existing.lastSolvedAt = row.last_solved_at;
           }
-          playerMap.set(pid, existing);
+          playerMap.set(dedupKey, existing);
         }
       }
 
-      // C. Query card matches (Bhaabi & Trick-taking, including bots)
+      // C. Query card matches (Bhabi Thulla & Rung — Google-signed-in human players only)
       const cardQuery = await db
         .prepare(`
           SELECT cmp.player_id, cmp.is_bot,
-                 p.nickname,
+                 p.nickname, p.google_sub,
                  SUM(CASE WHEN cmp.placement = 1 THEN 300 WHEN cmp.placement = 2 THEN 150 WHEN cmp.placement = 3 THEN 50 ELSE 0 END) AS card_score,
                  MAX(cm.settled_at) AS last_solved_at
           FROM card_match_participants cmp
           JOIN card_matches cm ON cmp.match_id = cm.id
-          LEFT JOIN players p ON cmp.player_id = p.id
-          WHERE substr(cm.settled_at, 1, 10) >= ? AND substr(cm.settled_at, 1, 10) <= ?
-          GROUP BY cmp.player_id
+          JOIN players p ON cmp.player_id = p.id
+          WHERE cmp.is_bot = 0
+            AND p.google_sub IS NOT NULL AND p.google_sub != '' AND p.is_anonymous = 0
+            AND substr(cm.settled_at, 1, 10) >= ? AND substr(cm.settled_at, 1, 10) <= ?
+          GROUP BY COALESCE(p.google_sub, cmp.player_id)
         `)
         .bind(week.startDate, week.endDate)
         .all<any>();
@@ -1795,32 +1799,33 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
       if (cardQuery?.results) {
         for (const row of cardQuery.results) {
           const pid = row.player_id;
-          const isBot = Boolean(row.is_bot || pid.startsWith('bot_'));
-          const existing = playerMap.get(pid) ?? {
+          const dedupKey = row.google_sub || pid;
+          const existing = playerMap.get(dedupKey) ?? {
             playerId: pid,
-            nickname: row.nickname || (isBot ? (pid.startsWith('bot_') ? `Bot ${pid.slice(4, 9)}` : 'AI Opponent') : `Player_${pid.slice(0, 5)}`),
+            nickname: row.nickname || 'Player',
             totalScore: 0,
             puzzlesSolved: 0,
             totalAttempts: 0,
             totalTimeSeconds: 0,
             lastSolvedAt: null,
-            isBot
+            isBot: false
           };
           existing.totalScore += Number(row.card_score || 0);
           if (row.last_solved_at && (!existing.lastSolvedAt || row.last_solved_at > existing.lastSolvedAt)) {
             existing.lastSolvedAt = row.last_solved_at;
           }
-          playerMap.set(pid, existing);
+          playerMap.set(dedupKey, existing);
         }
       }
 
-      // D. Query direct weekly_scores table if populated
+      // D. Query direct weekly_scores table if populated (Google-signed-in players only)
       const weeklyScoresQuery = await db
         .prepare(`
-          SELECT ws.*, p.nickname
+          SELECT ws.*, p.nickname, p.google_sub
           FROM weekly_scores ws
-          LEFT JOIN players p ON ws.player_id = p.id
+          JOIN players p ON ws.player_id = p.id
           WHERE ws.competition_id = ?
+            AND p.google_sub IS NOT NULL AND p.google_sub != '' AND p.is_anonymous = 0
         `)
         .bind(compId)
         .all<any>();
@@ -1828,17 +1833,17 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
       if (weeklyScoresQuery?.results) {
         for (const row of weeklyScoresQuery.results) {
           const pid = row.player_id;
-          if (!playerMap.has(pid)) {
-            const isBot = pid.startsWith('bot_');
-            playerMap.set(pid, {
+          const dedupKey = row.google_sub || pid;
+          if (!playerMap.has(dedupKey)) {
+            playerMap.set(dedupKey, {
               playerId: pid,
-              nickname: row.nickname || (isBot ? `Bot ${pid.slice(4, 9)}` : `Player_${pid.slice(0, 5)}`),
+              nickname: row.nickname || 'Player',
               totalScore: Number(row.total_score || 0),
               puzzlesSolved: Number(row.puzzles_solved || 0),
               totalAttempts: Number(row.total_attempts || 0),
               totalTimeSeconds: Number(row.total_time_seconds || 0),
               lastSolvedAt: row.last_solved_at,
-              isBot
+              isBot: false
             });
           }
         }
@@ -3409,32 +3414,33 @@ export async function getGrandSlamLeaderboard(
   if (grandSlamCache && grandSlamCache.dateStr === dateStr && (now - grandSlamCache.cachedAt < GRAND_SLAM_CACHE_TTL_MS)) {
     summaries = grandSlamCache.summaries;
   } else {
-    const playerResults = new Map<string, { nickname: string; results: RawGameResult[] }>();
+    const playerResults = new Map<string, { playerId: string; nickname: string; results: RawGameResult[] }>();
 
     if (db) {
       try {
-        // Parallel Query Batch: Execute CrickIQ and multi-game session queries concurrently
+        // Parallel Query Batch: Execute CrickIQ and multi-game session queries concurrently (deduplicated by google_sub)
         const [cricketRows, sessionRows] = await Promise.all([
           db.prepare(
-            `SELECT p.id as puzzle_id, r.player_id, pl.nickname, r.status, r.score, r.time_taken_seconds, r.created_at
+            `SELECT p.id as puzzle_id, r.player_id, pl.google_sub, pl.nickname, r.status, r.score, r.time_taken_seconds, r.created_at
              FROM daily_results r
              JOIN puzzles p ON p.id = r.puzzle_id
              JOIN players pl ON pl.id = r.player_id
-             WHERE p.scheduled_date = ? AND r.status = 'WON' AND pl.google_sub IS NOT NULL AND pl.is_anonymous = 0`
+             WHERE p.scheduled_date = ? AND r.status = 'WON' AND pl.google_sub IS NOT NULL AND pl.google_sub != '' AND pl.is_anonymous = 0`
           ).bind(dateStr).all<any>(),
           db.prepare(
-            `SELECT s.player_id, pl.nickname, s.game_id, s.status, s.score, s.duration_seconds, s.completed_at
+            `SELECT s.player_id, pl.google_sub, pl.nickname, s.game_id, s.status, s.score, s.duration_seconds, s.completed_at
              FROM game_sessions s
              JOIN players pl ON pl.id = s.player_id
-             WHERE s.challenge_date = ? AND s.status = 'completed' AND s.score > 0 AND pl.google_sub IS NOT NULL AND pl.is_anonymous = 0`
+             WHERE s.challenge_date = ? AND s.status = 'completed' AND s.score > 0 AND pl.google_sub IS NOT NULL AND pl.google_sub != '' AND pl.is_anonymous = 0`
           ).bind(dateStr).all<any>()
         ]);
 
         (cricketRows?.results || []).forEach((row) => {
-          let entry = playerResults.get(row.player_id);
+          const dedupKey = row.google_sub || row.player_id;
+          let entry = playerResults.get(dedupKey);
           if (!entry) {
-            entry = { nickname: row.nickname || 'Player', results: [] };
-            playerResults.set(row.player_id, entry);
+            entry = { playerId: row.player_id, nickname: row.nickname || 'Player', results: [] };
+            playerResults.set(dedupKey, entry);
           }
           entry.results.push({
             gameId: 'crickiq',
@@ -3447,10 +3453,11 @@ export async function getGrandSlamLeaderboard(
         });
 
         (sessionRows?.results || []).forEach((row) => {
-          let entry = playerResults.get(row.player_id);
+          const dedupKey = row.google_sub || row.player_id;
+          let entry = playerResults.get(dedupKey);
           if (!entry) {
-            entry = { nickname: row.nickname || 'Player', results: [] };
-            playerResults.set(row.player_id, entry);
+            entry = { playerId: row.player_id, nickname: row.nickname || 'Player', results: [] };
+            playerResults.set(dedupKey, entry);
           }
           entry.results.push({
             gameId: row.game_id,
@@ -3466,9 +3473,9 @@ export async function getGrandSlamLeaderboard(
       }
     }
 
-    // Calculate summaries for each player
-    for (const [pid, data] of playerResults.entries()) {
-      const summary = calculateDailyGrandSlam(pid, data.nickname, dateStr, data.results, activeGameIds);
+    // Calculate summaries for each deduplicated player
+    for (const [, data] of playerResults.entries()) {
+      const summary = calculateDailyGrandSlam(data.playerId, data.nickname, dateStr, data.results, activeGameIds);
       summaries.push(summary);
     }
 

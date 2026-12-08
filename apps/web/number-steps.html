@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050B2B">
   <title>Number Steps — Daily Arithmetic & Logic Puzzle | GAMEPAD.win</title>
   <meta name="description" content="Reach the exact target number in the fewest addition and subtraction moves. Play today's daily puzzle or unlimited practice modes on GAMEPAD.win.">
-  <link rel="canonical" href="https://play.gamepad.win/number-steps">
+  <link rel="canonical" href="https://play.gamepad.win/puzzles/number-steps">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
@@ -17,7 +17,7 @@
 </head>
 <body class="min-h-screen bg-[#050B2B] text-[#dde3ed]">
   <!-- Universal Arena Header -->
-  <gamepad-header variant="arena" title="Number Steps" back-href="/kids"></gamepad-header>
+  <gamepad-header variant="arena" title="Number Steps" back-href="/puzzles"></gamepad-header>
 
   <main class="puzzle-shell">
     <section class="puzzle-heading">
@@ -44,8 +44,8 @@
 
           <!-- Target Board -->
           <div class="number-steps-board">
-            <div class="flex justify-between items-center text-xs text-[#AAB7D4] font-mono mb-2">
-              <span id="puzzle-id-display">ID: #daily</span>
+            <div class="flex justify-end items-center text-xs text-[#AAB7D4] font-mono mb-2">
+              <span id="puzzle-id-display" class="sr-only"></span>
               <span id="par-display" class="font-bold text-[#FFC21C]">Par: 4 moves</span>
             </div>
 
@@ -73,7 +73,7 @@
 
           <!-- Step Buttons Grid -->
           <div class="mb-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#AAB7D4] mb-2">Available Step Operations</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#AAB7D4] mb-2">Choose a step</div>
             <div id="step-buttons-grid" class="number-steps-grid" role="group" aria-label="Available steps">
               <!-- Populated dynamically -->
             </div>

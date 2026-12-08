@@ -56,58 +56,47 @@ export function getDefaultKidsProgressStore(learnerName: string = 'Little Learne
   return {
     learnerName,
     startDate: today,
-    activeStreakDays: 1,
-    lastActiveDate: today,
+    activeStreakDays: 0,
+    lastActiveDate: '',
     pillars: {
       memory: {
-        name: 'Memory & Visual Logic',
+        name: 'Memory & Matching',
         pillar: 'memory',
         baselineLevel: 1,
         currentLevel: 1,
-        sessionsCompleted: 1,
-        totalTimeMinutes: 5,
-        masteryPercentage: 35,
-        lastPracticedDate: today,
-        snapshots: [{ date: today, level: 1, accuracy: 80 }],
-        milestones: ['Started Picture Pairs Explorer']
+        sessionsCompleted: 0,
+        totalTimeMinutes: 0,
+        masteryPercentage: 0,
+        lastPracticedDate: '',
+        snapshots: [],
+        milestones: []
       },
       numbers: {
-        name: 'Number Sense & Spatial Paths',
+        name: 'Numbers & Paths',
         pillar: 'numbers',
         baselineLevel: 1,
         currentLevel: 1,
-        sessionsCompleted: 1,
-        totalTimeMinutes: 4,
-        masteryPercentage: 30,
-        lastPracticedDate: today,
-        snapshots: [{ date: today, level: 1, accuracy: 75 }],
-        milestones: ['Stepped through 1-to-3 Counting']
+        sessionsCompleted: 0,
+        totalTimeMinutes: 0,
+        masteryPercentage: 0,
+        lastPracticedDate: '',
+        snapshots: [],
+        milestones: []
       },
       phonics: {
-        name: 'Early Phonics & Words',
+        name: 'Letters & Phonics',
         pillar: 'phonics',
         baselineLevel: 1,
         currentLevel: 1,
-        sessionsCompleted: 1,
-        totalTimeMinutes: 4,
-        masteryPercentage: 25,
-        lastPracticedDate: today,
-        snapshots: [{ date: today, level: 1, accuracy: 70 }],
-        milestones: ['Discovered Uppercase & Lowercase Pairs']
+        sessionsCompleted: 0,
+        totalTimeMinutes: 0,
+        masteryPercentage: 0,
+        lastPracticedDate: '',
+        snapshots: [],
+        milestones: []
       }
     },
-    dailyLog: [
-      {
-        date: today,
-        activityId: 'pictures',
-        pillar: 'memory',
-        level: 1,
-        completed: true,
-        attempts: 1,
-        durationSeconds: 120,
-        hintsUsed: 0
-      }
-    ]
+    dailyLog: []
   };
 }
 
@@ -206,6 +195,8 @@ export function recordKidsActivity(activity: Omit<KidsDailyActivity, 'date'>): K
 
 export interface ParentInsightsSummary {
   learnerName: string;
+  hasActivity: boolean;
+  totalSessions: number;
   daysActive: number;
   streakDays: number;
   totalTimeHours: number;
@@ -223,26 +214,28 @@ export interface ParentInsightsSummary {
 
 export function getParentInsights(): ParentInsightsSummary {
   const store = loadKidsProgress();
+  const totalSessions = Object.values(store.pillars).reduce((acc, p) => acc + (p.sessionsCompleted || 0), 0);
+  const hasActivity = totalSessions > 0 && store.dailyLog.length > 0;
   const startDate = new Date(store.startDate);
   const now = new Date();
   const diffTime = Math.abs(now.getTime() - startDate.getTime());
-  const daysActive = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+  const daysActive = hasActivity ? Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24))) : 0;
 
   let totalMinutes = 0;
   const pillarSummaries = Object.values(store.pillars).map((p) => {
     totalMinutes += p.totalTimeMinutes;
 
     const levelDescriptions: Record<number, string> = {
-      1: 'Level 1: Ages 2–4 (Tactile & Visual Discovery)',
-      2: 'Level 2: Ages 5–8 (Sequencing & Logic)',
-      3: 'Level 3: Ages 9–12 (Strategic Problem Solving)'
+      1: 'Level 1: Ages 4–6',
+      2: 'Level 2: Ages 7–9',
+      3: 'Level 3: Ages 10–12'
     };
 
-    let statusText = 'Making great early strides!';
+    let statusText = p.sessionsCompleted === 0 ? 'Not started yet' : 'Building early skills';
     if (p.currentLevel > p.baselineLevel) {
-      statusText = `Advanced from Level ${p.baselineLevel} to Level ${p.currentLevel}!`;
+      statusText = `Advanced to Level ${p.currentLevel}`;
     } else if (p.masteryPercentage >= 75) {
-      statusText = 'Ready to advance to the next level!';
+      statusText = 'Ready for the next level';
     }
 
     return {
@@ -263,8 +256,10 @@ export function getParentInsights(): ParentInsightsSummary {
 
   return {
     learnerName: store.learnerName,
+    hasActivity,
+    totalSessions,
     daysActive,
-    streakDays: store.activeStreakDays,
+    streakDays: hasActivity ? store.activeStreakDays : 0,
     totalTimeHours: Number((totalMinutes / 60).toFixed(1)),
     pillarSummaries,
     keyMilestones: allMilestones.slice(-6)

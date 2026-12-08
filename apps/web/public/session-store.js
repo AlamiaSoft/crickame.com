@@ -254,7 +254,7 @@
               <span class="font-body-md text-[11px] text-[#AAB7D4] mt-0.5 leading-tight truncate">Sign in with Google to sync stats across devices</span>
             </div>
           </div>
-          <button onclick="if(window.toggleNavDrawer) window.toggleNavDrawer();" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-headline-md text-[12px] font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95 shadow-md shadow-[#08BCEB]/20 cursor-pointer">
+          <button onclick="if(window.triggerGoogleSignIn){window.triggerGoogleSignIn();}else if(window.toggleNavDrawer){window.toggleNavDrawer();}" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-headline-md text-[12px] font-bold uppercase tracking-wider shrink-0 transition-transform active:scale-95 shadow-md shadow-[#08BCEB]/20 cursor-pointer">
             Sign In
           </button>
         `;
@@ -271,7 +271,11 @@
     }
 
     const nameEl = document.getElementById('profile-player-name');
-    if (nameEl) nameEl.textContent = player.nickname || 'Player';
+    if (nameEl) {
+      const isGuest = player.isAnonymous && !player.googleSub && !localStorage.getItem('crickiq_google_sub');
+      const rawName = (player.nickname || '').trim();
+      nameEl.textContent = (isGuest || /^player_[a-z0-9]+$/i.test(rawName)) ? 'Guest Player' : (rawName || 'Player');
+    }
 
     const verifiedBadge = document.getElementById('profile-verified-badge');
     if (verifiedBadge) {
@@ -324,7 +328,10 @@
     // Share Card Subtitle Sync
     const shareTitle = document.getElementById('profile-share-card-title');
     if (shareTitle) {
-      shareTitle.textContent = `${player.nickname || 'Player'}'s Player Card`;
+      const isGuest = player.isAnonymous && !player.googleSub && !localStorage.getItem('crickiq_google_sub');
+      const rawName = (player.nickname || '').trim();
+      const displayName = (isGuest || /^player_[a-z0-9]+$/i.test(rawName)) ? 'Guest' : (rawName || 'Player');
+      shareTitle.textContent = `${displayName}'s Player Card`;
     }
     const shareAvatar = document.getElementById('profile-share-avatar');
     if (shareAvatar) {
@@ -680,20 +687,20 @@
     if (stickyStatus) {
       if (session.platform?.today) {
         const solved = session.platform.today.completedCount ?? session.platform.today.gamesCompleted ?? 0;
-        const total = session.platform.today.totalEligible || session.platform.today.gamesTotal || 7;
-        const bonusTxt = session.platform.today.isGrandSlam ? ' · Daily Grand Slam Bonus +200' : ' · Grand Slam: Not Yet Earned';
-        stickyStatus.textContent = `${solved} of ${total} solved today${bonusTxt}`;
+        const bonusTxt = solved >= 3 ? ' · Grand Slam Sweep (+200)' : ` · Solve ${Math.max(0, 3 - solved)} more for Grand Slam`;
+        stickyStatus.textContent = `${solved} solved today${bonusTxt}`;
       } else {
         stickyStatus.textContent = 'Unplayed today';
       }
     }
 
-    // Show Guest Auth Prompt Banner on /ranks when not Google-authenticated
+    // Show Guest Auth Prompt Banner on /ranks when not Google-authenticated; hide guest standing card
     const authBanner = document.getElementById('ranks-auth-banner');
+    const standingCard = document.getElementById('user-standing-card');
     const syncRanksAuthBanner = () => {
-      if (!authBanner) return;
       const isSignedIn = Boolean(localStorage.getItem('crickiq_google_sub'));
-      authBanner.classList.toggle('hidden', isSignedIn);
+      if (authBanner) authBanner.classList.toggle('hidden', isSignedIn);
+      if (standingCard) standingCard.classList.toggle('hidden', !isSignedIn);
     };
     syncRanksAuthBanner();
     const ranksSigninBtn = document.getElementById('ranks-google-signin-btn');
@@ -941,7 +948,7 @@
         if (remaining.length === 0) {
           tableContainer.innerHTML = `
             <div class="p-4 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-xs border border-outline-variant/10">
-              ${isGrandSlam ? `Podium positions filled! Complete all daily puzzles today to join the leaderboard.` : 'Podium positions filled! Solve today\'s puzzle to join the top rankings.'}
+              ${isGrandSlam ? 'Solve 3+ daily puzzles today to unlock the Grand Slam bonus and climb the board.' : 'Solve today\'s puzzle to join the leaderboard.'}
             </div>
           `;
         } else {

@@ -15,37 +15,10 @@
   <link rel="stylesheet" href="/src/learning/matching.css">
 </head>
 <body class="learn-page">
-  <!-- Kids Safe Header: Returns safely to /kids -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#24134d]/90 border-b border-white/10 px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <a href="/kids" aria-label="Back to Kids Zone" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white transition text-decoration-none" title="Return to Kids Zone">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </a>
-      <a href="/kids" class="flex items-center gap-1.5 sm:gap-2 text-decoration-none">
-        <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-7 sm:h-9 w-auto object-contain drop-shadow">
-        <span class="bg-[#FFD66B] text-[#1B1150] font-black text-[9px] sm:text-[10px] tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full uppercase">KIDS</span>
-      </a>
-    </div>
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <!-- Music Box Toggle (Clean borderless/backgroundless icon) -->
-      <button type="button" id="kids-music-toggle" class="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center text-[#FFD66B] hover:text-white transition-all cursor-pointer bg-transparent border-0 p-0 shadow-none hover:scale-110 active:scale-95" title="Play Music Box" aria-label="Toggle Music Box">
-        <span class="material-symbols-outlined text-[20px] sm:text-[22px]" id="kids-music-icon">music_note</span>
-      </button>
+  <!-- Unified Kids Header (Back to /kids, Music Box, Honest Streak, Fullscreen) -->
+  <gamepad-kids-header back-href="/kids" show-fullscreen="true"></gamepad-kids-header>
 
-      <!-- Kid's Streak & Expert Level Pill -->
-      <div id="learn-header-stats-pill" class="inline-flex items-center gap-1 sm:gap-2 bg-[#1B1150] border border-[#FFD66B]/40 px-2.5 sm:px-3 py-1 rounded-full shadow-inner text-xs whitespace-nowrap">
-        <span class="material-symbols-outlined text-[14px] sm:text-[15px] text-[#FF5A5F]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-        <span id="learn-streak-val" class="font-['Space_Grotesk'] font-bold text-[#FFD66B] text-[11px] sm:text-xs">1D Streak</span>
-        <span class="text-white/30 text-[10px] hidden sm:inline">•</span>
-        <span class="material-symbols-outlined text-[13px] sm:text-[14px] text-[#8DF0B0] hidden sm:inline">military_tech</span>
-        <span id="learn-expert-level-val" class="font-['Space_Grotesk'] text-[10px] sm:text-[11px] font-bold text-white uppercase tracking-wider hidden sm:inline">Super Matcher</span>
-      </div>
-    </div>
-  </header>
-
-  <main class="learn-shell pb-36">
+  <main class="learn-shell pb-10">
     <section class="learn-welcome" id="welcome-screen">
       <div class="welcome-art" aria-hidden="true">
         <span class="material-symbols-outlined text-4xl text-[#ffe18a]">child_care</span>
@@ -89,7 +62,7 @@
         <h1 id="activity-title" class="text-xl sm:text-3xl font-extrabold m-0">Rhyme Hop</h1>
         <p id="activity-prompt" class="text-xs sm:text-sm text-[#E0D9FF] m-0 mt-0.5">Connect rhyming word friends (CAT 🐱 ➔ HAT 🎩).</p>
         <div id="learning-objective-container" class="mt-1">
-          <span id="learning-objective-pill" class="objective-pill text-[10px] sm:text-xs py-0.5 px-2.5"><span class="material-symbols-outlined text-xs align-middle mr-1">visibility</span> Visual Logic: Recognize familiar pairs</span>
+          <span id="learning-objective-pill" class="hidden"></span>
         </div>
       </div>
       <div class="activity-picker" aria-label="Choose an activity">
@@ -186,7 +159,7 @@
   </section>
 
   <!-- Dedicated Kids Mode Bottom Navigation Bar -->
-  <gamepad-kids-nav id="kids-bottom-nav" active="pictures"></gamepad-kids-nav>
+  <!-- Bottom nav omitted during active play to keep matching cards unobstructed -->
 
   <script type="module" src="/src/components/shell/index.ts"></script>
   <script src="/session-store.js"></script>

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0B1020">
   <title>GridLock — Daily Logic Puzzle | GAMEPAD.win</title>
   <meta name="description" content="Connect the numbered checkpoints, fill every cell and solve today's GridLock puzzle on GAMEPAD.win.">
-  <link rel="canonical" href="https://gamepad.win/puzzles/gridlock">
+  <link rel="canonical" href="https://play.gamepad.win/puzzles/gridlock">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
@@ -21,29 +21,24 @@
   <gamepad-header variant="arena" title="GridLock" back-href="/puzzles"></gamepad-header>
 
   <!-- Main Game Shell -->
-  <main class="gridlock-shell pt-14 sm:pt-16 pb-8 px-3 sm:px-6 max-w-6xl mx-auto">
+  <main class="gridlock-shell pt-[calc(64px+env(safe-area-inset-top,0px)+8px)] pb-8 px-3 sm:px-6 max-w-6xl mx-auto">
 
-    <!-- Compact Game Topbar: Title, Category Badge, Mode Tabs -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="flex items-center gap-2 min-w-0">
-          <h1 class="text-xl sm:text-2xl font-black text-white font-['Space_Grotesk'] tracking-tight m-0 shrink-0">Grid<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#08BCEB] via-[#1769F5] to-[#7928E8]">Lock</span></h1>
-          <span class="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[#08BCEB] bg-[#08BCEB]/10 border border-[#08BCEB]/30 px-2 py-0.5 rounded-md shrink-0">Path Logic</span>
-        </div>
+    <!-- Compact Game Mode Bar (Title & Audio Mixer live in <gamepad-header>) -->
+    <div class="flex items-center justify-between gap-2.5 mb-3">
+      <div class="hidden sm:flex items-center gap-2 min-w-0">
+        <h1 class="text-xl sm:text-2xl font-black text-white font-['Space_Grotesk'] tracking-tight m-0 shrink-0">Grid<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#08BCEB] via-[#1769F5] to-[#7928E8]">Lock</span></h1>
+        <span class="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[#08BCEB] bg-[#08BCEB]/10 border border-[#08BCEB]/30 px-2 py-0.5 rounded-md shrink-0">Path Logic</span>
       </div>
 
-      <!-- Mode Toggle Buttons & Audio Mute -->
-      <div class="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
-        <button type="button" onclick="switchGridlockMode('daily')" id="btn-mode-daily" class="mode-tab active h-8 px-3 rounded-lg text-xs font-['Space_Grotesk'] font-bold border border-[#1769F5] bg-[#1769F5] text-white cursor-pointer shadow-sm flex items-center gap-1.5 transition-all">
+      <!-- Mode Toggle Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="switchGridlockMode('daily')" id="btn-mode-daily" class="mode-tab active h-8 px-3.5 rounded-lg text-xs font-['Space_Grotesk'] font-bold border border-[#1769F5] bg-[#1769F5] text-white cursor-pointer shadow-sm flex items-center gap-1.5 transition-all">
           <span class="material-symbols-outlined text-[14px]">calendar_today</span>
           <span>Daily</span>
         </button>
-        <button type="button" onclick="switchGridlockMode('practice')" id="btn-mode-practice" class="mode-tab h-8 px-3 rounded-lg text-xs font-['Space_Grotesk'] font-bold bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer flex items-center gap-1.5 transition-all">
+        <button type="button" onclick="switchGridlockMode('practice')" id="btn-mode-practice" class="mode-tab h-8 px-3.5 rounded-lg text-xs font-['Space_Grotesk'] font-bold bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer flex items-center gap-1.5 transition-all">
           <span class="material-symbols-outlined text-[14px]">tune</span>
           <span>Practice</span>
-        </button>
-        <button type="button" id="gridlock-mute-toggle" class="h-8 w-8 rounded-lg bg-[#141B33] hover:bg-[#1A2240] border border-[#1F2850] text-[#8E9BC2] hover:text-[#FFC857] flex items-center justify-center transition-all shrink-0 cursor-pointer" title="Toggle Sound" aria-label="Toggle Sound">
-          <span class="material-symbols-outlined text-[16px]" id="gridlock-mute-icon">volume_up</span>
         </button>
       </div>
     </div>

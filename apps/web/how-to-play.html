@@ -3,365 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>How to Play — GAMEPAD.win Daily Games</title>
-  <meta name="description" content="Rules, scoring systems, and gameplay guides for all GAMEPAD.win daily logic puzzles: GridLock, Minefield, CodeBreak, and Play & Learn.">
-  <link rel="canonical" href="https://gamepad.win/how-to-play">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="GAMEPAD.win">
-  <meta property="og:title" content="How to Play — GAMEPAD.win Daily Games">
-  <meta property="og:description" content="Rules, scoring systems, and gameplay guides for all GAMEPAD.win daily logic puzzles: GridLock, Minefield, CodeBreak, and Play & Learn.">
-  <meta property="og:url" content="https://gamepad.win/how-to-play">
-  <meta property="og:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="How to Play — GAMEPAD.win Daily Games">
-  <meta name="twitter:description" content="Rules, scoring systems, and gameplay guides for all GAMEPAD.win daily logic puzzles: GridLock, Minefield, CodeBreak, and Play & Learn.">
-  <meta name="twitter:image" content="https://gamepad.win/assets/gamepad-og-1200x630.png">
-
-  <!-- Fonts & Icons -->
+  <meta name="theme-color" content="#070B1E">
+  <title>How to Play — GAMEPAD.win</title>
+  <meta name="description" content="Quick rules and guides for every daily puzzle, arcade game, card game, and Kids Zone activity on GAMEPAD.win.">
+  <link rel="canonical" href="https://play.gamepad.win/how-to-play">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,300..900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <link rel="stylesheet" href="/src/index.css">
-
-  <style>
-    html, body { width: 100%; margin: 0; padding: 0; background-color: #050B2B; color: #F8FAFF; }
-    body { overscroll-behavior-y: none; }
-    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-    main > :first-child { margin-top: 0 !important; }
-    main > :last-child { margin-bottom: 0 !important; }
-    ::-webkit-scrollbar { display: none; }
-  </style>
+  <script src="/analytics.js" defer></script>
 </head>
-<body class="bg-[#050B2B] text-[#dde3ed] font-sans flex flex-col min-h-screen selection:bg-[#FFC21C] selection:text-[#050B2B]">
-
-  <!-- Universal Top Navigation Bar -->
-  <!-- Universal Header -->
+<body class="bg-[#070B1E] text-[#F8FAFF] font-['Inter',sans-serif] flex flex-col min-h-screen">
   <gamepad-header variant="hub"></gamepad-header>
 
-  <!-- Main How to Play Content -->
-  <main class="flex flex-col relative w-full max-w-[var(--fluid-max-hub)] mx-auto px-[var(--fluid-gutter)] pt-20 pb-28 min-h-screen">
-    <div class="flex flex-col w-full gap-5">
+  <main class="w-full max-w-[var(--fluid-max-hub)] mx-auto px-4 sm:px-6 pt-20 pb-28 space-y-5">
+    <section class="space-y-1.5">
+      <a href="/" class="inline-flex items-center gap-1 text-xs font-semibold text-[#8FB4FF] hover:underline text-decoration-none">
+        <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+        <span>Back to Home</span>
+      </a>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white font-['Space_Grotesk'] m-0">
+        How to Play
+      </h1>
+      <p class="text-xs sm:text-sm text-[#B4BEE0] m-0">
+        Quick rules for every puzzle, arcade game, card game, and Kids Zone activity on GAMEPAD.win.
+      </p>
+    </section>
 
-      <!-- Breadcrumb & Hero -->
-      <section class="flex flex-col gap-1.5 pt-2">
-        <a href="/games" class="text-xs font-mono text-[#08BCEB] hover:underline flex items-center gap-1">
-          <span class="material-symbols-outlined text-[14px]">arrow_back</span>
-          Back to Daily Games
-        </a>
-        <h1 class="text-2xl font-black uppercase tracking-wide text-white font-headline-md flex items-center gap-2">
-          <span class="material-symbols-outlined text-[#FFC21C] text-2xl">menu_book</span>
-          How to Play
-        </h1>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Master the rules, progressive clues, and scoring mechanics across all daily logic games on GAMEPAD.win.
-        </p>
-      </section>
-
-      <!-- Universal Daily Reset Card -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#12224F] border border-[#26365F] flex items-center justify-center text-[#FFC21C] shrink-0">
-          <span class="material-symbols-outlined text-xl">schedule</span>
-        </div>
-        <div class="flex flex-col">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-extrabold uppercase text-white font-headline-md">Daily Reset at 00:00 UTC</span>
-            <span class="px-1.5 py-0.2 rounded bg-[#FFC21C]/15 border border-[#FFC21C]/30 text-[#FFC21C] font-mono text-[9px] font-bold">UNIVERSAL</span>
-          </div>
-          <p class="text-[11px] text-[#AAB7D4] mt-0.5 leading-snug">
-            All 4 daily challenges refresh simultaneously at midnight UTC. Complete every game each day to build your streak.
-          </p>
-        </div>
-      </section>
-
-      <!-- Fluid 2-Column Grid for Game Rules -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <!-- Game 1: Play & Learn (Kids Games) -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#9b78e8]/50 shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[#FFC21C] text-xl">smart_toy</span>
-            </div>
-            <div>
-              <span class="text-[10px] font-mono font-bold text-[#ffe18a] uppercase tracking-wider">KIDS GAMES · AGES 3+</span>
-              <h2 class="text-base font-bold text-white leading-tight">Play &amp; Learn: Matching Friends</h2>
-            </div>
-          </div>
-          <a href="/learn" class="px-3 py-1 rounded-lg bg-[#ffe18a] text-[#35205f] font-bold text-[11px] uppercase tracking-wider font-mono">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#dde3ed] leading-relaxed">
-          Interactive pair matching puzzles designed for toddlers, preschoolers, and early learners with three developmental modes:
-        </p>
-        <div class="space-y-1.5 text-xs text-[#dde3ed]">
-          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
-            <span class="font-mono text-[#ffe18a] font-bold text-[11px] w-16 shrink-0">Pictures</span>
-            <span>Match animal friends with their tracks and favorite foods.</span>
-          </div>
-          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
-            <span class="font-mono text-[#08BCEB] font-bold text-[11px] w-16 shrink-0">Letters</span>
-            <span>Match uppercase letters with familiar starting-letter objects.</span>
-          </div>
-          <div class="p-2 rounded-lg bg-[#12224F] flex items-center gap-2">
-            <span class="font-mono text-[#7928E8] font-bold text-[11px] w-16 shrink-0">Numbers</span>
-            <span>Count dots and match them with numerical symbols 1 through 10.</span>
-          </div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-[#050B2B] border border-[#26365F] text-[11px] text-[#e1d6ff] flex items-center gap-2">
-          <span class="material-symbols-outlined text-[#ffe18a] text-base shrink-0">celebration</span>
-          <span><strong>Positive Reinforcement:</strong> Gentle chimes, balloon popping, and star celebrations with no time pressure or penalties.</span>
-        </div>
-      </section>
-
-      <!-- Game 2: GridLock -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[#08BCEB] text-xl">blur_linear</span>
-            </div>
-            <div>
-              <span class="text-[10px] font-mono font-bold text-[#08BCEB] uppercase tracking-wider">LOGIC PUZZLE</span>
-              <h2 class="text-base font-bold text-white leading-tight">GridLock: Path Finder</h2>
-            </div>
-          </div>
-          <a href="/puzzles/gridlock" class="px-3 py-1 rounded-lg bg-[#08BCEB] text-[#050B2B] font-bold text-[11px] uppercase tracking-wider font-mono">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Connect all checkpoints on a 5×5 grid in strict sequential order (1 ➔ 2 ➔ 3...).
-        </p>
-        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
-          <li>Move only orthogonally (up, down, left, right). No diagonal jumps.</li>
-          <li>Every cell on the board must be visited exactly once.</li>
-          <li>Your path cannot cross or overlap itself.</li>
-        </ul>
-      </section>
-
-      <!-- Game 3: Minefield -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-rose-400 text-xl">warning</span>
-            </div>
-            <div>
-              <span class="text-[10px] font-mono font-bold text-[#7928E8] uppercase tracking-wider">DEDUCTION</span>
-              <h2 class="text-base font-bold text-white leading-tight">Minefield: Safe Sweep</h2>
-            </div>
-          </div>
-          <a href="/puzzles/minefield" class="px-3 py-1 rounded-lg bg-[#7928E8] text-white font-bold text-[11px] uppercase tracking-wider font-mono">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Clear the 6×6 field by determining which squares hold dangerous hidden mines.
-        </p>
-        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
-          <li>Tap to reveal a square. Numbers indicate how many adjacent cells contain a mine.</li>
-          <li>Toggle Flag Mode to mark confirmed mine locations.</li>
-          <li>Clear all non-mine cells to complete today's board.</li>
-        </ul>
-      </section>
-
-      <!-- Game 4: CodeBreak -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-pink-400 text-xl">lock</span>
-            </div>
-            <div>
-              <span class="text-[10px] font-mono font-bold text-[#FF9417] uppercase tracking-wider">CRYPTIC CODE</span>
-              <h2 class="text-base font-bold text-white leading-tight">CodeBreak: Secret Key</h2>
-            </div>
-          </div>
-          <a href="/puzzles/codebreak" class="px-3 py-1 rounded-lg bg-[#FF9417] text-[#050B2B] font-bold text-[11px] uppercase tracking-wider font-mono">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Crack the secret 4-symbol combination in 6 attempts using Bulls &amp; Cows clues.
-        </p>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="p-2 rounded-lg bg-[#12224F] border border-[#26365F]">
-            <span class="text-[#18B957] font-bold block mb-0.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#18B957] mr-1.5 align-middle"></span>Bull</span>
-            <span class="text-[#AAB7D4]">Correct symbol in the exact right position.</span>
-          </div>
-          <div class="p-2 rounded-lg bg-[#12224F] border border-[#26365F]">
-            <span class="text-[#FFC21C] font-bold block mb-0.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#FFC21C] mr-1.5 align-middle"></span>Cow</span>
-            <span class="text-[#AAB7D4]">Correct symbol, but in the wrong spot.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Game 5: Target Six -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-emerald-400 text-xl">track_changes</span>
-            </div>
-            <div>
-              <span class="text-[10px] font-mono font-bold text-[#08BCEB] uppercase tracking-wider">MATH &amp; LOGIC</span>
-              <h2 class="text-base font-bold text-white leading-tight">Target Six: Daily Target</h2>
-            </div>
-          </div>
-          <a href="/puzzles/target-six" class="px-3 py-1 rounded-lg bg-[#08BCEB] text-[#050B2B] font-bold text-[11px] uppercase tracking-wider font-mono">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Combine six numbers with + − × ÷ to hit the target number exactly.
-        </p>
-        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
-          <li>Only positive whole numbers: subtraction must be positive, division must be exact.</li>
-          <li>Beat the daily par: solve the target in the fewest possible steps for maximum bonus stars.</li>
-          <li>Submit closest: if you can't reach the exact target, bank your closest distance for partial score.</li>
-        </ul>
-      </section>
-
-      <!-- Game 6: Word Ladder Duel -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-purple-400 text-xl">swap_vertical_circle</span>
-            </div>
-            <div>
-              <span class="text-[10px] font-mono font-bold text-[#7928E8] uppercase tracking-wider">WORD MUTATION</span>
-              <h2 class="text-base font-bold text-white leading-tight">Word Ladder Duel</h2>
-            </div>
-          </div>
-          <a href="/puzzles/word-ladder" class="px-3 py-1 rounded-lg bg-[#7928E8] text-white font-bold text-[11px] uppercase tracking-wider font-mono">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Climb from the starting word to the target word by mutating one letter per step.
-        </p>
-        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
-          <li>One letter change: each new step must differ by exactly one letter from the previous word.</li>
-          <li>Valid words only: words must exist in the curated dictionary.</li>
-          <li>No word reuse: once a word is in your ladder, you cannot repeat it.</li>
-          <li>Beat the par: 1,000 pts for matching par (BFS optimal path), with 125 pts deducted per extra step.</li>
-        </ul>
-      </section>
-
-      <!-- Game 7: Daily Flip -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[#FFC21C] text-xl">flip</span>
-            </div>
-            <div>
-              <span class="text-[10px] font-mono font-bold text-[#10B981] uppercase tracking-wider">MEMORY MATCH</span>
-              <h2 class="text-base font-bold text-white leading-tight">Daily Flip: Memory Match</h2>
-            </div>
-          </div>
-          <a href="/puzzles/daily-flip" class="px-3 py-1 rounded-lg bg-[#10B981] text-[#050B2B] font-bold text-[11px] uppercase tracking-wider font-mono">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Flip cards to match emoji pairs in the fewest moves on a 3D memory board.
-        </p>
-        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
-          <li>Flip two cards: click or tap to reveal emojis; matching pairs lock in place.</li>
-          <li>Memorize positions: mismatched cards flip back after a brief glance. Avoid redundant flips.</li>
-          <li>Multiple sizes: play the daily 4×4 board or practice on 3×4, 4×5, 5×6, and 6×6 boards.</li>
-          <li>Scoring: efficiency (pairs vs moves) and fast time award up to 1,000 points and 3 stars.</li>
-        </ul>
-      </section>
-
-      <!-- Game 8: Number Steps -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#12224F] border border-[#26365F] text-xl flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-amber-400 text-xl">pin</span>
-            </div>
-            <div>
-              <span class="text-[10px] font-mono font-bold text-[#08BCEB] uppercase tracking-wider">MENTAL ARITHMETIC</span>
-              <h2 class="text-base font-bold text-white leading-tight">Number Steps: Target Steps</h2>
-            </div>
-          </div>
-          <a href="/kids/number-steps" class="px-3 py-1 rounded-lg bg-[#08BCEB] text-[#050B2B] font-bold text-[11px] uppercase tracking-wider font-mono">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Reach the target number from your start number in the fewest addition and subtraction moves.
-        </p>
-        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
-          <li>Step operations: use allowed + and - step values to alter your running total.</li>
-          <li>Bounds &amp; Par: keep values within [0, 999] and solve within the mathematical par move limit.</li>
-          <li>Undo &amp; Reset: test different path branches without penalty.</li>
-          <li>Scoring: 1,000 base points for par solutions. If stuck, submit your closest approach for credit.</li>
-        </ul>
-      </section>
-
-      <!-- Merge Rush Guide -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2 text-white">
-            <span class="material-symbols-outlined text-emerald-400 text-xl">call_merge</span>
-            <h3 class="text-sm font-bold uppercase font-headline-md tracking-wide">Merge Rush (Daily Arithmetic Cascade)</h3>
-          </div>
-          <a href="/puzzles/merge-rush" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold text-[11px] uppercase tracking-wider font-mono hover:bg-emerald-400 transition-colors">
-            Play →
-          </a>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Drag and merge matching adjacent numbers or wildcards until exactly one final number remains on the felt board.
-        </p>
-        <ul class="space-y-1 text-xs text-[#dde3ed] list-disc list-inside">
-          <li><strong>Matching Merges:</strong> Two identical numbers merge into their sum (e.g. 4 onto 4 = 8).</li>
-          <li><strong>Gold Wildcards:</strong> Wildcards like +3 or ×2 can merge with any adjacent number, applying their operator. Two wildcards never merge.</li>
-          <li><strong>Connected Group:</strong> Empty cells never refill. Non-empty cells must stay in one edge-connected group.</li>
-          <li><strong>Win Condition:</strong> Reduce the entire grid to exactly one single number.</li>
-        </ul>
-      </section>
-
-      </div>
-      <!-- Leaderboard & Tie-Breaker Rules -->
-      <section class="p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-lg flex flex-col gap-3">
-        <div class="flex items-center gap-2 text-white">
-          <span class="material-symbols-outlined text-[#FFC21C] text-xl">trophy</span>
-          <h3 class="text-sm font-bold uppercase font-headline-md tracking-wide">Leaderboard &amp; Fair Play Rules</h3>
-        </div>
-        <p class="text-xs text-[#AAB7D4] leading-relaxed">
-          Weekly championships run Monday 00:00 UTC through Sunday 23:59 UTC. Ranking ties are resolved in deterministic sequence:
-        </p>
-        <ol class="space-y-1 text-xs text-[#dde3ed] list-decimal list-inside font-medium">
-          <li><strong>Total Weekly Score:</strong> Highest points across all daily challenges.</li>
-          <li><strong>Puzzles Solved:</strong> Player with more daily completions wins.</li>
-          <li><strong>Fewer Total Attempts:</strong> Lower combined guess count.</li>
-          <li><strong>Total Solve Time:</strong> Lower cumulative solve duration.</li>
-          <li><strong>Authoritative Edge Timestamp:</strong> Earlier verified completion.</li>
-        </ol>
-      </section>
-
-      <!-- Back Home Link -->
-      <div class="flex justify-center pt-2">
-        <a href="/" class="text-xs font-mono text-[#08BCEB] hover:underline flex items-center gap-1">
-          ← Return to Home Hub
-        </a>
-      </div>
-
-    </div>
+    <!-- Auto-rendered from Centralized Game Catalog -->
+    <div id="how-to-play-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
   </main>
 
-  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
-  <gamepad-bottom-nav active="home"></gamepad-bottom-nav>
+  <gamepad-bottom-nav active="none"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 
   <script type="module" src="/src/components/shell/index.ts"></script>
+  <script type="module" src="/src/hubs/how-to-play-hub.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
 </body>

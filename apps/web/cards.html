@@ -3,46 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0B1020">
-  <title>Card Games Lounge — GAMEPAD.win</title>
-  <meta name="description" content="Play classic multiplayer card games on GAMEPAD.win: Bhabi Thulla and Rung with authentic regional rules, bots filling empty seats, and custom tables.">
+  <meta name="theme-color" content="#070B1E">
+  <title>Card Games — GAMEPAD.win</title>
+  <meta name="description" content="Play classic multiplayer Bhabi Thulla with friends or smart bots on GAMEPAD.win. Rung (Court Piece) coming soon.">
   <link rel="canonical" href="https://play.gamepad.win/cards">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="/src/index.css">
+  <script src="/analytics.js" defer></script>
   <style>
-    body {
-      margin: 0;
-      background: #0B1020;
-      color: #F1F4FF;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    @keyframes pulseGlow {
-      0% { box-shadow: 0 0 0 0 rgba(141, 240, 176, 0.7); }
-      100% { box-shadow: 0 0 0 8px rgba(141, 240, 176, 0); }
-    }
-    @keyframes ctaGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 95, 0.5); }
-      50% { box-shadow: 0 0 0 10px rgba(255, 90, 95, 0); }
-    }
-    .pulse-dot {
-      animation: pulseGlow 1.5s infinite;
-    }
-    .cta-glow {
-      animation: ctaGlow 2s infinite;
-    }
-    .active-press:active {
-      transform: scale(0.97);
-    }
-    /* Playing card face styling */
+    body { margin: 0; background: var(--gp-bg, #070B1E); color: var(--gp-text, #F8FAFF); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .active-press:active { transform: scale(0.97); }
     .mini-card {
       position: relative;
       background: #F8FAFF;
       border-radius: 8px;
       border: 1px solid #C9D2F0;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
       user-select: none;
       transition: transform 0.2s ease;
     }
@@ -52,89 +31,51 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#0B1020] text-[#F1F4FF]">
-  <!-- Universal Top Header (Original Logo + Streak + Coins + Profile) -->
+<body class="min-h-screen flex flex-col bg-[#070B1E] text-[#F8FAFF]">
   <gamepad-header variant="hub"></gamepad-header>
 
-  <!-- Main Content Lounge -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-[calc(64px+env(safe-area-inset-top,0px)+0.75rem)] pb-28">
-    
-    <!-- Top Lounge Heading Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-      <div>
-        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#F1F4FF] font-['Space_Grotesk'] tracking-tight">
-          Card games
-        </h1>
-        <p class="text-xs sm:text-sm text-[#B4BEE0] mt-1 font-medium">
-          Play with friends. Bots fill empty seats.
-        </p>
-      </div>
-
-      <!-- Quick Room Code Input Box (Visible on mobile right under header, or in right column on desktop) -->
-      <div class="lg:hidden p-3 rounded-2xl bg-[#141B33] border border-[#1A2240] shadow-md flex items-center gap-3">
-        <input 
-          type="text" 
-          id="mobile-room-code-input" 
-          placeholder="ROOM CODE" 
-          maxlength="6" 
-          class="flex-1 min-w-0 h-11 rounded-xl border border-[#3A4678] bg-[#0B1020] text-[#F1F4FF] px-3.5 text-sm font-semibold tracking-widest uppercase placeholder:text-slate-500 focus:outline-none focus:border-[#FF5A5F]"
-          onkeydown="if(event.key==='Enter') joinMobileRoom()"
-        >
-        <button 
-          onclick="joinMobileRoom()" 
-          class="h-11 px-5 rounded-xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-bold text-xs uppercase tracking-wider flex items-center justify-center shrink-0 active-press transition-colors"
-        >
-          JOIN
-        </button>
-      </div>
+  <main class="flex-1 w-full max-w-[var(--fluid-max-hub)] mx-auto px-4 sm:px-6 pt-20 pb-28">
+    <!-- Top Heading -->
+    <div class="mb-5">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F8FAFF] font-['Space_Grotesk'] tracking-tight m-0">
+        Card games
+      </h1>
+      <p class="text-xs sm:text-sm text-[#B4BEE0] mt-1 m-0">
+        Play classic card games with friends or jump straight into a table with bots.
+      </p>
     </div>
 
-    <!-- Responsive Layout: 2-Columns on Desktop, 1-Column on Mobile -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      
-      <!-- LEFT COLUMN (Featured Card + Rung Teaser + Rules Sheet Trigger) -->
-      <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-5">
-        
-        <!-- 1. Big Featured Bhabi Thulla Card with Felt Table Art -->
-        <div class="w-full rounded-3xl bg-[#141B33] border border-[#1A2240] overflow-hidden shadow-2xl relative flex flex-col">
-          
-          <!-- Table Art Preview Section (Radial Green Felt Oval + 5-Card Fan) -->
-          <div class="h-40 sm:h-48 relative bg-[radial-gradient(ellipse_at_50%_40%,#1A6B52,#0C3B2E)] border-b border-[#1F2850] flex items-center justify-center overflow-hidden">
-            
-            <!-- Live Now Badge Top-Right -->
-            <div class="absolute right-3.5 top-3.5 h-7 px-3 rounded-full bg-[#0B1020]/80 backdrop-blur-md border border-[#8DF0B0]/30 text-[#8DF0B0] text-xs font-semibold flex items-center gap-2 z-20 shadow-md">
-              <span class="w-2 h-2 rounded-full bg-[#8DF0B0] pulse-dot"></span>
-              <span>Live now</span>
-            </div>
 
-            <!-- Fanned 5 Cards Centerpiece -->
+      <!-- LEFT COLUMN: Featured Bhabi Thulla + Rung Coming Soon + Rules -->
+      <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-5">
+
+        <!-- Bhabi Thulla Featured Card -->
+        <div class="w-full rounded-3xl bg-[#141B33] border border-[#28376B] overflow-hidden shadow-2xl flex flex-col">
+          <!-- Green Felt Table Fan -->
+          <div class="h-40 sm:h-48 relative bg-[radial-gradient(ellipse_at_50%_40%,#1A6B52,#0C3B2E)] border-b border-[#28376B] flex items-center justify-center overflow-hidden">
             <div class="flex items-end justify-center pt-5 sm:pt-4">
-              <!-- Card 1: A♠ -->
-              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(-16deg) translateY(12px); margin-left: 0;">
+              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(-16deg) translateY(10px);">
                 <span class="text-xs sm:text-sm font-bold font-['Space_Grotesk'] text-[#141B33] leading-none">A</span>
                 <span class="text-base sm:text-xl text-[#141B33] self-center leading-none">♠</span>
                 <span class="text-[9px] font-bold text-[#141B33] self-end leading-none">♠</span>
               </div>
-              <!-- Card 2: K♥ -->
-              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(-8deg) translateY(-2px); margin-left: -18px;">
+              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(-8deg) translateY(-2px); margin-left: -10px;">
                 <span class="text-xs sm:text-sm font-bold font-['Space_Grotesk'] text-[#C81E2B] leading-none">K</span>
                 <span class="text-base sm:text-xl text-[#C81E2B] self-center leading-none">♥</span>
                 <span class="text-[9px] font-bold text-[#C81E2B] self-end leading-none">♥</span>
               </div>
-              <!-- Card 3: 10♣ (Center peak) -->
-              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(0deg) translateY(-8px); margin-left: -18px; z-index: 10;">
+              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(0deg) translateY(-8px); margin-left: -10px; z-index: 10;">
                 <span class="text-xs sm:text-sm font-bold font-['Space_Grotesk'] text-[#141B33] leading-none">10</span>
                 <span class="text-base sm:text-xl text-[#141B33] self-center leading-none">♣</span>
                 <span class="text-[9px] font-bold text-[#141B33] self-end leading-none">♣</span>
               </div>
-              <!-- Card 4: 7♦ -->
-              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(8deg) translateY(-2px); margin-left: -18px;">
+              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(8deg) translateY(-2px); margin-left: -10px;">
                 <span class="text-xs sm:text-sm font-bold font-['Space_Grotesk'] text-[#C81E2B] leading-none">7</span>
                 <span class="text-base sm:text-xl text-[#C81E2B] self-center leading-none">♦</span>
                 <span class="text-[9px] font-bold text-[#C81E2B] self-end leading-none">♦</span>
               </div>
-              <!-- Card 5: 2♠ -->
-              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(16deg) translateY(12px); margin-left: -18px;">
+              <div class="mini-card w-12 h-[69px] sm:w-14 sm:h-[80px] p-1.5 flex flex-col justify-between shrink-0" style="transform: rotate(16deg) translateY(10px); margin-left: -10px;">
                 <span class="text-xs sm:text-sm font-bold font-['Space_Grotesk'] text-[#141B33] leading-none">2</span>
                 <span class="text-base sm:text-xl text-[#141B33] self-center leading-none">♠</span>
                 <span class="text-[9px] font-bold text-[#141B33] self-end leading-none">♠</span>
@@ -142,91 +83,59 @@
             </div>
           </div>
 
-          <!-- Card Info & Action Footer -->
+          <!-- Card Info & Actions -->
           <div class="p-5 sm:p-6 flex flex-col gap-4">
             <div>
-              <div class="flex items-center gap-2">
-                <h2 class="font-['Space_Grotesk'] text-2xl sm:text-3xl font-extrabold text-[#F1F4FF]">
-                  Bhabi Thulla
-                </h2>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#FF5A5F]/20 text-[#FF5A5F] border border-[#FF5A5F]/30 font-bold uppercase">
-                  POPULAR
-                </span>
-              </div>
-              <p class="text-xs sm:text-sm text-[#B4BEE0] mt-1 font-medium">
-                Also called Get Away · 4 players · Classic trick-taking & shedding
+              <h2 class="font-['Space_Grotesk'] text-2xl sm:text-3xl font-extrabold text-[#F8FAFF] m-0">
+                Bhabi Thulla
+              </h2>
+              <p class="text-xs sm:text-sm text-[#B4BEE0] mt-1 m-0">
+                Classic trick-taking &amp; shedding · 2–8 players · Bots fill empty seats
               </p>
             </div>
 
-            <!-- Descriptive Badges -->
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="h-7 px-3 rounded-full bg-[#1A2240] text-[#C9D2F0] text-xs font-medium flex items-center gap-1.5 border border-white/5">
-                <span class="material-symbols-outlined text-[15px] text-[#8DF0B0]">smart_toy</span>
-                <span>Bots fill empty seats</span>
-              </span>
-              <span class="h-7 px-3 rounded-full bg-[#1A2240] text-[#C9D2F0] text-xs font-medium flex items-center gap-1.5 border border-white/5">
-                <span class="material-symbols-outlined text-[15px] text-[#4C8DFF]">mic</span>
-                <span>Voice notes</span>
-              </span>
-              <span class="h-7 px-3 rounded-full bg-[#1A2240] text-[#C9D2F0] text-xs font-medium flex items-center gap-1.5 border border-white/5">
-                <span class="material-symbols-outlined text-[15px] text-[#FFC857]">timer</span>
-                <span>10s turn timer</span>
-              </span>
-            </div>
-
-            <!-- Primary & Secondary Actions -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <a 
-                href="/bhaabi" 
-                class="flex-1 h-13 rounded-2xl bg-[#FF5A5F] hover:bg-[#FF454B] text-[#0B1020] font-['Space_Grotesk'] font-bold text-base flex items-center justify-center gap-2 text-decoration-none cta-glow active-press transition-all shadow-lg shadow-rose-950/40"
-              >
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <a href="https://cards.gamepad.win" rel="noopener"
+                 class="flex-1 h-12 rounded-2xl bg-[#FF5A5F] hover:bg-[#FF454B] text-[#0B1020] font-['Space_Grotesk'] font-bold text-base flex items-center justify-center gap-2 text-decoration-none active-press transition-all shadow-lg">
                 <span class="material-symbols-outlined text-[22px]">play_arrow</span>
-                <span>Play Bhaabi</span>
+                <span>Play Bhabi Thulla</span>
               </a>
-              <button 
-                onclick="createCustomTable()" 
-                class="h-13 px-6 rounded-2xl border-2 border-[#4C8DFF] hover:bg-[#4C8DFF]/10 text-[#8FB4FF] font-['Space_Grotesk'] font-bold text-sm flex items-center justify-center gap-2 active-press transition-colors"
-              >
+              <a href="https://cards.gamepad.win/?action=create" rel="noopener"
+                 class="h-12 px-6 rounded-2xl border-2 border-[#4C8DFF] hover:bg-[#4C8DFF]/15 text-[#8FB4FF] hover:text-white font-['Space_Grotesk'] font-bold text-sm flex items-center justify-center gap-2 text-decoration-none active-press transition-colors">
                 <span class="material-symbols-outlined text-[18px]">add_circle</span>
                 <span>Create table</span>
-              </button>
+              </a>
             </div>
           </div>
         </div>
 
-        <!-- 2. Rung (Court Piece) 1-Line Teaser Row -->
-        <div class="w-full h-[76px] rounded-2xl bg-[#141B33] border border-[#1A2240] px-4 flex items-center gap-3.5 shadow-md">
+        <!-- Rung (Court Piece) Coming Soon -->
+        <div class="w-full rounded-2xl bg-[#141B33] border border-[#28376B]/80 p-4 flex items-center gap-3.5 shadow-md">
           <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#4C8DFF] to-[#1E3A8A] flex items-center justify-center shrink-0 text-white shadow-inner">
             <span class="material-symbols-outlined text-[22px]">style</span>
           </div>
           <div class="flex-1 min-w-0">
-            <div class="font-['Space_Grotesk'] font-bold text-sm sm:text-base text-[#F1F4FF] truncate">
+            <div class="font-['Space_Grotesk'] font-bold text-sm sm:text-base text-[#F8FAFF] truncate">
               Rung (Court Piece)
             </div>
-            <div class="text-xs text-[#B4BEE0] truncate">
-              2v2 teams · Coming soon
+            <div class="text-xs text-[#9FB0D9] truncate">
+              2v2 trump teams · Launching on cards.gamepad.win
             </div>
           </div>
-          <button 
-            id="btn-notify-rung" 
-            onclick="toggleRungNotify()" 
-            class="h-10 px-4 rounded-full border-2 border-[#3A4678] hover:border-[#4C8DFF] text-[#C9D2F0] hover:text-white font-semibold text-xs flex items-center justify-center shrink-0 active-press transition-colors"
-          >
-            Notify me
-          </button>
+          <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#9FB0D9] font-['Space_Grotesk'] font-semibold text-xs shrink-0">
+            Coming soon
+          </span>
         </div>
 
-        <!-- 3. Illustrated How to Play Sheet Trigger Button -->
-        <button 
-          onclick="openRulesModal()" 
-          class="w-full h-16 rounded-2xl bg-[#141B33] hover:bg-[#1A2240] border border-[#1A2240] px-5 flex items-center justify-between text-decoration-none shadow-md transition-colors active-press group"
-        >
+        <!-- How to Play Trigger -->
+        <button type="button" onclick="openRulesModal()"
+                class="w-full h-15 rounded-2xl bg-[#141B33] hover:bg-[#1A2240] border border-[#28376B]/80 px-5 flex items-center justify-between shadow-md transition-colors active-press group cursor-pointer">
           <div class="flex items-center gap-3">
             <span class="w-9 h-9 rounded-xl bg-[#FFC857]/15 text-[#FFC857] flex items-center justify-center">
               <span class="material-symbols-outlined text-[20px]">menu_book</span>
             </span>
-            <span class="font-['Space_Grotesk'] font-bold text-sm sm:text-base text-[#F1F4FF] group-hover:text-[#FFC857] transition-colors">
-              How to play Bhaabi · 4 steps
+            <span class="font-['Space_Grotesk'] font-bold text-sm sm:text-base text-[#F8FAFF] group-hover:text-[#FFC857] transition-colors">
+              How to play Bhabi Thulla · 4 steps
             </span>
           </div>
           <span class="material-symbols-outlined text-[#8FB4FF] group-hover:translate-x-1 transition-transform">
@@ -236,133 +145,39 @@
 
       </div>
 
-      <!-- RIGHT COLUMN (Desktop Room Code Box + Live Open Tables Feed) -->
-      <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-5">
-        
-        <!-- Desktop Room Code Box (Hidden on Mobile, Displayed on Desktop >=1024px) -->
-        <div class="hidden lg:flex w-full h-[84px] rounded-2xl bg-[#141B33] border border-[#1A2240] px-4 items-center gap-3 shadow-md">
-          <input 
-            type="text" 
-            id="desktop-room-code-input" 
-            placeholder="Room code" 
-            maxlength="6" 
-            class="flex-1 min-w-0 h-12 rounded-xl border border-[#3A4678] bg-[#0B1020] text-[#F1F4FF] px-3.5 font-semibold text-sm tracking-widest uppercase placeholder:text-slate-500 focus:outline-none focus:border-[#FF5A5F]"
-            onkeydown="if(event.key==='Enter') joinDesktopRoom()"
-          >
-          <button 
-            onclick="joinDesktopRoom()" 
-            class="h-12 px-6 rounded-2xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-bold text-sm flex items-center justify-center shrink-0 active-press transition-colors"
-          >
-            Join
-          </button>
-        </div>
-
-        <!-- Open Tables Header -->
-        <div class="flex items-baseline justify-between px-1">
-          <h2 class="font-['Space_Grotesk'] text-lg font-bold text-[#F1F4FF] flex items-center gap-2">
-            <span>Open tables</span>
-            <span class="w-2 h-2 rounded-full bg-[#8DF0B0] pulse-dot"></span>
+      <!-- RIGHT COLUMN: Honest Room Code Join & Private Table Card (Zero fake open tables) -->
+      <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+        <div class="rounded-2xl bg-[#141B33] border border-[#28376B] p-5 shadow-lg space-y-3">
+          <h2 class="font-['Space_Grotesk'] text-base font-bold text-[#F8FAFF] m-0">
+            Join a friend's table
           </h2>
-          <button onclick="refreshOpenTables()" class="text-xs text-[#8FB4FF] hover:underline font-medium">
-            Refresh
-          </button>
+          <p class="text-xs text-[#9FB0D9] m-0">
+            Enter a 6-character room code to join a private Bhabi Thulla table directly.
+          </p>
+          <div class="flex items-center gap-2.5">
+            <input type="text"
+                   id="room-code-input"
+                   placeholder="ROOM CODE"
+                   maxlength="6"
+                   class="flex-1 min-w-0 h-11 rounded-xl border border-[#3A4678] bg-[#0B1020] text-[#F8FAFF] px-3.5 font-semibold text-sm tracking-widest uppercase placeholder:text-slate-500 focus:outline-none focus:border-[#FF5A5F]"
+                   onkeydown="if(event.key==='Enter') joinPrivateRoom()">
+            <button type="button"
+                    onclick="joinPrivateRoom()"
+                    class="h-11 px-5 rounded-xl bg-[#1769F5] hover:bg-[#08BCEB] text-white font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider shrink-0 active-press transition-colors cursor-pointer">
+              Join
+            </button>
+          </div>
         </div>
 
-        <!-- Open Tables Feed List -->
-        <div id="open-tables-container" class="flex flex-col gap-3">
-          
-          <!-- Table Row 1: Hamza -->
-          <div class="w-full h-[72px] rounded-2xl bg-[#141B33] border border-[#1A2240] px-3.5 flex items-center gap-3 shadow-md hover:border-[#3A4678] transition-colors">
-            <div class="w-11 h-11 rounded-full bg-[#A78BFA] text-[#0B1020] font-['Space_Grotesk'] font-bold text-base flex items-center justify-center shrink-0">
-              H
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="font-['Space_Grotesk'] font-bold text-sm text-[#F1F4FF] truncate">
-                Hamza's table
-              </div>
-              <div class="flex items-center gap-2 text-xs text-[#B4BEE0] mt-0.5">
-                <span class="flex items-center gap-1">
-                  <i class="w-2 h-2 rounded-full bg-[#FF5A5F]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#FF5A5F]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#FF5A5F]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#3A4678]"></i>
-                </span>
-                <span>3/4 seated · Friend</span>
-              </div>
-            </div>
-            <a 
-              href="/bhaabi?table=hamza" 
-              class="h-10 px-4 rounded-full bg-[#FF5A5F] hover:bg-[#FF454B] text-[#0B1020] font-bold text-xs flex items-center justify-center text-decoration-none shrink-0 active-press transition-colors"
-            >
-              Join
-            </a>
+        <div class="rounded-2xl bg-[#141B33] border border-[#28376B]/80 p-5 shadow-md space-y-2.5">
+          <div class="flex items-center gap-2 text-[#8DF0B0]">
+            <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+            <span class="font-['Space_Grotesk'] font-bold text-sm text-[#F8FAFF]">Instant solo or mixed tables</span>
           </div>
-
-          <!-- Table Row 2: Ayesha -->
-          <div class="w-full h-[72px] rounded-2xl bg-[#141B33] border border-[#1A2240] px-3.5 flex items-center gap-3 shadow-md hover:border-[#3A4678] transition-colors">
-            <div class="w-11 h-11 rounded-full bg-[#FF8FA3] text-[#0B1020] font-['Space_Grotesk'] font-bold text-base flex items-center justify-center shrink-0">
-              A
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="font-['Space_Grotesk'] font-bold text-sm text-[#F1F4FF] truncate">
-                Ayesha's table
-              </div>
-              <div class="flex items-center gap-2 text-xs text-[#B4BEE0] mt-0.5">
-                <span class="flex items-center gap-1">
-                  <i class="w-2 h-2 rounded-full bg-[#FF5A5F]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#FF5A5F]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#3A4678]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#3A4678]"></i>
-                </span>
-                <span>2/4 seated · Friend</span>
-              </div>
-            </div>
-            <a 
-              href="/bhaabi?table=ayesha" 
-              class="h-10 px-4 rounded-full bg-[#FF5A5F] hover:bg-[#FF454B] text-[#0B1020] font-bold text-xs flex items-center justify-center text-decoration-none shrink-0 active-press transition-colors"
-            >
-              Join
-            </a>
-          </div>
-
-          <!-- Table Row 3: Zara -->
-          <div class="w-full h-[72px] rounded-2xl bg-[#141B33] border border-[#1A2240] px-3.5 flex items-center gap-3 shadow-md hover:border-[#3A4678] transition-colors">
-            <div class="w-11 h-11 rounded-full bg-[#5EEAD4] text-[#0B1020] font-['Space_Grotesk'] font-bold text-base flex items-center justify-center shrink-0">
-              Z
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="font-['Space_Grotesk'] font-bold text-sm text-[#F1F4FF] truncate">
-                Zara's table
-              </div>
-              <div class="flex items-center gap-2 text-xs text-[#B4BEE0] mt-0.5">
-                <span class="flex items-center gap-1">
-                  <i class="w-2 h-2 rounded-full bg-[#FF5A5F]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#3A4678]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#3A4678]"></i>
-                  <i class="w-2 h-2 rounded-full bg-[#3A4678]"></i>
-                </span>
-                <span>1/4 seated</span>
-              </div>
-            </div>
-            <a 
-              href="/bhaabi?table=zara" 
-              class="h-10 px-4 rounded-full bg-[#FF5A5F] hover:bg-[#FF454B] text-[#0B1020] font-bold text-xs flex items-center justify-center text-decoration-none shrink-0 active-press transition-colors"
-            >
-              Join
-            </a>
-          </div>
-
+          <p class="text-xs text-[#9FB0D9] leading-relaxed m-0">
+            Start a table anytime — smart bots fill empty seats immediately so you never have to wait for 4 players.
+          </p>
         </div>
-
-        <!-- Quick Match Banner for Open Tables -->
-        <div class="p-4 rounded-2xl bg-[#0B1020] border border-[#1A2240] text-center flex flex-col items-center justify-center gap-2">
-          <p class="text-xs text-[#B4BEE0]">Looking for an immediate game with zero wait?</p>
-          <a href="/bhaabi" class="px-5 py-2 rounded-xl bg-[#1A2240] hover:bg-[#222C52] text-xs font-bold text-[#8DF0B0] flex items-center gap-1.5 transition-colors text-decoration-none active-press">
-            <span class="material-symbols-outlined text-[16px]">bolt</span>
-            <span>Quick Match Casual</span>
-          </a>
-        </div>
-
       </div>
 
     </div>
@@ -370,190 +185,74 @@
     <div class="mt-6">
       <gamepad-ad-slot placement="hub-bottom" format="leaderboard"></gamepad-ad-slot>
     </div>
-
   </main>
 
-  <!-- How to Play 4-Step Illustrated Modal / Bottom Sheet -->
-  <div id="rules-modal" class="hidden fixed inset-0 z-[70] bg-[#0B1020]/85 backdrop-blur-md flex items-center justify-center p-4 pb-24 sm:pb-6">
-    <div class="w-full max-w-lg rounded-3xl bg-[#141B33] border border-[#1A2240] shadow-2xl p-6 sm:p-7 relative overflow-hidden flex flex-col gap-5 max-h-[82vh] overflow-y-auto">
-      
-      <!-- Close Button -->
-      <button 
-        onclick="closeRulesModal()" 
-        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#1A2240] text-[#B4BEE0] hover:text-white flex items-center justify-center active-press transition-colors"
-        aria-label="Close rules"
-      >
+  <!-- 4-Step Rules Modal -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-[70] bg-[#070B1E]/85 backdrop-blur-md flex items-center justify-center p-4 pb-24 sm:pb-6">
+    <div class="w-full max-w-lg rounded-3xl bg-[#141B33] border border-[#28376B] shadow-2xl p-6 relative flex flex-col gap-4 max-h-[82vh] overflow-y-auto">
+      <button type="button" onclick="closeRulesModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#1A2240] text-[#B4BEE0] hover:text-white flex items-center justify-center cursor-pointer" aria-label="Close rules">
         <span class="material-symbols-outlined text-[20px]">close</span>
       </button>
 
-      <!-- Modal Header -->
       <div>
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFC857]/15 border border-[#FFC857]/30 text-[#FFC857] text-xs font-bold mb-2">
-          <span class="material-symbols-outlined text-[16px]">menu_book</span>
-          <span>HOW TO PLAY BHAABI</span>
-        </div>
-        <h3 class="text-2xl font-bold font-['Space_Grotesk'] text-[#F1F4FF]">
-          4 Simple Steps to Get Away
-        </h3>
-        <p class="text-xs sm:text-sm text-[#B4BEE0] mt-1">
-          Master the classic regional trick-taking and shedding rules in under a minute.
-        </p>
+        <span class="text-xs font-bold text-[#FFC857] uppercase tracking-wider font-['Space_Grotesk']">HOW TO PLAY</span>
+        <h3 class="text-2xl font-bold font-['Space_Grotesk'] text-[#F8FAFF] mt-1 mb-0">Bhabi Thulla in 4 Steps</h3>
       </div>
 
-      <!-- 4 Visual Steps -->
-      <div class="flex flex-col gap-3.5">
-        
-        <!-- Step 1 -->
-        <div class="p-3.5 rounded-2xl bg-[#0B1020] border border-[#1A2240] flex items-start gap-3.5">
-          <div class="w-8 h-8 rounded-full bg-[#FF5A5F]/20 text-[#FF5A5F] font-bold font-['Space_Grotesk'] flex items-center justify-center shrink-0 text-sm">
-            1
-          </div>
-          <div class="flex-1">
-            <h4 class="font-bold font-['Space_Grotesk'] text-sm text-[#F1F4FF]">
-              The Deal & First Lead (A♠)
-            </h4>
-            <p class="text-xs text-[#B4BEE0] mt-0.5 leading-relaxed">
-              52 cards are dealt equally among 4 players (13 each). The player holding the <strong>Ace of Spades (A♠)</strong> must lead the very first trick.
-            </p>
+      <div class="flex flex-col gap-3">
+        <div class="p-3.5 rounded-2xl bg-[#0B1020] border border-[#28376B]/60 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-full bg-[#FF5A5F]/20 text-[#FF5A5F] font-bold flex items-center justify-center shrink-0 text-xs">1</span>
+          <div>
+            <h4 class="font-bold text-sm text-[#F8FAFF] m-0">First Lead (A♠)</h4>
+            <p class="text-xs text-[#B4BEE0] mt-0.5 mb-0">The deck is dealt evenly. Whoever holds the <strong>Ace of Spades (A♠)</strong> leads the first trick.</p>
           </div>
         </div>
-
-        <!-- Step 2 -->
-        <div class="p-3.5 rounded-2xl bg-[#0B1020] border border-[#1A2240] flex items-start gap-3.5">
-          <div class="w-8 h-8 rounded-full bg-[#4C8DFF]/20 text-[#4C8DFF] font-bold font-['Space_Grotesk'] flex items-center justify-center shrink-0 text-sm">
-            2
-          </div>
-          <div class="flex-1">
-            <h4 class="font-bold font-['Space_Grotesk'] text-sm text-[#F1F4FF]">
-              Follow Suit Obligation
-            </h4>
-            <p class="text-xs text-[#B4BEE0] mt-0.5 leading-relaxed">
-              Every player must follow the led suit if they hold any cards of that suit. If all follow suit, the trick is clear and the highest card leads next.
-            </p>
+        <div class="p-3.5 rounded-2xl bg-[#0B1020] border border-[#28376B]/60 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-full bg-[#4C8DFF]/20 text-[#4C8DFF] font-bold flex items-center justify-center shrink-0 text-xs">2</span>
+          <div>
+            <h4 class="font-bold text-sm text-[#F8FAFF] m-0">Follow Suit</h4>
+            <p class="text-xs text-[#B4BEE0] mt-0.5 mb-0">Every player must follow the led suit if they have it. If everyone follows suit, the trick is cleared and the highest card leads next.</p>
           </div>
         </div>
-
-        <!-- Step 3 -->
-        <div class="p-3.5 rounded-2xl bg-[#0B1020] border border-[#1A2240] flex items-start gap-3.5">
-          <div class="w-8 h-8 rounded-full bg-[#FFC857]/20 text-[#FFC857] font-bold font-['Space_Grotesk'] flex items-center justify-center shrink-0 text-sm">
-            3
-          </div>
-          <div class="flex-1">
-            <h4 class="font-bold font-['Space_Grotesk'] text-sm text-[#F1F4FF]">
-              The Thoka (Cut & Pile Pickup)
-            </h4>
-            <p class="text-xs text-[#B4BEE0] mt-0.5 leading-relaxed">
-              If you have no cards of the led suit, throw any card to trigger a <strong>Thoka</strong>! The player who played the highest card of the led suit must pick up all cards from the table.
-            </p>
+        <div class="p-3.5 rounded-2xl bg-[#0B1020] border border-[#28376B]/60 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-full bg-[#FFC857]/20 text-[#FFC857] font-bold flex items-center justify-center shrink-0 text-xs">3</span>
+          <div>
+            <h4 class="font-bold text-sm text-[#F8FAFF] m-0">The Thulla (Cut)</h4>
+            <p class="text-xs text-[#B4BEE0] mt-0.5 mb-0">Out of the led suit? Play any card to trigger a <strong>Thulla</strong> — the player with the highest card of the led suit picks up the pile.</p>
           </div>
         </div>
-
-        <!-- Step 4 -->
-        <div class="p-3.5 rounded-2xl bg-[#0B1020] border border-[#1A2240] flex items-start gap-3.5">
-          <div class="w-8 h-8 rounded-full bg-[#8DF0B0]/20 text-[#8DF0B0] font-bold font-['Space_Grotesk'] flex items-center justify-center shrink-0 text-sm">
-            4
-          </div>
-          <div class="flex-1">
-            <h4 class="font-bold font-['Space_Grotesk'] text-sm text-[#F1F4FF]">
-              Get Away Safe
-            </h4>
-            <p class="text-xs text-[#B4BEE0] mt-0.5 leading-relaxed">
-              Shed all cards from your hand to escape safe! The last unfortunate player left holding cards is declared the <strong>Bhaabi</strong>.
-            </p>
+        <div class="p-3.5 rounded-2xl bg-[#0B1020] border border-[#28376B]/60 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-full bg-[#8DF0B0]/20 text-[#8DF0B0] font-bold flex items-center justify-center shrink-0 text-xs">4</span>
+          <div>
+            <h4 class="font-bold text-sm text-[#F8FAFF] m-0">Get Away Safe</h4>
+            <p class="text-xs text-[#B4BEE0] mt-0.5 mb-0">Clear your hand to escape safe. The last player left holding cards is the <strong>Bhabi</strong>.</p>
           </div>
         </div>
-
       </div>
 
-      <!-- Modal Action -->
-      <button 
-        onclick="closeRulesModal()" 
-        class="w-full h-12 rounded-2xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-bold text-sm flex items-center justify-center active-press transition-colors"
-      >
-        Got it, Let's Play!
+      <button type="button" onclick="closeRulesModal()" class="w-full h-11 rounded-2xl bg-[#1A2240] hover:bg-[#253058] text-[#F8FAFF] font-bold text-sm cursor-pointer">
+        Got it
       </button>
-
     </div>
   </div>
 
-  <!-- Notification Toast Container -->
-  <div id="toast-message" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#141B33] border border-[#4C8DFF]/40 text-xs font-semibold text-[#F1F4FF] shadow-2xl backdrop-blur-md flex items-center gap-2">
-    <span class="material-symbols-outlined text-[18px] text-[#4C8DFF]">check_circle</span>
-    <span id="toast-text">Notification scheduled!</span>
-  </div>
-
-  <!-- Universal Platform Navigation -->
   <gamepad-bottom-nav active="cards"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 
-  <!-- Interactive Scripts -->
   <script>
-    function joinMobileRoom() {
-      const code = document.getElementById('mobile-room-code-input').value.trim().toUpperCase();
+    function joinPrivateRoom() {
+      const code = (document.getElementById('room-code-input')?.value || '').trim().toUpperCase();
       if (code) {
-        window.location.href = '/bhaabi?room=' + encodeURIComponent(code);
-      }
-    }
-
-    function joinDesktopRoom() {
-      const code = document.getElementById('desktop-room-code-input').value.trim().toUpperCase();
-      if (code) {
-        window.location.href = '/bhaabi?room=' + encodeURIComponent(code);
-      }
-    }
-
-    function createCustomTable() {
-      window.location.href = '/bhaabi?action=create';
-    }
-
-    function openRulesModal() {
-      document.getElementById('rules-modal').classList.remove('hidden');
-    }
-
-    function closeRulesModal() {
-      document.getElementById('rules-modal').classList.add('hidden');
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast-message');
-      const text = document.getElementById('toast-text');
-      text.textContent = msg;
-      toast.classList.remove('hidden');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3000);
-    }
-
-    function toggleRungNotify() {
-      const btn = document.getElementById('btn-notify-rung');
-      const isNotified = localStorage.getItem('rung_notified') === 'true';
-      if (!isNotified) {
-        localStorage.setItem('rung_notified', 'true');
-        btn.textContent = 'Subscribed ✓';
-        btn.classList.add('border-[#8DF0B0]', 'text-[#8DF0B0]');
-        showToast("You'll be notified when Rung 2v2 launches!");
+        window.location.href = 'https://cards.gamepad.win/?room=' + encodeURIComponent(code);
       } else {
-        localStorage.removeItem('rung_notified');
-        btn.textContent = 'Notify me';
-        btn.classList.remove('border-[#8DF0B0]', 'text-[#8DF0B0]');
-        showToast("Subscription removed.");
+        window.location.href = 'https://cards.gamepad.win';
       }
     }
-
-    function refreshOpenTables() {
-      showToast("Open tables updated.");
-    }
-
-    // Check existing notification state on load
-    if (localStorage.getItem('rung_notified') === 'true') {
-      const btn = document.getElementById('btn-notify-rung');
-      if (btn) {
-        btn.textContent = 'Subscribed ✓';
-        btn.classList.add('border-[#8DF0B0]', 'text-[#8DF0B0]');
-      }
-    }
+    function openRulesModal() { document.getElementById('rules-modal')?.classList.remove('hidden'); }
+    function closeRulesModal() { document.getElementById('rules-modal')?.classList.add('hidden'); }
   </script>
   <script type="module" src="/src/components/shell/index.ts"></script>
+  <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
   <script src="/pwa-install-prompt.js"></script>
 </body>

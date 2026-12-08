@@ -45,6 +45,11 @@
   text-align: center;
   padding: clamp(6px, 1.2vh, 14px) 0 clamp(8px, 1.4vh, 14px);
 }
+@media (max-width: 640px) {
+  .puzzle-heading {
+    display: none;
+  }
+}
 
 .puzzle-heading h1 {
   font-size: clamp(2rem, 1.6rem + 2.4vw, 3.25rem);
@@ -545,13 +550,15 @@
 
 .target-six-actions-row {
   display: flex;
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .target-six-action-btn {
   flex: 1;
+  min-width: 0;
   min-height: 42px;
+  white-space: nowrap;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid #283C75;
   border-radius: 10px;
@@ -757,10 +764,14 @@
   display: flex;
   gap: 8px;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .word-ladder-input {
   flex: 1;
+  min-width: 0;
+  width: 0;
   min-height: 48px;
   background: #101F4E;
   border: 2px solid #2d427d;
@@ -821,12 +832,14 @@
 .word-ladder-kb-row {
   display: flex;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
+  width: 100%;
 }
 
 .word-ladder-key {
-  min-width: clamp(26px, 3.2vw, 38px);
-  height: clamp(40px, 4.8vh, 48px);
+  min-width: 0;
+  padding: 0 2px;
+  height: clamp(38px, 4.8vh, 48px);
   flex: 1;
   background: #142454;
   border: 1px solid #283C75;
@@ -870,12 +883,18 @@
 .daily-flip-chips-row {
   display: flex;
   gap: 8px;
-  margin: 0 auto 16px;
+  margin: 0 auto 12px;
   overflow-x: auto;
-  max-width: 600px;
-  padding: 4px 8px;
-  justify-content: center;
-  scrollbar-width: thin;
+  max-width: 100%;
+  padding: 4px 2px;
+  justify-content: flex-start;
+  scrollbar-width: none;
+}
+@media (min-width: 640px) {
+  .daily-flip-chips-row {
+    justify-content: center;
+    max-width: 640px;
+  }
 }
 
 .daily-flip-chip {

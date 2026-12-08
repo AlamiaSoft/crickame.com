@@ -1339,6 +1339,11 @@ function buildGameCardMotifCss(skin: SkinConfig, kit: EmblemSvgKit): string {
     background-repeat: no-repeat !important;
     opacity: 0.92 !important;
   }
+  #puzzles-grid > .puzzle-card {
+    position: relative !important;
+    overflow: hidden !important;
+    isolation: isolate !important;
+  }
   #puzzles-grid > .puzzle-card::after {
     content: '' !important;
     position: absolute !important;

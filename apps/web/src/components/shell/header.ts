@@ -23,6 +23,7 @@ import {
   isFullscreenActive,
   resolveSmartBackHref,
 } from '../../services/fullscreen';
+import { triggerPlatformGoogleSignIn } from '../../services/platform-state';
 
 const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
 
@@ -423,27 +424,29 @@ export class GamepadHeader extends BaseElement {
             </a>
           </div>
 
-          <!-- Right: Live Streak, Wallet, Audio Mixer, Theme & Profile -->
+          <!-- Right: Live Streak, Wallet (signed in) or Guest Sign In, Audio Mixer, Theme & Profile -->
           <div class="flex items-center gap-1.5 sm:gap-2.5">
-            <!-- Streak Flame Badge -->
-            <a href="/stats" 
-               class="flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
-               title="Active Daily Streak">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="animate-flick shrink-0">
-                <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"></path>
-              </svg>
-              <span id="header-streak-val" class="font-mono-tabular font-bold">${this.streakCount}</span>
-            </a>
+            ${this.isGoogleAuthed ? `
+              <!-- Streak Flame Badge -->
+              <a href="/stats" 
+                 class="flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
+                 title="Active Daily Streak">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
+                  <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"></path>
+                </svg>
+                <span id="header-streak-val" class="font-mono-tabular font-bold">${this.streakCount}</span>
+              </a>
 
-            <!-- Unified Coins Pill (Gems retired — Coins is the single soft currency) -->
-            <a href="/stats" 
-               class="flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
-               title="Coins Balance: ${this.coinsCount}">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
-                <circle cx="12" cy="12" r="9"></circle>
-              </svg>
-              <span id="header-coins-val" class="font-mono-tabular font-bold">${this.coinsCount}</span>
-            </a>
+              <!-- Unified Coins Pill -->
+              <a href="/stats" 
+                 class="flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
+                 title="Coins Balance: ${this.coinsCount}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
+                  <circle cx="12" cy="12" r="9"></circle>
+                </svg>
+                <span id="header-coins-val" class="font-mono-tabular font-bold">${this.coinsCount}</span>
+              </a>
+            ` : ''}
 
             <!-- Audio Mixer (SFX + BGM + Volume Slider) -->
             ${this.buildAudioControlHtml(false)}
@@ -459,23 +462,40 @@ export class GamepadHeader extends BaseElement {
               </button>
             ` : ''}
 
-            <!-- Profile Avatar / Google Sign-In Indicator -->
-            <a href="/stats" 
-               class="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-[#F1F4FF] hover:brightness-110 active-press transition-all cursor-pointer" 
-               aria-label="${this.isGoogleAuthed ? 'My Player Profile & Stats' : 'Sign in with Google to save scores'}"
-               title="${this.isGoogleAuthed ? 'Google Signed In · Profile & Stats' : 'Guest Mode · Sign in with Google to save scores'}">
-              ${
-                this.isGoogleAuthed && this.avatarUrl
-                  ? `<img src="${this.avatarUrl}" alt="Profile" class="w-9 h-9 rounded-full object-cover border-2 border-[#FFC21C] shadow" />`
-                  : `<span class="relative flex items-center justify-center w-9 h-9 rounded-full bg-[#4C8DFF] text-white font-bold shadow">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                      </svg>
-                      ${this.isGoogleAuthed ? '<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#070B1E]"></span>' : ''}
-                    </span>`
-              }
-            </a>
+            ${this.isGoogleAuthed ? `
+              <!-- Signed-in Profile Avatar -->
+              <a href="/stats" 
+                 class="flex items-center justify-center w-10 h-10 rounded-full text-[#F1F4FF] hover:brightness-110 active-press transition-all cursor-pointer" 
+                 aria-label="My Player Profile & Stats"
+                 title="Profile & Stats">
+                ${
+                  this.avatarUrl
+                    ? `<img src="${this.avatarUrl}" alt="Profile" class="w-9 h-9 rounded-full object-cover border-2 border-[#FFC21C] shadow" />`
+                    : `<span class="relative flex items-center justify-center w-9 h-9 rounded-full bg-[#4C8DFF] text-white font-bold shadow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                          <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#070B1E]"></span>
+                      </span>`
+                }
+              </a>
+            ` : `
+              <!-- Explicit Guest Sign-In Button -->
+              <button id="header-guest-signin-btn"
+                      type="button"
+                      class="flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[#F8FAFF] hover:bg-slate-200 text-[#0B1020] text-xs font-['Space_Grotesk'] font-bold shadow-sm active-press transition-all cursor-pointer whitespace-nowrap"
+                      aria-label="Sign in with Google to save scores"
+                      title="Sign in with Google to save scores & join leaderboards">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" class="shrink-0">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3c-1.07.72-2.45 1.15-4.05 1.15-3.11 0-5.75-2.1-6.69-4.93H1.3v3.09A12 12 0 0 0 12 24z"/>
+                  <path fill="#FBBC05" d="M5.31 14.31A7.21 7.21 0 0 1 4.93 12c0-.8.14-1.58.38-2.31V6.6H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.4l4.01-3.09z"/>
+                  <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.6l4.01 3.09c.94-2.83 3.58-4.93 6.69-4.93z"/>
+                </svg>
+                <span>Sign in</span>
+              </button>
+            `}
           </div>
         </div>
         <div class="h-[2px] w-full opacity-75 pointer-events-none" style="background: linear-gradient(90deg, transparent 0%, #08BCEB 22%, #7928E8 62%, #FFC21C 88%, transparent 100%);"></div>
@@ -490,6 +510,11 @@ export class GamepadHeader extends BaseElement {
     this.querySelector('#header-theme-toggle-btn')?.addEventListener('click', () => {
       adultSound.playUiTap();
       togglePlayerThemeMode();
+    });
+
+    this.querySelector('#header-guest-signin-btn')?.addEventListener('click', () => {
+      adultSound.playUiTap();
+      triggerPlatformGoogleSignIn();
     });
 
     this.bindAudioListeners();

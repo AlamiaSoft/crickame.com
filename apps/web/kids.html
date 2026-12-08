@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#34208A">
-  <title>Kids Play &amp; Learn — GAMEPAD.win</title>
-  <meta name="description" content="A cheerful, safe game destination for little learners. Match pictures, discover letters, count numbers, and collect cute mascot trophies. Ad-free.">
+  <title>Kids Zone — Play &amp; Learn | GAMEPAD.win</title>
+  <meta name="description" content="A cheerful, ad-free game destination for kids. Match pictures, discover letters, count numbers, play music, and collect mascot trophies.">
   <link rel="canonical" href="https://play.gamepad.win/kids">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,38 +21,25 @@
       color: #FFFFFF;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
     .kids-shell {
-      width: min(100% - 32px, 720px);
+      width: min(100% - 32px, 1024px);
       margin: 0 auto;
-      padding: 16px 0 96px;
+      padding: 20px 0 96px;
     }
-
     .chip-btn {
       flex: none;
-      height: 44px;
+      height: 42px;
       padding: 0 20px;
-      border-radius: 22px;
+      border-radius: 9999px;
       border: 0;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 14px;
       cursor: pointer;
       transition: transform 0.15s, background-color 0.15s, color 0.15s;
     }
-    .chip-btn:active {
-      transform: scale(0.96);
-    }
-    .chip-btn.active {
-      background: #FFD66B;
-      color: #1B1150;
-      font-weight: 700;
-      box-shadow: 0 4px 14px rgba(255, 214, 107, 0.35);
-    }
-    .chip-btn.inactive {
-      background: rgba(255, 255, 255, 0.16);
-      color: #FFFFFF;
-    }
-
+    .chip-btn:active { transform: scale(0.96); }
+    .chip-btn.active { background: #FFD66B; color: #1B1150; box-shadow: 0 4px 14px rgba(255, 214, 107, 0.35); }
+    .chip-btn.inactive { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
     .kid-card {
       border-radius: 20px;
       padding: 20px 18px;
@@ -60,1239 +47,242 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 160px;
+      min-height: 168px;
       position: relative;
       overflow: hidden;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
     }
-    .kid-card:hover {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
-    }
-    .kid-card:active {
-      transform: scale(0.97);
-    }
-
+    .kid-card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35); }
+    .kid-card:active { transform: scale(0.97); }
     .kid-card-bg-circle {
-      position: absolute;
-      top: -30px;
-      right: -30px;
-      width: 110px;
-      height: 110px;
-      border-radius: 55px;
-      background: rgba(255, 255, 255, 0.15);
-      pointer-events: none;
+      position: absolute; top: -30px; right: -30px; width: 110px; height: 110px;
+      border-radius: 55px; background: rgba(255, 255, 255, 0.14); pointer-events: none;
     }
-
     .trophy-shelf-box {
       background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       border-radius: 28px;
-      padding: 24px 20px;
+      padding: 22px 20px;
       backdrop-filter: blur(14px);
-      box-shadow: 0 16px 40px rgba(17, 10, 50, 0.4);
     }
-
-    .shelf-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-    @media (min-width: 640px) {
-      .shelf-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-      }
-    }
-    @media (min-width: 1024px) {
-      .shelf-grid {
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 18px;
-      }
-    }
-
+    .shelf-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (min-width: 640px) { .shelf-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+    @media (min-width: 1024px) { .shelf-grid { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); } }
     .trophy-card {
-      background: rgba(27, 17, 80, 0.65);
-      border: 2px solid rgba(139, 124, 240, 0.35);
-      border-radius: 24px;
-      padding: 20px 14px 16px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.2s;
-      user-select: none;
-      position: relative;
+      background: rgba(27, 17, 80, 0.65); border: 1.5px solid rgba(139, 124, 240, 0.35);
+      border-radius: 22px; padding: 18px 14px 14px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; user-select: none; cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .trophy-card.unlocked {
-      border-color: #FFD66B;
-      background: linear-gradient(180deg, rgba(255, 214, 107, 0.18) 0%, rgba(27, 17, 80, 0.75) 100%);
-      box-shadow: 0 10px 28px rgba(255, 214, 107, 0.22);
-      cursor: pointer;
-    }
-    .trophy-card.unlocked:hover {
-      transform: translateY(-4px) scale(1.03);
-      border-color: #FFE394;
-    }
-    .trophy-card.unlocked:active {
-      transform: scale(0.96);
-    }
-    .trophy-card.locked {
-      opacity: 0.88;
-      border-color: rgba(255, 255, 255, 0.15);
-      background: rgba(27, 17, 80, 0.45);
-    }
-    .trophy-mascot-avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
-      margin-bottom: 10px;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .trophy-card.unlocked .trophy-mascot-avatar {
-      background: linear-gradient(135deg, #FFD66B 0%, #F59E0B 100%);
-      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.45);
-      animation: floatSoftKids 3s ease-in-out infinite;
-    }
-    .trophy-card.locked .trophy-mascot-avatar {
-      background: rgba(255, 255, 255, 0.1);
-      border: 2px dashed rgba(255, 255, 255, 0.3);
-      filter: grayscale(40%);
-    }
-    .trophy-card-tag {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #FFD66B;
-      font-weight: 800;
-    }
-    .trophy-card-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin: 3px 0 6px;
-      line-height: 1.25;
-    }
-    .trophy-card-desc {
-      font-size: 11.5px;
-      color: #E0D9FF;
-      line-height: 1.4;
-      flex: 1;
-      margin-bottom: 10px;
-    }
-    .trophy-card-status {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      letter-spacing: 0.03em;
-    }
-    .trophy-card-status.unlocked {
-      background: rgba(255, 214, 107, 0.2);
-      border: 1px solid rgba(255, 214, 107, 0.5);
-      color: #FFD66B;
-    }
-    .trophy-card-status.locked {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #C9D2F0;
-    }
-
-    /* PIN Digit Boxes matching Kids.dc.html */
-    .pin-digit-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: #1B1150;
-      border: 2px solid #8B7CF0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', monospace;
-      font-size: 20px;
-      font-weight: 700;
-      color: #FFD66B;
-      transition: all 0.2s ease;
-    }
-    .pin-digit-box.filled {
-      background: #28196E;
-      border-color: #FFD66B;
-      box-shadow: 0 0 12px rgba(255, 214, 107, 0.3);
-    }
-    .pin-key-btn {
-      width: 60px;
-      height: 60px;
-      border-radius: 18px;
-      background: #24166B;
-      border: 1.5px solid #8B7CF0;
-      color: #FFFFFF;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 22px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.15s, background-color 0.15s;
-    }
-    .pin-key-btn:active {
-      transform: scale(0.92);
-      background: #FFD66B;
-      color: #1B1150;
-    }
-
-    @keyframes pinShake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px); }
-      40%, 80% { transform: translateX(8px); }
-    }
-    .pin-shake {
-      animation: pinShake 0.35s ease-in-out;
-    }
-
-    @keyframes floatSoftKids {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-    .floating-header {
-      animation: floatSoftKids 3.2s ease-in-out infinite;
-    }
+    .trophy-card.unlocked { border-color: #FFD66B; background: linear-gradient(180deg, rgba(255, 214, 107, 0.18) 0%, rgba(27, 17, 80, 0.75) 100%); }
+    .trophy-card.locked { opacity: 0.85; border-color: rgba(255, 255, 255, 0.14); }
+    .trophy-mascot-avatar { width: 58px; height: 58px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 10px; background: rgba(255, 255, 255, 0.1); }
+    .trophy-card.unlocked .trophy-mascot-avatar { background: linear-gradient(135deg, #FFD66B 0%, #F59E0B 100%); }
+    .trophy-card-tag { font-family: 'Space Grotesk', sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #FFD66B; font-weight: 800; }
+    .trophy-card-name { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF; margin: 3px 0 6px; }
+    .trophy-card-desc { font-size: 11.5px; color: #E0D9FF; line-height: 1.4; flex: 1; margin-bottom: 10px; }
+    .trophy-card-status { font-family: 'Space Grotesk', sans-serif; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 9999px; }
+    .trophy-card-status.unlocked { background: rgba(255, 214, 107, 0.2); border: 1px solid rgba(255, 214, 107, 0.5); color: #FFD66B; }
+    .trophy-card-status.locked { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); color: #C9D2F0; }
+    .pin-digit-box { width: 44px; height: 44px; border-radius: 12px; background: #1B1150; border: 2px solid #8B7CF0; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', monospace; font-size: 20px; font-weight: 700; color: #FFD66B; }
+    .pin-digit-box.filled { background: #28196E; border-color: #FFD66B; }
+    .pin-key-btn { width: 60px; height: 60px; border-radius: 18px; background: #24166B; border: 1.5px solid #8B7CF0; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .pin-key-btn:active { transform: scale(0.92); background: #FFD66B; color: #1B1150; }
+    @keyframes pinShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    .pin-shake { animation: pinShake 0.35s ease-in-out; }
   </style>
 </head>
 <body class="learn-page">
 
-  <!-- Kids Safe Header: No Back Arrow, No Grown-Up Hub (Prevents exit leaks) -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#34208A]/80 border-b border-white/10 px-4 sm:px-6 h-16 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <img src="/assets/gamepad-logo.webp" alt="GAMEPAD.win" class="h-8 sm:h-9 w-auto object-contain drop-shadow">
-      <span class="bg-[#FFD66B] text-[#1B1150] font-black text-[10px] tracking-wider px-2.5 py-0.5 rounded-full uppercase shadow-sm">KIDS ZONE</span>
-    </div>
-    <div class="flex items-center gap-2">
-      <!-- Music Box Toggle (Clean borderless/backgroundless icon) -->
-      <button type="button" id="kids-music-toggle" class="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center text-[#FFD66B] hover:text-white transition-all cursor-pointer bg-transparent border-0 p-0 shadow-none hover:scale-110 active:scale-95" title="Play Music Box" aria-label="Toggle Music Box">
-        <span class="material-symbols-outlined text-[20px] sm:text-[22px]" id="kids-music-icon">music_note</span>
-      </button>
+  <!-- Unified Kids Header (COPPA-safe: no back arrow on /kids hub) -->
+  <gamepad-kids-header></gamepad-kids-header>
 
-      <!-- Kid's Current Streak & Expert Level Pill -->
-      <div id="kids-header-stats-pill" class="inline-flex items-center gap-1.5 sm:gap-2 bg-[#1B1150] border border-[#FFD66B]/40 px-3 py-1 rounded-full shadow-inner">
-        <span class="material-symbols-outlined text-[15px] text-[#FF5A5F]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
-        <span id="kids-streak-val" class="font-['Space_Grotesk'] text-xs font-bold text-[#FFD66B]">1D Streak</span>
-        <span class="text-white/30 text-[10px]">•</span>
-        <span class="material-symbols-outlined text-[14px] text-[#8DF0B0]">military_tech</span>
-        <span id="kids-expert-level-val" class="font-['Space_Grotesk'] text-[11px] font-bold text-white uppercase tracking-wider">Super Matcher</span>
-      </div>
-    </div>
-  </header>
+  <!-- Inline Toast (replaces window.alert) -->
+  <div id="kids-inline-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#1B1150] border border-[#FFD66B]/60 text-xs font-bold text-[#FFD66B] shadow-2xl"></div>
 
   <main class="kids-shell">
     <!-- Hero Banner -->
-    <section class="text-center pt-2 pb-6">
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#FFD66B] font-extrabold text-[11px] tracking-widest uppercase mb-3">
-        <span class="material-symbols-outlined text-[15px]">star</span>
-        <span>A Little Play, A Lot of Learning</span>
-      </div>
-      <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-[#FFD66B] mb-2 floating-header tracking-tight">
+    <section class="text-center pt-1 pb-7">
+      <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#FFD66B] mb-2 tracking-tight">
         Play &amp; Learn
       </h1>
-      <p class="text-sm sm:text-base text-[#E0D9FF] max-w-md mx-auto mb-6 leading-relaxed">
-        Fun, cheerful activities for little hands. Match pictures, count shiny stars, discover letters, and collect cute trophies!
+      <p class="text-sm sm:text-base text-[#E0D9FF] max-w-md mx-auto mb-5 leading-relaxed">
+        Cheerful, ad-free games to match pictures, learn letters, count numbers, and make music.
       </p>
 
-      <!-- Age Group Quick Selector -->
+      <!-- Age Selector -->
       <div class="flex items-center justify-center gap-2.5 flex-wrap">
-        <button class="chip-btn active" data-age="4" type="button" onclick="selectAge(4, this)">
-          Ages 4–6
-        </button>
-        <button class="chip-btn inactive" data-age="7" type="button" onclick="selectAge(7, this)">
-          Ages 7–9
-        </button>
-        <button class="chip-btn inactive" data-age="10" type="button" onclick="selectAge(10, this)">
-          Ages 10–12
-        </button>
+        <button class="chip-btn active" data-age="4" type="button" onclick="selectAge(4, this)">Ages 4–6</button>
+        <button class="chip-btn inactive" data-age="7" type="button" onclick="selectAge(7, this)">Ages 7–9</button>
+        <button class="chip-btn inactive" data-age="10" type="button" onclick="selectAge(10, this)">Ages 10–12</button>
       </div>
     </section>
 
-    <!-- Category 1: Mind & Memory -->
-    <section class="mb-10" id="mind-games">
-      <div class="flex items-center justify-between mb-4 px-1">
-        <div>
-          <h2 class="font-display text-lg sm:text-xl font-bold text-white tracking-wide flex items-center gap-2 m-0">
-            <span>🧠 Mind &amp; Memory</span>
-          </h2>
-          <p class="text-xs text-[#E0D9FF] m-0 mt-0.5">Tactile card flips, visual pairs, and phonics discovery.</p>
-        </div>
-        <span class="text-[11px] text-[#FFD66B] font-bold bg-white/10 px-2.5 py-1 rounded-full border border-white/15">Zero Move Limits</span>
+    <!-- Section 1: Memory & Words (4 distinct games) -->
+    <section class="mb-9" id="mind-games">
+      <div class="mb-3.5 px-1">
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white m-0">Memory &amp; Words</h2>
+        <p class="text-xs text-[#E0D9FF]/85 m-0 mt-0.5">Card flips, picture matching, letters, and rhymes.</p>
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Daily Flip (Kids Edition) -->
-        <a id="link-flip" href="/learn?activity=flip&amp;age=4" class="kid-card" style="background: linear-gradient(135deg, #FFD66B 0%, #F59E0B 100%); color: #1B1150;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/30 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-[#1B1150]">flip</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-[#1B1150] text-[#FFD66B] px-2 py-0.5 rounded-full">NEW · ALL AGES</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Daily Flip (Kids)</h3>
-            <p class="text-xs text-[#1B1150]/80 font-medium leading-snug">
-              Flip cheerful cards to match animal friends, sweet berries, and shiny stars.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Play Daily Flip</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-
-        <!-- Picture Pairs -->
-        <a id="link-pictures" href="/learn?activity=pictures&amp;age=4" class="kid-card" style="background: linear-gradient(135deg, #34D399 0%, #059669 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mb-3">
-              <span class="material-symbols-outlined text-3xl text-white">pets</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Picture Pairs</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Match happy companions, tasty fruits, and friendly companions.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Play Pairs</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-
-        <!-- Letter Hunt -->
-        <a id="link-letters" href="/learn?activity=letters&amp;age=4" class="kid-card" style="background: linear-gradient(135deg, #60A5FA 0%, #1D4ED8 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mb-3">
-              <span class="material-symbols-outlined text-3xl text-white">spellcheck</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Letter Hunt</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Connect big uppercase letters with little lowercase friends.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Find Letters</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-
-        <!-- Phonics Rhyme Hop -->
-        <a id="link-rhymes" href="/learn?activity=rhymes&amp;age=5" class="kid-card" style="background: linear-gradient(135deg, #A78BFA 0%, #6D28D9 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-white">music_note</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">AGES 5+</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Rhyme Hop</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Discover rhyming patterns (CAT 🐱 ➔ BAT 🦇 ➔ HAT 🎩) through gentle stepping.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Hop Rhymes</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-      </div>
+      <div id="kids-grid-mind" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- Category 2: Logic & Numbers -->
-    <section class="mb-10" id="logic-games">
-      <div class="flex items-center justify-between mb-4 px-1">
-        <div>
-          <h2 class="font-display text-lg sm:text-xl font-bold text-white tracking-wide flex items-center gap-2 m-0">
-            <span>🔢 Logic &amp; Run</span>
-          </h2>
-          <p class="text-xs text-[#E0D9FF] m-0 mt-0.5">Sequential trails, number sense, and forgiving spatial paths.</p>
-        </div>
-        <span class="text-[11px] text-[#8DF0B0] font-bold bg-white/10 px-2.5 py-1 rounded-full border border-white/15">Zero Sudden Death</span>
+    <!-- Section 2: Numbers & Paths (2 distinct games) -->
+    <section class="mb-9" id="logic-games">
+      <div class="mb-3.5 px-1">
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white m-0">Numbers &amp; Paths</h2>
+        <p class="text-xs text-[#E0D9FF]/85 m-0 mt-0.5">Friendly trails and counting games at your own pace.</p>
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Circuit Run (Kids Edition) -->
-        <a id="link-circuit" href="/learn?activity=circuit&amp;age=4" class="kid-card" style="background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-white">route</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-[#1B1150] text-[#8DF0B0] px-2 py-0.5 rounded-full">NEW · ALL AGES</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Circuit Run (Kids)</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Guide robots and ducklings along star checkpoints (1 ➔ 2 ➔ 3). 1-tap undo anytime!
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Run Trails</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-
-        <!-- Count Along -->
-        <a id="link-numbers" href="/learn?activity=numbers&amp;age=4" class="kid-card" style="background: linear-gradient(135deg, #2DD4BF 0%, #0F766E 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mb-3">
-              <span class="material-symbols-outlined text-3xl text-white">pin</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Count Along</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Count playful chicks, stars, and balloons to find the right number.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Count Numbers</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-
-        <!-- Count & Match -->
-        <a id="link-steps" href="/learn?activity=numbers&amp;age=5" class="kid-card" style="background: linear-gradient(135deg, #FB7185 0%, #E11D48 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-white">calculate</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">AGES 5+</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Count &amp; Match</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Match numbers with cute groups of animals, stars, and counting friends.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Match Numbers</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-
-        <!-- Picture Explorer -->
-        <a id="link-merge" href="/learn?activity=pictures&amp;age=5" class="kid-card" style="background: linear-gradient(135deg, #F472B6 0%, #BE185D 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-white">explore</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">AGES 5+</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Picture Explorer</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Discover and match pairs of animals, tasty snacks, and everyday items.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Explore Pictures</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-      </div>
+      <div id="kids-grid-logic" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- Category 3: Music & Rhythm -->
-    <section class="mb-10" id="music-games">
-      <div class="flex items-center justify-between mb-4 px-1">
-        <div>
-          <h2 class="font-display text-lg sm:text-xl font-bold text-white tracking-wide flex items-center gap-2 m-0">
-            <span>🎵 Music &amp; Rhythm</span>
-          </h2>
-          <p class="text-xs text-[#E0D9FF] m-0 mt-0.5">Rainbow piano keys, buoyant bubble taps, and cheerful nursery melodies.</p>
-        </div>
-        <span class="text-[11px] text-[#FFD66B] font-bold bg-white/10 px-2.5 py-1 rounded-full border border-white/15">Melody Guaranteed</span>
+    <!-- Section 3: Music & Play (2 distinct games) -->
+    <section class="mb-9" id="music-games">
+      <div class="mb-3.5 px-1">
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white m-0">Music &amp; Play</h2>
+        <p class="text-xs text-[#E0D9FF]/85 m-0 mt-0.5">Rainbow piano keys and musical bubble pops.</p>
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Virtual Piano (Music Studio) -->
-        <a id="link-piano" href="/piano" class="kid-card" style="background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-white">piano</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-[#1B1150] text-[#FFD66B] px-2 py-0.5 rounded-full">NEW · ALL AGES</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Piano Safari</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Tap vibrant rainbow keys, follow guided falling stars, and play songs with cute animal hints!
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Play Piano</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-
-        <!-- Melody Bubbles -->
-        <a id="link-bubbles" href="/bubbles" class="kid-card" style="background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%); color: #FFFFFF;">
-          <div class="kid-card-bg-circle"></div>
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-3xl text-white">bubble_chart</span>
-              </div>
-              <span class="text-[10px] font-black uppercase tracking-wider bg-[#1B1150] text-[#8DF0B0] px-2 py-0.5 rounded-full">NEW · ALL AGES</span>
-            </div>
-            <h3 class="font-display text-xl font-black mb-1">Melody Bubbles</h3>
-            <p class="text-xs text-white/90 font-medium leading-snug">
-              Pop buoyant floating balloons to play iconic melodies! Each pop keeps the tune singing.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 font-bold text-xs pt-4">
-            <span>Pop Melodies</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </div>
-        </a>
-      </div>
+      <div id="kids-grid-music" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- Embedded Player Mascot Trophy Case -->
+    <!-- Trophy Shelf -->
     <section class="trophy-shelf-box mb-8" id="kids-trophy-shelf">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-white/15">
         <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 m-0">
           <span class="material-symbols-outlined text-[#FFD66B] text-2xl">emoji_events</span>
-          <span>My Mascot Trophy Friends</span>
+          <span>Mascot Trophy Friends</span>
         </h2>
-        <span id="shelf-unlocked-badge" class="text-xs font-bold text-[#FFD66B] bg-white/10 px-3.5 py-1.5 rounded-full border border-[#FFD66B]/30 shadow-sm">
-          0 of 9 Friends Unlocked
+        <span id="shelf-unlocked-badge" class="text-xs font-bold text-[#FFD66B] bg-white/10 px-3 py-1 rounded-full border border-[#FFD66B]/30">
+          0 of 9 Unlocked
         </span>
       </div>
-      <p class="text-xs sm:text-sm text-[#E0D9FF] mb-5">
-        Play any learning activity to discover cheerful animal companions. Tap an unlocked friend to hear their joyful musical chime!
-      </p>
-      <div id="shelf-mascot-grid" class="shelf-grid">
-        <!-- Rendered dynamically by script -->
-      </div>
+      <div id="shelf-mascot-grid" class="shelf-grid"></div>
     </section>
 
-    <!-- Parent Progress & Historical Analytics Dashboard -->
+    <!-- Honest Parent Insights -->
     <section class="rounded-3xl bg-white/10 border border-white/20 p-5 sm:p-6 mb-8 backdrop-blur-md shadow-lg" id="parent-progress-section">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-white/15">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-white/15">
         <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="material-symbols-outlined text-[#FFD66B] text-2xl">insights</span>
-            <h3 class="font-display text-lg sm:text-xl font-bold text-white m-0">Parent Insights &amp; Skill Progression</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-[#E0D9FF] m-0">
-            Real historical progress: Day 1 baseline vs. today's mastery across core learning pillars.
-          </p>
+          <h3 class="font-display text-lg font-bold text-white m-0">Parent Progress</h3>
+          <p class="text-xs text-[#E0D9FF] m-0 mt-0.5">Activity summaries saved on this device.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <!-- Mascot Companion Autonomy Control -->
-          <div class="bg-[#1B1150] border border-[#8B7CF0]/40 rounded-2xl px-3 py-2 flex items-center gap-2.5">
-            <span class="text-xl">🦁</span>
-            <div>
-              <div class="text-[10px] text-[#E0D9FF] font-bold uppercase tracking-wider">Mascot Helper</div>
-              <button type="button" id="kids-hub-mascot-toggle" onclick="window.toggleKidsHubMascotHelper()" class="text-xs font-bold text-[#FFD66B] hover:underline bg-transparent border-none p-0 cursor-pointer">
-                Helper: ON
-              </button>
-            </div>
-          </div>
-        </div>
+        <button type="button" id="kids-hub-mascot-toggle" onclick="window.toggleKidsHubMascotHelper()"
+                class="px-3.5 py-2 rounded-xl bg-[#1B1150] border border-[#8B7CF0]/40 text-xs font-bold text-[#FFD66B] cursor-pointer">
+          Helper: ON
+        </button>
       </div>
 
-      <!-- Historical Progress Pillars Grid -->
-      <div id="parent-pillars-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <!-- Rendered dynamically by script -->
-      </div>
+      <div id="parent-pillars-container"></div>
 
-      <!-- Diagnostic Notes for Parents -->
-      <div class="bg-[#1B1150]/80 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#E0D9FF]">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[#8DF0B0] text-lg">verified</span>
-          <span id="parent-summary-note">Little Learner has mastered 4-step sequential counting and is now comfortably solving 4x4 spatial paths!</span>
-        </div>
-        <span class="text-[11px] font-bold text-[#FFD66B] bg-white/10 px-3 py-1 rounded-full whitespace-nowrap">
-          100% Ad-Free • Child-Led Pace
-        </span>
+      <div class="bg-[#1B1150]/75 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs text-[#E0D9FF]">
+        <span id="parent-summary-note">100% ad-free, child-led pace with zero timers.</span>
       </div>
     </section>
 
-    <!-- Grown-ups Area / Parent PIN Gate (Matching Kids.dc.html) -->
-    <section class="rounded-3xl bg-white/10 border border-white/20 p-5 sm:p-6 mb-8 backdrop-blur-md shadow-lg">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+    <!-- Grown-ups Area (Default PIN no longer printed in plain sight) -->
+    <section class="rounded-3xl bg-white/10 border border-white/20 p-5 sm:p-6 mb-4 backdrop-blur-md shadow-lg">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-2 mb-1">
             <span class="material-symbols-outlined text-[#FFD66B] text-xl">shield_person</span>
             <h3 class="font-display text-base sm:text-lg font-bold text-white m-0">Grown-ups area</h3>
           </div>
-          <p class="text-xs sm:text-sm text-[#E0D9FF] m-0 max-w-md">
-            Enter your PIN to change settings or leave Kids Zone.
+          <p class="text-xs sm:text-sm text-[#E0D9FF] m-0">
+            Enter your 4-digit Parent PIN to change settings or leave Kids Zone.
           </p>
-          <div class="flex items-center gap-2.5 mt-2.5 flex-wrap">
-            <span id="pin-status-pill" class="text-[11px] font-bold text-[#FFD66B] bg-[#1B1150] px-3 py-1 rounded-full border border-[#8B7CF0]/50 shadow-inner">
-              Default PIN: 1234
+          <div class="flex items-center gap-3 mt-2.5 flex-wrap">
+            <span id="pin-status-pill" class="text-[11px] font-bold text-[#FFD66B] bg-[#1B1150] px-3 py-1 rounded-full border border-[#8B7CF0]/40">
+              Parent Lock Active
             </span>
-            <button type="button" onclick="window.openChangePinModal()" class="text-xs font-bold text-[#8FB4FF] hover:text-white underline border-none bg-transparent cursor-pointer p-0 transition-colors">
+            <button type="button" onclick="window.openChangePinModal()" class="text-xs font-bold text-[#8FB4FF] hover:text-white underline bg-transparent border-0 cursor-pointer p-0">
               Change PIN
             </button>
-            <span class="text-[#E0D9FF]/40 text-xs">•</span>
-            <button type="button" onclick="window.handleResetPinClick()" class="text-xs text-[#E0D9FF]/75 hover:text-[#FF5A5F] underline border-none bg-transparent cursor-pointer p-0 transition-colors">
-              Reset to 1234
+            <button type="button" onclick="window.handleResetPinClick()" class="text-xs text-[#E0D9FF]/75 hover:text-[#FF5A5F] underline bg-transparent border-0 cursor-pointer p-0">
+              Reset PIN
             </button>
           </div>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button data-action="install-pwa" onclick="if(window.gamepadShowInstallPrompt) window.gamepadShowInstallPrompt();" class="chip-btn inline-flex items-center justify-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold border-none px-4 py-2.5 rounded-full cursor-pointer transition-transform active:scale-95" title="Install GAMEPAD.win on your home screen">
-            <span class="material-symbols-outlined text-base">download</span>
-            <span>Install GamePad.win</span>
-          </button>
-          <button id="open-parent-pin-btn" onclick="window.openParentPinModal()" class="chip-btn inline-flex items-center justify-center gap-2 bg-[#FFD66B] hover:bg-[#FFE394] text-[#1B1150] text-xs sm:text-sm font-bold border-none px-5 py-2.5 rounded-full cursor-pointer transition-transform active:scale-95 shadow-md">
-            <span class="material-symbols-outlined text-base">lock</span>
-            <span>Parent Exit</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 4 PIN Indicator Boxes matching Kids.dc.html design -->
-      <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none" onclick="window.openParentPinModal()" title="Tap to enter parent PIN">
-        <div class="pin-digit-box" id="pin-indicator-1">·</div>
-        <div class="pin-digit-box" id="pin-indicator-2">·</div>
-        <div class="pin-digit-box" id="pin-indicator-3">·</div>
-        <div class="pin-digit-box" id="pin-indicator-4">·</div>
-        <span class="text-xs text-[#E0D9FF]/80 ml-2 hidden sm:inline">Tap boxes to enter PIN</span>
+        <button id="open-parent-pin-btn" type="button" onclick="window.openParentPinModal()"
+                class="chip-btn inline-flex items-center justify-center gap-2 bg-[#FFD66B] hover:bg-[#FFE394] text-[#1B1150] text-xs sm:text-sm font-bold px-5 shadow-md">
+          <span class="material-symbols-outlined text-base">lock</span>
+          <span>Parent Exit</span>
+        </button>
       </div>
     </section>
   </main>
 
-  <!-- Parent PIN Gate Modal (Enforced Verification) -->
+  <!-- Parent PIN Modal -->
   <div id="parent-pin-modal" class="fixed inset-0 z-50 bg-[#0B0826]/85 backdrop-blur-md hidden items-center justify-center p-4">
-    <div id="parent-pin-dialog" class="relative w-full max-w-xs rounded-3xl bg-[#1B1150] border-2 border-[#8B7CF0] p-6 text-center shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-      <button onclick="window.closeParentPinModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-none cursor-pointer" aria-label="Close PIN Gate">
+    <div id="parent-pin-dialog" class="relative w-full max-w-xs rounded-3xl bg-[#1B1150] border-2 border-[#8B7CF0] p-6 text-center shadow-2xl">
+      <button type="button" onclick="window.closeParentPinModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-0 cursor-pointer" aria-label="Close PIN Gate">
         <span class="material-symbols-outlined text-lg">close</span>
       </button>
-
-      <div class="w-12 h-12 rounded-2xl bg-[#FFD66B]/20 border border-[#FFD66B]/40 text-[#FFD66B] flex items-center justify-center mx-auto mb-3">
-        <span class="material-symbols-outlined text-2xl">lock</span>
-      </div>
-
       <h3 class="font-display text-lg font-bold text-white mb-1">Grown-ups PIN</h3>
-      <p id="pin-modal-prompt" class="text-xs text-[#E0D9FF] mb-3">Enter your 4-digit Parent PIN to exit Kids Zone.</p>
-
-      <!-- Error feedback notice -->
-      <div id="pin-error-notice" class="text-xs text-[#FF5A5F] font-bold min-h-[18px] mb-3 hidden">
-        Incorrect PIN. Please try again.
-      </div>
-
-      <!-- 4 Digit slots in modal -->
+      <p id="pin-modal-prompt" class="text-xs text-[#E0D9FF] mb-1">Enter your 4-digit Parent PIN to exit Kids Zone.</p>
+      <p id="pin-first-time-hint" class="text-[11px] text-[#FFD66B]/80 mb-3">First time? Default PIN is 1234.</p>
+      <div id="pin-error-notice" class="text-xs text-[#FF5A5F] font-bold min-h-[18px] mb-3 hidden"></div>
       <div id="pin-slots-row" class="flex justify-center gap-3 mb-5">
         <div class="pin-digit-box" id="modal-pin-1">·</div>
         <div class="pin-digit-box" id="modal-pin-2">·</div>
         <div class="pin-digit-box" id="modal-pin-3">·</div>
         <div class="pin-digit-box" id="modal-pin-4">·</div>
       </div>
-
-      <!-- Numeric Keypad -->
-      <div class="grid grid-cols-3 gap-2.5 max-w-[220px] mx-auto mb-4">
-        <button class="pin-key-btn" onclick="window.handlePinInput('1')">1</button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('2')">2</button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('3')">3</button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('4')">4</button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('5')">5</button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('6')">6</button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('7')">7</button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('8')">8</button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('9')">9</button>
-        <button class="pin-key-btn text-sm" onclick="window.handlePinClear()"><span class="material-symbols-outlined text-xl">backspace</span></button>
-        <button class="pin-key-btn" onclick="window.handlePinInput('0')">0</button>
-        <button class="pin-key-btn text-sm bg-[#FFD66B] text-[#1B1150]" onclick="window.verifyAndExit()"><span class="material-symbols-outlined text-xl">check</span></button>
-      </div>
-
-      <!-- Parent PIN Actions -->
-      <div class="flex items-center justify-center gap-3 pt-2 border-t border-white/10 text-xs text-[#E0D9FF]">
-        <button onclick="window.openChangePinModal()" class="text-[#8FB4FF] hover:text-white underline border-none bg-transparent cursor-pointer font-medium p-0">
-          Change PIN
-        </button>
-        <span>•</span>
-        <button onclick="window.handleResetPinClick()" class="text-[#E0D9FF]/75 hover:text-white underline border-none bg-transparent cursor-pointer font-medium p-0">
-          Reset PIN to 1234
-        </button>
+      <div class="grid grid-cols-3 gap-2.5 max-w-[220px] mx-auto">
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('1')">1</button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('2')">2</button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('3')">3</button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('4')">4</button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('5')">5</button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('6')">6</button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('7')">7</button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('8')">8</button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('9')">9</button>
+        <button type="button" class="pin-key-btn text-sm" onclick="window.handlePinClear()"><span class="material-symbols-outlined text-xl">backspace</span></button>
+        <button type="button" class="pin-key-btn" onclick="window.handlePinInput('0')">0</button>
+        <button type="button" class="pin-key-btn text-sm bg-[#FFD66B] text-[#1B1150]" onclick="window.verifyAndExit()"><span class="material-symbols-outlined text-xl">check</span></button>
       </div>
     </div>
   </div>
 
   <!-- Change PIN Modal -->
   <div id="change-pin-modal" class="fixed inset-0 z-50 bg-[#0B0826]/85 backdrop-blur-md hidden items-center justify-center p-4">
-    <div class="relative w-full max-w-xs rounded-3xl bg-[#1B1150] border-2 border-[#8B7CF0] p-6 text-center shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-      <button onclick="window.closeChangePinModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-none cursor-pointer" aria-label="Close Modal">
+    <div class="relative w-full max-w-xs rounded-3xl bg-[#1B1150] border-2 border-[#8B7CF0] p-6 text-center shadow-2xl">
+      <button type="button" onclick="window.closeChangePinModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border-0 cursor-pointer" aria-label="Close">
         <span class="material-symbols-outlined text-lg">close</span>
       </button>
-
-      <div id="change-pin-icon-wrap" class="w-12 h-12 rounded-2xl bg-[#FFD66B]/20 border border-[#FFD66B]/40 text-[#FFD66B] flex items-center justify-center mx-auto mb-3">
-        <span id="change-pin-icon" class="material-symbols-outlined text-2xl">lock</span>
-      </div>
-
       <h3 id="change-pin-title" class="font-display text-lg font-bold text-white mb-1">Verify Current PIN</h3>
       <p id="change-pin-prompt" class="text-xs text-[#E0D9FF] mb-2">Enter your current 4-digit PIN first.</p>
-
-      <!-- Error feedback notice -->
-      <div id="change-pin-error" class="text-xs text-[#FF5A5F] font-bold min-h-[18px] mb-3 hidden">
-        Incorrect current PIN. Please try again.
-      </div>
-
-      <!-- New PIN slots -->
-      <div id="change-pin-slots-row" class="flex justify-center gap-3 mb-5">
+      <div id="change-pin-error" class="text-xs text-[#FF5A5F] font-bold min-h-[18px] mb-3 hidden"></div>
+      <div class="flex justify-center gap-3 mb-5">
         <div class="pin-digit-box" id="new-pin-1">·</div>
         <div class="pin-digit-box" id="new-pin-2">·</div>
         <div class="pin-digit-box" id="new-pin-3">·</div>
         <div class="pin-digit-box" id="new-pin-4">·</div>
       </div>
-
-      <!-- Numeric Keypad for Change PIN -->
-      <div class="grid grid-cols-3 gap-2.5 max-w-[220px] mx-auto mb-4">
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('1')">1</button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('2')">2</button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('3')">3</button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('4')">4</button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('5')">5</button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('6')">6</button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('7')">7</button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('8')">8</button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('9')">9</button>
-        <button class="pin-key-btn text-sm" onclick="window.handleNewPinClear()"><span class="material-symbols-outlined text-xl">backspace</span></button>
-        <button class="pin-key-btn" onclick="window.handleNewPinInput('0')">0</button>
-        <button class="pin-key-btn text-sm bg-[#8DF0B0] text-[#1B1150]" onclick="window.saveNewPin()"><span class="material-symbols-outlined text-xl">check</span></button>
+      <div class="grid grid-cols-3 gap-2.5 max-w-[220px] mx-auto mb-3">
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('1')">1</button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('2')">2</button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('3')">3</button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('4')">4</button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('5')">5</button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('6')">6</button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('7')">7</button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('8')">8</button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('9')">9</button>
+        <button type="button" class="pin-key-btn text-sm" onclick="window.handleNewPinClear()"><span class="material-symbols-outlined text-xl">backspace</span></button>
+        <button type="button" class="pin-key-btn" onclick="window.handleNewPinInput('0')">0</button>
+        <button type="button" class="pin-key-btn text-sm bg-[#8DF0B0] text-[#1B1150]" onclick="window.saveNewPin()"><span class="material-symbols-outlined text-xl">check</span></button>
       </div>
-
-      <div id="change-pin-step-label" class="text-[11px] text-[#E0D9FF]/70">Step 1 of 2: Verify existing PIN</div>
+      <div id="change-pin-step-label" class="text-[11px] text-[#E0D9FF]/70">Step 1 of 2</div>
     </div>
   </div>
 
-  <script src="/session-store.js"></script>
-  <script type="module">
-    import { getTrophyCatalog, loadKidsAwards, syncAwardsToServer } from '/src/learning/collectibles.ts';
-    import { getParentPin, isCustomPinSet, setParentPin, resetParentPin, verifyParentPin, changeParentPin, DEFAULT_PARENT_PIN } from '/src/learning/parent-gate.ts';
-    import { getParentInsights, loadKidsProgress } from '/src/learning/kids-progress.ts';
-    import { kidsSound, kidsMusic, particles } from '@crickiq/game-engine';
-
-    // Music Box Toggle in Kids Zone
-    const musicBtn = document.getElementById('kids-music-toggle');
-    const musicIcon = document.getElementById('kids-music-icon');
-    function updateMusicUi() {
-      if (musicIcon) {
-        const isPlaying = kidsMusic.isMusicEnabled();
-        musicIcon.textContent = isPlaying ? 'music_note' : 'music_off';
-        musicIcon.className = `material-symbols-outlined text-[18px] ${isPlaying ? 'text-[#FFD66B]' : 'text-white/40'}`;
-      }
-    }
-    if (musicBtn) {
-      updateMusicUi();
-      musicBtn.addEventListener('click', () => {
-        kidsMusic.toggle();
-        updateMusicUi();
-      });
-    }
-
-    let soundContext = null;
-    function playChime(freq = 660) {
-      try {
-        const AudioCtor = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtor) return;
-        soundContext = soundContext || new AudioCtor();
-        if (soundContext.state === 'suspended') soundContext.resume();
-        const osc = soundContext.createOscillator();
-        const gain = soundContext.createGain();
-        osc.connect(gain);
-        gain.connect(soundContext.destination);
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, soundContext.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.14, soundContext.currentTime + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, soundContext.currentTime + 0.28);
-        osc.start();
-        osc.stop(soundContext.currentTime + 0.29);
-      } catch (e) {}
-    }
-
-    // Pending navigation destination when exiting Kids Zone
-    window.pendingExitUrl = '/';
-
-    // Parent PIN State
-    let currentEnteredPin = '';
-    let newEnteredPin = '';
-
-    function updatePinStatusDisplay() {
-      const pill = document.getElementById('pin-status-pill');
-      if (pill) {
-        if (isCustomPinSet()) {
-          pill.textContent = 'Custom PIN Active';
-          pill.className = 'text-[11px] font-bold text-[#8DF0B0] bg-[#1B1150] px-3 py-1 rounded-full border border-[#8DF0B0]/50 shadow-inner';
-        } else {
-          pill.textContent = 'Default PIN: 1234';
-          pill.className = 'text-[11px] font-bold text-[#FFD66B] bg-[#1B1150] px-3 py-1 rounded-full border border-[#8B7CF0]/50 shadow-inner';
-        }
-      }
-    }
-
-    window.openParentPinModal = function(destination = '/') {
-      window.pendingExitUrl = destination;
-      const modal = document.getElementById('parent-pin-modal');
-      const errorMsg = document.getElementById('pin-error-notice');
-      if (errorMsg) errorMsg.classList.add('hidden');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        currentEnteredPin = '';
-        updatePinDisplay();
-      }
-    };
-
-    window.closeParentPinModal = function() {
-      const modal = document.getElementById('parent-pin-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        currentEnteredPin = '';
-        updatePinDisplay();
-      }
-    };
-
-    window.handlePinInput = function(digit) {
-      const errorMsg = document.getElementById('pin-error-notice');
-      if (errorMsg) errorMsg.classList.add('hidden');
-      if (currentEnteredPin.length < 4) {
-        currentEnteredPin += digit;
-        updatePinDisplay();
-        playChime(500 + currentEnteredPin.length * 80);
-        if (currentEnteredPin.length === 4) {
-          setTimeout(() => {
-            window.verifyAndExit();
-          }, 180);
-        }
-      }
-    };
-
-    window.handlePinClear = function() {
-      if (currentEnteredPin.length > 0) {
-        currentEnteredPin = currentEnteredPin.slice(0, -1);
-        updatePinDisplay();
-      }
-      const errorMsg = document.getElementById('pin-error-notice');
-      if (errorMsg) errorMsg.classList.add('hidden');
-    };
-
-    function updatePinDisplay() {
-      for (let i = 1; i <= 4; i++) {
-        const modalSlot = document.getElementById(`modal-pin-${i}`);
-        const shelfSlot = document.getElementById(`pin-indicator-${i}`);
-        const char = currentEnteredPin[i - 1] ? '●' : '·';
-        const isFilled = Boolean(currentEnteredPin[i - 1]);
-        if (modalSlot) {
-          modalSlot.textContent = char;
-          modalSlot.classList.toggle('filled', isFilled);
-        }
-        if (shelfSlot) {
-          shelfSlot.textContent = char;
-          shelfSlot.classList.toggle('filled', isFilled);
-        }
-      }
-    }
-
-    window.verifyAndExit = function() {
-      if (verifyParentPin(currentEnteredPin)) {
-        playChime(880);
-        if (window.pendingExitUrl === 'action:reset_pin') {
-          resetParentPin();
-          window.pendingExitUrl = null;
-          window.closeParentPinModal();
-          updatePinStatusDisplay();
-          alert('Parent PIN successfully reset to default (1234).');
-          return;
-        }
-        const destination = window.pendingExitUrl || '/';
-        setTimeout(() => {
-          window.location.href = destination;
-        }, 220);
-      } else {
-        playChime(220);
-        const errorMsg = document.getElementById('pin-error-notice');
-        if (errorMsg) {
-          errorMsg.textContent = isCustomPinSet() 
-            ? 'Incorrect PIN. Try again.'
-            : 'Incorrect PIN. Default PIN is 1234.';
-          errorMsg.classList.remove('hidden');
-        }
-        const slotsRow = document.getElementById('pin-slots-row');
-        if (slotsRow) {
-          slotsRow.classList.add('pin-shake');
-          setTimeout(() => slotsRow.classList.remove('pin-shake'), 400);
-        }
-        currentEnteredPin = '';
-        updatePinDisplay();
-      }
-    };
-
-    // Change PIN Workflow (Enforces verifying old PIN first)
-    let pinChangeStage = 'verify_old'; // 'verify_old' | 'enter_new'
-    let verifiedOldPin = '';
-
-    window.openChangePinModal = function() {
-      window.closeParentPinModal();
-      const modal = document.getElementById('change-pin-modal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        pinChangeStage = 'verify_old';
-        verifiedOldPin = '';
-        newEnteredPin = '';
-        applyPinChangeStageUI();
-        updateNewPinDisplay();
-      }
-    };
-
-    window.closeChangePinModal = function() {
-      const modal = document.getElementById('change-pin-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        pinChangeStage = 'verify_old';
-        verifiedOldPin = '';
-        newEnteredPin = '';
-      }
-    };
-
-    function applyPinChangeStageUI() {
-      const title = document.getElementById('change-pin-title');
-      const prompt = document.getElementById('change-pin-prompt');
-      const stepLabel = document.getElementById('change-pin-step-label');
-      const errorEl = document.getElementById('change-pin-error');
-      const iconWrap = document.getElementById('change-pin-icon-wrap');
-      const icon = document.getElementById('change-pin-icon');
-
-      if (errorEl) errorEl.classList.add('hidden');
-
-      if (pinChangeStage === 'verify_old') {
-        if (title) title.textContent = 'Verify Current PIN';
-        if (prompt) prompt.textContent = 'Enter your current 4-digit PIN first.';
-        if (stepLabel) stepLabel.textContent = 'Step 1 of 2: Verify existing PIN';
-        if (icon) icon.textContent = 'lock';
-        if (iconWrap) {
-          iconWrap.className = 'w-12 h-12 rounded-2xl bg-[#FFD66B]/20 border border-[#FFD66B]/40 text-[#FFD66B] flex items-center justify-center mx-auto mb-3';
-        }
-      } else {
-        if (title) title.textContent = 'Set New PIN';
-        if (prompt) prompt.textContent = 'Choose any 4 digits for your new Parent Lock.';
-        if (stepLabel) stepLabel.textContent = 'Step 2 of 2: Enter new PIN';
-        if (icon) icon.textContent = 'pin';
-        if (iconWrap) {
-          iconWrap.className = 'w-12 h-12 rounded-2xl bg-[#8DF0B0]/20 border border-[#8DF0B0]/40 text-[#8DF0B0] flex items-center justify-center mx-auto mb-3';
-        }
-      }
-    }
-
-    window.handleNewPinInput = function(digit) {
-      if (newEnteredPin.length < 4) {
-        newEnteredPin += digit;
-        updateNewPinDisplay();
-        playChime(560 + newEnteredPin.length * 70);
-        if (newEnteredPin.length === 4) {
-          setTimeout(() => {
-            window.saveNewPin();
-          }, 180);
-        }
-      }
-    };
-
-    window.handleNewPinClear = function() {
-      if (newEnteredPin.length > 0) {
-        newEnteredPin = newEnteredPin.slice(0, -1);
-        updateNewPinDisplay();
-      }
-      const errorEl = document.getElementById('change-pin-error');
-      if (errorEl) errorEl.classList.add('hidden');
-    };
-
-    function updateNewPinDisplay() {
-      for (let i = 1; i <= 4; i++) {
-        const slot = document.getElementById(`new-pin-${i}`);
-        if (slot) {
-          slot.textContent = newEnteredPin[i - 1] ? '●' : '·';
-          slot.classList.toggle('filled', Boolean(newEnteredPin[i - 1]));
-        }
-      }
-    }
-
-    window.saveNewPin = function() {
-      if (newEnteredPin.length !== 4) return;
-
-      if (pinChangeStage === 'verify_old') {
-        if (verifyParentPin(newEnteredPin)) {
-          playChime(880);
-          verifiedOldPin = newEnteredPin;
-          newEnteredPin = '';
-          pinChangeStage = 'enter_new';
-          applyPinChangeStageUI();
-          updateNewPinDisplay();
-        } else {
-          playChime(220);
-          const errorEl = document.getElementById('change-pin-error');
-          if (errorEl) {
-            errorEl.textContent = 'Incorrect current PIN. Please try again.';
-            errorEl.classList.remove('hidden');
-          }
-          const slotsRow = document.getElementById('change-pin-slots-row');
-          if (slotsRow) {
-            slotsRow.classList.add('pin-shake');
-            setTimeout(() => slotsRow.classList.remove('pin-shake'), 400);
-          }
-          newEnteredPin = '';
-          updateNewPinDisplay();
-        }
-        return;
-      }
-
-      // Stage: enter_new
-      const res = changeParentPin(verifiedOldPin, newEnteredPin);
-      if (res.success) {
-        playChime(988);
-        window.closeChangePinModal();
-        updatePinStatusDisplay();
-        alert('Parent PIN successfully updated!');
-      } else {
-        playChime(220);
-        const errorEl = document.getElementById('change-pin-error');
-        if (errorEl) {
-          errorEl.textContent = res.error || 'Failed to update PIN. Try again.';
-          errorEl.classList.remove('hidden');
-        }
-        newEnteredPin = '';
-        updateNewPinDisplay();
-      }
-    };
-
-    window.handleResetPinClick = function() {
-      if (!isCustomPinSet()) {
-        alert('Parent PIN is already at the default (1234).');
-        return;
-      }
-      // Require current PIN verification before allowing reset
-      window.pendingExitUrl = 'action:reset_pin';
-      window.openParentPinModal();
-      const promptEl = document.getElementById('pin-modal-prompt');
-      if (promptEl) {
-        promptEl.textContent = 'Enter your current PIN to reset back to default 1234.';
-      }
-    };
-
-    // Intercept Bottom Navigation to prevent kids from leaking into adult sections
-    document.addEventListener('DOMContentLoaded', () => {
-      updatePinStatusDisplay();
-      const bottomNav = document.querySelector('gamepad-bottom-nav');
-      if (bottomNav) {
-        bottomNav.addEventListener('click', (e) => {
-          const anchor = e.target.closest('a');
-          if (anchor) {
-            const href = anchor.getAttribute('href');
-            if (href && href !== '/kids' && !href.startsWith('/learn')) {
-              e.preventDefault();
-              e.stopPropagation();
-              window.openParentPinModal(href);
-            }
-          }
-        }, true);
-      }
-    });
-
-    window.selectAge = function(age, btn) {
-      document.querySelectorAll('.chip-btn[data-age]').forEach(b => {
-        b.classList.remove('active');
-        b.classList.add('inactive');
-      });
-      btn.classList.add('active');
-      btn.classList.remove('inactive');
-      localStorage.setItem('gamepad_learn_age', String(age));
-      // Update activity links to pass chosen age
-      const p = document.getElementById('link-pictures');
-      const f = document.getElementById('link-flip');
-      const c = document.getElementById('link-circuit');
-      const l = document.getElementById('link-letters');
-      const n = document.getElementById('link-numbers');
-      const r = document.getElementById('link-rhymes');
-      const s = document.getElementById('link-steps');
-      const m = document.getElementById('link-merge');
-      if (p) p.href = `/learn?activity=pictures&age=${age}`;
-      if (f) f.href = `/learn?activity=flip&age=${age}`;
-      if (c) c.href = `/learn?activity=circuit&age=${age}`;
-      if (l) l.href = `/learn?activity=letters&age=${age}`;
-      if (n) n.href = `/learn?activity=numbers&age=${age}`;
-      if (r) r.href = `/learn?activity=rhymes&age=${age}`;
-      if (s) s.href = `/learn?activity=numbers&age=${age}`;
-      if (m) m.href = `/learn?activity=pictures&age=${age}`;
-    };
-
-    function renderShelf() {
-      const catalog = getTrophyCatalog();
-      const state = loadKidsAwards();
-      const shelfGrid = document.getElementById('shelf-mascot-grid');
-      const shelfBadge = document.getElementById('shelf-unlocked-badge');
-      if (!shelfGrid) return;
-
-      const unlockedCount = state.unlockedIds.length;
-      if (shelfBadge) shelfBadge.textContent = `${unlockedCount} of ${catalog.length} Friends Unlocked`;
-
-      shelfGrid.replaceChildren();
-      const notes = [523, 587, 659, 698, 784, 880, 988, 1046, 1174];
-
-      catalog.forEach((item, index) => {
-        const card = document.createElement('div');
-        card.className = `trophy-card ${item.unlocked ? 'unlocked' : 'locked'}`;
-        card.innerHTML = `
-          <div class="trophy-mascot-avatar">
-            <span class="trophy-emoji">${item.emoji || '⭐'}</span>
-          </div>
-          <div class="trophy-card-tag">${item.title}</div>
-          <div class="trophy-card-name">${item.name}</div>
-          <div class="trophy-card-desc">${item.unlocked ? item.description : item.howToUnlock}</div>
-          ${item.unlocked 
-            ? `<div class="trophy-card-status unlocked flex items-center justify-center gap-1"><span class="material-symbols-outlined text-xs">music_note</span> Tap for chime!</div>`
-            : `<div class="trophy-card-status locked flex items-center justify-center gap-1"><span class="material-symbols-outlined text-xs">lock</span> Keep playing to unlock</div>`
-          }
-        `;
-        if (item.unlocked) {
-          card.addEventListener('click', () => {
-            kidsSound.playTwinkle();
-            const rect = card.getBoundingClientRect();
-            particles.createStars(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
-            card.classList.remove('juice-pop');
-            void card.offsetWidth;
-            card.classList.add('juice-pop');
-            setTimeout(() => { card.classList.remove('juice-pop'); }, 260);
-          });
-        } else {
-          card.addEventListener('click', () => {
-            kidsSound.playMismatch();
-            card.classList.remove('juice-wobble');
-            void card.offsetWidth;
-            card.classList.add('juice-wobble');
-            setTimeout(() => { card.classList.remove('juice-wobble'); }, 320);
-          });
-        }
-        shelfGrid.append(card);
-      });
-
-      // Synchronize to server if client has awards
-      if (state.unlockedIds.length > 0) {
-        syncAwardsToServer(state.unlockedIds);
-      }
-    }
-
-    function hydrateKidsHeaderStats() {
-      try {
-        const awards = loadKidsAwards();
-        const streakCurrent = Number(localStorage.getItem('crickiq_streak_current')) || (awards.roundsPlayed > 0 ? Math.min(awards.roundsPlayed, 7) : 1);
-        const rounds = awards.roundsPlayed || 0;
-        let expertLevel = 'Little Learner';
-        if (rounds >= 10 || awards.unlockedIds.length >= 5) {
-          expertLevel = 'Junior Genius';
-        } else if (rounds >= 3 || awards.unlockedIds.length >= 2) {
-          expertLevel = 'Super Matcher';
-        } else if (rounds >= 1) {
-          expertLevel = 'Star Matcher';
-        }
-
-        const streakEl = document.getElementById('kids-streak-val');
-        const levelEl = document.getElementById('kids-expert-level-val');
-        if (streakEl) streakEl.textContent = `${streakCurrent}D Streak`;
-        if (levelEl) levelEl.textContent = expertLevel;
-      } catch (e) {}
-    }
-
-    function hydrateParentProgressDashboard() {
-      try {
-        const insights = getParentInsights();
-        const container = document.getElementById('parent-pillars-container');
-        if (!container) return;
-
-        const icons = {
-          memory: 'psychology',
-          numbers: 'pin',
-          phonics: 'spellcheck'
-        };
-
-        container.innerHTML = insights.pillarSummaries.map(p => `
-          <div class="bg-[#1B1150]/90 border border-[#8B7CF0]/40 rounded-2xl p-4 flex flex-col justify-between shadow-inner">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-[#FFD66B] flex items-center gap-1.5 uppercase tracking-wider">
-                  <span class="material-symbols-outlined text-sm">${icons[p.pillar] || 'star'}</span>
-                  ${p.title}
-                </span>
-                <span class="text-[11px] font-bold text-white bg-white/10 px-2 py-0.5 rounded-full">${p.sessions} sessions</span>
-              </div>
-              <div class="text-xs text-[#E0D9FF] mb-3">
-                <div class="flex justify-between text-[11px] mb-1">
-                  <span class="text-white/60">Day 1: ${p.baseline.split(':')[0]}</span>
-                  <span class="text-[#8DF0B0] font-bold">Now: ${p.current.split(':')[0]}</span>
-                </div>
-                <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                  <div class="bg-gradient-to-r from-[#FFD66B] to-[#8DF0B0] h-full rounded-full transition-all duration-500" style="width: ${p.progressPercentage}%"></div>
-                </div>
-              </div>
-            </div>
-            <div class="text-[11px] font-medium text-[#8DF0B0] flex items-center gap-1">
-              <span class="material-symbols-outlined text-xs">trending_up</span>
-              <span>${p.statusText}</span>
-            </div>
-          </div>
-        `).join('');
-
-        const noteEl = document.getElementById('parent-summary-note');
-        if (noteEl) {
-          noteEl.textContent = `${insights.learnerName} has completed ${insights.totalTimeHours}h of learning across ${insights.daysActive} active days with a ${insights.streakDays}D streak!`;
-        }
-
-        const mascotToggleBtn = document.getElementById('kids-hub-mascot-toggle');
-        const helperEnabled = localStorage.getItem('gpad_kids_mascot_helper') !== 'off';
-        if (mascotToggleBtn) {
-          mascotToggleBtn.textContent = helperEnabled ? 'Helper: ON' : 'I can do it myself! 🌟';
-          mascotToggleBtn.className = helperEnabled ? 'text-xs font-bold text-[#FFD66B] hover:underline bg-transparent border-none p-0 cursor-pointer' : 'text-xs font-bold text-[#8DF0B0] hover:underline bg-transparent border-none p-0 cursor-pointer';
-        }
-      } catch (err) {
-        console.error('Error hydrating parent progress dashboard:', err);
-      }
-    }
-
-    window.toggleKidsHubMascotHelper = function() {
-      const current = localStorage.getItem('gpad_kids_mascot_helper') !== 'off';
-      const next = !current;
-      localStorage.setItem('gpad_kids_mascot_helper', next ? 'on' : 'off');
-      playChime(next ? 523 : 330);
-      hydrateParentProgressDashboard();
-    };
-
-    hydrateKidsHeaderStats();
-    hydrateParentProgressDashboard();
-    renderShelf();
-    // Default age
-    const savedAge = localStorage.getItem('gamepad_learn_age') || '4';
-    const ageBtn = document.querySelector(`.chip-btn[data-age="${savedAge}"]`);
-    if (ageBtn) window.selectAge(Number(savedAge), ageBtn);
-  </script>
-
-  <!-- Dedicated Kids Mode Bottom Navigation Bar -->
   <gamepad-kids-nav active="home"></gamepad-kids-nav>
-  <script src="/pwa-install-prompt.js"></script>
+
   <script type="module" src="/src/components/shell/index.ts"></script>
+  <script type="module" src="/src/hubs/kids-hub.ts"></script>
+  <script src="/session-store.js"></script>
+  <script src="/pwa-install-prompt.js"></script>
 </body>
 </html>

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0B1020">
-  <title>Daily Puzzles & Brain Games — GAMEPAD.win</title>
-  <meta name="description" content="Explore GAMEPAD.win's daily logic, math, and word puzzles: Merge Rush, Target Six, Daily Flip, Word Ladder Duel, and Number Steps. Fresh daily seeds with zero ads.">
+  <meta name="theme-color" content="#070B1E">
+  <title>Daily Puzzles — GAMEPAD.win</title>
+  <meta name="description" content="Play fresh daily logic, math, memory, and word puzzles right in your browser on GAMEPAD.win.">
   <link rel="canonical" href="https://play.gamepad.win/puzzles">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,474 +14,53 @@
   <link rel="stylesheet" href="/src/index.css">
   <script src="/analytics.js" defer></script>
   <style>
-    body {
-      margin: 0;
-      background: #0B1020;
-      color: #F1F4FF;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    @keyframes pulseGlow {
-      0% { box-shadow: 0 0 0 0 rgba(8, 188, 235, 0.7); }
-      100% { box-shadow: 0 0 0 8px rgba(8, 188, 235, 0); }
-    }
-    .pulse-dot {
-      animation: pulseGlow 1.5s infinite;
-    }
-    .active-press:active {
-      transform: scale(0.97);
-    }
-    .filter-tab {
-      transition: all 0.15s ease;
-    }
-    .filter-tab.active {
-      background: #1769F5;
-      color: #FFFFFF;
-      border-color: #1769F5;
-      box-shadow: 0 4px 14px rgba(23, 105, 245, 0.4);
-    }
-    .puzzle-card {
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .puzzle-card:hover {
-      transform: translateY(-3px);
-    }
+    body { margin: 0; background: var(--gp-bg, #070B1E); color: var(--gp-text, #F8FAFF); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .active-press:active { transform: scale(0.97); }
+    ::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#0B1020] text-[#F1F4FF]">
-  <!-- Universal Top Header (Original Logo + Streak + Coins + Profile) -->
+<body class="min-h-screen flex flex-col bg-[#070B1E] text-[#F8FAFF]">
   <gamepad-header variant="hub"></gamepad-header>
 
-  <!-- Main Content Area -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-[calc(64px+env(safe-area-inset-top,0px)+0.75rem)] pb-28 space-y-6">
-    
-    <!-- Category Hero Header -->
-    <section class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#141B33] via-[#0E152B] to-[#121A38] border border-[#1F2850] shadow-2xl relative overflow-hidden">
-      <div class="absolute -right-8 -top-8 w-56 h-56 rounded-full bg-[#08BCEB]/10 blur-3xl pointer-events-none"></div>
-      <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-[#1769F5]/10 blur-3xl pointer-events-none"></div>
+  <main class="flex-1 w-full max-w-[var(--fluid-max-hub)] mx-auto px-4 sm:px-6 pt-20 pb-28 space-y-5">
 
-      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#08BCEB]/15 border border-[#08BCEB]/30 text-[#08BCEB] text-xs font-['Space_Grotesk'] font-bold uppercase tracking-wider mb-3">
-            <span class="material-symbols-outlined text-[16px]">extension</span>
-            <span>DAILY MIND SPORTS</span>
-          </div>
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#F1F4FF] font-['Space_Grotesk'] tracking-tight m-0">
-            Daily Puzzle Arena
-          </h1>
-          <p class="text-sm sm:text-base text-[#B4BEE0] mt-2.5 max-w-xl leading-relaxed m-0 font-medium">
-            Curated daily logic, math, memory, and word challenges. Fresh seed every midnight UTC with zero pre-rolls and fair skill leaderboards.
-          </p>
-        </div>
+    <!-- Compact Single Header Bar (Puzzles visible immediately above the fold on mobile) -->
+    <section class="rounded-3xl bg-gradient-to-br from-[#141E42] via-[#101733] to-[#0D132B] border border-[#28376B] p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="min-w-0">
+        <span class="text-[11px] font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[#08BCEB]">DAILY PUZZLES</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F8FAFF] font-['Space_Grotesk'] tracking-tight mt-0.5 mb-1">
+          Play Today's Puzzles
+        </h1>
+        <p class="text-xs sm:text-sm text-[#B4BEE0] m-0">
+          New logic, math, memory, and word puzzles every day.
+        </p>
+      </div>
 
-        <!-- Quick Status Card -->
-        <div class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-[#0B1020]/80 border border-[#1F2850] text-center min-w-[210px] shrink-0 shadow-lg backdrop-blur-md">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#8A98C4] uppercase tracking-wider mb-1">Today's Progress</span>
-          <span class="text-2xl font-['Space_Grotesk'] font-extrabold text-[#FFC857] mb-1" id="puzzles-progress-pill">0 of 5 Solved</span>
-          <span class="text-xs font-['Space_Grotesk'] text-[#38BDF8] flex items-center gap-1.5" id="puzzles-countdown">
-            <span class="material-symbols-outlined text-[15px] text-[#FFC857]">hourglass_top</span>
-            <span>Resets in --:--:--</span>
-          </span>
-        </div>
+      <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1.5 px-4 py-3 rounded-2xl bg-[#0B1020]/75 border border-[#28376B] shrink-0">
+        <span class="text-base sm:text-lg font-['Space_Grotesk'] font-extrabold text-[#FFC857]" data-daily-progress="long">0 of 10 Solved</span>
+        <span class="text-xs font-mono-tabular text-[#8FB4FF]" data-daily-countdown="Resets in ">Resets in --:--:--</span>
       </div>
     </section>
 
-    <!-- Featured Daily Mind Sport Showcase Banner -->
-    <section class="relative rounded-3xl overflow-hidden border border-[#1F2850] shadow-2xl group bg-[#141B33]">
-      <img src="/assets/marketing/Game_marketing_artwork_with_puzz_optimized.webp" 
-           alt="GridLock and Daily Puzzle Arena featuring logic checkpoints and mind sports" 
-           class="w-full h-44 sm:h-56 md:h-64 object-cover object-center group-hover:scale-102 transition-transform duration-500" 
-           loading="lazy" 
-           width="1376" 
-           height="768">
-      <div class="absolute inset-0 bg-gradient-to-t from-[#0B1020] via-[#0B1020]/50 to-transparent"></div>
-      <div class="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[#08BCEB] bg-[#0B1020]/90 px-2 py-0.5 rounded border border-[#08BCEB]/40">Featured Daily Mind Sport</span>
-            <span class="text-xs text-[#8DF0B0] font-semibold flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-[#8DF0B0] pulse-dot"></span>
-              Live Today
-            </span>
-          </div>
-          <h3 class="text-lg sm:text-xl font-bold text-[#F1F4FF] font-['Space_Grotesk'] m-0">GridLock Path Logic &amp; Daily Checkpoints</h3>
-        </div>
-        <a href="/puzzles/gridlock" class="h-11 px-5 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] text-white font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider shadow-lg hover:brightness-110 active-press transition-all flex items-center justify-center gap-1.5 shrink-0 text-decoration-none">
-          <span>Play GridLock</span>
-          <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-        </a>
-      </div>
+    <!-- Dynamic Filter Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" id="puzzle-filter-tabs" aria-label="Filter puzzles">
+    </div>
+
+    <!-- Unified Puzzles Grid (rendered from Centralized Game Catalog) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="puzzles-grid">
     </section>
 
-    <!-- Filter Bar -->
-    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-      <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">filter_list</span>
-        <h2 class="text-base font-bold uppercase tracking-wider text-[#F1F4FF] font-['Space_Grotesk'] m-0">Choose Your Challenge</h2>
-      </div>
-
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" id="puzzle-filter-tabs">
-        <button onclick="filterPuzzles('all')" id="tab-puz-all" class="filter-tab active h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 border border-[#1769F5] cursor-pointer">All (11)</button>
-        <button onclick="filterPuzzles('logic')" id="tab-puz-logic" class="filter-tab h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer">Logic &amp; Memory (7)</button>
-        <button onclick="filterPuzzles('math')" id="tab-puz-math" class="filter-tab h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer">Numbers &amp; Math (3)</button>
-        <button onclick="filterPuzzles('words')" id="tab-puz-words" class="filter-tab h-9 px-4 rounded-xl text-xs font-['Space_Grotesk'] font-bold shrink-0 bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer">Words &amp; Letters (1)</button>
-      </div>
-    </section>
-
-    <!-- Puzzles Grid -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="puzzles-grid">
-
-      <!-- NEW: Courtyard Craft (Match-3 & Garden Builder) -->
-      <div data-puzzle-type="logic" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-lime-500/40 hover:border-lime-400 flex flex-col justify-between gap-4 shadow-xl group relative overflow-hidden">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#16331F] border border-lime-500/40 text-lime-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-lime-400">yard</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-black text-lime-300 uppercase tracking-wider bg-lime-500/20 px-2 py-0.5 rounded border border-lime-500/30">NEW • MATCH-3</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~4 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-lime-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">Courtyard Craft</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Match botanical tiles, clear moss blockers, earn stars, and restore your courtyard garden.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-lime-400 flex items-center gap-1.5 font-semibold">
-            <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
-            <span>Match-3 &amp; Builder</span>
-          </span>
-          <a href="/puzzles/courtyard-craft" class="h-10 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-lime-600 hover:from-emerald-500 hover:to-lime-500 text-white font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press shadow-md flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 0. Merge Rush (#1 Logic Merge Puzzle) -->
-      <div data-puzzle-type="math" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-emerald-500/40 hover:border-emerald-400 flex flex-col justify-between gap-4 shadow-xl group relative overflow-hidden">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-emerald-400">call_merge</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-black text-emerald-300 uppercase tracking-wider bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30">NEW • #1 TOP</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~2 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">Merge Rush</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Drag and merge matching numbers and wildcards until exactly one final number remains.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-emerald-400 flex items-center gap-1.5 font-semibold">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Daily &amp; Practice</span>
-          </span>
-          <a href="/puzzles/merge-rush" class="h-10 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press shadow-md flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 1. GridLock (#1 Featured Daily Logic Puzzle) -->
-      <div data-puzzle-type="logic" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#08BCEB]/40 hover:border-[#08BCEB] flex flex-col justify-between gap-4 shadow-xl group relative overflow-hidden">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#0E2847] border border-[#08BCEB]/40 text-[#08BCEB] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-[#08BCEB]">grid_on</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-black text-[#08BCEB] uppercase tracking-wider bg-[#08BCEB]/15 px-2 py-0.5 rounded border border-[#08BCEB]/30">DAILY #1</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~4 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-[#08BCEB] transition-colors mt-0.5 font-['Space_Grotesk'] m-0">GridLock</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Connect sequential numbered checkpoints across the logic grid without crossing your trail.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#08BCEB] flex items-center gap-1.5 font-semibold">
-            <span class="w-2 h-2 rounded-full bg-[#08BCEB] animate-pulse"></span>
-            <span>Active Daily</span>
-          </span>
-          <a href="/puzzles/gridlock" class="h-10 px-4 rounded-xl bg-gradient-to-r from-[#08BCEB] to-[#1769F5] hover:from-[#38BDF8] hover:to-[#2563EB] text-white font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press shadow-md flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 2. Circuit Run (Path Logic Arena) -->
-      <div data-puzzle-type="logic" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#1F2850] hover:border-cyan-400/60 flex flex-col justify-between gap-4 shadow-xl group">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#092D46] border border-cyan-500/40 text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform overflow-hidden p-1 shadow-md">
-              <img src="/circuit-run.svg" alt="Circuit Run" class="w-full h-full object-contain rounded-lg" />
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-bold text-cyan-300 uppercase tracking-wider bg-cyan-500/20 px-2 py-0.5 rounded border border-cyan-500/30">DAILY PUZZLE</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~3 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">Circuit Run</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Connect numbered checkpoints in order to complete a continuous power circuit without crossing barriers.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#08BCEB] font-semibold">Unlimited Practice</span>
-          <a href="/puzzles/circuit-run" class="h-10 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press shadow-md flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 3. Target Six (Arithmetic Logic) -->
-      <div data-puzzle-type="math" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#1F2850] hover:border-[#1769F5]/60 flex flex-col justify-between gap-4 shadow-xl group">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#0F244A] border border-[#1769F5]/40 text-[#1769F5] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-[#1769F5]">track_changes</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-bold text-blue-300 uppercase tracking-wider bg-blue-500/20 px-2 py-0.5 rounded border border-blue-500/30">NUMBERS</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~4 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-blue-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">Target Six</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Combine six numbers with + − × ÷ to hit the exact daily target.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#8A98C4]">Pure Math</span>
-          <a href="/puzzles/target-six" class="h-10 px-4 rounded-xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press border border-[#2B3866] flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 4. Daily Flip (Memory Pairs) -->
-      <div data-puzzle-type="logic" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#1F2850] hover:border-emerald-500/50 flex flex-col justify-between gap-4 shadow-xl group">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#063327] border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-emerald-400">flip</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-bold text-emerald-300 uppercase tracking-wider bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30">MEMORY</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~2 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">Daily Flip</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Flip 3D tactile cards and match icon pairs in the fewest moves on a memory board.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#8A98C4]">Card Pairs</span>
-          <a href="/puzzles/daily-flip" class="h-10 px-4 rounded-xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press border border-[#2B3866] flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 5. Word Ladder Duel -->
-      <div data-puzzle-type="words" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#1F2850] hover:border-purple-500/50 flex flex-col justify-between gap-4 shadow-xl group">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#281347] border border-purple-500/40 text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-purple-400">swap_vertical_circle</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-bold text-purple-300 uppercase tracking-wider bg-purple-500/20 px-2 py-0.5 rounded border border-purple-500/30">WORDS</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~3 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-purple-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">Word Ladder Duel</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Mutate one letter per step to transform start word to target word. Solo or duel.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#8A98C4]">Vocabulary</span>
-          <a href="/puzzles/word-ladder" class="h-10 px-4 rounded-xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press border border-[#2B3866] flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 6. Number Steps -->
-      <div data-puzzle-type="math" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#1F2850] hover:border-amber-500/50 flex flex-col justify-between gap-4 shadow-xl group">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#382606] border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-amber-400">pin</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-bold text-amber-300 uppercase tracking-wider bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">NUMBERS</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~3 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-amber-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">Number Steps</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Reach the exact target number in the fewest addition and subtraction moves.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#8A98C4]">Par Challenge</span>
-          <a href="/kids/number-steps" class="h-10 px-4 rounded-xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press border border-[#2B3866] flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 7. CodeBreak -->
-      <div data-puzzle-type="logic" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#1F2850] hover:border-pink-500/50 flex flex-col justify-between gap-4 shadow-xl group">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#38102A] border border-pink-500/40 text-pink-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-pink-400">lock</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-bold text-pink-300 uppercase tracking-wider bg-pink-500/20 px-2 py-0.5 rounded border border-pink-500/30">CIPHER</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~3 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-pink-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">CodeBreak</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Decipher the secret 4-position color &amp; digit code with minimal guesses.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#8A98C4]">Deduction</span>
-          <a href="/puzzles/codebreak" class="h-10 px-4 rounded-xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press border border-[#2B3866] flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 8. SweepIt (replaces Minefield, retains Minefield 3D icon) -->
-      <div data-puzzle-type="logic" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#1F2850] hover:border-rose-500/50 flex flex-col justify-between gap-4 shadow-xl group">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#380E18] border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-rose-400">warning</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-bold text-rose-300 uppercase tracking-wider bg-rose-500/20 px-2 py-0.5 rounded border border-rose-500/30">CLASSIC GRID</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~3 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-rose-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">SweepIt</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Flag hidden mines and clear the classic tactile grid with safe openings and chord reveals.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#8A98C4]">Daily &amp; Practice</span>
-          <a href="/puzzles/sweepit" class="h-10 px-4 rounded-xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press border border-[#2B3866] flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 9. FloodIt -->
-      <div data-puzzle-type="logic" class="puzzle-card p-5 rounded-3xl bg-[#141B33] border border-[#1F2850] hover:border-emerald-500/50 flex flex-col justify-between gap-4 shadow-xl group">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-[#0D3326] border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-md">
-              <span class="material-symbols-outlined text-2xl text-emerald-400">palette</span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-['Space_Grotesk'] font-bold text-emerald-300 uppercase tracking-wider bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30">COLOR STRATEGY</span>
-                <span class="text-[10px] font-['Space_Grotesk'] text-[#8A98C4]">~2 MIN</span>
-              </div>
-              <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors mt-0.5 font-['Space_Grotesk'] m-0">FloodIt</h3>
-              <p class="text-xs text-[#B4BEE0] line-clamp-2 mt-1 m-0">Flood the entire mosaic in one luminous color before your turn counter runs out.</p>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#1F2850]">
-          <span class="text-[11px] font-['Space_Grotesk'] text-[#8A98C4]">Daily &amp; Practice</span>
-          <a href="/puzzles/floodit" class="h-10 px-4 rounded-xl bg-[#1A2240] hover:bg-[#253058] text-[#F1F4FF] font-['Space_Grotesk'] font-bold text-xs uppercase tracking-wider active-press border border-[#2B3866] flex items-center gap-1 shrink-0 text-decoration-none">
-            <span>PLAY</span>
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-          </a>
-        </div>
-      </div>
-
-    </section>
-
-    <div class="mt-6">
+    <div class="pt-2">
       <gamepad-ad-slot placement="hub-bottom" format="leaderboard"></gamepad-ad-slot>
     </div>
   </main>
 
-  <!-- Universal Platform Navigation & Drawer -->
   <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 
-  <!-- Scripts -->
-  <script>
-    window.filterPuzzles = function(type) {
-      const types = ['all', 'logic', 'math', 'words'];
-      types.forEach(t => {
-        const btn = document.getElementById('tab-puz-' + t);
-        if (btn) {
-          if (t === type) {
-            btn.className = 'filter-tab active h-9 px-4 rounded-xl text-xs font-[\'Space_Grotesk\'] font-bold shrink-0 border border-[#1769F5] cursor-pointer';
-          } else {
-            btn.className = 'filter-tab h-9 px-4 rounded-xl text-xs font-[\'Space_Grotesk\'] font-bold shrink-0 bg-[#141B33] hover:bg-[#1A2240] text-[#B4BEE0] hover:text-white border border-[#1F2850] cursor-pointer';
-          }
-        }
-      });
-
-      const cards = document.querySelectorAll('#puzzles-grid [data-puzzle-type]');
-      cards.forEach(card => {
-        const pType = card.getAttribute('data-puzzle-type');
-        if (type === 'all' || pType === type) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    };
-
-    // Countdown to 00:00 UTC
-    (function initCountdown() {
-      function update() {
-        const now = new Date();
-        const nextMidnightUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
-        const diffMs = nextMidnightUTC.getTime() - now.getTime();
-        const diffSecs = Math.max(0, Math.floor(diffMs / 1000));
-        const h = String(Math.floor(diffSecs / 3600)).padStart(2, '0');
-        const m = String(Math.floor((diffSecs % 3600) / 60)).padStart(2, '0');
-        const s = String(diffSecs % 60).padStart(2, '0');
-        const el = document.getElementById('puzzles-countdown');
-        if (el) {
-          el.innerHTML = '<span class="material-symbols-outlined text-[15px] text-[#FFC857]">hourglass_top</span><span>Resets in ' + h + ':' + m + ':' + s + '</span>';
-        }
-      }
-      update();
-      setInterval(update, 1000);
-    })();
-  </script>
   <script type="module" src="/src/components/shell/index.ts"></script>
+  <script type="module" src="/src/hubs/category-hub.ts"></script>
   <script src="/drawer-menu.js"></script>
   <script src="/session-store.js"></script>
   <script src="/pwa-install-prompt.js"></script>
