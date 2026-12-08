@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src/arcade-suite"],
+  "exclude": []
+}

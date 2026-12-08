@@ -378,6 +378,16 @@ export async function reportGameScore(input: ReportGameScoreInput): Promise<Repo
 
   const shouldShowUi = Boolean(input.mountEl) || input.showToastFallback !== false;
 
+  // Record immediate local daily completion marker so Home Hero ring updates right away
+  if (typeof localStorage !== 'undefined' && (input.won ?? true) && input.mode !== 'practice') {
+    try {
+      const todayKey = input.challengeDate || new Date().toISOString().slice(0, 10);
+      localStorage.setItem(`gamepad_puzzle_${input.gameId}_${todayKey}`, 'completed');
+    } catch {
+      // ignore storage quota
+    }
+  }
+
   // Guest check: do NOT hit persistence tables; queue run & prompt Google sign-in
   if (!isGoogleSignedIn()) {
     if (typeof sessionStorage !== 'undefined' && evaluation.canonicalScore > 0) {

@@ -40,6 +40,13 @@ const ICON_KEY_MAP: Record<string, GameIconId> = {
   'kids-zone': 'kids-zone',
   'piano-safari': 'piano-safari',
   'melody-bubbles': 'melody-bubbles',
+  'slice-balance': 'slice-balance',
+  'snack-drop': 'snack-drop',
+  'orbit-snap': 'orbit-snap',
+  'tiny-horde': 'tiny-horde',
+  'stack-crush': 'stack-crush',
+  'flip-stick': 'flip-stick',
+  'pocket-golf': 'pocket-golf',
 };
 
 export function resolveCatalogIconUri(iconKey: string): string {

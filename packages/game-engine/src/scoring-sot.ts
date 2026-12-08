@@ -85,7 +85,18 @@ export const PLATFORM_SCORING_CONFIG = {
   } as Record<string, number>,
 } as const;
 
-export const ARCADE_GAME_IDS = ['brickit', 'galaxy-invaders', 'cosmic-dash'] as const;
+export const ARCADE_GAME_IDS = [
+  'brickit',
+  'galaxy-invaders',
+  'cosmic-dash',
+  'slice-balance',
+  'snack-drop',
+  'orbit-snap',
+  'tiny-horde',
+  'stack-crush',
+  'flip-stick',
+  'pocket-golf',
+] as const;
 export const KIDS_GAME_IDS = ['piano', 'virtual-piano', 'bubbles', 'melody-bubbles'] as const;
 export const CARD_GAME_IDS = ['bhaabi', 'card-table', 'getaway', 'rung'] as const;
 export const PUZZLE_GAME_IDS = [

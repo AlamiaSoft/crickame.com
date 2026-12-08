@@ -138,6 +138,19 @@ export function getTodayDailyProgress(session?: any): DailyProgressSnapshot {
             completedIds.add(gid);
             break;
           }
+          // Legacy per-game daily state (e.g. gridlock_daily_YYYY-MM-DD)
+          const rawDaily = localStorage.getItem(`${keyId}_daily_${todayStr}`);
+          if (rawDaily) {
+            try {
+              const parsed = JSON.parse(rawDaily);
+              if (parsed?.result?.won || parsed?.won || parsed?.completed || parsed?.status === 'won') {
+                completedIds.add(gid);
+                break;
+              }
+            } catch {
+              // ignore non-JSON
+            }
+          }
         }
       } catch {
         // ignore storage errors
@@ -234,7 +247,11 @@ export function initPlatformStateBinder(): void {
   w.GAMEPAD_TRIGGER_SIGN_IN = triggerPlatformGoogleSignIn;
 
   const sync = (session?: any) => {
-    hydrateDeclarativeProgress(session || w.__SESSION_STATE__);
+    const activeSession =
+      session ||
+      w.__SESSION_STATE__ ||
+      (typeof w.SessionStore?.get === 'function' ? w.SessionStore.get() : undefined);
+    hydrateDeclarativeProgress(activeSession);
   };
 
   if (document.readyState === 'loading') {

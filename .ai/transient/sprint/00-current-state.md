@@ -1,6 +1,6 @@
-# Current Sprint State: Sprint 11 - Play Platform Visual Direction SSOT, Brand Skins, 3D SVG Icons & Ear-Safe Audio/Juice
+# Current Sprint State: Sprint 12 - Platform-Wide UI/UX Remediation, Cards (`cards.gamepad.win` Bhabi Thulla + Rung), & Arcade Expansion Architecture
 
-**Current Phase:** `Milestone 13 Complete: Luminous Arcade-Console OS Visual SSOT, /labs Brand Configurator, 15 Studio 3D SVG Icons, and Ear-Safe Audio/Juice Overhaul Verified & Deployed.`  
+**Current Phase:** `Milestone 15 Complete & Deployed (First-Party Ad Network + /advertise, Platform-Wide Cosmetic Shop, 7-Game Arcade Suite, 3-Tier Viral Share & Creator Entitlements).`
 **Active Branch:** `feat/game-studio-integration`  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant, 100% test pass rate (545/545 tests across 60 test files), 100% monorepo typecheck clean.
@@ -232,6 +232,20 @@
     - Upgraded `packages/game-engine/src/juice/` with an ear-safe mobile mastering chain (`80 Hz` HPF → `+3.5 dB @ 1.8 kHz` → `4.4 kHz` ear-care LPF → soft-knee compressor + persistent `0–100%` Master Volume), `SoundEngine v2` (`audio.ts`), opt-in `PlatformBgmEngine` (`bgm.ts`), upgraded `KidsMusicEngine` (`kids-music.ts`), and `JuiceDirector` (`director.ts` + `apps/web/src/juice.css`).
     - Added crisp opaque **Audio Mixer Popover** (SFX ON/OFF, BGM ON/OFF, Master Volume slider) to `<gamepad-header>`.
     - Wired audio & juice across `codebreak.ts`, `minefield.ts`, `merge-rush.ts`, `circuit-run.ts`, `daily-flip.ts`, and hub clicks.
+
+- [x] **Milestone 14: Platform-Wide UI/UX Remediation & Unified Cards (`cards.gamepad.win` — Bhabi Thulla + Rung)**:
+  - **Centralized Catalog & Shell SOT**: Created `packages/game-engine/src/game-catalog.ts`, `apps/web/src/components/hub/hub-renderer.ts`, `apps/web/src/services/platform-state.ts`, and `<gamepad-kids-header>`. Refactored Home, `/puzzles`, `/arcade`, `/cards`, `/kids`, `/ranks`, `/stats`, `/duels`, and `/how-to-play` to render from `GAME_CATALOG` (eliminating ~2,600 lines of duplicated HTML and all fabricated metrics).
+  - **Product Decisions Locked**: Moved `Number Steps` to Puzzles (`/puzzles/number-steps`); filtered anonymous guests and deduplicated by `google_sub` in `workers/api/src/db.ts` leaderboards; fixed `galaxy-invaders.html` start-overlay bug and mobile chip/header clipping across puzzle & kids arenas.
+  - **Rung (Court Piece) on `cards.gamepad.win`**: Ported Rung from `docs/games-for-integration/getaway-v2` onto our latest upgraded `apps/getaway` Bhabi Thulla codebase (preserving `useFullscreen()`, landscape modals, and Cloudflare `GetawayHubDO` Workers safety). Added unified Google Auth + `POST /api/scores/record` (`apps/getaway/src/services/gamepadPlatform.ts`), registered `'rung'` in `CARD_GAME_IDS`, authored `buildRungIconSvg()` in `game-icons.ts`, and deployed `cards.gamepad.win` + `cards.gamepad.win/rung`.
+
+- [x] **Milestone 15 (Completed & Deployed): First-Party Ad Network, Platform Cosmetic Shop, 7-Game Arcade Expansion & 3-Tier Creator Entitlements**:
+  - **First-Party `GamePadAdNetworkAdapter` (`AdProvider` Contract)**: Replaces simulated ad stubs with GamePad.win's own campaign-driven adapter (initially serving GamePad.win house campaigns + `"Advertise on GamePad.win"` CTA -> `/advertise` marketing page; architected for future D1 self-serve advertiser campaigns and 1-file plug-in of `AdsterraAdapter` / `GoogleH5Adapter`). COPPA-blocked in Kids Zone; bypassed when `adFreePass` is active.
+  - **Platform-Wide Cosmetic Shop & Ad-Free Pass**: Elevated out of individual games into a platform-wide modal accessible from `<gamepad-header>` / `/arcade` / `/stats`, backed by unified Coins (`gamepad_wallet_credits`).
+  - **7-Game Arcade Suite Expansion (from `docs/better-platform/gamepad.win`, excluding `Signal Zero`)**: Port **Slice & Balance**, **Snack Drop**, **Orbit Snap**, **Tiny Horde**, **Stack & Crush**, **Flip & Stick**, and **Pocket Golf (+ UGC Course Maker)** with minimal changes to their clean UI/UX, wired to `ARCADE_GAME_IDS` + `reportGameScore()` (365 unique deterministic Daily tours/year + infinite Endless stages).
+  - **3-Tier Viral Share & Creator Upgrade Model**:
+    - *Guest*: Unlimited play + accept any `?duel=` / `?golf_ugc=` link + free basic spoiler-free score card share + 1 free Duel link/day (preserves viral K-factor without signup walls).
+    - *Signed-In Free (Google Auth)*: Unlimited basic 1v1 Duels + up to 2 saved/shared custom UGC levels + full D1 Coins & Leaderboards.
+    - *Creator / Pro Pass (Coins or Paid Upgrade, bundles Ad-Free Pass)*: Unlimited custom UGC levels, public Community Courses publishing, custom branded duels, and zero interstitials.
 
 ---
 

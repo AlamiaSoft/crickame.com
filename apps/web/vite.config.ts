@@ -275,6 +275,8 @@ export default defineConfig({
         puzzles: resolve(__dirname, 'puzzles.html'),
         cards: resolve(__dirname, 'cards.html'),
         arcade: resolve(__dirname, 'arcade.html'),
+        arcadePlay: resolve(__dirname, 'arcade-play.html'),
+        advertise: resolve(__dirname, 'advertise.html'),
         howToPlay: resolve(__dirname, 'how-to-play.html'),
         games: resolve(__dirname, 'games.html'),
         gridlock: resolve(__dirname, 'gridlock.html'),

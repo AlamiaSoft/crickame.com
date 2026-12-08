@@ -28,7 +28,14 @@ export type GameIconId =
   | 'galaxy-invaders'
   | 'kids-zone'
   | 'piano-safari'
-  | 'melody-bubbles';
+  | 'melody-bubbles'
+  | 'slice-balance'
+  | 'snack-drop'
+  | 'orbit-snap'
+  | 'tiny-horde'
+  | 'stack-crush'
+  | 'flip-stick'
+  | 'pocket-golf';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -201,6 +208,62 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #06B6D4, #7C3AED)',
     motifId: 'orbital-rings',
     hrefMatchers: ['/bubbles', 'bubbles'],
+  },
+  {
+    id: 'slice-balance',
+    title: 'Slice & Balance',
+    subtitle: 'Luminous Precision Blade',
+    cardGradient: 'linear-gradient(135deg, #F43F5E, #881337)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/slice-balance', '/slice-balance'],
+  },
+  {
+    id: 'snack-drop',
+    title: 'Snack Drop',
+    subtitle: 'Glossy Merge Orbs',
+    cardGradient: 'linear-gradient(135deg, #FB923C, #9A3412)',
+    motifId: 'hex-gems',
+    hrefMatchers: ['/arcade/snack-drop', '/snack-drop'],
+  },
+  {
+    id: 'orbit-snap',
+    title: 'Orbit Snap',
+    subtitle: 'Slingshot Orbital Ring',
+    cardGradient: 'linear-gradient(135deg, #06B6D4, #1E3A8A)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/orbit-snap', '/orbit-snap'],
+  },
+  {
+    id: 'tiny-horde',
+    title: 'Tiny Horde',
+    subtitle: 'Survivor Starfighter',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #7C2D12)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/tiny-horde', '/tiny-horde'],
+  },
+  {
+    id: 'stack-crush',
+    title: 'Stack & Crush',
+    subtitle: 'Isometric Prism Tower',
+    cardGradient: 'linear-gradient(135deg, #6366F1, #312E81)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/stack-crush', '/stack-crush'],
+  },
+  {
+    id: 'flip-stick',
+    title: 'Flip & Stick',
+    subtitle: 'Gravity Neon Runner',
+    cardGradient: 'linear-gradient(135deg, #22D3EE, #0F766E)',
+    motifId: 'circuit-traces',
+    hrefMatchers: ['/arcade/flip-stick', '/flip-stick'],
+  },
+  {
+    id: 'pocket-golf',
+    title: 'Pocket Golf',
+    subtitle: 'Neon Portal Trickshot',
+    cardGradient: 'linear-gradient(135deg, #10B981, #064E3B)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/pocket-golf', '/pocket-golf'],
   },
 ] as const;
 
@@ -955,7 +1018,119 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'kids-zone': return buildKidsZoneIconSvg();
     case 'piano-safari': return buildPianoSafariIconSvg();
     case 'melody-bubbles': return buildMelodyBubblesIconSvg();
+    case 'slice-balance': return buildSliceBalanceIconSvg();
+    case 'snack-drop': return buildSnackDropIconSvg();
+    case 'orbit-snap': return buildOrbitSnapIconSvg();
+    case 'tiny-horde': return buildTinyHordeIconSvg();
+    case 'stack-crush': return buildStackCrushIconSvg();
+    case 'flip-stick': return buildFlipStickIconSvg();
+    case 'pocket-golf': return buildPocketGolfIconSvg();
   }
+}
+
+function buildSliceBalanceIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('sb')}
+    <linearGradient id="sbG1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#9F1239"/></linearGradient>
+    <linearGradient id="sbG2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+    <linearGradient id="sbSl" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#sbBg)"/>
+  <polygon points="28,44 62,24 58,64 26,74" fill="url(#sbG1)" stroke="#FECDD3" stroke-width="1.3"/>
+  <polygon points="72,32 100,48 96,86 64,96" fill="url(#sbG2)" stroke="#FEF08A" stroke-width="1.3"/>
+  <path d="M20 96L108 26" stroke="url(#sbSl)" stroke-width="4.5" stroke-linecap="round" filter="url(#sbB)"/>
+  ${star4(94, 34, 7, '#67E8F9')}
+  ${star4(32, 88, 5, '#FDE047')}
+</svg>`;
+}
+
+function buildSnackDropIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('sd')}
+    <radialGradient id="sdO1" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FDE047"/><stop offset="60%" stop-color="#F97316"/><stop offset="100%" stop-color="#9A3412"/></radialGradient>
+    <radialGradient id="sdO2" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#FDA4AF"/><stop offset="60%" stop-color="#E11D48"/><stop offset="100%" stop-color="#881337"/></radialGradient>
+    <radialGradient id="sdO3" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="60%" stop-color="#10B981"/><stop offset="100%" stop-color="#064E3B"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#sdBg)"/>
+  <rect x="26" y="34" width="76" height="68" rx="16" fill="#0F172A" fill-opacity=".65" stroke="#38BDF8" stroke-opacity=".75" stroke-width="2"/>
+  <circle cx="48" cy="78" r="18" fill="url(#sdO1)" stroke="#FEF08A" stroke-width="1.2"/>
+  <circle cx="80" cy="80" r="15" fill="url(#sdO2)" stroke="#FECDD3" stroke-width="1.2"/>
+  <circle cx="66" cy="52" r="13" fill="url(#sdO3)" stroke="#A7F3D0" stroke-width="1.2" filter="url(#sdB)"/>
+  ${star4(92, 28, 6.5, '#FDE047')}
+</svg>`;
+}
+
+function buildOrbitSnapIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('os')}
+    <radialGradient id="osPl" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#67E8F9"/><stop offset="55%" stop-color="#0284C7"/><stop offset="100%" stop-color="#1E3A8A"/></radialGradient>
+    <linearGradient id="osTr" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#osBg)"/>
+  <ellipse cx="64" cy="66" rx="42" ry="20" transform="rotate(-24 64 66)" fill="none" stroke="url(#osTr)" stroke-width="3" stroke-dasharray="10 5" filter="url(#osB)"/>
+  <circle cx="64" cy="66" r="20" fill="url(#osPl)" stroke="#BAE6FD" stroke-width="1.4" filter="url(#osB)"/>
+  <circle cx="96" cy="48" r="8" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.4" filter="url(#osB)"/>
+  ${star4(30, 34, 6, '#67E8F9')}
+</svg>`;
+}
+
+function buildTinyHordeIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('th')}
+    <linearGradient id="thSh" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#9A3412"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#thBg)"/>
+  <circle cx="34" cy="42" r="7" fill="#FB7185" filter="url(#thB)"/>
+  <circle cx="96" cy="44" r="7" fill="#FB7185" filter="url(#thB)"/>
+  <circle cx="90" cy="88" r="6" fill="#34D399" filter="url(#thB)"/>
+  <polygon points="64,26 88,82 64,70 40,82" fill="url(#thSh)" stroke="#FEF9C3" stroke-width="1.5" stroke-linejoin="round" filter="url(#thB)"/>
+  ${star4(32, 86, 6, '#38BDF8')}
+</svg>`;
+}
+
+function buildStackCrushIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('sc')}
+    <linearGradient id="sc1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#3730A3"/></linearGradient>
+    <linearGradient id="sc2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="sc3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#scBg)"/>
+  <polygon points="64,102 26,84 64,66 102,84" fill="url(#sc1)" stroke="#C7D2FE" stroke-width="1.2"/>
+  <polygon points="64,82 30,66 64,50 98,66" fill="url(#sc2)" stroke="#BAE6FD" stroke-width="1.2"/>
+  <polygon points="64,62 34,48 64,34 94,48" fill="url(#sc3)" stroke="#FEF9C3" stroke-width="1.4" filter="url(#scB)"/>
+  ${star4(94, 30, 6.5, '#FDE047')}
+</svg>`;
+}
+
+function buildFlipStickIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('fs')}
+    <linearGradient id="fsR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#fsBg)"/>
+  <rect x="20" y="32" width="88" height="6" rx="3" fill="#38BDF8" fill-opacity=".85"/>
+  <rect x="20" y="92" width="88" height="6" rx="3" fill="#22E58B" fill-opacity=".85"/>
+  <path d="M40 86C52 64 76 64 88 42" fill="none" stroke="#FDE047" stroke-width="3.5" stroke-dasharray="6 4" filter="url(#fsB)"/>
+  <rect x="52" y="54" width="24" height="24" rx="7" transform="rotate(14 64 66)" fill="url(#fsR)" stroke="#E0F2FE" stroke-width="1.5" filter="url(#fsB)"/>
+  ${star4(92, 46, 6, '#FDE047')}
+</svg>`;
+}
+
+function buildPocketGolfIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('pg')}
+    <linearGradient id="pgT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#065F46"/></linearGradient>
+    <radialGradient id="pgBl" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#94A3B8"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#pgBg)"/>
+  <ellipse cx="64" cy="84" rx="40" ry="18" fill="url(#pgT)" stroke="#A7F3D0" stroke-width="1.3"/>
+  <ellipse cx="78" cy="82" rx="9" ry="4.5" fill="#020617"/>
+  <line x1="78" y1="82" x2="78" y2="30" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="78,30 104,40 78,50" fill="#FB7185" stroke="#FECDD3" stroke-width="1.1" filter="url(#pgB)"/>
+  <circle cx="44" cy="76" r="10" fill="url(#pgBl)" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pgB)"/>
+  ${star4(34, 38, 6, '#34D399')}
+</svg>`;
 }
 
 export function getGameIconDataUri(id: GameIconId): string {

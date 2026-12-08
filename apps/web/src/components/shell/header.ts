@@ -24,6 +24,7 @@ import {
   resolveSmartBackHref,
 } from '../../services/fullscreen';
 import { triggerPlatformGoogleSignIn } from '../../services/platform-state';
+import { openPlatformShopModal } from './cosmetic-shop-modal';
 
 const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
 
@@ -179,13 +180,13 @@ export class GamepadHeader extends BaseElement {
     const bgmOn = platformBgm.isEnabled();
     const volPct = Math.round(getMasterVolume() * 100);
     const iconName = !sfxOn || volPct === 0 ? 'volume_off' : volPct < 45 ? 'volume_down' : 'volume_up';
-    const btnSize = compact ? 'w-8 h-8 rounded-lg' : 'w-9 h-9 rounded-full';
+    const btnSize = compact ? 'w-8 h-8 rounded-full' : 'w-8 h-8 sm:w-9 sm:h-9 rounded-full';
 
     return `
-      <div class="relative" id="header-audio-wrap">
+      <div class="relative shrink-0" id="header-audio-wrap">
         <button id="header-audio-btn"
                 type="button"
-                class="relative flex items-center justify-center ${btnSize} bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] transition-colors shadow-sm cursor-pointer"
+                class="relative flex items-center justify-center ${btnSize} p-0 bg-transparent border-0 hover:bg-white/10 text-[#F1F4FF] transition-colors cursor-pointer"
                 aria-label="Audio & Volume Settings"
                 aria-expanded="${this.audioMenuOpen ? 'true' : 'false'}"
                 title="Sound, Music & Volume (${volPct}%)">
@@ -406,88 +407,97 @@ export class GamepadHeader extends BaseElement {
 
     this.innerHTML = `
       <header class="fixed top-0 inset-x-0 z-50 bg-[#070B1E]/94 backdrop-blur-xl border-b border-[#28376B] pt-safe shadow-[0_2px_18px_rgba(0,0,0,0.55)] font-['Inter',sans-serif]">
-        <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">
+        <div class="w-full max-w-[var(--fluid-max-hub)] mx-auto h-14 sm:h-16 px-3 sm:px-6 flex items-center justify-between gap-2">
           <!-- Left: Original Brand Logo & Optional Archived Drawer Toggle -->
-          <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">
             ${showDrawer ? `
               <button id="header-menu-btn" 
                       type="button" 
-                      class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 hover:text-white transition-all min-w-[40px] cursor-pointer" 
+                      class="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 hover:text-white transition-all shrink-0 cursor-pointer" 
                       aria-label="Open Navigation Menu">
                 <span class="material-symbols-outlined text-[20px]">menu</span>
               </button>
             ` : ''}
-            <a href="/" class="flex items-center" aria-label="GamePad Home">
+            <a href="/" class="flex items-center shrink-0" aria-label="GamePad Home">
               <img src="/assets/gamepad-logo.webp" 
                    alt="GAMEPAD.win" 
-                   class="h-9 sm:h-10 w-auto max-w-[140px] sm:max-w-[190px] object-contain drop-shadow transition-transform hover:scale-102">
+                   class="h-7 sm:h-10 w-auto max-w-[108px] sm:max-w-[185px] object-contain drop-shadow transition-transform hover:scale-102">
             </a>
           </div>
 
-          <!-- Right: Live Streak, Wallet (signed in) or Guest Sign In, Audio Mixer, Theme & Profile -->
-          <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Right: Compact Controls (guaranteed fit on 360px+ so Sign-In / Avatar is never clipped) -->
+          <div class="flex items-center gap-1 sm:gap-2 shrink-0">
             ${this.isGoogleAuthed ? `
-              <!-- Streak Flame Badge -->
+              <!-- Streak Flame Badge (sm+ to keep mobile header uncluttered) -->
               <a href="/stats" 
-                 class="flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
+                 class="hidden sm:flex items-center gap-1 px-2.5 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs font-semibold transition-colors shadow-sm cursor-pointer shrink-0" 
                  title="Active Daily Streak">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
                   <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"></path>
                 </svg>
                 <span id="header-streak-val" class="font-mono-tabular font-bold">${this.streakCount}</span>
               </a>
 
-              <!-- Unified Coins Pill -->
-              <a href="/stats" 
-                 class="flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer" 
-                 title="Coins Balance: ${this.coinsCount}">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
+              <!-- Unified Coins + Shop Pill (merges Coins & Shop into one compact control) -->
+              <button type="button" id="header-coins-shop-btn"
+                 class="flex items-center gap-1 px-2 sm:px-2.5 h-8 sm:h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] border border-[#FFC857]/25 text-[#F1F4FF] text-[11px] sm:text-xs font-semibold transition-colors shadow-sm cursor-pointer shrink-0" 
+                 title="Open GamePad Shop (${this.coinsCount} Coins)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
                   <circle cx="12" cy="12" r="9"></circle>
                 </svg>
                 <span id="header-coins-val" class="font-mono-tabular font-bold">${this.coinsCount}</span>
-              </a>
-            ` : ''}
+              </button>
+            ` : `
+              <!-- Compact Shop Button for Guests (clean borderless icon) -->
+              <button id="header-shop-btn"
+                      type="button"
+                      class="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 p-0 rounded-full bg-transparent border-0 hover:bg-white/10 text-[#FFC857] transition-colors cursor-pointer shrink-0"
+                      aria-label="Open GamePad Shop"
+                      title="Cosmetic Shop &amp; Creator Pass">
+                <span class="material-symbols-outlined text-[20px]">storefront</span>
+              </button>
+            `}
 
             <!-- Audio Mixer (SFX + BGM + Volume Slider) -->
             ${this.buildAudioControlHtml(false)}
 
-            <!-- Optional Player Dark/Light Theme Toggle -->
+            <!-- Optional Player Dark/Light Theme Toggle (clean borderless icon) -->
             ${showThemeToggle ? `
               <button id="header-theme-toggle-btn"
                       type="button"
-                      class="flex items-center justify-center w-9 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] transition-colors shadow-sm cursor-pointer"
+                      class="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 p-0 rounded-full bg-transparent border-0 hover:bg-white/10 text-[#F1F4FF] transition-colors cursor-pointer shrink-0"
                       aria-label="Switch to ${isLightMode ? 'Dark' : 'Light'} Mode"
                       title="Switch to ${isLightMode ? 'Dark' : 'Light'} Mode">
-                <span class="material-symbols-outlined text-[18px]">${isLightMode ? 'dark_mode' : 'light_mode'}</span>
+                <span class="material-symbols-outlined text-[20px]">${isLightMode ? 'dark_mode' : 'light_mode'}</span>
               </button>
             ` : ''}
 
             ${this.isGoogleAuthed ? `
-              <!-- Signed-in Profile Avatar -->
+              <!-- Signed-in Profile Avatar (always visible, shrink-0) -->
               <a href="/stats" 
-                 class="flex items-center justify-center w-10 h-10 rounded-full text-[#F1F4FF] hover:brightness-110 active-press transition-all cursor-pointer" 
+                 class="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full text-[#F1F4FF] hover:brightness-110 active-press transition-all cursor-pointer shrink-0" 
                  aria-label="My Player Profile & Stats"
                  title="Profile & Stats">
                 ${
                   this.avatarUrl
-                    ? `<img src="${this.avatarUrl}" alt="Profile" class="w-9 h-9 rounded-full object-cover border-2 border-[#FFC21C] shadow" />`
-                    : `<span class="relative flex items-center justify-center w-9 h-9 rounded-full bg-[#4C8DFF] text-white font-bold shadow">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    ? `<img src="${this.avatarUrl}" alt="Profile" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-[#FFC21C] shadow" />`
+                    : `<span class="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#4C8DFF] text-white font-bold shadow">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
                           <circle cx="12" cy="7" r="4"></circle>
                         </svg>
-                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#070B1E]"></span>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#070B1E]"></span>
                       </span>`
                 }
               </a>
             ` : `
-              <!-- Explicit Guest Sign-In Button -->
+              <!-- Explicit Guest Sign-In Button (always visible, shrink-0) -->
               <button id="header-guest-signin-btn"
                       type="button"
-                      class="flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[#F8FAFF] hover:bg-slate-200 text-[#0B1020] text-xs font-['Space_Grotesk'] font-bold shadow-sm active-press transition-all cursor-pointer whitespace-nowrap"
+                      class="flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-[#F8FAFF] hover:bg-slate-200 text-[#0B1020] text-[11px] sm:text-xs font-['Space_Grotesk'] font-bold shadow-sm active-press transition-all cursor-pointer whitespace-nowrap shrink-0"
                       aria-label="Sign in with Google to save scores"
                       title="Sign in with Google to save scores & join leaderboards">
-                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" class="shrink-0">
+                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" class="shrink-0">
                   <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
                   <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3c-1.07.72-2.45 1.15-4.05 1.15-3.11 0-5.75-2.1-6.69-4.93H1.3v3.09A12 12 0 0 0 12 24z"/>
                   <path fill="#FBBC05" d="M5.31 14.31A7.21 7.21 0 0 1 4.93 12c0-.8.14-1.58.38-2.31V6.6H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.4l4.01-3.09z"/>
@@ -510,6 +520,15 @@ export class GamepadHeader extends BaseElement {
     this.querySelector('#header-theme-toggle-btn')?.addEventListener('click', () => {
       adultSound.playUiTap();
       togglePlayerThemeMode();
+    });
+
+    this.querySelector('#header-shop-btn')?.addEventListener('click', () => {
+      adultSound.playUiTap();
+      openPlatformShopModal();
+    });
+    this.querySelector('#header-coins-shop-btn')?.addEventListener('click', () => {
+      adultSound.playUiTap();
+      openPlatformShopModal();
     });
 
     this.querySelector('#header-guest-signin-btn')?.addEventListener('click', () => {

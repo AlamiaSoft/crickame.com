@@ -1,0 +1,351 @@
+/**
+ * GAMEPAD.win — Platform-Wide Entitlements, Cosmetics & 3-Tier Creator Model
+ *
+ * Unifies:
+ *  - Shared Coins balance (`gamepad_wallet_credits` + `gamepad_win_progress_v2.arcadeCoins`)
+ *  - 28 cross-game visual cosmetics (4 per game across all 7 Arcade Suite titles)
+ *  - Ad-Free & Creator Pro Pass (500 Coins)
+ *  - 3-Tier Viral Share & Creator Entitlements:
+ *      Tier 1 (Guest): Unlimited play + accept any duel/UGC + basic score cards + 1 duel share/day
+ *      Tier 2 (Signed-In Free): Unlimited 1v1 duel links + up to 2 custom Pocket Golf UGC levels
+ *      Tier 3 (Creator / Pro Pass): Unlimited custom UGC levels + zero interstitials
+ */
+
+import { isGoogleSignedIn } from './platform-state';
+
+export type ArcadeSuiteGameId =
+  | 'slice'
+  | 'merge'
+  | 'orbit'
+  | 'horde'
+  | 'stack'
+  | 'flip'
+  | 'golf';
+
+export interface PlatformCosmeticItem {
+  id: string;
+  game: ArcadeSuiteGameId;
+  gameLabel: string;
+  name: string;
+  subtitle: string;
+  price: number;
+  swatch: string;
+  swatchSecondary: string;
+}
+
+export const AD_FREE_CREATOR_PASS_PRICE = 500;
+export const REWARDED_SHOP_COINS = 75;
+export const GUEST_DAILY_DUEL_SHARE_LIMIT = 1;
+export const FREE_SIGNED_IN_UGC_LIMIT = 2;
+
+export const PLATFORM_COSMETICS: readonly PlatformCosmeticItem[] = [
+  // Slice & Balance
+  { id: 'chef', game: 'slice', gameLabel: 'Slice & Balance', name: 'Chef Steel', subtitle: 'Classic brushed steel trail', price: 0, swatch: '#E2E8F0', swatchSecondary: '#94A3B8' },
+  { id: 'katana', game: 'slice', gameLabel: 'Slice & Balance', name: 'Neon Katana', subtitle: 'Electric cyan blade arc', price: 140, swatch: '#22D3EE', swatchSecondary: '#0284C7' },
+  { id: 'laser', game: 'slice', gameLabel: 'Slice & Balance', name: 'Plasma Laser', subtitle: 'Molten magenta beam cut', price: 220, swatch: '#F43F5E', swatchSecondary: '#A855F7' },
+  { id: 'wheel', game: 'slice', gameLabel: 'Slice & Balance', name: 'Gold Cleaver', subtitle: 'Gilded royal slash sparks', price: 280, swatch: '#FBBF24', swatchSecondary: '#D97706' },
+
+  // Snack Drop
+  { id: 'classic', game: 'merge', gameLabel: 'Snack Drop', name: 'Classic Jar', subtitle: 'Clean crystal glass rim', price: 0, swatch: '#CBD5E1', swatchSecondary: '#475569' },
+  { id: 'frosted', game: 'merge', gameLabel: 'Snack Drop', name: 'Frosted Ice', subtitle: 'Glacial arctic container', price: 140, swatch: '#7DD3FC', swatchSecondary: '#0369A1' },
+  { id: 'neon_jar', game: 'merge', gameLabel: 'Snack Drop', name: 'Retro Neon', subtitle: 'Cyberpunk violet glow', price: 220, swatch: '#C084FC', swatchSecondary: '#6D28D9' },
+  { id: 'bento', game: 'merge', gameLabel: 'Snack Drop', name: 'Bento Wood', subtitle: 'Warm lacquer craft tray', price: 260, swatch: '#F59E0B', swatchSecondary: '#92400E' },
+
+  // Orbit Snap
+  { id: 'streak', game: 'orbit', gameLabel: 'Orbit Snap', name: 'Comet Streak', subtitle: 'Crisp starlight ribbon', price: 0, swatch: '#38BDF8', swatchSecondary: '#1D4ED8' },
+  { id: 'solar', game: 'orbit', gameLabel: 'Orbit Snap', name: 'Solar Flare', subtitle: 'Blazing amber plasma tail', price: 150, swatch: '#FB923C', swatchSecondary: '#DC2626' },
+  { id: 'aurora', game: 'orbit', gameLabel: 'Orbit Snap', name: 'Aurora Wave', subtitle: 'Emerald & cyan shimmer', price: 240, swatch: '#34D399', swatchSecondary: '#06B6D4' },
+  { id: 'void', game: 'orbit', gameLabel: 'Orbit Snap', name: 'Void Comet', subtitle: 'Ultraviolet dark-matter arc', price: 300, swatch: '#A855F7', swatchSecondary: '#312E81' },
+
+  // Tiny Horde
+  { id: 'amber', game: 'horde', gameLabel: 'Tiny Horde', name: 'Amber Hull', subtitle: 'Standard striker frame', price: 0, swatch: '#FBBF24', swatchSecondary: '#B45309' },
+  { id: 'cyan', game: 'horde', gameLabel: 'Tiny Horde', name: 'Cyan Stealth', subtitle: 'Cold ion interceptor', price: 160, swatch: '#22D3EE', swatchSecondary: '#0369A1' },
+  { id: 'crimson', game: 'horde', gameLabel: 'Tiny Horde', name: 'Crimson Wing', subtitle: 'Ruby assault chassis', price: 240, swatch: '#FB7185', swatchSecondary: '#9F1239' },
+  { id: 'emerald', game: 'horde', gameLabel: 'Tiny Horde', name: 'Emerald Nova', subtitle: 'Bio-plasma cruiser', price: 300, swatch: '#34D399', swatchSecondary: '#065F46' },
+
+  // Stack & Crush
+  { id: 'prism', game: 'stack', gameLabel: 'Stack & Crush', name: 'Prism Glass', subtitle: 'Luminous spectrum slabs', price: 0, swatch: '#60A5FA', swatchSecondary: '#6366F1' },
+  { id: 'titanium', game: 'stack', gameLabel: 'Stack & Crush', name: 'Titanium', subtitle: 'Brushed alloy precision', price: 160, swatch: '#94A3B8', swatchSecondary: '#334155' },
+  { id: 'marble', game: 'stack', gameLabel: 'Stack & Crush', name: 'Neon Marble', subtitle: 'Veined alabaster sheen', price: 240, swatch: '#F8FAFC', swatchSecondary: '#A855F7' },
+  { id: 'obsidian', game: 'stack', gameLabel: 'Stack & Crush', name: 'Obsidian Gold', subtitle: 'Midnight onyx & gold trim', price: 320, swatch: '#F59E0B', swatchSecondary: '#0F172A' },
+
+  // Flip & Stick
+  { id: 'volt', game: 'flip', gameLabel: 'Flip & Stick', name: 'Neon Volt', subtitle: 'Amber-gold runner with plasma scarf', price: 0, swatch: '#FBBF24', swatchSecondary: '#B45309' },
+  { id: 'cyber', game: 'flip', gameLabel: 'Flip & Stick', name: 'Cyber Mint', subtitle: 'Electric cyan-emerald speedster', price: 140, swatch: '#22D3EE', swatchSecondary: '#047857' },
+  { id: 'magma', game: 'flip', gameLabel: 'Flip & Stick', name: 'Magma Dash', subtitle: 'Crimson flame trail & heat sparks', price: 220, swatch: '#FB7185', swatchSecondary: '#991B1B' },
+  { id: 'phantom', game: 'flip', gameLabel: 'Flip & Stick', name: 'Phantom Violet', subtitle: 'Ultraviolet stealth runner wake', price: 300, swatch: '#A78BFA', swatchSecondary: '#4C1D95' },
+
+  // Pocket Golf
+  { id: 'classic_ball', game: 'golf', gameLabel: 'Pocket Golf', name: 'Pearl Dimple', subtitle: 'Crisp white tour ball & emerald trail', price: 0, swatch: '#F8FAFC', swatchSecondary: '#94A3B8' },
+  { id: 'neon_orb', game: 'golf', gameLabel: 'Pocket Golf', name: 'Cyan Tracer', subtitle: 'Luminous cyan ricochet ribbon', price: 140, swatch: '#38BDF8', swatchSecondary: '#0E7490' },
+  { id: 'gold_orb', game: 'golf', gameLabel: 'Pocket Golf', name: 'Midas Gold', subtitle: 'Gilded championship sphere & sparkles', price: 220, swatch: '#FBBF24', swatchSecondary: '#A16207' },
+  { id: 'plasma_orb', game: 'golf', gameLabel: 'Pocket Golf', name: 'Crimson Comet', subtitle: 'Rose-magenta turbo streak ball', price: 300, swatch: '#FB7185', swatchSecondary: '#BE123C' },
+];
+
+const ARCADE_PROGRESS_KEY = 'gamepad_win_progress_v2';
+const WALLET_KEY = 'gamepad_wallet_credits';
+const DUEL_SHARE_LOG_KEY = 'gamepad_guest_duel_shares_v1';
+
+export interface PlatformShopState {
+  coins: number;
+  adFreePass: boolean;
+  unlockedCosmetics: Record<string, string[]>;
+  equippedCosmetics: Record<string, string>;
+}
+
+const DEFAULT_UNLOCKED: Record<ArcadeSuiteGameId, string[]> = {
+  slice: ['chef'],
+  merge: ['classic'],
+  orbit: ['streak'],
+  horde: ['amber'],
+  stack: ['prism'],
+  flip: ['volt'],
+  golf: ['classic_ball'],
+};
+
+const DEFAULT_EQUIPPED: Record<ArcadeSuiteGameId, string> = {
+  slice: 'chef',
+  merge: 'classic',
+  orbit: 'streak',
+  horde: 'amber',
+  stack: 'prism',
+  flip: 'volt',
+  golf: 'classic_ball',
+};
+
+function readRawArcadeStore(): Record<string, any> {
+  if (typeof localStorage === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(ARCADE_PROGRESS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, any>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeRawArcadeStore(data: Record<string, any>): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(ARCADE_PROGRESS_KEY, JSON.stringify(data));
+  } catch {
+    // ignore storage quota
+  }
+}
+
+export function getPlatformShopState(): PlatformShopState {
+  const raw = readRawArcadeStore();
+  const walletRaw =
+    typeof localStorage !== 'undefined' ? Number(localStorage.getItem(WALLET_KEY)) : NaN;
+  const arcadeCoins =
+    typeof raw.arcadeCoins === 'number' && Number.isFinite(raw.arcadeCoins)
+      ? Math.max(0, Math.floor(raw.arcadeCoins))
+      : 120;
+  const coins =
+    Number.isFinite(walletRaw) && walletRaw >= 0
+      ? Math.max(Math.floor(walletRaw), arcadeCoins)
+      : arcadeCoins;
+
+  const unlocked: Record<string, string[]> = { ...DEFAULT_UNLOCKED };
+  if (raw.unlockedCosmetics && typeof raw.unlockedCosmetics === 'object') {
+    for (const key of Object.keys(DEFAULT_UNLOCKED) as ArcadeSuiteGameId[]) {
+      const list = Array.isArray(raw.unlockedCosmetics[key]) ? raw.unlockedCosmetics[key] : [];
+      unlocked[key] = Array.from(new Set([...DEFAULT_UNLOCKED[key], ...list]));
+    }
+  }
+
+  const equipped: Record<string, string> = { ...DEFAULT_EQUIPPED };
+  if (raw.equippedCosmetics && typeof raw.equippedCosmetics === 'object') {
+    for (const key of Object.keys(DEFAULT_EQUIPPED) as ArcadeSuiteGameId[]) {
+      const eq = raw.equippedCosmetics[key];
+      const unlockedForGame = unlocked[key] ?? [];
+      if (typeof eq === 'string' && unlockedForGame.includes(eq)) {
+        equipped[key] = eq;
+      }
+    }
+  }
+
+  return {
+    coins,
+    adFreePass: Boolean(raw.adFreePass),
+    unlockedCosmetics: unlocked,
+    equippedCosmetics: equipped,
+  };
+}
+
+function persistShopState(next: PlatformShopState): void {
+  const raw = readRawArcadeStore();
+  raw.arcadeCoins = next.coins;
+  raw.adFreePass = next.adFreePass;
+  raw.unlockedCosmetics = next.unlockedCosmetics;
+  raw.equippedCosmetics = next.equippedCosmetics;
+  if (next.equippedCosmetics.slice) {
+    raw.sliceBladeSkin = next.equippedCosmetics.slice;
+  }
+  writeRawArcadeStore(raw);
+
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem(WALLET_KEY, String(next.coins));
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('gamepad-wallet-updated', { detail: { balance: next.coins } })
+    );
+    window.dispatchEvent(new CustomEvent('gamepad-shop-updated', { detail: next }));
+  }
+}
+
+export function grantPlatformCoins(amount: number): PlatformShopState {
+  const state = getPlatformShopState();
+  const next = { ...state, coins: state.coins + Math.max(0, Math.floor(amount)) };
+  persistShopState(next);
+  return next;
+}
+
+export function purchaseAdFreeCreatorPass(): { ok: boolean; state: PlatformShopState; reason?: string } {
+  const state = getPlatformShopState();
+  if (state.adFreePass) return { ok: true, state };
+  if (state.coins < AD_FREE_CREATOR_PASS_PRICE) {
+    return { ok: false, state, reason: 'insufficient_coins' };
+  }
+  const next: PlatformShopState = {
+    ...state,
+    coins: state.coins - AD_FREE_CREATOR_PASS_PRICE,
+    adFreePass: true,
+  };
+  persistShopState(next);
+  return { ok: true, state: next };
+}
+
+export function buyOrEquipCosmetic(
+  itemId: string
+): { ok: boolean; state: PlatformShopState; reason?: string } {
+  const item = PLATFORM_COSMETICS.find((c) => c.id === itemId);
+  const state = getPlatformShopState();
+  if (!item) return { ok: false, state, reason: 'not_found' };
+
+  const owned = state.unlockedCosmetics[item.game] || [];
+  if (owned.includes(item.id)) {
+    const next: PlatformShopState = {
+      ...state,
+      equippedCosmetics: { ...state.equippedCosmetics, [item.game]: item.id },
+    };
+    persistShopState(next);
+    return { ok: true, state: next };
+  }
+
+  if (state.coins < item.price) {
+    return { ok: false, state, reason: 'insufficient_coins' };
+  }
+
+  const next: PlatformShopState = {
+    ...state,
+    coins: state.coins - item.price,
+    unlockedCosmetics: {
+      ...state.unlockedCosmetics,
+      [item.game]: [...owned, item.id],
+    },
+    equippedCosmetics: {
+      ...state.equippedCosmetics,
+      [item.game]: item.id,
+    },
+  };
+  persistShopState(next);
+  return { ok: true, state: next };
+}
+
+// ============================================================================
+// 3-TIER VIRAL SHARE & CREATOR ENTITLEMENTS
+// ============================================================================
+
+export type EntitlementTier = 'guest' | 'free_signed_in' | 'creator_pro';
+
+export function getPlayerTier(): EntitlementTier {
+  const shop = getPlatformShopState();
+  if (shop.adFreePass) return 'creator_pro';
+  if (isGoogleSignedIn()) return 'free_signed_in';
+  return 'guest';
+}
+
+function getUtcDayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function checkDuelShareEntitlement(): {
+  allowed: boolean;
+  tier: EntitlementTier;
+  remainingToday: number | 'unlimited';
+  upgradeReason?: 'sign_in' | 'creator_pro';
+} {
+  const tier = getPlayerTier();
+  if (tier !== 'guest') {
+    return { allowed: true, tier, remainingToday: 'unlimited' };
+  }
+  const today = getUtcDayKey();
+  let used = 0;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(DUEL_SHARE_LOG_KEY) || '{}') as {
+      date?: string;
+      count?: number;
+    };
+    if (parsed.date === today && typeof parsed.count === 'number') {
+      used = parsed.count;
+    }
+  } catch {
+    used = 0;
+  }
+  const remaining = Math.max(0, GUEST_DAILY_DUEL_SHARE_LIMIT - used);
+  return {
+    allowed: remaining > 0,
+    tier,
+    remainingToday: remaining,
+    upgradeReason: remaining > 0 ? undefined : 'sign_in',
+  };
+}
+
+export function recordDuelShareUsed(): void {
+  if (getPlayerTier() !== 'guest') return;
+  const today = getUtcDayKey();
+  let used = 0;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(DUEL_SHARE_LOG_KEY) || '{}') as {
+      date?: string;
+      count?: number;
+    };
+    if (parsed.date === today && typeof parsed.count === 'number') {
+      used = parsed.count;
+    }
+  } catch {
+    used = 0;
+  }
+  try {
+    localStorage.setItem(DUEL_SHARE_LOG_KEY, JSON.stringify({ date: today, count: used + 1 }));
+  } catch {
+    // ignore storage quota
+  }
+}
+
+export function checkCustomUgcEntitlement(currentSavedCount: number): {
+  allowed: boolean;
+  tier: EntitlementTier;
+  limit: number | 'unlimited';
+  upgradeReason?: 'sign_in' | 'creator_pro';
+} {
+  const tier = getPlayerTier();
+  if (tier === 'creator_pro') {
+    return { allowed: true, tier, limit: 'unlimited' };
+  }
+  if (tier === 'guest') {
+    return {
+      allowed: currentSavedCount < 1,
+      tier,
+      limit: 1,
+      upgradeReason: currentSavedCount < 1 ? undefined : 'sign_in',
+    };
+  }
+  return {
+    allowed: currentSavedCount < FREE_SIGNED_IN_UGC_LIMIT,
+    tier,
+    limit: FREE_SIGNED_IN_UGC_LIMIT,
+    upgradeReason: currentSavedCount < FREE_SIGNED_IN_UGC_LIMIT ? undefined : 'creator_pro',
+  };
+}

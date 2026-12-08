@@ -2940,6 +2940,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     grandSlamData,
     cricketRows,
     sessionRows,
+    todayScoreRows,
     playerAchievements,
     pendingMilestones
   ] = await Promise.all([
@@ -2969,6 +2970,11 @@ export async function getSessionState(playerId: string, db?: D1Database) {
           console.error('getSessionState sessionRows error:', e);
           return { results: [] };
         })
+      : Promise.resolve({ results: [] }),
+    db
+      ? db.prepare(
+          'SELECT DISTINCT game_id FROM player_score_records WHERE player_id = ? AND challenge_date = ? AND canonical_score > 0'
+        ).bind(playerId, todayStr).all<any>().catch(() => ({ results: [] }))
       : Promise.resolve({ results: [] }),
     getPlayerAchievements(playerId, db),
     getPendingMilestones(playerId, db)
@@ -3164,11 +3170,12 @@ export async function getSessionState(playerId: string, db?: D1Database) {
   const gsRankedList = grandSlamData.entries || [];
   const rankedList = weeklyData.leaderboard || [];
 
-  const todayCompletedGameIds = Array.from(new Set(
-    completionFacts
-      .filter(f => f.challengeDate === todayStr && f.won && activeGameIds.includes(f.gameId))
-      .map(f => f.gameId)
-  ));
+  const todayCompletedGameIds = Array.from(new Set([
+    ...completionFacts
+      .filter(f => f.challengeDate === todayStr && f.won)
+      .map(f => f.gameId),
+    ...((todayScoreRows?.results || []).map((r: any) => String(r.game_id || '')).filter(Boolean)),
+  ]));
 
   const isAnonymous = !player.googleSub && Boolean(player.isAnonymous);
 
