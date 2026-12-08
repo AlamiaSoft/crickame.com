@@ -18,6 +18,7 @@ import {
   type SongDefinition,
 } from '@crickiq/game-engine';
 import '../components/shell/kids-nav';
+import { bindFullscreenButton } from '../services/fullscreen';
 
 export class MelodyBubblesApp {
   private engine: MelodyBubblesEngine;
@@ -111,6 +112,9 @@ export class MelodyBubblesApp {
         btn?.classList.add('bg-[#141B33]', 'text-[#B4BEE0]');
       }
     });
+
+    // Standardized Fullscreen
+    bindFullscreenButton(document.getElementById('btn-bubbles-fullscreen'));
 
     // Bubble Tap Handler (Event Delegation on Field)
     if (this.field) {

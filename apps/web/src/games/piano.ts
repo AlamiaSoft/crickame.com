@@ -16,6 +16,7 @@ import {
   type SongDefinition,
 } from '@crickiq/game-engine';
 import '../components/shell/kids-nav';
+import { bindFullscreenButton } from '../services/fullscreen';
 
 export class PianoApp {
   private engine: VirtualPianoEngine;
@@ -213,6 +214,11 @@ export class PianoApp {
           el.classList.remove('is-active');
         }
       });
+    });
+
+    // Standardized Fullscreen (disable F hotkey because F plays piano note F!)
+    bindFullscreenButton(document.getElementById('btn-piano-fullscreen'), {
+      enableHotkey: false,
     });
 
     // Octave Shift Buttons

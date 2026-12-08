@@ -10,7 +10,35 @@
 <script src="/analytics.js" defer></script>
 <script type="module">
   import { bootPlatformBrandSkin } from '/src/services/brand-skin';
+  import { AUDIO_SETTINGS_EVENT, adultSound } from '@crickiq/game-engine';
+  import { bindFullscreenButton, isFullscreenActive, onFullscreenChange } from '/src/services/fullscreen';
+
   bootPlatformBrandSkin();
+  window.__gpAdultSound = adultSound;
+
+  const syncMuteButton = () => {
+    const muteBtn = document.getElementById('muteBtn');
+    if (muteBtn) muteBtn.textContent = adultSound.isMuted() ? '🔇' : '🔊';
+  };
+  syncMuteButton();
+  window.addEventListener(AUDIO_SETTINGS_EVENT, syncMuteButton);
+
+  const fsBtn = document.getElementById('fullscreenBtn');
+  if (fsBtn) {
+    const renderFsIcon = (active) => {
+      fsBtn.innerHTML = active
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+    };
+    renderFsIcon(isFullscreenActive());
+    bindFullscreenButton(fsBtn, {
+      onToggle: (active) => {
+        renderFsIcon(active);
+        adultSound.playUiTap();
+      },
+    });
+    onFullscreenChange(renderFsIcon);
+  }
 </script>
 <style>
   :root {
@@ -699,6 +727,7 @@
     <button class="btn-secondary" id="navLevelsBtn">🗺️ 100 Levels</button>
     <button class="btn-secondary" id="navDesignerBtn">🛠️ Level Designer</button>
     <button class="btn-secondary btn-icon" id="muteBtn" title="Toggle Sound">🔊</button>
+    <button class="btn-secondary btn-icon" id="fullscreenBtn" type="button" title="Fullscreen (F)" aria-label="Enter Fullscreen" style="display:inline-flex;align-items:center;justify-content:center;">⛶</button>
   </div>
 </header>
 
@@ -1077,8 +1106,12 @@ const SoundFX = (() => {
     if (ctx.state === 'suspended') ctx.resume();
   }
 
+  function isMutedNow() {
+    return window.__gpAdultSound ? window.__gpAdultSound.isMuted() : muted;
+  }
+
   function playTone(freq, type = 'sine', duration = 0.14, delay = 0, vol = 0.14) {
-    if (muted) return;
+    if (isMutedNow()) return;
     ensureCtx();
     const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
@@ -1094,7 +1127,14 @@ const SoundFX = (() => {
   }
 
   return {
-    toggleMute() { muted = !muted; return muted; },
+    toggleMute() {
+      const next = !isMutedNow();
+      muted = next;
+      if (window.__gpAdultSound) {
+        window.__gpAdultSound.setMuted(next);
+      }
+      return next;
+    },
     swap() { playTone(320, 'triangle', 0.1, 0, 0.1); playTone(420, 'triangle', 0.1, 0.05, 0.08); },
     invalid() { playTone(190, 'sawtooth', 0.12, 0, 0.08); playTone(150, 'sawtooth', 0.14, 0.08, 0.08); },
     match(combo = 1) {

@@ -42,9 +42,11 @@ describe('GamePad Universal Platform Shell Components (P9-00)', () => {
   });
 
   describe('GamepadHeader component logic', () => {
-    it('provides observedAttributes for variant and title', () => {
+    it('provides observedAttributes for variant, title, back-href, and show-pause', () => {
       expect(GamepadHeader.observedAttributes).toContain('variant');
       expect(GamepadHeader.observedAttributes).toContain('title');
+      expect(GamepadHeader.observedAttributes).toContain('back-href');
+      expect(GamepadHeader.observedAttributes).toContain('show-pause');
     });
 
     it('is mounted cleanly on ranks.html, codebreak.html, and minefield.html', () => {

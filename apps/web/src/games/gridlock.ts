@@ -3,6 +3,7 @@ import {
   canAcceptGameplayCommands,
   isTerminalLifecycleState,
   type GameLifecycleState,
+  AUDIO_SETTINGS_EVENT,
   adultSound,
   haptics,
   particles
@@ -440,6 +441,7 @@ async function boot() {
   }
   if (muteToggle) {
     updateMuteUi();
+    window.addEventListener(AUDIO_SETTINGS_EVENT, updateMuteUi);
     muteToggle.addEventListener('click', () => {
       adultSound.toggleMute();
       updateMuteUi();

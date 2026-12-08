@@ -18,24 +18,50 @@ import {
   type BgmMood,
 } from '@crickiq/game-engine';
 import { getActiveAppliedSkin, togglePlayerThemeMode } from '../../services/brand-skin';
+import {
+  bindFullscreenButton,
+  isFullscreenActive,
+  resolveSmartBackHref,
+} from '../../services/fullscreen';
 
 const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
 
 function detectBgmMood(): BgmMood {
   if (typeof window === 'undefined') return 'puzzle';
   const p = window.location.pathname.toLowerCase();
-  if (p.startsWith('/kids') || p.startsWith('/piano') || p.startsWith('/bubbles') || p.startsWith('/learn')) {
+  if (p.startsWith('/kids') || p.startsWith('/piano') || p.startsWith('/bubbles') || p.startsWith('/learn') || p.includes('/number-steps')) {
     return 'kids';
   }
-  if (p.includes('/arcade') || p.includes('/cosmic-dash') || p.includes('/merge-rush')) {
+  if (
+    p.includes('/arcade') ||
+    p.includes('/cosmic-dash') ||
+    p.includes('/merge-rush') ||
+    p.includes('/brickit') ||
+    p.includes('/galaxy-invaders')
+  ) {
     return 'arcade';
   }
   return 'puzzle';
 }
 
+function getBackAriaLabel(href: string): string {
+  switch (href) {
+    case '/puzzles':
+      return 'Back to Puzzles';
+    case '/arcade':
+      return 'Back to Arcade';
+    case '/cards':
+      return 'Back to Cards';
+    case '/kids':
+      return 'Back to Kids Zone';
+    default:
+      return 'Back to Hub';
+  }
+}
+
 export class GamepadHeader extends BaseElement {
   static get observedAttributes(): string[] {
-    return ['variant', 'title'];
+    return ['variant', 'title', 'back-href', 'show-pause'];
   }
 
   private streakCount = 0;
@@ -43,6 +69,7 @@ export class GamepadHeader extends BaseElement {
   private coinsCount = 0;
   private audioMenuOpen = false;
   private outsideClickHandler: ((e: MouseEvent) => void) | null = null;
+  private cleanupFullscreen: (() => void) | null = null;
 
   connectedCallback(): void {
     this.readLocalSession();
@@ -54,6 +81,10 @@ export class GamepadHeader extends BaseElement {
     if (this.outsideClickHandler && typeof document !== 'undefined') {
       document.removeEventListener('click', this.outsideClickHandler);
       this.outsideClickHandler = null;
+    }
+    if (this.cleanupFullscreen) {
+      this.cleanupFullscreen();
+      this.cleanupFullscreen = null;
     }
   }
 
@@ -270,6 +301,11 @@ export class GamepadHeader extends BaseElement {
   }
 
   private render(): void {
+    if (this.cleanupFullscreen) {
+      this.cleanupFullscreen();
+      this.cleanupFullscreen = null;
+    }
+
     const isArena = this.variant === 'arena';
     const titleText = this.getAttribute('title') || 'GamePad Arena';
     const activeSkin = getActiveAppliedSkin();
@@ -277,10 +313,15 @@ export class GamepadHeader extends BaseElement {
     const isLightMode = activeSkin?.mode === 'light';
 
     if (isArena) {
+      const backHref = this.getAttribute('back-href') || resolveSmartBackHref();
+      const backLabel = getBackAriaLabel(backHref);
+      const showPause = this.getAttribute('show-pause') === 'true';
+      const fsActive = isFullscreenActive();
+
       this.innerHTML = `
         <header class="fixed top-0 inset-x-0 z-50 bg-[#070B1E]/92 backdrop-blur-xl border-b border-[#28376B] px-4 py-2.5 pt-safe shadow-md">
-          <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
-            <a href="/" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors" aria-label="Exit to Hub">
+          <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <a id="arena-back-link" href="${backHref}" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors" aria-label="${backLabel}" title="${backLabel}">
               <span class="material-symbols-outlined text-[18px]">arrow_back</span>
             </a>
             <h1 class="text-sm font-bold text-white font-['Space_Grotesk'] truncate">${titleText}</h1>
@@ -294,9 +335,19 @@ export class GamepadHeader extends BaseElement {
                   <span class="material-symbols-outlined text-[16px]">${isLightMode ? 'dark_mode' : 'light_mode'}</span>
                 </button>
               ` : ''}
-              <button id="arena-pause-btn" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors" aria-label="Pause Game">
-                <span class="material-symbols-outlined text-[18px]">pause</span>
+              <button id="arena-fullscreen-btn"
+                      type="button"
+                      class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                      aria-label="${fsActive ? 'Exit Fullscreen' : 'Enter Fullscreen'}"
+                      aria-pressed="${fsActive ? 'true' : 'false'}"
+                      title="${fsActive ? 'Exit Fullscreen' : 'Fullscreen'}">
+                <span id="arena-fullscreen-icon" class="material-symbols-outlined text-[18px]">${fsActive ? 'fullscreen_exit' : 'fullscreen'}</span>
               </button>
+              ${showPause ? `
+                <button id="arena-pause-btn" type="button" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer" aria-label="Pause Game">
+                  <span class="material-symbols-outlined text-[18px]">pause</span>
+                </button>
+              ` : ''}
             </div>
           </div>
         </header>
@@ -306,6 +357,19 @@ export class GamepadHeader extends BaseElement {
         adultSound.playUiTap();
         togglePlayerThemeMode();
       });
+      const fsBtn = this.querySelector<HTMLElement>('#arena-fullscreen-btn');
+      const fsIcon = this.querySelector<HTMLElement>('#arena-fullscreen-icon');
+      this.cleanupFullscreen = bindFullscreenButton(fsBtn, {
+        targetEl: typeof document !== 'undefined' ? document.documentElement : null,
+        iconEl: fsIcon,
+        onToggle: () => adultSound.playUiTap(),
+      });
+      if (showPause) {
+        this.querySelector('#arena-pause-btn')?.addEventListener('click', () => {
+          adultSound.playUiTap();
+          window.dispatchEvent(new CustomEvent('gamepad:pause'));
+        });
+      }
       return;
     }
 

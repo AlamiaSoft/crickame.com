@@ -1,4 +1,6 @@
 import {
+  AUDIO_SETTINGS_EVENT,
+  adultSound,
   applyCosmicDashCommand,
   createInitialCosmicDashState,
   DEFAULT_COSMIC_DASH_CONFIG,
@@ -8,10 +10,10 @@ import {
   type CosmicState,
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
+import { bindFullscreenButton } from '../services/fullscreen';
 
-// Central Web Audio Synthesizer
+// Central Web Audio Synthesizer (synced with global adultSound mute state)
 let audioCtx: AudioContext | null = null;
-let isMuted = false;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -28,7 +30,7 @@ function getAudioContext(): AudioContext | null {
 }
 
 function playTone(freqStart: number, freqEnd: number, duration: number, type: OscillatorType = 'sine', volume = 0.2) {
-  if (isMuted) return;
+  if (adultSound.isMuted()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
@@ -146,14 +148,10 @@ directivesModal?.addEventListener('click', (e) => {
   if (e.target === directivesModal) showDirectives(false);
 });
 
-// Fullscreen Toggle
+// Standardized Fullscreen Toggle (Native + Pseudo-Fullscreen fallback + F hotkey)
 const fullscreenBtn = document.getElementById('btn-fullscreen-toggle') as HTMLButtonElement | null;
-fullscreenBtn?.addEventListener('click', () => {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  } else {
-    document.exitFullscreen().catch(() => {});
-  }
+bindFullscreenButton(fullscreenBtn, {
+  onToggle: () => adultSound.playUiTap(),
 });
 
 // Input tracking
@@ -258,16 +256,22 @@ window.addEventListener('keyup', (e) => {
   }
 });
 
-// Sound Toggle Button
+// Sound Toggle Button (synced with global adultSound)
 const audioBtn = document.getElementById('btn-audio-toggle') as HTMLButtonElement | null;
+function syncCosmicAudioUi() {
+  if (!audioBtn) return;
+  const muted = adultSound.isMuted();
+  audioBtn.innerHTML = muted
+    ? '<span class="material-symbols-outlined text-[18px]">volume_off</span>'
+    : '<span class="material-symbols-outlined text-[18px]">volume_up</span>';
+  audioBtn.title = muted ? 'Sound OFF' : 'Sound ON';
+  audioBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+}
+syncCosmicAudioUi();
+window.addEventListener(AUDIO_SETTINGS_EVENT, syncCosmicAudioUi);
 audioBtn?.addEventListener('click', () => {
-  isMuted = !isMuted;
-  if (audioBtn) {
-    audioBtn.innerHTML = isMuted
-      ? '<span class="material-symbols-outlined text-[18px]">volume_off</span>'
-      : '<span class="material-symbols-outlined text-[18px]">volume_up</span>';
-    audioBtn.title = isMuted ? 'Sound OFF' : 'Sound ON';
-  }
+  adultSound.setMuted(!adultSound.isMuted());
+  syncCosmicAudioUi();
 });
 
 // Share Run Button

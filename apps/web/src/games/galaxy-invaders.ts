@@ -1,4 +1,5 @@
 import {
+  AUDIO_SETTINGS_EVENT,
   adultSound,
   applyGalaxyInvadersCommand,
   buildGalaxyInvadersShareText,
@@ -12,6 +13,7 @@ import {
   type PowerUpKind,
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
+import { bindFullscreenButton } from '../services/fullscreen';
 
 interface Particle {
   x: number;
@@ -85,7 +87,6 @@ class GalaxyInvadersController {
   private callouts: FloatingCallout[] = [];
   private stars: Star[] = [];
   private paused = false;
-  private muted = false;
   private keys = { left: false, right: false };
   private pointerActive = false;
   private shakeTimer = 0;
@@ -220,20 +221,22 @@ class GalaxyInvadersController {
       }
     });
 
+    const syncSoundIcon = () => {
+      this.soundIcon.textContent = adultSound.isMuted() ? 'volume_off' : 'volume_up';
+    };
+    syncSoundIcon();
+    window.addEventListener(AUDIO_SETTINGS_EVENT, syncSoundIcon);
+
     document.getElementById('btn-sound')?.addEventListener('click', () => {
-      this.muted = !this.muted;
-      this.soundIcon.textContent = this.muted ? 'volume_off' : 'volume_up';
+      adultSound.setMuted(!adultSound.isMuted());
+      syncSoundIcon();
     });
 
     document.getElementById('btn-pause')?.addEventListener('click', () => this.togglePause());
     document.getElementById('btn-restart')?.addEventListener('click', () => this.restart());
-    document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
-      const shell = document.getElementById('gi-shell');
-      if (!document.fullscreenElement) {
-        shell?.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
+    bindFullscreenButton(document.getElementById('btn-fullscreen'), {
+      targetEl: document.getElementById('gi-shell'),
+      onToggle: () => adultSound.playUiTap(),
     });
 
     document.addEventListener('visibilitychange', () => {
@@ -406,7 +409,7 @@ class GalaxyInvadersController {
   }
 
   private playSfx(kind: 'shoot' | 'burst' | 'kill' | 'hit' | 'powerup' | 'boss' | 'win' | 'gameover'): void {
-    if (this.muted || adultSound.isMuted()) return;
+    if (adultSound.isMuted()) return;
     try {
       if (kind === 'shoot') adultSound.playUiTap();
       else if (kind === 'burst') adultSound.playStep(4);

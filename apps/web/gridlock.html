@@ -17,18 +17,15 @@
 </head>
 <body class="min-h-screen bg-[#0B1020] text-[#F1F4FF] font-['Inter',sans-serif] selection:bg-[#08BCEB]/30 selection:text-white">
 
-  <!-- Universal GamePad Top Navigation Shell -->
-  <gamepad-header variant="hub"></gamepad-header>
+  <!-- Universal GamePad Arena Navigation Shell -->
+  <gamepad-header variant="arena" title="GridLock" back-href="/puzzles"></gamepad-header>
 
   <!-- Main Game Shell -->
-  <main class="gridlock-shell pt-16 sm:pt-18 pb-28 px-3 sm:px-6 max-w-6xl mx-auto">
+  <main class="gridlock-shell pt-14 sm:pt-16 pb-8 px-3 sm:px-6 max-w-6xl mx-auto">
 
-    <!-- Compact Game Topbar: Back Link, Title, Category Badge, Mode Tabs -->
+    <!-- Compact Game Topbar: Title, Category Badge, Mode Tabs -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <a href="/puzzles" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#141B33] hover:bg-[#1A2240] border border-[#1F2850] text-[#8E9BC2] hover:text-[#08BCEB] transition-colors shrink-0" title="Back to All Puzzles" aria-label="Back to Daily Puzzles">
-          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-        </a>
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-xl sm:text-2xl font-black text-white font-['Space_Grotesk'] tracking-tight m-0 shrink-0">Grid<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#08BCEB] via-[#1769F5] to-[#7928E8]">Lock</span></h1>
           <span class="text-[10px] font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[#08BCEB] bg-[#08BCEB]/10 border border-[#08BCEB]/30 px-2 py-0.5 rounded-md shrink-0">Path Logic</span>
@@ -210,8 +207,6 @@
     </div>
   </main>
 
-  <!-- Universal GamePad Bottom Navigation Shell -->
-  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 
   <!-- Client Mode Toggle Script -->

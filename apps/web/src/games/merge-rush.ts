@@ -17,12 +17,14 @@ import {
   type MergeRushGrid,
   type MergeRushMove,
   type MergeRushPuzzle,
+  AUDIO_SETTINGS_EVENT,
   adultSound,
   haptics,
   juice,
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { bootPlatformBrandSkin } from '../services/brand-skin';
+import { bindFullscreenButton } from '../services/fullscreen';
 bootPlatformBrandSkin();
 
 // Centralized Ear-Safe Mobile Mastered Audio & Juice Bridge
@@ -407,9 +409,19 @@ document.getElementById('btn-hint')?.addEventListener('click', () => {
   }
 });
 
+const syncMuteIcon = () => {
+  if (muteIcon) muteIcon.textContent = audio.enabled ? 'volume_up' : 'volume_off';
+};
+syncMuteIcon();
+window.addEventListener(AUDIO_SETTINGS_EVENT, syncMuteIcon);
+
 document.getElementById('btn-mute')?.addEventListener('click', () => {
   audio.setMuted(audio.enabled);
-  muteIcon.textContent = audio.enabled ? 'volume_up' : 'volume_off';
+  syncMuteIcon();
+});
+
+bindFullscreenButton(document.getElementById('btn-fullscreen'), {
+  onToggle: () => adultSound.playUiTap(),
 });
 
 // Exit Modal

@@ -3,7 +3,7 @@
   width: 100%;
   max-width: var(--fluid-max-arena, 1120px);
   margin: 0 auto;
-  padding: calc(64px + env(safe-area-inset-top, 0px) + clamp(12px, 2vh, 24px)) var(--fluid-gutter, 18px) 70px;
+  padding: calc(54px + env(safe-area-inset-top, 0px) + clamp(8px, 1.5vh, 16px)) var(--fluid-gutter, 18px) 28px;
   flex: 1 0 auto;
 }
 
@@ -43,7 +43,7 @@
 
 .puzzle-heading {
   text-align: center;
-  padding: clamp(14px, 2.5vh, 24px) 0 clamp(10px, 2vh, 20px);
+  padding: clamp(6px, 1.2vh, 14px) 0 clamp(8px, 1.4vh, 14px);
 }
 
 .puzzle-heading h1 {

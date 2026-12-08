@@ -16,11 +16,10 @@
   <script src="/analytics.js" defer></script>
 </head>
 <body class="min-h-screen bg-[#050B2B] text-[#dde3ed]">
-  <!-- Universal Header -->
-  <gamepad-header variant="hub"></gamepad-header>
+  <!-- Universal Arena Header -->
+  <gamepad-header variant="arena" title="Number Steps" back-href="/kids"></gamepad-header>
 
   <main class="puzzle-shell">
-    <a class="puzzle-back" href="/kids">← Kids Zone</a>
     <section class="puzzle-heading">
       <p class="games-eyebrow">TODAY'S DAILY ARITHMETIC</p>
       <h1>Number <span>Steps</span></h1>
@@ -149,8 +148,6 @@
     </div>
   </main>
 
-  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
-  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 
   <script type="module" src="/src/components/shell/index.ts"></script>

@@ -934,5 +934,29 @@ body.gamepad-focus-mode {
   overscroll-behavior-y: none;
 }
 
+/* Standardized Immersive Pseudo-Fullscreen Fallback (iOS Safari / WebView / Fullscreen toggle) */
+html.gp-pseudo-fullscreen,
+body.gp-pseudo-fullscreen {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  overscroll-behavior: none;
+}
+
+html.gp-pseudo-fullscreen gamepad-bottom-nav,
+body.gp-pseudo-fullscreen gamepad-bottom-nav,
+html.gp-pseudo-fullscreen gamepad-ad-slot,
+body.gp-pseudo-fullscreen gamepad-ad-slot,
+:fullscreen gamepad-bottom-nav,
+:fullscreen gamepad-ad-slot {
+  display: none !important;
+}
+
+.gp-fs-active {
+  border-color: rgba(8, 188, 235, 0.6) !important;
+  background-color: rgba(8, 188, 235, 0.16) !important;
+  color: #67e8f9 !important;
+}
+
+
 
 

@@ -5,6 +5,7 @@
  */
 
 import {
+  AUDIO_SETTINGS_EVENT,
   adultSound,
   applyBrickItCommand,
   createInitialBrickItState,
@@ -13,6 +14,7 @@ import {
   juice,
   type BrickItState,
 } from '@crickiq/game-engine';
+import { bindFullscreenButton } from '../services/fullscreen';
 
 interface Spark {
   x: number;
@@ -170,6 +172,8 @@ class BrickItApp {
       adultSound.setMuted(!adultSound.isMuted());
       this.updateSoundIcon();
     });
+    window.addEventListener(AUDIO_SETTINGS_EVENT, () => this.updateSoundIcon());
+    this.updateSoundIcon();
 
     document.getElementById('btn-pause')?.addEventListener('click', () => this.togglePause());
 
@@ -184,13 +188,9 @@ class BrickItApp {
       adultSound.playUiTap();
     });
 
-    document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
-      const shell = document.getElementById('brickit-shell');
-      if (!document.fullscreenElement) {
-        shell?.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
+    bindFullscreenButton(document.getElementById('btn-fullscreen'), {
+      targetEl: document.getElementById('brickit-shell'),
+      onToggle: () => adultSound.playUiTap(),
     });
 
     document.addEventListener('visibilitychange', () => {

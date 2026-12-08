@@ -7,6 +7,8 @@
 import type { PlayedCard } from '@crickiq/shared';
 import { getSiteUrl } from '../services/siteConfig';
 import {
+  AUDIO_SETTINGS_EVENT,
+  adultSound,
   createInitialBhaabiState,
   applyBhaabiCommand,
   validateBhaabiCommand,
@@ -17,6 +19,7 @@ import {
   BotTurnScheduler,
   CURATED_INTERNATIONAL_AI_POPULATION
 } from '@crickiq/game-engine';
+import { bindFullscreenButton } from '../services/fullscreen';
 import {
   getActiveDeckTheme,
   setActiveDeckTheme,
@@ -39,6 +42,7 @@ class CardAudioSynthesizer {
   }
 
   playCardSnap() {
+    if (adultSound.isMuted()) return;
     try {
       this.initCtx();
       if (!this.ctx) return;
@@ -57,6 +61,7 @@ class CardAudioSynthesizer {
   }
 
   playThokaImpact() {
+    if (adultSound.isMuted()) return;
     try {
       this.initCtx();
       if (!this.ctx) return;
@@ -75,6 +80,7 @@ class CardAudioSynthesizer {
   }
 
   playVictoryChime() {
+    if (adultSound.isMuted()) return;
     try {
       this.initCtx();
       if (!this.ctx) return;
@@ -325,6 +331,24 @@ export class BhaabiGameArena {
           copyUrlBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">link</span><span>Copy Invite Link</span>';
         }, 1500);
       }
+    });
+
+    // Sound Toggle & Fullscreen Controls (synced with global adultSound)
+    const soundBtn = document.getElementById('btn-sound-toggle');
+    const soundIcon = document.getElementById('bhaabi-sound-icon');
+    const syncBhaabiSoundUi = () => {
+      const muted = adultSound.isMuted();
+      if (soundIcon) soundIcon.textContent = muted ? 'volume_off' : 'volume_up';
+      soundBtn?.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    };
+    syncBhaabiSoundUi();
+    window.addEventListener(AUDIO_SETTINGS_EVENT, syncBhaabiSoundUi);
+    soundBtn?.addEventListener('click', () => {
+      adultSound.setMuted(!adultSound.isMuted());
+      syncBhaabiSoundUi();
+    });
+    bindFullscreenButton(document.getElementById('btn-fullscreen-toggle'), {
+      onToggle: () => adultSound.playUiTap(),
     });
 
     // Settings Modal

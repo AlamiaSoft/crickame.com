@@ -16,11 +16,10 @@
   <script src="/analytics.js" defer></script>
 </head>
 <body class="min-h-screen bg-[#050B2B] text-[#dde3ed]">
-  <!-- Universal Header -->
-  <gamepad-header variant="hub"></gamepad-header>
+  <!-- Universal Arena Header -->
+  <gamepad-header variant="arena" title="Word Ladder" back-href="/puzzles"></gamepad-header>
 
   <main class="puzzle-shell">
-    <a class="puzzle-back" href="/puzzles">← Daily Puzzles</a>
     <section class="puzzle-heading">
       <p class="games-eyebrow">DAILY WORD MUTATION DUEL</p>
       <h1>Word Ladder <span>Duel</span></h1>
@@ -172,8 +171,6 @@
   <script src="/drawer-menu.js"></script>
   <script type="module" src="/src/games/word-ladder.ts"></script>
 
-  <!-- Platform Bottom Navigation Bar (5 Category Tabs) -->
-  <gamepad-bottom-nav active="puzzles"></gamepad-bottom-nav>
   <gamepad-drawer></gamepad-drawer>
 </body>
 </html>

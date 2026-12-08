@@ -14,6 +14,7 @@ import {
   formatCircuitRunShareText,
   generateCircuitRunPuzzle,
   getOrGenerateCircuitRunConfig,
+  AUDIO_SETTINGS_EVENT,
   adultSound,
   haptics,
   juice,
@@ -21,6 +22,7 @@ import {
   type CircuitRunDifficulty,
   type CircuitRunPuzzle,
 } from '@crickiq/game-engine';
+import { bindFullscreenButton } from '../services/fullscreen';
 
 // Centralized Ear-Safe Mobile Mastered Audio & Juice Bridge
 class CircuitRunAudio {
@@ -775,9 +777,14 @@ class CircuitRunClient {
     this.undoBtn?.addEventListener('click', () => this.undo());
     this.clearBtn?.addEventListener('click', () => this.resetCircuit());
     this.hintBtn?.addEventListener('click', () => this.triggerHint());
+    this.updateSoundIcon();
+    window.addEventListener(AUDIO_SETTINGS_EVENT, () => this.updateSoundIcon());
     this.soundBtn?.addEventListener('click', () => {
       audio.setMuted(audio.enabled);
       this.updateSoundIcon();
+    });
+    bindFullscreenButton(document.getElementById('btn-fullscreen'), {
+      onToggle: () => adultSound.playUiTap(),
     });
 
     // Exit flow
