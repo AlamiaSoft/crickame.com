@@ -114,7 +114,7 @@ export function loadProgress(): SavedProgress {
         arcadeCoins: (() => {
           const local = typeof parsed.arcadeCoins === 'number' ? Math.max(0, parsed.arcadeCoins) : DEFAULT_PROGRESS.arcadeCoins;
           const wallet = Number(localStorage.getItem('gamepad_wallet_credits'));
-          return Number.isFinite(wallet) && wallet >= 0 ? Math.max(Math.floor(wallet), local) : local;
+          return Number.isFinite(wallet) && wallet >= 0 ? Math.floor(wallet) : local;
         })(),
         adFreePass: Boolean(parsed.adFreePass),
         runsSinceInterstitial: typeof parsed.runsSinceInterstitial === 'number' ? Math.max(0, parsed.runsSinceInterstitial) : 0,

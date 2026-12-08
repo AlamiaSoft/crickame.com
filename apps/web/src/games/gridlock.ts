@@ -371,7 +371,7 @@ async function shareResult() {
 async function loadLeaderboard() {
   const list = document.getElementById('gridlock-leaderboard')!;
   try {
-    const response = await fetch(`${API_BASE}/api/games/gridlock/leaderboard?date=${encodeURIComponent(challenge.date)}`);
+    const response = await fetch(`${API_BASE}/api/scores/leaderboard?game=gridlock&date=${encodeURIComponent(challenge.date)}`);
     const data = await response.json();
     list.replaceChildren();
     (data.entries || []).forEach((entry: any) => {

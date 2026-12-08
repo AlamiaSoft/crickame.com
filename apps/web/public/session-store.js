@@ -84,6 +84,7 @@
           }
         }
 
+        window.__SESSION_STATE__ = data;
         hydrateAll(data);
         window.dispatchEvent(new CustomEvent('gamepad-session-updated', { detail: data }));
         window.dispatchEvent(new CustomEvent('crickiq-session-updated', { detail: data }));
@@ -803,7 +804,7 @@
   async function fetchLeaderboardForGame(gameId = 'all', timeframe = 'daily') {
     try {
       const playerId = localStorage.getItem('crickiq_player_id') || '';
-      const res = await fetch(`${API_BASE}/api/leaderboard?game=${encodeURIComponent(gameId)}&timeframe=${encodeURIComponent(timeframe)}`, {
+      const res = await fetch(`${API_BASE}/api/scores/leaderboard?game=${encodeURIComponent(gameId)}&timeframe=${encodeURIComponent(timeframe)}`, {
         headers: {
           'X-Player-ID': playerId
         }

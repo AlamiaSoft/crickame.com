@@ -45,7 +45,6 @@ import {
   getAdminPlayers,
   getSessionState,
   getGrandSlamLeaderboard,
-  getCurrentWeekRange,
   issueMigrationToken,
   exchangeMigrationToken,
   getPwaMetrics
@@ -55,7 +54,7 @@ import { searchCricketers } from '@crickiq/content';
 import { gamesRouter } from './games';
 import { walletRouter } from './wallet';
 import { roomsRouter } from './rooms/router';
-import { scoringRouter, getArcadeLeaderboard, getWeeklyXpLeaderboard } from './scoring';
+import { scoringRouter } from './scoring';
 import { getPlatformAuthConfig, updatePlatformAuthConfig } from './auth-config';
 
 
@@ -695,154 +694,11 @@ app.post('/api/challenges/:code/play', async (c) => {
   }
 });
 
-// GET /api/leaderboard - Canonical 3-Tab Leaderboard (Daily Puzzles, Arcade High Scores, Weekly All-Stars XP)
+// GET /api/leaderboard - Thin compatibility alias delegating directly to canonical /api/scores/leaderboard
 app.get('/api/leaderboard', async (c) => {
-  const game = (c.req.query('game') || 'all').toLowerCase();
-  const date = c.req.query('date') || getTodayUTCDate();
-  const timeframe = (c.req.query('timeframe') || 'daily').toLowerCase();
-  const playerId = c.req.header('X-Player-ID');
-
-  // 0. Arcade High Scores Leaderboard (Weekly or All-Time)
-  if (timeframe === 'arcade' || ['brickit', 'galaxy-invaders', 'cosmic-dash'].includes(game)) {
-    const arcadeGame = ['brickit', 'galaxy-invaders', 'cosmic-dash'].includes(game) ? game : 'galaxy-invaders';
-    const arcadeScope = c.req.query('scope') === 'alltime' || timeframe === 'alltime' ? 'alltime' : 'weekly';
-    const data = await getArcadeLeaderboard({ gameId: arcadeGame, timeframe: arcadeScope }, c.env?.DB);
-    return c.json({
-      timeframe: 'arcade',
-      scope: arcadeScope,
-      game: arcadeGame,
-      title: 'Arcade Hall of Fame',
-      entries: data.entries,
-      podium: data.podium,
-    });
-  }
-
-  // 1. Weekly All-Stars XP Leaderboard (Unified Cross-Genre XP)
-  if (timeframe === 'weekly-xp' || (timeframe === 'weekly' && (game === 'all' || game === 'grand_slam'))) {
-    const xpData = await getWeeklyXpLeaderboard({ requesterPlayerId: playerId }, c.env?.DB);
-    return c.json({
-      timeframe: 'weekly',
-      game: 'all',
-      title: 'Weekly All-Stars XP',
-      weekKey: xpData.weekKey,
-      entries: xpData.entries,
-      podium: xpData.podium,
-      userRank: xpData.userRank,
-    });
-  }
-
-  // 1b. Individual game weekly leaderboard (Google-authenticated players only)
-  if (timeframe === 'weekly') {
-    const db = c.env?.DB;
-    const week = getCurrentWeekRange();
-    if (db) {
-      const rows = await db.prepare(
-        `SELECT s.player_id, pl.nickname, SUM(s.score) AS totalScore,
-                SUM(s.duration_seconds) AS durationSeconds, COUNT(s.id) AS solvesCount
-         FROM game_sessions s
-         JOIN players pl ON pl.id = s.player_id
-         WHERE s.game_id = ? AND s.challenge_date >= ? AND s.challenge_date <= ? AND s.status = 'completed' AND s.score > 0
-           AND pl.google_sub IS NOT NULL AND pl.is_anonymous = 0
-         GROUP BY s.player_id
-         ORDER BY totalScore DESC, durationSeconds ASC LIMIT 50`
-      ).bind(game, week.startDate, week.endDate).all<any>();
-
-      const entries = (rows.results || []).map((r, i) => ({
-        rank: i + 1,
-        nickname: r.nickname || 'Player',
-        score: r.totalScore,
-        durationSeconds: r.durationSeconds,
-        isBot: false
-      }));
-      return c.json({ timeframe: 'weekly', game, entries, podium: entries.slice(0, 3) });
-    }
-    return c.json({ timeframe: 'weekly', game, entries: [], podium: [] });
-  }
-
-  // 2. All-Time Standings
-  if (timeframe === 'alltime') {
-    const db = c.env?.DB;
-    if (db) {
-      const whereClause = (game === 'all' || game === 'grand_slam') ? '' : 'WHERE s.game_id = ?';
-      const stmt = db.prepare(
-        `SELECT s.player_id, pl.nickname, SUM(s.score) AS totalScore,
-                COUNT(s.id) AS solvesCount, SUM(s.duration_seconds) AS durationSeconds
-         FROM game_sessions s
-         LEFT JOIN players pl ON pl.id = s.player_id
-         ${whereClause ? whereClause + ' AND' : 'WHERE'} s.status = 'completed' AND s.score > 0
-         GROUP BY s.player_id
-         ORDER BY totalScore DESC, durationSeconds ASC LIMIT 50`
-      );
-      const rows = (game === 'all' || game === 'grand_slam') ? await stmt.all<any>() : await stmt.bind(game).all<any>();
-      const entries = (rows.results || []).map((r, i) => ({
-        rank: i + 1,
-        nickname: r.nickname || (r.player_id.startsWith('bot_') ? `Bot ${r.player_id.slice(4, 9)}` : 'Player'),
-        score: r.totalScore,
-        durationSeconds: r.durationSeconds,
-        isBot: Boolean(r.player_id.startsWith('bot_'))
-      }));
-      return c.json({ timeframe: 'alltime', game, entries });
-    }
-    return c.json({ timeframe: 'alltime', game, entries: [] });
-  }
-
-  // 3. Daily Grand Slam
-  if (game === 'all' || game === 'grand_slam') {
-    const data = await getGrandSlamLeaderboard(date, playerId, c.env?.DB);
-    return c.json(data);
-  }
-
-  // Single game delegations
-  if (game === 'crickiq') {
-    const db = c.env?.DB;
-    if (db) {
-      const rows = await db.prepare(
-        `SELECT r.player_id, pl.nickname, r.score, r.attempts_count as attemptsCount, r.time_taken_seconds as durationSeconds
-         FROM daily_results r
-         JOIN puzzles p ON p.id = r.puzzle_id
-         JOIN players pl ON pl.id = r.player_id
-         WHERE p.scheduled_date = ? AND r.status = 'WON'
-         ORDER BY r.score DESC, r.time_taken_seconds ASC LIMIT 50`
-      ).bind(date).all<any>();
-      const entries = (rows.results || []).map((r, i) => ({
-        rank: i + 1,
-        nickname: r.nickname || 'Player',
-        score: r.score,
-        attemptsCount: r.attemptsCount,
-        durationSeconds: r.durationSeconds,
-        isBot: Boolean(r.player_id.startsWith('bot_'))
-      }));
-      return c.json({ date, game: 'crickiq', title: 'CrickIQ Daily Wicket', entries });
-    }
-    return c.json({
-      date,
-      game: 'crickiq',
-      entries: []
-    });
-  }
-
-  // Other individual games: gridlock, minefield, codebreak, target-six, floodit, sweepit, merge-rush, circuit-run
-  const db = c.env?.DB;
-  if (db) {
-    const rows = await db.prepare(
-      `SELECT s.player_id, pl.nickname, s.score, s.duration_seconds AS durationSeconds, s.completed_at AS completedAt
-       FROM game_sessions s
-       JOIN players pl ON pl.id = s.player_id
-       WHERE s.game_id = ? AND s.challenge_date = ? AND s.status = 'completed' AND s.score > 0
-         AND pl.google_sub IS NOT NULL AND pl.is_anonymous = 0
-       ORDER BY s.score DESC, s.duration_seconds ASC, s.completed_at ASC LIMIT 50`
-    ).bind(game, date).all<any>();
-    const entries = (rows.results || []).map((r, i) => ({
-      rank: i + 1,
-      nickname: r.nickname || 'Player',
-      score: r.score,
-      durationSeconds: r.durationSeconds,
-      isBot: false
-    }));
-    return c.json({ date, game, entries, podium: entries.slice(0, 3) });
-  }
-
-  return c.json({ date, game, entries: [] });
+  const url = new URL(c.req.url);
+  url.pathname = '/api/scores/leaderboard';
+  return app.fetch(new Request(url.toString(), { method: 'GET', headers: c.req.raw.headers }), c.env);
 });
 
 // GET /api/leaderboard/daily - Backward compatibility endpoint

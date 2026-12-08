@@ -428,21 +428,21 @@ export class GamepadHeader extends BaseElement {
           <!-- Right: Compact Controls (guaranteed fit on 360px+ so Sign-In / Avatar is never clipped) -->
           <div class="flex items-center gap-1 sm:gap-2 shrink-0">
             ${this.isGoogleAuthed ? `
-              <!-- Streak Flame Badge (sm+ to keep mobile header uncluttered) -->
+              <!-- Streak Flame Counter (clean borderless, sm+) -->
               <a href="/stats" 
-                 class="hidden sm:flex items-center gap-1 px-2.5 h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] text-[#F1F4FF] text-xs font-semibold transition-colors shadow-sm cursor-pointer shrink-0" 
+                 class="hidden sm:flex items-center gap-1 px-1 h-8 bg-transparent border-0 text-[#F1F4FF] hover:text-[#FFC857] text-xs font-semibold transition-colors cursor-pointer shrink-0" 
                  title="Active Daily Streak">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
                   <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"></path>
                 </svg>
                 <span id="header-streak-val" class="font-mono-tabular font-bold">${this.streakCount}</span>
               </a>
 
-              <!-- Unified Coins + Shop Pill (merges Coins & Shop into one compact control) -->
+              <!-- Unified Coins + Shop Trigger (clean borderless icon+count, zero oval pill) -->
               <button type="button" id="header-coins-shop-btn"
-                 class="flex items-center gap-1 px-2 sm:px-2.5 h-8 sm:h-9 rounded-full bg-[#1A2240] hover:bg-[#222C52] border border-[#FFC857]/25 text-[#F1F4FF] text-[11px] sm:text-xs font-semibold transition-colors shadow-sm cursor-pointer shrink-0" 
+                 class="flex items-center gap-1 px-1 h-8 bg-transparent border-0 text-[#F1F4FF] hover:text-[#FFC857] text-xs font-semibold transition-colors cursor-pointer shrink-0" 
                  title="Open GamePad Shop (${this.coinsCount} Coins)">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC857" aria-hidden="true" class="shrink-0">
                   <circle cx="12" cy="12" r="9"></circle>
                 </svg>
                 <span id="header-coins-val" class="font-mono-tabular font-bold">${this.coinsCount}</span>

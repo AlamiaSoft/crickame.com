@@ -1690,20 +1690,32 @@ export async function getWeeklyCompetition(playerId?: string, db?: D1Database) {
     try {
       const compId = `comp_${week.year}_w${week.weekNumber}`;
 
-      // A. Query game_sessions completed within current week (Google-signed-in players only, deduplicated by google_sub)
+      // A. Query unified scores strictly from player_score_records (deduplicated per google_sub + game + date)
       const sessionQuery = await db
         .prepare(`
-          SELECT s.player_id, p.nickname, p.google_sub,
-                 SUM(s.score) AS total_score,
-                 COUNT(s.id) AS puzzles_solved,
-                 SUM(s.duration_seconds) AS total_time_seconds,
-                 MAX(s.completed_at) AS last_solved_at
-          FROM game_sessions s
-          JOIN players p ON s.player_id = p.id
-          WHERE s.status = 'completed' AND s.score > 0
-            AND p.google_sub IS NOT NULL AND p.google_sub != '' AND p.is_anonymous = 0
-            AND s.challenge_date >= ? AND s.challenge_date <= ?
-          GROUP BY COALESCE(p.google_sub, s.player_id)
+          SELECT player_id, MAX(nickname) AS nickname, google_sub,
+                 SUM(best_score) AS total_score,
+                 COUNT(*) AS puzzles_solved,
+                 SUM(best_duration) AS total_time_seconds,
+                 MAX(last_at) AS last_solved_at
+          FROM (
+            SELECT COALESCE(p.google_sub, sr.player_id) AS dedup_key,
+                   sr.player_id,
+                   p.nickname,
+                   p.google_sub,
+                   sr.game_id,
+                   sr.challenge_date,
+                   MAX(sr.canonical_score) AS best_score,
+                   MIN(sr.duration_seconds) AS best_duration,
+                   MAX(sr.created_at) AS last_at
+            FROM player_score_records sr
+            JOIN players p ON sr.player_id = p.id
+            WHERE sr.canonical_score > 0
+              AND sr.challenge_date >= ? AND sr.challenge_date <= ?
+              AND p.google_sub IS NOT NULL AND p.google_sub != '' AND p.is_anonymous = 0
+            GROUP BY COALESCE(p.google_sub, sr.player_id), sr.game_id, sr.challenge_date
+          )
+          GROUP BY dedup_key
         `)
         .bind(week.startDate, week.endDate)
         .all<any>();
@@ -2939,8 +2951,7 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     weeklyData,
     grandSlamData,
     cricketRows,
-    sessionRows,
-    todayScoreRows,
+    scoreRecordRows,
     playerAchievements,
     pendingMilestones
   ] = await Promise.all([
@@ -2965,16 +2976,8 @@ export async function getSessionState(playerId: string, db?: D1Database) {
       : Promise.resolve({ results: [] }),
     db
       ? db.prepare(
-          'SELECT game_id, challenge_date, status, score, duration_seconds FROM game_sessions WHERE player_id = ? AND status = "completed"'
-        ).bind(playerId).all<any>().catch((e) => {
-          console.error('getSessionState sessionRows error:', e);
-          return { results: [] };
-        })
-      : Promise.resolve({ results: [] }),
-    db
-      ? db.prepare(
-          'SELECT DISTINCT game_id FROM player_score_records WHERE player_id = ? AND challenge_date = ? AND canonical_score > 0'
-        ).bind(playerId, todayStr).all<any>().catch(() => ({ results: [] }))
+          'SELECT game_id, challenge_date, MAX(canonical_score) AS score, MIN(duration_seconds) AS duration_seconds FROM player_score_records WHERE player_id = ? AND canonical_score > 0 GROUP BY game_id, challenge_date'
+        ).bind(playerId).all<any>().catch(() => ({ results: [] }))
       : Promise.resolve({ results: [] }),
     getPlayerAchievements(playerId, db),
     getPendingMilestones(playerId, db)
@@ -3079,24 +3082,33 @@ export async function getSessionState(playerId: string, db?: D1Database) {
     perGameTotals.crickiq.started = cricketPlayed;
   }
 
-  // Multi-game sessions
-  (sessionRows?.results || []).forEach((row: any) => {
-    const isWon = (row.score || 0) > 0;
+  // Unified player_score_records (deduplicated per game_id + challenge_date)
+  const seenGameDateKeys = new Set<string>();
+  (scoreRecordRows?.results || []).forEach((row: any) => {
+    if (!row.game_id || !row.challenge_date) return;
+    const gameId = String(row.game_id);
+    const challengeDate = String(row.challenge_date);
+    const key = `${gameId}::${challengeDate}`;
+    if (seenGameDateKeys.has(key)) return;
+    seenGameDateKeys.add(key);
+    const score = Number(row.score || 0);
+    const durationSeconds = Number(row.duration_seconds || 0);
+    const isWon = score > 0;
     completionFacts.push({
-      gameId: row.game_id,
-      challengeDate: row.challenge_date,
+      gameId,
+      challengeDate,
       won: isWon,
-      score: row.score || 0,
-      durationSeconds: row.duration_seconds || 0
+      score,
+      durationSeconds
     });
-    if (isWon && perGameWins[row.game_id] !== undefined) {
-      perGameWins[row.game_id] = (perGameWins[row.game_id] || 0) + 1;
+    if (isWon) {
+      perGameWins[gameId] = (perGameWins[gameId] || 0) + 1;
     }
-    if (perGameTotals[row.game_id]) {
-      perGameTotals[row.game_id]!.completed += 1;
-      if (isWon) perGameTotals[row.game_id]!.won += 1;
-      if (row.duration_seconds && (!perGameTotals[row.game_id]!.bestDuration || row.duration_seconds < perGameTotals[row.game_id]!.bestDuration!)) {
-        perGameTotals[row.game_id]!.bestDuration = row.duration_seconds;
+    if (perGameTotals[gameId]) {
+      perGameTotals[gameId]!.completed += 1;
+      if (isWon) perGameTotals[gameId]!.won += 1;
+      if (durationSeconds && (!perGameTotals[gameId]!.bestDuration || durationSeconds < perGameTotals[gameId]!.bestDuration!)) {
+        perGameTotals[gameId]!.bestDuration = durationSeconds;
       }
     }
   });
@@ -3170,12 +3182,11 @@ export async function getSessionState(playerId: string, db?: D1Database) {
   const gsRankedList = grandSlamData.entries || [];
   const rankedList = weeklyData.leaderboard || [];
 
-  const todayCompletedGameIds = Array.from(new Set([
-    ...completionFacts
+  const todayCompletedGameIds = Array.from(new Set(
+    completionFacts
       .filter(f => f.challengeDate === todayStr && f.won)
-      .map(f => f.gameId),
-    ...((todayScoreRows?.results || []).map((r: any) => String(r.game_id || '')).filter(Boolean)),
-  ]));
+      .map(f => f.gameId)
+  ));
 
   const isAnonymous = !player.googleSub && Boolean(player.isAnonymous);
 
@@ -3425,41 +3436,16 @@ export async function getGrandSlamLeaderboard(
 
     if (db) {
       try {
-        // Parallel Query Batch: Execute CrickIQ and multi-game session queries concurrently (deduplicated by google_sub)
-        const [cricketRows, sessionRows] = await Promise.all([
-          db.prepare(
-            `SELECT p.id as puzzle_id, r.player_id, pl.google_sub, pl.nickname, r.status, r.score, r.time_taken_seconds, r.created_at
-             FROM daily_results r
-             JOIN puzzles p ON p.id = r.puzzle_id
-             JOIN players pl ON pl.id = r.player_id
-             WHERE p.scheduled_date = ? AND r.status = 'WON' AND pl.google_sub IS NOT NULL AND pl.google_sub != '' AND pl.is_anonymous = 0`
-          ).bind(dateStr).all<any>(),
-          db.prepare(
-            `SELECT s.player_id, pl.google_sub, pl.nickname, s.game_id, s.status, s.score, s.duration_seconds, s.completed_at
-             FROM game_sessions s
-             JOIN players pl ON pl.id = s.player_id
-             WHERE s.challenge_date = ? AND s.status = 'completed' AND s.score > 0 AND pl.google_sub IS NOT NULL AND pl.google_sub != '' AND pl.is_anonymous = 0`
-          ).bind(dateStr).all<any>()
-        ]);
+        // Query strictly from unified player_score_records (deduplicated by google_sub + game_id)
+        const scoreRecordRows = await db.prepare(
+          `SELECT sr.player_id, pl.google_sub, pl.nickname, sr.game_id, MAX(sr.canonical_score) AS score, MIN(sr.duration_seconds) AS duration_seconds, MAX(sr.created_at) AS completed_at
+           FROM player_score_records sr
+           JOIN players pl ON pl.id = sr.player_id
+           WHERE sr.challenge_date = ? AND sr.archetype = 'puzzle' AND sr.canonical_score > 0 AND pl.google_sub IS NOT NULL AND pl.google_sub != '' AND pl.is_anonymous = 0
+           GROUP BY COALESCE(pl.google_sub, sr.player_id), sr.game_id`
+        ).bind(dateStr).all<any>().catch(() => ({ results: [] }));
 
-        (cricketRows?.results || []).forEach((row) => {
-          const dedupKey = row.google_sub || row.player_id;
-          let entry = playerResults.get(dedupKey);
-          if (!entry) {
-            entry = { playerId: row.player_id, nickname: row.nickname || 'Player', results: [] };
-            playerResults.set(dedupKey, entry);
-          }
-          entry.results.push({
-            gameId: 'crickiq',
-            challengeDate: dateStr,
-            won: true,
-            rawScore: row.score || 0,
-            durationSeconds: row.time_taken_seconds || 0,
-            completedAt: row.created_at
-          });
-        });
-
-        (sessionRows?.results || []).forEach((row) => {
+        (scoreRecordRows?.results || []).forEach((row) => {
           const dedupKey = row.google_sub || row.player_id;
           let entry = playerResults.get(dedupKey);
           if (!entry) {
@@ -3472,7 +3458,7 @@ export async function getGrandSlamLeaderboard(
             won: true,
             rawScore: row.score || 0,
             durationSeconds: row.duration_seconds || 0,
-            completedAt: row.completed_at || row.created_at
+            completedAt: row.completed_at
           });
         });
       } catch (err) {

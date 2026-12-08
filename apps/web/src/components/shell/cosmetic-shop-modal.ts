@@ -66,9 +66,10 @@ export function openPlatformShopModal(initialFilter: FilterKey = 'all'): void {
             <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;">GamePad Shop</h2>
             <div style="font-size:12px;color:#94A3B8;margin-top:2px;">Cosmetics work across all modes · Zero pay-to-win</div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="padding:6px 12px;border-radius:999px;background:rgba(255,194,28,0.15);border:1px solid rgba(255,194,28,0.4);color:#FFC21C;font-family:'DM Mono',monospace;font-size:13px;font-weight:700;">
-              🪙 ${state.coins.toLocaleString()}
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="display:inline-flex;align-items:center;gap:5px;color:#FFC21C;font-family:'DM Mono',monospace;font-size:14px;font-weight:700;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFC21C" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle></svg>
+              ${state.coins.toLocaleString()}
             </span>
             <button type="button" id="gp-shop-close" aria-label="Close Shop"
                     style="width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:#E2E8F0;font-size:18px;cursor:pointer;">✕</button>

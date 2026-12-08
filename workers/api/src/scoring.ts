@@ -12,6 +12,7 @@
 import { Hono } from 'hono';
 import type { D1Database } from '@cloudflare/workers-types';
 import {
+  ARCADE_GAME_IDS,
   PLATFORM_SCORING_CONFIG,
   canonicalizeGameId,
   evaluatePlatformScore,
@@ -22,6 +23,8 @@ import {
   type ScorePlayMode,
 } from '@crickiq/game-engine';
 import {
+  getCurrentWeekRange,
+  getGrandSlamLeaderboard,
   getPlayerAuthStatus,
   getTodayUTCDate,
   invalidateGrandSlamCache,
@@ -373,49 +376,6 @@ export async function recordAuthenticatedScore(
       } catch (err) {
         console.warn('[Scoring] Skipping game_player_stats sync (game not in legacy games table):', gameId, err);
       }
-
-      if (evaluation.qualifiesForGrandSlam) {
-        try {
-          const sessionId = `daily_${gameId}_${input.playerId}_${challengeDate}`;
-          await db
-            .prepare(
-              `INSERT INTO game_sessions (
-                 id, game_id, game_version, player_id, challenge_date, status,
-                 started_at, completed_at, state_json, revision, score, duration_seconds, result_json, created_at, updated_at
-               ) VALUES (?, ?, '2.0.0', ?, ?, 'completed', ?, ?, '{}', 1, ?, ?, ?, ?, ?)
-               ON CONFLICT(game_id, player_id, challenge_date) DO UPDATE SET
-                 status = 'completed',
-                 score = MAX(COALESCE(score, 0), excluded.score),
-                 duration_seconds = CASE WHEN excluded.score > COALESCE(score, 0) THEN excluded.duration_seconds ELSE duration_seconds END,
-                 completed_at = excluded.completed_at,
-                 result_json = excluded.result_json,
-                 updated_at = excluded.updated_at`
-            )
-            .bind(
-              sessionId,
-              gameId,
-              input.playerId,
-              challengeDate,
-              now,
-              now,
-              evaluation.canonicalScore,
-              durationSeconds,
-              JSON.stringify({
-                gameId,
-                challengeDate,
-                score: evaluation.canonicalScore,
-                stars: evaluation.stars,
-                durationSeconds,
-                completedAt: now,
-              }),
-              now,
-              now
-            )
-            .run();
-        } catch (err) {
-          console.warn('[Scoring] Skipping game_sessions mirror:', gameId, err);
-        }
-      }
     }
 
     // Grant unified Coins via audited financial ledger
@@ -766,6 +726,138 @@ scoringRouter.get('/bests', async (c) => {
   }
 
   return c.json({ requiresAuth: false, bests });
+});
+
+// GET /api/scores/leaderboard - Canonical unified leaderboard reading strictly from player_score_records
+scoringRouter.get('/leaderboard', async (c) => {
+  const rawGame = String(c.req.query('game') || 'all').trim() || 'all';
+  const game = rawGame === 'all' || rawGame === 'grand_slam' ? rawGame : canonicalizeGameId(rawGame);
+  const timeframe = String(c.req.query('timeframe') || 'daily').trim();
+  const date = String(c.req.query('date') || getTodayUTCDate()).trim();
+  const playerId = c.req.header('X-Player-ID') || '';
+  const db = c.env?.DB;
+
+  // 0. Arcade High Scores Leaderboard (Weekly or All-Time across all ARCADE_GAME_IDS)
+  const isArcadeGame = (ARCADE_GAME_IDS as readonly string[]).includes(game);
+  if (timeframe === 'arcade' || isArcadeGame) {
+    const arcadeGame = isArcadeGame ? game : 'galaxy-invaders';
+    const arcadeScope = c.req.query('scope') === 'alltime' || timeframe === 'alltime' ? 'alltime' : 'weekly';
+    const data = await getArcadeLeaderboard({ gameId: arcadeGame, timeframe: arcadeScope }, db);
+    return c.json({
+      timeframe: 'arcade',
+      scope: arcadeScope,
+      game: arcadeGame,
+      title: 'Arcade Hall of Fame',
+      entries: data.entries,
+      podium: data.podium,
+    });
+  }
+
+  // 1. Weekly All-Stars XP Leaderboard (Unified Cross-Genre XP)
+  if (timeframe === 'weekly-xp' || (timeframe === 'weekly' && (game === 'all' || game === 'grand_slam'))) {
+    const xpData = await getWeeklyXpLeaderboard({ requesterPlayerId: playerId }, db);
+    return c.json({
+      timeframe: 'weekly',
+      game: 'all',
+      title: 'Weekly All-Stars XP',
+      weekKey: xpData.weekKey,
+      entries: xpData.entries,
+      podium: xpData.podium,
+      userRank: xpData.userRank,
+    });
+  }
+
+  if (timeframe === 'weekly') {
+    const week = getCurrentWeekRange();
+    if (db) {
+      const rows = await db.prepare(
+        `SELECT player_id, MAX(nickname) AS nickname, SUM(best_score) AS totalScore,
+                SUM(best_duration) AS durationSeconds, COUNT(*) AS solvesCount
+         FROM (
+           SELECT COALESCE(pl.google_sub, sr.player_id) AS dedup_key, sr.player_id, pl.nickname, sr.challenge_date,
+                  MAX(sr.canonical_score) AS best_score, MIN(sr.duration_seconds) AS best_duration
+           FROM player_score_records sr
+           JOIN players pl ON pl.id = sr.player_id
+           WHERE sr.game_id = ? AND sr.challenge_date >= ? AND sr.challenge_date <= ? AND sr.canonical_score > 0
+             AND pl.google_sub IS NOT NULL AND pl.google_sub != '' AND pl.is_anonymous = 0
+           GROUP BY COALESCE(pl.google_sub, sr.player_id), sr.challenge_date
+         )
+         GROUP BY dedup_key
+         ORDER BY totalScore DESC, durationSeconds ASC LIMIT 50`
+      ).bind(game, week.startDate, week.endDate).all<any>();
+
+      const entries = (rows.results || []).map((r: any, i: number) => ({
+        rank: i + 1,
+        nickname: r.nickname || 'Player',
+        score: Number(r.totalScore || 0),
+        durationSeconds: Number(r.durationSeconds || 0),
+        isBot: false,
+      }));
+      return c.json({ timeframe: 'weekly', game, entries, podium: entries.slice(0, 3) });
+    }
+    return c.json({ timeframe: 'weekly', game, entries: [], podium: [] });
+  }
+
+  if (timeframe === 'alltime') {
+    if (db) {
+      const isAll = game === 'all' || game === 'grand_slam';
+      const stmt = db.prepare(
+        `SELECT player_id, MAX(nickname) AS nickname, SUM(best_score) AS totalScore,
+                COUNT(*) AS solvesCount, SUM(best_duration) AS durationSeconds
+         FROM (
+           SELECT COALESCE(pl.google_sub, sr.player_id) AS dedup_key, sr.player_id, pl.nickname, sr.game_id, sr.challenge_date,
+                  MAX(sr.canonical_score) AS best_score, MIN(sr.duration_seconds) AS best_duration
+           FROM player_score_records sr
+           JOIN players pl ON pl.id = sr.player_id
+           WHERE ${isAll ? '' : 'sr.game_id = ? AND '}sr.canonical_score > 0
+             AND pl.google_sub IS NOT NULL AND pl.google_sub != '' AND pl.is_anonymous = 0
+           GROUP BY COALESCE(pl.google_sub, sr.player_id), sr.game_id, sr.challenge_date
+         )
+         GROUP BY dedup_key
+         ORDER BY totalScore DESC, durationSeconds ASC LIMIT 50`
+      );
+      const rows = isAll ? await stmt.all<any>() : await stmt.bind(game).all<any>();
+      const entries = (rows.results || []).map((r: any, i: number) => ({
+        rank: i + 1,
+        nickname: r.nickname || 'Player',
+        score: Number(r.totalScore || 0),
+        durationSeconds: Number(r.durationSeconds || 0),
+        isBot: false,
+      }));
+      return c.json({ timeframe: 'alltime', game, entries, podium: entries.slice(0, 3) });
+    }
+    return c.json({ timeframe: 'alltime', game, entries: [], podium: [] });
+  }
+
+  if (game === 'all' || game === 'grand_slam') {
+    const data = await getGrandSlamLeaderboard(date, playerId, db);
+    return c.json(data);
+  }
+
+  // Individual game daily leaderboard strictly from player_score_records
+  if (db) {
+    const rows = await db.prepare(
+      `SELECT sr.player_id, MAX(pl.nickname) AS nickname, MAX(sr.canonical_score) AS score,
+              MIN(sr.duration_seconds) AS durationSeconds, MAX(sr.created_at) AS completedAt
+       FROM player_score_records sr
+       JOIN players pl ON pl.id = sr.player_id
+       WHERE sr.game_id = ? AND sr.challenge_date = ? AND sr.canonical_score > 0
+         AND pl.google_sub IS NOT NULL AND pl.google_sub != '' AND pl.is_anonymous = 0
+       GROUP BY COALESCE(pl.google_sub, sr.player_id)
+       ORDER BY score DESC, durationSeconds ASC, completedAt ASC LIMIT 50`
+    ).bind(game, date).all<any>();
+    const entries = (rows.results || []).map((r: any, i: number) => ({
+      rank: i + 1,
+      nickname: r.nickname || 'Player',
+      score: Number(r.score || 0),
+      durationSeconds: Number(r.durationSeconds || 0),
+      completedAt: r.completedAt,
+      isBot: false,
+    }));
+    return c.json({ date, game, entries, podium: entries.slice(0, 3) });
+  }
+
+  return c.json({ date, game, entries: [], podium: [] });
 });
 
 // GET /api/scores/arcade-leaderboard - Arcade High Scores (Weekly / All-Time)

@@ -138,19 +138,24 @@ export function getTodayDailyProgress(session?: any): DailyProgressSnapshot {
             completedIds.add(gid);
             break;
           }
-          // Legacy per-game daily state (e.g. gridlock_daily_YYYY-MM-DD)
-          const rawDaily = localStorage.getItem(`${keyId}_daily_${todayStr}`);
-          if (rawDaily) {
-            try {
-              const parsed = JSON.parse(rawDaily);
-              if (parsed?.result?.won || parsed?.won || parsed?.completed || parsed?.status === 'won') {
-                completedIds.add(gid);
-                break;
+          // Legacy per-game daily state (e.g. crickiq_gridlock_YYYY-MM-DD or gridlock_daily_YYYY-MM-DD)
+          for (const rawDaily of [
+            localStorage.getItem(`crickiq_${keyId}_${todayStr}`),
+            localStorage.getItem(`${keyId}_daily_${todayStr}`),
+          ]) {
+            if (rawDaily) {
+              try {
+                const parsed = JSON.parse(rawDaily);
+                if (parsed?.result?.won || parsed?.won || parsed?.completed || parsed?.status === 'won') {
+                  completedIds.add(gid);
+                  break;
+                }
+              } catch {
+                // ignore non-JSON
               }
-            } catch {
-              // ignore non-JSON
             }
           }
+          if (completedIds.has(gid)) break;
         }
       } catch {
         // ignore storage errors

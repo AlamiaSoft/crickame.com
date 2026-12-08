@@ -140,9 +140,12 @@ export function getPlatformShopState(): PlatformShopState {
     typeof raw.arcadeCoins === 'number' && Number.isFinite(raw.arcadeCoins)
       ? Math.max(0, Math.floor(raw.arcadeCoins))
       : 120;
+  // Signed-in players use D1 wallet (`gamepad_wallet_credits`) as Single Source of Truth
   const coins =
-    Number.isFinite(walletRaw) && walletRaw >= 0
-      ? Math.max(Math.floor(walletRaw), arcadeCoins)
+    isGoogleSignedIn() && Number.isFinite(walletRaw) && walletRaw >= 0
+      ? Math.floor(walletRaw)
+      : Number.isFinite(walletRaw) && walletRaw >= 0
+      ? Math.floor(walletRaw)
       : arcadeCoins;
 
   const unlocked: Record<string, string[]> = { ...DEFAULT_UNLOCKED };

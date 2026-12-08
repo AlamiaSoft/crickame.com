@@ -514,11 +514,14 @@ gamesRouter.get('/:slug/leaderboard', async (c) => {
   if (!db) return c.json({ error: 'Leaderboard is unavailable' }, 503);
   const date = c.req.query('date') || getTodayUTCDate();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return c.json({ error: 'Invalid date.' }, 400);
-  const rows = await db.prepare(`SELECT p.nickname, s.score, s.duration_seconds AS durationSeconds, s.completed_at AS completedAt
-    FROM game_sessions s JOIN players p ON p.id = s.player_id
-    WHERE s.game_id = ? AND s.challenge_date = ? AND s.status = 'completed' AND s.score > 0
-      AND p.google_sub IS NOT NULL AND p.is_anonymous = 0
-    ORDER BY s.score DESC, s.duration_seconds ASC, s.completed_at ASC LIMIT 20`)
+  const rows = await db.prepare(`
+    SELECT MAX(p.nickname) AS nickname, MAX(sr.canonical_score) AS score, MIN(sr.duration_seconds) AS durationSeconds, MAX(sr.created_at) AS completedAt
+    FROM player_score_records sr
+    JOIN players p ON p.id = sr.player_id
+    WHERE sr.game_id = ? AND sr.challenge_date = ? AND sr.canonical_score > 0
+      AND p.google_sub IS NOT NULL AND p.google_sub != '' AND p.is_anonymous = 0
+    GROUP BY COALESCE(p.google_sub, sr.player_id)
+    ORDER BY score DESC, durationSeconds ASC, completedAt ASC LIMIT 20`)
     .bind(adapter.manifest.id, date).all<any>();
   return c.json({ date, entries: rows.results || [] });
 });
