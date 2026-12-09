@@ -1,7 +1,7 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Sprint 14 Complete (S14.0–S14.5 Verified Closed on feat/sprint-14-growth-and-retention; ready to migrate 0028 D1 & merge/deploy).`
-**Active Branch:** `feat/sprint-14-growth-and-retention` (branched from `main` @ `d801c2c`)  
+**Current Phase:** `Sprint 14 Live + Orbit Snap Audio Overhaul Live (feat/audio-overhaul-prototype merged & deployed to Cloudflare production at main @ e235df8).`
+**Active Branch:** `main` @ `e235df8`  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 
@@ -271,10 +271,10 @@
 
 ## 2. Quality Verification Gates
 
-- **Sprint 14 Final Verification (`S14.0`–`S14.5` Closed)**: `pnpm typecheck` clean (`0` errors); `pnpm exec vitest run` **78/78 test files passing (626/626 tests)**; `apps/web` build clean (SW precache `593.45 KiB` / `15 entries`, `arcadePlay` `395.67 kB` / `108.89 kB` gz, `App.tsx` `58,829 bytes`); `apps/admin` build clean (`index` `256.00 kB` / `69.33 kB` gz).
-- **Sprint 14 Production Deployments Live (`main` @ `c92de13`):**
+- **Sprint 14 Final Verification (`S14.0`–`S14.5` Closed) & Audio Deploy (`e235df8`)**: `pnpm typecheck` clean (`0` errors); `pnpm exec vitest run` **78/78 test files passing (626/626 tests)**; `apps/web` build clean (SW precache `593.45 KiB` / `15 entries`, `arcadePlay` `404.95 kB` / `111.50 kB` gz, `App.tsx` `58,829 bytes`); `apps/admin` build clean (`index` `256.00 kB` / `69.33 kB` gz).
+- **Production Deployments Live (`main` @ `e235df8`):**
   - API Production (`api.gamepad.win` / `gamepad-win-api`): `0266ae01-92fd-48db-845c-86374f751e9b` (live smoke-checked: `gpr1.` `run/start`, `/api/ugc/community`, `/api/rooms` `classic-ludo`, `503` unconfigured Stripe webhook, `/api/admin/analytics` `retentionFunnel`)
-  - Web Production (`gamepad.win` & `play.gamepad.win` / `gamepad-win`): `277c8c06-3ee2-4690-8573-5e8d7565becf` (82/82 new assets uploaded)
+  - Web Production (`gamepad.win` & `play.gamepad.win` / `gamepad-win`): `970437cf-e9c1-4164-97e6-f6dc79cc28a7` (88/88 new assets uploaded, includes Orbit Snap studio audio overhaul)
   - Cards Production (`cards.gamepad.win` / `gamepad-getaway`): `d516d515-385d-4cdb-9a05-2b303c1ca574`
   - Admin Production (`platformadmin.gamepad.win` / `gamepad-win-admin`): `677d4fa5-bae7-4825-b3da-9d3d579fd7f7` (`index-DWHQZbOo.js` 256.00 kB)
 
@@ -285,8 +285,12 @@
 - [x] **Production Secret Rotation & Live Rollout (Sprint 13)**: Rotated `ADMIN_KEY` & `SESSION_SECRET` provisioned on `gamepad-win-api`, live deployed across `api.gamepad.win`, `gamepad.win`, `play.gamepad.win`, and `cards.gamepad.win`, merged/pushed `d801c2c` to `origin/main` (staging retired).
 - [x] **Remote D1 Migration `0028` Applied**: `0022`..`0028_ugc_levels_and_community.sql` applied cleanly on remote `crickiq-db` (`ugc_levels` table verified live).
 - [x] **Deploy Sprint 14 API & Web Workers**: `gamepad-win-api` (`0266ae01-92fd-48db-845c-86374f751e9b`) and `gamepad-win` (`277c8c06-3ee2-4690-8573-5e8d7565becf`) live in production and smoke-checked.
+- [x] **Deploy Sprint 14 Web Worker (`gamepad-win` audio overhaul)**: `970437cf-e9c1-4164-97e6-f6dc79cc28a7` live on `gamepad.win` & `play.gamepad.win`.
 - [x] **Deploy Sprint 14 Admin UI (`gamepad-win-admin`)**: `677d4fa5-bae7-4825-b3da-9d3d579fd7f7` live at `platformadmin.gamepad.win`.
 - [ ] **TODO (Future — Stripe / Paddle Live Keys)**: Provision `STRIPE_WEBHOOK_SECRET` & `PADDLE_WEBHOOK_SECRET` via `wrangler secret put --env production` when Stripe/Paddle accounts are ready (platform currently operates normally without them, failing closed `503` on webhook routes).
+- [ ] **TODO (Future — Platform-Wide Per-Game Audio Overhaul)**:
+  - **Master Bus Upgrade (Done & Live in `e235df8`)**: Added makeup gain (`1.65`), low-shelf punch (`+2.5 dB @ 140 Hz`), presence boost (`+3.5 dB @ 2.4 kHz`), and wider `9.6 kHz` ceiling into a protective limiter in `packages/game-engine/src/juice/audio.ts`, validated live with the Orbit Snap studio audio prototype (`apps/web/src/arcade-suite/game/orbitAudio.ts`).
+  - **Per-Game Audio Upgrade (Pending Rollout Across Remaining Games)**: Either build multi-track Web Audio + convolution reverb per category/game (zero-byte download, adaptive to streak/combo, following the `orbitAudio.ts` architecture) or layer short compressed `.ogg`/`.mp3` loops & crisp foley samples (Howler / Web Audio `AudioBuffer`) lazy-loaded per game route so PWA precache stays strictly under `800 KiB` (currently `593.45 KiB`).
   - Room creation dialog/modal with custom 6-character room code.
   - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
   - Lobby waiting table with seated players, vacant slots, and host "Start Match" / bot-toggle controls.
