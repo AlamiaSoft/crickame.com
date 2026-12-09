@@ -7,6 +7,7 @@ import {
 } from '../src/wallet';
 import { hasPlatformPerk } from '@crickiq/game-engine';
 import { signPlayerSessionToken } from '../src/session-auth';
+import { resetRateLimiter } from '../src/rate-limit';
 
 describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
   const testPlayerId = 'player_wallet_test_001';
@@ -14,6 +15,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
 
   beforeEach(() => {
     resetMemoryWalletStore();
+    resetRateLimiter();
   });
 
   it('hydrates player wallet into GET /api/session in a single edge call', async () => {
@@ -185,11 +187,19 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     const shopPlayer = 'player_shop_sync_001';
     const shopToken = (await signPlayerSessionToken(shopPlayer, 'guest'))!;
 
-    // 1. Grant two spotlight coin drops (+150 total)
-    const drop1 = await app.request('/api/wallet/reward-drop', {
+    // 1. Grant two spotlight coin drops (+150 total) using single-use signed nonces
+    const start1 = await app.request('/api/wallet/reward-drop/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
       body: JSON.stringify({})
+    });
+    expect(start1.status).toBe(200);
+    const { rewardNonce: nonce1 } = (await start1.json()) as any;
+
+    const drop1 = await app.request('/api/wallet/reward-drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
+      body: JSON.stringify({ rewardNonce: nonce1 })
     });
     expect(drop1.status).toBe(200);
     const d1 = await drop1.json() as any;
@@ -197,10 +207,18 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     expect(d1.amount).toBe(75);
     expect(d1.wallet.balance).toBe(75);
 
-    const drop2 = await app.request('/api/wallet/reward-drop', {
+    const start2 = await app.request('/api/wallet/reward-drop/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
       body: JSON.stringify({})
+    });
+    expect(start2.status).toBe(200);
+    const { rewardNonce: nonce2 } = (await start2.json()) as any;
+
+    const drop2 = await app.request('/api/wallet/reward-drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
+      body: JSON.stringify({ rewardNonce: nonce2 })
     });
     expect(drop2.status).toBe(200);
     const d2 = await drop2.json() as any;

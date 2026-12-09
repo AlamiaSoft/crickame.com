@@ -18,7 +18,7 @@ import {
 } from '@crickiq/game-engine';
 import { ensurePlayer, type Env } from './db';
 import { isAdminAuthorized } from './security';
-import { resolveVerifiedPlayer } from './session-auth';
+import { resolveVerifiedPlayer, signRewardDropNonce, verifyRewardDropNonce } from './session-auth';
 
 const DEFAULT_FREE_PRACTICE_LIMIT = 999999;
 const DEFAULT_PRACTICE_CREDIT_COST = PLATFORM_SCORING_CONFIG.PRACTICE_COIN_COST; // 0 (Practice is 100% Free)
@@ -30,6 +30,7 @@ const memoryDailyPractice = new Map<string, { freePlaysUsed: number; creditsSpen
 const memoryShopEntitlements = new Map<string, PlayerShopEntitlementsDTO>();
 const memoryEntitlementGrants = new Map<string, PlayerEntitlementGrantDTO[]>();
 const memoryRewardDrops = new Map<string, number>();
+const memoryConsumedRewardNonces = new Set<string>();
 
 export interface PlayerShopEntitlementsDTO {
   adFreePass: boolean;
@@ -1375,7 +1376,7 @@ export async function claimRewardedCoinDrop(
   playerId: string,
   idempotencyKey?: string,
   db?: D1Database
-): Promise<{ ok: boolean; amount: number; wallet: WalletDTO; remainingToday: number; error?: string }> {
+): Promise<{ ok: boolean; amount: number; wallet: WalletDTO; remainingToday: number; alreadyProcessed?: boolean; error?: string }> {
   const today = getTodayUTCDateString();
   let usedToday = 0;
 
@@ -1425,6 +1426,7 @@ export async function claimRewardedCoinDrop(
     amount: REWARDED_DROP_COINS,
     wallet: grant.wallet,
     remainingToday: Math.max(0, REWARDED_DROP_DAILY_CAP - (usedToday + (grant.idempotent ? 0 : 1))),
+    alreadyProcessed: Boolean(grant.idempotent),
   };
 }
 
@@ -1440,6 +1442,7 @@ export function resetMemoryWalletStore(): void {
   memoryShopEntitlements.clear();
   memoryEntitlementGrants.clear();
   memoryRewardDrops.clear();
+  memoryConsumedRewardNonces.clear();
 }
 
 /**
@@ -1701,7 +1704,20 @@ walletRouter.post('/purchase-pass', async (c) => {
   return c.json(outcome);
 });
 
-// POST /api/wallet/reward-drop - Server-capped +75 Coins for Spotlight Coin Drop
+// POST /api/wallet/reward-drop/start - Mint a short-lived signed single-use nonce for Spotlight Coin Drop
+walletRouter.post('/reward-drop/start', async (c) => {
+  const auth = await resolveVerifiedPlayer(c as any);
+  if (!auth.ok) {
+    return c.json({ ok: false, error: auth.error, requiresAuth: auth.requiresAuth }, 401);
+  }
+  const rewardNonce = await signRewardDropNonce(auth.session.playerId, c.env);
+  if (!rewardNonce) {
+    return c.json({ ok: false, error: 'reward_nonce_unavailable' }, 500);
+  }
+  return c.json({ ok: true, rewardNonce, expiresInSeconds: 300 });
+});
+
+// POST /api/wallet/reward-drop - Server-capped +75 Coins for Spotlight Coin Drop (requires single-use signed nonce)
 walletRouter.post('/reward-drop', async (c) => {
   const auth = await resolveVerifiedPlayer(c as any);
   if (!auth.ok) {
@@ -1710,11 +1726,23 @@ walletRouter.post('/reward-drop', async (c) => {
   const playerId = auth.session.playerId;
 
   const body = await c.req.json().catch(() => ({}));
-  const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim().slice(0, 160) : undefined;
-  const result = await claimRewardedCoinDrop(playerId, idempotencyKey, c.env?.DB);
+  const nonceCheck = await verifyRewardDropNonce(body.rewardNonce, playerId, c.env);
+  if (!nonceCheck.ok) {
+    return c.json({ ok: false, error: nonceCheck.error }, 400);
+  }
+  if (memoryConsumedRewardNonces.has(nonceCheck.jti)) {
+    return c.json({ ok: false, error: 'nonce_already_used' }, 409);
+  }
+
+  const result = await claimRewardedCoinDrop(playerId, `reward_nonce_${nonceCheck.jti}`, c.env?.DB);
+  if (result.alreadyProcessed) {
+    memoryConsumedRewardNonces.add(nonceCheck.jti);
+    return c.json({ ok: false, error: 'nonce_already_used' }, 409);
+  }
   if (!result.ok) {
     return c.json(result, 429);
   }
+  memoryConsumedRewardNonces.add(nonceCheck.jti);
   return c.json(result);
 });
 

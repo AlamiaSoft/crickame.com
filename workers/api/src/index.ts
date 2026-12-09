@@ -73,6 +73,7 @@ import {
   verifyPlayerSessionToken,
 } from './session-auth';
 import { getPlayerAuthStatus } from './db';
+import { rateLimitMiddleware } from './rate-limit';
 
 
 const app = new Hono<{ Bindings: Env }>();
@@ -90,6 +91,13 @@ app.use('*', cors({
   allowHeaders: ['Content-Type', 'X-Player-ID', 'X-Player-Nickname', 'X-Session-Token', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
   allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
 }));
+
+// Edge sliding-window write rate limits (AUD-05)
+app.use('/api/scores/record', rateLimitMiddleware({ bucket: 'scores_write', maxRequests: 30, windowMs: 60_000, methods: ['POST'] }));
+app.use('/api/games/:slug/reviews', rateLimitMiddleware({ bucket: 'reviews_write', maxRequests: 10, windowMs: 60_000, methods: ['POST'] }));
+app.use('/api/wallet/*', rateLimitMiddleware({ bucket: 'wallet_write', maxRequests: 30, windowMs: 60_000, methods: ['POST'] }));
+app.use('/api/auth/google', rateLimitMiddleware({ bucket: 'auth_google', maxRequests: 20, windowMs: 60_000, methods: ['POST'] }));
+app.use('/api/analytics/events', rateLimitMiddleware({ bucket: 'analytics_ingest', maxRequests: 120, windowMs: 60_000, methods: ['POST'] }));
 
 // Multi-game platform routes (GridLock and future registered games)
 app.route('/api/games', gamesRouter);

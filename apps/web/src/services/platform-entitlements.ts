@@ -435,11 +435,25 @@ export async function claimRewardedCoinDropAsync(): Promise<{
   const playerId = getEffectivePlayerId();
   if (playerId && /^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
     try {
-      const res = await fetch(`${getApiBase()}/api/wallet/reward-drop`, {
+      const startRes = await fetch(`${getApiBase()}/api/wallet/reward-drop/start`, {
         method: 'POST',
         credentials: 'include',
         headers: buildWalletAuthHeaders(playerId),
         body: JSON.stringify({}),
+      });
+      if (!startRes.ok) {
+        return { ok: false, state: getPlatformShopState(), reason: 'reward_start_failed' };
+      }
+      const startData = (await startRes.json().catch(() => ({}))) as { rewardNonce?: string };
+      if (!startData.rewardNonce) {
+        return { ok: false, state: getPlatformShopState(), reason: 'missing_reward_nonce' };
+      }
+
+      const res = await fetch(`${getApiBase()}/api/wallet/reward-drop`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: buildWalletAuthHeaders(playerId),
+        body: JSON.stringify({ rewardNonce: startData.rewardNonce }),
       });
       const data = (await res.json().catch(() => ({}))) as any;
       if (res.ok && data?.ok) {
@@ -448,7 +462,7 @@ export async function claimRewardedCoinDropAsync(): Promise<{
       }
       if (res.status === 429) {
         const state = applyServerWalletAndEntitlements(data.wallet?.balance);
-        return { ok: false, state, reason: 'daily_cap_reached' };
+        return { ok: false, state, reason: data?.error === 'RATE_LIMITED' ? 'rate_limited' : 'daily_cap_reached' };
       }
     } catch {
       // Offline fallback below

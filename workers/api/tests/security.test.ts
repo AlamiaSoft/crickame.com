@@ -4,12 +4,14 @@ import path from 'path';
 import app from '../src/index';
 import { resetMemoryWalletStore } from '../src/wallet';
 import { signPlayerSessionToken } from '../src/session-auth';
+import { resetRateLimiter } from '../src/rate-limit';
 
 describe('API P0 Security Controls (T1.1 — Wallet Grant & Strict CORS)', () => {
   const playerId = 'player_security_audit_01';
 
   beforeEach(() => {
     resetMemoryWalletStore();
+    resetRateLimiter();
   });
 
   it('blocks unauthenticated POST /api/wallet/grant with 401 and does not mint coins', async () => {
@@ -226,5 +228,92 @@ describe('API P0 Security Controls (T1.1 — Wallet Grant & Strict CORS)', () =>
       body: JSON.stringify({ rating: 5, reviewText: 'Authenticated via HttpOnly cookie!' }),
     });
     expect(cookieOnlyReview.status).toBe(200);
+  });
+
+  it('requires single-use signed nonces on POST /api/wallet/reward-drop and rejects replays (T1.4)', async () => {
+    const pid = 'player_nonce_guard_01';
+    const token = (await signPlayerSessionToken(pid, 'guest'))!;
+    const otherToken = (await signPlayerSessionToken('player_nonce_other_02', 'guest'))!;
+
+    // 1. Missing nonce -> 400
+    const missingRes = await app.request('/api/wallet/reward-drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+      body: JSON.stringify({}),
+    });
+    expect(missingRes.status).toBe(400);
+
+    // 2. Nonce minted for player B cannot be used by player A -> 400
+    const startOther = await app.request('/api/wallet/reward-drop/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': otherToken },
+      body: JSON.stringify({}),
+    });
+    const { rewardNonce: foreignNonce } = (await startOther.json()) as any;
+    const crossRes = await app.request('/api/wallet/reward-drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+      body: JSON.stringify({ rewardNonce: foreignNonce }),
+    });
+    expect(crossRes.status).toBe(400);
+
+    // 3. Valid single-use nonce succeeds once, second replay returns 409 and does not double-credit
+    const startRes = await app.request('/api/wallet/reward-drop/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+      body: JSON.stringify({}),
+    });
+    const { rewardNonce } = (await startRes.json()) as any;
+
+    const firstDrop = await app.request('/api/wallet/reward-drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+      body: JSON.stringify({ rewardNonce }),
+    });
+    expect(firstDrop.status).toBe(200);
+    const firstData = (await firstDrop.json()) as any;
+    expect(firstData.wallet.balance).toBe(75);
+
+    const replayDrop = await app.request('/api/wallet/reward-drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+      body: JSON.stringify({ rewardNonce }),
+    });
+    expect(replayDrop.status).toBe(409);
+
+    const walletRes = await app.request(`/api/wallet?playerId=${pid}`);
+    const walletData = (await walletRes.json()) as any;
+    expect(walletData.wallet.balance).toBe(75);
+  });
+
+  it('enforces edge sliding-window rate limits with 429 and Retry-After headers (T1.4)', async () => {
+    const loginRes = await app.request('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.42' },
+      body: JSON.stringify({
+        playerId: 'player_ratelimit_01',
+        credential: 'mock_google_token_sub_rl_01:rl@example.com:RateLimitTester',
+      }),
+    });
+    const { sessionToken } = (await loginRes.json()) as any;
+
+    // Review endpoint allows 10 POSTs / 60s per IP; 11th must return 429
+    let lastStatus = 200;
+    let retryAfter: string | null = null;
+    for (let i = 0; i < 11; i++) {
+      const res = await app.request('/api/games/classic-ludo/reviews', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '198.51.100.42',
+          'X-Session-Token': sessionToken,
+        },
+        body: JSON.stringify({ rating: 5, reviewText: `Attempt ${i}` }),
+      });
+      lastStatus = res.status;
+      retryAfter = res.headers.get('Retry-After');
+    }
+    expect(lastStatus).toBe(429);
+    expect(Number(retryAfter)).toBeGreaterThanOrEqual(1);
   });
 });
