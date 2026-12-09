@@ -162,7 +162,7 @@
         <!-- Main Card Content -->
         <div class="relative z-10 flex items-start gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-[#0B1020] border border-[#1A2240] p-1.5 flex-shrink-0 flex items-center justify-center shadow-lg">
-            <img src="/assets/gamepad-icon-192.png" alt="GAMEPAD.win" class="w-9 h-9 object-contain rounded-xl">
+            <img src="/assets/gamepad-icon-192.jpeg" alt="GAMEPAD.win" class="w-9 h-9 object-contain rounded-xl">
           </div>
           <div class="flex flex-col flex-1 min-w-0">
             <h3 class="font-['Space_Grotesk'] text-lg font-bold uppercase tracking-wide text-[#F1F4FF] leading-tight">

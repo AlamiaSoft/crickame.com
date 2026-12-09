@@ -299,18 +299,18 @@ class SweepItApp {
 
       if (c.exploded) {
         el.className = 'sweepit-cell exploded';
-        el.innerHTML = `<img src="/assets/sweepit/bomb.png" alt="Mine" />`;
+        el.innerHTML = `<img src="/assets/sweepit/bomb.webp" alt="Mine" />`;
       } else if (c.revealed) {
         if (c.hasMine) {
           el.className = 'sweepit-cell open';
-          el.innerHTML = `<img src="/assets/sweepit/bomb.png" alt="Mine" />`;
+          el.innerHTML = `<img src="/assets/sweepit/bomb.webp" alt="Mine" />`;
         } else {
           el.className = `sweepit-cell open${c.adjacentMines > 0 ? ` n${c.adjacentMines}` : ''}`;
           el.textContent = c.adjacentMines > 0 ? String(c.adjacentMines) : '';
         }
       } else if (c.flagged) {
         el.className = 'sweepit-cell closed';
-        el.innerHTML = `<img src="/assets/sweepit/flag.png" alt="Flag" />`;
+        el.innerHTML = `<img src="/assets/sweepit/flag.webp" alt="Flag" />`;
       } else {
         el.className = 'sweepit-cell closed';
         el.textContent = '';

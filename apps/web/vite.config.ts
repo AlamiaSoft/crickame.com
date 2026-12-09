@@ -130,15 +130,15 @@ export default defineConfig({
         orientation: 'portrait',
         icons: [
           {
-            src: '/assets/gamepad-icon-192.png',
+            src: '/assets/gamepad-icon-192.jpeg',
             sizes: '192x192',
-            type: 'image/png',
+            type: 'image/jpeg',
             purpose: 'any maskable'
           },
           {
-            src: '/assets/gamepad-icon-512.png',
+            src: '/assets/gamepad-icon-512.jpeg',
             sizes: '512x512',
-            type: 'image/png',
+            type: 'image/jpeg',
             purpose: 'any maskable'
           }
         ]
@@ -146,8 +146,51 @@ export default defineConfig({
       workbox: {
         navigateFallback: null,
         inlineWorkboxRuntime: true,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,json}'],
+        // Keep initial SW install precache < 800 KiB; game chunks & images cache lazily on demand
+        globPatterns: [
+          'index.html',
+          'categories.html',
+          'offline.html',
+          'manifest.json',
+          'manifest.webmanifest',
+          'session-store.js',
+          'drawer-menu.js',
+          'analytics.js',
+          'assets/gamepad-logo.webp',
+          'assets/gamepad-icon-*.jpeg',
+          'assets/index-*.css',
+          'assets/index-*.js',
+          'assets/brand-skin-*.js',
+        ],
         runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && /\.(?:js|css)$/i.test(url.pathname),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'gamepad-runtime-code-cache',
+              expiration: {
+                maxEntries: 80,
+                maxAgeSeconds: 60 * 60 * 24 * 14 // 14 days
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          },
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && /\.(?:webp|png|jpe?g|svg|ico)$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'gamepad-runtime-images-cache',
+              expiration: {
+                maxEntries: 80,
+                maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          },
           {
             // Google Fonts Stylesheets
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
