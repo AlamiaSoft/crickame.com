@@ -15,6 +15,58 @@ const DEFAULT_PRACTICE_CREDIT_COST = PLATFORM_SCORING_CONFIG.PRACTICE_COIN_COST;
 const memoryWallets = new Map<string, { balance: number; lifetimeEarned: number; lifetimeSpent: number; updatedAt: string }>();
 const memoryLedger = new Map<string, CreditLedgerEntryDTO>();
 const memoryDailyPractice = new Map<string, { freePlaysUsed: number; creditsSpent: number; updatedAt: string }>();
+const memoryShopEntitlements = new Map<string, PlayerShopEntitlementsDTO>();
+const memoryRewardDrops = new Map<string, number>();
+
+export interface PlayerShopEntitlementsDTO {
+  adFreePass: boolean;
+  unlockedCosmetics: Record<string, string[]>;
+  equippedCosmetics: Record<string, string>;
+  updatedAt: string;
+}
+
+const DEFAULT_UNLOCKED_COSMETICS: Record<string, string[]> = {
+  slice: ['chef'],
+  merge: ['classic'],
+  orbit: ['streak'],
+  horde: ['amber'],
+  stack: ['prism'],
+  flip: ['volt'],
+  golf: ['classic_ball'],
+};
+
+const DEFAULT_EQUIPPED_COSMETICS: Record<string, string> = {
+  slice: 'chef',
+  merge: 'classic',
+  orbit: 'streak',
+  horde: 'amber',
+  stack: 'prism',
+  flip: 'volt',
+  golf: 'classic_ball',
+};
+
+const REWARDED_DROP_COINS = 75;
+const REWARDED_DROP_DAILY_CAP = 10;
+
+function normalizeEntitlements(raw?: Partial<PlayerShopEntitlementsDTO> | null): PlayerShopEntitlementsDTO {
+  const unlocked: Record<string, string[]> = {};
+  for (const [game, defaults] of Object.entries(DEFAULT_UNLOCKED_COSMETICS)) {
+    const existing = Array.isArray(raw?.unlockedCosmetics?.[game]) ? raw!.unlockedCosmetics![game] : [];
+    unlocked[game] = Array.from(new Set([...defaults, ...existing.filter((x) => typeof x === 'string' && x.length > 0)]));
+  }
+  const equipped: Record<string, string> = {};
+  for (const [game, def] of Object.entries(DEFAULT_EQUIPPED_COSMETICS)) {
+    const candidate = raw?.equippedCosmetics?.[game];
+    const owned = unlocked[game] ?? [];
+    equipped[game] = typeof candidate === 'string' && owned.includes(candidate) ? candidate : def;
+  }
+  return {
+    adFreePass: Boolean(raw?.adFreePass),
+    unlockedCosmetics: unlocked,
+    equippedCosmetics: equipped,
+    updatedAt: raw?.updatedAt || new Date().toISOString(),
+  };
+}
 
 function getTodayUTCDateString(): string {
   return new Date().toISOString().slice(0, 10);
@@ -694,6 +746,338 @@ export async function claimPlayerMilestone(
 }
 
 /**
+ * Fetch or initialize server-authoritative Shop entitlements (cosmetics & Ad-Free/Creator Pass).
+ */
+export async function getPlayerShopEntitlements(
+  playerId: string,
+  db?: D1Database
+): Promise<PlayerShopEntitlementsDTO> {
+  if (db) {
+    try {
+      const row = await db.prepare(
+        'SELECT ad_free_pass, unlocked_cosmetics_json, equipped_cosmetics_json, updated_at FROM player_shop_entitlements WHERE player_id = ? LIMIT 1'
+      ).bind(playerId).first<{
+        ad_free_pass: number;
+        unlocked_cosmetics_json: string;
+        equipped_cosmetics_json: string;
+        updated_at: string;
+      }>();
+
+      if (row) {
+        let unlockedCosmetics: Record<string, string[]> = {};
+        let equippedCosmetics: Record<string, string> = {};
+        try { unlockedCosmetics = JSON.parse(row.unlocked_cosmetics_json || '{}'); } catch {}
+        try { equippedCosmetics = JSON.parse(row.equipped_cosmetics_json || '{}'); } catch {}
+        return normalizeEntitlements({
+          adFreePass: Boolean(row.ad_free_pass),
+          unlockedCosmetics,
+          equippedCosmetics,
+          updatedAt: row.updated_at,
+        });
+      }
+      return normalizeEntitlements(null);
+    } catch {
+      // Fallback if table not yet migrated in isolated unit test DB
+    }
+  }
+
+  return normalizeEntitlements(memoryShopEntitlements.get(playerId) || null);
+}
+
+/**
+ * Atomically debit player wallet for Shop purchases, Creator Pass, or Arcade Endless Revive/Boost.
+ * Optionally persists unlocked cosmetic or Ad-Free Pass in the same D1 batch.
+ */
+export async function spendWalletCredits(
+  input: {
+    playerId: string;
+    amount: number;
+    reason: string;
+    referenceId?: string;
+    idempotencyKey?: string;
+    unlockCosmetic?: { game: string; itemId: string };
+    unlockAdFreePass?: boolean;
+  },
+  db?: D1Database
+): Promise<{
+  ok: boolean;
+  wallet: WalletDTO;
+  entitlements: PlayerShopEntitlementsDTO;
+  alreadyProcessed?: boolean;
+  error?: string;
+}> {
+  const { playerId, amount, reason, referenceId, unlockCosmetic, unlockAdFreePass } = input;
+  const now = new Date().toISOString();
+  const idempotencyKey = input.idempotencyKey || `spend_${playerId}_${reason}_${crypto.randomUUID()}`;
+
+  const [currentWallet, currentEntitlements] = await Promise.all([
+    getOrCreateWallet(playerId, db),
+    getPlayerShopEntitlements(playerId, db),
+  ]);
+
+  // If cosmetic or pass is already owned, treat as idempotent success without charging again
+  if (unlockAdFreePass && currentEntitlements.adFreePass) {
+    return { ok: true, wallet: currentWallet, entitlements: currentEntitlements, alreadyProcessed: true };
+  }
+  if (
+    unlockCosmetic &&
+    (currentEntitlements.unlockedCosmetics[unlockCosmetic.game] || []).includes(unlockCosmetic.itemId)
+  ) {
+    const equipped = await equipPlayerCosmetic(playerId, unlockCosmetic.game, unlockCosmetic.itemId, db);
+    return { ok: true, wallet: currentWallet, entitlements: equipped, alreadyProcessed: true };
+  }
+
+  // Check idempotency key in ledger
+  if (db) {
+    try {
+      const prior = await db.prepare(
+        'SELECT balance_after FROM credit_ledger WHERE idempotency_key = ? LIMIT 1'
+      ).bind(idempotencyKey).first<{ balance_after: number }>();
+      if (prior) {
+        return {
+          ok: true,
+          wallet: { ...currentWallet, balance: prior.balance_after },
+          entitlements: currentEntitlements,
+          alreadyProcessed: true,
+        };
+      }
+    } catch {
+      // ignore
+    }
+  } else if (memoryLedger.has(idempotencyKey)) {
+    return {
+      ok: true,
+      wallet: currentWallet,
+      entitlements: currentEntitlements,
+      alreadyProcessed: true,
+    };
+  }
+
+  if (currentWallet.balance < amount) {
+    return {
+      ok: false,
+      wallet: currentWallet,
+      entitlements: currentEntitlements,
+      error: 'insufficient_coins',
+    };
+  }
+
+  const newBalance = currentWallet.balance - amount;
+  const nextWallet: WalletDTO = {
+    balance: newBalance,
+    lifetimeEarned: currentWallet.lifetimeEarned,
+    lifetimeSpent: currentWallet.lifetimeSpent + amount,
+    updatedAt: now,
+  };
+
+  const nextEntitlements = normalizeEntitlements({
+    ...currentEntitlements,
+    adFreePass: currentEntitlements.adFreePass || Boolean(unlockAdFreePass),
+    unlockedCosmetics: unlockCosmetic
+      ? {
+          ...currentEntitlements.unlockedCosmetics,
+          [unlockCosmetic.game]: Array.from(
+            new Set([...(currentEntitlements.unlockedCosmetics[unlockCosmetic.game] || []), unlockCosmetic.itemId])
+          ),
+        }
+      : currentEntitlements.unlockedCosmetics,
+    equippedCosmetics: unlockCosmetic
+      ? {
+          ...currentEntitlements.equippedCosmetics,
+          [unlockCosmetic.game]: unlockCosmetic.itemId,
+        }
+      : currentEntitlements.equippedCosmetics,
+    updatedAt: now,
+  });
+
+  if (db) {
+    try {
+      const ledgerId = `cld_${crypto.randomUUID()}`;
+      const stmts: any[] = [
+        db.prepare(`
+          UPDATE player_wallets
+          SET balance_credits = balance_credits - ?,
+              lifetime_spent = lifetime_spent + ?,
+              updated_at = ?
+          WHERE player_id = ? AND balance_credits >= ?
+        `).bind(amount, amount, now, playerId, amount),
+        db.prepare(`
+          INSERT INTO credit_ledger (
+            id, player_id, delta, reason, transaction_type, reference_id, idempotency_key, balance_after, created_at
+          ) VALUES (?, ?, ?, ?, 'debit', ?, ?, ?, ?)
+        `).bind(ledgerId, playerId, -amount, reason, referenceId || null, idempotencyKey, newBalance, now),
+      ];
+
+      if (unlockCosmetic || unlockAdFreePass) {
+        stmts.push(
+          db.prepare(`
+            INSERT INTO player_shop_entitlements (
+              player_id, ad_free_pass, unlocked_cosmetics_json, equipped_cosmetics_json, updated_at
+            ) VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(player_id) DO UPDATE SET
+              ad_free_pass = excluded.ad_free_pass,
+              unlocked_cosmetics_json = excluded.unlocked_cosmetics_json,
+              equipped_cosmetics_json = excluded.equipped_cosmetics_json,
+              updated_at = excluded.updated_at
+          `).bind(
+            playerId,
+            nextEntitlements.adFreePass ? 1 : 0,
+            JSON.stringify(nextEntitlements.unlockedCosmetics),
+            JSON.stringify(nextEntitlements.equippedCosmetics),
+            now
+          )
+        );
+      }
+
+      const batchResults = await db.batch(stmts);
+      const updateChanges = (batchResults[0] as any)?.meta?.changes;
+      if (typeof updateChanges === 'number' && updateChanges === 0) {
+        const freshWallet = await getOrCreateWallet(playerId, db);
+        return {
+          ok: false,
+          wallet: freshWallet,
+          entitlements: currentEntitlements,
+          error: 'insufficient_coins',
+        };
+      }
+      return { ok: true, wallet: nextWallet, entitlements: nextEntitlements };
+    } catch (err) {
+      console.error('[Wallet] Error in spendWalletCredits:', err);
+      return {
+        ok: false,
+        wallet: currentWallet,
+        entitlements: currentEntitlements,
+        error: 'wallet_spend_failed',
+      };
+    }
+  }
+
+  // Memory fallback
+  memoryWallets.set(playerId, nextWallet);
+  memoryLedger.set(idempotencyKey, {
+    id: `cld_${crypto.randomUUID()}`,
+    playerId,
+    delta: -amount,
+    reason,
+    transactionType: 'debit',
+    referenceId,
+    balanceAfter: newBalance,
+    createdAt: now,
+  });
+  if (unlockCosmetic || unlockAdFreePass) {
+    memoryShopEntitlements.set(playerId, nextEntitlements);
+  }
+  return { ok: true, wallet: nextWallet, entitlements: nextEntitlements };
+}
+
+/**
+ * Equip an already-owned cosmetic for a player in D1.
+ */
+export async function equipPlayerCosmetic(
+  playerId: string,
+  game: string,
+  itemId: string,
+  db?: D1Database
+): Promise<PlayerShopEntitlementsDTO> {
+  const current = await getPlayerShopEntitlements(playerId, db);
+  const owned = current.unlockedCosmetics[game] || [];
+  if (!owned.includes(itemId)) {
+    return current;
+  }
+  const now = new Date().toISOString();
+  const next = normalizeEntitlements({
+    ...current,
+    equippedCosmetics: { ...current.equippedCosmetics, [game]: itemId },
+    updatedAt: now,
+  });
+
+  if (db) {
+    try {
+      await db.prepare(`
+        INSERT INTO player_shop_entitlements (
+          player_id, ad_free_pass, unlocked_cosmetics_json, equipped_cosmetics_json, updated_at
+        ) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(player_id) DO UPDATE SET
+          equipped_cosmetics_json = excluded.equipped_cosmetics_json,
+          updated_at = excluded.updated_at
+      `).bind(
+        playerId,
+        next.adFreePass ? 1 : 0,
+        JSON.stringify(next.unlockedCosmetics),
+        JSON.stringify(next.equippedCosmetics),
+        now
+      ).run();
+      return next;
+    } catch (err) {
+      console.error('[Wallet] Error in equipPlayerCosmetic:', err);
+    }
+  }
+
+  memoryShopEntitlements.set(playerId, next);
+  return next;
+}
+
+/**
+ * Grant server-capped +75 Coins for a completed Spotlight Coin Drop.
+ */
+export async function claimRewardedCoinDrop(
+  playerId: string,
+  idempotencyKey?: string,
+  db?: D1Database
+): Promise<{ ok: boolean; amount: number; wallet: WalletDTO; remainingToday: number; error?: string }> {
+  const today = getTodayUTCDateString();
+  let usedToday = 0;
+
+  if (db) {
+    try {
+      const row = await db.prepare(`
+        SELECT COUNT(*) as cnt
+        FROM credit_ledger
+        WHERE player_id = ? AND reason = 'rewarded_spotlight_drop' AND created_at >= ?
+      `).bind(playerId, `${today}T00:00:00.000Z`).first<{ cnt: number }>();
+      usedToday = Number(row?.cnt || 0);
+    } catch {
+      usedToday = 0;
+    }
+  } else {
+    usedToday = memoryRewardDrops.get(`${playerId}_${today}`) || 0;
+  }
+
+  if (usedToday >= REWARDED_DROP_DAILY_CAP) {
+    const wallet = await getOrCreateWallet(playerId, db);
+    return {
+      ok: false,
+      amount: 0,
+      wallet,
+      remainingToday: 0,
+      error: 'daily_reward_drop_cap_reached',
+    };
+  }
+
+  const key = idempotencyKey || `spotlight_drop_${playerId}_${today}_${crypto.randomUUID()}`;
+  const grant = await grantCredits(
+    {
+      playerId,
+      amount: REWARDED_DROP_COINS,
+      reason: 'rewarded_spotlight_drop',
+      idempotencyKey: key,
+    },
+    db
+  );
+
+  if (!db && !grant.idempotent) {
+    memoryRewardDrops.set(`${playerId}_${today}`, usedToday + 1);
+  }
+
+  return {
+    ok: true,
+    amount: REWARDED_DROP_COINS,
+    wallet: grant.wallet,
+    remainingToday: Math.max(0, REWARDED_DROP_DAILY_CAP - (usedToday + (grant.idempotent ? 0 : 1))),
+  };
+}
+
+/**
  * Resets memory store for test suite isolation.
  */
 export function resetMemoryWalletStore(): void {
@@ -702,6 +1086,8 @@ export function resetMemoryWalletStore(): void {
   memoryDailyPractice.clear();
   memoryCardDailyMatches.clear();
   memoryPendingMilestones.clear();
+  memoryShopEntitlements.clear();
+  memoryRewardDrops.clear();
 }
 
 /**
@@ -844,6 +1230,99 @@ walletRouter.get('/pending-milestones', async (c) => {
 
   const pending = await getPendingMilestones(playerId, c.env?.DB);
   return c.json({ pendingMilestones: pending });
+});
+
+// GET /api/wallet/entitlements - Read server-authoritative Shop entitlements
+walletRouter.get('/entitlements', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || c.req.query('playerId') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const entitlements = await getPlayerShopEntitlements(playerId, c.env?.DB);
+  return c.json({ entitlements });
+});
+
+// POST /api/wallet/spend - Server-authoritative debit for Shop cosmetics, Creator Pass, or Arcade boosts/revives
+walletRouter.post('/spend', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const amount = Number(body.amount);
+  const reason = String(body.reason || '').trim().slice(0, 80);
+  const referenceId = body.referenceId ? String(body.referenceId).trim().slice(0, 120) : undefined;
+  const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim().slice(0, 160) : undefined;
+  const unlockAdFreePass = Boolean(body.unlockAdFreePass);
+  const unlockCosmetic =
+    body.unlockCosmetic &&
+    typeof body.unlockCosmetic.game === 'string' &&
+    typeof body.unlockCosmetic.itemId === 'string' &&
+    body.unlockCosmetic.game in DEFAULT_UNLOCKED_COSMETICS
+      ? { game: body.unlockCosmetic.game, itemId: body.unlockCosmetic.itemId.trim().slice(0, 40) }
+      : undefined;
+
+  if (!Number.isInteger(amount) || amount <= 0 || amount > 10000) {
+    return c.json({ error: 'amount must be a positive integer (1..10000).' }, 400);
+  }
+  if (!reason) {
+    return c.json({ error: 'reason is required.' }, 400);
+  }
+
+  const outcome = await spendWalletCredits(
+    {
+      playerId,
+      amount,
+      reason,
+      referenceId,
+      idempotencyKey,
+      unlockCosmetic,
+      unlockAdFreePass,
+    },
+    c.env?.DB
+  );
+
+  if (!outcome.ok) {
+    const status = outcome.error === 'insufficient_coins' ? 402 : 500;
+    return c.json(outcome, status);
+  }
+  return c.json(outcome);
+});
+
+// POST /api/wallet/equip - Persist equipped cosmetic selection
+walletRouter.post('/equip', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const game = typeof body.game === 'string' ? body.game.trim() : '';
+  const itemId = typeof body.itemId === 'string' ? body.itemId.trim().slice(0, 40) : '';
+  if (!(game in DEFAULT_UNLOCKED_COSMETICS) || !itemId) {
+    return c.json({ error: 'Valid game and itemId are required.' }, 400);
+  }
+
+  const entitlements = await equipPlayerCosmetic(playerId, game, itemId, c.env?.DB);
+  return c.json({ ok: true, entitlements });
+});
+
+// POST /api/wallet/reward-drop - Server-capped +75 Coins for Spotlight Coin Drop
+walletRouter.post('/reward-drop', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim().slice(0, 160) : undefined;
+  const result = await claimRewardedCoinDrop(playerId, idempotencyKey, c.env?.DB);
+  if (!result.ok) {
+    return c.json(result, 429);
+  }
+  return c.json(result);
 });
 
 

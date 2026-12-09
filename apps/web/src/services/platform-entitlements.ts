@@ -11,7 +11,7 @@
  *      Tier 3 (Creator / Pro Pass): Unlimited custom UGC levels + zero interstitials
  */
 
-import { isGoogleSignedIn } from './platform-state';
+import { getApiBase, isGoogleSignedIn } from './platform-state';
 
 export type ArcadeSuiteGameId =
   | 'slice'
@@ -195,6 +195,245 @@ function persistShopState(next: PlatformShopState): void {
     );
     window.dispatchEvent(new CustomEvent('gamepad-shop-updated', { detail: next }));
   }
+}
+
+function getEffectivePlayerId(): string {
+  if (typeof localStorage === 'undefined') return '';
+  return (
+    localStorage.getItem('gamepad_player_id') ||
+    localStorage.getItem('crickiq_player_id') ||
+    ''
+  );
+}
+
+function syncSessionCache(
+  balance: number,
+  entitlements?: {
+    adFreePass?: boolean;
+    unlockedCosmetics?: Record<string, string[]>;
+    equippedCosmetics?: Record<string, string>;
+  }
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const w = window as any;
+    if (w.__SESSION_STATE__?.player) {
+      if (w.__SESSION_STATE__.player.wallet) {
+        w.__SESSION_STATE__.player.wallet.balance = balance;
+      }
+      if (entitlements) {
+        w.__SESSION_STATE__.player.entitlements = {
+          ...(w.__SESSION_STATE__.player.entitlements || {}),
+          ...entitlements,
+        };
+      }
+    }
+    const rawCache = sessionStorage.getItem('gamepad_session_cache');
+    if (rawCache) {
+      const parsed = JSON.parse(rawCache);
+      if (parsed?.player) {
+        if (parsed.player.wallet) parsed.player.wallet.balance = balance;
+        if (entitlements) {
+          parsed.player.entitlements = {
+            ...(parsed.player.entitlements || {}),
+            ...entitlements,
+          };
+        }
+        sessionStorage.setItem('gamepad_session_cache', JSON.stringify(parsed));
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function applyServerWalletAndEntitlements(
+  balance?: number,
+  entitlements?: {
+    adFreePass?: boolean;
+    unlockedCosmetics?: Record<string, string[]>;
+    equippedCosmetics?: Record<string, string>;
+  }
+): PlatformShopState {
+  const current = getPlatformShopState();
+  const nextCoins =
+    typeof balance === 'number' && Number.isFinite(balance) && balance >= 0
+      ? Math.floor(balance)
+      : current.coins;
+
+  const unlocked: Record<string, string[]> = { ...current.unlockedCosmetics };
+  if (entitlements?.unlockedCosmetics && typeof entitlements.unlockedCosmetics === 'object') {
+    for (const key of Object.keys(DEFAULT_UNLOCKED) as ArcadeSuiteGameId[]) {
+      const serverList = Array.isArray(entitlements.unlockedCosmetics[key])
+        ? entitlements.unlockedCosmetics[key]
+        : [];
+      unlocked[key] = Array.from(
+        new Set([...(DEFAULT_UNLOCKED[key] || []), ...(unlocked[key] || []), ...serverList])
+      );
+    }
+  }
+
+  const equipped: Record<string, string> = { ...current.equippedCosmetics };
+  if (entitlements?.equippedCosmetics && typeof entitlements.equippedCosmetics === 'object') {
+    for (const key of Object.keys(DEFAULT_EQUIPPED) as ArcadeSuiteGameId[]) {
+      const eq = entitlements.equippedCosmetics[key];
+      if (typeof eq === 'string' && (unlocked[key] || []).includes(eq)) {
+        equipped[key] = eq;
+      }
+    }
+  }
+
+  const next: PlatformShopState = {
+    coins: nextCoins,
+    adFreePass:
+      typeof entitlements?.adFreePass === 'boolean'
+        ? entitlements.adFreePass || current.adFreePass
+        : current.adFreePass,
+    unlockedCosmetics: unlocked,
+    equippedCosmetics: equipped,
+  };
+  persistShopState(next);
+  syncSessionCache(next.coins, {
+    adFreePass: next.adFreePass,
+    unlockedCosmetics: next.unlockedCosmetics,
+    equippedCosmetics: next.equippedCosmetics,
+  });
+  return next;
+}
+
+export async function claimRewardedCoinDropAsync(): Promise<{
+  ok: boolean;
+  state: PlatformShopState;
+  reason?: string;
+}> {
+  const playerId = getEffectivePlayerId();
+  if (playerId && /^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    try {
+      const res = await fetch(`${getApiBase()}/api/wallet/reward-drop`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': playerId,
+        },
+        body: JSON.stringify({}),
+      });
+      const data = (await res.json().catch(() => ({}))) as any;
+      if (res.ok && data?.ok) {
+        const state = applyServerWalletAndEntitlements(data.wallet?.balance);
+        return { ok: true, state };
+      }
+      if (res.status === 429) {
+        const state = applyServerWalletAndEntitlements(data.wallet?.balance);
+        return { ok: false, state, reason: 'daily_cap_reached' };
+      }
+    } catch {
+      // Offline fallback below
+    }
+  }
+  return { ok: true, state: grantPlatformCoins(REWARDED_SHOP_COINS) };
+}
+
+export async function spendPlatformCoinsAsync(opts: {
+  amount: number;
+  reason: string;
+  referenceId?: string;
+  unlockCosmetic?: { game: ArcadeSuiteGameId; itemId: string };
+  unlockAdFreePass?: boolean;
+}): Promise<{ ok: boolean; state: PlatformShopState; reason?: string }> {
+  const playerId = getEffectivePlayerId();
+  if (playerId && /^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    try {
+      const res = await fetch(`${getApiBase()}/api/wallet/spend`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': playerId,
+        },
+        body: JSON.stringify(opts),
+      });
+      const data = (await res.json().catch(() => ({}))) as any;
+      if (res.ok && data?.ok) {
+        const state = applyServerWalletAndEntitlements(data.wallet?.balance, data.entitlements);
+        return { ok: true, state };
+      }
+      if (res.status === 402) {
+        const state = applyServerWalletAndEntitlements(data.wallet?.balance, data.entitlements);
+        return { ok: false, state, reason: 'insufficient_coins' };
+      }
+    } catch {
+      // Offline fallback below
+    }
+  }
+
+  // Offline / guest fallback
+  if (opts.unlockAdFreePass) {
+    return purchaseAdFreeCreatorPass();
+  }
+  if (opts.unlockCosmetic) {
+    return buyOrEquipCosmetic(opts.unlockCosmetic.itemId);
+  }
+  const state = getPlatformShopState();
+  if (state.coins < opts.amount) {
+    return { ok: false, state, reason: 'insufficient_coins' };
+  }
+  const next = { ...state, coins: state.coins - opts.amount };
+  persistShopState(next);
+  return { ok: true, state: next };
+}
+
+export async function purchaseAdFreeCreatorPassAsync(): Promise<{
+  ok: boolean;
+  state: PlatformShopState;
+  reason?: string;
+}> {
+  const state = getPlatformShopState();
+  if (state.adFreePass) return { ok: true, state };
+  return spendPlatformCoinsAsync({
+    amount: AD_FREE_CREATOR_PASS_PRICE,
+    reason: 'shop_ad_free_creator_pass',
+    unlockAdFreePass: true,
+  });
+}
+
+export async function buyOrEquipCosmeticAsync(
+  itemId: string
+): Promise<{ ok: boolean; state: PlatformShopState; reason?: string }> {
+  const item = PLATFORM_COSMETICS.find((c) => c.id === itemId);
+  const state = getPlatformShopState();
+  if (!item) return { ok: false, state, reason: 'not_found' };
+
+  const owned = state.unlockedCosmetics[item.game] || [];
+  if (owned.includes(item.id)) {
+    const local = buyOrEquipCosmetic(item.id);
+    const playerId = getEffectivePlayerId();
+    if (playerId && /^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+      try {
+        const res = await fetch(`${getApiBase()}/api/wallet/equip`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Player-ID': playerId,
+          },
+          body: JSON.stringify({ game: item.game, itemId: item.id }),
+        });
+        if (res.ok) {
+          const data = (await res.json().catch(() => ({}))) as any;
+          const synced = applyServerWalletAndEntitlements(undefined, data.entitlements);
+          return { ok: true, state: synced };
+        }
+      } catch {
+        // local equip already succeeded
+      }
+    }
+    return local;
+  }
+
+  return spendPlatformCoinsAsync({
+    amount: item.price,
+    reason: 'shop_cosmetic_unlock',
+    referenceId: `${item.game}:${item.id}`,
+    unlockCosmetic: { game: item.game, itemId: item.id },
+  });
 }
 
 export function grantPlatformCoins(amount: number): PlatformShopState {

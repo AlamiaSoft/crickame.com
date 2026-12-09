@@ -397,7 +397,12 @@ export function recordRunResult(stats: RunStats): { progress: SavedProgress; isN
   }
 
   const coinsEarned = computeCoinsForRun(stats);
-  progress.arcadeCoins += coinsEarned;
+  const isSignedIn = typeof localStorage !== 'undefined' && Boolean(localStorage.getItem('crickiq_google_sub'));
+  // Signed-in players receive authoritative Coins from D1 POST /api/scores/record;
+  // guests accumulate local preview coins until sign-in.
+  if (!isSignedIn) {
+    progress.arcadeCoins += coinsEarned;
+  }
   if (!progress.adFreePass) {
     progress.runsSinceInterstitial += 1;
   }

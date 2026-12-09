@@ -82,6 +82,31 @@
             localStorage.setItem('gamepad_wallet_credits', String(data.player.wallet.balance));
             window.dispatchEvent(new CustomEvent('gamepad-wallet-updated', { detail: data.player.wallet }));
           }
+          if (data.player.entitlements) {
+            try {
+              const rawProg = JSON.parse(localStorage.getItem('gamepad_win_progress_v2') || '{}');
+              const ent = data.player.entitlements;
+              rawProg.adFreePass = Boolean(ent.adFreePass || rawProg.adFreePass);
+              if (data.player.wallet && typeof data.player.wallet.balance === 'number') {
+                rawProg.arcadeCoins = data.player.wallet.balance;
+              }
+              if (ent.unlockedCosmetics && typeof ent.unlockedCosmetics === 'object') {
+                rawProg.unlockedCosmetics = rawProg.unlockedCosmetics || {};
+                for (const g of Object.keys(ent.unlockedCosmetics)) {
+                  const merged = new Set([...(rawProg.unlockedCosmetics[g] || []), ...(ent.unlockedCosmetics[g] || [])]);
+                  rawProg.unlockedCosmetics[g] = Array.from(merged);
+                }
+              }
+              if (ent.equippedCosmetics && typeof ent.equippedCosmetics === 'object') {
+                rawProg.equippedCosmetics = { ...(rawProg.equippedCosmetics || {}), ...ent.equippedCosmetics };
+                if (ent.equippedCosmetics.slice) {
+                  rawProg.sliceBladeSkin = ent.equippedCosmetics.slice;
+                }
+              }
+              localStorage.setItem('gamepad_win_progress_v2', JSON.stringify(rawProg));
+              window.dispatchEvent(new CustomEvent('gamepad-shop-updated', { detail: ent }));
+            } catch {}
+          }
         }
 
         window.__SESSION_STATE__ = data;

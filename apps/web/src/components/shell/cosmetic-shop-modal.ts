@@ -7,11 +7,11 @@
 
 import {
   AD_FREE_CREATOR_PASS_PRICE,
-  buyOrEquipCosmetic,
+  buyOrEquipCosmeticAsync,
+  claimRewardedCoinDropAsync,
   getPlatformShopState,
-  grantPlatformCoins,
   PLATFORM_COSMETICS,
-  purchaseAdFreeCreatorPass,
+  purchaseAdFreeCreatorPassAsync,
   REWARDED_SHOP_COINS,
   type ArcadeSuiteGameId,
 } from '../../services/platform-entitlements';
@@ -38,6 +38,7 @@ export function openPlatformShopModal(initialFilter: FilterKey = 'all'): void {
 
   let activeFilter: FilterKey = initialFilter;
   let statusMessage = '';
+  let busy = false;
 
   const overlay = document.createElement('div');
   overlay.id = 'gp-platform-shop-overlay';
@@ -155,27 +156,43 @@ export function openPlatformShopModal(initialFilter: FilterKey = 'all'): void {
     overlay.querySelector('#gp-shop-close')?.addEventListener('click', close);
 
     overlay.querySelector('#gp-shop-reward-btn')?.addEventListener('click', async () => {
-      const res = await requestRewardedAd(
-        'rewarded_shop_coins',
-        'GamePad Spotlight',
-        `+${REWARDED_SHOP_COINS} Coins`,
-        5
-      );
-      if (res.completed) {
-        grantPlatformCoins(REWARDED_SHOP_COINS);
-        statusMessage = `Added +${REWARDED_SHOP_COINS} Coins to your wallet!`;
-        render();
+      if (busy) return;
+      busy = true;
+      try {
+        const res = await requestRewardedAd(
+          'rewarded_shop_coins',
+          'GamePad Spotlight',
+          `+${REWARDED_SHOP_COINS} Coins`,
+          5
+        );
+        if (res.completed) {
+          const grant = await claimRewardedCoinDropAsync();
+          if (grant.ok) {
+            statusMessage = `Added +${REWARDED_SHOP_COINS} Coins to your wallet!`;
+          } else if (grant.reason === 'daily_cap_reached') {
+            statusMessage = 'Daily Coin Drop limit reached — come back tomorrow!';
+          }
+          render();
+        }
+      } finally {
+        busy = false;
       }
     });
 
-    overlay.querySelector('#gp-shop-pass-btn')?.addEventListener('click', () => {
-      const res = purchaseAdFreeCreatorPass();
-      if (res.ok) {
-        statusMessage = 'Creator & Ad-Free Pass unlocked! Enjoy zero breaks & unlimited custom levels.';
-      } else {
-        statusMessage = `You need ${AD_FREE_CREATOR_PASS_PRICE} Coins. Play games or grab a Free Coin Drop!`;
+    overlay.querySelector('#gp-shop-pass-btn')?.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const res = await purchaseAdFreeCreatorPassAsync();
+        if (res.ok) {
+          statusMessage = 'Creator & Ad-Free Pass unlocked! Enjoy zero breaks & unlimited custom levels.';
+        } else {
+          statusMessage = `You need ${AD_FREE_CREATOR_PASS_PRICE} Coins. Play games or grab a Free Coin Drop!`;
+        }
+        render();
+      } finally {
+        busy = false;
       }
-      render();
     });
 
     overlay.querySelectorAll<HTMLButtonElement>('[data-shop-filter]').forEach((btn) => {
@@ -186,15 +203,21 @@ export function openPlatformShopModal(initialFilter: FilterKey = 'all'): void {
     });
 
     overlay.querySelectorAll<HTMLButtonElement>('[data-shop-item]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.shopItem || '';
-        const res = buyOrEquipCosmetic(id);
-        if (!res.ok && res.reason === 'insufficient_coins') {
-          statusMessage = 'Not enough Coins yet — grab a +75 Coin Drop or finish a Daily run!';
-        } else if (res.ok) {
-          statusMessage = 'Cosmetic updated! It will appear live in-game.';
+      btn.addEventListener('click', async () => {
+        if (busy) return;
+        busy = true;
+        try {
+          const id = btn.dataset.shopItem || '';
+          const res = await buyOrEquipCosmeticAsync(id);
+          if (!res.ok && res.reason === 'insufficient_coins') {
+            statusMessage = 'Not enough Coins yet — grab a +75 Coin Drop or finish a Daily run!';
+          } else if (res.ok) {
+            statusMessage = 'Cosmetic updated! It will appear live in-game.';
+          }
+          render();
+        } finally {
+          busy = false;
         }
-        render();
       });
     });
   };

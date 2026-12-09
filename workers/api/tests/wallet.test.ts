@@ -173,4 +173,82 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     expect(data.freePracticeLimit).toBeGreaterThan(0);
     expect(data.freePracticeRemainingToday).toBeDefined();
   });
+
+  it('grants +75 Coins via POST /api/wallet/reward-drop and spends via POST /api/wallet/spend with entitlement persistence', async () => {
+    const shopPlayer = 'player_shop_sync_001';
+
+    // 1. Grant two spotlight coin drops (+150 total)
+    const drop1 = await app.request('/api/wallet/reward-drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      body: JSON.stringify({})
+    });
+    expect(drop1.status).toBe(200);
+    const d1 = await drop1.json() as any;
+    expect(d1.ok).toBe(true);
+    expect(d1.amount).toBe(75);
+    expect(d1.wallet.balance).toBe(75);
+
+    const drop2 = await app.request('/api/wallet/reward-drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      body: JSON.stringify({})
+    });
+    expect(drop2.status).toBe(200);
+    const d2 = await drop2.json() as any;
+    expect(d2.wallet.balance).toBe(150);
+
+    // 2. Unlock Neon Katana (140 Coins) -> balance becomes 10
+    const buyRes = await app.request('/api/wallet/spend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      body: JSON.stringify({
+        amount: 140,
+        reason: 'shop_cosmetic_unlock',
+        referenceId: 'slice:katana',
+        unlockCosmetic: { game: 'slice', itemId: 'katana' }
+      })
+    });
+    expect(buyRes.status).toBe(200);
+    const buyData = await buyRes.json() as any;
+    expect(buyData.ok).toBe(true);
+    expect(buyData.wallet.balance).toBe(10);
+    expect(buyData.entitlements.unlockedCosmetics.slice).toContain('katana');
+    expect(buyData.entitlements.equippedCosmetics.slice).toBe('katana');
+
+    // 3. Insufficient funds for Ad-Free Pass (500 Coins) -> 402
+    const passRes = await app.request('/api/wallet/spend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      body: JSON.stringify({
+        amount: 500,
+        reason: 'shop_ad_free_creator_pass',
+        unlockAdFreePass: true
+      })
+    });
+    expect(passRes.status).toBe(402);
+    const passData = await passRes.json() as any;
+    expect(passData.ok).toBe(false);
+    expect(passData.error).toBe('insufficient_coins');
+
+    // 4. Equip back to default chef blade
+    const equipRes = await app.request('/api/wallet/equip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      body: JSON.stringify({ game: 'slice', itemId: 'chef' })
+    });
+    expect(equipRes.status).toBe(200);
+    const equipData = await equipRes.json() as any;
+    expect(equipData.entitlements.equippedCosmetics.slice).toBe('chef');
+
+    // 5. Verify GET /api/session returns hydrated wallet & entitlements
+    const sessionRes = await app.request(`/api/session?playerId=${shopPlayer}`, {
+      headers: { 'X-Player-ID': shopPlayer }
+    });
+    expect(sessionRes.status).toBe(200);
+    const sessionData = await sessionRes.json() as any;
+    expect(sessionData.player.wallet.balance).toBe(10);
+    expect(sessionData.player.entitlements.unlockedCosmetics.slice).toContain('katana');
+    expect(sessionData.player.entitlements.equippedCosmetics.slice).toBe('chef');
+  });
 });

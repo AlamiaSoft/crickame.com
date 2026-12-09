@@ -25,7 +25,7 @@ import {
   type DailyGrandSlamPlayerSummary,
   type RawGameResult
 } from '@crickiq/game-engine';
-import { getOrCreateWallet, getPendingMilestones } from './wallet';
+import { getOrCreateWallet, getPendingMilestones, getPlayerShopEntitlements } from './wallet';
 import { getPlatformDailyGameIds } from './registry';
 
 export interface Env {
@@ -2947,10 +2947,11 @@ export async function getSessionState(playerId: string, db?: D1Database) {
 
   const todayStr = getTodayUTCDate();
 
-  // 1. Initial Batch: Ensure Player, Wallet, and Daily Puzzle concurrently (sub-100ms)
-  const [player, wallet, puzzle] = await Promise.all([
+  // 1. Initial Batch: Ensure Player, Wallet, Shop Entitlements, and Daily Puzzle concurrently (sub-100ms)
+  const [player, wallet, shopEntitlements, puzzle] = await Promise.all([
     ensurePlayer(playerId, db),
     getOrCreateWallet(playerId, db),
+    getPlayerShopEntitlements(playerId, db),
     getPuzzleByScheduledDate(todayStr, db)
   ]);
 
@@ -3243,6 +3244,11 @@ export async function getSessionState(playerId: string, db?: D1Database) {
         balance: wallet.balance,
         lifetimeEarned: wallet.lifetimeEarned,
         lifetimeSpent: wallet.lifetimeSpent
+      },
+      entitlements: {
+        adFreePass: shopEntitlements.adFreePass,
+        unlockedCosmetics: shopEntitlements.unlockedCosmetics,
+        equippedCosmetics: shopEntitlements.equippedCosmetics
       },
       pendingMilestones: pendingMilestones || [],
       preferences: {

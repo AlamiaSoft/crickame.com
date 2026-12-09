@@ -10,9 +10,14 @@ import { ReviveModal } from './components/ReviveModal';
 import { ShopModal } from './components/ShopModal';
 import { requestInterstitialAd, requestRewardedAd } from './game/ads';
 import { reportGameScore } from '../services/score-reporter';
+import {
+  buyOrEquipCosmeticAsync,
+  claimRewardedCoinDropAsync,
+  purchaseAdFreeCreatorPassAsync,
+  spendPlatformCoinsAsync,
+} from '../services/platform-entitlements';
 import { soundEngine } from './game/audio';
 import {
-  AD_FREE_PASS_PRICE,
   CosmeticItem,
   ENDLESS_BOOST_COIN_COST,
   ENDLESS_REVIVE_COIN_COST,
@@ -37,14 +42,10 @@ import { getDailyNumber, getTodayUTCDateString } from './game/prng';
 import { SliceBalanceEngine, SliceHudSnapshot, TOTAL_SLICE_DAILY_ROUNDS } from './game/sliceEngine';
 import { StackCrushEngine, StackHudSnapshot } from './game/stackEngine';
 import {
-  grantArcadeCoins,
   loadProgress,
   recordRunResult,
   resetInterstitialCounter,
   saveProgress,
-  spendArcadeCoins,
-  unlockAdFreePass,
-  unlockAndEquipCosmetic,
 } from './game/storage';
 import {
   BladeSkin,
@@ -543,6 +544,18 @@ export default function App() {
       mode: stats.mode === 'daily' ? 'daily' : 'arcade',
       challengeDate: stats.dailyDate,
       showToastFallback: false,
+    }).then((outcome) => {
+      if (outcome.persisted) {
+        if (typeof outcome.walletBalance === 'number') {
+          const synced = loadProgress();
+          synced.arcadeCoins = outcome.walletBalance;
+          saveProgress(synced);
+          setProgress(synced);
+        }
+        if (typeof outcome.coinsAwarded === 'number') {
+          setLastRunStats((prev) => (prev ? { ...prev, coinsEarned: outcome.coinsAwarded } : prev));
+        }
+      }
     });
   }, []);
 
@@ -620,12 +633,21 @@ export default function App() {
     }
   }, [adActionBusy, executeRevive, pendingReviveStats]);
 
-  const handleReviveWithCoins = useCallback(() => {
+  const handleReviveWithCoins = useCallback(async () => {
     if (!pendingReviveStats || adActionBusy) return;
-    const res = spendArcadeCoins(ENDLESS_REVIVE_COIN_COST);
-    setProgress(res.progress);
-    if (res.ok) {
-      executeRevive();
+    setAdActionBusy(true);
+    try {
+      const res = await spendPlatformCoinsAsync({
+        amount: ENDLESS_REVIVE_COIN_COST,
+        reason: 'arcade_endless_revive',
+        referenceId: pendingReviveStats.game,
+      });
+      setProgress(loadProgress());
+      if (res.ok) {
+        executeRevive();
+      }
+    } finally {
+      setAdActionBusy(false);
     }
   }, [adActionBusy, executeRevive, pendingReviveStats]);
 
@@ -670,14 +692,23 @@ export default function App() {
     }
   }, [activeGame, adActionBusy, applyEndlessBoost, mode, pauseActiveEngine, resumeActiveEngine]);
 
-  const handleBoostWithCoins = useCallback(() => {
+  const handleBoostWithCoins = useCallback(async () => {
     if (mode !== 'endless' || adActionBusy) return;
-    const res = spendArcadeCoins(ENDLESS_BOOST_COIN_COST);
-    setProgress(res.progress);
-    if (res.ok) {
-      applyEndlessBoost();
+    setAdActionBusy(true);
+    try {
+      const res = await spendPlatformCoinsAsync({
+        amount: ENDLESS_BOOST_COIN_COST,
+        reason: 'arcade_endless_boost',
+        referenceId: activeGame,
+      });
+      setProgress(loadProgress());
+      if (res.ok) {
+        applyEndlessBoost();
+      }
+    } finally {
+      setAdActionBusy(false);
     }
-  }, [adActionBusy, applyEndlessBoost, mode]);
+  }, [activeGame, adActionBusy, applyEndlessBoost, mode]);
 
   const handleWatchShopCoins = useCallback(async () => {
     const outcome = await requestRewardedAd(
@@ -686,18 +717,19 @@ export default function App() {
       `+${REWARDED_SHOP_COINS} Arcade Coins`
     );
     if (outcome.completed) {
-      setProgress(grantArcadeCoins(REWARDED_SHOP_COINS));
+      await claimRewardedCoinDropAsync();
+      setProgress(loadProgress());
     }
   }, []);
 
-  const handleBuyOrEquipCosmetic = useCallback((item: CosmeticItem) => {
-    const res = unlockAndEquipCosmetic(item.game, item.id, item.price);
-    setProgress(res.progress);
+  const handleBuyOrEquipCosmetic = useCallback(async (item: CosmeticItem) => {
+    await buyOrEquipCosmeticAsync(item.id);
+    setProgress(loadProgress());
   }, []);
 
-  const handleUnlockAdFreePass = useCallback(() => {
-    const res = unlockAdFreePass(AD_FREE_PASS_PRICE);
-    setProgress(res.progress);
+  const handleUnlockAdFreePass = useCallback(async () => {
+    await purchaseAdFreeCreatorPassAsync();
+    setProgress(loadProgress());
   }, []);
 
   const handleTogglePause = useCallback(() => {
