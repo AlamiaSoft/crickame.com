@@ -45,22 +45,20 @@
 
 ---
 
-## 3. Mandatory Pre-Deploy Runbook (Cloudflare Workers)
+## 3. Production Deployment & Secret Rotation Status (Executed)
 
-Before deploying `chore/sprint-13-architecture-hardening` or merged `main` to Cloudflare staging/production:
+*(Staging is retired; production rollout executed directly on `chore/sprint-13-architecture-hardening`.)*
 
-1. **Rotate compromised `ADMIN_KEY` & provision `SESSION_SECRET`** (plaintext `ADMIN_KEY` was purged from `wrangler` configs in `0d0e187`, so production Workers must have secrets set out-of-band):
-   ```powershell
-   # Production API Worker (crickiq-api)
-   npx wrangler secret put ADMIN_KEY --config workers/api/wrangler.toml --env production
-   npx wrangler secret put SESSION_SECRET --config workers/api/wrangler.toml --env production
-
-   # Staging API Worker (crickiq-api-staging)
-   npx wrangler secret put ADMIN_KEY --config workers/api/wrangler.toml --env staging
-   npx wrangler secret put SESSION_SECRET --config workers/api/wrangler.toml --env staging
-   ```
-2. **Verify Edge Secret Presence:** Ensure `SESSION_SECRET` is a strong random 32+ byte secret so `gp1.` session tokens and `gpn1.` reward nonces validate cleanly across isolates.
-3. **Deploy Order:** Deploy API Worker (`crickiq-api`) before or alongside Web static assets (`crickiq-web`) so client `X-Session-Token` headers and `/api/wallet/reward-drop/start` nonce endpoints exist prior to frontend rollout.
+1. **Secrets Provisioned (`gamepad-win-api`):** Uploaded rotated `SESSION_SECRET` and `ADMIN_KEY` via `wrangler secret put --env production` (saved locally in gitignored `workers/api/.env.production.local` for `platformadmin.gamepad.win`); `wrangler secret list` verified `ADMIN_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`.
+2. **Production Cloudflare Deployments:**
+   - **API Worker (`api.gamepad.win`):** `5e80c596-4c92-403e-b2f1-32e0081fdf79`
+   - **Web Worker (`gamepad.win`, `play.gamepad.win`):** `1f301caa-a39c-4e45-8f79-5fae2ddb488d`
+   - **Cards Worker (`cards.gamepad.win`):** `d516d515-385d-4cdb-9a05-2b303c1ca574`
+3. **Live Smoke Checks Passed:**
+   - `GET https://api.gamepad.win/api/session?playerId=smoke-test-player-01` → `200`, signed `gp1.` token + `HttpOnly` `gp_session` cookie.
+   - `POST https://api.gamepad.win/api/wallet/grant` (unauthenticated) → `401`.
+   - `OPTIONS /api/session` (`Origin: https://evil.example` → rejected; `Origin: https://play.gamepad.win` → allowed).
+   - `https://play.gamepad.win/`, `/categories`, `/arcade/slice-balance`, `https://gamepad.win/`, `https://cards.gamepad.win/` → `200`.
 
 ---
 

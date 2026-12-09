@@ -270,18 +270,18 @@
 
 ## 2. Quality Verification Gates
 
-- **Sprint 13 Final Verification (`M16.0`–`M16.4` Closed)**: `pnpm typecheck` clean (0 errors); Vitest **76/76 test files passing (619/619 tests)**; `apps/web` build clean (SW precache `592.93 KiB` / `15 entries`, `arcadePlay` `391.25 kB` / `107.61 kB` gz, `App.tsx` `54,511 bytes`; `AUD-01`–`AUD-13` all Verified Closed).
-- **Production Deployments Live Prior to Sprint 13**:
-  - Web Production (`play.gamepad.win` / `gamepad.win`): `5c980adb-a562-4016-a744-44ee70227e34`
-  - API Production (`api.gamepad.win`): `49d09dde-7eea-41f4-9555-0b5469ec1698`
-  - Cards Production (`cards.gamepad.win`): `6a00722a-c69c-4f4e-b5f5-e1b21ce85e6b`
+- **Sprint 13 Final Verification (`M16.0`–`M16.4` Closed & Live Deployed)**: `pnpm typecheck` clean (0 errors); Vitest **76/76 test files passing (619/619 tests)**; `apps/web` build clean (SW precache `592.93 KiB` / `15 entries`, `arcadePlay` `391.25 kB` / `107.61 kB` gz, `App.tsx` `54,511 bytes`; `AUD-01`–`AUD-13` all Verified Closed). Rotated `ADMIN_KEY` & `SESSION_SECRET` uploaded to production `gamepad-win-api` (staging retired).
+- **Sprint 13 Production Deployments Live (`chore/sprint-13-architecture-hardening` @ `8f27409`)**:
+  - Web Production (`gamepad.win` & `play.gamepad.win`): `1f301caa-a39c-4e45-8f79-5fae2ddb488d`
+  - API Production (`api.gamepad.win`): `5e80c596-4c92-403e-b2f1-32e0081fdf79`
+  - Cards Production (`cards.gamepad.win`): `d516d515-385d-4cdb-9a05-2b303c1ca574`
 
 ---
 
 ## 3. Next Session Priorities
 
-- [ ] **Pre-Deploy Security Runbook (Cloudflare Workers)**: Rotate `ADMIN_KEY` & provision `SESSION_SECRET` via `wrangler secret put` on `crickiq-api-staging` & `crickiq-api` before deploying `chore/sprint-13-architecture-hardening`.
-- [ ] **Merge & Branch Hygiene**: Review and merge `chore/sprint-13-architecture-hardening` into `feat/game-studio-integration` / `main` and deploy staging + production.
+- [x] **Production Secret Rotation & Live Rollout**: Rotated `ADMIN_KEY` & `SESSION_SECRET` provisioned on `gamepad-win-api`, live deployed across `api.gamepad.win`, `gamepad.win`, `play.gamepad.win`, and `cards.gamepad.win`, and smoke-checked (`gp_session` cookies, `401` unauth `/api/wallet/grant`, strict CORS allowlist). Staging retired.
+- [ ] **Merge & Branch Hygiene**: Review and merge `chore/sprint-13-architecture-hardening` into `feat/game-studio-integration` / `main`.
 - [ ] **Sprint 14 P2 Backlog**: CSS/token consolidation (`--gp-*`), expanded Playwright UI E2E coverage across all categories, and Bhaabi Multiplayer Room Creation & Friend Inviting (`RoomDurableObject`).
   - Room creation dialog/modal with custom 6-character room code.
   - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
