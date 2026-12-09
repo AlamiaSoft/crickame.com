@@ -54,7 +54,7 @@ At the same time, rapid feature expansion has introduced **critical P0 security 
 | `AUD-10` | **P1 Medium** | Architecture | Dual audio engines (`arcade-suite/game/audio.ts` vs platform `SoundEngine`) bypass header mixer | `apps/web/src/arcade-suite/game/audio.ts` | `T3.3` | Verified Closed (`EarSafeMasterBus` + `gpad_sound_muted` sync) |
 | `AUD-11` | **P1 Medium** | Maintainability | Backend monolith `workers/api/src/db.ts` (121.3 KB) & out-of-order migration `0099_seed_minefield_codebreak.sql` | `workers/api/src/db/*`, `database/migrations/README.md` | `T4.1` | Verified Closed (`0.3 KB` barrel + 7 domain modules `<34 KB`) |
 | `AUD-12` | **P1 Medium** | Maintainability | Untyped `apps/web/public/session-store.js` (74.5 KB) outside Vite TS + dead legacy HTML pages (43 entries) | `apps/web/src/services/session-store.ts`, `apps/web/vite.config.ts` | `T4.2` | Verified Closed (`session-store-*.js` 14.01 kB gz; precache `592.93 KiB` / `15 entries`; pruned `games.html`, `card-table.html`) |
-| `AUD-13` | **P1 Medium** | Maintainability | 2,360-line `apps/web/src/arcade-suite/App.tsx` (85.7 KB) orchestrating 11 engine lifecycles in one component | `apps/web/src/arcade-suite/App.tsx` | `T4.3` | Open |
+| `AUD-13` | **P1 Medium** | Maintainability | 2,360-line `apps/web/src/arcade-suite/App.tsx` (85.7 KB) orchestrating 11 engine lifecycles in one component | `apps/web/src/arcade-suite/App.tsx`, `game/hudDefaults.ts`, `game/engineMount.ts`, `components/{StudioPickerModal,PauseOverlay,ArcadeControlBar}.tsx` | `T4.3` | Verified Closed (`App.tsx` `54.5 KB`; `arcadePlay` `391.25 kB` / `107.61 kB` gz; `perf-budget.test.ts` guarded) |
 
 ---
 

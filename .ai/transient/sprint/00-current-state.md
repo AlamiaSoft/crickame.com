@@ -1,6 +1,6 @@
 # Current Sprint State: Sprint 13 — Platform Architecture Hardening & Scale
 
-**Current Phase:** `Sprint 13 In Progress (M16.0 Audit & DAG Initialized; executing M16.2 Green Baseline & M16.1 P0 Security Hardening).`
+**Current Phase:** `Sprint 13 Complete (M16.0–M16.4 Verified Closed on chore/sprint-13-architecture-hardening).`
 **Active Branch:** `chore/sprint-13-architecture-hardening` (branched from `feat/game-studio-integration` @ `a13d6b4`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Baseline audit logged in [2026-12-09-platform-architecture-audit.md](file:///e:/Alamia/crickame.com/docs/audits/2026-12-09-platform-architecture-audit.md); execution DAG tracked in [02-audit-remediation-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/02-audit-remediation-dag.md).
@@ -259,18 +259,18 @@
 - [x] **Milestone 18: 4-Tab Nav, Unified Categories Explorer & D1 Anonymous-Capable Reviews (`a13d6b4`)**:
   - Simplified `<gamepad-bottom-nav>` to 4 tabs (`Home · Categories · Studio · Ranks`), created `/categories` (`categories.html` + `categories-explorer.ts`), migration `0027_game_ratings_and_reviews.sql` (`game_reviews`), `GET /api/catalog/metrics`, `GET/POST /api/games/:slug/reviews` with anonymous display toggle, and COPPA Kids isolation.
 
-- [ ] **Sprint 13 (Active): Platform Architecture Hardening & Scale (`M16.0`–`M16.4`)**:
-  - [x] **M16.0**: Audit baseline (`AUD-01`–`AUD-13`) and DAG backlog initialized.
+- [x] **Sprint 13 (Complete): Platform Architecture Hardening & Scale (`M16.0`–`M16.4`)**:
+  - [x] **M16.0**: Audit baseline (`AUD-01`–`AUD-13`) and DAG backlog initialized (`1f47365`).
   - [x] **M16.2**: Recover 100% green monorepo Vitest suite & enforce CI gate (`T2.1`–`T2.3` complete; `AUD-06`, `AUD-07` closed).
   - [x] **M16.1**: P0 Security & Identity hardening (`T1.1`–`T1.4` complete — `/api/wallet/grant`, CORS allowlist, wrangler secret purge, HMAC-SHA256 `ADR-008` signed sessions, edge rate-limiting & single-use reward nonces; `AUD-01`–`AUD-05` closed).
-  - [x] **M16.3**: Mobile performance & PWA precache diet (`T3.1`–`T3.3` complete — SW precache `4,799.46 -> 620.68 KiB`, `arcadePlay` `702.14 -> 388.86 kB`, unified `EarSafeMasterBus`; `AUD-08`–`AUD-10` closed, `ADR-009` recorded).
-  - [ ] **M16.4**: De-monolith refactor (`db.ts`, `session-store.js`, `App.tsx`, legacy HTML cleanup `T4.1`–`T4.3`).
+  - [x] **M16.3**: Mobile performance & PWA precache diet (`T3.1`–`T3.3` complete — SW precache `4,799.46 -> 592.93 KiB`, `arcadePlay` `702.14 -> 391.25 kB`, unified `EarSafeMasterBus`; `AUD-08`–`AUD-10` closed, `ADR-009` recorded).
+  - [x] **M16.4**: De-monolith refactor (`db.ts` -> 7 domain modules `d8c5568`, typed Vite TS `session-store.ts` & legacy HTML cleanup `508c573`, extracted `App.tsx` modules `T4.3` -> `AUD-11`–`AUD-13` closed; handoff logged in `.ai/transient/handoffs/15-session-handoff-sprint-13-architecture-hardening.md`).
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Sprint 13 Verification (`M16.1`–`M16.3` Complete)**: `pnpm typecheck` clean (0 errors); Vitest **74/74 test files passing (613/613 tests)**; `apps/web` build clean (SW precache `620.68 KiB`, `arcadePlay` `388.86 kB` / `106.86 kB` gz; `AUD-01`–`AUD-10` closed).
+- **Sprint 13 Final Verification (`M16.0`–`M16.4` Closed)**: `pnpm typecheck` clean (0 errors); Vitest **76/76 test files passing (619/619 tests)**; `apps/web` build clean (SW precache `592.93 KiB` / `15 entries`, `arcadePlay` `391.25 kB` / `107.61 kB` gz, `App.tsx` `54,511 bytes`; `AUD-01`–`AUD-13` all Verified Closed).
 - **Production Deployments Live Prior to Sprint 13**:
   - Web Production (`play.gamepad.win` / `gamepad.win`): `5c980adb-a562-4016-a744-44ee70227e34`
   - API Production (`api.gamepad.win`): `49d09dde-7eea-41f4-9555-0b5469ec1698`
@@ -280,8 +280,9 @@
 
 ## 3. Next Session Priorities
 
-- [ ] **Merge & Branch Hygiene**: Review and merge `feat/game-studio-integration` into `main` (and sync release branches as needed).
-- [ ] **Top Priority: Bhaabi Multiplayer Room Creation & Friend Inviting**:
+- [ ] **Pre-Deploy Security Runbook (Cloudflare Workers)**: Rotate `ADMIN_KEY` & provision `SESSION_SECRET` via `wrangler secret put` on `crickiq-api-staging` & `crickiq-api` before deploying `chore/sprint-13-architecture-hardening`.
+- [ ] **Merge & Branch Hygiene**: Review and merge `chore/sprint-13-architecture-hardening` into `feat/game-studio-integration` / `main` and deploy staging + production.
+- [ ] **Sprint 14 P2 Backlog**: CSS/token consolidation (`--gp-*`), expanded Playwright UI E2E coverage across all categories, and Bhaabi Multiplayer Room Creation & Friend Inviting (`RoomDurableObject`).
   - Room creation dialog/modal with custom 6-character room code.
   - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
   - Lobby waiting table with seated players, vacant slots, and host "Start Match" / bot-toggle controls.

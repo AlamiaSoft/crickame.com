@@ -49,17 +49,24 @@ describe('Mobile Performance & PWA Budget Guardrails (T3.1)', () => {
     expect(urlMatches.length).toBeLessThanOrEqual(25);
   });
 
-  it('lazy-loads all 11 arcade engines and Studio modals instead of eager bundling (T3.2 / ADR-009)', () => {
-    const appSource = fs.readFileSync(path.join(WEB_ROOT, 'src', 'arcade-suite', 'App.tsx'), 'utf8');
-    // Must not eagerly value-import engine classes
+  it('lazy-loads all 11 arcade engines via engineMount.ts and Studio modals instead of eager bundling (T3.2 / T4.3 / ADR-009)', () => {
+    const appPath = path.join(WEB_ROOT, 'src', 'arcade-suite', 'App.tsx');
+    const mountPath = path.join(WEB_ROOT, 'src', 'arcade-suite', 'game', 'engineMount.ts');
+    const appSource = fs.readFileSync(appPath, 'utf8');
+    const mountSource = fs.readFileSync(mountPath, 'utf8');
+
+    // Orchestrator stays lean and free of eager engine value imports
+    expect(fs.statSync(appPath).size).toBeLessThan(60 * 1024);
     expect(appSource).not.toMatch(/^import\s+\{[^}]*\}\s+from\s+'\.\/game\/(?:engine|.*Engine)'/m);
-    // Must dynamically import engine modules and lazy-load all 3 Studio modals
-    expect(appSource).toContain("await import('./game/classicLudoEngine')");
-    expect(appSource).toContain("await import('./game/carromEngine')");
-    expect(appSource).toContain("await import('./game/golfEngine')");
     expect(appSource).toMatch(/lazy\(\s*\(\)\s*=>\s*import\('\.\/components\/GolfMakerModal'\)/);
     expect(appSource).toMatch(/lazy\(\s*\(\)\s*=>\s*import\('\.\/components\/SpatialUgcModal'\)/);
     expect(appSource).toMatch(/lazy\(\s*\(\)\s*=>\s*import\('\.\/components\/RulesUgcModal'\)/);
+
+    // Host adapter dynamically imports engine bundles on demand
+    expect(mountSource).not.toMatch(/^import\s+\{[^}]*\}\s+from\s+'\.\/(?:engine|.*Engine)'/m);
+    expect(mountSource).toContain("await import('./classicLudoEngine')");
+    expect(mountSource).toContain("await import('./carromEngine')");
+    expect(mountSource).toContain("await import('./golfEngine')");
   });
 
   it('retires legacy untyped public/session-store.js and orphaned HTML entry pages (T4.2)', () => {
