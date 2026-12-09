@@ -57,6 +57,7 @@ import { roomsRouter } from './rooms/router';
 import { scoringRouter } from './scoring';
 import { catalogRouter } from './reviews';
 import { ugcRouter } from './ugc';
+import { billingRouter } from './billing';
 import { getPlatformAuthConfig, updatePlatformAuthConfig } from './auth-config';
 import {
   extractAdminToken,
@@ -108,6 +109,7 @@ app.route('/api/rooms', roomsRouter);
 app.route('/api/scores', scoringRouter);
 app.route('/api/catalog', catalogRouter);
 app.route('/api/ugc', ugcRouter);
+app.route('/api/billing', billingRouter);
 
 
 // Root Gateway Handler (Resolves 404 on API domain root)

@@ -21,7 +21,7 @@ export type PlatformPerk =
   | 'ad_free'
   | 'vip_badge';
 
-export type EntitlementGrantType = 'coin_unlock' | 'subscription' | 'promo_grant';
+export type EntitlementGrantType = 'coin_unlock' | 'subscription' | 'iap' | 'promo_grant';
 export type EntitlementGrantStatus = 'active' | 'expired' | 'revoked';
 
 export interface PlayerEntitlementGrantDTO {

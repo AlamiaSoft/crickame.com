@@ -813,8 +813,12 @@ export const App: React.FC = () => {
                   <Zap className="w-4 h-4 text-purple-400" />
                 </div>
                 <div className="mt-2">
-                  <p className="text-2xl font-bold text-purple-400">{analytics?.retention?.d1Rate ?? 46.5}%</p>
-                  <span className="text-[10px] text-slate-400">D7: {analytics?.retention?.d7Rate ?? 28.2}%</span>
+                  <p className="text-2xl font-bold text-purple-400">
+                    {analytics?.retentionFunnel?.d1RetentionPct ?? analytics?.retention?.d1Rate ?? 0}%
+                  </p>
+                  <span className="text-[10px] text-slate-400">
+                    D7: {analytics?.retentionFunnel?.d7RetentionPct ?? analytics?.retention?.d7Rate ?? 0}%
+                  </span>
                 </div>
               </div>
             </div>
@@ -882,6 +886,59 @@ export const App: React.FC = () => {
                   </div>
                   <div className="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
                     <div className="bg-lime-400 h-3 rounded-full" style={{ width: `${Math.min(100, analytics?.funnel?.completeToShareRate ?? 35)}%` }}></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 2b. D1 / D7 Retention & Pass Conversion Funnel (S14.5) */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-white flex items-center gap-2">
+                    <Zap className="w-4 h-4 text-purple-400" />
+                    Retention &amp; Pass Conversion Funnel
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Cohort D1/D7 return rates and Coin / Fiat (Stripe &amp; Paddle) pass conversion
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-purple-300 bg-purple-950/60 border border-purple-500/30 px-2.5 py-0.5 rounded-full font-semibold">
+                  Pass Conversion: {analytics?.retentionFunnel?.passConversionPct ?? 0}% ({analytics?.retentionFunnel?.activePassHolders ?? 0}/{analytics?.retentionFunnel?.totalLinkedPlayers ?? 0})
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                  <span className="text-[10px] uppercase text-slate-400 block">D1 Cohort Retention</span>
+                  <span className="text-lg font-bold text-purple-300 mt-0.5 block">
+                    {analytics?.retentionFunnel?.d1RetentionPct ?? 0}%
+                  </span>
+                  <span className="text-[10px] text-slate-500 font-mono">
+                    {analytics?.retentionFunnel?.d1Retained ?? 0}/{analytics?.retentionFunnel?.d1CohortSize ?? 0} retained
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                  <span className="text-[10px] uppercase text-slate-400 block">D7 Cohort Retention</span>
+                  <span className="text-lg font-bold text-blue-300 mt-0.5 block">
+                    {analytics?.retentionFunnel?.d7RetentionPct ?? 0}%
+                  </span>
+                  <span className="text-[10px] text-slate-500 font-mono">
+                    {analytics?.retentionFunnel?.d7Retained ?? 0}/{analytics?.retentionFunnel?.d7CohortSize ?? 0} retained
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                  <span className="text-[10px] uppercase text-slate-400 block">Grants by Channel</span>
+                  <div className="mt-1 space-y-0.5 font-mono text-[11px] text-slate-300">
+                    <div>Coin: {analytics?.retentionFunnel?.grantsByType?.coin_unlock ?? 0} · Sub: {analytics?.retentionFunnel?.grantsByType?.subscription ?? 0}</div>
+                    <div>IAP: {analytics?.retentionFunnel?.grantsByType?.iap ?? 0} · Promo: {analytics?.retentionFunnel?.grantsByType?.promo_grant ?? analytics?.retentionFunnel?.grantsByType?.promo ?? 0}</div>
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                  <span className="text-[10px] uppercase text-slate-400 block">Active Passes</span>
+                  <div className="mt-1 space-y-0.5 font-mono text-[11px] text-slate-300">
+                    <div>Booster: {analytics?.retentionFunnel?.grantsByPass?.coin_booster ?? 0} · Creator: {analytics?.retentionFunnel?.grantsByPass?.creator_pass ?? 0}</div>
+                    <div>Ad-Free: {analytics?.retentionFunnel?.grantsByPass?.ad_free ?? 0} · VIP: {analytics?.retentionFunnel?.grantsByPass?.vip_all_access ?? 0}</div>
                   </div>
                 </div>
               </div>

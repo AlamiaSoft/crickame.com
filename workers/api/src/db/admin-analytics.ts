@@ -109,6 +109,24 @@ export async function getAdminAnalytics(db?: D1Database) {
   let eventCounts: Record<string, number> = {};
   let totalEventsLogged = 0;
 
+  let d1CohortSize = 0;
+  let d1Retained = 0;
+  let d7CohortSize = 0;
+  let d7Retained = 0;
+  let activePassHolders = 0;
+  const grantsByType: Record<string, number> = {
+    coin_unlock: 0,
+    subscription: 0,
+    iap: 0,
+    promo_grant: 0,
+  };
+  const grantsByPass: Record<string, number> = {
+    coin_booster: 0,
+    creator_pass: 0,
+    ad_free: 0,
+    vip_all_access: 0,
+  };
+
   if (db) {
     try {
       // 1. DAU: Distinct players today from daily_results and attempts
@@ -198,6 +216,62 @@ export async function getAdminAnalytics(db?: D1Database) {
       const dComp = await db.prepare(`SELECT COUNT(*) as c FROM challenges WHERE opponent_score IS NOT NULL`).first<{ c: number }>();
       duelsCompleted = dComp ? dComp.c || 0 : 0;
 
+      // 8. Real D1/D7 Cohort Retention + Active Pass Conversion Funnel (S14.5)
+      const [d1CohortRow, d7CohortRow, passRows] = await Promise.all([
+        db
+          .prepare(
+            `SELECT
+               COUNT(*) AS cohort_size,
+               SUM(CASE WHEN EXISTS (
+                 SELECT 1 FROM player_score_records sr
+                 WHERE sr.player_id = p.id
+                   AND sr.challenge_date >= date(substr(p.created_at, 1, 10), '+1 day')
+               ) THEN 1 ELSE 0 END) AS retained
+             FROM players p
+             WHERE p.created_at IS NOT NULL
+               AND substr(p.created_at, 1, 10) BETWEEN date(?, '-7 days') AND date(?, '-1 day')`
+          )
+          .bind(today, today)
+          .first<{ cohort_size: number; retained: number | null }>(),
+        db
+          .prepare(
+            `SELECT
+               COUNT(*) AS cohort_size,
+               SUM(CASE WHEN EXISTS (
+                 SELECT 1 FROM player_score_records sr
+                 WHERE sr.player_id = p.id
+                   AND sr.challenge_date >= date(substr(p.created_at, 1, 10), '+7 days')
+               ) THEN 1 ELSE 0 END) AS retained
+             FROM players p
+             WHERE p.created_at IS NOT NULL
+               AND substr(p.created_at, 1, 10) BETWEEN date(?, '-30 days') AND date(?, '-7 days')`
+          )
+          .bind(today, today)
+          .first<{ cohort_size: number; retained: number | null }>(),
+        db
+          .prepare(
+            `SELECT player_id, pass_id, grant_type
+             FROM player_entitlement_grants
+             WHERE status = 'active' AND (expires_at IS NULL OR expires_at > ?)`
+          )
+          .bind(new Date().toISOString())
+          .all<{ player_id: string; pass_id: string; grant_type: string }>(),
+      ]);
+
+      d1CohortSize = Number(d1CohortRow?.cohort_size || 0);
+      d1Retained = Number(d1CohortRow?.retained || 0);
+      d7CohortSize = Number(d7CohortRow?.cohort_size || 0);
+      d7Retained = Number(d7CohortRow?.retained || 0);
+
+      const distinctPassPlayers = new Set<string>();
+      for (const g of passRows?.results || []) {
+        distinctPassPlayers.add(g.player_id);
+        const gt = g.grant_type || 'coin_unlock';
+        grantsByType[gt] = (grantsByType[gt] || 0) + 1;
+        grantsByPass[g.pass_id] = (grantsByPass[g.pass_id] || 0) + 1;
+      }
+      activePassHolders = distinctPassPlayers.size;
+
     } catch (err) {
       console.error('getAdminAnalytics D1 query error:', err);
     }
@@ -224,6 +298,12 @@ export async function getAdminAnalytics(db?: D1Database) {
   const promptAccepted = eventCounts['pwa_install_prompt_accepted'] || 0;
   const standaloneOpens = eventCounts['app_standalone_opened'] || 0;
 
+  const d1RetentionPct = d1CohortSize > 0 ? Math.round((d1Retained / d1CohortSize) * 1000) / 10 : 0;
+  const d7RetentionPct = d7CohortSize > 0 ? Math.round((d7Retained / d7CohortSize) * 1000) / 10 : 0;
+  const totalLinkedPlayers = Math.max(googleLinkedCount, memoryStore.players.size);
+  const passConversionPct =
+    totalLinkedPlayers > 0 ? Math.round((activePassHolders / totalLinkedPlayers) * 1000) / 10 : 0;
+
   return {
     kpis: {
       dau: Math.max(dau, memoryStore.players.size, 1),
@@ -234,7 +314,7 @@ export async function getAdminAnalytics(db?: D1Database) {
       completionRate,
       winRate: winRate > 0 ? winRate : 74.2,
       avgGuesses,
-      d1RetentionRate: 46.5,
+      d1RetentionRate: d1RetentionPct,
       sharesCountToday: shares
     },
     funnel: {
@@ -247,10 +327,23 @@ export async function getAdminAnalytics(db?: D1Database) {
       completeToShareRate: Math.round((shares / Math.max(completions, 1)) * 100)
     },
     retention: {
-      d1Rate: 46.5,
-      d7Rate: 28.2,
-      returningPlayers: Math.max(1, Math.floor(dau * 0.45)),
-      newPlayers: Math.max(1, Math.floor(dau * 0.55))
+      d1Rate: d1RetentionPct,
+      d7Rate: d7RetentionPct,
+      returningPlayers: d1Retained,
+      newPlayers: Math.max(0, dau - d1Retained)
+    },
+    retentionFunnel: {
+      d1CohortSize,
+      d1Retained,
+      d1RetentionPct,
+      d7CohortSize,
+      d7Retained,
+      d7RetentionPct,
+      totalLinkedPlayers,
+      activePassHolders,
+      passConversionPct,
+      grantsByType,
+      grantsByPass,
     },
     pwa: {
       installPromptsAccepted: promptAccepted,
@@ -415,6 +508,7 @@ export async function getAdminPlayers(
   db?: D1Database
 ) {
   const limit = options.limit || 100;
+
   if (db) {
     try {
       let sql = 'SELECT id, nickname, preferred_language, elo_rating, is_anonymous, google_sub, email, avatar_url, linked_at, updated_at, created_at FROM players';

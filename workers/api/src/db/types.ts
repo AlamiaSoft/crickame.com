@@ -12,6 +12,8 @@ export interface Env {
   ADMIN_EMAIL?: string;
   SESSION_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  PADDLE_WEBHOOK_SECRET?: string;
 }
 
 export interface PlayerRecord {

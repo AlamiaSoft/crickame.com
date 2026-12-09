@@ -1,6 +1,6 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Sprint 14 In Progress (feat/sprint-14-growth-and-retention branched from main @ d801c2c; Sprint 13 Verified Closed & Live).`
+**Current Phase:** `Sprint 14 Complete (S14.0–S14.5 Verified Closed on feat/sprint-14-growth-and-retention; ready to migrate 0028 D1 & merge/deploy).`
 **Active Branch:** `feat/sprint-14-growth-and-retention` (branched from `main` @ `d801c2c`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
@@ -259,19 +259,20 @@
 - [x] **Milestone 18: 4-Tab Nav, Unified Categories Explorer & D1 Anonymous-Capable Reviews (`a13d6b4`)**:
   - Simplified `<gamepad-bottom-nav>` to 4 tabs (`Home · Categories · Studio · Ranks`), created `/categories` (`categories.html` + `categories-explorer.ts`), migration `0027_game_ratings_and_reviews.sql` (`game_reviews`), `GET /api/catalog/metrics`, `GET/POST /api/games/:slug/reviews` with anonymous display toggle, and COPPA Kids isolation.
 
-- [x] **Sprint 13 (Complete): Platform Architecture Hardening & Scale (`M16.0`–`M16.4`)**:
-  - [x] **M16.0**: Audit baseline (`AUD-01`–`AUD-13`) and DAG backlog initialized (`1f47365`).
-  - [x] **M16.2**: Recover 100% green monorepo Vitest suite & enforce CI gate (`T2.1`–`T2.3` complete; `AUD-06`, `AUD-07` closed).
-  - [x] **M16.1**: P0 Security & Identity hardening (`T1.1`–`T1.4` complete — `/api/wallet/grant`, CORS allowlist, wrangler secret purge, HMAC-SHA256 `ADR-008` signed sessions, edge rate-limiting & single-use reward nonces; `AUD-01`–`AUD-05` closed).
-  - [x] **M16.3**: Mobile performance & PWA precache diet (`T3.1`–`T3.3` complete — SW precache `4,799.46 -> 592.93 KiB`, `arcadePlay` `702.14 -> 391.25 kB`, unified `EarSafeMasterBus`; `AUD-08`–`AUD-10` closed, `ADR-009` recorded).
-  - [x] **M16.4**: De-monolith refactor (`db.ts` -> 7 domain modules `d8c5568`, typed Vite TS `session-store.ts` & legacy HTML cleanup `508c573`, extracted `App.tsx` modules `T4.3` -> `AUD-11`–`AUD-13` closed; handoff logged in `.ai/transient/handoffs/15-session-handoff-sprint-13-architecture-hardening.md`).
+- [x] **Sprint 14 (Complete): Growth, Anti-Cheat Integrity & Multiplayer Scale (`S14.0`–`S14.5`)**:
+  - [x] **S14.0**: Retired staging configs purged (`d801c2c` merged & pushed to `origin/main`), `03-sprint-14-growth-dag.md` initialized (`863a3eb`).
+  - [x] **S14.1**: Leaderboard Anti-Cheat (`gpr1.` single-use signed `runToken`, `POST /api/scores/run/start`, `<2s` high-score implausible duration rejection, server elapsed clamp `863a3eb`).
+  - [x] **S14.2**: Elo Rating UI Clarity (`Duel Elo (PvP)` & `Unranked (1200)` until 1st PvP match in `apps/admin/src/App.tsx` and `/duels`, `863a3eb`).
+  - [x] **S14.3**: Creator Studio D1 Cloud Sync & Community Gallery (`0028_ugc_levels_and_community.sql`, `workers/api/src/ugc.ts`, `ugc-cloud.ts`, Community tab in `StudioPickerModal.tsx`, `c859699`).
+  - [x] **S14.4**: Live Board Multiplayer (`GamepadRoomDO` turn-enforced `BOARD_STATE_SYNC`, `classic-ludo`/`turbo-ludo`/`carrom-strike` manifests, lazy `BoardMultiplayerModal.tsx`, `45b8fb8`).
+  - [x] **S14.5**: Fiat Monetization Bridge (`workers/api/src/billing.ts` Stripe & Paddle HMAC webhook verification into `player_entitlement_grants`, `'iap'` grant type, real D1/D7 `retentionFunnel` & Admin dashboard panel; handoff logged in `.ai/transient/handoffs/16-session-handoff-sprint-14-growth-and-retention.md`).
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Sprint 13 Final Verification (`M16.0`–`M16.4` Closed & Live Deployed)**: `pnpm typecheck` clean (0 errors); Vitest **76/76 test files passing (619/619 tests)**; `apps/web` build clean (SW precache `592.93 KiB` / `15 entries`, `arcadePlay` `391.25 kB` / `107.61 kB` gz, `App.tsx` `54,511 bytes`; `AUD-01`–`AUD-13` all Verified Closed). Rotated `ADMIN_KEY` & `SESSION_SECRET` uploaded to production `gamepad-win-api` (staging retired).
-- **Sprint 13 Production Deployments Live (`chore/sprint-13-architecture-hardening` @ `8f27409`)**:
+- **Sprint 14 Final Verification (`S14.0`–`S14.5` Closed)**: `pnpm typecheck` clean (`0` errors); `pnpm exec vitest run` **78/78 test files passing (626/626 tests)**; `apps/web` build clean (SW precache `593.45 KiB` / `15 entries`, `arcadePlay` `395.67 kB` / `108.89 kB` gz, `App.tsx` `58,829 bytes`); `apps/admin` build clean (`index` `256.00 kB` / `69.33 kB` gz).
+- **Sprint 13 Production Deployments Currently Live (`main` @ `d801c2c`)**:
   - Web Production (`gamepad.win` & `play.gamepad.win`): `1f301caa-a39c-4e45-8f79-5fae2ddb488d`
   - API Production (`api.gamepad.win`): `5e80c596-4c92-403e-b2f1-32e0081fdf79`
   - Cards Production (`cards.gamepad.win`): `d516d515-385d-4cdb-9a05-2b303c1ca574`
@@ -280,9 +281,8 @@
 
 ## 3. Next Session Priorities
 
-- [x] **Production Secret Rotation & Live Rollout**: Rotated `ADMIN_KEY` & `SESSION_SECRET` provisioned on `gamepad-win-api`, live deployed across `api.gamepad.win`, `gamepad.win`, `play.gamepad.win`, and `cards.gamepad.win`, and smoke-checked (`gp_session` cookies, `401` unauth `/api/wallet/grant`, strict CORS allowlist). Staging retired.
-- [ ] **Merge & Branch Hygiene**: Review and merge `chore/sprint-13-architecture-hardening` into `feat/game-studio-integration` / `main`.
-- [ ] **Sprint 14 P2 Backlog**: CSS/token consolidation (`--gp-*`), expanded Playwright UI E2E coverage across all categories, and Bhaabi Multiplayer Room Creation & Friend Inviting (`RoomDurableObject`).
+- [x] **Production Secret Rotation & Live Rollout (Sprint 13)**: Rotated `ADMIN_KEY` & `SESSION_SECRET` provisioned on `gamepad-win-api`, live deployed across `api.gamepad.win`, `gamepad.win`, `play.gamepad.win`, and `cards.gamepad.win`, merged/pushed `d801c2c` to `origin/main` (staging retired).
+- [ ] **Roll Out Sprint 14 to Production**: Apply D1 migration `database/migrations/0028_ugc_levels_and_community.sql` on remote `crickiq-db`, set optional `STRIPE_WEBHOOK_SECRET` / `PADDLE_WEBHOOK_SECRET` via `wrangler secret put --env production` when Stripe/Paddle accounts go live, merge `feat/sprint-14-growth-and-retention` into `main`, and redeploy `api` / `web` / `admin`.
   - Room creation dialog/modal with custom 6-character room code.
   - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
   - Lobby waiting table with seated players, vacant slots, and host "Start Match" / bot-toggle controls.
