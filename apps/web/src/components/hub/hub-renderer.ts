@@ -47,6 +47,10 @@ const ICON_KEY_MAP: Record<string, GameIconId> = {
   'stack-crush': 'stack-crush',
   'flip-stick': 'flip-stick',
   'pocket-golf': 'pocket-golf',
+  'ricochet-shot': 'ricochet-shot',
+  'carrom-strike': 'carrom-strike',
+  'turbo-ludo': 'turbo-ludo',
+  'classic-ludo': 'classic-ludo',
 };
 
 export function resolveCatalogIconUri(iconKey: string): string {

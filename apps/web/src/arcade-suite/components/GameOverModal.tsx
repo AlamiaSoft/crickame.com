@@ -40,6 +40,10 @@ export function GameOverModal({
         : 'Drifted into void'
       : stats.game === 'horde'
       ? `Overrun at Wave ${stats.waveReached ?? 1}`
+      : stats.game === 'ricochet'
+      ? stats.failureReason === 'complete'
+        ? 'Daily Stages Cleared'
+        : 'Out of Shots'
       : stats.game === 'stack'
       ? 'Missed the ledge'
       : stats.game === 'merge'
@@ -52,9 +56,23 @@ export function GameOverModal({
       ? stats.failureReason === 'complete'
         ? 'Daily Corridor Cleared'
         : 'Corridor Crash'
+      : stats.game === 'golf'
+      ? stats.failureReason === 'complete'
+        ? '5-Hole Tour Complete'
+        : 'Out of Strokes'
+      : stats.game === 'carrom'
+      ? stats.failureReason === 'complete'
+        ? 'Rack Cleared'
+        : 'Match Ended'
+      : stats.game === 'classic_ludo'
+      ? stats.failureReason === 'complete'
+        ? stats.classicLudoFormat === '2v2'
+          ? 'Team Victory'
+          : 'Crown Victory'
+        : 'Rival Finished First'
       : stats.failureReason === 'complete'
-      ? '5-Hole Tour Complete'
-      : 'Out of Strokes';
+      ? 'Crown Victory'
+      : 'Bot Finished First';
 
   const alternateMode: GameMode = stats.mode === 'daily' ? 'endless' : 'daily';
 
@@ -225,6 +243,41 @@ export function GameOverModal({
               </div>
             )}
           </>
+        ) : stats.game === 'ricochet' ? (
+          <>
+            <div className="mt-4 grid grid-cols-3 gap-3 py-3.5 border-y border-white/10 text-center">
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-white">
+                  {stats.ricochetStages ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Stages</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-emerald-400">
+                  {stats.ricochetTargets ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Targets</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-sky-400">
+                  {stats.ricochetBanks ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Best {bestScore.toLocaleString()}</div>
+              </div>
+            </div>
+
+            {stats.ricochetLog && stats.ricochetLog.length > 0 && (
+              <div className="mt-3.5">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                  <span>Shot log</span>
+                  <span className="font-mono-tabular">🎯 1-Shot · ⚡ Multi-Bank · 💥 Boom</span>
+                </div>
+                <div className="px-3.5 py-2 rounded-xl bg-slate-950/70 border border-white/5 text-base tracking-wider overflow-x-auto whitespace-nowrap">
+                  {stats.ricochetLog.slice(-12).join('')}
+                </div>
+              </div>
+            )}
+          </>
         ) : stats.game === 'stack' ? (
           <>
             <div className="mt-4 grid grid-cols-3 gap-3 py-3.5 border-y border-white/10 text-center">
@@ -365,7 +418,7 @@ export function GameOverModal({
               </div>
             )}
           </>
-        ) : (
+        ) : stats.game === 'golf' ? (
           <>
             <div className="mt-4 grid grid-cols-3 gap-3 py-3.5 border-y border-white/10 text-center">
               <div>
@@ -396,6 +449,113 @@ export function GameOverModal({
                 </div>
                 <div className="px-3.5 py-2 rounded-xl bg-slate-950/70 border border-white/5 text-base tracking-wider overflow-x-auto whitespace-nowrap">
                   {stats.golfLog.slice(-12).join('')}
+                </div>
+              </div>
+            )}
+          </>
+        ) : stats.game === 'carrom' ? (
+          <>
+            <div className="mt-4 grid grid-cols-3 gap-3 py-3.5 border-y border-white/10 text-center">
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-white">
+                  {stats.carromRacks ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Racks</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-amber-400">
+                  {stats.carromPockets ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Pockets</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-rose-400">
+                  {stats.carromQueenCovered ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Best {bestScore.toLocaleString()}</div>
+              </div>
+            </div>
+
+            {stats.carromLog && stats.carromLog.length > 0 && (
+              <div className="mt-3.5">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                  <span>Match log</span>
+                  <span className="font-mono-tabular">👑 Queen Covered · 🎯 Rack Clear</span>
+                </div>
+                <div className="px-3.5 py-2 rounded-xl bg-slate-950/70 border border-white/5 text-base tracking-wider overflow-x-auto whitespace-nowrap">
+                  {stats.carromLog.slice(-12).join('')}
+                </div>
+              </div>
+            )}
+          </>
+        ) : stats.game === 'classic_ludo' ? (
+          <>
+            <div className="mt-4 grid grid-cols-3 gap-3 py-3.5 border-y border-white/10 text-center">
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-white">
+                  {stats.classicLudoTokensHome ?? 0}/{stats.classicLudoFormat === '2v2' ? 8 : 4}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">
+                  {stats.classicLudoFormat === '2v2' ? 'Team Home' : 'Tokens Home'}
+                </div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-rose-400">
+                  {stats.classicLudoCaptures ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Captures</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-sky-400">
+                  {stats.classicLudoTurns ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Best {bestScore.toLocaleString()}</div>
+              </div>
+            </div>
+
+            {stats.classicLudoLog && stats.classicLudoLog.length > 0 && (
+              <div className="mt-3.5">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                  <span>Match log ({(stats.classicLudoFormat ?? '4p').toUpperCase()})</span>
+                  <span className="font-mono-tabular">⚔️ Capture · 👑 Home · 🏆 Win</span>
+                </div>
+                <div className="px-3.5 py-2 rounded-xl bg-slate-950/70 border border-white/5 text-base tracking-wider overflow-x-auto whitespace-nowrap">
+                  {stats.classicLudoLog.slice(-12).join('')}
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="mt-4 grid grid-cols-3 gap-3 py-3.5 border-y border-white/10 text-center">
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-white">
+                  {stats.ludoMatchesWon ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Wins</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-rose-400">
+                  {stats.ludoCaptures ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Captures</div>
+              </div>
+              <div>
+                <div className="font-mono-tabular text-lg font-bold text-sky-400">
+                  {stats.ludoTurns ?? 0}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">Best {bestScore.toLocaleString()}</div>
+              </div>
+            </div>
+
+            {stats.ludoLog && stats.ludoLog.length > 0 && (
+              <div className="mt-3.5">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                  <span>Match log</span>
+                  <span className="font-mono-tabular">⚔️ Capture · 👑 Home · 🏆 Win</span>
+                </div>
+                <div className="px-3.5 py-2 rounded-xl bg-slate-950/70 border border-white/5 text-base tracking-wider overflow-x-auto whitespace-nowrap">
+                  {stats.ludoLog.slice(-12).join('')}
                 </div>
               </div>
             )}

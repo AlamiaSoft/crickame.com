@@ -18,9 +18,9 @@ const DEFAULT_PROGRESS: SavedProgress = {
   hordeBestWave: 0,
   hordeBestLevel: 0,
   hordeDailyBestScores: {},
-  signalBestScore: 0,
-  signalBestBoards: 0,
-  signalDailyBestScores: {},
+  ricochetBestScore: 0,
+  ricochetBestStages: 0,
+  ricochetDailyBestScores: {},
   stackBestScore: 0,
   stackBestFloors: 0,
   stackBestPerfects: 0,
@@ -41,6 +41,15 @@ const DEFAULT_PROGRESS: SavedProgress = {
   golfBestHoles: 0,
   golfBestAces: 0,
   golfDailyBestScores: {},
+  carromBestScore: 0,
+  carromBestRacks: 0,
+  carromDailyBestScores: {},
+  ludoBestScore: 0,
+  ludoMatchesWon: 0,
+  ludoDailyBestScores: {},
+  classicLudoBestScore: 0,
+  classicLudoMatchesWon: 0,
+  classicLudoDailyBestScores: {},
   arcadeCoins: 120,
   adFreePass: false,
   runsSinceInterstitial: 0,
@@ -49,9 +58,13 @@ const DEFAULT_PROGRESS: SavedProgress = {
     merge: [...DEFAULT_UNLOCKED_COSMETICS.merge],
     orbit: [...DEFAULT_UNLOCKED_COSMETICS.orbit],
     horde: [...DEFAULT_UNLOCKED_COSMETICS.horde],
+    ricochet: [...DEFAULT_UNLOCKED_COSMETICS.ricochet],
     stack: [...DEFAULT_UNLOCKED_COSMETICS.stack],
     flip: [...DEFAULT_UNLOCKED_COSMETICS.flip],
     golf: [...DEFAULT_UNLOCKED_COSMETICS.golf],
+    carrom: [...DEFAULT_UNLOCKED_COSMETICS.carrom],
+    ludo: [...DEFAULT_UNLOCKED_COSMETICS.ludo],
+    classic_ludo: [...DEFAULT_UNLOCKED_COSMETICS.classic_ludo],
   },
   equippedCosmetics: { ...DEFAULT_EQUIPPED_COSMETICS },
   duelHistory: [],
@@ -63,16 +76,19 @@ function mergeCosmeticRecord(
   defaults: Record<GameId, string[]>,
   extraSlice?: BladeSkin[]
 ): Record<GameId, string[]> {
-  const result: Record<GameId, string[]> = {
+  return {
     slice: Array.from(new Set([...(defaults.slice ?? []), ...(raw?.slice ?? []), ...(extraSlice ?? [])])),
     merge: Array.from(new Set([...(defaults.merge ?? []), ...(raw?.merge ?? [])])),
     orbit: Array.from(new Set([...(defaults.orbit ?? []), ...(raw?.orbit ?? [])])),
     horde: Array.from(new Set([...(defaults.horde ?? []), ...(raw?.horde ?? [])])),
+    ricochet: Array.from(new Set([...(defaults.ricochet ?? []), ...(raw?.ricochet ?? [])])),
     stack: Array.from(new Set([...(defaults.stack ?? []), ...(raw?.stack ?? [])])),
     flip: Array.from(new Set([...(defaults.flip ?? []), ...(raw?.flip ?? [])])),
     golf: Array.from(new Set([...(defaults.golf ?? []), ...(raw?.golf ?? [])])),
+    carrom: Array.from(new Set([...(defaults.carrom ?? []), ...(raw?.carrom ?? [])])),
+    ludo: Array.from(new Set([...(defaults.ludo ?? []), ...(raw?.ludo ?? [])])),
+    classic_ludo: Array.from(new Set([...(defaults.classic_ludo ?? []), ...(raw?.classic_ludo ?? [])])),
   };
-  return result;
 }
 
 export function loadProgress(): SavedProgress {
@@ -104,11 +120,15 @@ export function loadProgress(): SavedProgress {
         dailyBestScores: parsed.dailyBestScores ?? {},
         dailyCompletedDates: parsed.dailyCompletedDates ?? [],
         hordeDailyBestScores: parsed.hordeDailyBestScores ?? {},
+        ricochetDailyBestScores: parsed.ricochetDailyBestScores ?? {},
         stackDailyBestScores: parsed.stackDailyBestScores ?? {},
         mergeDailyBestScores: parsed.mergeDailyBestScores ?? {},
         sliceDailyBestScores: parsed.sliceDailyBestScores ?? {},
         flipDailyBestScores: parsed.flipDailyBestScores ?? {},
         golfDailyBestScores: parsed.golfDailyBestScores ?? {},
+        carromDailyBestScores: parsed.carromDailyBestScores ?? {},
+        ludoDailyBestScores: parsed.ludoDailyBestScores ?? {},
+        classicLudoDailyBestScores: parsed.classicLudoDailyBestScores ?? {},
         sliceBladeSkin: (equippedCosmetics.slice as BladeSkin) ?? parsed.sliceBladeSkin ?? 'chef',
         sliceUnlockedBlades: unlockedCosmetics.slice as BladeSkin[],
         arcadeCoins: (() => {
@@ -116,15 +136,21 @@ export function loadProgress(): SavedProgress {
           const wallet = Number(localStorage.getItem('gamepad_wallet_credits'));
           return Number.isFinite(wallet) && wallet >= 0 ? Math.floor(wallet) : local;
         })(),
-        adFreePass: Boolean(parsed.adFreePass),
+        adFreePass: Boolean(
+          parsed.adFreePass ||
+          (Array.isArray((parsed as any).activePasses) &&
+            ((parsed as any).activePasses.includes('ad_free') ||
+              (parsed as any).activePasses.includes('vip_all_access')))
+        ),
         runsSinceInterstitial: typeof parsed.runsSinceInterstitial === 'number' ? Math.max(0, parsed.runsSinceInterstitial) : 0,
         unlockedCosmetics,
         equippedCosmetics,
-        duelHistory: Array.isArray(parsed.duelHistory) ? parsed.duelHistory : [],
+        duelHistory: Array.isArray(parsed.duelHistory)
+          ? parsed.duelHistory.filter((d) => (d.game as string) !== 'signal')
+          : [],
       };
     }
 
-    // Migrate v1 Orbit Snap progress seamlessly if present
     const legacyRaw = localStorage.getItem(LEGACY_ORBIT_KEY);
     if (legacyRaw) {
       const legacy = JSON.parse(legacyRaw) as Partial<SavedProgress>;
@@ -286,6 +312,22 @@ export function recordRunResult(stats: RunStats): { progress: SavedProgress; isN
     if (level > progress.hordeBestLevel) {
       progress.hordeBestLevel = level;
     }
+  } else if (stats.game === 'ricochet') {
+    const stages = stats.ricochetStages ?? 0;
+    if (stats.mode === 'daily') {
+      const prevDailyBest = progress.ricochetDailyBestScores[stats.dailyDate] ?? 0;
+      if (stats.score > prevDailyBest) {
+        progress.ricochetDailyBestScores[stats.dailyDate] = stats.score;
+        isNewBest = true;
+      }
+    }
+    if (stats.score > progress.ricochetBestScore) {
+      progress.ricochetBestScore = stats.score;
+      if (stats.mode !== 'daily') isNewBest = true;
+    }
+    if (stages > progress.ricochetBestStages) {
+      progress.ricochetBestStages = stages;
+    }
   } else if (stats.game === 'stack') {
     const floors = stats.stackFloors ?? 0;
     const perfects = stats.stackPerfects ?? 0;
@@ -386,6 +428,50 @@ export function recordRunResult(stats: RunStats): { progress: SavedProgress; isN
     if (aces > progress.golfBestAces) {
       progress.golfBestAces = aces;
     }
+  } else if (stats.game === 'carrom') {
+    const racks = stats.carromRacks ?? 0;
+    if (stats.mode === 'daily') {
+      const prevDailyBest = progress.carromDailyBestScores[stats.dailyDate] ?? 0;
+      if (stats.score > prevDailyBest) {
+        progress.carromDailyBestScores[stats.dailyDate] = stats.score;
+        isNewBest = true;
+      }
+    }
+    if (stats.score > progress.carromBestScore) {
+      progress.carromBestScore = stats.score;
+      if (stats.mode !== 'daily') isNewBest = true;
+    }
+    if (racks > progress.carromBestRacks) {
+      progress.carromBestRacks = racks;
+    }
+  } else if (stats.game === 'ludo') {
+    const wins = stats.ludoMatchesWon ?? 0;
+    if (stats.mode === 'daily') {
+      const prevDailyBest = progress.ludoDailyBestScores[stats.dailyDate] ?? 0;
+      if (stats.score > prevDailyBest) {
+        progress.ludoDailyBestScores[stats.dailyDate] = stats.score;
+        isNewBest = true;
+      }
+    }
+    if (stats.score > progress.ludoBestScore) {
+      progress.ludoBestScore = stats.score;
+      if (stats.mode !== 'daily') isNewBest = true;
+    }
+    progress.ludoMatchesWon += wins;
+  } else if (stats.game === 'classic_ludo') {
+    const won = stats.classicLudoWon ? 1 : 0;
+    if (stats.mode === 'daily') {
+      const prevDailyBest = progress.classicLudoDailyBestScores[stats.dailyDate] ?? 0;
+      if (stats.score > prevDailyBest) {
+        progress.classicLudoDailyBestScores[stats.dailyDate] = stats.score;
+        isNewBest = true;
+      }
+    }
+    if (stats.score > progress.classicLudoBestScore) {
+      progress.classicLudoBestScore = stats.score;
+      if (stats.mode !== 'daily') isNewBest = true;
+    }
+    progress.classicLudoMatchesWon += won;
   }
 
   if (!progress.adFreePass) {

@@ -343,4 +343,53 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     expect(expData.entitlements.activePasses).toEqual([]);
     expect(expData.entitlements.adFreePass).toBe(false);
   });
+
+  it('persists new Board & Ricochet cosmetics (44-item catalog) via POST /api/wallet/spend and GET /api/session', async () => {
+    const cosmeticPlayer = 'player_board_cosmetics_01';
+
+    await app.request('/api/wallet/grant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer },
+      body: JSON.stringify({ amount: 600, reason: 'test_seed' })
+    });
+
+    const buyLudo = await app.request('/api/wallet/spend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer },
+      body: JSON.stringify({
+        amount: 320,
+        reason: 'shop_cosmetic_unlock',
+        referenceId: 'classic_ludo:imperial_gold',
+        unlockCosmetic: { game: 'classic_ludo', itemId: 'imperial_gold' }
+      })
+    });
+    expect(buyLudo.status).toBe(200);
+    const ludoData = await buyLudo.json() as any;
+    expect(ludoData.ok).toBe(true);
+    expect(ludoData.wallet.balance).toBe(280);
+    expect(ludoData.entitlements.unlockedCosmetics.classic_ludo).toContain('imperial_gold');
+    expect(ludoData.entitlements.equippedCosmetics.classic_ludo).toBe('imperial_gold');
+
+    const buyCarrom = await app.request('/api/wallet/spend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer },
+      body: JSON.stringify({
+        amount: 240,
+        reason: 'shop_cosmetic_unlock',
+        referenceId: 'carrom:gold_crown',
+        unlockCosmetic: { game: 'carrom', itemId: 'gold_crown' }
+      })
+    });
+    expect(buyCarrom.status).toBe(200);
+    const carromData = await buyCarrom.json() as any;
+    expect(carromData.entitlements.equippedCosmetics.carrom).toBe('gold_crown');
+
+    const sessionRes = await app.request(`/api/session?playerId=${cosmeticPlayer}`, {
+      headers: { 'X-Player-ID': cosmeticPlayer }
+    });
+    const sessionData = await sessionRes.json() as any;
+    expect(sessionData.player.wallet.balance).toBe(40);
+    expect(sessionData.player.entitlements.equippedCosmetics.classic_ludo).toBe('imperial_gold');
+    expect(sessionData.player.entitlements.equippedCosmetics.carrom).toBe('gold_crown');
+  });
 });

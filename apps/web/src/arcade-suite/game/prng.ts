@@ -45,27 +45,32 @@ const PLANET_PALETTES: Record<PlanetKind, { primary: string; ring: string }> = {
 
 export function createPlanetGenerator(seedValue: number) {
   const rng = mulberry32(seedValue);
+  // Warm up PRNG slightly so adjacent numeric seeds diverge cleanly
+  rng();
+  rng();
 
   function pickKind(index: number): PlanetKind {
     if (index === 0) return 'anchor';
-    if (index <= 2) return rng() < 0.75 ? 'anchor' : 'spinner';
-
     const roll = rng();
-    if (index < 5) {
-      if (roll < 0.45) return 'anchor';
-      if (roll < 0.78) return 'spinner';
-      return 'drifter';
-    }
-    if (index < 8) {
-      if (roll < 0.30) return 'anchor';
-      if (roll < 0.55) return 'spinner';
-      if (roll < 0.78) return 'drifter';
+
+    if (index <= 2) {
+      if (roll < 0.36) return 'anchor';
+      if (roll < 0.62) return 'spinner';
+      if (roll < 0.84) return 'drifter';
       return 'booster';
     }
 
-    if (roll < 0.22) return 'anchor';
-    if (roll < 0.44) return 'spinner';
-    if (roll < 0.65) return 'drifter';
+    if (index < 6) {
+      if (roll < 0.28) return 'anchor';
+      if (roll < 0.52) return 'spinner';
+      if (roll < 0.74) return 'drifter';
+      if (roll < 0.88) return 'booster';
+      return 'unstable';
+    }
+
+    if (roll < 0.2) return 'anchor';
+    if (roll < 0.42) return 'spinner';
+    if (roll < 0.64) return 'drifter';
     if (roll < 0.84) return 'unstable';
     return 'booster';
   }
@@ -73,19 +78,23 @@ export function createPlanetGenerator(seedValue: number) {
   function generateNext(prev: Planet | null, index: number): Planet {
     if (index === 0 || !prev) {
       const palette = PLANET_PALETTES.anchor;
+      const startX = (rng() - 0.5) * 110;
+      const startRadius = 48 + rng() * 14;
+      const startDir: 1 | -1 = rng() < 0.5 ? 1 : -1;
+      const startSpeed = 1.85 + rng() * 0.5;
       return {
         index: 0,
-        baseX: 0,
+        baseX: startX,
         baseY: 0,
-        x: 0,
+        x: startX,
         y: 0,
         kind: 'anchor',
-        coreRadius: 21,
-        orbitRadius: 56,
-        captureRadius: 80,
-        grazeRadius: 112,
-        angularSpeed: 2.05,
-        dir: 1,
+        coreRadius: 18 + rng() * 5,
+        orbitRadius: startRadius,
+        captureRadius: startRadius + 24,
+        grazeRadius: startRadius + 56,
+        angularSpeed: startSpeed,
+        dir: startDir,
         driftAmp: 0,
         driftFreq: 0,
         driftPhase: 0,
@@ -100,41 +109,42 @@ export function createPlanetGenerator(seedValue: number) {
     }
 
     const kind = pickKind(index);
-    const difficulty = Math.min(1, index / 38);
+    const difficulty = Math.min(1, index / 34);
 
-    const minDy = 160 + difficulty * 22;
-    const maxDy = 220 + difficulty * 32;
+    // Wide vertical & horizontal randomization so every run creates unique jump geometries
+    const minDy = 138 + difficulty * 20;
+    const maxDy = 242 + difficulty * 34;
     const dy = minDy + rng() * (maxDy - minDy);
     const baseY = prev.baseY - dy;
 
-    const maxAbsX = 138;
+    const maxAbsX = 158;
     let baseX = (rng() * 2 - 1) * maxAbsX;
-    if (Math.abs(baseX - prev.baseX) < 52) {
+    if (Math.abs(baseX - prev.baseX) < 42) {
       const pushDir = prev.baseX > 0 ? -1 : 1;
-      baseX = Math.max(-maxAbsX, Math.min(maxAbsX, prev.baseX + pushDir * (64 + rng() * 48)));
+      baseX = Math.max(-maxAbsX, Math.min(maxAbsX, prev.baseX + pushDir * (58 + rng() * 68)));
     }
 
-    let coreRadius = 17 + rng() * 6 - difficulty * 2.5;
-    let orbitRadius = 56 - difficulty * 10 + (rng() * 10 - 5);
-    let angularSpeed = (1.95 + difficulty * 0.95) + (rng() * 0.4 - 0.2);
+    let coreRadius = 15 + rng() * 8 - difficulty * 2.5;
+    let orbitRadius = 44 + rng() * 20 - difficulty * 8;
+    let angularSpeed = 1.65 + difficulty * 1.05 + rng() * 0.75;
     let driftAmp = 0;
     let driftFreq = 0;
     let collapseDuration = 0;
 
     if (kind === 'spinner') {
-      coreRadius = 14 + rng() * 3;
-      orbitRadius = Math.max(40, orbitRadius - 8);
+      coreRadius = 13 + rng() * 4;
+      orbitRadius = Math.max(38, orbitRadius - 7);
       angularSpeed *= 1.32;
     } else if (kind === 'drifter') {
-      driftAmp = 28 + rng() * 24;
-      driftFreq = 1.05 + rng() * 0.55;
-      baseX = Math.max(-95, Math.min(95, baseX));
+      driftAmp = 26 + rng() * 34;
+      driftFreq = 0.95 + rng() * 0.75;
+      baseX = Math.max(-105, Math.min(105, baseX));
     } else if (kind === 'unstable') {
-      collapseDuration = Math.max(1.75, 2.45 - difficulty * 0.55);
-      angularSpeed *= 1.1;
+      collapseDuration = Math.max(1.65, 2.55 - difficulty * 0.65);
+      angularSpeed *= 1.08;
     } else if (kind === 'booster') {
-      coreRadius = 19;
-      orbitRadius = Math.max(48, orbitRadius);
+      coreRadius = 18 + rng() * 3;
+      orbitRadius = Math.max(46, orbitRadius);
     }
 
     const captureRadius = orbitRadius + 24;

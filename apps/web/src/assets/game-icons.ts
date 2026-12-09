@@ -35,7 +35,11 @@ export type GameIconId =
   | 'tiny-horde'
   | 'stack-crush'
   | 'flip-stick'
-  | 'pocket-golf';
+  | 'pocket-golf'
+  | 'ricochet-shot'
+  | 'carrom-strike'
+  | 'turbo-ludo'
+  | 'classic-ludo';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -264,6 +268,38 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #10B981, #064E3B)',
     motifId: 'orbital-rings',
     hrefMatchers: ['/arcade/pocket-golf', '/pocket-golf'],
+  },
+  {
+    id: 'ricochet-shot',
+    title: 'Ricochet Shot',
+    subtitle: 'Tactical Bank Laser',
+    cardGradient: 'linear-gradient(135deg, #38BDF8, #312E81)',
+    motifId: 'circuit-traces',
+    hrefMatchers: ['/arcade/ricochet-shot', '/ricochet-shot'],
+  },
+  {
+    id: 'carrom-strike',
+    title: 'Carrom Strike',
+    subtitle: 'Walnut Tabletop Striker',
+    cardGradient: 'linear-gradient(135deg, #10B981, #064E3B)',
+    motifId: 'hex-gems',
+    hrefMatchers: ['/board/carrom-strike', '/arcade/carrom-strike', '/carrom-strike'],
+  },
+  {
+    id: 'turbo-ludo',
+    title: 'Turbo Ludo',
+    subtitle: 'Neon 2-Pawn Sprint',
+    cardGradient: 'linear-gradient(135deg, #22D3EE, #1E3A8A)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/board/turbo-ludo', '/arcade/turbo-ludo', '/turbo-ludo'],
+  },
+  {
+    id: 'classic-ludo',
+    title: 'Classic Ludo',
+    subtitle: 'Heirloom 4-Color Board',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #78350F)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/board/classic-ludo', '/arcade/classic-ludo', '/classic-ludo'],
   },
 ] as const;
 
@@ -1025,6 +1061,10 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'stack-crush': return buildStackCrushIconSvg();
     case 'flip-stick': return buildFlipStickIconSvg();
     case 'pocket-golf': return buildPocketGolfIconSvg();
+    case 'ricochet-shot': return buildRicochetShotIconSvg();
+    case 'carrom-strike': return buildCarromStrikeIconSvg();
+    case 'turbo-ludo': return buildTurboLudoIconSvg();
+    case 'classic-ludo': return buildClassicLudoIconSvg();
   }
 }
 
@@ -1130,6 +1170,88 @@ function buildPocketGolfIconSvg(): string {
   <polygon points="78,30 104,40 78,50" fill="#FB7185" stroke="#FECDD3" stroke-width="1.1" filter="url(#pgB)"/>
   <circle cx="44" cy="76" r="10" fill="url(#pgBl)" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pgB)"/>
   ${star4(34, 38, 6, '#34D399')}
+</svg>`;
+}
+
+function buildRicochetShotIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('rs')}
+    <linearGradient id="rsPlate" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+    <linearGradient id="rsLaser" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="55%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#A855F7"/></linearGradient>
+    <radialGradient id="rsOrb" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FECDD3"/><stop offset="55%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#881337"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#rsBg)"/>
+  <rect x="24" y="24" width="22" height="10" rx="4" transform="rotate(-24 35 29)" fill="url(#rsPlate)" stroke="#94A3B8" stroke-width="1.2"/>
+  <rect x="82" y="48" width="12" height="28" rx="4" fill="url(#rsPlate)" stroke="#94A3B8" stroke-width="1.2"/>
+  <polyline points="34,94 34,34 86,58 58,86" fill="none" stroke="url(#rsLaser)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#rsB)"/>
+  <polyline points="34,94 34,34 86,58 58,86" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="34" cy="94" r="7" fill="#38F2FF" stroke="#E0F2FE" stroke-width="1.2" filter="url(#rsB)"/>
+  <circle cx="58" cy="86" r="10.5" fill="url(#rsOrb)" stroke="#FFE4E6" stroke-width="1.3" filter="url(#rsB)"/>
+  ${star4(92, 28, 7, '#FDE047')}
+</svg>`;
+}
+
+function buildCarromStrikeIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('cs')}
+    <linearGradient id="csFrame" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#92400E"/><stop offset="100%" stop-color="#451A03"/></linearGradient>
+    <linearGradient id="csBoard" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+    <radialGradient id="csQ" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FDA4AF"/><stop offset="55%" stop-color="#E11D48"/><stop offset="100%" stop-color="#881337"/></radialGradient>
+    <radialGradient id="csSt2" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="65%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#64748B"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#csBg)"/>
+  <rect x="22" y="24" width="84" height="84" rx="14" fill="url(#csFrame)" stroke="#F59E0B" stroke-opacity=".7" stroke-width="1.6"/>
+  <rect x="29" y="31" width="70" height="70" rx="8" fill="url(#csBoard)"/>
+  <circle cx="35" cy="37" r="4.5" fill="#1E293B"/>
+  <circle cx="93" cy="37" r="4.5" fill="#1E293B"/>
+  <circle cx="35" cy="95" r="4.5" fill="#1E293B"/>
+  <circle cx="93" cy="95" r="4.5" fill="#1E293B"/>
+  <circle cx="64" cy="66" r="14" fill="none" stroke="#9F1239" stroke-opacity=".45" stroke-width="1.5"/>
+  <circle cx="64" cy="66" r="7.5" fill="url(#csQ)" stroke="#FFE4E6" stroke-width="1.1" filter="url(#csB)"/>
+  <circle cx="52" cy="84" r="9.5" fill="url(#csSt2)" stroke="#FFFFFF" stroke-width="1.3" filter="url(#csB)"/>
+  <circle cx="52" cy="84" r="4" fill="#38BDF8"/>
+  ${star4(92, 26, 6.5, '#FDE047')}
+</svg>`;
+}
+
+function buildTurboLudoIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('tl')}
+    <linearGradient id="tlDie" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+    <linearGradient id="tlPawn" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#67E8F9"/><stop offset="55%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="tlArc" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22F2FF"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#tlBg)"/>
+  <path d="M22 86C42 104 88 102 106 72" fill="none" stroke="url(#tlArc)" stroke-width="4" stroke-linecap="round" filter="url(#tlB)"/>
+  <rect x="26" y="42" width="38" height="38" rx="9" transform="rotate(-12 45 61)" fill="url(#tlDie)" stroke="#38BDF8" stroke-width="1.4" filter="url(#tlB)"/>
+  <circle cx="37" cy="52" r="3.2" fill="#0F172A"/>
+  <circle cx="52" cy="60" r="3.2" fill="#0F172A"/>
+  <circle cx="43" cy="68" r="3.2" fill="#0F172A"/>
+  <circle cx="80" cy="40" r="11" fill="url(#tlPawn)" stroke="#E0F2FE" stroke-width="1.3" filter="url(#tlB)"/>
+  <path d="M64 84C64 68 72 52 80 52C88 52 96 68 96 84Z" fill="url(#tlPawn)" stroke="#E0F2FE" stroke-width="1.3" filter="url(#tlB)"/>
+  ${star4(96, 28, 7, '#FDE047')}
+</svg>`;
+}
+
+function buildClassicLudoIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('cl')}
+    <linearGradient id="clFr" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#78350F"/><stop offset="100%" stop-color="#291204"/></linearGradient>
+    <radialGradient id="clTok" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#92400E"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#clBg)"/>
+  <rect x="22" y="24" width="84" height="84" rx="14" fill="url(#clFr)" stroke="#FBBF24" stroke-opacity=".8" stroke-width="1.8"/>
+  <rect x="29" y="31" width="32" height="32" rx="5" fill="#E11D48"/>
+  <rect x="67" y="31" width="32" height="32" rx="5" fill="#10B981"/>
+  <rect x="29" y="69" width="32" height="32" rx="5" fill="#2563EB"/>
+  <rect x="67" y="69" width="32" height="32" rx="5" fill="#F59E0B"/>
+  <polygon points="64,54 74,66 64,78 54,66" fill="#FEF3C7" stroke="#78350F" stroke-width="1.2"/>
+  <circle cx="64" cy="66" r="10.5" fill="url(#clTok)" stroke="#FFFBEB" stroke-width="1.5" filter="url(#clB)"/>
+  <circle cx="45" cy="47" r="5.5" fill="#FFE4E6"/>
+  <circle cx="83" cy="47" r="5.5" fill="#D1FAE5"/>
+  <circle cx="45" cy="85" r="5.5" fill="#DBEAFE"/>
+  <circle cx="83" cy="85" r="5.5" fill="#FEF3C7"/>
+  ${star4(98, 24, 7, '#FDE047')}
 </svg>`;
 }
 

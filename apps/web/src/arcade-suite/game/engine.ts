@@ -1,5 +1,6 @@
+import { OrbitUgcData } from './arcadeUgc';
 import { soundEngine } from './audio';
-import { createPlanetGenerator, getDailyNumber, getTodayUTCDateString, hashString } from './prng';
+import { createPlanetGenerator, getDailyNumber, getTodayUTCDateString, hashString, mulberry32 } from './prng';
 import {
   Comet,
   DuelChallenge,
@@ -75,7 +76,7 @@ export class OrbitSnapEngine {
   private shakeIntensity = 0;
   private hitStopTime = 0;
   private gameOverTimer = -1;
-  private failureReason: 'drift' | 'collapse' = 'drift';
+  private failureReason: 'drift' | 'collapse' | 'complete' = 'drift';
   private elapsedTotal = 0;
   private lastTickSecond = -1;
   private trailEmitAccum = 0;
@@ -83,6 +84,11 @@ export class OrbitSnapEngine {
   private reviveUsed = false;
   private boostUsed = false;
   private magnetCharges = 0;
+
+  private customConstellation: OrbitUgcData | null = null;
+  private customTitle = '';
+  private customVerifyMode = false;
+  private onVerifiedCallback: ((score: number) => void) | null = null;
 
   private getStreakPalette(streak: number, boosted = false): { hex: string; rgb: string; core: string } {
     if (boosted) {
@@ -219,7 +225,8 @@ export class OrbitSnapEngine {
     } else if (mode === 'daily') {
       this.seed = hashString(`orbit-snap-daily-${this.dailyDate}`);
     } else {
-      this.seed = Math.floor(100000 + Math.random() * 899999999);
+      const randMix = Math.floor(Math.random() * 0xffffffff);
+      this.seed = (Date.now() ^ Math.imul(randMix, 2654435761)) >>> 0;
     }
 
     this.generator = createPlanetGenerator(this.seed);
@@ -232,12 +239,13 @@ export class OrbitSnapEngine {
     }
 
     const startPlanet = this.planets[0];
+    const startAngle = -Math.PI + mulberry32(this.seed ^ 0x9e3779b9)() * Math.PI * 2;
     this.comet = {
-      x: startPlanet.x + startPlanet.orbitRadius,
-      y: startPlanet.y,
+      x: startPlanet.x + Math.cos(startAngle) * startPlanet.orbitRadius,
+      y: startPlanet.y + Math.sin(startAngle) * startPlanet.orbitRadius,
       vx: 0,
       vy: 0,
-      angle: -Math.PI * 0.5,
+      angle: startAngle,
       visualRadius: 7.5,
       mode: 'ORBITING',
       planetIndex: 0,
@@ -266,10 +274,118 @@ export class OrbitSnapEngine {
     this.lastTickSecond = -1;
     this.trailEmitAccum = 0;
 
-    this.camX = 0;
+    this.camX = startPlanet.x * 0.45;
     this.camY = -115;
     this.camZoom = 1;
     this.reviveUsed = false;
+    this.boostUsed = false;
+    this.magnetCharges = 0;
+    this.customConstellation = null;
+    this.customTitle = '';
+    this.customVerifyMode = false;
+    this.onVerifiedCallback = null;
+    this.state = 'PLAYING';
+    this.emitHud();
+  }
+
+  startCustomConstellation(
+    constellation: OrbitUgcData,
+    options?: {
+      title?: string;
+      verifyMode?: boolean;
+      onVerified?: (score: number) => void;
+    }
+  ) {
+    const palettes: Record<Planet['kind'], { primary: string; ring: string }> = {
+      anchor: { primary: '#60A5FA', ring: '#38BDF8' },
+      spinner: { primary: '#FBBF24', ring: '#F59E0B' },
+      drifter: { primary: '#A78BFA', ring: '#818CF8' },
+      unstable: { primary: '#FB7185', ring: '#F43F5E' },
+      booster: { primary: '#FDE047', ring: '#F59E0B' },
+    };
+
+    this.mode = 'daily';
+    this.dailyDate = getTodayUTCDateString();
+    this.dailyNumber = getDailyNumber(this.dailyDate);
+    this.duelChallenge = null;
+    this.duelBeatNotified = false;
+    this.seed = 5050;
+    this.generator = null;
+
+    this.customConstellation = JSON.parse(JSON.stringify(constellation)) as OrbitUgcData;
+    this.customTitle = options?.title ?? 'Custom Constellation';
+    this.customVerifyMode = Boolean(options?.verifyMode);
+    this.onVerifiedCallback = options?.onVerified ?? null;
+
+    this.planets = this.customConstellation.planets.map((cp, index) => {
+      const pal = palettes[cp.kind];
+      const orbitRadius = Math.max(36, Math.min(68, cp.orbitRadius));
+      const captureRadius = orbitRadius + 24;
+      const grazeRadius = captureRadius + 34;
+      return {
+        index,
+        baseX: cp.x,
+        baseY: cp.y,
+        x: cp.x,
+        y: cp.y,
+        kind: index === 0 ? 'anchor' : cp.kind,
+        coreRadius: cp.kind === 'spinner' ? 14 : 18,
+        orbitRadius,
+        captureRadius,
+        grazeRadius,
+        angularSpeed: cp.kind === 'spinner' ? 2.45 : 1.9,
+        dir: cp.dir,
+        driftAmp: cp.kind === 'drifter' ? 38 : 0,
+        driftFreq: cp.kind === 'drifter' ? 1.2 : 0,
+        driftPhase: index * 0.8,
+        collapseDuration: cp.kind === 'unstable' ? 2.3 : 0,
+        collapseElapsed: 0,
+        visited: index === 0,
+        grazed: false,
+        wasInGrazeZone: false,
+        colorPrimary: pal.primary,
+        colorRing: pal.ring,
+      };
+    });
+
+    const startPlanet = this.planets[0];
+    this.comet = {
+      x: startPlanet.x + startPlanet.orbitRadius,
+      y: startPlanet.y,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      visualRadius: 7.5,
+      mode: 'ORBITING',
+      planetIndex: 0,
+      launchPlanetIndex: 0,
+      flightTime: 0,
+      targetOrbitSettle: 0,
+      trail: [],
+      boostedFlight: false,
+      trackingPlanetIndex: null,
+      closestDist: Infinity,
+    };
+
+    this.score = 0;
+    this.streak = 1;
+    this.maxStreak = 1;
+    this.planetsReached = 0;
+    this.perfectSnaps = 0;
+    this.grazes = 0;
+    this.flightLog = ['🌕'];
+    this.particles = [];
+    this.shockwaves = [];
+    this.callouts = [];
+    this.hitStopTime = 0;
+    this.shakeTime = 0;
+    this.gameOverTimer = -1;
+    this.lastTickSecond = -1;
+    this.trailEmitAccum = 0;
+    this.camX = startPlanet.x * 0.45;
+    this.camY = startPlanet.y - 115;
+    this.camZoom = 1;
+    this.reviveUsed = true;
     this.boostUsed = false;
     this.magnetCharges = 0;
     this.state = 'PLAYING';
@@ -404,11 +520,13 @@ export class OrbitSnapEngine {
       return;
     }
 
-    // Ensure plenty of planets generated ahead of comet
-    while (this.planets.length > 0 && this.planets[this.planets.length - 1].baseY > this.comet.y - 950) {
-      if (!this.generator) break;
-      const last = this.planets[this.planets.length - 1];
-      this.planets.push(this.generator.generateNext(last, last.index + 1));
+    // Ensure plenty of planets generated ahead of comet (skip when playing custom constellation)
+    if (!this.customConstellation) {
+      while (this.planets.length > 0 && this.planets[this.planets.length - 1].baseY > this.comet.y - 950) {
+        if (!this.generator) break;
+        const last = this.planets[this.planets.length - 1];
+        this.planets.push(this.generator.generateNext(last, last.index + 1));
+      }
     }
 
     if (this.comet.mode === 'ORBITING') {
@@ -650,6 +768,18 @@ export class OrbitSnapEngine {
 
     soundEngine.playSnap(isPerfect, this.streak);
     this.checkDuelTarget();
+
+    if (this.customConstellation && target.index >= this.planets.length - 1) {
+      this.score += 500;
+      soundEngine.playSignalSolved();
+      if (this.customVerifyMode && this.onVerifiedCallback) {
+        this.state = 'PAUSED';
+        this.onVerifiedCallback(this.score);
+        return;
+      }
+      this.failureReason = 'complete';
+      this.finishRun();
+    }
   }
 
   private checkDuelTarget() {
@@ -739,7 +869,9 @@ export class OrbitSnapEngine {
     this.state = 'GAME_OVER';
     this.gameOverTimer = -1;
     const summaryNote =
-      this.failureReason === 'collapse'
+      this.failureReason === 'complete'
+        ? `Cleared ${this.customTitle || 'Custom Constellation'} (${this.planets.length} planets)!`
+        : this.failureReason === 'collapse'
         ? `Planet ${this.comet.planetIndex} collapsed right under you`
         : this.planetsReached === 0
         ? 'Yeeted off Planet 0 on the very first tap'
@@ -758,7 +890,7 @@ export class OrbitSnapEngine {
       maxStreak: this.maxStreak,
       flightLog: [...this.flightLog],
       summaryNote,
-      canRevive: this.mode === 'endless' && !this.reviveUsed,
+      canRevive: !this.customConstellation && this.mode === 'endless' && !this.reviveUsed,
       isNewBest: false,
       failureReason: this.failureReason,
       duelChallenge: this.duelChallenge,

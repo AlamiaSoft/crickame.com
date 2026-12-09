@@ -1,4 +1,5 @@
 import { soundEngine } from './audio';
+import { MergeUgcData } from './arcadeUgc';
 import { getDailyNumber, getTodayUTCDateString, hashString, mulberry32 } from './prng';
 import { DuelChallenge, GameMode, GameState, Particle, RunStats, Shockwave } from './types';
 
@@ -126,6 +127,11 @@ export class MergeDropEngine {
   private reviveUsed = false;
   private boostUsed = false;
 
+  private customChallenge: MergeUgcData | null = null;
+  private customVerifyMode = false;
+  private customGoalComplete = false;
+  private onVerifiedCallback: ((score: number) => void) | null = null;
+
   constructor(canvas: HTMLCanvasElement, callbacks: MergeEngineCallbacks, initialJarSkin = 'classic') {
     this.canvas = canvas;
     const context = canvas.getContext('2d');
@@ -208,19 +214,76 @@ export class MergeDropEngine {
     this.elapsed = 0;
     this.reviveUsed = false;
     this.boostUsed = false;
+    this.customChallenge = null;
+    this.customVerifyMode = false;
+    this.customGoalComplete = false;
+    this.onVerifiedCallback = null;
 
     this.state = 'PLAYING';
     this.emitHud();
   }
 
+  startCustomChallenge(
+    cfg: MergeUgcData,
+    options?: { title?: string; verifyMode?: boolean; onVerified?: (score: number) => void }
+  ) {
+    this.startNewRun('endless');
+    this.customChallenge = { ...cfg };
+    this.customVerifyMode = !!options?.verifyMode;
+    this.customGoalComplete = false;
+    this.onVerifiedCallback = options?.onVerified ?? null;
+
+    this.currentTier = this.rollSpawnTier();
+    this.nextTier = this.rollSpawnTier();
+    this.discoveredTiers = new Set<number>([this.currentTier]);
+    this.mergeLog = [SNACK_TIERS[this.currentTier].emoji];
+
+    if (cfg.clutterCount > 0) {
+      for (let i = 0; i < cfg.clutterCount; i++) {
+        const tier = Math.floor(this.rng() * Math.min(3, cfg.maxStarterTier + 1));
+        const spec = SNACK_TIERS[tier];
+        const frac = cfg.clutterCount === 1 ? 0.5 : i / (cfg.clutterCount - 1);
+        const rawX = -BOX_HALF_W * 0.65 + frac * BOX_HALF_W * 1.3;
+        this.balls.push({
+          id: this.nextBallId++,
+          tier,
+          x: this.clampAimX(rawX, spec.radius),
+          y: -spec.radius - (i % 2) * 34,
+          vx: (this.rng() - 0.5) * 18,
+          vy: 0,
+          radius: spec.radius,
+          angle: 0,
+          omega: 0,
+          age: 1.5,
+          popAnim: 0.4,
+          panicked: false,
+        });
+      }
+    }
+
+    this.callouts.push({
+      x: 0,
+      y: DANGER_Y + 46,
+      vy: -24,
+      text: `GOAL: ${cfg.targetScore} PTS`,
+      color: '#38BDF8',
+      life: 1.5,
+      maxLife: 1.5,
+    });
+    this.emitHud();
+  }
+
   private rollSpawnTier(): number {
+    const cap = this.customChallenge ? Math.max(1, Math.min(5, this.customChallenge.maxStarterTier)) : 4;
     const r = this.rng();
-    // Weighted spawn across Tiers 0..4
-    if (r < 0.32) return 0;
-    if (r < 0.6) return 1;
-    if (r < 0.82) return 2;
-    if (r < 0.94) return 3;
-    return 4;
+    // Weighted spawn across Tiers 0..cap
+    let tier = 0;
+    if (r < 0.32) tier = 0;
+    else if (r < 0.6) tier = 1;
+    else if (r < 0.82) tier = 2;
+    else if (r < 0.94) tier = 3;
+    else tier = 4;
+    return Math.min(cap, tier);
   }
 
   pause() {
@@ -433,10 +496,22 @@ export class MergeDropEngine {
 
     this.updateEffects(dt);
     this.emitHud();
+
+    if (this.customChallenge && !this.customGoalComplete && this.score >= this.customChallenge.targetScore) {
+      this.customGoalComplete = true;
+      soundEngine.playSignalSolved();
+      if (this.customVerifyMode && this.onVerifiedCallback) {
+        this.state = 'PAUSED';
+        this.onVerifiedCallback(this.score);
+        return;
+      }
+      this.finishRun();
+    }
   }
 
   private stepPhysics(subDt: number) {
-    const gravity = 980;
+    const gravity = 980 * (this.customChallenge?.gravityScale ?? 1);
+    const bounceMult = this.customChallenge?.bounceScale ?? 1;
     const fusedIds = new Set<number>();
     const pendingFusions: Array<[MergeBall, MergeBall]> = [];
 
@@ -453,7 +528,7 @@ export class MergeDropEngine {
       // Floor collision (y = 0)
       if (b.y + b.radius > 0) {
         b.y = -b.radius;
-        if (b.vy > 0) b.vy = -b.vy * 0.2;
+        if (b.vy > 0) b.vy = -b.vy * Math.min(0.88, 0.2 * bounceMult);
         b.vx *= 0.94;
         b.omega = b.vx / Math.max(10, b.radius);
       }
@@ -461,10 +536,10 @@ export class MergeDropEngine {
       // Left / Right walls
       if (b.x - b.radius < -BOX_HALF_W) {
         b.x = -BOX_HALF_W + b.radius;
-        if (b.vx < 0) b.vx = -b.vx * 0.24;
+        if (b.vx < 0) b.vx = -b.vx * Math.min(0.88, 0.24 * bounceMult);
       } else if (b.x + b.radius > BOX_HALF_W) {
         b.x = BOX_HALF_W - b.radius;
-        if (b.vx > 0) b.vx = -b.vx * 0.24;
+        if (b.vx > 0) b.vx = -b.vx * Math.min(0.88, 0.24 * bounceMult);
       }
     }
 
@@ -515,7 +590,7 @@ export class MergeDropEngine {
             const rvy = b.vy - a.vy;
             const velAlongNormal = rvx * nx + rvy * ny;
             if (velAlongNormal < 0) {
-              const restitution = 0.16;
+              const restitution = Math.min(0.86, 0.16 * bounceMult);
               const jImp = (-(1 + restitution) * velAlongNormal) / invMassSum;
               const impX = jImp * nx;
               const impY = jImp * ny;
@@ -789,13 +864,15 @@ export class MergeDropEngine {
       grazes: 0,
       maxStreak: Math.max(1, this.maxChain),
       flightLog: [],
-      failureReason: 'overrun',
+      failureReason: this.customGoalComplete ? 'complete' : 'overrun',
       mergeTierMax: this.maxTier,
       mergeCount: this.merges,
       mergeChains: this.maxChain,
       mergeLog: this.mergeLog,
-      summaryNote: `Top snack: ${maxSpec.emoji} ${maxSpec.name} · Spilled ${this.topHazardEmoji} at the rim`,
-      canRevive: this.mode === 'endless' && !this.reviveUsed,
+      summaryNote: this.customGoalComplete
+        ? `Hit ${this.score} pts goal · Top snack: ${maxSpec.emoji} ${maxSpec.name}`
+        : `Top snack: ${maxSpec.emoji} ${maxSpec.name} · Spilled ${this.topHazardEmoji} at the rim`,
+      canRevive: this.mode === 'endless' && !this.reviveUsed && !this.customChallenge,
       isNewBest: false,
       duelChallenge: this.duelChallenge,
     });

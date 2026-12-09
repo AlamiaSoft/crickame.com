@@ -23,6 +23,8 @@ export function buildChallengeFromRun(stats: RunStats, playerName: string): Duel
       ? stats.planetsReached
       : stats.game === 'horde'
       ? stats.waveReached ?? 1
+      : stats.game === 'ricochet'
+      ? stats.ricochetStages ?? 0
       : stats.game === 'stack'
       ? stats.stackFloors ?? 0
       : stats.game === 'merge'
@@ -31,7 +33,13 @@ export function buildChallengeFromRun(stats: RunStats, playerName: string): Duel
       ? stats.sliceRounds ?? 0
       : stats.game === 'flip'
       ? stats.flipLevel ?? 1
-      : stats.golfHoles ?? 0;
+      : stats.game === 'golf'
+      ? stats.golfHoles ?? 0
+      : stats.game === 'carrom'
+      ? stats.carromRacks ?? 0
+      : stats.game === 'classic_ludo'
+      ? stats.classicLudoTokensHome ?? 0
+      : stats.ludoMatchesWon ?? 0;
 
   return {
     id: generateDuelId(),
@@ -40,6 +48,9 @@ export function buildChallengeFromRun(stats: RunStats, playerName: string): Duel
     challenger: playerName.trim() || 'Player',
     targetScore: stats.score,
     targetMetric: metric,
+    ...(stats.game === 'classic_ludo' && stats.classicLudoFormat
+      ? { variant: stats.classicLudoFormat }
+      : {}),
   };
 }
 
@@ -62,6 +73,10 @@ export function buildShareMessage(stats: RunStats, playerName: string): {
     const build = formatHordeBuildIcons(stats.upgradesPicked);
     const note = stats.summaryNote ? `${stats.summaryNote}\n` : '';
     summaryLine = `${note}Score: ${scoreFormatted} · Wave ${stats.waveReached ?? 1} · ${stats.kills ?? 0} Defeated${build ? `\nBuild: ${build}` : ''}`;
+  } else if (stats.game === 'ricochet') {
+    const log = (stats.ricochetLog ?? []).slice(-10).join('');
+    const note = stats.summaryNote ? `${stats.summaryNote}\n` : '';
+    summaryLine = `${note}Score: ${scoreFormatted} · Stages: ${stats.ricochetStages ?? 0} · Targets: ${stats.ricochetTargets ?? 0} · Banks: ${stats.ricochetBanks ?? 0}\n${log || '🎯💥'}`;
   } else if (stats.game === 'stack') {
     const log = (stats.stackLog ?? []).slice(-12).join('');
     const note = stats.summaryNote ? `${stats.summaryNote}\n` : '';
@@ -79,10 +94,24 @@ export function buildShareMessage(stats: RunStats, playerName: string): {
     const log = (stats.flipLog ?? []).slice(-12).join('');
     const note = stats.summaryNote ? `${stats.summaryNote}\n` : '';
     summaryLine = `${note}Score: ${scoreFormatted} · Stage ${stats.flipLevel ?? 1} · ${stats.flipDistance ?? 0}m · ${stats.flipFlips ?? 0} Flips\n${log || '⚡🤖💥'}`;
-  } else {
+  } else if (stats.game === 'golf') {
     const log = (stats.golfLog ?? []).slice(-10).join('');
     const note = stats.summaryNote ? `${stats.summaryNote}\n` : '';
     summaryLine = `${note}Score: ${scoreFormatted} · Holes: ${stats.golfHoles ?? 0} · Aces: ${stats.golfAces ?? 0} · Banks: ${stats.golfBankShots ?? 0}\n${log || '⛳🟦🟩'}`;
+  } else if (stats.game === 'carrom') {
+    const log = (stats.carromLog ?? []).slice(-10).join('');
+    const note = stats.summaryNote ? `${stats.summaryNote}\n` : '';
+    summaryLine = `${note}Score: ${scoreFormatted} · Racks: ${stats.carromRacks ?? 0} · Pockets: ${stats.carromPockets ?? 0} · Queen Covers: ${stats.carromQueenCovered ?? 0}\n${log || '⚪🔴⚫'}`;
+  } else if (stats.game === 'classic_ludo') {
+    const log = (stats.classicLudoLog ?? []).slice(-12).join('');
+    const note = stats.summaryNote ? `${stats.summaryNote}\n` : '';
+    const fmt = (stats.classicLudoFormat ?? '4p').toUpperCase();
+    const maxTokens = stats.classicLudoFormat === '2v2' ? 8 : 4;
+    summaryLine = `${note}Score: ${scoreFormatted} · ${fmt} · Home ${stats.classicLudoTokensHome ?? 0}/${maxTokens} · Captures: ${stats.classicLudoCaptures ?? 0} · Turns: ${stats.classicLudoTurns ?? 0}\n${log || '🎲👑⚔️'}`;
+  } else {
+    const log = (stats.ludoLog ?? []).slice(-10).join('');
+    const note = stats.summaryNote ? `${stats.summaryNote}\n` : '';
+    summaryLine = `${note}Score: ${scoreFormatted} · Boards Won: ${stats.ludoMatchesWon ?? 0} · Captures: ${stats.ludoCaptures ?? 0} · Turns: ${stats.ludoTurns ?? 0}\n${log || '🎲👑💥'}`;
   }
 
   let headline = '';

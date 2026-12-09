@@ -39,6 +39,12 @@ export const COSMETIC_CATALOG: CosmeticItem[] = [
   { id: 'crimson', game: 'horde', name: 'Crimson Wing', description: 'Rose-crimson assault chassis', price: 240, swatch: '#FB7185' },
   { id: 'emerald', game: 'horde', name: 'Emerald Guard', description: 'Vanguard emerald-teal hull plating', price: 300, swatch: '#10B981' },
 
+  // Ricochet Shot Blasters
+  { id: 'cobalt', game: 'ricochet', name: 'Cobalt Pulse', description: 'Precision cyan carom beam', price: 0, swatch: '#38BDF8' },
+  { id: 'emerald_ray', game: 'ricochet', name: 'Emerald Laser', description: 'High-contrast phosphor green slug', price: 140, swatch: '#10B981' },
+  { id: 'solar_lance', game: 'ricochet', name: 'Solar Lance', description: 'Molten gold ricochet plasma', price: 220, swatch: '#F59E0B' },
+  { id: 'violet_rail', game: 'ricochet', name: 'Violet Rail', description: 'Hyper-violet bank tracer bolt', price: 300, swatch: '#A78BFA' },
+
   // Stack & Crush Tower Finishes
   { id: 'prism', game: 'stack', name: 'Classic Prism', description: 'Shifting rainbow-hue slabs', price: 0, swatch: '#818CF8' },
   { id: 'titanium', game: 'stack', name: 'Brushed Titanium', description: 'Cool steel architectural slabs', price: 150, swatch: '#94A3B8' },
@@ -56,6 +62,24 @@ export const COSMETIC_CATALOG: CosmeticItem[] = [
   { id: 'neon_orb', game: 'golf', name: 'Cyan Tracer', description: 'Luminous cyan ricochet ribbon', price: 140, swatch: '#38BDF8' },
   { id: 'gold_orb', game: 'golf', name: 'Midas Gold', description: 'Gilded championship sphere & sparkles', price: 220, swatch: '#FBBF24' },
   { id: 'plasma_orb', game: 'golf', name: 'Crimson Comet', description: 'Rose-magenta turbo streak ball', price: 300, swatch: '#FB7185' },
+
+  // Carrom Strike Strikers
+  { id: 'ivory_star', game: 'carrom', name: 'Ivory Star', description: 'Classic carved tournament striker', price: 0, swatch: '#F8FAFC' },
+  { id: 'jade_lotus', game: 'carrom', name: 'Jade Lotus', description: 'Emerald lacquer inlay disc', price: 150, swatch: '#10B981' },
+  { id: 'gold_crown', game: 'carrom', name: 'Gold Crown', description: 'Royal brass championship striker', price: 240, swatch: '#FBBF24' },
+  { id: 'neon_prism', game: 'carrom', name: 'Neon Prism', description: 'Electric cyan carbon-fiber striker', price: 320, swatch: '#38BDF8' },
+
+  // Turbo Ludo Token Sets
+  { id: 'cyan_royal', game: 'ludo', name: 'Cyan Royal', description: 'Tactical cyan crown pawns', price: 0, swatch: '#38BDF8' },
+  { id: 'emerald_crest', game: 'ludo', name: 'Emerald Crest', description: 'Jade vanguard shield tokens', price: 140, swatch: '#34D399' },
+  { id: 'rose_ruby', game: 'ludo', name: 'Rose Ruby', description: 'Crimson gemstone pawn set', price: 220, swatch: '#FB7185' },
+  { id: 'solar_gold', game: 'ludo', name: 'Solar Gold', description: 'Gilded heirloom championship pawns', price: 300, swatch: '#FACC15' },
+
+  // Classic Ludo Board Editions
+  { id: 'royal_parchment', game: 'classic_ludo', name: 'Royal Parchment', description: 'Warm ivory & walnut traditional Ludo board', price: 0, swatch: '#F8FAFC' },
+  { id: 'midnight_velvet', game: 'classic_ludo', name: 'Midnight Slate', description: 'Deep slate tournament board with glowing stars', price: 160, swatch: '#1E293B' },
+  { id: 'emerald_club', game: 'classic_ludo', name: 'Emerald Felt', description: 'Heritage tabletop felt with brass trim', price: 240, swatch: '#065F46' },
+  { id: 'imperial_gold', game: 'classic_ludo', name: 'Imperial Gold', description: 'Gilded crown tokens & dark mahogany rail', price: 320, swatch: '#F59E0B' },
 ];
 
 export const DEFAULT_EQUIPPED_COSMETICS: Record<GameId, string> = {
@@ -63,9 +87,13 @@ export const DEFAULT_EQUIPPED_COSMETICS: Record<GameId, string> = {
   merge: 'classic',
   orbit: 'streak',
   horde: 'amber',
+  ricochet: 'cobalt',
   stack: 'prism',
   flip: 'volt',
   golf: 'classic_ball',
+  carrom: 'ivory_star',
+  ludo: 'cyan_royal',
+  classic_ludo: 'royal_parchment',
 };
 
 export const DEFAULT_UNLOCKED_COSMETICS: Record<GameId, string[]> = {
@@ -73,9 +101,13 @@ export const DEFAULT_UNLOCKED_COSMETICS: Record<GameId, string[]> = {
   merge: ['classic'],
   orbit: ['streak'],
   horde: ['amber'],
+  ricochet: ['cobalt'],
   stack: ['prism'],
   flip: ['volt'],
   golf: ['classic_ball'],
+  carrom: ['ivory_star'],
+  ludo: ['cyan_royal'],
+  classic_ludo: ['royal_parchment'],
 };
 
 export function getCosmeticsForGame(game: GameId): CosmeticItem[] {

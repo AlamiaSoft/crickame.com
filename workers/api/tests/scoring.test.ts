@@ -319,4 +319,58 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     expect(ranked.coinsAwarded).toBe(50);
     expect(ranked.evaluation.coinMultiplierApplied).toBe(1);
   });
+
+  it('scores Ricochet Shot, Carrom Strike, Turbo Ludo, and Classic Ludo with calibrated stars, score bounds, and arcade leaderboards', async () => {
+    const boardPlayer = await linkGoogleAccountForTest(
+      'player_board_scores_01',
+      'google_sub_board_scores_01',
+      'BoardMaster'
+    );
+
+    const cases = [
+      { gameId: 'ricochet-shot', rawScore: 3400, expectedStars: 4 },
+      { gameId: 'carrom-strike', rawScore: 2500, expectedStars: 4 },
+      { gameId: 'turbo-ludo', rawScore: 3700, expectedStars: 5 },
+      { gameId: 'classic-ludo', rawScore: 4200, expectedStars: 5 },
+    ];
+
+    for (const c of cases) {
+      const res = await app.request('/api/scores/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': boardPlayer },
+        body: JSON.stringify({
+          gameId: c.gameId,
+          rawScore: c.rawScore,
+          won: true,
+          mode: 'arcade',
+          idempotencyKey: `board_case_${c.gameId}`,
+        }),
+      });
+      const data = (await res.json()) as any;
+      expect(data.persisted).toBe(true);
+      expect(data.evaluation.archetype).toBe('arcade');
+      expect(data.evaluation.stars).toBe(c.expectedStars);
+
+      const lbRes = await app.request(`/api/leaderboard?timeframe=arcade&game=${c.gameId}`);
+      const lb = (await lbRes.json()) as any;
+      expect(lb.entries.length).toBe(1);
+      expect(lb.entries[0].score).toBe(c.rawScore);
+    }
+
+    // Score exceeding MAX_VALID_RAW_SCORES (100,000 for classic-ludo) is rejected
+    const badRes = await app.request('/api/scores/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': boardPlayer },
+      body: JSON.stringify({
+        gameId: 'classic-ludo',
+        rawScore: 500000,
+        won: true,
+        mode: 'arcade',
+        idempotencyKey: 'board_bad_score',
+      }),
+    });
+    const badData = (await badRes.json()) as any;
+    expect(badData.persisted).toBe(false);
+    expect(badData.reason).toBe('SCORE_EXCEEDS_GAME_UPPER_BOUND');
+  });
 });

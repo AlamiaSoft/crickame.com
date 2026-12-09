@@ -141,6 +141,8 @@ export class PocketGolfEngine {
   // Ball physics state
   private ballX = 210;
   private ballY = 500;
+  private lastSafeX = 210;
+  private lastSafeY = 500;
   private ballVx = 0;
   private ballVy = 0;
   private ballRolling = false;
@@ -328,6 +330,8 @@ export class PocketGolfEngine {
       : generateGolfLevel(this.seed, holeNum);
     this.ballX = this.levelData.tee.x;
     this.ballY = this.levelData.tee.y;
+    this.lastSafeX = this.ballX;
+    this.lastSafeY = this.ballY;
     this.ballVx = 0;
     this.ballVy = 0;
     this.ballRolling = false;
@@ -407,6 +411,8 @@ export class PocketGolfEngine {
     const nx = pullX / pullDist;
     const ny = pullY / pullDist;
 
+    this.lastSafeX = this.ballX;
+    this.lastSafeY = this.ballY;
     this.ballVx = nx * launchSpeed;
     this.ballVy = ny * launchSpeed;
     this.ballRolling = true;
@@ -555,17 +561,52 @@ export class PocketGolfEngine {
     const subSteps = 6;
     const subDt = dt / subSteps;
     const { bounds, cup, walls, rails, bumpers, zones, portals } = this.levelData;
+    const spinners = this.levelData.spinners ?? [];
 
     for (let step = 0; step < subSteps; step++) {
       this.ballX += this.ballVx * subDt;
       this.ballY += this.ballVy * subDt;
 
-      // Zone effects (sand friction / boost ramp)
+      // Zone effects (sand friction / ice glide / boost ramp / water reset)
       let friction = 0.988;
       for (const z of zones) {
         if (this.ballX >= z.x && this.ballX <= z.x + z.w && this.ballY >= z.y && this.ballY <= z.y + z.h) {
-          if (z.kind === 'sand') {
+          if (z.kind === 'water') {
+            soundEngine.playCrash();
+            for (let k = 0; k < 12; k++) {
+              const ang = Math.random() * Math.PI * 2;
+              this.particles.push({
+                x: this.ballX,
+                y: this.ballY,
+                vx: Math.cos(ang) * 95,
+                vy: Math.sin(ang) * 95,
+                life: 0.45,
+                maxLife: 0.45,
+                size: 3,
+                color: '#38BDF8',
+              });
+            }
+            this.ballX = this.lastSafeX;
+            this.ballY = this.lastSafeY;
+            this.ballVx = 0;
+            this.ballVy = 0;
+            this.ballRolling = false;
+            this.trail = [];
+            this.callouts.push({
+              x: LOGICAL_W * 0.5,
+              y: z.y,
+              vy: -22,
+              text: 'SPLASH! RESET',
+              color: '#38BDF8',
+              life: 1.0,
+              maxLife: 1.0,
+            });
+            this.emitHud();
+            return;
+          } else if (z.kind === 'sand') {
             friction = 0.945;
+          } else if (z.kind === 'ice') {
+            friction = 0.997;
           } else if (z.kind === 'boost') {
             this.ballVx += (z.dirX ?? 0) * 620 * subDt;
             this.ballVy += (z.dirY ?? -1) * 620 * subDt;
@@ -641,6 +682,39 @@ export class PocketGolfEngine {
             this.ballVx = (this.ballVx - 2 * dot * nx) * bounce;
             this.ballVy = (this.ballVy - 2 * dot * ny) * bounce;
             this.registerBounce(cx, cy);
+          }
+        }
+      }
+
+      // Rotating windmill spinner blades
+      for (const sp of spinners) {
+        const ang = this.elapsed * sp.speed + (sp.phase ?? 0);
+        const half = sp.len;
+        const x1 = sp.x - Math.cos(ang) * half;
+        const y1 = sp.y - Math.sin(ang) * half;
+        const x2 = sp.x + Math.cos(ang) * half;
+        const y2 = sp.y + Math.sin(ang) * half;
+        const rx = x2 - x1;
+        const ry = y2 - y1;
+        const lenSq = rx * rx + ry * ry;
+        if (lenSq > 0.001) {
+          const t = Math.max(0, Math.min(1, ((this.ballX - x1) * rx + (this.ballY - y1) * ry) / lenSq));
+          const cx = x1 + t * rx;
+          const cy = y1 + t * ry;
+          const dx = this.ballX - cx;
+          const dy = this.ballY - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < BALL_RADIUS + 4.5 && dist > 0.0001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            this.ballX += nx * (BALL_RADIUS + 4.5 - dist);
+            this.ballY += ny * (BALL_RADIUS + 4.5 - dist);
+            const dot = this.ballVx * nx + this.ballVy * ny;
+            if (dot < 0) {
+              this.ballVx = (this.ballVx - 2 * dot * nx) * 0.9 + nx * 90;
+              this.ballVy = (this.ballVy - 2 * dot * ny) * 0.9 + ny * 90;
+              this.registerBounce(cx, cy);
+            }
           }
         }
       }
@@ -1140,7 +1214,7 @@ export class PocketGolfEngine {
     ctx.arc(cup.x, cup.y, 88, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Zones (sand & boost)
+    // Zones (sand, ice, water & boost)
     for (const z of zones) {
       if (z.kind === 'sand') {
         ctx.fillStyle = 'rgba(217, 179, 108, 0.26)';
@@ -1148,6 +1222,31 @@ export class PocketGolfEngine {
         ctx.roundRect(z.x, z.y, z.w, z.h, 14);
         ctx.fill();
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.48)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else if (z.kind === 'water') {
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.34)';
+        ctx.beginPath();
+        ctx.roundRect(z.x, z.y, z.w, z.h, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+        ctx.lineWidth = 1.5;
+        const waveShift = Math.sin(this.elapsed * 3) * 4;
+        for (let wy = z.y + 16; wy < z.y + z.h - 10; wy += 16) {
+          ctx.beginPath();
+          ctx.moveTo(z.x + 10, wy);
+          ctx.quadraticCurveTo(z.x + z.w * 0.5, wy + waveShift, z.x + z.w - 10, wy);
+          ctx.stroke();
+        }
+      } else if (z.kind === 'ice') {
+        ctx.fillStyle = 'rgba(165, 243, 252, 0.2)';
+        ctx.beginPath();
+        ctx.roundRect(z.x, z.y, z.w, z.h, 10);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.55)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
       } else {
@@ -1251,6 +1350,26 @@ export class PocketGolfEngine {
       ctx.moveTo(r.x1, r.y1);
       ctx.lineTo(r.x2, r.y2);
       ctx.stroke();
+    }
+
+    // Rotating Windmill Spinners
+    for (const sp of this.levelData.spinners ?? []) {
+      const ang = this.elapsed * sp.speed + (sp.phase ?? 0);
+      const x1 = sp.x - Math.cos(ang) * sp.len;
+      const y1 = sp.y - Math.sin(ang) * sp.len;
+      const x2 = sp.x + Math.cos(ang) * sp.len;
+      const y2 = sp.y + Math.sin(ang) * sp.len;
+      ctx.strokeStyle = '#FB7185';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.fillStyle = '#E2E8F0';
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 7, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Bumpers with subtle inner glow

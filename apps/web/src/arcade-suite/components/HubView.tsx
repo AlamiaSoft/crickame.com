@@ -1,5 +1,6 @@
-import { Calendar, Check, Coins, Edit3, Flag, Infinity as InfinityIcon, Pencil, Play, ShoppingBag, Swords, Volume2, VolumeX, X } from 'lucide-react';
+import { Calendar, Check, Coins, Edit3, Flag, Infinity as InfinityIcon, Pencil, Play, ShoppingBag, Sliders, Swords, Users, Volume2, VolumeX, X } from 'lucide-react';
 import { useState } from 'react';
+import { ArcadeUgcCreation, getUgcStudioMeta, UgcGameId } from '../game/arcadeUgc';
 import { getGameLabel } from '../game/duel';
 import { GolfUgcCourse } from '../game/golfUgc';
 import { SNACK_TIERS } from '../game/mergeEngine';
@@ -11,13 +12,20 @@ interface HubViewProps {
   dailyDate: string;
   incomingDuel: DuelChallenge | null;
   incomingGolfUgc: GolfUgcCourse | null;
+  incomingArcadeUgc: ArcadeUgcCreation | null;
   myGolfCoursesCount: number;
+  ugcCountsByGame: Partial<Record<UgcGameId, number>>;
   onAcceptDuel: (duel: DuelChallenge) => void;
   onDismissDuel: () => void;
   onPlayGolfUgc: (course: GolfUgcCourse) => void;
   onRemixGolfUgc: (course: GolfUgcCourse) => void;
   onDismissGolfUgc: () => void;
   onOpenGolfMaker: () => void;
+  onPlayArcadeUgc: (creation: ArcadeUgcCreation) => void;
+  onRemixArcadeUgc: (creation: ArcadeUgcCreation) => void;
+  onDismissArcadeUgc: () => void;
+  onOpenArcadeStudio: (game: UgcGameId) => void;
+  onOpenClassicLudoSetup: () => void;
   onLaunchGame: (game: GameId, mode: GameMode) => void;
   onRematch: (game: GameId, seed: number, opponent: string, opponentScore: number) => void;
   onUpdatePlayerName: (name: string) => void;
@@ -31,13 +39,20 @@ export function HubView({
   dailyDate,
   incomingDuel,
   incomingGolfUgc,
+  incomingArcadeUgc,
   myGolfCoursesCount,
+  ugcCountsByGame,
   onAcceptDuel,
   onDismissDuel,
   onPlayGolfUgc,
   onRemixGolfUgc,
   onDismissGolfUgc,
   onOpenGolfMaker,
+  onPlayArcadeUgc,
+  onRemixArcadeUgc,
+  onDismissArcadeUgc,
+  onOpenArcadeStudio,
+  onOpenClassicLudoSetup,
   onLaunchGame,
   onRematch,
   onUpdatePlayerName,
@@ -49,11 +64,15 @@ export function HubView({
 
   const orbitDailyBest = progress.dailyBestScores[dailyDate] ?? 0;
   const hordeDailyBest = progress.hordeDailyBestScores[dailyDate] ?? 0;
+  const ricochetDailyBest = progress.ricochetDailyBestScores[dailyDate] ?? 0;
   const stackDailyBest = progress.stackDailyBestScores[dailyDate] ?? 0;
   const mergeDailyBest = progress.mergeDailyBestScores[dailyDate] ?? 0;
   const sliceDailyBest = progress.sliceDailyBestScores[dailyDate] ?? 0;
   const flipDailyBest = progress.flipDailyBestScores[dailyDate] ?? 0;
   const golfDailyBest = progress.golfDailyBestScores[dailyDate] ?? 0;
+  const carromDailyBest = progress.carromDailyBestScores[dailyDate] ?? 0;
+  const ludoDailyBest = progress.ludoDailyBestScores[dailyDate] ?? 0;
+  const classicLudoDailyBest = progress.classicLudoDailyBestScores[dailyDate] ?? 0;
   const mergeBestTierSpec = SNACK_TIERS[progress.mergeBestTier];
 
   const commitName = () => {
@@ -71,7 +90,7 @@ export function HubView({
         style={{ paddingTop: 'max(0.875rem, env(safe-area-inset-top))' }}
       >
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             <a
               href="/arcade"
               className="text-xs font-semibold text-slate-400 hover:text-cyan-300 transition-colors whitespace-nowrap"
@@ -256,17 +275,66 @@ export function HubView({
           </section>
         )}
 
+        {/* Incoming Shared Arcade UGC Creation */}
+        {incomingArcadeUgc && (
+          <section className="rounded-3xl bg-[#0F182E] border border-cyan-400/40 p-5 sm:p-6 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-cyan-400">
+                  <Sliders className="w-4 h-4" />
+                  <span>Shared {getGameLabel(incomingArcadeUgc.game)} · {getUgcStudioMeta(incomingArcadeUgc.game).studioTitle}</span>
+                </div>
+                <h2 className="font-display text-2xl font-extrabold text-white">
+                  {incomingArcadeUgc.title}
+                </h2>
+                <p className="text-sm text-slate-300 font-mono-tabular">
+                  By {incomingArcadeUgc.author}
+                  <span className="mx-2" aria-hidden="true">·</span>
+                  {incomingArcadeUgc.verified ? 'Verified Clear' : 'Community Draft'}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onPlayArcadeUgc(incomingArcadeUgc)}
+                  className="flex-1 sm:flex-none min-h-[48px] px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 active:scale-[0.98] text-slate-950 font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>Play Creation</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRemixArcadeUgc(incomingArcadeUgc)}
+                  className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Pencil className="w-4 h-4 text-cyan-300" />
+                  <span>Remix</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onDismissArcadeUgc}
+                  aria-label="Dismiss shared creation"
+                  className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Intro Hero */}
         <section className="space-y-2">
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
             Pick a game, run the seed, challenge friends.
           </h1>
           <p className="text-sm sm:text-base text-slate-400 max-w-2xl">
-            Instant arcade runs built for one thumb on mobile and crisp controls on desktop. Every run creates a deterministic 1v1 duel link you can send straight to WhatsApp.
+            Instant arcade runs across 11 games built for one thumb on mobile and crisp controls on desktop. Play Daily seeds, challenge built-in Computer Rivals in 1v1 or 2v2 Duels, or send your seed to WhatsApp.
           </p>
         </section>
 
-        {/* Eight-Game Picker Grid (2x4 Symmetrical Grid) */}
+        {/* Eleven-Game Picker Grid */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {/* Card 1: Slice & Balance */}
           <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
@@ -331,9 +399,20 @@ export function HubView({
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Swords className="w-4 h-4 text-emerald-400" />
-                  <span>1v1 Duel</span>
+                  <span>vs Bot · 1v1</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('slice')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/30 text-cyan-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Pencil className="w-4 h-4" />
+                <span>
+                  Shape Studio{(ugcCountsByGame.slice ?? 0) > 0 ? ` (${ugcCountsByGame.slice})` : ''}
+                </span>
+              </button>
             </div>
           </article>
 
@@ -404,9 +483,20 @@ export function HubView({
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Swords className="w-4 h-4 text-emerald-400" />
-                  <span>1v1 Duel</span>
+                  <span>vs Bot · 1v1</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('merge')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/30 text-amber-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Sliders className="w-4 h-4" />
+                <span>
+                  Challenge Designer{(ugcCountsByGame.merge ?? 0) > 0 ? ` (${ugcCountsByGame.merge})` : ''}
+                </span>
+              </button>
             </div>
           </article>
 
@@ -473,9 +563,20 @@ export function HubView({
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Swords className="w-4 h-4 text-emerald-400" />
-                  <span>1v1 Duel</span>
+                  <span>vs Bot · 1v1</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('orbit')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/30 text-amber-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Pencil className="w-4 h-4" />
+                <span>
+                  Constellation Editor{(ugcCountsByGame.orbit ?? 0) > 0 ? ` (${ugcCountsByGame.orbit})` : ''}
+                </span>
+              </button>
             </div>
           </article>
 
@@ -544,12 +645,103 @@ export function HubView({
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Swords className="w-4 h-4 text-emerald-400" />
-                  <span>1v1 Duel</span>
+                  <span>vs Bot · 1v1</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('horde')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-400/30 text-sky-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Pencil className="w-4 h-4" />
+                <span>
+                  Sector Architect{(ugcCountsByGame.horde ?? 0) > 0 ? ` (${ugcCountsByGame.horde})` : ''}
+                </span>
+              </button>
             </div>
           </article>
 
+          {/* Card 5: Ricochet Shot */}
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+            <div>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-medium text-emerald-400">05 · Bank-Shot Tactical Shooter</p>
+                  <h2 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-white">
+                    Ricochet Shot
+                  </h2>
+                </div>
+
+                {/* Custom Bank-Shot Laser Ricochet Emblem */}
+                <svg
+                  viewBox="0 0 64 64"
+                  className="w-14 h-14 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect x="8" y="8" width="48" height="48" rx="10" fill="none" stroke="rgba(148,163,184,0.28)" strokeWidth="2" />
+                  <rect x="20" y="28" width="24" height="5" rx="2" fill="#64748B" />
+                  <polyline points="20,49 12,30 46,16" fill="none" stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="4 3" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="46" cy="16" r="5.5" fill="#FB7185" stroke="#FFE4E6" strokeWidth="1.5" />
+                  <circle cx="20" cy="49" r="4.5" fill="#10B981" />
+                </svg>
+              </div>
+
+              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+                Aim bank-shot laser bolts off steel bunkers, shatter glass panes, and detonate chain barrels to eliminate every bot in minimal shots.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
+                <span>Daily #{dailyNumber}: {ricochetDailyBest > 0 ? ricochetDailyBest.toLocaleString() : '—'}</span>
+                <span aria-hidden="true">·</span>
+                <span>Best Score: {progress.ricochetBestScore > 0 ? progress.ricochetBestScore.toLocaleString() : '—'}</span>
+                <span aria-hidden="true">·</span>
+                <span>Top Stages: {progress.ricochetBestStages > 0 ? progress.ricochetBestStages : '—'}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-white/10 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => onLaunchGame('ricochet', 'daily')}
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Play Daily #{dailyNumber}</span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onLaunchGame('ricochet', 'endless')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <InfinityIcon className="w-4 h-4 text-emerald-400" />
+                  <span>Endless</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onLaunchGame('ricochet', 'duel')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Swords className="w-4 h-4 text-emerald-400" />
+                  <span>vs Bot · 1v1</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('ricochet')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/30 text-emerald-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Pencil className="w-4 h-4" />
+                <span>
+                  Puzzle Maker{(ugcCountsByGame.ricochet ?? 0) > 0 ? ` (${ugcCountsByGame.ricochet})` : ''}
+                </span>
+              </button>
+            </div>
+          </article>
 
           {/* Card 4: Stack & Crush */}
           <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
@@ -616,9 +808,20 @@ export function HubView({
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Swords className="w-4 h-4 text-emerald-400" />
-                  <span>1v1 Duel</span>
+                  <span>vs Bot · 1v1</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('stack')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-rose-400/30 text-rose-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Sliders className="w-4 h-4" />
+                <span>
+                  Challenge Designer{(ugcCountsByGame.stack ?? 0) > 0 ? ` (${ugcCountsByGame.stack})` : ''}
+                </span>
+              </button>
             </div>
           </article>
 
@@ -687,7 +890,7 @@ export function HubView({
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Swords className="w-4 h-4 text-emerald-400" />
-                  <span>1v1 Duel</span>
+                  <span>vs Bot · 1v1</span>
                 </button>
               </div>
             </div>
@@ -758,7 +961,7 @@ export function HubView({
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Swords className="w-4 h-4 text-emerald-400" />
-                  <span>1v1 Duel</span>
+                  <span>vs Bot · 1v1</span>
                 </button>
               </div>
 
@@ -770,6 +973,259 @@ export function HubView({
                 <Pencil className="w-4 h-4" />
                 <span>
                   Course Maker{myGolfCoursesCount > 0 ? ` (${myGolfCoursesCount})` : ''}
+                </span>
+              </button>
+            </div>
+          </article>
+
+          {/* Card 9: Carrom Strike */}
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+            <div>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-medium text-amber-400">09 · Disc Flick Board Clash</p>
+                  <h2 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-white">
+                    Carrom Strike
+                  </h2>
+                </div>
+
+                {/* Custom Carrom Board & Queen Emblem */}
+                <svg
+                  viewBox="0 0 64 64"
+                  className="w-14 h-14 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect x="8" y="8" width="48" height="48" rx="8" fill="#CEB07E" stroke="#6B3B25" strokeWidth="4" />
+                  <circle cx="15" cy="15" r="3.5" fill="#090D16" />
+                  <circle cx="49" cy="15" r="3.5" fill="#090D16" />
+                  <circle cx="15" cy="49" r="3.5" fill="#090D16" />
+                  <circle cx="49" cy="49" r="3.5" fill="#090D16" />
+                  <circle cx="32" cy="30" r="4.5" fill="#E11D48" />
+                  <circle cx="24" cy="30" r="4" fill="#FFFBEB" />
+                  <circle cx="40" cy="30" r="4" fill="#1E293B" />
+                  <circle cx="32" cy="46" r="5" fill="#FFFDF7" stroke="#F59E0B" strokeWidth="2" />
+                </svg>
+              </div>
+
+              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+                Slide your Striker along the baseline and flick cut-shots into corner pockets. Cover the Red Queen for massive bonuses or duel Computer Ustad live!
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
+                <span>Daily #{dailyNumber}: {carromDailyBest > 0 ? carromDailyBest.toLocaleString() : '—'}</span>
+                <span aria-hidden="true">·</span>
+                <span>Best Score: {progress.carromBestScore > 0 ? progress.carromBestScore.toLocaleString() : '—'}</span>
+                <span aria-hidden="true">·</span>
+                <span>Racks: {progress.carromBestRacks > 0 ? progress.carromBestRacks : '—'}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-white/10 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => onLaunchGame('carrom', 'daily')}
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Play Daily #{dailyNumber}</span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onLaunchGame('carrom', 'endless')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <InfinityIcon className="w-4 h-4 text-amber-400" />
+                  <span>Endless</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onLaunchGame('carrom', 'duel')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Swords className="w-4 h-4 text-emerald-400" />
+                  <span>vs Bot · 1v1</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('carrom')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/30 text-amber-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Pencil className="w-4 h-4" />
+                <span>
+                  Trickshot Maker{(ugcCountsByGame.carrom ?? 0) > 0 ? ` (${ugcCountsByGame.carrom})` : ''}
+                </span>
+              </button>
+            </div>
+          </article>
+
+          {/* Card 10: Turbo Ludo */}
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+            <div>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-medium text-sky-400">10 · Fast Dice &amp; Capture Race</p>
+                  <h2 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-white">
+                    Turbo Ludo
+                  </h2>
+                </div>
+
+                {/* Custom Ludo Crown & Dice Emblem */}
+                <svg
+                  viewBox="0 0 64 64"
+                  className="w-14 h-14 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect x="8" y="8" width="48" height="48" rx="10" fill="#0F172A" stroke="#38BDF8" strokeWidth="2" />
+                  <rect x="14" y="34" width="16" height="16" rx="4" fill="rgba(56,189,248,0.28)" stroke="#38BDF8" strokeWidth="1.5" />
+                  <rect x="34" y="14" width="16" height="16" rx="4" fill="rgba(245,158,11,0.28)" stroke="#F59E0B" strokeWidth="1.5" />
+                  <circle cx="32" cy="32" r="7" fill="#1E293B" stroke="#FACC15" strokeWidth="2" />
+                  <circle cx="22" cy="42" r="4" fill="#38BDF8" />
+                  <circle cx="42" cy="22" r="4" fill="#F59E0B" />
+                </svg>
+              </div>
+
+              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+                Roll deterministic arcade dice, capture rival tokens on non-star squares for bonus rolls, and race both pawns to the Center Crown before the Bot.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
+                <span>Daily #{dailyNumber}: {ludoDailyBest > 0 ? ludoDailyBest.toLocaleString() : '—'}</span>
+                <span aria-hidden="true">·</span>
+                <span>Best Score: {progress.ludoBestScore > 0 ? progress.ludoBestScore.toLocaleString() : '—'}</span>
+                <span aria-hidden="true">·</span>
+                <span>Wins: {progress.ludoMatchesWon > 0 ? progress.ludoMatchesWon : '—'}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-white/10 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => onLaunchGame('ludo', 'daily')}
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 active:scale-[0.98] text-slate-950 font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Play Daily #{dailyNumber}</span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onLaunchGame('ludo', 'endless')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <InfinityIcon className="w-4 h-4 text-sky-400" />
+                  <span>Endless</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onLaunchGame('ludo', 'duel')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Swords className="w-4 h-4 text-emerald-400" />
+                  <span>vs Bot · 1v1</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('ludo')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-400/30 text-sky-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Sliders className="w-4 h-4" />
+                <span>
+                  House Rules Lab{(ugcCountsByGame.ludo ?? 0) > 0 ? ` (${ugcCountsByGame.ludo})` : ''}
+                </span>
+              </button>
+            </div>
+          </article>
+
+          {/* Card 11: Classic Ludo */}
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-emerald-400/20 p-6 sm:p-7">
+            <div>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-medium text-emerald-400">11 · Traditional 15×15 Ludo</p>
+                  <h2 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-white">
+                    Classic Ludo
+                  </h2>
+                </div>
+
+                {/* Custom Traditional 4-Corner 15x15 Ludo Board Emblem */}
+                <svg
+                  viewBox="0 0 64 64"
+                  className="w-14 h-14 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect x="6" y="6" width="52" height="52" rx="8" fill="#FAF5EA" stroke="#D4A553" strokeWidth="1.8" />
+                  <rect x="9" y="9" width="18" height="18" rx="3" fill="#168A53" />
+                  <rect x="37" y="9" width="18" height="18" rx="3" fill="#EAB308" />
+                  <rect x="9" y="37" width="18" height="18" rx="3" fill="#D9383A" />
+                  <rect x="37" y="37" width="18" height="18" rx="3" fill="#2563EB" />
+                  <polygon points="32,32 25,25 39,25" fill="#168A53" />
+                  <polygon points="32,32 39,25 39,39" fill="#EAB308" />
+                  <polygon points="32,32 25,39 39,39" fill="#D9383A" />
+                  <polygon points="32,32 25,25 25,39" fill="#2563EB" />
+                  <circle cx="32" cy="32" r="4.2" fill="#1E140E" stroke="#FACC15" strokeWidth="1.5" />
+                </svg>
+              </div>
+
+              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+                Full 15×15 board with 4 tokens per player, 8 safe star tiles, roll-6 yard exits, captures, and exact home finishes. Play 2–4 Player, 1v1, or 2v2 Team matches vs Computer Bots or Friends.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
+                <span>Daily #{dailyNumber}: {classicLudoDailyBest > 0 ? classicLudoDailyBest.toLocaleString() : '—'}</span>
+                <span aria-hidden="true">·</span>
+                <span>Best Score: {progress.classicLudoBestScore > 0 ? progress.classicLudoBestScore.toLocaleString() : '—'}</span>
+                <span aria-hidden="true">·</span>
+                <span>Wins: {progress.classicLudoMatchesWon > 0 ? progress.classicLudoMatchesWon : '—'}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-white/10 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => onLaunchGame('classic_ludo', 'daily')}
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Play Daily 4P #{dailyNumber}</span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={onOpenClassicLudoSetup}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Users className="w-4 h-4 text-emerald-400" />
+                  <span>2P–4P / 2v2</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onLaunchGame('classic_ludo', 'duel')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Swords className="w-4 h-4 text-amber-400" />
+                  <span>vs Bot · 1v1</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenArcadeStudio('classic_ludo')}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/30 text-emerald-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Sliders className="w-4 h-4" />
+                <span>
+                  House Rules Lab{(ugcCountsByGame.classic_ludo ?? 0) > 0 ? ` (${ugcCountsByGame.classic_ludo})` : ''}
                 </span>
               </button>
             </div>

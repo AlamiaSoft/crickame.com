@@ -9,7 +9,7 @@
 
 import { PLATFORM_SCORING_CONFIG } from './scoring-sot';
 
-export type GameCategory = 'puzzles' | 'arcade' | 'cards' | 'kids';
+export type GameCategory = 'puzzles' | 'arcade' | 'board' | 'cards' | 'kids';
 export type PuzzleSubcategory = 'logic' | 'math' | 'words';
 export type KidsSection = 'mind' | 'logic' | 'music';
 
@@ -500,7 +500,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     name: 'Pocket Golf',
     category: 'arcade',
     subgenre: 'Trickshot & Maker',
-    metaLabel: '5 holes + Maker',
+    metaLabel: '5 holes + Studio',
     shortDescription: 'Bank shots off bumpers and warp portals — or build & share your own holes.',
     howToPlay: [
       'Drag back and release to putt across bumpers, sand traps, and warp portals.',
@@ -511,6 +511,90 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     canonicalUrl: `${PLAY_ORIGIN}/arcade/pocket-golf`,
     gradient: ['#10B981', '#064E3B'],
     iconKey: 'pocket-golf',
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
+  {
+    id: 'ricochet-shot',
+    name: 'Ricochet Shot',
+    category: 'arcade',
+    subgenre: 'Tactical Laser',
+    metaLabel: '5 stages',
+    shortDescription: 'Bank plasma shots off steel walls, shatter glass panes, and detonate chains.',
+    howToPlay: [
+      'Drag to aim your emitter and bank laser shots cleanly off steel reflectors.',
+      'Shatter glass barriers and detonate chain-reaction barrels to clear every bot.',
+      'Finish within your shot budget across Daily 5-stage tours or Endless runs.',
+    ],
+    route: '/arcade/ricochet-shot',
+    canonicalUrl: `${PLAY_ORIGIN}/arcade/ricochet-shot`,
+    gradient: ['#38BDF8', '#312E81'],
+    iconKey: 'ricochet-shot',
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
+
+  // =========================================================================
+  // BOARD & TABLETOP (3)
+  // =========================================================================
+  {
+    id: 'classic-ludo',
+    name: 'Classic Ludo',
+    category: 'board',
+    subgenre: 'Tabletop Classic',
+    metaLabel: '1v1 · 2v2 · 4P',
+    shortDescription: 'Full 15×15 heirloom Ludo with 4 tokens, safe stars, Bots, and Pass & Play.',
+    howToPlay: [
+      'Roll a 6 to launch tokens from your yard onto the 52-cell star-protected track.',
+      'Capture rival tokens for a bonus roll, or stack friendly tokens safely.',
+      'Bring all 4 tokens home on exact rolls to win in 1v1, 2v2 Teams, 3P, or 4P.',
+    ],
+    route: '/board/classic-ludo',
+    canonicalUrl: `${PLAY_ORIGIN}/board/classic-ludo`,
+    gradient: ['#F59E0B', '#78350F'],
+    iconKey: 'classic-ludo',
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
+  {
+    id: 'carrom-strike',
+    name: 'Carrom Strike',
+    category: 'board',
+    subgenre: 'Tabletop Striker',
+    metaLabel: '3 racks · vs Bot',
+    shortDescription: 'Slide your striker, sink white & black coins, and cover the crimson Queen.',
+    howToPlay: [
+      'Position your striker along the baseline slider and drag back to flick.',
+      'Sink your coins and cover the red Queen with a follow-up pocket for bonus points.',
+      'Clear 3 Daily racks, push Endless racks, or challenge the live Bot AI.',
+    ],
+    route: '/board/carrom-strike',
+    canonicalUrl: `${PLAY_ORIGIN}/board/carrom-strike`,
+    gradient: ['#10B981', '#064E3B'],
+    iconKey: 'carrom-strike',
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
+  {
+    id: 'turbo-ludo',
+    name: 'Turbo Ludo',
+    category: 'board',
+    subgenre: 'Fast Ludo Sprint',
+    metaLabel: '2 tokens · vs Bot',
+    shortDescription: 'Fast 2-pawn Ludo race on a compact 28-tile star board against smart Bot AI.',
+    howToPlay: [
+      'Roll the die and tap a glowing pawn to race around the 28-tile track.',
+      'Rest on safe Star sanctuaries or land on rivals to send them back.',
+      'Race both pawns into the home finish before the Bot does.',
+    ],
+    route: '/board/turbo-ludo',
+    canonicalUrl: `${PLAY_ORIGIN}/board/turbo-ludo`,
+    gradient: ['#22D3EE', '#1E3A8A'],
+    iconKey: 'turbo-ludo',
+    duelEligible: true,
     showInHomeAll: true,
     leaderboardGroup: 'arcade',
   },

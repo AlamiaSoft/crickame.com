@@ -27,9 +27,13 @@ const FILTER_TABS: readonly { key: FilterKey; label: string }[] = [
   { key: 'merge', label: 'Drop' },
   { key: 'orbit', label: 'Orbit' },
   { key: 'horde', label: 'Horde' },
+  { key: 'ricochet', label: 'Ricochet' },
   { key: 'stack', label: 'Stack' },
   { key: 'flip', label: 'Flip' },
   { key: 'golf', label: 'Golf' },
+  { key: 'carrom', label: 'Carrom' },
+  { key: 'ludo', label: 'Turbo Ludo' },
+  { key: 'classic_ludo', label: 'Classic Ludo' },
 ];
 
 export function openPlatformShopModal(initialFilter: FilterKey = 'all'): void {

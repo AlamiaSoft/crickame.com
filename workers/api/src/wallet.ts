@@ -42,9 +42,13 @@ const DEFAULT_UNLOCKED_COSMETICS: Record<string, string[]> = {
   merge: ['classic'],
   orbit: ['streak'],
   horde: ['amber'],
+  ricochet: ['cobalt'],
   stack: ['prism'],
   flip: ['volt'],
   golf: ['classic_ball'],
+  carrom: ['ivory_star'],
+  ludo: ['cyan_royal'],
+  classic_ludo: ['royal_parchment'],
 };
 
 const DEFAULT_EQUIPPED_COSMETICS: Record<string, string> = {
@@ -52,9 +56,13 @@ const DEFAULT_EQUIPPED_COSMETICS: Record<string, string> = {
   merge: 'classic',
   orbit: 'streak',
   horde: 'amber',
+  ricochet: 'cobalt',
   stack: 'prism',
   flip: 'volt',
   golf: 'classic_ball',
+  carrom: 'ivory_star',
+  ludo: 'cyan_royal',
+  classic_ludo: 'royal_parchment',
 };
 
 const REWARDED_DROP_COINS = 75;

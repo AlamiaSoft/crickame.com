@@ -17,6 +17,7 @@
     "deploy:getaway:prod": "pnpm --filter @gamepad/getaway run deploy:production",
     "dev:studio": "node tools/gamepad-studio/server/index.mjs",
     "build:studio": "pnpm --filter @gamepad/studio run build",
+    "generate:levels": "npx tsx scripts/generate-year-levels.ts",
     "dev": "pnpm --parallel --filter @crickiq/web --filter @crickiq/api dev",
     "db:migrate:local": "pnpm --filter @crickiq/api exec wrangler d1 migrations apply crickiq-db --local",
     "db:migrate:staging": "pnpm --filter @crickiq/api exec wrangler d1 migrations apply gamepad-db-staging --remote --env revamp-staging"

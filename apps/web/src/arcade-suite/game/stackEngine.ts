@@ -1,4 +1,5 @@
 import { soundEngine } from './audio';
+import { StackUgcData } from './arcadeUgc';
 import { getDailyNumber, getTodayUTCDateString, hashString, mulberry32 } from './prng';
 import { DuelChallenge, GameMode, GameState, Particle, RunStats, Shockwave } from './types';
 
@@ -141,6 +142,11 @@ export class StackCrushEngine {
   private boostUsed = false;
   private slowFloorsLeft = 0;
 
+  private customChallenge: StackUgcData | null = null;
+  private customVerifyMode = false;
+  private customGoalComplete = false;
+  private onVerifiedCallback: ((floors: number) => void) | null = null;
+
   constructor(canvas: HTMLCanvasElement, callbacks: StackEngineCallbacks, initialSkin = 'prism') {
     this.canvas = canvas;
     const context = canvas.getContext('2d');
@@ -243,6 +249,10 @@ export class StackCrushEngine {
     this.reviveUsed = false;
     this.boostUsed = false;
     this.slowFloorsLeft = 0;
+    this.customChallenge = null;
+    this.customVerifyMode = false;
+    this.customGoalComplete = false;
+    this.onVerifiedCallback = null;
 
     this.blocks = [
       {
@@ -274,6 +284,34 @@ export class StackCrushEngine {
     this.emitHud();
   }
 
+  startCustomChallenge(
+    cfg: StackUgcData,
+    options?: { title?: string; verifyMode?: boolean; onVerified?: (floors: number) => void }
+  ) {
+    this.startNewRun('endless');
+    this.customChallenge = { ...cfg };
+    this.customVerifyMode = !!options?.verifyMode;
+    this.customGoalComplete = false;
+    this.onVerifiedCallback = options?.onVerified ?? null;
+
+    const startW = Math.max(70, Math.min(240, cfg.baseWidth));
+    this.minWidthReached = startW;
+    if (this.blocks[0]) {
+      this.blocks[0].w = startW;
+    }
+    this.spawnNextSlab(1, startW);
+    this.callouts.push({
+      x: 0,
+      y: -90,
+      vy: -24,
+      text: `GOAL: ${cfg.targetFloors} FLOORS`,
+      color: '#38BDF8',
+      life: 1.5,
+      maxLife: 1.5,
+    });
+    this.emitHud();
+  }
+
   private spawnNextSlab(floor: number, width: number) {
     this.activeFloor = floor;
     this.activeW = width;
@@ -283,7 +321,7 @@ export class StackCrushEngine {
     this.activeX = this.activeDir === 1 ? -startBound : startBound;
 
     const tempoJitter = 0.94 + this.rng() * 0.14;
-    const floorRamp = 165 + Math.min(255, floor * 5.1) + (this.activeIsCrushFloor ? 16 : 0);
+    const floorRamp = (165 + Math.min(255, floor * 5.1) + (this.activeIsCrushFloor ? 16 : 0)) * (this.customChallenge?.speedScale ?? 1);
     const slowMult = this.slowFloorsLeft > 0 ? 0.72 : 1;
     if (this.slowFloorsLeft > 0) {
       this.slowFloorsLeft -= 1;
@@ -439,10 +477,12 @@ export class StackCrushEngine {
       this.maxStreak = Math.max(this.maxStreak, this.streak);
       this.perfects += 1;
 
-      if (this.activeIsCrushFloor || (this.streak >= 4 && this.streak % 2 === 0)) {
+      const crushThreshold = this.customChallenge?.crushThreshold ?? 4;
+      const maxWidthCap = this.customChallenge ? Math.max(BASE_BLOCK_WIDTH, this.customChallenge.baseWidth) : BASE_BLOCK_WIDTH;
+      if (this.activeIsCrushFloor || (this.streak >= crushThreshold && this.streak % 2 === 0)) {
         triggeredCrush = true;
         this.crushes += 1;
-        placedW = Math.min(BASE_BLOCK_WIDTH, placedW + 18);
+        placedW = Math.min(maxWidthCap, placedW + 18);
       }
 
       const floorPoints = 100 + this.activeFloor * 14;
@@ -578,6 +618,19 @@ export class StackCrushEngine {
         life: 1.25,
         maxLife: 1.25,
       });
+    }
+
+    if (this.customChallenge && !this.customGoalComplete && this.floors >= this.customChallenge.targetFloors) {
+      this.customGoalComplete = true;
+      soundEngine.playSignalSolved();
+      this.emitHud();
+      if (this.customVerifyMode && this.onVerifiedCallback) {
+        this.state = 'PAUSED';
+        this.onVerifiedCallback(this.floors);
+        return;
+      }
+      this.finishRun();
+      return;
     }
 
     this.spawnNextSlab(this.activeFloor + 1, placedW);
@@ -716,7 +769,7 @@ export class StackCrushEngine {
       grazes: 0,
       maxStreak: Math.max(1, this.maxStreak),
       flightLog: [],
-      failureReason: 'drift',
+      failureReason: this.customGoalComplete ? 'complete' : 'drift',
       stackFloors: this.floors,
       stackPerfects: this.perfects,
       stackCrushes: this.crushes,

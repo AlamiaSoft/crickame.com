@@ -10,7 +10,7 @@
 export interface RouteEntry {
   path: string;
   file: string;
-  category?: 'core' | 'category-hub' | 'puzzle' | 'card' | 'kid' | 'arcade';
+  category?: 'core' | 'category-hub' | 'puzzle' | 'card' | 'board' | 'kid' | 'arcade';
   isCanonical?: boolean;
 }
 
@@ -38,7 +38,11 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/puzzles', file: 'puzzles.html', category: 'category-hub', isCanonical: true },
   { path: '/cards', file: 'cards.html', category: 'category-hub', isCanonical: true },
   { path: '/arcade', file: 'arcade.html', category: 'category-hub', isCanonical: true },
+  { path: '/board', file: 'board.html', category: 'category-hub', isCanonical: true },
   { path: '/kids', file: 'kids.html', category: 'category-hub', isCanonical: true },
+  { path: '/studio', file: 'arcade-play.html', category: 'core', isCanonical: true },
+  { path: '/workshop', file: 'arcade-play.html', category: 'core', isCanonical: false },
+  { path: '/creator', file: 'arcade-play.html', category: 'core', isCanonical: false },
 
   // --- Canonical Game Arenas ---
   { path: '/puzzles/circuit-run', file: 'circuit-run.html', category: 'puzzle', isCanonical: true },
@@ -76,6 +80,17 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/flip-stick', file: 'arcade-play.html', category: 'arcade', isCanonical: false },
   { path: '/arcade/pocket-golf', file: 'arcade-play.html', category: 'arcade', isCanonical: true },
   { path: '/pocket-golf', file: 'arcade-play.html', category: 'arcade', isCanonical: false },
+  { path: '/arcade/ricochet-shot', file: 'arcade-play.html', category: 'arcade', isCanonical: true },
+  { path: '/ricochet-shot', file: 'arcade-play.html', category: 'arcade', isCanonical: false },
+  { path: '/board/carrom-strike', file: 'arcade-play.html', category: 'board', isCanonical: true },
+  { path: '/arcade/carrom-strike', file: 'arcade-play.html', category: 'board', isCanonical: false },
+  { path: '/carrom-strike', file: 'arcade-play.html', category: 'board', isCanonical: false },
+  { path: '/board/turbo-ludo', file: 'arcade-play.html', category: 'board', isCanonical: true },
+  { path: '/arcade/turbo-ludo', file: 'arcade-play.html', category: 'board', isCanonical: false },
+  { path: '/turbo-ludo', file: 'arcade-play.html', category: 'board', isCanonical: false },
+  { path: '/board/classic-ludo', file: 'arcade-play.html', category: 'board', isCanonical: true },
+  { path: '/arcade/classic-ludo', file: 'arcade-play.html', category: 'board', isCanonical: false },
+  { path: '/classic-ludo', file: 'arcade-play.html', category: 'board', isCanonical: false },
   { path: '/piano', file: 'piano.html', category: 'kid', isCanonical: true },
   { path: '/bubbles', file: 'bubbles.html', category: 'kid', isCanonical: true },
   { path: '/kids/piano', file: 'piano.html', category: 'kid', isCanonical: false },
@@ -137,6 +152,11 @@ export const GAME_SLUG_TO_CANONICAL_URL: Record<string, string> = {
   'stack-crush': '/arcade/stack-crush',
   'flip-stick': '/arcade/flip-stick',
   'pocket-golf': '/arcade/pocket-golf',
+  'ricochet-shot': '/arcade/ricochet-shot',
+  'carrom-strike': '/board/carrom-strike',
+  'turbo-ludo': '/board/turbo-ludo',
+  'classic-ludo': '/board/classic-ludo',
+  'studio': '/studio',
   'rung': 'https://cards.gamepad.win/rung',
   'kids': '/kids',
   'play-and-learn': '/kids',

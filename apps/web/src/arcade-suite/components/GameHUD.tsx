@@ -1,9 +1,13 @@
 import { ArrowLeft, Heart, Pause, Play, Shield, Volume2, VolumeX } from 'lucide-react';
+import { CarromHudSnapshot } from '../game/carromEngine';
+import { ClassicLudoHudSnapshot } from '../game/classicLudoEngine';
 import { HudSnapshot } from '../game/engine';
 import { FlipHudSnapshot } from '../game/flipEngine';
 import { GolfHudSnapshot } from '../game/golfEngine';
 import { HordeHudSnapshot } from '../game/hordeEngine';
+import { LudoHudSnapshot } from '../game/ludoEngine';
 import { MergeHudSnapshot } from '../game/mergeEngine';
+import { RicochetHudSnapshot } from '../game/ricochetEngine';
 import { SliceHudSnapshot } from '../game/sliceEngine';
 import { StackHudSnapshot } from '../game/stackEngine';
 import { DuelChallenge, GameId, GameMode, GameState } from '../game/types';
@@ -15,11 +19,15 @@ interface GameHUDProps {
   dailyNumber: number;
   orbitHud: HudSnapshot;
   hordeHud: HordeHudSnapshot;
+  ricochetHud: RicochetHudSnapshot;
   stackHud: StackHudSnapshot;
   mergeHud: MergeHudSnapshot;
   sliceHud: SliceHudSnapshot;
   flipHud: FlipHudSnapshot;
   golfHud: GolfHudSnapshot;
+  carromHud: CarromHudSnapshot;
+  ludoHud: LudoHudSnapshot;
+  classicLudoHud: ClassicLudoHudSnapshot;
   bestScore: number;
   duelChallenge: DuelChallenge | null;
   muted: boolean;
@@ -35,11 +43,15 @@ export function GameHUD({
   dailyNumber,
   orbitHud,
   hordeHud,
+  ricochetHud,
   stackHud,
   mergeHud,
   sliceHud,
   flipHud,
   golfHud,
+  carromHud,
+  ludoHud,
+  classicLudoHud,
   bestScore,
   duelChallenge,
   muted,
@@ -56,6 +68,8 @@ export function GameHUD({
       ? orbitHud.score
       : activeGame === 'horde'
       ? hordeHud.score
+      : activeGame === 'ricochet'
+      ? ricochetHud.score
       : activeGame === 'stack'
       ? stackHud.score
       : activeGame === 'merge'
@@ -64,12 +78,21 @@ export function GameHUD({
       ? sliceHud.score
       : activeGame === 'flip'
       ? flipHud.score
-      : golfHud.score;
+      : activeGame === 'golf'
+      ? golfHud.score
+      : activeGame === 'carrom'
+      ? carromHud.score
+      : activeGame === 'classic_ludo'
+      ? classicLudoHud.score
+      : ludoHud.score;
+
   const duelBeat =
     activeGame === 'orbit'
       ? orbitHud.duelBeatNotified
       : activeGame === 'horde'
       ? hordeHud.duelBeatNotified
+      : activeGame === 'ricochet'
+      ? ricochetHud.duelBeatNotified
       : activeGame === 'stack'
       ? stackHud.duelBeatNotified
       : activeGame === 'merge'
@@ -78,7 +101,13 @@ export function GameHUD({
       ? sliceHud.duelBeatNotified
       : activeGame === 'flip'
       ? flipHud.duelBeatNotified
-      : golfHud.duelBeatNotified;
+      : activeGame === 'golf'
+      ? golfHud.duelBeatNotified
+      : activeGame === 'carrom'
+      ? carromHud.duelBeatNotified
+      : activeGame === 'classic_ludo'
+      ? classicLudoHud.duelBeatNotified
+      : ludoHud.duelBeatNotified;
 
   return (
     <header
@@ -123,7 +152,14 @@ export function GameHUD({
                   </span>
                 ) : activeGame === 'horde' ? (
                   <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    Wave {hordeHud.wave} · Lv.{hordeHud.level}
+                    Sector {hordeHud.wave}/{hordeHud.totalArchetypes} · {hordeHud.sectorKills}/{hordeHud.sectorTargetKills} · Lv.{hordeHud.level}
+                  </span>
+                ) : activeGame === 'ricochet' ? (
+                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
+                    {mode === 'daily'
+                      ? `Stage ${ricochetHud.stage}/${ricochetHud.totalDailyStages}`
+                      : `Stage ${ricochetHud.stage}`}
+                    {` · Shots ${ricochetHud.shotsLeft}/${ricochetHud.maxShots}`}
                   </span>
                 ) : activeGame === 'stack' ? (
                   <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
@@ -151,12 +187,32 @@ export function GameHUD({
                       : `Stage ${flipHud.level}`}
                     {` · ${flipHud.distance}m`}
                   </span>
-                ) : (
+                ) : activeGame === 'golf' ? (
                   <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
                     {mode === 'daily'
                       ? `Hole ${golfHud.hole}/${golfHud.totalDailyHoles}`
                       : `Hole ${golfHud.hole}`}
                     {` · Par ${golfHud.par} · Shot ${golfHud.strokes}/${golfHud.maxStrokes}`}
+                  </span>
+                ) : activeGame === 'carrom' ? (
+                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
+                    {mode === 'daily'
+                      ? `Rack ${carromHud.rack}/${carromHud.totalDailyRacks}`
+                      : `Rack ${carromHud.rack}`}
+                    {mode === 'duel'
+                      ? ` · ${carromHud.turn === 'bot' ? 'Bot Turn' : 'Your Turn'} · W${carromHud.whiteLeft}/B${carromHud.darkLeft}`
+                      : ` · Shots ${carromHud.shotsLeft}/${carromHud.maxShots} · White ${carromHud.whiteLeft}`}
+                  </span>
+                ) : activeGame === 'classic_ludo' ? (
+                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
+                    {classicLudoHud.format.toUpperCase()} · {classicLudoHud.activeSeatLabel} · Home{' '}
+                    {classicLudoHud.format === '2v2'
+                      ? `${classicLudoHud.homeCounts[0] + classicLudoHud.homeCounts[2]}/8`
+                      : `${classicLudoHud.homeCounts[0]}/4`}
+                  </span>
+                ) : (
+                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
+                    Round {ludoHud.round} · {ludoHud.turn === 'bot' ? 'Bot Turn' : 'Your Turn'} · You {ludoHud.playerHome}/2 · Bot {ludoHud.botHome}/2
                   </span>
                 )}
               </div>
@@ -184,6 +240,8 @@ export function GameHUD({
                   ? 'Orbit Snap'
                   : activeGame === 'horde'
                   ? 'Tiny Horde'
+                  : activeGame === 'ricochet'
+                  ? 'Ricochet Shot'
                   : activeGame === 'stack'
                   ? 'Stack & Crush'
                   : activeGame === 'merge'
@@ -192,7 +250,13 @@ export function GameHUD({
                   ? 'Slice & Balance'
                   : activeGame === 'flip'
                   ? 'Flip & Stick'
-                  : 'Pocket Golf'}
+                  : activeGame === 'golf'
+                  ? 'Pocket Golf'
+                  : activeGame === 'carrom'
+                  ? 'Carrom Strike'
+                  : activeGame === 'classic_ludo'
+                  ? 'Classic Ludo'
+                  : 'Turbo Ludo'}
               </span>
               <span className="text-xs text-slate-400 whitespace-nowrap truncate">
                 {duelChallenge
@@ -236,6 +300,24 @@ export function GameHUD({
             <Heart className="w-4 h-4 fill-current" />
             <span className="font-mono-tabular text-xs font-bold text-white">
               {golfHud.lives}/{golfHud.maxLives}
+            </span>
+          </div>
+        )}
+
+        {activeGame === 'ricochet' && (gameState === 'PLAYING' || gameState === 'PAUSED') && (
+          <div className="flex items-center gap-1 text-rose-400 shrink-0" aria-label={`${ricochetHud.lives} of ${ricochetHud.maxLives} hearts left`}>
+            <Heart className="w-4 h-4 fill-current" />
+            <span className="font-mono-tabular text-xs font-bold text-white">
+              {ricochetHud.lives}/{ricochetHud.maxLives}
+            </span>
+          </div>
+        )}
+
+        {activeGame === 'carrom' && mode !== 'duel' && (gameState === 'PLAYING' || gameState === 'PAUSED') && (
+          <div className="flex items-center gap-1 text-rose-400 shrink-0" aria-label={`${carromHud.lives} of ${carromHud.maxLives} hearts left`}>
+            <Heart className="w-4 h-4 fill-current" />
+            <span className="font-mono-tabular text-xs font-bold text-white">
+              {carromHud.lives}/{carromHud.maxLives}
             </span>
           </div>
         )}

@@ -1,6 +1,7 @@
 import {
   Check,
   Copy,
+  Dices,
   Eraser,
   Flag,
   Layers,
@@ -12,11 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import React, { useMemo, useRef, useState } from 'react';
-import { checkCustomUgcEntitlement } from '../../services/platform-entitlements';
 import {
   buildGolfUgcShareUrl,
   createStarterGolfCourse,
   DEFAULT_GOLF_BOUNDS,
+  generateRandomGolfCourse,
   GolfUgcCourse,
 } from '../game/golfUgc';
 import { GolfBiome } from '../game/levelGenerator';
@@ -385,16 +386,6 @@ export function GolfMakerModal({
       setNotice('Sink your hole once with Test & Verify before copying a share link.');
       return;
     }
-    const isExisting = myCourses.some((c) => c.id === payload.id);
-    const ugcCheck = checkCustomUgcEntitlement(isExisting ? Math.max(0, myCourses.length - 1) : myCourses.length);
-    if (!ugcCheck.allowed) {
-      setNotice(
-        ugcCheck.upgradeReason === 'sign_in'
-          ? 'Sign in free with Google to share up to 2 custom levels (or unlock Creator Pass in Shop for unlimited!).'
-          : 'Free limit (2 custom levels) reached! Unlock Creator & Ad-Free Pass in the Shop for unlimited custom levels.'
-      );
-      return;
-    }
     onSaveCourse(payload);
     const shareUrl = buildGolfUgcShareUrl(payload);
     try {
@@ -412,6 +403,14 @@ export function GolfMakerModal({
     setCourse(fresh);
     setPendingPoint(null);
     setNotice(null);
+  };
+
+  const handleGenerateRandom = () => {
+    const generated = generateRandomGolfCourse(playerName);
+    setCourse(generated);
+    setPendingPoint(null);
+    setCopied(false);
+    setNotice(`Generated "${generated.title}" — tweak or Test & Verify to share.`);
   };
 
   const handleClearObstacles = () => {
@@ -793,14 +792,24 @@ export function GolfMakerModal({
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-slate-400">Placement Tool</span>
-                <button
-                  type="button"
-                  onClick={handleClearObstacles}
-                  className="text-xs font-medium text-rose-300 hover:text-rose-200 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                >
-                  <Eraser className="w-3.5 h-3.5" />
-                  <span>Clear Obstacles</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleGenerateRandom}
+                    className="min-h-[32px] px-2.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-semibold text-indigo-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+                  >
+                    <Dices className="w-3.5 h-3.5" />
+                    <span>Auto-Generate</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearObstacles}
+                    className="min-h-[32px] px-2 rounded-lg text-xs font-medium text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  >
+                    <Eraser className="w-3.5 h-3.5" />
+                    <span>Clear Obstacles</span>
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-1.5">

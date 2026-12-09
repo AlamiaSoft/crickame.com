@@ -1,5 +1,12 @@
+import { HordeUgcData } from './arcadeUgc';
 import { soundEngine } from './audio';
 import { getHordeSprites, HordeSpriteAtlas } from './hordeSprites';
+import {
+  generateHordeLevel,
+  HordeBiome,
+  HordeLevel,
+  TOTAL_HORDE_ARCHETYPES,
+} from './levelGenerator';
 import { getDailyNumber, getTodayUTCDateString, hashString, mulberry32 } from './prng';
 import {
   DuelChallenge,
@@ -20,6 +27,10 @@ export interface HordeHudSnapshot {
   xpRatio: number;
   wave: number;
   kills: number;
+  sectorKills: number;
+  sectorTargetKills: number;
+  sectorName: string;
+  totalArchetypes: number;
   survivedSeconds: number;
   boostUsed: boolean;
   duelBeatNotified: boolean;
@@ -91,7 +102,43 @@ const UPGRADE_CATALOG: Array<Omit<HordeUpgradeOption, 'level'>> = [
   { id: 'vitality', title: 'Hull Repair', description: '+1 max HP & heal 2 HP', accent: '#34D399' },
 ];
 
-const ARENA_HALF = 460;
+const HORDE_BIOME_PALETTE: Record<
+  HordeBiome,
+  { bg: string; grid: string; border: string; ring: string; pillar: string; beacon: string }
+> = {
+  orbital_dock: {
+    bg: '#060914',
+    grid: 'rgba(148, 163, 184, 0.055)',
+    border: 'rgba(56, 189, 248, 0.30)',
+    ring: 'rgba(56, 189, 248, 0.09)',
+    pillar: '#334155',
+    beacon: '#38BDF8',
+  },
+  nebula_rift: {
+    bg: '#0B0718',
+    grid: 'rgba(167, 139, 250, 0.065)',
+    border: 'rgba(167, 139, 250, 0.34)',
+    ring: 'rgba(167, 139, 250, 0.1)',
+    pillar: '#3B2F63',
+    beacon: '#C084FC',
+  },
+  magma_core: {
+    bg: '#130709',
+    grid: 'rgba(251, 113, 133, 0.06)',
+    border: 'rgba(249, 115, 22, 0.36)',
+    ring: 'rgba(251, 113, 133, 0.1)',
+    pillar: '#4A2525',
+    beacon: '#F97316',
+  },
+  cryo_sector: {
+    bg: '#051018',
+    grid: 'rgba(34, 211, 238, 0.06)',
+    border: 'rgba(45, 212, 191, 0.34)',
+    ring: 'rgba(34, 211, 238, 0.09)',
+    pillar: '#1E3A4C',
+    beacon: '#2DD4BF',
+  },
+};
 
 export class TinyHordeEngine {
   private canvas: HTMLCanvasElement;
@@ -119,18 +166,22 @@ export class TinyHordeEngine {
   private py = 0;
   private pAngle = -Math.PI / 2;
   private pMoving = false;
-  private pHp = 5;
-  private pMaxHp = 5;
+  private pHp = 6;
+  private pMaxHp = 6;
   private invulnTimer = 0;
-  private moveSpeed = 190;
-  private magnetRadius = 92;
+  private moveSpeed = 215;
+  private magnetRadius = 104;
 
-  // Progression & weapons
+  // Progression & sectors
   private score = 0;
   private kills = 0;
+  private sectorKills = 0;
+  private sectorBossSpawned = false;
+  private sectorBossDefeated = false;
+  private currentLevel: HordeLevel = generateHordeLevel(1, 1);
   private level = 1;
   private xp = 0;
-  private xpNext = 8;
+  private xpNext = 6;
   private wave = 1;
   private elapsed = 0;
   private spawnTimer = 0;
@@ -159,11 +210,42 @@ export class TinyHordeEngine {
   private camY = 0;
   private shakeTime = 0;
   private shakeIntensity = 0;
+
+  // Environmental polish (parallax stars, nebulas, space props)
+  private bgStars = Array.from({ length: 85 }, (_, i) => ({
+    x: ((i * 197 + 41) % 1400) - 700,
+    y: ((i * 263 + 83) % 1400) - 700,
+    size: 0.9 + (i % 3) * 0.6,
+    parallax: 0.2 + (i % 4) * 0.12,
+    phase: i * 0.8,
+  }));
+  private bgNebulas = [
+    { x: -240, y: -210, r: 260, color: 'rgba(56, 189, 248, 0.08)' },
+    { x: 250, y: 180, r: 290, color: 'rgba(139, 92, 246, 0.08)' },
+    { x: -160, y: 270, r: 220, color: 'rgba(16, 185, 129, 0.06)' },
+  ];
+  private spaceProps = Array.from({ length: 14 }, (_, i) => {
+    const ang = (i / 14) * Math.PI * 2;
+    const dist = i % 2 === 0 ? 310 + (i % 3) * 55 : 535 + (i % 3) * 35;
+    return {
+      x: Math.cos(ang) * dist,
+      y: Math.sin(ang) * dist,
+      size: 16 + (i % 4) * 9,
+      rot: i * 0.7,
+      spin: (i % 2 === 0 ? 1 : -1) * (0.12 + (i % 3) * 0.06),
+      kind: i % 3 === 0 ? ('panel' as const) : ('asteroid' as const),
+    };
+  });
   private killedBy: Enemy['kind'] = 'swarmer';
   private gameOverTimer = -1;
   private hullSkin = 'amber';
   private reviveUsed = false;
   private boostUsed = false;
+
+  private customSector: HordeUgcData | null = null;
+  private customTitle = '';
+  private customVerifyMode = false;
+  private onVerifiedCallback: ((kills: number) => void) | null = null;
 
   // Input state (Keyboard + Virtual Thumbstick)
   private keys = new Set<string>();
@@ -223,17 +305,17 @@ export class TinyHordeEngine {
     this.px = 0;
     this.py = 0;
     this.pAngle = -Math.PI / 2;
-    this.pHp = 5;
-    this.pMaxHp = 5;
+    this.pHp = 6;
+    this.pMaxHp = 6;
     this.invulnTimer = 0;
-    this.moveSpeed = 195;
-    this.magnetRadius = 96;
+    this.moveSpeed = 215;
+    this.magnetRadius = 104;
 
     this.score = 0;
     this.kills = 0;
     this.level = 1;
     this.xp = 0;
-    this.xpNext = 7;
+    this.xpNext = 6;
     this.wave = 1;
     this.elapsed = 0;
     this.spawnTimer = 0.25;
@@ -262,14 +344,159 @@ export class TinyHordeEngine {
     this.boostUsed = false;
     this.joyActive = false;
     this.pointerId = null;
+    this.customSector = null;
+    this.customTitle = '';
+    this.customVerifyMode = false;
+    this.onVerifiedCallback = null;
 
     this.state = 'PLAYING';
+    this.loadSector(1, true);
+    this.emitHud();
+  }
 
-    // Spawn an opening cluster so action starts immediately
-    for (let i = 0; i < 5; i++) {
+  public startCustomSector(
+    sector: HordeUgcData,
+    options?: {
+      title?: string;
+      verifyMode?: boolean;
+      onVerified?: (kills: number) => void;
+    }
+  ): void {
+    this.mode = 'daily';
+    this.dailyDate = getTodayUTCDateString();
+    this.dailyNumber = getDailyNumber(this.dailyDate);
+    this.duelChallenge = null;
+    this.duelBeatNotified = false;
+    this.seed = 9090;
+
+    this.customSector = JSON.parse(JSON.stringify(sector)) as HordeUgcData;
+    this.customTitle = options?.title ?? 'Custom Sector';
+    this.customVerifyMode = Boolean(options?.verifyMode);
+    this.onVerifiedCallback = options?.onVerified ?? null;
+
+    this.rng = mulberry32(this.seed);
+    this.px = 0;
+    this.py = 0;
+    this.pAngle = -Math.PI / 2;
+    this.pHp = 6;
+    this.pMaxHp = 6;
+    this.invulnTimer = 0;
+    this.moveSpeed = 215;
+    this.magnetRadius = 104;
+
+    this.score = 0;
+    this.kills = 0;
+    this.level = 1;
+    this.xp = 0;
+    this.xpNext = 6;
+    this.wave = 1;
+    this.elapsed = 0;
+    this.spawnTimer = 0.25;
+    this.nextEnemyId = 1;
+    this.bossSpawnedWaves.clear();
+
+    this.upgradeLevels = {};
+    this.upgradesPicked = [];
+    this.fireCooldown = 0.2;
+    this.novaTimer = 3.2;
+    this.bladeAngle = 0;
+    this.bladeHitCooldowns.clear();
+
+    this.enemies = [];
+    this.projectiles = [];
+    this.gems = [];
+    this.particles = [];
+    this.shockwaves = [];
+    this.arcs = [];
+    this.callouts = [];
+    this.camX = 0;
+    this.camY = 0;
+    this.shakeTime = 0;
+    this.gameOverTimer = -1;
+    this.reviveUsed = true;
+    this.boostUsed = false;
+    this.joyActive = false;
+    this.pointerId = null;
+
+    this.state = 'PLAYING';
+    this.loadSector(1, true);
+    this.emitHud();
+  }
+
+  private buildCustomLevel(sector: HordeUgcData): HordeLevel {
+    const hpMult = Math.max(0.6, Math.min(2.2, sector.hpScale || 1));
+    return {
+      levelIndex: 1,
+      seed: 9090,
+      sectorName: this.customTitle || 'Custom Sector',
+      biome: sector.biome,
+      arenaHalf: 540,
+      targetKills: Math.max(8, Math.min(50, sector.targetKills)),
+      hasBoss: sector.hasBoss,
+      bossHp: Math.max(10, Math.round(18 * hpMult)),
+      spawnInterval: 0.92,
+      packSize: 2,
+      swarmerHp: Math.max(1, Math.round(1 * hpMult)),
+      bruteHp: Math.max(2, Math.round(3 * hpMult)),
+      dasherHp: Math.max(1, Math.round(2 * hpMult)),
+      bruteChance: 0.2,
+      dasherChance: 0.16,
+      speedScale: Math.max(0.7, Math.min(1.6, sector.speedScale || 1)),
+      obstacles: sector.obstacles.map((o) => ({ ...o })),
+    };
+  }
+
+  private loadSector(sectorNum: number, initialRun = false) {
+    this.wave = sectorNum;
+    this.currentLevel = this.customSector
+      ? this.buildCustomLevel(this.customSector)
+      : generateHordeLevel(this.seed, sectorNum);
+    this.sectorKills = 0;
+    this.sectorBossSpawned = false;
+    this.sectorBossDefeated = !this.currentLevel.hasBoss;
+    this.spawnTimer = 0.25;
+
+    const limit = this.currentLevel.arenaHalf - 20;
+    this.px = Math.max(-limit, Math.min(limit, this.px));
+    this.py = Math.max(-limit, Math.min(limit, this.py));
+
+    // Push player clear of any pillar spawned on their position
+    for (const obs of this.currentLevel.obstacles) {
+      if (obs.kind !== 'pillar') continue;
+      const dx = this.px - obs.x;
+      const dy = this.py - obs.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const minD = obs.r + 16;
+      if (dist < minD) {
+        this.px = obs.x + (dx / dist) * minD;
+        this.py = obs.y + (dy / dist) * minD;
+      }
+    }
+
+    if (!initialRun) {
+      // Gently clear point-blank foes during sector transition
+      for (const e of this.enemies) {
+        const dx = e.x - this.px;
+        const dy = e.y - this.py;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 175) {
+          e.x = Math.max(-limit, Math.min(limit, this.px + (dx / d) * 195));
+          e.y = Math.max(-limit, Math.min(limit, this.py + (dy / d) * 195));
+        }
+      }
+    }
+
+    const openingCount = Math.min(6, 3 + Math.floor(sectorNum / 4));
+    for (let i = 0; i < openingCount; i++) {
       this.spawnEnemy('swarmer');
     }
-    this.emitHud();
+
+    this.addCallout(
+      this.px,
+      this.py - 34,
+      `SECTOR ${sectorNum} · ${this.currentLevel.sectorName.toUpperCase()}`,
+      '#38BDF8'
+    );
   }
 
   pause() {
@@ -389,7 +616,6 @@ export class TinyHordeEngine {
     }
 
     this.elapsed += dt;
-    this.wave = 1 + Math.floor(this.elapsed / 12);
 
     if (this.invulnTimer > 0) {
       this.invulnTimer = Math.max(0, this.invulnTimer - dt);
@@ -454,30 +680,46 @@ export class TinyHordeEngine {
       this.pAngle = Math.atan2(ny, nx);
     }
 
-    const bound = ARENA_HALF - 16;
+    const bound = this.currentLevel.arenaHalf - 16;
     this.px = Math.max(-bound, Math.min(bound, this.px));
     this.py = Math.max(-bound, Math.min(bound, this.py));
+
+    // Resolve player collisions with sector pillars
+    for (const obs of this.currentLevel.obstacles) {
+      if (obs.kind !== 'pillar') continue;
+      const dx = this.px - obs.x;
+      const dy = this.py - obs.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const minD = obs.r + 12;
+      if (d < minD) {
+        this.px = obs.x + (dx / d) * minD;
+        this.py = obs.y + (dy / d) * minD;
+      }
+    }
   }
 
   private updateSpawning(dt: number) {
-    // Boss spawn every 2 waves
-    if (this.wave >= 2 && this.wave % 2 === 0 && !this.bossSpawnedWaves.has(this.wave)) {
+    // Spawn Sector Boss once halfway through a Boss sector's kill quota
+    if (
+      this.currentLevel.hasBoss &&
+      !this.sectorBossSpawned &&
+      this.sectorKills >= Math.floor(this.currentLevel.targetKills * 0.45)
+    ) {
+      this.sectorBossSpawned = true;
       this.bossSpawnedWaves.add(this.wave);
       this.spawnEnemy('boss');
-      this.addCallout(this.px, this.py - 38, `WAVE ${this.wave} BOSS`, '#FB7185');
+      this.addCallout(this.px, this.py - 38, `SECTOR ${this.wave} BOSS`, '#FB7185');
     }
 
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.enemies.length < 75) {
-      const baseInterval = Math.max(0.28, 1.05 - this.wave * 0.085);
-      this.spawnTimer = baseInterval;
+      this.spawnTimer = this.currentLevel.spawnInterval;
 
-      const packSize = 1 + Math.floor(this.wave * 0.45);
-      for (let i = 0; i < packSize; i++) {
+      for (let i = 0; i < this.currentLevel.packSize; i++) {
         const roll = this.rng();
-        if (this.wave >= 3 && roll > 0.8) {
+        if (roll < this.currentLevel.dasherChance) {
           this.spawnEnemy('dasher');
-        } else if (this.wave >= 2 && roll > 0.56) {
+        } else if (roll < this.currentLevel.dasherChance + this.currentLevel.bruteChance) {
           this.spawnEnemy('brute');
         } else {
           this.spawnEnemy('swarmer');
@@ -486,16 +728,35 @@ export class TinyHordeEngine {
     }
   }
 
-  private spawnEnemy(kind: Enemy['kind']) {
-    const angle = this.rng() * Math.PI * 2;
-    const dist = 260 + this.rng() * 110;
-    const x = Math.max(-ARENA_HALF + 20, Math.min(ARENA_HALF - 20, this.px + Math.cos(angle) * dist));
-    const y = Math.max(-ARENA_HALF + 20, Math.min(ARENA_HALF - 20, this.py + Math.sin(angle) * dist));
+  private pickSafeSpawnPoint(): { x: number; y: number } {
+    const limit = this.currentLevel.arenaHalf - 24;
+    const minSafeDist = 225;
 
-    const waveHpScale = 1 + (this.wave - 1) * 0.25;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const angle = this.rng() * Math.PI * 2;
+      const dist = 265 + this.rng() * 115;
+      const cx = Math.max(-limit, Math.min(limit, this.px + Math.cos(angle) * dist));
+      const cy = Math.max(-limit, Math.min(limit, this.py + Math.sin(angle) * dist));
+      if (Math.hypot(cx - this.px, cy - this.py) >= minSafeDist) {
+        return { x: cx, y: cy };
+      }
+    }
+
+    // Fallback: spawn toward the opposite side of the arena from the player
+    const awayX = this.px >= 0 ? -1 : 1;
+    const awayY = this.py >= 0 ? -1 : 1;
+    return {
+      x: Math.max(-limit, Math.min(limit, this.px + awayX * 260)),
+      y: Math.max(-limit, Math.min(limit, this.py + awayY * 260)),
+    };
+  }
+
+  private spawnEnemy(kind: Enemy['kind']) {
+    const { x, y } = this.pickSafeSpawnPoint();
+    const spdScale = this.currentLevel.speedScale;
 
     if (kind === 'boss') {
-      const hp = Math.round(18 * waveHpScale);
+      const hp = this.currentLevel.bossHp;
       this.enemies.push({
         id: this.nextEnemyId++,
         kind: 'boss',
@@ -506,8 +767,8 @@ export class TinyHordeEngine {
         radius: 24,
         hp,
         maxHp: hp,
-        speed: 62 + this.wave * 2,
-        xpValue: 10,
+        speed: Math.round(62 * spdScale),
+        xpValue: 12,
         scoreValue: 250,
         hitFlash: 0,
       });
@@ -515,7 +776,7 @@ export class TinyHordeEngine {
     }
 
     if (kind === 'brute') {
-      const hp = Math.round(4 * waveHpScale);
+      const hp = this.currentLevel.bruteHp;
       this.enemies.push({
         id: this.nextEnemyId++,
         kind: 'brute',
@@ -526,7 +787,7 @@ export class TinyHordeEngine {
         radius: 15,
         hp,
         maxHp: hp,
-        speed: 68 + this.wave * 2.5,
+        speed: Math.round(67 * spdScale),
         xpValue: 3,
         scoreValue: 45,
         hitFlash: 0,
@@ -535,7 +796,7 @@ export class TinyHordeEngine {
     }
 
     if (kind === 'dasher') {
-      const hp = Math.round(2 * waveHpScale);
+      const hp = this.currentLevel.dasherHp;
       this.enemies.push({
         id: this.nextEnemyId++,
         kind: 'dasher',
@@ -546,17 +807,17 @@ export class TinyHordeEngine {
         radius: 11,
         hp,
         maxHp: hp,
-        speed: 92,
+        speed: Math.round(90 * spdScale),
         xpValue: 2,
         scoreValue: 35,
         hitFlash: 0,
         dashState: 'approach',
-        dashTimer: 0.5,
+        dashTimer: 0.55,
       });
       return;
     }
 
-    const hp = Math.max(1, Math.round(1.2 * waveHpScale));
+    const hp = this.currentLevel.swarmerHp;
     this.enemies.push({
       id: this.nextEnemyId++,
       kind: 'swarmer',
@@ -567,11 +828,17 @@ export class TinyHordeEngine {
       radius: 10,
       hp,
       maxHp: hp,
-      speed: 98 + this.wave * 4,
+      speed: Math.round(94 * spdScale),
       xpValue: 1,
       scoreValue: 20,
       hitFlash: 0,
     });
+  }
+
+  private isInsideBeaconAura(): boolean {
+    return this.currentLevel.obstacles.some(
+      (obs) => obs.kind === 'beacon' && Math.hypot(obs.x - this.px, obs.y - this.py) <= obs.r + 56
+    );
   }
 
   private updateAutoFire(dt: number) {
@@ -588,11 +855,12 @@ export class TinyHordeEngine {
         nearest = e;
       }
     }
-    if (!nearest || bestDist > 420) return;
+    if (!nearest || bestDist > 440) return;
 
     const overclockLvl = this.upgradeLevels.overclock ?? 0;
-    const rateMultiplier = Math.pow(1.22, overclockLvl);
-    this.fireCooldown = Math.max(0.11, 0.44 / rateMultiplier);
+    const beaconBonus = this.isInsideBeaconAura() ? 1.25 : 1;
+    const rateMultiplier = Math.pow(1.22, overclockLvl) * beaconBonus;
+    this.fireCooldown = Math.max(0.1, 0.36 / rateMultiplier);
 
     const barrelCount = 1 + (this.upgradeLevels.twin_barrel ?? 0);
     const pierceLvl = this.upgradeLevels.pierce ?? 0;
@@ -602,7 +870,7 @@ export class TinyHordeEngine {
     for (let i = 0; i < barrelCount; i++) {
       const offset = (i - (barrelCount - 1) / 2) * spreadStep;
       const a = baseAngle + offset;
-      const speed = 470;
+      const speed = 540;
       this.projectiles.push({
         x: this.px + Math.cos(a) * 12,
         y: this.py + Math.sin(a) * 12,
@@ -684,7 +952,11 @@ export class TinyHordeEngine {
       pr.y += pr.vy * dt;
       pr.life -= dt;
 
-      if (pr.life <= 0 || Math.abs(pr.x) > ARENA_HALF + 20 || Math.abs(pr.y) > ARENA_HALF + 20) {
+      if (
+        pr.life <= 0 ||
+        Math.abs(pr.x) > this.currentLevel.arenaHalf + 20 ||
+        Math.abs(pr.y) > this.currentLevel.arenaHalf + 20
+      ) {
         this.projectiles.splice(i, 1);
         continue;
       }
@@ -761,6 +1033,7 @@ export class TinyHordeEngine {
         this.enemies.splice(idx, 1);
       }
       this.kills += 1;
+      this.sectorKills += 1;
       this.score += e.scoreValue;
 
       const color =
@@ -777,16 +1050,58 @@ export class TinyHordeEngine {
       this.gems.push({ x: e.x, y: e.y, value: e.xpValue, magnetized: e.kind === 'boss' });
 
       if (e.kind === 'boss') {
+        this.sectorBossDefeated = true;
         this.shakeTime = 0.25;
         this.shakeIntensity = 6;
-        this.addCallout(e.x, e.y - 18, `+${e.scoreValue}`, '#FBBF24');
+        if (this.pHp < this.pMaxHp) {
+          this.pHp = Math.min(this.pMaxHp, this.pHp + 1);
+          this.addCallout(e.x, e.y - 18, `+${e.scoreValue} · +1 HP`, '#34D399');
+        } else {
+          this.addCallout(e.x, e.y - 18, `+${e.scoreValue}`, '#FBBF24');
+        }
         // Magnetize all active gems on boss kill
         for (const g of this.gems) g.magnetized = true;
+      }
+
+      // Check Sector Clear -> advance to next generated level
+      if (
+        this.sectorKills >= this.currentLevel.targetKills &&
+        (!this.currentLevel.hasBoss || this.sectorBossDefeated)
+      ) {
+        const sectorBonus = 150 + this.wave * 35;
+        this.score += sectorBonus;
+        if (this.pHp < this.pMaxHp) {
+          this.pHp = Math.min(this.pMaxHp, this.pHp + 1);
+        }
+        for (const g of this.gems) g.magnetized = true;
+        this.shockwaves.push({
+          x: this.px,
+          y: this.py,
+          radius: 18,
+          maxRadius: 210,
+          life: 0.45,
+          maxLife: 0.45,
+          color: '#34D399',
+        });
+        soundEngine.playSignalSolved();
+        if (this.customVerifyMode && this.onVerifiedCallback) {
+          this.state = 'PAUSED';
+          this.onVerifiedCallback(this.kills);
+          return;
+        }
+        if (this.customSector) {
+          this.addCallout(this.px, this.py - 56, `SECTOR CLEARED +${sectorBonus}!`, '#34D399');
+          this.finishRun('complete');
+          return;
+        }
+        this.addCallout(this.px, this.py - 56, `SECTOR ${this.wave} CLEAR +${sectorBonus}!`, '#34D399');
+        this.loadSector(this.wave + 1);
       }
     }
   }
 
   private updateEnemies(dt: number) {
+    const limit = this.currentLevel.arenaHalf - 20;
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
@@ -824,9 +1139,22 @@ export class TinyHordeEngine {
         e.y += (dy / dist) * e.speed * dt;
       }
 
+      // Solid sector cover pillars deflect enemies smoothly
+      for (const obs of this.currentLevel.obstacles) {
+        if (obs.kind !== 'pillar') continue;
+        const odx = e.x - obs.x;
+        const ody = e.y - obs.y;
+        const od = Math.hypot(odx, ody) || 1;
+        const minD = obs.r + e.radius;
+        if (od < minD) {
+          e.x = obs.x + (odx / od) * minD;
+          e.y = obs.y + (ody / od) * minD;
+        }
+      }
+
       if (dist <= e.radius + 11 && this.invulnTimer <= 0) {
         this.pHp -= 1;
-        this.invulnTimer = 0.9;
+        this.invulnTimer = 1.25;
         this.shakeTime = 0.25;
         this.shakeIntensity = 7;
         this.spawnParticles(this.px, this.py, 16, '#FB7185', 160);
@@ -837,9 +1165,9 @@ export class TinyHordeEngine {
           const odx = other.x - this.px;
           const ody = other.y - this.py;
           const od = Math.hypot(odx, ody) || 1;
-          if (od < 105) {
-            other.x += (odx / od) * 45;
-            other.y += (ody / od) * 45;
+          if (od < 155) {
+            other.x = Math.max(-limit, Math.min(limit, other.x + (odx / od) * 95));
+            other.y = Math.max(-limit, Math.min(limit, other.y + (ody / od) * 95));
           }
         }
 
@@ -878,7 +1206,7 @@ export class TinyHordeEngine {
         if (this.xp >= this.xpNext) {
           this.xp -= this.xpNext;
           this.level += 1;
-          this.xpNext = Math.round(this.xpNext * 1.38 + 4);
+          this.xpNext = Math.round(this.xpNext * 1.24 + 3);
           this.triggerLevelUp();
           return;
         }
@@ -956,7 +1284,7 @@ export class TinyHordeEngine {
     return true;
   }
 
-  private finishRun() {
+  private finishRun(reason: RunStats['failureReason'] = 'overrun') {
     this.state = 'GAME_OVER';
     this.gameOverTimer = -1;
     const killerLabel =
@@ -967,6 +1295,10 @@ export class TinyHordeEngine {
         : this.killedBy === 'brute'
         ? 'Brutes'
         : 'Swarmers';
+    const summaryNote =
+      reason === 'complete'
+        ? `Cleared ${this.customTitle || 'Custom Sector'} with ${this.kills} kills!`
+        : `Overrun by ${killerLabel} at Wave ${this.wave}`;
     this.callbacks.onGameOver({
       game: 'horde',
       mode: this.mode,
@@ -979,14 +1311,14 @@ export class TinyHordeEngine {
       grazes: 0,
       maxStreak: 1,
       flightLog: [],
-      failureReason: 'overrun',
+      failureReason: reason,
       waveReached: this.wave,
       kills: this.kills,
       levelReached: this.level,
       survivedSeconds: Math.round(this.elapsed),
       upgradesPicked: [...this.upgradesPicked],
-      summaryNote: `Overrun by ${killerLabel} at Wave ${this.wave}`,
-      canRevive: this.mode === 'endless' && !this.reviveUsed,
+      summaryNote,
+      canRevive: !this.customSector && this.mode === 'endless' && !this.reviveUsed,
       isNewBest: false,
       duelChallenge: this.duelChallenge,
     });
@@ -1064,6 +1396,10 @@ export class TinyHordeEngine {
       xpRatio: Math.min(1, this.xp / Math.max(1, this.xpNext)),
       wave: this.wave,
       kills: this.kills,
+      sectorKills: this.sectorKills,
+      sectorTargetKills: this.currentLevel.targetKills,
+      sectorName: this.currentLevel.sectorName,
+      totalArchetypes: TOTAL_HORDE_ARCHETYPES,
       survivedSeconds: Math.floor(this.elapsed),
       boostUsed: this.boostUsed,
       duelBeatNotified: this.duelBeatNotified,
@@ -1074,12 +1410,25 @@ export class TinyHordeEngine {
     const ctx = this.ctx;
     const w = this.viewWidth;
     const h = this.viewHeight;
+    const palette = HORDE_BIOME_PALETTE[this.currentLevel.biome];
+    const arenaHalf = this.currentLevel.arenaHalf;
 
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    ctx.fillStyle = '#060914';
+    ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, w, h);
+
+    // Subtle deep-space parallax stars across full viewport
+    for (const st of this.bgStars) {
+      const sx = ((st.x - this.camX * st.parallax) % w + w) % w;
+      const sy = ((st.y - this.camY * st.parallax) % h + h) % h;
+      const alpha = 0.22 + 0.35 * Math.sin(this.elapsed * 1.9 + st.phase);
+      ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     const scale = Math.min(w / 420, h / 660, 1.35);
     let shakeX = 0;
@@ -1094,27 +1443,136 @@ export class TinyHordeEngine {
     ctx.scale(scale, scale);
     ctx.translate(-this.camX, -this.camY);
 
-    // Arena subtle tactical grid
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-    ctx.lineWidth = 1;
-    const gridStep = 60;
-    for (let gx = -ARENA_HALF; gx <= ARENA_HALF; gx += gridStep) {
+    // Nebula washes anchored to arena sectors
+    for (const neb of this.bgNebulas) {
+      const grad = ctx.createRadialGradient(neb.x, neb.y, 12, neb.x, neb.y, neb.r);
+      grad.addColorStop(0, neb.color);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(gx, -ARENA_HALF);
-      ctx.lineTo(gx, ARENA_HALF);
-      ctx.stroke();
+      ctx.arc(neb.x, neb.y, neb.r, 0, Math.PI * 2);
+      ctx.fill();
     }
-    for (let gy = -ARENA_HALF; gy <= ARENA_HALF; gy += gridStep) {
+
+    // Floating orbital asteroids & derelict station plates
+    for (const prop of this.spaceProps) {
+      ctx.save();
+      ctx.translate(prop.x, prop.y);
+      ctx.rotate(prop.rot + this.elapsed * prop.spin);
+      if (prop.kind === 'panel') {
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-prop.size, -prop.size * 0.42, prop.size * 2, prop.size * 0.84);
+        ctx.strokeRect(-prop.size, -prop.size * 0.42, prop.size * 2, prop.size * 0.84);
+        ctx.beginPath();
+        ctx.moveTo(0, -prop.size * 0.42);
+        ctx.lineTo(0, prop.size * 0.42);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(51, 65, 85, 0.36)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const r = prop.size * (k % 2 === 0 ? 1 : 0.72);
+          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Center command sector rings & diagonal tactical lanes
+    ctx.strokeStyle = palette.ring;
+    ctx.lineWidth = 1.5;
+    for (const rad of [120, 260, 400]) {
       ctx.beginPath();
-      ctx.moveTo(-ARENA_HALF, gy);
-      ctx.lineTo(ARENA_HALF, gy);
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Arena border
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    // Arena subtle tactical grid
+    ctx.strokeStyle = palette.grid;
+    ctx.lineWidth = 1;
+    const gridStep = 60;
+    for (let gx = -arenaHalf; gx <= arenaHalf; gx += gridStep) {
+      ctx.beginPath();
+      ctx.moveTo(gx, -arenaHalf);
+      ctx.lineTo(gx, arenaHalf);
+      ctx.stroke();
+    }
+    for (let gy = -arenaHalf; gy <= arenaHalf; gy += gridStep) {
+      ctx.beginPath();
+      ctx.moveTo(-arenaHalf, gy);
+      ctx.lineTo(arenaHalf, gy);
+      ctx.stroke();
+    }
+
+    // Arena border & glowing perimeter corner pylons
+    ctx.strokeStyle = palette.border;
     ctx.lineWidth = 2;
-    ctx.strokeRect(-ARENA_HALF, -ARENA_HALF, ARENA_HALF * 2, ARENA_HALF * 2);
+    ctx.strokeRect(-arenaHalf, -arenaHalf, arenaHalf * 2, arenaHalf * 2);
+    for (const [bx, by] of [
+      [-arenaHalf, -arenaHalf],
+      [arenaHalf, -arenaHalf],
+      [-arenaHalf, arenaHalf],
+      [arenaHalf, arenaHalf],
+    ]) {
+      ctx.fillStyle = palette.border;
+      ctx.beginPath();
+      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = palette.beacon;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // Sector Pillars & Fire-Rate Beacons
+    for (const obs of this.currentLevel.obstacles) {
+      if (obs.kind === 'beacon') {
+        const auraR = obs.r + 56;
+        const pulse = 0.14 + 0.08 * Math.sin(this.elapsed * 3.5);
+        ctx.fillStyle = `rgba(56, 189, 248, ${pulse.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = palette.beacon;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, auraR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.strokeStyle = palette.beacon;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, obs.r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = palette.pillar;
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, obs.r * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
 
     // XP Gems
     for (const g of this.gems) {

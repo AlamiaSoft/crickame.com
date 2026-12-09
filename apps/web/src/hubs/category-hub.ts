@@ -72,9 +72,18 @@ function bootArcadeHub(): void {
   grid.innerHTML = games.map(renderHubDetailCardHtml).join('');
 }
 
+function bootBoardHub(): void {
+  const grid = document.getElementById('board-grid');
+  if (!grid) return;
+
+  const games = getGamesByCategory('board');
+  grid.innerHTML = games.map(renderHubDetailCardHtml).join('');
+}
+
 function boot(): void {
   bootPuzzlesHub();
   bootArcadeHub();
+  bootBoardHub();
 }
 
 if (document.readyState === 'loading') {

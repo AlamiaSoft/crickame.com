@@ -35,6 +35,12 @@ export function ReviveModal({
       ? 'Rescue comet back onto your last safe orbit'
       : stats.game === 'horde'
       ? 'Heal 3 HP & trigger an EMP shockwave blast'
+      : stats.game === 'ricochet'
+      ? 'Restore +1 Heart & +2 extra bank shots on this stage'
+      : stats.game === 'carrom'
+      ? 'Restore +1 Heart & +4 Striker shots on this rack'
+      : stats.game === 'ludo'
+      ? 'Rewind Bot lead pawn & roll an instant Loaded 6'
       : 'Restore ledge width & slow next 2 slabs';
 
   const handleAdClick = async () => {

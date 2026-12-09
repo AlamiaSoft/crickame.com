@@ -1,3 +1,4 @@
+import { SliceUgcData } from './arcadeUgc';
 import { soundEngine } from './audio';
 import { getDailyNumber, getTodayUTCDateString, hashString, mulberry32 } from './prng';
 import { BladeSkin, DuelChallenge, GameMode, GameState, Particle, RunStats, Shockwave } from './types';
@@ -788,6 +789,11 @@ export class SliceBalanceEngine {
   private lastGrade: 'perfect' | 'sharp' | 'close' | 'miss' | null = null;
   private lastSummaryNote = '';
 
+  private customShape: SliceUgcData | null = null;
+  private customTitle = '';
+  private customVerifyMode = false;
+  private onVerifiedCallback: ((errorPct: number) => void) | null = null;
+
   constructor(canvas: HTMLCanvasElement, callbacks: SliceEngineCallbacks, initialBlade: BladeSkin = 'chef') {
     this.canvas = canvas;
     const context = canvas.getContext('2d');
@@ -896,6 +902,62 @@ export class SliceBalanceEngine {
     this.zoomBoost = 0;
     this.shakeTime = 0;
     this.elapsed = 0;
+    this.customShape = null;
+    this.customTitle = '';
+    this.customVerifyMode = false;
+    this.onVerifiedCallback = null;
+    this.state = 'PLAYING';
+
+    this.setupRound(1);
+    this.emitHud();
+  }
+
+  startCustomShape(
+    shape: SliceUgcData,
+    options?: {
+      title?: string;
+      verifyMode?: boolean;
+      onVerified?: (errorPct: number) => void;
+    }
+  ) {
+    this.mode = 'daily';
+    this.duelChallenge = null;
+    this.duelBeatNotified = false;
+    this.dailyDate = getTodayUTCDateString();
+    this.dailyNumber = getDailyNumber(this.dailyDate);
+    this.seed = 6060;
+    this.rng = mulberry32(this.seed);
+
+    this.customShape = JSON.parse(JSON.stringify(shape)) as SliceUgcData;
+    this.customTitle = options?.title ?? shape.shapeName ?? 'Custom Shape';
+    this.customVerifyMode = Boolean(options?.verifyMode);
+    this.onVerifiedCallback = options?.onVerified ?? null;
+
+    this.score = 0;
+    this.round = 1;
+    this.roundsCompleted = 0;
+    this.streak = 0;
+    this.maxStreak = 1;
+    this.perfects = 0;
+    this.lives = this.maxLives;
+    this.laserGuides = 1;
+    this.laserActive = false;
+    this.reviveUsed = true;
+    this.sliceLog = [];
+    this.errorHistory = [];
+    this.bestErrorPct = null;
+    this.lastErrorPct = null;
+    this.lastGrade = null;
+    this.lastSummaryNote = '';
+
+    this.particles = [];
+    this.shockwaves = [];
+    this.cutFlashes = [];
+    this.resultBanner = null;
+    this.slowMoTimer = 0;
+    this.zoomBoost = 0;
+    this.shakeTime = 0;
+    this.elapsed = 0;
     this.state = 'PLAYING';
 
     this.setupRound(1);
@@ -907,6 +969,47 @@ export class SliceBalanceEngine {
     this.cutsMade = 0;
     this.roundResolved = false;
     this.resolveTimer = 0;
+
+    if (this.customShape) {
+      const hull = makeConvexHull(
+        this.customShape.vertices.length >= 3
+          ? this.customShape.vertices
+          : [
+              { x: -75, y: -60 },
+              { x: 75, y: -60 },
+              { x: 85, y: 55 },
+              { x: -85, y: 55 },
+            ]
+      );
+      const parts: SubPoly[] = [{ verts: hull, fill: '#38BDF8', stroke: '#E0F2FE' }];
+      const totalArea = partsArea(parts);
+      const basePiece: SlicePiece = {
+        parts,
+        decor: [{ x: 0, y: 0, r: 7, color: '#FDE047' }],
+        x: 0,
+        y: -36,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        omega: this.customShape.rotSpeed,
+        area: totalArea,
+        pct: 100,
+      };
+      this.currentConfig = {
+        round: 1,
+        objectName: this.customShape.shapeName || this.customTitle || 'Custom Shape',
+        objectEmoji: '🔷',
+        totalGrams: 200,
+        targetPct: Math.max(15, Math.min(85, this.customShape.targetPct)),
+        cutsRequired: 1,
+        rotSpeed: this.customShape.rotSpeed,
+        wobbleAmp: 0,
+        pieces: [basePiece],
+        totalArea,
+      };
+      this.pieces = [basePiece];
+      return;
+    }
 
     // Draw across 18 rich randomized archetypes without back-to-back repeats
     let catalogIdx: number;
@@ -1409,6 +1512,24 @@ export class SliceBalanceEngine {
     if (this.roundResolved) {
       this.resolveTimer -= rawDt;
       if (this.resolveTimer <= 0) {
+        if (this.customShape) {
+          if (this.lastGrade && this.lastGrade !== 'miss') {
+            if (this.customVerifyMode && this.onVerifiedCallback) {
+              this.state = 'PAUSED';
+              this.onVerifiedCallback(Number((this.lastErrorPct ?? 0).toFixed(1)));
+              return;
+            }
+            this.finishRun(true);
+            return;
+          }
+          if (this.lives <= 0) {
+            this.finishRun(false);
+          } else {
+            this.setupRound(1);
+            this.emitHud();
+          }
+          return;
+        }
         if (this.lives <= 0) {
           this.finishRun(false);
         } else if (this.mode === 'daily' && this.round >= TOTAL_SLICE_DAILY_ROUNDS) {

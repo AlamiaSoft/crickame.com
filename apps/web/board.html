@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#070B1E">
+  <title>Board Games — GAMEPAD.win</title>
+  <meta name="description" content="Play Classic Ludo, Turbo Ludo, and Carrom Strike with smart Bots, Pass &amp; Play, or async friends on GAMEPAD.win.">
+  <link rel="canonical" href="https://play.gamepad.win/board">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="/src/index.css">
+  <script src="/analytics.js" defer></script>
+  <style>
+    body { margin: 0; background: var(--gp-bg, #070B1E); color: var(--gp-text, #F8FAFF); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .active-press:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#070B1E] text-[#F8FAFF]">
+  <gamepad-header variant="hub"></gamepad-header>
+
+  <main class="flex-1 w-full max-w-[var(--fluid-max-hub)] mx-auto px-4 sm:px-6 pt-20 pb-28 space-y-6">
+
+    <!-- Clean Board & Tabletop Hero -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2B1D0E] via-[#17122B] to-[#0B1024] border border-[#F59E0B]/30 p-5 sm:p-7 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <div class="max-w-xl">
+        <span class="text-[11px] font-['Space_Grotesk'] font-bold uppercase tracking-wider text-[#FBBF24]">BOARD &amp; TABLETOP</span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white font-['Space_Grotesk'] tracking-tight mt-1 mb-2">
+          Classic Board &amp; Tabletop
+        </h1>
+        <p class="text-xs sm:text-base text-[#B4BEE0] leading-relaxed m-0">
+          Heirloom Ludo tables, fast Turbo Ludo sprints, and Carrom Strike — with Bots, Pass &amp; Play, or friend links.
+        </p>
+      </div>
+      <a href="/board/classic-ludo"
+         class="h-12 px-6 rounded-full bg-[#FBBF24] hover:bg-[#FCD34D] text-[#070B1E] font-['Space_Grotesk'] font-extrabold text-sm flex items-center justify-center gap-1.5 shadow-lg active-press transition-all shrink-0 text-decoration-none whitespace-nowrap">
+        <span class="material-symbols-outlined text-[19px]">play_arrow</span>
+        <span>Play Classic Ludo</span>
+      </a>
+    </section>
+
+    <!-- Board Games Grid (rendered from Centralized Game Catalog) -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-[#F8FAFF] font-['Space_Grotesk'] m-0 px-1">
+        Board games
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="board-grid">
+      </div>
+    </section>
+
+    <div class="pt-2">
+      <gamepad-ad-slot placement="hub-bottom" format="leaderboard"></gamepad-ad-slot>
+    </div>
+  </main>
+
+  <gamepad-bottom-nav active="arcade"></gamepad-bottom-nav>
+  <gamepad-drawer></gamepad-drawer>
+
+  <script type="module" src="/src/components/shell/index.ts"></script>
+  <script type="module" src="/src/hubs/category-hub.ts"></script>
+  <script src="/drawer-menu.js"></script>
+  <script src="/session-store.js"></script>
+  <script src="/pwa-install-prompt.js"></script>
+</body>
+</html>

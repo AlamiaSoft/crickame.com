@@ -28,9 +28,13 @@ export type ArcadeSuiteGameId =
   | 'merge'
   | 'orbit'
   | 'horde'
+  | 'ricochet'
   | 'stack'
   | 'flip'
-  | 'golf';
+  | 'golf'
+  | 'carrom'
+  | 'ludo'
+  | 'classic_ludo';
 
 export interface PlatformCosmeticItem {
   id: string;
@@ -73,6 +77,12 @@ export const PLATFORM_COSMETICS: readonly PlatformCosmeticItem[] = [
   { id: 'crimson', game: 'horde', gameLabel: 'Tiny Horde', name: 'Crimson Wing', subtitle: 'Ruby assault chassis', price: 240, swatch: '#FB7185', swatchSecondary: '#9F1239' },
   { id: 'emerald', game: 'horde', gameLabel: 'Tiny Horde', name: 'Emerald Nova', subtitle: 'Bio-plasma cruiser', price: 300, swatch: '#34D399', swatchSecondary: '#065F46' },
 
+  // Ricochet Shot
+  { id: 'cobalt', game: 'ricochet', gameLabel: 'Ricochet Shot', name: 'Cobalt Pulse', subtitle: 'Precision cyan carom beam', price: 0, swatch: '#38BDF8', swatchSecondary: '#1D4ED8' },
+  { id: 'emerald_ray', game: 'ricochet', gameLabel: 'Ricochet Shot', name: 'Emerald Laser', subtitle: 'High-contrast phosphor green slug', price: 140, swatch: '#10B981', swatchSecondary: '#065F46' },
+  { id: 'solar_lance', game: 'ricochet', gameLabel: 'Ricochet Shot', name: 'Solar Lance', subtitle: 'Molten gold ricochet plasma', price: 220, swatch: '#F59E0B', swatchSecondary: '#B45309' },
+  { id: 'violet_rail', game: 'ricochet', gameLabel: 'Ricochet Shot', name: 'Violet Rail', subtitle: 'Hyper-violet bank tracer bolt', price: 300, swatch: '#A78BFA', swatchSecondary: '#4C1D95' },
+
   // Stack & Crush
   { id: 'prism', game: 'stack', gameLabel: 'Stack & Crush', name: 'Prism Glass', subtitle: 'Luminous spectrum slabs', price: 0, swatch: '#60A5FA', swatchSecondary: '#6366F1' },
   { id: 'titanium', game: 'stack', gameLabel: 'Stack & Crush', name: 'Titanium', subtitle: 'Brushed alloy precision', price: 160, swatch: '#94A3B8', swatchSecondary: '#334155' },
@@ -90,6 +100,24 @@ export const PLATFORM_COSMETICS: readonly PlatformCosmeticItem[] = [
   { id: 'neon_orb', game: 'golf', gameLabel: 'Pocket Golf', name: 'Cyan Tracer', subtitle: 'Luminous cyan ricochet ribbon', price: 140, swatch: '#38BDF8', swatchSecondary: '#0E7490' },
   { id: 'gold_orb', game: 'golf', gameLabel: 'Pocket Golf', name: 'Midas Gold', subtitle: 'Gilded championship sphere & sparkles', price: 220, swatch: '#FBBF24', swatchSecondary: '#A16207' },
   { id: 'plasma_orb', game: 'golf', gameLabel: 'Pocket Golf', name: 'Crimson Comet', subtitle: 'Rose-magenta turbo streak ball', price: 300, swatch: '#FB7185', swatchSecondary: '#BE123C' },
+
+  // Carrom Strike
+  { id: 'ivory_star', game: 'carrom', gameLabel: 'Carrom Strike', name: 'Ivory Star', subtitle: 'Classic carved tournament striker', price: 0, swatch: '#F8FAFC', swatchSecondary: '#94A3B8' },
+  { id: 'jade_lotus', game: 'carrom', gameLabel: 'Carrom Strike', name: 'Jade Lotus', subtitle: 'Emerald lacquer inlay disc', price: 150, swatch: '#10B981', swatchSecondary: '#065F46' },
+  { id: 'gold_crown', game: 'carrom', gameLabel: 'Carrom Strike', name: 'Gold Crown', subtitle: 'Royal brass championship striker', price: 240, swatch: '#FBBF24', swatchSecondary: '#B45309' },
+  { id: 'neon_prism', game: 'carrom', gameLabel: 'Carrom Strike', name: 'Neon Prism', subtitle: 'Electric cyan carbon-fiber striker', price: 320, swatch: '#38BDF8', swatchSecondary: '#1D4ED8' },
+
+  // Turbo Ludo
+  { id: 'cyan_royal', game: 'ludo', gameLabel: 'Turbo Ludo', name: 'Cyan Royal', subtitle: 'Tactical cyan crown pawns', price: 0, swatch: '#38BDF8', swatchSecondary: '#0369A1' },
+  { id: 'emerald_crest', game: 'ludo', gameLabel: 'Turbo Ludo', name: 'Emerald Crest', subtitle: 'Jade vanguard shield tokens', price: 140, swatch: '#34D399', swatchSecondary: '#065F46' },
+  { id: 'rose_ruby', game: 'ludo', gameLabel: 'Turbo Ludo', name: 'Rose Ruby', subtitle: 'Crimson gemstone pawn set', price: 220, swatch: '#FB7185', swatchSecondary: '#9F1239' },
+  { id: 'solar_gold', game: 'ludo', gameLabel: 'Turbo Ludo', name: 'Solar Gold', subtitle: 'Gilded heirloom championship pawns', price: 300, swatch: '#FACC15', swatchSecondary: '#A16207' },
+
+  // Classic Ludo
+  { id: 'royal_parchment', game: 'classic_ludo', gameLabel: 'Classic Ludo', name: 'Royal Parchment', subtitle: 'Warm ivory & walnut traditional Ludo board', price: 0, swatch: '#F8FAFC', swatchSecondary: '#92400E' },
+  { id: 'midnight_velvet', game: 'classic_ludo', gameLabel: 'Classic Ludo', name: 'Midnight Slate', subtitle: 'Deep slate tournament board with glowing stars', price: 160, swatch: '#334155', swatchSecondary: '#0F172A' },
+  { id: 'emerald_club', game: 'classic_ludo', gameLabel: 'Classic Ludo', name: 'Emerald Felt', subtitle: 'Heritage tabletop felt with brass trim', price: 240, swatch: '#10B981', swatchSecondary: '#064E3B' },
+  { id: 'imperial_gold', game: 'classic_ludo', gameLabel: 'Classic Ludo', name: 'Imperial Gold', subtitle: 'Gilded crown tokens & dark mahogany rail', price: 320, swatch: '#F59E0B', swatchSecondary: '#78350F' },
 ];
 
 const ARCADE_PROGRESS_KEY = 'gamepad_win_progress_v2';
@@ -109,9 +137,13 @@ const DEFAULT_UNLOCKED: Record<ArcadeSuiteGameId, string[]> = {
   merge: ['classic'],
   orbit: ['streak'],
   horde: ['amber'],
+  ricochet: ['cobalt'],
   stack: ['prism'],
   flip: ['volt'],
   golf: ['classic_ball'],
+  carrom: ['ivory_star'],
+  ludo: ['cyan_royal'],
+  classic_ludo: ['royal_parchment'],
 };
 
 const DEFAULT_EQUIPPED: Record<ArcadeSuiteGameId, string> = {
@@ -119,9 +151,13 @@ const DEFAULT_EQUIPPED: Record<ArcadeSuiteGameId, string> = {
   merge: 'classic',
   orbit: 'streak',
   horde: 'amber',
+  ricochet: 'cobalt',
   stack: 'prism',
   flip: 'volt',
   golf: 'classic_ball',
+  carrom: 'ivory_star',
+  ludo: 'cyan_royal',
+  classic_ludo: 'royal_parchment',
 };
 
 function readRawArcadeStore(): Record<string, any> {

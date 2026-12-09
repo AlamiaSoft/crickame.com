@@ -1,4 +1,4 @@
-import { GolfBiome, GolfLevel } from './levelGenerator';
+import { generateGolfLevel, GolfBiome, GolfLevel, TOTAL_GOLF_ARCHETYPES } from './levelGenerator';
 
 export interface GolfUgcCourse {
   id: string;
@@ -59,6 +59,117 @@ export function createStarterGolfCourse(author: string): GolfUgcCourse {
       zones: [{ x: 74, y: 388, w: 72, h: 44, kind: 'sand' }],
       portals: [],
     },
+  };
+}
+
+const GOLF_TITLE_PREFIXES = [
+  'Turbo',
+  'Neon',
+  'Prism',
+  'Drift',
+  'Laser',
+  'Apex',
+  'Velvet',
+  'Solar',
+  'Cobalt',
+  'Mirage',
+];
+
+export function generateRandomGolfCourse(author: string): GolfUgcCourse {
+  const id = `ugc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  let picked: GolfLevel | null = null;
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff) ^ (attempt * 2654435761)) >>> 0;
+    const holeIndex = 1 + Math.floor(Math.random() * TOTAL_GOLF_ARCHETYPES);
+    const candidate = generateGolfLevel(seed, holeIndex);
+    const hasUnsupported =
+      (candidate.spinners && candidate.spinners.length > 0) ||
+      candidate.zones.some((z) => z.kind !== 'sand' && z.kind !== 'boost');
+    picked = candidate;
+    if (!hasUnsupported) break;
+  }
+
+  const level = picked ?? generateGolfLevel(Date.now() >>> 0, 1);
+  const par = Math.max(2, Math.min(4, Math.round(level.par)));
+  const prefix = GOLF_TITLE_PREFIXES[Math.floor(Math.random() * GOLF_TITLE_PREFIXES.length)];
+  const baseName = level.setupName ? level.setupName : `${prefix} Links`;
+  const title = (baseName.length <= 22 ? `${prefix} ${baseName}` : baseName).slice(0, 28);
+
+  const sanitizedZones = level.zones
+    .filter((z) => z.kind === 'sand' || z.kind === 'boost')
+    .slice(0, 8)
+    .map((z) => ({
+      x: Math.round(z.x),
+      y: Math.round(z.y),
+      w: Math.round(z.w),
+      h: Math.round(z.h),
+      kind: z.kind,
+      ...(z.kind === 'boost' ? { dirX: z.dirX ?? 0, dirY: z.dirY ?? -1 } : {}),
+    }));
+
+  const normalizedLevel: GolfLevel = {
+    holeIndex: 1,
+    seed: level.seed,
+    biome: level.biome,
+    par,
+    bounds: { ...DEFAULT_GOLF_BOUNDS },
+    tee: {
+      x: Math.max(40, Math.min(380, Math.round(level.tee.x))),
+      y: Math.max(100, Math.min(560, Math.round(level.tee.y))),
+    },
+    cup: {
+      x: Math.max(40, Math.min(380, Math.round(level.cup.x))),
+      y: Math.max(100, Math.min(560, Math.round(level.cup.y))),
+      r: Math.max(15, Math.min(20, Math.round(level.cup.r))),
+    },
+    walls: level.walls.slice(0, 14).map((w) => ({
+      x: Math.round(w.x),
+      y: Math.round(w.y),
+      w: Math.round(w.w),
+      h: Math.round(w.h),
+      ...(w.moveRange
+        ? {
+            axis: w.axis ?? ('x' as const),
+            moveRange: Math.min(110, Math.round(w.moveRange)),
+            moveSpeed: w.moveSpeed ?? 1.5,
+            movePhase: w.movePhase ?? 0,
+          }
+        : {}),
+    })),
+    rails: level.rails.slice(0, 10).map((r) => ({
+      x1: Math.round(r.x1),
+      y1: Math.round(r.y1),
+      x2: Math.round(r.x2),
+      y2: Math.round(r.y2),
+      bounciness: r.bounciness ?? 0.94,
+    })),
+    bumpers: level.bumpers.slice(0, 10).map((b) => ({
+      x: Math.round(b.x),
+      y: Math.round(b.y),
+      r: Math.round(b.r),
+      boost: b.boost ?? 1.18,
+    })),
+    zones: sanitizedZones,
+    portals: level.portals.slice(0, 3).map((pt) => ({
+      ax: Math.round(pt.ax),
+      ay: Math.round(pt.ay),
+      bx: Math.round(pt.bx),
+      by: Math.round(pt.by),
+      r: 18,
+      color: pt.color || '#A78BFA',
+    })),
+  };
+
+  return {
+    id,
+    title,
+    author: author.trim().slice(0, 18) || 'Player',
+    biome: level.biome,
+    par,
+    verified: false,
+    createdAt: Date.now(),
+    level: normalizedLevel,
   };
 }
 

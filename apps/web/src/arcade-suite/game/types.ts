@@ -1,4 +1,15 @@
-export type GameId = 'orbit' | 'horde' | 'stack' | 'merge' | 'slice' | 'flip' | 'golf';
+export type GameId =
+  | 'orbit'
+  | 'horde'
+  | 'ricochet'
+  | 'stack'
+  | 'merge'
+  | 'slice'
+  | 'flip'
+  | 'golf'
+  | 'carrom'
+  | 'ludo'
+  | 'classic_ludo';
 
 export type BladeSkin = 'chef' | 'katana' | 'laser' | 'wheel';
 
@@ -99,6 +110,8 @@ export interface Star {
   twinklePhase: number;
 }
 
+export type ClassicLudoFormat = '1v1' | '3p' | '4p' | '2v2';
+
 export interface DuelChallenge {
   id: string;
   game: GameId;
@@ -106,6 +119,8 @@ export interface DuelChallenge {
   challenger: string;
   targetScore: number;
   targetMetric: number;
+  isBot?: boolean;
+  variant?: ClassicLudoFormat;
 }
 
 export interface DuelRecord {
@@ -139,12 +154,11 @@ export interface RunStats {
   levelReached?: number;
   survivedSeconds?: number;
   upgradesPicked?: string[];
-  // Signal Zero metrics
-  boardsCleared?: number;
-  movesUsed?: number;
-  parMoves?: number;
-  elapsedSeconds?: number;
-  signalLog?: string[];
+  // Ricochet Shot metrics
+  ricochetStages?: number;
+  ricochetTargets?: number;
+  ricochetBanks?: number;
+  ricochetLog?: string[];
   // Stack & Crush metrics
   stackFloors?: number;
   stackPerfects?: number;
@@ -171,6 +185,23 @@ export interface RunStats {
   golfAces?: number;
   golfBankShots?: number;
   golfLog?: string[];
+  // Carrom Strike metrics
+  carromRacks?: number;
+  carromPockets?: number;
+  carromQueenCovered?: number;
+  carromLog?: string[];
+  // Turbo Ludo metrics
+  ludoMatchesWon?: number;
+  ludoCaptures?: number;
+  ludoTurns?: number;
+  ludoLog?: string[];
+  // Classic Ludo metrics
+  classicLudoFormat?: ClassicLudoFormat;
+  classicLudoWon?: boolean;
+  classicLudoTokensHome?: number;
+  classicLudoCaptures?: number;
+  classicLudoTurns?: number;
+  classicLudoLog?: string[];
   // Shared viral flavor line
   summaryNote?: string;
   // Monetization & Economy (populated exclusively by central score-reporter coordinator)
@@ -205,9 +236,9 @@ export interface SavedProgress {
   hordeBestWave: number;
   hordeBestLevel: number;
   hordeDailyBestScores: Record<string, number>;
-  signalBestScore: number;
-  signalBestBoards: number;
-  signalDailyBestScores: Record<string, number>;
+  ricochetBestScore: number;
+  ricochetBestStages: number;
+  ricochetDailyBestScores: Record<string, number>;
   stackBestScore: number;
   stackBestFloors: number;
   stackBestPerfects: number;
@@ -228,6 +259,15 @@ export interface SavedProgress {
   golfBestHoles: number;
   golfBestAces: number;
   golfDailyBestScores: Record<string, number>;
+  carromBestScore: number;
+  carromBestRacks: number;
+  carromDailyBestScores: Record<string, number>;
+  ludoBestScore: number;
+  ludoMatchesWon: number;
+  ludoDailyBestScores: Record<string, number>;
+  classicLudoBestScore: number;
+  classicLudoMatchesWon: number;
+  classicLudoDailyBestScores: Record<string, number>;
   arcadeCoins: number;
   adFreePass: boolean;
   runsSinceInterstitial: number;

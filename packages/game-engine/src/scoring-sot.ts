@@ -66,6 +66,10 @@ export const PLATFORM_SCORING_CONFIG = {
       'stack-crush': 250000,
       'flip-stick': 250000,
       'pocket-golf': 50000,
+      'ricochet-shot': 100000,
+      'carrom-strike': 100000,
+      'turbo-ludo': 100000,
+      'classic-ludo': 100000,
       default: 500000,
     } as Record<string, number>,
   },
@@ -92,6 +96,10 @@ export const PLATFORM_SCORING_CONFIG = {
     brickit: [250, 1000, 2200, 4000, 6500] as const,
     'galaxy-invaders': [400, 1500, 3500, 6500, 10000] as const,
     'cosmic-dash': [1500, 6000, 18000, 45000, 90000] as const,
+    'ricochet-shot': [250, 900, 1800, 3200, 5000] as const,
+    'carrom-strike': [150, 500, 1200, 2200, 3500] as const,
+    'turbo-ludo': [200, 600, 1400, 2400, 3600] as const,
+    'classic-ludo': [200, 650, 1500, 2600, 4000] as const,
     default: [300, 1200, 3000, 6000, 10000] as const,
   },
 
@@ -122,9 +130,13 @@ export const ARCADE_GAME_IDS = [
   'snack-drop',
   'orbit-snap',
   'tiny-horde',
+  'ricochet-shot',
   'stack-crush',
   'flip-stick',
   'pocket-golf',
+  'carrom-strike',
+  'turbo-ludo',
+  'classic-ludo',
 ] as const;
 export const KIDS_GAME_IDS = ['piano', 'virtual-piano', 'bubbles', 'melody-bubbles'] as const;
 export const CARD_GAME_IDS = ['bhaabi', 'card-table', 'getaway', 'rung'] as const;
