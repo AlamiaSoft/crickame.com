@@ -34,7 +34,13 @@ import {
 } from './db';
 import { getActivePlayerPasses, getOrCreateWallet, grantCredits } from './wallet';
 import { getPlatformAuthConfig } from './auth-config';
-import { extractSessionTokenFromRequest, verifyPlayerSessionToken } from './session-auth';
+import {
+  consumeRunTokenJti,
+  extractSessionTokenFromRequest,
+  signRunToken,
+  verifyPlayerSessionToken,
+  verifyRunToken,
+} from './session-auth';
 
 export interface RecordScoreInput {
   playerId: string;
@@ -51,6 +57,8 @@ export interface RecordScoreInput {
   skipSessionMirror?: boolean;
   /** True for ranked/competitive submissions where coin multipliers must never apply */
   isRanked?: boolean;
+  /** True when submission passed signed single-use gpr1. runToken attestation */
+  runAttested?: boolean;
   meta?: Record<string, unknown>;
 }
 
@@ -65,6 +73,7 @@ export interface RecordScoreResponse {
   coinsAwarded: number;
   xpAwarded: number;
   sweepBonusAwarded: boolean;
+  runAttested?: boolean;
   walletBalance?: number;
   rewardedRunsToday?: number;
   dailyRewardCap?: number;
@@ -661,6 +670,7 @@ export async function recordAuthenticatedScore(
     coinsAwarded,
     xpAwarded,
     sweepBonusAwarded: triggersSweepBonus,
+    ...(input.runAttested ? { runAttested: true } : {}),
     walletBalance,
     rewardedRunsToday: rewardedRunsAfter,
     dailyRewardCap: evaluation.dailyRewardCap,
@@ -830,6 +840,45 @@ export async function getWeeklyXpLeaderboard(
 
 export const scoringRouter = new Hono<{ Bindings: Env }>();
 
+// POST /api/scores/run/start - Issues a short-lived signed gpr1. runToken when a gameplay run begins (S14.1)
+scoringRouter.post('/run/start', async (c) => {
+  const headerPlayerId = (c.req.header('X-Player-ID') || '').trim();
+  const rawToken = extractSessionTokenFromRequest(c);
+  const verified = rawToken ? await verifyPlayerSessionToken(rawToken, c.env) : null;
+
+  if (rawToken && !verified) {
+    return c.json({ error: 'SESSION_AUTH_REQUIRED' }, 401);
+  }
+  if (verified && headerPlayerId && verified.playerId !== headerPlayerId) {
+    return c.json({ error: 'SESSION_PLAYER_MISMATCH' }, 401);
+  }
+
+  const playerId = verified?.playerId || headerPlayerId;
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const rawGameId = String(body.gameId || '').trim();
+  if (!rawGameId) {
+    return c.json({ error: 'gameId is required.' }, 400);
+  }
+
+  const gameId = canonicalizeGameId(rawGameId);
+  const mode = String(body.mode || 'daily').trim() || 'daily';
+  const signed = await signRunToken(playerId, gameId, mode, c.env);
+  if (!signed) {
+    return c.json({ error: 'RUN_TOKEN_UNAVAILABLE' }, 500);
+  }
+
+  return c.json({
+    runToken: signed.token,
+    gameId,
+    mode,
+    startedAt: signed.startedAt,
+  });
+});
+
 // POST /api/scores/record - Centralized SOT score recorder (Google Auth + signed session required to persist)
 scoringRouter.post('/record', async (c) => {
   const headerPlayerId = (c.req.header('X-Player-ID') || '').trim();
@@ -865,6 +914,52 @@ scoringRouter.post('/record', async (c) => {
     return c.json({ error: 'rawScore is out of valid bounds.' }, 400);
   }
 
+  const canonicalGame = canonicalizeGameId(gameId);
+  const runTokenRaw = typeof body.runToken === 'string' ? body.runToken.trim() : '';
+  const clientDuration = Number(body.durationSeconds || 0);
+  let effectiveDuration = clientDuration;
+  let runAttested = false;
+
+  const earlyEval = evaluatePlatformScore({
+    gameId: canonicalGame,
+    rawScore,
+    won: body.won !== undefined ? Boolean(body.won) : undefined,
+    mode: body.mode,
+    difficulty: body.difficulty,
+    placement: body.placement !== undefined ? Number(body.placement) : undefined,
+  });
+  const isHighTierRun = rawScore > 0 && (earlyEval.stars >= 4 || earlyEval.canonicalScore >= 800);
+
+  if (runTokenRaw) {
+    const tokenCheck = await verifyRunToken(runTokenRaw, c.env);
+    if (!tokenCheck.ok || tokenCheck.payload.sub !== playerId || tokenCheck.payload.game !== canonicalGame) {
+      return c.json({ persisted: false, requiresAuth: false, reason: 'INVALID_RUN_TOKEN', error: 'INVALID_RUN_TOKEN' }, 400);
+    }
+
+    const serverElapsedSeconds = Math.max(0, Math.floor(Date.now() / 1000) - tokenCheck.payload.iat);
+    if (isHighTierRun && serverElapsedSeconds < 2) {
+      return c.json(
+        { persisted: false, requiresAuth: false, reason: 'IMPLAUSIBLE_RUN_DURATION', error: 'IMPLAUSIBLE_RUN_DURATION' },
+        422
+      );
+    }
+
+    if (!consumeRunTokenJti(tokenCheck.payload.jti, tokenCheck.payload.exp)) {
+      return c.json(
+        { persisted: false, requiresAuth: false, reason: 'RUN_TOKEN_REPLAYED', error: 'RUN_TOKEN_REPLAYED' },
+        409
+      );
+    }
+
+    effectiveDuration = Math.max(clientDuration, serverElapsedSeconds);
+    runAttested = true;
+  } else if (body.durationSeconds !== undefined && clientDuration > 0 && clientDuration < 1 && isHighTierRun) {
+    return c.json(
+      { persisted: false, requiresAuth: false, reason: 'IMPLAUSIBLE_RUN_DURATION', error: 'IMPLAUSIBLE_RUN_DURATION' },
+      422
+    );
+  }
+
   const result = await recordAuthenticatedScore(
     {
       playerId,
@@ -873,11 +968,12 @@ scoringRouter.post('/record', async (c) => {
       won: body.won !== undefined ? Boolean(body.won) : undefined,
       mode: body.mode,
       difficulty: body.difficulty,
-      durationSeconds: Number(body.durationSeconds || 0),
+      durationSeconds: effectiveDuration,
       placement: body.placement !== undefined ? Number(body.placement) : undefined,
       challengeDate: typeof body.challengeDate === 'string' ? body.challengeDate : undefined,
       idempotencyKey: typeof body.idempotencyKey === 'string' ? body.idempotencyKey : undefined,
       isRanked: body.isRanked !== undefined ? Boolean(body.isRanked) : undefined,
+      runAttested,
       meta: body.meta && typeof body.meta === 'object' ? body.meta : undefined,
     },
     c.env?.DB

@@ -340,3 +340,119 @@ export async function verifyRewardDropNonce(
     return { ok: false, error: 'invalid_reward_nonce' };
   }
 }
+
+export interface RunTokenPayload {
+  jti: string;
+  sub: string;
+  game: string;
+  mode: string;
+  iat: number;
+  exp: number;
+}
+
+const MAX_CONSUMED_RUN_JTIS = 5000;
+const consumedRunJtis = new Map<string, number>();
+
+export function resetRunTokenStore(): void {
+  consumedRunJtis.clear();
+}
+
+/**
+ * Issue a signed short-lived `gpr1.` run attestation token when a gameplay run starts (`S14.1`).
+ */
+export async function signRunToken(
+  playerId: string,
+  gameId: string,
+  mode: string,
+  env?: Env,
+  ttlSeconds: number = 7200
+): Promise<{ token: string; startedAt: number } | null> {
+  if (!PLAYER_ID_RE.test(playerId) || !gameId) return null;
+  const secret = getSessionSigningSecret(env);
+  if (!secret) return null;
+
+  const now = Math.floor(Date.now() / 1000);
+  const payload: RunTokenPayload = {
+    jti: crypto.randomUUID(),
+    sub: playerId,
+    game: gameId,
+    mode: mode || 'daily',
+    iat: now,
+    exp: now + Math.max(60, Math.floor(ttlSeconds)),
+  };
+  const payloadB64 = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
+  const unsigned = `gpr1.${payloadB64}`;
+  const sigB64 = await computeHmacSignature(unsigned, secret);
+  return { token: `${unsigned}.${sigB64}`, startedAt: now };
+}
+
+export async function verifyRunToken(
+  token: unknown,
+  env?: Env
+): Promise<{ ok: true; payload: RunTokenPayload } | { ok: false; error: string }> {
+  if (typeof token !== 'string' || !token.trim()) {
+    return { ok: false, error: 'INVALID_RUN_TOKEN' };
+  }
+  const secret = getSessionSigningSecret(env);
+  if (!secret) {
+    return { ok: false, error: 'INVALID_RUN_TOKEN' };
+  }
+
+  const parts = token.trim().split('.');
+  if (parts.length !== 3 || parts[0] !== 'gpr1') {
+    return { ok: false, error: 'INVALID_RUN_TOKEN' };
+  }
+  const [, payloadB64, sigB64] = parts;
+  if (!payloadB64 || !sigB64) {
+    return { ok: false, error: 'INVALID_RUN_TOKEN' };
+  }
+
+  const expectedSig = await computeHmacSignature(`gpr1.${payloadB64}`, secret);
+  if (!timingSafeEqual(sigB64, expectedSig)) {
+    return { ok: false, error: 'INVALID_RUN_TOKEN' };
+  }
+
+  const payloadBytes = base64UrlToBytes(payloadB64);
+  if (!payloadBytes) {
+    return { ok: false, error: 'INVALID_RUN_TOKEN' };
+  }
+
+  try {
+    const parsed = JSON.parse(new TextDecoder().decode(payloadBytes)) as Partial<RunTokenPayload>;
+    const now = Math.floor(Date.now() / 1000);
+    if (
+      typeof parsed.jti !== 'string' ||
+      parsed.jti.length < 8 ||
+      typeof parsed.sub !== 'string' ||
+      !PLAYER_ID_RE.test(parsed.sub) ||
+      typeof parsed.game !== 'string' ||
+      !parsed.game ||
+      typeof parsed.mode !== 'string' ||
+      typeof parsed.iat !== 'number' ||
+      typeof parsed.exp !== 'number' ||
+      parsed.exp <= now
+    ) {
+      return { ok: false, error: 'INVALID_RUN_TOKEN' };
+    }
+    return { ok: true, payload: parsed as RunTokenPayload };
+  } catch {
+    return { ok: false, error: 'INVALID_RUN_TOKEN' };
+  }
+}
+
+export function consumeRunTokenJti(jti: string, expSeconds: number): boolean {
+  const now = Math.floor(Date.now() / 1000);
+  if (consumedRunJtis.has(jti)) {
+    return false;
+  }
+  if (consumedRunJtis.size > MAX_CONSUMED_RUN_JTIS) {
+    for (const [k, exp] of consumedRunJtis.entries()) {
+      if (exp <= now) {
+        consumedRunJtis.delete(k);
+      }
+      if (consumedRunJtis.size <= Math.floor(MAX_CONSUMED_RUN_JTIS * 0.75)) break;
+    }
+  }
+  consumedRunJtis.set(jti, expSeconds);
+  return true;
+}

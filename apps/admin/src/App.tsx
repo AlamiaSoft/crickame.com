@@ -1149,7 +1149,7 @@ export const App: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-                    Authoritative D1 registry of verified Google OAuth accounts, internal player UUIDs, E2E verification profiles, and live Elo ratings.
+                    Authoritative D1 registry of verified Google OAuth accounts, internal player UUIDs, E2E verification profiles, and PvP Duel Elo ratings (default 1200 until 1st PvP Duel).
                   </p>
                 </div>
 
@@ -1241,7 +1241,7 @@ export const App: React.FC = () => {
                         <th className="py-3.5 px-4">Verified Google Email</th>
                         <th className="py-3.5 px-4">Account Type</th>
                         <th className="py-3.5 px-4">Google Sub ID</th>
-                        <th className="py-3.5 px-4">Elo Rating</th>
+                        <th className="py-3.5 px-4">Duel Elo (PvP)</th>
                         <th className="py-3.5 px-4">Linked Date (UTC)</th>
                       </tr>
                     </thead>
@@ -1390,11 +1390,20 @@ export const App: React.FC = () => {
                                 )}
                               </td>
 
-                              {/* 5. Elo Rating */}
+                              {/* 5. Duel Elo Rating (PvP only) */}
                               <td className="py-3.5 px-4">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-950/60 border border-blue-500/30 text-blue-300 font-mono text-xs font-semibold">
-                                  ⭐ {p.elo_rating || 1200}
-                                </span>
+                                {!p.elo_rating || p.elo_rating === 1200 ? (
+                                  <span
+                                    title="Default starting Duel rating — updates after 1v1 PvP Duels"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800/80 border border-slate-700 text-slate-300 font-mono text-xs"
+                                  >
+                                    Unranked (1200)
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-950/60 border border-blue-500/30 text-blue-300 font-mono text-xs font-semibold">
+                                    ⭐ {p.elo_rating}
+                                  </span>
+                                )}
                               </td>
 
                               {/* 6. Linked Date */}

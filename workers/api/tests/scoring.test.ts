@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../src/index';
 import { resetMemoryScoringStore } from '../src/scoring';
+import { resetRunTokenStore } from '../src/session-auth';
 import { grantPlatformPassEntitlement, resetMemoryWalletStore } from '../src/wallet';
 
 describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Leaderboards', () => {
@@ -8,8 +9,10 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
   const authedId = 'player_google_authed_01';
 
   beforeEach(() => {
+    vi.useRealTimers();
     resetMemoryScoringStore();
     resetMemoryWalletStore();
+    resetRunTokenStore();
   });
 
   async function linkGoogleAccountForTest(playerId: string, sub: string, name: string) {
@@ -373,5 +376,103 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     const badData = (await badRes.json()) as any;
     expect(badData.persisted).toBe(false);
     expect(badData.reason).toBe('SCORE_EXCEEDS_GAME_UPPER_BOUND');
+  });
+
+  it('attests runs with signed single-use gpr1. runToken, clamps server duration, and blocks replay/speed-hack (S14.1)', async () => {
+    const { playerId, token } = await linkGoogleAccountForTest(
+      'player_anticheat_01',
+      'google_sub_anticheat_01',
+      'FairRunner'
+    );
+
+    vi.useFakeTimers();
+    try {
+      const startMs = new Date('2026-12-09T12:00:00Z').getTime();
+      vi.setSystemTime(startMs);
+
+      // 1. Start run -> receive signed gpr1. runToken
+      const startRes = await app.request('/api/scores/run/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId, 'X-Session-Token': token },
+        body: JSON.stringify({ gameId: 'orbit-snap', mode: 'arcade' }),
+      });
+      expect(startRes.status).toBe(200);
+      const startData = (await startRes.json()) as any;
+      expect(typeof startData.runToken).toBe('string');
+      expect(startData.runToken.startsWith('gpr1.')).toBe(true);
+
+      // 2. Immediate (<2s) 5-star ceiling score with that runToken -> 422 IMPLAUSIBLE_RUN_DURATION
+      const fastRes = await app.request('/api/scores/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId, 'X-Session-Token': token },
+        body: JSON.stringify({
+          gameId: 'orbit-snap',
+          rawScore: 15000,
+          won: true,
+          mode: 'arcade',
+          runToken: startData.runToken,
+          idempotencyKey: 'fast_cheat_1',
+        }),
+      });
+      expect(fastRes.status).toBe(422);
+      const fastData = (await fastRes.json()) as any;
+      expect(fastData.error).toBe('IMPLAUSIBLE_RUN_DURATION');
+
+      // 3. Advance clock +12s -> valid attested run succeeds (runAttested: true)
+      vi.setSystemTime(startMs + 12_000);
+      const validRes = await app.request('/api/scores/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId, 'X-Session-Token': token },
+        body: JSON.stringify({
+          gameId: 'orbit-snap',
+          rawScore: 15000,
+          won: true,
+          mode: 'arcade',
+          durationSeconds: 0,
+          runToken: startData.runToken,
+          idempotencyKey: 'valid_attested_1',
+        }),
+      });
+      expect(validRes.status).toBe(200);
+      const validData = (await validRes.json()) as any;
+      expect(validData.persisted).toBe(true);
+      expect(validData.runAttested).toBe(true);
+
+      // 4. Replay of the same single-use runToken -> 409 RUN_TOKEN_REPLAYED
+      const replayRes = await app.request('/api/scores/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId, 'X-Session-Token': token },
+        body: JSON.stringify({
+          gameId: 'orbit-snap',
+          rawScore: 15000,
+          won: true,
+          mode: 'arcade',
+          runToken: startData.runToken,
+          idempotencyKey: 'replay_attested_1',
+        }),
+      });
+      expect(replayRes.status).toBe(409);
+      const replayData = (await replayRes.json()) as any;
+      expect(replayData.error).toBe('RUN_TOKEN_REPLAYED');
+
+      // 5. Wrong-game or tampered runToken -> 400 INVALID_RUN_TOKEN
+      const wrongGameRes = await app.request('/api/scores/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId, 'X-Session-Token': token },
+        body: JSON.stringify({
+          gameId: 'stack-crush',
+          rawScore: 500,
+          won: true,
+          mode: 'arcade',
+          runToken: startData.runToken,
+          idempotencyKey: 'wrong_game_1',
+        }),
+      });
+      expect(wrongGameRes.status).toBe(400);
+      const wrongGameData = (await wrongGameRes.json()) as any;
+      expect(wrongGameData.error).toBe('INVALID_RUN_TOKEN');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

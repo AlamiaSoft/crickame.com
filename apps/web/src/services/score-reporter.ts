@@ -68,6 +68,8 @@ export interface ReportGameScoreInput {
   idempotencyKey?: string;
   /** True for ranked/competitive submissions where coin multipliers must never apply */
   isRanked?: boolean;
+  /** Signed gpr1. run attestation token obtained when run starts */
+  runToken?: string;
   /** Optional DOM element inside a game's result card where the 5-star + Coins/Auth banner should mount */
   mountEl?: HTMLElement | null;
   /** Show a floating toast if no mountEl is provided (default true for adult games) */
@@ -139,6 +141,40 @@ function getSessionHeaders(playerId: string): Record<string, string> {
     if (token) headers['X-Session-Token'] = token;
   }
   return headers;
+}
+
+const activeRunCache = new Map<string, { runToken: string; startedAtMs: number }>();
+
+/**
+ * Starts run-duration tracking and requests a signed gpr1. runToken from `/api/scores/run/start` (`S14.1`).
+ */
+export async function startTrackedGameRun(
+  gameId: string,
+  mode: ScorePlayMode = 'daily'
+): Promise<void> {
+  if (!gameId || isKidsIsolatedGame(gameId)) return;
+  const key = gameId.trim().toLowerCase();
+  const startedAtMs = Date.now();
+  activeRunCache.set(key, { runToken: '', startedAtMs });
+
+  try {
+    const apiBase = getApiBaseUrl();
+    const playerId = getEffectivePlayerId();
+    const res = await fetch(`${apiBase}/api/scores/run/start`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: getSessionHeaders(playerId),
+      body: JSON.stringify({ gameId: key, mode }),
+    });
+    if (!res.ok) return;
+    const data = (await res.json()) as { runToken?: string };
+    const existing = activeRunCache.get(key);
+    if (existing && existing.startedAtMs === startedAtMs && typeof data.runToken === 'string') {
+      existing.runToken = data.runToken;
+    }
+  } catch {
+    // Non-blocking fallback when offline
+  }
 }
 
 let gsiLoadingPromise: Promise<void> | null = null;
@@ -498,6 +534,16 @@ export async function reportGameScore(input: ReportGameScoreInput): Promise<Repo
     coordinator.applyOptimisticWalletDelta(optimisticTxId, optimisticEval.coinsEarned);
   }
 
+  const trackedKey = input.gameId.trim().toLowerCase();
+  const trackedRun = activeRunCache.get(trackedKey);
+  if (trackedRun) {
+    activeRunCache.delete(trackedKey);
+  }
+  const resolvedDuration =
+    input.durationSeconds ??
+    (trackedRun ? Math.max(1, Math.round((Date.now() - trackedRun.startedAtMs) / 1000)) : 0);
+  const resolvedRunToken = input.runToken || (trackedRun?.runToken || undefined);
+
   try {
     const apiBase = getApiBaseUrl();
     const playerId = getEffectivePlayerId();
@@ -511,11 +557,12 @@ export async function reportGameScore(input: ReportGameScoreInput): Promise<Repo
         won: input.won,
         mode: input.mode,
         difficulty: input.difficulty,
-        durationSeconds: input.durationSeconds ?? 0,
+        durationSeconds: resolvedDuration,
         placement: input.placement,
         challengeDate: input.challengeDate,
         idempotencyKey: runIdempotencyKey,
         isRanked,
+        runToken: resolvedRunToken,
       }),
     });
 

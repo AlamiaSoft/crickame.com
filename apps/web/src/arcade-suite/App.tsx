@@ -31,7 +31,7 @@ import {
   spendPlatformCoinsAsync,
 } from '../services/platform-entitlements';
 import { triggerPlatformGoogleSignIn } from '../services/platform-state';
-import { previewGameScore, reportGameScore } from '../services/score-reporter';
+import { previewGameScore, reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import {
   ArcadeUgcCreation,
   clearArcadeUgcQueryParam,
@@ -358,6 +358,8 @@ export default function App() {
       setScreen('GAME');
       setRunNonce((n) => n + 1);
       window.scrollTo(0, 0);
+      const trackedMode = nextMode === 'duel' ? 'duel' : nextMode === 'endless' ? 'arcade' : 'daily';
+      void startTrackedGameRun(ARCADE_ID_TO_PLATFORM_SLUG[game], trackedMode);
     },
     []
   );

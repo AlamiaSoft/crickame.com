@@ -1,9 +1,9 @@
-# Current Sprint State: Sprint 13 — Platform Architecture Hardening & Scale
+# Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Sprint 13 Complete (M16.0–M16.4 Verified Closed on chore/sprint-13-architecture-hardening).`
-**Active Branch:** `chore/sprint-13-architecture-hardening` (branched from `feat/game-studio-integration` @ `a13d6b4`)  
+**Current Phase:** `Sprint 14 In Progress (feat/sprint-14-growth-and-retention branched from main @ d801c2c; Sprint 13 Verified Closed & Live).`
+**Active Branch:** `feat/sprint-14-growth-and-retention` (branched from `main` @ `d801c2c`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
-**Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Baseline audit logged in [2026-12-09-platform-architecture-audit.md](file:///e:/Alamia/crickame.com/docs/audits/2026-12-09-platform-architecture-audit.md); execution DAG tracked in [02-audit-remediation-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/02-audit-remediation-dag.md).
+**Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 
 ---
 
