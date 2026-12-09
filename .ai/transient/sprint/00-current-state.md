@@ -261,7 +261,7 @@
 
 - [ ] **Sprint 13 (Active): Platform Architecture Hardening & Scale (`M16.0`–`M16.4`)**:
   - [x] **M16.0**: Audit baseline (`AUD-01`–`AUD-13`) and DAG backlog initialized.
-  - [ ] **M16.2**: Recover 100% green monorepo Vitest suite & enforce CI gate (`T2.1`–`T2.2` done, `T2.3` open).
+  - [x] **M16.2**: Recover 100% green monorepo Vitest suite & enforce CI gate (`T2.1`–`T2.3` complete; `AUD-06`, `AUD-07` closed).
   - [ ] **M16.1**: P0 Security & Identity hardening (`T1.1` done — `/api/wallet/grant`, CORS allowlist, fail-closed `ADMIN_KEY`; `T1.2`–`T1.4` open).
   - [ ] **M16.3**: Mobile performance & PWA precache diet (`4.80 MB -> <800 KB`, lazy engine loading, unified audio `T3.1`–`T3.3`).
   - [ ] **M16.4**: De-monolith refactor (`db.ts`, `session-store.js`, `App.tsx`, legacy HTML cleanup `T4.1`–`T4.3`).

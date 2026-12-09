@@ -1,6 +1,15 @@
 name: PR Verification Checks
 
 on:
+  push:
+    branches:
+      - main
+      - staging
+      - production
+      - 'revamp/*'
+      - 'feat/**'
+      - 'chore/**'
+      - 'fix/**'
   pull_request:
     branches:
       - main
@@ -40,7 +49,7 @@ jobs:
       - name: Run Monorepo Typecheck
         run: pnpm typecheck
 
-      - name: Run Vitest Test Suite (272+ Tests)
+      - name: Run Full Monorepo Vitest Suite
         run: pnpm test
 
       - name: Build Monorepo Packages & Apps
