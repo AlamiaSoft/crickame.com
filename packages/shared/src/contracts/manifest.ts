@@ -3,7 +3,7 @@
  * Defines static and runtime game metadata, supported features, and configuration schemas.
  */
 
-export type GameCategory = 'cards' | 'puzzles' | 'kids' | 'trivia';
+export type GameCategory = 'cards' | 'puzzles' | 'arcade' | 'board' | 'kids' | 'trivia';
 
 export type GameCapability =
   | 'multiplayer_turn_based'

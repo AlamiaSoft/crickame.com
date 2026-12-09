@@ -22,6 +22,9 @@ const SpatialUgcModal = lazy(() =>
 const RulesUgcModal = lazy(() =>
   import('./components/RulesUgcModal').then((m) => ({ default: m.RulesUgcModal }))
 );
+const BoardMultiplayerModal = lazy(() =>
+  import('./components/BoardMultiplayerModal').then((m) => ({ default: m.BoardMultiplayerModal }))
+);
 import { requestInterstitialAd, requestRewardedAd } from './game/ads';
 import {
   buyOrEquipCosmeticAsync,
@@ -188,6 +191,9 @@ export default function App() {
   const [studioPickerOpen, setStudioPickerOpen] = useState(() => isStudioRoute());
   const [ugcGateMessage, setUgcGateMessage] = useState<string | null>(null);
   const [classicLudoSetupOpen, setClassicLudoSetupOpen] = useState(false);
+  const [boardRoomModalOpen, setBoardRoomModalOpen] = useState(() =>
+    typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('room'))
+  );
   const [activeClassicLudoConfig, setActiveClassicLudoConfig] = useState<ClassicLudoMatchConfig | null>(null);
   const [sliceBoostUsed, setSliceBoostUsed] = useState(false);
   const [adActionBusy, setAdActionBusy] = useState(false);
@@ -1313,7 +1319,26 @@ export default function App() {
               playerName={progress.playerName}
               initialConfig={activeClassicLudoConfig ?? undefined}
               onStartMatch={launchCustomClassicLudo}
+              onOpenLiveRoom={() => {
+                setClassicLudoSetupOpen(false);
+                setBoardRoomModalOpen(true);
+              }}
               onClose={() => setClassicLudoSetupOpen(false)}
+            />
+          )}
+          {boardRoomModalOpen && (
+            <BoardMultiplayerModal
+              playerName={progress.playerName}
+              initialRoomCode={
+                typeof window !== 'undefined'
+                  ? new URLSearchParams(window.location.search).get('room') || ''
+                  : ''
+              }
+              onLaunchMatch={(game) => {
+                setBoardRoomModalOpen(false);
+                launchGame(game, 'endless', null, null);
+              }}
+              onClose={() => setBoardRoomModalOpen(false)}
             />
           )}
           {golfMakerOpen && (

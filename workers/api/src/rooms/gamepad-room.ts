@@ -180,6 +180,44 @@ export class GamepadRoomState {
     this.recordEvent('MATCH_ENDED', winnerSeatIndex, { winnerSeat: winnerSeatIndex });
   }
 
+  public submitBoardAction(
+    playerId: string,
+    actionType: 'ROLL_DICE' | 'MOVE_TOKEN' | 'STRIKER_SHOT' | 'TURN_COMPLETE',
+    payload: Record<string, unknown> = {}
+  ): { ok: true; activePlayerSeat: number; turnIndex: number } | { ok: false; error: string } {
+    if (this.state.phase !== 'IN_MATCH') {
+      return { ok: false, error: 'MATCH_NOT_ACTIVE' };
+    }
+    const seat = this.state.seats.find((s) => s.playerId === playerId);
+    if (!seat) {
+      return { ok: false, error: 'PLAYER_NOT_SEATED' };
+    }
+    if (seat.seatIndex !== this.state.activePlayerSeat) {
+      return { ok: false, error: 'NOT_YOUR_TURN' };
+    }
+
+    this.recordEvent('BOARD_ACTION', seat.seatIndex, { actionType, ...payload });
+
+    if (actionType === 'TURN_COMPLETE') {
+      const occupied = this.state.seats
+        .filter((s) => s.playerId !== null)
+        .map((s) => s.seatIndex);
+      if (occupied.length > 0) {
+        const curPos = occupied.indexOf(this.state.activePlayerSeat);
+        const nextPos = curPos >= 0 ? (curPos + 1) % occupied.length : 0;
+        this.state.activePlayerSeat = occupied[nextPos] ?? 0;
+      }
+      this.state.turnIndex += 1;
+    }
+
+    this.state.updatedAt = Date.now();
+    return {
+      ok: true,
+      activePlayerSeat: this.state.activePlayerSeat,
+      turnIndex: this.state.turnIndex,
+    };
+  }
+
   private recordEvent(type: string, actorSeat: number, payload: Record<string, unknown>): void {
     this.events.push({
       sequenceNumber: this.nextSeq++,
@@ -228,11 +266,13 @@ export class GamepadRoomDO implements DurableObject {
       }
 
       const roomId = url.searchParams.get('room') || url.searchParams.get('roomId') || 'ROOM_DEFAULT';
+      const gameType = url.searchParams.get('game') || url.searchParams.get('gameType') || 'bhaabi';
+      const defaultSeats = gameType === 'classic-ludo' ? 4 : gameType === 'turbo-ludo' || gameType === 'carrom-strike' ? 2 : 4;
       const playerId = url.searchParams.get('playerId') || request.headers.get('X-Player-ID') || `guest_${Math.random().toString(36).slice(2, 8)}`;
       const nickname = url.searchParams.get('nickname') || request.headers.get('X-Player-Nickname') || `Player_${playerId.slice(-4)}`;
       const role = (url.searchParams.get('role') === 'spectator' ? 'spectator' : 'player') as 'player' | 'spectator';
 
-      const room = await this.getOrInitRoomState(roomId);
+      const room = await this.getOrInitRoomState(roomId, gameType, defaultSeats);
       const pair = new WebSocketPair();
       const client = pair[0];
       const server = pair[1];
@@ -358,6 +398,27 @@ export class GamepadRoomDO implements DurableObject {
           payload: msg.payload || {},
           timestamp: Date.now()
         });
+        break;
+      }
+      case 'BOARD_ACTION': {
+        const actionType = (msg.payload?.actionType || 'MOVE_TOKEN') as
+          | 'ROLL_DICE'
+          | 'MOVE_TOKEN'
+          | 'STRIKER_SHOT'
+          | 'TURN_COMPLETE';
+        const res = room.submitBoardAction(session.playerId, actionType, msg.payload || {});
+        if (!res.ok) {
+          sender.send(JSON.stringify({ type: 'ERROR', error: res.error }));
+        } else {
+          this.broadcast({
+            type: 'BOARD_STATE_SYNC',
+            actorSeat: session.seatIndex,
+            activePlayerSeat: res.activePlayerSeat,
+            turnIndex: res.turnIndex,
+            payload: msg.payload || {},
+            timestamp: Date.now(),
+          });
+        }
         break;
       }
       case 'CHAT': {

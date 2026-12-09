@@ -213,4 +213,22 @@ describe('GamePad Rooms API & Lifecycle Router (Phase P8)', () => {
     expect(firstPayout.payoutCoins).toBe(280);
     expect(settleData.loyalty.matchesToday).toBeGreaterThanOrEqual(1);
   });
+
+  it('supports room creation and joining for Classic Ludo, Turbo Ludo, and Carrom Strike (S14.4)', async () => {
+    for (const gameId of ['classic-ludo', 'turbo-ludo', 'carrom-strike']) {
+      const res = await roomsRouter.request('/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': `host_${gameId}`,
+          'X-Player-Nickname': 'BoardHost',
+        },
+        body: JSON.stringify({ gameId, privacy: 'PUBLIC', allowBots: true }),
+      });
+      expect(res.status).toBe(201);
+      const data = (await res.json()) as any;
+      expect(data.room.gameId).toBe(gameId);
+      expect(data.room.roomCode).toBeDefined();
+    }
+  });
 });

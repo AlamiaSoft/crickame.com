@@ -9,6 +9,7 @@ interface ClassicLudoSetupModalProps {
   playerName: string;
   initialConfig?: ClassicLudoMatchConfig;
   onStartMatch: (config: ClassicLudoMatchConfig) => void;
+  onOpenLiveRoom?: () => void;
   onClose: () => void;
 }
 
@@ -30,6 +31,7 @@ export function ClassicLudoSetupModal({
   playerName,
   initialConfig,
   onStartMatch,
+  onOpenLiveRoom,
   onClose,
 }: ClassicLudoSetupModalProps) {
   const [config, setConfig] = useState<ClassicLudoMatchConfig>(
@@ -221,6 +223,17 @@ export function ClassicLudoSetupModal({
                 </>
               )}
             </button>
+
+            {onOpenLiveRoom && (
+              <button
+                type="button"
+                onClick={onOpenLiveRoom}
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Create / Join Live PvP Room (WebSocket)</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

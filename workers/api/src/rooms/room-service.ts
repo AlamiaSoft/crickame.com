@@ -54,6 +54,48 @@ const SUPPORTED_MANIFESTS: Record<string, GameManifest> = {
     renderType: 'dom',
     thumbnailUrl: '/assets/games/target-six.png',
     enabled: true
+  },
+  'classic-ludo': {
+    id: 'classic-ludo',
+    name: 'Classic Ludo',
+    category: 'board',
+    version: '1.0.0',
+    description: 'Classic 4-color strategic Ludo race with real-time PvP & AI seats',
+    minPlayers: 2,
+    maxPlayers: 4,
+    defaultSeats: 4,
+    capabilities: ['multiplayer_turn_based', 'bot_ai', 'dom_render', 'move_timer'],
+    renderType: 'dom',
+    thumbnailUrl: '/assets/games/classic-ludo.png',
+    enabled: true
+  },
+  'turbo-ludo': {
+    id: 'turbo-ludo',
+    name: 'Turbo Ludo',
+    category: 'board',
+    version: '1.0.0',
+    description: 'Fast-paced 1v1 dice sprint with capture bonus rolls',
+    minPlayers: 2,
+    maxPlayers: 2,
+    defaultSeats: 2,
+    capabilities: ['multiplayer_turn_based', 'bot_ai', 'dom_render', 'move_timer'],
+    renderType: 'dom',
+    thumbnailUrl: '/assets/games/turbo-ludo.png',
+    enabled: true
+  },
+  'carrom-strike': {
+    id: 'carrom-strike',
+    name: 'Carrom Strike',
+    category: 'board',
+    version: '1.0.0',
+    description: 'Precision tabletop striker & Queen pocket showdown',
+    minPlayers: 2,
+    maxPlayers: 4,
+    defaultSeats: 2,
+    capabilities: ['multiplayer_turn_based', 'bot_ai', 'dom_render', 'move_timer'],
+    renderType: 'dom',
+    thumbnailUrl: '/assets/games/carrom-strike.png',
+    enabled: true
   }
 };
 

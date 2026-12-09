@@ -106,4 +106,25 @@ describe('GamepadRoomState (Durable Objects Lifecycle Spike)', () => {
       expect(events[i].sequenceNumber).toBe(i + 1);
     }
   });
+
+  it('enforces turn ownership and advances seats on board actions for Classic Ludo & Carrom (S14.4)', () => {
+    room.joinRoom('p1', 'Red');
+    room.joinRoom('p2', 'Green');
+    room.setReady('p1', true);
+    room.setReady('p2', true);
+
+    // Out-of-turn action rejected
+    const wrongTurn = room.submitBoardAction('p2', 'ROLL_DICE', { roll: 6 });
+    expect(wrongTurn.ok).toBe(false);
+
+    // Active player rolls & completes turn -> seat advances from 0 -> 1
+    const rollOk = room.submitBoardAction('p1', 'ROLL_DICE', { roll: 5 });
+    expect(rollOk.ok).toBe(true);
+    const doneOk = room.submitBoardAction('p1', 'TURN_COMPLETE', {});
+    expect(doneOk.ok).toBe(true);
+    if (doneOk.ok) {
+      expect(doneOk.activePlayerSeat).toBe(1);
+      expect(doneOk.turnIndex).toBe(2);
+    }
+  });
 });
