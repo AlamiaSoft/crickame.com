@@ -114,4 +114,24 @@ describe('Tokenized Identity Migration (Phase 06 Step 5)', () => {
     expect(sql).toContain('player_daily_practice');
     expect(sql).toContain('idx_player_daily_practice_lookup');
   });
+
+  it('enforces contiguous D1 migration numbering with only frozen 0099 exception (T4.1)', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const migrationsDir = path.resolve(__dirname, '../../../database/migrations');
+    const sqlFiles = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
+
+    expect(sqlFiles.length).toBeGreaterThan(25);
+    for (const file of sqlFiles) {
+      expect(file, `Invalid migration filename format: ${file}`).toMatch(/^\d{4}_[a-z0-9_]+\.sql$/);
+    }
+
+    const FROZEN_LEGACY = new Set(['0099_seed_minefield_codebreak.sql']);
+    const sequential = sqlFiles.filter((f) => !FROZEN_LEGACY.has(f));
+    const prefixes = sequential.map((f) => Number(f.slice(0, 4)));
+
+    for (let i = 0; i < prefixes.length; i++) {
+      expect(prefixes[i], `Contiguous migration gap at index ${i} (${sequential[i]})`).toBe(i + 1);
+    }
+  });
 });
