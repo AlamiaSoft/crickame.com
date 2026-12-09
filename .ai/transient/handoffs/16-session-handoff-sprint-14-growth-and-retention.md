@@ -15,7 +15,7 @@
 | `S14.2` | `863a3eb` | PvP-explicit `Duel Elo (PvP)` column & `Unranked (1200)` badge in `apps/admin/src/App.tsx` + `/duels` UI copy clarification |
 | `S14.3` | `c859699` | Migration `0028_ugc_levels_and_community.sql`, `/api/ugc` router (`creator_pass` unlimited + Community Gallery vs. 2-level free cap), `ugc-cloud.ts`, Community Levels tab in `StudioPickerModal.tsx` |
 | `S14.4` | `45b8fb8` | `GamepadRoomDO` turn-enforced `BOARD_STATE_SYNC` & manifests for `classic-ludo`, `turbo-ludo`, `carrom-strike` + lazy `BoardMultiplayerModal.tsx` |
-| `S14.5` | Final commit | `/api/billing/webhooks/stripe` & `/paddle` HMAC webhook bridge into `player_entitlement_grants` (`'iap'`/`'subscription'`), real D1/D7 `retentionFunnel` & Admin dashboard panel |
+| `S14.5` | `c6fb0ab` | `/api/billing/webhooks/stripe` & `/paddle` HMAC webhook bridge into `player_entitlement_grants` (`'iap'`/`'subscription'`), real D1/D7 `retentionFunnel` & Admin dashboard panel |
 
 ---
 
@@ -28,15 +28,17 @@
 
 ---
 
-## 3. Production Rollout Checklist (When Deploying Sprint 14)
+## 3. Production Rollout Status & Remaining Actions
 
-1. Apply new D1 migration to production `crickiq-db`:
+1. **Remote D1 Migrations (`✅ Done`):** Applied `0022`..`0028_ugc_levels_and_community.sql` on remote `crickiq-db` and verified `ugc_levels` table exists.
+2. **Worker Deploys (`⚠ Blocked on Cloudflare Control Plane 500`):** Once Cloudflare's Workers API recovers from `500 Internal Server Error` on `/accounts/be941241fb3499e9567c7ec28528c984/workers/*`, deploy from `main`:
    ```powershell
-   pnpm --filter @crickiq/api exec wrangler d1 migrations apply crickiq-db --remote
+   pnpm --filter @crickiq/api run deploy:production
+   pnpm --filter @crickiq/web run build; pnpm --filter @crickiq/web run deploy:production
+   pnpm --filter @crickiq/admin run build; npx wrangler deploy --config apps/admin/wrangler.jsonc --env production
    ```
-2. Optional fiat billing secrets on `gamepad-win-api` (`--env production`) when connecting live Stripe/Paddle accounts:
+3. **TODO (Later — When Enabling Fiat Checkout):** Set optional Stripe/Paddle webhook secrets on `gamepad-win-api` (`--env production`); until then the platform runs normally with webhook routes failing closed (`503`):
    ```powershell
    npx wrangler secret put STRIPE_WEBHOOK_SECRET --config workers/api/wrangler.toml --env production
    npx wrangler secret put PADDLE_WEBHOOK_SECRET --config workers/api/wrangler.toml --env production
    ```
-3. Merge `feat/sprint-14-growth-and-retention` into `main`, push, and redeploy `api` (`@crickiq/api`), `web` (`@crickiq/web`), and `admin` (`@crickiq/admin`).

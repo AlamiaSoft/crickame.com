@@ -8,15 +8,6 @@
     "not_found_handling": "single-page-application"
   },
   "env": {
-    "staging": {
-      "name": "gamepad-admin-staging"
-    },
-    "revamp-staging": {
-      "name": "gamepad-admin-staging",
-      "routes": [
-        { "pattern": "staging-admin.gamepad.win", "custom_domain": true }
-      ]
-    },
     "production": {
       "name": "gamepad-win-admin",
       "routes": [

@@ -282,7 +282,9 @@
 ## 3. Next Session Priorities
 
 - [x] **Production Secret Rotation & Live Rollout (Sprint 13)**: Rotated `ADMIN_KEY` & `SESSION_SECRET` provisioned on `gamepad-win-api`, live deployed across `api.gamepad.win`, `gamepad.win`, `play.gamepad.win`, and `cards.gamepad.win`, merged/pushed `d801c2c` to `origin/main` (staging retired).
-- [ ] **Roll Out Sprint 14 to Production**: Apply D1 migration `database/migrations/0028_ugc_levels_and_community.sql` on remote `crickiq-db`, set optional `STRIPE_WEBHOOK_SECRET` / `PADDLE_WEBHOOK_SECRET` via `wrangler secret put --env production` when Stripe/Paddle accounts go live, merge `feat/sprint-14-growth-and-retention` into `main`, and redeploy `api` / `web` / `admin`.
+- [x] **Remote D1 Migration `0028` Applied**: `0022`..`0028_ugc_levels_and_community.sql` applied cleanly on remote `crickiq-db` (`ugc_levels` table verified live).
+- [ ] **Deploy Sprint 14 Workers (`api`, `web`, `admin`)**: Blocked by transient Cloudflare Workers Control Plane `500 Internal Server Error` (`GET /accounts/be941241fb3499e9567c7ec28528c984/workers/services/gamepad-win-api`); re-run `pnpm --filter @crickiq/api run deploy:production`, `pnpm --filter @crickiq/web run build && pnpm --filter @crickiq/web run deploy:production`, and `pnpm --filter @crickiq/admin run build && npx wrangler deploy --config apps/admin/wrangler.jsonc --env production` once Cloudflare API recovers.
+- [ ] **TODO (Future — Stripe / Paddle Live Keys)**: Provision `STRIPE_WEBHOOK_SECRET` & `PADDLE_WEBHOOK_SECRET` via `wrangler secret put --env production` when Stripe/Paddle accounts are ready (platform currently operates normally without them, failing closed `503` on webhook routes).
   - Room creation dialog/modal with custom 6-character room code.
   - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
   - Lobby waiting table with seated players, vacant slots, and host "Start Match" / bot-toggle controls.
