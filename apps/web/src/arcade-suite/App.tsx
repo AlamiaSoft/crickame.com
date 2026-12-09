@@ -9,7 +9,7 @@ import { HubView } from './components/HubView';
 import { ReviveModal } from './components/ReviveModal';
 import { ShopModal } from './components/ShopModal';
 import { requestInterstitialAd, requestRewardedAd } from './game/ads';
-import { reportGameScore } from '../services/score-reporter';
+import { previewGameScore, reportGameScore } from '../services/score-reporter';
 import {
   buyOrEquipCosmeticAsync,
   claimRewardedCoinDropAsync,
@@ -529,33 +529,47 @@ export default function App() {
   }, []);
 
   const finalizeGameOver = useCallback((stats: RunStats) => {
-    const { progress: updated, isNewBest, coinsEarned } = recordRunResult(stats);
+    const { progress: updated, isNewBest } = recordRunResult(stats);
     setProgress(updated);
     setPendingReviveStats(null);
-    setLastRunStats({ ...stats, isNewBest, coinsEarned });
-    setGameState('GAME_OVER');
 
-    // Sync completed run to GAMEPAD.win unified scoring engine & D1 leaderboards
+    // Report raw gameplay facts to the central coordinator (zero coin math in game modules)
     const platformGameId = ARCADE_ID_TO_PLATFORM_SLUG[stats.game];
-    void reportGameScore({
+    const scorePayload = {
       gameId: platformGameId,
       rawScore: Math.max(0, Math.round(stats.score)),
       won: stats.failureReason === 'complete' || stats.score > 0,
-      mode: stats.mode === 'daily' ? 'daily' : 'arcade',
+      mode: (stats.mode === 'daily' ? 'daily' : 'arcade') as 'daily' | 'arcade',
       challengeDate: stats.dailyDate,
+      isRanked: stats.mode === 'daily',
       showToastFallback: false,
-    }).then((outcome) => {
-      if (outcome.persisted) {
-        if (typeof outcome.walletBalance === 'number') {
-          const synced = loadProgress();
-          synced.arcadeCoins = outcome.walletBalance;
-          saveProgress(synced);
-          setProgress(synced);
-        }
-        if (typeof outcome.coinsAwarded === 'number') {
-          setLastRunStats((prev) => (prev ? { ...prev, coinsEarned: outcome.coinsAwarded } : prev));
-        }
-      }
+    };
+
+    // Instant 0ms preview estimate via shared @crickiq/game-engine SOT
+    const estimate = previewGameScore(scorePayload);
+    setLastRunStats({
+      ...stats,
+      isNewBest,
+      coinsEarned: estimate.coinsEarned,
+      coinCapReached: estimate.coinCapReached,
+      dailyRewardCap: estimate.dailyRewardCap,
+    });
+    setGameState('GAME_OVER');
+
+    // Authoritative D1 reconciliation (coordinator handles optimistic delta, cache sync & rollback)
+    void reportGameScore(scorePayload).then((outcome) => {
+      setProgress(loadProgress());
+      setLastRunStats((prev) =>
+        prev
+          ? {
+              ...prev,
+              coinsEarned: outcome.persisted ? outcome.coinsAwarded : outcome.evaluation.coinsEarned,
+              coinCapReached: outcome.coinCapReached ?? outcome.evaluation.coinCapReached,
+              dailyRewardCap: outcome.dailyRewardCap ?? outcome.evaluation.dailyRewardCap,
+              rewardedRunsToday: outcome.rewardedRunsToday,
+            }
+          : prev
+      );
     });
   }, []);
 

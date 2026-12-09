@@ -86,7 +86,9 @@
             try {
               const rawProg = JSON.parse(localStorage.getItem('gamepad_win_progress_v2') || '{}');
               const ent = data.player.entitlements;
-              rawProg.adFreePass = Boolean(ent.adFreePass || rawProg.adFreePass);
+              const activePasses = Array.isArray(ent.activePasses) ? ent.activePasses : [];
+              rawProg.activePasses = activePasses;
+              rawProg.adFreePass = Boolean(ent.adFreePass || activePasses.includes('ad_free') || activePasses.includes('vip_all_access'));
               if (data.player.wallet && typeof data.player.wallet.balance === 'number') {
                 rawProg.arcadeCoins = data.player.wallet.balance;
               }
@@ -106,6 +108,9 @@
               localStorage.setItem('gamepad_win_progress_v2', JSON.stringify(rawProg));
               window.dispatchEvent(new CustomEvent('gamepad-shop-updated', { detail: ent }));
             } catch {}
+          }
+          if (typeof data.player.dailyRewardedArcadeRuns === 'number') {
+            localStorage.setItem('gamepad_daily_rewarded_arcade_runs', String(data.player.dailyRewardedArcadeRuns));
           }
         }
 
@@ -1399,13 +1404,175 @@
     return updated;
   }
 
+  // Centralized reversible optimistic wallet & session cache coordinator
+  const pendingOptimisticDeltas = new Map();
+
+  function getAuthoritativeWalletBalance() {
+    if (window.__SESSION_STATE__?.player?.wallet && typeof window.__SESSION_STATE__.player.wallet.balance === 'number') {
+      return window.__SESSION_STATE__.player.wallet.balance;
+    }
+    const stored = Number(localStorage.getItem('gamepad_wallet_credits'));
+    return Number.isFinite(stored) && stored >= 0 ? Math.floor(stored) : 0;
+  }
+
+  function renderWalletBalance(balance) {
+    const safe = Math.max(0, Math.floor(balance));
+    const countEl = document.getElementById('header-credits-count');
+    if (countEl) countEl.textContent = String(safe);
+    document.querySelectorAll('#wallet-balance-display, .player-credits-target').forEach((el) => {
+      el.textContent = `${safe} Credits`;
+    });
+    window.dispatchEvent(new CustomEvent('gamepad-wallet-updated', { detail: { balance: safe } }));
+  }
+
+  function computeEffectiveWalletBalance() {
+    let base = getAuthoritativeWalletBalance();
+    for (const d of pendingOptimisticDeltas.values()) {
+      base += d;
+    }
+    return Math.max(0, Math.floor(base));
+  }
+
+  function applyOptimisticWalletDelta(txId, delta) {
+    if (!txId || !Number.isFinite(delta) || delta === 0) return computeEffectiveWalletBalance();
+    pendingOptimisticDeltas.set(String(txId), Math.round(delta));
+    const nextBalance = computeEffectiveWalletBalance();
+    renderWalletBalance(nextBalance);
+    return nextBalance;
+  }
+
+  function rollbackOptimisticWallet(txId) {
+    if (txId) pendingOptimisticDeltas.delete(String(txId));
+    const restored = computeEffectiveWalletBalance();
+    renderWalletBalance(restored);
+    return restored;
+  }
+
+  function reconcileWallet(txId, patch) {
+    if (txId) pendingOptimisticDeltas.delete(String(txId));
+    const p = patch || {};
+    const hasBalance = typeof p.balance === 'number' && Number.isFinite(p.balance) && p.balance >= 0;
+    const authBalance = hasBalance ? Math.floor(p.balance) : getAuthoritativeWalletBalance();
+
+    if (window.__SESSION_STATE__?.player) {
+      if (hasBalance) {
+        window.__SESSION_STATE__.player.wallet = window.__SESSION_STATE__.player.wallet || { balance: 0, lifetimeEarned: 0, lifetimeSpent: 0 };
+        window.__SESSION_STATE__.player.wallet.balance = authBalance;
+      }
+      if (typeof p.dailyRewardedArcadeRuns === 'number') {
+        window.__SESSION_STATE__.player.dailyRewardedArcadeRuns = p.dailyRewardedArcadeRuns;
+      }
+      if (p.entitlements) {
+        window.__SESSION_STATE__.player.entitlements = {
+          ...(window.__SESSION_STATE__.player.entitlements || {}),
+          ...p.entitlements
+        };
+      }
+    }
+
+    try {
+      const rawCache = sessionStorage.getItem(CACHE_KEY);
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (parsed?.player) {
+          if (hasBalance) {
+            parsed.player.wallet = parsed.player.wallet || { balance: 0, lifetimeEarned: 0, lifetimeSpent: 0 };
+            parsed.player.wallet.balance = authBalance;
+          }
+          if (typeof p.dailyRewardedArcadeRuns === 'number') {
+            parsed.player.dailyRewardedArcadeRuns = p.dailyRewardedArcadeRuns;
+          }
+          if (p.entitlements) {
+            parsed.player.entitlements = {
+              ...(parsed.player.entitlements || {}),
+              ...p.entitlements
+            };
+          }
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
+        }
+      }
+    } catch {}
+
+    if (hasBalance) {
+      try {
+        localStorage.setItem('gamepad_wallet_credits', String(authBalance));
+        const rawProg = JSON.parse(localStorage.getItem('gamepad_win_progress_v2') || '{}');
+        rawProg.arcadeCoins = authBalance;
+        if (p.entitlements) {
+          const activePasses = Array.isArray(p.entitlements.activePasses) ? p.entitlements.activePasses : (rawProg.activePasses || []);
+          rawProg.activePasses = activePasses;
+          rawProg.adFreePass = Boolean(p.entitlements.adFreePass || activePasses.includes('ad_free') || activePasses.includes('vip_all_access'));
+          if (p.entitlements.unlockedCosmetics) rawProg.unlockedCosmetics = p.entitlements.unlockedCosmetics;
+          if (p.entitlements.equippedCosmetics) {
+            rawProg.equippedCosmetics = p.entitlements.equippedCosmetics;
+            if (p.entitlements.equippedCosmetics.slice) rawProg.sliceBladeSkin = p.entitlements.equippedCosmetics.slice;
+          }
+        }
+        localStorage.setItem('gamepad_win_progress_v2', JSON.stringify(rawProg));
+      } catch {}
+    }
+
+    if (typeof p.dailyRewardedArcadeRuns === 'number') {
+      try {
+        localStorage.setItem('gamepad_daily_rewarded_arcade_runs', String(p.dailyRewardedArcadeRuns));
+      } catch {}
+    }
+
+    const effective = computeEffectiveWalletBalance();
+    renderWalletBalance(effective);
+    if (p.entitlements) {
+      window.dispatchEvent(new CustomEvent('gamepad-shop-updated', { detail: p.entitlements }));
+    }
+    return effective;
+  }
+
+  function getEconomySnapshot() {
+    const player = window.__SESSION_STATE__?.player;
+    let activePasses = Array.isArray(player?.entitlements?.activePasses) ? player.entitlements.activePasses : null;
+    if (!activePasses) {
+      try {
+        const rawProg = JSON.parse(localStorage.getItem('gamepad_win_progress_v2') || '{}');
+        activePasses = Array.isArray(rawProg.activePasses)
+          ? rawProg.activePasses
+          : (rawProg.adFreePass ? ['ad_free'] : []);
+      } catch {
+        activePasses = [];
+      }
+    }
+    const dailyRuns = typeof player?.dailyRewardedArcadeRuns === 'number'
+      ? player.dailyRewardedArcadeRuns
+      : (parseInt(localStorage.getItem('gamepad_daily_rewarded_arcade_runs') || '0', 10) || 0);
+    return {
+      balance: computeEffectiveWalletBalance(),
+      activePasses,
+      dailyRewardedArcadeRuns: Math.max(0, dailyRuns)
+    };
+  }
+
   window.gamepadSession = window.CrickIQSession = {
     get: fetchSession,
     refresh: () => fetchSession(true),
     hydrate: hydrateAll,
     updateNickname,
-    resolvePlayerId
+    resolvePlayerId,
+    applyOptimisticWalletDelta,
+    reconcileWallet,
+    rollbackOptimisticWallet,
+    getEconomySnapshot
   };
+
+  // Cross-tab wallet synchronization
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'gamepad_wallet_credits' && e.newValue !== null) {
+      const next = Number(e.newValue);
+      if (Number.isFinite(next) && next >= 0) {
+        if (window.__SESSION_STATE__?.player?.wallet) {
+          window.__SESSION_STATE__.player.wallet.balance = Math.floor(next);
+        }
+        renderWalletBalance(Math.floor(next));
+      }
+    }
+  });
 
   function prehydrate() {
     const cachedAvatar = localStorage.getItem('crickiq_player_avatar');

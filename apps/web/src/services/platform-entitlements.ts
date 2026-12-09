@@ -11,7 +11,17 @@
  *      Tier 3 (Creator / Pro Pass): Unlimited custom UGC levels + zero interstitials
  */
 
+import {
+  PLATFORM_PASSES,
+  PLATFORM_PASS_BY_ID,
+  hasPlatformPass,
+  hasPlatformPerk,
+  isValidPlatformPassId,
+  type PlatformPassId,
+} from '@crickiq/game-engine';
 import { getApiBase, isGoogleSignedIn } from './platform-state';
+
+export { PLATFORM_PASSES, PLATFORM_PASS_BY_ID, hasPlatformPass, hasPlatformPerk, type PlatformPassId };
 
 export type ArcadeSuiteGameId =
   | 'slice'
@@ -89,6 +99,7 @@ const DUEL_SHARE_LOG_KEY = 'gamepad_guest_duel_shares_v1';
 export interface PlatformShopState {
   coins: number;
   adFreePass: boolean;
+  activePasses: PlatformPassId[];
   unlockedCosmetics: Record<string, string[]>;
   equippedCosmetics: Record<string, string>;
 }
@@ -167,9 +178,17 @@ export function getPlatformShopState(): PlatformShopState {
     }
   }
 
+  const rawPasses: PlatformPassId[] = Array.isArray(raw.activePasses)
+    ? raw.activePasses.filter((p: unknown): p is PlatformPassId => typeof p === 'string' && isValidPlatformPassId(p))
+    : [];
+  if (raw.adFreePass && !rawPasses.includes('ad_free') && !rawPasses.includes('vip_all_access')) {
+    rawPasses.push('ad_free');
+  }
+
   return {
     coins,
-    adFreePass: Boolean(raw.adFreePass),
+    adFreePass: hasPlatformPerk(rawPasses, 'ad_free'),
+    activePasses: Array.from(new Set(rawPasses)),
     unlockedCosmetics: unlocked,
     equippedCosmetics: equipped,
   };
@@ -178,7 +197,8 @@ export function getPlatformShopState(): PlatformShopState {
 function persistShopState(next: PlatformShopState): void {
   const raw = readRawArcadeStore();
   raw.arcadeCoins = next.coins;
-  raw.adFreePass = next.adFreePass;
+  raw.activePasses = next.activePasses;
+  raw.adFreePass = hasPlatformPerk(next.activePasses, 'ad_free');
   raw.unlockedCosmetics = next.unlockedCosmetics;
   raw.equippedCosmetics = next.equippedCosmetics;
   if (next.equippedCosmetics.slice) {
@@ -251,6 +271,7 @@ export function applyServerWalletAndEntitlements(
   balance?: number,
   entitlements?: {
     adFreePass?: boolean;
+    activePasses?: PlatformPassId[];
     unlockedCosmetics?: Record<string, string[]>;
     equippedCosmetics?: Record<string, string>;
   }
@@ -283,22 +304,81 @@ export function applyServerWalletAndEntitlements(
     }
   }
 
+  const nextPasses: PlatformPassId[] = Array.isArray(entitlements?.activePasses)
+    ? Array.from(new Set(entitlements!.activePasses!.filter((p): p is PlatformPassId => isValidPlatformPassId(p))))
+    : current.activePasses;
+
   const next: PlatformShopState = {
     coins: nextCoins,
-    adFreePass:
-      typeof entitlements?.adFreePass === 'boolean'
-        ? entitlements.adFreePass || current.adFreePass
-        : current.adFreePass,
+    activePasses: nextPasses,
+    adFreePass: hasPlatformPerk(nextPasses, 'ad_free'),
     unlockedCosmetics: unlocked,
     equippedCosmetics: equipped,
   };
-  persistShopState(next);
-  syncSessionCache(next.coins, {
-    adFreePass: next.adFreePass,
-    unlockedCosmetics: next.unlockedCosmetics,
-    equippedCosmetics: next.equippedCosmetics,
-  });
+
+  const coordinator = typeof window !== 'undefined' ? ((window as any).gamepadSession || (window as any).CrickIQSession) : null;
+  if (coordinator?.reconcileWallet) {
+    coordinator.reconcileWallet(null, {
+      balance: next.coins,
+      entitlements: {
+        adFreePass: next.adFreePass,
+        activePasses: next.activePasses,
+        unlockedCosmetics: next.unlockedCosmetics,
+        equippedCosmetics: next.equippedCosmetics,
+      },
+    });
+  } else {
+    persistShopState(next);
+    syncSessionCache(next.coins, {
+      adFreePass: next.adFreePass,
+      unlockedCosmetics: next.unlockedCosmetics,
+      equippedCosmetics: next.equippedCosmetics,
+    });
+  }
   return next;
+}
+
+/**
+ * Purchase a Coin-Funded Pass via server-validated atomic endpoint POST /api/wallet/purchase-pass.
+ */
+export async function purchasePlatformPassAsync(passId: PlatformPassId): Promise<{
+  ok: boolean;
+  state: PlatformShopState;
+  reason?: string;
+}> {
+  const state = getPlatformShopState();
+  if (hasPlatformPass(state.activePasses, passId)) {
+    return { ok: true, state };
+  }
+
+  const playerId = getEffectivePlayerId();
+  const idempotencyKey = `pass_${passId}_${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now()}`;
+
+  if (playerId && /^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    try {
+      const res = await fetch(`${getApiBase()}/api/wallet/purchase-pass`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': playerId,
+        },
+        body: JSON.stringify({ passId, idempotencyKey }),
+      });
+      const data = (await res.json().catch(() => ({}))) as any;
+      if (res.ok && data?.ok) {
+        const synced = applyServerWalletAndEntitlements(data.wallet?.balance, data.entitlements);
+        return { ok: true, state: synced };
+      }
+      if (res.status === 402) {
+        const synced = applyServerWalletAndEntitlements(data.wallet?.balance, data.entitlements);
+        return { ok: false, state: synced, reason: 'insufficient_coins' };
+      }
+      return { ok: false, state, reason: data?.error || 'purchase_failed' };
+    } catch {
+      return { ok: false, state, reason: 'network_error' };
+    }
+  }
+  return { ok: false, state, reason: 'auth_required' };
 }
 
 export async function claimRewardedCoinDropAsync(): Promise<{
@@ -386,13 +466,7 @@ export async function purchaseAdFreeCreatorPassAsync(): Promise<{
   state: PlatformShopState;
   reason?: string;
 }> {
-  const state = getPlatformShopState();
-  if (state.adFreePass) return { ok: true, state };
-  return spendPlatformCoinsAsync({
-    amount: AD_FREE_CREATOR_PASS_PRICE,
-    reason: 'shop_ad_free_creator_pass',
-    unlockAdFreePass: true,
-  });
+  return purchasePlatformPassAsync('ad_free');
 }
 
 export async function buyOrEquipCosmeticAsync(
@@ -503,7 +577,7 @@ export type EntitlementTier = 'guest' | 'free_signed_in' | 'creator_pro';
 
 export function getPlayerTier(): EntitlementTier {
   const shop = getPlatformShopState();
-  if (shop.adFreePass) return 'creator_pro';
+  if (hasPlatformPerk(shop.activePasses, 'unlimited_ugc')) return 'creator_pro';
   if (isGoogleSignedIn()) return 'free_signed_in';
   return 'guest';
 }

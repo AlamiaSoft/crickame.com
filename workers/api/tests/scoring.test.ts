@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import app from '../src/index';
 import { resetMemoryScoringStore } from '../src/scoring';
-import { resetMemoryWalletStore } from '../src/wallet';
+import { grantPlatformPassEntitlement, resetMemoryWalletStore } from '../src/wallet';
 
 describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Leaderboards', () => {
   const guestId = 'player_guest_unlinked_01';
@@ -214,5 +214,109 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     expect(pubData.googleAuthEnabled).toBe(true);
     expect(pubData.requireGoogleAuthForScores).toBe(true);
     expect(pubData.googleClientSecret).toBeUndefined();
+  });
+
+  it('enforces star-scaled arcade coins, atomic 5-run cap under concurrency, duplicate idempotency, booster multiplier (non-ranked only), and score validation', async () => {
+    const arcadePlayer = await linkGoogleAccountForTest(
+      'player_arcade_econ_001',
+      'google_sub_arcade_econ_001',
+      'ArcadeTester'
+    );
+
+    // 1. Reject fabricated / impossible raw score (game-specific bound for slice-balance is 50,000)
+    const badRes = await app.request('/api/scores/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+      body: JSON.stringify({
+        gameId: 'slice-balance',
+        rawScore: 999999,
+        won: true,
+        mode: 'arcade',
+        idempotencyKey: 'bad_score_1',
+      }),
+    });
+    const badData = (await badRes.json()) as any;
+    expect(badData.persisted).toBe(false);
+    expect(badData.reason).toBe('SCORE_EXCEEDS_GAME_UPPER_BOUND');
+    expect(badData.coinsAwarded).toBe(0);
+
+    // 2. Concurrent submissions (8 simultaneous 5-star arcade runs) -> exactly 5 rewarded (50 Coins each = 250), 3 hit cap
+    const concurrentReqs = Array.from({ length: 8 }, (_, idx) =>
+      app.request('/api/scores/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+        body: JSON.stringify({
+          gameId: 'orbit-snap',
+          rawScore: 12000, // 5 stars -> 50 Coins
+          won: true,
+          mode: 'arcade',
+          challengeDate: '2020-01-01', // forged client date must be ignored
+          idempotencyKey: `conc_run_${idx}`,
+        }),
+      }).then((r) => r.json() as Promise<any>)
+    );
+    const results = await Promise.all(concurrentReqs);
+    const rewarded = results.filter((r) => r.coinsAwarded > 0);
+    const capped = results.filter((r) => r.coinCapReached === true && r.coinsAwarded === 0);
+    expect(rewarded.length).toBe(5);
+    expect(capped.length).toBe(3);
+    expect(rewarded.every((r) => r.coinsAwarded === 50)).toBe(true);
+
+    // 3. Duplicate submission with same idempotencyKey grants 0 extra coins
+    const dupRes = await app.request('/api/scores/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+      body: JSON.stringify({
+        gameId: 'orbit-snap',
+        rawScore: 12000,
+        won: true,
+        mode: 'arcade',
+        idempotencyKey: 'conc_run_0',
+      }),
+    });
+    const dupData = (await dupRes.json()) as any;
+    expect(dupData.idempotent).toBe(true);
+
+    // 4. Grant Coin Booster -> lifts cap to 20 & applies 1.25x multiplier on non-ranked arcade run (50 * 1.25 = 63)
+    await grantPlatformPassEntitlement({
+      playerId: arcadePlayer,
+      passId: 'coin_booster',
+      grantType: 'coin_unlock',
+    });
+
+    const boostedRes = await app.request('/api/scores/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+      body: JSON.stringify({
+        gameId: 'snack-drop',
+        rawScore: 12000, // 5 stars -> 50 * 1.25 = 63 Coins
+        won: true,
+        mode: 'arcade',
+        idempotencyKey: 'boosted_run_6',
+      }),
+    });
+    const boosted = (await boostedRes.json()) as any;
+    expect(boosted.persisted).toBe(true);
+    expect(boosted.coinsAwarded).toBe(63);
+    expect(boosted.evaluation.coinMultiplierApplied).toBe(1.25);
+    expect(boosted.evaluation.canonicalScore).toBe(12000); // score unaffected by pass
+    expect(boosted.dailyRewardCap).toBe(20);
+
+    // 5. Ranked submission MUST NOT receive coin multiplier (stays 50 Coins, multiplier = 1)
+    const rankedRes = await app.request('/api/scores/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+      body: JSON.stringify({
+        gameId: 'snack-drop',
+        rawScore: 12000,
+        won: true,
+        mode: 'arcade',
+        isRanked: true,
+        idempotencyKey: 'ranked_run_7',
+      }),
+    });
+    const ranked = (await rankedRes.json()) as any;
+    expect(ranked.coinsAwarded).toBe(50);
+    expect(ranked.evaluation.coinMultiplierApplied).toBe(1);
   });
 });

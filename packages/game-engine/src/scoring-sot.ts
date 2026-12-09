@@ -6,7 +6,9 @@
  * Free Practice policy, and Google-Auth-gated persistence rules from this single file.
  */
 
-export const SCORING_SOT_VERSION = 2;
+import { hasPlatformPerk } from './passes-catalog';
+
+export const SCORING_SOT_VERSION = 3;
 
 export type GameArchetype = 'puzzle' | 'arcade' | 'cards' | 'kids';
 export type ScorePlayMode = 'daily' | 'practice' | 'arcade' | 'match';
@@ -36,9 +38,36 @@ export const PLATFORM_SCORING_CONFIG = {
     FIVE_STAR_BONUS: 15,
     DAILY_SWEEP_3_GAMES_BONUS: 50,
     PRACTICE_PUZZLE_WIN: 5,
+    /** Legacy default constant retained for reference; arcade runs now use star-scaled ECONOMY.ARCADE_STAR_COINS */
     ARCADE_RUN_COMPLETE: 15,
     MAX_REWARDED_ARCADE_RUNS_PER_DAY: 5,
     MAX_REWARDED_PRACTICE_WINS_PER_DAY: 5,
+  },
+
+  /** Configurable Economy Parameters (star-scaled arcade coins, booster caps & multipliers) */
+  ECONOMY: {
+    /** Base Coins by star rating (1★..5★) for qualifying arcade runs */
+    ARCADE_STAR_COINS: [10, 15, 25, 35, 50] as readonly [number, number, number, number, number],
+    /** Standard free daily rewarded arcade run allowance */
+    FREE_ARCADE_REWARD_CAP: 5,
+    /** Coin Booster / VIP daily rewarded arcade run ceiling (anti-abuse cap; never unbounded) */
+    BOOSTER_ARCADE_REWARD_CAP: 20,
+    /** Coin Booster / VIP non-ranked coin multiplier (never applies to ranked competitive outcomes) */
+    BOOSTER_COIN_MULTIPLIER: 1.25,
+    /** Per-game upper sanity bounds for raw score validation */
+    MAX_VALID_RAW_SCORES: {
+      brickit: 250000,
+      'galaxy-invaders': 500000,
+      'cosmic-dash': 2000000,
+      'slice-balance': 50000,
+      'snack-drop': 250000,
+      'orbit-snap': 250000,
+      'tiny-horde': 500000,
+      'stack-crush': 250000,
+      'flip-stick': 250000,
+      'pocket-golf': 50000,
+      default: 500000,
+    } as Record<string, number>,
   },
 
   /** Weekly All-Stars Platform XP (fair cross-genre progression) */
@@ -226,6 +255,46 @@ export function formatFiveStars(stars: StarRating): string {
   return '★'.repeat(clamped) + '☆'.repeat(5 - clamped);
 }
 
+/**
+ * Validates raw gameplay score against game-specific bounds to prevent fabricated scores/stars.
+ */
+export function validateRawScoreForGame(
+  gameId: string,
+  rawScore: number
+): { valid: boolean; sanitizedScore: number; reason?: string } {
+  if (typeof rawScore !== 'number' || !Number.isFinite(rawScore) || rawScore < 0) {
+    return { valid: false, sanitizedScore: 0, reason: 'INVALID_NEGATIVE_OR_NAN_SCORE' };
+  }
+  const id = canonicalizeGameId(gameId);
+  const rounded = Math.round(rawScore);
+  const archetype = getGameArchetype(id);
+  const maxAllowed =
+    archetype === 'puzzle'
+      ? Math.max(5000, (PLATFORM_SCORING_CONFIG.PUZZLE_RAW_CEILINGS[id] ?? 1000) * 3)
+      : (PLATFORM_SCORING_CONFIG.ECONOMY.MAX_VALID_RAW_SCORES[id] ??
+          PLATFORM_SCORING_CONFIG.ECONOMY.MAX_VALID_RAW_SCORES.default ??
+          500000);
+
+  if (rounded > maxAllowed) {
+    return { valid: false, sanitizedScore: 0, reason: 'SCORE_EXCEEDS_GAME_UPPER_BOUND' };
+  }
+  return { valid: true, sanitizedScore: rounded };
+}
+
+/** Returns star-scaled base Coins for an arcade run (1★=10, 2★=15, 3★=25, 4★=35, 5★=50). */
+export function getArcadeBaseCoinsForStars(stars: StarRating): number {
+  if (stars < 1 || stars > 5) return 0;
+  return PLATFORM_SCORING_CONFIG.ECONOMY.ARCADE_STAR_COINS[stars - 1] ?? 0;
+}
+
+/** Returns the player's authoritative daily rewarded arcade run cap based on active passes. */
+export function getDailyArcadeRewardCap(activePasses?: readonly string[] | null): number {
+  if (hasPlatformPerk(activePasses, 'booster_coin_cap')) {
+    return PLATFORM_SCORING_CONFIG.ECONOMY.BOOSTER_ARCADE_REWARD_CAP;
+  }
+  return PLATFORM_SCORING_CONFIG.ECONOMY.FREE_ARCADE_REWARD_CAP;
+}
+
 export interface EvaluatePlatformScoreInput {
   gameId: string;
   rawScore: number;
@@ -236,6 +305,10 @@ export interface EvaluatePlatformScoreInput {
   placement?: number;
   /** Number of rewarded practice/arcade runs already claimed today (for anti-farm cap) */
   rewardedRunsToday?: number;
+  /** Active coin-funded passes resolved from server entitlement grants */
+  activePasses?: readonly string[];
+  /** True for ranked/competitive submissions where coin multipliers must never apply */
+  isRanked?: boolean;
 }
 
 export interface CanonicalScoreEvaluation {
@@ -253,6 +326,14 @@ export interface CanonicalScoreEvaluation {
   qualifiesForGrandSlam: boolean;
   qualifiesForArcadeLeaderboard: boolean;
   requiresGoogleAuthToPersist: boolean;
+  /** Authoritative daily cap applicable to this mode (e.g. 5 free or 20 booster for arcade) */
+  dailyRewardCap: number;
+  /** Remaining rewarded runs today AFTER this evaluation */
+  dailyRewardedRunsRemaining: number;
+  /** True when this run qualified for coins by skill/stars but received 0 due to daily cap */
+  coinCapReached: boolean;
+  /** Effective coin multiplier applied (1 or 1.25 for non-ranked Coin Booster / VIP) */
+  coinMultiplierApplied: number;
 }
 
 /**
@@ -293,12 +374,22 @@ export function evaluatePlatformScore(input: EvaluatePlatformScoreInput): Canoni
       qualifiesForGrandSlam: false,
       qualifiesForArcadeLeaderboard: false,
       requiresGoogleAuthToPersist: false,
+      dailyRewardCap: 0,
+      dailyRewardedRunsRemaining: 0,
+      coinCapReached: false,
+      coinMultiplierApplied: 1,
     };
   }
 
   let coinsEarned = 0;
   let xpEarned = 0;
+  let dailyRewardCap = 0;
+  let dailyRewardedRunsRemaining = 0;
+  let coinCapReached = false;
+  let coinMultiplierApplied = 1;
   const runsToday = Math.max(0, input.rewardedRunsToday ?? 0);
+  const canUseMultiplier =
+    !input.isRanked && hasPlatformPerk(input.activePasses, 'coin_multiplier');
 
   if (archetype === 'puzzle') {
     if (won && canonicalScore > 0) {
@@ -310,8 +401,17 @@ export function evaluatePlatformScore(input: EvaluatePlatformScoreInput): Canoni
           PLATFORM_SCORING_CONFIG.XP.DAILY_PUZZLE_WIN +
           (stars === 5 ? PLATFORM_SCORING_CONFIG.XP.FIVE_STAR_BONUS : 0);
       } else {
-        if (runsToday < PLATFORM_SCORING_CONFIG.COINS.MAX_REWARDED_PRACTICE_WINS_PER_DAY) {
-          coinsEarned = PLATFORM_SCORING_CONFIG.COINS.PRACTICE_PUZZLE_WIN;
+        dailyRewardCap = PLATFORM_SCORING_CONFIG.COINS.MAX_REWARDED_PRACTICE_WINS_PER_DAY;
+        if (runsToday < dailyRewardCap) {
+          const base = PLATFORM_SCORING_CONFIG.COINS.PRACTICE_PUZZLE_WIN;
+          coinMultiplierApplied = canUseMultiplier
+            ? PLATFORM_SCORING_CONFIG.ECONOMY.BOOSTER_COIN_MULTIPLIER
+            : 1;
+          coinsEarned = Math.round(base * coinMultiplierApplied);
+          dailyRewardedRunsRemaining = Math.max(0, dailyRewardCap - (runsToday + 1));
+        } else {
+          coinCapReached = true;
+          dailyRewardedRunsRemaining = 0;
         }
         if (runsToday < PLATFORM_SCORING_CONFIG.XP.MAX_REWARDED_PRACTICE_XP_WINS_PER_DAY) {
           xpEarned = PLATFORM_SCORING_CONFIG.XP.PRACTICE_PUZZLE_WIN;
@@ -319,15 +419,26 @@ export function evaluatePlatformScore(input: EvaluatePlatformScoreInput): Canoni
       }
     }
   } else if (archetype === 'arcade') {
-    if (stars >= 1) {
-      if (runsToday < PLATFORM_SCORING_CONFIG.COINS.MAX_REWARDED_ARCADE_RUNS_PER_DAY) {
-        coinsEarned = PLATFORM_SCORING_CONFIG.COINS.ARCADE_RUN_COMPLETE;
+    dailyRewardCap = getDailyArcadeRewardCap(input.activePasses);
+    if (stars >= 1 && canonicalScore > 0) {
+      if (runsToday < dailyRewardCap) {
+        const baseCoins = getArcadeBaseCoinsForStars(stars);
+        coinMultiplierApplied = canUseMultiplier
+          ? PLATFORM_SCORING_CONFIG.ECONOMY.BOOSTER_COIN_MULTIPLIER
+          : 1;
+        coinsEarned = Math.round(baseCoins * coinMultiplierApplied);
+        dailyRewardedRunsRemaining = Math.max(0, dailyRewardCap - (runsToday + 1));
+      } else {
+        coinCapReached = true;
+        dailyRewardedRunsRemaining = 0;
       }
       if (runsToday < PLATFORM_SCORING_CONFIG.XP.MAX_REWARDED_ARCADE_XP_RUNS_PER_DAY) {
         xpEarned =
           PLATFORM_SCORING_CONFIG.XP.ARCADE_MILESTONE +
           (stars === 5 ? PLATFORM_SCORING_CONFIG.XP.ARCADE_FIVE_STAR_BONUS : 0);
       }
+    } else {
+      dailyRewardedRunsRemaining = Math.max(0, dailyRewardCap - runsToday);
     }
   } else if (archetype === 'cards') {
     // Pot coins are handled by room settlement; platform XP rewards top placements
@@ -352,6 +463,10 @@ export function evaluatePlatformScore(input: EvaluatePlatformScoreInput): Canoni
     qualifiesForGrandSlam: archetype === 'puzzle' && mode === 'daily' && won && canonicalScore > 0,
     qualifiesForArcadeLeaderboard: archetype === 'arcade' && canonicalScore > 0,
     requiresGoogleAuthToPersist: PLATFORM_SCORING_CONFIG.REQUIRE_GOOGLE_AUTH_FOR_PERSISTENCE,
+    dailyRewardCap,
+    dailyRewardedRunsRemaining,
+    coinCapReached,
+    coinMultiplierApplied,
   };
 }
 

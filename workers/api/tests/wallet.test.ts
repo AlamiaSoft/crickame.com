@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import app from '../src/index';
-import { resetMemoryWalletStore } from '../src/wallet';
+import {
+  grantPlatformPassEntitlement,
+  resetMemoryWalletStore,
+  revokePlatformPassEntitlement,
+} from '../src/wallet';
+import { hasPlatformPerk } from '@crickiq/game-engine';
 
 describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
   const testPlayerId = 'player_wallet_test_001';
@@ -250,5 +255,92 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     expect(sessionData.player.wallet.balance).toBe(10);
     expect(sessionData.player.entitlements.unlockedCosmetics.slice).toContain('katana');
     expect(sessionData.player.entitlements.equippedCosmetics.slice).toBe('chef');
+  });
+
+  it('enforces server-validated Coin-Funded Pass prices, perk isolation, bundle idempotency, expiry, and revocation', async () => {
+    const passPlayer = 'player_pass_audit_001';
+
+    // Seed 1,500 Coins
+    await app.request('/api/wallet/grant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      body: JSON.stringify({ amount: 1500, reason: 'test_seed' })
+    });
+
+    // 1. Purchase coin_booster with forged client amount: 1 -> server MUST charge 300
+    const boosterRes = await app.request('/api/wallet/purchase-pass', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      body: JSON.stringify({ passId: 'coin_booster', amount: 1, idempotencyKey: 'pass_cb_1' })
+    });
+    expect(boosterRes.status).toBe(200);
+    const booster = await boosterRes.json() as any;
+    expect(booster.ok).toBe(true);
+    expect(booster.wallet.balance).toBe(1200); // 1500 - 300
+    expect(booster.entitlements.activePasses).toContain('coin_booster');
+    // Ad revenue protection: coin_booster MUST NOT disable ads or grant UGC
+    expect(booster.entitlements.adFreePass).toBe(false);
+    expect(hasPlatformPerk(booster.entitlements.activePasses, 'ad_free')).toBe(false);
+    expect(hasPlatformPerk(booster.entitlements.activePasses, 'unlimited_ugc')).toBe(false);
+    expect(hasPlatformPerk(booster.entitlements.activePasses, 'booster_coin_cap')).toBe(true);
+
+    // 2. Duplicate purchase of coin_booster is idempotent (0 extra charge)
+    const dupRes = await app.request('/api/wallet/purchase-pass', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      body: JSON.stringify({ passId: 'coin_booster', idempotencyKey: 'pass_cb_2' })
+    });
+    expect(dupRes.status).toBe(200);
+    const dup = await dupRes.json() as any;
+    expect(dup.alreadyProcessed).toBe(true);
+    expect(dup.wallet.balance).toBe(1200);
+
+    // 3. Purchase VIP bundle (1,100 Coins -> balance becomes 100)
+    const vipRes = await app.request('/api/wallet/purchase-pass', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      body: JSON.stringify({ passId: 'vip_all_access', idempotencyKey: 'pass_vip_1' })
+    });
+    expect(vipRes.status).toBe(200);
+    const vip = await vipRes.json() as any;
+    expect(vip.wallet.balance).toBe(100);
+    expect(vip.entitlements.adFreePass).toBe(true);
+    expect(hasPlatformPerk(vip.entitlements.activePasses, 'unlimited_ugc')).toBe(true);
+    expect(hasPlatformPerk(vip.entitlements.activePasses, 'vip_badge')).toBe(true);
+
+    // 4. Attempting to buy creator_pass when covered by VIP is idempotent (no double-charge)
+    const coveredRes = await app.request('/api/wallet/purchase-pass', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      body: JSON.stringify({ passId: 'creator_pass' })
+    });
+    expect(coveredRes.status).toBe(200);
+    const covered = await coveredRes.json() as any;
+    expect(covered.alreadyProcessed).toBe(true);
+    expect(covered.wallet.balance).toBe(100);
+
+    // 5. Revocation immediately removes perks
+    await revokePlatformPassEntitlement(passPlayer, 'vip_all_access', 'test_refund');
+    const entAfterRevoke = await app.request(`/api/wallet/entitlements?playerId=${passPlayer}`, {
+      headers: { 'X-Player-ID': passPlayer }
+    });
+    const entData = await entAfterRevoke.json() as any;
+    expect(entData.entitlements.activePasses).not.toContain('vip_all_access');
+    expect(entData.entitlements.adFreePass).toBe(false);
+
+    // 6. Expired subscription grant does not activate perks
+    const expiredPlayer = 'player_pass_expired_01';
+    await grantPlatformPassEntitlement({
+      playerId: expiredPlayer,
+      passId: 'ad_free',
+      grantType: 'subscription',
+      expiresAt: '2020-01-01T00:00:00.000Z',
+    });
+    const expRes = await app.request(`/api/wallet/entitlements?playerId=${expiredPlayer}`, {
+      headers: { 'X-Player-ID': expiredPlayer }
+    });
+    const expData = await expRes.json() as any;
+    expect(expData.entitlements.activePasses).toEqual([]);
+    expect(expData.entitlements.adFreePass).toBe(false);
   });
 });

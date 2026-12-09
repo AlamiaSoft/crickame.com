@@ -6,14 +6,16 @@
  */
 
 import {
-  AD_FREE_CREATOR_PASS_PRICE,
   buyOrEquipCosmeticAsync,
   claimRewardedCoinDropAsync,
   getPlatformShopState,
+  hasPlatformPass,
   PLATFORM_COSMETICS,
-  purchaseAdFreeCreatorPassAsync,
+  PLATFORM_PASSES,
+  purchasePlatformPassAsync,
   REWARDED_SHOP_COINS,
   type ArcadeSuiteGameId,
+  type PlatformPassId,
 } from '../../services/platform-entitlements';
 import { requestRewardedAd } from '../../services/ad-network';
 
@@ -77,32 +79,43 @@ export function openPlatformShopModal(initialFilter: FilterKey = 'all'): void {
           </div>
         </div>
 
-        <!-- Top Actions: Rewarded Coin Drop + Creator / Ad-Free Pass -->
-        <div style="padding:14px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(7,11,30,0.45);">
-          <div style="padding:12px 14px;border-radius:14px;background:rgba(8,188,235,0.1);border:1px solid rgba(8,188,235,0.3);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <!-- Top Actions: Rewarded Coin Drop + 4 Modular Coin-Funded Passes -->
+        <div style="padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(7,11,30,0.45);display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:10px 14px;border-radius:14px;background:rgba(8,188,235,0.1);border:1px solid rgba(8,188,235,0.3);display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div>
               <div style="font-size:13px;font-weight:800;color:#F8FAFF;">Free Coin Drop</div>
               <div style="font-size:11px;color:#94A3B8;">Watch a 5s GamePad spotlight</div>
             </div>
             <button type="button" id="gp-shop-reward-btn"
-                    style="height:36px;padding:0 12px;border-radius:10px;border:none;background:#08BCEB;color:#070B1E;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
+                    style="height:34px;padding:0 12px;border-radius:10px;border:none;background:#08BCEB;color:#070B1E;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
               +${REWARDED_SHOP_COINS} Coins
             </button>
           </div>
 
-          <div style="padding:12px 14px;border-radius:14px;background:${state.adFreePass ? 'rgba(34,229,139,0.12)' : 'rgba(255,194,28,0.1)'};border:1px solid ${state.adFreePass ? 'rgba(34,229,139,0.4)' : 'rgba(255,194,28,0.35)'};display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div>
-              <div style="font-size:13px;font-weight:800;color:#F8FAFF;">Creator &amp; Ad-Free Pass</div>
-              <div style="font-size:11px;color:#94A3B8;">Zero breaks · Unlimited custom levels</div>
-            </div>
-            ${
-              state.adFreePass
-                ? `<span style="padding:6px 10px;border-radius:999px;background:rgba(34,229,139,0.2);color:#6EE7B7;font-size:11px;font-weight:800;white-space:nowrap;">Active ✓</span>`
-                : `<button type="button" id="gp-shop-pass-btn"
-                           style="height:36px;padding:0 12px;border-radius:10px;border:none;background:#FFC21C;color:#070B1E;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
-                     ${AD_FREE_CREATOR_PASS_PRICE} Coins
-                   </button>`
-            }
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;">
+            ${PLATFORM_PASSES.map((pass) => {
+              const owned = hasPlatformPass(state.activePasses, pass.id);
+              const coveredByVip = owned && !state.activePasses.includes(pass.id);
+              return `
+                <div style="padding:10px 12px;border-radius:14px;background:${owned ? 'rgba(34,229,139,0.1)' : 'rgba(255,255,255,0.04)'};border:1px solid ${owned ? 'rgba(34,229,139,0.4)' : `${pass.accentColor}44`};display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span style="font-size:12.5px;font-weight:800;color:#F8FAFF;">${pass.name}</span>
+                      ${pass.badgeLabel && !owned ? `<span style="padding:1px 6px;border-radius:999px;background:${pass.accentColor}26;color:${pass.accentColor};font-size:9px;font-weight:800;text-transform:uppercase;">${pass.badgeLabel}</span>` : ''}
+                    </div>
+                    <div style="font-size:10.5px;color:#94A3B8;margin-top:2px;line-height:1.3;">${pass.tagline}</div>
+                  </div>
+                  ${
+                    owned
+                      ? `<span style="padding:5px 9px;border-radius:999px;background:rgba(34,229,139,0.2);color:#6EE7B7;font-size:10.5px;font-weight:800;white-space:nowrap;">${coveredByVip ? 'VIP ✓' : 'Active ✓'}</span>`
+                      : `<button type="button" data-shop-pass="${pass.id}"
+                                 style="height:32px;padding:0 10px;border-radius:9px;border:none;background:${pass.accentColor};color:#070B1E;font-weight:800;font-size:11.5px;cursor:pointer;white-space:nowrap;">
+                           ${pass.priceCoins.toLocaleString()} Coins
+                         </button>`
+                  }
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
 
@@ -179,20 +192,26 @@ export function openPlatformShopModal(initialFilter: FilterKey = 'all'): void {
       }
     });
 
-    overlay.querySelector('#gp-shop-pass-btn')?.addEventListener('click', async () => {
-      if (busy) return;
-      busy = true;
-      try {
-        const res = await purchaseAdFreeCreatorPassAsync();
-        if (res.ok) {
-          statusMessage = 'Creator & Ad-Free Pass unlocked! Enjoy zero breaks & unlimited custom levels.';
-        } else {
-          statusMessage = `You need ${AD_FREE_CREATOR_PASS_PRICE} Coins. Play games or grab a Free Coin Drop!`;
+    overlay.querySelectorAll<HTMLButtonElement>('[data-shop-pass]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (busy) return;
+        busy = true;
+        try {
+          const passId = btn.dataset.shopPass as PlatformPassId;
+          const def = PLATFORM_PASSES.find((p) => p.id === passId);
+          const res = await purchasePlatformPassAsync(passId);
+          if (res.ok) {
+            statusMessage = `${def?.name || 'Pass'} unlocked! Your perks are active immediately.`;
+          } else if (res.reason === 'insufficient_coins') {
+            statusMessage = `You need ${def?.priceCoins.toLocaleString() || ''} Coins for ${def?.name || 'this pass'}. Play games or grab a Free Coin Drop!`;
+          } else {
+            statusMessage = 'Could not complete pass purchase right now. Please try again.';
+          }
+          render();
+        } finally {
+          busy = false;
         }
-        render();
-      } finally {
-        busy = false;
-      }
+      });
     });
 
     overlay.querySelectorAll<HTMLButtonElement>('[data-shop-filter]').forEach((btn) => {

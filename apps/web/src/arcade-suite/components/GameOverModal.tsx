@@ -137,6 +137,26 @@ export function GameOverModal({
           </div>
         </div>
 
+        {stats.coinCapReached && (
+          <div className="mt-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-amber-300">
+                Keep playing free! ({stats.dailyRewardCap ?? 5}/{stats.dailyRewardCap ?? 5} daily coin runs earned)
+              </div>
+              <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                Unlock Coin Booster for up to 20 rewarded runs/day + 1.25× Coins.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => (window as any).openPlatformShopModal?.()}
+              className="shrink-0 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors"
+            >
+              Upgrade
+            </button>
+          </div>
+        )}
+
         {stats.game === 'orbit' ? (
           <>
             <div className="mt-4 grid grid-cols-3 gap-3 py-3.5 border-y border-white/10 text-center">

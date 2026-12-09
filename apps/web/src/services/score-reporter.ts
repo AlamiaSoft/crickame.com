@@ -66,6 +66,8 @@ export interface ReportGameScoreInput {
   placement?: number;
   challengeDate?: string;
   idempotencyKey?: string;
+  /** True for ranked/competitive submissions where coin multipliers must never apply */
+  isRanked?: boolean;
   /** Optional DOM element inside a game's result card where the 5-star + Coins/Auth banner should mount */
   mountEl?: HTMLElement | null;
   /** Show a floating toast if no mountEl is provided (default true for adult games) */
@@ -82,6 +84,35 @@ export interface ReportGameScoreOutcome {
   xpAwarded: number;
   sweepBonusAwarded: boolean;
   walletBalance?: number;
+  rewardedRunsToday?: number;
+  dailyRewardCap?: number;
+  coinCapReached?: boolean;
+}
+
+function getSessionCoordinator(): any {
+  if (typeof window === 'undefined') return null;
+  return (window as any).gamepadSession || (window as any).CrickIQSession || null;
+}
+
+/**
+ * Synchronous 0ms optimistic preview using shared `@crickiq/game-engine` business rules
+ * and the player's current session snapshot. Clearly an estimate until server reconciliation.
+ */
+export function previewGameScore(input: ReportGameScoreInput): CanonicalScoreEvaluation {
+  const coordinator = getSessionCoordinator();
+  const snap = coordinator?.getEconomySnapshot?.() || { activePasses: [], dailyRewardedArcadeRuns: 0 };
+  const isRanked = Boolean(input.isRanked) || input.mode === 'daily';
+  return evaluatePlatformScore({
+    gameId: input.gameId,
+    rawScore: input.rawScore,
+    won: input.won,
+    mode: input.mode,
+    difficulty: input.difficulty,
+    placement: input.placement,
+    rewardedRunsToday: snap.dailyRewardedArcadeRuns ?? 0,
+    activePasses: snap.activePasses ?? [],
+    isRanked,
+  });
 }
 
 export function isGoogleSignedIn(): boolean {
@@ -427,7 +458,33 @@ export async function reportGameScore(input: ReportGameScoreInput): Promise<Repo
     return guestOutcome;
   }
 
-  // Google-authenticated player: persist authoritatively to D1 via POST /api/scores/record
+  // Google-authenticated player: apply reversible optimistic delta, then reconcile authoritatively via D1
+  const coordinator = getSessionCoordinator();
+  const snap = coordinator?.getEconomySnapshot?.() || { activePasses: [], dailyRewardedArcadeRuns: 0 };
+  const isRanked = Boolean(input.isRanked) || input.mode === 'daily';
+  const optimisticEval = evaluatePlatformScore({
+    gameId: input.gameId,
+    rawScore: input.rawScore,
+    won: input.won,
+    mode: input.mode,
+    difficulty: input.difficulty,
+    placement: input.placement,
+    rewardedRunsToday: snap.dailyRewardedArcadeRuns ?? 0,
+    activePasses: snap.activePasses ?? [],
+    isRanked,
+  });
+
+  const runIdempotencyKey =
+    input.idempotencyKey ||
+    (input.mode === 'daily'
+      ? undefined
+      : `run_${input.gameId}_${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`}`);
+  const optimisticTxId = runIdempotencyKey || `opt_${input.gameId}_${Date.now()}`;
+
+  if (optimisticEval.coinsEarned > 0 && coordinator?.applyOptimisticWalletDelta) {
+    coordinator.applyOptimisticWalletDelta(optimisticTxId, optimisticEval.coinsEarned);
+  }
+
   try {
     const apiBase = getApiBaseUrl();
     const playerId = getEffectivePlayerId();
@@ -446,24 +503,36 @@ export async function reportGameScore(input: ReportGameScoreInput): Promise<Repo
         durationSeconds: input.durationSeconds ?? 0,
         placement: input.placement,
         challengeDate: input.challengeDate,
-        idempotencyKey: input.idempotencyKey,
+        idempotencyKey: runIdempotencyKey,
+        isRanked,
       }),
     });
 
     if (res.ok) {
       const data = (await res.json()) as ReportGameScoreOutcome;
-      if (data.persisted && typeof data.walletBalance === 'number') {
-        localStorage.setItem('gamepad_wallet_credits', String(data.walletBalance));
-        window.dispatchEvent(
-          new CustomEvent('gamepad-wallet-updated', { detail: { balance: data.walletBalance } })
-        );
+      if (data.persisted) {
+        if (coordinator?.reconcileWallet) {
+          coordinator.reconcileWallet(optimisticTxId, {
+            balance: data.walletBalance,
+            dailyRewardedArcadeRuns: data.rewardedRunsToday,
+          });
+        } else if (typeof data.walletBalance === 'number') {
+          localStorage.setItem('gamepad_wallet_credits', String(data.walletBalance));
+          window.dispatchEvent(
+            new CustomEvent('gamepad-wallet-updated', { detail: { balance: data.walletBalance } })
+          );
+        }
+      } else if (coordinator?.rollbackOptimisticWallet) {
+        coordinator.rollbackOptimisticWallet(optimisticTxId);
       }
       if (shouldShowUi) {
         mountScoreBanner(data, input.mountEl);
       }
       return data;
     }
+    coordinator?.rollbackOptimisticWallet?.(optimisticTxId);
   } catch (err) {
+    coordinator?.rollbackOptimisticWallet?.(optimisticTxId);
     console.warn('[ScoreReporter] Failed to persist score:', err);
   }
 

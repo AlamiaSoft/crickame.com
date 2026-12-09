@@ -173,9 +173,12 @@ export interface RunStats {
   golfLog?: string[];
   // Shared viral flavor line
   summaryNote?: string;
-  // Monetization & Economy
+  // Monetization & Economy (populated exclusively by central score-reporter coordinator)
   canRevive?: boolean;
   coinsEarned?: number;
+  coinCapReached?: boolean;
+  dailyRewardCap?: number;
+  rewardedRunsToday?: number;
   // Meta
   isNewBest: boolean;
   duelChallenge?: DuelChallenge | null;

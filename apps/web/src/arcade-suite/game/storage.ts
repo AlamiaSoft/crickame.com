@@ -165,16 +165,8 @@ function getYesterdayUTC(dateStr: string): string {
   return `${y}-${m}-${day}`;
 }
 
-function computeCoinsForRun(stats: RunStats): number {
-  const baseFromScore = Math.max(8, Math.min(80, Math.round(stats.score / 45)));
-  const dailyBonus = stats.mode === 'daily' ? 25 : 0;
-  const clearBonus = stats.failureReason === 'complete' ? 25 : 0;
-  const duelWinBonus =
-    stats.duelChallenge && getDuelOutcome(stats.score, stats.duelChallenge.targetScore) === 'won'
-      ? 25
-      : 0;
-  return baseFromScore + dailyBonus + clearBonus + duelWinBonus;
-}
+// Coin rewards are computed exclusively by @crickiq/game-engine + score-reporter.ts (SOT).
+// Local storage only records gameplay history, personal bests, and duel records.
 
 export function grantArcadeCoins(amount: number): SavedProgress {
   const progress = loadProgress();
@@ -241,7 +233,7 @@ export function resetInterstitialCounter(): SavedProgress {
   return progress;
 }
 
-export function recordRunResult(stats: RunStats): { progress: SavedProgress; isNewBest: boolean; coinsEarned: number } {
+export function recordRunResult(stats: RunStats): { progress: SavedProgress; isNewBest: boolean } {
   const progress = loadProgress();
   let isNewBest = false;
 
@@ -396,13 +388,6 @@ export function recordRunResult(stats: RunStats): { progress: SavedProgress; isN
     }
   }
 
-  const coinsEarned = computeCoinsForRun(stats);
-  const isSignedIn = typeof localStorage !== 'undefined' && Boolean(localStorage.getItem('crickiq_google_sub'));
-  // Signed-in players receive authoritative Coins from D1 POST /api/scores/record;
-  // guests accumulate local preview coins until sign-in.
-  if (!isSignedIn) {
-    progress.arcadeCoins += coinsEarned;
-  }
   if (!progress.adFreePass) {
     progress.runsSinceInterstitial += 1;
   }
@@ -421,6 +406,11 @@ export function recordRunResult(stats: RunStats): { progress: SavedProgress; isN
     progress.duelHistory = [record, ...progress.duelHistory.filter((d) => d.id !== record.id)].slice(0, 10);
   }
 
-  saveProgress(progress);
-  return { progress, isNewBest, coinsEarned };
+  // Persist local gameplay stats only (do not overwrite authoritative wallet balance)
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+    // ignore storage quota
+  }
+  return { progress, isNewBest };
 }

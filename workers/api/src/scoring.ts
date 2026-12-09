@@ -16,9 +16,11 @@ import {
   PLATFORM_SCORING_CONFIG,
   canonicalizeGameId,
   evaluatePlatformScore,
+  getDailyArcadeRewardCap,
   getGameArchetype,
   getUtcWeekKey,
   isKidsIsolatedGame,
+  validateRawScoreForGame,
   type CanonicalScoreEvaluation,
   type ScorePlayMode,
 } from '@crickiq/game-engine';
@@ -30,7 +32,7 @@ import {
   invalidateGrandSlamCache,
   type Env,
 } from './db';
-import { grantCredits } from './wallet';
+import { getActivePlayerPasses, getOrCreateWallet, grantCredits } from './wallet';
 import { getPlatformAuthConfig } from './auth-config';
 
 export interface RecordScoreInput {
@@ -46,6 +48,8 @@ export interface RecordScoreInput {
   idempotencyKey?: string;
   /** True when called from `/api/games/sessions/:id/complete` where `game_sessions` & `game_player_stats` were already updated */
   skipSessionMirror?: boolean;
+  /** True for ranked/competitive submissions where coin multipliers must never apply */
+  isRanked?: boolean;
   meta?: Record<string, unknown>;
 }
 
@@ -61,6 +65,9 @@ export interface RecordScoreResponse {
   xpAwarded: number;
   sweepBonusAwarded: boolean;
   walletBalance?: number;
+  rewardedRunsToday?: number;
+  dailyRewardCap?: number;
+  coinCapReached?: boolean;
 }
 
 // In-memory fallback stores for Vitest & offline dev without D1
@@ -87,6 +94,9 @@ const memIdempotency = new Map<string, RecordScoreResponse>();
 const memPersonalBests = new Map<string, { bestScore: number; bestStars: number; bestDuration: number; totalPlays: number; nickname: string }>();
 const memWeeklyXp = new Map<string, { totalXp: number; gamesPlayed: number; fiveStarCount: number; nickname: string }>();
 const memSweepClaimed = new Set<string>();
+const memDailyRewardCounters = new Map<string, number>();
+
+const ARCADE_REWARD_COUNTER_GAME_ID = '__arcade_coin_runs__';
 
 export function resetMemoryScoringStore(): void {
   memScoreRecords.clear();
@@ -94,6 +104,98 @@ export function resetMemoryScoringStore(): void {
   memPersonalBests.clear();
   memWeeklyXp.clear();
   memSweepClaimed.clear();
+  memDailyRewardCounters.clear();
+}
+
+/**
+ * Reads today's (server UTC) rewarded arcade run count for session hydration & preview estimates.
+ */
+export async function getDailyRewardedArcadeRuns(
+  playerId: string,
+  db?: D1Database
+): Promise<number> {
+  const today = getTodayUTCDate();
+  if (db) {
+    try {
+      const row = await db
+        .prepare(
+          `SELECT free_plays_used FROM player_daily_practice
+           WHERE player_id = ? AND game_id = ? AND play_date = ? LIMIT 1`
+        )
+        .bind(playerId, ARCADE_REWARD_COUNTER_GAME_ID, today)
+        .first<{ free_plays_used: number }>();
+      if (row && typeof row.free_plays_used === 'number') {
+        return row.free_plays_used;
+      }
+      // Fallback to count in player_score_records for historical runs before atomic counter row exists
+      const recRow = await db
+        .prepare(
+          `SELECT COUNT(*) AS cnt FROM player_score_records
+           WHERE player_id = ? AND challenge_date = ? AND archetype = 'arcade' AND coins_awarded > 0`
+        )
+        .bind(playerId, today)
+        .first<{ cnt: number }>();
+      return recRow?.cnt ?? 0;
+    } catch {
+      return 0;
+    }
+  }
+  return memDailyRewardCounters.get(`${playerId}:${today}`) ?? 0;
+}
+
+/**
+ * Atomically reserves 1 daily rewarded arcade slot in D1 `player_daily_practice`
+ * so concurrent submissions cannot bypass the 5-run free (or 20-run booster) ceiling.
+ */
+async function claimDailyArcadeRewardSlot(
+  playerId: string,
+  serverUtcDate: string,
+  dailyCap: number,
+  db?: D1Database
+): Promise<{ claimed: boolean; countAfter: number }> {
+  const now = new Date().toISOString();
+  if (db) {
+    try {
+      await db
+        .prepare(
+          `INSERT OR IGNORE INTO player_daily_practice
+           (player_id, game_id, play_date, free_plays_used, credits_spent, updated_at)
+           VALUES (?, ?, ?, 0, 0, ?)`
+        )
+        .bind(playerId, ARCADE_REWARD_COUNTER_GAME_ID, serverUtcDate, now)
+        .run();
+
+      const updateRes = await db
+        .prepare(
+          `UPDATE player_daily_practice
+           SET free_plays_used = free_plays_used + 1, updated_at = ?
+           WHERE player_id = ? AND game_id = ? AND play_date = ? AND free_plays_used < ?`
+        )
+        .bind(now, playerId, ARCADE_REWARD_COUNTER_GAME_ID, serverUtcDate, dailyCap)
+        .run();
+
+      const changes = (updateRes as any)?.meta?.changes ?? 0;
+      const row = await db
+        .prepare(
+          `SELECT free_plays_used FROM player_daily_practice
+           WHERE player_id = ? AND game_id = ? AND play_date = ? LIMIT 1`
+        )
+        .bind(playerId, ARCADE_REWARD_COUNTER_GAME_ID, serverUtcDate)
+        .first<{ free_plays_used: number }>();
+      return { claimed: changes > 0, countAfter: row?.free_plays_used ?? dailyCap };
+    } catch (err) {
+      console.error('[Scoring] Atomic daily arcade slot claim failed:', err);
+      return { claimed: false, countAfter: dailyCap };
+    }
+  }
+
+  const key = `${playerId}:${serverUtcDate}`;
+  const current = memDailyRewardCounters.get(key) ?? 0;
+  if (current >= dailyCap) {
+    return { claimed: false, countAfter: current };
+  }
+  memDailyRewardCounters.set(key, current + 1);
+  return { claimed: true, countAfter: current + 1 };
 }
 
 export async function recordAuthenticatedScore(
@@ -101,14 +203,42 @@ export async function recordAuthenticatedScore(
   db?: D1Database
 ): Promise<RecordScoreResponse> {
   const gameId = canonicalizeGameId(input.gameId);
-  const challengeDate = input.challengeDate || getTodayUTCDate();
+  // Server-derived UTC day: never trust client-provided challengeDate for reward-day accounting
+  const challengeDate = getTodayUTCDate();
   const weekKey = getUtcWeekKey(new Date(`${challengeDate}T00:00:00Z`));
   const durationSeconds = Math.max(0, Math.min(86400, Math.round(input.durationSeconds ?? 0)));
 
-  // 1. Evaluate via Single Source of Truth
+  // 0. Game-specific raw score validation (prevents fabricated scores/stars)
+  const scoreValidation = validateRawScoreForGame(gameId, input.rawScore);
+  if (!scoreValidation.valid) {
+    const invalidEval = evaluatePlatformScore({
+      gameId,
+      rawScore: 0,
+      won: false,
+      mode: input.mode,
+      difficulty: input.difficulty,
+      placement: input.placement,
+    });
+    return {
+      persisted: false,
+      requiresAuth: false,
+      idempotent: false,
+      reason: scoreValidation.reason || 'INVALID_SCORE',
+      evaluation: invalidEval,
+      isNewBest: false,
+      personalBest: 0,
+      coinsAwarded: 0,
+      xpAwarded: 0,
+      sweepBonusAwarded: false,
+      coinCapReached: false,
+    };
+  }
+  const validatedRawScore = scoreValidation.sanitizedScore;
+
+  // 1. Evaluate preview via Single Source of Truth
   const previewEval = evaluatePlatformScore({
     gameId,
-    rawScore: input.rawScore,
+    rawScore: validatedRawScore,
     won: input.won,
     mode: input.mode,
     difficulty: input.difficulty,
@@ -167,10 +297,16 @@ export async function recordAuthenticatedScore(
         .first<{ canonical_score: number; stars: number; coins_awarded: number; xp_awarded: number }>();
 
       if (prior) {
-        const pb = await db
-          .prepare('SELECT best_score FROM player_personal_bests WHERE player_id = ? AND game_id = ? LIMIT 1')
-          .bind(input.playerId, gameId)
-          .first<{ best_score: number }>();
+        const [pb, currentWallet, runsToday, activePasses] = await Promise.all([
+          db
+            .prepare('SELECT best_score FROM player_personal_bests WHERE player_id = ? AND game_id = ? LIMIT 1')
+            .bind(input.playerId, gameId)
+            .first<{ best_score: number }>(),
+          getOrCreateWallet(input.playerId, db),
+          getDailyRewardedArcadeRuns(input.playerId, db),
+          getActivePlayerPasses(input.playerId, db),
+        ]);
+        const cap = getDailyArcadeRewardCap(activePasses);
         return {
           persisted: true,
           requiresAuth: false,
@@ -181,6 +317,10 @@ export async function recordAuthenticatedScore(
           coinsAwarded: prior.coins_awarded,
           xpAwarded: prior.xp_awarded,
           sweepBonusAwarded: false,
+          walletBalance: currentWallet.balance,
+          rewardedRunsToday: runsToday,
+          dailyRewardCap: cap,
+          coinCapReached: runsToday >= cap,
         };
       }
     } catch (err) {
@@ -190,8 +330,13 @@ export async function recordAuthenticatedScore(
     return { ...memIdempotency.get(idempotencyKey)!, idempotent: true, isNewBest: false };
   }
 
-  // 5. Count today's rewarded runs for anti-farming daily caps
-  let rewardedRunsToday = 0;
+  // 5. Resolve active passes & today's rewarded runs for anti-farming daily caps
+  const activePasses = await getActivePlayerPasses(input.playerId, db);
+  const isRanked = Boolean(input.isRanked) || previewEval.mode === 'daily';
+  let rewardedRunsToday =
+    previewEval.archetype === 'arcade'
+      ? await getDailyRewardedArcadeRuns(input.playerId, db)
+      : 0;
   let distinctDailySolvedToday = 0;
   let sweepAlreadyClaimed = false;
   let prevBest = 0;
@@ -200,13 +345,15 @@ export async function recordAuthenticatedScore(
   if (db) {
     try {
       const [runsRow, dailySolvedRow, sweepRow, pbRow] = await Promise.all([
-        db
-          .prepare(
-            `SELECT COUNT(*) AS cnt FROM player_score_records
-             WHERE player_id = ? AND challenge_date = ? AND mode = ? AND coins_awarded > 0`
-          )
-          .bind(input.playerId, challengeDate, previewEval.mode)
-          .first<{ cnt: number }>(),
+        previewEval.archetype === 'arcade'
+          ? Promise.resolve({ cnt: rewardedRunsToday })
+          : db
+              .prepare(
+                `SELECT COUNT(*) AS cnt FROM player_score_records
+                 WHERE player_id = ? AND challenge_date = ? AND mode = ? AND coins_awarded > 0`
+              )
+              .bind(input.playerId, challengeDate, previewEval.mode)
+              .first<{ cnt: number }>(),
         db
           .prepare(
             `SELECT COUNT(DISTINCT game_id) AS cnt FROM player_score_records
@@ -224,7 +371,7 @@ export async function recordAuthenticatedScore(
           .first<{ best_score: number }>(),
       ]);
 
-      rewardedRunsToday = runsRow?.cnt ?? 0;
+      rewardedRunsToday = runsRow?.cnt ?? rewardedRunsToday;
       distinctDailySolvedToday = dailySolvedRow?.cnt ?? 0;
       sweepAlreadyClaimed = Boolean(sweepRow);
       prevBest = pbRow?.best_score ?? 0;
@@ -235,7 +382,9 @@ export async function recordAuthenticatedScore(
     const distinctGames = new Set<string>();
     for (const rec of memScoreRecords.values()) {
       if (rec.playerId !== input.playerId || rec.challengeDate !== challengeDate) continue;
-      if (rec.mode === previewEval.mode && rec.coinsAwarded > 0) rewardedRunsToday += 1;
+      if (previewEval.archetype !== 'arcade' && rec.mode === previewEval.mode && rec.coinsAwarded > 0) {
+        rewardedRunsToday += 1;
+      }
       if (rec.mode === 'daily' && rec.archetype === 'puzzle' && rec.canonicalScore > 0) {
         distinctGames.add(rec.gameId);
       }
@@ -245,16 +394,43 @@ export async function recordAuthenticatedScore(
     prevBest = memPersonalBests.get(`${input.playerId}:${gameId}`)?.bestScore ?? 0;
   }
 
-  // Re-evaluate with exact daily rewarded run count
-  const evaluation = evaluatePlatformScore({
+  // Re-evaluate with exact active passes, ranked separation & daily rewarded run count
+  let evaluation = evaluatePlatformScore({
     gameId,
-    rawScore: input.rawScore,
+    rawScore: validatedRawScore,
     won: input.won,
     mode: input.mode,
     difficulty: input.difficulty,
     placement: input.placement,
     rewardedRunsToday,
+    activePasses,
+    isRanked,
   });
+
+  // Atomic daily reward slot reservation for arcade runs (prevents concurrent cap bypass)
+  let rewardedRunsAfter = rewardedRunsToday;
+  if (evaluation.archetype === 'arcade' && evaluation.coinsEarned > 0) {
+    const slot = await claimDailyArcadeRewardSlot(
+      input.playerId,
+      challengeDate,
+      evaluation.dailyRewardCap,
+      db
+    );
+    rewardedRunsAfter = slot.countAfter;
+    if (!slot.claimed) {
+      evaluation = {
+        ...evaluation,
+        coinsEarned: 0,
+        coinCapReached: true,
+        dailyRewardedRunsRemaining: 0,
+      };
+    } else {
+      evaluation = {
+        ...evaluation,
+        dailyRewardedRunsRemaining: Math.max(0, evaluation.dailyRewardCap - slot.countAfter),
+      };
+    }
+  }
 
   // Check if this daily puzzle win triggers the Daily 3-Game Sweep Bonus (+50 Coins, +100 XP)
   const triggersSweepBonus =
@@ -468,6 +644,12 @@ export async function recordAuthenticatedScore(
     }
   }
 
+  // Ensure authoritative walletBalance is always returned (even for 0-coin runs)
+  if (typeof walletBalance !== 'number') {
+    const w = await getOrCreateWallet(input.playerId, db);
+    walletBalance = w.balance;
+  }
+
   const response: RecordScoreResponse = {
     persisted: true,
     requiresAuth: false,
@@ -479,6 +661,9 @@ export async function recordAuthenticatedScore(
     xpAwarded,
     sweepBonusAwarded: triggersSweepBonus,
     walletBalance,
+    rewardedRunsToday: rewardedRunsAfter,
+    dailyRewardCap: evaluation.dailyRewardCap,
+    coinCapReached: evaluation.coinCapReached,
   };
 
   if (!db) {
@@ -674,6 +859,7 @@ scoringRouter.post('/record', async (c) => {
       placement: body.placement !== undefined ? Number(body.placement) : undefined,
       challengeDate: typeof body.challengeDate === 'string' ? body.challengeDate : undefined,
       idempotencyKey: typeof body.idempotencyKey === 'string' ? body.idempotencyKey : undefined,
+      isRanked: body.isRanked !== undefined ? Boolean(body.isRanked) : undefined,
       meta: body.meta && typeof body.meta === 'object' ? body.meta : undefined,
     },
     c.env?.DB

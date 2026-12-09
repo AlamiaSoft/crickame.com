@@ -5,7 +5,17 @@ import type {
   PlayAuthorizationResponseDTO,
   WalletDTO
 } from '@crickiq/shared';
-import { PLATFORM_SCORING_CONFIG } from '@crickiq/game-engine';
+import {
+  PLATFORM_PASS_BY_ID,
+  PLATFORM_SCORING_CONFIG,
+  getActivePassesFromGrants,
+  hasPlatformPass,
+  hasPlatformPerk,
+  isValidPlatformPassId,
+  type EntitlementGrantType,
+  type PlatformPassId,
+  type PlayerEntitlementGrantDTO,
+} from '@crickiq/game-engine';
 import { ensurePlayer, type Env } from './db';
 
 const DEFAULT_FREE_PRACTICE_LIMIT = 999999;
@@ -16,10 +26,12 @@ const memoryWallets = new Map<string, { balance: number; lifetimeEarned: number;
 const memoryLedger = new Map<string, CreditLedgerEntryDTO>();
 const memoryDailyPractice = new Map<string, { freePlaysUsed: number; creditsSpent: number; updatedAt: string }>();
 const memoryShopEntitlements = new Map<string, PlayerShopEntitlementsDTO>();
+const memoryEntitlementGrants = new Map<string, PlayerEntitlementGrantDTO[]>();
 const memoryRewardDrops = new Map<string, number>();
 
 export interface PlayerShopEntitlementsDTO {
   adFreePass: boolean;
+  activePasses: PlatformPassId[];
   unlockedCosmetics: Record<string, string[]>;
   equippedCosmetics: Record<string, string>;
   updatedAt: string;
@@ -60,8 +72,15 @@ function normalizeEntitlements(raw?: Partial<PlayerShopEntitlementsDTO> | null):
     const owned = unlocked[game] ?? [];
     equipped[game] = typeof candidate === 'string' && owned.includes(candidate) ? candidate : def;
   }
+  const activePasses: PlatformPassId[] = Array.isArray(raw?.activePasses)
+    ? Array.from(new Set(raw!.activePasses.filter((p): p is PlatformPassId => isValidPlatformPassId(p))))
+    : [];
+  if (raw?.adFreePass && !activePasses.includes('ad_free') && !activePasses.includes('vip_all_access')) {
+    activePasses.push('ad_free');
+  }
   return {
-    adFreePass: Boolean(raw?.adFreePass),
+    adFreePass: hasPlatformPerk(activePasses, 'ad_free'),
+    activePasses,
     unlockedCosmetics: unlocked,
     equippedCosmetics: equipped,
     updatedAt: raw?.updatedAt || new Date().toISOString(),
@@ -746,12 +765,58 @@ export async function claimPlayerMilestone(
 }
 
 /**
- * Fetch or initialize server-authoritative Shop entitlements (cosmetics & Ad-Free/Creator Pass).
+ * Resolve currently active coin-funded passes / grants for a player from player_entitlement_grants.
+ * Respects status === 'active', revocation, and expires_at.
+ */
+export async function getActivePlayerPasses(
+  playerId: string,
+  db?: D1Database,
+  nowIso: string = new Date().toISOString()
+): Promise<PlatformPassId[]> {
+  if (db) {
+    try {
+      const rows = await db.prepare(`
+        SELECT id, player_id, pass_id, grant_type, status, ledger_id, granted_at, expires_at, revoked_at, revoke_reason
+        FROM player_entitlement_grants
+        WHERE player_id = ?
+      `).bind(playerId).all<{
+        id: string;
+        player_id: string;
+        pass_id: string;
+        grant_type: string;
+        status: string;
+        ledger_id: string | null;
+        granted_at: string;
+        expires_at: string | null;
+        revoked_at: string | null;
+        revoke_reason: string | null;
+      }>();
+
+      const grants = (rows?.results || []).map((r) => ({
+        passId: r.pass_id as PlatformPassId,
+        status: r.status as 'active' | 'expired' | 'revoked',
+        expiresAt: r.expires_at,
+        revokedAt: r.revoked_at,
+      }));
+      return getActivePassesFromGrants(grants, nowIso);
+    } catch {
+      // Fallback if migration 0026 not yet applied in isolated mock DB
+    }
+  }
+
+  const memGrants = memoryEntitlementGrants.get(playerId) || [];
+  return getActivePassesFromGrants(memGrants, nowIso);
+}
+
+/**
+ * Fetch or initialize server-authoritative Shop entitlements (cosmetics & Coin-Funded Passes).
  */
 export async function getPlayerShopEntitlements(
   playerId: string,
   db?: D1Database
 ): Promise<PlayerShopEntitlementsDTO> {
+  const activePasses = await getActivePlayerPasses(playerId, db);
+
   if (db) {
     try {
       const row = await db.prepare(
@@ -769,19 +834,295 @@ export async function getPlayerShopEntitlements(
         try { unlockedCosmetics = JSON.parse(row.unlocked_cosmetics_json || '{}'); } catch {}
         try { equippedCosmetics = JSON.parse(row.equipped_cosmetics_json || '{}'); } catch {}
         return normalizeEntitlements({
-          adFreePass: Boolean(row.ad_free_pass),
+          adFreePass: hasPlatformPerk(activePasses, 'ad_free') || (activePasses.length === 0 && Boolean(row.ad_free_pass)),
+          activePasses,
           unlockedCosmetics,
           equippedCosmetics,
           updatedAt: row.updated_at,
         });
       }
-      return normalizeEntitlements(null);
+      return normalizeEntitlements({ activePasses });
     } catch {
       // Fallback if table not yet migrated in isolated unit test DB
     }
   }
 
-  return normalizeEntitlements(memoryShopEntitlements.get(playerId) || null);
+  const mem = memoryShopEntitlements.get(playerId);
+  return normalizeEntitlements({
+    ...(mem || {}),
+    activePasses: activePasses.length > 0 ? activePasses : mem?.activePasses || [],
+  });
+}
+
+/**
+ * Atomically purchase a Coin-Funded Pass using server-validated catalog price.
+ * Debits player_wallets, appends immutable credit_ledger row, and inserts player_entitlement_grants in ONE batch.
+ */
+export async function purchasePlatformPass(
+  input: {
+    playerId: string;
+    passId: PlatformPassId;
+    idempotencyKey?: string;
+  },
+  db?: D1Database
+): Promise<{
+  ok: boolean;
+  passId: PlatformPassId;
+  wallet: WalletDTO;
+  entitlements: PlayerShopEntitlementsDTO;
+  alreadyProcessed?: boolean;
+  error?: string;
+}> {
+  const { playerId, passId } = input;
+  const def = PLATFORM_PASS_BY_ID[passId];
+  const price = def.priceCoins;
+  const now = new Date().toISOString();
+  const idempotencyKey = input.idempotencyKey || `pass_${playerId}_${passId}_${crypto.randomUUID()}`;
+
+  const [currentWallet, currentEntitlements] = await Promise.all([
+    getOrCreateWallet(playerId, db),
+    getPlayerShopEntitlements(playerId, db),
+  ]);
+
+  // Bundle/duplicate ownership validation: if already owned directly or covered by VIP, never double-charge
+  if (hasPlatformPass(currentEntitlements.activePasses, passId)) {
+    return {
+      ok: true,
+      passId,
+      wallet: currentWallet,
+      entitlements: currentEntitlements,
+      alreadyProcessed: true,
+    };
+  }
+
+  // Idempotency check in ledger
+  if (db) {
+    try {
+      const prior = await db.prepare(
+        'SELECT balance_after FROM credit_ledger WHERE idempotency_key = ? LIMIT 1'
+      ).bind(idempotencyKey).first<{ balance_after: number }>();
+      if (prior) {
+        const freshEnt = await getPlayerShopEntitlements(playerId, db);
+        return {
+          ok: true,
+          passId,
+          wallet: { ...currentWallet, balance: prior.balance_after },
+          entitlements: freshEnt,
+          alreadyProcessed: true,
+        };
+      }
+    } catch {}
+  } else if (memoryLedger.has(idempotencyKey)) {
+    return {
+      ok: true,
+      passId,
+      wallet: currentWallet,
+      entitlements: currentEntitlements,
+      alreadyProcessed: true,
+    };
+  }
+
+  if (currentWallet.balance < price) {
+    return {
+      ok: false,
+      passId,
+      wallet: currentWallet,
+      entitlements: currentEntitlements,
+      error: 'insufficient_coins',
+    };
+  }
+
+  const newBalance = currentWallet.balance - price;
+  const ledgerId = `cld_${crypto.randomUUID()}`;
+  const grantId = `egr_${crypto.randomUUID()}`;
+  const nextWallet: WalletDTO = {
+    balance: newBalance,
+    lifetimeEarned: currentWallet.lifetimeEarned,
+    lifetimeSpent: currentWallet.lifetimeSpent + price,
+    updatedAt: now,
+  };
+  const nextActivePasses = Array.from(new Set([...currentEntitlements.activePasses, passId]));
+  const nextEntitlements = normalizeEntitlements({
+    ...currentEntitlements,
+    activePasses: nextActivePasses,
+    adFreePass: hasPlatformPerk(nextActivePasses, 'ad_free'),
+    updatedAt: now,
+  });
+
+  if (db) {
+    try {
+      const stmts: any[] = [
+        db.prepare(`
+          UPDATE player_wallets
+          SET balance_credits = balance_credits - ?,
+              lifetime_spent = lifetime_spent + ?,
+              updated_at = ?
+          WHERE player_id = ? AND balance_credits >= ?
+        `).bind(price, price, now, playerId, price),
+        db.prepare(`
+          INSERT INTO credit_ledger (
+            id, player_id, delta, reason, transaction_type, reference_id, idempotency_key, balance_after, created_at
+          ) VALUES (?, ?, ?, ?, 'debit', ?, ?, ?, ?)
+        `).bind(ledgerId, playerId, -price, `pass_unlock:${passId}`, grantId, idempotencyKey, newBalance, now),
+        db.prepare(`
+          INSERT INTO player_entitlement_grants (
+            id, player_id, pass_id, grant_type, status, ledger_id, granted_at, expires_at
+          ) VALUES (?, ?, ?, 'coin_unlock', 'active', ?, ?, NULL)
+        `).bind(grantId, playerId, passId, ledgerId, now),
+      ];
+
+      if (def.adsDisabled) {
+        stmts.push(
+          db.prepare(`
+            INSERT INTO player_shop_entitlements (
+              player_id, ad_free_pass, unlocked_cosmetics_json, equipped_cosmetics_json, updated_at
+            ) VALUES (?, 1, ?, ?, ?)
+            ON CONFLICT(player_id) DO UPDATE SET
+              ad_free_pass = 1,
+              updated_at = excluded.updated_at
+          `).bind(
+            playerId,
+            JSON.stringify(nextEntitlements.unlockedCosmetics),
+            JSON.stringify(nextEntitlements.equippedCosmetics),
+            now
+          )
+        );
+      }
+
+      const batchResults = await db.batch(stmts);
+      const updateChanges = (batchResults[0] as any)?.meta?.changes;
+      if (typeof updateChanges === 'number' && updateChanges === 0) {
+        const freshWallet = await getOrCreateWallet(playerId, db);
+        return {
+          ok: false,
+          passId,
+          wallet: freshWallet,
+          entitlements: currentEntitlements,
+          error: 'insufficient_coins',
+        };
+      }
+      return { ok: true, passId, wallet: nextWallet, entitlements: nextEntitlements };
+    } catch (err) {
+      console.error('[Wallet] Error in purchasePlatformPass:', err);
+      const freshWallet = await getOrCreateWallet(playerId, db);
+      const freshEnt = await getPlayerShopEntitlements(playerId, db);
+      return {
+        ok: false,
+        passId,
+        wallet: freshWallet,
+        entitlements: freshEnt,
+        error: 'pass_purchase_failed',
+      };
+    }
+  }
+
+  // Memory fallback
+  memoryWallets.set(playerId, nextWallet);
+  memoryLedger.set(idempotencyKey, {
+    id: ledgerId,
+    playerId,
+    delta: -price,
+    reason: `pass_unlock:${passId}`,
+    transactionType: 'debit',
+    referenceId: grantId,
+    balanceAfter: newBalance,
+    createdAt: now,
+  });
+  const list = memoryEntitlementGrants.get(playerId) || [];
+  list.push({
+    id: grantId,
+    playerId,
+    passId,
+    grantType: 'coin_unlock',
+    status: 'active',
+    ledgerId,
+    grantedAt: now,
+    expiresAt: null,
+  });
+  memoryEntitlementGrants.set(playerId, list);
+  memoryShopEntitlements.set(playerId, nextEntitlements);
+
+  return { ok: true, passId, wallet: nextWallet, entitlements: nextEntitlements };
+}
+
+/**
+ * Grant a time-limited or promotional pass entitlement (supports future subscriptions & admin grants).
+ */
+export async function grantPlatformPassEntitlement(
+  input: {
+    playerId: string;
+    passId: PlatformPassId;
+    grantType: EntitlementGrantType;
+    expiresAt?: string | null;
+  },
+  db?: D1Database
+): Promise<PlayerEntitlementGrantDTO> {
+  const now = new Date().toISOString();
+  const grant: PlayerEntitlementGrantDTO = {
+    id: `egr_${crypto.randomUUID()}`,
+    playerId: input.playerId,
+    passId: input.passId,
+    grantType: input.grantType,
+    status: 'active',
+    ledgerId: null,
+    grantedAt: now,
+    expiresAt: input.expiresAt ?? null,
+  };
+
+  if (db) {
+    await db.prepare(`
+      INSERT OR REPLACE INTO player_entitlement_grants (
+        id, player_id, pass_id, grant_type, status, ledger_id, granted_at, expires_at
+      ) VALUES (?, ?, ?, ?, 'active', NULL, ?, ?)
+    `).bind(grant.id, grant.playerId, grant.passId, grant.grantType, grant.grantedAt, grant.expiresAt).run();
+    return grant;
+  }
+
+  const list = memoryEntitlementGrants.get(input.playerId) || [];
+  list.push(grant);
+  memoryEntitlementGrants.set(input.playerId, list);
+  return grant;
+}
+
+/**
+ * Revoke an active pass grant (for refunds or administrative actions).
+ */
+export async function revokePlatformPassEntitlement(
+  playerId: string,
+  passId: PlatformPassId,
+  reason: string,
+  db?: D1Database
+): Promise<void> {
+  const now = new Date().toISOString();
+  if (db) {
+    await db.prepare(`
+      UPDATE player_entitlement_grants
+      SET status = 'revoked', revoked_at = ?, revoke_reason = ?
+      WHERE player_id = ? AND pass_id = ? AND status = 'active'
+    `).bind(now, reason, playerId, passId).run();
+    const remaining = await getActivePlayerPasses(playerId, db, now);
+    if (!hasPlatformPerk(remaining, 'ad_free')) {
+      await db.prepare(
+        'UPDATE player_shop_entitlements SET ad_free_pass = 0, updated_at = ? WHERE player_id = ?'
+      ).bind(now, playerId).run().catch(() => {});
+    }
+    return;
+  }
+
+  const list = memoryEntitlementGrants.get(playerId) || [];
+  for (const g of list) {
+    if (g.passId === passId && g.status === 'active') {
+      g.status = 'revoked';
+      g.revokedAt = now;
+      g.revokeReason = reason;
+    }
+  }
+  const mem = memoryShopEntitlements.get(playerId);
+  if (mem) {
+    const active = getActivePassesFromGrants(list, now);
+    mem.activePasses = active;
+    mem.adFreePass = hasPlatformPerk(active, 'ad_free');
+  }
 }
 
 /**
@@ -1087,6 +1428,7 @@ export function resetMemoryWalletStore(): void {
   memoryCardDailyMatches.clear();
   memoryPendingMilestones.clear();
   memoryShopEntitlements.clear();
+  memoryEntitlementGrants.clear();
   memoryRewardDrops.clear();
 }
 
@@ -1307,6 +1649,38 @@ walletRouter.post('/equip', async (c) => {
 
   const entitlements = await equipPlayerCosmetic(playerId, game, itemId, c.env?.DB);
   return c.json({ ok: true, entitlements });
+});
+
+// POST /api/wallet/purchase-pass - Server-validated atomic purchase of a Coin-Funded Pass
+walletRouter.post('/purchase-pass', async (c) => {
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const passId = String(body.passId || '').trim();
+  const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim().slice(0, 160) : undefined;
+
+  if (!isValidPlatformPassId(passId)) {
+    return c.json({ error: 'Invalid passId.' }, 400);
+  }
+
+  // Strictly ignore any client-supplied amount; server uses PLATFORM_PASS_BY_ID[passId].priceCoins
+  const outcome = await purchasePlatformPass(
+    {
+      playerId,
+      passId,
+      idempotencyKey,
+    },
+    c.env?.DB
+  );
+
+  if (!outcome.ok) {
+    const status = outcome.error === 'insufficient_coins' ? 402 : 500;
+    return c.json(outcome, status);
+  }
+  return c.json(outcome);
 });
 
 // POST /api/wallet/reward-drop - Server-capped +75 Coins for Spotlight Coin Drop
