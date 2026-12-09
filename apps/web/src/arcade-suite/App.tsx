@@ -351,7 +351,11 @@ export default function App() {
 
   const [progress, setProgress] = useState<SavedProgress>(() => {
     const loaded = loadProgress();
-    soundEngine.setMuted(loaded.muted);
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('gpad_sound_muted') !== null) {
+      loaded.muted = soundEngine.isMuted();
+    } else {
+      soundEngine.setMuted(loaded.muted);
+    }
     return loaded;
   });
 
@@ -485,6 +489,20 @@ export default function App() {
       saveProgress(updated);
       return updated;
     });
+  }, []);
+
+  useEffect(() => {
+    const syncMuteFromPlatform = () => {
+      setProgress((prev) => {
+        const nextMuted = soundEngine.isMuted();
+        if (prev.muted === nextMuted) return prev;
+        const updated = { ...prev, muted: nextMuted };
+        saveProgress(updated);
+        return updated;
+      });
+    };
+    window.addEventListener('gamepad-audio-settings-changed', syncMuteFromPlatform);
+    return () => window.removeEventListener('gamepad-audio-settings-changed', syncMuteFromPlatform);
   }, []);
 
   const handleUpdatePlayerName = useCallback((name: string) => {

@@ -1,15 +1,73 @@
+import {
+  AUDIO_SETTINGS_EVENT,
+  createEarSafeMasterBus,
+  getMasterVolume,
+  type EarSafeMasterBus,
+} from '@crickiq/game-engine';
+
 const PENTATONIC_FREQS = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+const PLATFORM_MUTE_STORAGE_KEY = 'gpad_sound_muted';
 
 export class SoundEngine {
   private ctx: AudioContext | null = null;
+  private masterBus: EarSafeMasterBus | null = null;
   private muted = false;
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      try {
+        this.muted = localStorage.getItem(PLATFORM_MUTE_STORAGE_KEY) === 'true';
+      } catch {
+        this.muted = false;
+      }
+
+      window.addEventListener(AUDIO_SETTINGS_EVENT, (ev: Event) => {
+        const detail = (ev as CustomEvent<{ audience?: string; muted?: boolean }>).detail;
+        if (detail && typeof detail.muted === 'boolean' && detail.audience !== 'kids') {
+          this.muted = detail.muted;
+        } else {
+          try {
+            const rawMute = localStorage.getItem(PLATFORM_MUTE_STORAGE_KEY);
+            if (rawMute !== null) {
+              this.muted = rawMute === 'true';
+            }
+          } catch {
+            /* ignore */
+          }
+        }
+        this.syncBusGain();
+      });
+    }
+  }
+
+  private syncBusGain(): void {
+    if (this.masterBus) {
+      this.masterBus.setGain(this.muted ? 0 : getMasterVolume());
+    }
+  }
+
+  private getOutput(): AudioNode {
+    if (this.masterBus) return this.masterBus.input;
+    return this.ctx!.destination;
+  }
 
   setMuted(muted: boolean) {
     this.muted = muted;
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(PLATFORM_MUTE_STORAGE_KEY, String(muted));
+      } catch {
+        /* ignore */
+      }
+      window.dispatchEvent(
+        new CustomEvent(AUDIO_SETTINGS_EVENT, { detail: { audience: 'adult', muted } })
+      );
+    }
+    this.syncBusGain();
   }
 
   isMuted(): boolean {
-    return this.muted;
+    return this.muted || getMasterVolume() <= 0.001;
   }
 
   unlock() {
@@ -20,15 +78,17 @@ export class SoundEngine {
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
+        this.masterBus = createEarSafeMasterBus(this.ctx, this.muted ? 0 : getMasterVolume());
       }
     }
+    this.syncBusGain();
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
   }
 
   playLaunch(boosted = false) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -45,13 +105,13 @@ export class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
 
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.14);
   }
 
   playSnap(perfect: boolean, streak: number) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -69,7 +129,7 @@ export class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + (perfect ? 0.28 : 0.18));
 
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.3);
 
@@ -83,14 +143,14 @@ export class SoundEngine {
       hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
 
       harmonic.connect(hGain);
-      hGain.connect(this.ctx.destination);
+      hGain.connect(this.getOutput());
       harmonic.start(now + 0.03);
       harmonic.stop(now + 0.36);
     }
   }
 
   playGraze() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -112,13 +172,13 @@ export class SoundEngine {
 
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.24);
   }
 
   playTick() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -132,13 +192,13 @@ export class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
 
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.05);
   }
 
   playCrash() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -159,13 +219,13 @@ export class SoundEngine {
 
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.4);
   }
 
   playHordeShot() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -179,13 +239,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.045, now + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.065);
   }
 
   playHordePop(isBoss = false) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -199,13 +259,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(isBoss ? 0.16 : 0.065, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.001, now + (isBoss ? 0.26 : 0.085));
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + (isBoss ? 0.28 : 0.09));
   }
 
   playHordePickup() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -219,13 +279,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.04, now + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.06);
   }
 
   playHordeLevelUp() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -241,14 +301,14 @@ export class SoundEngine {
       gain.gain.linearRampToValueAtTime(0.09, start + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.getOutput());
       osc.start(start);
       osc.stop(start + 0.22);
     });
   }
 
   playHordeDamage() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -261,13 +321,13 @@ export class SoundEngine {
     gain.gain.setValueAtTime(0.11, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.17);
   }
 
   playDuelWin() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -283,14 +343,14 @@ export class SoundEngine {
       gain.gain.linearRampToValueAtTime(0.1, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.getOutput());
       osc.start(start);
       osc.stop(start + 0.25);
     });
   }
 
   playSignalRotate() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -304,13 +364,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.06, now + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.05);
   }
 
   playSignalReceiverLit() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -324,13 +384,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.15);
   }
 
   playSignalSolved() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -346,14 +406,14 @@ export class SoundEngine {
       gain.gain.linearRampToValueAtTime(0.09, start + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.getOutput());
       osc.start(start);
       osc.stop(start + 0.24);
     });
   }
 
   playStackSlice(floor: number) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -368,13 +428,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.11, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.11);
   }
 
   playStackPerfect(streak: number) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -390,13 +450,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.15, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.26);
   }
 
   playStackCrush() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -412,14 +472,14 @@ export class SoundEngine {
       gain.gain.linearRampToValueAtTime(0.12, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.getOutput());
       osc.start(start);
       osc.stop(start + 0.3);
     });
   }
 
   playMergeDrop() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -433,13 +493,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.075, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.08);
   }
 
   playMergeFuse(tier: number, chain: number) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -456,13 +516,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.14, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.24);
   }
 
   playSliceSwipe(blade: 'chef' | 'katana' | 'laser' | 'wheel' = 'chef') {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -500,13 +560,13 @@ export class SoundEngine {
 
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.13);
   }
 
   playSliceResult(grade: 'perfect' | 'sharp' | 'close' | 'miss', streak: number) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -520,7 +580,7 @@ export class SoundEngine {
       gain.gain.setValueAtTime(0.11, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.getOutput());
       osc.start(now);
       osc.stop(now + 0.25);
       return;
@@ -541,13 +601,13 @@ export class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + (grade === 'perfect' ? 0.34 : 0.19));
 
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.35);
   }
 
   playFlipGravity(goingUp: boolean) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -561,13 +621,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.1, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.1);
   }
 
   playFlipCoin() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -581,13 +641,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.08, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.14);
   }
 
   playGolfPutt(powerRatio = 0.6) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -601,13 +661,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.08 + powerRatio * 0.08, now + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.095);
   }
 
   playGolfBounce() {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -621,13 +681,13 @@ export class SoundEngine {
     gain.gain.linearRampToValueAtTime(0.06, now + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.getOutput());
     osc.start(now);
     osc.stop(now + 0.06);
   }
 
   playGolfSink(isAce: boolean) {
-    if (this.muted) return;
+    if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
 
@@ -644,7 +704,7 @@ export class SoundEngine {
       gain.gain.linearRampToValueAtTime(0.11, start + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.getOutput());
       osc.start(start);
       osc.stop(start + 0.25);
     });
