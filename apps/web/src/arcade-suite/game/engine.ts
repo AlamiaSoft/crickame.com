@@ -286,6 +286,7 @@ export class OrbitSnapEngine {
     this.onVerifiedCallback = null;
     this.state = 'PLAYING';
     this.emitHud();
+    soundEngine.startOrbitMusic(1);
   }
 
   startCustomConstellation(
@@ -390,11 +391,13 @@ export class OrbitSnapEngine {
     this.magnetCharges = 0;
     this.state = 'PLAYING';
     this.emitHud();
+    soundEngine.startOrbitMusic(1);
   }
 
   pause() {
     if (this.state === 'PLAYING') {
       this.state = 'PAUSED';
+      soundEngine.pauseOrbitMusic();
     }
   }
 
@@ -402,6 +405,7 @@ export class OrbitSnapEngine {
     if (this.state === 'PAUSED') {
       this.state = 'PLAYING';
       this.lastTimestamp = performance.now();
+      soundEngine.resumeOrbitMusic();
     }
   }
 
@@ -442,6 +446,7 @@ export class OrbitSnapEngine {
       true
     );
 
+    soundEngine.startOrbitMusic(this.streak);
     soundEngine.playLaunch(isBoosted);
   }
 
@@ -462,6 +467,7 @@ export class OrbitSnapEngine {
   }
 
   stopLoop() {
+    soundEngine.stopOrbitMusic();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -767,6 +773,7 @@ export class OrbitSnapEngine {
     );
 
     soundEngine.playSnap(isPerfect, this.streak);
+    soundEngine.setOrbitMusicIntensity(this.streak);
     this.checkDuelTarget();
 
     if (this.customConstellation && target.index >= this.planets.length - 1) {
@@ -821,6 +828,7 @@ export class OrbitSnapEngine {
     this.reviveUsed = true;
     this.gameOverTimer = -1;
     this.state = 'PLAYING';
+    soundEngine.startOrbitMusic(this.streak);
 
     const safeIdx = Math.max(0, Math.min(this.planets.length - 1, this.planetsReached));
     const safePlanet = this.planets[safeIdx];

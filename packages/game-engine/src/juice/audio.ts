@@ -69,12 +69,12 @@ export interface EarSafeMasterBus {
 
 /**
  * Builds the canonical GAMEPAD Ear-Safe Mobile Mastering Chain:
- * Input -> HPF (80Hz cut mud) -> Warm Presence (+3.5dB @ 1.8kHz) ->
- * Ear-Care LPF (4.4kHz smooth highs) -> Soft-Knee Compressor -> Master Gain -> Destination
+ * Input (+4.3 dB makeup drive) -> HPF (55Hz sub-clean) -> Warm Low-Shelf (+2.5dB @ 140Hz) ->
+ * Crisp Presence (+3.5dB @ 2.4kHz) -> Air/Ear-Care LPF (9.6kHz) -> Limiter Compressor -> Master Gain
  */
 export function createEarSafeMasterBus(ctx: AudioContext, initialGain: number): EarSafeMasterBus {
   const input = ctx.createGain();
-  input.gain.value = 1.0;
+  input.gain.value = 1.65;
 
   const masterGain = ctx.createGain();
   masterGain.gain.value = Math.max(0, Math.min(1.25, initialGain));
@@ -82,29 +82,35 @@ export function createEarSafeMasterBus(ctx: AudioContext, initialGain: number): 
   try {
     const hpf = ctx.createBiquadFilter();
     hpf.type = 'highpass';
-    hpf.frequency.value = 80;
+    hpf.frequency.value = 55;
     hpf.Q.value = 0.7;
+
+    const lowShelf = ctx.createBiquadFilter();
+    lowShelf.type = 'lowshelf';
+    lowShelf.frequency.value = 140;
+    lowShelf.gain.value = 2.5;
 
     const presence = ctx.createBiquadFilter();
     presence.type = 'peaking';
-    presence.frequency.value = 1800;
+    presence.frequency.value = 2400;
     presence.Q.value = 0.9;
     presence.gain.value = 3.5;
 
     const lpf = ctx.createBiquadFilter();
     lpf.type = 'lowpass';
-    lpf.frequency.value = 4400;
+    lpf.frequency.value = 9600;
     lpf.Q.value = 0.7;
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14;
-    comp.knee.value = 18;
-    comp.ratio.value = 4;
-    comp.attack.value = 0.003;
-    comp.release.value = 0.14;
+    comp.threshold.value = -10;
+    comp.knee.value = 10;
+    comp.ratio.value = 6;
+    comp.attack.value = 0.002;
+    comp.release.value = 0.12;
 
     input.connect(hpf);
-    hpf.connect(presence);
+    hpf.connect(lowShelf);
+    lowShelf.connect(presence);
     presence.connect(lpf);
     lpf.connect(comp);
     comp.connect(masterGain);

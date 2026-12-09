@@ -4,6 +4,7 @@ import {
   getMasterVolume,
   type EarSafeMasterBus,
 } from '@crickiq/game-engine';
+import { orbitStudioAudio } from './orbitAudio';
 
 const PENTATONIC_FREQS = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
 const PLATFORM_MUTE_STORAGE_KEY = 'gpad_sound_muted';
@@ -44,6 +45,7 @@ export class SoundEngine {
     if (this.masterBus) {
       this.masterBus.setGain(this.muted ? 0 : getMasterVolume());
     }
+    orbitStudioAudio.syncMuteState(this.isMuted());
   }
 
   private getOutput(): AudioNode {
@@ -82,99 +84,57 @@ export class SoundEngine {
       }
     }
     this.syncBusGain();
+    if (this.ctx && this.masterBus) {
+      orbitStudioAudio.bindContext(this.ctx, this.masterBus.input, () => this.isMuted());
+    }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+  }
+
+  startOrbitMusic(streak = 1) {
+    if (this.isMuted()) return;
+    this.unlock();
+    orbitStudioAudio.startMusic(streak);
+  }
+
+  setOrbitMusicIntensity(streak: number) {
+    orbitStudioAudio.setIntensity(streak);
+  }
+
+  pauseOrbitMusic() {
+    orbitStudioAudio.pauseMusic();
+  }
+
+  resumeOrbitMusic() {
+    if (this.isMuted()) return;
+    this.unlock();
+    orbitStudioAudio.resumeMusic();
+  }
+
+  stopOrbitMusic() {
+    orbitStudioAudio.stopMusic();
   }
 
   playLaunch(boosted = false) {
     if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = boosted ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(boosted ? 320 : 240, now);
-    osc.frequency.exponentialRampToValueAtTime(boosted ? 680 : 440, now + 0.11);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(boosted ? 0.14 : 0.1, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-
-    osc.connect(gain);
-    gain.connect(this.getOutput());
-    osc.start(now);
-    osc.stop(now + 0.14);
+    orbitStudioAudio.playLaunch(boosted);
   }
 
   playSnap(perfect: boolean, streak: number) {
     if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    const noteIndex = Math.min(PENTATONIC_FREQS.length - 1, Math.max(0, streak - 1));
-    const baseFreq = PENTATONIC_FREQS[noteIndex];
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = perfect ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(baseFreq, now);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(perfect ? 0.16 : 0.11, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (perfect ? 0.28 : 0.18));
-
-    osc.connect(gain);
-    gain.connect(this.getOutput());
-    osc.start(now);
-    osc.stop(now + 0.3);
-
-    if (perfect) {
-      const harmonic = this.ctx.createOscillator();
-      const hGain = this.ctx.createGain();
-      harmonic.type = 'sine';
-      harmonic.frequency.setValueAtTime(baseFreq * 1.5, now + 0.03);
-      hGain.gain.setValueAtTime(0.001, now + 0.03);
-      hGain.gain.linearRampToValueAtTime(0.09, now + 0.05);
-      hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-
-      harmonic.connect(hGain);
-      hGain.connect(this.getOutput());
-      harmonic.start(now + 0.03);
-      harmonic.stop(now + 0.36);
-    }
+    orbitStudioAudio.playSnap(perfect, streak);
   }
 
   playGraze() {
     if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(1040, now + 0.18);
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1800, now);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.getOutput());
-    osc.start(now);
-    osc.stop(now + 0.24);
+    orbitStudioAudio.playGraze();
   }
 
   playTick() {
@@ -198,30 +158,13 @@ export class SoundEngine {
   }
 
   playCrash() {
-    if (this.isMuted()) return;
+    if (this.isMuted()) {
+      orbitStudioAudio.stopMusic();
+      return;
+    }
     this.unlock();
     if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(180, now);
-    osc.frequency.exponentialRampToValueAtTime(48, now + 0.35);
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(600, now);
-    filter.frequency.exponentialRampToValueAtTime(120, now + 0.35);
-
-    gain.gain.setValueAtTime(0.16, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.getOutput());
-    osc.start(now);
-    osc.stop(now + 0.4);
+    orbitStudioAudio.playCrash();
   }
 
   playHordeShot() {
@@ -330,23 +273,7 @@ export class SoundEngine {
     if (this.isMuted()) return;
     this.unlock();
     if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-      if (!this.ctx) return;
-      const start = now + idx * 0.06;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.linearRampToValueAtTime(0.1, start + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
-      osc.connect(gain);
-      gain.connect(this.getOutput());
-      osc.start(start);
-      osc.stop(start + 0.25);
-    });
+    orbitStudioAudio.playDuelWin();
   }
 
   playSignalRotate() {
