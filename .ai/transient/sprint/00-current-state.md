@@ -1,13 +1,15 @@
-# Current Sprint State: Sprint 12 - Platform-Wide UI/UX Remediation, Cards (`cards.gamepad.win` Bhabi Thulla + Rung), & Arcade Expansion Architecture
+# Current Sprint State: Sprint 13 — Platform Architecture Hardening & Scale
 
-**Current Phase:** `Milestone 15 Complete & Deployed (First-Party Ad Network + /advertise, Platform-Wide Cosmetic Shop, 7-Game Arcade Suite, 3-Tier Viral Share & Creator Entitlements).`
-**Active Branch:** `feat/game-studio-integration`  
+**Current Phase:** `Sprint 13 In Progress (M16.0 Audit & DAG Initialized; executing M16.2 Green Baseline & M16.1 P0 Security Hardening).`
+**Active Branch:** `chore/sprint-13-architecture-hardening` (branched from `feat/game-studio-integration` @ `a13d6b4`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
-**Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant, 100% test pass rate (545/545 tests across 60 test files), 100% monorepo typecheck clean.
+**Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Baseline audit logged in [2026-12-09-platform-architecture-audit.md](file:///e:/Alamia/crickame.com/docs/audits/2026-12-09-platform-architecture-audit.md); execution DAG tracked in [02-audit-remediation-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/02-audit-remediation-dag.md).
 
 ---
 
 ## 1. Platform Implementation Status
+
+*(Sprint 12 Milestones 16–18 below were completed and deployed prior to opening Sprint 13.)*
 
 - [x] **Milestone 1: Staging/Production Architecture & CI/CD Pipelines**:
   - Created root composite `tsconfig.json` enabling monorepo-wide `pnpm typecheck` (`tsc -b --force`).
@@ -247,18 +249,32 @@
     - *Signed-In Free (Google Auth)*: Unlimited basic 1v1 Duels + up to 2 saved/shared custom UGC levels + full D1 Coins & Leaderboards.
     - *Creator / Pro Pass (Coins or Paid Upgrade, bundles Ad-Free Pass)*: Unlimited custom UGC levels, public Community Courses publishing, custom branded duels, and zero interstitials.
 
+- [x] **Milestone 16: Server-Authoritative Shop Wallet, 0-Latency Reward Economy & 4 Coin-Funded Passes (`a981c16`, `987dbc8`)**:
+  - Migration `0025_player_shop_entitlements.sql` & `0026_player_entitlement_grants.sql`; server-authoritative `POST /api/wallet/spend`, `/equip`, `/reward-drop`, `/entitlements`, `/purchase-pass`.
+  - Centralized SOT economy in `packages/game-engine/src/passes-catalog.ts` & `scoring-sot.ts` (star-scaled arcade coins `[10, 15, 25, 35, 50]`, atomic daily run caps, 4 decoupled Coin-Funded Passes: `coin_booster`, `creator_pass`, `ad_free`, `vip_all_access`, and reversible optimistic UI on `session-store.js`).
+
+- [x] **Milestone 17: 11-Game Arcade/Board Suite, `/board` Hub, 10-Game Creator Studio & Level Generator (`2cbc3d5`)**:
+  - Added `'board'` category + `/board` (`board.html`) with 4 new games (`ricochet-shot`, `carrom-strike`, `turbo-ludo`, `classic-ludo`) and upgraded all 7 existing arcade engines, 44 D1 cosmetics, 4 3D SVG icons, 10-game `/studio` Creator Workshop, and `scripts/generate-year-levels.ts` (20,075 stages/year).
+
+- [x] **Milestone 18: 4-Tab Nav, Unified Categories Explorer & D1 Anonymous-Capable Reviews (`a13d6b4`)**:
+  - Simplified `<gamepad-bottom-nav>` to 4 tabs (`Home · Categories · Studio · Ranks`), created `/categories` (`categories.html` + `categories-explorer.ts`), migration `0027_game_ratings_and_reviews.sql` (`game_reviews`), `GET /api/catalog/metrics`, `GET/POST /api/games/:slug/reviews` with anonymous display toggle, and COPPA Kids isolation.
+
+- [ ] **Sprint 13 (Active): Platform Architecture Hardening & Scale (`M16.0`–`M16.4`)**:
+  - [x] **M16.0**: Audit baseline (`AUD-01`–`AUD-13`) and DAG backlog initialized.
+  - [ ] **M16.2**: Recover 100% green monorepo Vitest suite & enforce CI gate (`T2.1`–`T2.3`).
+  - [ ] **M16.1**: P0 Security & Identity hardening (`/api/wallet/grant`, CORS allowlist, `ADMIN_KEY` rotation, signed session auth, rate limiting `T1.1`–`T1.4`).
+  - [ ] **M16.3**: Mobile performance & PWA precache diet (`4.80 MB -> <800 KB`, lazy engine loading, unified audio `T3.1`–`T3.3`).
+  - [ ] **M16.4**: De-monolith refactor (`db.ts`, `session-store.js`, `App.tsx`, legacy HTML cleanup `T4.1`–`T4.3`).
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Vitest Unit & Integration Suites**: 545 / 545 passing across 60 test files (100% pass rate).
-- **Studio Server Suite**: 8 / 8 passing (100% pass rate).
-- **Monorepo Typecheck**: `pnpm typecheck` passed cleanly across all packages and apps (0 errors).
-- **Monorepo Build**: `pnpm --filter @crickiq/web run build` passed cleanly (PWA precache: 99 entries).
-- **Production Deployments**:
-  - Web Production: `https://play.gamepad.win/` & `https://gamepad.win/`
-  - API Production: `https://api.gamepad.win/`
-  - Verified locally via Playwright visual audit and live production smoke tests.
+- **Audited Baseline (`a13d6b4`)**: `pnpm typecheck` clean; Vitest `65 passed, 6 failed (71 files)` (`583 passed, 10 failed` out of `593` tests) — tracked under `AUD-06` and prioritized in `M16.2`.
+- **Production Deployments Live Prior to Sprint 13**:
+  - Web Production (`play.gamepad.win` / `gamepad.win`): `5c980adb-a562-4016-a744-44ee70227e34`
+  - API Production (`api.gamepad.win`): `49d09dde-7eea-41f4-9555-0b5469ec1698`
+  - Cards Production (`cards.gamepad.win`): `6a00722a-c69c-4f4e-b5f5-e1b21ce85e6b`
 
 ---
 

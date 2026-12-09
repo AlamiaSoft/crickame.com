@@ -1,0 +1,82 @@
+# Sprint 13 — Platform Architecture Hardening & Scale DAG
+
+- **Baseline Audit:** [2026-12-09-platform-architecture-audit.md](file:///e:/Alamia/crickame.com/docs/audits/2026-12-09-platform-architecture-audit.md)
+- **Active Branch:** `chore/sprint-13-architecture-hardening` (branched from `feat/game-studio-integration` @ `a13d6b4`)
+- **Lifecycle Owner:** Platform Engineering / Architect
+
+---
+
+## Dependency DAG
+
+```text
+M16.0 (Docs Catch-Up + Audit Baseline + DAG Init)
+  │
+  ├──► M16.2 [P1 Green Baseline & CI]
+  │      ├── T2.1: Update 3 stale Milestone A/B tests (scoring-sot, routes, shell-components)
+  │      ├── T2.2: Fix 3 real regressions (kids-progress streak bug, piano fullscreen test, replenish memory schedule)
+  │      └── T2.3: Enforce full-monorepo Vitest + typecheck PR gate in GitHub Actions
+  │
+  ├──► M16.1 [P0 Security & Identity Hardening]
+  │      ├── T1.1: Lock down POST /api/wallet/grant + fail-closed admin key + strict CORS allowlist
+  │      ├── T1.2: Remove plaintext ADMIN_KEY from wrangler.toml -> Cloudflare Worker Secrets
+  │      ├── T1.3: Issue & enforce HMAC-SHA256 HttpOnly signed session cookie / JWT (ADR-008)
+  │      └── T1.4: Edge rate-limiting + signed ad-session nonce on /api/wallet/reward-drop
+  │
+  ├──► M16.3 [P1 Mobile Perf & PWA Diet]  (after M16.2)
+  │      ├── T3.1: Compress PNG brand assets -> WebP & trim SW precache 4.80 MB -> <800 KB
+  │      ├── T3.2: Code-split & dynamically import all 11 engines + 3 Studio modals in App.tsx (ADR-009)
+  │      └── T3.3: Unify arcade-suite audio.ts under platform SoundEngine master bus
+  │
+  └──► M16.4 [P1 De-Monolith Refactor & Hygiene]  (after M16.3)
+         ├── T4.1: Split workers/api/src/db.ts (121.3 KB) by domain + normalize migration sequence
+         ├── T4.2: Migrate session-store.js (74.5 KB) to typed Vite TS & prune dead legacy HTML entries
+         └── T4.3: Extract per-game host adapters out of App.tsx (85.7 KB) + Sprint 13 handoff
+```
+
+---
+
+## Hard Quality Gates (Required Before Any Task -> `[x] Done`)
+
+1. **Scoped Commit:** Atomic commit citing Task ID + Audit ID (`[T#.# / AUD-##]`).
+2. **Type Safety:** `pnpm typecheck` exits `0` across the full monorepo.
+3. **Full Regression Suite:** Full `pnpm exec vitest run` exits `0` (mandatory from `M16.2` onward).
+4. **Measurable Proof:** Concrete verification evidence recorded in the task row (test counts, curl status codes, byte sizes).
+5. **Same-Commit Doc Sync:** Audit table in `docs/audits/2026-12-09-platform-architecture-audit.md`, this DAG file, and `00-current-state.md` updated in the same commit.
+
+---
+
+## Task Execution Ledger
+
+### Milestone 16.0 — SDLC & Audit Initialization
+| Task | Title | Depends On | Audit IDs | Status | Commit | Verification Proof |
+|---|---|---|---|---|---|---|
+| `M16.0` | Initialize audit log, Sprint 13 DAG, and catch up sprint state | `—` | `—` | `[x] Done` | Pending commit | Created `docs/audits/2026-12-09-platform-architecture-audit.md`, `02-audit-remediation-dag.md`, updated `00-current-state.md` |
+
+### Milestone 16.2 — Restore 100% Green Vitest Baseline & CI Gate
+| Task | Title | Depends On | Audit IDs | Target Files | Acceptance Criteria | Status | Commit | Proof |
+|---|---|---|---|---|---|---|---|---|
+| `T2.1` | Update 3 stale Milestone A/B test suites | `M16.0` | `AUD-06` | `packages/game-engine/tests/scoring-sot.test.ts`, `apps/web/tests/routes.test.ts`, `apps/web/tests/shell-components.test.ts` | Star-scaled `50` coins asserted; `/games` -> `categories.html`; 4-tab nav asserted cleanly | `[ ] Open` | `—` | `—` |
+| `T2.2` | Fix 3 functional/contract regressions | `M16.0` | `AUD-06` | `apps/web/src/learning/kids-progress.ts`, `kids-progress.test.ts`, `fullscreen.test.ts`, `workers/api/src/db.ts` | Kids streak increments from `0 -> 1` on first activity; `piano.html` checked for `<gamepad-kids-header show-fullscreen="true">`; in-memory `replenishAdminQueue` schedules 30-day lookahead returning `'success'` | `[ ] Open` | `—` | `—` |
+| `T2.3` | Enforce full Vitest + typecheck CI gate | `T2.1`, `T2.2` | `AUD-07` | `.github/workflows/pr-checks.yml` | PR workflow runs `pnpm typecheck` + `pnpm exec vitest run` cleanly | `[ ] Open` | `—` | `—` |
+
+### Milestone 16.1 — P0 Security & Identity Hardening
+| Task | Title | Depends On | Audit IDs | Target Files | Acceptance Criteria | Status | Commit | Proof |
+|---|---|---|---|---|---|---|---|---|
+| `T1.1` | Gate `/api/wallet/grant` behind admin auth + strict CORS allowlist | `M16.0` | `AUD-01`, `AUD-04` | `workers/api/src/security.ts`, `wallet.ts`, `index.ts`, `wallet.test.ts`, `security.test.ts` | Public `/api/wallet/grant` returns `401` without admin token; production fails closed without `ADMIN_KEY`; unknown origins receive no `Access-Control-Allow-Origin` header | `[ ] Open` | `—` | `—` |
+| `T1.2` | Move `ADMIN_KEY` out of `wrangler.toml` into Cloudflare Worker Secrets | `T1.1` | `AUD-03` | `workers/api/wrangler.toml`, `.dev.vars.example` | No production/staging secrets in Git; user-supplied secret rotated via `wrangler secret put` | `[ ] Open` | `—` | `—` |
+| `T1.3` | Signed HMAC `HttpOnly` session cookie / Bearer token auth middleware (`ADR-008`) | `T1.1`, `T2.2` | `AUD-02` | `workers/api/src/auth.ts`, `security.ts`, `wallet.ts`, `scoring.ts`, `reviews.ts`, client session store | Forged `X-Player-ID` header rejected (`401`) on wallet/score/review mutations without valid HMAC session token | `[ ] Open` | `—` | `—` |
+| `T1.4` | Edge rate-limiting & signed nonce for `/api/wallet/reward-drop` | `T1.3` | `AUD-05` | `workers/api/src/wallet.ts`, `index.ts` | Write endpoints throttled; `/api/wallet/reward-drop` validates single-use ad nonce | `[ ] Open` | `—` | `—` |
+
+### Milestone 16.3 — Mobile Performance & PWA Diet
+| Task | Title | Depends On | Audit IDs | Target Files | Acceptance Criteria | Status | Commit | Proof |
+|---|---|---|---|---|---|---|---|---|
+| `T3.1` | Compress PNG assets & trim PWA SW precache `< 800 KB` | `T2.2` | `AUD-08` | `apps/web/public/`, `apps/web/vite.config.ts` | `gamepad-logo` & OG/icons converted; `dist/sw.js` precache under `800 KiB` | `[ ] Open` | `—` | `—` |
+| `T3.2` | Lazy-load 11 engines + 3 Studio modals in `App.tsx` (`ADR-009`) | `T3.1` | `AUD-09` | `apps/web/src/arcade-suite/App.tsx` | Single-game route loads only its engine chunk (entry chunk < 200 KB raw) | `[ ] Open` | `—` | `—` |
+| `T3.3` | Unify Arcade `audio.ts` with platform `SoundEngine` master bus | `T3.2` | `AUD-10` | `apps/web/src/arcade-suite/game/audio.ts`, `packages/game-engine/src/juice/` | Header SFX toggle & Master Volume slider control all 11 Arcade/Board games | `[ ] Open` | `—` | `—` |
+
+### Milestone 16.4 — De-Monolith Refactor & Hygiene
+| Task | Title | Depends On | Audit IDs | Target Files | Acceptance Criteria | Status | Commit | Proof |
+|---|---|---|---|---|---|---|---|---|
+| `T4.1` | Modularize `workers/api/src/db.ts` + normalize D1 migrations | `T1.4` | `AUD-11` | `workers/api/src/db.ts`, `workers/api/src/db/*`, `database/migrations/` | `db.ts` split into cohesive domain modules (<25 KB each); migration numbering documented/normalized | `[ ] Open` | `—` | `—` |
+| `T4.2` | Migrate `session-store.js` to typed Vite TS & prune dead HTML entries | `T3.2` | `AUD-12` | `apps/web/public/session-store.js`, `apps/web/src/services/`, `vite.config.ts` | Strictly typed TS session module; orphaned legacy HTML entries removed cleanly | `[ ] Open` | `—` | `—` |
+| `T4.3` | Extract per-game host adapters out of `App.tsx` + Sprint 13 handoff | `T3.3`, `T4.2` | `AUD-13` | `apps/web/src/arcade-suite/`, `.ai/transient/handoffs/` | Thin `App.tsx` orchestrator; full test/build verified; Sprint 13 handoff committed | `[ ] Open` | `—` | `—` |
