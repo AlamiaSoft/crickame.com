@@ -61,4 +61,11 @@ describe('Mobile Performance & PWA Budget Guardrails (T3.1)', () => {
     expect(appSource).toMatch(/lazy\(\s*\(\)\s*=>\s*import\('\.\/components\/SpatialUgcModal'\)/);
     expect(appSource).toMatch(/lazy\(\s*\(\)\s*=>\s*import\('\.\/components\/RulesUgcModal'\)/);
   });
+
+  it('retires legacy untyped public/session-store.js and orphaned HTML entry pages (T4.2)', () => {
+    expect(fs.existsSync(path.join(WEB_ROOT, 'public', 'session-store.js'))).toBe(false);
+    expect(fs.existsSync(path.join(WEB_ROOT, 'src', 'services', 'session-store.ts'))).toBe(true);
+    expect(fs.existsSync(path.join(WEB_ROOT, 'games.html'))).toBe(false);
+    expect(fs.existsSync(path.join(WEB_ROOT, 'card-table.html'))).toBe(false);
+  });
 });

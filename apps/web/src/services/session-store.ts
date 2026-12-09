@@ -1,9 +1,207 @@
 /**
- * CrickIQ Central Session Store
- * Single source of truth for 100% of read state across all 6 frontend screens.
+ * GAMEPAD.win Central Session Store (T4.2 / AUD-12)
+ * Single source of truth for consolidated read state across frontend screens.
  * Eliminates waterfalls: 1 network request hydrates headers, lobbies, stats, duels, and leaderboards.
  */
-(function initSessionStore() {
+
+export interface WalletSnapshot {
+  balance: number;
+  lifetimeEarned?: number;
+  lifetimeSpent?: number;
+}
+
+export interface SessionEntitlementsSnapshot {
+  adFreePass?: boolean;
+  activePasses?: string[];
+  unlockedCosmetics?: Record<string, string[]>;
+  equippedCosmetics?: Record<string, string>;
+}
+
+export interface SessionPlayerSnapshot {
+  id?: string;
+  nickname?: string;
+  preferredLanguage?: string;
+  eloRating?: number;
+  isAnonymous?: boolean;
+  googleSub?: string | null;
+  email?: string | null;
+  avatarUrl?: string | null;
+  level?: number;
+  streak?: { current?: number; max?: number };
+  wallet?: WalletSnapshot;
+  entitlements?: SessionEntitlementsSnapshot;
+  dailyRewardedArcadeRuns?: number;
+  pendingMilestones?: Array<{ milestone: number; rewardCredits: number; status: string }>;
+  stats?: {
+    totalPlayed?: number;
+    totalWins?: number;
+    winRate?: number;
+    avgBallsPerSolve?: string;
+    medianSolveSeconds?: number;
+    fastestSolve?: number | string;
+    guessDistribution?: Record<number, number>;
+  };
+  duels?: {
+    activeCount?: number;
+    pendingCount?: number;
+    played?: number;
+    won?: number;
+    lost?: number;
+    winRate?: number;
+    items?: Array<{
+      code: string;
+      gameId?: string;
+      creatorId?: string;
+      creatorNickname?: string;
+      opponentNickname?: string;
+      winnerId?: string;
+      status: string;
+    }>;
+  };
+  badges?: Array<{ id: string; unlocked: boolean; progress?: number; target?: number }>;
+  achievements?: Array<string | { awardId: string }>;
+}
+
+export interface SessionHydrationPayload {
+  sessionToken?: string;
+  sessionAuthRequired?: boolean;
+  secondsUntilNextWicket?: number;
+  player?: SessionPlayerSnapshot;
+  todayWicket?: {
+    date?: string;
+    dayNumber?: number;
+    category?: string;
+    difficulty?: string;
+    status?: string;
+    isCompleted?: boolean;
+  };
+  leaderboard?: {
+    userRank?: { rank?: number; score?: number; percentile?: number | string };
+    podium?: Array<{ nickname: string; solved: number; tries: number | string; score: number }>;
+    entries?: any[];
+    leaderboard?: any[];
+    topPlayers?: any[];
+    gamesTotal?: number;
+    game?: string;
+    competitionId?: string;
+    personal?: any;
+  };
+  platform?: {
+    streaks?: {
+      platformDaily?: { current: number; max: number };
+      grandSlam?: { current: number; max: number };
+    };
+    career?: Record<string, { completed?: number; won?: number }>;
+    today?: {
+      completedCount?: number;
+      gamesCompleted?: number;
+      completedGameIds?: string[];
+      totalEligible?: number;
+      gamesTotal?: number;
+    };
+  };
+}
+
+export interface WalletReconcilePatch {
+  balance?: number;
+  dailyRewardedArcadeRuns?: number;
+  entitlements?: SessionEntitlementsSnapshot;
+}
+
+export interface EconomySnapshot {
+  balance: number;
+  activePasses: string[];
+  dailyRewardedArcadeRuns: number;
+}
+
+export interface GamepadSessionCoordinator {
+  get: (forceRefresh?: boolean) => Promise<SessionHydrationPayload | null>;
+  refresh: () => Promise<SessionHydrationPayload | null>;
+  hydrate: (session: SessionHydrationPayload) => void;
+  updateNickname: (newNickname: string) => Promise<any>;
+  resolvePlayerId: () => string;
+  applyOptimisticWalletDelta: (txId: string, delta: number) => number;
+  reconcileWallet: (txId: string | null | undefined, patch?: WalletReconcilePatch) => number;
+  rollbackOptimisticWallet: (txId: string | null | undefined) => number;
+  getEconomySnapshot: () => EconomySnapshot;
+}
+
+declare global {
+  interface Window {
+    GAMEPAD_CONFIG?: { API_BASE?: string; SITE_URL?: string };
+    __SESSION_STATE__?: SessionHydrationPayload;
+    gamepadSession?: GamepadSessionCoordinator;
+    CrickIQSession?: GamepadSessionCoordinator;
+    onCrickIQSessionReady?: (session: SessionHydrationPayload) => void;
+    triggerGoogleSignIn?: () => void;
+    toggleNavDrawer?: () => void;
+    shareWhatsAppChallenge?: () => void;
+    nudgeFriend?: (name: string) => void;
+  }
+}
+
+/**
+ * Computes net optimistic balance from authoritative server balance plus unsettled local deltas.
+ */
+export function computeReconciledWalletBalance(
+  authoritativeBalance: number,
+  pendingDeltas: ReadonlyMap<string, number>
+): number {
+  let total = Number.isFinite(authoritativeBalance) && authoritativeBalance >= 0 ? authoritativeBalance : 0;
+  for (const delta of pendingDeltas.values()) {
+    total += delta;
+  }
+  return Math.max(0, Math.floor(total));
+}
+
+export function createOptimisticWalletTracker(deps: {
+  getAuthoritativeBalance: () => number;
+  onRenderBalance: (balance: number) => void;
+  onPersistPatch?: (patch: WalletReconcilePatch, authBalance: number, hasBalance: boolean) => void;
+}) {
+  const pendingOptimisticDeltas = new Map<string, number>();
+
+  const computeEffectiveWalletBalance = (): number =>
+    computeReconciledWalletBalance(deps.getAuthoritativeBalance(), pendingOptimisticDeltas);
+
+  const applyOptimisticWalletDelta = (txId: string, delta: number): number => {
+    if (!txId || !Number.isFinite(delta) || delta === 0) return computeEffectiveWalletBalance();
+    pendingOptimisticDeltas.set(String(txId), Math.round(delta));
+    const nextBalance = computeEffectiveWalletBalance();
+    deps.onRenderBalance(nextBalance);
+    return nextBalance;
+  };
+
+  const rollbackOptimisticWallet = (txId: string | null | undefined): number => {
+    if (txId) pendingOptimisticDeltas.delete(String(txId));
+    const restored = computeEffectiveWalletBalance();
+    deps.onRenderBalance(restored);
+    return restored;
+  };
+
+  const reconcileWallet = (txId: string | null | undefined, patch?: WalletReconcilePatch): number => {
+    if (txId) pendingOptimisticDeltas.delete(String(txId));
+    const p = patch || {};
+    const hasBalance = typeof p.balance === 'number' && Number.isFinite(p.balance) && p.balance >= 0;
+    const authBalance = hasBalance ? Math.floor(p.balance!) : deps.getAuthoritativeBalance();
+    deps.onPersistPatch?.(p, authBalance, hasBalance);
+    const effective = computeEffectiveWalletBalance();
+    deps.onRenderBalance(effective);
+    return effective;
+  };
+
+  return {
+    pendingOptimisticDeltas,
+    computeEffectiveWalletBalance,
+    applyOptimisticWalletDelta,
+    rollbackOptimisticWallet,
+    reconcileWallet,
+  };
+}
+
+function initSessionStore(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
   if (typeof localStorage !== 'undefined') {
     const oldBase = localStorage.getItem('gamepad_api_base') || localStorage.getItem('crickiq_api_base');
     if (oldBase && (oldBase.includes('workers.dev') || oldBase.includes('amr-shah') || oldBase.includes('gamespad-win'))) {
@@ -11,25 +209,37 @@
       localStorage.removeItem('crickiq_api_base');
     }
   }
-  const isStaging = typeof window !== 'undefined' && (window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging'));
-  const API_BASE = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.API_BASE)
-    || (typeof localStorage !== 'undefined' && localStorage.getItem('gamepad_api_base'))
-    || (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
-  const rawOrigin = (window.GAMEPAD_CONFIG && window.GAMEPAD_CONFIG.SITE_URL)
-    || (window.location && window.location.origin)
-    || '';
+
+  const isStaging = window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging');
+  const API_BASE =
+    window.GAMEPAD_CONFIG?.API_BASE ||
+    (typeof localStorage !== 'undefined' ? localStorage.getItem('gamepad_api_base') : null) ||
+    (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
+
+  const rawOrigin = window.GAMEPAD_CONFIG?.SITE_URL || window.location?.origin || '';
   const SITE_URL = (/^https:\/\/([a-z0-9-]+\.)?gamepad\.win$/i.test(rawOrigin)
     ? rawOrigin
-    : (isStaging ? 'https://staging.gamepad.win' : 'https://play.gamepad.win')).replace(/\/+$/, '');
+    : isStaging
+    ? 'https://staging.gamepad.win'
+    : 'https://play.gamepad.win'
+  ).replace(/\/+$/, '');
+
   const CACHE_KEY = 'gamepad_session_cache';
   const CACHE_TIME_KEY = 'gamepad_session_time';
-  const TTL_MS = 60 * 1000; // 60 seconds cache
+  const TTL_MS = 60 * 1000;
 
-  let countdownInterval = null;
+  let countdownInterval: ReturnType<typeof setInterval> | null = null;
   let currentRanksGame = 'all';
   let currentRanksTimeframe = 'daily';
 
-  function resolvePlayerId() {
+  function escapeHTML(str: unknown): string {
+    if (!str) return '';
+    return String(str).replace(/[&<>'"]/g, (tag) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+    );
+  }
+
+  function resolvePlayerId(): string {
     let id = localStorage.getItem('gamepad_player_id') || localStorage.getItem('crickiq_player_id');
     if (!id) {
       id = 'player_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
@@ -39,18 +249,21 @@
     return id;
   }
 
-  async function fetchSession(forceRefresh = false) {
+  async function fetchSession(forceRefresh = false): Promise<SessionHydrationPayload | null> {
     const cached = sessionStorage.getItem(CACHE_KEY) || sessionStorage.getItem('crickiq_session_cache');
-    const cachedTime = parseInt(sessionStorage.getItem(CACHE_TIME_KEY) || sessionStorage.getItem('crickiq_session_time') || '0', 10);
+    const cachedTime = parseInt(
+      sessionStorage.getItem(CACHE_TIME_KEY) || sessionStorage.getItem('crickiq_session_time') || '0',
+      10
+    );
     const now = Date.now();
 
-    if (!forceRefresh && cached && (now - cachedTime < TTL_MS)) {
+    if (!forceRefresh && cached && now - cachedTime < TTL_MS) {
       try {
-        const parsed = JSON.parse(cached);
+        const parsed = JSON.parse(cached) as SessionHydrationPayload;
         hydrateAll(parsed);
         return parsed;
       } catch {
-        // Fallthrough to network fetch
+        // Fall through to network fetch
       }
     }
 
@@ -58,30 +271,29 @@
     const storedSessionToken = localStorage.getItem('gamepad_session_token') || '';
 
     try {
-      const reqHeaders = {
+      const reqHeaders: Record<string, string> = {
         'X-Player-ID': playerId,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       };
       if (storedSessionToken) reqHeaders['X-Session-Token'] = storedSessionToken;
 
       const res = await fetch(`${API_BASE}/api/session?playerId=${encodeURIComponent(playerId)}`, {
         credentials: 'include',
-        headers: reqHeaders
+        headers: reqHeaders,
       });
 
       if (res.ok) {
-        const data = await res.json();
+        const data = (await res.json()) as SessionHydrationPayload;
         if (data.sessionToken) {
           localStorage.setItem('gamepad_session_token', data.sessionToken);
         }
         sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
         sessionStorage.setItem(CACHE_TIME_KEY, String(now));
 
-        // Sync essential identity fields to localStorage for instant synchronous offline renders
         if (data.player) {
-          localStorage.setItem('crickiq_streak', String(data.player.streak.current));
-          localStorage.setItem('crickiq_player_nickname', data.player.nickname);
-          localStorage.setItem('gamepad_player_nickname', data.player.nickname);
+          localStorage.setItem('crickiq_streak', String(data.player.streak?.current ?? 0));
+          localStorage.setItem('crickiq_player_nickname', data.player.nickname || '');
+          localStorage.setItem('gamepad_player_nickname', data.player.nickname || '');
           if (data.player.email) localStorage.setItem('crickiq_player_email', data.player.email);
           if (data.player.avatarUrl) localStorage.setItem('crickiq_player_avatar', data.player.avatarUrl);
           if (data.player.googleSub) localStorage.setItem('crickiq_google_sub', data.player.googleSub);
@@ -96,14 +308,19 @@
               const ent = data.player.entitlements;
               const activePasses = Array.isArray(ent.activePasses) ? ent.activePasses : [];
               rawProg.activePasses = activePasses;
-              rawProg.adFreePass = Boolean(ent.adFreePass || activePasses.includes('ad_free') || activePasses.includes('vip_all_access'));
+              rawProg.adFreePass = Boolean(
+                ent.adFreePass || activePasses.includes('ad_free') || activePasses.includes('vip_all_access')
+              );
               if (data.player.wallet && typeof data.player.wallet.balance === 'number') {
                 rawProg.arcadeCoins = data.player.wallet.balance;
               }
               if (ent.unlockedCosmetics && typeof ent.unlockedCosmetics === 'object') {
                 rawProg.unlockedCosmetics = rawProg.unlockedCosmetics || {};
                 for (const g of Object.keys(ent.unlockedCosmetics)) {
-                  const merged = new Set([...(rawProg.unlockedCosmetics[g] || []), ...(ent.unlockedCosmetics[g] || [])]);
+                  const merged = new Set([
+                    ...(rawProg.unlockedCosmetics[g] || []),
+                    ...(ent.unlockedCosmetics[g] || []),
+                  ]);
                   rawProg.unlockedCosmetics[g] = Array.from(merged);
                 }
               }
@@ -118,7 +335,10 @@
             } catch {}
           }
           if (typeof data.player.dailyRewardedArcadeRuns === 'number') {
-            localStorage.setItem('gamepad_daily_rewarded_arcade_runs', String(data.player.dailyRewardedArcadeRuns));
+            localStorage.setItem(
+              'gamepad_daily_rewarded_arcade_runs',
+              String(data.player.dailyRewardedArcadeRuns)
+            );
           }
         }
 
@@ -134,7 +354,7 @@
 
     if (cached) {
       try {
-        const parsed = JSON.parse(cached);
+        const parsed = JSON.parse(cached) as SessionHydrationPayload;
         hydrateAll(parsed);
         return parsed;
       } catch {}
@@ -143,8 +363,7 @@
     return null;
   }
 
-  // Master dispatcher
-  function hydrateAll(session) {
+  function hydrateAll(session: SessionHydrationPayload): void {
     if (!session) return;
     hydrateUniversal(session);
     hydrateHomeScreen(session);
@@ -165,21 +384,21 @@
     '/assets/avatars/avatar-5.svg',
     '/assets/avatars/avatar-6.svg',
     '/assets/avatars/avatar-7.svg',
-    '/assets/avatars/avatar-8.svg'
+    '/assets/avatars/avatar-8.svg',
   ];
 
-  function getDefaultAvatar(seed) {
-    if (!seed) return DEFAULT_GAMING_AVATARS[0];
+  function getDefaultAvatar(seed?: string): string {
+    if (!seed) return DEFAULT_GAMING_AVATARS[0]!;
     let hash = 0;
     for (let i = 0; i < seed.length; i++) {
       hash = (hash << 5) - hash + seed.charCodeAt(i);
       hash |= 0;
     }
     const idx = Math.abs(hash) % DEFAULT_GAMING_AVATARS.length;
-    return DEFAULT_GAMING_AVATARS[idx];
+    return DEFAULT_GAMING_AVATARS[idx]!;
   }
 
-  function getPlayerGamerTitle(level, wins) {
+  function getPlayerGamerTitle(level?: number, wins?: number): string {
     const l = level || 1;
     const w = wins || 0;
     if (l >= 10 || w >= 50) return 'Grandmaster';
@@ -190,34 +409,38 @@
     return 'Apprentice';
   }
 
-  // 1. Universal DOM Hydration (Headers, Drawers & Common Components)
-  function hydrateUniversal(session) {
+  function hydrateUniversal(session: SessionHydrationPayload): void {
     const { player, todayWicket } = session;
 
-    // Universal Profile Avatars
-    const effectiveAvatar = (player && player.avatarUrl)
-      ? player.avatarUrl
-      : (localStorage.getItem('crickiq_player_avatar') || getDefaultAvatar(player?.id || player?.nickname || 'guest'));
+    const effectiveAvatar =
+      player?.avatarUrl ||
+      localStorage.getItem('crickiq_player_avatar') ||
+      getDefaultAvatar(player?.id || player?.nickname || 'guest');
 
-    if (player && player.avatarUrl) {
+    if (player?.avatarUrl) {
       localStorage.setItem('crickiq_player_avatar', player.avatarUrl);
     }
 
-    document.querySelectorAll('img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, #profile-share-avatar, #user-sticky-avatar, .player-avatar-target').forEach((img) => {
-      img.src = effectiveAvatar;
-      img.removeAttribute('data-alt');
-    });
+    document
+      .querySelectorAll<HTMLImageElement>(
+        'img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, #profile-share-avatar, #user-sticky-avatar, .player-avatar-target'
+      )
+      .forEach((img) => {
+        img.src = effectiveAvatar;
+        img.removeAttribute('data-alt');
+      });
 
-    // Streaks
     const streak = player?.streak?.current ?? 0;
     document.querySelectorAll('#header-streak-count, #home-streak-display, #drawer-streak-num').forEach((el) => {
       el.textContent = String(streak);
     });
 
-    // Credits & Wallet Balance
-    const credits = (player && player.wallet && typeof player.wallet.balance === 'number')
-      ? player.wallet.balance
-      : (typeof localStorage !== 'undefined' ? parseInt(localStorage.getItem('gamepad_wallet_credits') || '0', 10) : 0);
+    const credits =
+      player?.wallet && typeof player.wallet.balance === 'number'
+        ? player.wallet.balance
+        : typeof localStorage !== 'undefined'
+        ? parseInt(localStorage.getItem('gamepad_wallet_credits') || '0', 10)
+        : 0;
     const countEl = document.getElementById('header-credits-count');
     if (countEl) {
       countEl.textContent = String(credits);
@@ -231,8 +454,7 @@
       el.textContent = `${credits} Credits`;
     });
 
-    // Wicket Day Number
-    if (todayWicket && todayWicket.dayNumber) {
+    if (todayWicket?.dayNumber) {
       const num = String(todayWicket.dayNumber).padStart(3, '0');
       document.querySelectorAll('#daily-wicket-label, #header-wicket-text, #home-wicket-label').forEach((el) => {
         if (el.id === 'daily-wicket-label') el.textContent = `DAILY WICKET #${num}`;
@@ -240,17 +462,16 @@
       });
     }
 
-    // Canonical UTC Countdown (results.html, index.html)
     initCanonicalCountdown(session.secondsUntilNextWicket);
   }
 
-  function initCanonicalCountdown(initialSeconds) {
+  function initCanonicalCountdown(initialSeconds?: number): void {
     if (typeof initialSeconds !== 'number') return;
     let secondsLeft = initialSeconds;
 
     if (countdownInterval) clearInterval(countdownInterval);
 
-    function tick() {
+    function tick(): void {
       const h = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
       const m = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
       const s = String(secondsLeft % 60).padStart(2, '0');
@@ -269,20 +490,20 @@
     countdownInterval = setInterval(tick, 1000);
   }
 
-  // 2. Screen 1: stats.html (Career Stats & Profile)
-  function hydrateStatsScreen(session) {
+  function hydrateStatsScreen(session: SessionHydrationPayload): void {
     const { player, leaderboard } = session;
     if (!player) return;
 
-    // Cloud Backup Alert Pill (Subtle guest hint; hidden for signed-in players)
     const cloudPill = document.getElementById('profile-cloud-backup-pill');
     if (cloudPill) {
-      const isSignedIn = !player.isAnonymous || Boolean(player.googleSub) || Boolean(localStorage.getItem('crickiq_google_sub'));
+      const isSignedIn =
+        !player.isAnonymous || Boolean(player.googleSub) || Boolean(localStorage.getItem('crickiq_google_sub'));
       if (isSignedIn) {
         cloudPill.style.display = 'none';
       } else {
         cloudPill.style.display = 'flex';
-        cloudPill.className = 'flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-[#0B1742] border border-[#08BCEB]/30 shadow-lg gap-3';
+        cloudPill.className =
+          'flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-[#0B1742] border border-[#08BCEB]/30 shadow-lg gap-3';
         cloudPill.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-[#08BCEB]/15 border border-[#08BCEB]/30 flex items-center justify-center text-[#08BCEB] shrink-0">
@@ -300,10 +521,10 @@
       }
     }
 
-    // Main Identity Card Elements
-    const effectiveAvatar = (player && player.avatarUrl) ? player.avatarUrl : getDefaultAvatar(player?.id || player?.nickname || 'guest');
+    const effectiveAvatar =
+      player.avatarUrl || getDefaultAvatar(player.id || player.nickname || 'guest');
 
-    const avatarImg = document.getElementById('profile-avatar');
+    const avatarImg = document.getElementById('profile-avatar') as HTMLImageElement | null;
     if (avatarImg) {
       avatarImg.src = effectiveAvatar;
       avatarImg.removeAttribute('data-alt');
@@ -313,7 +534,8 @@
     if (nameEl) {
       const isGuest = player.isAnonymous && !player.googleSub && !localStorage.getItem('crickiq_google_sub');
       const rawName = (player.nickname || '').trim();
-      nameEl.textContent = (isGuest || /^player_[a-z0-9]+$/i.test(rawName)) ? 'Guest Player' : (rawName || 'Player');
+      nameEl.textContent =
+        isGuest || /^player_[a-z0-9]+$/i.test(rawName) ? 'Guest Player' : rawName || 'Player';
     }
 
     const verifiedBadge = document.getElementById('profile-verified-badge');
@@ -333,14 +555,13 @@
 
     const eloRankEl = document.getElementById('profile-elo-rank');
     if (eloRankEl) {
-      if (player.stats?.totalWins > 0 && leaderboard?.userRank?.rank) {
+      if ((player.stats?.totalWins || 0) > 0 && leaderboard?.userRank?.rank) {
         eloRankEl.textContent = `#${leaderboard.userRank.rank} (${leaderboard.userRank.percentile || 'Top 10%'})`;
       } else {
         eloRankEl.textContent = 'Unranked';
       }
     }
 
-    // Quick Metrics Ribbon
     const ratingPtsEl = document.getElementById('profile-rating-pts');
     const todayScore = leaderboard?.userRank?.score || 0;
     if (ratingPtsEl) ratingPtsEl.textContent = todayScore.toLocaleString();
@@ -349,10 +570,10 @@
     const streakBestEl = document.getElementById('profile-streak-best');
     const platformStreak = session.platform?.streaks?.platformDaily;
     if (streakCurrentEl) {
-      streakCurrentEl.textContent = `${platformStreak ? platformStreak.current : (player.streak?.current || 0)}D`;
+      streakCurrentEl.textContent = `${platformStreak ? platformStreak.current : player.streak?.current || 0}D`;
     }
     if (streakBestEl) {
-      streakBestEl.textContent = `Best: ${platformStreak ? platformStreak.max : (player.streak?.max || 0)}D`;
+      streakBestEl.textContent = `Best: ${platformStreak ? platformStreak.max : player.streak?.max || 0}D`;
     }
 
     const gsStreakEl = document.getElementById('profile-grandslam-streak');
@@ -364,25 +585,25 @@
       gsBestEl.textContent = `Best: ${session.platform.streaks.grandSlam.max}D`;
     }
 
-    // Share Card Subtitle Sync
     const shareTitle = document.getElementById('profile-share-card-title');
     if (shareTitle) {
       const isGuest = player.isAnonymous && !player.googleSub && !localStorage.getItem('crickiq_google_sub');
       const rawName = (player.nickname || '').trim();
-      const displayName = (isGuest || /^player_[a-z0-9]+$/i.test(rawName)) ? 'Guest' : (rawName || 'Player');
+      const displayName = isGuest || /^player_[a-z0-9]+$/i.test(rawName) ? 'Guest' : rawName || 'Player';
       shareTitle.textContent = `${displayName}'s Player Card`;
     }
-    const shareAvatar = document.getElementById('profile-share-avatar');
+    const shareAvatar = document.getElementById('profile-share-avatar') as HTMLImageElement | null;
     if (shareAvatar) {
       shareAvatar.src = effectiveAvatar;
     }
     const shareSub = document.getElementById('profile-share-card-subtitle');
     if (shareSub) {
-      const rankStr = leaderboard?.userRank?.rank ? `Rank #${leaderboard.userRank.rank}` : `Today: ${todayScore} PTS`;
+      const rankStr = leaderboard?.userRank?.rank
+        ? `Rank #${leaderboard.userRank.rank}`
+        : `Today: ${todayScore} PTS`;
       shareSub.textContent = `${rankStr} • ${player.stats?.winRate || 0}% Win Rate • ${player.duels?.won || 0} Duels Won`;
     }
 
-    // Calculate effective totalPlayed, totalWins, and winRate with platform career fallback
     let effPlayed = player.stats?.totalPlayed || 0;
     let effWins = player.stats?.totalWins || 0;
     let effWinRate = player.stats?.winRate || 0;
@@ -391,8 +612,8 @@
       let careerPlayed = 0;
       let careerWins = 0;
       Object.values(session.platform.career).forEach((c) => {
-        careerPlayed += (c.completed || 0);
-        careerWins += (c.won || 0);
+        careerPlayed += c.completed || 0;
+        careerWins += c.won || 0;
       });
       if (careerPlayed > 0) {
         effPlayed = careerPlayed;
@@ -407,17 +628,16 @@
     const solvedCountEl = document.getElementById('profile-solved-count');
     if (solvedCountEl) solvedCountEl.textContent = `${effWins}/${effPlayed} Solved`;
 
-    // Career Performance & Averages Bento Grid
     const avgGuessesEl = document.getElementById('profile-avg-guesses');
     if (avgGuessesEl) {
-      avgGuessesEl.textContent = player.stats?.totalWins > 0 ? (player.stats.avgBallsPerSolve || '—') : '—';
+      avgGuessesEl.textContent = (player.stats?.totalWins || 0) > 0 ? player.stats?.avgBallsPerSolve || '—' : '—';
     }
 
     const avgBarEl = document.getElementById('profile-avg-bar');
     if (avgBarEl) {
-      if (player.stats?.totalWins > 0) {
-        const val = parseFloat(player.stats.avgBallsPerSolve) || 3.0;
-        const pct = Math.max(10, Math.min(100, Math.round((7 - val) / 6 * 100)));
+      if ((player.stats?.totalWins || 0) > 0) {
+        const val = parseFloat(player.stats?.avgBallsPerSolve || '3.0') || 3.0;
+        const pct = Math.max(10, Math.min(100, Math.round(((7 - val) / 6) * 100)));
         avgBarEl.style.width = `${pct}%`;
       } else {
         avgBarEl.style.width = '0%';
@@ -426,7 +646,10 @@
 
     const solveSpeedEl = document.getElementById('profile-solve-speed');
     if (solveSpeedEl) {
-      solveSpeedEl.textContent = player.stats?.totalWins > 0 && player.stats.medianSolveSeconds ? `${player.stats.medianSolveSeconds}s` : '—';
+      solveSpeedEl.textContent =
+        (player.stats?.totalWins || 0) > 0 && player.stats?.medianSolveSeconds
+          ? `${player.stats.medianSolveSeconds}s`
+          : '—';
     }
 
     const duelsRateEl = document.getElementById('profile-duels-rate');
@@ -437,7 +660,7 @@
 
     const duelsSubEl = document.getElementById('profile-duels-sub');
     if (duelsSubEl) {
-      duelsSubEl.textContent = player.duels?.played > 0 ? `${player.duels.won} wins` : 'No duels played';
+      duelsSubEl.textContent = (player.duels?.played || 0) > 0 ? `${player.duels?.won || 0} wins` : 'No duels played';
     }
 
     const duelsTotalEl = document.getElementById('profile-duels-total');
@@ -445,26 +668,19 @@
       duelsTotalEl.textContent = `${player.duels?.played || 0} matches completed`;
     }
 
-    // Guess Distribution Matrix
     hydrateGuessDistribution(player.stats);
-
-    // Badges Honor Cabinet
     hydrateHonorBadges(player.badges);
-
-    // Mascot Trophy Case
     hydrateMascotTrophies(player.achievements);
-
-    // Setup action buttons on stats page
     setupStatsActionButtons(session);
   }
 
-  function hydrateGuessDistribution(stats) {
+  function hydrateGuessDistribution(stats?: SessionPlayerSnapshot['stats']): void {
     if (!stats || !stats.guessDistribution) return;
     const dist = stats.guessDistribution;
     const totalWins = stats.totalWins || 0;
 
     let maxVal = 0;
-    let mostCommonGuess = null;
+    let mostCommonGuess: number | null = null;
     for (let i = 1; i <= 6; i++) {
       const v = dist[i] || 0;
       if (v > maxVal) {
@@ -490,14 +706,17 @@
       if (barEl) {
         if (totalWins === 0) {
           barEl.style.width = '0%';
-          barEl.className = 'bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px] opacity-30';
+          barEl.className =
+            'bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px] opacity-30';
         } else {
           const pct = maxVal > 0 ? Math.max(8, Math.round((count / maxVal) * 100)) : 0;
           barEl.style.width = `${pct}%`;
           if (count === maxVal && maxVal > 0) {
-            barEl.className = 'bg-primary-container text-on-primary-container h-full rounded px-2 flex items-center justify-between font-extrabold text-[12px] shadow-[0_0_12px_rgba(255, 194, 28,0.3)]';
+            barEl.className =
+              'bg-primary-container text-on-primary-container h-full rounded px-2 flex items-center justify-between font-extrabold text-[12px] shadow-[0_0_12px_rgba(255, 194, 28,0.3)]';
           } else {
-            barEl.className = 'bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]';
+            barEl.className =
+              'bg-surface-variant text-on-surface h-full rounded px-2 flex items-center justify-end font-bold text-[11px]';
           }
         }
       }
@@ -507,9 +726,9 @@
     }
   }
 
-  function hydrateHonorBadges(badges) {
+  function hydrateHonorBadges(badges?: SessionPlayerSnapshot['badges']): void {
     if (!Array.isArray(badges)) return;
-    const unlockedCount = badges.filter(b => b.unlocked).length;
+    const unlockedCount = badges.filter((b) => b.unlocked).length;
     const countEl = document.getElementById('profile-badges-summary');
     if (countEl) countEl.textContent = `${unlockedCount} / ${badges.length} Unlocked`;
 
@@ -518,10 +737,12 @@
       const badgeCard = document.getElementById(`badge-card-${badge.id}`);
       if (badgePill) {
         if (badge.unlocked) {
-          badgePill.className = 'font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase';
+          badgePill.className =
+            'font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-extrabold uppercase';
           badgePill.textContent = 'Done';
         } else {
-          badgePill.className = 'font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-bold uppercase';
+          badgePill.className =
+            'font-label-sm-mono text-[9px] px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-bold uppercase';
           badgePill.textContent = `${badge.progress || 0}/${badge.target}`;
         }
       }
@@ -540,23 +761,23 @@
     { id: 'dolphin_splash', icon: 'water_drop', name: 'Splash', title: 'Playful Counter', hint: 'Count & Match' },
     { id: 'lion_brave', icon: 'military_tech', name: 'Leo', title: 'Brave Explorer', hint: '6-pair mode' },
     { id: 'star_champion', icon: 'grade', name: 'Star Champ', title: 'Star Champion', hint: '20 stars' },
-    { id: 'rainbow_trophy', icon: 'emoji_events', name: 'Rainbow Cup', title: 'Grand Explorer', hint: 'All 3 games' }
+    { id: 'rainbow_trophy', icon: 'emoji_events', name: 'Rainbow Cup', title: 'Grand Explorer', hint: 'All 3 games' },
   ];
 
-  function hydrateMascotTrophies(serverAchievements) {
+  function hydrateMascotTrophies(serverAchievements?: SessionPlayerSnapshot['achievements']): void {
     const gridEl = document.getElementById('stats-mascot-grid');
     if (!gridEl) return;
 
-    let unlockedIds = new Set();
+    const unlockedIds = new Set<string>();
     if (Array.isArray(serverAchievements)) {
-      serverAchievements.forEach(a => unlockedIds.add(typeof a === 'string' ? a : a.awardId));
+      serverAchievements.forEach((a) => unlockedIds.add(typeof a === 'string' ? a : a.awardId));
     }
     try {
       const local = JSON.parse(localStorage.getItem('gamepad_kids_awards_v1') || '{}');
       if (Array.isArray(local.unlockedIds)) {
-        local.unlockedIds.forEach(id => unlockedIds.add(id));
+        local.unlockedIds.forEach((id: string) => unlockedIds.add(id));
       }
-    } catch (e) {}
+    } catch {}
 
     const summaryEl = document.getElementById('profile-mascots-summary');
     if (summaryEl) {
@@ -564,12 +785,12 @@
     }
 
     gridEl.replaceChildren();
-    CANONICAL_MASCOTS.forEach(m => {
+    CANONICAL_MASCOTS.forEach((m) => {
       const isUnlocked = unlockedIds.has(m.id);
       const card = document.createElement('div');
       card.className = `flex flex-col items-center justify-center p-2 rounded-lg border text-center transition-all ${
-        isUnlocked 
-          ? 'bg-surface-container-high border-primary-container/40 shadow-sm' 
+        isUnlocked
+          ? 'bg-surface-container-high border-primary-container/40 shadow-sm'
           : 'bg-surface-container-low border-outline-variant/20 opacity-50'
       }`;
       card.innerHTML = `
@@ -581,8 +802,7 @@
     });
   }
 
-  function setupStatsActionButtons(session) {
-    // Export Stats JSON button
+  function setupStatsActionButtons(session: SessionHydrationPayload): void {
     const exportBtn = document.getElementById('btn-export-stats');
     if (exportBtn && !exportBtn.dataset.bound) {
       exportBtn.dataset.bound = 'true';
@@ -591,7 +811,7 @@
           exportedAt: new Date().toISOString(),
           player: session.player || {},
           platform: session.platform || {},
-          leaderboard: session.leaderboard || {}
+          leaderboard: session.leaderboard || {},
         };
         const blob = new Blob([JSON.stringify(statsData, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -605,7 +825,6 @@
       };
     }
 
-    // Share Career Card button
     const shareBtn = document.getElementById('btn-share-career');
     if (shareBtn && !shareBtn.dataset.bound) {
       shareBtn.dataset.bound = 'true';
@@ -614,37 +833,39 @@
         const streak = session.platform?.streaks?.platformDaily?.current || player.streak?.current || 0;
         const gs = session.platform?.streaks?.grandSlam?.current || 0;
         const todayScore = session.leaderboard?.userRank?.score || 0;
-        const rankStr = session.leaderboard?.userRank?.rank ? `Rank #${session.leaderboard.userRank.rank}` : `Today: ${todayScore} PTS`;
-        const shareBody = `GAMEPAD.win Player Card\n` +
+        const rankStr = session.leaderboard?.userRank?.rank
+          ? `Rank #${session.leaderboard.userRank.rank}`
+          : `Today: ${todayScore} PTS`;
+        const shareBody =
+          `GAMEPAD.win Player Card\n` +
           `Player: ${player.nickname || 'Player'} | ${rankStr}\n` +
           `Daily Streak: ${streak}D | Grand Slams: ${gs}D\n` +
           `Solved: ${player.stats?.totalWins || 0}/${player.stats?.totalPlayed || 0} (${player.stats?.winRate || 0}% Win Rate)\n` +
           `Duels: ${player.duels?.won || 0}W - ${player.duels?.lost || 0}L\n\n` +
           `Play daily games on GAMEPAD.win:`;
         if (navigator.share) {
-          navigator.share({
-            title: `${player.nickname || 'Player'} - GAMEPAD.win Player Card`,
-            text: shareBody,
-            url: SITE_URL
-          }).catch(() => {});
+          navigator
+            .share({
+              title: `${player.nickname || 'Player'} - GAMEPAD.win Player Card`,
+              text: shareBody,
+              url: SITE_URL,
+            })
+            .catch(() => {});
         } else {
           window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareBody + ' ' + SITE_URL)}`, '_blank');
         }
       };
     }
 
-    // Reset Streak button
     const resetStreakBtn = document.getElementById('btn-reset-streak');
     if (resetStreakBtn && !resetStreakBtn.dataset.bound) {
       resetStreakBtn.dataset.bound = 'true';
       resetStreakBtn.onclick = async () => {
         if (!confirm('Are you sure you want to reset your local streak to 0?')) return;
 
-        // Reset local storage keys
         localStorage.setItem('crickiq_streak', '0');
         localStorage.setItem('crickiq_max_streak', '0');
 
-        // Immediately reflect in UI
         const streakCurrentEl = document.getElementById('profile-streak-current');
         if (streakCurrentEl) streakCurrentEl.textContent = '0D';
         const streakBestEl = document.getElementById('profile-streak-best');
@@ -654,42 +875,33 @@
         const gsBestEl = document.getElementById('profile-grandslam-best');
         if (gsBestEl) gsBestEl.textContent = 'Best: 0D';
 
-        document.querySelectorAll('#header-streak-count, #home-streak-display, #drawer-streak-num').forEach(el => {
+        document.querySelectorAll('#header-streak-count, #home-streak-display, #drawer-streak-num').forEach((el) => {
           el.textContent = '0';
         });
 
-        // Update local session cache
-        if (session.player?.streak) {
-          session.player.streak.current = 0;
-        }
-        if (session.platform?.streaks?.platformDaily) {
-          session.platform.streaks.platformDaily.current = 0;
-        }
-        if (session.platform?.streaks?.grandSlam) {
-          session.platform.streaks.grandSlam.current = 0;
-        }
+        if (session.player?.streak) session.player.streak.current = 0;
+        if (session.platform?.streaks?.platformDaily) session.platform.streaks.platformDaily.current = 0;
+        if (session.platform?.streaks?.grandSlam) session.platform.streaks.grandSlam.current = 0;
         sessionStorage.setItem(CACHE_KEY, JSON.stringify(session));
 
-        // Call backend reset endpoint if available
         try {
           const playerId = localStorage.getItem('crickiq_player_id');
           const token = localStorage.getItem('gamepad_session_token') || '';
-          const headers = {
+          const headers: Record<string, string> = {
             'Content-Type': 'application/json',
-            'X-Player-ID': playerId || ''
+            'X-Player-ID': playerId || '',
           };
           if (token) headers['X-Session-Token'] = token;
           await fetch(`${API_BASE}/api/player/reset-streak`, {
             method: 'POST',
             credentials: 'include',
             headers,
-            body: JSON.stringify({ playerId })
+            body: JSON.stringify({ playerId }),
           });
         } catch (e) {
           console.warn('[CrickIQ] Streak reset API call failed, kept local reset:', e);
         }
 
-        // Show brief visual confirmation
         const origContent = resetStreakBtn.innerHTML;
         resetStreakBtn.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span><span>Streak Reset!</span>`;
         setTimeout(() => {
@@ -699,16 +911,14 @@
     }
   }
 
-  // 3. Screen 2: ranks.html (Leaderboard)
-  function hydrateRanksScreen(session) {
-    const { player, leaderboard, todayWicket } = session;
+  function hydrateRanksScreen(session: SessionHydrationPayload): void {
+    const { player, leaderboard } = session;
     if (!leaderboard) return;
 
-    // User Sticky Bar
     const stickyRank = document.getElementById('user-sticky-rank');
     if (stickyRank) stickyRank.textContent = leaderboard.userRank?.rank ? `#${leaderboard.userRank.rank}` : '—';
 
-    const stickyAvatar = document.getElementById('user-sticky-avatar');
+    const stickyAvatar = document.getElementById('user-sticky-avatar') as HTMLImageElement | null;
     if (stickyAvatar && player?.avatarUrl) {
       stickyAvatar.src = player.avatarUrl;
       stickyAvatar.removeAttribute('data-alt');
@@ -730,17 +940,17 @@
     if (stickyStatus) {
       if (session.platform?.today) {
         const solved = session.platform.today.completedCount ?? session.platform.today.gamesCompleted ?? 0;
-        const bonusTxt = solved >= 3 ? ' · Grand Slam Sweep (+200)' : ` · Solve ${Math.max(0, 3 - solved)} more for Grand Slam`;
+        const bonusTxt =
+          solved >= 3 ? ' · Grand Slam Sweep (+200)' : ` · Solve ${Math.max(0, 3 - solved)} more for Grand Slam`;
         stickyStatus.textContent = `${solved} solved today${bonusTxt}`;
       } else {
         stickyStatus.textContent = 'Unplayed today';
       }
     }
 
-    // Show Guest Auth Prompt Banner on /ranks when not Google-authenticated; hide guest standing card
     const authBanner = document.getElementById('ranks-auth-banner');
     const standingCard = document.getElementById('user-standing-card');
-    const syncRanksAuthBanner = () => {
+    const syncRanksAuthBanner = (): void => {
       const isSignedIn = Boolean(localStorage.getItem('crickiq_google_sub'));
       if (authBanner) authBanner.classList.toggle('hidden', isSignedIn);
       if (standingCard) standingCard.classList.toggle('hidden', !isSignedIn);
@@ -756,11 +966,11 @@
       });
       window.addEventListener('gamepad-auth-changed', () => {
         syncRanksAuthBanner();
-        fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
+        void fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
       });
     }
 
-    const syncGamePillsForTimeframe = (tf) => {
+    const syncGamePillsForTimeframe = (tf: string): void => {
       const gameSel = document.getElementById('ranks-game-selector');
       if (!gameSel) return;
       if (tf === 'weekly') {
@@ -770,7 +980,7 @@
       }
       gameSel.classList.remove('hidden');
       const targetGroup = tf === 'arcade' ? 'arcade' : 'puzzle';
-      let firstMatch = null;
+      let firstMatch: Element | null = null;
       gameSel.querySelectorAll('button[data-game]').forEach((b) => {
         const grp = b.getAttribute('data-group') || 'puzzle';
         if (grp === targetGroup) {
@@ -787,23 +997,25 @@
       if (activeBtn) {
         currentRanksGame = activeBtn.getAttribute('data-game') || 'all';
         gameSel.querySelectorAll(`button[data-group="${targetGroup}"]`).forEach((b) => {
-          b.className = b === activeBtn
-            ? 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer'
-            : 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer';
+          b.className =
+            b === activeBtn
+              ? 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer'
+              : 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer';
         });
       }
     };
 
-    // Wire Timeframe Selector (Daily Puzzles, Arcade High Scores, Weekly All-Stars XP)
     const timeframeSelector = document.getElementById('ranks-timeframe-selector');
     if (timeframeSelector && !timeframeSelector.dataset.bound) {
       timeframeSelector.dataset.bound = 'true';
       timeframeSelector.querySelectorAll('button[data-timeframe]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           timeframeSelector.querySelectorAll('button[data-timeframe]').forEach((b) => {
-            b.className = 'flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer';
+            b.className =
+              'flex-1 py-2 rounded-lg text-[#AAB7D4] hover:text-[#F8FAFF] font-display text-xs tracking-wider uppercase text-center transition-all cursor-pointer';
           });
-          btn.className = 'flex-1 py-2 rounded-lg bg-[#12224F] text-[#08BCEB] border border-[#08BCEB]/50 font-display text-xs tracking-wider uppercase text-center shadow-md transition-all font-bold cursor-pointer';
+          btn.className =
+            'flex-1 py-2 rounded-lg bg-[#12224F] text-[#08BCEB] border border-[#08BCEB]/50 font-display text-xs tracking-wider uppercase text-center shadow-md transition-all font-bold cursor-pointer';
           currentRanksTimeframe = btn.getAttribute('data-timeframe') || 'daily';
           syncGamePillsForTimeframe(currentRanksTimeframe);
           await fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
@@ -811,7 +1023,6 @@
       });
     }
 
-    // Wire Ranks Game Selector
     const gameSelector = document.getElementById('ranks-game-selector');
     if (gameSelector && !gameSelector.dataset.bound) {
       gameSelector.dataset.bound = 'true';
@@ -819,16 +1030,17 @@
         btn.addEventListener('click', async () => {
           const targetGroup = btn.getAttribute('data-group') || 'puzzle';
           gameSelector.querySelectorAll(`button[data-group="${targetGroup}"]`).forEach((b) => {
-            b.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer';
+            b.className =
+              'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B1742] border border-[#26365F] text-[#AAB7D4] hover:text-[#F8FAFF] font-mono text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer';
           });
-          btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer';
+          btn.className =
+            'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1769F5] text-white font-mono text-xs font-bold shadow-md whitespace-nowrap cursor-pointer';
           currentRanksGame = btn.getAttribute('data-game') || 'all';
           await fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
         });
       });
       syncGamePillsForTimeframe(currentRanksTimeframe);
-      // Initial fetch for selected game & timeframe
-      fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
+      void fetchLeaderboardForGame(currentRanksGame, currentRanksTimeframe);
     }
 
     const stickyScore = document.getElementById('user-sticky-score');
@@ -837,20 +1049,22 @@
     const stickyStreak = document.getElementById('user-sticky-streak');
     if (stickyStreak) stickyStreak.textContent = String(player?.streak?.current || 0);
 
-    // Render initial session leaderboard
     if (leaderboard) {
       renderLeaderboardEntries(leaderboard);
     }
   }
 
-  async function fetchLeaderboardForGame(gameId = 'all', timeframe = 'daily') {
+  async function fetchLeaderboardForGame(gameId = 'all', timeframe = 'daily'): Promise<void> {
     try {
       const playerId = localStorage.getItem('crickiq_player_id') || '';
-      const res = await fetch(`${API_BASE}/api/scores/leaderboard?game=${encodeURIComponent(gameId)}&timeframe=${encodeURIComponent(timeframe)}`, {
-        headers: {
-          'X-Player-ID': playerId
+      const res = await fetch(
+        `${API_BASE}/api/scores/leaderboard?game=${encodeURIComponent(gameId)}&timeframe=${encodeURIComponent(timeframe)}`,
+        {
+          headers: {
+            'X-Player-ID': playerId,
+          },
         }
-      });
+      );
       if (!res.ok) return;
       const data = await res.json();
       renderLeaderboardEntries(data);
@@ -859,19 +1073,23 @@
     }
   }
 
-  function renderLeaderboardEntries(data) {
+  function renderLeaderboardEntries(data: any): void {
     if (!data) return;
-    const entries = Array.isArray(data.entries) && data.entries.length > 0
-      ? data.entries
-      : (Array.isArray(data.leaderboard) && data.leaderboard.length > 0
+    const entries: any[] =
+      Array.isArray(data.entries) && data.entries.length > 0
+        ? data.entries
+        : Array.isArray(data.leaderboard) && data.leaderboard.length > 0
         ? data.leaderboard
-        : (Array.isArray(data.podium) ? data.podium.concat(data.topPlayers || []) : []));
+        : Array.isArray(data.podium)
+        ? data.podium.concat(data.topPlayers || [])
+        : [];
     if (!Array.isArray(entries)) return;
 
-    const isGrandSlam = data.game === 'all' || data.game === 'grand_slam' || Boolean(data.competitionId?.includes('grand_slam'));
+    const isGrandSlam =
+      data.game === 'all' || data.game === 'grand_slam' || Boolean(data.competitionId?.includes('grand_slam'));
     const totalCount = data.gamesTotal || 7;
 
-    function getEntryDuration(e) {
+    const getEntryDuration = (e: any): number => {
       if (typeof e.durationSeconds === 'number') return e.durationSeconds;
       if (typeof e.totalDurationSeconds === 'number') return e.totalDurationSeconds;
       if (typeof e.tries === 'string') {
@@ -879,103 +1097,51 @@
         if (!isNaN(parsed)) return parsed;
       }
       return 0;
-    }
+    };
 
-    function getEntryScore(e) {
-      return (e.totalScore ?? e.score ?? 0);
-    }
+    const getEntryScore = (e: any): number => Number(e.totalScore ?? e.score ?? 0);
 
-    function getDisplayName(e, fallback) {
-      if (e.nickname && e.nickname.trim()) return e.nickname.trim();
+    const getDisplayName = (e: any, fallback: string): string => {
+      if (e.nickname && String(e.nickname).trim()) return String(e.nickname).trim();
       if (e.isBot) return 'Bot Player';
       return fallback;
-    }
+    };
 
-    // Podium 1
-    const p1Name = document.getElementById('podium-rank-1-name');
-    const p1Score = document.getElementById('podium-rank-1-score');
-    const p1Streak = document.getElementById('podium-rank-1-streak');
-    const p1Tries = document.getElementById('podium-rank-1-attempts');
-    const p1Bot = document.getElementById('podium-rank-1-bot');
-    if (entries.length >= 1) {
-      const e = entries[0];
-      const dur = getEntryDuration(e);
-      if (p1Name) p1Name.textContent = getDisplayName(e, 'Player 1');
-      if (p1Score) p1Score.textContent = `${getEntryScore(e).toLocaleString()} pts`;
-      if (p1Streak) {
-        p1Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
-          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${dur}s`);
-      }
-      if (p1Tries) {
-        p1Tries.textContent = `${dur}s`;
-      }
-      if (p1Bot) p1Bot.classList.toggle('hidden', !e.isBot);
-    } else {
-      if (p1Name) p1Name.textContent = 'Awaiting Solves';
-      if (p1Score) p1Score.textContent = '— pts';
-      if (p1Streak) p1Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
-      if (p1Tries) p1Tries.textContent = '—';
-      if (p1Bot) p1Bot.classList.add('hidden');
-    }
+    const renderSlot = (slotIndex: number, fallbackLabel: string) => {
+      const pos = slotIndex + 1;
+      const nameEl = document.getElementById(`podium-rank-${pos}-name`);
+      const scoreEl = document.getElementById(`podium-rank-${pos}-score`);
+      const streakEl = document.getElementById(`podium-rank-${pos}-streak`);
+      const triesEl = document.getElementById(`podium-rank-${pos}-attempts`);
+      const botEl = document.getElementById(`podium-rank-${pos}-bot`);
 
-    // Podium 2
-    const p2Name = document.getElementById('podium-rank-2-name');
-    const p2Score = document.getElementById('podium-rank-2-score');
-    const p2Streak = document.getElementById('podium-rank-2-streak');
-    const p2Tries = document.getElementById('podium-rank-2-attempts');
-    const p2Bot = document.getElementById('podium-rank-2-bot');
-    if (entries.length >= 2) {
-      const e = entries[1];
-      const dur = getEntryDuration(e);
-      if (p2Name) p2Name.textContent = getDisplayName(e, 'Player 2');
-      if (p2Score) p2Score.textContent = `${getEntryScore(e).toLocaleString()} pts`;
-      if (p2Streak) {
-        p2Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
-          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${dur}s`);
+      const e = entries[slotIndex];
+      if (e) {
+        const dur = getEntryDuration(e);
+        if (nameEl) nameEl.textContent = getDisplayName(e, `Player ${pos}`);
+        if (scoreEl) scoreEl.textContent = `${getEntryScore(e).toLocaleString()} pts`;
+        if (streakEl) {
+          streakEl.textContent = isGrandSlam
+            ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
+            : e.attemptsCount
+            ? `${e.attemptsCount} tries`
+            : `${dur}s`;
+        }
+        if (triesEl) triesEl.textContent = `${dur}s`;
+        if (botEl) botEl.classList.toggle('hidden', !e.isBot);
+      } else {
+        if (nameEl) nameEl.textContent = fallbackLabel;
+        if (scoreEl) scoreEl.textContent = '— pts';
+        if (streakEl) streakEl.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
+        if (triesEl) triesEl.textContent = '—';
+        if (botEl) botEl.classList.add('hidden');
       }
-      if (p2Tries) {
-        p2Tries.textContent = `${dur}s`;
-      }
-      if (p2Bot) p2Bot.classList.toggle('hidden', !e.isBot);
-    } else {
-      if (p2Name) p2Name.textContent = 'Open Slot';
-      if (p2Score) p2Score.textContent = '— pts';
-      if (p2Streak) p2Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
-      if (p2Tries) p2Tries.textContent = '—';
-      if (p2Bot) p2Bot.classList.add('hidden');
-    }
+    };
 
-    // Podium 3
-    const p3Name = document.getElementById('podium-rank-3-name');
-    const p3Score = document.getElementById('podium-rank-3-score');
-    const p3Streak = document.getElementById('podium-rank-3-streak');
-    const p3Tries = document.getElementById('podium-rank-3-attempts');
-    const p3Bot = document.getElementById('podium-rank-3-bot');
-    if (entries.length >= 3) {
-      const e = entries[2];
-      const dur = getEntryDuration(e);
-      if (p3Name) p3Name.textContent = getDisplayName(e, 'Player 3');
-      if (p3Score) p3Score.textContent = `${getEntryScore(e).toLocaleString()} pts`;
-      if (p3Streak) {
-        p3Streak.textContent = isGrandSlam
-          ? `${e.gamesSolved ?? e.solved ?? 1}/${totalCount} SOLVED${e.hasGrandSlamBonus ? ' ★' : ''}`
-          : (e.attemptsCount ? `${e.attemptsCount} tries` : `${dur}s`);
-      }
-      if (p3Tries) {
-        p3Tries.textContent = `${dur}s`;
-      }
-      if (p3Bot) p3Bot.classList.toggle('hidden', !e.isBot);
-    } else {
-      if (p3Name) p3Name.textContent = 'Open Slot';
-      if (p3Score) p3Score.textContent = '— pts';
-      if (p3Streak) p3Streak.textContent = isGrandSlam ? `${totalCount} Games Open` : 'Open';
-      if (p3Tries) p3Tries.textContent = '—';
-      if (p3Bot) p3Bot.classList.add('hidden');
-    }
+    renderSlot(0, 'Awaiting Solves');
+    renderSlot(1, 'Open Slot');
+    renderSlot(2, 'Open Slot');
 
-    // High density table (entries from index 3 onwards, or empty state if no entries)
     const tableContainer = document.getElementById('leaderboard-table-rows');
     if (tableContainer) {
       tableContainer.className = 'space-y-2 max-h-[500px] overflow-y-auto pr-1 scrollbar-thin';
@@ -983,7 +1149,7 @@
         tableContainer.innerHTML = `
           <div class="p-8 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-sm border border-outline-variant/10">
             <p class="font-bold text-primary mb-1">${isGrandSlam ? 'No Grand Slam finishes recorded yet today.' : 'No recorded scores yet for this game.'}</p>
-            <p class="text-xs text-on-surface-variant">${isGrandSlam ? `Be the first to solve all daily puzzles to claim Rank #1!` : 'Play today\'s puzzle now to claim the top spot on the leaderboard!'}</p>
+            <p class="text-xs text-on-surface-variant">${isGrandSlam ? 'Be the first to solve all daily puzzles to claim Rank #1!' : "Play today's puzzle now to claim the top spot on the leaderboard!"}</p>
           </div>
         `;
       } else {
@@ -991,22 +1157,24 @@
         if (remaining.length === 0) {
           tableContainer.innerHTML = `
             <div class="p-4 rounded-xl bg-surface-container text-center text-on-surface-variant font-label-mono text-xs border border-outline-variant/10">
-              ${isGrandSlam ? 'Solve 3+ daily puzzles today to unlock the Grand Slam bonus and climb the board.' : 'Solve today\'s puzzle to join the leaderboard.'}
+              ${isGrandSlam ? 'Solve 3+ daily puzzles today to unlock the Grand Slam bonus and climb the board.' : "Solve today's puzzle to join the leaderboard."}
             </div>
           `;
         } else {
           tableContainer.innerHTML = '';
           remaining.forEach((entry, idx) => {
             const row = document.createElement('div');
-            row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
+            row.className =
+              'flex items-center justify-between p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm';
             const score = getEntryScore(entry);
             const dur = getEntryDuration(entry);
             const rankNum = entry.rank || idx + 4;
             const subInfo = isGrandSlam
               ? `${entry.gamesSolved ?? entry.solved ?? 1}/${totalCount} Solved • ${dur}s${entry.hasGrandSlamBonus ? ' • Grand Slam Bonus' : ''}`
-              : (entry.attemptsCount ? `${entry.attemptsCount} Tries • ${dur}s` : `${dur}s`);
+              : entry.attemptsCount
+              ? `${entry.attemptsCount} Tries • ${dur}s`
+              : `${dur}s`;
 
-            // Genuine expertise badge derived from score and rank (Obs 14)
             let badgeLabel = 'Contender';
             let badgeCls = 'bg-slate-500/20 text-slate-300 border-slate-500/40';
             if (rankNum === 1 || score >= 2000) {
@@ -1060,18 +1228,12 @@
       }
     }
 
-    // User rank if present
     const personal = data.personal || data.userRank;
     if (personal) {
       const stickyRank = document.getElementById('user-sticky-rank');
-      if (stickyRank) {
-        stickyRank.textContent = (personal.rank && personal.rank > 0) ? `#${personal.rank}` : '—';
-      }
+      if (stickyRank) stickyRank.textContent = personal.rank && personal.rank > 0 ? `#${personal.rank}` : '—';
       const stickyScore = document.getElementById('user-sticky-score');
-      if (stickyScore) {
-        const score = personal.totalScore ?? personal.score ?? 0;
-        stickyScore.textContent = Number(score).toLocaleString();
-      }
+      if (stickyScore) stickyScore.textContent = Number(personal.totalScore ?? personal.score ?? 0).toLocaleString();
       const stickyPercentile = document.getElementById('user-sticky-percentile');
       if (stickyPercentile) {
         if (personal.percentile !== undefined && personal.percentile !== null && personal.percentile <= 100) {
@@ -1085,8 +1247,7 @@
     }
   }
 
-  // 4. Screen 3: duels.html (1v1 Friend Challenges)
-  function hydrateDuelsScreen(session) {
+  function hydrateDuelsScreen(session: SessionHydrationPayload): void {
     const { player } = session;
     if (!player || !player.duels) return;
 
@@ -1108,7 +1269,6 @@
     const tabCompletedEl = document.getElementById('duels-tab-completed-count');
     if (tabCompletedEl) tabCompletedEl.textContent = `Completed (${player.duels.played || 0})`;
 
-    // Duel Cards List Container
     const container = document.getElementById('active-duels-container');
     if (container) {
       const items = player.duels.items || [];
@@ -1134,11 +1294,12 @@
         container.innerHTML = '';
         items.forEach((duel) => {
           const card = document.createElement('div');
-          card.className = 'flex flex-col p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-md gap-3 relative overflow-hidden';
+          card.className =
+            'flex flex-col p-4 rounded-2xl bg-[#0B1742] border border-[#26365F] shadow-md gap-3 relative overflow-hidden';
           const isCreator = duel.creatorId === player.id;
           const opponentName = isCreator
-            ? (duel.opponentNickname || 'Waiting for Friend')
-            : (duel.creatorNickname || 'Opponent');
+            ? duel.opponentNickname || 'Waiting for Friend'
+            : duel.creatorNickname || 'Opponent';
           const gameTitle = (duel.gameId || 'gridlock').toUpperCase();
 
           let statusBadge = '';
@@ -1158,7 +1319,8 @@
               </button>
             `;
           } else if (!isCreator && duel.status === 'waiting') {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full bg-[#1769F5] text-white font-mono text-[10px] font-bold uppercase animate-pulse">YOUR TURN</span>';
+            statusBadge =
+              '<span class="px-2 py-0.5 rounded-full bg-[#1769F5] text-white font-mono text-[10px] font-bold uppercase animate-pulse">YOUR TURN</span>';
             actionBtn = `
               <a href="/${duel.gameId || 'gridlock'}?duel=${duel.code}" class="px-4 py-2 rounded-xl bg-[#1769F5] hover:bg-[#12224F] text-white font-display text-xs font-bold uppercase tracking-wider flex items-center gap-1 shadow-md transition-colors text-decoration-none">
                 <span>Play Now</span>
@@ -1166,7 +1328,8 @@
               </a>
             `;
           } else {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full bg-[#12224F] border border-[#26365F] text-[#AAB7D4] font-mono text-[10px] font-bold uppercase">WAITING</span>';
+            statusBadge =
+              '<span class="px-2 py-0.5 rounded-full bg-[#12224F] border border-[#26365F] text-[#AAB7D4] font-mono text-[10px] font-bold uppercase">WAITING</span>';
             actionBtn = `
               <button onclick="if(window.nudgeFriend) window.nudgeFriend('${escapeHTML(opponentName)}')" class="px-3 py-1.5 rounded-xl bg-[#12224F] hover:bg-[#182C66] border border-[#26365F] text-[#25D366] font-mono text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer" type="button">
                 <span class="material-symbols-outlined text-sm">chat</span>
@@ -1198,7 +1361,6 @@
       }
     }
 
-    // Hydrate Head-to-Head Analytics
     const analyticsContainer = document.getElementById('duels-analytics-container');
     if (analyticsContainer) {
       if ((player.duels.played || 0) === 0) {
@@ -1228,17 +1390,14 @@
     }
   }
 
-  // 5. Screen 4: index.html (Lobby / Home)
-  function hydrateHomeScreen(session) {
+  function hydrateHomeScreen(session: SessionHydrationPayload): void {
     const { player, todayWicket, leaderboard } = session;
 
-    // Home Personal Best
     const bestEl = document.getElementById('home-best-display');
     if (bestEl) {
       bestEl.textContent = player?.stats?.fastestSolve ? String(player.stats.fastestSolve) : '—';
     }
 
-    // Home Wicket Metadata
     const catEl = document.getElementById('home-category');
     if (catEl && todayWicket?.category) {
       catEl.textContent = todayWicket.category.charAt(0).toUpperCase() + todayWicket.category.slice(1);
@@ -1249,14 +1408,13 @@
       diffEl.textContent = todayWicket.difficulty.toUpperCase();
     }
 
-    // Friend Standings / Global Standings Preview on Home Screen
     const previewContainer = document.getElementById('home-leaderboard-preview');
     if (previewContainer && leaderboard) {
       const podium = leaderboard.podium || [];
       if (podium.length > 0) {
         previewContainer.innerHTML = '';
         podium.forEach((entry, idx) => {
-          const isUser = player && entry.nickname === player.nickname;
+          const isUser = Boolean(player && entry.nickname === player.nickname);
           const row = document.createElement('div');
           row.className = isUser
             ? 'flex items-center justify-between p-2.5 rounded-lg bg-secondary-container/50 shadow-[0_0_12px_rgba(255, 194, 28,0.1)]'
@@ -1284,19 +1442,28 @@
       }
     }
 
-    // Home Daily Progress Pill (Union of D1 server completions + local storage solves, Obs 9 & 10)
     const pill = document.getElementById('home-daily-progress-pill');
-    const todayStr = (session.todayWicket?.date || new Date().toISOString().slice(0, 10));
-    const localDailyGames = ['gridlock', 'target-six', 'number-steps', 'daily-flip', 'word-ladder-duel', 'minefield', 'codebreak'];
-    const locallyCompleted = new Set(session.platform?.today?.completedGameIds || []);
+    const todayStr = session.todayWicket?.date || new Date().toISOString().slice(0, 10);
+    const localDailyGames = [
+      'gridlock',
+      'target-six',
+      'number-steps',
+      'daily-flip',
+      'word-ladder-duel',
+      'minefield',
+      'codebreak',
+    ];
+    const locallyCompleted = new Set<string>(session.platform?.today?.completedGameIds || []);
 
     if (session.todayWicket?.status === 'WON' || session.todayWicket?.isCompleted) {
       locallyCompleted.add('crickiq');
     }
 
-    localDailyGames.forEach(gid => {
+    localDailyGames.forEach((gid) => {
       try {
-        const stored = localStorage.getItem(`gamepad_puzzle_${gid}_${todayStr}`) || localStorage.getItem(`${gid}_completed_${todayStr}`);
+        const stored =
+          localStorage.getItem(`gamepad_puzzle_${gid}_${todayStr}`) ||
+          localStorage.getItem(`${gid}_completed_${todayStr}`);
         if (stored === 'true' || stored === 'completed') locallyCompleted.add(gid);
       } catch {}
     });
@@ -1307,22 +1474,21 @@
       pill.textContent = `${solved} of ${total} Solved Today`;
     }
 
-    // Home Game Cards status pills
     locallyCompleted.forEach((gid) => {
       const el = document.getElementById('status-' + gid);
       if (el) {
-        el.innerHTML = '<span class="material-symbols-outlined text-[#08BCEB] text-[14px]">check_circle</span><span class="text-[#08BCEB] font-bold">Solved</span>';
+        el.innerHTML =
+          '<span class="material-symbols-outlined text-[#08BCEB] text-[14px]">check_circle</span><span class="text-[#08BCEB] font-bold">Solved</span>';
       }
     });
 
-    // Milestone claim prompt (System 1)
     checkAndDisplayMilestoneClaim(session);
   }
 
-  function checkAndDisplayMilestoneClaim(session) {
+  function checkAndDisplayMilestoneClaim(session: SessionHydrationPayload): void {
     const pending = session.player?.pendingMilestones;
     if (!pending || !pending.length) return;
-    const unclaimed = pending.find(m => m.status === 'PENDING');
+    const unclaimed = pending.find((m) => m.status === 'PENDING');
     if (!unclaimed) return;
 
     let modal = document.getElementById('milestone-claim-modal');
@@ -1358,36 +1524,25 @@
       try {
         const pid = resolvePlayerId();
         const token = localStorage.getItem('gamepad_session_token') || '';
-        const headers = { 'Content-Type': 'application/json', 'X-Player-ID': pid };
+        const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Player-ID': pid };
         if (token) headers['X-Session-Token'] = token;
         const res = await fetch(`${API_BASE}/api/wallet/claim-milestone`, {
           method: 'POST',
           credentials: 'include',
           headers,
-          body: JSON.stringify({ milestone: unclaimed.milestone })
+          body: JSON.stringify({ milestone: unclaimed.milestone }),
         });
         if (res.ok) {
-          modal.classList.add('hidden');
-          await fetchSessionState(pid);
+          modal?.classList.add('hidden');
+          await fetchSession(true);
         }
       } catch {
-        modal.classList.add('hidden');
+        modal?.classList.add('hidden');
       }
     });
   }
 
-  function escapeHTML(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>'"]/g, tag => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      "'": '&#39;',
-      '"': '&quot;'
-    }[tag] || tag));
-  }
-
-  async function updateNickname(newNickname) {
+  async function updateNickname(newNickname: string): Promise<any> {
     const trimmed = String(newNickname || '').trim();
     if (trimmed.length < 2 || trimmed.length > 16) {
       throw new Error('Nickname must be between 2 and 16 characters.');
@@ -1397,26 +1552,25 @@
     }
     const playerId = resolvePlayerId();
     const token = localStorage.getItem('gamepad_session_token') || '';
-    const headers = {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      'X-Player-ID': playerId
+      'X-Player-ID': playerId,
     };
     if (token) headers['X-Session-Token'] = token;
     const res = await fetch(`${API_BASE}/api/players/${encodeURIComponent(playerId)}`, {
       method: 'PATCH',
       credentials: 'include',
       headers,
-      body: JSON.stringify({ nickname: trimmed })
+      body: JSON.stringify({ nickname: trimmed }),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Failed to update nickname');
+      throw new Error((err as { error?: string }).error || 'Failed to update nickname');
     }
     const updated = await res.json();
     localStorage.setItem('crickiq_player_nickname', updated.nickname);
     localStorage.setItem('gamepad_player_nickname', updated.nickname);
-    
-    // Invalidate session cache and re-hydrate
+
     sessionStorage.removeItem(CACHE_KEY);
     sessionStorage.removeItem('crickiq_session_cache');
     await fetchSession(true);
@@ -1424,18 +1578,18 @@
     return updated;
   }
 
-  // Centralized reversible optimistic wallet & session cache coordinator
-  const pendingOptimisticDeltas = new Map();
-
-  function getAuthoritativeWalletBalance() {
-    if (window.__SESSION_STATE__?.player?.wallet && typeof window.__SESSION_STATE__.player.wallet.balance === 'number') {
+  function getAuthoritativeWalletBalance(): number {
+    if (
+      window.__SESSION_STATE__?.player?.wallet &&
+      typeof window.__SESSION_STATE__.player.wallet.balance === 'number'
+    ) {
       return window.__SESSION_STATE__.player.wallet.balance;
     }
     const stored = Number(localStorage.getItem('gamepad_wallet_credits'));
     return Number.isFinite(stored) && stored >= 0 ? Math.floor(stored) : 0;
   }
 
-  function renderWalletBalance(balance) {
+  function renderWalletBalance(balance: number): void {
     const safe = Math.max(0, Math.floor(balance));
     const countEl = document.getElementById('header-credits-count');
     if (countEl) countEl.textContent = String(safe);
@@ -1445,127 +1599,119 @@
     window.dispatchEvent(new CustomEvent('gamepad-wallet-updated', { detail: { balance: safe } }));
   }
 
-  function computeEffectiveWalletBalance() {
-    let base = getAuthoritativeWalletBalance();
-    for (const d of pendingOptimisticDeltas.values()) {
-      base += d;
-    }
-    return Math.max(0, Math.floor(base));
-  }
-
-  function applyOptimisticWalletDelta(txId, delta) {
-    if (!txId || !Number.isFinite(delta) || delta === 0) return computeEffectiveWalletBalance();
-    pendingOptimisticDeltas.set(String(txId), Math.round(delta));
-    const nextBalance = computeEffectiveWalletBalance();
-    renderWalletBalance(nextBalance);
-    return nextBalance;
-  }
-
-  function rollbackOptimisticWallet(txId) {
-    if (txId) pendingOptimisticDeltas.delete(String(txId));
-    const restored = computeEffectiveWalletBalance();
-    renderWalletBalance(restored);
-    return restored;
-  }
-
-  function reconcileWallet(txId, patch) {
-    if (txId) pendingOptimisticDeltas.delete(String(txId));
-    const p = patch || {};
-    const hasBalance = typeof p.balance === 'number' && Number.isFinite(p.balance) && p.balance >= 0;
-    const authBalance = hasBalance ? Math.floor(p.balance) : getAuthoritativeWalletBalance();
-
-    if (window.__SESSION_STATE__?.player) {
-      if (hasBalance) {
-        window.__SESSION_STATE__.player.wallet = window.__SESSION_STATE__.player.wallet || { balance: 0, lifetimeEarned: 0, lifetimeSpent: 0 };
-        window.__SESSION_STATE__.player.wallet.balance = authBalance;
-      }
-      if (typeof p.dailyRewardedArcadeRuns === 'number') {
-        window.__SESSION_STATE__.player.dailyRewardedArcadeRuns = p.dailyRewardedArcadeRuns;
-      }
-      if (p.entitlements) {
-        window.__SESSION_STATE__.player.entitlements = {
-          ...(window.__SESSION_STATE__.player.entitlements || {}),
-          ...p.entitlements
-        };
-      }
-    }
-
-    try {
-      const rawCache = sessionStorage.getItem(CACHE_KEY);
-      if (rawCache) {
-        const parsed = JSON.parse(rawCache);
-        if (parsed?.player) {
-          if (hasBalance) {
-            parsed.player.wallet = parsed.player.wallet || { balance: 0, lifetimeEarned: 0, lifetimeSpent: 0 };
-            parsed.player.wallet.balance = authBalance;
-          }
-          if (typeof p.dailyRewardedArcadeRuns === 'number') {
-            parsed.player.dailyRewardedArcadeRuns = p.dailyRewardedArcadeRuns;
-          }
-          if (p.entitlements) {
-            parsed.player.entitlements = {
-              ...(parsed.player.entitlements || {}),
-              ...p.entitlements
-            };
-          }
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
+  const walletTracker = createOptimisticWalletTracker({
+    getAuthoritativeBalance: getAuthoritativeWalletBalance,
+    onRenderBalance: renderWalletBalance,
+    onPersistPatch: (p, authBalance, hasBalance) => {
+      if (window.__SESSION_STATE__?.player) {
+        if (hasBalance) {
+          window.__SESSION_STATE__.player.wallet = window.__SESSION_STATE__.player.wallet || {
+            balance: 0,
+            lifetimeEarned: 0,
+            lifetimeSpent: 0,
+          };
+          window.__SESSION_STATE__.player.wallet.balance = authBalance;
         }
-      }
-    } catch {}
-
-    if (hasBalance) {
-      try {
-        localStorage.setItem('gamepad_wallet_credits', String(authBalance));
-        const rawProg = JSON.parse(localStorage.getItem('gamepad_win_progress_v2') || '{}');
-        rawProg.arcadeCoins = authBalance;
+        if (typeof p.dailyRewardedArcadeRuns === 'number') {
+          window.__SESSION_STATE__.player.dailyRewardedArcadeRuns = p.dailyRewardedArcadeRuns;
+        }
         if (p.entitlements) {
-          const activePasses = Array.isArray(p.entitlements.activePasses) ? p.entitlements.activePasses : (rawProg.activePasses || []);
-          rawProg.activePasses = activePasses;
-          rawProg.adFreePass = Boolean(p.entitlements.adFreePass || activePasses.includes('ad_free') || activePasses.includes('vip_all_access'));
-          if (p.entitlements.unlockedCosmetics) rawProg.unlockedCosmetics = p.entitlements.unlockedCosmetics;
-          if (p.entitlements.equippedCosmetics) {
-            rawProg.equippedCosmetics = p.entitlements.equippedCosmetics;
-            if (p.entitlements.equippedCosmetics.slice) rawProg.sliceBladeSkin = p.entitlements.equippedCosmetics.slice;
+          window.__SESSION_STATE__.player.entitlements = {
+            ...(window.__SESSION_STATE__.player.entitlements || {}),
+            ...p.entitlements,
+          };
+        }
+      }
+
+      try {
+        const rawCache = sessionStorage.getItem(CACHE_KEY);
+        if (rawCache) {
+          const parsed = JSON.parse(rawCache) as SessionHydrationPayload;
+          if (parsed?.player) {
+            if (hasBalance) {
+              parsed.player.wallet = parsed.player.wallet || {
+                balance: 0,
+                lifetimeEarned: 0,
+                lifetimeSpent: 0,
+              };
+              parsed.player.wallet.balance = authBalance;
+            }
+            if (typeof p.dailyRewardedArcadeRuns === 'number') {
+              parsed.player.dailyRewardedArcadeRuns = p.dailyRewardedArcadeRuns;
+            }
+            if (p.entitlements) {
+              parsed.player.entitlements = {
+                ...(parsed.player.entitlements || {}),
+                ...p.entitlements,
+              };
+            }
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
           }
         }
-        localStorage.setItem('gamepad_win_progress_v2', JSON.stringify(rawProg));
       } catch {}
-    }
 
-    if (typeof p.dailyRewardedArcadeRuns === 'number') {
-      try {
-        localStorage.setItem('gamepad_daily_rewarded_arcade_runs', String(p.dailyRewardedArcadeRuns));
-      } catch {}
-    }
+      if (hasBalance) {
+        try {
+          localStorage.setItem('gamepad_wallet_credits', String(authBalance));
+          const rawProg = JSON.parse(localStorage.getItem('gamepad_win_progress_v2') || '{}');
+          rawProg.arcadeCoins = authBalance;
+          if (p.entitlements) {
+            const activePasses = Array.isArray(p.entitlements.activePasses)
+              ? p.entitlements.activePasses
+              : rawProg.activePasses || [];
+            rawProg.activePasses = activePasses;
+            rawProg.adFreePass = Boolean(
+              p.entitlements.adFreePass || activePasses.includes('ad_free') || activePasses.includes('vip_all_access')
+            );
+            if (p.entitlements.unlockedCosmetics) rawProg.unlockedCosmetics = p.entitlements.unlockedCosmetics;
+            if (p.entitlements.equippedCosmetics) {
+              rawProg.equippedCosmetics = p.entitlements.equippedCosmetics;
+              if (p.entitlements.equippedCosmetics.slice) {
+                rawProg.sliceBladeSkin = p.entitlements.equippedCosmetics.slice;
+              }
+            }
+          }
+          localStorage.setItem('gamepad_win_progress_v2', JSON.stringify(rawProg));
+        } catch {}
+      }
 
-    const effective = computeEffectiveWalletBalance();
-    renderWalletBalance(effective);
-    if (p.entitlements) {
-      window.dispatchEvent(new CustomEvent('gamepad-shop-updated', { detail: p.entitlements }));
-    }
-    return effective;
-  }
+      if (typeof p.dailyRewardedArcadeRuns === 'number') {
+        try {
+          localStorage.setItem('gamepad_daily_rewarded_arcade_runs', String(p.dailyRewardedArcadeRuns));
+        } catch {}
+      }
 
-  function getEconomySnapshot() {
+      if (p.entitlements) {
+        window.dispatchEvent(new CustomEvent('gamepad-shop-updated', { detail: p.entitlements }));
+      }
+    },
+  });
+
+  function getEconomySnapshot(): EconomySnapshot {
     const player = window.__SESSION_STATE__?.player;
-    let activePasses = Array.isArray(player?.entitlements?.activePasses) ? player.entitlements.activePasses : null;
-    if (!activePasses) {
+    let activePasses: string[] = Array.isArray(player?.entitlements?.activePasses)
+      ? player.entitlements.activePasses
+      : [];
+    if (!Array.isArray(player?.entitlements?.activePasses)) {
       try {
         const rawProg = JSON.parse(localStorage.getItem('gamepad_win_progress_v2') || '{}');
         activePasses = Array.isArray(rawProg.activePasses)
           ? rawProg.activePasses
-          : (rawProg.adFreePass ? ['ad_free'] : []);
+          : rawProg.adFreePass
+          ? ['ad_free']
+          : [];
       } catch {
         activePasses = [];
       }
     }
-    const dailyRuns = typeof player?.dailyRewardedArcadeRuns === 'number'
-      ? player.dailyRewardedArcadeRuns
-      : (parseInt(localStorage.getItem('gamepad_daily_rewarded_arcade_runs') || '0', 10) || 0);
+    const dailyRuns =
+      typeof player?.dailyRewardedArcadeRuns === 'number'
+        ? player.dailyRewardedArcadeRuns
+        : parseInt(localStorage.getItem('gamepad_daily_rewarded_arcade_runs') || '0', 10) || 0;
     return {
-      balance: computeEffectiveWalletBalance(),
+      balance: walletTracker.computeEffectiveWalletBalance(),
       activePasses,
-      dailyRewardedArcadeRuns: Math.max(0, dailyRuns)
+      dailyRewardedArcadeRuns: Math.max(0, dailyRuns),
     };
   }
 
@@ -1575,13 +1721,12 @@
     hydrate: hydrateAll,
     updateNickname,
     resolvePlayerId,
-    applyOptimisticWalletDelta,
-    reconcileWallet,
-    rollbackOptimisticWallet,
-    getEconomySnapshot
+    applyOptimisticWalletDelta: walletTracker.applyOptimisticWalletDelta,
+    reconcileWallet: walletTracker.reconcileWallet,
+    rollbackOptimisticWallet: walletTracker.rollbackOptimisticWallet,
+    getEconomySnapshot,
   };
 
-  // Cross-tab wallet synchronization
   window.addEventListener('storage', (e) => {
     if (e.key === 'gamepad_wallet_credits' && e.newValue !== null) {
       const next = Number(e.newValue);
@@ -1594,27 +1739,31 @@
     }
   });
 
-  function prehydrate() {
+  function prehydrate(): void {
     const cachedAvatar = localStorage.getItem('crickiq_player_avatar');
     if (cachedAvatar) {
-      document.querySelectorAll('img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, #user-sticky-avatar, .player-avatar-target').forEach((img) => {
-        img.src = cachedAvatar;
-      });
+      document
+        .querySelectorAll<HTMLImageElement>(
+          'img[alt="Profile Avatar"], header img[alt="Profile"], #profile-avatar, #user-sticky-avatar, .player-avatar-target'
+        )
+        .forEach((img) => {
+          img.src = cachedAvatar;
+        });
     }
   }
 
-  // Run automatically on load
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       prehydrate();
-      fetchSession();
+      void fetchSession();
     });
   } else {
     prehydrate();
-    fetchSession();
+    void fetchSession();
   }
 
-  // Reactive listener: invalidate cache and re-fetch when Google Sign-In completes
-  window.addEventListener('gamepad-auth-changed', () => fetchSession(true));
-  window.addEventListener('crickiq-auth-changed', () => fetchSession(true));
-})();
+  window.addEventListener('gamepad-auth-changed', () => void fetchSession(true));
+  window.addEventListener('crickiq-auth-changed', () => void fetchSession(true));
+}
+
+initSessionStore();
