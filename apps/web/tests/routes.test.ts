@@ -11,7 +11,10 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/ranks')).toBe('ranks.html');
     expect(resolveHtmlFileForPath('/stats')).toBe('stats.html');
     expect(resolveHtmlFileForPath('/how-to-play')).toBe('how-to-play.html');
-    expect(resolveHtmlFileForPath('/games')).toBe('games.html');
+    expect(resolveHtmlFileForPath('/games')).toBe('categories.html');
+    expect(resolveHtmlFileForPath('/categories')).toBe('categories.html');
+    expect(resolveHtmlFileForPath('/board')).toBe('board.html');
+    expect(resolveHtmlFileForPath('/studio')).toBe('arcade-play.html');
     expect(resolveHtmlFileForPath('/offline')).toBe('offline.html');
     expect(resolveHtmlFileForPath('/labs')).toBe('labs.html');
     expect(resolveHtmlFileForPath('/ui-sandbox')).toBe('labs.html');

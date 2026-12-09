@@ -27,10 +27,11 @@ describe('Kids Progress Tracking Store & Parent Analytics', () => {
   it('loads default progress store when storage is empty', () => {
     const store = loadKidsProgress();
     expect(store.learnerName).toBe('Little Learner');
-    expect(store.activeStreakDays).toBe(1);
+    expect(store.activeStreakDays).toBe(0);
     expect(store.pillars.memory.baselineLevel).toBe(1);
     expect(store.pillars.numbers.currentLevel).toBe(1);
-    expect(store.pillars.phonics.masteryPercentage).toBeGreaterThan(0);
+    expect(store.pillars.phonics.sessionsCompleted).toBe(0);
+    expect(store.pillars.phonics.masteryPercentage).toBe(0);
   });
 
   it('records an activity and updates pillar sessions and mastery', () => {
@@ -45,7 +46,8 @@ describe('Kids Progress Tracking Store & Parent Analytics', () => {
     });
 
     const store = loadKidsProgress();
-    expect(store.pillars.numbers.sessionsCompleted).toBe(2);
+    expect(store.activeStreakDays).toBe(1);
+    expect(store.pillars.numbers.sessionsCompleted).toBe(1);
     expect(store.pillars.numbers.currentLevel).toBe(2);
     expect(store.pillars.numbers.masteryPercentage).toBeGreaterThanOrEqual(50);
     expect(store.dailyLog[0].activityId).toBe('circuit-run-kids');
@@ -70,6 +72,6 @@ describe('Kids Progress Tracking Store & Parent Analytics', () => {
     const memoryPillar = insights.pillarSummaries.find((p) => p.pillar === 'memory');
     expect(memoryPillar).toBeDefined();
     expect(memoryPillar?.current).toContain('Level 2');
-    expect(memoryPillar?.statusText).toContain('Advanced from Level 1 to Level 2');
+    expect(memoryPillar?.statusText).toContain('Advanced to Level 2');
   });
 });

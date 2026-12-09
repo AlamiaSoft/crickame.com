@@ -12,25 +12,21 @@ import {
 // In Node/Vitest environment, customElements might be mocked or polyfilled
 describe('GamePad Universal Platform Shell Components (P9-00)', () => {
   describe('CANONICAL_TABS specification', () => {
-    it('defines the canonical 6-tab category navigation', () => {
-      expect(CANONICAL_TABS).toHaveLength(6);
+    it('defines the canonical 4-tab category navigation', () => {
+      expect(CANONICAL_TABS).toHaveLength(4);
       const tabIds = CANONICAL_TABS.map(t => t.id);
-      expect(tabIds).toEqual(['home', 'cards', 'puzzles', 'arcade', 'kids', 'ranks']);
+      expect(tabIds).toEqual(['home', 'categories', 'studio', 'ranks']);
     });
 
-    it('points to correct revamped URLs for each category', () => {
+    it('points to correct revamped URLs for each tab', () => {
       const homeTab = CANONICAL_TABS.find(t => t.id === 'home');
-      const cardsTab = CANONICAL_TABS.find(t => t.id === 'cards');
-      const puzzlesTab = CANONICAL_TABS.find(t => t.id === 'puzzles');
-      const arcadeTab = CANONICAL_TABS.find(t => t.id === 'arcade');
-      const kidsTab = CANONICAL_TABS.find(t => t.id === 'kids');
+      const categoriesTab = CANONICAL_TABS.find(t => t.id === 'categories');
+      const studioTab = CANONICAL_TABS.find(t => t.id === 'studio');
       const ranksTab = CANONICAL_TABS.find(t => t.id === 'ranks');
 
       expect(homeTab?.href).toBe('/');
-      expect(cardsTab?.href).toBe('/cards');
-      expect(puzzlesTab?.href).toBe('/puzzles');
-      expect(arcadeTab?.href).toBe('/arcade');
-      expect(kidsTab?.href).toBe('/kids');
+      expect(categoriesTab?.href).toBe('/categories');
+      expect(studioTab?.href).toBe('/studio');
       expect(ranksTab?.href).toBe('/ranks');
     });
   });
@@ -52,7 +48,7 @@ describe('GamePad Universal Platform Shell Components (P9-00)', () => {
     it('is mounted cleanly on ranks.html, codebreak.html, and minefield.html', () => {
       const webRoot = path.resolve(__dirname, '..');
       expect(fs.readFileSync(path.join(webRoot, 'ranks.html'), 'utf8')).toContain('<gamepad-header variant="hub">');
-      expect(fs.readFileSync(path.join(webRoot, 'codebreak.html'), 'utf8')).toContain('<gamepad-header variant="arena" title="CodeBreak">');
+      expect(fs.readFileSync(path.join(webRoot, 'codebreak.html'), 'utf8')).toContain('<gamepad-header variant="arena" title="CodeBreak"');
       expect(fs.readFileSync(path.join(webRoot, 'minefield.html'), 'utf8')).toContain('<gamepad-header variant="arena" title="Minefield">');
     });
   });

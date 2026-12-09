@@ -261,7 +261,7 @@
 
 - [ ] **Sprint 13 (Active): Platform Architecture Hardening & Scale (`M16.0`–`M16.4`)**:
   - [x] **M16.0**: Audit baseline (`AUD-01`–`AUD-13`) and DAG backlog initialized.
-  - [ ] **M16.2**: Recover 100% green monorepo Vitest suite & enforce CI gate (`T2.1`–`T2.3`).
+  - [ ] **M16.2**: Recover 100% green monorepo Vitest suite & enforce CI gate (`T2.1`–`T2.2` done, `T2.3` open).
   - [ ] **M16.1**: P0 Security & Identity hardening (`/api/wallet/grant`, CORS allowlist, `ADMIN_KEY` rotation, signed session auth, rate limiting `T1.1`–`T1.4`).
   - [ ] **M16.3**: Mobile performance & PWA precache diet (`4.80 MB -> <800 KB`, lazy engine loading, unified audio `T3.1`–`T3.3`).
   - [ ] **M16.4**: De-monolith refactor (`db.ts`, `session-store.js`, `App.tsx`, legacy HTML cleanup `T4.1`–`T4.3`).
@@ -270,7 +270,7 @@
 
 ## 2. Quality Verification Gates
 
-- **Audited Baseline (`a13d6b4`)**: `pnpm typecheck` clean; Vitest `65 passed, 6 failed (71 files)` (`583 passed, 10 failed` out of `593` tests) — tracked under `AUD-06` and prioritized in `M16.2`.
+- **Sprint 13 Verification (`T2.1`, `T2.2`)**: `pnpm typecheck` clean (0 errors); Vitest **71/71 test files passing (594/594 tests)** (`AUD-06` closed).
 - **Production Deployments Live Prior to Sprint 13**:
   - Web Production (`play.gamepad.win` / `gamepad.win`): `5c980adb-a562-4016-a744-44ee70227e34`
   - API Production (`api.gamepad.win`): `49d09dde-7eea-41f4-9555-0b5469ec1698`

@@ -72,7 +72,7 @@ describe('Centralized Platform Scoring SOT (v2 — 5-Star, 0-1000 Puzzles, Unifi
     });
     expect(run.canonicalScore).toBe(14500);
     expect(run.stars).toBe(5);
-    expect(run.coinsEarned).toBe(15);
+    expect(run.coinsEarned).toBe(50);
     expect(run.xpEarned).toBe(75); // 50 + 25
     expect(run.qualifiesForArcadeLeaderboard).toBe(true);
     expect(run.qualifiesForGrandSlam).toBe(false);

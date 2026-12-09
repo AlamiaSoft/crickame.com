@@ -113,6 +113,7 @@ class InMemoryStore {
     lastSolvedAt: string | null;
   }> = new Map();
   pipelineLogs: PipelineLogRecord[] = [];
+  puzzles: PuzzleRecord[] = [];
   customPuzzles: Map<string, PuzzleRecord> = new Map();
   analyticsEvents: Array<{
     id: number;
@@ -1970,7 +1971,7 @@ export async function getAdminOverview(db?: D1Database) {
   }
 
   if (allPuzzles.length === 0) {
-    allPuzzles = [...SEED_PUZZLES];
+    allPuzzles = memoryStore.puzzles.length > 0 ? [...memoryStore.puzzles] : [...SEED_PUZZLES];
   }
 
   const totalInventory = allPuzzles.length;
@@ -2082,7 +2083,7 @@ export async function getAdminPuzzles(
   }
 
   if (puzzles.length === 0) {
-    puzzles = [...SEED_PUZZLES];
+    puzzles = memoryStore.puzzles.length > 0 ? [...memoryStore.puzzles] : [...SEED_PUZZLES];
   }
 
   if (options.query) {
@@ -2168,7 +2169,33 @@ export async function replenishAdminQueue(
         }
       }
     } catch {
-      // Return fallback status
+      // Ignore failure and populate memory queue fallback
+    }
+  } else {
+    if (memoryStore.puzzles.length === 0) {
+      memoryStore.puzzles = SEED_PUZZLES.map((sp) => ({ ...sp }));
+    }
+    const scheduledDates = new Set(memoryStore.puzzles.map((p) => p.scheduled_date));
+    const start = new Date(`${today}T00:00:00Z`);
+    const nowIso = new Date().toISOString();
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(start.getTime() + i * 24 * 60 * 60 * 1000);
+      const dateStr = d.toISOString().split('T')[0]!;
+      if (!scheduledDates.has(dateStr)) {
+        const seedMatch = SEED_PUZZLES.find((sp) => sp.scheduled_date === dateStr) || SEED_PUZZLES[i % SEED_PUZZLES.length];
+        if (seedMatch) {
+          memoryStore.puzzles.push({
+            ...seedMatch,
+            id: `crickiq-${dateStr}`,
+            scheduled_date: dateStr,
+            status: 'published',
+            created_at: nowIso,
+            updated_at: nowIso,
+          });
+          scheduledDates.add(dateStr);
+          addedCount++;
+        }
+      }
     }
   }
 

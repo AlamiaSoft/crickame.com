@@ -50,13 +50,13 @@ M16.0 (Docs Catch-Up + Audit Baseline + DAG Init)
 ### Milestone 16.0 — SDLC & Audit Initialization
 | Task | Title | Depends On | Audit IDs | Status | Commit | Verification Proof |
 |---|---|---|---|---|---|---|
-| `M16.0` | Initialize audit log, Sprint 13 DAG, and catch up sprint state | `—` | `—` | `[x] Done` | Pending commit | Created `docs/audits/2026-12-09-platform-architecture-audit.md`, `02-audit-remediation-dag.md`, updated `00-current-state.md` |
+| `M16.0` | Initialize audit log, Sprint 13 DAG, and catch up sprint state | `—` | `—` | `[x] Done` | `1f47365` | Created `docs/audits/2026-12-09-platform-architecture-audit.md`, `02-audit-remediation-dag.md`, updated `00-current-state.md` |
 
 ### Milestone 16.2 — Restore 100% Green Vitest Baseline & CI Gate
 | Task | Title | Depends On | Audit IDs | Target Files | Acceptance Criteria | Status | Commit | Proof |
 |---|---|---|---|---|---|---|---|---|
-| `T2.1` | Update 3 stale Milestone A/B test suites | `M16.0` | `AUD-06` | `packages/game-engine/tests/scoring-sot.test.ts`, `apps/web/tests/routes.test.ts`, `apps/web/tests/shell-components.test.ts` | Star-scaled `50` coins asserted; `/games` -> `categories.html`; 4-tab nav asserted cleanly | `[ ] Open` | `—` | `—` |
-| `T2.2` | Fix 3 functional/contract regressions | `M16.0` | `AUD-06` | `apps/web/src/learning/kids-progress.ts`, `kids-progress.test.ts`, `fullscreen.test.ts`, `workers/api/src/db.ts` | Kids streak increments from `0 -> 1` on first activity; `piano.html` checked for `<gamepad-kids-header show-fullscreen="true">`; in-memory `replenishAdminQueue` schedules 30-day lookahead returning `'success'` | `[ ] Open` | `—` | `—` |
+| `T2.1` | Update 3 stale Milestone A/B test suites | `M16.0` | `AUD-06` | `packages/game-engine/tests/scoring-sot.test.ts`, `apps/web/tests/routes.test.ts`, `apps/web/tests/shell-components.test.ts` | Star-scaled `50` coins asserted; `/games` -> `categories.html`; 4-tab nav asserted cleanly | `[x] Done` | Pending commit | `pnpm typecheck` 0 errors; `vitest run` 71/71 files (594/594 tests) passing |
+| `T2.2` | Fix 3 functional/contract regressions | `M16.0` | `AUD-06` | `apps/web/src/learning/kids-progress.ts`, `kids-progress.test.ts`, `fullscreen.test.ts`, `workers/api/src/db.ts` | Kids streak increments from `0 -> 1` on first activity; `piano.html` checked for `<gamepad-kids-header show-fullscreen="true">`; in-memory `replenishAdminQueue` schedules 30-day lookahead returning `'success'` | `[x] Done` | Pending commit | `pnpm typecheck` 0 errors; `vitest run` 71/71 files (594/594 tests) passing |
 | `T2.3` | Enforce full Vitest + typecheck CI gate | `T2.1`, `T2.2` | `AUD-07` | `.github/workflows/pr-checks.yml` | PR workflow runs `pnpm typecheck` + `pnpm exec vitest run` cleanly | `[ ] Open` | `—` | `—` |
 
 ### Milestone 16.1 — P0 Security & Identity Hardening

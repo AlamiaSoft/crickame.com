@@ -93,9 +93,9 @@ describe('GamePad Fullscreen & Smart Navigation Service', () => {
       { file: 'circuit-run.html', fsId: 'btn-fullscreen' },
       { file: 'courtyard-craft.html', fsId: 'fullscreenBtn' },
       { file: 'bhaabi.html', fsId: 'btn-fullscreen-toggle' },
-      { file: 'piano.html', fsId: 'btn-piano-fullscreen' },
-      { file: 'bubbles.html', fsId: 'btn-bubbles-fullscreen' },
     ];
+
+    const KIDS_HEADER_GAMES = ['piano.html', 'bubbles.html'];
 
     it('uses arena header without bottom-nav clutter on all 8 arena-header puzzle pages', () => {
       for (const file of ARENA_HEADER_GAMES) {
@@ -105,13 +105,21 @@ describe('GamePad Fullscreen & Smart Navigation Service', () => {
       }
     });
 
-    it('exposes a mobile-visible fullscreen toggle on all 9 custom-topbar game arenas', () => {
+    it('exposes a mobile-visible fullscreen toggle on all 7 custom-topbar game arenas', () => {
       for (const { file, fsId } of CUSTOM_TOPBAR_GAMES) {
         const html = fs.readFileSync(path.join(WEB_ROOT, file), 'utf8');
         expect(html, `${file} should define #${fsId}`).toContain(`id="${fsId}"`);
         const btnTagMatch = html.match(new RegExp(`<button[^>]*id="${fsId}"[^>]*>`));
         expect(btnTagMatch, `${file} should render button tag for #${fsId}`).toBeTruthy();
         expect(btnTagMatch![0], `${file} #${fsId} must stay visible on mobile (no hidden sm:)`).not.toContain('hidden sm:');
+      }
+    });
+
+    it('mounts unified gamepad-kids-header with fullscreen toggle on Kids musical arenas', () => {
+      for (const file of KIDS_HEADER_GAMES) {
+        const html = fs.readFileSync(path.join(WEB_ROOT, file), 'utf8');
+        expect(html, `${file} should mount gamepad-kids-header`).toContain('<gamepad-kids-header');
+        expect(html, `${file} should enable show-fullscreen`).toContain('show-fullscreen="true"');
       }
     });
   });

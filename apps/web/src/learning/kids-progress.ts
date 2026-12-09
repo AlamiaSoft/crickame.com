@@ -134,15 +134,19 @@ export function recordKidsActivity(activity: Omit<KidsDailyActivity, 'date'>): K
 
   // Streak calculation
   if (store.lastActiveDate !== today) {
-    const lastDate = new Date(store.lastActiveDate);
-    const currentDate = new Date(today);
-    const diffTime = Math.abs(currentDate.getTime() - lastDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 1) {
-      store.activeStreakDays += 1;
-    } else if (diffDays > 1) {
+    if (!store.lastActiveDate) {
       store.activeStreakDays = 1;
+    } else {
+      const lastDate = new Date(store.lastActiveDate);
+      const currentDate = new Date(today);
+      const diffTime = Math.abs(currentDate.getTime() - lastDate.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 1) {
+        store.activeStreakDays += 1;
+      } else if (diffDays > 1 || Number.isNaN(diffDays)) {
+        store.activeStreakDays = 1;
+      }
     }
     store.lastActiveDate = today;
   }
