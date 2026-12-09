@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import app from '../src/index';
 import { resetMemoryWalletStore } from '../src/wallet';
+import { signPlayerSessionToken } from '../src/session-auth';
 
 describe('API P0 Security Controls (T1.1 — Wallet Grant & Strict CORS)', () => {
   const playerId = 'player_security_audit_01';
@@ -130,5 +131,100 @@ describe('API P0 Security Controls (T1.1 — Wallet Grant & Strict CORS)', () =>
 
     expect(apiWrangler).not.toMatch(/\b(ADMIN_KEY|SESSION_SECRET)\b\s*[:=]/);
     expect(webWrangler).not.toMatch(/"(ADMIN_KEY|SESSION_SECRET)"\s*:/);
+  });
+
+  it('rejects unsigned or forged X-Player-ID on wallet, profile, and review mutations (T1.3)', async () => {
+    const victimId = 'victim_player_001';
+
+    for (const [method, url, body] of [
+      ['POST', '/api/wallet/spend', { amount: 10, reason: 'spoof' }],
+      ['POST', '/api/wallet/purchase-pass', { passId: 'ad_free' }],
+      ['POST', '/api/wallet/equip', { game: 'slice', itemId: 'chef' }],
+      ['POST', '/api/games/classic-ludo/reviews', { rating: 1, reviewText: 'spoofed' }],
+      ['PATCH', `/api/players/${victimId}`, { nickname: 'Hacked' }],
+    ] as const) {
+      const res = await app.request(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': victimId,
+        },
+        body: JSON.stringify(body),
+      });
+      expect(res.status, `${method} ${url} must reject unsigned X-Player-ID`).toBe(401);
+    }
+  });
+
+  it('prevents impersonation of Google-linked accounts across /api/session and /api/scores/record (T1.3)', async () => {
+    const victimId = 'google_victim_sec_01';
+    const loginRes = await app.request('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': victimId },
+      body: JSON.stringify({
+        playerId: victimId,
+        credential: 'mock_google_token_sub_victim_sec_01:victim@example.com:VictimPlayer',
+      }),
+    });
+    expect(loginRes.status).toBe(200);
+    const loginData = (await loginRes.json()) as any;
+    expect(typeof loginData.sessionToken).toBe('string');
+    const setCookie = loginRes.headers.get('Set-Cookie') || '';
+    expect(setCookie).toContain('gp_session=');
+    expect(setCookie).toContain('HttpOnly');
+
+    // 1. Unauthenticated /api/session targeting Google account MUST NOT mint token, set cookie, or leak email
+    const probeSession = await app.request(`/api/session?playerId=${victimId}`, {
+      headers: { 'X-Player-ID': victimId },
+    });
+    expect(probeSession.status).toBe(200);
+    const probeData = (await probeSession.json()) as any;
+    expect(probeData.sessionToken).toBeUndefined();
+    expect(probeData.sessionAuthRequired).toBe(true);
+    expect(probeData.player.email).toBeNull();
+    expect(probeSession.headers.get('Set-Cookie')).toBeNull();
+
+    // 2. Spoofed /api/scores/record targeting Google account without signed Google token MUST return 401
+    const spoofScore = await app.request('/api/scores/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': victimId },
+      body: JSON.stringify({ gameId: 'orbit-snap', rawScore: 9000, won: true, mode: 'arcade' }),
+    });
+    expect(spoofScore.status).toBe(401);
+
+    // 3. Tampered signature or cross-player token mismatch MUST return 401
+    const tamperedToken = loginData.sessionToken.slice(0, -4) + 'AAAA';
+    const tamperedRes = await app.request('/api/wallet/spend', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': victimId,
+        'X-Session-Token': tamperedToken,
+      },
+      body: JSON.stringify({ amount: 10, reason: 'tamper' }),
+    });
+    expect(tamperedRes.status).toBe(401);
+
+    const otherToken = (await signPlayerSessionToken('other_player_009', 'google'))!;
+    const mismatchRes = await app.request('/api/wallet/spend', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-ID': victimId,
+        'X-Session-Token': otherToken,
+      },
+      body: JSON.stringify({ amount: 10, reason: 'mismatch' }),
+    });
+    expect(mismatchRes.status).toBe(401);
+
+    // 4. Cookie-based authentication from Set-Cookie works end-to-end
+    const cookieOnlyReview = await app.request('/api/games/classic-ludo/reviews', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: `gp_session=${encodeURIComponent(loginData.sessionToken)}`,
+      },
+      body: JSON.stringify({ rating: 5, reviewText: 'Authenticated via HttpOnly cookie!' }),
+    });
+    expect(cookieOnlyReview.status).toBe(200);
   });
 });

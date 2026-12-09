@@ -374,6 +374,18 @@ export function applyServerWalletAndEntitlements(
   return next;
 }
 
+function buildWalletAuthHeaders(playerId: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Player-ID': playerId,
+  };
+  if (typeof localStorage !== 'undefined') {
+    const token = localStorage.getItem('gamepad_session_token');
+    if (token) headers['X-Session-Token'] = token;
+  }
+  return headers;
+}
+
 /**
  * Purchase a Coin-Funded Pass via server-validated atomic endpoint POST /api/wallet/purchase-pass.
  */
@@ -394,10 +406,8 @@ export async function purchasePlatformPassAsync(passId: PlatformPassId): Promise
     try {
       const res = await fetch(`${getApiBase()}/api/wallet/purchase-pass`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Player-ID': playerId,
-        },
+        credentials: 'include',
+        headers: buildWalletAuthHeaders(playerId),
         body: JSON.stringify({ passId, idempotencyKey }),
       });
       const data = (await res.json().catch(() => ({}))) as any;
@@ -427,10 +437,8 @@ export async function claimRewardedCoinDropAsync(): Promise<{
     try {
       const res = await fetch(`${getApiBase()}/api/wallet/reward-drop`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Player-ID': playerId,
-        },
+        credentials: 'include',
+        headers: buildWalletAuthHeaders(playerId),
         body: JSON.stringify({}),
       });
       const data = (await res.json().catch(() => ({}))) as any;
@@ -461,10 +469,8 @@ export async function spendPlatformCoinsAsync(opts: {
     try {
       const res = await fetch(`${getApiBase()}/api/wallet/spend`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Player-ID': playerId,
-        },
+        credentials: 'include',
+        headers: buildWalletAuthHeaders(playerId),
         body: JSON.stringify(opts),
       });
       const data = (await res.json().catch(() => ({}))) as any;
@@ -520,10 +526,8 @@ export async function buyOrEquipCosmeticAsync(
       try {
         const res = await fetch(`${getApiBase()}/api/wallet/equip`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Player-ID': playerId,
-          },
+          credentials: 'include',
+          headers: buildWalletAuthHeaders(playerId),
           body: JSON.stringify({ game: item.game, itemId: item.id }),
         });
         if (res.ok) {

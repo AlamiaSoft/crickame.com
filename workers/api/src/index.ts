@@ -64,6 +64,15 @@ import {
   resolveAllowedCorsOrigin,
   timingSafeEqual,
 } from './security';
+import {
+  clearSessionCookie,
+  extractSessionTokenFromRequest,
+  resolveVerifiedPlayer,
+  setSessionCookie,
+  signPlayerSessionToken,
+  verifyPlayerSessionToken,
+} from './session-auth';
+import { getPlayerAuthStatus } from './db';
 
 
 const app = new Hono<{ Bindings: Env }>();
@@ -78,7 +87,7 @@ export function getWebAppUrl(env?: Env): string {
 app.use('*', cors({
   origin: (origin, c) => resolveAllowedCorsOrigin(origin, c.env),
   credentials: true,
-  allowHeaders: ['Content-Type', 'X-Player-ID', 'X-Player-Nickname', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
+  allowHeaders: ['Content-Type', 'X-Player-ID', 'X-Player-Nickname', 'X-Session-Token', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
   allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
 }));
 
@@ -313,9 +322,42 @@ app.get('/health', (c) => {
 
 // GET /api/session - Consolidated central read endpoint powering 100% of client screens
 app.get('/api/session', async (c) => {
-  const playerId = c.req.header('X-Player-ID') || c.req.query('playerId') || 'guest_' + Math.random().toString(36).substring(2, 8);
+  const existingToken = extractSessionTokenFromRequest(c);
+  const verified = existingToken ? await verifyPlayerSessionToken(existingToken, c.env) : null;
+  const requestedId = c.req.header('X-Player-ID') || c.req.query('playerId') || '';
+  const playerId =
+    verified?.playerId ||
+    (/^[a-zA-Z0-9_-]{8,80}$/.test(requestedId)
+      ? requestedId
+      : 'guest_' + Math.random().toString(36).substring(2, 10));
+
+  const authStatus = await getPlayerAuthStatus(playerId, c.env?.DB);
   const session = await getSessionState(playerId, c.env?.DB);
-  return c.json(session);
+
+  // Never mint guest tokens or leak email for unverified requests targeting a Google-linked account
+  if (authStatus.isGoogleAuthenticated && (!verified || verified.auth !== 'google' || verified.playerId !== playerId)) {
+    if (session?.player) {
+      session.player.email = null;
+    }
+    return c.json({
+      ...session,
+      sessionAuthRequired: true,
+    });
+  }
+
+  let sessionToken: string | undefined;
+  if (!verified && !authStatus.isGoogleAuthenticated) {
+    const guestToken = await signPlayerSessionToken(playerId, 'guest', c.env);
+    if (guestToken) {
+      setSessionCookie(c, guestToken);
+      sessionToken = guestToken;
+    }
+  }
+
+  return c.json({
+    ...session,
+    ...(sessionToken ? { sessionToken } : {}),
+  });
 });
 
 // GET /api/players/search?q=... - Zero latency cricketer autocomplete
@@ -491,10 +533,15 @@ app.post('/api/auth/google', async (c) => {
 
     const isRecovered = player.id !== playerId;
     const stats = await getPlayerStats(player.id, c.env?.DB);
+    const sessionToken = await signPlayerSessionToken(player.id, 'google', c.env);
+    if (sessionToken) {
+      setSessionCookie(c, sessionToken);
+    }
 
     return c.json({
       success: true,
       recovered: isRecovered,
+      ...(sessionToken ? { sessionToken } : {}),
       player: {
         id: player.id,
         nickname: player.nickname,
@@ -513,9 +560,21 @@ app.post('/api/auth/google', async (c) => {
   }
 });
 
+// POST /api/auth/logout - Clear HttpOnly player session cookie
+app.post('/api/auth/logout', (c) => {
+  clearSessionCookie(c);
+  return c.json({ ok: true });
+});
+
 // PATCH /api/players/:id - Update player profile (nickname, preferredLanguage)
 app.patch('/api/players/:id', async (c) => {
   const playerId = c.req.param('id');
+  if (!isAdminAuthorized(c)) {
+    const auth = await resolveVerifiedPlayer(c, { targetPlayerId: playerId });
+    if (!auth.ok) {
+      return c.json({ error: auth.error, requiresAuth: auth.requiresAuth }, 401);
+    }
+  }
   const body = await c.req.json().catch(() => ({}));
   if (body.nickname !== undefined) {
     const trimmed = String(body.nickname).trim();
@@ -530,8 +589,12 @@ app.patch('/api/players/:id', async (c) => {
 
 // POST /api/player/reset-streak or POST /api/players/:id/reset-streak
 app.post('/api/player/reset-streak', async (c) => {
+  const auth = await resolveVerifiedPlayer(c);
+  if (!auth.ok && !isAdminAuthorized(c)) {
+    return c.json({ error: auth.error, requiresAuth: auth.requiresAuth }, 401);
+  }
   const body = await c.req.json().catch(() => ({}));
-  const playerId = c.req.header('X-Player-ID') || body?.playerId || c.req.query('playerId');
+  const playerId = auth.ok ? auth.session.playerId : (c.req.header('X-Player-ID') || body?.playerId || c.req.query('playerId'));
   if (!playerId) {
     return c.json({ error: 'Player ID required' }, 400);
   }
@@ -541,6 +604,12 @@ app.post('/api/player/reset-streak', async (c) => {
 
 app.post('/api/players/:id/reset-streak', async (c) => {
   const playerId = c.req.param('id');
+  if (!isAdminAuthorized(c)) {
+    const auth = await resolveVerifiedPlayer(c, { targetPlayerId: playerId });
+    if (!auth.ok) {
+      return c.json({ error: auth.error, requiresAuth: auth.requiresAuth }, 401);
+    }
+  }
   const result = await resetPlayerStreak(playerId, c.env?.DB);
   return c.json({ success: true, ...result });
 });

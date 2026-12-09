@@ -43,7 +43,7 @@ At the same time, rapid feature expansion has introduced **critical P0 security 
 | ID | Severity | Category | Finding | Evidence / File(s) | DAG Task | Status |
 |---|---|---|---|---|---|---|
 | `AUD-01` | **P0 Critical** | Security | Public unauthenticated `POST /api/wallet/grant` lets any caller mint arbitrary Coins | `workers/api/src/wallet.ts:1519-1551` | `T1.1` | Verified Closed |
-| `AUD-02` | **P0 Critical** | Security | Unsigned `X-Player-ID` header trust model across wallet, scoring, and review writes | `workers/api/src/wallet.ts`, `scoring.ts`, `reviews.ts` | `T1.3` | Open |
+| `AUD-02` | **P0 Critical** | Security | Unsigned `X-Player-ID` header trust model across wallet, scoring, and review writes | `workers/api/src/session-auth.ts`, `wallet.ts`, `scoring.ts`, `games.ts` | `T1.3` | Verified Closed (`ADR-008`) |
 | `AUD-03` | **P0 Critical** | Security | Plaintext `ADMIN_KEY` committed in Git (`crickiq-admin-secret-2026`, `gamepad-admin-secret-2026`) | `workers/api/wrangler.toml`, `apps/web/wrangler.jsonc` | `T1.2` | Verified Closed (Repo Clean; Rotate CF Secrets Pre-Deploy) |
 | `AUD-04` | **P0 Critical** | Security | Origin-reflecting CORS (`origin => origin \|\| '*'`) with `credentials: true` | `workers/api/src/index.ts:71-76` | `T1.1` | Verified Closed |
 | `AUD-05` | **P0 High** | Security | No edge rate-limiting on write endpoints; client-triggered `/api/wallet/reward-drop` | `workers/api/src/index.ts`, `wallet.ts:1695-1708` | `T1.4` | Open |

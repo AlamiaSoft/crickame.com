@@ -24,7 +24,8 @@ describe('Game Ratings, Reviews & Catalog Metrics API', () => {
     });
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
-    return data.player.id as string;
+    expect(typeof data.sessionToken).toBe('string');
+    return { playerId: data.player.id as string, token: data.sessionToken as string };
   }
 
   it('requires Google sign-in to submit reviews (401 for guests) while allowing anonymous public display when checked', async () => {
@@ -39,10 +40,10 @@ describe('Game Ratings, Reviews & Catalog Metrics API', () => {
     expect(guestBody.requiresAuth).toBe(true);
 
     // 2. Signed-in player posts public review
-    const pid = await linkGooglePlayer('player_rev_author_01', 'sub_rev_author_01', 'ZainKhan');
+    const { playerId: pid, token } = await linkGooglePlayer('player_rev_author_01', 'sub_rev_author_01', 'ZainKhan');
     const pubPost = await app.request('/api/games/classic-ludo/reviews', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid, 'X-Session-Token': token },
       body: JSON.stringify({ rating: 5, reviewText: 'Crisp Ludo board!', postAnonymously: false }),
     });
     expect(pubPost.status).toBe(200);
@@ -54,7 +55,7 @@ describe('Game Ratings, Reviews & Catalog Metrics API', () => {
     // 3. Same player edits review and checks "Post anonymously" -> upserts 1 record & masks identity publicly
     const anonUpdate = await app.request('/api/games/classic-ludo/reviews', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid, 'X-Session-Token': token },
       body: JSON.stringify({ rating: 4, reviewText: 'Great with friends <b>fun</b>', postAnonymously: true }),
     });
     expect(anonUpdate.status).toBe(200);
@@ -73,17 +74,17 @@ describe('Game Ratings, Reviews & Catalog Metrics API', () => {
   });
 
   it('serves aggregated catalog metrics via GET /api/catalog/metrics', async () => {
-    const pid1 = await linkGooglePlayer('player_met_01', 'sub_met_01', 'PlayerOne');
-    const pid2 = await linkGooglePlayer('player_met_02', 'sub_met_02', 'PlayerTwo');
+    const p1 = await linkGooglePlayer('player_met_01', 'sub_met_01', 'PlayerOne');
+    const p2 = await linkGooglePlayer('player_met_02', 'sub_met_02', 'PlayerTwo');
 
     await app.request('/api/games/carrom-strike/reviews', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid1 },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': p1.playerId, 'X-Session-Token': p1.token },
       body: JSON.stringify({ rating: 5 }),
     });
     await app.request('/api/games/carrom-strike/reviews', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid2 },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': p2.playerId, 'X-Session-Token': p2.token },
       body: JSON.stringify({ rating: 4, postAnonymously: true }),
     });
 
@@ -97,7 +98,7 @@ describe('Game Ratings, Reviews & Catalog Metrics API', () => {
   });
 
   it('isolates Kids Zone games from ratings and user text reviews', async () => {
-    const pid = await linkGooglePlayer('player_kids_rev_01', 'sub_kids_rev_01', 'AdultTester');
+    const { playerId: pid, token } = await linkGooglePlayer('player_kids_rev_01', 'sub_kids_rev_01', 'AdultTester');
 
     const getRes = await app.request('/api/games/piano/reviews');
     expect(getRes.status).toBe(200);
@@ -106,7 +107,7 @@ describe('Game Ratings, Reviews & Catalog Metrics API', () => {
 
     const postRes = await app.request('/api/games/piano/reviews', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid, 'X-Session-Token': token },
       body: JSON.stringify({ rating: 5, reviewText: 'Should be blocked' }),
     });
     expect(postRes.status).toBe(403);

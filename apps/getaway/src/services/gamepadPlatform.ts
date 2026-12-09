@@ -145,12 +145,17 @@ export async function recordCardMatchScore(
   }
 
   try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-Player-ID': auth.playerId,
+    };
+    const token = typeof localStorage !== 'undefined' ? localStorage.getItem('gamepad_session_token') : null;
+    if (token) headers['X-Session-Token'] = token;
+
     const res = await fetch(`${getPlatformApiBase()}/api/scores/record`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Player-ID': auth.playerId,
-      },
+      credentials: 'include',
+      headers,
       body: JSON.stringify(payload),
     });
 
@@ -206,6 +211,7 @@ export async function triggerGoogleSignIn(
       try {
         const res = await fetch(`${apiBase}/api/auth/google`, {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
             'X-Player-ID': playerId,
@@ -215,6 +221,7 @@ export async function triggerGoogleSignIn(
         if (!res.ok) return;
         const data = (await res.json()) as any;
         if (data.success && data.player) {
+          if (data.sessionToken) localStorage.setItem('gamepad_session_token', data.sessionToken);
           if (data.player.id) localStorage.setItem(KEY_PLAYER_ID, data.player.id);
           if (data.player.googleSub || data.player.google_sub) {
             localStorage.setItem(

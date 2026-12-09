@@ -229,12 +229,17 @@ export function openGameReviewsModal(gameId: string, gameTitle?: string): void {
       submitting = true;
       render();
       try {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          'X-Player-ID': getPlayerId(),
+        };
+        const token = typeof localStorage !== 'undefined' ? localStorage.getItem('gamepad_session_token') : null;
+        if (token) headers['X-Session-Token'] = token;
+
         const res = await fetch(`${getApiBase()}/api/games/${encodeURIComponent(gameId)}/reviews`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Player-ID': getPlayerId(),
-          },
+          credentials: 'include',
+          headers,
           body: JSON.stringify({
             rating: selectedRating,
             reviewText: draftText,
@@ -268,12 +273,17 @@ export function openGameReviewsModal(gameId: string, gameTitle?: string): void {
     loading = true;
     render();
     try {
+      const headers: Record<string, string> = {
+        'X-Player-ID': getPlayerId(),
+      };
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('gamepad_session_token') : null;
+      if (token) headers['X-Session-Token'] = token;
+
       const res = await fetch(
         `${getApiBase()}/api/games/${encodeURIComponent(gameId)}/reviews?sort=${sortMode}`,
         {
-          headers: {
-            'X-Player-ID': getPlayerId(),
-          },
+          credentials: 'include',
+          headers,
         }
       );
       if (res.ok) {

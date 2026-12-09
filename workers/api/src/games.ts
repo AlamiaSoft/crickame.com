@@ -27,6 +27,7 @@ import { authorizePlay } from './wallet';
 import { recordAuthenticatedScore } from './scoring';
 import { getGameReviews, upsertGameReview } from './reviews';
 import { getPlatformAuthConfig } from './auth-config';
+import { resolveVerifiedPlayer } from './session-auth';
 import { gameRegistry as registry } from './registry';
 import { createDailyGridLockPuzzle, createGridLockPuzzle } from './games/gridlock';
 import { createDailyMinefield } from './games/minefield';
@@ -548,10 +549,11 @@ gamesRouter.get('/:slug/reviews', async (c) => {
 
 gamesRouter.post('/:slug/reviews', async (c) => {
   const slug = c.req.param('slug');
-  const playerId = c.req.header('X-Player-ID') || '';
-  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
-    return c.json({ error: 'A valid player identity is required.' }, 400);
+  const auth = await resolveVerifiedPlayer(c as any, { requireGoogle: true });
+  if (!auth.ok) {
+    return c.json({ ok: false, requiresAuth: true, error: auth.error }, 401);
   }
+  const playerId = auth.session.playerId;
 
   const body = await c.req.json().catch(() => ({}));
   const rating = Number(body.rating);

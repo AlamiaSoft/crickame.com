@@ -566,6 +566,7 @@
       const apiBase = window.GAMEPAD_API_BASE || window.CRICKIQ_API_BASE || (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
       const res = await fetch(`${apiBase}/api/auth/google`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'X-Player-ID': playerId
@@ -582,6 +583,9 @@
       const data = await res.json();
       if (data.success && data.player) {
         window.CrickIQAnalytics?.trackGoogleLinked(data.recovered);
+        if (data.sessionToken) {
+          localStorage.setItem('gamepad_session_token', data.sessionToken);
+        }
         if (data.player.id) {
           localStorage.setItem('crickiq_player_id', data.player.id);
           localStorage.setItem('gamepad_player_id', data.player.id);
@@ -613,6 +617,12 @@
     localStorage.removeItem('crickiq_google_sub');
     localStorage.removeItem('crickiq_player_email');
     localStorage.removeItem('crickiq_player_avatar');
+    localStorage.removeItem('gamepad_session_token');
+    try {
+      const isStaging = window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging');
+      const apiBase = window.GAMEPAD_API_BASE || window.CRICKIQ_API_BASE || (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');
+      fetch(`${apiBase}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
+    } catch {}
     // Generate fresh anonymous ID
     const freshAnonId = 'player_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
     localStorage.setItem('crickiq_player_id', freshAnonId);

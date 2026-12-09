@@ -55,17 +55,25 @@
     }
 
     const playerId = resolvePlayerId();
+    const storedSessionToken = localStorage.getItem('gamepad_session_token') || '';
 
     try {
+      const reqHeaders = {
+        'X-Player-ID': playerId,
+        'Content-Type': 'application/json'
+      };
+      if (storedSessionToken) reqHeaders['X-Session-Token'] = storedSessionToken;
+
       const res = await fetch(`${API_BASE}/api/session?playerId=${encodeURIComponent(playerId)}`, {
-        headers: {
-          'X-Player-ID': playerId,
-          'Content-Type': 'application/json'
-        }
+        credentials: 'include',
+        headers: reqHeaders
       });
 
       if (res.ok) {
         const data = await res.json();
+        if (data.sessionToken) {
+          localStorage.setItem('gamepad_session_token', data.sessionToken);
+        }
         sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
         sessionStorage.setItem(CACHE_TIME_KEY, String(now));
 
@@ -665,12 +673,16 @@
         // Call backend reset endpoint if available
         try {
           const playerId = localStorage.getItem('crickiq_player_id');
+          const token = localStorage.getItem('gamepad_session_token') || '';
+          const headers = {
+            'Content-Type': 'application/json',
+            'X-Player-ID': playerId || ''
+          };
+          if (token) headers['X-Session-Token'] = token;
           await fetch(`${API_BASE}/api/player/reset-streak`, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Player-ID': playerId || ''
-            },
+            credentials: 'include',
+            headers,
             body: JSON.stringify({ playerId })
           });
         } catch (e) {
@@ -1345,9 +1357,13 @@
     document.getElementById('btn-claim-milestone-now')?.addEventListener('click', async () => {
       try {
         const pid = resolvePlayerId();
+        const token = localStorage.getItem('gamepad_session_token') || '';
+        const headers = { 'Content-Type': 'application/json', 'X-Player-ID': pid };
+        if (token) headers['X-Session-Token'] = token;
         const res = await fetch(`${API_BASE}/api/wallet/claim-milestone`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Player-ID': pid },
+          credentials: 'include',
+          headers,
           body: JSON.stringify({ milestone: unclaimed.milestone })
         });
         if (res.ok) {
@@ -1380,12 +1396,16 @@
       throw new Error('Nickname can only contain letters, numbers, spaces, underscores, and hyphens.');
     }
     const playerId = resolvePlayerId();
+    const token = localStorage.getItem('gamepad_session_token') || '';
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-Player-ID': playerId
+    };
+    if (token) headers['X-Session-Token'] = token;
     const res = await fetch(`${API_BASE}/api/players/${encodeURIComponent(playerId)}`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Player-ID': playerId
-      },
+      credentials: 'include',
+      headers,
       body: JSON.stringify({ nickname: trimmed })
     });
     if (!res.ok) {

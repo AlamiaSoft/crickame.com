@@ -24,7 +24,8 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
     expect(data.success).toBe(true);
-    return data.player.id as string;
+    expect(typeof data.sessionToken).toBe('string');
+    return { playerId: data.player.id as string, token: data.sessionToken as string };
   }
 
   it('refuses to persist scores, Coins, or XP for unauthenticated guest players and signals requiresAuth', async () => {
@@ -57,12 +58,12 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
   });
 
   it('persists scores, awards unified Coins + Weekly XP + 3-Game Daily Sweep Bonus for Google-authenticated players', async () => {
-    const linkedId = await linkGoogleAccountForTest(authedId, 'sub_sot_tester_1', 'Amina Khan');
+    const { playerId: linkedId, token } = await linkGoogleAccountForTest(authedId, 'sub_sot_tester_1', 'Amina Khan');
 
     // Daily Puzzle 1: GridLock 5-star (950 -> 40 Coins, 125 XP)
     const r1 = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId, 'X-Session-Token': token },
       body: JSON.stringify({
         gameId: 'gridlock',
         rawScore: 950,
@@ -83,7 +84,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     // Duplicate idempotency key does NOT double-award Coins or XP
     const r1Dup = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId, 'X-Session-Token': token },
       body: JSON.stringify({
         gameId: 'gridlock',
         rawScore: 950,
@@ -99,7 +100,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     // Daily Puzzle 2: FloodIt (won, 1000 raw -> normalized 714 -> 3 stars -> 25 Coins, 100 XP)
     const r2 = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId, 'X-Session-Token': token },
       body: JSON.stringify({
         gameId: 'floodit',
         rawScore: 1000,
@@ -118,7 +119,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     // Daily Puzzle 3: SweepIt (1100 -> 1000 canonical -> 5 stars + 3-game Sweep Bonus! 40+50=90 Coins, 125+100=225 XP)
     const r3 = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId, 'X-Session-Token': token },
       body: JSON.stringify({
         gameId: 'sweepit',
         rawScore: 1100,
@@ -137,7 +138,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     // Arcade Run: Galaxy Invaders (12,500 -> 5 stars -> 15 Coins, 75 XP)
     const rArcade = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': linkedId, 'X-Session-Token': token },
       body: JSON.stringify({
         gameId: 'galaxy-invaders',
         rawScore: 12500,
@@ -217,7 +218,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
   });
 
   it('enforces star-scaled arcade coins, atomic 5-run cap under concurrency, duplicate idempotency, booster multiplier (non-ranked only), and score validation', async () => {
-    const arcadePlayer = await linkGoogleAccountForTest(
+    const { playerId: arcadePlayer, token: arcadeToken } = await linkGoogleAccountForTest(
       'player_arcade_econ_001',
       'google_sub_arcade_econ_001',
       'ArcadeTester'
@@ -226,7 +227,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     // 1. Reject fabricated / impossible raw score (game-specific bound for slice-balance is 50,000)
     const badRes = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer, 'X-Session-Token': arcadeToken },
       body: JSON.stringify({
         gameId: 'slice-balance',
         rawScore: 999999,
@@ -244,7 +245,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     const concurrentReqs = Array.from({ length: 8 }, (_, idx) =>
       app.request('/api/scores/record', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer, 'X-Session-Token': arcadeToken },
         body: JSON.stringify({
           gameId: 'orbit-snap',
           rawScore: 12000, // 5 stars -> 50 Coins
@@ -265,7 +266,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     // 3. Duplicate submission with same idempotencyKey grants 0 extra coins
     const dupRes = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer, 'X-Session-Token': arcadeToken },
       body: JSON.stringify({
         gameId: 'orbit-snap',
         rawScore: 12000,
@@ -286,7 +287,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
 
     const boostedRes = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer, 'X-Session-Token': arcadeToken },
       body: JSON.stringify({
         gameId: 'snack-drop',
         rawScore: 12000, // 5 stars -> 50 * 1.25 = 63 Coins
@@ -305,7 +306,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     // 5. Ranked submission MUST NOT receive coin multiplier (stays 50 Coins, multiplier = 1)
     const rankedRes = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': arcadePlayer, 'X-Session-Token': arcadeToken },
       body: JSON.stringify({
         gameId: 'snack-drop',
         rawScore: 12000,
@@ -321,7 +322,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
   });
 
   it('scores Ricochet Shot, Carrom Strike, Turbo Ludo, and Classic Ludo with calibrated stars, score bounds, and arcade leaderboards', async () => {
-    const boardPlayer = await linkGoogleAccountForTest(
+    const { playerId: boardPlayer, token: boardToken } = await linkGoogleAccountForTest(
       'player_board_scores_01',
       'google_sub_board_scores_01',
       'BoardMaster'
@@ -337,7 +338,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     for (const c of cases) {
       const res = await app.request('/api/scores/record', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Player-ID': boardPlayer },
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': boardPlayer, 'X-Session-Token': boardToken },
         body: JSON.stringify({
           gameId: c.gameId,
           rawScore: c.rawScore,
@@ -360,7 +361,7 @@ describe('Centralized Scoring API — Google Auth Gate, 5-Star SOT, Coins & Lead
     // Score exceeding MAX_VALID_RAW_SCORES (100,000 for classic-ludo) is rejected
     const badRes = await app.request('/api/scores/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': boardPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': boardPlayer, 'X-Session-Token': boardToken },
       body: JSON.stringify({
         gameId: 'classic-ludo',
         rawScore: 500000,

@@ -157,17 +157,17 @@ export function initWalletUI(): void {
           </div>
         </div>
 
-        <!-- Free Welcome Onboarding Bonus -->
+        <!-- Spotlight Coin Drop Redirect -->
         <div class="wallet-onboarding-box">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-xl text-amber-400">redeem</span>
             <div>
-              <div class="text-xs font-bold text-[#FFC21C] uppercase tracking-wider">Player Welcome Bonus</div>
-              <p class="text-xs text-[#dde3ed]">Claim 50 free practice credits to test and enjoy unranked play!</p>
+              <div class="text-xs font-bold text-[#FFC21C] uppercase tracking-wider">Earn Free Platform Coins</div>
+              <p class="text-xs text-[#dde3ed]">Open the Platform Shop to claim Spotlight Coin Drops & unlock passes.</p>
             </div>
           </div>
           <button id="wallet-claim-bonus-btn" type="button" class="wallet-claim-btn">
-            Claim 50 Free Credits
+            Open Platform Shop
           </button>
         </div>
       </div>
@@ -183,53 +183,11 @@ export function initWalletUI(): void {
       if (e.target === modal) closeWalletModal();
     });
 
-    // Claim bonus button listener
+    // Route to unified Platform Shop / Spotlight Coin Drop
     const claimBtn = document.getElementById('wallet-claim-bonus-btn') as HTMLButtonElement | null;
-    claimBtn?.addEventListener('click', async () => {
-      if (!claimBtn) return;
-      claimBtn.disabled = true;
-      claimBtn.textContent = 'Claiming...';
-
-      try {
-        const api = getApiBase();
-        const playerId = getPlayerId();
-        const res = await fetch(`${api}/api/wallet/grant`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Player-ID': playerId
-          },
-          body: JSON.stringify({
-            amount: 50,
-            reason: 'welcome_onboarding',
-            idempotencyKey: `welcome_${playerId}`
-          })
-        });
-
-        if (res.ok) {
-          const data = await res.json() as any;
-          const newBal = data.wallet?.balance ?? (getCurrentCreditBalance() + 50);
-          updateCreditPillDisplay(newBal);
-          const modalBalEl = document.getElementById('wallet-modal-balance');
-          if (modalBalEl) modalBalEl.textContent = String(newBal);
-
-          claimBtn.textContent = '50 Credits Added!';
-          claimBtn.classList.add('bg-emerald-600', 'text-white');
-
-          // Trigger custom event
-          window.dispatchEvent(new CustomEvent('gamepad-wallet-updated', { detail: data.wallet }));
-        } else {
-          claimBtn.textContent = 'Already Claimed';
-          setTimeout(() => {
-            claimBtn.disabled = false;
-            claimBtn.textContent = 'Claim 50 Free Credits';
-          }, 2000);
-        }
-      } catch (err) {
-        console.error('Error claiming bonus credits:', err);
-        claimBtn.disabled = false;
-        claimBtn.textContent = 'Claim 50 Free Credits';
-      }
+    claimBtn?.addEventListener('click', () => {
+      closeWalletModal();
+      window.dispatchEvent(new CustomEvent('gamepad-open-shop'));
     });
 
     // Pack select listener

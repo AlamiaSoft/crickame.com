@@ -6,6 +6,7 @@ import {
   revokePlatformPassEntitlement,
 } from '../src/wallet';
 import { hasPlatformPerk } from '@crickiq/game-engine';
+import { signPlayerSessionToken } from '../src/session-auth';
 
 describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
   const testPlayerId = 'player_wallet_test_001';
@@ -182,11 +183,12 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
 
   it('grants +75 Coins via POST /api/wallet/reward-drop and spends via POST /api/wallet/spend with entitlement persistence', async () => {
     const shopPlayer = 'player_shop_sync_001';
+    const shopToken = (await signPlayerSessionToken(shopPlayer, 'guest'))!;
 
     // 1. Grant two spotlight coin drops (+150 total)
     const drop1 = await app.request('/api/wallet/reward-drop', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
       body: JSON.stringify({})
     });
     expect(drop1.status).toBe(200);
@@ -197,7 +199,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
 
     const drop2 = await app.request('/api/wallet/reward-drop', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
       body: JSON.stringify({})
     });
     expect(drop2.status).toBe(200);
@@ -207,7 +209,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 2. Unlock Neon Katana (140 Coins) -> balance becomes 10
     const buyRes = await app.request('/api/wallet/spend', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
       body: JSON.stringify({
         amount: 140,
         reason: 'shop_cosmetic_unlock',
@@ -225,7 +227,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 3. Insufficient funds for Ad-Free Pass (500 Coins) -> 402
     const passRes = await app.request('/api/wallet/spend', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
       body: JSON.stringify({
         amount: 500,
         reason: 'shop_ad_free_creator_pass',
@@ -240,7 +242,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 4. Equip back to default chef blade
     const equipRes = await app.request('/api/wallet/equip', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': shopPlayer, 'X-Session-Token': shopToken },
       body: JSON.stringify({ game: 'slice', itemId: 'chef' })
     });
     expect(equipRes.status).toBe(200);
@@ -260,6 +262,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
 
   it('enforces server-validated Coin-Funded Pass prices, perk isolation, bundle idempotency, expiry, and revocation', async () => {
     const passPlayer = 'player_pass_audit_001';
+    const passToken = (await signPlayerSessionToken(passPlayer, 'guest'))!;
 
     // Seed 1,500 Coins
     await app.request('/api/wallet/grant', {
@@ -271,7 +274,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 1. Purchase coin_booster with forged client amount: 1 -> server MUST charge 300
     const boosterRes = await app.request('/api/wallet/purchase-pass', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer, 'X-Session-Token': passToken },
       body: JSON.stringify({ passId: 'coin_booster', amount: 1, idempotencyKey: 'pass_cb_1' })
     });
     expect(boosterRes.status).toBe(200);
@@ -288,7 +291,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 2. Duplicate purchase of coin_booster is idempotent (0 extra charge)
     const dupRes = await app.request('/api/wallet/purchase-pass', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer, 'X-Session-Token': passToken },
       body: JSON.stringify({ passId: 'coin_booster', idempotencyKey: 'pass_cb_2' })
     });
     expect(dupRes.status).toBe(200);
@@ -299,7 +302,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 3. Purchase VIP bundle (1,100 Coins -> balance becomes 100)
     const vipRes = await app.request('/api/wallet/purchase-pass', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer, 'X-Session-Token': passToken },
       body: JSON.stringify({ passId: 'vip_all_access', idempotencyKey: 'pass_vip_1' })
     });
     expect(vipRes.status).toBe(200);
@@ -312,7 +315,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 4. Attempting to buy creator_pass when covered by VIP is idempotent (no double-charge)
     const coveredRes = await app.request('/api/wallet/purchase-pass', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer, 'X-Session-Token': passToken },
       body: JSON.stringify({ passId: 'creator_pass' })
     });
     expect(coveredRes.status).toBe(200);
@@ -347,6 +350,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
 
   it('persists new Board & Ricochet cosmetics (44-item catalog) via POST /api/wallet/spend and GET /api/session', async () => {
     const cosmeticPlayer = 'player_board_cosmetics_01';
+    const cosmeticToken = (await signPlayerSessionToken(cosmeticPlayer, 'guest'))!;
 
     await app.request('/api/wallet/grant', {
       method: 'POST',
@@ -356,7 +360,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
 
     const buyLudo = await app.request('/api/wallet/spend', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer, 'X-Session-Token': cosmeticToken },
       body: JSON.stringify({
         amount: 320,
         reason: 'shop_cosmetic_unlock',
@@ -373,7 +377,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
 
     const buyCarrom = await app.request('/api/wallet/spend', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer, 'X-Session-Token': cosmeticToken },
       body: JSON.stringify({
         amount: 240,
         reason: 'shop_cosmetic_unlock',

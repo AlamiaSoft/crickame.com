@@ -34,6 +34,7 @@ import {
 } from './db';
 import { getActivePlayerPasses, getOrCreateWallet, grantCredits } from './wallet';
 import { getPlatformAuthConfig } from './auth-config';
+import { extractSessionTokenFromRequest, verifyPlayerSessionToken } from './session-auth';
 
 export interface RecordScoreInput {
   playerId: string;
@@ -829,11 +830,28 @@ export async function getWeeklyXpLeaderboard(
 
 export const scoringRouter = new Hono<{ Bindings: Env }>();
 
-// POST /api/scores/record - Centralized SOT score recorder (Google Auth required to persist)
+// POST /api/scores/record - Centralized SOT score recorder (Google Auth + signed session required to persist)
 scoringRouter.post('/record', async (c) => {
-  const playerId = c.req.header('X-Player-ID') || '';
+  const headerPlayerId = (c.req.header('X-Player-ID') || '').trim();
+  const rawToken = extractSessionTokenFromRequest(c);
+  const verified = rawToken ? await verifyPlayerSessionToken(rawToken, c.env) : null;
+
+  if (rawToken && !verified) {
+    return c.json({ persisted: false, requiresAuth: true, error: 'SESSION_AUTH_REQUIRED' }, 401);
+  }
+  if (verified && headerPlayerId && verified.playerId !== headerPlayerId) {
+    return c.json({ persisted: false, requiresAuth: true, error: 'SESSION_PLAYER_MISMATCH' }, 401);
+  }
+
+  const playerId = verified?.playerId || headerPlayerId;
   if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
     return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  // Prevent impersonation: unsigned or guest-token requests targeting a Google-linked account MUST be rejected
+  const authStatus = await getPlayerAuthStatus(playerId, c.env?.DB);
+  if (authStatus.isGoogleAuthenticated && (!verified || verified.auth !== 'google')) {
+    return c.json({ persisted: false, requiresAuth: true, error: 'SESSION_AUTH_REQUIRED' }, 401);
   }
 
   const body = await c.req.json().catch(() => ({}));

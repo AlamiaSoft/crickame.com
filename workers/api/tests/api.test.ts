@@ -92,9 +92,11 @@ describe('CrickIQ Cloudflare Workers API', () => {
 
   it('updates player nickname and language via PATCH /api/players/:id', async () => {
     const playerId = 'player_patch_test';
+    const sessionRes = await app.request(`/api/session?playerId=${playerId}`);
+    const sessionData: any = await sessionRes.json();
     const res = await app.request(`/api/players/${playerId}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': sessionData.sessionToken },
       body: JSON.stringify({ nickname: 'LahoreQalandar', preferredLanguage: 'ur' })
     });
     expect(res.status).toBe(200);

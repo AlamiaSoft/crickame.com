@@ -129,6 +129,18 @@ function getEffectivePlayerId(): string {
   );
 }
 
+function getSessionHeaders(playerId: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Player-ID': playerId,
+  };
+  if (typeof localStorage !== 'undefined') {
+    const token = localStorage.getItem('gamepad_session_token');
+    if (token) headers['X-Session-Token'] = token;
+  }
+  return headers;
+}
+
 let gsiLoadingPromise: Promise<void> | null = null;
 
 async function handleCredentialFromScoreBanner(response: { credential?: string }): Promise<void> {
@@ -139,16 +151,17 @@ async function handleCredentialFromScoreBanner(response: { credential?: string }
   try {
     const res = await fetch(`${apiBase}/api/auth/google`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Player-ID': playerId,
-      },
+      credentials: 'include',
+      headers: getSessionHeaders(playerId),
       body: JSON.stringify({ credential: response.credential, playerId }),
     });
     if (!res.ok) return;
 
     const data = (await res.json()) as any;
     if (data.success && data.player) {
+      if (data.sessionToken) {
+        localStorage.setItem('gamepad_session_token', data.sessionToken);
+      }
       if (data.player.id) {
         localStorage.setItem('crickiq_player_id', data.player.id);
         localStorage.setItem('gamepad_player_id', data.player.id);
@@ -490,10 +503,8 @@ export async function reportGameScore(input: ReportGameScoreInput): Promise<Repo
     const playerId = getEffectivePlayerId();
     const res = await fetch(`${apiBase}/api/scores/record`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Player-ID': playerId,
-      },
+      credentials: 'include',
+      headers: getSessionHeaders(playerId),
       body: JSON.stringify({
         gameId: input.gameId,
         rawScore: input.rawScore,
@@ -531,6 +542,21 @@ export async function reportGameScore(input: ReportGameScoreInput): Promise<Repo
       return data;
     }
     coordinator?.rollbackOptimisticWallet?.(optimisticTxId);
+    if (res.status === 401 && shouldShowUi) {
+      mountScoreBanner(
+        {
+          persisted: false,
+          requiresAuth: true,
+          evaluation,
+          isNewBest: false,
+          personalBest: evaluation.canonicalScore,
+          coinsAwarded: 0,
+          xpAwarded: 0,
+          sweepBonusAwarded: false,
+        },
+        input.mountEl
+      );
+    }
   } catch (err) {
     coordinator?.rollbackOptimisticWallet?.(optimisticTxId);
     console.warn('[ScoreReporter] Failed to persist score:', err);

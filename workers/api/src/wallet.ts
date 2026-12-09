@@ -18,6 +18,7 @@ import {
 } from '@crickiq/game-engine';
 import { ensurePlayer, type Env } from './db';
 import { isAdminAuthorized } from './security';
+import { resolveVerifiedPlayer } from './session-auth';
 
 const DEFAULT_FREE_PRACTICE_LIMIT = 999999;
 const DEFAULT_PRACTICE_CREDIT_COST = PLATFORM_SCORING_CONFIG.PRACTICE_COIN_COST; // 0 (Practice is 100% Free)
@@ -1557,10 +1558,11 @@ walletRouter.post('/grant', async (c) => {
 
 // POST /api/wallet/claim-milestone - Explicit player claim of earned loyalty milestone (System 1)
 walletRouter.post('/claim-milestone', async (c) => {
-  const playerId = c.req.header('X-Player-ID') || '';
-  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
-    return c.json({ error: 'A valid player identity is required.' }, 400);
+  const auth = await resolveVerifiedPlayer(c as any);
+  if (!auth.ok) {
+    return c.json({ ok: false, error: auth.error, requiresAuth: auth.requiresAuth }, 401);
   }
+  const playerId = auth.session.playerId;
 
   const body = await c.req.json().catch(() => ({}));
   const milestone = Number(body.milestone || body.threshold);
@@ -1600,10 +1602,11 @@ walletRouter.get('/entitlements', async (c) => {
 
 // POST /api/wallet/spend - Server-authoritative debit for Shop cosmetics, Creator Pass, or Arcade boosts/revives
 walletRouter.post('/spend', async (c) => {
-  const playerId = c.req.header('X-Player-ID') || '';
-  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
-    return c.json({ error: 'A valid player identity is required.' }, 400);
+  const auth = await resolveVerifiedPlayer(c as any);
+  if (!auth.ok) {
+    return c.json({ ok: false, error: auth.error, requiresAuth: auth.requiresAuth }, 401);
   }
+  const playerId = auth.session.playerId;
 
   const body = await c.req.json().catch(() => ({}));
   const amount = Number(body.amount);
@@ -1648,10 +1651,11 @@ walletRouter.post('/spend', async (c) => {
 
 // POST /api/wallet/equip - Persist equipped cosmetic selection
 walletRouter.post('/equip', async (c) => {
-  const playerId = c.req.header('X-Player-ID') || '';
-  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
-    return c.json({ error: 'A valid player identity is required.' }, 400);
+  const auth = await resolveVerifiedPlayer(c as any);
+  if (!auth.ok) {
+    return c.json({ ok: false, error: auth.error, requiresAuth: auth.requiresAuth }, 401);
   }
+  const playerId = auth.session.playerId;
 
   const body = await c.req.json().catch(() => ({}));
   const game = typeof body.game === 'string' ? body.game.trim() : '';
@@ -1666,10 +1670,11 @@ walletRouter.post('/equip', async (c) => {
 
 // POST /api/wallet/purchase-pass - Server-validated atomic purchase of a Coin-Funded Pass
 walletRouter.post('/purchase-pass', async (c) => {
-  const playerId = c.req.header('X-Player-ID') || '';
-  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
-    return c.json({ error: 'A valid player identity is required.' }, 400);
+  const auth = await resolveVerifiedPlayer(c as any);
+  if (!auth.ok) {
+    return c.json({ ok: false, error: auth.error, requiresAuth: auth.requiresAuth }, 401);
   }
+  const playerId = auth.session.playerId;
 
   const body = await c.req.json().catch(() => ({}));
   const passId = String(body.passId || '').trim();
@@ -1698,10 +1703,11 @@ walletRouter.post('/purchase-pass', async (c) => {
 
 // POST /api/wallet/reward-drop - Server-capped +75 Coins for Spotlight Coin Drop
 walletRouter.post('/reward-drop', async (c) => {
-  const playerId = c.req.header('X-Player-ID') || '';
-  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
-    return c.json({ error: 'A valid player identity is required.' }, 400);
+  const auth = await resolveVerifiedPlayer(c as any);
+  if (!auth.ok) {
+    return c.json({ ok: false, error: auth.error, requiresAuth: auth.requiresAuth }, 401);
   }
+  const playerId = auth.session.playerId;
 
   const body = await c.req.json().catch(() => ({}));
   const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim().slice(0, 160) : undefined;
