@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import fs from 'fs';
+import path from 'path';
 import app from '../src/index';
 import { resetMemoryWalletStore } from '../src/wallet';
 
@@ -120,5 +122,13 @@ describe('API P0 Security Controls (T1.1 — Wallet Grant & Strict CORS)', () =>
       { ENVIRONMENT: 'production' }
     );
     expect(prodRes.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
+  it('keeps plaintext ADMIN_KEY and SESSION_SECRET out of committed wrangler configs (T1.2)', () => {
+    const apiWrangler = fs.readFileSync(path.resolve(__dirname, '../wrangler.toml'), 'utf8');
+    const webWrangler = fs.readFileSync(path.resolve(__dirname, '../../../apps/web/wrangler.jsonc'), 'utf8');
+
+    expect(apiWrangler).not.toMatch(/\b(ADMIN_KEY|SESSION_SECRET)\b\s*[:=]/);
+    expect(webWrangler).not.toMatch(/"(ADMIN_KEY|SESSION_SECRET)"\s*:/);
   });
 });

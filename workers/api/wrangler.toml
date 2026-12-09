@@ -9,8 +9,7 @@ account_id = "be941241fb3499e9567c7ec28528c984"
 ENVIRONMENT = "development"
 APP_DOMAIN = "localhost"
 WEB_APP_URL = "http://localhost:3000"
-ADMIN_KEY = "crickiq-admin-secret-2026"
-# GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET are managed centrally via Platform Admin (D1) + Cloudflare Worker Secrets / local .dev.vars
+# ADMIN_KEY, SESSION_SECRET, GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET are managed via `wrangler secret put` (staging/prod) or local .dev.vars
 
 [durable_objects]
 bindings = [
@@ -37,8 +36,7 @@ routes = [
 ENVIRONMENT = "staging"
 APP_DOMAIN = "staging.gamepad.win"
 WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
-ADMIN_KEY = "gamepad-admin-secret-staging"
-# GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET are managed centrally via Platform Admin (D1) + Cloudflare Worker Secrets / local .dev.vars
+# ADMIN_KEY & SESSION_SECRET are managed via `wrangler secret put --env revamp-staging` (do not commit secrets)
 [env.revamp-staging.durable_objects]
 bindings = [
   { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
@@ -62,8 +60,7 @@ routes = [
 ENVIRONMENT = "staging"
 APP_DOMAIN = "staging.gamepad.win"
 WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
-ADMIN_KEY = "gamepad-admin-secret-staging"
-# GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET are managed centrally via Platform Admin (D1) + Cloudflare Worker Secrets / local .dev.vars
+# ADMIN_KEY & SESSION_SECRET are managed via `wrangler secret put --env staging` (do not commit secrets)
 [env.staging.durable_objects]
 bindings = [
   { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
@@ -87,8 +84,7 @@ routes = [
 ENVIRONMENT = "production"
 APP_DOMAIN = "gamepad.win"
 WEB_APP_URL = "https://play.gamepad.win"
-ADMIN_KEY = "gamepad-admin-secret-2026"
-# GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET are managed centrally via Platform Admin (D1) + Cloudflare Worker Secrets / local .dev.vars
+# ADMIN_KEY & SESSION_SECRET are managed via `wrangler secret put --env production` (do not commit secrets)
 [env.production.durable_objects]
 bindings = [
   { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }

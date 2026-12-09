@@ -38,6 +38,7 @@ export interface Env {
   ADMIN_KEY?: string;
   ADMIN_TOKEN?: string;
   ADMIN_EMAIL?: string;
+  SESSION_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
 }
 
