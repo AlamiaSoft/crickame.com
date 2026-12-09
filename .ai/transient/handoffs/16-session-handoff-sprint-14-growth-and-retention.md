@@ -35,10 +35,8 @@
    - `gamepad-win-api` (`api.gamepad.win`): **`0266ae01-92fd-48db-845c-86374f751e9b`**
    - `gamepad-win` (`gamepad.win`, `play.gamepad.win`): **`277c8c06-3ee2-4690-8573-5e8d7565becf`**
    - Live smoke checks passed (`POST /api/scores/run/start` `200`, `GET /api/ugc/community` `200`, `POST /api/rooms` `201`, `POST /api/billing/webhooks/stripe` `503`, `GET /api/admin/analytics` `200 retentionFunnel`).
-3. **Admin UI Worker Deploy (`⚠ Remaining`):** `apps/admin` built cleanly (`256.00 kB`), but Cloudflare Control Plane API returned `500 Internal Server Error` on `gamepad-win-admin`; retry later from `main`:
-   ```powershell
-   pnpm --filter @crickiq/admin run build; npx wrangler deploy --config apps/admin/wrangler.jsonc --env production
-   ```
+3. **Admin UI Worker Live (`✅ Done`):**
+   - `gamepad-win-admin` (`platformadmin.gamepad.win`): **`677d4fa5-bae7-4825-b3da-9d3d579fd7f7`** (`index-DWHQZbOo.js` `256.00 kB` / `69.33 kB` gz).
 4. **TODO (Later — When Enabling Fiat Checkout):** Set optional Stripe/Paddle webhook secrets on `gamepad-win-api` (`--env production`); until then the platform runs normally with webhook routes failing closed (`503`):
    ```powershell
    npx wrangler secret put STRIPE_WEBHOOK_SECRET --config workers/api/wrangler.toml --env production

@@ -276,7 +276,7 @@
   - API Production (`api.gamepad.win` / `gamepad-win-api`): `0266ae01-92fd-48db-845c-86374f751e9b` (live smoke-checked: `gpr1.` `run/start`, `/api/ugc/community`, `/api/rooms` `classic-ludo`, `503` unconfigured Stripe webhook, `/api/admin/analytics` `retentionFunnel`)
   - Web Production (`gamepad.win` & `play.gamepad.win` / `gamepad-win`): `277c8c06-3ee2-4690-8573-5e8d7565becf` (82/82 new assets uploaded)
   - Cards Production (`cards.gamepad.win` / `gamepad-getaway`): `d516d515-385d-4cdb-9a05-2b303c1ca574`
-  - Admin Production (`platformadmin.gamepad.win` / `gamepad-win-admin`): Built cleanly (`256.00 kB`), awaiting Cloudflare API recovery (`500 Internal Server Error` on `workers/services/gamepad-win-admin`)
+  - Admin Production (`platformadmin.gamepad.win` / `gamepad-win-admin`): `677d4fa5-bae7-4825-b3da-9d3d579fd7f7` (`index-DWHQZbOo.js` 256.00 kB)
 
 ---
 
@@ -285,7 +285,7 @@
 - [x] **Production Secret Rotation & Live Rollout (Sprint 13)**: Rotated `ADMIN_KEY` & `SESSION_SECRET` provisioned on `gamepad-win-api`, live deployed across `api.gamepad.win`, `gamepad.win`, `play.gamepad.win`, and `cards.gamepad.win`, merged/pushed `d801c2c` to `origin/main` (staging retired).
 - [x] **Remote D1 Migration `0028` Applied**: `0022`..`0028_ugc_levels_and_community.sql` applied cleanly on remote `crickiq-db` (`ugc_levels` table verified live).
 - [x] **Deploy Sprint 14 API & Web Workers**: `gamepad-win-api` (`0266ae01-92fd-48db-845c-86374f751e9b`) and `gamepad-win` (`277c8c06-3ee2-4690-8573-5e8d7565becf`) live in production and smoke-checked.
-- [ ] **Deploy Sprint 14 Admin UI (`gamepad-win-admin`)**: Blocked by Cloudflare Control Plane `500 Internal Server Error` on `workers/services/gamepad-win-admin` (previous Admin build remains live at `platformadmin.gamepad.win`); re-run `pnpm --filter @crickiq/admin run build; npx wrangler deploy --config apps/admin/wrangler.jsonc --env production`.
+- [x] **Deploy Sprint 14 Admin UI (`gamepad-win-admin`)**: `677d4fa5-bae7-4825-b3da-9d3d579fd7f7` live at `platformadmin.gamepad.win`.
 - [ ] **TODO (Future — Stripe / Paddle Live Keys)**: Provision `STRIPE_WEBHOOK_SECRET` & `PADDLE_WEBHOOK_SECRET` via `wrangler secret put --env production` when Stripe/Paddle accounts are ready (platform currently operates normally without them, failing closed `503` on webhook routes).
   - Room creation dialog/modal with custom 6-character room code.
   - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
