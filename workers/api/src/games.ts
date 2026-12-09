@@ -25,6 +25,7 @@ import {
 import { ensurePlayer, getPlayerAuthStatus, getTodayUTCDate, type Env } from './db';
 import { authorizePlay } from './wallet';
 import { recordAuthenticatedScore } from './scoring';
+import { getGameReviews, upsertGameReview } from './reviews';
 import { getPlatformAuthConfig } from './auth-config';
 import { gameRegistry as registry } from './registry';
 import { createDailyGridLockPuzzle, createGridLockPuzzle } from './games/gridlock';
@@ -524,4 +525,49 @@ gamesRouter.get('/:slug/leaderboard', async (c) => {
     ORDER BY score DESC, durationSeconds ASC, completedAt ASC LIMIT 20`)
     .bind(adapter.manifest.id, date).all<any>();
   return c.json({ date, entries: rows.results || [] });
+});
+
+gamesRouter.get('/:slug/reviews', async (c) => {
+  const slug = c.req.param('slug');
+  const requesterPlayerId = c.req.header('X-Player-ID') || c.req.query('playerId') || '';
+  const rawSort = c.req.query('sort');
+  const sort = rawSort === 'highest' || rawSort === 'lowest' ? rawSort : 'recent';
+  const limit = Number(c.req.query('limit') || 20);
+
+  const data = await getGameReviews(
+    {
+      gameId: slug,
+      requesterPlayerId,
+      sort,
+      limit: Number.isFinite(limit) ? limit : 20,
+    },
+    c.env?.DB
+  );
+  return c.json(data);
+});
+
+gamesRouter.post('/:slug/reviews', async (c) => {
+  const slug = c.req.param('slug');
+  const playerId = c.req.header('X-Player-ID') || '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
+    return c.json({ error: 'A valid player identity is required.' }, 400);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const rating = Number(body.rating);
+  const reviewText = body.reviewText;
+  const postAnonymously = Boolean(body.postAnonymously);
+
+  const result = await upsertGameReview(
+    {
+      gameId: slug,
+      playerId,
+      rating,
+      reviewText,
+      postAnonymously,
+    },
+    c.env?.DB
+  );
+
+  return c.json(result, result.status as any);
 });

@@ -27,6 +27,7 @@ export * from './ad-slot';
 export * from './communication-overlay';
 export * from './replay-viewer';
 export * from './profile-modal';
+export * from './game-reviews-modal';
 
 // Auto-register custom elements, brand skin applier & subtle hub UI tap SFX in browser context
 if (typeof window !== 'undefined') {

@@ -55,6 +55,7 @@ import { gamesRouter } from './games';
 import { walletRouter } from './wallet';
 import { roomsRouter } from './rooms/router';
 import { scoringRouter } from './scoring';
+import { catalogRouter } from './reviews';
 import { getPlatformAuthConfig, updatePlatformAuthConfig } from './auth-config';
 
 
@@ -79,6 +80,7 @@ app.route('/api/games', gamesRouter);
 app.route('/api/wallet', walletRouter);
 app.route('/api/rooms', roomsRouter);
 app.route('/api/scores', scoringRouter);
+app.route('/api/catalog', catalogRouter);
 
 
 // Root Gateway Handler (Resolves 404 on API domain root)

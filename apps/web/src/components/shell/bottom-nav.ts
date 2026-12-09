@@ -5,10 +5,22 @@
  * Clean, badge-free navigation: full-width bottom bar on mobile, sleek centered dock on desktop.
  */
 
-export type NavigationTab = 'home' | 'cards' | 'puzzles' | 'arcade' | 'kids' | 'ranks' | 'none';
+export type NavigationTab =
+  | 'home'
+  | 'categories'
+  | 'studio'
+  | 'ranks'
+  | 'cards'
+  | 'puzzles'
+  | 'arcade'
+  | 'board'
+  | 'kids'
+  | 'none';
+
+type CanonicalTabId = 'home' | 'categories' | 'studio' | 'ranks';
 
 interface TabItem {
-  id: Exclude<NavigationTab, 'none'>;
+  id: CanonicalTabId;
   label: string;
   href: string;
   icon: string;
@@ -16,22 +28,18 @@ interface TabItem {
 
 export const CANONICAL_TABS: TabItem[] = [
   { id: 'home', label: 'Home', href: '/', icon: 'home' },
-  { id: 'puzzles', label: 'Puzzles', href: '/puzzles', icon: 'extension' },
-  { id: 'arcade', label: 'Arcade', href: '/arcade', icon: 'rocket_launch' },
-  { id: 'cards', label: 'Cards', href: '/cards', icon: 'style' },
-  { id: 'kids', label: 'Kids', href: '/kids', icon: 'child_care' },
+  { id: 'categories', label: 'Categories', href: '/categories', icon: 'grid_view' },
+  { id: 'studio', label: 'Studio', href: '/studio', icon: 'auto_awesome' },
   { id: 'ranks', label: 'Ranks', href: '/ranks', icon: 'trophy' },
 ];
 
 const BaseElement =
   typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
 
-const TAB_SVGS: Record<Exclude<NavigationTab, 'none'>, string> = {
+const TAB_SVGS: Record<CanonicalTabId, string> = {
   home: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"></path></svg>`,
-  cards: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"></rect><path d="M8 6h.01M16 18h.01M12 10l2 2-2 2-2-2 2-2z"></path></svg>`,
-  puzzles: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>`,
-  arcade: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 11h4m-2-2v4m7-2h.01m3 0h.01M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path></svg>`,
-  kids: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"></path></svg>`,
+  categories: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>`,
+  studio: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path><path d="M5 19l1-2.5L8.5 15.5 6 14.5 5 12l-1 2.5L1.5 15.5 4 16.5 5 19z"></path></svg>`,
   ranks: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v5M8 20h8"></path></svg>`,
 };
 
@@ -57,7 +65,15 @@ export class GamepadBottomNav extends BaseElement {
   }
 
   private render(): void {
-    const activeTab = this.active;
+    const rawActive = this.active;
+    const activeTab: CanonicalTabId | 'none' =
+      rawActive === 'puzzles' ||
+      rawActive === 'arcade' ||
+      rawActive === 'board' ||
+      rawActive === 'cards' ||
+      rawActive === 'kids'
+        ? 'categories'
+        : rawActive;
 
     this.innerHTML = `
       <nav aria-label="Main navigation" class="fixed bottom-0 inset-x-0 lg:bottom-4 lg:inset-x-auto lg:left-1/2 lg:-translate-x-1/2 z-50 pb-safe lg:pb-0 bg-[#0F1530]/95 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.65)] lg:shadow-[0_12px_36px_rgba(0,0,0,0.6)] border-t lg:border border-[#28376B] lg:rounded-full font-['Inter',sans-serif]">

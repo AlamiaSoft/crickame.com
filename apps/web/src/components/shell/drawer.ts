@@ -110,12 +110,33 @@ export class GamepadDrawer extends BaseElement {
                 <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">home</span>
                 <span>Home Hub</span>
               </a>
+              <a href="/categories" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">grid_view</span>
+                  <span>Browse All Categories</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-bold uppercase">Explore</span>
+              </a>
+              <a href="/studio" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-purple-400 text-[20px]">auto_awesome</span>
+                  <span>Creator Studio</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold uppercase">10 Tools</span>
+              </a>
               <a href="/puzzles" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">extension</span>
                   <span>Daily Puzzles</span>
                 </div>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#08BCEB]/20 text-[#08BCEB] font-bold uppercase">11 Games</span>
+              </a>
+              <a href="/board" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-amber-400 text-[20px]">casino</span>
+                  <span>Board &amp; Tabletop</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">Ludo &amp; Carrom</span>
               </a>
               <a href="/cards" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
