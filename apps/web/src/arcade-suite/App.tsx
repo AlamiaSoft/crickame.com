@@ -1,16 +1,25 @@
 import { Coins, Crosshair, Home, Play, RotateCcw, Sparkles } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AdModal } from './components/AdModal';
-import { ClassicLudoSetupModal } from './components/ClassicLudoSetupModal';
 import { GameHUD } from './components/GameHUD';
 import { GameOverModal } from './components/GameOverModal';
-import { GolfMakerModal } from './components/GolfMakerModal';
 import { HordeUpgradeModal } from './components/HordeUpgradeModal';
 import { HubView } from './components/HubView';
 import { ReviveModal } from './components/ReviveModal';
-import { RulesUgcModal } from './components/RulesUgcModal';
-import { ShopModal } from './components/ShopModal';
-import { SpatialUgcModal } from './components/SpatialUgcModal';
+
+const ShopModal = lazy(() => import('./components/ShopModal').then((m) => ({ default: m.ShopModal })));
+const ClassicLudoSetupModal = lazy(() =>
+  import('./components/ClassicLudoSetupModal').then((m) => ({ default: m.ClassicLudoSetupModal }))
+);
+const GolfMakerModal = lazy(() =>
+  import('./components/GolfMakerModal').then((m) => ({ default: m.GolfMakerModal }))
+);
+const SpatialUgcModal = lazy(() =>
+  import('./components/SpatialUgcModal').then((m) => ({ default: m.SpatialUgcModal }))
+);
+const RulesUgcModal = lazy(() =>
+  import('./components/RulesUgcModal').then((m) => ({ default: m.RulesUgcModal }))
+);
 import { requestInterstitialAd, requestRewardedAd } from './game/ads';
 import {
   buyOrEquipCosmeticAsync,
@@ -34,8 +43,8 @@ import {
   UgcGameId,
 } from './game/arcadeUgc';
 import { soundEngine } from './game/audio';
-import { CarromEngine, CarromHudSnapshot } from './game/carromEngine';
-import {
+import type { CarromEngine, CarromHudSnapshot } from './game/carromEngine';
+import type {
   ClassicLudoEngine,
   ClassicLudoHudSnapshot,
   ClassicLudoMatchConfig,
@@ -53,9 +62,9 @@ import {
   generateDuelId,
   getGameLabel,
 } from './game/duel';
-import { HudSnapshot, OrbitSnapEngine } from './game/engine';
-import { FlipHudSnapshot, FlipStickEngine } from './game/flipEngine';
-import { GolfHudSnapshot, PocketGolfEngine } from './game/golfEngine';
+import type { HudSnapshot, OrbitSnapEngine } from './game/engine';
+import type { FlipHudSnapshot, FlipStickEngine } from './game/flipEngine';
+import type { GolfHudSnapshot, PocketGolfEngine } from './game/golfEngine';
 import {
   clearGolfUgcQueryParam,
   createStarterGolfCourse,
@@ -65,14 +74,16 @@ import {
   loadMyGolfCourses,
   saveMyGolfCourse,
 } from './game/golfUgc';
-import { HordeHudSnapshot, TinyHordeEngine } from './game/hordeEngine';
-import { TOTAL_HORDE_ARCHETYPES } from './game/levelGenerator';
-import { LudoEngine, LudoHudSnapshot } from './game/ludoEngine';
-import { MergeDropEngine, MergeHudSnapshot } from './game/mergeEngine';
+import type { HordeHudSnapshot, TinyHordeEngine } from './game/hordeEngine';
+import type { LudoEngine, LudoHudSnapshot } from './game/ludoEngine';
+import type { MergeDropEngine, MergeHudSnapshot } from './game/mergeEngine';
 import { getDailyNumber, getTodayUTCDateString } from './game/prng';
-import { RicochetEngine, RicochetHudSnapshot } from './game/ricochetEngine';
-import { SliceBalanceEngine, SliceHudSnapshot, TOTAL_SLICE_DAILY_ROUNDS } from './game/sliceEngine';
-import { StackCrushEngine, StackHudSnapshot } from './game/stackEngine';
+import type { RicochetEngine, RicochetHudSnapshot } from './game/ricochetEngine';
+import type { SliceBalanceEngine, SliceHudSnapshot } from './game/sliceEngine';
+import type { StackCrushEngine, StackHudSnapshot } from './game/stackEngine';
+
+const TOTAL_HORDE_ARCHETYPES = 45;
+const TOTAL_SLICE_DAILY_ROUNDS = 8;
 import {
   loadProgress,
   recordRunResult,
@@ -1157,15 +1168,38 @@ export default function App() {
     classicLudoEngineRef.current?.setBoardTheme(progress.equippedCosmetics.classic_ludo);
   }, [progress.equippedCosmetics, progress.sliceBladeSkin]);
 
-  // Mount and start active game engine when entering GAME screen or starting a new run
+  // Mount and start active game engine dynamically when entering GAME screen or starting a new run (ADR-009)
   useEffect(() => {
     if (screen !== 'GAME') return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
     const skins = progressRef.current.equippedCosmetics;
-
     const customUgc = activeCustomUgcRef.current;
+
+    let cancelled = false;
+    let teardown: (() => void) | null = null;
+
+    const attachLifecycle = (
+      engine: { resize: () => void; getState: () => string; pause: () => void; stopLoop: () => void },
+      clearRef: () => void
+    ) => {
+      const onResize = () => engine.resize();
+      const onVis = () => {
+        if (document.hidden && engine.getState() === 'PLAYING') {
+          engine.pause();
+          setGameState('PAUSED');
+        }
+      };
+      window.addEventListener('resize', onResize);
+      document.addEventListener('visibilitychange', onVis);
+      teardown = () => {
+        window.removeEventListener('resize', onResize);
+        document.removeEventListener('visibilitychange', onVis);
+        engine.stopLoop();
+        clearRef();
+      };
+    };
 
     const completeUgcVerification = (
       verifiedCreation: ArcadeUgcCreation,
@@ -1188,463 +1222,327 @@ export default function App() {
       window.scrollTo(0, 0);
     };
 
-    if (activeGame === 'orbit') {
-      const engine = new OrbitSnapEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setOrbitHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.orbit
-      );
-      orbitEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'orbit') {
-        const c = customUgc.creation as ArcadeUgcCreation<'orbit'>;
-        engine.startCustomConstellation(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (score) =>
-            completeUgcVerification(c, score, () => {
-              engine.stopLoop();
-              orbitEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startNewRun(mode, activeDuel);
-      }
-      engine.startLoop();
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        orbitEngineRef.current = null;
-      };
-    } else if (activeGame === 'horde') {
-      const engine = new TinyHordeEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setHordeHud(snapshot),
-          onLevelUp: (options) => {
-            setUpgradeOptions(options);
-            setGameState('LEVEL_UP');
+    void (async () => {
+      if (activeGame === 'orbit') {
+        const { OrbitSnapEngine } = await import('./game/engine');
+        if (cancelled) return;
+        const engine = new OrbitSnapEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setOrbitHud(snapshot),
+            onGameOver: handleEngineGameOver,
           },
-          onGameOver: handleEngineGameOver,
-        },
-        skins.horde
-      );
-      hordeEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'horde') {
-        const c = customUgc.creation as ArcadeUgcCreation<'horde'>;
-        engine.startCustomSector(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (kills) =>
-            completeUgcVerification(c, kills, () => {
-              engine.stopLoop();
-              hordeEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startNewRun(mode, activeDuel);
-      }
-      engine.startLoop();
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        hordeEngineRef.current = null;
-      };
-    } else if (activeGame === 'stack') {
-      const engine = new StackCrushEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setStackHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.stack
-      );
-      stackEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'stack') {
-        const c = customUgc.creation as ArcadeUgcCreation<'stack'>;
-        engine.startCustomChallenge(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (floors) =>
-            completeUgcVerification(c, floors, () => {
-              engine.stopLoop();
-              stackEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startNewRun(mode, activeDuel);
-      }
-      engine.startLoop();
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        stackEngineRef.current = null;
-      };
-    } else if (activeGame === 'merge') {
-      const engine = new MergeDropEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setMergeHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.merge
-      );
-      mergeEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'merge') {
-        const c = customUgc.creation as ArcadeUgcCreation<'merge'>;
-        engine.startCustomChallenge(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (score) =>
-            completeUgcVerification(c, score, () => {
-              engine.stopLoop();
-              mergeEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startNewRun(mode, activeDuel);
-      }
-      engine.startLoop();
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        mergeEngineRef.current = null;
-      };
-    } else if (activeGame === 'slice') {
-      const engine = new SliceBalanceEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setSliceHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        progressRef.current.sliceBladeSkin
-      );
-      sliceEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'slice') {
-        const c = customUgc.creation as ArcadeUgcCreation<'slice'>;
-        engine.startCustomShape(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (errPct) =>
-            completeUgcVerification(c, Number(errPct.toFixed(1)), () => {
-              engine.stopLoop();
-              sliceEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startNewRun(mode, activeDuel);
-      }
-      engine.startLoop();
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        sliceEngineRef.current = null;
-      };
-    } else if (activeGame === 'flip') {
-      const engine = new FlipStickEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setFlipHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.flip
-      );
-      flipEngineRef.current = engine;
-      engine.startRun(mode, activeDuel);
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        flipEngineRef.current = null;
-      };
-    } else if (activeGame === 'ricochet') {
-      const engine = new RicochetEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setRicochetHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.ricochet
-      );
-      ricochetEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'ricochet') {
-        const c = customUgc.creation as ArcadeUgcCreation<'ricochet'>;
-        engine.startCustomPuzzle(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (shotsUsed) =>
-            completeUgcVerification(c, shotsUsed, () => {
-              engine.stopLoop();
-              ricochetEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startRun(mode, activeDuel);
-      }
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        ricochetEngineRef.current = null;
-      };
-    } else if (activeGame === 'carrom') {
-      const engine = new CarromEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setCarromHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.carrom
-      );
-      carromEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'carrom') {
-        const c = customUgc.creation as ArcadeUgcCreation<'carrom'>;
-        engine.startCustomTrickshot(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (shotsUsed) =>
-            completeUgcVerification(c, shotsUsed, () => {
-              engine.stopLoop();
-              carromEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startRun(mode, activeDuel);
-      }
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        carromEngineRef.current = null;
-      };
-    } else if (activeGame === 'ludo') {
-      const engine = new LudoEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setLudoHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.ludo
-      );
-      ludoEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'ludo') {
-        const c = customUgc.creation as ArcadeUgcCreation<'ludo'>;
-        engine.startCustomPreset(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (turns) =>
-            completeUgcVerification(c, turns, () => {
-              engine.stopLoop();
-              ludoEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startRun(mode, activeDuel);
-      }
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
-        }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        ludoEngineRef.current = null;
-      };
-    } else if (activeGame === 'classic_ludo') {
-      const engine = new ClassicLudoEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setClassicLudoHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.classic_ludo
-      );
-      classicLudoEngineRef.current = engine;
-      if (customUgc && customUgc.creation.game === 'classic_ludo') {
-        const c = customUgc.creation as ArcadeUgcCreation<'classic_ludo'>;
-        engine.startCustomPreset(c.data, {
-          title: c.title,
-          verifyMode: customUgc.verifyMode,
-          onVerified: (turns) =>
-            completeUgcVerification(c, turns, () => {
-              engine.stopLoop();
-              classicLudoEngineRef.current = null;
-            }),
-        });
-      } else {
-        engine.startRun(
-          mode,
-          activeDuel,
-          activeClassicLudoConfigRef.current ?? undefined
+          skins.orbit
         );
-      }
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
+        orbitEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'orbit') {
+          const c = customUgc.creation as ArcadeUgcCreation<'orbit'>;
+          engine.startCustomConstellation(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (score) =>
+              completeUgcVerification(c, score, () => {
+                engine.stopLoop();
+                orbitEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startNewRun(mode, activeDuel);
         }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        classicLudoEngineRef.current = null;
-      };
-    } else {
-      const engine = new PocketGolfEngine(
-        canvas,
-        {
-          onHudUpdate: (snapshot) => setGolfHud(snapshot),
-          onGameOver: handleEngineGameOver,
-        },
-        skins.golf
-      );
-      golfEngineRef.current = engine;
-      const customGolf = activeCustomGolfRef.current;
-      if (customGolf) {
-        engine.startCustomHole(customGolf.course.level, {
-          title: customGolf.course.title,
-          verifyMode: customGolf.verifyMode,
-          onVerified: (strokes) => {
-            const verifiedCourse: GolfUgcCourse = {
-              ...customGolf.course,
-              verified: true,
-              verifiedStrokes: strokes,
-              level: {
-                ...customGolf.course.level,
-                biome: customGolf.course.biome,
-                par: customGolf.course.par,
-              },
-            };
-            const nextList = saveMyGolfCourse(verifiedCourse);
-            setMyGolfCourses(nextList);
-            setGolfMakerDraft(verifiedCourse);
-            engine.stopLoop();
-            golfEngineRef.current = null;
-            setActiveCustomGolf(null);
-            setScreen('HUB');
-            setGolfMakerOpen(true);
-            window.scrollTo(0, 0);
+        engine.startLoop();
+        attachLifecycle(engine, () => { orbitEngineRef.current = null; });
+      } else if (activeGame === 'horde') {
+        const { TinyHordeEngine } = await import('./game/hordeEngine');
+        if (cancelled) return;
+        const engine = new TinyHordeEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setHordeHud(snapshot),
+            onLevelUp: (options) => {
+              setUpgradeOptions(options);
+              setGameState('LEVEL_UP');
+            },
+            onGameOver: handleEngineGameOver,
           },
-        });
-      } else {
-        engine.startRun(mode, activeDuel);
-      }
-
-      const onResize = () => engine.resize();
-      const onVis = () => {
-        if (document.hidden && engine.getState() === 'PLAYING') {
-          engine.pause();
-          setGameState('PAUSED');
+          skins.horde
+        );
+        hordeEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'horde') {
+          const c = customUgc.creation as ArcadeUgcCreation<'horde'>;
+          engine.startCustomSector(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (kills) =>
+              completeUgcVerification(c, kills, () => {
+                engine.stopLoop();
+                hordeEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startNewRun(mode, activeDuel);
         }
-      };
-      window.addEventListener('resize', onResize);
-      document.addEventListener('visibilitychange', onVis);
-      return () => {
-        window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
-        engine.stopLoop();
-        golfEngineRef.current = null;
-      };
-    }
+        engine.startLoop();
+        attachLifecycle(engine, () => { hordeEngineRef.current = null; });
+      } else if (activeGame === 'stack') {
+        const { StackCrushEngine } = await import('./game/stackEngine');
+        if (cancelled) return;
+        const engine = new StackCrushEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setStackHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          skins.stack
+        );
+        stackEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'stack') {
+          const c = customUgc.creation as ArcadeUgcCreation<'stack'>;
+          engine.startCustomChallenge(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (floors) =>
+              completeUgcVerification(c, floors, () => {
+                engine.stopLoop();
+                stackEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startNewRun(mode, activeDuel);
+        }
+        engine.startLoop();
+        attachLifecycle(engine, () => { stackEngineRef.current = null; });
+      } else if (activeGame === 'merge') {
+        const { MergeDropEngine } = await import('./game/mergeEngine');
+        if (cancelled) return;
+        const engine = new MergeDropEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setMergeHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          skins.merge
+        );
+        mergeEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'merge') {
+          const c = customUgc.creation as ArcadeUgcCreation<'merge'>;
+          engine.startCustomChallenge(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (score) =>
+              completeUgcVerification(c, score, () => {
+                engine.stopLoop();
+                mergeEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startNewRun(mode, activeDuel);
+        }
+        engine.startLoop();
+        attachLifecycle(engine, () => { mergeEngineRef.current = null; });
+      } else if (activeGame === 'slice') {
+        const { SliceBalanceEngine } = await import('./game/sliceEngine');
+        if (cancelled) return;
+        const engine = new SliceBalanceEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setSliceHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          progressRef.current.sliceBladeSkin
+        );
+        sliceEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'slice') {
+          const c = customUgc.creation as ArcadeUgcCreation<'slice'>;
+          engine.startCustomShape(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (errPct) =>
+              completeUgcVerification(c, Number(errPct.toFixed(1)), () => {
+                engine.stopLoop();
+                sliceEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startNewRun(mode, activeDuel);
+        }
+        engine.startLoop();
+        attachLifecycle(engine, () => { sliceEngineRef.current = null; });
+      } else if (activeGame === 'flip') {
+        const { FlipStickEngine } = await import('./game/flipEngine');
+        if (cancelled) return;
+        const engine = new FlipStickEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setFlipHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          skins.flip
+        );
+        flipEngineRef.current = engine;
+        engine.startRun(mode, activeDuel);
+        attachLifecycle(engine, () => { flipEngineRef.current = null; });
+      } else if (activeGame === 'ricochet') {
+        const { RicochetEngine } = await import('./game/ricochetEngine');
+        if (cancelled) return;
+        const engine = new RicochetEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setRicochetHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          skins.ricochet
+        );
+        ricochetEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'ricochet') {
+          const c = customUgc.creation as ArcadeUgcCreation<'ricochet'>;
+          engine.startCustomPuzzle(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (shotsUsed) =>
+              completeUgcVerification(c, shotsUsed, () => {
+                engine.stopLoop();
+                ricochetEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startRun(mode, activeDuel);
+        }
+        attachLifecycle(engine, () => { ricochetEngineRef.current = null; });
+      } else if (activeGame === 'carrom') {
+        const { CarromEngine } = await import('./game/carromEngine');
+        if (cancelled) return;
+        const engine = new CarromEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setCarromHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          skins.carrom
+        );
+        carromEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'carrom') {
+          const c = customUgc.creation as ArcadeUgcCreation<'carrom'>;
+          engine.startCustomTrickshot(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (shotsUsed) =>
+              completeUgcVerification(c, shotsUsed, () => {
+                engine.stopLoop();
+                carromEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startRun(mode, activeDuel);
+        }
+        attachLifecycle(engine, () => { carromEngineRef.current = null; });
+      } else if (activeGame === 'ludo') {
+        const { LudoEngine } = await import('./game/ludoEngine');
+        if (cancelled) return;
+        const engine = new LudoEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setLudoHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          skins.ludo
+        );
+        ludoEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'ludo') {
+          const c = customUgc.creation as ArcadeUgcCreation<'ludo'>;
+          engine.startCustomPreset(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (turns) =>
+              completeUgcVerification(c, turns, () => {
+                engine.stopLoop();
+                ludoEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startRun(mode, activeDuel);
+        }
+        attachLifecycle(engine, () => { ludoEngineRef.current = null; });
+      } else if (activeGame === 'classic_ludo') {
+        const { ClassicLudoEngine } = await import('./game/classicLudoEngine');
+        if (cancelled) return;
+        const engine = new ClassicLudoEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setClassicLudoHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          skins.classic_ludo
+        );
+        classicLudoEngineRef.current = engine;
+        if (customUgc && customUgc.creation.game === 'classic_ludo') {
+          const c = customUgc.creation as ArcadeUgcCreation<'classic_ludo'>;
+          engine.startCustomPreset(c.data, {
+            title: c.title,
+            verifyMode: customUgc.verifyMode,
+            onVerified: (turns) =>
+              completeUgcVerification(c, turns, () => {
+                engine.stopLoop();
+                classicLudoEngineRef.current = null;
+              }),
+          });
+        } else {
+          engine.startRun(
+            mode,
+            activeDuel,
+            activeClassicLudoConfigRef.current ?? undefined
+          );
+        }
+        attachLifecycle(engine, () => { classicLudoEngineRef.current = null; });
+      } else {
+        const { PocketGolfEngine } = await import('./game/golfEngine');
+        if (cancelled) return;
+        const engine = new PocketGolfEngine(
+          canvas,
+          {
+            onHudUpdate: (snapshot) => setGolfHud(snapshot),
+            onGameOver: handleEngineGameOver,
+          },
+          skins.golf
+        );
+        golfEngineRef.current = engine;
+        const customGolf = activeCustomGolfRef.current;
+        if (customGolf) {
+          engine.startCustomHole(customGolf.course.level, {
+            title: customGolf.course.title,
+            verifyMode: customGolf.verifyMode,
+            onVerified: (strokes) => {
+              const verifiedCourse: GolfUgcCourse = {
+                ...customGolf.course,
+                verified: true,
+                verifiedStrokes: strokes,
+                level: {
+                  ...customGolf.course.level,
+                  biome: customGolf.course.biome,
+                  par: customGolf.course.par,
+                },
+              };
+              const nextList = saveMyGolfCourse(verifiedCourse);
+              setMyGolfCourses(nextList);
+              setGolfMakerDraft(verifiedCourse);
+              engine.stopLoop();
+              golfEngineRef.current = null;
+              setActiveCustomGolf(null);
+              setScreen('HUB');
+              setGolfMakerOpen(true);
+              window.scrollTo(0, 0);
+            },
+          });
+        } else {
+          engine.startRun(mode, activeDuel);
+        }
+        attachLifecycle(engine, () => { golfEngineRef.current = null; });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      teardown?.();
+    };
   }, [screen, activeGame, mode, activeDuel, runNonce, handleEngineGameOver]);
 
   // Keyboard bindings during active game
@@ -1891,75 +1789,77 @@ export default function App() {
             </div>
           </div>
         )}
-        {shopOpen && (
-          <ShopModal
-            progress={progress}
-            onClose={() => setShopOpen(false)}
-            onWatchRewardCoins={handleWatchShopCoins}
-            onBuyOrEquipCosmetic={handleBuyOrEquipCosmetic}
-            onUnlockAdFreePass={handleUnlockAdFreePass}
-          />
-        )}
-        {classicLudoSetupOpen && (
-          <ClassicLudoSetupModal
-            playerName={progress.playerName}
-            initialConfig={activeClassicLudoConfig ?? undefined}
-            onStartMatch={launchCustomClassicLudo}
-            onClose={() => setClassicLudoSetupOpen(false)}
-          />
-        )}
-        {golfMakerOpen && (
-          <GolfMakerModal
-            initialCourse={golfMakerDraft}
-            myCourses={myGolfCourses}
-            playerName={progress.playerName}
-            onClose={() => setGolfMakerOpen(false)}
-            onSaveCourse={handleSaveGolfCourse}
-            onTestVerify={(course) => launchCustomGolf(course, true)}
-            onPlayCourse={(course) => launchCustomGolf(course, false)}
-            onDeleteCourse={handleDeleteGolfCourse}
-          />
-        )}
-        {studioGame && isSpatialUgcGame(studioGame) && (
-          <SpatialUgcModal
-            game={studioGame as 'ricochet' | 'horde' | 'carrom' | 'orbit' | 'slice'}
-            initialCreation={
-              studioDraft.game === studioGame
-                ? (studioDraft as ArcadeUgcCreation<'ricochet' | 'horde' | 'carrom' | 'orbit' | 'slice'>)
-                : createStarterUgc(
-                    studioGame as 'ricochet' | 'horde' | 'carrom' | 'orbit' | 'slice',
-                    progress.playerName
-                  )
-            }
-            myCreations={myArcadeCreations}
-            playerName={progress.playerName}
-            onClose={() => setStudioGame(null)}
-            onSaveCreation={handleSaveArcadeCreation}
-            onTestVerify={(creation) => launchCustomArcadeUgc(creation, true)}
-            onPlayCreation={(creation) => launchCustomArcadeUgc(creation, false)}
-            onDeleteCreation={handleDeleteArcadeCreation}
-          />
-        )}
-        {studioGame && !isSpatialUgcGame(studioGame) && (
-          <RulesUgcModal
-            game={studioGame as 'classic_ludo' | 'ludo' | 'merge' | 'stack'}
-            initialCreation={
-              studioDraft.game === studioGame
-                ? (studioDraft as ArcadeUgcCreation<'classic_ludo' | 'ludo' | 'merge' | 'stack'>)
-                : createStarterUgc(
-                    studioGame as 'classic_ludo' | 'ludo' | 'merge' | 'stack',
-                    progress.playerName
-                  )
-            }
-            myCreations={myArcadeCreations}
-            playerName={progress.playerName}
-            onClose={() => setStudioGame(null)}
-            onSaveCreation={handleSaveArcadeCreation}
-            onTestVerify={(creation) => launchCustomArcadeUgc(creation, true)}
-            onPlayCreation={(creation) => launchCustomArcadeUgc(creation, false)}
-            onDeleteCreation={handleDeleteArcadeCreation}
-          />
-        )}
+        <Suspense fallback={null}>
+          {shopOpen && (
+            <ShopModal
+              progress={progress}
+              onClose={() => setShopOpen(false)}
+              onWatchRewardCoins={handleWatchShopCoins}
+              onBuyOrEquipCosmetic={handleBuyOrEquipCosmetic}
+              onUnlockAdFreePass={handleUnlockAdFreePass}
+            />
+          )}
+          {classicLudoSetupOpen && (
+            <ClassicLudoSetupModal
+              playerName={progress.playerName}
+              initialConfig={activeClassicLudoConfig ?? undefined}
+              onStartMatch={launchCustomClassicLudo}
+              onClose={() => setClassicLudoSetupOpen(false)}
+            />
+          )}
+          {golfMakerOpen && (
+            <GolfMakerModal
+              initialCourse={golfMakerDraft}
+              myCourses={myGolfCourses}
+              playerName={progress.playerName}
+              onClose={() => setGolfMakerOpen(false)}
+              onSaveCourse={handleSaveGolfCourse}
+              onTestVerify={(course) => launchCustomGolf(course, true)}
+              onPlayCourse={(course) => launchCustomGolf(course, false)}
+              onDeleteCourse={handleDeleteGolfCourse}
+            />
+          )}
+          {studioGame && isSpatialUgcGame(studioGame) && (
+            <SpatialUgcModal
+              game={studioGame as 'ricochet' | 'horde' | 'carrom' | 'orbit' | 'slice'}
+              initialCreation={
+                studioDraft.game === studioGame
+                  ? (studioDraft as ArcadeUgcCreation<'ricochet' | 'horde' | 'carrom' | 'orbit' | 'slice'>)
+                  : createStarterUgc(
+                      studioGame as 'ricochet' | 'horde' | 'carrom' | 'orbit' | 'slice',
+                      progress.playerName
+                    )
+              }
+              myCreations={myArcadeCreations}
+              playerName={progress.playerName}
+              onClose={() => setStudioGame(null)}
+              onSaveCreation={handleSaveArcadeCreation}
+              onTestVerify={(creation) => launchCustomArcadeUgc(creation, true)}
+              onPlayCreation={(creation) => launchCustomArcadeUgc(creation, false)}
+              onDeleteCreation={handleDeleteArcadeCreation}
+            />
+          )}
+          {studioGame && !isSpatialUgcGame(studioGame) && (
+            <RulesUgcModal
+              game={studioGame as 'classic_ludo' | 'ludo' | 'merge' | 'stack'}
+              initialCreation={
+                studioDraft.game === studioGame
+                  ? (studioDraft as ArcadeUgcCreation<'classic_ludo' | 'ludo' | 'merge' | 'stack'>)
+                  : createStarterUgc(
+                      studioGame as 'classic_ludo' | 'ludo' | 'merge' | 'stack',
+                      progress.playerName
+                    )
+              }
+              myCreations={myArcadeCreations}
+              playerName={progress.playerName}
+              onClose={() => setStudioGame(null)}
+              onSaveCreation={handleSaveArcadeCreation}
+              onTestVerify={(creation) => launchCustomArcadeUgc(creation, true)}
+              onPlayCreation={(creation) => launchCustomArcadeUgc(creation, false)}
+              onDeleteCreation={handleDeleteArcadeCreation}
+            />
+          )}
+        </Suspense>
         <AdModal />
       </>
     );

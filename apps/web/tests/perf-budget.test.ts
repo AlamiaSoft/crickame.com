@@ -48,4 +48,17 @@ describe('Mobile Performance & PWA Budget Guardrails (T3.1)', () => {
     const urlMatches = swContent.match(/url:"[^"]+"/g) || [];
     expect(urlMatches.length).toBeLessThanOrEqual(25);
   });
+
+  it('lazy-loads all 11 arcade engines and Studio modals instead of eager bundling (T3.2 / ADR-009)', () => {
+    const appSource = fs.readFileSync(path.join(WEB_ROOT, 'src', 'arcade-suite', 'App.tsx'), 'utf8');
+    // Must not eagerly value-import engine classes
+    expect(appSource).not.toMatch(/^import\s+\{[^}]*\}\s+from\s+'\.\/game\/(?:engine|.*Engine)'/m);
+    // Must dynamically import engine modules and lazy-load all 3 Studio modals
+    expect(appSource).toContain("await import('./game/classicLudoEngine')");
+    expect(appSource).toContain("await import('./game/carromEngine')");
+    expect(appSource).toContain("await import('./game/golfEngine')");
+    expect(appSource).toMatch(/lazy\(\s*\(\)\s*=>\s*import\('\.\/components\/GolfMakerModal'\)/);
+    expect(appSource).toMatch(/lazy\(\s*\(\)\s*=>\s*import\('\.\/components\/SpatialUgcModal'\)/);
+    expect(appSource).toMatch(/lazy\(\s*\(\)\s*=>\s*import\('\.\/components\/RulesUgcModal'\)/);
+  });
 });
