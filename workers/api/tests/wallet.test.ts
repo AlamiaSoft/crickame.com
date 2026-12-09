@@ -9,6 +9,7 @@ import { hasPlatformPerk } from '@crickiq/game-engine';
 
 describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
   const testPlayerId = 'player_wallet_test_001';
+  const adminHeaders = { 'X-Admin-Key': 'crickiq-admin-secret-2026' };
 
   beforeEach(() => {
     resetMemoryWalletStore();
@@ -81,7 +82,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 1. Initial grant
     const grant1 = await app.request('/api/wallet/grant', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId, ...adminHeaders },
       body: JSON.stringify({
         amount: 50,
         reason: 'promotion',
@@ -97,7 +98,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 2. Duplicate grant with same idempotency key
     const grant2 = await app.request('/api/wallet/grant', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId, ...adminHeaders },
       body: JSON.stringify({
         amount: 50,
         reason: 'promotion',
@@ -114,7 +115,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // 1. Grant 20 credits
     await app.request('/api/wallet/grant', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': testPlayerId, ...adminHeaders },
       body: JSON.stringify({ amount: 20, reason: 'test_topup' })
     });
 
@@ -263,7 +264,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
     // Seed 1,500 Coins
     await app.request('/api/wallet/grant', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': passPlayer, ...adminHeaders },
       body: JSON.stringify({ amount: 1500, reason: 'test_seed' })
     });
 
@@ -349,7 +350,7 @@ describe('Player Credits Wallet & Atomic Play Authorization (P1)', () => {
 
     await app.request('/api/wallet/grant', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer },
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': cosmeticPlayer, ...adminHeaders },
       body: JSON.stringify({ amount: 600, reason: 'test_seed' })
     });
 

@@ -17,6 +17,7 @@ import {
   type PlayerEntitlementGrantDTO,
 } from '@crickiq/game-engine';
 import { ensurePlayer, type Env } from './db';
+import { isAdminAuthorized } from './security';
 
 const DEFAULT_FREE_PRACTICE_LIMIT = 999999;
 const DEFAULT_PRACTICE_CREDIT_COST = PLATFORM_SCORING_CONFIG.PRACTICE_COIN_COST; // 0 (Practice is 100% Free)
@@ -1515,8 +1516,12 @@ walletRouter.post('/authorize-play', async (c) => {
   return c.json(result, status);
 });
 
-// POST /api/wallet/grant - Credit grant for rewards or top-ups
+// POST /api/wallet/grant - Admin-only credit grant for promotions, support, or test top-ups
 walletRouter.post('/grant', async (c) => {
+  if (!isAdminAuthorized(c as any)) {
+    return c.json({ error: 'Unauthorized: Valid admin authentication required.' }, 401);
+  }
+
   const playerId = c.req.header('X-Player-ID') || '';
   if (!/^[a-zA-Z0-9_-]{8,80}$/.test(playerId)) {
     return c.json({ error: 'A valid player identity is required.' }, 400);
@@ -1528,8 +1533,8 @@ walletRouter.post('/grant', async (c) => {
   const referenceId = body.referenceId ? String(body.referenceId).trim() : undefined;
   const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey).trim() : undefined;
 
-  if (!Number.isInteger(amount) || amount <= 0) {
-    return c.json({ error: 'amount must be a positive integer.' }, 400);
+  if (!Number.isInteger(amount) || amount <= 0 || amount > 100000) {
+    return c.json({ error: 'amount must be a positive integer (1..100000).' }, 400);
   }
 
   try {

@@ -262,7 +262,7 @@
 - [ ] **Sprint 13 (Active): Platform Architecture Hardening & Scale (`M16.0`–`M16.4`)**:
   - [x] **M16.0**: Audit baseline (`AUD-01`–`AUD-13`) and DAG backlog initialized.
   - [ ] **M16.2**: Recover 100% green monorepo Vitest suite & enforce CI gate (`T2.1`–`T2.2` done, `T2.3` open).
-  - [ ] **M16.1**: P0 Security & Identity hardening (`/api/wallet/grant`, CORS allowlist, `ADMIN_KEY` rotation, signed session auth, rate limiting `T1.1`–`T1.4`).
+  - [ ] **M16.1**: P0 Security & Identity hardening (`T1.1` done — `/api/wallet/grant`, CORS allowlist, fail-closed `ADMIN_KEY`; `T1.2`–`T1.4` open).
   - [ ] **M16.3**: Mobile performance & PWA precache diet (`4.80 MB -> <800 KB`, lazy engine loading, unified audio `T3.1`–`T3.3`).
   - [ ] **M16.4**: De-monolith refactor (`db.ts`, `session-store.js`, `App.tsx`, legacy HTML cleanup `T4.1`–`T4.3`).
 
@@ -270,7 +270,7 @@
 
 ## 2. Quality Verification Gates
 
-- **Sprint 13 Verification (`T2.1`, `T2.2`)**: `pnpm typecheck` clean (0 errors); Vitest **71/71 test files passing (594/594 tests)** (`AUD-06` closed).
+- **Sprint 13 Verification (`T1.1`, `T2.1`, `T2.2`)**: `pnpm typecheck` clean (0 errors); Vitest **72/72 test files passing (600/600 tests)** (`AUD-01`, `AUD-04`, `AUD-06` closed; postmortem logged in `.ai/lessons/01-wallet-grant-and-cors-hardening.md`).
 - **Production Deployments Live Prior to Sprint 13**:
   - Web Production (`play.gamepad.win` / `gamepad.win`): `5c980adb-a562-4016-a744-44ee70227e34`
   - API Production (`api.gamepad.win`): `49d09dde-7eea-41f4-9555-0b5469ec1698`

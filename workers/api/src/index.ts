@@ -57,6 +57,13 @@ import { roomsRouter } from './rooms/router';
 import { scoringRouter } from './scoring';
 import { catalogRouter } from './reviews';
 import { getPlatformAuthConfig, updatePlatformAuthConfig } from './auth-config';
+import {
+  extractAdminToken,
+  getConfiguredAdminKey,
+  isAdminAuthorized,
+  resolveAllowedCorsOrigin,
+  timingSafeEqual,
+} from './security';
 
 
 const app = new Hono<{ Bindings: Env }>();
@@ -67,9 +74,9 @@ export function getWebAppUrl(env?: Env): string {
   return 'https://play.gamepad.win';
 }
 
-// Enable CORS for PWA and Admin
+// Enable strict CORS allowlist for PWA and Admin
 app.use('*', cors({
-  origin: (origin) => origin || '*',
+  origin: (origin, c) => resolveAllowedCorsOrigin(origin, c.env),
   credentials: true,
   allowHeaders: ['Content-Type', 'X-Player-ID', 'X-Player-Nickname', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
   allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
@@ -766,23 +773,10 @@ app.post('/api/analytics/events', async (c) => {
 // ==========================================
 
 const DEFAULT_ADMIN_EMAIL = 'amr.shah@gmail.com';
-const DEFAULT_ADMIN_KEY = 'crickiq-admin-secret-2026';
-
-function extractAdminToken(c: any): string {
-  const authHeader = c.req.header('Authorization');
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
-  }
-  const xAdminKey = c.req.header('X-Admin-Key');
-  if (xAdminKey) {
-    return xAdminKey.trim();
-  }
-  return '';
-}
 
 // POST /api/admin/auth/verify - Verify admin access token & username/email
 app.post('/api/admin/auth/verify', async (c) => {
-  const configuredKey = c.env?.ADMIN_KEY || c.env?.ADMIN_TOKEN || DEFAULT_ADMIN_KEY;
+  const configuredKey = getConfiguredAdminKey(c.env);
   const configuredEmail = (c.env?.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).toLowerCase();
   let token = extractAdminToken(c);
   let email = '';
@@ -800,7 +794,7 @@ app.post('/api/admin/auth/verify', async (c) => {
     return c.json({ authenticated: false, error: 'Invalid admin email or username' }, 401);
   }
 
-  if (token && token === configuredKey) {
+  if (configuredKey && token && timingSafeEqual(token, configuredKey)) {
     return c.json({
       authenticated: true,
       role: 'admin',
@@ -840,10 +834,7 @@ app.use('/api/admin/*', async (c, next) => {
     return next();
   }
 
-  const configuredKey = c.env?.ADMIN_KEY || c.env?.ADMIN_TOKEN || DEFAULT_ADMIN_KEY;
-  const token = extractAdminToken(c);
-
-  if (!token || token !== configuredKey) {
+  if (!isAdminAuthorized(c)) {
     return c.json({ error: 'Unauthorized: Valid admin authentication token required' }, 401);
   }
 
