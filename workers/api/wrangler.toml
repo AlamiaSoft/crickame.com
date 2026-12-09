@@ -26,54 +26,6 @@ database_name = "crickiq-db"
 database_id = "b0d0399a-359e-49e4-af1e-d14f206345d6"
 migrations_dir = "../../database/migrations"
 
-# Revamp Staging Environment (Isolated)
-[env.revamp-staging]
-name = "gamepad-staging-api"
-routes = [
-  { pattern = "staging-api.gamepad.win", custom_domain = true }
-]
-[env.revamp-staging.vars]
-ENVIRONMENT = "staging"
-APP_DOMAIN = "staging.gamepad.win"
-WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
-# ADMIN_KEY & SESSION_SECRET are managed via `wrangler secret put --env revamp-staging` (do not commit secrets)
-[env.revamp-staging.durable_objects]
-bindings = [
-  { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
-]
-[[env.revamp-staging.migrations]]
-tag = "v1-durable-objects"
-new_sqlite_classes = ["GamepadRoomDO"]
-[[env.revamp-staging.d1_databases]]
-binding = "DB"
-database_name = "gamepad-db-staging"
-database_id = "d9087df0-fb30-4ad6-abbe-9619fe90f014"
-migrations_dir = "../../database/migrations"
-
-# Staging Environment (Alias to revamp-staging)
-[env.staging]
-name = "gamepad-staging-api"
-routes = [
-  { pattern = "staging-api.gamepad.win", custom_domain = true }
-]
-[env.staging.vars]
-ENVIRONMENT = "staging"
-APP_DOMAIN = "staging.gamepad.win"
-WEB_APP_URL = "https://gamepad-staging.amr-shah.workers.dev"
-# ADMIN_KEY & SESSION_SECRET are managed via `wrangler secret put --env staging` (do not commit secrets)
-[env.staging.durable_objects]
-bindings = [
-  { name = "GAMEPAD_ROOM", class_name = "GamepadRoomDO" }
-]
-[[env.staging.migrations]]
-tag = "v1-durable-objects"
-new_sqlite_classes = ["GamepadRoomDO"]
-[[env.staging.d1_databases]]
-binding = "DB"
-database_name = "gamepad-db-staging"
-database_id = "d9087df0-fb30-4ad6-abbe-9619fe90f014"
-migrations_dir = "../../database/migrations"
-
 # Production Environment
 [env.production]
 name = "gamepad-win-api"

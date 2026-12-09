@@ -11,8 +11,6 @@ const ALLOWED_CORS_ORIGINS = new Set([
   'https://getaway.gamepad.win',
   'https://platformadmin.gamepad.win',
   'https://admin.gamepad.win',
-  'https://staging.gamepad.win',
-  'https://gamepad-staging.amr-shah.workers.dev',
 ]);
 
 const LOCAL_DEV_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;

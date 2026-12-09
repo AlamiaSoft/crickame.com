@@ -10,15 +10,6 @@
     "run_worker_first": true
   },
   "env": {
-    "staging": {
-      "name": "gamepad-staging"
-    },
-    "revamp-staging": {
-      "name": "gamepad-staging",
-      "routes": [
-        { "pattern": "staging.gamepad.win", "custom_domain": true }
-      ]
-    },
     "production": {
       "name": "gamepad-win",
       "routes": [

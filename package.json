@@ -19,8 +19,7 @@
     "build:studio": "pnpm --filter @gamepad/studio run build",
     "generate:levels": "npx tsx scripts/generate-year-levels.ts",
     "dev": "pnpm --parallel --filter @crickiq/web --filter @crickiq/api dev",
-    "db:migrate:local": "pnpm --filter @crickiq/api exec wrangler d1 migrations apply crickiq-db --local",
-    "db:migrate:staging": "pnpm --filter @crickiq/api exec wrangler d1 migrations apply gamepad-db-staging --remote --env revamp-staging"
+    "db:migrate:local": "pnpm --filter @crickiq/api exec wrangler d1 migrations apply crickiq-db --local"
   },
   "devDependencies": {
     "@types/node": "^22.10.1",
