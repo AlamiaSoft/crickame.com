@@ -30,14 +30,16 @@
 
 ## 3. Production Rollout Status & Remaining Actions
 
-1. **Remote D1 Migrations (`✅ Done`):** Applied `0022`..`0028_ugc_levels_and_community.sql` on remote `crickiq-db` and verified `ugc_levels` table exists.
-2. **Worker Deploys (`⚠ Blocked on Cloudflare Control Plane 500`):** Once Cloudflare's Workers API recovers from `500 Internal Server Error` on `/accounts/be941241fb3499e9567c7ec28528c984/workers/*`, deploy from `main`:
+1. **Remote D1 Migrations (`✅ Done`):** Applied `0022`..`0028_ugc_levels_and_community.sql` on remote `crickiq-db` and verified `ugc_levels` table exists (`num_tables: 39`).
+2. **API & Web Workers Live (`✅ Done`):**
+   - `gamepad-win-api` (`api.gamepad.win`): **`0266ae01-92fd-48db-845c-86374f751e9b`**
+   - `gamepad-win` (`gamepad.win`, `play.gamepad.win`): **`277c8c06-3ee2-4690-8573-5e8d7565becf`**
+   - Live smoke checks passed (`POST /api/scores/run/start` `200`, `GET /api/ugc/community` `200`, `POST /api/rooms` `201`, `POST /api/billing/webhooks/stripe` `503`, `GET /api/admin/analytics` `200 retentionFunnel`).
+3. **Admin UI Worker Deploy (`⚠ Remaining`):** `apps/admin` built cleanly (`256.00 kB`), but Cloudflare Control Plane API returned `500 Internal Server Error` on `gamepad-win-admin`; retry later from `main`:
    ```powershell
-   pnpm --filter @crickiq/api run deploy:production
-   pnpm --filter @crickiq/web run build; pnpm --filter @crickiq/web run deploy:production
    pnpm --filter @crickiq/admin run build; npx wrangler deploy --config apps/admin/wrangler.jsonc --env production
    ```
-3. **TODO (Later — When Enabling Fiat Checkout):** Set optional Stripe/Paddle webhook secrets on `gamepad-win-api` (`--env production`); until then the platform runs normally with webhook routes failing closed (`503`):
+4. **TODO (Later — When Enabling Fiat Checkout):** Set optional Stripe/Paddle webhook secrets on `gamepad-win-api` (`--env production`); until then the platform runs normally with webhook routes failing closed (`503`):
    ```powershell
    npx wrangler secret put STRIPE_WEBHOOK_SECRET --config workers/api/wrangler.toml --env production
    npx wrangler secret put PADDLE_WEBHOOK_SECRET --config workers/api/wrangler.toml --env production
