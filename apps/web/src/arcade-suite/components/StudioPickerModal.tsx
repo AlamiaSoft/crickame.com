@@ -1,3 +1,9 @@
+import { useEffect, useState } from 'react';
+import {
+  fetchCommunityUgcLevels,
+  recordCommunityUgcPlay,
+  type CommunityUgcLevelDTO,
+} from '../../services/ugc-cloud';
 import type { UgcGameId } from '../game/arcadeUgc';
 import { getGameLabel } from '../game/duel';
 
@@ -17,13 +23,33 @@ export interface StudioPickerModalProps {
   onClose: () => void;
   onSelectGolfMaker: () => void;
   onSelectArcadeStudio: (game: UgcGameId) => void;
+  onPlayCommunityLevel?: (level: CommunityUgcLevelDTO) => void;
 }
 
 export function StudioPickerModal({
   onClose,
   onSelectGolfMaker,
   onSelectArcadeStudio,
+  onPlayCommunityLevel,
 }: StudioPickerModalProps) {
+  const [tab, setTab] = useState<'create' | 'community'>('create');
+  const [communityLevels, setCommunityLevels] = useState<CommunityUgcLevelDTO[]>([]);
+  const [loadingCommunity, setLoadingCommunity] = useState(false);
+
+  useEffect(() => {
+    if (tab !== 'community') return;
+    let active = true;
+    setLoadingCommunity(true);
+    void fetchCommunityUgcLevels().then((levels) => {
+      if (!active) return;
+      setCommunityLevels(levels);
+      setLoadingCommunity(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [tab]);
+
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
       <div className="w-full max-w-2xl bg-[#0D1426] border border-white/15 rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[88dvh] overflow-y-auto">
@@ -31,7 +57,7 @@ export function StudioPickerModal({
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-extrabold text-white">Creator Studio</h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Design, test, and share custom levels or house rules across 10 games.
+              Design, test, cloud-sync, and share custom levels or house rules across 10 games.
             </p>
           </div>
           <button
@@ -42,33 +68,95 @@ export function StudioPickerModal({
             Close
           </button>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+        <div className="flex items-center gap-2 mb-4">
           <button
             type="button"
-            onClick={() => {
-              onClose();
-              onSelectGolfMaker();
-            }}
-            className="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/30 text-left cursor-pointer transition-colors"
+            onClick={() => setTab('create')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+              tab === 'create' ? 'bg-cyan-400 text-slate-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'
+            }`}
           >
-            <div className="text-sm font-bold text-white">Pocket Golf — Course Maker</div>
-            <div className="text-xs text-slate-400 mt-0.5">Rails, bumpers, portals &amp; par targets</div>
+            Studio Tools (10)
           </button>
-          {STUDIO_GAMES.map(({ id, subtitle }) => (
+          <button
+            type="button"
+            onClick={() => setTab('community')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+              tab === 'community' ? 'bg-cyan-400 text-slate-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'
+            }`}
+          >
+            Community Levels
+          </button>
+        </div>
+
+        {tab === 'create' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
-              key={id}
               type="button"
               onClick={() => {
                 onClose();
-                onSelectArcadeStudio(id);
+                onSelectGolfMaker();
               }}
-              className="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-white/10 hover:border-cyan-400/40 text-left cursor-pointer transition-colors"
+              className="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/30 text-left cursor-pointer transition-colors"
             >
-              <div className="text-sm font-bold text-white">{getGameLabel(id)}</div>
-              <div className="text-xs text-slate-400 mt-0.5">{subtitle}</div>
+              <div className="text-sm font-bold text-white">Pocket Golf — Course Maker</div>
+              <div className="text-xs text-slate-400 mt-0.5">Rails, bumpers, portals &amp; par targets</div>
             </button>
-          ))}
-        </div>
+            {STUDIO_GAMES.map(({ id, subtitle }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onSelectArcadeStudio(id);
+                }}
+                className="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-white/10 hover:border-cyan-400/40 text-left cursor-pointer transition-colors"
+              >
+                <div className="text-sm font-bold text-white">{getGameLabel(id)}</div>
+                <div className="text-xs text-slate-400 mt-0.5">{subtitle}</div>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {loadingCommunity ? (
+              <div className="py-10 text-center text-xs text-slate-400">
+                Loading verified Community Levels...
+              </div>
+            ) : communityLevels.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-400">
+                No public Community Levels published yet. Unlock Creator Pass to publish yours first!
+              </div>
+            ) : (
+              communityLevels.map((lvl) => (
+                <div
+                  key={lvl.id}
+                  className="p-3.5 rounded-2xl bg-slate-900 border border-white/10 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-white truncate">{lvl.title}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">
+                      {lvl.gameId === 'golf' ? 'Pocket Golf' : getGameLabel(lvl.gameId as UgcGameId)} · By{' '}
+                      {lvl.authorName} · {lvl.playsCount} plays
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void recordCommunityUgcPlay(lvl.id);
+                      onClose();
+                      onPlayCommunityLevel?.(lvl);
+                    }}
+                    className="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold cursor-pointer"
+                  >
+                    Play
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

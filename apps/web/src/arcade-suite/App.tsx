@@ -32,6 +32,7 @@ import {
 } from '../services/platform-entitlements';
 import { triggerPlatformGoogleSignIn } from '../services/platform-state';
 import { previewGameScore, reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+import { deleteCloudUgcLevel, fetchMyCloudUgc, saveCloudUgcLevel } from '../services/ugc-cloud';
 import {
   ArcadeUgcCreation,
   clearArcadeUgcQueryParam,
@@ -223,12 +224,21 @@ export default function App() {
   const activeClassicLudoConfigRef = useRef(activeClassicLudoConfig);
   activeClassicLudoConfigRef.current = activeClassicLudoConfig;
 
-  // Keep progress in sync with Platform Shop & Central Session Coordinator
+  // Keep progress & cloud-synced UGC synchronized with Central Session Coordinator
   useEffect(() => {
     const sync = () => setProgress(loadProgress());
     window.addEventListener('gamepad-wallet-updated', sync);
     window.addEventListener('gamepad-shop-updated', sync);
     window.addEventListener('gamepad-session-updated', sync);
+    void fetchMyCloudUgc().then((cloud) => {
+      for (const item of cloud) {
+        if (item.gameId === 'golf') {
+          setMyGolfCourses(saveMyGolfCourse(item.payload as unknown as GolfUgcCourse));
+        } else {
+          setMyArcadeCreations(saveMyArcadeCreation(item.payload as unknown as ArcadeUgcCreation));
+        }
+      }
+    });
     return () => {
       window.removeEventListener('gamepad-wallet-updated', sync);
       window.removeEventListener('gamepad-shop-updated', sync);
@@ -497,6 +507,16 @@ export default function App() {
       const next = saveMyGolfCourse(course);
       setMyGolfCourses(next);
       setGolfMakerDraft(course);
+      void saveCloudUgcLevel({
+        id: course.id,
+        gameId: 'golf',
+        title: course.title,
+        authorName: course.author,
+        payload: course as unknown as Record<string, unknown>,
+        verified: course.verified,
+        verifiedMetric: course.verifiedStrokes,
+        isPublic: course.verified,
+      });
     },
     [canSaveNewCreation, myGolfCourses]
   );
@@ -507,6 +527,7 @@ export default function App() {
     setGolfMakerDraft((prev) =>
       prev.id === id ? next[0] ?? createStarterGolfCourse(progressRef.current.playerName) : prev
     );
+    void deleteCloudUgcLevel(id);
   }, []);
 
   const handleOpenGolfMaker = useCallback(() => {
@@ -560,6 +581,16 @@ export default function App() {
       const next = saveMyArcadeCreation(creation);
       setMyArcadeCreations(next);
       setStudioDraft(creation);
+      void saveCloudUgcLevel({
+        id: creation.id,
+        gameId: creation.game,
+        title: creation.title,
+        authorName: creation.author,
+        payload: creation as unknown as Record<string, unknown>,
+        verified: creation.verified,
+        verifiedMetric: creation.verifiedMetric,
+        isPublic: creation.verified,
+      });
     },
     [canSaveNewCreation, myArcadeCreations]
   );
@@ -572,6 +603,7 @@ export default function App() {
       const sameGame = next.find((item) => item.game === prev.game);
       return sameGame ?? createStarterUgc(prev.game, progressRef.current.playerName);
     });
+    void deleteCloudUgcLevel(id);
   }, []);
 
   const handleOpenArcadeStudio = useCallback((game: UgcGameId) => {
@@ -1257,6 +1289,13 @@ export default function App() {
             onClose={() => setStudioPickerOpen(false)}
             onSelectGolfMaker={handleOpenGolfMaker}
             onSelectArcadeStudio={handleOpenArcadeStudio}
+            onPlayCommunityLevel={(lvl) => {
+              if (lvl.gameId === 'golf') {
+                launchCustomGolf(lvl.payload as unknown as GolfUgcCourse, false);
+              } else {
+                launchCustomArcadeUgc(lvl.payload as unknown as ArcadeUgcCreation, false);
+              }
+            }}
           />
         )}
         <Suspense fallback={null}>
