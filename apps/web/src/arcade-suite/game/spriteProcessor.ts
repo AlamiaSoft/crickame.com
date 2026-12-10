@@ -477,6 +477,120 @@ export function composeAlignedAtlasCanvas(
   };
 }
 
+export interface WalkCyclePoseSpec {
+  scaleX: number;
+  scaleY: number;
+  offsetY: number;
+  tiltRad: number;
+  legShiftX: number;
+}
+
+export const SINGLE_SPRITE_WALK_POSES: readonly WalkCyclePoseSpec[] = [
+  { scaleX: 1.0, scaleY: 1.0, offsetY: 0, tiltRad: 0, legShiftX: 0 },
+  { scaleX: 0.98, scaleY: 1.03, offsetY: -2, tiltRad: 0.045, legShiftX: 3 },
+  { scaleX: 1.03, scaleY: 0.96, offsetY: 1, tiltRad: 0, legShiftX: 0 },
+  { scaleX: 0.98, scaleY: 1.03, offsetY: -2, tiltRad: -0.045, legShiftX: -3 },
+];
+
+/**
+ * Synthesizes a 4-frame animated walk-cycle sprite atlas from a single isolated character box
+ * by applying foot-anchored bounce/squash-stretch to the torso and alternating stride shift to legs.
+ */
+export function composeSingleSpriteAnimatedWalkAtlas(
+  sourceCanvas: HTMLCanvasElement,
+  box: ComponentBox,
+  options: { pixelated: boolean; fps: number; cellSizeLimit?: number }
+): ComposedAtlasResult {
+  const { cellW, cellH, layouts } = computeAlignedFrames([box], {
+    padding: 6,
+    minCellSize: 40,
+    maxCellSize: options.cellSizeLimit ?? 96,
+  });
+  const baseLayout = layouts[0]!;
+  const scale = Math.min(1, (cellW - 12) / Math.max(box.w, box.h));
+  const drawW = Math.max(4, Math.round(box.w * scale));
+  const drawH = Math.max(4, Math.round(box.h * scale));
+  const splitSrcY = Math.max(1, Math.round(box.h * 0.7));
+  const splitDrawH = Math.max(2, Math.round(drawH * 0.7));
+
+  const count = SINGLE_SPRITE_WALK_POSES.length;
+  const atlas = document.createElement('canvas');
+  atlas.width = cellW * count;
+  atlas.height = cellH;
+  const ctx = atlas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Could not acquire 2D canvas context for walk-cycle synthesis.');
+  }
+  ctx.imageSmoothingEnabled = !options.pixelated;
+
+  const frames: SpriteSheetFrame[] = [];
+  SINGLE_SPRITE_WALK_POSES.forEach((pose, idx) => {
+    const offsetX = idx * cellW;
+    const footX = offsetX + cellW * 0.5;
+    const footY = cellH - 6;
+
+    // 1. Draw bottom 30% (legs/hooves/feet) with alternating stride offset
+    ctx.save();
+    ctx.drawImage(
+      sourceCanvas,
+      box.x,
+      box.y + splitSrcY,
+      box.w,
+      Math.max(1, box.h - splitSrcY),
+      Math.round(offsetX + (cellW - drawW) / 2 + pose.legShiftX),
+      Math.round(footY - (drawH - splitDrawH)),
+      drawW,
+      Math.max(1, drawH - splitDrawH)
+    );
+    ctx.restore();
+
+    // 2. Draw top 70% (torso/head/horns/arms) anchored cleanly above legs with squash, bounce & tilt
+    ctx.save();
+    ctx.translate(footX, footY - (drawH - splitDrawH) + pose.offsetY);
+    ctx.rotate(pose.tiltRad);
+    ctx.scale(pose.scaleX, pose.scaleY);
+    ctx.drawImage(
+      sourceCanvas,
+      box.x,
+      box.y,
+      box.w,
+      splitSrcY,
+      -drawW / 2,
+      -splitDrawH,
+      drawW,
+      splitDrawH
+    );
+    ctx.restore();
+
+    frames.push({
+      x: offsetX,
+      y: 0,
+      w: cellW,
+      h: cellH,
+      anchorX: baseLayout.anchorX,
+      anchorY: baseLayout.anchorY,
+    });
+  });
+
+  const { dataUrl, byteSize } = encodeCanvasAsCompactAtlas(atlas);
+  return {
+    atlasDataUrl: dataUrl,
+    byteSize,
+    spriteSheet: {
+      atlasUrl: dataUrl,
+      frameW: cellW,
+      frameH: cellH,
+      frames,
+      fps: Math.max(1, Math.min(24, Math.round(options.fps || 8))),
+      pixelated: options.pixelated,
+      animations: {
+        idle: [0, 2],
+        move: [0, frames.length],
+      },
+    },
+  };
+}
+
 /**
  * Converts 16×16 hex-grid pixel frames directly into a crisp WebP/PNG sprite atlas + config.
  */

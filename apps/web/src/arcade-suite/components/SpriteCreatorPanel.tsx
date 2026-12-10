@@ -24,6 +24,7 @@ import type { StudioDraftState } from '../game/liveDraftSynthesizer';
 import {
   composeAlignedAtlasCanvas,
   composePixelFramesToAtlas,
+  composeSingleSpriteAnimatedWalkAtlas,
   extractSpriteComponents,
   prepareSpriteMatte,
   type SpriteMatteMode,
@@ -235,6 +236,7 @@ export function SpriteCreatorPanel({
   const [sliceMode, setSliceMode] = useState<SpriteSliceMode>('connected');
   const [gridCols, setGridCols] = useState(4);
   const [pixelated, setPixelated] = useState(true);
+  const [autoAnimateSingle, setAutoAnimateSingle] = useState(true);
   const [fps, setFps] = useState(8);
   const [detectedCount, setDetectedCount] = useState<number>(0);
 
@@ -242,6 +244,7 @@ export function SpriteCreatorPanel({
   const [aiPrompt, setAiPrompt] = useState('cute cyber fox ninja running');
   const [aiStyle, setAiStyle] = useState<'pixel' | 'vector' | 'chibi'>('pixel');
   const [aiFrames, setAiFrames] = useState(4);
+  const [aiRefDataUrl, setAiRefDataUrl] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
 
   // Shared preview + upload status
@@ -255,6 +258,7 @@ export function SpriteCreatorPanel({
   const previewImgRef = useRef<HTMLImageElement | null>(null);
   const loadedPreviewUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const aiRefInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeSheet: SpriteSheetConfig | undefined =
     role === 'hero'
@@ -406,6 +410,16 @@ export function SpriteCreatorPanel({
       throw new Error('No visible sprite frames found. Try "Keep Alpha" or lower tolerance.');
     }
 
+    if (boxes.length === 1 && autoAnimateSingle) {
+      const synthesized = composeSingleSpriteAnimatedWalkAtlas(srcCanvas, boxes[0]!, {
+        pixelated,
+        fps,
+      });
+      setDetectedCount(synthesized.spriteSheet.frames.length);
+      await commitAtlasResult(synthesized.atlasDataUrl, synthesized.spriteSheet, persistCloud);
+      return;
+    }
+
     setDetectedCount(boxes.length);
     const { atlasDataUrl, spriteSheet } = composeAlignedAtlasCanvas(srcCanvas, boxes, {
       pixelated,
@@ -438,6 +452,18 @@ export function SpriteCreatorPanel({
     reader.readAsDataURL(file);
   };
 
+  const handleAiRefUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (dataUrl) setAiRefDataUrl(dataUrl);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleAiGenerateSprite = async () => {
     if (aiPrompt.trim().length < 3) {
       setErrorMsg('Enter a short description of your sprite character.');
@@ -451,6 +477,7 @@ export function SpriteCreatorPanel({
         prompt: aiPrompt,
         style: aiStyle,
         frameCount: aiFrames,
+        ...(aiRefDataUrl ? { referenceImageDataUrl: aiRefDataUrl } : {}),
       });
       setRawImageUrl(res.dataUrl);
       setMatteMode('chroma');
@@ -905,25 +932,37 @@ export function SpriteCreatorPanel({
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={pixelated}
+                  onChange={(e) => setPixelated(e.target.checked)}
+                  className="accent-cyan-400"
+                />
+                <span>Crisp Pixel Filtering</span>
+              </label>
+
+              <button
+                type="button"
+                disabled={!rawImageUrl || uploading}
+                onClick={handleReprocessCurrentRaw}
+                className="px-3 py-1.5 rounded-md bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer disabled:opacity-40"
+              >
+                {uploading ? 'Processing...' : `Slice & Align${detectedCount > 0 ? ` (${detectedCount}f)` : ''}`}
+              </button>
+            </div>
+
             <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
-                checked={pixelated}
-                onChange={(e) => setPixelated(e.target.checked)}
+                checked={autoAnimateSingle}
+                onChange={(e) => setAutoAnimateSingle(e.target.checked)}
                 className="accent-cyan-400"
               />
-              <span>Crisp Pixel Filtering</span>
+              <span>Auto-Animate 1-Frame Image (4f Walk Cycle)</span>
             </label>
-
-            <button
-              type="button"
-              disabled={!rawImageUrl || uploading}
-              onClick={handleReprocessCurrentRaw}
-              className="px-3 py-1.5 rounded-md bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer disabled:opacity-40"
-            >
-              {uploading ? 'Processing...' : `Slice & Align${detectedCount > 0 ? ` (${detectedCount}f)` : ''}`}
-            </button>
           </div>
         </div>
       )}
@@ -938,6 +977,32 @@ export function SpriteCreatorPanel({
             placeholder="Describe your character (e.g. armored frog knight with glowing lance)"
             className="w-full px-2.5 py-2 rounded-lg bg-[#090D16] border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none"
           />
+          <div className="flex items-center justify-between gap-2">
+            <input
+              ref={aiRefInputRef}
+              type="file"
+              accept="image/png,image/webp,image/jpeg"
+              onChange={handleAiRefUpload}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => aiRefInputRef.current?.click()}
+              className="px-2.5 py-1.5 rounded-md border border-slate-700 bg-[#111827] hover:border-cyan-400/50 text-[11px] text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5 text-cyan-300" />
+              <span>{aiRefDataUrl ? 'Reference Attached ✓' : 'Attach Reference Image (img2img)'}</span>
+            </button>
+            {aiRefDataUrl && (
+              <button
+                type="button"
+                onClick={() => setAiRefDataUrl(null)}
+                className="text-[11px] text-rose-300 hover:underline cursor-pointer"
+              >
+                Remove
+              </button>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-2 text-[11px]">
             <label className="space-y-1 text-slate-300">
               <span>Art Style</span>

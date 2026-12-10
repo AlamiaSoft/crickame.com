@@ -878,7 +878,7 @@ function encodeBytesToBase64(bytes: Uint8Array): string {
 
 creatorStudioRouter.post('/ai/sprite', async (c) => {
   try {
-    const body = await readJsonBody(c);
+    const body = await readJsonBody(c, 1_800_000);
     const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
     if (prompt.length < 3 || prompt.length > 300) {
       return c.json({ error: 'Sprite prompt must be between 3 and 300 characters.' }, 400);
@@ -888,11 +888,14 @@ creatorStudioRouter.post('/ai/sprite', async (c) => {
       typeof body.frameCount === 'number' && Number.isFinite(body.frameCount)
         ? body.frameCount
         : 4;
+    const referenceImageDataUrl =
+      typeof body.referenceImageDataUrl === 'string' ? body.referenceImageDataUrl : undefined;
 
     const result = await generateSpriteSheetImageWithActiveProvider(c.env, {
       prompt,
       style,
       frameCount,
+      referenceImageDataUrl,
     });
     return c.json(result);
   } catch (err) {

@@ -761,6 +761,7 @@ export async function generateSpriteSheetImageWithActiveProvider(
     prompt: string;
     style?: string;
     frameCount?: number;
+    referenceImageDataUrl?: string;
   }
 ): Promise<{
   dataUrl: string;
@@ -776,11 +777,33 @@ export async function generateSpriteSheetImageWithActiveProvider(
       ? 'cute chibi 2D mobile game illustration'
       : 'clean bold 2D arcade vector game sprite';
 
-  const sheetPrompt = [
-    `2D game sprite sheet horizontal strip of ${frameCount} distinct animation frames left-to-right (idle and walk poses) of: ${cleanPrompt}.`,
-    `Style: ${styleLabel}, facing right, centered with clear spacing between every frame, no overlapping characters, no text, no UI.`,
-    `Solid uniform flat magenta #FF00FF chroma key background with zero shadows or gradients.`,
-  ].join(' ');
+  let refMime: string | null = null;
+  let refB64: string | null = null;
+  if (typeof params.referenceImageDataUrl === 'string' && params.referenceImageDataUrl.trim()) {
+    const refMatch = params.referenceImageDataUrl
+      .trim()
+      .match(/^data:(image\/(?:png|webp|jpeg));base64,([A-Za-z0-9+/=]+)$/i);
+    if (!refMatch) {
+      throw new Error('Reference image must be a base64 PNG, WebP, or JPEG data URL.');
+    }
+    refMime = refMatch[1]!.toLowerCase();
+    refB64 = refMatch[2]!;
+    if (refB64.length > 1_650_000) {
+      throw new Error('Reference image exceeds 1.2 MB limit.');
+    }
+  }
+
+  const sheetPrompt = refB64
+    ? [
+        `Using the exact character appearance from the attached reference image, generate a horizontal 2D game sprite sheet strip of ${frameCount} distinct animation frames left-to-right (idle and walking cycle): ${cleanPrompt}.`,
+        `Style: ${styleLabel}, consistent proportions and colors across every frame, facing right, generous clear spacing between frames, no overlapping characters, no text.`,
+        `Solid uniform flat magenta #FF00FF chroma background with zero shadows or gradients.`,
+      ].join(' ')
+    : [
+        `2D game sprite sheet horizontal strip of ${frameCount} distinct animation frames left-to-right (idle and walk poses) of: ${cleanPrompt}.`,
+        `Style: ${styleLabel}, facing right, centered with clear spacing between every frame, no overlapping characters, no text, no UI.`,
+        `Solid uniform flat magenta #FF00FF chroma key background with zero shadows or gradients.`,
+      ].join(' ');
 
   const openAiKey = readEnvSecret(env, 'OPENAI_API_KEY')?.trim();
   const geminiKey = readEnvSecret(env, 'GEMINI_API_KEY')?.trim();
@@ -791,21 +814,38 @@ export async function generateSpriteSheetImageWithActiveProvider(
     (active.provider === 'openai' || !geminiKey || geminiKey.startsWith('MY_'));
 
   if (tryOpenAi && openAiKey) {
-    const res = await fetch('https://api.openai.com/v1/images/generations', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${openAiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-image-1',
-        prompt: sheetPrompt,
-        n: 1,
-        size: '1024x1024',
-        background: 'transparent',
-        output_format: 'png',
-      }),
-    });
+    let res: Response;
+    if (refB64 && refMime) {
+      const binStr = atob(refB64);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+      const form = new FormData();
+      form.append('model', 'gpt-image-1');
+      form.append('prompt', sheetPrompt);
+      form.append('size', '1024x1024');
+      form.append('image', new Blob([bytes], { type: refMime }), `ref.${refMime.split('/')[1] || 'png'}`);
+      res = await fetch('https://api.openai.com/v1/images/edits', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${openAiKey}` },
+        body: form,
+      });
+    } else {
+      res = await fetch('https://api.openai.com/v1/images/generations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${openAiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'gpt-image-1',
+          prompt: sheetPrompt,
+          n: 1,
+          size: '1024x1024',
+          background: 'transparent',
+          output_format: 'png',
+        }),
+      });
+    }
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
       throw new Error(`OpenAI image error (${res.status}): ${errText.slice(0, 180)}`);
@@ -819,12 +859,56 @@ export async function generateSpriteSheetImageWithActiveProvider(
     }
     return {
       dataUrl: `data:image/png;base64,${b64}`,
-      provider: 'openai/gpt-image-1',
+      provider: refB64 ? 'openai/gpt-image-1-edit' : 'openai/gpt-image-1',
       frameCount,
     };
   }
 
   if (geminiKey && !geminiKey.startsWith('MY_')) {
+    if (refB64 && refMime) {
+      const endpoint =
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': geminiKey,
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: sheetPrompt },
+                { inlineData: { mimeType: refMime, data: refB64 } },
+              ],
+            },
+          ],
+          generationConfig: { responseModalities: ['IMAGE'] },
+        }),
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`Gemini Flash Image error (${res.status}): ${errText.slice(0, 180)}`);
+      }
+      const json = (await res.json()) as {
+        candidates?: Array<{
+          content?: {
+            parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }>;
+          };
+        }>;
+      };
+      const imgPart = json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+      if (!imgPart?.inlineData?.data) {
+        throw new Error('Gemini Flash Image returned empty sprite output.');
+      }
+      const mime = imgPart.inlineData.mimeType || 'image/png';
+      return {
+        dataUrl: `data:${mime};base64,${imgPart.inlineData.data}`,
+        provider: 'gemini/flash-image-ref',
+        frameCount,
+      };
+    }
+
     const endpoint =
       'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict';
     const res = await fetch(endpoint, {

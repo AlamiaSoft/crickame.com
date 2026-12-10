@@ -189,6 +189,7 @@ export async function generateAiSpriteStrip(params: {
   prompt: string;
   style?: 'pixel' | 'vector' | 'chibi';
   frameCount?: number;
+  referenceImageDataUrl?: string;
 }): Promise<{ dataUrl: string; provider: string; frameCount: number }> {
   const res = await fetch(`${getApiBaseUrl()}/api/studio/ai/sprite`, {
     method: 'POST',

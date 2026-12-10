@@ -4,6 +4,7 @@ import {
   computeAlignedFrames,
   extractSpriteComponents,
   prepareSpriteMatte,
+  SINGLE_SPRITE_WALK_POSES,
   type PixelBuffer,
 } from '../src/arcade-suite/game/spriteProcessor';
 
@@ -99,5 +100,11 @@ describe('Sprite Creator Processor (aldegad/sprite-gen TypeScript port)', () => 
       fps: 8,
     });
     expect(unsafe).toBeUndefined();
+  });
+
+  it('defines 4 distinct foot-anchored walk poses for single-frame auto-animation', () => {
+    expect(SINGLE_SPRITE_WALK_POSES).toHaveLength(4);
+    expect(SINGLE_SPRITE_WALK_POSES[1]!.legShiftX).not.toBe(0);
+    expect(SINGLE_SPRITE_WALK_POSES[3]!.legShiftX).toBe(-SINGLE_SPRITE_WALK_POSES[1]!.legShiftX);
   });
 });
