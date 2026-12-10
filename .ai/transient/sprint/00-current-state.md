@@ -1,7 +1,7 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Creator Studio V2 (M1–M4.5 + Dual-Tier Secure MCP Integrated & Locally Live on feat/creator-studio-v2 — Pending Local Review & Production Deploy).`
-**Active Branch:** `feat/creator-studio-v2` (branched from `main` @ `7ef7bb3`)  
+**Current Phase:** `Creator Studio V2 (M1–M4.5 + Dual-Tier Secure MCP + ADR-010) Verified & Merged to main — Pending Remote D1 (0029/0030) & Production Deploy.`
+**Active Branch:** `main` (merged from `feat/creator-studio-v2`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 
@@ -267,7 +267,7 @@
   - [x] **S14.4**: Live Board Multiplayer (`GamepadRoomDO` turn-enforced `BOARD_STATE_SYNC`, `classic-ludo`/`turbo-ludo`/`carrom-strike` manifests, lazy `BoardMultiplayerModal.tsx`, `45b8fb8`).
   - [x] **S14.5**: Fiat Monetization Bridge (`workers/api/src/billing.ts` Stripe & Paddle HMAC webhook verification into `player_entitlement_grants`, `'iap'` grant type, real D1/D7 `retentionFunnel` & Admin dashboard panel; handoff logged in `.ai/transient/handoffs/16-session-handoff-sprint-14-growth-and-retention.md`).
 
-- [x] **Milestone 19: Creator Studio V2 — Milestones 1–4 Integrated (`feat/creator-studio-v2` @ `6471f3c`, Pending Production Rollout)**:
+- [x] **Milestone 19: Creator Studio V2 — Milestones 1–4.5 & Dual-Tier Secure MCP ([ADR-010](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-010-creator-studio-v2-sprite-pipeline-and-dual-tier-mcp.md), Merged to `main`, Pending Production Rollout)**:
   - **M1 (Real-Time Split-Pane Studio + Procedural World/Genre Audio Engine)**: Added explicit `Apply & Preview` gated split-pane `AiGameBuilderModal.tsx`, `liveDraftSynthesizer.ts`, and `worldAudioEngine.ts` (10 world/genre adaptive music profiles, lookahead sequencer, stereo reverb, SFX-to-music ducking, ear-safe master bus, plus `audioTier`/`customTrackUrl` hooks for future Gold Creator Pass audio).
   - **M2 (Portable Game/Asset Export-Import + D1 Persistence)**: Added `.gamespec.json` & `.arcade-asset.json` codec in `packages/game-engine/src/creator-studio/arcadeAssets.ts`, D1 migration `database/migrations/0029_creator_studio_games_and_assets.sql` (`arcade_games`, `arcade_game_versions`, `arcade_assets`, `studio_ai_config` + 4 system games & 10 modular system assets), `scripts/seed-d1-templates.mjs`, and Workers API `/api/studio/*` (`workers/api/src/creator-studio.ts` + `studio-ai.ts`).
   - **M3 (Declarative Rule/Event Engine, Power-Ups & 2nd Enemy Archetypes)**: Integrated `When -> Do` triggers (`freeze_hazards`, `grant_shield`, `speed_surge`, `magnet_pull`, `slow_mo`, `score_burst`), power-up pickups, and secondary enemy behaviors (`chaser`, `bouncer`, `ambush`, `sniper`, `patrol`) in `gameSpecEngine.ts`.
