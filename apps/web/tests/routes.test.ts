@@ -29,6 +29,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/puzzles/courtyard-craft')).toBe('courtyard-craft.html');
     expect(resolveHtmlFileForPath('/arcade/brickit')).toBe('brickit.html');
     expect(resolveHtmlFileForPath('/arcade/galaxy-invaders')).toBe('galaxy-invaders.html');
+    expect(resolveHtmlFileForPath('/arcade/thumb-duel')).toBe('thumb-duel.html');
     expect(resolveHtmlFileForPath('/puzzles/floodit')).toBe('floodit.html');
     expect(resolveHtmlFileForPath('/puzzles/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/puzzles/minefield')).toBe('sweepit.html');
@@ -51,6 +52,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/courtyard-craft')).toBe('courtyard-craft.html');
     expect(resolveHtmlFileForPath('/brickit')).toBe('brickit.html');
     expect(resolveHtmlFileForPath('/galaxy-invaders')).toBe('galaxy-invaders.html');
+    expect(resolveHtmlFileForPath('/thumb-duel')).toBe('thumb-duel.html');
     expect(resolveHtmlFileForPath('/floodit')).toBe('floodit.html');
     expect(resolveHtmlFileForPath('/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/minefield')).toBe('sweepit.html');

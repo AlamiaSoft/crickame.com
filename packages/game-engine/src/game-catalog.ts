@@ -534,6 +534,26 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     showInHomeAll: true,
     leaderboardGroup: 'arcade',
   },
+  {
+    id: 'thumb-duel',
+    name: 'Thumb Duel',
+    category: 'arcade',
+    subgenre: 'Reflex Showdown',
+    metaLabel: 'Seeded Duels',
+    shortDescription: 'Tap only on GREEN — dodge fake-out colors & sounds, stack streaks, and challenge friends on your exact seed.',
+    howToPlay: [
+      'Wait patiently for the target orb to flash GREEN, then tap as fast as you can.',
+      'Ignore sneaky red, amber, and purple fake-out traps — flinching costs a heart.',
+      'Copy your seeded Challenge Link at game over so friends face your exact pattern.',
+    ],
+    route: '/arcade/thumb-duel',
+    canonicalUrl: `${PLAY_ORIGIN}/arcade/thumb-duel`,
+    gradient: ['#22C55E', '#0F172A'],
+    iconKey: 'thumb-duel',
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
 
   // =========================================================================
   // BOARD & TABLETOP (3)

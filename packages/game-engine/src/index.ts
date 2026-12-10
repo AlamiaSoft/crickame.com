@@ -40,6 +40,7 @@ export * from './communication';
 
 export * from './games/target-six';
 export * from './games/bhaabi';
+export * from './games/thumb-duel';
 export {
   WORD_LADDER_MANIFEST,
   WordLadderAdapter,

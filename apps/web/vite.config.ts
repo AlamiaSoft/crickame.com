@@ -329,6 +329,7 @@ export default defineConfig({
         floodit: resolve(__dirname, 'floodit.html'),
         brickit: resolve(__dirname, 'brickit.html'),
         galaxyInvaders: resolve(__dirname, 'galaxy-invaders.html'),
+        thumbDuel: resolve(__dirname, 'thumb-duel.html'),
         codebreak: resolve(__dirname, 'codebreak.html'),
         piano: resolve(__dirname, 'piano.html'),
         bubbles: resolve(__dirname, 'bubbles.html'),

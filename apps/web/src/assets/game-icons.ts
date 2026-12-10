@@ -39,7 +39,8 @@ export type GameIconId =
   | 'ricochet-shot'
   | 'carrom-strike'
   | 'turbo-ludo'
-  | 'classic-ludo';
+  | 'classic-ludo'
+  | 'thumb-duel';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -300,6 +301,14 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #F59E0B, #78350F)',
     motifId: 'iso-cubes',
     hrefMatchers: ['/board/classic-ludo', '/arcade/classic-ludo', '/classic-ludo'],
+  },
+  {
+    id: 'thumb-duel',
+    title: 'Thumb Duel',
+    subtitle: 'Neon Reflex Showdown',
+    cardGradient: 'linear-gradient(135deg, #22C55E, #0F172A)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/thumb-duel', '/thumb-duel'],
   },
 ] as const;
 
@@ -1065,6 +1074,7 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'carrom-strike': return buildCarromStrikeIconSvg();
     case 'turbo-ludo': return buildTurboLudoIconSvg();
     case 'classic-ludo': return buildClassicLudoIconSvg();
+    case 'thumb-duel': return buildThumbDuelIconSvg();
   }
 }
 
@@ -1252,6 +1262,34 @@ function buildClassicLudoIconSvg(): string {
   <circle cx="45" cy="85" r="5.5" fill="#DBEAFE"/>
   <circle cx="83" cy="85" r="5.5" fill="#FEF3C7"/>
   ${star4(98, 24, 7, '#FDE047')}
+</svg>`;
+}
+
+function buildThumbDuelIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('td')}
+    <radialGradient id="tdOrb" cx="35%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#BBF7D0"/>
+      <stop offset="50%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </radialGradient>
+    <linearGradient id="tdRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="55%" stop-color="#22F2FF"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <linearGradient id="tdBolt" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#tdBg)"/>
+  <circle cx="64" cy="66" r="41" fill="none" stroke="url(#tdRing)" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="14 8" filter="url(#tdB)"/>
+  <circle cx="64" cy="66" r="29" fill="url(#tdOrb)" stroke="#D1FAE5" stroke-opacity=".8" stroke-width="1.6" filter="url(#tdB)"/>
+  <path d="M68 42L52 67H64L59 90L77 63H65Z" fill="url(#tdBolt)" stroke="#FFFBEB" stroke-opacity=".85" stroke-width="1" stroke-linejoin="round" filter="url(#tdB)"/>
+  ${star4(95, 31, 6.5, '#F43F5E')}
+  ${star4(32, 34, 5.5, '#38F2FF')}
 </svg>`;
 }
 
