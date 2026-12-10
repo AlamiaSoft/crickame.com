@@ -149,4 +149,50 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     });
     expect(authAdmin.status).toBe(200);
   });
+
+  it('stores and serves compressed sprite atlases, enforces 128 KB limit, and fails closed 503 on unconfigured AI sprite key', async () => {
+    const sampleBytes = 'UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+    const uploadRes = await app.request('/api/studio/sprites', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dataUrl: `data:image/webp;base64,${sampleBytes}`,
+        width: 128,
+        height: 64,
+        author: 'PixelArtist',
+      }),
+    });
+    expect(uploadRes.status).toBe(201);
+    const uploaded = (await uploadRes.json()) as { id: string; url: string; byteSize: number; storage: string };
+    expect(uploaded.url).toMatch(/^\/api\/studio\/sprites\/spr_[a-z0-9_]+\.webp$/);
+    expect(uploaded.byteSize).toBeGreaterThan(0);
+
+    const fetchRes = await app.request(uploaded.url);
+    expect(fetchRes.status).toBe(200);
+    expect(fetchRes.headers.get('Content-Type')).toBe('image/webp');
+    expect(fetchRes.headers.get('Cache-Control')).toContain('immutable');
+
+    const oversizedB64 = 'A'.repeat(180 * 1024);
+    const tooLargeRes = await app.request('/api/studio/sprites', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dataUrl: `data:image/webp;base64,${oversizedB64}`,
+        width: 512,
+        height: 128,
+      }),
+    });
+    expect(tooLargeRes.status).toBe(400);
+
+    const aiSpriteRes = await app.request('/api/studio/ai/sprite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: 'cyber ninja knight',
+        style: 'pixel',
+        frameCount: 4,
+      }),
+    });
+    expect(aiSpriteRes.status).toBe(503);
+  });
 });

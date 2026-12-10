@@ -754,3 +754,113 @@ export async function testProviderConnection(
     latencyMs: Math.max(1, Date.now() - started),
   };
 }
+
+export async function generateSpriteSheetImageWithActiveProvider(
+  env: Env | undefined,
+  params: {
+    prompt: string;
+    style?: string;
+    frameCount?: number;
+  }
+): Promise<{
+  dataUrl: string;
+  provider: string;
+  frameCount: number;
+}> {
+  const frameCount = Math.max(2, Math.min(6, Math.round(params.frameCount ?? 4)));
+  const cleanPrompt = params.prompt.trim().slice(0, 300);
+  const styleLabel =
+    params.style === 'pixel'
+      ? 'crisp 16-bit pixel art'
+      : params.style === 'chibi'
+      ? 'cute chibi 2D mobile game illustration'
+      : 'clean bold 2D arcade vector game sprite';
+
+  const sheetPrompt = [
+    `2D game sprite sheet horizontal strip of ${frameCount} distinct animation frames left-to-right (idle and walk poses) of: ${cleanPrompt}.`,
+    `Style: ${styleLabel}, facing right, centered with clear spacing between every frame, no overlapping characters, no text, no UI.`,
+    `Solid uniform flat magenta #FF00FF chroma key background with zero shadows or gradients.`,
+  ].join(' ');
+
+  const openAiKey = readEnvSecret(env, 'OPENAI_API_KEY')?.trim();
+  const geminiKey = readEnvSecret(env, 'GEMINI_API_KEY')?.trim();
+  const active = await getActiveAiConfig(env);
+
+  const tryOpenAi =
+    Boolean(openAiKey && !openAiKey.startsWith('MY_')) &&
+    (active.provider === 'openai' || !geminiKey || geminiKey.startsWith('MY_'));
+
+  if (tryOpenAi && openAiKey) {
+    const res = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${openAiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-image-1',
+        prompt: sheetPrompt,
+        n: 1,
+        size: '1024x1024',
+        background: 'transparent',
+        output_format: 'png',
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      throw new Error(`OpenAI image error (${res.status}): ${errText.slice(0, 180)}`);
+    }
+    const json = (await res.json()) as {
+      data?: Array<{ b64_json?: string; url?: string }>;
+    };
+    const b64 = json.data?.[0]?.b64_json;
+    if (!b64) {
+      throw new Error('OpenAI did not return sprite image bytes.');
+    }
+    return {
+      dataUrl: `data:image/png;base64,${b64}`,
+      provider: 'openai/gpt-image-1',
+      frameCount,
+    };
+  }
+
+  if (geminiKey && !geminiKey.startsWith('MY_')) {
+    const endpoint =
+      'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict';
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiKey,
+      },
+      body: JSON.stringify({
+        instances: [{ prompt: sheetPrompt }],
+        parameters: {
+          sampleCount: 1,
+          aspectRatio: '16:9',
+        },
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      throw new Error(`Gemini Imagen error (${res.status}): ${errText.slice(0, 180)}`);
+    }
+    const json = (await res.json()) as {
+      predictions?: Array<{ bytesBase64Encoded?: string; mimeType?: string }>;
+    };
+    const pred = json.predictions?.[0];
+    if (!pred?.bytesBase64Encoded) {
+      throw new Error('Gemini Imagen returned empty sprite output.');
+    }
+    const mime = pred.mimeType === 'image/webp' ? 'image/webp' : 'image/png';
+    return {
+      dataUrl: `data:${mime};base64,${pred.bytesBase64Encoded}`,
+      provider: 'gemini/imagen-3.0',
+      frameCount,
+    };
+  }
+
+  throw new Error(
+    'Sprite image provider key (OPENAI_API_KEY or GEMINI_API_KEY) is not configured on the server.'
+  );
+}

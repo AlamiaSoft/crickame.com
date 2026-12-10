@@ -1,6 +1,6 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Creator Studio V2 (M1–M4 Integrated & Locally Live on feat/creator-studio-v2 @ 6471f3c — Pending Local Review & Production Deploy).`
+**Current Phase:** `Creator Studio V2 (M1–M4.5 Sprite Creator Integrated & Locally Live on feat/creator-studio-v2 — Pending Local Review & Production Deploy).`
 **Active Branch:** `feat/creator-studio-v2` (branched from `main` @ `7ef7bb3`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
@@ -272,12 +272,13 @@
   - **M2 (Portable Game/Asset Export-Import + D1 Persistence)**: Added `.gamespec.json` & `.arcade-asset.json` codec in `packages/game-engine/src/creator-studio/arcadeAssets.ts`, D1 migration `database/migrations/0029_creator_studio_games_and_assets.sql` (`arcade_games`, `arcade_game_versions`, `arcade_assets`, `studio_ai_config` + 4 system games & 10 modular system assets), `scripts/seed-d1-templates.mjs`, and Workers API `/api/studio/*` (`workers/api/src/creator-studio.ts` + `studio-ai.ts`).
   - **M3 (Declarative Rule/Event Engine, Power-Ups & 2nd Enemy Archetypes)**: Integrated `When -> Do` triggers (`freeze_hazards`, `grant_shield`, `speed_surge`, `magnet_pull`, `slow_mo`, `score_burst`), power-up pickups, and secondary enemy behaviors (`chaser`, `bouncer`, `ambush`, `sniper`, `patrol`) in `gameSpecEngine.ts`.
   - **M4 (Creator Asset Workshop & Universal Bot Playtester)**: Ported `AssetWorkshopPanel.tsx` (custom Vector Rigs, biomes, synth waves, rules) and `CoPilotTesterBar.tsx` / `coPilotTester.ts` wired across both Creator Studio previews and all 11 built-in arcade/board games; surfaced **✨ AI Game & Asset Creator Studio** in `StudioPickerModal.tsx` while keeping `App.tsx` at `60,427` bytes (`< 60 KiB`) and PWA precache at `15 entries (599.34 KiB)`.
+  - **M4.5 (Dedicated Sprite Creator — Pixel Draw, Upload `sprite-gen` Pipeline & AI Sprite Sheet Generator)**: Added `SpriteSheetConfig` schema & sanitization (`packages/game-engine/src/creator-studio/gameSpec.ts`, `arcadeAssets.ts`), D1 migration `0030_studio_sprite_blobs.sql` + R2/D1 sprite endpoints (`/api/studio/sprites` + `/api/studio/ai/sprite` in `workers/api/src/creator-studio.ts` & `studio-ai.ts`), pure TypeScript `aldegad/sprite-gen` pipeline (`spriteProcessor.ts`: corner flood-fill matte removal, 4-connected BFS slicing, foot-anchored alignment, WebP atlas export), 3-mode `SpriteCreatorPanel.tsx` integrated into `AssetWorkshopPanel.tsx`, and animated `drawSpriteSheet()` rendering across all genres in `gameSpecEngine.ts`.
 
 ---
 
 ## 2. Quality Verification Gates
 
-- **Creator Studio V2 Verification (`feat/creator-studio-v2` @ `6471f3c`)**: `pnpm typecheck` clean (`0` errors); `pnpm exec vitest run` **79/79 test files passing (630/630 tests)** (including `creator-studio.test.ts` & `perf-budget.test.ts`); `apps/web` build clean (SW precache `599.34 KiB` / `15 entries`, `AiGameBuilderModal` `115.69 kB` / `24.07 kB` gz, `App.tsx` `60,427 bytes`); local Wrangler D1 `0029` applied (`4` system games, `10` modular assets).
+- **Creator Studio V2 + M4.5 Verification (`feat/creator-studio-v2`)**: `pnpm typecheck` clean (`0` errors); `pnpm exec vitest run` **80/80 test files passing (634/634 tests)** (including `sprite-processor.test.ts`, `creator-studio.test.ts`, & `perf-budget.test.ts`); `apps/web` build clean (SW precache `600.36 KiB` / `15 entries`, `AiGameBuilderModal` `142.99 kB` / `32.33 kB` gz, `App.tsx` `60,427 bytes`); local Wrangler D1 `0029` & `0030` applied (`4` system games, `10` modular assets).
 - **Production Deployments Live (`main` @ `e235df8`):**
   - API Production (`api.gamepad.win` / `gamepad-win-api`): `0266ae01-92fd-48db-845c-86374f751e9b` (live smoke-checked: `gpr1.` `run/start`, `/api/ugc/community`, `/api/rooms` `classic-ludo`, `503` unconfigured Stripe webhook, `/api/admin/analytics` `retentionFunnel`)
   - Web Production (`gamepad.win` & `play.gamepad.win` / `gamepad-win`): `970437cf-e9c1-4164-97e6-f6dc79cc28a7` (88/88 new assets uploaded, includes Orbit Snap studio audio overhaul)

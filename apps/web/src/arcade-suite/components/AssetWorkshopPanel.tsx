@@ -1,5 +1,6 @@
-import { Download, Layers, Music, Palette, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
+import { Download, Grid, Layers, Music, Palette, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { SpriteCreatorPanel } from './SpriteCreatorPanel';
 import {
   AUDIO_PROFILE_META,
   type GameSpecAudioProfile,
@@ -210,7 +211,7 @@ export function AssetWorkshopPanel({
   onToggleAuditionMusic,
   onExtractModularAsset,
 }: AssetWorkshopPanelProps) {
-  const [subTab, setSubTab] = useState<'rig' | 'biome' | 'synth'>('rig');
+  const [subTab, setSubTab] = useState<'sprite' | 'rig' | 'biome' | 'synth'>('sprite');
   const [rigRole, setRigRole] = useState<'hero' | 'enemy'>('hero');
   const [selectedPartIdx, setSelectedPartIdx] = useState(0);
 
@@ -243,24 +244,25 @@ export function AssetWorkshopPanel({
           Creator Asset Workshop
         </h3>
         <p className="text-xs text-slate-400 mt-0.5">
-          Craft custom Vector Rigs, procedural biome layers, and Web Audio synth patches—then apply to stage or export as modular assets.
+          Craft custom Sprite Sheets, Vector Rigs, biome layers, and Web Audio synth patches—then apply to stage or export as modular assets.
         </p>
       </div>
 
       {/* Sub-tab Segmented Bar */}
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#111827] border border-slate-800">
+      <div className="grid grid-cols-4 gap-1 p-1 rounded-lg bg-[#111827] border border-slate-800">
         {(
           [
+            ['sprite', 'Sprite', Grid],
             ['rig', 'Vector Rig', Layers],
             ['biome', 'Biome', Palette],
-            ['synth', 'Synth Patch', Music],
+            ['synth', 'Synth', Music],
           ] as const
         ).map(([id, label, Icon]) => (
           <button
             key={id}
             type="button"
             onClick={() => setSubTab(id)}
-            className={`py-1.5 px-2 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+            className={`py-1.5 px-1.5 rounded-md text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
               subTab === id ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -269,6 +271,16 @@ export function AssetWorkshopPanel({
           </button>
         ))}
       </div>
+
+      {/* SUB-TAB 0: ANIMATED SPRITE CREATOR (PIXEL / UPLOAD / AI) */}
+      {subTab === 'sprite' && (
+        <SpriteCreatorPanel
+          draft={draft}
+          activeSpec={activeSpec}
+          onUpdateDraft={onUpdateDraft}
+          onExtractModularAsset={(role, action) => onExtractModularAsset(role, action)}
+        />
+      )}
 
       {/* SUB-TAB 1: VISUAL VECTOR RIG EDITOR */}
       {subTab === 'rig' && (

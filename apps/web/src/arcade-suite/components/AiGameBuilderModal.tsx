@@ -1453,6 +1453,7 @@ export function AiGameBuilderModal({
                                   hero: h,
                                   customPlayerColor: undefined,
                                   customPlayerRig: undefined,
+                                  customPlayerSpriteSheet: undefined,
                                 })
                               }
                               className={`px-2.5 py-2 rounded-lg border text-xs text-left truncate transition-colors cursor-pointer ${
@@ -1473,6 +1474,7 @@ export function AiGameBuilderModal({
                               hero: e.target.value,
                               customPlayerColor: undefined,
                               customPlayerRig: undefined,
+                              customPlayerSpriteSheet: undefined,
                             })
                           }
                           placeholder="Custom hero..."
@@ -1495,6 +1497,7 @@ export function AiGameBuilderModal({
                                   enemies: en,
                                   customHazardColor: undefined,
                                   customHazardRig: undefined,
+                                  customHazardSpriteSheet: undefined,
                                 })
                               }
                               className={`px-2.5 py-2 rounded-lg border text-xs text-left truncate transition-colors cursor-pointer ${
@@ -1515,6 +1518,7 @@ export function AiGameBuilderModal({
                               enemies: e.target.value,
                               customHazardColor: undefined,
                               customHazardRig: undefined,
+                              customHazardSpriteSheet: undefined,
                             })
                           }
                           placeholder="Custom enemy..."

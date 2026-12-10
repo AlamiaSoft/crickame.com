@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from '../../services/storage';
 import { soundEngine } from './audio';
 import {
   type GameSpecEnemyBehavior,
@@ -10,6 +11,7 @@ import {
   type GameSpecV1,
   POWERUP_META,
   RULE_EFFECT_META,
+  type SpriteSheetConfig,
   type VectorRigPart,
 } from './gameSpec';
 import { type GeneratedMaze, generateSeededMaze } from './gameSpecVerifier';
@@ -265,6 +267,7 @@ export class GameSpecRuntime {
   private powerUpSpawnTimer = 5.5;
   private secondaryEnemySpawnTimer = 4.5;
   private activeRuleToast: { text: string; color: string; life: number } | null = null;
+  private spriteImageCache = new Map<string, HTMLImageElement>();
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -2696,6 +2699,63 @@ export class GameSpecRuntime {
     }
   }
 
+  private getOrLoadSpriteImage(atlasUrl: string): HTMLImageElement | null {
+    const resolved = atlasUrl.startsWith('/api/') ? `${getApiBaseUrl()}${atlasUrl}` : atlasUrl;
+    let img = this.spriteImageCache.get(resolved);
+    if (!img && typeof Image !== 'undefined') {
+      img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = resolved;
+      this.spriteImageCache.set(resolved, img);
+    }
+    if (!img || !img.complete || img.naturalWidth === 0) return null;
+    return img;
+  }
+
+  private drawSpriteSheet(
+    sheet: SpriteSheetConfig | undefined,
+    x: number,
+    y: number,
+    r: number,
+    flipX = false,
+    phaseOffset = 0
+  ): boolean {
+    if (!sheet || sheet.frames.length === 0) return false;
+    const img = this.getOrLoadSpriteImage(sheet.atlasUrl);
+    if (!img) return false;
+
+    const fps = Math.max(1, sheet.fps || 8);
+    const frameIdx =
+      Math.floor((this.animTime + phaseOffset) * fps) % sheet.frames.length;
+    const frame = sheet.frames[frameIdx] ?? sheet.frames[0]!;
+
+    const drawSize = r * 2.55;
+    const scale = drawSize / Math.max(frame.w, frame.h);
+    const dw = frame.w * scale;
+    const dh = frame.h * scale;
+    const ax = frame.anchorX ?? 0.5;
+    const ay = frame.anchorY ?? 0.5;
+
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    if (flipX) ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = !sheet.pixelated;
+    ctx.drawImage(
+      img,
+      frame.x,
+      frame.y,
+      frame.w,
+      frame.h,
+      -dw * ax,
+      -dh * (ay > 0.7 ? 0.65 : ay),
+      dw,
+      dh
+    );
+    ctx.restore();
+    return true;
+  }
+
   /**
    * Renders safe AI-authored VectorRigPart[] primitives with live animation hooks.
    */
@@ -3128,6 +3188,18 @@ export class GameSpecRuntime {
       const pr = pat.fromR + (pat.toR - pat.fromR) * pat.progress;
       const ex = originX + (pc + 0.5) * cellSize;
       const ey = originY + (pr + 0.5) * cellSize;
+      if (
+        this.drawSpriteSheet(
+          this.spec.visuals.hazardSpriteSheet,
+          ex,
+          ey,
+          cellSize * 0.4,
+          pat.dir[0] < 0,
+          pc + pr
+        )
+      ) {
+        continue;
+      }
       if (this.spec.visuals.hazardRig) {
         this.drawVectorRig(this.spec.visuals.hazardRig, ex, ey, cellSize * 0.36);
       } else {
@@ -3196,6 +3268,17 @@ export class GameSpecRuntime {
     secondary: string,
     accent: string
   ): void {
+    if (
+      this.drawSpriteSheet(
+        this.spec.visuals.playerSpriteSheet,
+        x,
+        y,
+        r,
+        this.playerFacing < 0
+      )
+    ) {
+      return;
+    }
     if (this.spec.visuals.playerRig) {
       this.drawVectorRig(this.spec.visuals.playerRig, x, y, r, this.playerFacing < 0);
       return;
@@ -3578,6 +3661,18 @@ export class GameSpecRuntime {
     primary: string,
     secondary: string
   ): void {
+    if (
+      this.drawSpriteSheet(
+        this.spec.visuals.hazardSpriteSheet,
+        e.x,
+        e.y,
+        e.r,
+        e.vx > 20,
+        e.phase ?? 0
+      )
+    ) {
+      return;
+    }
     if (this.spec.visuals.hazardRig) {
       this.drawVectorRig(this.spec.visuals.hazardRig, e.x, e.y, e.r, e.vx > 20);
       return;

@@ -169,3 +169,32 @@ export async function deleteCloudAsset(slug: string): Promise<void> {
   });
   await parseApiJson<{ ok: boolean }>(res);
 }
+
+export async function uploadStudioSpriteAtlas(params: {
+  dataUrl: string;
+  width: number;
+  height: number;
+  author?: string;
+}): Promise<{ id: string; url: string; byteSize: number; storage: string }> {
+  const res = await fetch(`${getApiBaseUrl()}/api/studio/sprites`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return parseApiJson<{ id: string; url: string; byteSize: number; storage: string }>(res);
+}
+
+export async function generateAiSpriteStrip(params: {
+  prompt: string;
+  style?: 'pixel' | 'vector' | 'chibi';
+  frameCount?: number;
+}): Promise<{ dataUrl: string; provider: string; frameCount: number }> {
+  const res = await fetch(`${getApiBaseUrl()}/api/studio/ai/sprite`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return parseApiJson<{ dataUrl: string; provider: string; frameCount: number }>(res);
+}

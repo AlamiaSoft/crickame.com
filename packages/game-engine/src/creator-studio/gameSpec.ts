@@ -90,6 +90,32 @@ export interface VectorRigPart {
   anim?: VectorRigAnim;
 }
 
+export interface SpriteSheetFrame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  anchorX?: number;
+  anchorY?: number;
+}
+
+export interface SpriteSheetAnimations {
+  idle?: [number, number];
+  move?: [number, number];
+  jump?: [number, number];
+  hit?: [number, number];
+}
+
+export interface SpriteSheetConfig {
+  atlasUrl: string;
+  frameW: number;
+  frameH: number;
+  frames: SpriteSheetFrame[];
+  fps: number;
+  pixelated?: boolean;
+  animations?: SpriteSheetAnimations;
+}
+
 export interface GameSpecTheme {
   bgTop: string;
   bgBottom: string;
@@ -126,6 +152,8 @@ export interface GameSpecVisuals {
   hazardRig?: VectorRigPart[];
   targetRig?: VectorRigPart[];
   goalRig?: VectorRigPart[];
+  playerSpriteSheet?: SpriteSheetConfig;
+  hazardSpriteSheet?: SpriteSheetConfig;
 }
 
 export interface GameSpecAbilities {
@@ -616,6 +644,72 @@ function sanitizeVectorRig(raw: unknown): VectorRigPart[] | undefined {
   return parts.length >= 2 ? parts : undefined;
 }
 
+const SAFE_SPRITE_PATH_RE = /^\/api\/studio\/sprites\/[a-z0-9_-]{4,48}\.(?:webp|png)$/i;
+const SAFE_SPRITE_HTTPS_RE =
+  /^https?:\/\/(?:(?:api|play)\.)?gamepad\.win\/api\/studio\/sprites\/[a-z0-9_-]{4,48}\.(?:webp|png)$|^http:\/\/(?:127\.0\.0\.1|localhost):\d+\/api\/studio\/sprites\/[a-z0-9_-]{4,48}\.(?:webp|png)$/i;
+const SAFE_SPRITE_DATA_RE = /^data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+$/;
+
+export function isSafeSpriteAtlasUrl(raw: unknown): raw is string {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (SAFE_SPRITE_PATH_RE.test(trimmed) || SAFE_SPRITE_HTTPS_RE.test(trimmed)) {
+    return true;
+  }
+  return trimmed.length <= 49152 && SAFE_SPRITE_DATA_RE.test(trimmed);
+}
+
+export function sanitizeSpriteSheet(raw: unknown): SpriteSheetConfig | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const obj = raw as Record<string, unknown>;
+  if (!isSafeSpriteAtlasUrl(obj.atlasUrl)) return undefined;
+  if (!Array.isArray(obj.frames) || obj.frames.length === 0) return undefined;
+
+  const frameW = Math.round(clampNum(obj.frameW, 16, 256, 64));
+  const frameH = Math.round(clampNum(obj.frameH, 16, 256, 64));
+  const frames: SpriteSheetFrame[] = [];
+  for (const item of obj.frames.slice(0, 16)) {
+    if (!item || typeof item !== 'object') continue;
+    const f = item as Record<string, unknown>;
+    frames.push({
+      x: Math.round(clampNum(f.x, 0, 4096, 0)),
+      y: Math.round(clampNum(f.y, 0, 4096, 0)),
+      w: Math.round(clampNum(f.w, 8, 256, frameW)),
+      h: Math.round(clampNum(f.h, 8, 256, frameH)),
+      anchorX:
+        f.anchorX !== undefined ? Number(clampNum(f.anchorX, 0, 1, 0.5).toFixed(3)) : undefined,
+      anchorY:
+        f.anchorY !== undefined ? Number(clampNum(f.anchorY, 0, 1, 1.0).toFixed(3)) : undefined,
+    });
+  }
+  if (frames.length === 0) return undefined;
+
+  let animations: SpriteSheetAnimations | undefined;
+  if (obj.animations && typeof obj.animations === 'object') {
+    const rawAnims = obj.animations as Record<string, unknown>;
+    const clean: SpriteSheetAnimations = {};
+    for (const state of ['idle', 'move', 'jump', 'hit'] as const) {
+      const tuple = rawAnims[state];
+      if (Array.isArray(tuple) && tuple.length === 2) {
+        const start = Math.round(clampNum(tuple[0], 0, frames.length - 1, 0));
+        const count = Math.round(clampNum(tuple[1], 1, frames.length - start, 1));
+        clean[state] = [start, count];
+      }
+    }
+    if (Object.keys(clean).length > 0) animations = clean;
+  }
+
+  return {
+    atlasUrl: obj.atlasUrl.trim(),
+    frameW,
+    frameH,
+    frames,
+    fps: Math.round(clampNum(obj.fps, 1, 24, 8)),
+    pixelated: typeof obj.pixelated === 'boolean' ? obj.pixelated : true,
+    ...(animations ? { animations } : {}),
+  };
+}
+
 export function generateGameSpecId(): string {
   const rand = Math.random().toString(36).slice(2, 8);
   return `gs_${Date.now().toString(36)}_${rand}`;
@@ -979,6 +1073,8 @@ export function validateAndNormalizeGameSpec(
       hazardRig: sanitizeVectorRig(rawVisuals.hazardRig),
       targetRig: sanitizeVectorRig(rawVisuals.targetRig),
       goalRig: sanitizeVectorRig(rawVisuals.goalRig),
+      playerSpriteSheet: sanitizeSpriteSheet(rawVisuals.playerSpriteSheet),
+      hazardSpriteSheet: sanitizeSpriteSheet(rawVisuals.hazardSpriteSheet),
     },
     abilities: {
       nitroBoost:

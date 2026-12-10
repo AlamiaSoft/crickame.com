@@ -1,8 +1,9 @@
-import type { D1Database, DurableObjectNamespace } from '@cloudflare/workers-types';
+import type { D1Database, DurableObjectNamespace, R2Bucket } from '@cloudflare/workers-types';
 import type { PuzzleRecord, TerminalResultDTO } from '@crickiq/shared';
 
 export interface Env {
   DB?: D1Database;
+  STUDIO_ASSETS?: R2Bucket;
   GAMEPAD_ROOM?: DurableObjectNamespace;
   ENVIRONMENT?: string;
   APP_DOMAIN?: string;

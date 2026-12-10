@@ -23,6 +23,8 @@ import {
   type GameSpecTargetSprite,
   type GameSpecThemeStyle,
   type GameSpecV1,
+  sanitizeSpriteSheet,
+  type SpriteSheetConfig,
   validateAndNormalizeGameSpec,
   type VectorRigPart,
 } from './gameSpec';
@@ -48,6 +50,7 @@ export interface ActorAssetPayload {
   primaryColor: string;
   secondaryColor: string;
   rig?: VectorRigPart[];
+  spriteSheet?: SpriteSheetConfig;
 }
 
 export interface AudioAssetPayload {
@@ -226,6 +229,7 @@ export function validateAndNormalizeArcadeAsset(
       primaryColor: safeHex(rawPayload.primaryColor, '#38BDF8'),
       secondaryColor: safeHex(rawPayload.secondaryColor, '#FACC15'),
       rig,
+      spriteSheet: sanitizeSpriteSheet(rawPayload.spriteSheet),
     };
   } else if (assetType === 'audio') {
     const probe = validateAndNormalizeGameSpec({
@@ -346,12 +350,20 @@ export function extractActorAssetFromSpec(
       : role === 'enemy'
       ? spec.visuals.hazardRig
       : spec.visuals.goalRig;
+  const spriteSheet =
+    role === 'hero'
+      ? spec.visuals.playerSpriteSheet
+      : role === 'enemy'
+      ? spec.visuals.hazardSpriteSheet
+      : undefined;
 
   return validateAndNormalizeArcadeAsset(
     {
       assetType: 'actor',
       name: name?.trim() || `${spec.title} ${role === 'hero' ? 'Hero' : role === 'enemy' ? 'Foe' : 'Goal'}`,
-      description: `Reusable ${role} sprite (${sprite})`,
+      description: spriteSheet
+        ? `Animated ${role} sprite sheet (${spriteSheet.frames.length} frames)`
+        : `Reusable ${role} sprite (${sprite})`,
       author,
       templateKind: 'user',
       payload: {
@@ -360,6 +372,7 @@ export function extractActorAssetFromSpec(
         primaryColor,
         secondaryColor,
         rig,
+        spriteSheet,
       },
     },
     author
@@ -455,6 +468,7 @@ export function applyAssetToGameSpec(spec: GameSpecV1, asset: ArcadeAssetRecord)
           playerSprite: a.sprite as GameSpecPlayerSprite,
           playerSecondaryColor: a.secondaryColor,
           playerRig: a.rig,
+          playerSpriteSheet: a.spriteSheet,
         },
       });
     }
@@ -467,6 +481,7 @@ export function applyAssetToGameSpec(spec: GameSpecV1, asset: ArcadeAssetRecord)
           hazardSprite: a.sprite as GameSpecHazardSprite,
           hazardSecondaryColor: a.secondaryColor,
           hazardRig: a.rig,
+          hazardSpriteSheet: a.spriteSheet,
         },
       });
     }

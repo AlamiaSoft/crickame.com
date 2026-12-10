@@ -23,6 +23,7 @@ import {
 } from './security';
 import {
   generateGameSpecWithActiveProvider,
+  generateSpriteSheetImageWithActiveProvider,
   getPublicAiConfig,
   suggestWizardOptionsWithActiveProvider,
   testProviderConnection,
@@ -30,6 +31,8 @@ import {
 } from './studio-ai';
 
 const MAX_BODY_BYTES = 65536;
+const MAX_SPRITE_BINARY_BYTES = 128 * 1024;
+const MAX_SPRITE_JSON_BYTES = 220 * 1024;
 
 interface GameRow {
   id: string;
@@ -66,6 +69,7 @@ interface AssetRow {
 // In-memory store fallback when running tests without D1
 const memoryGames = new Map<string, ArcadeGameRecord>();
 const memoryAssets = new Map<string, ArcadeAssetRecord>();
+const memorySprites = new Map<string, { contentType: string; bytes: Uint8Array }>();
 let memorySeeded = false;
 
 function ensureMemorySeeded(): void {
@@ -104,14 +108,15 @@ function ensureMemorySeeded(): void {
 export function resetMemoryStudioStore(): void {
   memoryGames.clear();
   memoryAssets.clear();
+  memorySprites.clear();
   memorySeeded = false;
   ensureMemorySeeded();
 }
 
-async function readJsonBody(c: Context): Promise<Record<string, unknown>> {
+async function readJsonBody(c: Context, maxBytes = MAX_BODY_BYTES): Promise<Record<string, unknown>> {
   const text = await c.req.text();
-  if (text.length > MAX_BODY_BYTES) {
-    throw new Error('Payload exceeds 64 KB limit.');
+  if (text.length > maxBytes) {
+    throw new Error(`Payload exceeds ${Math.round(maxBytes / 1024)} KB limit.`);
   }
   const parsed = text ? JSON.parse(text) : {};
   if (!parsed || typeof parsed !== 'object') {
@@ -852,3 +857,168 @@ creatorStudioRouter.delete('/assets/:slug', async (c) => {
   memoryAssets.delete(slug);
   return c.json({ ok: true });
 });
+
+// ==================== /api/studio/ai/sprite & /api/studio/sprites ====================
+function decodeBase64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function encodeBytesToBase64(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]!);
+  }
+  return btoa(bin);
+}
+
+creatorStudioRouter.post('/ai/sprite', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    if (prompt.length < 3 || prompt.length > 300) {
+      return c.json({ error: 'Sprite prompt must be between 3 and 300 characters.' }, 400);
+    }
+    const style = typeof body.style === 'string' ? body.style : 'pixel';
+    const frameCount =
+      typeof body.frameCount === 'number' && Number.isFinite(body.frameCount)
+        ? body.frameCount
+        : 4;
+
+    const result = await generateSpriteSheetImageWithActiveProvider(c.env, {
+      prompt,
+      style,
+      frameCount,
+    });
+    return c.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'AI sprite generation failed.';
+    const status = message.includes('not configured') ? 503 : 502;
+    return c.json({ error: message }, status);
+  }
+});
+
+creatorStudioRouter.post('/sprites', async (c) => {
+  try {
+    const body = await readJsonBody(c, MAX_SPRITE_JSON_BYTES);
+    const dataUrl = typeof body.dataUrl === 'string' ? body.dataUrl.trim() : '';
+    const match = dataUrl.match(/^data:(image\/(?:webp|png));base64,([A-Za-z0-9+/=]+)$/i);
+    if (!match) {
+      return c.json({ error: 'Expected base64 image/webp or image/png dataUrl.' }, 400);
+    }
+    const contentType = match[1]!.toLowerCase();
+    const ext = contentType === 'image/png' ? 'png' : 'webp';
+    const b64 = match[2]!;
+    const bytes = decodeBase64ToBytes(b64);
+    if (bytes.byteLength === 0 || bytes.byteLength > MAX_SPRITE_BINARY_BYTES) {
+      return c.json({ error: 'Sprite image must be non-empty and under 128 KB.' }, 400);
+    }
+
+    const width =
+      typeof body.width === 'number' && Number.isFinite(body.width)
+        ? Math.max(16, Math.min(2048, Math.round(body.width)))
+        : 64;
+    const height =
+      typeof body.height === 'number' && Number.isFinite(body.height)
+        ? Math.max(16, Math.min(512, Math.round(body.height)))
+        : 64;
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 28)
+        : 'Player';
+
+    const rand = Math.random().toString(36).slice(2, 8);
+    const id = `spr_${Date.now().toString(36)}_${rand}`;
+    const filename = `${id}.${ext}`;
+    const url = `/api/studio/sprites/${filename}`;
+
+    if (c.env?.STUDIO_ASSETS) {
+      await c.env.STUDIO_ASSETS.put(`sprites/${filename}`, bytes, {
+        httpMetadata: {
+          contentType,
+          cacheControl: 'public, max-age=31536000, immutable',
+        },
+      });
+      return c.json({ id, url, byteSize: bytes.byteLength, storage: 'r2' }, 201);
+    }
+
+    if (c.env?.DB) {
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_sprite_blobs (id, content_type, data_base64, byte_size, width, height, author_name, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(id, contentType, b64, bytes.byteLength, width, height, author, Date.now())
+        .run();
+      return c.json({ id, url, byteSize: bytes.byteLength, storage: 'd1' }, 201);
+    }
+
+    memorySprites.set(id, { contentType, bytes });
+    return c.json({ id, url, byteSize: bytes.byteLength, storage: 'memory' }, 201);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Sprite upload failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.get('/sprites/:file', async (c) => {
+  const file = c.req.param('file');
+  const match = file.match(/^([a-z0-9_-]{4,48})\.(webp|png)$/i);
+  if (!match) {
+    return c.json({ error: 'Invalid sprite filename.' }, 400);
+  }
+  const id = match[1]!;
+  const ext = match[2]!.toLowerCase();
+
+  if (c.env?.STUDIO_ASSETS) {
+    const obj = await c.env.STUDIO_ASSETS.get(`sprites/${id}.${ext}`);
+    if (obj) {
+      const headers = new Headers();
+      obj.writeHttpMetadata(headers as unknown as Parameters<typeof obj.writeHttpMetadata>[0]);
+      if (!headers.get('Content-Type')) {
+        headers.set('Content-Type', ext === 'png' ? 'image/png' : 'image/webp');
+      }
+      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      return new Response(obj.body as unknown as BodyInit, { headers });
+    }
+  }
+
+  if (c.env?.DB) {
+    try {
+      const row = await c.env.DB.prepare(
+        'SELECT content_type, data_base64 FROM arcade_sprite_blobs WHERE id = ?'
+      )
+        .bind(id)
+        .first<{ content_type: string; data_base64: string }>();
+      if (row) {
+        const bytes = decodeBase64ToBytes(row.data_base64);
+        return new Response(bytes.slice().buffer, {
+          status: 200,
+          headers: {
+            'Content-Type': row.content_type || (ext === 'png' ? 'image/png' : 'image/webp'),
+            'Cache-Control': 'public, max-age=31536000, immutable',
+          },
+        });
+      }
+    } catch {
+      // Ignore if test DB doesn't include arcade_sprite_blobs
+    }
+  }
+
+  const mem = memorySprites.get(id);
+  if (mem) {
+    return new Response(mem.bytes.slice().buffer, {
+      status: 200,
+      headers: {
+        'Content-Type': mem.contentType,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      },
+    });
+  }
+
+  return c.json({ error: 'Sprite not found.' }, 404);
+});
+
+export { encodeBytesToBase64 };

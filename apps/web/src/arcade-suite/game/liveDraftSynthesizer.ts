@@ -25,6 +25,7 @@ import {
   type GameSpecTargetSprite,
   type GameSpecV1,
   MECHANIC_META,
+  type SpriteSheetConfig,
   validateAndNormalizeGameSpec,
   type VectorRigPart,
 } from './gameSpec';
@@ -60,6 +61,8 @@ export interface StudioDraftState {
   customBiomeAtmosphere?: GameSpecBiomeAtmosphere;
   customPlayerRig?: VectorRigPart[];
   customHazardRig?: VectorRigPart[];
+  customPlayerSpriteSheet?: SpriteSheetConfig;
+  customHazardSpriteSheet?: SpriteSheetConfig;
   customSynthWave?: GameSpecSynthWave;
   customTempoScale?: number;
   customReverbMix?: number;
@@ -543,6 +546,8 @@ export function createDraftFromSpec(spec: GameSpecV1): StudioDraftState {
     customBiomeAtmosphere: spec.visuals.biomeAtmosphere ?? 'default',
     customPlayerRig: spec.visuals.playerRig ? spec.visuals.playerRig.map((p) => ({ ...p })) : undefined,
     customHazardRig: spec.visuals.hazardRig ? spec.visuals.hazardRig.map((p) => ({ ...p })) : undefined,
+    customPlayerSpriteSheet: spec.visuals.playerSpriteSheet,
+    customHazardSpriteSheet: spec.visuals.hazardSpriteSheet,
     customSynthWave: spec.audio?.synthWave ?? 'default',
     customTempoScale: spec.audio?.tempoScale,
     customReverbMix: spec.audio?.reverbMix,
@@ -659,12 +664,14 @@ export function synthesizeStudioDraftSpec(
           draft.customPlayerRig && draft.customPlayerRig.length > 0
             ? draft.customPlayerRig
             : heroVis.playerRig,
+        playerSpriteSheet: draft.customPlayerSpriteSheet,
         hazardSprite: hazardVis.hazardSprite,
         hazardSecondaryColor: hazardVis.hazardSecondaryColor,
         hazardRig:
           draft.customHazardRig && draft.customHazardRig.length > 0
             ? draft.customHazardRig
             : hazardVis.hazardRig,
+        hazardSpriteSheet: draft.customHazardSpriteSheet,
         targetSprite: goalVis.targetSprite,
         goalSprite: goalVis.goalSprite,
       },
