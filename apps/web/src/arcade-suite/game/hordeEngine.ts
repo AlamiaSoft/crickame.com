@@ -554,18 +554,22 @@ export class TinyHordeEngine {
   handlePointerDown(id: number, clientX: number, clientY: number) {
     if (this.state !== 'PLAYING') return;
     if (this.pointerId !== null) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const localX = clientX - rect.left;
+    const localY = clientY - rect.top;
     this.pointerId = id;
-    this.joyOriginX = clientX;
-    this.joyOriginY = clientY;
-    this.joyCurrX = clientX;
-    this.joyCurrY = clientY;
+    this.joyOriginX = localX;
+    this.joyOriginY = localY;
+    this.joyCurrX = localX;
+    this.joyCurrY = localY;
     this.joyActive = true;
   }
 
   handlePointerMove(id: number, clientX: number, clientY: number) {
     if (this.pointerId !== id || !this.joyActive) return;
-    this.joyCurrX = clientX;
-    this.joyCurrY = clientY;
+    const rect = this.canvas.getBoundingClientRect();
+    this.joyCurrX = clientX - rect.left;
+    this.joyCurrY = clientY - rect.top;
   }
 
   handlePointerUp(id: number) {

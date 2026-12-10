@@ -110,7 +110,15 @@ export function mountArcadeEngine(params: MountArcadeEngineParams): () => void {
   let teardown: (() => void) | null = null;
 
   const attachLifecycle = (engine: MountableEngine, clearRef: () => void) => {
-    const onResize = () => engine.resize();
+    let resizeRaf: number | null = null;
+    const scheduleResize = () => {
+      if (resizeRaf !== null) return;
+      resizeRaf = window.requestAnimationFrame(() => {
+        resizeRaf = null;
+        if (!cancelled) engine.resize();
+      });
+    };
+    const onResize = () => scheduleResize();
     const onVis = () => {
       if (document.hidden && engine.getState() === 'PLAYING') {
         engine.pause();
@@ -119,7 +127,23 @@ export function mountArcadeEngine(params: MountArcadeEngineParams): () => void {
     };
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVis);
+
+    let observer: ResizeObserver | null = null;
+    const observeTarget = canvas.parentElement ?? canvas;
+    if (typeof ResizeObserver !== 'undefined' && observeTarget) {
+      observer = new ResizeObserver(() => scheduleResize());
+      observer.observe(observeTarget);
+    }
+
+    // Ensure initial fit after flex container commits layout
+    scheduleResize();
+
     teardown = () => {
+      if (resizeRaf !== null) {
+        window.cancelAnimationFrame(resizeRaf);
+        resizeRaf = null;
+      }
+      observer?.disconnect();
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVis);
       engine.stopLoop();

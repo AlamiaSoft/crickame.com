@@ -1,16 +1,40 @@
-import { ArrowLeft, Heart, Pause, Play, Shield, Volume2, VolumeX } from 'lucide-react';
-import { CarromHudSnapshot } from '../game/carromEngine';
-import { ClassicLudoHudSnapshot } from '../game/classicLudoEngine';
-import { HudSnapshot } from '../game/engine';
-import { FlipHudSnapshot } from '../game/flipEngine';
-import { GolfHudSnapshot } from '../game/golfEngine';
-import { HordeHudSnapshot } from '../game/hordeEngine';
-import { LudoHudSnapshot } from '../game/ludoEngine';
-import { MergeHudSnapshot } from '../game/mergeEngine';
-import { RicochetHudSnapshot } from '../game/ricochetEngine';
-import { SliceHudSnapshot } from '../game/sliceEngine';
-import { StackHudSnapshot } from '../game/stackEngine';
-import { DuelChallenge, GameId, GameMode, GameState } from '../game/types';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Bot,
+  Check,
+  Crown,
+  Disc,
+  Flag,
+  Flame,
+  Heart,
+  Layers,
+  Orbit,
+  Pause,
+  Play,
+  Scissors,
+  Shield,
+  Sparkles,
+  Swords,
+  Target,
+  Volume2,
+  VolumeX,
+  Zap,
+} from 'lucide-react';
+import type { CarromHudSnapshot } from '../game/carromEngine';
+import type { ClassicLudoHudSnapshot } from '../game/classicLudoEngine';
+import { getGameLabel } from '../game/duel';
+import type { HudSnapshot } from '../game/engine';
+import type { FlipHudSnapshot } from '../game/flipEngine';
+import type { GolfHudSnapshot } from '../game/golfEngine';
+import type { HordeHudSnapshot } from '../game/hordeEngine';
+import type { LudoHudSnapshot } from '../game/ludoEngine';
+import type { MergeHudSnapshot } from '../game/mergeEngine';
+import type { RicochetHudSnapshot } from '../game/ricochetEngine';
+import type { SliceHudSnapshot } from '../game/sliceEngine';
+import type { StackHudSnapshot } from '../game/stackEngine';
+import { buildStandardHud, type HudStageIcon } from '../game/standardHud';
+import type { DuelChallenge, GameId, GameMode, GameState } from '../game/types';
 
 interface GameHUDProps {
   activeGame: GameId;
@@ -31,9 +55,37 @@ interface GameHUDProps {
   bestScore: number;
   duelChallenge: DuelChallenge | null;
   muted: boolean;
+  coPilotOpen?: boolean;
+  onToggleCoPilot?: () => void;
   onToggleMute: () => void;
   onTogglePause: () => void;
   onBackToHub: () => void;
+}
+
+function StageGlyph({ icon }: { icon: HudStageIcon }) {
+  const cls = 'w-3.5 h-3.5 text-slate-400 shrink-0';
+  switch (icon) {
+    case 'orbit':
+      return <Orbit className={cls} />;
+    case 'swords':
+      return <Swords className={cls} />;
+    case 'target':
+      return <Target className={cls} />;
+    case 'layers':
+      return <Layers className={cls} />;
+    case 'merge':
+      return <Sparkles className={cls} />;
+    case 'scissors':
+      return <Scissors className={cls} />;
+    case 'zap':
+      return <Zap className={cls} />;
+    case 'flag':
+      return <Flag className={cls} />;
+    case 'disc':
+      return <Disc className={cls} />;
+    case 'crown':
+      return <Crown className={cls} />;
+  }
 }
 
 export function GameHUD({
@@ -55,6 +107,8 @@ export function GameHUD({
   bestScore,
   duelChallenge,
   muted,
+  coPilotOpen = false,
+  onToggleCoPilot,
   onToggleMute,
   onTogglePause,
   onBackToHub,
@@ -63,293 +117,251 @@ export function GameHUD({
     e.stopPropagation();
   };
 
-  const score =
-    activeGame === 'orbit'
-      ? orbitHud.score
-      : activeGame === 'horde'
-      ? hordeHud.score
-      : activeGame === 'ricochet'
-      ? ricochetHud.score
-      : activeGame === 'stack'
-      ? stackHud.score
-      : activeGame === 'merge'
-      ? mergeHud.score
-      : activeGame === 'slice'
-      ? sliceHud.score
-      : activeGame === 'flip'
-      ? flipHud.score
-      : activeGame === 'golf'
-      ? golfHud.score
-      : activeGame === 'carrom'
-      ? carromHud.score
-      : activeGame === 'classic_ludo'
-      ? classicLudoHud.score
-      : ludoHud.score;
+  const hud = buildStandardHud({
+    activeGame,
+    mode,
+    orbitHud,
+    hordeHud,
+    ricochetHud,
+    stackHud,
+    mergeHud,
+    sliceHud,
+    flipHud,
+    golfHud,
+    carromHud,
+    ludoHud,
+    classicLudoHud,
+  });
 
-  const duelBeat =
-    activeGame === 'orbit'
-      ? orbitHud.duelBeatNotified
-      : activeGame === 'horde'
-      ? hordeHud.duelBeatNotified
-      : activeGame === 'ricochet'
-      ? ricochetHud.duelBeatNotified
-      : activeGame === 'stack'
-      ? stackHud.duelBeatNotified
-      : activeGame === 'merge'
-      ? mergeHud.duelBeatNotified
-      : activeGame === 'slice'
-      ? sliceHud.duelBeatNotified
-      : activeGame === 'flip'
-      ? flipHud.duelBeatNotified
-      : activeGame === 'golf'
-      ? golfHud.duelBeatNotified
-      : activeGame === 'carrom'
-      ? carromHud.duelBeatNotified
-      : activeGame === 'classic_ludo'
-      ? classicLudoHud.duelBeatNotified
-      : ludoHud.duelBeatNotified;
+  const isActiveRun =
+    gameState === 'PLAYING' || gameState === 'PAUSED' || gameState === 'LEVEL_UP';
+
+  const hasDanger = typeof hud.dangerRatio === 'number' && hud.dangerRatio > 0;
+  const barRatio = hasDanger
+    ? hud.dangerRatio!
+    : typeof hud.progressRatio === 'number'
+    ? hud.progressRatio
+    : 0;
+  const showBar = isActiveRun && (hasDanger || typeof hud.progressRatio === 'number');
+
+  const pipColor =
+    hud.pips?.tone === 'emerald'
+      ? 'bg-emerald-400'
+      : hud.pips?.tone === 'amber'
+      ? 'bg-amber-400'
+      : 'bg-sky-400';
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 px-3 sm:px-4 pt-2.5 pb-2 pointer-events-none"
-      style={{ paddingTop: 'max(0.65rem, env(safe-area-inset-top))' }}
+      className="relative shrink-0 z-30 w-full bg-[#080D1C]/95 border-b border-white/[0.08] px-2 sm:px-4 pb-1.5"
+      style={{ paddingTop: 'max(0.375rem, env(safe-area-inset-top))' }}
+      onPointerDown={stopProp}
     >
-      <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-        <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 min-w-0">
+      <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 min-h-[44px]">
+        {/* Left Zone: Back + Primary Score */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onBackToHub}
-            onPointerDown={stopProp}
-            aria-label="Back to gamepad.win hub"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer shrink-0"
+            aria-label="Back to arcade hub"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <a
-            href="/arcade"
-            onPointerDown={stopProp}
-            aria-label="GAMEPAD.win Arcade"
-            title="GAMEPAD.win"
-            className="flex items-center shrink-0 hover:opacity-90 transition-opacity"
-          >
-            <img
-              src="/assets/gamepad-logo.webp"
-              alt="GAMEPAD.win"
-              className="h-6 sm:h-7 w-auto max-w-[96px] sm:max-w-[120px] object-contain drop-shadow"
-            />
-          </a>
-
-          {gameState === 'PLAYING' || gameState === 'PAUSED' || gameState === 'LEVEL_UP' ? (
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-baseline gap-2.5">
-                <span className="font-mono-tabular text-xl sm:text-2xl font-bold tracking-tight text-white">
-                  {score.toLocaleString()}
+          {isActiveRun ? (
+            <div className="flex flex-col min-w-0 leading-tight">
+              <div className="flex items-baseline gap-2 min-w-0">
+                <span
+                  className="font-mono-tabular text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-none"
+                  aria-label={`Score ${hud.score}`}
+                >
+                  {hud.score.toLocaleString()}
                 </span>
-                {activeGame === 'orbit' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {orbitHud.streak > 1 ? `x${orbitHud.streak} streak` : `Orbit ${orbitHud.planetsReached}`}
-                  </span>
-                ) : activeGame === 'horde' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    Sector {hordeHud.wave}/{hordeHud.totalArchetypes} · {hordeHud.sectorKills}/{hordeHud.sectorTargetKills} · Lv.{hordeHud.level}
-                  </span>
-                ) : activeGame === 'ricochet' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {mode === 'daily'
-                      ? `Stage ${ricochetHud.stage}/${ricochetHud.totalDailyStages}`
-                      : `Stage ${ricochetHud.stage}`}
-                    {` · Shots ${ricochetHud.shotsLeft}/${ricochetHud.maxShots}`}
-                  </span>
-                ) : activeGame === 'stack' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {stackHud.streak > 1
-                      ? `Floor ${stackHud.floors} · x${stackHud.streak} perfect`
-                      : `Floor ${stackHud.floors}`}
-                  </span>
-                ) : activeGame === 'merge' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {mergeHud.chain > 1
-                      ? `${mergeHud.maxTierEmoji} · x${mergeHud.chain} chain`
-                      : `Top ${mergeHud.maxTierEmoji} · ${mergeHud.merges} merges`}
-                  </span>
-                ) : activeGame === 'slice' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {mode === 'daily'
-                      ? `Cut ${sliceHud.round}/${sliceHud.totalDailyRounds}`
-                      : `Cut ${sliceHud.round}`}
-                    {sliceHud.streak > 1 ? ` · x${sliceHud.streak} streak` : ''}
-                  </span>
-                ) : activeGame === 'flip' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {mode === 'daily'
-                      ? `Stage ${flipHud.level}/${flipHud.totalDailyLevels}`
-                      : `Stage ${flipHud.level}`}
-                    {` · ${flipHud.distance}m`}
-                  </span>
-                ) : activeGame === 'golf' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {mode === 'daily'
-                      ? `Hole ${golfHud.hole}/${golfHud.totalDailyHoles}`
-                      : `Hole ${golfHud.hole}`}
-                    {` · Par ${golfHud.par} · Shot ${golfHud.strokes}/${golfHud.maxStrokes}`}
-                  </span>
-                ) : activeGame === 'carrom' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {mode === 'daily'
-                      ? `Rack ${carromHud.rack}/${carromHud.totalDailyRacks}`
-                      : `Rack ${carromHud.rack}`}
-                    {mode === 'duel'
-                      ? ` · ${carromHud.turn === 'bot' ? 'Bot Turn' : 'Your Turn'} · W${carromHud.whiteLeft}/B${carromHud.darkLeft}`
-                      : ` · Shots ${carromHud.shotsLeft}/${carromHud.maxShots} · White ${carromHud.whiteLeft}`}
-                  </span>
-                ) : activeGame === 'classic_ludo' ? (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    {classicLudoHud.format.toUpperCase()} · {classicLudoHud.activeSeatLabel} · Home{' '}
-                    {classicLudoHud.format === '2v2'
-                      ? `${classicLudoHud.homeCounts[0] + classicLudoHud.homeCounts[2]}/8`
-                      : `${classicLudoHud.homeCounts[0]}/4`}
-                  </span>
-                ) : (
-                  <span className="text-xs sm:text-sm text-slate-400 font-mono-tabular whitespace-nowrap">
-                    Round {ludoHud.round} · {ludoHud.turn === 'bot' ? 'Bot Turn' : 'Your Turn'} · You {ludoHud.playerHome}/2 · Bot {ludoHud.botHome}/2
+
+                {!duelChallenge && bestScore > 0 && (
+                  <span className="hidden md:inline text-[11px] text-slate-500 font-mono-tabular whitespace-nowrap">
+                    / {bestScore.toLocaleString()}
                   </span>
                 )}
               </div>
 
-              {duelChallenge ? (
+              {duelChallenge && (
                 <div
-                  className={`text-[11px] font-mono-tabular truncate ${
-                    duelBeat ? 'text-emerald-400 font-semibold' : 'text-amber-400'
+                  className={`mt-0.5 flex items-center gap-1 text-[11px] font-mono-tabular truncate ${
+                    hud.duelBeat ? 'text-emerald-400 font-semibold' : 'text-amber-400'
                   }`}
                 >
-                  {duelBeat
-                    ? `Beat ${duelChallenge.challenger} (${duelChallenge.targetScore.toLocaleString()})`
-                    : `Target vs ${duelChallenge.challenger}: ${duelChallenge.targetScore.toLocaleString()}`}
+                  {hud.duelBeat ? (
+                    <Check className="w-3 h-3 shrink-0" />
+                  ) : (
+                    <Swords className="w-3 h-3 shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {duelChallenge.targetScore.toLocaleString()}
+                  </span>
                 </div>
-              ) : bestScore > 0 ? (
-                <div className="hidden sm:block text-[11px] text-slate-500 font-mono-tabular">
-                  Best {bestScore.toLocaleString()}
-                </div>
-              ) : null}
+              )}
             </div>
           ) : (
-            <div className="flex items-baseline gap-2.5 min-w-0">
-              <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap">
-                {activeGame === 'orbit'
-                  ? 'Orbit Snap'
-                  : activeGame === 'horde'
-                  ? 'Tiny Horde'
-                  : activeGame === 'ricochet'
-                  ? 'Ricochet Shot'
-                  : activeGame === 'stack'
-                  ? 'Stack & Crush'
-                  : activeGame === 'merge'
-                  ? 'Snack Drop'
-                  : activeGame === 'slice'
-                  ? 'Slice & Balance'
-                  : activeGame === 'flip'
-                  ? 'Flip & Stick'
-                  : activeGame === 'golf'
-                  ? 'Pocket Golf'
-                  : activeGame === 'carrom'
-                  ? 'Carrom Strike'
-                  : activeGame === 'classic_ludo'
-                  ? 'Classic Ludo'
-                  : 'Turbo Ludo'}
+            <div className="flex items-baseline gap-2 min-w-0">
+              <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap truncate">
+                {getGameLabel(activeGame)}
               </span>
-              <span className="text-xs text-slate-400 whitespace-nowrap truncate">
+              <span className="text-xs text-slate-400 font-mono-tabular whitespace-nowrap">
                 {duelChallenge
-                  ? `1v1 vs ${duelChallenge.challenger}`
+                  ? '1v1'
                   : mode === 'daily'
-                  ? `Daily #${dailyNumber}`
+                  ? `#${dailyNumber}`
                   : 'Endless'}
               </span>
             </div>
           )}
         </div>
 
-        {activeGame === 'horde' && (gameState === 'PLAYING' || gameState === 'PAUSED' || gameState === 'LEVEL_UP') && (
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="flex items-center gap-1 text-rose-400" aria-label={`Health ${hordeHud.hp} of ${hordeHud.maxHp}`}>
-              <Heart className="w-4 h-4 fill-current" />
-              <span className="font-mono-tabular text-xs font-bold text-white">
-                {hordeHud.hp}/{hordeHud.maxHp}
-              </span>
+        {/* Center Zone: Standardized Icon + Number Telemetry */}
+        {isActiveRun && (
+          <div className="flex items-center justify-center gap-2.5 sm:gap-4 min-w-0 text-xs sm:text-sm font-mono-tabular">
+            {/* Stage / Progress Metric */}
+            <div
+              className="flex items-center gap-1 text-slate-200 font-semibold whitespace-nowrap"
+              aria-label={hud.stage.ariaLabel}
+            >
+              {hud.badgeEmoji ? (
+                <span className="text-sm leading-none" aria-hidden="true">
+                  {hud.badgeEmoji}
+                </span>
+              ) : (
+                <StageGlyph icon={hud.stage.icon} />
+              )}
+              <span>{hud.stage.value}</span>
             </div>
-            <div className="hidden sm:block w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+
+            {/* Turn State (Board & Carrom Duel) */}
+            {hud.turn && (
               <div
-                className="h-full bg-sky-400 transition-all duration-150"
-                style={{ width: `${Math.round(hordeHud.xpRatio * 100)}%` }}
-              />
-            </div>
+                className={`flex items-center gap-1 font-semibold whitespace-nowrap ${
+                  hud.turn.isPlayer ? 'text-emerald-400' : 'text-amber-400'
+                }`}
+              >
+                <span aria-hidden="true">·</span>
+                <span className="max-w-[72px] truncate">{hud.turn.label}</span>
+              </div>
+            )}
+
+            {/* Visual Shot / Stroke Pips */}
+            {hud.pips && (
+              <div
+                className="flex items-center gap-1 shrink-0"
+                aria-label={hud.pips.label}
+                title={hud.pips.label}
+              >
+                {hud.pips.max <= 8 ? (
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: hud.pips.max }).map((_, idx) => (
+                      <span
+                        key={idx}
+                        className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-opacity duration-150 ${
+                          idx < hud.pips!.remaining
+                            ? pipColor
+                            : 'bg-slate-700/80'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-slate-300 font-semibold whitespace-nowrap">
+                    {hud.pips.remaining}/{hud.pips.max}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Streak / Chain Multiplier */}
+            {hud.streak && hud.streak > 1 && (
+              <div
+                className="flex items-center gap-0.5 text-amber-400 font-bold whitespace-nowrap"
+                aria-label={`${hud.streak}x streak`}
+              >
+                <Flame className="w-3.5 h-3.5 fill-current shrink-0" />
+                <span>×{hud.streak}</span>
+              </div>
+            )}
+
+            {/* Shield Active */}
+            {hud.shield && (
+              <div
+                className="flex items-center gap-0.5 text-sky-400 font-semibold whitespace-nowrap"
+                aria-label="Shield active"
+              >
+                <Shield className="w-3.5 h-3.5 shrink-0" />
+              </div>
+            )}
+
+            {/* Danger Countdown / Instability */}
+            {hasDanger && hud.dangerLabel && (
+              <div
+                className="flex items-center gap-1 text-rose-400 font-bold whitespace-nowrap"
+                aria-label={`Danger ${hud.dangerLabel}`}
+              >
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>{hud.dangerLabel}</span>
+              </div>
+            )}
+
+            {/* Lives / HP */}
+            {hud.lives && (
+              <div
+                className="flex items-center gap-1 text-rose-400 shrink-0"
+                aria-label={`${hud.lives.current} of ${hud.lives.max} lives`}
+              >
+                {hud.lives.max <= 4 ? (
+                  <div className="flex items-center gap-0.5">
+                    {Array.from({ length: hud.lives.max }).map((_, idx) => (
+                      <Heart
+                        key={idx}
+                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
+                          idx < hud.lives!.current
+                            ? 'fill-current text-rose-400'
+                            : 'text-slate-700'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current shrink-0" />
+                    <span className="font-bold text-white whitespace-nowrap">
+                      {hud.lives.current}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         )}
 
-        {activeGame === 'slice' && (gameState === 'PLAYING' || gameState === 'PAUSED') && (
-          <div className="flex items-center gap-1 text-rose-400 shrink-0" aria-label={`${sliceHud.lives} of ${sliceHud.maxLives} strikes left`}>
-            <Heart className="w-4 h-4 fill-current" />
-            <span className="font-mono-tabular text-xs font-bold text-white">
-              {sliceHud.lives}/{sliceHud.maxLives}
-            </span>
-          </div>
-        )}
-
-        {activeGame === 'golf' && (gameState === 'PLAYING' || gameState === 'PAUSED') && (
-          <div className="flex items-center gap-1 text-rose-400 shrink-0" aria-label={`${golfHud.lives} of ${golfHud.maxLives} hearts left`}>
-            <Heart className="w-4 h-4 fill-current" />
-            <span className="font-mono-tabular text-xs font-bold text-white">
-              {golfHud.lives}/{golfHud.maxLives}
-            </span>
-          </div>
-        )}
-
-        {activeGame === 'ricochet' && (gameState === 'PLAYING' || gameState === 'PAUSED') && (
-          <div className="flex items-center gap-1 text-rose-400 shrink-0" aria-label={`${ricochetHud.lives} of ${ricochetHud.maxLives} hearts left`}>
-            <Heart className="w-4 h-4 fill-current" />
-            <span className="font-mono-tabular text-xs font-bold text-white">
-              {ricochetHud.lives}/{ricochetHud.maxLives}
-            </span>
-          </div>
-        )}
-
-        {activeGame === 'carrom' && mode !== 'duel' && (gameState === 'PLAYING' || gameState === 'PAUSED') && (
-          <div className="flex items-center gap-1 text-rose-400 shrink-0" aria-label={`${carromHud.lives} of ${carromHud.maxLives} hearts left`}>
-            <Heart className="w-4 h-4 fill-current" />
-            <span className="font-mono-tabular text-xs font-bold text-white">
-              {carromHud.lives}/{carromHud.maxLives}
-            </span>
-          </div>
-        )}
-
-        {activeGame === 'flip' && flipHud.shieldActive && gameState === 'PLAYING' && (
-          <div className="flex items-center gap-1 text-sky-400 shrink-0" aria-label="Phase Shield Active">
-            <Shield className="w-4 h-4" />
-            <span className="text-xs font-bold text-sky-300">Shield</span>
-          </div>
-        )}
-
-        {activeGame === 'orbit' && orbitHud.unstableRatio !== null && gameState === 'PLAYING' && (
-          <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-rose-400">
-            <span>Unstable orbit</span>
-            <span className="font-mono-tabular">{Math.ceil(orbitHud.unstableRatio * 100)}%</span>
-          </div>
-        )}
-
-        {activeGame === 'merge' && mergeHud.overflowRatio > 0 && gameState === 'PLAYING' && (
-          <div className="flex items-center gap-1.5 text-xs font-medium text-rose-400 shrink-0">
-            <span>Overflow</span>
-            <span className="font-mono-tabular font-bold">
-              {Math.max(0.1, (1 - mergeHud.overflowRatio) * 2).toFixed(1)}s
-            </span>
-          </div>
-        )}
-
+        {/* Right Zone: Co-Pilot + Pause + Audio Controls */}
         <div
-          className="pointer-events-auto flex items-center gap-1 shrink-0"
-          onPointerDown={stopProp}
+          className="flex items-center gap-0.5 shrink-0"
           onClick={stopProp}
         >
+          {onToggleCoPilot && isActiveRun && (
+            <button
+              type="button"
+              onClick={onToggleCoPilot}
+              aria-label={coPilotOpen ? 'Close Co-Pilot playtester' : 'Open Co-Pilot playtester'}
+              title="Co-Pilot Auto-Playtester"
+              className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl active:scale-95 transition-all cursor-pointer ${
+                coPilotOpen
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+                  : 'text-slate-300 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Bot className="w-5 h-5" />
+            </button>
+          )}
+
           {(gameState === 'PLAYING' || gameState === 'PAUSED') && (
             <button
               type="button"
@@ -357,7 +369,11 @@ export function GameHUD({
               aria-label={gameState === 'PAUSED' ? 'Resume game' : 'Pause game'}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
             >
-              {gameState === 'PAUSED' ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
+              {gameState === 'PAUSED' ? (
+                <Play className="w-5 h-5" />
+              ) : (
+                <Pause className="w-5 h-5" />
+              )}
             </button>
           )}
 
@@ -367,10 +383,26 @@ export function GameHUD({
             aria-label={muted ? 'Unmute sound' : 'Mute sound'}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
           >
-            {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+            {muted ? (
+              <VolumeX className="w-5 h-5" />
+            ) : (
+              <Volume2 className="w-5 h-5" />
+            )}
           </button>
         </div>
       </div>
+
+      {/* Slim Compositor-Only Progress / Danger Rail */}
+      {showBar && (
+        <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-white/[0.06] overflow-hidden">
+          <div
+            className={`h-full w-full origin-left transition-transform duration-150 ${
+              hasDanger ? 'bg-rose-500' : 'bg-sky-400'
+            }`}
+            style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, barRatio))})` }}
+          />
+        </div>
+      )}
     </header>
   );
 }

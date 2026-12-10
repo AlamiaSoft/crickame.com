@@ -1,7 +1,8 @@
-import { Calendar, Check, Coins, Edit3, Flag, Infinity as InfinityIcon, Pencil, Play, ShoppingBag, Sliders, Swords, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { Calendar, Check, Coins, Edit3, Flag, Infinity as InfinityIcon, Pencil, Play, Settings, ShoppingBag, Sliders, Sparkles, Swords, Users, Volume2, VolumeX, X } from 'lucide-react';
 import { useState } from 'react';
 import { ArcadeUgcCreation, getUgcStudioMeta, UgcGameId } from '../game/arcadeUgc';
 import { getGameLabel } from '../game/duel';
+import { type GameSpecV1, MECHANIC_META } from '../game/gameSpec';
 import { GolfUgcCourse } from '../game/golfUgc';
 import { SNACK_TIERS } from '../game/mergeEngine';
 import { DuelChallenge, GameId, GameMode, SavedProgress } from '../game/types';
@@ -31,6 +32,13 @@ interface HubViewProps {
   onUpdatePlayerName: (name: string) => void;
   onToggleMute: () => void;
   onOpenShop: () => void;
+  myAiGamesCount?: number;
+  incomingGameSpec?: GameSpecV1 | null;
+  onOpenAiBuilder?: () => void;
+  onOpenAdminAi?: () => void;
+  onPlayGameSpec?: (spec: GameSpecV1) => void;
+  onRemixGameSpec?: (spec: GameSpecV1) => void;
+  onDismissGameSpec?: () => void;
 }
 
 export function HubView({
@@ -58,6 +66,13 @@ export function HubView({
   onUpdatePlayerName,
   onToggleMute,
   onOpenShop,
+  myAiGamesCount = 0,
+  incomingGameSpec = null,
+  onOpenAiBuilder,
+  onOpenAdminAi,
+  onPlayGameSpec,
+  onRemixGameSpec,
+  onDismissGameSpec,
 }: HubViewProps) {
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(progress.playerName);
@@ -182,7 +197,7 @@ export function HubView({
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-8 pb-16">
+      <main className="max-w-6xl mx-auto px-3.5 sm:px-8 py-4 sm:py-8 space-y-5 sm:space-y-8 pb-16">
         {/* Incoming 1v1 Duel Banner from WhatsApp / Share Link */}
         {incomingDuel && (
           <section className="rounded-3xl bg-[#0F182E] border border-amber-500/40 p-5 sm:p-6 shadow-xl">
@@ -324,20 +339,104 @@ export function HubView({
           </section>
         )}
 
-        {/* Intro Hero */}
-        <section className="space-y-2">
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
-            Pick a game, run the seed, challenge friends.
-          </h1>
-          <p className="text-sm sm:text-base text-slate-400 max-w-2xl">
-            Instant arcade runs across 11 games built for one thumb on mobile and crisp controls on desktop. Play Daily seeds, challenge built-in Computer Rivals in 1v1 or 2v2 Duels, or send your seed to WhatsApp.
-          </p>
+        {/* Incoming Shared AI GameSpec Creation */}
+        {incomingGameSpec && onPlayGameSpec && onRemixGameSpec && onDismissGameSpec && (
+          <section className="rounded-3xl bg-[#0F182E] border border-cyan-400/40 p-5 sm:p-6 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-cyan-400">
+                  <Sparkles className="w-4 h-4" />
+                  <span>Shared AI Game · {MECHANIC_META[incomingGameSpec.mechanic].label}</span>
+                </div>
+                <h2 className="font-display text-2xl font-extrabold text-white">
+                  {incomingGameSpec.title}
+                </h2>
+                <p className="text-sm text-slate-300">
+                  By {incomingGameSpec.author}
+                  <span className="mx-2" aria-hidden="true">·</span>
+                  {incomingGameSpec.tagline}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onPlayGameSpec(incomingGameSpec)}
+                  className="flex-1 sm:flex-none min-h-[48px] px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 active:scale-[0.98] text-slate-950 font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>Play Game</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRemixGameSpec(incomingGameSpec)}
+                  className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Pencil className="w-4 h-4 text-cyan-300" />
+                  <span>Remix</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onDismissGameSpec}
+                  aria-label="Dismiss shared AI game"
+                  className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Intro Hero + AI Game Builder Launcher */}
+        <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
+              11 Instant Arcade Games
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-slate-400">
+              Daily seeds · 1v1 Bot Duels · AI Game Builder
+            </p>
+            <div className="mt-1.5 flex md:hidden items-center gap-3 text-xs text-slate-400 font-mono-tabular">
+              <span>Daily #{dailyNumber}</span>
+              <span aria-hidden="true">·</span>
+              <span>{progress.duelHistory.filter((d) => d.outcome === 'won').length} Wins</span>
+            </div>
+          </div>
+
+          {onOpenAiBuilder && (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onOpenAiBuilder}
+                className="flex-1 md:flex-none min-h-[46px] px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 active:scale-[0.98] text-slate-950 font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>
+                  AI Game Builder{myAiGamesCount > 0 ? ` (${myAiGamesCount})` : ''}
+                </span>
+              </button>
+
+              {onOpenAdminAi && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminAi}
+                  aria-label="Admin AI Provider Settings"
+                  title="Admin AI Provider Settings"
+                  className="min-h-[46px] min-w-[46px] px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Settings className="w-4 h-4 text-amber-400" />
+                  <span className="hidden sm:inline">Admin AI</span>
+                </button>
+              )}
+            </div>
+          )}
         </section>
 
         {/* Eleven-Game Picker Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
           {/* Card 1: Slice & Balance */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -360,8 +459,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Swipe once across quirky shapes to slice off the exact target weight on the digital scale. Land within 1.5% for slow-motion combos and Wordle-style accuracy grids.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Swipe once to slice the exact target weight on the scale.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -417,7 +516,7 @@ export function HubView({
           </article>
 
           {/* Card 2: Snack Drop (Physics Merge & Overflow) */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -442,8 +541,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Drop matching treats into a tight glass jar so colliding twins fuse up the chain into giant Crown Melons. Keep the stack beneath the danger rim or trigger chain saves.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Drop matching treats to fuse giant Crown Melons below the rim.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -501,7 +600,7 @@ export function HubView({
           </article>
 
           {/* Card 3: Orbit Snap */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -524,8 +623,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Tap to launch along your orbit tangent. Land near planet cores to ignite streak trails or shave past rims for risky near-miss graze points.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Tap to slingshot between planets for core streaks and grazes.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -580,8 +679,8 @@ export function HubView({
             </div>
           </article>
 
-          {/* Card 2: Tiny Horde */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          {/* Card 4: Tiny Horde */}
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -606,8 +705,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Steer with a floating thumbstick or WASD while your core auto-fires. Collect shards, draft chaining synergies, and outlast escalating waves.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Drag to steer while auto-firing, draft upgrades, outlast every sector.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -663,7 +762,7 @@ export function HubView({
           </article>
 
           {/* Card 5: Ricochet Shot */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -687,8 +786,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Aim bank-shot laser bolts off steel bunkers, shatter glass panes, and detonate chain barrels to eliminate every bot in minimal shots.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Bank laser bolts off bunkers and chain barrels to clear bots.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -743,8 +842,8 @@ export function HubView({
             </div>
           </article>
 
-          {/* Card 4: Stack & Crush */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          {/* Card 6: Stack & Crush */}
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -769,8 +868,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Tap to slam moving slabs onto your rising tower. Overhangs slice off into debris while perfect streaks trigger golden Crush shockwaves that widen your ledge.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Tap to slam moving slabs and chain golden Crush streaks.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -826,7 +925,7 @@ export function HubView({
           </article>
 
           {/* Card 7: Flip & Stick */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -851,8 +950,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Tap or press Space to snap gravity between floor and ceiling rails. Dodge patrolling robot vacuums, saws, and laser gates across 365+ daily stages.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Tap to flip gravity between rails and dodge corridor hazards.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -897,7 +996,7 @@ export function HubView({
           </article>
 
           {/* Card 8: Pocket Golf */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -922,8 +1021,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Pull back anywhere to slingshot bank shots off bumpers, angled rails, and warp portals. Sink Aces to restore hearts across 365+ daily courses.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Pull back to bank trickshots off bumpers and portals for Aces.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -979,7 +1078,7 @@ export function HubView({
           </article>
 
           {/* Card 9: Carrom Strike */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -1007,8 +1106,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Slide your Striker along the baseline and flick cut-shots into corner pockets. Cover the Red Queen for massive bonuses or duel Computer Ustad live!
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Slide the striker, flick pockets, and cover the Red Queen.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -1064,7 +1163,7 @@ export function HubView({
           </article>
 
           {/* Card 10: Turbo Ludo */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-white/10 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -1089,8 +1188,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Roll deterministic arcade dice, capture rival tokens on non-star squares for bonus rolls, and race both pawns to the Center Crown before the Bot.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Roll dice, capture rivals for bonus turns, race to the crown.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
@@ -1146,7 +1245,7 @@ export function HubView({
           </article>
 
           {/* Card 11: Classic Ludo */}
-          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-emerald-400/20 p-6 sm:p-7">
+          <article className="flex flex-col justify-between rounded-3xl bg-[#0D1426] border border-emerald-400/20 p-5 sm:p-7">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -1175,8 +1274,8 @@ export function HubView({
                 </svg>
               </div>
 
-              <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                Full 15×15 board with 4 tokens per player, 8 safe star tiles, roll-6 yard exits, captures, and exact home finishes. Play 2–4 Player, 1v1, or 2v2 Team matches vs Computer Bots or Friends.
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-400 leading-snug">
+                Full 15×15 board with 4 tokens, safe stars, and 2P–4P / 2v2 modes.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">

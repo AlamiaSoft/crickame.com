@@ -58,6 +58,7 @@ import { scoringRouter } from './scoring';
 import { catalogRouter } from './reviews';
 import { ugcRouter } from './ugc';
 import { billingRouter } from './billing';
+import { creatorStudioRouter } from './creator-studio';
 import { getPlatformAuthConfig, updatePlatformAuthConfig } from './auth-config';
 import {
   extractAdminToken,
@@ -101,6 +102,7 @@ app.use('/api/wallet/*', rateLimitMiddleware({ bucket: 'wallet_write', maxReques
 app.use('/api/auth/google', rateLimitMiddleware({ bucket: 'auth_google', maxRequests: 20, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/analytics/events', rateLimitMiddleware({ bucket: 'analytics_ingest', maxRequests: 120, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/ugc/*', rateLimitMiddleware({ bucket: 'ugc_write', maxRequests: 30, windowMs: 60_000, methods: ['POST', 'DELETE'] }));
+app.use('/api/studio/*', rateLimitMiddleware({ bucket: 'studio_write', maxRequests: 40, windowMs: 60_000, methods: ['POST', 'DELETE'] }));
 
 // Multi-game platform routes (GridLock and future registered games)
 app.route('/api/games', gamesRouter);
@@ -109,6 +111,7 @@ app.route('/api/rooms', roomsRouter);
 app.route('/api/scores', scoringRouter);
 app.route('/api/catalog', catalogRouter);
 app.route('/api/ugc', ugcRouter);
+app.route('/api/studio', creatorStudioRouter);
 app.route('/api/billing', billingRouter);
 
 

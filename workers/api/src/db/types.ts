@@ -14,6 +14,11 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   PADDLE_WEBHOOK_SECRET?: string;
+  GEMINI_API_KEY?: string;
+  OPENAI_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
+  OPENROUTER_API_KEY?: string;
+  CUSTOM_LLM_API_KEY?: string;
 }
 
 export interface PlayerRecord {

@@ -1,0 +1,152 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { GAME_SPEC_PRESETS } from '@crickiq/game-engine';
+import app from '../src/index';
+import { resetMemoryStudioStore } from '../src/creator-studio';
+
+describe('Creator Studio V2 API (/api/studio)', () => {
+  beforeEach(() => {
+    resetMemoryStudioStore();
+  });
+
+  it('lists the 4 seeded system games and protects system templates from non-admin mutations', async () => {
+    const listRes = await app.request('/api/studio/games?kind=system');
+    expect(listRes.status).toBe(200);
+    const listData = (await listRes.json()) as { games: Array<{ slug: string; templateKind: string }> };
+    expect(listData.games).toHaveLength(4);
+    expect(listData.games.every((g) => g.templateKind === 'system')).toBe(true);
+
+    const createSystemRes = await app.request('/api/studio/games', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        spec: GAME_SPEC_PRESETS[0],
+        templateKind: 'system',
+        author: 'Intruder',
+      }),
+    });
+    expect(createSystemRes.status).toBe(403);
+
+    const deleteSystemRes = await app.request('/api/studio/games/system-duckling-nest-maze', {
+      method: 'DELETE',
+    });
+    expect(deleteSystemRes.status).toBe(403);
+  });
+
+  it('supports user game creation, lookup, play telemetry, remixing, and deletion', async () => {
+    const baseSpec = GAME_SPEC_PRESETS[0]!;
+    const createRes = await app.request('/api/studio/games', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        author: 'StudioTester',
+        templateKind: 'user',
+        spec: {
+          ...baseSpec,
+          id: 'test_studio_maze_1',
+          title: 'Coral Cavern Maze',
+        },
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as {
+      game: { slug: string; title: string; playCount: number; remixCount: number };
+      verifiedChecks: string[];
+    };
+    expect(created.game.slug).toMatch(/^coral-cavern-maze/);
+    expect(created.verifiedChecks.length).toBeGreaterThan(0);
+
+    const playRes = await app.request(`/api/studio/games/${created.game.slug}/play`, {
+      method: 'POST',
+    });
+    expect(playRes.status).toBe(200);
+
+    const remixRes = await app.request(`/api/studio/games/${created.game.slug}/remix`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ author: 'Remixer' }),
+    });
+    expect(remixRes.status).toBe(201);
+    const remixed = (await remixRes.json()) as { game: { slug: string; parentGameId: string } };
+    expect(remixed.game.slug).toContain('coral-cavern-maze-remix');
+
+    const getRes = await app.request(`/api/studio/games/${created.game.slug}`);
+    expect(getRes.status).toBe(200);
+    const fetched = (await getRes.json()) as { game: { playCount: number; remixCount: number } };
+    expect(fetched.game.playCount).toBe(1);
+    expect(fetched.game.remixCount).toBe(1);
+
+    const delRes = await app.request(`/api/studio/games/${created.game.slug}`, {
+      method: 'DELETE',
+    });
+    expect(delRes.status).toBe(200);
+  });
+
+  it('lists seeded modular assets, enforces admin-only system assets, and remixes user assets', async () => {
+    const worldRes = await app.request('/api/studio/assets?type=world&kind=system');
+    expect(worldRes.status).toBe(200);
+    const worldData = (await worldRes.json()) as { assets: Array<{ assetType: string }> };
+    expect(worldData.assets.length).toBeGreaterThanOrEqual(2);
+    expect(worldData.assets.every((a) => a.assetType === 'world')).toBe(true);
+
+    const sysBlockRes = await app.request('/api/studio/assets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        assetType: 'world',
+        name: 'Forbidden System World',
+        templateKind: 'system',
+        payload: { environment: 'ocean', bgTop: '#0B2F52', bgBottom: '#071D35', accent: '#22D3EE', gridOpacity: 0, style: 'daylight', atmosphere: 'bubbles' },
+      }),
+    });
+    expect(sysBlockRes.status).toBe(403);
+
+    const saveRes = await app.request('/api/studio/assets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        author: 'SoundCrafter',
+        asset: {
+          assetType: 'audio',
+          name: 'Emerald Synth Loop',
+          templateKind: 'user',
+          payload: { musicProfile: 'city_synthwave', tempoScale: 1.05, sfxIntensity: 'arcade', synthWave: 'sawtooth' },
+        },
+      }),
+    });
+    expect(saveRes.status).toBe(201);
+    const saved = (await saveRes.json()) as { asset: { slug: string } };
+
+    const remixRes = await app.request(`/api/studio/assets/${saved.asset.slug}/remix`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ author: 'SecondArtist' }),
+    });
+    expect(remixRes.status).toBe(201);
+  });
+
+  it('exposes AI config/suggest and gates admin AI config behind admin auth', async () => {
+    const cfgRes = await app.request('/api/studio/ai/config');
+    expect(cfgRes.status).toBe(200);
+    const cfg = (await cfgRes.json()) as { provider: string; model: string; keyConfigured: boolean };
+    expect(cfg.provider).toBe('gemini');
+    expect(typeof cfg.keyConfigured).toBe('boolean');
+
+    const suggestRes = await app.request('/api/studio/ai/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ worldId: 'ocean', mechanic: 'sky_dodge' }),
+    });
+    expect(suggestRes.status).toBe(200);
+    const suggestData = (await suggestRes.json()) as { heroes: string[]; enemies: string[] };
+    expect(suggestData.heroes.length).toBeGreaterThanOrEqual(3);
+    expect(suggestData.enemies.length).toBeGreaterThanOrEqual(3);
+
+    const unauthAdmin = await app.request('/api/studio/admin/ai-config');
+    expect(unauthAdmin.status).toBe(401);
+
+    const authAdmin = await app.request('/api/studio/admin/ai-config', {
+      headers: { Authorization: 'Bearer crickiq-admin-secret-2026' },
+    });
+    expect(authAdmin.status).toBe(200);
+  });
+});

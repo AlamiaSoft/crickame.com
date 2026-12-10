@@ -1,6 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AdModal } from './components/AdModal';
-import { ArcadeControlBar } from './components/ArcadeControlBar';
+import { ArcadeControlBar, ArcadeGestureCue } from './components/ArcadeControlBar';
+import { CoPilotCursorOverlay, CoPilotTesterBar } from './components/CoPilotTesterBar';
+import {
+  CreatorStudioOverlays,
+  useBuiltinCoPilotSession,
+  useCreatorStudioState,
+} from './components/CreatorStudioOverlays';
 import { GameHUD } from './components/GameHUD';
 import { GameOverModal } from './components/GameOverModal';
 import { HordeUpgradeModal } from './components/HordeUpgradeModal';
@@ -49,6 +55,7 @@ import {
   UgcGameId,
 } from './game/arcadeUgc';
 import { soundEngine } from './game/audio';
+import { buildStandardHud } from './game/standardHud';
 import type { CarromEngine, CarromHudSnapshot } from './game/carromEngine';
 import type {
   ClassicLudoEngine,
@@ -197,6 +204,8 @@ export default function App() {
   const [activeClassicLudoConfig, setActiveClassicLudoConfig] = useState<ClassicLudoMatchConfig | null>(null);
   const [sliceBoostUsed, setSliceBoostUsed] = useState(false);
   const [adActionBusy, setAdActionBusy] = useState(false);
+  const [coPilotOpen, setCoPilotOpen] = useState(false);
+  const creatorStudio = useCreatorStudioState();
 
   const [incomingDuel, setIncomingDuel] = useState<DuelChallenge | null>(() => decodeDuelFromUrl());
   const [activeDuel, setActiveDuel] = useState<DuelChallenge | null>(null);
@@ -697,6 +706,7 @@ export default function App() {
       activeCustomUgcRef.current = null;
       setActiveClassicLudoConfig(null);
       activeClassicLudoConfigRef.current = null;
+      setCoPilotOpen(false);
       setScreen('HUB');
       if (wasVerifyingGolf) {
         setGolfMakerOpen(true);
@@ -1238,6 +1248,41 @@ export default function App() {
   const showEndlessBoostBar =
     mode === 'endless' && gameState === 'PLAYING' && !pendingReviveStats && !activeBoostUsed;
 
+  const standardHud = buildStandardHud({
+    activeGame,
+    mode,
+    orbitHud,
+    hordeHud,
+    ricochetHud,
+    stackHud,
+    mergeHud,
+    sliceHud,
+    flipHud,
+    golfHud,
+    carromHud,
+    ludoHud,
+    classicLudoHud,
+  });
+
+  const builtinCoPilotSession = useBuiltinCoPilotSession({
+    activeGame,
+    engineRefs,
+    runNonce,
+    score: standardHud.score,
+    gameState,
+    enabled: screen === 'GAME' && coPilotOpen,
+    getCanvas: () => canvasRef.current,
+    onReset: () => {
+      if (activeCustomGolf) {
+        launchCustomGolf(activeCustomGolf.course, activeCustomGolf.verifyMode);
+      } else if (activeCustomUgc) {
+        launchCustomArcadeUgc(activeCustomUgc.creation, activeCustomUgc.verifyMode);
+      } else {
+        launchGame(activeGame, mode, activeDuel);
+      }
+    },
+  });
+
   if (screen === 'HUB') {
     const ugcCountsByGame: Partial<Record<UgcGameId, number>> = {};
     for (const item of myArcadeCreations) {
@@ -1277,6 +1322,13 @@ export default function App() {
               setShopOpen(true);
             }
           }}
+          myAiGamesCount={creatorStudio.myGameSpecs.length}
+          incomingGameSpec={creatorStudio.incomingGameSpec}
+          onOpenAiBuilder={creatorStudio.openAiBuilder}
+          onOpenAdminAi={creatorStudio.openAdminAi}
+          onPlayGameSpec={creatorStudio.playGameSpec}
+          onRemixGameSpec={creatorStudio.remixGameSpec}
+          onDismissGameSpec={creatorStudio.dismissGameSpec}
         />
         {ugcGateMessage && (
           <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[calc(100%-2rem)] px-4 py-3 rounded-2xl bg-[#0F1733] border border-amber-400/50 text-xs sm:text-sm text-amber-100 shadow-2xl flex items-center justify-between gap-3">
@@ -1295,6 +1347,8 @@ export default function App() {
             onClose={() => setStudioPickerOpen(false)}
             onSelectGolfMaker={handleOpenGolfMaker}
             onSelectArcadeStudio={handleOpenArcadeStudio}
+            onOpenAiBuilder={creatorStudio.openAiBuilder}
+            myAiGamesCount={creatorStudio.myGameSpecs.length}
             onPlayCommunityLevel={(lvl) => {
               if (lvl.gameId === 'golf') {
                 launchCustomGolf(lvl.payload as unknown as GolfUgcCourse, false);
@@ -1394,17 +1448,25 @@ export default function App() {
             />
           )}
         </Suspense>
+        <CreatorStudioOverlays playerName={progress.playerName} studio={creatorStudio} />
         <AdModal />
       </>
     );
   }
 
-  const pointerHandlers = createCanvasPointerHandlers({
+  const rawPointerHandlers = createCanvasPointerHandlers({
     activeGame,
     gameState,
     refs: engineRefs,
     unlockAudio: () => soundEngine.unlock(),
   });
+  const pointerHandlers = {
+    ...rawPointerHandlers,
+    onPointerDown: (e: React.PointerEvent<HTMLCanvasElement>) => {
+      builtinCoPilotSession.notifyHumanInput();
+      rawPointerHandlers.onPointerDown(e);
+    },
+  };
 
   const showControlHint =
     gameState === 'PLAYING' &&
@@ -1420,41 +1482,14 @@ export default function App() {
       (activeGame === 'classic_ludo' && classicLudoHud.turns === 0) ||
       (activeGame === 'ludo' && ludoHud.turns === 0));
 
-  const pauseScore =
-    activeGame === 'orbit' ? orbitHud.score :
-    activeGame === 'horde' ? hordeHud.score :
-    activeGame === 'ricochet' ? ricochetHud.score :
-    activeGame === 'stack' ? stackHud.score :
-    activeGame === 'merge' ? mergeHud.score :
-    activeGame === 'slice' ? sliceHud.score :
-    activeGame === 'flip' ? flipHud.score :
-    activeGame === 'golf' ? golfHud.score :
-    activeGame === 'carrom' ? carromHud.score :
-    activeGame === 'classic_ludo' ? classicLudoHud.score :
-    ludoHud.score;
+  const pauseScore = standardHud.score;
+  const pauseStatusText = standardHud.compactStatus;
 
-  const pauseStatusText =
-    activeGame === 'orbit' ? `Orbit ${orbitHud.planetsReached}` :
-    activeGame === 'horde' ? `Sector ${hordeHud.wave} · ${hordeHud.sectorName}` :
-    activeGame === 'ricochet' ? `Stage ${ricochetHud.stage}` :
-    activeGame === 'stack' ? `Floor ${stackHud.floors}` :
-    activeGame === 'merge' ? `Top ${mergeHud.maxTierEmoji}` :
-    activeGame === 'slice' ? `Cut ${sliceHud.round}` :
-    activeGame === 'flip' ? `Stage ${flipHud.level}` :
-    activeGame === 'golf' ? `Hole ${golfHud.hole}` :
-    activeGame === 'carrom' ? `Rack ${carromHud.rack}` :
-    activeGame === 'classic_ludo' ? `${classicLudoHud.format.toUpperCase()} · ${classicLudoHud.activeSeatLabel}` :
-    `Round ${ludoHud.round}`;
+  const showControlToolbar =
+    gameState === 'PLAYING' && (activeGame === 'slice' || showEndlessBoostBar);
 
   return (
-    <main className="relative w-full h-[100dvh] overflow-hidden bg-[#060914] select-none">
-      <canvas
-        ref={canvasRef}
-        {...pointerHandlers}
-        className="block w-full h-full touch-canvas cursor-pointer"
-        aria-label={`${getGameLabel(activeGame)} game arena`}
-      />
-
+    <main className="relative w-full h-[100dvh] flex flex-col overflow-hidden bg-[#060914] select-none">
       <GameHUD
         activeGame={activeGame}
         gameState={gameState}
@@ -1474,15 +1509,38 @@ export default function App() {
         bestScore={currentBestScore}
         duelChallenge={activeDuel}
         muted={progress.muted}
+        coPilotOpen={coPilotOpen}
+        onToggleCoPilot={() => setCoPilotOpen((v) => !v)}
         onToggleMute={handleToggleMute}
         onTogglePause={handleTogglePause}
         onBackToHub={() => void handleBackToHub(gameState === 'GAME_OVER')}
       />
 
+      {coPilotOpen && (
+        <CoPilotTesterBar
+          session={builtinCoPilotSession}
+          gameTitle={getGameLabel(activeGame)}
+          onClose={() => setCoPilotOpen(false)}
+        />
+      )}
+
+      <div className="relative flex-1 min-h-0 w-full overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          {...pointerHandlers}
+          className="block w-full h-full touch-canvas cursor-pointer"
+          aria-label={`${getGameLabel(activeGame)} game arena`}
+        />
+
+        {coPilotOpen && <CoPilotCursorOverlay session={builtinCoPilotSession} />}
+
+        <ArcadeGestureCue activeGame={activeGame} show={showControlHint} />
+      </div>
+
       <ArcadeControlBar
         activeGame={activeGame}
-        showToolbar={gameState === 'PLAYING' && (activeGame === 'slice' || showEndlessBoostBar)}
-        showHint={showControlHint}
+        showToolbar={showControlToolbar}
+        showHint={false}
         showEndlessBoostBar={showEndlessBoostBar}
         adActionBusy={adActionBusy}
         arcadeCoins={progress.arcadeCoins}

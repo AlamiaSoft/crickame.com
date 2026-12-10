@@ -1,0 +1,854 @@
+import { Hono, type Context } from 'hono';
+import {
+  GAME_SPEC_PRESETS,
+  SYSTEM_ARCADE_ASSETS,
+  generateGameSpecId,
+  isValidSlug,
+  slugifyName,
+  validateAndNormalizeArcadeAsset,
+  validateAndNormalizeGameSpec,
+  verifyAndRepairGameSpec,
+  type ArcadeAssetRecord,
+  type ArcadeGameRecord,
+  type GameSpecEnvironment,
+  type GameSpecMechanic,
+  type TemplateKind,
+  type WizardBrief,
+} from '@crickiq/game-engine';
+import type { Env } from './db/types';
+import {
+  getConfiguredAdminKey,
+  isAdminAuthorized,
+  timingSafeEqual,
+} from './security';
+import {
+  generateGameSpecWithActiveProvider,
+  getPublicAiConfig,
+  suggestWizardOptionsWithActiveProvider,
+  testProviderConnection,
+  updateAiConfig,
+} from './studio-ai';
+
+const MAX_BODY_BYTES = 65536;
+
+interface GameRow {
+  id: string;
+  slug: string;
+  title: string;
+  author_name: string;
+  mechanic: string;
+  environment: string;
+  template_kind: TemplateKind;
+  visibility: 'public' | 'unlisted';
+  spec_json: string;
+  parent_game_id: string | null;
+  play_count: number;
+  remix_count: number;
+  created_at: number;
+  updated_at: number;
+}
+
+interface AssetRow {
+  id: string;
+  slug: string;
+  asset_type: 'world' | 'actor' | 'audio' | 'rule';
+  name: string;
+  description: string;
+  author_name: string;
+  template_kind: TemplateKind;
+  payload_json: string;
+  parent_asset_id: string | null;
+  usage_count: number;
+  created_at: number;
+  updated_at: number;
+}
+
+// In-memory store fallback when running tests without D1
+const memoryGames = new Map<string, ArcadeGameRecord>();
+const memoryAssets = new Map<string, ArcadeAssetRecord>();
+let memorySeeded = false;
+
+function ensureMemorySeeded(): void {
+  if (memorySeeded) return;
+  memorySeeded = true;
+  const now = 1740000000000;
+  for (const preset of GAME_SPEC_PRESETS) {
+    const clean = preset.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 32);
+    const slug = `system-${clean || preset.id}`;
+    memoryGames.set(slug, {
+      id: preset.id,
+      slug,
+      title: preset.title,
+      author: 'System',
+      mechanic: preset.mechanic,
+      environment: preset.visuals.environment,
+      templateKind: 'system',
+      parentGameId: null,
+      visibility: 'public',
+      playCount: 0,
+      remixCount: 0,
+      createdAt: now,
+      updatedAt: now,
+      spec: preset,
+    });
+  }
+  for (const asset of SYSTEM_ARCADE_ASSETS) {
+    memoryAssets.set(asset.slug, { ...asset });
+  }
+}
+
+export function resetMemoryStudioStore(): void {
+  memoryGames.clear();
+  memoryAssets.clear();
+  memorySeeded = false;
+  ensureMemorySeeded();
+}
+
+async function readJsonBody(c: Context): Promise<Record<string, unknown>> {
+  const text = await c.req.text();
+  if (text.length > MAX_BODY_BYTES) {
+    throw new Error('Payload exceeds 64 KB limit.');
+  }
+  const parsed = text ? JSON.parse(text) : {};
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Expected JSON object body.');
+  }
+  return parsed as Record<string, unknown>;
+}
+
+function mapGameRow(row: GameRow): ArcadeGameRecord {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    author: row.author_name,
+    mechanic: row.mechanic as ArcadeGameRecord['mechanic'],
+    environment: row.environment as ArcadeGameRecord['environment'],
+    templateKind: row.template_kind,
+    parentGameId: row.parent_game_id,
+    visibility: row.visibility,
+    playCount: Number(row.play_count) || 0,
+    remixCount: Number(row.remix_count) || 0,
+    createdAt: Number(row.created_at) || Date.now(),
+    updatedAt: Number(row.updated_at) || Date.now(),
+    spec: validateAndNormalizeGameSpec(JSON.parse(row.spec_json)),
+  };
+}
+
+function mapAssetRow(row: AssetRow): ArcadeAssetRecord {
+  return validateAndNormalizeArcadeAsset({
+    id: row.id,
+    slug: row.slug,
+    assetType: row.asset_type,
+    name: row.name,
+    description: row.description,
+    author: row.author_name,
+    templateKind: row.template_kind,
+    parentAssetId: row.parent_asset_id,
+    usageCount: Number(row.usage_count) || 0,
+    createdAt: Number(row.created_at) || Date.now(),
+    updatedAt: Number(row.updated_at) || Date.now(),
+    payload: JSON.parse(row.payload_json),
+  });
+}
+
+function kindOrder(k: TemplateKind): number {
+  return k === 'system' ? 0 : k === 'community' ? 1 : 2;
+}
+
+export const creatorStudioRouter = new Hono<{ Bindings: Env }>();
+
+// ==================== AI Builder Endpoints ====================
+creatorStudioRouter.get('/ai/config', async (c) => {
+  const cfg = await getPublicAiConfig(c.env);
+  return c.json({
+    provider: cfg.provider,
+    model: cfg.model,
+    keyConfigured: cfg.keyConfigured,
+    apiKeyEnvVar: cfg.apiKeyEnvVar,
+  });
+});
+
+creatorStudioRouter.post('/ai/suggest', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const worldId =
+      typeof body.worldId === 'string'
+        ? (body.worldId as GameSpecEnvironment | 'custom')
+        : 'ocean';
+    const customWorld =
+      typeof body.customWorld === 'string' ? body.customWorld.trim().slice(0, 120) : undefined;
+    const mechanic =
+      typeof body.mechanic === 'string' ? (body.mechanic as GameSpecMechanic) : undefined;
+    const hero = typeof body.hero === 'string' ? body.hero.trim().slice(0, 60) : undefined;
+
+    const suggestions = await suggestWizardOptionsWithActiveProvider(c.env, {
+      worldId,
+      customWorld,
+      mechanic,
+      hero,
+    });
+    return c.json(suggestions);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Suggestion generation failed.';
+    return c.json({ error: message }, 502);
+  }
+});
+
+creatorStudioRouter.post('/ai/generate', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    const wizardBrief =
+      body.wizardBrief && typeof body.wizardBrief === 'object'
+        ? (body.wizardBrief as WizardBrief)
+        : null;
+    const author = typeof body.author === 'string' ? body.author.trim().slice(0, 24) : 'Player';
+    const currentSpec =
+      body.currentSpec && typeof body.currentSpec === 'object'
+        ? validateAndNormalizeGameSpec(body.currentSpec, author)
+        : null;
+
+    if (!wizardBrief && (prompt.length < 3 || prompt.length > 800)) {
+      return c.json({ error: 'Prompt must be between 3 and 800 characters.' }, 400);
+    }
+
+    const result = await generateGameSpecWithActiveProvider(c.env, {
+      prompt,
+      wizardBrief,
+      author,
+      currentSpec,
+    });
+    return c.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'AI generation failed.';
+    const status = message.includes('not configured') ? 503 : 502;
+    return c.json({ error: message }, status);
+  }
+});
+
+// ==================== Studio Admin AI Auth & Config ====================
+creatorStudioRouter.get('/admin/auth/status', (c) => {
+  return c.json({
+    mode: 'env',
+    authenticated: isAdminAuthorized(c),
+  });
+});
+
+creatorStudioRouter.post('/admin/auth/login', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const passcode = typeof body.passcode === 'string' ? body.passcode.trim() : '';
+    const configured = getConfiguredAdminKey(c.env);
+    if (!configured || !passcode || !timingSafeEqual(passcode, configured)) {
+      return c.json({ error: 'Invalid admin passcode.' }, 401);
+    }
+    return c.json({ token: configured });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Invalid request.' }, 400);
+  }
+});
+
+creatorStudioRouter.post('/admin/auth/logout', (c) => {
+  return c.json({ ok: true });
+});
+
+creatorStudioRouter.get('/admin/ai-config', async (c) => {
+  if (!isAdminAuthorized(c)) {
+    return c.json({ error: 'Admin sign-in required.' }, 401);
+  }
+  return c.json(await getPublicAiConfig(c.env));
+});
+
+creatorStudioRouter.post('/admin/ai-config', async (c) => {
+  if (!isAdminAuthorized(c)) {
+    return c.json({ error: 'Admin sign-in required.' }, 401);
+  }
+  try {
+    const body = await readJsonBody(c);
+    await updateAiConfig(c.env, {
+      provider: body.provider,
+      model: body.model,
+      baseUrl: body.baseUrl,
+      apiKeyEnvVar: body.apiKeyEnvVar,
+    });
+    return c.json(await getPublicAiConfig(c.env));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Invalid provider settings.';
+    return c.json({ error: message }, 400);
+  }
+});
+
+creatorStudioRouter.post('/admin/ai-config/test', async (c) => {
+  if (!isAdminAuthorized(c)) {
+    return c.json({ error: 'Admin sign-in required.' }, 401);
+  }
+  try {
+    const body = await readJsonBody(c);
+    const result = await testProviderConnection(c.env, body);
+    return c.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Connection test failed.';
+    return c.json({ error: message }, 502);
+  }
+});
+
+// ==================== /api/studio/games ====================
+creatorStudioRouter.get('/games', async (c) => {
+  const kind = c.req.query('kind') ?? 'all';
+  const mechanic = c.req.query('mechanic') ?? '';
+  const q = (c.req.query('q') ?? '').trim().toLowerCase();
+
+  if (c.env?.DB) {
+    try {
+      const where: string[] = ["visibility = 'public'"];
+      const binds: unknown[] = [];
+
+      if (kind === 'system' || kind === 'community' || kind === 'user') {
+        where.push('template_kind = ?');
+        binds.push(kind);
+      }
+      if (mechanic && /^[a-z_]{3,24}$/.test(mechanic)) {
+        where.push('mechanic = ?');
+        binds.push(mechanic);
+      }
+      if (q) {
+        where.push('(LOWER(title) LIKE ? OR LOWER(author_name) LIKE ?)');
+        binds.push(`%${q}%`, `%${q}%`);
+      }
+
+      const sql = `SELECT * FROM arcade_games WHERE ${where.join(' AND ')} ORDER BY CASE template_kind WHEN 'system' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, updated_at DESC LIMIT 80`;
+      const { results } = await c.env.DB.prepare(sql).bind(...binds).all<GameRow>();
+      return c.json({ games: results.map(mapGameRow) });
+    } catch (err) {
+      return c.json({ error: err instanceof Error ? err.message : 'Failed to list games.' }, 500);
+    }
+  }
+
+  ensureMemorySeeded();
+  let list = Array.from(memoryGames.values()).filter((g) => g.visibility === 'public');
+  if (kind === 'system' || kind === 'community' || kind === 'user') {
+    list = list.filter((g) => g.templateKind === kind);
+  }
+  if (mechanic && /^[a-z_]{3,24}$/.test(mechanic)) {
+    list = list.filter((g) => g.mechanic === mechanic);
+  }
+  if (q) {
+    list = list.filter(
+      (g) => g.title.toLowerCase().includes(q) || g.author.toLowerCase().includes(q)
+    );
+  }
+  list.sort((a, b) => kindOrder(a.templateKind) - kindOrder(b.templateKind) || b.updatedAt - a.updatedAt);
+  return c.json({ games: list.slice(0, 80) });
+});
+
+creatorStudioRouter.post('/games', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 28)
+        : 'Player';
+    const requestedKind = body.templateKind;
+    let templateKind: TemplateKind = requestedKind === 'community' ? 'community' : 'user';
+    const isAdmin = isAdminAuthorized(c);
+
+    if (requestedKind === 'system') {
+      if (!isAdmin) {
+        return c.json({ error: 'Admin authorization required for system templates.' }, 403);
+      }
+      templateKind = 'system';
+    }
+
+    const rawSpec = body.spec ?? body;
+    const normalized = validateAndNormalizeGameSpec(rawSpec, author);
+    const verified = verifyAndRepairGameSpec(normalized);
+    const now = Date.now();
+    const rawSlug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+    const slug = isValidSlug(rawSlug) ? rawSlug : slugifyName(verified.spec.title, 'game');
+    const visibility: 'public' | 'unlisted' = body.visibility === 'unlisted' ? 'unlisted' : 'public';
+    const id = verified.spec.id || generateGameSpecId();
+    const finalSpec = { ...verified.spec, id };
+    const specJson = JSON.stringify(finalSpec);
+
+    if (c.env?.DB) {
+      const existing = await c.env.DB.prepare('SELECT id, template_kind FROM arcade_games WHERE slug = ?')
+        .bind(slug)
+        .first<{ id: string; template_kind: TemplateKind }>();
+
+      if (existing && existing.template_kind === 'system' && !isAdmin) {
+        return c.json({ error: 'System templates cannot be overwritten without admin access.' }, 403);
+      }
+
+      const targetId = existing ? existing.id : id;
+      if (existing) {
+        await c.env.DB.prepare(
+          `UPDATE arcade_games
+           SET title = ?, author_name = ?, mechanic = ?, environment = ?, template_kind = ?, visibility = ?, spec_json = ?, updated_at = ?
+           WHERE id = ?`
+        )
+          .bind(
+            finalSpec.title,
+            author,
+            finalSpec.mechanic,
+            finalSpec.visuals.environment,
+            templateKind,
+            visibility,
+            specJson,
+            now,
+            targetId
+          )
+          .run();
+      } else {
+        await c.env.DB.prepare(
+          `INSERT INTO arcade_games
+           (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 2, ?, NULL, 0, 0, ?, ?)`
+        )
+          .bind(
+            targetId,
+            slug,
+            finalSpec.title,
+            author,
+            finalSpec.mechanic,
+            finalSpec.visuals.environment,
+            templateKind,
+            visibility,
+            specJson,
+            now,
+            now
+          )
+          .run();
+      }
+
+      const verRow = await c.env.DB.prepare(
+        'SELECT COALESCE(MAX(version_num), 0) AS max_ver FROM arcade_game_versions WHERE game_id = ?'
+      )
+        .bind(targetId)
+        .first<{ max_ver: number }>();
+      const nextVer = (Number(verRow?.max_ver) || 0) + 1;
+      const summary =
+        typeof body.promptSummary === 'string' ? body.promptSummary.trim().slice(0, 120) : '';
+
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_game_versions (id, game_id, version_num, spec_json, prompt_summary, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+        .bind(`${targetId}_v${nextVer}`, targetId, nextVer, specJson, summary, now)
+        .run();
+
+      const saved = await c.env.DB.prepare('SELECT * FROM arcade_games WHERE id = ?')
+        .bind(targetId)
+        .first<GameRow>();
+
+      return c.json(
+        {
+          game: saved ? mapGameRow(saved) : null,
+          verifiedChecks: verified.checks,
+        },
+        existing ? 200 : 201
+      );
+    }
+
+    ensureMemorySeeded();
+    const existing = memoryGames.get(slug);
+    if (existing && existing.templateKind === 'system' && !isAdmin) {
+      return c.json({ error: 'System templates cannot be overwritten without admin access.' }, 403);
+    }
+    const saved: ArcadeGameRecord = {
+      id: existing ? existing.id : id,
+      slug,
+      title: finalSpec.title,
+      author,
+      mechanic: finalSpec.mechanic,
+      environment: finalSpec.visuals.environment,
+      templateKind,
+      parentGameId: existing?.parentGameId ?? null,
+      visibility,
+      playCount: existing?.playCount ?? 0,
+      remixCount: existing?.remixCount ?? 0,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+      spec: finalSpec,
+    };
+    memoryGames.set(slug, saved);
+    return c.json({ game: saved, verifiedChecks: verified.checks }, existing ? 200 : 201);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Could not save game.' }, 400);
+  }
+});
+
+creatorStudioRouter.get('/games/:slug', async (c) => {
+  const slug = c.req.param('slug').toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid game slug.' }, 400);
+  }
+  if (c.env?.DB) {
+    const row = await c.env.DB.prepare('SELECT * FROM arcade_games WHERE slug = ?')
+      .bind(slug)
+      .first<GameRow>();
+    if (!row) return c.json({ error: 'Game not found.' }, 404);
+    return c.json({ game: mapGameRow(row) });
+  }
+  ensureMemorySeeded();
+  const game = memoryGames.get(slug);
+  if (!game) return c.json({ error: 'Game not found.' }, 404);
+  return c.json({ game });
+});
+
+creatorStudioRouter.post('/games/:slug/play', async (c) => {
+  const slug = c.req.param('slug').toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid game slug.' }, 400);
+  }
+  if (c.env?.DB) {
+    await c.env.DB.prepare('UPDATE arcade_games SET play_count = play_count + 1 WHERE slug = ?')
+      .bind(slug)
+      .run();
+    return c.json({ ok: true });
+  }
+  ensureMemorySeeded();
+  const game = memoryGames.get(slug);
+  if (game) game.playCount += 1;
+  return c.json({ ok: true });
+});
+
+creatorStudioRouter.post('/games/:slug/remix', async (c) => {
+  const slug = c.req.param('slug').toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid game slug.' }, 400);
+  }
+  try {
+    const body = await readJsonBody(c);
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 28)
+        : 'Player';
+
+    if (c.env?.DB) {
+      const parent = await c.env.DB.prepare('SELECT * FROM arcade_games WHERE slug = ?')
+        .bind(slug)
+        .first<GameRow>();
+      if (!parent) return c.json({ error: 'Source game not found.' }, 404);
+
+      const parentSpec = validateAndNormalizeGameSpec(JSON.parse(parent.spec_json));
+      const newId = generateGameSpecId();
+      const remixTitle = `${parentSpec.title} Remix`.slice(0, 32);
+      const newSlug = slugifyName(remixTitle, 'remix');
+      const remixSpec = validateAndNormalizeGameSpec(
+        { ...parentSpec, id: newId, title: remixTitle, author, createdAt: Date.now() },
+        author
+      );
+      const now = Date.now();
+
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_games
+         (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'user', 'public', 2, ?, ?, 0, 0, ?, ?)`
+      )
+        .bind(
+          newId,
+          newSlug,
+          remixSpec.title,
+          author,
+          remixSpec.mechanic,
+          remixSpec.visuals.environment,
+          JSON.stringify(remixSpec),
+          parent.id,
+          now,
+          now
+        )
+        .run();
+
+      await c.env.DB.prepare('UPDATE arcade_games SET remix_count = remix_count + 1 WHERE id = ?')
+        .bind(parent.id)
+        .run();
+
+      const created = await c.env.DB.prepare('SELECT * FROM arcade_games WHERE id = ?')
+        .bind(newId)
+        .first<GameRow>();
+      return c.json({ game: created ? mapGameRow(created) : null }, 201);
+    }
+
+    ensureMemorySeeded();
+    const parent = memoryGames.get(slug);
+    if (!parent) return c.json({ error: 'Source game not found.' }, 404);
+    const newId = generateGameSpecId();
+    const remixTitle = `${parent.spec.title} Remix`.slice(0, 32);
+    const newSlug = slugifyName(remixTitle, 'remix');
+    const remixSpec = validateAndNormalizeGameSpec(
+      { ...parent.spec, id: newId, title: remixTitle, author, createdAt: Date.now() },
+      author
+    );
+    const now = Date.now();
+    const created: ArcadeGameRecord = {
+      id: newId,
+      slug: newSlug,
+      title: remixSpec.title,
+      author,
+      mechanic: remixSpec.mechanic,
+      environment: remixSpec.visuals.environment,
+      templateKind: 'user',
+      parentGameId: parent.id,
+      visibility: 'public',
+      playCount: 0,
+      remixCount: 0,
+      createdAt: now,
+      updatedAt: now,
+      spec: remixSpec,
+    };
+    parent.remixCount += 1;
+    memoryGames.set(newSlug, created);
+    return c.json({ game: created }, 201);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Remix failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.delete('/games/:slug', async (c) => {
+  const slug = c.req.param('slug').toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid game slug.' }, 400);
+  }
+  const isAdmin = isAdminAuthorized(c);
+
+  if (c.env?.DB) {
+    const row = await c.env.DB.prepare('SELECT id, template_kind FROM arcade_games WHERE slug = ?')
+      .bind(slug)
+      .first<{ id: string; template_kind: TemplateKind }>();
+    if (!row) return c.json({ error: 'Game not found.' }, 404);
+    if (row.template_kind === 'system' && !isAdmin) {
+      return c.json({ error: 'Admin authorization required to delete system templates.' }, 403);
+    }
+    await c.env.DB.prepare('DELETE FROM arcade_games WHERE id = ?').bind(row.id).run();
+    return c.json({ ok: true });
+  }
+
+  ensureMemorySeeded();
+  const game = memoryGames.get(slug);
+  if (!game) return c.json({ error: 'Game not found.' }, 404);
+  if (game.templateKind === 'system' && !isAdmin) {
+    return c.json({ error: 'Admin authorization required to delete system templates.' }, 403);
+  }
+  memoryGames.delete(slug);
+  return c.json({ ok: true });
+});
+
+// ==================== /api/studio/assets ====================
+creatorStudioRouter.get('/assets', async (c) => {
+  const type = c.req.query('type') ?? 'all';
+  const kind = c.req.query('kind') ?? 'all';
+
+  if (c.env?.DB) {
+    const where: string[] = ['1 = 1'];
+    const binds: unknown[] = [];
+    if (type === 'world' || type === 'actor' || type === 'audio' || type === 'rule') {
+      where.push('asset_type = ?');
+      binds.push(type);
+    }
+    if (kind === 'system' || kind === 'community' || kind === 'user') {
+      where.push('template_kind = ?');
+      binds.push(kind);
+    }
+    const sql = `SELECT * FROM arcade_assets WHERE ${where.join(' AND ')} ORDER BY CASE template_kind WHEN 'system' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, updated_at DESC LIMIT 100`;
+    const { results } = await c.env.DB.prepare(sql).bind(...binds).all<AssetRow>();
+    return c.json({ assets: results.map(mapAssetRow) });
+  }
+
+  ensureMemorySeeded();
+  let list = Array.from(memoryAssets.values());
+  if (type === 'world' || type === 'actor' || type === 'audio' || type === 'rule') {
+    list = list.filter((a) => a.assetType === type);
+  }
+  if (kind === 'system' || kind === 'community' || kind === 'user') {
+    list = list.filter((a) => a.templateKind === kind);
+  }
+  list.sort((a, b) => kindOrder(a.templateKind) - kindOrder(b.templateKind) || b.updatedAt - a.updatedAt);
+  return c.json({ assets: list.slice(0, 100) });
+});
+
+creatorStudioRouter.post('/assets', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 28)
+        : 'Player';
+    const asset = validateAndNormalizeArcadeAsset(body.asset ?? body, author);
+    const isAdmin = isAdminAuthorized(c);
+    if (asset.templateKind === 'system' && !isAdmin) {
+      return c.json({ error: 'Admin authorization required for system assets.' }, 403);
+    }
+
+    if (c.env?.DB) {
+      const existingAsset = await c.env.DB.prepare(
+        'SELECT id, template_kind FROM arcade_assets WHERE slug = ?'
+      )
+        .bind(asset.slug)
+        .first<{ id: string; template_kind: TemplateKind }>();
+      if (existingAsset && existingAsset.template_kind === 'system' && !isAdmin) {
+        return c.json({ error: 'System assets cannot be overwritten without admin access.' }, 403);
+      }
+
+      const now = Date.now();
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_assets
+         (id, slug, asset_type, name, description, author_name, template_kind, payload_json, parent_asset_id, usage_count, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+         ON CONFLICT(slug) DO UPDATE SET
+           name = excluded.name,
+           description = excluded.description,
+           payload_json = excluded.payload_json,
+           updated_at = excluded.updated_at`
+      )
+        .bind(
+          asset.id,
+          asset.slug,
+          asset.assetType,
+          asset.name,
+          asset.description,
+          asset.author,
+          asset.templateKind,
+          JSON.stringify(asset.payload),
+          asset.parentAssetId ?? null,
+          now,
+          now
+        )
+        .run();
+
+      const saved = await c.env.DB.prepare('SELECT * FROM arcade_assets WHERE slug = ?')
+        .bind(asset.slug)
+        .first<AssetRow>();
+      return c.json({ asset: saved ? mapAssetRow(saved) : asset }, 201);
+    }
+
+    ensureMemorySeeded();
+    const existing = memoryAssets.get(asset.slug);
+    if (existing && existing.templateKind === 'system' && !isAdmin) {
+      return c.json({ error: 'System assets cannot be overwritten without admin access.' }, 403);
+    }
+    const now = Date.now();
+    const saved: ArcadeAssetRecord = {
+      ...asset,
+      id: existing ? existing.id : asset.id,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    };
+    memoryAssets.set(saved.slug, saved);
+    return c.json({ asset: saved }, 201);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Could not save asset.' }, 400);
+  }
+});
+
+creatorStudioRouter.post('/assets/:slug/remix', async (c) => {
+  const slug = c.req.param('slug').toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid asset slug.' }, 400);
+  }
+  try {
+    const body = await readJsonBody(c);
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 28)
+        : 'Player';
+
+    if (c.env?.DB) {
+      const parent = await c.env.DB.prepare('SELECT * FROM arcade_assets WHERE slug = ?')
+        .bind(slug)
+        .first<AssetRow>();
+      if (!parent) return c.json({ error: 'Asset not found.' }, 404);
+
+      const forked = validateAndNormalizeArcadeAsset(
+        {
+          assetType: parent.asset_type,
+          name: `${parent.name} Remix`,
+          description: parent.description,
+          author,
+          templateKind: 'user',
+          parentAssetId: parent.id,
+          payload: JSON.parse(parent.payload_json),
+        },
+        author
+      );
+      const now = Date.now();
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_assets
+         (id, slug, asset_type, name, description, author_name, template_kind, payload_json, parent_asset_id, usage_count, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'user', ?, ?, 0, ?, ?)`
+      )
+        .bind(
+          forked.id,
+          forked.slug,
+          forked.assetType,
+          forked.name,
+          forked.description,
+          forked.author,
+          JSON.stringify(forked.payload),
+          parent.id,
+          now,
+          now
+        )
+        .run();
+
+      await c.env.DB.prepare('UPDATE arcade_assets SET usage_count = usage_count + 1 WHERE id = ?')
+        .bind(parent.id)
+        .run();
+      return c.json({ asset: forked }, 201);
+    }
+
+    ensureMemorySeeded();
+    const parent = memoryAssets.get(slug);
+    if (!parent) return c.json({ error: 'Asset not found.' }, 404);
+    const forked = validateAndNormalizeArcadeAsset(
+      {
+        assetType: parent.assetType,
+        name: `${parent.name} Remix`,
+        description: parent.description,
+        author,
+        templateKind: 'user',
+        parentAssetId: parent.id,
+        payload: parent.payload,
+      },
+      author
+    );
+    parent.usageCount += 1;
+    memoryAssets.set(forked.slug, forked);
+    return c.json({ asset: forked }, 201);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Asset remix failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.delete('/assets/:slug', async (c) => {
+  const slug = c.req.param('slug').toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid asset slug.' }, 400);
+  }
+  const isAdmin = isAdminAuthorized(c);
+
+  if (c.env?.DB) {
+    const row = await c.env.DB.prepare('SELECT id, template_kind FROM arcade_assets WHERE slug = ?')
+      .bind(slug)
+      .first<{ id: string; template_kind: TemplateKind }>();
+    if (!row) return c.json({ error: 'Asset not found.' }, 404);
+    if (row.template_kind === 'system' && !isAdmin) {
+      return c.json({ error: 'Admin authorization required to delete system assets.' }, 403);
+    }
+    await c.env.DB.prepare('DELETE FROM arcade_assets WHERE id = ?').bind(row.id).run();
+    return c.json({ ok: true });
+  }
+
+  ensureMemorySeeded();
+  const asset = memoryAssets.get(slug);
+  if (!asset) return c.json({ error: 'Asset not found.' }, 404);
+  if (asset.templateKind === 'system' && !isAdmin) {
+    return c.json({ error: 'Admin authorization required to delete system assets.' }, 403);
+  }
+  memoryAssets.delete(slug);
+  return c.json({ ok: true });
+});

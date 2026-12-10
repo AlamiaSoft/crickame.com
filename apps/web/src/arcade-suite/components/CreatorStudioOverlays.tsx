@@ -1,0 +1,187 @@
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { fetchGameBySlug, recordGamePlay } from '../game/arcadeLibraryClient';
+import { createBuiltinArcadeCoPilotAdapter, type CoPilotTelemetry } from '../game/coPilotTester';
+import type { ArcadeEngineRefs } from '../game/engineMount';
+import type { GameId, GameState } from '../game/types';
+import { useCoPilotSession } from './CoPilotTesterBar';
+import {
+  clearGameSpecQueryParam,
+  decodeGameSpecFromUrl,
+  deleteMyGameSpec,
+  type GameSpecV1,
+  loadMyGameSpecs,
+  saveMyGameSpec,
+} from '../game/gameSpec';
+
+const AiGameBuilderModal = lazy(() =>
+  import('./AiGameBuilderModal').then((m) => ({ default: m.AiGameBuilderModal }))
+);
+const AdminAiConfigModal = lazy(() =>
+  import('./AdminAiConfigModal').then((m) => ({ default: m.AdminAiConfigModal }))
+);
+const GameSpecPlayOverlay = lazy(() =>
+  import('./GameSpecPlayOverlay').then((m) => ({ default: m.GameSpecPlayOverlay }))
+);
+
+export function useCreatorStudioState() {
+  const [myGameSpecs, setMyGameSpecs] = useState<GameSpecV1[]>(() => loadMyGameSpecs());
+  const [incomingGameSpec, setIncomingGameSpec] = useState<GameSpecV1 | null>(() =>
+    typeof window !== 'undefined' ? decodeGameSpecFromUrl(window.location.search) : null
+  );
+  const [aiBuilderOpen, setAiBuilderOpen] = useState(false);
+  const [aiBuilderDraft, setAiBuilderDraft] = useState<GameSpecV1 | null>(null);
+  const [playingGameSpec, setPlayingGameSpec] = useState<GameSpecV1 | null>(null);
+  const [playingGameSlug, setPlayingGameSlug] = useState<string | null>(null);
+  const [adminAiOpen, setAdminAiOpen] = useState(false);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const slug = new URLSearchParams(window.location.search).get('game')?.trim().toLowerCase();
+    if (!slug || !/^[a-z0-9][a-z0-9_-]{2,47}$/.test(slug)) return;
+    let cancelled = false;
+    void fetchGameBySlug(slug)
+      .then((record) => {
+        if (cancelled || !record) return;
+        setPlayingGameSpec(record.spec);
+        setPlayingGameSlug(record.slug);
+        void recordGamePlay(record.slug);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return {
+    myGameSpecs,
+    setMyGameSpecs,
+    incomingGameSpec,
+    aiBuilderOpen,
+    setAiBuilderOpen,
+    aiBuilderDraft,
+    setAiBuilderDraft,
+    playingGameSpec,
+    setPlayingGameSpec,
+    playingGameSlug,
+    setPlayingGameSlug,
+    adminAiOpen,
+    setAdminAiOpen,
+    adminToken,
+    setAdminToken,
+    openAiBuilder: () => {
+      setAiBuilderDraft(null);
+      setAiBuilderOpen(true);
+    },
+    openAdminAi: () => setAdminAiOpen(true),
+    playGameSpec: (spec: GameSpecV1) => {
+      clearGameSpecQueryParam();
+      setIncomingGameSpec(null);
+      setPlayingGameSpec(spec);
+    },
+    remixGameSpec: (spec: GameSpecV1) => {
+      clearGameSpecQueryParam();
+      setIncomingGameSpec(null);
+      setAiBuilderDraft(spec);
+      setAiBuilderOpen(true);
+    },
+    dismissGameSpec: () => {
+      clearGameSpecQueryParam();
+      setIncomingGameSpec(null);
+    },
+  };
+}
+
+export function CreatorStudioOverlays({
+  playerName,
+  studio,
+}: {
+  playerName: string;
+  studio: ReturnType<typeof useCreatorStudioState>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      {studio.aiBuilderOpen && (
+        <AiGameBuilderModal
+          playerName={playerName}
+          initialSpec={studio.aiBuilderDraft}
+          mySpecs={studio.myGameSpecs}
+          onClose={() => studio.setAiBuilderOpen(false)}
+          onSaveSpec={(spec) => studio.setMyGameSpecs(saveMyGameSpec(spec))}
+          onDeleteSpec={(id) => studio.setMyGameSpecs(deleteMyGameSpec(id))}
+          onPlayFullscreen={(spec) => {
+            studio.setAiBuilderOpen(false);
+            studio.setPlayingGameSpec(spec);
+          }}
+          onOpenAdminAi={() => studio.setAdminAiOpen(true)}
+        />
+      )}
+      {studio.playingGameSpec && (
+        <GameSpecPlayOverlay
+          spec={studio.playingGameSpec}
+          shareSlug={studio.playingGameSlug}
+          onClose={() => {
+            studio.setPlayingGameSpec(null);
+            studio.setPlayingGameSlug(null);
+            if (typeof window !== 'undefined' && window.location.search.includes('game=')) {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('game');
+              window.history.replaceState({}, '', url.toString());
+            }
+          }}
+          onEditInBuilder={(spec) => {
+            studio.setPlayingGameSpec(null);
+            studio.setPlayingGameSlug(null);
+            studio.setAiBuilderDraft(spec);
+            studio.setAiBuilderOpen(true);
+          }}
+        />
+      )}
+      {studio.adminAiOpen && (
+        <AdminAiConfigModal
+          adminToken={studio.adminToken}
+          onTokenChange={studio.setAdminToken}
+          onClose={() => studio.setAdminAiOpen(false)}
+        />
+      )}
+    </Suspense>
+  );
+}
+
+export function useBuiltinCoPilotSession(params: {
+  activeGame: GameId;
+  engineRefs: ArcadeEngineRefs;
+  runNonce: number;
+  score: number;
+  gameState: GameState;
+  enabled: boolean;
+  getCanvas: () => HTMLCanvasElement | null;
+  onReset: () => void;
+}) {
+  const telemetryRef = useRef<CoPilotTelemetry>({ score: 0, status: 'PLAYING' });
+  telemetryRef.current = {
+    score: params.score,
+    status:
+      params.gameState === 'PLAYING'
+        ? 'PLAYING'
+        : params.gameState === 'PAUSED' || params.gameState === 'LEVEL_UP'
+        ? 'PAUSED'
+        : 'LOST',
+  };
+  const resetRef = useRef(params.onReset);
+  resetRef.current = params.onReset;
+
+  const adapter = useMemo(
+    () =>
+      createBuiltinArcadeCoPilotAdapter({
+        activeGame: params.activeGame,
+        refs: params.engineRefs,
+        getCanvas: params.getCanvas,
+        getTelemetry: () => telemetryRef.current,
+        onReset: () => resetRef.current(),
+      }),
+    [params.activeGame, params.engineRefs, params.runNonce]
+  );
+
+  return useCoPilotSession(adapter, params.enabled);
+}

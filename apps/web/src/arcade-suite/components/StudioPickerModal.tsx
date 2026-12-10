@@ -24,6 +24,8 @@ export interface StudioPickerModalProps {
   onSelectGolfMaker: () => void;
   onSelectArcadeStudio: (game: UgcGameId) => void;
   onPlayCommunityLevel?: (level: CommunityUgcLevelDTO) => void;
+  onOpenAiBuilder?: () => void;
+  myAiGamesCount?: number;
 }
 
 export function StudioPickerModal({
@@ -31,6 +33,8 @@ export function StudioPickerModal({
   onSelectGolfMaker,
   onSelectArcadeStudio,
   onPlayCommunityLevel,
+  onOpenAiBuilder,
+  myAiGamesCount = 0,
 }: StudioPickerModalProps) {
   const [tab, setTab] = useState<'create' | 'community'>('create');
   const [communityLevels, setCommunityLevels] = useState<CommunityUgcLevelDTO[]>([]);
@@ -91,32 +95,56 @@ export function StudioPickerModal({
         </div>
 
         {tab === 'create' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onSelectGolfMaker();
-              }}
-              className="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/30 text-left cursor-pointer transition-colors"
-            >
-              <div className="text-sm font-bold text-white">Pocket Golf — Course Maker</div>
-              <div className="text-xs text-slate-400 mt-0.5">Rails, bumpers, portals &amp; par targets</div>
-            </button>
-            {STUDIO_GAMES.map(({ id, subtitle }) => (
+          <div className="space-y-3">
+            {onOpenAiBuilder && (
               <button
-                key={id}
                 type="button"
                 onClick={() => {
                   onClose();
-                  onSelectArcadeStudio(id);
+                  onOpenAiBuilder();
                 }}
-                className="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-white/10 hover:border-cyan-400/40 text-left cursor-pointer transition-colors"
+                className="w-full p-4 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-indigo-500/15 to-emerald-500/20 hover:from-cyan-500/30 hover:to-emerald-500/30 border border-cyan-400/45 text-left cursor-pointer transition-all"
               >
-                <div className="text-sm font-bold text-white">{getGameLabel(id)}</div>
-                <div className="text-xs text-slate-400 mt-0.5">{subtitle}</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-sm sm:text-base font-extrabold text-white">
+                    ✨ AI Game &amp; Asset Creator Studio
+                  </div>
+                  <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-400 text-slate-950">
+                    {myAiGamesCount > 0 ? `${myAiGamesCount} Saved` : 'NEW'}
+                  </span>
+                </div>
+                <div className="text-xs text-slate-300 mt-1">
+                  Create or remix playable games, worlds, vector sprites, adaptive audio/music &amp; rules — live preview &amp; D1 cloud publish.
+                </div>
               </button>
-            ))}
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onSelectGolfMaker();
+                }}
+                className="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/30 text-left cursor-pointer transition-colors"
+              >
+                <div className="text-sm font-bold text-white">Pocket Golf — Course Maker</div>
+                <div className="text-xs text-slate-400 mt-0.5">Rails, bumpers, portals &amp; par targets</div>
+              </button>
+              {STUDIO_GAMES.map(({ id, subtitle }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onSelectArcadeStudio(id);
+                  }}
+                  className="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-white/10 hover:border-cyan-400/40 text-left cursor-pointer transition-colors"
+                >
+                  <div className="text-sm font-bold text-white">{getGameLabel(id)}</div>
+                  <div className="text-xs text-slate-400 mt-0.5">{subtitle}</div>
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="space-y-2.5">

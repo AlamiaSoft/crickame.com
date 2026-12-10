@@ -5,6 +5,8 @@ import {
   type EarSafeMasterBus,
 } from '@crickiq/game-engine';
 import { orbitStudioAudio } from './orbitAudio';
+import { worldAudioEngine } from './worldAudioEngine';
+import type { GameSpecAudioConfig, GameSpecEnvironment, GameSpecMechanic } from './gameSpec';
 
 const PENTATONIC_FREQS = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
 const PLATFORM_MUTE_STORAGE_KEY = 'gpad_sound_muted';
@@ -46,6 +48,7 @@ export class SoundEngine {
       this.masterBus.setGain(this.muted ? 0 : getMasterVolume());
     }
     orbitStudioAudio.syncMuteState(this.isMuted());
+    worldAudioEngine.syncMuteState(this.isMuted());
   }
 
   private getOutput(): AudioNode {
@@ -86,10 +89,110 @@ export class SoundEngine {
     this.syncBusGain();
     if (this.ctx && this.masterBus) {
       orbitStudioAudio.bindContext(this.ctx, this.masterBus.input, () => this.isMuted());
+      worldAudioEngine.bindContext(this.ctx, this.masterBus.input, () => this.isMuted());
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+  }
+
+  configureWorldAudio(
+    env: GameSpecEnvironment,
+    mechanic: GameSpecMechanic,
+    audioCfg?: GameSpecAudioConfig
+  ) {
+    worldAudioEngine.configure(env, mechanic, audioCfg);
+  }
+
+  startWorldMusic(intensity = 1) {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.startMusic(intensity);
+  }
+
+  setWorldMusicIntensity(intensity: number) {
+    worldAudioEngine.setIntensity(intensity);
+  }
+
+  pauseWorldMusic() {
+    worldAudioEngine.pauseMusic();
+  }
+
+  resumeWorldMusic() {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.resumeMusic();
+  }
+
+  stopWorldMusic() {
+    worldAudioEngine.stopMusic();
+  }
+
+  isWorldMusicPlaying(): boolean {
+    return worldAudioEngine.isMusicPlaying();
+  }
+
+  playWorldStep() {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playStep();
+  }
+
+  playWorldJump(doubleJump = false) {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playJump(doubleJump);
+  }
+
+  playWorldFlap() {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playFlap();
+  }
+
+  playWorldNitro() {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playNitroBurst();
+  }
+
+  playWorldCollect(streak = 1) {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playCollect(streak);
+  }
+
+  playWorldKey() {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playKeyPickup();
+  }
+
+  playWorldStomp() {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playStomp();
+  }
+
+  playWorldBounce() {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playBounce();
+  }
+
+  playWorldDamage(fatal = false) {
+    if (this.isMuted()) {
+      if (fatal) worldAudioEngine.stopMusic();
+      return;
+    }
+    this.unlock();
+    worldAudioEngine.playDamage(fatal);
+  }
+
+  playWorldStageClear(isFinalVictory = false) {
+    if (this.isMuted()) return;
+    this.unlock();
+    worldAudioEngine.playStageClear(isFinalVictory);
   }
 
   startOrbitMusic(streak = 1) {
