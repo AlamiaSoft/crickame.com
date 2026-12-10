@@ -1,6 +1,6 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Creator Studio V2 (M1–M4.5 + Dual-Tier Secure MCP + ADR-010) Verified & Merged to main — Pending Remote D1 (0029/0030) & Production Deploy.`
+**Current Phase:** `Creator Studio V2 (M1–M4.5 + Dual-Tier Secure MCP + ADR-010) Live in Production on main.`
 **Active Branch:** `main` (merged from `feat/creator-studio-v2`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
@@ -267,7 +267,7 @@
   - [x] **S14.4**: Live Board Multiplayer (`GamepadRoomDO` turn-enforced `BOARD_STATE_SYNC`, `classic-ludo`/`turbo-ludo`/`carrom-strike` manifests, lazy `BoardMultiplayerModal.tsx`, `45b8fb8`).
   - [x] **S14.5**: Fiat Monetization Bridge (`workers/api/src/billing.ts` Stripe & Paddle HMAC webhook verification into `player_entitlement_grants`, `'iap'` grant type, real D1/D7 `retentionFunnel` & Admin dashboard panel; handoff logged in `.ai/transient/handoffs/16-session-handoff-sprint-14-growth-and-retention.md`).
 
-- [x] **Milestone 19: Creator Studio V2 — Milestones 1–4.5 & Dual-Tier Secure MCP ([ADR-010](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-010-creator-studio-v2-sprite-pipeline-and-dual-tier-mcp.md), Merged to `main`, Pending Production Rollout)**:
+- [x] **Milestone 19: Creator Studio V2 — Milestones 1–4.5 & Dual-Tier Secure MCP ([ADR-010](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-010-creator-studio-v2-sprite-pipeline-and-dual-tier-mcp.md), Live in Production on `main`)**:
   - **M1 (Real-Time Split-Pane Studio + Procedural World/Genre Audio Engine)**: Added explicit `Apply & Preview` gated split-pane `AiGameBuilderModal.tsx`, `liveDraftSynthesizer.ts`, and `worldAudioEngine.ts` (10 world/genre adaptive music profiles, lookahead sequencer, stereo reverb, SFX-to-music ducking, ear-safe master bus, plus `audioTier`/`customTrackUrl` hooks for future Gold Creator Pass audio).
   - **M2 (Portable Game/Asset Export-Import + D1 Persistence)**: Added `.gamespec.json` & `.arcade-asset.json` codec in `packages/game-engine/src/creator-studio/arcadeAssets.ts`, D1 migration `database/migrations/0029_creator_studio_games_and_assets.sql` (`arcade_games`, `arcade_game_versions`, `arcade_assets`, `studio_ai_config` + 4 system games & 10 modular system assets), `scripts/seed-d1-templates.mjs`, and Workers API `/api/studio/*` (`workers/api/src/creator-studio.ts` + `studio-ai.ts`).
   - **M3 (Declarative Rule/Event Engine, Power-Ups & 2nd Enemy Archetypes)**: Integrated `When -> Do` triggers (`freeze_hazards`, `grant_shield`, `speed_surge`, `magnet_pull`, `slow_mo`, `score_burst`), power-up pickups, and secondary enemy behaviors (`chaser`, `bouncer`, `ambush`, `sniper`, `patrol`) in `gameSpecEngine.ts`.
@@ -280,9 +280,9 @@
 ## 2. Quality Verification Gates
 
 - **Creator Studio V2 + M4.5 + MCP Verification (`feat/creator-studio-v2`)**: `pnpm typecheck` clean (`0` errors); `pnpm exec vitest run` **81/81 test files passing (638/638 tests)** (including `mcp.test.ts`, `sprite-processor.test.ts`, `creator-studio.test.ts`, & `perf-budget.test.ts`); `apps/web` build clean (SW precache `600.41 KiB` / `15 entries`, `AiGameBuilderModal` `145.96 kB` / `32.99 kB` gz, `App.tsx` `60,427 bytes`); `node tools/gamepad-studio/scripts/run-mcp.mjs --verify` passing (10 tools + traversal/write guardrails); local Wrangler D1 `0029` & `0030` applied (`4` system games, `10` modular assets).
-- **Production Deployments Live (`main` @ `e235df8`):**
-  - API Production (`api.gamepad.win` / `gamepad-win-api`): `0266ae01-92fd-48db-845c-86374f751e9b` (live smoke-checked: `gpr1.` `run/start`, `/api/ugc/community`, `/api/rooms` `classic-ludo`, `503` unconfigured Stripe webhook, `/api/admin/analytics` `retentionFunnel`)
-  - Web Production (`gamepad.win` & `play.gamepad.win` / `gamepad-win`): `970437cf-e9c1-4164-97e6-f6dc79cc28a7` (88/88 new assets uploaded, includes Orbit Snap studio audio overhaul)
+- **Production Deployments Live (`main` @ `3097b6b`):**
+  - API Production (`api.gamepad.win` / `gamepad-win-api`): `aa4a9518-a273-4d27-9170-99bc09956f9b` (remote D1 `0029` & `0030` applied: `4` system games, `10` system assets, `arcade_sprite_blobs` ready; live smoke-checked: `/api/studio/games`, `/api/studio/assets`, `GET /api/mcp` `10` creator tools, unauth `admin_platform_health` `-32001`, `studio_verify_gamespec` BFS passed)
+  - Web Production (`gamepad.win` & `play.gamepad.win` / `gamepad-win`): `7d0344cc-8f93-4f4c-8f69-18977fff632b` (`103` new/modified assets uploaded + `62` unchanged, SW precache `15 entries (600.41 KiB)`; `/studio` HTTP `200` + `/api/mcp` proxy verified)
   - Cards Production (`cards.gamepad.win` / `gamepad-getaway`): `d516d515-385d-4cdb-9a05-2b303c1ca574`
   - Admin Production (`platformadmin.gamepad.win` / `gamepad-win-admin`): `677d4fa5-bae7-4825-b3da-9d3d579fd7f7` (`index-DWHQZbOo.js` 256.00 kB)
 
