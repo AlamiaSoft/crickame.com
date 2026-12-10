@@ -1,7 +1,7 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Sprint 14 Live + Orbit Snap Audio Overhaul Live (feat/audio-overhaul-prototype merged & deployed to Cloudflare production at main @ e235df8).`
-**Active Branch:** `main` @ `e235df8`  
+**Current Phase:** `Creator Studio V2 (M1–M4 Integrated & Locally Live on feat/creator-studio-v2 @ 6471f3c — Pending Local Review & Production Deploy).`
+**Active Branch:** `feat/creator-studio-v2` (branched from `main` @ `7ef7bb3`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 
@@ -267,11 +267,17 @@
   - [x] **S14.4**: Live Board Multiplayer (`GamepadRoomDO` turn-enforced `BOARD_STATE_SYNC`, `classic-ludo`/`turbo-ludo`/`carrom-strike` manifests, lazy `BoardMultiplayerModal.tsx`, `45b8fb8`).
   - [x] **S14.5**: Fiat Monetization Bridge (`workers/api/src/billing.ts` Stripe & Paddle HMAC webhook verification into `player_entitlement_grants`, `'iap'` grant type, real D1/D7 `retentionFunnel` & Admin dashboard panel; handoff logged in `.ai/transient/handoffs/16-session-handoff-sprint-14-growth-and-retention.md`).
 
+- [x] **Milestone 19: Creator Studio V2 — Milestones 1–4 Integrated (`feat/creator-studio-v2` @ `6471f3c`, Pending Production Rollout)**:
+  - **M1 (Real-Time Split-Pane Studio + Procedural World/Genre Audio Engine)**: Added explicit `Apply & Preview` gated split-pane `AiGameBuilderModal.tsx`, `liveDraftSynthesizer.ts`, and `worldAudioEngine.ts` (10 world/genre adaptive music profiles, lookahead sequencer, stereo reverb, SFX-to-music ducking, ear-safe master bus, plus `audioTier`/`customTrackUrl` hooks for future Gold Creator Pass audio).
+  - **M2 (Portable Game/Asset Export-Import + D1 Persistence)**: Added `.gamespec.json` & `.arcade-asset.json` codec in `packages/game-engine/src/creator-studio/arcadeAssets.ts`, D1 migration `database/migrations/0029_creator_studio_games_and_assets.sql` (`arcade_games`, `arcade_game_versions`, `arcade_assets`, `studio_ai_config` + 4 system games & 10 modular system assets), `scripts/seed-d1-templates.mjs`, and Workers API `/api/studio/*` (`workers/api/src/creator-studio.ts` + `studio-ai.ts`).
+  - **M3 (Declarative Rule/Event Engine, Power-Ups & 2nd Enemy Archetypes)**: Integrated `When -> Do` triggers (`freeze_hazards`, `grant_shield`, `speed_surge`, `magnet_pull`, `slow_mo`, `score_burst`), power-up pickups, and secondary enemy behaviors (`chaser`, `bouncer`, `ambush`, `sniper`, `patrol`) in `gameSpecEngine.ts`.
+  - **M4 (Creator Asset Workshop & Universal Bot Playtester)**: Ported `AssetWorkshopPanel.tsx` (custom Vector Rigs, biomes, synth waves, rules) and `CoPilotTesterBar.tsx` / `coPilotTester.ts` wired across both Creator Studio previews and all 11 built-in arcade/board games; surfaced **✨ AI Game & Asset Creator Studio** in `StudioPickerModal.tsx` while keeping `App.tsx` at `60,427` bytes (`< 60 KiB`) and PWA precache at `15 entries (599.34 KiB)`.
+
 ---
 
 ## 2. Quality Verification Gates
 
-- **Sprint 14 Final Verification (`S14.0`–`S14.5` Closed) & Audio Deploy (`e235df8`)**: `pnpm typecheck` clean (`0` errors); `pnpm exec vitest run` **78/78 test files passing (626/626 tests)**; `apps/web` build clean (SW precache `593.45 KiB` / `15 entries`, `arcadePlay` `404.95 kB` / `111.50 kB` gz, `App.tsx` `58,829 bytes`); `apps/admin` build clean (`index` `256.00 kB` / `69.33 kB` gz).
+- **Creator Studio V2 Verification (`feat/creator-studio-v2` @ `6471f3c`)**: `pnpm typecheck` clean (`0` errors); `pnpm exec vitest run` **79/79 test files passing (630/630 tests)** (including `creator-studio.test.ts` & `perf-budget.test.ts`); `apps/web` build clean (SW precache `599.34 KiB` / `15 entries`, `AiGameBuilderModal` `115.69 kB` / `24.07 kB` gz, `App.tsx` `60,427 bytes`); local Wrangler D1 `0029` applied (`4` system games, `10` modular assets).
 - **Production Deployments Live (`main` @ `e235df8`):**
   - API Production (`api.gamepad.win` / `gamepad-win-api`): `0266ae01-92fd-48db-845c-86374f751e9b` (live smoke-checked: `gpr1.` `run/start`, `/api/ugc/community`, `/api/rooms` `classic-ludo`, `503` unconfigured Stripe webhook, `/api/admin/analytics` `retentionFunnel`)
   - Web Production (`gamepad.win` & `play.gamepad.win` / `gamepad-win`): `970437cf-e9c1-4164-97e6-f6dc79cc28a7` (88/88 new assets uploaded, includes Orbit Snap studio audio overhaul)
@@ -288,9 +294,12 @@
 - [x] **Deploy Sprint 14 Web Worker (`gamepad-win` audio overhaul)**: `970437cf-e9c1-4164-97e6-f6dc79cc28a7` live on `gamepad.win` & `play.gamepad.win`.
 - [x] **Deploy Sprint 14 Admin UI (`gamepad-win-admin`)**: `677d4fa5-bae7-4825-b3da-9d3d579fd7f7` live at `platformadmin.gamepad.win`.
 - [ ] **TODO (Future — Stripe / Paddle Live Keys)**: Provision `STRIPE_WEBHOOK_SECRET` & `PADDLE_WEBHOOK_SECRET` via `wrangler secret put --env production` when Stripe/Paddle accounts are ready (platform currently operates normally without them, failing closed `503` on webhook routes).
-- [ ] **TODO (Future — Platform-Wide Per-Game Audio Overhaul)**:
-  - **Master Bus Upgrade (Done & Live in `e235df8`)**: Added makeup gain (`1.65`), low-shelf punch (`+2.5 dB @ 140 Hz`), presence boost (`+3.5 dB @ 2.4 kHz`), and wider `9.6 kHz` ceiling into a protective limiter in `packages/game-engine/src/juice/audio.ts`, validated live with the Orbit Snap studio audio prototype (`apps/web/src/arcade-suite/game/orbitAudio.ts`).
-  - **Per-Game Audio Upgrade (Pending Rollout Across Remaining Games)**: Either build multi-track Web Audio + convolution reverb per category/game (zero-byte download, adaptive to streak/combo, following the `orbitAudio.ts` architecture) or layer short compressed `.ogg`/`.mp3` loops & crisp foley samples (Howler / Web Audio `AudioBuffer`) lazy-loaded per game route so PWA precache stays strictly under `800 KiB` (currently `593.45 KiB`).
+- [ ] **TODO (Future — Optional Audio Hookup & Gold Creator Pass Audio Tiers)**:
+  - **Engine & Master Bus (Done):** `packages/game-engine/src/juice/audio.ts` master bus and `apps/web/src/arcade-suite/game/worldAudioEngine.ts` (M1 generalized 10-biome adaptive lookahead sequencer + stereo reverb + SFX auto-ducking) are built and active for **Orbit Snap** (`orbitAudio.ts`) and all **Creator Studio V2** games (`gameSpecEngine.ts`).
+  - **Remaining Optional Hookup:** Wire the other 10 built-in arcade/board engines (`slice`, `merge`, `horde`, `stack`, `flip`, `golf`, `ricochet`, `carrom`, `turbo-ludo`, `classic-ludo`) and standalone puzzle arenas to `soundEngine.configureWorldAudio(...)` / `startWorldMusic(...)` so they share the same 10-biome adaptive soundtrack (zero new engine/asset bytes), plus optional future `audioTier` (`premium_pack` / `ai_generated`) curated tracks behind Gold Creator Pass.
+- [ ] **TODO (Future — Creator Studio V2 DAG Milestones M5 & M6)**:
+  - **M5 (Interactive Level Authoring & Multi-Stage Campaigns):** Direct click-to-edit maze walls & platforms on canvas, multi-stage templates & checkpoints, and boss wave finale loop.
+  - **M6 (Genre Expansion Pack — V3 Runtimes):** Grid Puzzle (Match-3 / Sokoban), Lane / Path Tower Defense, and Top-Down Adventure / Mini-RPG engines wired into the Creator Studio, asset registry, and audio stack.
   - Room creation dialog/modal with custom 6-character room code.
   - Shareable direct invite links (`https://gamepad.win/card-table?room=XYZ123`), clipboard copy, and WhatsApp sharing.
   - Lobby waiting table with seated players, vacant slots, and host "Start Match" / bot-toggle controls.
