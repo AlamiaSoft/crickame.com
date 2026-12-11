@@ -43,6 +43,7 @@ export * from './games/bhaabi';
 export * from './games/thumb-duel';
 export * from './games/gridlock-iso';
 export * from './games/orbitlink';
+export * from './games/prism-pulse';
 export {
   WORD_LADDER_MANIFEST,
   WordLadderAdapter,

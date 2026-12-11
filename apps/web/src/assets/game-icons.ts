@@ -41,7 +41,9 @@ export type GameIconId =
   | 'turbo-ludo'
   | 'classic-ludo'
   | 'thumb-duel'
-  | 'orbitlink';
+  | 'orbitlink'
+  | 'prism-pulse'
+  | 'ludo-arena';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -318,6 +320,22 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #2BE4FF, #FFB81C)',
     motifId: 'orbital-rings',
     hrefMatchers: ['/puzzles/orbitlink', '/orbitlink'],
+  },
+  {
+    id: 'prism-pulse',
+    title: 'Prism Pulse',
+    subtitle: 'Optical Cascade Matrix',
+    cardGradient: 'linear-gradient(135deg, #2BE4FF, #B24BF3)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/puzzles/prism-pulse', '/prism-pulse'],
+  },
+  {
+    id: 'ludo-arena',
+    title: 'Ludo Arena 3D',
+    subtitle: '3D Isometric Classic & Turbo Ludo',
+    cardGradient: 'linear-gradient(135deg, #2BE4FF, #B24BF3)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/board/ludo-arena', '/ludo-arena'],
   },
 ] as const;
 
@@ -1085,6 +1103,8 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'classic-ludo': return buildClassicLudoIconSvg();
     case 'thumb-duel': return buildThumbDuelIconSvg();
     case 'orbitlink': return buildOrbitlinkIconSvg();
+    case 'prism-pulse': return buildPrismPulseIconSvg();
+    case 'ludo-arena': return buildLudoArenaIconSvg();
   }
 }
 
@@ -1320,6 +1340,52 @@ function buildOrbitlinkIconSvg(): string {
   <circle cx="102" cy="78" r="9.5" fill="url(#olRelay)" stroke="#FFFBEB" stroke-width="1.4" filter="url(#olB)"/>
   ${star4(94, 28, 7, '#FFB81C')}
   ${star4(32, 86, 5.5, '#2BE4FF')}
+</svg>`;
+}
+
+function buildPrismPulseIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('pp')}
+    <linearGradient id="ppCyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#B8FAFF"/><stop offset="100%" stop-color="#0EA5E9"/></linearGradient>
+    <linearGradient id="ppVio" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F0ABFC"/><stop offset="100%" stop-color="#7E22CE"/></linearGradient>
+    <linearGradient id="ppAmb" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#ppBg)"/>
+  <g filter="url(#ppB)">
+    ${isoCube(64, 42, 16, 9, 16, 'url(#ppCyan)', '#0284C7', '#1E3A8A', '#E0FCFF')}
+    ${isoCube(42, 56, 16, 9, 14, 'url(#ppVio)', '#7E22CE', '#3B0764', '#F5D0FE')}
+    ${isoCube(86, 56, 16, 9, 14, 'url(#ppVio)', '#7E22CE', '#3B0764', '#F5D0FE')}
+    ${isoCube(64, 70, 18, 10, 20, 'url(#ppCyan)', '#0284C7', '#1E3A8A', '#FFFFFF')}
+  </g>
+  <path d="M64 46V84M40 60L88 60" stroke="url(#ppAmb)" stroke-width="2.4" stroke-linecap="round" filter="url(#ppB)" opacity=".9"/>
+  <circle cx="64" cy="66" r="5.5" fill="#FFFFFF" filter="url(#ppB)"/>
+  ${star4(98, 28, 7, '#2BE4FF')}
+  ${star4(28, 34, 6, '#FFB81C')}
+</svg>`;
+}
+
+function buildLudoArenaIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('la')}
+    <linearGradient id="laDeck" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0B1120"/></linearGradient>
+    <linearGradient id="laDie" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+    <radialGradient id="laPawn" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#A5F3FC"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#1E3A8A"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#laBg)"/>
+  <polygon points="18,74 64,102 64,110 18,82" fill="#0284C7"/>
+  <polygon points="110,74 64,102 64,110 110,82" fill="#7E22CE"/>
+  <polygon points="64,46 110,74 64,102 18,74" fill="url(#laDeck)" stroke="#2BE4FF" stroke-opacity=".7" stroke-width="1.8"/>
+  <polygon points="64,51 82,62 64,73 46,62" fill="#F43F5E" opacity=".88"/>
+  <polygon points="86,65 104,76 86,87 68,76" fill="#10B981" opacity=".88"/>
+  <polygon points="42,65 60,76 42,87 24,76" fill="#3B82F6" opacity=".88"/>
+  <polygon points="64,78 82,89 64,100 46,89" fill="#FFB81C" opacity=".9"/>
+  <circle cx="46" cy="62" r="10.5" fill="url(#laPawn)" stroke="#E0FCFF" stroke-width="1.4" filter="url(#laB)"/>
+  <rect x="64" y="22" width="24" height="24" rx="6" transform="rotate(-12 76 34)" fill="url(#laDie)" stroke="#FFFBEB" stroke-width="1.4" filter="url(#laB)"/>
+  <circle cx="71" cy="29" r="2.2" fill="#451A03"/>
+  <circle cx="81" cy="39" r="2.2" fill="#451A03"/>
+  <circle cx="76" cy="34" r="2.2" fill="#451A03"/>
+  ${star4(98, 26, 7, '#2BE4FF')}
+  ${star4(28, 36, 6, '#FFB81C')}
 </svg>`;
 }
 

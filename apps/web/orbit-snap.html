@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090F" />
+  <title>Orbit Snap — Instant Cosmic Slingshot Arcade | GAMEPAD.win</title>
+  <meta name="description" content="Tap anywhere to release tangent orbital velocity and slingshot across 500 cosmic sectors, Gold Relays, and Unstable Novas on GAMEPAD.win." />
+  <link rel="canonical" href="https://play.gamepad.win/arcade/orbit-snap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=DM+Mono:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="/src/index.css" />
+  <link rel="stylesheet" href="/src/juice.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 44%, #11182B 0%, #07090F 74%, #05070C 100%);
+      color: #F8FAFC;
+    }
+    .gp-display-title {
+      font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .mono-num {
+      font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .glass-panel {
+      background: rgba(13, 19, 34, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.65);
+    }
+    .btn-pill {
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn-pill:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .btn-pill:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+  </style>
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="flex flex-col justify-between h-dvh w-screen overflow-hidden">
+
+  <!-- TOP GLASS HUD BAR -->
+  <header class="w-full px-3 sm:px-6 pt-2.5 pb-1 z-20 flex flex-col gap-1.5 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Back + Official 3D Studio Icon + Title -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/arcade" aria-label="Back to Arcade" class="btn-pill w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 hover:text-white shrink-0 no-underline">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <div id="gameIconMount" class="w-8 h-8 rounded-xl bg-slate-900/80 border border-cyan-400/25 flex items-center justify-center shrink-0 overflow-hidden"></div>
+        <div class="leading-tight min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="gp-display-title text-sm sm:text-base font-extrabold tracking-tight text-white m-0 truncate">Orbit Snap</h1>
+            <span id="modeBadge" class="hidden sm:inline-flex px-1.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-bold text-cyan-300 uppercase tracking-wider">Endless</span>
+          </div>
+          <p class="text-[11px] text-slate-400 m-0 truncate" id="sectorSubtitle">Tap Anywhere to Release Tangent Orbit</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Pills -->
+      <div class="flex items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80">
+        <button data-mode="endless" class="mode-btn btn-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 cursor-pointer">Endless</button>
+        <button data-mode="daily" class="mode-btn btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">Daily UTC</button>
+        <button data-mode="duel" class="mode-btn btn-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">1v1 Duel</button>
+      </div>
+
+      <!-- Live Telemetry + Synth Audio + Fullscreen -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="px-2.5 py-1 rounded-xl bg-slate-900/80 border border-slate-800/80 text-center min-w-[54px]">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Score</div>
+          <div id="scoreVal" class="mono-num text-xs sm:text-sm font-bold text-cyan-300 leading-tight">0</div>
+        </div>
+        <div class="px-2 py-1 rounded-xl bg-slate-900/80 border border-slate-800/80 text-center min-w-[48px] hidden sm:block">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Best</div>
+          <div id="bestVal" class="mono-num text-xs sm:text-sm font-bold text-amber-300 leading-tight">0</div>
+        </div>
+        <div class="px-2 py-1 rounded-xl bg-slate-900/80 border border-slate-800/80 text-center min-w-[44px]">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Chain</div>
+          <div id="streakVal" class="mono-num text-xs sm:text-sm font-bold text-emerald-300 leading-tight">0x</div>
+        </div>
+
+        <button id="trackBtn" type="button" title="Switch Cosmic Synth Track" class="btn-pill hidden md:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/70 text-[11px] font-semibold text-slate-200 cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span id="trackLabel" class="truncate max-w-[92px]">Nebula Pulse</span>
+        </button>
+
+        <button id="muteBtn" type="button" aria-label="Toggle Sound" title="Toggle Audio (M)" class="btn-pill w-8 h-8 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer">
+          <svg id="muteIconOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="muteIconOff" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+
+        <button id="fullscreenBtn" type="button" aria-label="Toggle Fullscreen" title="Toggle Fullscreen (F)" class="btn-pill w-8 h-8 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Status / Duel Strip -->
+    <div id="duelBanner" class="hidden glass-panel rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-1.5 py-0.5 rounded bg-violet-500/20 border border-violet-400/35 text-violet-300 font-bold text-[10px] uppercase tracking-wider">Duel Room</span>
+        <span id="duelCodeText" class="mono-num font-bold text-white truncate">DUEL-XXXXXX</span>
+        <span id="ghostStatusText" class="text-[11px] text-violet-300 hidden sm:inline">Ghost Rival Synced</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="copyDuelBtn" type="button" class="btn-pill px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 text-[11px] font-bold cursor-pointer">Copy Invite</button>
+        <button id="joinDuelBtn" type="button" class="btn-pill px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-[11px] font-semibold cursor-pointer">Enter Code</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LUMINOUS CANVAS ARENA -->
+  <main class="relative flex-1 min-h-0 w-full flex flex-col">
+    <div id="canvasWrapper" data-luminous-stage="true" class="flex-1 min-h-0 relative">
+      <canvas id="orbitCanvas" aria-label="Orbit Snap Cosmic Arena"></canvas>
+
+      <!-- Live Void Fuel Gauge & Target Lock Status Pill -->
+      <div class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2.5 px-3 py-1 rounded-full glass-panel">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sector</span>
+          <span id="sectorVal" class="mono-num text-xs font-bold text-white">1/500</span>
+        </div>
+        <div class="h-3 w-px bg-slate-700/80"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Fuel</span>
+          <div class="w-16 sm:w-24 h-2 rounded-full bg-slate-900/90 border border-slate-700/70 overflow-hidden">
+            <div id="fuelBarFill" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-cyan-400 to-emerald-400 transition-[width] duration-75" style="width: 100%"></div>
+          </div>
+        </div>
+        <div id="targetLockPill" class="hidden sm:flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <span id="targetLockDot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+          <span id="targetLockLabel">Aligning</span>
+        </div>
+      </div>
+
+      <!-- Floating Callout Toast -->
+      <div id="calloutToast" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-20 opacity-0 transition-opacity duration-200 px-3.5 py-1.5 rounded-full glass-panel text-xs font-extrabold tracking-wide text-amber-300"></div>
+
+      <!-- START / BRIEFING OVERLAY -->
+      <div id="startOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-md w-full border border-cyan-400/25 text-center flex flex-col items-center gap-3.5">
+          <div id="heroIconMount" class="w-16 h-16 rounded-2xl bg-slate-900/90 border border-cyan-400/35 flex items-center justify-center shadow-lg"></div>
+          <div>
+            <h2 class="gp-display-title text-2xl sm:text-3xl font-extrabold text-white m-0">Orbit Snap</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 mb-0">500 cosmic sectors. Watch the emerald <strong class="text-emerald-300">Target-Lock</strong> ray, release tangential velocity, and chain Gold Relays before Unstable Novas detonate.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 w-full text-left text-[11px]">
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-cyan-400/20">
+              <div class="font-bold text-cyan-300">Anchors</div>
+              <div class="text-slate-400 mt-0.5 leading-snug">Varying radii &amp; inverse spin speeds.</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-amber-400/20">
+              <div class="font-bold text-amber-300">Gold Relays</div>
+              <div class="text-slate-400 mt-0.5 leading-snug">Bonus score &amp; thruster recharge.</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-rose-400/20">
+              <div class="font-bold text-rose-300">Novas</div>
+              <div class="text-slate-400 mt-0.5 leading-snug">Escape before fuse collapses!</div>
+            </div>
+          </div>
+
+          <button id="launchStartBtn" type="button" class="btn-pill w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-500/25 cursor-pointer border-0">
+            Tap or Press Space to Launch
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME OVER / MISSION SUMMARY OVERLAY -->
+      <div id="gameOverOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-md w-full border border-cyan-400/25 text-center flex flex-col gap-3.5">
+          <div>
+            <span id="endBadge" class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-rose-500/20 text-rose-300 border border-rose-400/30">Signal Lost</span>
+            <h2 id="endTitle" class="gp-display-title text-2xl font-extrabold text-white mt-1.5 mb-0.5">Thruster Depleted</h2>
+            <p id="endReason" class="text-xs text-slate-400 m-0">Your flame diminished into the void.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-2xl bg-slate-900/85 border border-slate-800">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Score</div>
+              <div id="endScoreVal" class="mono-num text-xl font-extrabold text-cyan-300 mt-0.5">0</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-900/85 border border-slate-800">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sectors</div>
+              <div id="endSectorsVal" class="mono-num text-xl font-extrabold text-white mt-0.5">0</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-900/85 border border-slate-800">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Max Chain</div>
+              <div id="endChainVal" class="mono-num text-xl font-extrabold text-emerald-300 mt-0.5">0x</div>
+            </div>
+          </div>
+
+          <div id="scoreSyncMount" class="w-full min-h-[24px] text-xs"></div>
+
+          <div class="flex items-center gap-2">
+            <button id="playAgainBtn" type="button" class="btn-pill flex-1 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-sm cursor-pointer border-0 shadow-lg shadow-cyan-500/20">Play Again</button>
+            <button id="shareResultBtn" type="button" class="btn-pill px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-white font-bold text-sm cursor-pointer">Share</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER CONTROLS STRIP -->
+  <footer class="w-full px-3 sm:px-6 pb-2.5 pt-1 z-20 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+      <div class="flex items-center gap-2 truncate">
+        <span class="hidden sm:inline font-semibold text-slate-300">Controls:</span>
+        <span>Tap Canvas / Click / <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[10px]">Space</kbd> to Slingshot</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="footerTrackBtn" type="button" class="btn-pill md:hidden px-2 py-1 rounded-lg bg-slate-900 border border-slate-700/70 text-[10px] font-semibold text-cyan-300 cursor-pointer">Switch Track</button>
+        <button id="restartBtn" type="button" class="btn-pill px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-[11px] font-bold text-slate-200 cursor-pointer">Reset</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/games/orbit-snap.ts"></script>
+</body>
+</html>

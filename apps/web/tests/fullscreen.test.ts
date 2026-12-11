@@ -80,13 +80,16 @@ describe('GamePad Fullscreen & Smart Navigation Service', () => {
       'word-ladder.html',
       'codebreak.html',
       'number-steps.html',
-      'sweepit.html',
     ];
 
     const CUSTOM_TOPBAR_GAMES: Array<{ file: string; fsId: string }> = [
       { file: 'gridlock.html', fsId: 'fullscreenBtn' },
       { file: 'floodit.html', fsId: 'fullscreenBtn' },
       { file: 'orbitlink.html', fsId: 'fullscreenBtn' },
+      { file: 'sweepit.html', fsId: 'fullscreenBtn' },
+      { file: 'prism-pulse.html', fsId: 'fullscreenBtn' },
+      { file: 'ludo-arena.html', fsId: 'fullscreenBtn' },
+      { file: 'orbit-snap.html', fsId: 'fullscreenBtn' },
       { file: 'brickit.html', fsId: 'btn-fullscreen' },
       { file: 'galaxy-invaders.html', fsId: 'btn-fullscreen' },
       { file: 'cosmic-dash.html', fsId: 'btn-fullscreen-toggle' },
@@ -98,7 +101,7 @@ describe('GamePad Fullscreen & Smart Navigation Service', () => {
 
     const KIDS_HEADER_GAMES = ['piano.html', 'bubbles.html'];
 
-    it('uses arena header without bottom-nav clutter on all 6 arena-header puzzle pages', () => {
+    it('uses arena header without bottom-nav clutter on all 5 arena-header puzzle pages', () => {
       for (const file of ARENA_HEADER_GAMES) {
         const html = fs.readFileSync(path.join(WEB_ROOT, file), 'utf8');
         expect(html, `${file} should mount arena header`).toContain('<gamepad-header variant="arena"');
@@ -106,7 +109,7 @@ describe('GamePad Fullscreen & Smart Navigation Service', () => {
       }
     });
 
-    it('exposes a mobile-visible fullscreen toggle without bottom-nav clutter on all 10 custom-topbar game arenas', () => {
+    it('exposes a mobile-visible fullscreen toggle without bottom-nav clutter on all 14 custom-topbar game arenas', () => {
       for (const { file, fsId } of CUSTOM_TOPBAR_GAMES) {
         const html = fs.readFileSync(path.join(WEB_ROOT, file), 'utf8');
         expect(html, `${file} should define #${fsId}`).toContain(`id="${fsId}"`);
