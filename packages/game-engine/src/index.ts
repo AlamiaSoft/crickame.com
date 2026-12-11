@@ -41,6 +41,8 @@ export * from './communication';
 export * from './games/target-six';
 export * from './games/bhaabi';
 export * from './games/thumb-duel';
+export * from './games/gridlock-iso';
+export * from './games/orbitlink';
 export {
   WORD_LADDER_MANIFEST,
   WordLadderAdapter,

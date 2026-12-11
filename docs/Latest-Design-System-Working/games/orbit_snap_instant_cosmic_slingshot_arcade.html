@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Orbit Snap — Instant Cosmic Slingshot Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 45%, #11182b 0%, #07090f 74%, #05070c 100%);
+      color: #f8fafc;
+    }
+
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .glass-panel {
+      background: rgba(13, 19, 34, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-pill {
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-pill:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between h-screen w-screen overflow-hidden">
+
+  <!-- TOP GLASS HUD BAR -->
+  <header class="w-full px-3 sm:px-6 pt-3 pb-1.5 z-20 flex flex-col gap-2 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Mark + Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] p-0.5 shadow-lg shadow-cyan-500/20 flex-shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-[#07090F]/90 flex items-center justify-center">
+            <svg class="w-5 h-5 text-[#2BE4FF]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-[#2BE4FF] via-[#B24BF3] to-[#FFB81C] bg-clip-text text-transparent">
+              ORBIT SNAP
+            </h1>
+            <span id="stageBadge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-[#2BE4FF] border border-cyan-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#2BE4FF]"></span>
+              Stage 1 / 500
+            </span>
+          </div>
+          <p id="seedSubtitle" class="text-xs text-slate-400 font-medium">Randomized Course • Best: 0</p>
+        </div>
+      </div>
+
+      <!-- Score, Rival, Combo & Best Counters -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div id="rivalHudBox" class="hidden px-2.5 sm:px-3 py-1 rounded-xl bg-purple-950/80 border border-purple-400/40 text-center min-w-[60px]">
+          <div class="text-[10px] uppercase tracking-wider text-purple-300 font-semibold">Rival</div>
+          <div id="rivalScoreDisplay" class="text-sm sm:text-base font-extrabold text-[#e88cff]">0</div>
+        </div>
+        <div class="px-2.5 sm:px-3 py-1 rounded-xl bg-slate-900/90 border border-cyan-400/30 text-center min-w-[58px]">
+          <div class="text-[10px] uppercase tracking-wider text-cyan-300/80 font-semibold">Score</div>
+          <div id="scoreDisplay" class="text-sm sm:text-base font-extrabold text-[#2BE4FF]">0</div>
+        </div>
+        <div class="px-2.5 sm:px-3 py-1 rounded-xl bg-slate-900/90 border border-purple-400/30 text-center min-w-[56px]">
+          <div class="text-[10px] uppercase tracking-wider text-purple-300/80 font-semibold">Combo</div>
+          <div id="comboDisplay" class="text-sm sm:text-base font-extrabold text-[#B24BF3]">×1</div>
+        </div>
+        <div class="px-2.5 sm:px-3 py-1 rounded-xl bg-slate-900/90 border border-amber-400/30 text-center min-w-[56px]">
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Best</div>
+          <div id="bestDisplay" class="text-sm sm:text-base font-extrabold text-[#FFB81C]">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode Pills + Callout Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div id="modePills" class="flex items-center gap-1.5">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="calloutPill" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-all duration-200 whitespace-nowrap">
+          <!-- Populated dynamically -->
+        </span>
+        <div id="objectiveText" class="text-xs text-slate-300/90 font-medium truncate">
+          Tap anywhere or press <strong class="text-[#FFB81C]">Space</strong> when the tangent ray turns <strong class="text-emerald-300">Emerald</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CENTER 60FPS ARCADE CANVAS -->
+  <main class="flex-1 w-full flex items-center justify-center overflow-hidden relative">
+    <div id="canvasWrapper" class="w-full h-full max-w-4xl mx-auto">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- Non-blocking Toast Banner -->
+    <div id="toastBanner" class="pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-40 hidden px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-400/50 text-xs font-bold text-cyan-200 shadow-xl">
+      Duel Seed copied!
+    </div>
+  </main>
+
+  <!-- BOTTOM ACTION BAR -->
+  <footer class="w-full px-3 sm:px-6 pb-3.5 pt-1.5 z-20 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl p-2 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+      <button id="launchBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[126px] px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] hover:brightness-110 text-xs sm:text-sm font-extrabold text-slate-950 flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/25">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <span id="launchBtnLabel">Launch</span>
+      </button>
+
+      <button id="restartBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[96px] px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4 text-[#B24BF3]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+        </svg>
+        Restart
+      </button>
+
+      <button id="duelSeedBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[106px] px-3 py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/45 text-xs sm:text-sm font-bold text-purple-200 flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4 text-[#e88cff]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+        </svg>
+        1v1 Seed
+      </button>
+
+      <!-- Platform-Wide Selectable Track Playlist Button -->
+      <button id="trackBtn" aria-label="Switch Music Track" title="Select Synthwave Track" class="btn-pill px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs font-bold text-amber-200 flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4 text-[#FFB81C]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+        </svg>
+        <span id="trackNameLabel" class="truncate max-w-[92px]">Neon Nebula</span>
+      </button>
+
+      <!-- Dynamic Intensity Music Toggle -->
+      <button id="musicBtn" aria-label="Toggle Background Music" class="btn-pill px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs sm:text-sm font-bold text-slate-300 flex items-center justify-center gap-1.5">
+        <svg id="musicIcon" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+        </svg>
+        <span class="hidden sm:inline">Music</span>
+      </button>
+
+      <!-- SFX Mute Toggle -->
+      <button id="muteBtn" aria-label="Toggle Sound Effects" class="btn-pill px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-slate-200 flex items-center justify-center">
+        <svg id="soundOnIcon" class="w-4 h-4 text-[#2BE4FF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+        <svg id="soundOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- GAME OVER / 1v1 DUEL RECAP MODAL -->
+  <div id="gameOverModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090F]/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center border border-cyan-400/35 shadow-2xl shadow-cyan-500/20">
+      <div id="endIconBadge" class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] mb-3 shadow-lg shadow-cyan-500/30">
+        <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+        </svg>
+      </div>
+      <h2 id="endTitle" class="text-2xl font-extrabold bg-gradient-to-r from-[#2BE4FF] via-white to-[#FFB81C] bg-clip-text text-transparent">
+        Orbit Lost!
+      </h2>
+      <p id="endReason" class="text-sm text-slate-300 mt-1">Comet flame diminished into the void!</p>
+
+      <!-- 1v1 Duel Comparison Banner -->
+      <div id="duelResultBox" class="hidden mt-3 px-3 py-2 rounded-2xl bg-purple-500/15 border border-purple-400/35 text-xs font-bold text-purple-200">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="mt-2 text-[11px] text-slate-400">
+        Same seed = identical 500-stage universe on any device (Earth or Mars)
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60 my-4">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Score</div>
+          <div id="endScore" class="text-base font-extrabold text-[#2BE4FF]">0</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-purple-300/80">Stage</div>
+          <div id="endStage" class="text-base font-extrabold text-[#B24BF3]">1 / 500</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/80">Best</div>
+          <div id="endBest" class="text-base font-extrabold text-[#FFB81C]">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="modalReplayBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] hover:brightness-110 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25">
+            Play Again
+          </button>
+          <button id="modalShareBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-sm font-bold text-amber-200 flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 text-[#FFB81C]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+            </svg>
+            Share Flight
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PLATFORM-WIDE PLAYLIST & DYNAMIC INTENSITY SYNTHESIZER
+    // =========================================================================
+    const TRACK_PLAYLIST = [
+      {
+        id: 'neon-nebula',
+        name: 'Neon Nebula',
+        stepMs: 125, // ~120 BPM
+        bassRoots: [110.0, 87.31, 130.81, 98.0], // Am -> F -> C -> G
+        arpNotes: [440, 523.25, 659.25, 880, 659.25, 523.25, 587.33, 659.25],
+        bassWave: 'sawtooth',
+        leadWave: 'triangle'
+      },
+      {
+        id: 'solar-drift',
+        name: 'Solar Drift',
+        stepMs: 136, // ~110 BPM
+        bassRoots: [87.31, 130.81, 98.0, 110.0], // F -> C -> G -> Am
+        arpNotes: [349.23, 440, 523.25, 659.25, 783.99, 659.25, 523.25, 440],
+        bassWave: 'triangle',
+        leadWave: 'sine'
+      },
+      {
+        id: 'hyperdrive',
+        name: 'Hyperdrive 128',
+        stepMs: 117, // ~128 BPM
+        bassRoots: [82.41, 98.0, 110.0, 123.47], // Em -> G -> Am -> Bm
+        arpNotes: [329.63, 493.88, 659.25, 739.99, 987.77, 739.99, 659.25, 493.88],
+        bassWave: 'sawtooth',
+        leadWave: 'square'
+      },
+      {
+        id: 'midnight-pulsar',
+        name: 'Midnight Pulsar',
+        stepMs: 130, // ~115 BPM
+        bassRoots: [73.42, 87.31, 110.0, 98.0], // Dm -> F -> Am -> G
+        arpNotes: [293.66, 349.23, 440, 587.33, 659.25, 587.33, 440, 349.23],
+        bassWave: 'triangle',
+        leadWave: 'triangle'
+      }
+    ];
+
+    class ArcadeAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.musicOn = false;
+        this.musicTimer = null;
+        this.step = 0;
+        this.trackIndex = 0;
+        this.intensityTier = 0; // 0..3 dynamically shifts with stage & combo
+      }
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {}
+      }
+
+      tone(freq, type = 'sine', duration = 0.14, volume = 0.085, delay = 0) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {}
+      }
+
+      setIntensity(tier) {
+        const clamped = Math.max(0, Math.min(3, tier));
+        if (clamped !== this.intensityTier) {
+          this.intensityTier = clamped;
+          if (this.musicOn) {
+            this.startMusicLoop();
+          }
+        }
+      }
+
+      nextTrack() {
+        this.trackIndex = (this.trackIndex + 1) % TRACK_PLAYLIST.length;
+        if (this.musicOn) {
+          this.startMusicLoop();
+        }
+        return TRACK_PLAYLIST[this.trackIndex];
+      }
+
+      toggleMusic() {
+        this.musicOn = !this.musicOn;
+        if (this.musicOn) {
+          this.unlock();
+          this.startMusicLoop();
+        } else {
+          this.stopMusicLoop();
+        }
+        return this.musicOn;
+      }
+
+      startMusicLoop() {
+        this.stopMusicLoop();
+        const track = TRACK_PLAYLIST[this.trackIndex];
+        const speedFactor = this.intensityTier >= 2 ? 0.94 : 1.0;
+        const intervalMs = Math.round(track.stepMs * speedFactor);
+
+        const tick = () => {
+          if (!this.musicOn) return;
+          this.unlock();
+          if (this.ctx && this.ctx.state === 'running') {
+            const now = this.ctx.currentTime;
+            const bar = Math.floor(this.step / 16) % track.bassRoots.length;
+            const beat = this.step % 16;
+            const root = track.bassRoots[bar];
+            const tier = this.intensityTier;
+
+            // Layer 0 (Always active): Driving synthwave bassline
+            const bass = this.ctx.createOscillator();
+            const bassGain = this.ctx.createGain();
+            bass.type = track.bassWave;
+            const bassFreq = beat % 4 === 2 ? root * 1.5 : root;
+            bass.frequency.setValueAtTime(bassFreq, now);
+            bassGain.gain.setValueAtTime(0.024, now);
+            bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+            bass.connect(bassGain);
+            bassGain.connect(this.ctx.destination);
+            bass.start(now);
+            bass.stop(now + 0.14);
+
+            // Layer 0+: Melodic arpeggio lead (shifts octave in Tier 2+)
+            if (beat % 2 === 0) {
+              const baseNote = track.arpNotes[(this.step / 2 + bar) % track.arpNotes.length];
+              const note = tier >= 2 && beat % 4 === 2 ? baseNote * 2 : baseNote;
+              const lead = this.ctx.createOscillator();
+              const leadGain = this.ctx.createGain();
+              lead.type = track.leadWave;
+              lead.frequency.setValueAtTime(note, now);
+              leadGain.gain.setValueAtTime(tier >= 2 ? 0.022 : 0.017, now);
+              leadGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+              lead.connect(leadGain);
+              leadGain.connect(this.ctx.destination);
+              lead.start(now);
+              lead.stop(now + 0.24);
+            }
+
+            // Layer 1+ (Momentum): Punchy electronic kick pulse on beats 0, 4, 8, 12
+            if (tier >= 1 && beat % 4 === 0) {
+              const kick = this.ctx.createOscillator();
+              const kGain = this.ctx.createGain();
+              kick.type = 'sine';
+              kick.frequency.setValueAtTime(135, now);
+              kick.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+              kGain.gain.setValueAtTime(0.055, now);
+              kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+              kick.connect(kGain);
+              kGain.connect(this.ctx.destination);
+              kick.start(now);
+              kick.stop(now + 0.13);
+            }
+
+            // Layer 3 (Overdrive Fever): High-energy harmonic fifth shimmer
+            if (tier >= 3 && beat % 4 === 1) {
+              const leadNote = track.arpNotes[beat % track.arpNotes.length] * 1.5;
+              const shim = this.ctx.createOscillator();
+              const sGain = this.ctx.createGain();
+              shim.type = 'sine';
+              shim.frequency.setValueAtTime(leadNote, now);
+              sGain.gain.setValueAtTime(0.014, now);
+              sGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+              shim.connect(sGain);
+              sGain.connect(this.ctx.destination);
+              shim.start(now);
+              shim.stop(now + 0.2);
+            }
+          }
+          this.step++;
+        };
+
+        tick();
+        this.musicTimer = setInterval(tick, intervalMs);
+      }
+
+      stopMusicLoop() {
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+      }
+
+      playSelect() {
+        this.tone(540, 'sine', 0.08, 0.065, 0);
+      }
+
+      playLaunch(aimLocked = false) {
+        if (aimLocked) {
+          this.tone(440, 'triangle', 0.14, 0.095, 0);
+          this.tone(659.25, 'sine', 0.16, 0.09, 0.03);
+          this.tone(880, 'sine', 0.2, 0.08, 0.06);
+        } else {
+          this.tone(320, 'triangle', 0.16, 0.09, 0);
+          this.tone(580, 'sine', 0.18, 0.08, 0.04);
+        }
+      }
+
+      playCapture(combo = 1, skipped = 0) {
+        const lift = Math.min(260, (combo - 1) * 42);
+        this.tone(440 + lift, 'triangle', 0.14, 0.095, 0);
+        this.tone(659.25 + lift, 'sine', 0.18, 0.085, 0.035);
+        if (skipped > 0 || combo >= 3) {
+          this.tone(880 + lift, 'sine', 0.22, 0.09, 0.07);
+        }
+      }
+
+      playShard() {
+        this.tone(783.99, 'sine', 0.12, 0.08, 0);
+        this.tone(1046.5, 'triangle', 0.16, 0.08, 0.045);
+      }
+
+      playCollapseWarn() {
+        this.tone(240, 'sawtooth', 0.12, 0.06, 0);
+      }
+
+      playCrash() {
+        this.tone(160, 'sawtooth', 0.28, 0.12, 0);
+        this.tone(88, 'triangle', 0.36, 0.14, 0.05);
+      }
+    }
+
+    const sfx = new ArcadeAudio();
+
+    function haptic(pattern = 12) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. DATA-DRIVEN 500-STAGE PROCEDURAL GENERATOR (ANTI-MEMORIZATION)
+    // =========================================================================
+    const TOTAL_STAGES = 500;
+
+    const STAGE_DATA_SOURCE = [
+      {
+        minStage: 1,
+        maxStage: 5,
+        name: 'Sunlit Nebula',
+        gapMin: 162,
+        gapMax: 196,
+        captureScale: 1.08,
+        speedScale: 0.92,
+        driftChance: 0.12,
+        weights: { anchor: 0.65, pulsar: 0.25, nova: 0.0, relay: 0.1 }
+      },
+      {
+        minStage: 6,
+        maxStage: 20,
+        name: 'Pulsar Belt',
+        gapMin: 170,
+        gapMax: 215,
+        captureScale: 1.0,
+        speedScale: 1.04,
+        driftChance: 0.28,
+        weights: { anchor: 0.45, pulsar: 0.3, nova: 0.15, relay: 0.1 }
+      },
+      {
+        minStage: 21,
+        maxStage: 60,
+        name: 'Nova Cascade',
+        gapMin: 178,
+        gapMax: 230,
+        captureScale: 0.94,
+        speedScale: 1.16,
+        driftChance: 0.42,
+        weights: { anchor: 0.32, pulsar: 0.3, nova: 0.26, relay: 0.12 }
+      },
+      {
+        minStage: 61,
+        maxStage: 500,
+        name: 'Void Singularity',
+        gapMin: 185,
+        gapMax: 245,
+        captureScale: 0.88,
+        speedScale: 1.28,
+        driftChance: 0.56,
+        weights: { anchor: 0.25, pulsar: 0.32, nova: 0.3, relay: 0.13 }
+      }
+    ];
+
+    function getStageConfig(stageNum) {
+      for (const cfg of STAGE_DATA_SOURCE) {
+        if (stageNum >= cfg.minStage && stageNum <= cfg.maxStage) {
+          return cfg;
+        }
+      }
+      return STAGE_DATA_SOURCE[STAGE_DATA_SOURCE.length - 1];
+    }
+
+    function createMulberry32(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function () {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getDailyUTCSeed() {
+      const now = new Date();
+      return `DAILY-${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    const PLANET_ARCHETYPES = {
+      anchor: {
+        name: 'Anchor Star',
+        coreLight: '#7ceeff',
+        coreMid: '#1D6EFF',
+        coreDark: '#0f172a',
+        ringColor: '#2BE4FF',
+        glow: 'rgba(43, 228, 255, 0.35)'
+      },
+      pulsar: {
+        name: 'Pulsar Core',
+        coreLight: '#e88cff',
+        coreMid: '#B24BF3',
+        coreDark: '#2e1065',
+        ringColor: '#c084fc',
+        glow: 'rgba(178, 75, 243, 0.38)'
+      },
+      nova: {
+        name: 'Unstable Nova',
+        coreLight: '#ffe074',
+        coreMid: '#FFB81C',
+        coreDark: '#78350f',
+        ringColor: '#FFB81C',
+        glow: 'rgba(255, 184, 28, 0.42)'
+      },
+      relay: {
+        name: 'Warp Relay',
+        coreLight: '#6ee7b7',
+        coreMid: '#10B981',
+        coreDark: '#064e3b',
+        ringColor: '#34d399',
+        glow: 'rgba(16, 185, 129, 0.4)'
+      }
+    };
+
+    // =========================================================================
+    // 3. GAME STATE & 60FPS PHYSICS CONTROLLER
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const MODES = [
+      { id: 'endless', label: 'Endless' },
+      { id: 'daily', label: 'Daily UTC' },
+      { id: 'duel', label: '1v1 Duel' }
+    ];
+
+    const state = {
+      mode: 'endless',
+      seedString: '',
+      rng: Math.random,
+      duelTargetScore: 0,
+      bestScores: { endless: 0, daily: 0, duel: 0 },
+      score: 0,
+      stage: 1,
+      combo: 1,
+      maxCombo: 1,
+      planetsCleared: 0,
+      started: false,
+      gameOver: false,
+      hitStopTimer: 0,
+      shakeTimer: 0,
+      shakeMag: 0,
+      flashAlpha: 0,
+      flashColor: '#2BE4FF',
+      cameraY: 0,
+      targetCameraY: 0,
+      planets: [],
+      shards: [],
+      particles: [],
+      flameTrail: [],
+      flameEmbers: [],
+      emberAccum: 0,
+      trail: [],
+      starfield: [],
+      rivalGhost: {
+        active: false,
+        planetId: 0,
+        angle: -Math.PI * 0.25,
+        x: 0,
+        y: 0,
+        score: 0,
+        stepTimer: 0,
+        trail: []
+      },
+      pod: {
+        mode: 'orbit', // 'orbit' | 'flight'
+        planetIndex: 0,
+        angle: -Math.PI * 0.5,
+        orbitRadius: 58,
+        angularVel: 2.35,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        flightTime: 0,
+        maxFlightTime: 2.35
+      },
+      calloutTimer: null,
+      time: 0
+    };
+
+    const view = { w: 420, h: 680 };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add('hidden'), 2100);
+    }
+
+    function showCallout(type, text) {
+      const pill = document.getElementById('calloutPill');
+      if (!pill) return;
+      if (state.calloutTimer) clearTimeout(state.calloutTimer);
+
+      pill.classList.remove(
+        'hidden',
+        'bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40',
+        'bg-amber-500/20', 'text-amber-300', 'border-amber-400/40',
+        'bg-rose-500/20', 'text-rose-300', 'border-rose-400/40',
+        'bg-purple-500/20', 'text-purple-200', 'border-purple-400/40'
+      );
+      pill.classList.add('inline-flex');
+
+      if (type === 'combo') {
+        pill.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+      } else if (type === 'fever') {
+        pill.classList.add('bg-purple-500/20', 'text-purple-200', 'border-purple-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> ${text}`;
+      } else if (type === 'warn') {
+        pill.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${text}`;
+      } else {
+        pill.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+      }
+
+      state.calloutTimer = setTimeout(() => {
+        pill.classList.add('hidden');
+        pill.classList.remove('inline-flex');
+      }, 1450);
+    }
+
+    function initStarfield() {
+      state.starfield = [];
+      for (let i = 0; i < 65; i++) {
+        state.starfield.push({
+          xRatio: Math.random(),
+          yRatio: Math.random(),
+          size: 0.8 + Math.random() * 1.9,
+          depth: 0.15 + Math.random() * 0.55,
+          alpha: 0.25 + Math.random() * 0.65,
+          color: i % 7 === 0 ? '#2BE4FF' : i % 11 === 0 ? '#B24BF3' : '#ffffff'
+        });
+      }
+    }
+
+    function renderModePills() {
+      const container = document.getElementById('modePills');
+      container.innerHTML = '';
+      MODES.forEach((m) => {
+        const btn = document.createElement('button');
+        const active = state.mode === m.id;
+        btn.className = `btn-pill px-2.5 h-7 rounded-xl text-xs font-extrabold flex items-center justify-center border ${
+          active
+            ? m.id === 'daily'
+              ? 'bg-gradient-to-r from-[#FFB81C] to-[#F43F5E] text-slate-950 border-amber-200 shadow-md shadow-amber-500/25'
+              : m.id === 'duel'
+              ? 'bg-gradient-to-r from-[#B24BF3] to-[#1D6EFF] text-white border-purple-200 shadow-md shadow-purple-500/25'
+              : 'bg-gradient-to-r from-[#2BE4FF] to-[#1D6EFF] text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/25'
+            : 'bg-slate-900/80 text-slate-300 border-slate-700/70 hover:border-slate-500'
+        }`;
+        btn.textContent = m.label;
+        btn.addEventListener('click', () => {
+          sfx.playSelect();
+          startRun(m.id);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function spawnPlanet(index, prevY) {
+      const rng = state.rng;
+      const stageNum = Math.min(TOTAL_STAGES, index + 1);
+      const cfg = getStageConfig(stageNum);
+
+      const marginX = Math.max(78, view.w * 0.2);
+      const minX = marginX;
+      const maxX = Math.max(marginX + 40, view.w - marginX);
+
+      let x = view.w * 0.5;
+      let y = prevY;
+
+      if (index > 0) {
+        const gap = cfg.gapMin + rng() * (cfg.gapMax - cfg.gapMin);
+        y = prevY - gap;
+        x = minX + rng() * (maxX - minX);
+        const prevPlanet = state.planets[index - 1];
+        if (prevPlanet && Math.abs(x - prevPlanet.x) < 48) {
+          x = x < view.w * 0.5 ? Math.min(maxX, x + 78) : Math.max(minX, x - 78);
+        }
+      }
+
+      // Data-driven archetype selection
+      let type = 'anchor';
+      if (index > 0) {
+        const roll = rng();
+        const w = cfg.weights;
+        if (roll < w.anchor) type = 'anchor';
+        else if (roll < w.anchor + w.pulsar) type = 'pulsar';
+        else if (roll < w.anchor + w.pulsar + w.nova) type = 'nova';
+        else type = 'relay';
+      }
+
+      const coreRadius =
+        type === 'relay'
+          ? 20 + rng() * 4
+          : type === 'nova'
+          ? 24 + rng() * 5
+          : 22 + rng() * 7;
+
+      const captureRadius = (coreRadius + 34 + rng() * 8) * cfg.captureScale;
+      const dir = index === 0 ? 1 : rng() < 0.5 ? 1 : -1;
+      const baseOmega = (2.15 + rng() * 0.85) * cfg.speedScale;
+      const driftAmp = index > 1 && rng() < cfg.driftChance ? 22 + rng() * 34 : 0;
+
+      const planet = {
+        id: index,
+        stageNum,
+        type,
+        x,
+        baseX: x,
+        y,
+        coreRadius,
+        captureRadius,
+        orbitSpeed: dir * baseOmega,
+        driftAmp,
+        driftFreq: 1.1 + rng() * 1.1,
+        driftPhase: rng() * Math.PI * 2,
+        collapseMax: type === 'nova' ? Math.max(3.6, 5.2 - stageNum * 0.01) : 0,
+        collapseTimer: 0,
+        visited: index === 0,
+        pulse: 0
+      };
+
+      // Spawn collectible Starlight Shards along slingshot arcs
+      if (index > 0 && rng() < 0.52) {
+        const prev = state.planets[index - 1];
+        const midX = (prev.x + planet.x) * 0.5 + (rng() - 0.5) * 44;
+        const midY = (prev.y + planet.y) * 0.5;
+        state.shards.push({
+          x: midX,
+          y: midY,
+          collected: false,
+          phase: rng() * Math.PI * 2
+        });
+      }
+
+      return planet;
+    }
+
+    function ensureWorldAhead() {
+      while (
+        state.planets.length < TOTAL_STAGES &&
+        state.planets[state.planets.length - 1].y > state.cameraY - view.h * 1.4
+      ) {
+        const last = state.planets[state.planets.length - 1];
+        state.planets.push(spawnPlanet(state.planets.length, last.y));
+      }
+    }
+
+    function startRun(mode = state.mode, customDuelSeed = null) {
+      state.mode = mode;
+      state.score = 0;
+      state.stage = 1;
+      state.combo = 1;
+      state.maxCombo = 1;
+      state.planetsCleared = 0;
+      state.started = false;
+      state.gameOver = false;
+      state.hitStopTimer = 0;
+      state.shakeTimer = 0;
+      state.flashAlpha = 0;
+      state.planets = [];
+      state.shards = [];
+      state.particles = [];
+      state.trail = [];
+      state.flameTrail = [];
+      state.flameEmbers = [];
+      state.emberAccum = 0;
+
+      sfx.setIntensity(0);
+
+      if (mode === 'daily') {
+        state.seedString = getDailyUTCSeed();
+        state.rng = createMulberry32(state.seedString);
+      } else if (mode === 'duel') {
+        state.seedString =
+          customDuelSeed || `DUEL-${Math.floor(100000 + Math.random() * 900000)}`;
+        state.rng = createMulberry32(state.seedString);
+        const duelRng = createMulberry32(state.seedString + '-RIVAL');
+        state.duelTargetScore = Math.floor(18 + duelRng() * 28);
+      } else {
+        // Endless: fresh random salt on every play so planet coordinates never repeat
+        const freshSalt = `ENDLESS-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        state.seedString = freshSalt;
+        state.rng = createMulberry32(freshSalt);
+      }
+
+      const startY = view.h * 0.72;
+      state.cameraY = 0;
+      state.targetCameraY = 0;
+
+      for (let i = 0; i < 12; i++) {
+        const prevY = i === 0 ? startY : state.planets[i - 1].y;
+        state.planets.push(spawnPlanet(i, prevY));
+      }
+
+      const first = state.planets[0];
+      state.pod.mode = 'orbit';
+      state.pod.planetIndex = 0;
+      state.pod.angle = -Math.PI * 0.25;
+      state.pod.orbitRadius = first.captureRadius;
+      state.pod.angularVel = first.orbitSpeed;
+      state.pod.x = first.x + Math.cos(state.pod.angle) * state.pod.orbitRadius;
+      state.pod.y = first.y + Math.sin(state.pod.angle) * state.pod.orbitRadius;
+      state.pod.flightTime = 0;
+
+      // Initialize live Rival Ghost Comet for 1v1 Seed-Matched Duel mode
+      if (mode === 'duel') {
+        state.rivalGhost.active = true;
+        state.rivalGhost.planetId = 0;
+        state.rivalGhost.angle = Math.PI * 0.75;
+        state.rivalGhost.x = first.x + Math.cos(state.rivalGhost.angle) * first.captureRadius;
+        state.rivalGhost.y = first.y + Math.sin(state.rivalGhost.angle) * first.captureRadius;
+        state.rivalGhost.score = 0;
+        state.rivalGhost.stepTimer = 1.25;
+        state.rivalGhost.trail = [];
+      } else {
+        state.rivalGhost.active = false;
+        state.rivalGhost.trail = [];
+      }
+      const rivalBox = document.getElementById('rivalHudBox');
+      if (rivalBox) {
+        rivalBox.classList.toggle('hidden', mode !== 'duel');
+      }
+
+      // Seed initial flame trail behind the golden flame pointer on the starting orbit
+      for (let i = 0; i < 24; i++) {
+        const a = state.pod.angle - Math.sign(state.pod.angularVel) * i * 0.045;
+        state.flameTrail.push({
+          x: first.x + Math.cos(a) * state.pod.orbitRadius,
+          y: first.y + Math.sin(a) * state.pod.orbitRadius
+        });
+      }
+
+      document.getElementById('gameOverModal').classList.add('hidden');
+      document.getElementById('gameOverModal').classList.remove('flex');
+
+      renderModePills();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('scoreDisplay').textContent = state.score;
+      document.getElementById('comboDisplay').textContent = `×${state.combo}`;
+      const best = state.bestScores[state.mode] || 0;
+      document.getElementById('bestDisplay').textContent = best;
+
+      const cfg = getStageConfig(state.stage);
+      const badge = document.getElementById('stageBadge');
+      if (badge) {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#2BE4FF]"></span> Stage ${state.stage} / ${TOTAL_STAGES} • ${cfg.name}`;
+      }
+
+      if (state.mode === 'daily') {
+        document.getElementById('seedSubtitle').textContent = `${state.seedString} • Best: ${best}`;
+      } else if (state.mode === 'duel') {
+        const rivalEl = document.getElementById('rivalScoreDisplay');
+        if (rivalEl) rivalEl.textContent = state.rivalGhost.score;
+        document.getElementById('seedSubtitle').textContent = `${state.seedString} • Live Rival Ghost`;
+      } else {
+        document.getElementById('seedSubtitle').textContent = `Randomized Course • Best: ${best}`;
+      }
+
+      const launchLabel = document.getElementById('launchBtnLabel');
+      if (launchLabel) {
+        launchLabel.textContent = state.pod.mode === 'orbit' ? 'Launch' : 'In Flight...';
+      }
+
+      // Dynamic musical intensity progression (Stage milestones + Combo streaks)
+      const stageTier = state.stage >= 15 ? 2 : state.stage >= 5 ? 1 : 0;
+      const comboTier = state.combo >= 5 ? 3 : state.combo >= 3 ? 2 : state.combo >= 2 ? 1 : 0;
+      sfx.setIntensity(Math.max(stageTier, comboTier));
+    }
+
+    function podTangentAngle() {
+      const dir = state.pod.angularVel >= 0 ? 1 : -1;
+      return state.pod.angle + dir * (Math.PI * 0.5);
+    }
+
+    function computeAimTargetLock() {
+      if (state.pod.mode !== 'orbit') return null;
+      const tangentAngle = podTangentAngle();
+      const ux = Math.cos(tangentAngle);
+      const uy = Math.sin(tangentAngle);
+      const maxRay = 148;
+
+      let bestHit = null;
+      for (const p of state.planets) {
+        if (p.id <= state.pod.planetIndex) continue;
+        const dx = p.x - state.pod.x;
+        const dy = p.y - state.pod.y;
+        const proj = dx * ux + dy * uy;
+        if (proj <= 0 || proj > maxRay + p.captureRadius) continue;
+        const perpSq = dx * dx + dy * dy - proj * proj;
+        if (perpSq <= p.captureRadius * p.captureRadius) {
+          const hitDist = Math.min(maxRay, Math.max(36, proj - p.coreRadius * 0.35));
+          if (!bestHit || proj < bestHit.proj) {
+            bestHit = { planet: p, hitDist, proj };
+          }
+        }
+      }
+      return bestHit;
+    }
+
+    function launchPod() {
+      sfx.unlock();
+      if (state.gameOver || state.pod.mode !== 'orbit') return;
+
+      const aimLock = computeAimTargetLock();
+      state.started = true;
+      state.pod.mode = 'flight';
+      state.pod.flightTime = 0;
+
+      const tangentAngle = podTangentAngle();
+      const launchSpeed = 590;
+      state.pod.vx = Math.cos(tangentAngle) * launchSpeed;
+      state.pod.vy = Math.sin(tangentAngle) * launchSpeed;
+
+      sfx.playLaunch(Boolean(aimLock));
+      haptic(14);
+      spawnBurst(state.pod.x, state.pod.y, aimLock ? '#34D399' : '#FBBF24', 14);
+      updateHUD();
+    }
+
+    function spawnBurst(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.45;
+        const spd = 65 + Math.random() * 190;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 2.2 + Math.random() * 2.8,
+          color,
+          alpha: 1,
+          decay: 1.6 + Math.random() * 0.8
+        });
+      }
+    }
+
+    function triggerGameOver(reason, style = 'crash') {
+      if (state.gameOver) return;
+      state.gameOver = true;
+
+      if (style === 'fizzle') {
+        // Graceful comet burn-out into zilch (no harsh explosion or wall hit)
+        state.shakeTimer = 0.14;
+        state.shakeMag = 3.5;
+        state.flashAlpha = 0.12;
+        state.flashColor = '#F59E0B';
+        sfx.playCollapseWarn();
+        haptic(18);
+        spawnBurst(state.pod.x, state.pod.y, '#F59E0B', 10);
+      } else {
+        state.shakeTimer = 0.42;
+        state.shakeMag = 11;
+        state.flashAlpha = 0.35;
+        state.flashColor = '#F43F5E';
+        sfx.playCrash();
+        haptic([35, 45, 35]);
+        spawnBurst(state.pod.x, state.pod.y, '#F43F5E', 26);
+        spawnBurst(state.pod.x, state.pod.y, '#FFB81C', 16);
+      }
+
+      if (state.score > (state.bestScores[state.mode] || 0)) {
+        state.bestScores[state.mode] = state.score;
+      }
+      updateHUD();
+
+      setTimeout(() => {
+        document.getElementById('endReason').textContent = reason;
+        document.getElementById('endScore').textContent = state.score;
+        document.getElementById('endStage').textContent = `${state.stage} / ${TOTAL_STAGES}`;
+        document.getElementById('endBest').textContent = state.bestScores[state.mode];
+
+        const duelBox = document.getElementById('duelResultBox');
+        const titleEl = document.getElementById('endTitle');
+        if (state.mode === 'duel') {
+          duelBox.classList.remove('hidden');
+          const rivalFinal = Math.max(state.rivalGhost.score, state.duelTargetScore);
+          const wonDuel = state.score >= rivalFinal;
+          titleEl.textContent = wonDuel ? '1v1 Duel Victory!' : 'Rival Won This Seed';
+          duelBox.innerHTML = wonDuel
+            ? `🏆 You scored <span class="text-[#2BE4FF]">${state.score}</span> vs Rival's <span class="text-[#FFB81C]">${rivalFinal}</span> on ${state.seedString}!`
+            : `⚔️ Rival scored <span class="text-[#FFB81C]">${rivalFinal}</span> on ${state.seedString}. Rematch to beat them!`;
+        } else {
+          duelBox.classList.add('hidden');
+          titleEl.textContent =
+            state.score >= 25 ? 'Stellar Run!' : style === 'fizzle' ? 'Flame Faded in Void' : 'Lost in Deep Void';
+        }
+
+        const modal = document.getElementById('gameOverModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }, 480);
+    }
+
+    function copyShareRecap() {
+      const modeTag =
+        state.mode === 'daily'
+          ? state.seedString
+          : state.mode === 'duel'
+          ? `1v1 Duel (${state.seedString})`
+          : 'Endless Run';
+      const stars = '🪐'.repeat(Math.min(5, Math.max(1, Math.floor(state.score / 5))));
+      const feverTag = state.maxCombo >= 5 ? '🔥 Overdrive Reached!' : `⚡ Max ×${state.maxCombo}`;
+      const text = `ORBIT SNAP • ${modeTag}\n🚀 Score: ${state.score} (Stage ${state.stage}/${TOTAL_STAGES}) | ${feverTag}\n${stars}`;
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(
+          state.mode === 'duel'
+            ? `Duel Seed ${state.seedString} copied!`
+            : 'Flight recap copied to clipboard!'
+        );
+      } catch (e) {
+        showToast('Score recap ready to share');
+      }
+    }
+
+    // =========================================================================
+    // 4. SIMULATION STEP (DELTA-TIME 60FPS PHYSICS)
+    // =========================================================================
+    function stepSimulation(dt) {
+      state.time += dt;
+
+      if (state.hitStopTimer > 0) {
+        state.hitStopTimer = Math.max(0, state.hitStopTimer - dt);
+        return;
+      }
+
+      if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+      if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.4);
+
+      for (const p of state.planets) {
+        if (p.driftAmp > 0) {
+          p.x = p.baseX + Math.sin(state.time * p.driftFreq + p.driftPhase) * p.driftAmp;
+        }
+        if (p.pulse > 0) {
+          p.pulse = Math.max(0, p.pulse - dt * 2.5);
+        }
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.alpha -= pt.decay * dt;
+        if (pt.alpha <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.flameEmbers.length - 1; i >= 0; i--) {
+        const em = state.flameEmbers[i];
+        em.x += em.vx * dt;
+        em.y += em.vy * dt;
+        em.age += dt;
+        if (em.age >= em.life) {
+          state.flameEmbers.splice(i, 1);
+        }
+      }
+
+      if (state.gameOver) return;
+
+      // Update live Rival Ghost Comet in 1v1 Duel mode (simulates remote player telemetry)
+      if (state.started && state.rivalGhost.active) {
+        const rg = state.rivalGhost;
+        const rPlanet = state.planets[rg.planetId] || state.planets[state.planets.length - 1];
+        if (rPlanet) {
+          rg.angle += rPlanet.orbitSpeed * 0.92 * dt;
+          const targetX = rPlanet.x + Math.cos(rg.angle) * rPlanet.captureRadius;
+          const targetY = rPlanet.y + Math.sin(rg.angle) * rPlanet.captureRadius;
+          rg.x += (targetX - rg.x) * Math.min(1, dt * 10);
+          rg.y += (targetY - rg.y) * Math.min(1, dt * 10);
+          rg.trail.unshift({ x: rg.x, y: rg.y });
+          if (rg.trail.length > 18) rg.trail.pop();
+
+          rg.stepTimer -= dt;
+          if (rg.stepTimer <= 0 && rg.planetId < TOTAL_STAGES - 1) {
+            rg.planetId += 1;
+            ensureWorldAhead();
+            const nextP = state.planets[rg.planetId];
+            if (nextP) {
+              rg.angle = Math.atan2(rg.y - nextP.y, rg.x - nextP.x);
+              rg.score += 1 + Math.floor(rg.planetId / 4);
+              const rivalEl = document.getElementById('rivalScoreDisplay');
+              if (rivalEl) rivalEl.textContent = rg.score;
+            }
+            rg.stepTimer = 1.35 + ((rg.planetId * 37) % 10) * 0.08;
+          }
+        }
+      }
+
+      const pod = state.pod;
+
+      if (pod.mode === 'orbit') {
+        const host = state.planets[pod.planetIndex];
+        if (!host) return;
+
+        pod.angle += pod.angularVel * dt;
+        pod.x = host.x + Math.cos(pod.angle) * pod.orbitRadius;
+        pod.y = host.y + Math.sin(pod.angle) * pod.orbitRadius;
+
+        state.flameTrail.unshift({ x: pod.x, y: pod.y });
+        if (state.flameTrail.length > 36) state.flameTrail.pop();
+
+        state.emberAccum += dt;
+        while (state.emberAccum >= 0.022) {
+          state.emberAccum -= 0.022;
+          const tangentAngle = podTangentAngle();
+          const backAngle = tangentAngle + Math.PI + (Math.random() - 0.5) * 0.9;
+          const perpAngle = tangentAngle + Math.PI * 0.5;
+          const scatter = (Math.random() - 0.5) * 24;
+          const spd = 28 + Math.random() * 48;
+          state.flameEmbers.push({
+            x: pod.x + Math.cos(perpAngle) * (Math.random() - 0.5) * 3,
+            y: pod.y + Math.sin(perpAngle) * (Math.random() - 0.5) * 3,
+            vx: Math.cos(backAngle) * spd + Math.cos(perpAngle) * scatter,
+            vy: Math.sin(backAngle) * spd + Math.sin(perpAngle) * scatter,
+            size: 1.6 + Math.random() * 2.4,
+            age: 0,
+            life: 0.26 + Math.random() * 0.22
+          });
+        }
+
+        if (state.started && host.type === 'nova' && host.collapseMax > 0) {
+          host.collapseTimer += dt;
+          if (host.collapseTimer >= host.collapseMax) {
+            triggerGameOver('Unstable Nova collapsed beneath your pod!', 'crash');
+            return;
+          }
+        }
+
+        state.targetCameraY = host.y - view.h * 0.72;
+      } else if (pod.mode === 'flight') {
+        pod.flightTime += dt;
+        pod.x += pod.vx * dt;
+        pod.y += pod.vy * dt;
+
+        // Fuel ratio diminishes smoothly from 1.0 -> 0.0 during deep-space flight
+        const fuelRatio = Math.max(0, 1 - pod.flightTime / pod.maxFlightTime);
+
+        // Keep the 4-layer molten golden flame ribbon trail & shedding embers active during flight!
+        state.flameTrail.unshift({ x: pod.x, y: pod.y });
+        const maxPts = Math.max(4, Math.round(36 * fuelRatio));
+        while (state.flameTrail.length > maxPts) {
+          state.flameTrail.pop();
+        }
+
+        state.emberAccum += dt * fuelRatio;
+        while (state.emberAccum >= 0.018) {
+          state.emberAccum -= 0.018;
+          const flightAngle = Math.atan2(pod.vy, pod.vx);
+          const backAngle = flightAngle + Math.PI + (Math.random() - 0.5) * 0.85;
+          const perpAngle = flightAngle + Math.PI * 0.5;
+          const scatter = (Math.random() - 0.5) * 32;
+          const spd = 45 + Math.random() * 75;
+          state.flameEmbers.push({
+            x: pod.x + Math.cos(perpAngle) * (Math.random() - 0.5) * 4,
+            y: pod.y + Math.sin(perpAngle) * (Math.random() - 0.5) * 4,
+            vx: Math.cos(backAngle) * spd + Math.cos(perpAngle) * scatter,
+            vy: Math.sin(backAngle) * spd + Math.sin(perpAngle) * scatter,
+            size: (1.7 + Math.random() * 2.5) * (0.4 + 0.6 * fuelRatio),
+            age: 0,
+            life: 0.28 + Math.random() * 0.22
+          });
+        }
+
+        for (const s of state.shards) {
+          if (!s.collected && Math.hypot(pod.x - s.x, pod.y - s.y) < 26) {
+            s.collected = true;
+            const bonus = state.combo >= 5 ? 6 : 3;
+            state.score += bonus;
+            sfx.playShard();
+            haptic(10);
+            spawnBurst(s.x, s.y, '#FFB81C', 14);
+            showCallout('combo', `Starlight Shard +${bonus}`);
+            updateHUD();
+          }
+        }
+
+        for (let i = 0; i < state.planets.length; i++) {
+          const p = state.planets[i];
+          if (i === pod.planetIndex) continue;
+          const dist = Math.hypot(pod.x - p.x, pod.y - p.y);
+
+          if (dist < p.coreRadius * 0.86) {
+            if (state.combo >= 5) {
+              state.combo = 1;
+              showCallout('warn', 'Overdrive Shield Saved You!');
+            } else {
+              triggerGameOver(`Impacted ${PLANET_ARCHETYPES[p.type].name} core!`, 'crash');
+              return;
+            }
+          }
+
+          if (dist <= p.captureRadius) {
+            const prevIndex = pod.planetIndex;
+            const skipped = Math.max(0, i - prevIndex - 1);
+
+            pod.mode = 'orbit';
+            pod.planetIndex = i;
+            pod.orbitRadius = p.captureRadius;
+            pod.angle = Math.atan2(pod.y - p.y, pod.x - p.x);
+
+            const tangentVecX = -Math.sin(pod.angle);
+            const tangentVecY = Math.cos(pod.angle);
+            const crossDot = pod.vx * tangentVecX + pod.vy * tangentVecY;
+            const dirSign = crossDot >= 0 ? 1 : -1;
+            const speedMag = Math.abs(p.orbitSpeed) * (p.type === 'relay' ? 1.24 : 1.0);
+            pod.angularVel = dirSign * speedMag;
+
+            if (!p.visited) {
+              p.visited = true;
+              p.pulse = 1.0;
+              state.planetsCleared += 1;
+              state.stage = Math.min(TOTAL_STAGES, i + 1);
+
+              const edgeAlignment = Math.abs(dist - p.captureRadius);
+              if (edgeAlignment < 15 || skipped > 0) {
+                state.combo = Math.min(8, state.combo + 1 + skipped);
+              } else {
+                state.combo = Math.max(1, state.combo);
+              }
+              state.maxCombo = Math.max(state.maxCombo, state.combo);
+
+              const feverMult = state.combo >= 5 ? 2 : 1;
+              const pts = (1 + skipped * 2) * state.combo * feverMult;
+              state.score += pts;
+
+              state.hitStopTimer = 0.036;
+              state.flashAlpha = 0.16;
+              state.flashColor = state.combo >= 5 ? '#B24BF3' : '#2BE4FF';
+
+              sfx.playCapture(state.combo, skipped);
+              haptic(16);
+              spawnBurst(pod.x, pod.y, '#2BE4FF', 16);
+
+              if (state.combo >= 5) {
+                showCallout('fever', `FEVER OVERDRIVE ×${state.combo} (+${pts})`);
+              } else if (skipped > 0) {
+                showCallout('combo', `Hyper-Skip +${pts} (×${state.combo})`);
+              } else if (state.combo >= 2) {
+                showCallout('combo', `Orbit Snap ×${state.combo} (+${pts})`);
+              }
+            }
+
+            if (state.score > (state.bestScores[state.mode] || 0)) {
+              state.bestScores[state.mode] = state.score;
+            }
+
+            ensureWorldAhead();
+            updateHUD();
+            break;
+          }
+        }
+
+        if (pod.x < -30 || pod.x > view.w + 30 || pod.y > state.cameraY + view.h + 50) {
+          triggerGameOver('Drifted beyond sector horizon!', 'crash');
+          return;
+        }
+
+        // Diminish into zilch when flight fuel burns out in open space
+        if (pod.flightTime >= pod.maxFlightTime) {
+          triggerGameOver('Comet flame diminished into the void!', 'fizzle');
+          return;
+        }
+
+        state.targetCameraY = Math.min(state.targetCameraY, pod.y - view.h * 0.55);
+      }
+
+      state.cameraY += (state.targetCameraY - state.cameraY) * Math.min(1, dt * 6.5);
+    }
+
+    // =========================================================================
+    // 5. 60FPS ARCADE RENDERER (4-LAYER FLAME COMET & COSMIC WELLS)
+    // =========================================================================
+    function drawOrbitingFlamePointer(pod, aimLock) {
+      // Smoothly taper core radius, bloom, ribbon & alpha as comet burns fuel in flight
+      const fuelRatio =
+        pod.mode === 'flight' ? Math.max(0, 1 - pod.flightTime / pod.maxFlightTime) : 1;
+      if (fuelRatio <= 0.01) return;
+
+      const coreRadius = 5.5 * (0.25 + 0.75 * fuelRatio);
+      const tangentAngle =
+        pod.mode === 'orbit' ? podTangentAngle() : Math.atan2(pod.vy, pod.vx);
+      const rayLength = aimLock ? aimLock.hitDist : 132;
+      const endX = pod.x + Math.cos(tangentAngle) * rayLength;
+      const endY = pod.y + Math.sin(tangentAngle) * rayLength;
+
+      ctx.save();
+
+      // Layer 4b: Fading Tangent Aim Pointer (shown when orbiting a planet)
+      if (pod.mode === 'orbit') {
+        const rayGrad = ctx.createLinearGradient(pod.x, pod.y, endX, endY);
+        if (aimLock) {
+          rayGrad.addColorStop(0, 'rgba(52, 211, 153, 0.92)');
+          rayGrad.addColorStop(0.75, 'rgba(52, 211, 153, 0.45)');
+          rayGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        } else {
+          rayGrad.addColorStop(0, 'rgba(251, 191, 36, 0.85)');
+          rayGrad.addColorStop(0.65, 'rgba(245, 158, 11, 0.35)');
+          rayGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        }
+
+        ctx.save();
+        ctx.strokeStyle = rayGrad;
+        ctx.lineWidth = aimLock ? 2.4 : 2.0;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([5, 6]);
+        ctx.lineDashOffset = -state.time * 28;
+        ctx.beginPath();
+        ctx.moveTo(pod.x, pod.y);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Additive blending for the 4-layer molten golden flame comet
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Layer 4a: Shedding Ember Sparks
+      for (const em of state.flameEmbers) {
+        const lifeT = 1 - em.age / em.life;
+        if (lifeT <= 0) continue;
+        ctx.fillStyle = `rgba(253, 224, 71, ${(0.85 * lifeT).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(em.x, em.y, em.size * (0.45 + 0.55 * lifeT), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Layer 3: Tapered Dual-Pass Flame Ribbon Trail
+      const pts = state.flameTrail;
+      if (pts.length >= 2) {
+        ctx.lineCap = 'round';
+        for (let i = 0; i < pts.length - 1; i++) {
+          const t = 1 - i / pts.length;
+          const p0 = pts[i];
+          const p1 = pts[i + 1];
+
+          ctx.strokeStyle = `rgba(245, 158, 11, ${(0.34 * t * fuelRatio).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.8, coreRadius * 2.5 * t);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(253, 224, 71, ${(0.72 * t * fuelRatio).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.6, coreRadius * 1.05 * t);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+      }
+
+      // Layer 2: Radial Flame Bloom
+      const bloomRadius = coreRadius * 3.3;
+      const bloomGrad = ctx.createRadialGradient(pod.x, pod.y, 0.5, pod.x, pod.y, bloomRadius);
+      bloomGrad.addColorStop(0, `rgba(253, 224, 71, ${(0.92 * fuelRatio).toFixed(3)})`);
+      bloomGrad.addColorStop(0.5, `rgba(245, 158, 11, ${(0.28 * fuelRatio).toFixed(3)})`);
+      bloomGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = bloomGrad;
+      ctx.beginPath();
+      ctx.arc(pod.x, pod.y, bloomRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layer 1: Hot Core Orb
+      ctx.globalAlpha = fuelRatio;
+      ctx.fillStyle = '#FFFBEB';
+      ctx.beginPath();
+      ctx.arc(pod.x, pod.y, coreRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function renderScene() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      if (state.shakeTimer > 0) {
+        const sx = Math.sin(state.time * 72) * state.shakeMag * (state.shakeTimer / 0.42);
+        const sy = Math.cos(state.time * 60) * state.shakeMag * 0.4 * (state.shakeTimer / 0.42);
+        ctx.translate(sx, sy);
+      }
+
+      // 1. Parallax Starfield
+      const isFever = state.combo >= 5;
+      for (const st of state.starfield) {
+        const sx = st.xRatio * w;
+        const rawY = (st.yRatio * h - state.cameraY * st.depth) % h;
+        const sy = rawY < 0 ? rawY + h : rawY;
+        ctx.fillStyle = isFever ? '#2BE4FF' : st.color;
+        ctx.globalAlpha = st.alpha;
+        if (isFever) {
+          ctx.fillRect(sx, sy - 6, st.size, 12);
+        } else {
+          ctx.beginPath();
+          ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 2. Lateral Void Horizon Rails
+      const railGrad = ctx.createLinearGradient(0, 0, 0, h);
+      railGrad.addColorStop(0, isFever ? 'rgba(178, 75, 243, 0.45)' : 'rgba(43, 228, 255, 0.25)');
+      railGrad.addColorStop(0.5, 'rgba(178, 75, 243, 0.22)');
+      railGrad.addColorStop(1, 'rgba(255, 184, 28, 0.25)');
+      ctx.strokeStyle = railGrad;
+      ctx.lineWidth = isFever ? 3 : 2;
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(6, h);
+      ctx.moveTo(w - 6, 0);
+      ctx.lineTo(w - 6, h);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(0, -state.cameraY);
+
+      const aimLock = computeAimTargetLock();
+
+      // 3. Starlight Shards
+      for (const s of state.shards) {
+        if (s.collected) continue;
+        if (s.y < state.cameraY - 60 || s.y > state.cameraY + h + 60) continue;
+        const pulse = 1 + 0.16 * Math.sin(state.time * 5 + s.phase);
+        const r = 7.5 * pulse;
+        ctx.save();
+        ctx.fillStyle = '#FFB81C';
+        ctx.shadowColor = '#FFB81C';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y - r);
+        ctx.lineTo(s.x + r * 0.72, s.y);
+        ctx.lineTo(s.x, s.y + r);
+        ctx.lineTo(s.x - r * 0.72, s.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. Gravity Well Planets & Orbit Rings
+      for (const p of state.planets) {
+        if (p.y < state.cameraY - 160 || p.y > state.cameraY + h + 160) continue;
+        const arch = PLANET_ARCHETYPES[p.type];
+        const isCurrent = state.pod.mode === 'orbit' && state.pod.planetIndex === p.id;
+        const isTargetLocked = aimLock && aimLock.planet.id === p.id;
+
+        ctx.save();
+
+        if (p.pulse > 0) {
+          const pScale = 1 + (1 - p.pulse) * 0.65;
+          ctx.strokeStyle = arch.ringColor;
+          ctx.globalAlpha = p.pulse * 0.75;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.captureRadius * pScale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        if (isTargetLocked) {
+          ctx.strokeStyle = '#34D399';
+          ctx.lineWidth = 2.8;
+          ctx.shadowColor = '#34D399';
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.captureRadius + 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.strokeStyle = isTargetLocked
+          ? '#34D399'
+          : isCurrent
+          ? 'rgba(251, 191, 36, 0.55)'
+          : arch.ringColor;
+        ctx.globalAlpha = isTargetLocked ? 0.95 : isCurrent ? 0.85 : 0.42;
+        ctx.lineWidth = isCurrent ? 2.2 : 1.5;
+        ctx.setLineDash([7, 7]);
+        ctx.lineDashOffset = -state.time * 24 * Math.sign(p.orbitSpeed);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.captureRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+
+        if (p.type === 'nova' && p.collapseMax > 0) {
+          const remRatio = Math.max(0, 1 - p.collapseTimer / p.collapseMax);
+          ctx.strokeStyle = remRatio < 0.35 ? '#F43F5E' : '#FFB81C';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(
+            p.x,
+            p.y,
+            p.coreRadius + 7,
+            -Math.PI * 0.5,
+            -Math.PI * 0.5 + Math.PI * 2 * remRatio
+          );
+          ctx.stroke();
+        }
+
+        const sphereGrad = ctx.createRadialGradient(
+          p.x - p.coreRadius * 0.35,
+          p.y - p.coreRadius * 0.35,
+          p.coreRadius * 0.15,
+          p.x,
+          p.y,
+          p.coreRadius
+        );
+        sphereGrad.addColorStop(0, arch.coreLight);
+        sphereGrad.addColorStop(0.55, arch.coreMid);
+        sphereGrad.addColorStop(1, arch.coreDark);
+
+        ctx.fillStyle = sphereGrad;
+        ctx.shadowColor = arch.glow;
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.coreRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 4.5. Live Rival Ghost Comet (in 1v1 Seed-Matched Duel mode)
+      if (state.rivalGhost.active && !state.gameOver) {
+        const rg = state.rivalGhost;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < rg.trail.length - 1; i++) {
+          const t = 1 - i / rg.trail.length;
+          ctx.strokeStyle = `rgba(178, 75, 243, ${(0.45 * t).toFixed(3)})`;
+          ctx.lineWidth = 4 * t;
+          ctx.beginPath();
+          ctx.moveTo(rg.trail[i].x, rg.trail[i].y);
+          ctx.lineTo(rg.trail[i + 1].x, rg.trail[i + 1].y);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#e88cff';
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = '700 10px Inter, sans-serif';
+        ctx.fillStyle = '#e88cff';
+        ctx.textAlign = 'center';
+        ctx.fillText('RIVAL', rg.x, rg.y - 11);
+        ctx.restore();
+      }
+
+      // 5. Persistent 4-Layer Golden Flame Comet (both in Orbit AND in Flight!)
+      const pod = state.pod;
+      if (!state.gameOver) {
+        drawOrbitingFlamePointer(pod, aimLock);
+      }
+
+      // 6. Particle Bursts
+      for (const pt of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.alpha);
+        ctx.fillStyle = pt.color;
+        ctx.shadowColor = pt.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (state.flashAlpha > 0) {
+        ctx.save();
+        ctx.fillStyle = state.flashColor;
+        ctx.globalAlpha = state.flashAlpha;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 6. CANVAS SIZING, LOOP & INPUT CONTROLS
+    // =========================================================================
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      view.w = Math.max(300, rect.width || window.innerWidth);
+      view.h = Math.max(280, rect.height || window.innerHeight * 0.72);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(view.w * dpr);
+      canvas.height = Math.floor(view.h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    let lastFrameTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      stepSimulation(dt);
+      renderScene();
+      requestAnimationFrame(mainLoop);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      launchPod();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
+        if (!state.gameOver) {
+          e.preventDefault();
+          launchPod();
+        }
+      }
+    });
+
+    document.getElementById('launchBtn').addEventListener('click', launchPod);
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      startRun(state.mode, state.mode === 'duel' ? state.seedString : null);
+    });
+
+    document.getElementById('duelSeedBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      if (state.mode !== 'duel') {
+        startRun('duel');
+      }
+      copyShareRecap();
+    });
+
+    document.getElementById('trackBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      const nextTrack = sfx.nextTrack();
+      document.getElementById('trackNameLabel').textContent = nextTrack.name;
+      if (!sfx.musicOn) {
+        const active = sfx.toggleMusic();
+        const btn = document.getElementById('musicBtn');
+        const icon = document.getElementById('musicIcon');
+        btn.classList.toggle('border-cyan-400', active);
+        btn.classList.toggle('bg-cyan-500/20', active);
+        icon.classList.toggle('text-[#2BE4FF]', active);
+        icon.classList.toggle('text-slate-400', !active);
+      }
+      showToast(`Track: ${nextTrack.name}`);
+    });
+
+    document.getElementById('musicBtn').addEventListener('click', () => {
+      const active = sfx.toggleMusic();
+      const btn = document.getElementById('musicBtn');
+      const icon = document.getElementById('musicIcon');
+      btn.classList.toggle('border-cyan-400', active);
+      btn.classList.toggle('bg-cyan-500/20', active);
+      icon.classList.toggle('text-[#2BE4FF]', active);
+      icon.classList.toggle('text-slate-400', !active);
+      const track = TRACK_PLAYLIST[sfx.trackIndex];
+      showToast(active ? `${track.name} Synth ON` : 'Background Music OFF');
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', sfx.muted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !sfx.muted);
+      if (!sfx.muted) sfx.playSelect();
+    });
+
+    document.getElementById('modalReplayBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      startRun(state.mode, state.mode === 'duel' ? state.seedString : null);
+    });
+
+    document.getElementById('modalShareBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      copyShareRecap();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function bootArcade() {
+      resizeCanvas();
+      initStarfield();
+      startRun('endless');
+      lastFrameTime = performance.now();
+      requestAnimationFrame(mainLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootArcade);
+    } else {
+      bootArcade();
+    }
+  </script>
+</body>
+</html>

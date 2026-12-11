@@ -187,7 +187,7 @@ export async function uploadStudioSpriteAtlas(params: {
 
 export async function generateAiSpriteStrip(params: {
   prompt: string;
-  style?: 'pixel' | 'vector' | 'chibi';
+  style?: 'pixel' | 'vector' | 'chibi' | 'cosmic3d';
   frameCount?: number;
   referenceImageDataUrl?: string;
 }): Promise<{ dataUrl: string; provider: string; frameCount: number }> {

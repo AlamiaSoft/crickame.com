@@ -59,6 +59,21 @@ const PALETTE = [
   '#78350F',
 ];
 
+const COSMIC_BRAND_PALETTE = [
+  '#FFFFFF',
+  '#7CEEFF',
+  '#2BE4FF',
+  '#1D6EFF',
+  '#4F86F7',
+  '#E88CFF',
+  '#B24BF3',
+  '#FFE074',
+  '#FFB81C',
+  '#34D399',
+  '#F43F5E',
+  '#07090F',
+];
+
 function createEmptyGrid(): PixelGrid {
   return Array.from({ length: GRID_SIZE }, () => Array<string | null>(GRID_SIZE).fill(null));
 }
@@ -242,7 +257,7 @@ export function SpriteCreatorPanel({
 
   // AI Sprite Generator State
   const [aiPrompt, setAiPrompt] = useState('cute cyber fox ninja running');
-  const [aiStyle, setAiStyle] = useState<'pixel' | 'vector' | 'chibi'>('pixel');
+  const [aiStyle, setAiStyle] = useState<'pixel' | 'vector' | 'chibi' | 'cosmic3d'>('cosmic3d');
   const [aiFrames, setAiFrames] = useState(4);
   const [aiRefDataUrl, setAiRefDataUrl] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
@@ -753,6 +768,27 @@ export function SpriteCreatorPanel({
             ))}
           </div>
 
+          <div className="flex items-center justify-between gap-1.5 pt-0.5">
+            <span className="text-[10px] font-semibold text-cyan-300 shrink-0">Cosmic 3D:</span>
+            <div className="flex flex-wrap gap-1">
+              {COSMIC_BRAND_PALETTE.map((hex) => (
+                <button
+                  key={`cb-${hex}`}
+                  type="button"
+                  aria-label={`Cosmic color ${hex}`}
+                  onClick={() => {
+                    setColor(hex);
+                    if (tool === 'eraser') setTool('brush');
+                  }}
+                  className={`w-4 h-4 rounded-sm border cursor-pointer ${
+                    color === hex ? 'border-white scale-110' : 'border-slate-700/80'
+                  }`}
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
+            </div>
+          </div>
+
           {/* 16x16 Interactive Pixel Canvas */}
           <div
             className="mx-auto grid border border-slate-700 rounded-md overflow-hidden select-none touch-none"
@@ -1008,9 +1044,10 @@ export function SpriteCreatorPanel({
               <span>Art Style</span>
               <select
                 value={aiStyle}
-                onChange={(e) => setAiStyle(e.target.value as 'pixel' | 'vector' | 'chibi')}
+                onChange={(e) => setAiStyle(e.target.value as 'pixel' | 'vector' | 'chibi' | 'cosmic3d')}
                 className="w-full px-2 py-1.5 rounded bg-[#111827] border border-slate-700 text-white"
               >
+                <option value="cosmic3d">Cosmic 3D Jewel (Brand)</option>
                 <option value="pixel">16-Bit Pixel Art</option>
                 <option value="vector">Clean Arcade Vector</option>
                 <option value="chibi">Chibi Game Character</option>

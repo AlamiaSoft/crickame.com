@@ -1,5 +1,6 @@
 import { Hono, type Context } from 'hono';
 import {
+  COSMIC_DESIGN_SYSTEM_TOKENS,
   GAME_CATALOG,
   getDeterministicSuggestions,
   validateAndNormalizeArcadeAsset,
@@ -156,6 +157,15 @@ const MCP_TOOLS: McpToolDef[] = [
         hero: { type: 'string' },
       },
       required: ['worldId'],
+    },
+  },
+  {
+    name: 'studio_get_design_system',
+    description: 'Returns the authoritative GAMEPAD.win Cosmic Obsidian & Isometric 3D Luminous Design System tokens, 4-vertical anti-clone rules, and sprite art direction.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {},
     },
   },
   // --- Admin-Scoped Tools (omitted from unauthenticated tools/list; enforced -32001 on call) ---
@@ -447,6 +457,11 @@ mcpRouter.post('/', async (c) => {
               hero,
             })
           : getDeterministicSuggestions({ worldId, customWorld, mechanic });
+        break;
+      }
+
+      case 'studio_get_design_system': {
+        payload = COSMIC_DESIGN_SYSTEM_TOKENS;
         break;
       }
 

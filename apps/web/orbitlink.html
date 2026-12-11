@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090F" />
+  <title>Orbitlink — Planar 2.5D Circuit Puzzle | GAMEPAD.win</title>
+  <meta name="description" content="Rotate 2.5D circuit conduits to energize 100% of the cosmic matrix and link the Amber Relay on GAMEPAD.win." />
+  <link rel="canonical" href="https://play.gamepad.win/puzzles/orbitlink" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=DM+Mono:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="/src/index.css" />
+  <link rel="stylesheet" href="/src/juice.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 44%, #11182b 0%, #07090f 74%, #05070c 100%);
+      color: #f8fafc;
+    }
+    .gp-display-title {
+      font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .gp-mono-metric {
+      font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .glass-panel {
+      background: rgba(13, 19, 34, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.65);
+    }
+    .btn-pill {
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn-pill:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .btn-pill:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+  </style>
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="flex flex-col justify-between h-dvh w-screen overflow-hidden">
+
+  <!-- TOP HUD BAR -->
+  <header class="w-full px-3 sm:px-6 pt-3 pb-1.5 z-20 flex flex-col gap-2 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Back + Official 3D Studio Icon + Level Title -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/puzzles" aria-label="Back to Puzzles" class="btn-pill w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 hover:text-white shrink-0 no-underline">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </a>
+        <div id="gameBrandIcon" class="w-9 h-9 rounded-xl bg-[#07090F]/90 border border-cyan-400/25 flex items-center justify-center shrink-0 overflow-hidden shadow-lg shadow-cyan-500/20"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="gp-display-title text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-[#2BE4FF] via-[#B24BF3] to-[#FFB81C] bg-clip-text text-transparent m-0">
+              ORBITLINK
+            </h1>
+            <span id="circuitBadge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-[#2BE4FF] border border-cyan-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#2BE4FF]"></span>
+              Planar Circuit
+            </span>
+          </div>
+          <p id="levelSubtitle" class="text-[11px] sm:text-xs text-slate-400 font-medium truncate m-0">Circuit 1 • Pulse Bridge (3×3)</p>
+        </div>
+      </div>
+
+      <!-- Moves, Flux, Par & Fullscreen -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-slate-700/60 text-center min-w-[50px]">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Moves</div>
+          <div id="movesDisplay" class="gp-mono-metric text-sm sm:text-base font-extrabold text-white">0</div>
+        </div>
+        <div class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-cyan-400/30 text-center min-w-[54px]">
+          <div class="text-[9px] uppercase tracking-wider text-cyan-300/80 font-semibold">Flux</div>
+          <div id="fluxDisplay" class="gp-mono-metric text-sm sm:text-base font-extrabold text-[#2BE4FF]">0/7</div>
+        </div>
+        <div class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-amber-400/30 text-center min-w-[46px]">
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/80 font-semibold">Par</div>
+          <div id="parDisplay" class="gp-mono-metric text-sm sm:text-base font-extrabold text-[#FFB81C]">4</div>
+        </div>
+        <button id="fullscreenBtn" type="button" aria-label="Toggle Fullscreen" title="Toggle Fullscreen" class="btn-pill w-8 h-8 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white flex items-center justify-center shrink-0 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Circuit Selector + Feedback Status Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div id="levelPills" class="flex items-center gap-1.5 flex-wrap"></div>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="feedbackPill" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-all duration-200 whitespace-nowrap"></span>
+        <div id="objectiveText" class="text-xs text-slate-300/90 font-medium truncate">
+          Energize <strong class="text-[#2BE4FF]">ALL Conduits</strong> &amp; link the <strong class="text-[#FFB81C]">Amber Relay</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CENTER TOP-DOWN PLANAR CANVAS -->
+  <main class="flex-1 w-full flex items-center justify-center overflow-hidden relative">
+    <div id="canvasWrapper" data-luminous-stage="true" class="w-full h-full max-w-4xl mx-auto">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+  </main>
+
+  <!-- BOTTOM ACTION BAR -->
+  <footer class="w-full px-3 sm:px-6 pb-3 sm:pb-4 pt-1.5 z-20 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl p-2 flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap sm:flex-nowrap">
+      <button id="undoBtn" type="button" class="btn-pill flex-1 sm:flex-initial sm:min-w-[88px] px-2.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer" disabled>
+        <svg class="w-4 h-4 text-[#2BE4FF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+        </svg>
+        Undo
+      </button>
+
+      <button id="resetBtn" type="button" class="btn-pill flex-1 sm:flex-initial sm:min-w-[88px] px-2.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer">
+        <svg class="w-4 h-4 text-[#B24BF3]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+        </svg>
+        Reset
+      </button>
+
+      <button id="hintBtn" type="button" class="btn-pill flex-1 sm:flex-initial sm:min-w-[92px] px-2.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/50 text-xs sm:text-sm font-bold text-amber-200 flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/10 cursor-pointer">
+        <svg class="w-4 h-4 text-[#FFB81C]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+        </svg>
+        Hint
+      </button>
+
+      <select id="trackSelect" aria-label="Soundtrack" class="btn-pill px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600/50 text-xs font-semibold text-slate-200 outline-none cursor-pointer max-w-[136px] truncate"></select>
+
+      <button id="muteBtn" type="button" aria-label="Toggle Sound" class="btn-pill px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-slate-200 flex items-center justify-center cursor-pointer">
+        <svg id="soundOnIcon" class="w-4 h-4 text-[#2BE4FF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+        <svg id="soundOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- VICTORY MODAL -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090F]/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center border border-cyan-400/35 shadow-2xl shadow-cyan-500/20">
+      <div id="winBrandIcon" class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-900/90 border border-cyan-400/35 mb-3 shadow-lg shadow-cyan-500/30 overflow-hidden"></div>
+      <h2 id="winTitle" class="gp-display-title text-2xl font-extrabold bg-gradient-to-r from-[#2BE4FF] via-white to-[#FFB81C] bg-clip-text text-transparent m-0">
+        Circuit Linked!
+      </h2>
+      <p id="winSubtitle" class="text-sm text-slate-300 mt-1 mb-0">Circuit 1 • Pulse Bridge</p>
+
+      <div id="winStars" class="flex items-center justify-center gap-2 my-4"></div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60 mb-3">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Moves</div>
+          <div id="winMoves" class="gp-mono-metric text-lg font-extrabold text-white">4</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/80">Par</div>
+          <div id="winPar" class="gp-mono-metric text-lg font-extrabold text-[#FFB81C]">4</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-cyan-300/80">Score</div>
+          <div id="winScore" class="gp-mono-metric text-lg font-extrabold text-[#2BE4FF]">1800</div>
+        </div>
+      </div>
+
+      <div id="winScoreReport" class="mb-4 text-xs text-slate-300"></div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="replayBtn" type="button" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-sm font-bold text-slate-200 cursor-pointer">
+            Replay
+          </button>
+          <button id="nextBtn" type="button" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] hover:brightness-110 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 cursor-pointer">
+            Next Circuit
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="shareBtn" type="button" class="btn-pill flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-bold text-emerald-300 cursor-pointer">
+            Share Recap
+          </button>
+          <button id="viewBoardBtn" type="button" class="btn-pill flex-1 py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-xs font-bold text-[#2BE4FF] flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Inspect Circuit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/games/orbitlink.ts"></script>
+</body>
+</html>

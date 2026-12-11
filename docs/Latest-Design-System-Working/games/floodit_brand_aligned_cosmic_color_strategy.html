@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FloodIt — Cosmic Spectrum Strategy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Base reset and mobile-safe viewport lock */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 42%, #11182b 0%, #07090f 74%, #05070c 100%);
+      color: #f8fafc;
+    }
+
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Brand glassmorphic HUD panels */
+    .glass-panel {
+      background: rgba(13, 19, 34, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Tactile touch-friendly buttons */
+    .btn-pill {
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-pill:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .btn-pill:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    /* Color Swatch Buttons */
+    .swatch-btn {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .swatch-btn:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.06);
+    }
+
+    .swatch-btn:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .swatch-btn.active-swatch {
+      transform: scale(0.9);
+      opacity: 0.45;
+      cursor: default;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between h-screen w-screen overflow-hidden">
+
+  <!-- TOP GLASS HUD BAR -->
+  <header class="w-full px-3 sm:px-6 pt-3 pb-1.5 z-20 flex flex-col gap-2 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Identity & Tier Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] p-0.5 shadow-lg shadow-cyan-500/20 flex-shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-[#07090F]/90 flex items-center justify-center">
+            <!-- Signature White Teardrop / Map-Pin Brand Emblem -->
+            <svg class="w-5 h-5 text-[#2BE4FF]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-[#2BE4FF] via-[#B24BF3] to-[#FFB81C] bg-clip-text text-transparent">
+              FLOODIT
+            </h1>
+            <span id="statusBadge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-[#2BE4FF] border border-cyan-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#2BE4FF]"></span>
+              Spectrum Surge
+            </span>
+          </div>
+          <p id="tierSubtitle" class="text-xs text-slate-400 font-medium">Prism Pool • 8×8 Grid (15 Moves)</p>
+        </div>
+      </div>
+
+      <!-- Moves Budget & Unified Coverage -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="movesBox" class="px-3 py-1 rounded-xl bg-slate-900/90 border border-amber-400/30 text-center min-w-[74px]">
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Moves</div>
+          <div id="movesDisplay" class="text-sm sm:text-base font-extrabold text-[#FFB81C]">0 / 15</div>
+        </div>
+        <div class="px-3 py-1 rounded-xl bg-slate-900/90 border border-cyan-400/30 text-center min-w-[74px]">
+          <div class="text-[10px] uppercase tracking-wider text-cyan-300/80 font-semibold">Unified</div>
+          <div id="coverageDisplay" class="text-sm sm:text-base font-extrabold text-[#2BE4FF]">1%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tier Selector Pills & Live Telemetry Feedback -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div id="tierPills" class="flex items-center gap-1.5">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="feedbackPill" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-all duration-200 whitespace-nowrap">
+          <!-- Dynamic telemetry pill -->
+        </span>
+        <div id="objectiveText" class="text-xs text-slate-300/90 font-medium truncate">
+          Tap a <strong class="text-[#2BE4FF]">Color Swatch</strong> or <strong class="text-[#FFB81C]">Board Tile</strong> to flood
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CENTER INTERACTIVE CANVAS -->
+  <main class="flex-1 w-full flex items-center justify-center overflow-hidden relative">
+    <div id="canvasWrapper" class="w-full h-full max-w-4xl mx-auto">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+    <!-- Non-blocking Toast Banner for Share / Daily notifications -->
+    <div id="toastBanner" class="pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-40 hidden px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-400/50 text-xs font-bold text-cyan-200 shadow-xl">
+      Copied result to clipboard!
+    </div>
+  </main>
+
+  <!-- BOTTOM PALETTE DOCK & ACTION CONTROLS -->
+  <footer class="w-full px-3 sm:px-6 pb-3.5 pt-1.5 z-20 max-w-4xl mx-auto flex flex-col gap-2">
+    <!-- 6-Color Brand Palette Swatches -->
+    <div class="glass-panel rounded-2xl px-3 py-2 flex items-center justify-center gap-2.5 sm:gap-4" id="paletteDock">
+      <!-- Populated dynamically with the 6 brand swatches -->
+    </div>
+
+    <!-- Action Controls Row -->
+    <div class="glass-panel rounded-2xl p-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5">
+      <button id="undoBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[82px] px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1" disabled>
+        <svg class="w-3.5 h-3.5 text-[#2BE4FF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+        </svg>
+        Undo
+      </button>
+
+      <button id="replaySameBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[86px] px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1" title="Restart exact same board">
+        <svg class="w-3.5 h-3.5 text-[#B24BF3]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+        </svg>
+        Restart
+      </button>
+
+      <button id="newBoardBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[88px] px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1" title="Generate fresh randomized grid">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+        </svg>
+        New
+      </button>
+
+      <button id="hintBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[82px] px-2.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/50 text-xs font-bold text-amber-200 flex items-center justify-center gap-1 shadow-md shadow-amber-500/10">
+        <svg class="w-3.5 h-3.5 text-[#FFB81C]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+        </svg>
+        Hint
+      </button>
+
+      <!-- Pattern / Colorblind Accessibility Toggle -->
+      <button id="patternBtn" aria-label="Toggle Pattern Shapes" title="Toggle Colorblind & All-Age Shape Glyphs" class="btn-pill px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs font-bold text-slate-300 flex items-center justify-center gap-1">
+        <svg class="w-3.5 h-3.5 text-purple-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+        </svg>
+        <span class="hidden sm:inline">Shapes</span>
+      </button>
+
+      <!-- Ambient Chill Music Toggle -->
+      <button id="musicBtn" aria-label="Toggle Background Music" title="Toggle Chill Cosmic Groove" class="btn-pill px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs font-bold text-slate-300 flex items-center justify-center gap-1">
+        <svg id="musicIcon" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+        </svg>
+        <span id="musicLabel" class="hidden sm:inline">Music</span>
+      </button>
+
+      <!-- SFX Mute Toggle -->
+      <button id="muteBtn" aria-label="Toggle Sound Effects" title="Toggle Sound Effects" class="btn-pill px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-slate-200 flex items-center justify-center">
+        <svg id="soundOnIcon" class="w-3.5 h-3.5 text-[#2BE4FF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+        <svg id="soundOffIcon" class="w-3.5 h-3.5 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- END-OF-ROUND MODAL (VICTORY OR OUT OF MOVES) -->
+  <div id="endModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090F]/80 backdrop-blur-md p-4">
+    <div id="endCard" class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center border border-cyan-400/35 shadow-2xl shadow-cyan-500/20">
+      <div id="endBadge" class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] mb-3 shadow-lg shadow-cyan-500/30">
+        <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+        </svg>
+      </div>
+      <h2 id="endTitle" class="text-2xl font-extrabold bg-gradient-to-r from-[#2BE4FF] via-white to-[#FFB81C] bg-clip-text text-transparent">
+        Spectrum Unified!
+      </h2>
+      <p id="endSubtitle" class="text-sm text-slate-300 mt-1">Prism Pool • 8×8 Grid</p>
+
+      <div id="endStars" class="flex items-center justify-center gap-2 my-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60 mb-5">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Moves Used</div>
+          <div id="endMoves" class="text-lg font-extrabold text-white">12 / 15</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-cyan-300/80">Unified</div>
+          <div id="endUnified" class="text-lg font-extrabold text-[#2BE4FF]">100%</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="modalRetryBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-sm font-bold text-slate-200">
+            Retry Grid
+          </button>
+          <button id="modalNextBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] hover:brightness-110 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25">
+            Next Tier
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="shareScoreBtn" class="btn-pill flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-bold text-emerald-300 flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+            </svg>
+            Share Score
+          </button>
+          <button id="inspectBoardBtn" class="btn-pill flex-1 py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-xs font-bold text-[#2BE4FF] flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Inspect
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SYNTHESIZED WEB AUDIO ENGINE (CHILL-STEP GROOVE + LIQUID MARIMBA SFX)
+    // =========================================================================
+    class FloodAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.musicOn = false;
+        this.musicTimer = null;
+        this.stepIndex = 0;
+      }
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          // Ignore audio context restrictions
+        }
+      }
+
+      tone(freq, type = 'sine', duration = 0.14, volume = 0.085, delay = 0) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {}
+      }
+
+      // Ambient Chill-Synth Loop (92 BPM, warm Fmaj7 -> Em7 -> Dm7 -> Cmaj7 progression)
+      toggleMusic() {
+        this.musicOn = !this.musicOn;
+        if (this.musicOn) {
+          this.unlock();
+          this.startMusicLoop();
+        } else {
+          this.stopMusicLoop();
+        }
+        return this.musicOn;
+      }
+
+      startMusicLoop() {
+        this.stopMusicLoop();
+        const chords = [
+          [174.61, 220.0, 261.63, 329.63], // Fmaj7
+          [164.81, 196.0, 246.94, 293.66], // Em7
+          [146.83, 174.61, 220.0, 261.63], // Dm7
+          [130.81, 164.81, 196.0, 246.94]  // Cmaj7
+        ];
+        const arpNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 880.0, 783.99];
+
+        const tick = () => {
+          if (!this.musicOn) return;
+          this.unlock();
+          if (this.ctx && this.ctx.state === 'running') {
+            const now = this.ctx.currentTime;
+            const bar = Math.floor(this.stepIndex / 8) % chords.length;
+            const beatInBar = this.stepIndex % 8;
+            const chord = chords[bar];
+
+            // Warm ambient pad chord on beat 0 of every bar
+            if (beatInBar === 0) {
+              chord.forEach((freq) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.022, now + 0.25);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.4);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 2.45);
+              });
+            }
+
+            // Soft lo-fi sub pulse on beats 0 and 4
+            if (beatInBar === 0 || beatInBar === 4) {
+              const sub = this.ctx.createOscillator();
+              const subGain = this.ctx.createGain();
+              sub.type = 'triangle';
+              sub.frequency.setValueAtTime(95, now);
+              sub.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+              subGain.gain.setValueAtTime(0.045, now);
+              subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+              sub.connect(subGain);
+              subGain.connect(this.ctx.destination);
+              sub.start(now);
+              sub.stop(now + 0.2);
+            }
+
+            // Gentle crystalline marimba pluck
+            if (beatInBar % 2 === 1) {
+              const note = arpNotes[(this.stepIndex + bar) % arpNotes.length];
+              const plk = this.ctx.createOscillator();
+              const plkGain = this.ctx.createGain();
+              plk.type = 'sine';
+              plk.frequency.setValueAtTime(note, now);
+              plkGain.gain.setValueAtTime(0.018, now);
+              plkGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+              plk.connect(plkGain);
+              plkGain.connect(this.ctx.destination);
+              plk.start(now);
+              plk.stop(now + 0.36);
+            }
+          }
+          this.stepIndex++;
+        };
+
+        tick();
+        this.musicTimer = setInterval(tick, 325); // ~92 BPM eighth-note groove
+      }
+
+      stopMusicLoop() {
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+      }
+
+      playSelect() {
+        this.tone(540, 'sine', 0.08, 0.065, 0);
+      }
+
+      playFlood(gainedCount, streak = 1) {
+        const pitchLift = Math.min(180, (streak - 1) * 35);
+        if (gainedCount >= 6) {
+          // Liquid marimba cascade
+          const notes = [440, 554.37, 659.25, 880];
+          notes.forEach((f, idx) => {
+            this.tone(f + pitchLift, 'sine', 0.18, 0.085, idx * 0.03);
+          });
+        } else if (gainedCount >= 1) {
+          this.tone(420 + gainedCount * 24 + pitchLift, 'sine', 0.15, 0.085, 0);
+          this.tone(630 + gainedCount * 24 + pitchLift, 'triangle', 0.18, 0.07, 0.038);
+        } else {
+          this.tone(295, 'sine', 0.12, 0.065, 0);
+          this.tone(262, 'sine', 0.14, 0.055, 0.045);
+        }
+      }
+
+      playBlocked() {
+        this.tone(160, 'sawtooth', 0.1, 0.065, 0);
+        this.tone(122, 'triangle', 0.12, 0.07, 0.04);
+      }
+
+      playHint() {
+        this.tone(587.33, 'sine', 0.18, 0.08, 0);
+        this.tone(880, 'triangle', 0.24, 0.08, 0.08);
+      }
+
+      playFail() {
+        this.tone(220, 'sawtooth', 0.24, 0.085, 0);
+        this.tone(164.81, 'triangle', 0.32, 0.095, 0.09);
+      }
+
+      playWin() {
+        const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        chord.forEach((f, idx) => {
+          this.tone(f, 'triangle', 0.34, 0.1, idx * 0.075);
+        });
+      }
+    }
+
+    const sfx = new FloodAudio();
+
+    function hapticPulse(pattern = 12) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. BRAND SPECTRUM PALETTE + ALL-AGE SHAPE GLYPHS
+    // =========================================================================
+    const SPECTRUM = [
+      {
+        id: 0,
+        name: 'Electric Cyan',
+        emoji: '🟦',
+        shape: 'diamond',
+        topLight: '#7ceeff',
+        top: '#2BE4FF',
+        skirtTop: '#0284c7',
+        skirtBot: '#0c4a6e',
+        glow: 'rgba(43, 228, 255, 0.5)'
+      },
+      {
+        id: 1,
+        name: 'Royal Cobalt',
+        emoji: '🔷',
+        shape: 'circle',
+        topLight: '#8bb0ff',
+        top: '#3B82F6',
+        skirtTop: '#1D6EFF',
+        skirtBot: '#172554',
+        glow: 'rgba(59, 130, 246, 0.45)'
+      },
+      {
+        id: 2,
+        name: 'Cosmic Violet',
+        emoji: '🟪',
+        shape: 'triangle',
+        topLight: '#e88cff',
+        top: '#B24BF3',
+        skirtTop: '#7e22ce',
+        skirtBot: '#3b0764',
+        glow: 'rgba(178, 75, 243, 0.48)'
+      },
+      {
+        id: 3,
+        name: 'Solar Amber',
+        emoji: '🟨',
+        shape: 'star',
+        topLight: '#ffe074',
+        top: '#FFB81C',
+        skirtTop: '#d97706',
+        skirtBot: '#78350f',
+        glow: 'rgba(255, 184, 28, 0.48)'
+      },
+      {
+        id: 4,
+        name: 'Nebula Emerald',
+        emoji: '🟩',
+        shape: 'square',
+        topLight: '#6ee7b7',
+        top: '#10B981',
+        skirtTop: '#047857',
+        skirtBot: '#064e3b',
+        glow: 'rgba(16, 185, 129, 0.45)'
+      },
+      {
+        id: 5,
+        name: 'Plasma Rose',
+        emoji: '🟥',
+        shape: 'plus',
+        topLight: '#fda4af',
+        top: '#F43F5E',
+        skirtTop: '#be123c',
+        skirtBot: '#4c0519',
+        glow: 'rgba(244, 63, 94, 0.48)'
+      }
+    ];
+
+    // =========================================================================
+    // 3. DIFFICULTY TIERS, DAILY SEED PRNG & SOLVABILITY GENERATOR
+    // =========================================================================
+    const TIERS = [
+      { id: 0, label: '8×8', name: 'Prism Pool', size: 8, colors: 5, maxMoves: 15, daily: false },
+      { id: 1, label: '10×10', name: 'Chroma Core', size: 10, colors: 6, maxMoves: 20, daily: false },
+      { id: 2, label: '12×12', name: 'Nova Cascade', size: 12, colors: 6, maxMoves: 24, daily: false },
+      { id: 3, label: 'Daily', name: 'Daily Spectrum', size: 10, colors: 6, maxMoves: 19, daily: true }
+    ];
+
+    function createSeededRng(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function () {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getTodaySeedKey() {
+      const now = new Date();
+      return `FLOODIT-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    // Computes connected territory starting from top-left (0,0)
+    function getTerritoryMask(colorMatrix) {
+      const N = colorMatrix.length;
+      const inTerritory = Array.from({ length: N }, () => Array(N).fill(false));
+      const distMap = Array.from({ length: N }, () => Array(N).fill(-1));
+      const targetColor = colorMatrix[0][0];
+
+      const queue = [{ r: 0, c: 0, dist: 0 }];
+      inTerritory[0][0] = true;
+      distMap[0][0] = 0;
+      let count = 0;
+
+      const dirs = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+      ];
+
+      let head = 0;
+      while (head < queue.length) {
+        const curr = queue[head++];
+        count++;
+        for (const [dr, dc] of dirs) {
+          const nr = curr.r + dr;
+          const nc = curr.c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && !inTerritory[nr][nc]) {
+            if (colorMatrix[nr][nc] === targetColor) {
+              inTerritory[nr][nc] = true;
+              distMap[nr][nc] = curr.dist + 1;
+              queue.push({ r: nr, c: nc, dist: curr.dist + 1 });
+            }
+          }
+        }
+      }
+
+      return { inTerritory, distMap, count, total: N * N };
+    }
+
+    function simulateFloodMatrix(matrix, newColor) {
+      const N = matrix.length;
+      const copy = matrix.map((row) => row.slice());
+      const { inTerritory } = getTerritoryMask(copy);
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (inTerritory[r][c]) {
+            copy[r][c] = newColor;
+          }
+        }
+      }
+      return copy;
+    }
+
+    function evaluateBestColorMove(matrix, numColors) {
+      const currentColor = matrix[0][0];
+      const baseMask = getTerritoryMask(matrix);
+      let bestColor = -1;
+      let bestScore = -1;
+
+      for (let c1 = 0; c1 < numColors; c1++) {
+        if (c1 === currentColor) continue;
+        const next1 = simulateFloodMatrix(matrix, c1);
+        const mask1 = getTerritoryMask(next1);
+        const gain1 = mask1.count - baseMask.count;
+
+        if (mask1.count === mask1.total) {
+          return { color: c1, gain: gain1 };
+        }
+
+        let bestGain2 = 0;
+        for (let c2 = 0; c2 < numColors; c2++) {
+          if (c2 === c1) continue;
+          const next2 = simulateFloodMatrix(next1, c2);
+          const mask2 = getTerritoryMask(next2);
+          const gain2 = mask2.count - mask1.count;
+          if (gain2 > bestGain2) bestGain2 = gain2;
+        }
+
+        const totalScore = gain1 * 1.45 + bestGain2;
+        if (totalScore > bestScore) {
+          bestScore = totalScore;
+          bestColor = c1;
+        }
+      }
+
+      if (bestColor === -1) {
+        bestColor = (currentColor + 1) % numColors;
+      }
+      const preview = simulateFloodMatrix(matrix, bestColor);
+      const previewMask = getTerritoryMask(preview);
+      return { color: bestColor, gain: previewMask.count - baseMask.count };
+    }
+
+    function solveFullGreedy(initialMatrix, numColors, limit) {
+      let sim = initialMatrix.map((row) => row.slice());
+      let steps = 0;
+      while (steps <= limit + 2) {
+        const mask = getTerritoryMask(sim);
+        if (mask.count === mask.total) return steps;
+        const move = evaluateBestColorMove(sim, numColors);
+        sim = simulateFloodMatrix(sim, move.color);
+        steps++;
+      }
+      return Infinity;
+    }
+
+    function generateVerifiedMatrix(size, numColors, maxMoves, rngFn = Math.random) {
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const mat = Array.from({ length: size }, () =>
+          Array.from({ length: size }, () => Math.floor(rngFn() * numColors))
+        );
+        const initMask = getTerritoryMask(mat);
+        if (initMask.count > size * 1.6) continue;
+
+        const needed = solveFullGreedy(mat, numColors, maxMoves);
+        if (needed <= maxMoves) {
+          return mat;
+        }
+      }
+      return Array.from({ length: size }, (_, r) =>
+        Array.from({ length: size }, (_, c) =>
+          Math.floor(((r + c) * 0.65 + rngFn() * numColors) % numColors)
+        )
+      );
+    }
+
+    // =========================================================================
+    // 4. GAME STATE & CONTROLLER
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      tierIndex: 0,
+      completedTiers: new Set(),
+      gridSize: 8,
+      numColors: 5,
+      maxMoves: 15,
+      initialMatrix: [],
+      grid: [],
+      territoryCount: 1,
+      totalCells: 64,
+      moves: 0,
+      moveLog: [], // Color sequence for shareable emoji recap
+      surgeStreak: 0,
+      history: [],
+      won: false,
+      failed: false,
+      patternAssist: false,
+      hoveredCell: null,
+      hintColor: null,
+      // FloodIt-exclusive Liquid-Prism Frame telemetry (ZERO circling arcs!)
+      prismFX: {
+        auroraPhase: 0,
+        flashType: null, // 'optimal' | 'suboptimal' | 'blocked' | 'win'
+        flashTimer: 0,
+        flashDuration: 0.5,
+        shakeTimer: 0,
+        shakeMagnitude: 0,
+        waveSquares: [], // Expanding rounded-square wave pulses
+        spark: null,
+        colorRatios: [0.2, 0.2, 0.2, 0.2, 0.2, 0]
+      },
+      feedbackTimer: null,
+      particles: [],
+      time: 0
+    };
+
+    const boardGeo = {
+      originX: 0,
+      originY: 0,
+      cellSize: 48,
+      gap: 5,
+      boardPx: 420
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    function drawShapeGlyph(cx, cy, r, shape, color = 'rgba(255,255,255,0.88)') {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = Math.max(1.6, r * 0.22);
+      ctx.beginPath();
+      if (shape === 'circle') {
+        ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (shape === 'diamond') {
+        ctx.moveTo(cx, cy - r * 0.78);
+        ctx.lineTo(cx + r * 0.78, cy);
+        ctx.lineTo(cx, cy + r * 0.78);
+        ctx.lineTo(cx - r * 0.78, cy);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (shape === 'triangle') {
+        ctx.moveTo(cx, cy - r * 0.75);
+        ctx.lineTo(cx + r * 0.75, cy + r * 0.6);
+        ctx.lineTo(cx - r * 0.75, cy + r * 0.6);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (shape === 'square') {
+        ctx.rect(cx - r * 0.58, cy - r * 0.58, r * 1.16, r * 1.16);
+        ctx.stroke();
+      } else if (shape === 'plus') {
+        ctx.moveTo(cx, cy - r * 0.72);
+        ctx.lineTo(cx, cy + r * 0.72);
+        ctx.moveTo(cx - r * 0.72, cy);
+        ctx.lineTo(cx + r * 0.72, cy);
+        ctx.stroke();
+      } else {
+        // star
+        for (let i = 0; i < 8; i++) {
+          const rad = i % 2 === 0 ? r * 0.8 : r * 0.32;
+          const ang = (i * Math.PI) / 4;
+          const px = cx + Math.cos(ang) * rad;
+          const py = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderTierPills() {
+      const container = document.getElementById('tierPills');
+      container.innerHTML = '';
+      TIERS.forEach((tier, idx) => {
+        const btn = document.createElement('button');
+        const active = idx === state.tierIndex;
+        const done = state.completedTiers.has(idx);
+        btn.className = `btn-pill px-2.5 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center border ${
+          active
+            ? tier.daily
+              ? 'bg-gradient-to-br from-[#FFB81C] to-[#F43F5E] text-slate-950 border-amber-200 shadow-md shadow-amber-500/30'
+              : 'bg-gradient-to-br from-[#2BE4FF] to-[#1D6EFF] text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/30'
+            : done
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+            : 'bg-slate-900/80 text-slate-300 border-slate-700/70 hover:border-slate-500'
+        }`;
+        btn.textContent = tier.label;
+        btn.title = `${tier.name} (${tier.size}×${tier.size}, ${tier.maxMoves} Moves)`;
+        btn.addEventListener('click', () => {
+          sfx.playSelect();
+          startTier(idx, true);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderPaletteDock() {
+      const dock = document.getElementById('paletteDock');
+      dock.innerHTML = '';
+      const activeTerritoryColor = state.grid[0] && state.grid[0][0] ? state.grid[0][0].color : 0;
+
+      for (let i = 0; i < state.numColors; i++) {
+        const swatch = SPECTRUM[i];
+        const isCurrent = i === activeTerritoryColor;
+        const isHinted = state.hintColor === i && !state.won && !state.failed;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = state.won || state.failed;
+        btn.setAttribute('aria-label', swatch.name);
+        btn.title = isCurrent ? `${swatch.name} (Current Territory)` : `Flood with ${swatch.name}`;
+
+        btn.className = `swatch-btn relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center border-2 ${
+          isCurrent ? 'active-swatch border-white/40' : isHinted ? 'border-[#FFB81C] scale-110' : 'border-white/25'
+        }`;
+        btn.style.background = `linear-gradient(145deg, ${swatch.topLight} 0%, ${swatch.top} 55%, ${swatch.skirtTop} 100%)`;
+        btn.style.boxShadow = isCurrent
+          ? 'none'
+          : isHinted
+          ? `0 0 20px #FFB81C, 0 6px 16px ${swatch.glow}`
+          : `0 6px 16px ${swatch.glow}`;
+
+        if (isCurrent) {
+          btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-white shadow"></span>`;
+        } else if (isHinted) {
+          btn.innerHTML = `<span class="w-3 h-3 rounded-full bg-white animate-ping"></span>`;
+        } else if (state.patternAssist) {
+          const shapeLabels = { diamond: '◆', circle: '●', triangle: '▲', star: '★', square: '■', plus: '✚' };
+          btn.innerHTML = `<span class="text-white font-black text-base drop-shadow">${shapeLabels[swatch.shape]}</span>`;
+        } else {
+          btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-white/45"></span>`;
+        }
+
+        btn.addEventListener('click', () => {
+          sfx.unlock();
+          applyFloodColor(i);
+        });
+
+        dock.appendChild(btn);
+      }
+    }
+
+    function recomputeColorRatios() {
+      const counts = Array(6).fill(0);
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          counts[state.grid[r][c].color]++;
+        }
+      }
+      const total = Math.max(1, state.totalCells);
+      state.prismFX.colorRatios = counts.map((cnt) => cnt / total);
+    }
+
+    function startTier(tierIdx, freshBoard = true) {
+      state.tierIndex = tierIdx;
+      const tier = TIERS[tierIdx];
+      state.gridSize = tier.size;
+      state.numColors = tier.colors;
+      state.maxMoves = tier.maxMoves;
+      state.moves = 0;
+      state.moveLog = [];
+      state.surgeStreak = 0;
+      state.history = [];
+      state.won = false;
+      state.failed = false;
+      state.hintColor = null;
+      state.hoveredCell = null;
+
+      state.prismFX.flashType = null;
+      state.prismFX.flashTimer = 0;
+      state.prismFX.shakeTimer = 0;
+      state.prismFX.waveSquares = [];
+      state.prismFX.spark = null;
+      hideFeedbackPill();
+
+      if (tier.daily) {
+        const seededRng = createSeededRng(getTodaySeedKey());
+        state.initialMatrix = generateVerifiedMatrix(tier.size, tier.colors, tier.maxMoves, seededRng);
+      } else if (freshBoard || state.initialMatrix.length !== tier.size) {
+        state.initialMatrix = generateVerifiedMatrix(tier.size, tier.colors, tier.maxMoves, Math.random);
+      }
+
+      const mask = getTerritoryMask(state.initialMatrix);
+      state.territoryCount = mask.count;
+      state.totalCells = mask.total;
+
+      state.grid = state.initialMatrix.map((row, r) =>
+        row.map((colIdx, c) => ({
+          r,
+          c,
+          color: colIdx,
+          prevColor: colIdx,
+          morph: 1,
+          waveDelay: 0,
+          inTerritory: mask.inTerritory[r][c],
+          elev: mask.inTerritory[r][c] ? 1 : 0
+        }))
+      );
+
+      recomputeColorRatios();
+
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('endModal').classList.remove('flex');
+
+      renderTierPills();
+      renderPaletteDock();
+      resizeCanvas();
+      updateHUD();
+    }
+
+    function getRawMatrix() {
+      return state.grid.map((row) => row.map((cell) => cell.color));
+    }
+
+    function updateHUD() {
+      const tier = TIERS[state.tierIndex];
+      const dailySuffix = tier.daily ? ` • ${getTodaySeedKey()}` : '';
+      document.getElementById('tierSubtitle').textContent =
+        `${tier.name} • ${tier.size}×${tier.size} Grid (${tier.maxMoves} Moves)${dailySuffix}`;
+
+      const movesLeft = state.maxMoves - state.moves;
+      const movesDisplay = document.getElementById('movesDisplay');
+      movesDisplay.textContent = `${state.moves} / ${state.maxMoves}`;
+      movesDisplay.className = `text-sm sm:text-base font-extrabold ${
+        movesLeft <= 3 && !state.won ? 'text-rose-400' : 'text-[#FFB81C]'
+      }`;
+
+      const pct = Math.round((state.territoryCount / Math.max(1, state.totalCells)) * 100);
+      document.getElementById('coverageDisplay').textContent = `${pct}%`;
+
+      document.getElementById('undoBtn').disabled = state.history.length === 0 || state.won || state.failed;
+
+      const badge = document.getElementById('statusBadge');
+      if (state.won) {
+        badge.className =
+          'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Spectrum Unified`;
+      } else if (state.failed) {
+        badge.className =
+          'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/30';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Budget Exhausted`;
+      } else {
+        badge.className =
+          'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-[#2BE4FF] border border-cyan-400/30';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#2BE4FF]"></span> ${movesLeft} Move${movesLeft === 1 ? '' : 's'} Left`;
+      }
+
+      const objEl = document.getElementById('objectiveText');
+      if (state.won || state.failed) {
+        objEl.innerHTML = `<span class="${
+          state.won ? 'text-emerald-300' : 'text-rose-300'
+        } font-bold">${state.won ? '100% Unified!' : 'Out of Moves'}</span> • <button id="reopenEndBtn" class="underline text-[#2BE4FF] font-bold hover:text-white ml-1">Summary</button>`;
+        const reopen = document.getElementById('reopenEndBtn');
+        if (reopen) reopen.addEventListener('click', () => showEndModal(state.won));
+      } else if (state.hintColor !== null) {
+        const swatch = SPECTRUM[state.hintColor];
+        objEl.innerHTML = `<span class="text-[#FFB81C] font-semibold">Hint:</span> Flood with <strong class="text-white">${swatch.name}</strong>`;
+      } else {
+        objEl.innerHTML = `Tap a <strong class="text-[#2BE4FF]">Color Swatch</strong> or <strong class="text-[#FFB81C]">Board Tile</strong> to flood`;
+      }
+    }
+
+    // =========================================================================
+    // 5. REACTIVE LIQUID-PRISM FEEDBACK & MICRO-SHAKE
+    // =========================================================================
+    function showFeedbackPill(type, text) {
+      const pill = document.getElementById('feedbackPill');
+      if (!pill) return;
+      if (state.feedbackTimer) clearTimeout(state.feedbackTimer);
+
+      pill.classList.remove(
+        'hidden',
+        'bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40',
+        'bg-amber-500/20', 'text-amber-300', 'border-amber-400/40',
+        'bg-rose-500/20', 'text-rose-300', 'border-rose-400/40'
+      );
+      pill.classList.add('inline-flex');
+
+      if (type === 'optimal') {
+        pill.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+      } else if (type === 'suboptimal') {
+        pill.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${text}`;
+      } else {
+        pill.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+      }
+
+      state.feedbackTimer = setTimeout(() => {
+        hideFeedbackPill();
+      }, 1450);
+    }
+
+    function hideFeedbackPill() {
+      const pill = document.getElementById('feedbackPill');
+      if (!pill) return;
+      pill.classList.add('hidden');
+      pill.classList.remove('inline-flex');
+    }
+
+    function triggerPrismReaction(type, opts = {}) {
+      const fx = state.prismFX;
+      fx.flashType = type;
+
+      if (type === 'optimal') {
+        fx.flashDuration = 0.52;
+        fx.flashTimer = 0.52;
+        fx.waveSquares.push({ progress: 0, color: opts.color || '#34d399' });
+        showFeedbackPill('optimal', opts.label || 'Wave Surge +');
+      } else if (type === 'suboptimal') {
+        fx.flashDuration = 0.42;
+        fx.flashTimer = 0.42;
+        showFeedbackPill('suboptimal', opts.label || '0 Tiles Absorbed');
+      } else if (type === 'blocked') {
+        fx.flashDuration = 0.44;
+        fx.flashTimer = 0.44;
+        fx.shakeTimer = 0.34;
+        fx.shakeMagnitude = 8.5;
+        if (typeof opts.r === 'number' && typeof opts.c === 'number') {
+          fx.spark = { r: opts.r, c: opts.c, timer: 0.42 };
+          spawnBurst(opts.r + 0.5, opts.c + 0.5, '#f43f5e', 10);
+        }
+        sfx.playBlocked();
+        hapticPulse([25, 30, 25]);
+        showFeedbackPill('blocked', opts.label || 'Already Active');
+      } else if (type === 'win') {
+        fx.flashDuration = 2.2;
+        fx.flashTimer = 2.2;
+        fx.waveSquares.push({ progress: 0, color: '#2BE4FF' });
+        fx.waveSquares.push({ progress: -0.22, color: '#FFB81C' });
+        showFeedbackPill('optimal', '100% Unified!');
+      }
+    }
+
+    // =========================================================================
+    // 6. CORE FLOOD-IT MECHANIC
+    // =========================================================================
+    function applyFloodColor(newColor, hitCell = null) {
+      if (state.won || state.failed) return;
+      if (newColor < 0 || newColor >= state.numColors) return;
+
+      const currentColor = state.grid[0][0].color;
+      if (newColor === currentColor) {
+        triggerPrismReaction('blocked', {
+          r: hitCell ? hitCell.r : 0,
+          c: hitCell ? hitCell.c : 0,
+          label: 'Already Active'
+        });
+        return;
+      }
+
+      const prevMatrix = getRawMatrix();
+      state.history.push(prevMatrix);
+      state.moveLog.push(newColor);
+
+      const prevCount = state.territoryCount;
+      const swatch = SPECTRUM[newColor];
+
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          const cell = state.grid[r][c];
+          if (cell.inTerritory) {
+            cell.prevColor = cell.color;
+            cell.color = newColor;
+            cell.morph = 0;
+            cell.waveDelay = (r + c) * 0.014;
+          }
+        }
+      }
+
+      const nextMat = getRawMatrix();
+      const nextMask = getTerritoryMask(nextMat);
+      const gained = nextMask.count - prevCount;
+
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          const cell = state.grid[r][c];
+          const wasIn = cell.inTerritory;
+          const nowIn = nextMask.inTerritory[r][c];
+          cell.inTerritory = nowIn;
+          if (!wasIn && nowIn) {
+            cell.prevColor = cell.color;
+            cell.morph = 0.25;
+            cell.waveDelay = Math.min(0.32, nextMask.distMap[r][c] * 0.022);
+          }
+        }
+      }
+
+      state.territoryCount = nextMask.count;
+      state.moves += 1;
+      state.hintColor = null;
+      recomputeColorRatios();
+
+      const burstTarget = hitCell || { r: 0, c: 0 };
+      spawnBurst(burstTarget.r + 0.5, burstTarget.c + 0.5, swatch.top, Math.min(22, 8 + gained * 2));
+
+      if (state.territoryCount === state.totalCells) {
+        state.won = true;
+        state.completedTiers.add(state.tierIndex);
+        renderTierPills();
+        renderPaletteDock();
+        updateHUD();
+        sfx.playWin();
+        hapticPulse([20, 40, 35]);
+        triggerPrismReaction('win');
+        spawnBurst(state.gridSize * 0.5, state.gridSize * 0.5, '#2BE4FF', 26);
+        spawnBurst(state.gridSize * 0.5, state.gridSize * 0.5, '#FFB81C', 22);
+        setTimeout(() => showEndModal(true), 1450);
+        return;
+      }
+
+      if (state.moves >= state.maxMoves) {
+        state.failed = true;
+        renderPaletteDock();
+        updateHUD();
+        sfx.playFail();
+        triggerPrismReaction('blocked', { r: 0, c: 0, label: 'Out of Moves!' });
+        setTimeout(() => showEndModal(false), 1200);
+        return;
+      }
+
+      if (gained >= 5) {
+        state.surgeStreak += 1;
+      } else if (gained > 0) {
+        state.surgeStreak = 1;
+      } else {
+        state.surgeStreak = 0;
+      }
+
+      sfx.playFlood(gained, state.surgeStreak);
+      hapticPulse(12);
+
+      if (gained > 0) {
+        const label =
+          state.surgeStreak >= 2
+            ? `Mega Surge ×${state.surgeStreak} (+${gained})`
+            : `Absorbed +${gained}`;
+        triggerPrismReaction('optimal', {
+          color: swatch.top,
+          label
+        });
+      } else {
+        triggerPrismReaction('suboptimal', {
+          label: '0 Tiles Absorbed'
+        });
+      }
+
+      renderPaletteDock();
+      updateHUD();
+    }
+
+    function undoMove() {
+      if (state.history.length === 0 || state.won || state.failed) return;
+      const prevMat = state.history.pop();
+      state.moveLog.pop();
+      state.surgeStreak = 0;
+      const mask = getTerritoryMask(prevMat);
+      state.territoryCount = mask.count;
+      state.moves = Math.max(0, state.moves - 1);
+      state.hintColor = null;
+
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          const cell = state.grid[r][c];
+          cell.color = prevMat[r][c];
+          cell.prevColor = prevMat[r][c];
+          cell.morph = 1;
+          cell.waveDelay = 0;
+          cell.inTerritory = mask.inTerritory[r][c];
+        }
+      }
+
+      recomputeColorRatios();
+      sfx.playSelect();
+      renderPaletteDock();
+      updateHUD();
+    }
+
+    function showEndModal(isWin) {
+      const tier = TIERS[state.tierIndex];
+      const modal = document.getElementById('endModal');
+      const card = document.getElementById('endCard');
+      const badge = document.getElementById('endBadge');
+      const title = document.getElementById('endTitle');
+      const subtitle = document.getElementById('endSubtitle');
+      const starContainer = document.getElementById('endStars');
+      const nextBtn = document.getElementById('modalNextBtn');
+
+      subtitle.textContent = `${tier.name} • ${tier.size}×${tier.size} Grid`;
+      document.getElementById('endMoves').textContent = `${state.moves} / ${state.maxMoves}`;
+      const pct = Math.round((state.territoryCount / Math.max(1, state.totalCells)) * 100);
+      document.getElementById('endUnified').textContent = `${pct}%`;
+
+      starContainer.innerHTML = '';
+      if (isWin) {
+        card.className =
+          'glass-panel rounded-3xl max-w-sm w-full p-6 text-center border border-cyan-400/35 shadow-2xl shadow-cyan-500/20';
+        badge.className =
+          'inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] mb-3 shadow-lg shadow-cyan-500/30';
+        title.className =
+          'text-2xl font-extrabold bg-gradient-to-r from-[#2BE4FF] via-white to-[#FFB81C] bg-clip-text text-transparent';
+        title.textContent = 'Spectrum Unified!';
+
+        const remaining = state.maxMoves - state.moves;
+        let stars = 1;
+        if (remaining >= 2) stars = 3;
+        else if (remaining >= 1) stars = 2;
+
+        for (let i = 1; i <= 3; i++) {
+          const earned = i <= stars;
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute(
+            'class',
+            `w-9 h-9 ${earned ? 'text-[#FFB81C] drop-shadow-[0_0_10px_rgba(255,184,28,0.65)]' : 'text-slate-700'}`
+          );
+          svg.setAttribute('fill', 'currentColor');
+          svg.innerHTML =
+            '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>';
+          starContainer.appendChild(svg);
+        }
+        nextBtn.textContent = state.tierIndex < TIERS.length - 1 ? 'Next Tier' : 'New Pool';
+      } else {
+        card.className =
+          'glass-panel rounded-3xl max-w-sm w-full p-6 text-center border border-rose-400/35 shadow-2xl shadow-rose-500/20';
+        badge.className =
+          'inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-purple-700 mb-3 shadow-lg shadow-rose-500/30';
+        title.className =
+          'text-2xl font-extrabold bg-gradient-to-r from-rose-300 via-pink-200 to-amber-200 bg-clip-text text-transparent';
+        title.textContent = 'Budget Exhausted!';
+
+        for (let i = 1; i <= 3; i++) {
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('class', 'w-9 h-9 text-slate-700');
+          svg.setAttribute('fill', 'currentColor');
+          svg.innerHTML =
+            '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>';
+          starContainer.appendChild(svg);
+        }
+        nextBtn.textContent = 'Fresh Grid';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function copyShareableRecap() {
+      const tier = TIERS[state.tierIndex];
+      const pct = Math.round((state.territoryCount / Math.max(1, state.totalCells)) * 100);
+      const emojis = state.moveLog.map((c) => (SPECTRUM[c] ? SPECTRUM[c].emoji : '🟦')).join('');
+      const header = tier.daily ? `FLOODIT ${getTodaySeedKey()}` : `FLOODIT • ${tier.name} (${tier.label})`;
+      const text = `${header}\n${state.won ? '✨ Unified' : '⚡'} ${pct}% in ${state.moves}/${state.maxMoves} moves!\n${emojis}`;
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Result copied! Ready to paste & share');
+      } catch (err) {
+        showToast('Score summary ready');
+      }
+    }
+
+    // =========================================================================
+    // 7. CANVAS SIZING, COORDINATE MAPPING & PARTICLES
+    // =========================================================================
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const w = Math.max(280, rect.width || window.innerWidth);
+      const h = Math.max(220, rect.height || window.innerHeight * 0.62);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const minDim = Math.min(w, h);
+      const N = state.gridSize;
+      boardGeo.gap = Math.max(3, Math.min(7, minDim * 0.011));
+      const maxBoard = minDim * 0.74;
+      boardGeo.cellSize = Math.max(18, Math.min(62, (maxBoard - boardGeo.gap * (N - 1)) / N));
+      boardGeo.boardPx = boardGeo.cellSize * N + boardGeo.gap * (N - 1);
+      boardGeo.originX = (w - boardGeo.boardPx) * 0.5;
+      boardGeo.originY = (h - boardGeo.boardPx) * 0.5 + 3;
+    }
+
+    function cellCenter(r, c) {
+      const step = boardGeo.cellSize + boardGeo.gap;
+      return {
+        x: boardGeo.originX + c * step + boardGeo.cellSize * 0.5,
+        y: boardGeo.originY + r * step + boardGeo.cellSize * 0.5
+      };
+    }
+
+    function screenToCell(sx, sy) {
+      const step = boardGeo.cellSize + boardGeo.gap;
+      const relX = sx - boardGeo.originX;
+      const relY = sy - boardGeo.originY;
+      if (relX < 0 || relY < 0 || relX > boardGeo.boardPx || relY > boardGeo.boardPx) return null;
+      const c = Math.floor(relX / step);
+      const r = Math.floor(relY / step);
+      if (r < 0 || r >= state.gridSize || c < 0 || c >= state.gridSize) return null;
+      return { r, c };
+    }
+
+    function spawnBurst(gr, gc, color, count = 12) {
+      const step = boardGeo.cellSize + boardGeo.gap;
+      const px = boardGeo.originX + gc * step - boardGeo.gap * 0.5;
+      const py = boardGeo.originY + gr * step - boardGeo.gap * 0.5;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const speed = 1.2 + Math.random() * 3.0;
+        state.particles.push({
+          x: px,
+          y: py,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2.0 + Math.random() * 2.4,
+          color,
+          alpha: 1,
+          decay: 0.028 + Math.random() * 0.015
+        });
+      }
+    }
+
+    function updateAndDrawParticles() {
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 8. FLOODIT-EXCLUSIVE LIQUID SPECTRUM PILLARS & AURORA RENDERING
+    // =========================================================================
+    function drawRoundRect(x, y, w, h, r) {
+      const rad = Math.min(r, w * 0.5, h * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function drawTeardropPin(cx, cy, r, color = '#ffffff') {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cy - r * 0.35, r, Math.PI * 0.82, Math.PI * 2.18, false);
+      ctx.lineTo(cx, cy + r * 1.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLiquidPrismFrame() {
+      // FloodIt-exclusive Liquid-Light Spectrum Gauges & Aurora Wash (NO circling arcs!)
+      const pad = Math.max(8, boardGeo.gap * 1.6);
+      const bx = boardGeo.originX - pad;
+      const by = boardGeo.originY - pad;
+      const bw = boardGeo.boardPx + pad * 2;
+      const bh = boardGeo.boardPx + pad * 2;
+      const cx = bx + bw * 0.5;
+      const cy = by + bh * 0.5;
+      const fx = state.prismFX;
+
+      const activeSwatch = SPECTRUM[state.grid[0][0].color] || SPECTRUM[0];
+      const flashRatio = fx.flashDuration > 0 ? Math.max(0, fx.flashTimer / fx.flashDuration) : 0;
+
+      // 1. Soft Breathing Aurora Wash Behind Board
+      ctx.save();
+      const washR = bw * (0.85 + 0.03 * Math.sin(state.time * 2.0));
+      const wash = ctx.createRadialGradient(cx, cy, bw * 0.15, cx, cy, washR);
+      wash.addColorStop(
+        0,
+        flashRatio > 0 && fx.flashType === 'blocked'
+          ? 'rgba(244, 63, 94, 0.2)'
+          : activeSwatch.glow.replace('0.5', '0.18')
+      );
+      wash.addColorStop(0.65, 'rgba(29, 110, 255, 0.08)');
+      wash.addColorStop(1, 'rgba(7, 9, 15, 0)');
+      ctx.fillStyle = wash;
+      ctx.beginPath();
+      ctx.arc(cx, cy, washR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Expanding Rounded-Square Wave Ripples on Flood Cascades
+      for (const sw of fx.waveSquares) {
+        if (sw.progress < 0) continue;
+        const grow = sw.progress * Math.max(26, bw * 0.16);
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, (1 - sw.progress) * 0.72);
+        ctx.lineWidth = Math.max(2, (1 - sw.progress) * 4.5);
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 14;
+        drawRoundRect(bx - grow, by - grow, bw + grow * 2, bh + grow * 2, 22 + grow * 0.4);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Left & Right Liquid-Light Spectrum Bars (visualizing live color distribution on board!)
+      const barW = Math.max(6, Math.min(10, bw * 0.022));
+      const barGap = Math.max(10, bw * 0.032);
+      const barH = bh * 0.86;
+      const barY = by + (bh - barH) * 0.5;
+
+      [bx - barGap - barW, bx + bw + barGap].forEach((barX, sideIdx) => {
+        ctx.save();
+        drawRoundRect(barX, barY, barW, barH, barW * 0.5);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle =
+          flashRatio > 0 && fx.flashType === 'blocked'
+            ? 'rgba(244, 63, 94, 0.65)'
+            : 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Clip inside bar & stack live color spectrum segments
+        drawRoundRect(barX + 1, barY + 1, barW - 2, barH - 2, (barW - 2) * 0.5);
+        ctx.clip();
+
+        let cursorY = barY + barH;
+        for (let i = 0; i < state.numColors; i++) {
+          const colorIdx = sideIdx === 0 ? i : state.numColors - 1 - i;
+          const ratio = fx.colorRatios[colorIdx] || 0;
+          const segH = ratio * barH;
+          if (segH > 0.5) {
+            cursorY -= segH;
+            ctx.fillStyle = SPECTRUM[colorIdx].top;
+            ctx.fillRect(barX, cursorY, barW, segH + 0.5);
+          }
+        }
+        ctx.restore();
+      });
+
+      // 4. Top & Bottom Unified Progress Crown Bars
+      const pct = state.territoryCount / Math.max(1, state.totalCells);
+      const crownW = bw * 0.72;
+      const crownH = 5;
+      const crownX = cx - crownW * 0.5;
+      [by - barGap - crownH, by + bh + barGap].forEach((crownY) => {
+        ctx.save();
+        drawRoundRect(crownX, crownY, crownW, crownH, 3);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fill();
+
+        if (pct > 0) {
+          drawRoundRect(crownX, crownY, Math.max(6, crownW * pct), crownH, 3);
+          ctx.fillStyle =
+            flashRatio > 0 && fx.flashType === 'blocked' ? '#f43f5e' : activeSwatch.top;
+          ctx.shadowColor = activeSwatch.top;
+          ctx.shadowBlur = 10;
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawBoardTray() {
+      const pad = Math.max(7, boardGeo.gap * 1.6);
+      const bx = boardGeo.originX - pad;
+      const by = boardGeo.originY - pad;
+      const bw = boardGeo.boardPx + pad * 2;
+      const bh = boardGeo.boardPx + pad * 2;
+
+      const activeSwatch = SPECTRUM[state.grid[0][0].color] || SPECTRUM[0];
+
+      ctx.save();
+      drawRoundRect(bx, by, bw, bh, 18);
+      ctx.fillStyle = 'rgba(13, 19, 34, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = activeSwatch.top;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTile(cell) {
+      const { r, c } = cell;
+      const step = boardGeo.cellSize + boardGeo.gap;
+      const baseX = boardGeo.originX + c * step;
+      const baseY = boardGeo.originY + r * step;
+      const w = boardGeo.cellSize;
+      const h = boardGeo.cellSize;
+      const rad = Math.max(5, w * 0.16);
+
+      const swatch = SPECTRUM[cell.color] || SPECTRUM[0];
+      const isOrigin = r === 0 && c === 0;
+      const isHovered =
+        !state.won &&
+        !state.failed &&
+        state.hoveredCell &&
+        state.hoveredCell.r === r &&
+        state.hoveredCell.c === c;
+      const isHinted =
+        !state.won &&
+        !state.failed &&
+        state.hintColor !== null &&
+        cell.color === state.hintColor &&
+        !cell.inTerritory;
+
+      // Selective 2.5D Elevation: Unified Flood Territory rises smoothly into a beveled 2.5D prism!
+      const liftPx = cell.elev * Math.max(3.5, w * 0.11);
+      const x = baseX;
+      const y = baseY - liftPx;
+
+      ctx.save();
+
+      // 2.5D Extruded Skirt & Ground Shadow for unified territory tiles
+      if (liftPx > 0.35) {
+        ctx.save();
+        drawRoundRect(baseX + 0.5, baseY + 2, w - 1, h, rad);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+        ctx.fill();
+        ctx.restore();
+
+        const skirtGrad = ctx.createLinearGradient(x, y + h - rad, x + w, baseY + h);
+        skirtGrad.addColorStop(0, swatch.skirtTop);
+        skirtGrad.addColorStop(1, swatch.skirtBot);
+        drawRoundRect(x, y + rad * 0.45, w, h + liftPx - rad * 0.45, rad);
+        ctx.fillStyle = skirtGrad;
+        ctx.fill();
+      }
+
+      // Top Face Tile
+      drawRoundRect(x, y, w, h, rad);
+      const topGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      if (cell.inTerritory) {
+        topGrad.addColorStop(0, swatch.topLight);
+        topGrad.addColorStop(1, swatch.top);
+      } else {
+        topGrad.addColorStop(0, swatch.top);
+        topGrad.addColorStop(1, swatch.skirtTop);
+      }
+      ctx.fillStyle = topGrad;
+      ctx.fill();
+
+      // Crisp Border Highlight
+      if (isHinted) {
+        const pulse = 0.55 + 0.45 * Math.sin(state.time * 6.5);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.globalAlpha = 0.7 + pulse * 0.3;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else if (cell.inTerritory) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      } else if (isHovered) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Glossy top-left specular sheen on elevated territory tiles
+      if (cell.inTerritory) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        drawRoundRect(x + 2, y + 2, w - 4, h * 0.36, Math.max(3, rad - 2));
+        ctx.fill();
+      }
+
+      // Optional All-Age / Colorblind Pattern Shape Glyph
+      if (state.patternAssist && !isOrigin) {
+        drawShapeGlyph(x + w * 0.5, y + h * 0.5, w * 0.25, swatch.shape, 'rgba(255, 255, 255, 0.85)');
+      }
+
+      // Signature White Teardrop Pin on Origin Tile (0,0)
+      if (isOrigin) {
+        const cx = x + w * 0.5;
+        const cy = y + h * 0.48;
+        drawTeardropPin(cx, cy, Math.max(4, w * 0.16), '#ffffff');
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. ANIMATION LOOP & INPUT HANDLERS
+    // =========================================================================
+    function renderLoop() {
+      const dt = 0.016;
+      state.time += dt;
+
+      const fx = state.prismFX;
+      fx.auroraPhase += dt;
+
+      if (fx.flashTimer > 0) {
+        fx.flashTimer = Math.max(0, fx.flashTimer - dt);
+        if (fx.flashTimer === 0) fx.flashType = null;
+      }
+      if (fx.shakeTimer > 0) {
+        fx.shakeTimer = Math.max(0, fx.shakeTimer - dt);
+      }
+      for (let i = fx.waveSquares.length - 1; i >= 0; i--) {
+        fx.waveSquares[i].progress += dt * 1.75;
+        if (fx.waveSquares[i].progress >= 1) {
+          fx.waveSquares.splice(i, 1);
+        }
+      }
+      if (fx.spark) {
+        fx.spark.timer -= dt;
+        if (fx.spark.timer <= 0) fx.spark = null;
+      }
+
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          const cell = state.grid[r][c];
+          if (cell.waveDelay > 0) {
+            cell.waveDelay = Math.max(0, cell.waveDelay - dt);
+          } else {
+            const targetElev = cell.inTerritory ? 1 : 0;
+            cell.elev += (targetElev - cell.elev) * 0.24;
+          }
+        }
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const logicalW = canvas.width / dpr;
+      const logicalH = canvas.height / dpr;
+      ctx.clearRect(0, 0, logicalW, logicalH);
+
+      ctx.save();
+      if (fx.shakeTimer > 0) {
+        const decay = fx.shakeTimer / 0.34;
+        const sx = Math.sin(state.time * 68) * fx.shakeMagnitude * decay;
+        const sy = Math.cos(state.time * 54) * (fx.shakeMagnitude * 0.35) * decay;
+        ctx.translate(sx, sy);
+      }
+
+      drawLiquidPrismFrame();
+      drawBoardTray();
+
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          drawTile(state.grid[r][c]);
+        }
+      }
+
+      if (fx.spark) {
+        const pt = cellCenter(fx.spark.r, fx.spark.c);
+        const ratio = Math.max(0, fx.spark.timer / 0.42);
+        ctx.save();
+        ctx.strokeStyle = '#fb7185';
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+        ctx.lineWidth = 2.4;
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, (1 - ratio) * 22 + 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      updateAndDrawParticles();
+      ctx.restore();
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      state.hoveredCell = screenToCell(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      state.hoveredCell = null;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      sfx.unlock();
+      if (state.won || state.failed) return;
+      const rect = canvas.getBoundingClientRect();
+      const hit = screenToCell(e.clientX - rect.left, e.clientY - rect.top);
+      if (!hit) return;
+      const clickedColor = state.grid[hit.r][hit.c].color;
+      applyFloodColor(clickedColor, hit);
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', undoMove);
+
+    document.getElementById('replaySameBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      startTier(state.tierIndex, false);
+    });
+
+    document.getElementById('newBoardBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      if (TIERS[state.tierIndex].daily) {
+        startTier(0, true);
+      } else {
+        startTier(state.tierIndex, true);
+      }
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      if (state.won || state.failed) return;
+      const res = evaluateBestColorMove(getRawMatrix(), state.numColors);
+      if (res && res.color !== -1) {
+        state.hintColor = res.color;
+        sfx.playHint();
+        renderPaletteDock();
+        updateHUD();
+      }
+    });
+
+    document.getElementById('patternBtn').addEventListener('click', () => {
+      state.patternAssist = !state.patternAssist;
+      const btn = document.getElementById('patternBtn');
+      btn.classList.toggle('border-purple-400', state.patternAssist);
+      btn.classList.toggle('bg-purple-500/25', state.patternAssist);
+      sfx.playSelect();
+      renderPaletteDock();
+      showToast(state.patternAssist ? 'All-Age Shape Patterns ON' : 'Shape Patterns OFF');
+    });
+
+    document.getElementById('musicBtn').addEventListener('click', () => {
+      const active = sfx.toggleMusic();
+      const btn = document.getElementById('musicBtn');
+      const icon = document.getElementById('musicIcon');
+      btn.classList.toggle('border-cyan-400', active);
+      btn.classList.toggle('bg-cyan-500/20', active);
+      icon.classList.toggle('text-[#2BE4FF]', active);
+      icon.classList.toggle('text-slate-400', !active);
+      showToast(active ? 'Cosmic Chill Groove ON' : 'Background Music OFF');
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', sfx.muted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !sfx.muted);
+      if (!sfx.muted) sfx.playSelect();
+    });
+
+    document.getElementById('shareScoreBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      copyShareableRecap();
+    });
+
+    document.getElementById('modalRetryBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      startTier(state.tierIndex, false);
+    });
+
+    document.getElementById('modalNextBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      if (state.won) {
+        const nextIdx = (state.tierIndex + 1) % TIERS.length;
+        startTier(nextIdx, true);
+      } else {
+        startTier(state.tierIndex, true);
+      }
+    });
+
+    document.getElementById('inspectBoardBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('endModal').classList.remove('flex');
+      updateHUD();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function bootApp() {
+      startTier(0, true);
+      requestAnimationFrame(renderLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>

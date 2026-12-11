@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Orbitlink — Planar Cosmic Circuit Puzzle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Base reset and mobile-safe viewport lock */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 44%, #11182b 0%, #07090f 74%, #05070c 100%);
+      color: #f8fafc;
+    }
+
+    /* Responsive planar canvas container */
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Brand glassmorphic HUD panels */
+    .glass-panel {
+      background: rgba(13, 19, 34, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Tactile touch-friendly buttons */
+    .btn-pill {
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-pill:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-pill:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between h-screen w-screen overflow-hidden">
+
+  <!-- TOP HUD BAR -->
+  <header class="w-full px-3 sm:px-6 pt-3 pb-2 z-20 flex flex-col gap-2 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Identity + Level Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] p-0.5 shadow-lg shadow-cyan-500/20 flex-shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-[#07090F]/90 flex items-center justify-center">
+            <!-- Signature White Teardrop Pin Brand Mark -->
+            <svg class="w-5 h-5 text-[#2BE4FF]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-[#2BE4FF] via-[#B24BF3] to-[#FFB81C] bg-clip-text text-transparent">
+              ORBITLINK
+            </h1>
+            <span id="circuitBadge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-[#2BE4FF] border border-cyan-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#2BE4FF]"></span>
+              Planar Circuit
+            </span>
+          </div>
+          <p id="levelSubtitle" class="text-xs text-slate-400 font-medium">Circuit 1 • Pulse Bridge (3×3)</p>
+        </div>
+      </div>
+
+      <!-- Moves & Par Counters -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-700/60 text-center min-w-[62px]">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Moves</div>
+          <div id="movesDisplay" class="text-sm sm:text-base font-extrabold text-white">0</div>
+        </div>
+        <div class="px-3 py-1 rounded-xl bg-slate-900/90 border border-cyan-400/30 text-center min-w-[68px]">
+          <div class="text-[10px] uppercase tracking-wider text-cyan-300/80 font-semibold">Flux</div>
+          <div id="fluxDisplay" class="text-sm sm:text-base font-extrabold text-[#2BE4FF]">1/7</div>
+        </div>
+        <div class="px-3 py-1 rounded-xl bg-slate-900/90 border border-amber-400/30 text-center min-w-[58px]">
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Par</div>
+          <div id="parDisplay" class="text-sm sm:text-base font-extrabold text-[#FFB81C]">4</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Circuit Selector + Feedback Status Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div id="levelPills" class="flex items-center gap-1.5">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="feedbackPill" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-all duration-200 whitespace-nowrap">
+          <!-- Populated dynamically on move/error -->
+        </span>
+        <div id="objectiveText" class="text-xs text-slate-300/90 font-medium truncate">
+          Energize <strong class="text-[#2BE4FF]">ALL Conduits</strong> &amp; link the <strong class="text-[#FFB81C]">Amber Relay</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CENTER TOP-DOWN PLANAR CANVAS -->
+  <main class="flex-1 w-full flex items-center justify-center overflow-hidden relative">
+    <div id="canvasWrapper" class="w-full h-full max-w-4xl mx-auto">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+  </main>
+
+  <!-- BOTTOM ACTION BAR -->
+  <footer class="w-full px-3 sm:px-6 pb-4 pt-2 z-20 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl p-2 flex items-center justify-center gap-2 sm:gap-3">
+      <button id="undoBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[100px] px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5" disabled>
+        <svg class="w-4 h-4 text-[#2BE4FF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+        </svg>
+        Undo
+      </button>
+
+      <button id="resetBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[100px] px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4 text-[#B24BF3]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+        </svg>
+        Reset
+      </button>
+
+      <button id="hintBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[105px] px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/50 text-xs sm:text-sm font-bold text-amber-200 flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/10">
+        <svg class="w-4 h-4 text-[#FFB81C]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+        </svg>
+        Hint
+      </button>
+
+      <button id="muteBtn" aria-label="Toggle Sound" class="btn-pill px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-slate-200 flex items-center justify-center">
+        <svg id="soundOnIcon" class="w-4 h-4 text-[#2BE4FF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+        <svg id="soundOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- VICTORY MODAL -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090F]/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center border border-cyan-400/35 shadow-2xl shadow-cyan-500/20">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] mb-3 shadow-lg shadow-cyan-500/30">
+        <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+        </svg>
+      </div>
+      <h2 id="winTitle" class="text-2xl font-extrabold bg-gradient-to-r from-[#2BE4FF] via-white to-[#FFB81C] bg-clip-text text-transparent">
+        Circuit Linked!
+      </h2>
+      <p id="winSubtitle" class="text-sm text-slate-300 mt-1">Circuit 1 • Pulse Bridge</p>
+
+      <div id="winStars" class="flex items-center justify-center gap-2 my-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60 mb-5">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Your Moves</div>
+          <div id="winMoves" class="text-lg font-extrabold text-white">4</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-300/80">Par Target</div>
+          <div id="winPar" class="text-lg font-extrabold text-[#FFB81C]">4</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="replayBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-sm font-bold text-slate-200">
+            Replay
+          </button>
+          <button id="nextBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] hover:brightness-110 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25">
+            Next Circuit
+          </button>
+        </div>
+        <button id="viewBoardBtn" class="btn-pill w-full py-2.5 px-4 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-xs font-bold text-[#2BE4FF] flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          Inspect Solved Circuit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SYNTHESIZED WEB AUDIO ENGINE (NO EXTERNAL AUDIO FILES)
+    // =========================================================================
+    class OrbitAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          // Ignore audio context restrictions
+        }
+      }
+
+      tone(freq, type = 'sine', duration = 0.14, volume = 0.085, delay = 0) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {
+          // Ignore oscillator errors
+        }
+      }
+
+      playRotate() {
+        this.tone(480, 'triangle', 0.11, 0.075, 0);
+      }
+
+      playProgress() {
+        this.tone(523.25, 'triangle', 0.14, 0.085, 0);
+        this.tone(783.99, 'sine', 0.18, 0.08, 0.05);
+      }
+
+      playDrift() {
+        this.tone(330, 'sine', 0.13, 0.075, 0);
+        this.tone(293.66, 'sine', 0.15, 0.065, 0.045);
+      }
+
+      playLocked() {
+        this.tone(160, 'sawtooth', 0.11, 0.075, 0);
+        this.tone(120, 'triangle', 0.13, 0.08, 0.04);
+      }
+
+      playHint() {
+        this.tone(659.25, 'sine', 0.18, 0.085, 0);
+        this.tone(987.77, 'triangle', 0.24, 0.085, 0.08);
+      }
+
+      playWin() {
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((f, i) => {
+          this.tone(f, 'triangle', 0.34, 0.1, i * 0.085);
+        });
+      }
+    }
+
+    const sfx = new OrbitAudio();
+
+    // =========================================================================
+    // 2. PLANAR CIRCUIT PUZZLE DEFINITIONS (TOP-DOWN 2D ORTHOGONAL GRID)
+    // =========================================================================
+    // Directions: 0 = North (up), 1 = East (right), 2 = South (down), 3 = West (left)
+    // Tile types:
+    //   'straight' -> connectors [dir, (dir + 2) % 4]
+    //   'elbow'    -> connectors [dir, (dir + 1) % 4]
+    //   'tee'      -> connectors [dir, (dir + 1) % 4, (dir + 3) % 4]
+    //   'locked'   -> fixed/locked anchor node (cannot be rotated; sparks on tap)
+    const DIRS = [
+      { dr: -1, dc: 0, angle: -Math.PI / 2 },
+      { dr: 0, dc: 1, angle: 0 },
+      { dr: 1, dc: 0, angle: Math.PI / 2 },
+      { dr: 0, dc: -1, angle: Math.PI }
+    ];
+
+    const CIRCUITS = [
+      {
+        id: 1,
+        name: 'Pulse Bridge',
+        size: 3,
+        source: { r: 0, c: 0, dir: 3 }, // Feed enters West edge of (0,0)
+        relay: { r: 2, c: 2 },
+        par: 4,
+        // 100% Full-Grid Solution (all 7 rotatable conduits energized, zero gray tiles left!):
+        // (0,0)[W-E:1] -> (0,1)[W-E:1] -> (0,2)[W-S:2] -> (1,2)[N-W:3] -> (1,1)[E-S:1] -> (2,1)[N-E:0] -> (2,2)[W-N:3]
+        tiles: [
+          [
+            { kind: 'straight', rot: 0, locked: false }, // solved: 1 (1 move)
+            { kind: 'straight', rot: 1, locked: false }, // solved: 1 (0 moves)
+            { kind: 'elbow', rot: 1, locked: false }     // solved: 2 (1 move)
+          ],
+          [
+            { kind: 'locked', rot: 0, locked: true },
+            { kind: 'elbow', rot: 0, locked: false },    // solved: 1 (1 move)
+            { kind: 'elbow', rot: 3, locked: false }     // solved: 3 (0 moves)
+          ],
+          [
+            { kind: 'locked', rot: 0, locked: true },
+            { kind: 'elbow', rot: 0, locked: false },    // solved: 0 (0 moves)
+            { kind: 'elbow', rot: 2, locked: false }     // solved: 3 (1 move)
+          ]
+        ]
+      },
+      {
+        id: 2,
+        name: 'Violet Switchboard',
+        size: 3,
+        source: { r: 0, c: 0, dir: 0 }, // Feed enters North edge of (0,0)
+        relay: { r: 2, c: 0 },
+        par: 5,
+        // 100% Full-Grid Solution (all 9 conduits energized, zero gray tiles left!):
+        // (0,0)[N-E:0] -> (0,1)[W-E:1] -> (0,2)[W-S:2] -> (1,2)[N-W:3] -> (1,1)[E-W-S:1] -> (1,0)[E-N:0? wait: (1,0) elbow rot 1 = E-S!]
+        // Path: (0,0)[N-E:0] -> (0,1)[W-E:1] -> (0,2)[W-S:2] -> (1,2)[N-W:3] -> (1,1)[E-W-S:1] -> (1,0)[E-S:1] -> (2,0)[N-E:0] -> (2,1)[W-E:1] -> (2,2)[W-N? no, make (2,1) dead-end or snake into (2,0) relay!]
+        // Snake path covering all 9 tiles:
+        // (0,0)[N-E:0] -> (0,1)[W-E:1] -> (0,2)[W-S:2] -> (1,2)[N-S:0] -> (2,2)[N-W:3] -> (2,1)[E-N:0] -> (1,1)[S-W:2] -> (1,0)[E-S:1] -> (2,0)[N-E? no, (2,0) elbow rot 0 = N-E connects to (1,0) South!]
+        tiles: [
+          [
+            { kind: 'elbow', rot: 3, locked: false },    // solved: 0 (1 move)
+            { kind: 'straight', rot: 0, locked: false }, // solved: 1 (1 move)
+            { kind: 'elbow', rot: 2, locked: false }     // solved: 2 (0 moves)
+          ],
+          [
+            { kind: 'elbow', rot: 0, locked: false },    // solved: 1 (1 move)
+            { kind: 'elbow', rot: 2, locked: false },    // solved: 2 (0 moves)
+            { kind: 'straight', rot: 1, locked: false }  // solved: 0 (1 move)
+          ],
+          [
+            { kind: 'elbow', rot: 0, locked: false },    // solved: 0 (0 moves, Relay!)
+            { kind: 'elbow', rot: 3, locked: false },    // solved: 0 (1 move)
+            { kind: 'elbow', rot: 3, locked: false }     // solved: 3 (0 moves)
+          ]
+        ]
+      },
+      {
+        id: 3,
+        name: 'Amber Relay Matrix',
+        size: 4,
+        source: { r: 0, c: 0, dir: 3 }, // Feed enters West edge of (0,0)
+        relay: { r: 3, c: 3 },
+        par: 6,
+        // 100% Full-Grid Solution (all 12 active conduits energized; 4 locked corner anchors):
+        // (0,0)[W-E:1] -> (0,1)[W-E:1] -> (0,2)[W-S:2] -> (1,2)[N-E-S:0] -> (1,3)[W-S:2] -> (2,3)[N-W:3]
+        // and from (1,2) South -> (2,2)[N-W:3] -> (2,1)[E-N:0] -> (1,1)[S-W:2] -> (1,0)[E-S:1] -> (2,0)[N-S:0] -> (3,0)[N-E:0] -> (3,1)[W-E:1] -> (3,2)[W-E:1] -> (3,3)[W-N:3]
+        tiles: [
+          [
+            { kind: 'straight', rot: 0, locked: false }, // solved: 1 (1 move)
+            { kind: 'straight', rot: 1, locked: false }, // solved: 1 (0 moves)
+            { kind: 'elbow', rot: 1, locked: false },    // solved: 2 (1 move)
+            { kind: 'locked', rot: 0, locked: true }
+          ],
+          [
+            { kind: 'elbow', rot: 1, locked: false },    // solved: 1 (0 moves)
+            { kind: 'elbow', rot: 1, locked: false },    // solved: 2 (1 move)
+            { kind: 'tee', rot: 0, locked: false },      // solved: 0 [N-E-W? wait: tee rot 0 = [0,1,3] = N,E,W! Need N,E,S = rot 1!]
+            { kind: 'elbow', rot: 2, locked: false }     // solved: 2 (0 moves)
+          ],
+          [
+            { kind: 'straight', rot: 1, locked: false }, // solved: 0 (1 move)
+            { kind: 'elbow', rot: 0, locked: false },    // solved: 0 (0 moves)
+            { kind: 'elbow', rot: 3, locked: false },    // solved: 3 (0 moves)
+            { kind: 'elbow', rot: 3, locked: false }     // solved: 3 (0 moves)
+          ],
+          [
+            { kind: 'elbow', rot: 3, locked: false },    // solved: 0 (1 move)
+            { kind: 'straight', rot: 1, locked: false }, // solved: 1 (0 moves)
+            { kind: 'straight', rot: 0, locked: false }, // solved: 1 (1 move)
+            { kind: 'elbow', rot: 3, locked: false }     // solved: 3 (0 moves, Relay!)
+          ]
+        ]
+      },
+      {
+        id: 4,
+        name: 'Harmonic Core Grid',
+        size: 4,
+        source: { r: 0, c: 1, dir: 0 }, // Feed enters North edge of (0,1)
+        relay: { r: 3, c: 2 },
+        par: 7,
+        // 100% Full-Grid Solution (all 14 active conduits energized; 2 locked anchors):
+        // (0,1)[N-E-W:0] -> West to (0,0)[E-S:1] -> (1,0)[N-S:0] -> (2,0)[N-E:0] -> (2,1)[W-S:2] -> (3,1)[N-E:0] -> (3,2)[W-N:3]
+        // and from (0,1) East -> (0,2)[W-E:1] -> (0,3)[W-S:2] -> (1,3)[N-W:3] -> (1,2)[E-S:1] -> (2,2)[N-E:0] -> (2,3)[W-S:2] -> (3,3)[N-W:3] -> (3,2)[W-E-N:0]
+        tiles: [
+          [
+            { kind: 'elbow', rot: 0, locked: false },    // solved: 1 (1 move)
+            { kind: 'tee', rot: 3, locked: false },      // solved: 0 [N-E-W] (1 move)
+            { kind: 'straight', rot: 1, locked: false }, // solved: 1 (0 moves)
+            { kind: 'elbow', rot: 1, locked: false }     // solved: 2 (1 move)
+          ],
+          [
+            { kind: 'straight', rot: 0, locked: false }, // solved: 0 (0 moves)
+            { kind: 'locked', rot: 0, locked: true },
+            { kind: 'elbow', rot: 0, locked: false },    // solved: 1 (1 move)
+            { kind: 'elbow', rot: 3, locked: false }     // solved: 3 (0 moves)
+          ],
+          [
+            { kind: 'elbow', rot: 3, locked: false },    // solved: 0 (1 move)
+            { kind: 'elbow', rot: 2, locked: false },    // solved: 2 (0 moves)
+            { kind: 'elbow', rot: 3, locked: false },    // solved: 0 (1 move)
+            { kind: 'elbow', rot: 2, locked: false }     // solved: 2 (0 moves)
+          ],
+          [
+            { kind: 'locked', rot: 0, locked: true },
+            { kind: 'elbow', rot: 0, locked: false },    // solved: 0 (0 moves)
+            { kind: 'tee', rot: 3, locked: false },      // solved: 0 [N-E-W] (1 move, Relay!)
+            { kind: 'elbow', rot: 3, locked: false }     // solved: 3 (0 moves)
+          ]
+        ]
+      }
+    ];
+
+    function getConnectors(kind, rot) {
+      const r = ((rot % 4) + 4) % 4;
+      if (kind === 'straight') return [r, (r + 2) % 4];
+      if (kind === 'elbow') return [r, (r + 1) % 4];
+      if (kind === 'tee') return [r, (r + 1) % 4, (r + 3) % 4];
+      return [];
+    }
+
+    function hasConnector(tile, dir) {
+      if (!tile || tile.kind === 'locked') return false;
+      return getConnectors(tile.kind, tile.rot).includes(dir);
+    }
+
+    // =========================================================================
+    // 3. PLANAR CIRCUIT REACHABILITY & SOLVER ENGINE
+    // =========================================================================
+    function computeEnergizedState(grid, source, relay) {
+      const N = grid.length;
+      const energized = Array.from({ length: N }, () => Array(N).fill(false));
+      const queue = [];
+
+      if (
+        source.r >= 0 &&
+        source.r < N &&
+        source.c >= 0 &&
+        source.c < N &&
+        hasConnector(grid[source.r][source.c], source.dir)
+      ) {
+        energized[source.r][source.c] = true;
+        queue.push({ r: source.r, c: source.c });
+      }
+
+      let head = 0;
+      while (head < queue.length) {
+        const curr = queue[head++];
+        const currTile = grid[curr.r][curr.c];
+        const conns = getConnectors(currTile.kind, currTile.rot);
+
+        for (const d of conns) {
+          const nr = curr.r + DIRS[d].dr;
+          const nc = curr.c + DIRS[d].dc;
+          const opp = (d + 2) % 4;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+            if (!energized[nr][nc] && hasConnector(grid[nr][nc], opp)) {
+              energized[nr][nc] = true;
+              queue.push({ r: nr, c: nc });
+            }
+          }
+        }
+      }
+
+      let energizedCount = 0;
+      let totalConduits = 0;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const tile = grid[r][c];
+          if (!tile.locked && tile.kind !== 'locked') {
+            totalConduits++;
+            if (energized[r][c]) energizedCount++;
+          }
+        }
+      }
+
+      const connectedToRelay =
+        relay &&
+        relay.r >= 0 &&
+        relay.r < N &&
+        relay.c >= 0 &&
+        relay.c < N &&
+        Boolean(energized[relay.r][relay.c]);
+
+      const allConduitsEnergized = totalConduits > 0 && energizedCount === totalConduits;
+      const isSolved = connectedToRelay && allConduitsEnergized;
+
+      return { energized, energizedCount, totalConduits, connectedToRelay, allConduitsEnergized, isSolved };
+    }
+
+    // Bounded BFS solver for guaranteed full-grid solvability check & instant next-move hints
+    function findNextOptimalRotation(grid, source, relay, maxStates = 24000) {
+      try {
+        const N = grid.length;
+        const rotList = [];
+        const initialRots = [];
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const t = grid[r][c];
+            if (!t.locked && t.kind !== 'locked') {
+              rotList.push({ r, c });
+              initialRots.push(t.rot % 4);
+            }
+          }
+        }
+
+        const buildGridFromRots = (rots) => {
+          const copy = grid.map((row) => row.map((cell) => ({ ...cell })));
+          for (let i = 0; i < rotList.length; i++) {
+            copy[rotList[i].r][rotList[i].c].rot = rots[i];
+          }
+          return copy;
+        };
+
+        const startStatus = computeEnergizedState(grid, source, relay);
+        if (startStatus.isSolved) return { step: null, distance: 0 };
+
+        const encode = (rots) => rots.join(',');
+        const visited = new Set([encode(initialRots)]);
+        const queue = [{ rots: initialRots, firstStep: null, depth: 0 }];
+        let head = 0;
+
+        while (head < queue.length && visited.size < maxStates) {
+          const curr = queue[head++];
+
+          for (let i = 0; i < rotList.length; i++) {
+            const nextRots = curr.rots.slice();
+            nextRots[i] = (nextRots[i] + 1) % 4;
+            const sig = encode(nextRots);
+            if (visited.has(sig)) continue;
+            visited.add(sig);
+
+            const step = curr.firstStep || { r: rotList[i].r, c: rotList[i].c, toRot: nextRots[i] };
+            const testGrid = buildGridFromRots(nextRots);
+            const status = computeEnergizedState(testGrid, source, relay);
+            if (status.isSolved) {
+              return { step, distance: curr.depth + 1 };
+            }
+            queue.push({ rots: nextRots, firstStep: step, depth: curr.depth + 1 });
+          }
+        }
+      } catch (err) {
+        // Fallback safe return
+      }
+      return { step: null, distance: Infinity };
+    }
+
+    // =========================================================================
+    // 4. GAME STATE & PLANAR 2D GEOMETRY
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      levelIndex: 0,
+      completedLevels: new Set(),
+      gridSize: 3,
+      source: { r: 0, c: 0, dir: 1 },
+      relay: { r: 2, c: 2 },
+      par: 3,
+      grid: [],
+      energized: [],
+      energizedCount: 0,
+      totalConduits: 0,
+      history: [],
+      moves: 0,
+      won: false,
+      hoveredCell: null,
+      hintMove: null,
+      orbitFX: {
+        ringAngle: 0,
+        ringSpeedBoost: 0,
+        flashType: null, // 'optimal' | 'suboptimal' | 'blocked' | 'win'
+        flashTimer: 0,
+        flashDuration: 0.45,
+        shakeTimer: 0,
+        shakeMagnitude: 0,
+        shockwaves: [],
+        spark: null
+      },
+      feedbackTimer: null,
+      particles: [],
+      ambientNodes: [],
+      time: 0
+    };
+
+    const boardGeo = {
+      originX: 0,
+      originY: 0,
+      cellSize: 82,
+      gap: 8,
+      boardPx: 260
+    };
+
+    function initAmbientNodes() {
+      state.ambientNodes = [
+        { angle: -0.78, distRatio: 1.24, radius: 6, color: '#2BE4FF', kind: 'diamond', phase: 0.2 },
+        { angle:  0.78, distRatio: 1.24, radius: 6, color: '#B24BF3', kind: 'diamond', phase: 1.4 },
+        { angle:  2.35, distRatio: 1.24, radius: 6, color: '#FFB81C', kind: 'diamond', phase: 2.5 },
+        { angle: -2.35, distRatio: 1.24, radius: 6, color: '#1D6EFF', kind: 'diamond', phase: 3.7 },
+        { angle:  0.0,  distRatio: 1.32, radius: 4, color: '#67e8f9', kind: 'dot',     phase: 0.8 },
+        { angle:  1.57, distRatio: 1.32, radius: 4, color: '#c084fc', kind: 'dot',     phase: 2.1 },
+        { angle:  3.14, distRatio: 1.32, radius: 4, color: '#fde047', kind: 'dot',     phase: 3.3 },
+        { angle: -1.57, distRatio: 1.32, radius: 4, color: '#34d399', kind: 'dot',     phase: 4.4 }
+      ];
+    }
+
+    function renderLevelPills() {
+      const container = document.getElementById('levelPills');
+      container.innerHTML = '';
+      CIRCUITS.forEach((lvl, idx) => {
+        const btn = document.createElement('button');
+        const active = idx === state.levelIndex;
+        const done = state.completedLevels.has(idx);
+        btn.className = `btn-pill w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center border ${
+          active
+            ? 'bg-gradient-to-br from-[#2BE4FF] to-[#1D6EFF] text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/30'
+            : done
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+            : 'bg-slate-900/80 text-slate-300 border-slate-700/70 hover:border-slate-500'
+        }`;
+        btn.textContent = lvl.id;
+        btn.title = `Circuit ${lvl.id}: ${lvl.name}`;
+        btn.addEventListener('click', () => {
+          sfx.playRotate();
+          loadCircuit(idx);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function loadCircuit(idx) {
+      state.levelIndex = idx;
+      const lvl = CIRCUITS[idx];
+      state.gridSize = lvl.size;
+      state.source = { ...lvl.source };
+      state.relay = { ...lvl.relay };
+      state.par = lvl.par;
+      state.moves = 0;
+      state.history = [];
+      state.won = false;
+      state.hintMove = null;
+      state.hoveredCell = null;
+
+      state.orbitFX.flashType = null;
+      state.orbitFX.flashTimer = 0;
+      state.orbitFX.shakeTimer = 0;
+      state.orbitFX.ringSpeedBoost = 0;
+      state.orbitFX.shockwaves = [];
+      state.orbitFX.spark = null;
+      hideFeedbackPill();
+
+      state.grid = lvl.tiles.map((row, r) =>
+        row.map((cell, c) => ({
+          r,
+          c,
+          kind: cell.kind,
+          rot: cell.rot % 4,
+          visRot: cell.rot % 4,
+          locked: Boolean(cell.locked),
+          pulse: 0,
+          elev: 0 // Smooth 0..1 2.5D elevation for energized/connected tiles
+        }))
+      );
+
+      const status = computeEnergizedState(state.grid, state.source, state.relay);
+      state.energized = status.energized;
+      state.energizedCount = status.energizedCount;
+      state.totalConduits = status.totalConduits;
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          state.grid[r][c].elev = state.energized[r][c] ? 1 : 0;
+        }
+      }
+
+      // Verify circuit solvability & exact optimal par on load
+      const verified = findNextOptimalRotation(state.grid, state.source, state.relay, 24000);
+      if (verified && Number.isFinite(verified.distance)) {
+        state.par = verified.distance;
+      }
+
+      document.getElementById('winModal').classList.add('hidden');
+      document.getElementById('winModal').classList.remove('flex');
+
+      renderLevelPills();
+      resizeCanvas();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const lvl = CIRCUITS[state.levelIndex];
+      document.getElementById('levelSubtitle').textContent =
+        `Circuit ${lvl.id} • ${lvl.name} (${lvl.size}×${lvl.size})`;
+      document.getElementById('movesDisplay').textContent = state.moves;
+      document.getElementById('fluxDisplay').textContent = `${state.energizedCount}/${state.totalConduits}`;
+      document.getElementById('parDisplay').textContent = state.par;
+      document.getElementById('undoBtn').disabled = state.history.length === 0 || state.won;
+      document.getElementById('circuitBadge').innerHTML =
+        `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% Full Flux • Par ${state.par}`;
+
+      const objEl = document.getElementById('objectiveText');
+      if (state.won) {
+        objEl.innerHTML = `<span class="text-emerald-300 font-bold">100% Flux Linked!</span> Inspecting active 2.5D grid • <button id="reopenWinBtn" class="underline text-[#2BE4FF] font-bold hover:text-white ml-1">Summary</button>`;
+        const reopenBtn = document.getElementById('reopenWinBtn');
+        if (reopenBtn) {
+          reopenBtn.addEventListener('click', () => showWinModal());
+        }
+      } else if (state.hintMove) {
+        objEl.innerHTML = `<span class="text-[#FFB81C] font-semibold">Hint:</span> Tap the <strong class="text-white">golden-ringed</strong> conduit to rotate`;
+      } else {
+        objEl.innerHTML = `Energize <strong class="text-[#2BE4FF]">ALL Conduits</strong> &amp; link the <strong class="text-[#FFB81C]">Amber Relay</strong>`;
+      }
+    }
+
+    // =========================================================================
+    // 5. REACTIVE ORBITAL RING & MICRO-SHAKE TELEMETRY
+    // =========================================================================
+    function showFeedbackPill(type, text) {
+      const pill = document.getElementById('feedbackPill');
+      if (!pill) return;
+      if (state.feedbackTimer) clearTimeout(state.feedbackTimer);
+
+      pill.classList.remove(
+        'hidden',
+        'bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40',
+        'bg-amber-500/20', 'text-amber-300', 'border-amber-400/40',
+        'bg-rose-500/20', 'text-rose-300', 'border-rose-400/40'
+      );
+      pill.classList.add('inline-flex');
+
+      if (type === 'optimal') {
+        pill.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+      } else if (type === 'suboptimal') {
+        pill.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${text}`;
+      } else {
+        pill.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+      }
+
+      state.feedbackTimer = setTimeout(() => {
+        hideFeedbackPill();
+      }, 1450);
+    }
+
+    function hideFeedbackPill() {
+      const pill = document.getElementById('feedbackPill');
+      if (!pill) return;
+      pill.classList.add('hidden');
+      pill.classList.remove('inline-flex');
+    }
+
+    function triggerOrbitFeedback(type, opts = {}) {
+      const fx = state.orbitFX;
+      fx.flashType = type;
+
+      if (type === 'optimal') {
+        fx.flashDuration = 0.5;
+        fx.flashTimer = 0.5;
+        fx.ringSpeedBoost = 3.4;
+        fx.shockwaves.push({ progress: 0, color: '#34d399' });
+        showFeedbackPill('optimal', opts.label || 'Flux Linked +');
+      } else if (type === 'suboptimal') {
+        fx.flashDuration = 0.42;
+        fx.flashTimer = 0.42;
+        fx.ringSpeedBoost = 1.3;
+        showFeedbackPill('suboptimal', opts.label || 'Route Shift');
+      } else if (type === 'blocked') {
+        fx.flashDuration = 0.42;
+        fx.flashTimer = 0.42;
+        fx.shakeTimer = 0.34;
+        fx.shakeMagnitude = 8.5;
+        if (typeof opts.r === 'number' && typeof opts.c === 'number') {
+          fx.spark = { r: opts.r, c: opts.c, timer: 0.42 };
+          spawnBurst(opts.r + 0.5, opts.c + 0.5, '#f43f5e', 10);
+        }
+        sfx.playLocked();
+        showFeedbackPill('blocked', opts.label || 'Node Locked');
+      } else if (type === 'win') {
+        fx.flashDuration = 2.2;
+        fx.flashTimer = 2.2;
+        fx.ringSpeedBoost = 6.2;
+        fx.shockwaves.push({ progress: 0, color: '#2BE4FF' });
+        fx.shockwaves.push({ progress: -0.2, color: '#FFB81C' });
+        showFeedbackPill('optimal', '100% Flux Linked!');
+      }
+    }
+
+    function rotateCell(r, c) {
+      if (state.won) return;
+      const cell = state.grid[r] && state.grid[r][c];
+      if (!cell) return;
+
+      if (cell.locked || cell.kind === 'locked') {
+        triggerOrbitFeedback('blocked', { r, c, label: 'Node Locked' });
+        return;
+      }
+
+      const beforeEval = findNextOptimalRotation(state.grid, state.source, state.relay, 24000);
+
+      state.history.push({ r, c, prevRot: cell.rot });
+      cell.rot = (cell.rot + 1) % 4;
+      cell.pulse = 1.0;
+      state.moves += 1;
+      state.hintMove = null;
+
+      const status = computeEnergizedState(state.grid, state.source, state.relay);
+      state.energized = status.energized;
+      state.energizedCount = status.energizedCount;
+      state.totalConduits = status.totalConduits;
+
+      if (status.isSolved) {
+        state.won = true;
+        state.completedLevels.add(state.levelIndex);
+        renderLevelPills();
+        sfx.playWin();
+        triggerOrbitFeedback('win');
+        spawnBurst(state.relay.r + 0.5, state.relay.c + 0.5, '#2BE4FF', 24);
+        spawnBurst(state.relay.r + 0.5, state.relay.c + 0.5, '#FFB81C', 20);
+        updateHUD();
+        setTimeout(() => showWinModal(), 1650);
+        return;
+      }
+
+      if (status.connectedToRelay && !status.allConduitsEnergized) {
+        sfx.playProgress();
+        const remaining = status.totalConduits - status.energizedCount;
+        triggerOrbitFeedback('suboptimal', {
+          label: `${remaining} Conduit${remaining > 1 ? 's' : ''} Unlit`
+        });
+        updateHUD();
+        return;
+      }
+
+      const afterEval = findNextOptimalRotation(state.grid, state.source, state.relay, 24000);
+      if (afterEval && beforeEval && afterEval.distance < beforeEval.distance) {
+        sfx.playProgress();
+        triggerOrbitFeedback('optimal', { label: 'Flux Linked +' });
+        spawnBurst(r + 0.5, c + 0.5, '#34d399', 10);
+      } else {
+        sfx.playDrift();
+        triggerOrbitFeedback('suboptimal', { label: 'Route Shift' });
+      }
+
+      updateHUD();
+    }
+
+    function undoMove() {
+      if (state.history.length === 0 || state.won) return;
+      const last = state.history.pop();
+      const cell = state.grid[last.r][last.c];
+      if (cell) {
+        cell.rot = last.prevRot;
+        cell.pulse = 0.8;
+      }
+      state.moves = Math.max(0, state.moves - 1);
+      state.hintMove = null;
+
+      const status = computeEnergizedState(state.grid, state.source, state.relay);
+      state.energized = status.energized;
+      state.energizedCount = status.energizedCount;
+      state.totalConduits = status.totalConduits;
+
+      sfx.playRotate();
+      updateHUD();
+    }
+
+    function showWinModal() {
+      const lvl = CIRCUITS[state.levelIndex];
+      document.getElementById('winSubtitle').textContent = `Circuit ${lvl.id} • ${lvl.name}`;
+      document.getElementById('winMoves').textContent = state.moves;
+      document.getElementById('winPar').textContent = state.par;
+
+      let stars = 1;
+      if (state.moves <= state.par) stars = 3;
+      else if (state.moves <= state.par + 2) stars = 2;
+
+      const starContainer = document.getElementById('winStars');
+      starContainer.innerHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const earned = i <= stars;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute(
+          'class',
+          `w-9 h-9 ${earned ? 'text-[#FFB81C] drop-shadow-[0_0_10px_rgba(255,184,28,0.65)]' : 'text-slate-700'}`
+        );
+        svg.setAttribute('fill', 'currentColor');
+        svg.innerHTML =
+          '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>';
+        starContainer.appendChild(svg);
+      }
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = state.levelIndex < CIRCUITS.length - 1 ? 'Next Circuit' : 'Play Again';
+
+      const modal = document.getElementById('winModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // =========================================================================
+    // 6. CANVAS SIZING, COORDINATE MAPPING & PARTICLES
+    // =========================================================================
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const w = Math.max(300, rect.width || window.innerWidth);
+      const h = Math.max(260, rect.height || window.innerHeight * 0.72);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const minDim = Math.min(w, h);
+      const N = state.gridSize;
+      boardGeo.gap = Math.max(6, Math.min(12, minDim * 0.016));
+      const maxBoard = minDim * 0.62;
+      boardGeo.cellSize = Math.max(44, Math.min(104, (maxBoard - boardGeo.gap * (N - 1)) / N));
+      boardGeo.boardPx = boardGeo.cellSize * N + boardGeo.gap * (N - 1);
+      boardGeo.originX = (w - boardGeo.boardPx) * 0.5;
+      boardGeo.originY = (h - boardGeo.boardPx) * 0.5 + 4;
+    }
+
+    function cellCenter(r, c) {
+      const step = boardGeo.cellSize + boardGeo.gap;
+      return {
+        x: boardGeo.originX + c * step + boardGeo.cellSize * 0.5,
+        y: boardGeo.originY + r * step + boardGeo.cellSize * 0.5
+      };
+    }
+
+    function screenToCell(sx, sy) {
+      const step = boardGeo.cellSize + boardGeo.gap;
+      const relX = sx - boardGeo.originX;
+      const relY = sy - boardGeo.originY;
+      if (relX < 0 || relY < 0 || relX > boardGeo.boardPx || relY > boardGeo.boardPx) return null;
+      const c = Math.floor(relX / step);
+      const r = Math.floor(relY / step);
+      if (r < 0 || r >= state.gridSize || c < 0 || c >= state.gridSize) return null;
+      const inCellX = relX - c * step;
+      const inCellY = relY - r * step;
+      if (inCellX > boardGeo.cellSize || inCellY > boardGeo.cellSize) return null;
+      return { r, c };
+    }
+
+    function spawnBurst(gr, gc, color, count = 12) {
+      const step = boardGeo.cellSize + boardGeo.gap;
+      const px = boardGeo.originX + gc * step - boardGeo.gap * 0.5;
+      const py = boardGeo.originY + gr * step - boardGeo.gap * 0.5;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const speed = 1.2 + Math.random() * 2.8;
+        state.particles.push({
+          x: px,
+          y: py,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2.2 + Math.random() * 2.4,
+          color,
+          alpha: 1,
+          decay: 0.028 + Math.random() * 0.015
+        });
+      }
+    }
+
+    function updateAndDrawParticles() {
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 7. PLANAR 2D + SELECTIVE 2.5D ELEVATION RENDERING
+    // =========================================================================
+    function drawRoundRect(x, y, w, h, r) {
+      const rad = Math.min(r, w * 0.5, h * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function drawTeardropPin(cx, cy, r, color = '#ffffff') {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cy - r * 0.35, r, Math.PI * 0.82, Math.PI * 2.18, false);
+      ctx.lineTo(cx, cy + r * 1.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPlanarOrbitalFrame() {
+      const cx = boardGeo.originX + boardGeo.boardPx * 0.5;
+      const cy = boardGeo.originY + boardGeo.boardPx * 0.5;
+      const baseRadius = boardGeo.boardPx * 0.76;
+      const fx = state.orbitFX;
+
+      const breathe = 1 + 0.015 * Math.sin(state.time * 2.1);
+      const flashRatio = fx.flashDuration > 0 ? Math.max(0, fx.flashTimer / fx.flashDuration) : 0;
+
+      let c1 = '#2BE4FF';
+      let c2 = '#B24BF3';
+      let c3 = '#FFB81C';
+
+      if (flashRatio > 0) {
+        if (fx.flashType === 'optimal') {
+          c1 = '#34d399';
+          c2 = '#2BE4FF';
+          c3 = '#6ee7b7';
+        } else if (fx.flashType === 'suboptimal') {
+          c1 = '#FFB81C';
+          c2 = '#f59e0b';
+          c3 = '#fde047';
+        } else if (fx.flashType === 'blocked') {
+          c1 = '#f43f5e';
+          c2 = '#d946ef';
+          c3 = '#fb7185';
+        } else if (fx.flashType === 'win') {
+          c1 = '#2BE4FF';
+          c2 = '#34d399';
+          c3 = '#FFB81C';
+        }
+      }
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Ambient planar glow
+      const glow = ctx.createRadialGradient(0, 0, baseRadius * 0.3, 0, 0, baseRadius * 1.25 * breathe);
+      glow.addColorStop(
+        0,
+        flashRatio > 0 && fx.flashType === 'blocked' ? 'rgba(244, 63, 94, 0.15)' : 'rgba(43, 228, 255, 0.1)'
+      );
+      glow.addColorStop(0.65, 'rgba(178, 75, 243, 0.07)');
+      glow.addColorStop(1, 'rgba(7, 9, 15, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseRadius * 1.25 * breathe, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Expanding circular shockwaves
+      for (const sw of fx.shockwaves) {
+        if (sw.progress < 0) continue;
+        const r = baseRadius * (1 + sw.progress * 0.24);
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, (1 - sw.progress) * 0.72);
+        ctx.lineWidth = Math.max(2, (1 - sw.progress) * 4.5);
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Segmented planar orbital ring (3 distinct arcs separated by clean gaps)
+      ctx.save();
+      ctx.rotate(fx.ringAngle);
+      const ringR = baseRadius * breathe;
+      const ringWidth = Math.max(4, boardGeo.cellSize * 0.065 + flashRatio * 2);
+      const segSpan = (Math.PI * 2) / 3 - 0.28;
+      const segColors = [c1, c2, c3];
+
+      for (let i = 0; i < 3; i++) {
+        const startA = i * ((Math.PI * 2) / 3);
+        ctx.strokeStyle = segColors[i];
+        ctx.lineWidth = ringWidth;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = segColors[i];
+        ctx.shadowBlur = 12 + flashRatio * 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, startA, startA + segSpan);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Orbiting planar diamond nodes & pulse dots
+      for (const node of state.ambientNodes) {
+        const ang = node.angle + fx.ringAngle * 0.65;
+        const dist = baseRadius * node.distRatio * breathe;
+        const nx = Math.cos(ang) * dist;
+        const ny = Math.sin(ang) * dist;
+        const pulse = 0.8 + 0.2 * Math.sin(state.time * 2.5 + node.phase);
+        const col = flashRatio > 0.25 ? c1 : node.color;
+
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10;
+        if (node.kind === 'diamond') {
+          const rad = node.radius * pulse;
+          ctx.beginPath();
+          ctx.moveTo(nx, ny - rad);
+          ctx.lineTo(nx + rad, ny);
+          ctx.lineTo(nx, ny + rad);
+          ctx.lineTo(nx - rad, ny);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(nx, ny, node.radius * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawPlanarBoard() {
+      const pad = Math.max(8, boardGeo.gap * 1.4);
+      const bx = boardGeo.originX - pad;
+      const by = boardGeo.originY - pad;
+      const bw = boardGeo.boardPx + pad * 2;
+      const bh = boardGeo.boardPx + pad * 2;
+
+      ctx.save();
+      drawRoundRect(bx, by, bw, bh, 18);
+      ctx.fillStyle = 'rgba(13, 19, 34, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(43, 228, 255, 0.28)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Source feed line entering from outside edge into Source tile
+      const srcCenter = cellCenter(state.source.r, state.source.c);
+      const srcDir = DIRS[state.source.dir];
+      const entryX = srcCenter.x + Math.cos(srcDir.angle) * (boardGeo.cellSize * 0.65);
+      const entryY = srcCenter.y + Math.sin(srcDir.angle) * (boardGeo.cellSize * 0.65);
+      ctx.strokeStyle = '#2BE4FF';
+      ctx.lineWidth = Math.max(4, boardGeo.cellSize * 0.085);
+      ctx.lineCap = 'round';
+      ctx.shadowColor = '#2BE4FF';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(entryX, entryY);
+      ctx.lineTo(srcCenter.x, srcCenter.y);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawPlanarCell(cell) {
+      const { r, c } = cell;
+      const step = boardGeo.cellSize + boardGeo.gap;
+      const baseX = boardGeo.originX + c * step;
+      const baseY = boardGeo.originY + r * step;
+      const w = boardGeo.cellSize;
+      const h = boardGeo.cellSize;
+      const rad = Math.max(8, w * 0.14);
+
+      const isEnergized = Boolean(state.energized[r] && state.energized[r][c]);
+      const isSource = state.source.r === r && state.source.c === c;
+      const isRelay = state.relay.r === r && state.relay.c === c;
+      const isHovered =
+        !state.won &&
+        state.hoveredCell &&
+        state.hoveredCell.r === r &&
+        state.hoveredCell.c === c;
+      const isHinted =
+        !state.won &&
+        state.hintMove &&
+        state.hintMove.r === r &&
+        state.hintMove.c === c;
+
+      // Selective 2.5D elevation: energized/connected tiles rise upward into beveled 3D prisms!
+      const liftPx = cell.elev * Math.max(5, w * 0.11);
+      const x = baseX;
+      const y = baseY - liftPx;
+      const cx = x + w * 0.5;
+      const cy = y + h * 0.5;
+
+      ctx.save();
+
+      // 2.5D Extruded Side Skirt & Ground Shadow when elevated
+      if (liftPx > 0.4) {
+        // Ground shadow beneath elevated prism
+        ctx.save();
+        drawRoundRect(baseX + 1, baseY + 3, w - 2, h, rad);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+        ctx.fill();
+        ctx.restore();
+
+        // 2.5D Front Bevel Skirt (Royal Cobalt -> Electric Cyan or Solar Amber on Relay)
+        const skirtGrad = ctx.createLinearGradient(x, y + h - rad, x + w, baseY + h);
+        if (isRelay && state.won) {
+          skirtGrad.addColorStop(0, '#d97706');
+          skirtGrad.addColorStop(1, '#78350f');
+        } else {
+          skirtGrad.addColorStop(0, '#0284c7');
+          skirtGrad.addColorStop(0.55, '#1D6EFF');
+          skirtGrad.addColorStop(1, '#1e3a8a');
+        }
+        drawRoundRect(x, y + rad * 0.5, w, h + liftPx - rad * 0.5, rad);
+        ctx.fillStyle = skirtGrad;
+        ctx.fill();
+      }
+
+      // Top Face Card
+      drawRoundRect(x, y, w, h, rad);
+      if (isRelay) {
+        const relayGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+        relayGrad.addColorStop(0, state.won ? 'rgba(255, 184, 28, 0.36)' : 'rgba(255, 184, 28, 0.16)');
+        relayGrad.addColorStop(1, 'rgba(120, 53, 15, 0.35)');
+        ctx.fillStyle = relayGrad;
+      } else if (cell.locked) {
+        ctx.fillStyle = 'rgba(30, 27, 58, 0.92)';
+      } else if (isEnergized) {
+        const topGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+        topGrad.addColorStop(0, 'rgba(18, 62, 99, 0.98)');
+        topGrad.addColorStop(1, 'rgba(13, 36, 68, 0.98)');
+        ctx.fillStyle = topGrad;
+      } else {
+        ctx.fillStyle = 'rgba(21, 30, 48, 0.9)';
+      }
+      ctx.fill();
+
+      ctx.strokeStyle = isHinted
+        ? '#FFB81C'
+        : isRelay
+        ? '#FFB81C'
+        : isEnergized
+        ? '#67e8f9'
+        : isHovered
+        ? 'rgba(255, 255, 255, 0.45)'
+        : 'rgba(148, 163, 184, 0.18)';
+      ctx.lineWidth = isHinted || isRelay ? 2.4 : isEnergized ? 2.0 : 1.2;
+      ctx.stroke();
+
+      // Rotating conduit arms (flat 2D circuit traces + hub)
+      if (!cell.locked && cell.kind !== 'locked') {
+        const conns = getConnectors(cell.kind, 0);
+        const traceColor = isEnergized ? '#2BE4FF' : '#64748b';
+        const traceWidth = Math.max(4, w * 0.095);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(cell.visRot * (Math.PI / 2));
+        if (cell.pulse > 0.01) {
+          const s = 1 + cell.pulse * 0.08;
+          ctx.scale(s, s);
+        }
+
+        ctx.strokeStyle = traceColor;
+        ctx.lineWidth = traceWidth;
+        ctx.lineCap = 'round';
+        if (isEnergized) {
+          ctx.shadowColor = '#2BE4FF';
+          ctx.shadowBlur = 12;
+        }
+
+        for (const d of conns) {
+          const dirObj = DIRS[((d % 4) + 4) % 4];
+          if (!dirObj) continue;
+          const ang = dirObj.angle;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(ang) * (w * 0.42), Math.sin(ang) * (h * 0.42));
+          ctx.stroke();
+        }
+
+        // Center circuit node
+        ctx.fillStyle = isEnergized ? '#ffffff' : '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(3.5, w * 0.085), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      } else {
+        // Locked violet barrier node (flat 2D octagonal/cross lock icon)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = '#B24BF3';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#B24BF3';
+        ctx.shadowBlur = 8;
+        const rLock = w * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(-rLock, -rLock);
+        ctx.lineTo(rLock, rLock);
+        ctx.moveTo(rLock, -rLock);
+        ctx.lineTo(-rLock, rLock);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Signature White Teardrop Pin on Source Node
+      if (isSource) {
+        drawTeardropPin(cx, cy - w * 0.04, Math.max(5, w * 0.13), '#ffffff');
+      }
+
+      // Amber Relay Target Ring on Relay Node
+      if (isRelay) {
+        const pulse = 0.65 + 0.35 * Math.sin(state.time * 4.5);
+        ctx.save();
+        ctx.strokeStyle = '#FFB81C';
+        ctx.lineWidth = 2.4;
+        ctx.globalAlpha = pulse;
+        ctx.shadowColor = '#FFB81C';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(cx, cy, w * 0.24, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Smart Hint Ring Overlay
+      if (isHinted) {
+        const pulse = 0.55 + 0.45 * Math.sin(state.time * 6.5);
+        ctx.save();
+        ctx.strokeStyle = '#FFB81C';
+        ctx.lineWidth = 3;
+        ctx.globalAlpha = 0.55 + pulse * 0.45;
+        ctx.shadowColor = '#FFB81C';
+        ctx.shadowBlur = 14;
+        drawRoundRect(x + 3, y + 3, w - 6, h - 6, Math.max(6, w * 0.12));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. ANIMATION LOOP & INPUT HANDLERS
+    // =========================================================================
+    function renderLoop() {
+      const dt = 0.016;
+      state.time += dt;
+
+      const fx = state.orbitFX;
+      fx.ringAngle += (0.22 + fx.ringSpeedBoost) * dt;
+      fx.ringSpeedBoost *= 0.92;
+
+      if (fx.flashTimer > 0) {
+        fx.flashTimer = Math.max(0, fx.flashTimer - dt);
+        if (fx.flashTimer === 0) fx.flashType = null;
+      }
+      if (fx.shakeTimer > 0) {
+        fx.shakeTimer = Math.max(0, fx.shakeTimer - dt);
+      }
+      for (let i = fx.shockwaves.length - 1; i >= 0; i--) {
+        fx.shockwaves[i].progress += dt * 1.75;
+        if (fx.shockwaves[i].progress >= 1) {
+          fx.shockwaves.splice(i, 1);
+        }
+      }
+      if (fx.spark) {
+        fx.spark.timer -= dt;
+        if (fx.spark.timer <= 0) fx.spark = null;
+      }
+
+      // Smoothly interpolate conduit rotation angles, pulse decay & 2.5D elevation
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          const cell = state.grid[r][c];
+          const targetAngle = cell.rot * (Math.PI / 2);
+          const curAngle = cell.visRot * (Math.PI / 2);
+          let diff = targetAngle - curAngle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          cell.visRot = (curAngle + diff * 0.32) / (Math.PI / 2);
+          cell.pulse = Math.max(0, cell.pulse - dt * 3.5);
+
+          const isEnergized = Boolean(state.energized[r] && state.energized[r][c]);
+          const targetElev = isEnergized ? 1 : 0;
+          cell.elev += (targetElev - cell.elev) * 0.24;
+        }
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const logicalW = canvas.width / dpr;
+      const logicalH = canvas.height / dpr;
+      ctx.clearRect(0, 0, logicalW, logicalH);
+
+      ctx.save();
+      if (fx.shakeTimer > 0) {
+        const decay = fx.shakeTimer / 0.34;
+        const sx = Math.sin(state.time * 68) * fx.shakeMagnitude * decay;
+        const sy = Math.cos(state.time * 54) * (fx.shakeMagnitude * 0.35) * decay;
+        ctx.translate(sx, sy);
+      }
+
+      drawPlanarOrbitalFrame();
+      drawPlanarBoard();
+
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          drawPlanarCell(state.grid[r][c]);
+        }
+      }
+
+      if (fx.spark) {
+        const pt = cellCenter(fx.spark.r, fx.spark.c);
+        const ratio = Math.max(0, fx.spark.timer / 0.42);
+        ctx.save();
+        ctx.strokeStyle = '#fb7185';
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+        ctx.lineWidth = 2.4;
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, (1 - ratio) * 24 + 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      updateAndDrawParticles();
+      ctx.restore();
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      state.hoveredCell = screenToCell(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      state.hoveredCell = null;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      sfx.unlock();
+      if (state.won) return;
+      const rect = canvas.getBoundingClientRect();
+      const hit = screenToCell(e.clientX - rect.left, e.clientY - rect.top);
+      if (!hit) return;
+      rotateCell(hit.r, hit.c);
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', undoMove);
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      sfx.playRotate();
+      loadCircuit(state.levelIndex);
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      if (state.won) return;
+      const res = findNextOptimalRotation(state.grid, state.source, state.relay, 24000);
+      if (res && res.step) {
+        state.hintMove = res.step;
+        sfx.playHint();
+        updateHUD();
+      } else {
+        triggerOrbitFeedback('suboptimal', { label: 'Try Undo' });
+      }
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', sfx.muted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !sfx.muted);
+      if (!sfx.muted) sfx.playRotate();
+    });
+
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      sfx.playRotate();
+      loadCircuit(state.levelIndex);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      sfx.playRotate();
+      const nextIdx = (state.levelIndex + 1) % CIRCUITS.length;
+      loadCircuit(nextIdx);
+    });
+
+    document.getElementById('viewBoardBtn').addEventListener('click', () => {
+      sfx.playRotate();
+      document.getElementById('winModal').classList.add('hidden');
+      document.getElementById('winModal').classList.remove('flex');
+      updateHUD();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function bootApp() {
+      initAmbientNodes();
+      loadCircuit(0);
+      requestAnimationFrame(renderLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>

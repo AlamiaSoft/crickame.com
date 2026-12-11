@@ -1,546 +1,1644 @@
 import {
-  transitionLifecycleState,
-  canAcceptGameplayCommands,
-  isTerminalLifecycleState,
-  type GameLifecycleState,
-  AUDIO_SETTINGS_EVENT,
   adultSound,
-  haptics,
-  particles
+  AUDIO_SETTINGS_EVENT,
+  COSMIC_TRACK_PLAYLIST,
+  cosmicPlaylist,
+  type CosmicSynthTrack,
+  GRIDLOCK_ISO_LEVELS,
+  type GridlockIsoBlock,
+  type GridlockIsoBlockType,
+  type GridlockIsoMove,
+  type GridlockIsoValidMove,
+  computeGridlockIsoScore,
+  getDailyGridlockIsoLevelIndex,
+  getGridlockIsoNextHint,
+  getGridlockIsoOptimalDistance,
+  getGridlockIsoValidMoves,
+  solveGridlockIsoBFS,
+  validateGridlockIsoLevel,
 } from '@crickiq/game-engine';
-import { getSiteUrl } from '../services/siteConfig';
-import { getPlayerId, getApiBaseUrl } from '../services/storage';
-import { presentSessionScoreOutcome, reportGameScore } from '../services/score-reporter';
+import { getGameIconSvg } from '../assets/game-icons';
+import { bindFullscreenButton } from '../services/fullscreen';
+import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 
-type Challenge = {
-  id: string; date: string; size: number; startCell: number; endCell: number;
-  checkpoints: number[]; blockedCells: number[]; difficulty: string;
+interface VisualBlock extends GridlockIsoBlock {
+  visR: number;
+  visC: number;
+  liftZ: number;
+}
+
+interface HistoryMove {
+  blockId: string;
+  fromR: number;
+  fromC: number;
+  toR: number;
+  toC: number;
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  alpha: number;
+  decay: number;
+}
+
+interface AmbientStar {
+  rx: number;
+  ry: number;
+  size: number;
+  color: string;
+  type: 'star4' | 'tri' | 'dot';
+  phase: number;
+  rot?: number;
+}
+
+interface BlockStyle {
+  top: string;
+  topLight: string;
+  left: string;
+  right: string;
+  edge: string;
+  glow: string;
+}
+
+const BLOCK_STYLES: Record<GridlockIsoBlockType, BlockStyle> = {
+  key: {
+    top: '#38e8ff',
+    topLight: '#b5fbff',
+    left: '#0284c7',
+    right: '#1e3a8a',
+    edge: '#e0fcff',
+    glow: 'rgba(56, 232, 255, 0.55)',
+  },
+  royal: {
+    top: '#2563eb',
+    topLight: '#60a5fa',
+    left: '#1d4ed8',
+    right: '#172554',
+    edge: '#93c5fd',
+    glow: 'rgba(59, 130, 246, 0.3)',
+  },
+  violet: {
+    top: '#9333ea',
+    topLight: '#c084fc',
+    left: '#7e22ce',
+    right: '#3b0764',
+    edge: '#e9d5ff',
+    glow: 'rgba(168, 85, 247, 0.3)',
+  },
+  cyan: {
+    top: '#0891b2',
+    topLight: '#22d3ee',
+    left: '#0e7490',
+    right: '#083344',
+    edge: '#a5f3fc',
+    glow: 'rgba(34, 211, 238, 0.25)',
+  },
+  amber: {
+    top: '#d97706',
+    topLight: '#fbbf24',
+    left: '#b45309',
+    right: '#451a03',
+    edge: '#fef3c7',
+    glow: 'rgba(251, 191, 36, 0.3)',
+  },
 };
-type Result = { score: number; durationSeconds: number; completedAt: string; cellsVisited: number };
 
-const API_BASE = getApiBaseUrl();
-const playerId = getPlayerId();
+class GridlockSoundFX {
+  private ctx: AudioContext | null = null;
+  muted = false;
 
-const board = document.getElementById('gridlock-board')!;
-const statusEl = document.getElementById('gridlock-status')!;
-const progressEl = document.getElementById('gridlock-progress')!;
-const undoButton = document.getElementById('gridlock-undo') as HTMLButtonElement;
-const resetButton = document.getElementById('gridlock-reset') as HTMLButtonElement;
-const resultPanel = document.getElementById('gridlock-result')!;
-let challenge: Challenge;
-let sessionId = '';
-let stateRevision = 0;
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
-let path: number[] = [];
-let lifecycleState: GameLifecycleState = 'loading';
-let pointerDrawing = false;
-let lastResult: Result | null = null;
-let pageLoadTime = Date.now();
-let timerTickerInterval: ReturnType<typeof setInterval> | null = null;
-
-function formatTime(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
-function startTimerTicker() {
-  stopTimerTicker();
-  const timerEl = document.getElementById('gridlock-timer');
-  const update = () => {
-    if (!timerEl) return;
-    const elapsed = Math.max(0, Math.floor((Date.now() - pageLoadTime) / 1000));
-    timerEl.textContent = formatTime(elapsed);
-  };
-  update();
-  timerTickerInterval = setInterval(update, 1000);
-}
-
-function stopTimerTicker() {
-  if (timerTickerInterval) {
-    clearInterval(timerTickerInterval);
-    timerTickerInterval = null;
-  }
-}
-
-function setStatus(message: string, kind: 'normal' | 'error' | 'success' = 'normal') {
-  statusEl.textContent = message;
-  statusEl.className = `gridlock-status ${kind === 'error' ? 'is-error motion-shake-feedback' : kind === 'success' ? 'is-success motion-pop' : ''}`;
-}
-function storageKey() { return `crickiq_gridlock_${challenge.date}`; }
-function isAdjacent(a: number, b: number) {
-  const size = challenge.size;
-  return Math.abs(Math.floor(a / size) - Math.floor(b / size)) + Math.abs((a % size) - (b % size)) === 1;
-}
-function validLocalProgress(candidate: number[]) {
-  if (!Array.isArray(candidate) || candidate.length < 1 || candidate.length > challenge.size * challenge.size) return false;
-  if (candidate[0] !== challenge.startCell || new Set(candidate).size !== candidate.length) return false;
-  let checkpointCursor = 0;
-  for (let index = 0; index < candidate.length; index += 1) {
-    const cell = candidate[index]!;
-    if (!Number.isInteger(cell) || cell < 0 || cell >= challenge.size * challenge.size || challenge.blockedCells.includes(cell)) return false;
-    if (index > 0 && !isAdjacent(candidate[index - 1]!, cell)) return false;
-    const checkpoint = challenge.checkpoints.indexOf(cell);
-    if (checkpoint >= 0) {
-      if (checkpoint !== checkpointCursor) return false;
-      checkpointCursor += 1;
+  unlock(): void {
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        void this.ctx.resume();
+      }
+    } catch {
+      // Ignore blocked audio context
     }
-    if (cell === challenge.endCell && candidate.length !== challenge.size * challenge.size) return false;
   }
-  return true;
-}
-function checkpointNumber(cell: number) {
-  const index = challenge.checkpoints.indexOf(cell);
-  return index < 0 ? null : index + 1;
-}
-function nextCheckpointIndex() {
-  const visited = new Set(path);
-  return challenge.checkpoints.findIndex((cell) => !visited.has(cell));
-}
-function renderBoard() {
-  board.style.gridTemplateColumns = `repeat(${challenge.size}, minmax(0, 1fr))`;
-  const preserveFocus = board.contains(document.activeElement);
-  board.replaceChildren();
-  const visited = new Map(path.map((cell, index) => [cell, index]));
-  for (let cell = 0; cell < challenge.size * challenge.size; cell += 1) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'gridlock-cell';
-    button.dataset.cell = String(cell);
-    button.setAttribute('aria-label', checkpointNumber(cell) ? `Checkpoint ${checkpointNumber(cell)}` : `Cell ${cell + 1}`);
-    const step = visited.get(cell);
-    const checkpoint = checkpointNumber(cell);
-    button.textContent = checkpoint ? String(checkpoint) : step !== undefined ? String(step + 1) : '';
-    if (checkpoint !== null) button.classList.add('is-checkpoint');
-    if (step !== undefined) button.classList.add('is-visited');
-    if (step === path.length - 1) button.classList.add('is-current');
-    if (cell === challenge.startCell) button.classList.add('is-start');
-    if (challenge.blockedCells.includes(cell)) {
-      button.disabled = true;
-      button.classList.add('is-blocked');
+
+  private playTone(freq: number, type: OscillatorType = 'sine', duration = 0.12, volume = 0.09, delay = 0): void {
+    if (this.muted || adultSound.isMuted()) return;
+    this.unlock();
+    if (!this.ctx) return;
+    try {
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch {
+      // Non-fatal
     }
-    button.addEventListener('click', () => addCell(cell));
-    board.appendChild(button);
   }
-  progressEl.textContent = `${path.length} / ${challenge.size * challenge.size} CELLS`;
-  const isTerminal = isTerminalLifecycleState(lifecycleState);
-  undoButton.disabled = isTerminal || path.length <= 1;
-  resetButton.disabled = isTerminal || path.length <= 1;
-  if (preserveFocus) (board.querySelector('[data-cell="' + path[path.length - 1] + '"]') as HTMLButtonElement | null)?.focus({ preventScroll: true });
+
+  playSelect(): void {
+    this.playTone(520, 'sine', 0.09, 0.07);
+  }
+
+  playSlide(steps = 1): void {
+    this.playTone(280 + steps * 45, 'triangle', 0.14, 0.1);
+  }
+
+  playOptimalMove(steps = 1): void {
+    this.playTone(440 + steps * 40, 'triangle', 0.14, 0.09, 0);
+    this.playTone(659.25 + steps * 40, 'sine', 0.18, 0.08, 0.05);
+  }
+
+  playOffPathMove(): void {
+    this.playTone(310, 'sine', 0.14, 0.08, 0);
+    this.playTone(275, 'sine', 0.16, 0.07, 0.05);
+  }
+
+  playBlocked(): void {
+    this.playTone(155, 'sawtooth', 0.11, 0.075, 0);
+    this.playTone(118, 'triangle', 0.13, 0.08, 0.04);
+  }
+
+  playHint(): void {
+    this.playTone(587.33, 'sine', 0.22, 0.09, 0);
+    this.playTone(880, 'sine', 0.28, 0.09, 0.09);
+  }
+
+  playWin(): void {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, idx) => {
+      this.playTone(n, 'triangle', 0.28, 0.11, idx * 0.08);
+    });
+  }
 }
-  board.addEventListener('keydown', (event) => {
-    const keyToDelta: Record<string, number> = {
-      ArrowUp: -challenge.size, ArrowDown: challenge.size, ArrowLeft: -1, ArrowRight: 1
-    };
-    const delta = keyToDelta[event.key];
-    if (delta === undefined || !canAcceptGameplayCommands(lifecycleState)) return;
-    const activeCell = Number((document.activeElement as HTMLElement).dataset.cell);
-    if (!Number.isInteger(activeCell)) return;
-    const nextCell = activeCell + delta;
-    if (nextCell < 0 || nextCell >= challenge.size * challenge.size) return;
-    if ((event.key === 'ArrowLeft' && activeCell % challenge.size === 0) ||
-        (event.key === 'ArrowRight' && activeCell % challenge.size === challenge.size - 1)) return;
-    event.preventDefault();
-    const nextButton = board.querySelector(`[data-cell="${nextCell}"]`) as HTMLButtonElement | null;
-    nextButton?.focus();
-    addCell(nextCell);
+
+const sfx = new GridlockSoundFX();
+
+const canvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d')!;
+
+const utcDateKey = new Date().toISOString().slice(0, 10);
+const dailyLevelIndex = getDailyGridlockIsoLevelIndex(utcDateKey);
+
+const state = {
+  levelIndex: dailyLevelIndex,
+  mode: 'daily' as 'daily' | 'practice',
+  completedLevels: new Set<number>(),
+  gridSize: 3,
+  exit: { r: 2, c: 2 },
+  blocks: [] as VisualBlock[],
+  history: [] as HistoryMove[],
+  moves: 0,
+  par: 8,
+  runStartedAtMs: Date.now(),
+  selectedBlockId: 'key',
+  hoveredBlockId: null as string | null,
+  validMoves: [] as GridlockIsoValidMove[],
+  drag: {
+    active: false,
+    blockId: null as string | null,
+    startX: 0,
+    startY: 0,
+    origR: 0,
+    origC: 0,
+    previewR: 0,
+    previewC: 0,
+    blockedTriggered: false,
+  },
+  orbitFX: {
+    outerAngle: 0,
+    innerAngle: 0,
+    spinBoost: 0,
+    flashType: null as 'optimal' | 'suboptimal' | 'blocked' | 'win' | null,
+    flashTimer: 0,
+    flashDuration: 0.5,
+    shakeTimer: 0,
+    shakeMagnitude: 0,
+    shockwaves: [] as { progress: number; color: string }[],
+    collisionSpark: null as { r: number; c: number; timer: number } | null,
+  },
+  feedbackPillTimer: null as ReturnType<typeof setTimeout> | null,
+  particles: [] as Particle[],
+  ambientStars: [] as AmbientStar[],
+  time: 0,
+  won: false,
+  hintActive: false,
+  hintMove: null as GridlockIsoMove | null,
+};
+
+const iso = {
+  originX: 0,
+  originY: 0,
+  tileW: 96,
+  tileH: 52,
+  blockH: 42,
+  boardBaseH: 18,
+};
+
+function initAmbientStars(): void {
+  state.ambientStars = [
+    { rx: -1.45, ry: -0.78, size: 11, color: '#60a5fa', type: 'star4', phase: 0.2 },
+    { rx: -1.72, ry: -0.25, size: 9, color: '#38bdf8', type: 'tri', phase: 1.4, rot: -0.4 },
+    { rx: 1.42, ry: -0.95, size: 17, color: '#facc15', type: 'star4', phase: 0.9 },
+    { rx: 0.88, ry: -1.25, size: 5, color: '#fde047', type: 'dot', phase: 2.1 },
+    { rx: 1.78, ry: -0.45, size: 10, color: '#e879f9', type: 'tri', phase: 1.8, rot: 0.5 },
+    { rx: 1.62, ry: 0.72, size: 6, color: '#f472b6', type: 'dot', phase: 0.6 },
+    { rx: -1.35, ry: 0.85, size: 7, color: '#38e8ff', type: 'star4', phase: 2.7 },
+  ];
+}
+
+function renderLevelPills(): void {
+  const container = document.getElementById('levelPills');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const dailyBtn = document.createElement('button');
+  dailyBtn.type = 'button';
+  const isDaily = state.mode === 'daily';
+  dailyBtn.className = `btn-pill h-8 px-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1 border cursor-pointer ${
+    isDaily
+      ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border-amber-200 shadow-md shadow-amber-500/25'
+      : 'bg-slate-900/80 text-amber-300 border-amber-500/30 hover:border-amber-400/60'
+  }`;
+  dailyBtn.textContent = 'Daily';
+  dailyBtn.title = `Today's Daily Puzzle (${utcDateKey})`;
+  dailyBtn.addEventListener('click', () => {
+    sfx.playSelect();
+    loadLevel(dailyLevelIndex, 'daily');
+    resizeCanvas();
   });
-function triggerCellWobble(cell: number) {
-  adultSound.playMismatch();
-  haptics.error();
-  const cellBtn = board.querySelector(`[data-cell="${cell}"]`) as HTMLElement | null;
-  if (cellBtn) {
-    cellBtn.classList.remove('juice-wobble');
-    // Force reflow for retriggering
-    void cellBtn.offsetWidth;
-    cellBtn.classList.add('juice-wobble');
-    setTimeout(() => cellBtn.classList.remove('juice-wobble'), 320);
-  }
+  container.appendChild(dailyBtn);
+
+  GRIDLOCK_ISO_LEVELS.forEach((lvl, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const active = state.mode === 'practice' && idx === state.levelIndex;
+    const done = state.completedLevels.has(idx);
+    btn.className = `btn-pill w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center border cursor-pointer ${
+      active
+        ? 'bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/30'
+        : done
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+        : 'bg-slate-900/80 text-slate-300 border-slate-700/70 hover:border-slate-500'
+    }`;
+    btn.textContent = String(lvl.id);
+    btn.title = `Level ${lvl.id}: ${lvl.name}`;
+    btn.addEventListener('click', () => {
+      sfx.playSelect();
+      loadLevel(idx, 'practice');
+      resizeCanvas();
+    });
+    container.appendChild(btn);
+  });
 }
 
-function addCell(cell: number) {
-  if (!canAcceptGameplayCommands(lifecycleState) || !Number.isInteger(cell)) return;
-  const existingIndex = path.indexOf(cell);
-  if (existingIndex >= 0) {
-    if (existingIndex < path.length - 1) {
-      path = path.slice(0, existingIndex + 1);
-      adultSound.playStep(path.length);
-      haptics.step();
-      saveProgress();
-      renderBoard();
-      setStatus('Path shortened. Continue from here.');
-    }
-    return;
-  }
-  const last = path[path.length - 1];
-  if (last === undefined || !isAdjacent(last, cell)) {
-    triggerCellWobble(cell);
-    setStatus('Choose a cell directly above, below, left or right.', 'error');
-    return;
-  }
-  if (challenge.blockedCells.includes(cell)) {
-    triggerCellWobble(cell);
-    setStatus('That cell is blocked.', 'error');
-    return;
-  }
-  if (cell === challenge.endCell && path.length + 1 !== challenge.size * challenge.size) {
-    triggerCellWobble(cell);
-    setStatus('Save the final checkpoint for your last move.', 'error');
-    return;
-  }
-  const checkpoint = checkpointNumber(cell);
-  if (checkpoint !== null && checkpoint !== nextCheckpointIndex() + 1) {
-    triggerCellWobble(cell);
-    setStatus('Visit the numbered checkpoints in order.', 'error');
-    return;
-  }
-  path.push(cell);
-  saveProgress();
-  renderBoard();
+function loadLevel(idx: number, mode: 'daily' | 'practice' = state.mode): void {
+  const lvl = GRIDLOCK_ISO_LEVELS[idx];
+  if (!lvl) return;
+  state.levelIndex = idx;
+  state.mode = mode;
+  const isValid = validateGridlockIsoLevel(lvl);
+  state.gridSize = lvl.size;
+  state.exit = { r: lvl.exit.r, c: lvl.exit.c };
+  state.par = lvl.par;
+  state.moves = 0;
+  state.history = [];
+  state.won = false;
+  state.runStartedAtMs = Date.now();
+  state.hintActive = false;
+  state.hintMove = null;
+  state.selectedBlockId = 'key';
+  state.drag.active = false;
+  state.drag.blockedTriggered = false;
+  state.orbitFX.flashType = null;
+  state.orbitFX.flashTimer = 0;
+  state.orbitFX.shakeTimer = 0;
+  state.orbitFX.spinBoost = 0;
+  state.orbitFX.shockwaves = [];
+  state.orbitFX.collisionSpark = null;
+  hideMoveFeedbackPill();
 
-  const currentBtn = board.querySelector(`[data-cell="${cell}"]`) as HTMLElement | null;
-  if (currentBtn) {
-    currentBtn.classList.add('juice-pop');
-    setTimeout(() => currentBtn.classList.remove('juice-pop'), 260);
+  state.blocks = lvl.blocks.map((b) => ({
+    ...b,
+    visR: b.r,
+    visC: b.c,
+    liftZ: b.type === 'key' ? 28 : 0,
+  }));
+
+  const winModal = document.getElementById('winModal');
+  winModal?.classList.add('hidden');
+  winModal?.classList.remove('flex');
+
+  void startTrackedGameRun('gridlock', mode);
+  computeValidMoves();
+  renderLevelPills();
+  updateHUD(isValid);
+}
+
+function updateHUD(isValid = true): void {
+  const lvl = GRIDLOCK_ISO_LEVELS[state.levelIndex];
+  if (!lvl) return;
+  const modeTag = state.mode === 'daily' ? 'Daily • ' : '';
+  const sub = document.getElementById('levelSubtitle');
+  if (sub) sub.textContent = `${modeTag}Level ${lvl.id} • ${lvl.name} (${lvl.size}×${lvl.size})`;
+  const mv = document.getElementById('moveCountDisplay');
+  if (mv) mv.textContent = String(state.moves);
+  const parEl = document.getElementById('parCountDisplay');
+  if (parEl) parEl.textContent = String(state.par);
+
+  const undoBtn = document.getElementById('undoBtn') as HTMLButtonElement | null;
+  if (undoBtn) undoBtn.disabled = state.history.length === 0 || state.won;
+
+  const badge = document.getElementById('verifiedBadge');
+  if (badge) {
+    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isValid ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${isValid ? 'Verified' : 'Custom'} • Par ${lvl.par}`;
   }
 
-  if (checkpoint !== null) {
-    adultSound.playCheckpoint();
-    haptics.checkpoint();
-    if (currentBtn) {
-      const rect = currentBtn.getBoundingClientRect();
-      particles.createSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, '#FFC857');
-    }
+  const objEl = document.getElementById('objectiveText');
+  if (!objEl) return;
+
+  if (state.won) {
+    objEl.innerHTML = `<span class="text-emerald-300 font-bold">Grid Unlocked!</span> Inspecting 3D board • <button id="reopenWinBtn" type="button" class="underline text-cyan-300 font-bold hover:text-white ml-1 cursor-pointer bg-transparent border-0 p-0">Summary</button>`;
+    document.getElementById('reopenWinBtn')?.addEventListener('click', () => {
+      const modal = document.getElementById('winModal');
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+    });
+  } else if (state.hintActive && state.hintMove) {
+    const b = state.blocks.find((item) => item.id === state.hintMove!.blockId);
+    const label = b ? b.type.charAt(0).toUpperCase() + b.type.slice(1) : 'highlighted';
+    objEl.innerHTML = `<span class="text-amber-300 font-semibold">Hint:</span> Slide <strong class="text-white">${label}</strong> block to the golden ring`;
   } else {
-    adultSound.playStep(path.length);
-    haptics.step();
+    objEl.innerHTML = `Slide the <strong class="text-cyan-300">Key Cube</strong> onto the glowing <strong class="text-amber-300">Exit Pad</strong>`;
   }
-
-  if (path.length === challenge.size * challenge.size) completeGame();
-  else setStatus(`Good. ${challenge.size * challenge.size - path.length} cells left.`);
-}
-let isPersisting = false;
-let hasPendingSave = false;
-
-function saveProgress() {
-  localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path }));
-  if (!sessionId || isTerminalLifecycleState(lifecycleState)) return;
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { void persistStateNow(); }, 450);
 }
 
-async function persistStateNow() {
-  if (saveTimer) {
-    clearTimeout(saveTimer);
-    saveTimer = null;
-  }
-  if (!sessionId || isTerminalLifecycleState(lifecycleState)) return false;
+function computeValidMoves(): void {
+  const blk = state.blocks.find((b) => b.id === state.selectedBlockId);
+  state.validMoves = getGridlockIsoValidMoves(state.gridSize, state.blocks, blk);
+}
 
-  if (isPersisting) {
-    hasPendingSave = true;
+function showMoveFeedbackPill(type: 'optimal' | 'suboptimal' | 'blocked', text: string): void {
+  const pill = document.getElementById('moveFeedbackPill');
+  if (!pill) return;
+  if (state.feedbackPillTimer) clearTimeout(state.feedbackPillTimer);
+
+  pill.classList.remove(
+    'hidden',
+    'bg-emerald-500/20',
+    'text-emerald-300',
+    'border-emerald-400/40',
+    'bg-amber-500/20',
+    'text-amber-300',
+    'border-amber-400/40',
+    'bg-rose-500/20',
+    'text-rose-300',
+    'border-rose-400/40',
+  );
+  pill.classList.add('inline-flex');
+
+  if (type === 'optimal') {
+    pill.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
+    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+  } else if (type === 'suboptimal') {
+    pill.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${text}`;
+  } else {
+    pill.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-400/40');
+    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+  }
+
+  state.feedbackPillTimer = setTimeout(() => {
+    hideMoveFeedbackPill();
+  }, 1500);
+}
+
+function hideMoveFeedbackPill(): void {
+  const pill = document.getElementById('moveFeedbackPill');
+  if (!pill) return;
+  pill.classList.add('hidden');
+  pill.classList.remove('inline-flex');
+}
+
+function triggerOrbitReaction(
+  type: 'optimal' | 'suboptimal' | 'blocked' | 'win',
+  opts: { dirSign?: number; sparkR?: number; sparkC?: number; reason?: string } = {},
+): void {
+  const fx = state.orbitFX;
+  fx.flashType = type;
+
+  if (type === 'optimal') {
+    fx.flashDuration = 0.55;
+    fx.flashTimer = 0.55;
+    fx.spinBoost = (opts.dirSign || 1) * 3.6;
+    fx.shockwaves.push({ progress: 0, color: '#34d399' });
+    showMoveFeedbackPill('optimal', 'Optimal Path +');
+  } else if (type === 'suboptimal') {
+    fx.flashDuration = 0.45;
+    fx.flashTimer = 0.45;
+    fx.spinBoost = (opts.dirSign || -1) * 1.4;
+    showMoveFeedbackPill('suboptimal', 'Off-Par Drift');
+  } else if (type === 'blocked') {
+    fx.flashDuration = 0.42;
+    fx.flashTimer = 0.42;
+    fx.shakeTimer = 0.34;
+    fx.shakeMagnitude = 8.5;
+    if (typeof opts.sparkR === 'number' && typeof opts.sparkC === 'number') {
+      fx.collisionSpark = { r: opts.sparkR, c: opts.sparkC, timer: 0.45 };
+      spawnBurst(opts.sparkR, opts.sparkC, '#fb7185', 9);
+    }
+    sfx.playBlocked();
+    showMoveFeedbackPill('blocked', opts.reason || 'Blocked');
+  } else if (type === 'win') {
+    fx.flashDuration = 2.4;
+    fx.flashTimer = 2.4;
+    fx.spinBoost = 6.5;
+    fx.shockwaves.push({ progress: 0, color: '#38e8ff' });
+    fx.shockwaves.push({ progress: -0.22, color: '#fbbf24' });
+    showMoveFeedbackPill('optimal', 'Grid Unlocked!');
+  }
+}
+
+function executeMove(blockId: string, newR: number, newC: number): boolean {
+  const blk = state.blocks.find((b) => b.id === blockId);
+  if (!blk) return false;
+  if (blk.r === newR && blk.c === newC) return false;
+
+  const legal = getGridlockIsoValidMoves(state.gridSize, state.blocks, blk);
+  const match = legal.find((m) => m.r === newR && m.c === newC);
+  if (!match) {
+    triggerOrbitReaction('blocked', {
+      sparkR: blk.r + blk.h * 0.5,
+      sparkC: blk.c + blk.w * 0.5,
+      reason: 'Blocked',
+    });
     return false;
   }
 
-  isPersisting = true;
-  try {
-    const response = await fetch(API_BASE + '/api/games/sessions/' + encodeURIComponent(sessionId) + '/state', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
-      body: JSON.stringify({ state: { path }, revision: stateRevision })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (response.ok) {
-      if (Number.isInteger(data.revision)) {
-        stateRevision = Number(data.revision);
-      }
-      if (data.alreadyCompleted) {
-        hasPendingSave = false;
-        return false;
-      }
-      return true;
-    }
-    if (response.status === 409) {
-      if (Number.isInteger(data.revision)) {
-        stateRevision = Number(data.revision);
-      }
-    }
-  } catch {
-    // Local progress is preserved in localStorage
-  } finally {
-    isPersisting = false;
-    if (hasPendingSave && !isTerminalLifecycleState(lifecycleState)) {
-      hasPendingSave = false;
-      void persistStateNow();
+  const lvl = GRIDLOCK_ISO_LEVELS[state.levelIndex];
+  if (!lvl) return false;
+  const distBefore = getGridlockIsoOptimalDistance(lvl, state.blocks);
+
+  state.history.push({
+    blockId: blk.id,
+    fromR: blk.r,
+    fromC: blk.c,
+    toR: newR,
+    toC: newC,
+  });
+
+  const dirSign = newR - blk.r + (newC - blk.c) >= 0 ? 1 : -1;
+  blk.r = newR;
+  blk.c = newC;
+  state.moves += 1;
+  state.hintActive = false;
+  state.hintMove = null;
+
+  const distAfter = getGridlockIsoOptimalDistance(lvl, state.blocks);
+  const isWinMove = blk.type === 'key' && blk.r === state.exit.r && blk.c === state.exit.c;
+
+  if (!isWinMove) {
+    if (distAfter < distBefore) {
+      sfx.playOptimalMove(match.steps);
+      triggerOrbitReaction('optimal', { dirSign });
+      spawnBurst(newR + blk.h * 0.5, newC + blk.w * 0.5, '#34d399', 12);
+    } else {
+      sfx.playOffPathMove();
+      triggerOrbitReaction('suboptimal', { dirSign });
+      spawnBurst(newR + blk.h * 0.5, newC + blk.w * 0.5, '#fbbf24', 8);
     }
   }
-  return false;
+
+  computeValidMoves();
+  updateHUD();
+  checkWinCondition();
+  return true;
 }
-async function completeGame() {
-  if (isTerminalLifecycleState(lifecycleState)) return;
-  if (!sessionId) {
-    const durationSeconds = Math.max(1, Math.round((Date.now() - pageLoadTime) / 1000));
-    const score = Math.max(100, 1000 - Math.min(900, durationSeconds * 2));
-    lastResult = { score, durationSeconds, completedAt: new Date().toISOString(), cellsVisited: path.length };
-    stopTimerTicker();
-    sessionStorage.removeItem('gamepad_session_cache');
-    const transition = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
-    if (transition.accepted) lifecycleState = transition.state;
-    renderBoard();
-    showResult(lastResult);
-    adultSound.playVictory();
-    haptics.victory();
-    particles.createConfetti();
+
+function undoMove(): void {
+  if (state.history.length === 0 || state.won) return;
+  const last = state.history.pop()!;
+  const blk = state.blocks.find((b) => b.id === last.blockId);
+  if (blk) {
+    blk.r = last.fromR;
+    blk.c = last.fromC;
+    state.selectedBlockId = blk.id;
+  }
+  state.moves = Math.max(0, state.moves - 1);
+  state.hintActive = false;
+  state.hintMove = null;
+  sfx.playSlide(1);
+  computeValidMoves();
+  updateHUD();
+}
+
+function checkWinCondition(): void {
+  const keyBlk = state.blocks.find((b) => b.type === 'key');
+  if (!keyBlk) return;
+  if (keyBlk.r === state.exit.r && keyBlk.c === state.exit.c) {
+    state.won = true;
+    state.completedLevels.add(state.levelIndex);
+    renderLevelPills();
+    updateHUD();
+    sfx.playWin();
+    triggerOrbitReaction('win');
+    spawnBurst(state.exit.r + 0.5, state.exit.c + 0.5, '#38e8ff', 28);
+    spawnBurst(state.exit.r + 0.5, state.exit.c + 0.5, '#fbbf24', 22);
+
+    const elapsedSeconds = Math.max(1, Math.round((Date.now() - state.runStartedAtMs) / 1000));
+    const score = computeGridlockIsoScore(state.moves, state.par, elapsedSeconds);
+    const mountEl = document.getElementById('winScoreReport');
     void reportGameScore({
       gameId: 'gridlock',
       rawScore: score,
       won: true,
-      mode: 'practice',
-      durationSeconds,
-      mountEl: resultPanel,
+      mode: state.mode,
+      durationSeconds: elapsedSeconds,
+      idempotencyKey: `gridlock-${state.mode}-${utcDateKey}-l${state.levelIndex}-${state.runStartedAtMs}`,
+      mountEl,
     });
-    setStatus(`Practice board cleared in ${formatTime(durationSeconds)}! Try another size or difficulty.`, 'success');
+
+    setTimeout(() => showWinModal(score), 520);
+  }
+}
+
+function showWinModal(score: number): void {
+  const lvl = GRIDLOCK_ISO_LEVELS[state.levelIndex];
+  if (!lvl) return;
+  const winSub = document.getElementById('winSubtitle');
+  if (winSub) winSub.textContent = `${state.mode === 'daily' ? 'Daily • ' : ''}Level ${lvl.id} • ${lvl.name}`;
+  const winMoves = document.getElementById('winMoves');
+  if (winMoves) winMoves.textContent = String(state.moves);
+  const winPar = document.getElementById('winPar');
+  if (winPar) winPar.textContent = String(state.par);
+  const winScore = document.getElementById('winScore');
+  if (winScore) winScore.textContent = String(score);
+
+  let stars = 1;
+  if (state.moves <= state.par) stars = 3;
+  else if (state.moves <= state.par + 2) stars = 2;
+
+  const starContainer = document.getElementById('winStars');
+  if (starContainer) {
+    starContainer.innerHTML = '';
+    for (let i = 1; i <= 3; i++) {
+      const earned = i <= stars;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute(
+        'class',
+        `w-9 h-9 ${earned ? 'text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.65)]' : 'text-slate-700'}`,
+      );
+      svg.setAttribute('fill', 'currentColor');
+      svg.innerHTML =
+        '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>';
+      starContainer.appendChild(svg);
+    }
+  }
+
+  const nextBtn = document.getElementById('nextLevelBtn');
+  if (nextBtn) {
+    nextBtn.textContent = state.levelIndex < GRIDLOCK_ISO_LEVELS.length - 1 ? 'Next Level' : 'Play Again';
+  }
+
+  const modal = document.getElementById('winModal');
+  modal?.classList.remove('hidden');
+  modal?.classList.add('flex');
+}
+
+function resizeCanvas(): void {
+  const wrapper = document.getElementById('canvasWrapper');
+  if (!wrapper) return;
+  const rect = wrapper.getBoundingClientRect();
+  const w = Math.max(300, rect.width || window.innerWidth);
+  const h = Math.max(260, rect.height || window.innerHeight * 0.72);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const minDim = Math.min(w, h * 1.15);
+  const scaleFactor = minDim / (state.gridSize * 1.75 + 2.3);
+  iso.tileW = Math.max(46, Math.min(115, scaleFactor * 1.65));
+  iso.tileH = iso.tileW * 0.54;
+  iso.blockH = iso.tileW * 0.44;
+  iso.boardBaseH = iso.tileW * 0.19;
+
+  iso.originX = w * 0.5;
+  iso.originY = h * 0.5 - state.gridSize * iso.tileH * 0.34;
+}
+
+function gridToScreen(r: number, c: number, z = 0): { x: number; y: number } {
+  const x = iso.originX + (r - c) * (iso.tileW * 0.5);
+  const y = iso.originY + (r + c) * (iso.tileH * 0.5) - z;
+  return { x, y };
+}
+
+function screenToGrid(sx: number, sy: number, z = 0): { r: number; c: number } {
+  const dx = sx - iso.originX;
+  const dy = sy + z - iso.originY;
+  const r = (dx / (iso.tileW * 0.5) + dy / (iso.tileH * 0.5)) * 0.5;
+  const c = (dy / (iso.tileH * 0.5) - dx / (iso.tileW * 0.5)) * 0.5;
+  return { r, c };
+}
+
+function spawnBurst(gr: number, gc: number, color: string, count = 12): void {
+  const pos = gridToScreen(gr, gc, iso.blockH * 0.6);
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const speed = 1.2 + Math.random() * 2.8;
+    state.particles.push({
+      x: pos.x,
+      y: pos.y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.8,
+      size: 2.2 + Math.random() * 2.8,
+      color,
+      alpha: 1,
+      decay: 0.024 + Math.random() * 0.015,
+    });
+  }
+}
+
+function updateAndDrawParticles(): void {
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    if (!p) continue;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.06;
+    p.alpha -= p.decay;
+    if (p.alpha <= 0) {
+      state.particles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawStar4(x: number, y: number, r: number, color: string, alpha = 1): void {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  const inner = r * 0.34;
+  for (let i = 0; i < 8; i++) {
+    const rad = i % 2 === 0 ? r : inner;
+    const ang = (i * Math.PI) / 4;
+    const px = x + Math.cos(ang) * rad;
+    const py = y + Math.sin(ang) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCosmicHalo(): void {
+  const center = gridToScreen(state.gridSize * 0.5, state.gridSize * 0.5, 0);
+  const rx = state.gridSize * iso.tileW * 0.64;
+  const ry = state.gridSize * iso.tileH * 0.88;
+  const fx = state.orbitFX;
+
+  const breathe = 1 + 0.018 * Math.sin(state.time * 2.2);
+  const flashRatio = fx.flashDuration > 0 ? Math.max(0, fx.flashTimer / fx.flashDuration) : 0;
+
+  let arc1Start = 'rgba(56, 232, 255, 0.78)';
+  let arc1Mid = 'rgba(168, 85, 247, 0.82)';
+  let arc2Start = 'rgba(56, 232, 255, 0.88)';
+  let arc2Mid = 'rgba(168, 85, 247, 0.85)';
+  let arc2End = 'rgba(251, 191, 36, 0.94)';
+  let glowColor = '#a855f7';
+  let glowBlur = 18;
+
+  if (flashRatio > 0) {
+    if (fx.flashType === 'optimal') {
+      arc1Start = `rgba(52, 211, 153, ${0.75 + 0.25 * flashRatio})`;
+      arc1Mid = `rgba(56, 232, 255, ${0.8 + 0.2 * flashRatio})`;
+      arc2Start = `rgba(16, 185, 129, ${0.85 + 0.15 * flashRatio})`;
+      arc2Mid = `rgba(52, 211, 153, ${0.85 + 0.15 * flashRatio})`;
+      arc2End = `rgba(103, 232, 249, ${0.9 + 0.1 * flashRatio})`;
+      glowColor = '#10b981';
+      glowBlur = 24 + 14 * flashRatio;
+    } else if (fx.flashType === 'suboptimal') {
+      arc1Start = `rgba(251, 191, 36, ${0.72 + 0.25 * flashRatio})`;
+      arc1Mid = `rgba(245, 158, 11, ${0.75 + 0.25 * flashRatio})`;
+      arc2Start = `rgba(251, 191, 36, ${0.8 + 0.2 * flashRatio})`;
+      arc2Mid = `rgba(217, 119, 6, ${0.8 + 0.2 * flashRatio})`;
+      arc2End = `rgba(253, 224, 71, ${0.9 + 0.1 * flashRatio})`;
+      glowColor = '#f59e0b';
+      glowBlur = 22 + 8 * flashRatio;
+    } else if (fx.flashType === 'blocked') {
+      arc1Start = `rgba(244, 63, 94, ${0.8 + 0.2 * flashRatio})`;
+      arc1Mid = `rgba(217, 70, 239, ${0.8 + 0.2 * flashRatio})`;
+      arc2Start = `rgba(225, 29, 72, ${0.85 + 0.15 * flashRatio})`;
+      arc2Mid = `rgba(244, 63, 94, ${0.85 + 0.15 * flashRatio})`;
+      arc2End = `rgba(232, 121, 249, ${0.85 + 0.15 * flashRatio})`;
+      glowColor = '#f43f5e';
+      glowBlur = 26 + 12 * flashRatio;
+    } else if (fx.flashType === 'win') {
+      arc1Start = '#38e8ff';
+      arc1Mid = '#fde047';
+      arc2Start = '#34d399';
+      arc2Mid = '#38e8ff';
+      arc2End = '#fbbf24';
+      glowColor = '#fde047';
+      glowBlur = 32;
+    }
+  }
+
+  ctx.save();
+  ctx.translate(center.x, center.y + iso.tileH * 0.15);
+
+  const aura = ctx.createRadialGradient(0, 0, rx * 0.25, 0, 0, rx * 1.28 * breathe);
+  aura.addColorStop(0, flashRatio > 0 && fx.flashType === 'blocked' ? 'rgba(244, 63, 94, 0.16)' : 'rgba(56, 189, 248, 0.11)');
+  aura.addColorStop(0.55, flashRatio > 0 && fx.flashType === 'optimal' ? 'rgba(16, 185, 129, 0.14)' : 'rgba(168, 85, 247, 0.08)');
+  aura.addColorStop(1, 'rgba(15, 23, 42, 0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx * 1.28 * breathe, ry * 1.28 * breathe, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  for (const sw of fx.shockwaves) {
+    if (sw.progress < 0) continue;
+    const swScale = 1 + sw.progress * 0.45;
+    const swAlpha = Math.max(0, 1 - sw.progress);
+    ctx.save();
+    ctx.strokeStyle = sw.color;
+    ctx.globalAlpha = swAlpha * 0.75;
+    ctx.lineWidth = Math.max(2, (1 - sw.progress) * 5);
+    ctx.shadowColor = sw.color;
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx * swScale, ry * swScale, -0.12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.rotate(-0.12 + fx.outerAngle);
+  const outerRx = rx * breathe;
+  const outerRy = ry * breathe;
+
+  const topGrad = ctx.createLinearGradient(-outerRx, -outerRy * 0.3, outerRx, -outerRy * 0.2);
+  topGrad.addColorStop(0, 'rgba(56, 232, 255, 0.05)');
+  topGrad.addColorStop(0.3, arc1Start);
+  topGrad.addColorStop(0.7, arc1Mid);
+  topGrad.addColorStop(1, 'rgba(192, 132, 252, 0.08)');
+
+  ctx.strokeStyle = topGrad;
+  ctx.lineWidth = Math.max(7, iso.tileW * (0.12 + 0.025 * flashRatio));
+  ctx.lineCap = 'round';
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = glowBlur;
+  ctx.beginPath();
+  ctx.ellipse(0, -outerRy * 0.06, outerRx, outerRy, 0, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.stroke();
+
+  const botGrad = ctx.createLinearGradient(-outerRx, outerRy * 0.2, outerRx, 0);
+  botGrad.addColorStop(0, arc2Start);
+  botGrad.addColorStop(0.52, arc2Mid);
+  botGrad.addColorStop(0.85, arc2End);
+  botGrad.addColorStop(1, 'rgba(251, 191, 36, 0.1)');
+
+  ctx.strokeStyle = botGrad;
+  ctx.lineWidth = Math.max(8, iso.tileW * (0.14 + 0.03 * flashRatio));
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = glowBlur;
+  ctx.beginPath();
+  ctx.ellipse(0, outerRy * 0.04, outerRx * 1.03, outerRy * 0.98, 0, Math.PI * 0.06, Math.PI * 0.94);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.rotate(-0.12 + fx.innerAngle);
+  const innerRx = rx * 0.91 * breathe;
+  const innerRy = ry * 0.91 * breathe;
+  ctx.strokeStyle = flashRatio > 0 ? glowColor : 'rgba(125, 211, 252, 0.34)';
+  ctx.lineWidth = Math.max(2, iso.tileW * 0.03);
+  ctx.lineCap = 'round';
+  ctx.setLineDash([innerRx * 0.42, innerRx * 0.55]);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, innerRx, innerRy, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  const starOrbitAngle = fx.outerAngle * 0.55;
+  const cosA = Math.cos(starOrbitAngle);
+  const sinA = Math.sin(starOrbitAngle);
+
+  for (const s of state.ambientStars) {
+    const pulse = 0.72 + 0.28 * Math.sin(state.time * 2.6 + s.phase) + 0.25 * flashRatio;
+    const baseX = s.rx * (rx * 0.76);
+    const baseY = s.ry * (ry * 0.82);
+    const sx = baseX * cosA - baseY * sinA;
+    const sy = baseX * sinA + baseY * cosA;
+    const starColor =
+      flashRatio > 0.25 && fx.flashType === 'blocked'
+        ? '#fb7185'
+        : flashRatio > 0.25 && fx.flashType === 'optimal'
+        ? '#34d399'
+        : s.color;
+
+    if (s.type === 'star4') {
+      drawStar4(sx, sy, s.size * pulse, starColor, 0.94);
+    } else if (s.type === 'tri') {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate((s.rot || 0) + starOrbitAngle + Math.sin(state.time * 1.5 + s.phase) * 0.15);
+      ctx.fillStyle = starColor;
+      ctx.shadowColor = starColor;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(0, -s.size);
+      ctx.lineTo(s.size * 0.86, s.size * 0.6);
+      ctx.lineTo(-s.size * 0.86, s.size * 0.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.fillStyle = starColor;
+      ctx.shadowColor = starColor;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.size * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawIsometricBoard(): void {
+  const N = state.gridSize;
+  const pad = 0.14;
+  const pTop = gridToScreen(-pad, -pad, 0);
+  const pRight = gridToScreen(N + pad, -pad, 0);
+  const pBottom = gridToScreen(N + pad, N + pad, 0);
+  const pLeft = gridToScreen(-pad, N + pad, 0);
+
+  const bLeft = gridToScreen(-pad, N + pad, -iso.boardBaseH);
+  const bBottom = gridToScreen(N + pad, N + pad, -iso.boardBaseH);
+  const bRight = gridToScreen(N + pad, -pad, -iso.boardBaseH);
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+  ctx.beginPath();
+  ctx.moveTo(bLeft.x, bLeft.y + 10);
+  ctx.lineTo(bBottom.x, bBottom.y + 14);
+  ctx.lineTo(bRight.x, bRight.y + 10);
+  ctx.lineTo(pTop.x, pTop.y + 8);
+  ctx.closePath();
+  ctx.fill();
+
+  const leftGrad = ctx.createLinearGradient(pLeft.x, pLeft.y, bBottom.x, bBottom.y);
+  leftGrad.addColorStop(0, '#0ea5e9');
+  leftGrad.addColorStop(1, '#3b82f6');
+  ctx.fillStyle = leftGrad;
+  ctx.beginPath();
+  ctx.moveTo(pLeft.x, pLeft.y);
+  ctx.lineTo(pBottom.x, pBottom.y);
+  ctx.lineTo(bBottom.x, bBottom.y);
+  ctx.lineTo(bLeft.x, bLeft.y);
+  ctx.closePath();
+  ctx.fill();
+
+  const rightGrad = ctx.createLinearGradient(pBottom.x, pBottom.y, bRight.x, bRight.y);
+  rightGrad.addColorStop(0, '#4f46e5');
+  rightGrad.addColorStop(1, '#7e22ce');
+  ctx.fillStyle = rightGrad;
+  ctx.beginPath();
+  ctx.moveTo(pBottom.x, pBottom.y);
+  ctx.lineTo(pRight.x, pRight.y);
+  ctx.lineTo(bRight.x, bRight.y);
+  ctx.lineTo(bBottom.x, bBottom.y);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.moveTo(pTop.x, pTop.y);
+  ctx.lineTo(pRight.x, pRight.y);
+  ctx.lineTo(pBottom.x, pBottom.y);
+  ctx.lineTo(pLeft.x, pLeft.y);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const inset = 0.06;
+      const t0 = gridToScreen(r + inset, c + inset, 0.5);
+      const t1 = gridToScreen(r + 1 - inset, c + inset, 0.5);
+      const t2 = gridToScreen(r + 1 - inset, c + 1 - inset, 0.5);
+      const t3 = gridToScreen(r + inset, c + 1 - inset, 0.5);
+
+      const isExit = r === state.exit.r && c === state.exit.c;
+
+      ctx.beginPath();
+      ctx.moveTo(t0.x, t0.y);
+      ctx.lineTo(t1.x, t1.y);
+      ctx.lineTo(t2.x, t2.y);
+      ctx.lineTo(t3.x, t3.y);
+      ctx.closePath();
+
+      if (isExit) {
+        const pulse = 0.55 + 0.45 * Math.sin(state.time * 4.2);
+        ctx.fillStyle = `rgba(251, 191, 36, ${0.22 + pulse * 0.16})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(253, 224, 71, ${0.65 + pulse * 0.35})`;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        const ec = gridToScreen(r + 0.5, c + 0.5, 1.5);
+        const ew = iso.tileW * 0.22;
+        const eh = iso.tileH * 0.22;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(ec.x, ec.y - eh);
+        ctx.lineTo(ec.x + ew, ec.y);
+        ctx.lineTo(ec.x, ec.y + eh);
+        ctx.lineTo(ec.x - ew, ec.y);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(30, 41, 59, 0.85)' : 'rgba(23, 33, 52, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+  }
+
+  if (!state.won && state.validMoves.length > 0) {
+    const selBlk = state.blocks.find((b) => b.id === state.selectedBlockId);
+    if (selBlk) {
+      const pulse = 0.5 + 0.5 * Math.sin(state.time * 5);
+      for (const vm of state.validMoves) {
+        const inset = 0.08;
+        const d0 = gridToScreen(vm.r + inset, vm.c + inset, 1.2);
+        const d1 = gridToScreen(vm.r + selBlk.h - inset, vm.c + inset, 1.2);
+        const d2 = gridToScreen(vm.r + selBlk.h - inset, vm.c + selBlk.w - inset, 1.2);
+        const d3 = gridToScreen(vm.r + inset, vm.c + selBlk.w - inset, 1.2);
+
+        ctx.beginPath();
+        ctx.moveTo(d0.x, d0.y);
+        ctx.lineTo(d1.x, d1.y);
+        ctx.lineTo(d2.x, d2.y);
+        ctx.lineTo(d3.x, d3.y);
+        ctx.closePath();
+
+        ctx.fillStyle = `rgba(56, 232, 255, ${0.14 + pulse * 0.12})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(103, 232, 249, ${0.55 + pulse * 0.35})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  if (state.hintActive && state.hintMove && !state.won) {
+    const hm = state.hintMove;
+    const hBlk = state.blocks.find((b) => b.id === hm.blockId);
+    if (hBlk) {
+      const pulse = 0.55 + 0.45 * Math.sin(state.time * 6.5);
+      const inset = 0.05;
+      const d0 = gridToScreen(hm.toR + inset, hm.toC + inset, 1.8);
+      const d1 = gridToScreen(hm.toR + hBlk.h - inset, hm.toC + inset, 1.8);
+      const d2 = gridToScreen(hm.toR + hBlk.h - inset, hm.toC + hBlk.w - inset, 1.8);
+      const d3 = gridToScreen(hm.toR + inset, hm.toC + hBlk.w - inset, 1.8);
+
+      ctx.beginPath();
+      ctx.moveTo(d0.x, d0.y);
+      ctx.lineTo(d1.x, d1.y);
+      ctx.lineTo(d2.x, d2.y);
+      ctx.lineTo(d3.x, d3.y);
+      ctx.closePath();
+
+      ctx.fillStyle = `rgba(251, 191, 36, ${0.26 + pulse * 0.2})`;
+      ctx.fill();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawIsometricBlock(
+  b: VisualBlock,
+  isGhost = false,
+  overrideR: number | null = null,
+  overrideC: number | null = null,
+): void {
+  const r = overrideR !== null ? overrideR : b.visR;
+  const c = overrideC !== null ? overrideC : b.visC;
+  const zBase = isGhost ? 0 : b.liftZ;
+  const h = iso.blockH;
+  const gap = 0.045;
+  const style = BLOCK_STYLES[b.type] || BLOCK_STYLES.cyan;
+
+  const r0 = r + gap;
+  const c0 = c + gap;
+  const r1 = r + b.h - gap;
+  const c1 = c + b.w - gap;
+
+  const bRight = gridToScreen(r1, c0, zBase);
+  const bBottom = gridToScreen(r1, c1, zBase);
+  const bLeft = gridToScreen(r0, c1, zBase);
+
+  const tTop = gridToScreen(r0, c0, zBase + h);
+  const tRight = gridToScreen(r1, c0, zBase + h);
+  const tBottom = gridToScreen(r1, c1, zBase + h);
+  const tLeft = gridToScreen(r0, c1, zBase + h);
+
+  ctx.save();
+  if (isGhost) ctx.globalAlpha = 0.38;
+
+  const isSelected = !isGhost && b.id === state.selectedBlockId;
+  const isHovered = !isGhost && b.id === state.hoveredBlockId;
+  const isHinted = !isGhost && state.hintActive && Boolean(state.hintMove) && b.id === state.hintMove?.blockId;
+
+  if (!isGhost && b.type === 'key' && zBase > 2) {
+    const beamGrad = ctx.createLinearGradient(tBottom.x, tBottom.y, bBottom.x, bBottom.y + zBase);
+    beamGrad.addColorStop(0, 'rgba(56, 232, 255, 0.34)');
+    beamGrad.addColorStop(1, 'rgba(56, 232, 255, 0.0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(bLeft.x, bLeft.y);
+    ctx.lineTo(bBottom.x, bBottom.y);
+    ctx.lineTo(bBottom.x, bBottom.y + zBase);
+    ctx.lineTo(bLeft.x, bLeft.y + zBase);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  const leftGrad = ctx.createLinearGradient(tLeft.x, tLeft.y, bBottom.x, bBottom.y);
+  leftGrad.addColorStop(0, style.left);
+  leftGrad.addColorStop(1, style.right);
+  ctx.fillStyle = leftGrad;
+  ctx.beginPath();
+  ctx.moveTo(tLeft.x, tLeft.y);
+  ctx.lineTo(tBottom.x, tBottom.y);
+  ctx.lineTo(bBottom.x, bBottom.y);
+  ctx.lineTo(bLeft.x, bLeft.y);
+  ctx.closePath();
+  ctx.fill();
+
+  const rightGrad = ctx.createLinearGradient(tBottom.x, tBottom.y, bRight.x, bRight.y);
+  rightGrad.addColorStop(0, style.right);
+  rightGrad.addColorStop(1, '#091124');
+  ctx.fillStyle = rightGrad;
+  ctx.beginPath();
+  ctx.moveTo(tBottom.x, tBottom.y);
+  ctx.lineTo(tRight.x, tRight.y);
+  ctx.lineTo(bRight.x, bRight.y);
+  ctx.lineTo(bBottom.x, bBottom.y);
+  ctx.closePath();
+  ctx.fill();
+
+  const topGrad = ctx.createLinearGradient(tTop.x, tTop.y, tBottom.x, tBottom.y);
+  topGrad.addColorStop(0, style.topLight);
+  topGrad.addColorStop(1, style.top);
+  ctx.fillStyle = topGrad;
+  ctx.beginPath();
+  ctx.moveTo(tTop.x, tTop.y);
+  ctx.lineTo(tRight.x, tRight.y);
+  ctx.lineTo(tBottom.x, tBottom.y);
+  ctx.lineTo(tLeft.x, tLeft.y);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = isHinted ? '#fde047' : isSelected ? '#ffffff' : style.edge;
+  ctx.lineWidth = isHinted ? 3 : isSelected ? 2.3 : isHovered ? 1.8 : 1.2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  if (b.type === 'key') {
+    const cx = (tTop.x + tBottom.x) * 0.5;
+    const cy = (tTop.y + tBottom.y) * 0.5;
+    const pinR = iso.tileW * 0.085;
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(cx, cy - pinR * 0.38, pinR, Math.PI * 0.82, Math.PI * 2.18, false);
+    ctx.lineTo(cx, cy + pinR * 1.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (b.w === 2 || b.h === 2) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1.4;
+    if (b.w === 2) {
+      const m1 = gridToScreen(r0, c + 1, zBase + h);
+      const m2 = gridToScreen(r1, c + 1, zBase + h);
+      ctx.beginPath();
+      ctx.moveTo(m1.x, m1.y);
+      ctx.lineTo(m2.x, m2.y);
+      ctx.stroke();
+    } else {
+      const m1 = gridToScreen(r + 1, c0, zBase + h);
+      const m2 = gridToScreen(r + 1, c1, zBase + h);
+      ctx.beginPath();
+      ctx.moveTo(m1.x, m1.y);
+      ctx.lineTo(m2.x, m2.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawHintArrow(): void {
+  if (!state.hintActive || !state.hintMove || state.won) return;
+  const hm = state.hintMove;
+  const hBlk = state.blocks.find((b) => b.id === hm.blockId);
+  if (!hBlk) return;
+
+  const startPos = gridToScreen(
+    hBlk.visR + hBlk.h * 0.5,
+    hBlk.visC + hBlk.w * 0.5,
+    hBlk.liftZ + iso.blockH + 12 + Math.sin(state.time * 6) * 4,
+  );
+  const endPos = gridToScreen(hm.toR + hBlk.h * 0.5, hm.toC + hBlk.w * 0.5, iso.blockH * 0.55);
+
+  ctx.save();
+  ctx.strokeStyle = '#fde047';
+  ctx.fillStyle = '#fde047';
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = '#f59e0b';
+  ctx.shadowBlur = 14;
+
+  ctx.beginPath();
+  ctx.moveTo(startPos.x, startPos.y);
+  ctx.lineTo(endPos.x, endPos.y);
+  ctx.stroke();
+
+  const angle = Math.atan2(endPos.y - startPos.y, endPos.x - startPos.x);
+  const headLen = 11;
+  ctx.beginPath();
+  ctx.moveTo(endPos.x, endPos.y);
+  ctx.lineTo(endPos.x - headLen * Math.cos(angle - 0.45), endPos.y - headLen * Math.sin(angle - 0.45));
+  ctx.lineTo(endPos.x - headLen * Math.cos(angle + 0.45), endPos.y - headLen * Math.sin(angle + 0.45));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderLoop(): void {
+  const dt = 0.016;
+  state.time += dt;
+
+  const fx = state.orbitFX;
+  fx.outerAngle += (0.24 + fx.spinBoost) * dt;
+  fx.innerAngle -= (0.38 + fx.spinBoost * 0.65) * dt;
+  fx.spinBoost *= 0.92;
+
+  if (fx.flashTimer > 0) {
+    fx.flashTimer = Math.max(0, fx.flashTimer - dt);
+    if (fx.flashTimer === 0) fx.flashType = null;
+  }
+  if (fx.shakeTimer > 0) {
+    fx.shakeTimer = Math.max(0, fx.shakeTimer - dt);
+  }
+  for (let i = fx.shockwaves.length - 1; i >= 0; i--) {
+    const sw = fx.shockwaves[i];
+    if (!sw) continue;
+    sw.progress += dt * 1.75;
+    if (sw.progress >= 1) {
+      fx.shockwaves.splice(i, 1);
+    }
+  }
+  if (fx.collisionSpark) {
+    fx.collisionSpark.timer -= dt;
+    if (fx.collisionSpark.timer <= 0) fx.collisionSpark = null;
+  }
+
+  for (const b of state.blocks) {
+    const targetR = state.drag.active && state.drag.blockId === b.id ? state.drag.previewR : b.r;
+    const targetC = state.drag.active && state.drag.blockId === b.id ? state.drag.previewC : b.c;
+    b.visR += (targetR - b.visR) * 0.28;
+    b.visC += (targetC - b.visC) * 0.28;
+
+    const targetLift =
+      b.type === 'key' && state.moves === 0 && !state.drag.active
+        ? 14 + Math.sin(state.time * 3.2) * 3.5
+        : state.drag.active && state.drag.blockId === b.id
+        ? 6
+        : 0;
+    b.liftZ += (targetLift - b.liftZ) * 0.16;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const logicalW = canvas.width / dpr;
+  const logicalH = canvas.height / dpr;
+  ctx.clearRect(0, 0, logicalW, logicalH);
+
+  ctx.save();
+  if (fx.shakeTimer > 0) {
+    const decay = fx.shakeTimer / 0.34;
+    const shakeX = Math.sin(state.time * 68) * fx.shakeMagnitude * decay;
+    const shakeY = Math.cos(state.time * 54) * (fx.shakeMagnitude * 0.35) * decay;
+    ctx.translate(shakeX, shakeY);
+  }
+
+  drawCosmicHalo();
+  drawIsometricBoard();
+
+  if (state.drag.active && state.drag.blockId) {
+    const dragBlk = state.blocks.find((b) => b.id === state.drag.blockId);
+    if (dragBlk && (dragBlk.r !== state.drag.previewR || dragBlk.c !== state.drag.previewC)) {
+      drawIsometricBlock(dragBlk, true, state.drag.previewR, state.drag.previewC);
+    }
+  }
+
+  const sortedBlocks = [...state.blocks].sort((a, b) => {
+    const depthA = a.visR + a.h * 0.5 + (a.visC + a.w * 0.5);
+    const depthB = b.visR + b.h * 0.5 + (b.visC + b.w * 0.5);
+    if (Math.abs(depthA - depthB) > 0.05) return depthA - depthB;
+    return a.liftZ - b.liftZ;
+  });
+
+  for (const b of sortedBlocks) {
+    drawIsometricBlock(b, false);
+  }
+
+  if (fx.collisionSpark) {
+    const sp = gridToScreen(fx.collisionSpark.r, fx.collisionSpark.c, iso.blockH * 0.55);
+    const ratio = Math.max(0, fx.collisionSpark.timer / 0.45);
+    ctx.save();
+    ctx.strokeStyle = '#fb7185';
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#f43f5e';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, (1 - ratio) * 24 + 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawHintArrow();
+  updateAndDrawParticles();
+
+  ctx.restore();
+  requestAnimationFrame(renderLoop);
+}
+
+function getPointerPos(evt: PointerEvent): { x: number; y: number } {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: evt.clientX - rect.left,
+    y: evt.clientY - rect.top,
+  };
+}
+
+function hitTestBlock(sx: number, sy: number): VisualBlock | null {
+  const sorted = [...state.blocks].sort((a, b) => b.visR + b.h + b.visC + b.w - (a.visR + a.h + a.visC + a.w));
+  for (const b of sorted) {
+    for (const zTest of [b.liftZ + iso.blockH * 0.75, b.liftZ + iso.blockH * 0.25]) {
+      const g = screenToGrid(sx, sy, zTest);
+      if (g.r >= b.visR - 0.06 && g.r <= b.visR + b.h + 0.06 && g.c >= b.visC - 0.06 && g.c <= b.visC + b.w + 0.06) {
+        return b;
+      }
+    }
+  }
+  return null;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  sfx.unlock();
+  cosmicPlaylist.resumeIfEnabled();
+  if (state.won) return;
+
+  const pos = getPointerPos(e);
+  const hitBlk = hitTestBlock(pos.x, pos.y);
+
+  if (hitBlk) {
+    state.selectedBlockId = hitBlk.id;
+    computeValidMoves();
+    sfx.playSelect();
+
+    state.drag.active = true;
+    state.drag.blockId = hitBlk.id;
+    state.drag.startX = pos.x;
+    state.drag.startY = pos.y;
+    state.drag.origR = hitBlk.r;
+    state.drag.origC = hitBlk.c;
+    state.drag.previewR = hitBlk.r;
+    state.drag.previewC = hitBlk.c;
+    state.drag.blockedTriggered = false;
+
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore pointer capture failure
+    }
     return;
   }
-  await persistStateNow();
-  setStatus('Checking your route…');
-  const durationSeconds = Math.max(1, Math.round((Date.now() - pageLoadTime) / 1000));
-  try {
-    const response = await fetch(`${API_BASE}/api/games/sessions/${encodeURIComponent(sessionId)}/complete`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
-      body: JSON.stringify({ path, durationSeconds })
+
+  const g = screenToGrid(pos.x, pos.y, 0);
+  const tapR = Math.floor(g.r);
+  const tapC = Math.floor(g.c);
+  const selBlk = state.blocks.find((b) => b.id === state.selectedBlockId);
+
+  if (selBlk) {
+    if (state.validMoves.length > 0) {
+      const dest = state.validMoves.find((vm) => tapR >= vm.r && tapR < vm.r + selBlk.h && tapC >= vm.c && tapC < vm.c + selBlk.w);
+      if (dest) {
+        executeMove(selBlk.id, dest.r, dest.c);
+        return;
+      }
+    }
+    if (tapR >= 0 && tapR < state.gridSize && tapC >= 0 && tapC < state.gridSize) {
+      const isSidewaysDomino = (selBlk.w > 1 && tapR !== selBlk.r) || (selBlk.h > 1 && tapC !== selBlk.c);
+      triggerOrbitReaction('blocked', {
+        sparkR: Math.min(state.gridSize - 0.2, Math.max(0.2, tapR + 0.5)),
+        sparkC: Math.min(state.gridSize - 0.2, Math.max(0.2, tapC + 0.5)),
+        reason: isSidewaysDomino ? 'Axis Locked' : 'Path Blocked',
+      });
+    }
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const pos = getPointerPos(e);
+
+  if (!state.drag.active) {
+    const hovered = hitTestBlock(pos.x, pos.y);
+    state.hoveredBlockId = hovered ? hovered.id : null;
+    canvas.style.cursor = hovered ? 'grab' : 'default';
+    return;
+  }
+
+  const blk = state.blocks.find((b) => b.id === state.drag.blockId);
+  if (!blk) return;
+
+  const startGrid = screenToGrid(state.drag.startX, state.drag.startY, 0);
+  const currGrid = screenToGrid(pos.x, pos.y, 0);
+  const deltaR = currGrid.r - startGrid.r;
+  const deltaC = currGrid.c - startGrid.c;
+  const dragMagnitude = Math.hypot(deltaR, deltaC);
+
+  const legal = getGridlockIsoValidMoves(state.gridSize, state.blocks, blk);
+  if (legal.length === 0) {
+    if (dragMagnitude > 0.42 && !state.drag.blockedTriggered) {
+      state.drag.blockedTriggered = true;
+      triggerOrbitReaction('blocked', {
+        sparkR: blk.r + blk.h * 0.5 + Math.sign(deltaR) * 0.45,
+        sparkC: blk.c + blk.w * 0.5 + Math.sign(deltaC) * 0.45,
+        reason: 'Pinned Block',
+      });
+    }
+    return;
+  }
+
+  if (dragMagnitude > 0.55 && !state.drag.blockedTriggered) {
+    const isSidewaysDomino =
+      (blk.w > 1 && Math.abs(deltaR) > 0.55 && Math.abs(deltaR) > Math.abs(deltaC) * 1.35) ||
+      (blk.h > 1 && Math.abs(deltaC) > 0.55 && Math.abs(deltaC) > Math.abs(deltaR) * 1.35);
+
+    if (isSidewaysDomino) {
+      state.drag.blockedTriggered = true;
+      triggerOrbitReaction('blocked', {
+        sparkR: blk.r + blk.h * 0.5 + Math.sign(deltaR) * 0.4,
+        sparkC: blk.c + blk.w * 0.5 + Math.sign(deltaC) * 0.4,
+        reason: 'Axis Locked',
+      });
+    }
+  }
+
+  let bestR = state.drag.origR;
+  let bestC = state.drag.origC;
+  let bestDist = dragMagnitude;
+
+  for (const m of legal) {
+    const mdr = m.r - state.drag.origR;
+    const mdc = m.c - state.drag.origC;
+    const dist = Math.hypot(deltaR - mdr, deltaC - mdc);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestR = m.r;
+      bestC = m.c;
+    }
+  }
+
+  if (
+    dragMagnitude > 0.65 &&
+    bestR === state.drag.origR &&
+    bestC === state.drag.origC &&
+    !state.drag.blockedTriggered
+  ) {
+    state.drag.blockedTriggered = true;
+    triggerOrbitReaction('blocked', {
+      sparkR: blk.r + blk.h * 0.5 + Math.sign(deltaR) * 0.45,
+      sparkC: blk.c + blk.w * 0.5 + Math.sign(deltaC) * 0.45,
+      reason: 'Path Blocked',
     });
-    const data = await response.json();
-    if (!response.ok) {
-      renderBoard();
-      setStatus(data.details?.join(' ') || data.error || 'The route was not accepted. Try again.', 'error');
+  }
+
+  state.drag.previewR = bestR;
+  state.drag.previewC = bestC;
+});
+
+function finishDrag(e: PointerEvent): void {
+  if (!state.drag.active) return;
+  const { blockId, origR, origC, previewR, previewC } = state.drag;
+  state.drag.active = false;
+  state.drag.blockId = null;
+
+  try {
+    canvas.releasePointerCapture(e.pointerId);
+  } catch {
+    // Ignore release error
+  }
+
+  if (blockId && (previewR !== origR || previewC !== origC)) {
+    executeMove(blockId, previewR, previewC);
+  }
+}
+
+canvas.addEventListener('pointerup', finishDrag);
+canvas.addEventListener('pointercancel', finishDrag);
+
+function syncSoundUI(): void {
+  const muted = sfx.muted || adultSound.isMuted();
+  document.getElementById('soundOnIcon')?.classList.toggle('hidden', muted);
+  document.getElementById('soundOffIcon')?.classList.toggle('hidden', !muted);
+}
+
+function initPlaylistControls(): void {
+  const trackSelect = document.getElementById('trackSelect') as HTMLSelectElement | null;
+  if (trackSelect) {
+    trackSelect.innerHTML = '';
+    COSMIC_TRACK_PLAYLIST.forEach((tr) => {
+      const opt = document.createElement('option');
+      opt.value = tr.id;
+      opt.textContent = `${tr.name}`;
+      if (tr.id === cosmicPlaylist.getCurrentTrackId()) opt.selected = true;
+      trackSelect.appendChild(opt);
+    });
+    trackSelect.addEventListener('change', () => {
+      cosmicPlaylist.setTrack(trackSelect.value as CosmicSynthTrack['id']);
+      if (!adultSound.isMuted() && !sfx.muted) {
+        cosmicPlaylist.start();
+      }
+    });
+  }
+  syncSoundUI();
+  window.addEventListener(AUDIO_SETTINGS_EVENT, () => {
+    syncSoundUI();
+    cosmicPlaylist.syncWithAudioSettings();
+  });
+}
+
+function bootGame(): void {
+  const iconSvg = getGameIconSvg('gridlock');
+  const brandIcon = document.getElementById('gameBrandIcon');
+  if (brandIcon) brandIcon.innerHTML = iconSvg;
+  const winIcon = document.getElementById('winBrandIcon');
+  if (winIcon) winIcon.innerHTML = iconSvg;
+
+  bindFullscreenButton(document.getElementById('fullscreenBtn'), { targetEl: document.documentElement });
+  initPlaylistControls();
+
+  document.getElementById('undoBtn')?.addEventListener('click', undoMove);
+  document.getElementById('resetBtn')?.addEventListener('click', () => {
+    sfx.playSelect();
+    loadLevel(state.levelIndex, state.mode);
+  });
+
+  document.getElementById('hintBtn')?.addEventListener('click', () => {
+    if (state.won) return;
+    if (state.hintActive) {
+      state.hintActive = false;
+      state.hintMove = null;
+      sfx.playSelect();
+      updateHUD();
       return;
     }
-    stopTimerTicker();
-    sessionStorage.removeItem('gamepad_session_cache');
-    const transition = transitionLifecycleState(lifecycleState, { type: 'SOLVE_SUCCESS' });
-    if (transition.accepted) {
-      lifecycleState = transition.state;
-    }
-    lastResult = data.result;
-    localStorage.setItem(storageKey(), JSON.stringify({ sessionId, path, result: lastResult }));
-    renderBoard();
-    showResult(lastResult!);
-    presentSessionScoreOutcome(
-      data,
-      { gameId: 'gridlock', rawScore: lastResult!.score, won: true, mode: 'daily', durationSeconds: lastResult!.durationSeconds },
-      resultPanel
-    );
-    adultSound.playVictory();
-    haptics.victory();
-    particles.createConfetti();
-    window.CrickIQAnalytics?.track('game_session_completed', { game_id: 'gridlock', score: lastResult!.score, duration_seconds: lastResult!.durationSeconds });
-    setStatus(data.persisted ? 'Board cleared. Your result is saved.' : 'Board cleared! Sign in with Google to save your score.', 'success');
-    loadLeaderboard();
-  } catch {
-    renderBoard();
-    setStatus('Could not reach the server. Your path is saved; retry when connected.', 'error');
-  }
-}
-function showResult(result: Result) {
-  stopTimerTicker();
-  const timerEl = document.getElementById('gridlock-timer');
-  if (timerEl) timerEl.textContent = formatTime(result.durationSeconds);
-  resultPanel.removeAttribute('hidden');
-  resultPanel.classList.add('motion-success-reveal');
-  document.getElementById('gridlock-score')!.textContent = String(result.score);
-  document.getElementById('gridlock-time')!.textContent = formatTime(result.durationSeconds);
-  (document.getElementById('gridlock-share') as HTMLButtonElement).onclick = shareResult;
-}
-async function shareResult() {
-  if (!lastResult) return;
-  const isPractice = !sessionId;
-  const shareUrl = `${getSiteUrl()}/puzzles/gridlock`;
-  const shareTitle = isPractice ? 'GAMEPAD.win GridLock Practice' : 'GAMEPAD.win GridLock';
-  const label = isPractice ? `Practice (${challenge.size}×${challenge.size})` : challenge.date;
-  const shareBody = `GAMEPAD.win GridLock · ${label}\nBoard cleared in ${formatTime(lastResult.durationSeconds)}\nScore: ${lastResult.score}\nCan you solve this board?`;
 
-  try {
-    const nativeShare = (navigator as unknown as { share?: (data: ShareData) => Promise<void> }).share;
-    if (typeof nativeShare === 'function') {
-      await nativeShare.call(navigator, { title: shareTitle, text: shareBody, url: shareUrl });
+    const lvl = GRIDLOCK_ISO_LEVELS[state.levelIndex];
+    const nextMove = lvl
+      ? getGridlockIsoNextHint(lvl, state.blocks) ||
+        solveGridlockIsoBFS(state.gridSize, state.exit, state.blocks, 60000).firstMove
+      : null;
+    if (nextMove) {
+      state.hintActive = true;
+      state.hintMove = nextMove;
+      state.selectedBlockId = nextMove.blockId;
+      computeValidMoves();
+      sfx.playHint();
+      updateHUD();
+    } else if (state.history.length > 0) {
+      const objEl = document.getElementById('objectiveText');
+      if (objEl) {
+        objEl.innerHTML = `<span class="text-amber-300 font-semibold">Off-path:</span> Tap <strong class="text-cyan-300">Undo</strong> to step back onto the optimal route`;
+      }
+      sfx.playSelect();
+    }
+  });
+
+  document.getElementById('muteBtn')?.addEventListener('click', () => {
+    const nextEnabled = adultSound.isMuted();
+    sfx.muted = !nextEnabled;
+    adultSound.setMuted(!nextEnabled);
+    syncSoundUI();
+    if (nextEnabled) {
+      sfx.playSelect();
+      cosmicPlaylist.start();
     } else {
-      await navigator.clipboard.writeText(`${shareBody} ${shareUrl}`);
-    }
-    window.CrickIQAnalytics?.track('game_shared', { game_id: 'gridlock', channel: typeof nativeShare === 'function' ? 'native' : 'clipboard' });
-  } catch { /* User dismissed share sheet. */ }
-}
-async function loadLeaderboard() {
-  const list = document.getElementById('gridlock-leaderboard')!;
-  try {
-    const response = await fetch(`${API_BASE}/api/scores/leaderboard?game=gridlock&date=${encodeURIComponent(challenge.date)}`);
-    const data = await response.json();
-    list.replaceChildren();
-    (data.entries || []).forEach((entry: any) => {
-      const item = document.createElement('li');
-      item.textContent = `${entry.nickname || 'Player'} — ${entry.score} pts `;
-      const detail = document.createElement('span');
-      detail.textContent = `· ${formatTime(entry.durationSeconds || 0)}`;
-      item.appendChild(detail);
-      list.appendChild(item);
-    });
-    if (!list.children.length) list.textContent = 'Be the first to clear today’s board.';
-  } catch {
-    list.textContent = 'Leaderboard unavailable.';
-  }
-}
-
-async function generatePracticeBoard() {
-  const size = Number((document.getElementById('gridlock-size') as HTMLSelectElement).value);
-  const difficulty = (document.getElementById('gridlock-difficulty') as HTMLSelectElement).value;
-  const button = document.getElementById('gridlock-generate') as HTMLButtonElement;
-  button.disabled = true;
-  setStatus('Generating a new board…');
-  try {
-    const seed = Date.now();
-    const response = await fetch(`${API_BASE}/api/games/gridlock/generate?size=${size}&difficulty=${encodeURIComponent(difficulty)}&seed=${seed}`);
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Could not generate a practice board.');
-    challenge = data.challenge;
-    sessionId = '';
-    stateRevision = 0;
-    path = [challenge.startCell];
-    lastResult = null;
-    pageLoadTime = Date.now();
-    startTimerTicker();
-    resultPanel.hidden = true;
-    resultPanel.classList.remove('motion-success-reveal');
-    lifecycleState = 'loading';
-    const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
-    if (transition.accepted) lifecycleState = transition.state;
-    document.getElementById('gridlock-date')!.textContent = `PRACTICE · ${challenge.size}×${challenge.size} · ${challenge.difficulty.toUpperCase()}`;
-    board.setAttribute('aria-label', `${challenge.size} by ${challenge.size} GridLock practice board`);
-    renderBoard();
-    setStatus('Practice board ready. Connect every cell and visit checkpoints in order.');
-  } catch (error) {
-    setStatus(error instanceof Error ? error.message : 'Could not generate a practice board.', 'error');
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function boot() {
-  document.getElementById('gridlock-generate')?.addEventListener('click', () => { void generatePracticeBoard(); });
-  board.addEventListener('pointerdown', (event) => {
-    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-cell]');
-    if (!target) return;
-    event.preventDefault();
-    pointerDrawing = true;
-    board.setPointerCapture(event.pointerId);
-    addCell(Number(target.dataset.cell));
-  });
-  board.addEventListener('pointermove', (event) => {
-    if (!pointerDrawing) return;
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-cell]');
-    if (target && board.contains(target)) addCell(Number(target.dataset.cell));
-  });
-  const stopDrawing = (event: PointerEvent) => {
-    pointerDrawing = false;
-    if (board.hasPointerCapture(event.pointerId)) board.releasePointerCapture(event.pointerId);
-  };
-  board.addEventListener('pointerup', stopDrawing);
-  board.addEventListener('pointercancel', stopDrawing);
-  // Audio mute toggle control
-  const muteToggle = document.getElementById('gridlock-mute-toggle');
-  const muteIcon = document.getElementById('gridlock-mute-icon');
-  function updateMuteUi() {
-    if (muteIcon) {
-      const isMuted = adultSound.isMuted();
-      muteIcon.textContent = isMuted ? 'volume_off' : 'volume_up';
-      muteIcon.className = `material-symbols-outlined text-[16px] ${isMuted ? 'text-[#FF5A5F]' : 'text-[#8E9BC2]'}`;
-    }
-  }
-  if (muteToggle) {
-    updateMuteUi();
-    window.addEventListener(AUDIO_SETTINGS_EVENT, updateMuteUi);
-    muteToggle.addEventListener('click', () => {
-      adultSound.toggleMute();
-      updateMuteUi();
-    });
-  }
-
-  undoButton.addEventListener('click', () => {
-    if (path.length > 1 && canAcceptGameplayCommands(lifecycleState)) {
-      path.pop();
-      adultSound.playStep(path.length);
-      haptics.step();
-      saveProgress();
-      renderBoard();
-      setStatus('Last step undone.');
+      cosmicPlaylist.stop();
     }
   });
-  resetButton.addEventListener('click', () => {
-    if (canAcceptGameplayCommands(lifecycleState)) {
-      path = [challenge.startCell];
-      adultSound.playMismatch();
-      haptics.error();
-      saveProgress();
-      renderBoard();
-      setStatus('Path reset. Start again at checkpoint 1.');
+
+  document.getElementById('inspectBoardBtn')?.addEventListener('click', () => {
+    const modal = document.getElementById('winModal');
+    modal?.classList.add('hidden');
+    modal?.classList.remove('flex');
+    updateHUD();
+  });
+
+  document.getElementById('shareWinBtn')?.addEventListener('click', () => {
+    const lvl = GRIDLOCK_ISO_LEVELS[state.levelIndex];
+    if (!lvl) return;
+    const stars = state.moves <= state.par ? '★★★' : state.moves <= state.par + 2 ? '★★☆' : '★☆☆';
+    const text = `GAMEPAD.win GridLock (${lvl.name} ${lvl.size}×${lvl.size}) ${stars}\nMoves: ${state.moves}/${state.par} Par\nhttps://play.gamepad.win/puzzles/gridlock`;
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(text);
+    }
+    const btn = document.getElementById('shareWinBtn');
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => {
+        btn.textContent = prev || 'Share Recap';
+      }, 1500);
     }
   });
-  try {
-    const response = await fetch(`${API_BASE}/api/games/gridlock/daily`);
-    if (!response.ok) throw new Error('Today’s GridLock challenge is unavailable.');
-    const data = await response.json();
-    challenge = data.challenge;
-    document.getElementById('gridlock-date')!.textContent = `DAILY BOARD · ${challenge.date}`;
-    const sessionResponse = await fetch(`${API_BASE}/api/games/gridlock/sessions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Player-ID': playerId! },
-      body: JSON.stringify({})
-    });
-    const session = await sessionResponse.json();
-    if (!sessionResponse.ok) throw new Error(session.error || 'Unable to start a ranked session.');
-    sessionId = session.sessionId;
-    stateRevision = Number(session.revision || 0);
-    window.CrickIQAnalytics?.track('game_viewed', { game_id: 'gridlock', challenge_date: challenge.date });
-    window.CrickIQAnalytics?.track('game_session_started', { game_id: 'gridlock', challenge_date: challenge.date });
-    if (session.status === 'completed' && session.result) {
-      stopTimerTicker();
-      lastResult = session.result;
-      path = [challenge.startCell];
-      const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_COMPLETED', won: true });
-      if (transition.accepted) lifecycleState = transition.state;
-      renderBoard();
-      showResult(lastResult!);
-      setStatus('You have already cleared today’s board.', 'success');
-    } else {
-      pageLoadTime = Date.now();
-      startTimerTicker();
-      const transition = transitionLifecycleState(lifecycleState, { type: 'HYDRATE_FRESH' });
-      if (transition.accepted) lifecycleState = transition.state;
-      const saved = JSON.parse(localStorage.getItem(storageKey()) || 'null');
-      const serverPath = Array.isArray(session.state?.path) ? session.state.path : [challenge.startCell];
-      const localPath = Array.isArray(saved?.path) && saved.sessionId === sessionId ? saved.path : null;
-      path = localPath && localPath.length > serverPath.length && validLocalProgress(localPath) ? localPath : serverPath;
-      if (!validLocalProgress(path)) path = [challenge.startCell];
-      if (path[0] !== challenge.startCell || path.length > challenge.size * challenge.size) path = [challenge.startCell];
-      renderBoard();
-      setStatus('Connect the checkpoints. Every cell must be used.');
-    }
-    const isTerminal = isTerminalLifecycleState(lifecycleState);
-    undoButton.disabled = isTerminal || path.length <= 1;
-    resetButton.disabled = isTerminal || path.length <= 1;
-    loadLeaderboard();
-    loadPlayerStats();
-  } catch (error) {
-    board.innerHTML = '<p class="gridlock-loading">Unable to load today’s puzzle.</p>';
-    setStatus(error instanceof Error ? error.message : 'Unable to load challenge.', 'error');
-  }
-}
-boot();
 
-async function loadPlayerStats() {
-  const streakEl = document.getElementById('gridlock-streak');
-  if (!streakEl) return;
-  try {
-    const response = await fetch(API_BASE + '/api/games/gridlock/stats', { headers: { 'X-Player-ID': playerId! } });
-    if (!response.ok) return;
-    const data = await response.json();
-    streakEl.textContent = String(data.stats?.currentStreak ?? 0);
-  } catch { /* Stats are supplementary to the canonical result. */ }
+  document.getElementById('replayLevelBtn')?.addEventListener('click', () => {
+    sfx.playSelect();
+    loadLevel(state.levelIndex, state.mode);
+  });
+
+  document.getElementById('nextLevelBtn')?.addEventListener('click', () => {
+    sfx.playSelect();
+    const nextIdx = (state.levelIndex + 1) % GRIDLOCK_ISO_LEVELS.length;
+    loadLevel(nextIdx, 'practice');
+    resizeCanvas();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  initAmbientStars();
+  loadLevel(dailyLevelIndex, 'daily');
+  resizeCanvas();
+  requestAnimationFrame(renderLoop);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootGame);
+} else {
+  bootGame();
 }

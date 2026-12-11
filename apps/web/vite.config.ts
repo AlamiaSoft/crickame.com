@@ -327,6 +327,7 @@ export default defineConfig({
         minefield: resolve(__dirname, 'minefield.html'),
         sweepit: resolve(__dirname, 'sweepit.html'),
         floodit: resolve(__dirname, 'floodit.html'),
+        orbitlink: resolve(__dirname, 'orbitlink.html'),
         brickit: resolve(__dirname, 'brickit.html'),
         galaxyInvaders: resolve(__dirname, 'galaxy-invaders.html'),
         thumbDuel: resolve(__dirname, 'thumb-duel.html'),

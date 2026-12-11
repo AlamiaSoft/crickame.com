@@ -119,6 +119,7 @@ export const PLATFORM_SCORING_CONFIG = {
     'merge-rush': 1300,
     'circuit-run': 1800,
     floodit: 1400,
+    orbitlink: 1800,
     sweepit: 1100,
     'courtyard-craft': 3000,
   } as Record<string, number>,
@@ -155,6 +156,7 @@ export const PUZZLE_GAME_IDS = [
   'minefield',
   'merge-rush',
   'circuit-run',
+  'orbitlink',
   'courtyard-craft',
   'crickiq',
 ] as const;

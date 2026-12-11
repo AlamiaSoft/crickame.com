@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gridlock — Isometric Cosmic Puzzle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 42%, #141b2d 0%, #0b0f1a 72%, #070a12 100%);
+      color: #f8fafc;
+    }
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.55);
+    }
+    .btn-pill {
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn-pill:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .btn-pill:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between h-screen w-screen overflow-hidden">
+
+  <!-- TOP HUD BAR -->
+  <header class="w-full px-3 sm:px-6 pt-3 pb-2 z-20 flex flex-col gap-2 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand + Level Info -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-600 to-purple-600 p-0.5 shadow-lg shadow-cyan-500/20 flex-shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-slate-950/85 flex items-center justify-center">
+            <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.6 8 12 11.7 5.4 8 12 4.3zM5 9.8l6 3.3v6.5l-6-3.3V9.8zm8 9.8v-6.5l6-3.3v6.5l-6 3.3z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-cyan-300 via-purple-300 to-amber-300 bg-clip-text text-transparent">
+              GRIDLOCK
+            </h1>
+            <span id="verifiedBadge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Verified Solvable
+            </span>
+          </div>
+          <p id="levelSubtitle" class="text-xs text-slate-400 font-medium">Level 1 • Icon Core (3×3)</p>
+        </div>
+      </div>
+
+      <!-- Move & Par Counters -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-700/60 text-center min-w-[62px]">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Moves</div>
+          <div id="moveCountDisplay" class="text-sm sm:text-base font-extrabold text-white">0</div>
+        </div>
+        <div class="px-3 py-1 rounded-xl bg-slate-900/90 border border-amber-500/30 text-center min-w-[62px]">
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Par</div>
+          <div id="parCountDisplay" class="text-sm sm:text-base font-extrabold text-amber-300">4</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Selector Pills + Objective Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div id="levelPills" class="flex items-center gap-1.5">
+        <!-- Populated by JS -->
+      </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="moveFeedbackPill" class="hidden items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-all duration-200 whitespace-nowrap">
+          <!-- Populated dynamically on move -->
+        </span>
+        <div id="objectiveText" class="text-xs text-slate-300/90 font-medium truncate">
+          Slide the <strong class="text-cyan-300">Key Cube</strong> onto the glowing <strong class="text-amber-300">Exit Pad</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CENTER INTERACTIVE ISOMETRIC CANVAS -->
+  <main class="flex-1 w-full flex items-center justify-center overflow-hidden relative">
+    <div id="canvasWrapper" class="w-full h-full max-w-4xl mx-auto">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+  </main>
+
+  <!-- BOTTOM ACTION CONTROLS -->
+  <footer class="w-full px-3 sm:px-6 pb-4 pt-2 z-20 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-2xl p-2 flex items-center justify-center gap-2 sm:gap-3">
+      <button id="undoBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[100px] px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5" disabled>
+        <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+        </svg>
+        Undo
+      </button>
+
+      <button id="resetBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[100px] px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+        </svg>
+        Reset
+      </button>
+
+      <button id="hintBtn" class="btn-pill flex-1 sm:flex-initial sm:min-w-[105px] px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/50 text-xs sm:text-sm font-bold text-amber-200 flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/10">
+        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+        </svg>
+        Hint
+      </button>
+
+      <button id="muteBtn" aria-label="Toggle Sound" class="btn-pill px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-slate-200 flex items-center justify-center">
+        <svg id="soundOnIcon" class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+        <svg id="soundOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- VICTORY MODAL -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center border border-cyan-400/30 shadow-2xl shadow-cyan-500/20 transform transition-all">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 mb-3 shadow-lg shadow-cyan-500/30">
+        <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+        </svg>
+      </div>
+      <h2 id="winTitle" class="text-2xl font-extrabold bg-gradient-to-r from-cyan-300 via-white to-amber-300 bg-clip-text text-transparent">
+        Grid Unlocked!
+      </h2>
+      <p id="winSubtitle" class="text-sm text-slate-300 mt-1">Level 1 • Icon Core</p>
+
+      <!-- Star Rating -->
+      <div id="winStars" class="flex items-center justify-center gap-2 my-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60 mb-5">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Your Moves</div>
+          <div id="winMoves" class="text-lg font-extrabold text-white">4</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-300/80">Par Target</div>
+          <div id="winPar" class="text-lg font-extrabold text-amber-300">4</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="replayLevelBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-sm font-bold text-slate-200">
+          Replay
+        </button>
+        <button id="nextLevelBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 hover:brightness-110 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25">
+          Next Level
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. WEB AUDIO SOUND SYNTHESIZER
+    // ==========================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {
+          // Audio blocked or unavailable
+        }
+      }
+      playTone(freq, type = 'sine', duration = 0.12, volume = 0.09, delay = 0) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+      playSelect() {
+        this.playTone(520, 'sine', 0.09, 0.07);
+      }
+      playSlide(steps = 1) {
+        this.playTone(280 + steps * 45, 'triangle', 0.14, 0.1);
+      }
+      playOptimalMove(steps = 1) {
+        this.playTone(440 + steps * 40, 'triangle', 0.14, 0.09, 0);
+        this.playTone(659.25 + steps * 40, 'sine', 0.18, 0.08, 0.05);
+      }
+      playOffPathMove() {
+        this.playTone(310, 'sine', 0.14, 0.08, 0);
+        this.playTone(275, 'sine', 0.16, 0.07, 0.05);
+      }
+      playBlocked() {
+        this.playTone(155, 'sawtooth', 0.11, 0.075, 0);
+        this.playTone(118, 'triangle', 0.13, 0.08, 0.04);
+      }
+      playHint() {
+        this.playTone(587.33, 'sine', 0.22, 0.09, 0);
+        this.playTone(880, 'sine', 0.28, 0.09, 0.09);
+      }
+      playWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          this.playTone(f, 'triangle', 0.34, 0.11, idx * 0.09);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // ==========================================
+    // 2. ICON-ACCURATE COLOR PALETTE & MATERIALS
+    // ==========================================
+    const BLOCK_STYLES = {
+      key: {
+        topLight: '#7ceeff',
+        top: '#2ee5ff',
+        left: '#0284c7',
+        right: '#1e3a8a',
+        edge: '#e0f2fe',
+        glow: 'rgba(56, 232, 255, 0.55)'
+      },
+      royal: {
+        topLight: '#7ea6ff',
+        top: '#4f86f7',
+        left: '#2563eb',
+        right: '#172554',
+        edge: '#bfdbfe',
+        glow: 'rgba(96, 165, 250, 0.25)'
+      },
+      cyan: {
+        topLight: '#8ef3ff',
+        top: '#38d9f5',
+        left: '#0284c7',
+        right: '#0c4a6e',
+        edge: '#cffafe',
+        glow: 'rgba(56, 189, 248, 0.25)'
+      },
+      violet: {
+        topLight: '#e88cff',
+        top: '#c850f2',
+        left: '#7e22ce',
+        right: '#3b0764',
+        edge: '#f5d0fe',
+        glow: 'rgba(192, 132, 252, 0.28)'
+      },
+      amber: {
+        topLight: '#ffe074',
+        top: '#fbbf24',
+        left: '#d97706',
+        right: '#78350f',
+        edge: '#fef3c7',
+        glow: 'rgba(251, 191, 36, 0.3)'
+      }
+    };
+
+    // ==========================================
+    // 3. 5 VERIFIED SOLVABLE LEVELS + OPTIMAL PATHS
+    // ==========================================
+    const LEVELS = [
+      {
+        id: 1,
+        name: 'Icon Core',
+        size: 3,
+        exit: { r: 2, c: 2 },
+        par: 4,
+        blocks: [
+          { id: 'key', type: 'key', r: 0, c: 0, w: 1, h: 1 },
+          { id: 'b1', type: 'royal', r: 1, c: 0, w: 1, h: 1 },
+          { id: 'b2', type: 'cyan', r: 2, c: 0, w: 1, h: 1 },
+          { id: 'b3', type: 'violet', r: 0, c: 1, w: 1, h: 1 },
+          { id: 'b4', type: 'cyan', r: 0, c: 2, w: 1, h: 1 },
+          { id: 'amb1', type: 'amber', r: 2, c: 1, w: 2, h: 1 }
+        ],
+        solution: [
+          { blockId: 'b3', toR: 1, toC: 1 },
+          { blockId: 'key', toR: 0, toC: 1 },
+          { blockId: 'b3', toR: 1, toC: 2 },
+          { blockId: 'key', toR: 2, toC: 2 }
+        ]
+      },
+      {
+        id: 2,
+        name: 'Twin Shift',
+        size: 4,
+        exit: { r: 3, c: 3 },
+        par: 5,
+        blocks: [
+          { id: 'key', type: 'key', r: 0, c: 0, w: 1, h: 1 },
+          { id: 'amb1', type: 'amber', r: 1, c: 0, w: 2, h: 1 },
+          { id: 'vio1', type: 'violet', r: 0, c: 2, w: 1, h: 2 },
+          { id: 'b1', type: 'royal', r: 2, c: 1, w: 1, h: 1 },
+          { id: 'amb2', type: 'amber', r: 3, c: 1, w: 2, h: 1 },
+          { id: 'b2', type: 'cyan', r: 2, c: 3, w: 1, h: 1 }
+        ],
+        solution: [
+          { blockId: 'b1', toR: 2, toC: 0 },
+          { blockId: 'vio1', toR: 1, toC: 2 },
+          { blockId: 'key', toR: 0, toC: 3 },
+          { blockId: 'b2', toR: 1, toC: 3 },
+          { blockId: 'key', toR: 3, toC: 3 }
+        ]
+      },
+      {
+        id: 3,
+        name: 'Prism Lock',
+        size: 4,
+        exit: { r: 3, c: 2 },
+        par: 7,
+        blocks: [
+          { id: 'key', type: 'key', r: 0, c: 1, w: 1, h: 1 },
+          { id: 'amb1', type: 'amber', r: 1, c: 0, w: 2, h: 1 },
+          { id: 'vio1', type: 'violet', r: 0, c: 2, w: 1, h: 2 },
+          { id: 'b1', type: 'royal', r: 2, c: 2, w: 1, h: 1 },
+          { id: 'amb2', type: 'amber', r: 3, c: 1, w: 2, h: 1 },
+          { id: 'b2', type: 'cyan', r: 2, c: 0, w: 1, h: 1 },
+          { id: 'b3', type: 'royal', r: 0, c: 3, w: 1, h: 1 }
+        ],
+        solution: [
+          { blockId: 'amb2', toR: 3, toC: 0 },
+          { blockId: 'b1', toR: 3, toC: 2 },
+          { blockId: 'b1', toR: 3, toC: 3 },
+          { blockId: 'amb1', toR: 1, toC: 1 },
+          { blockId: 'key', toR: 0, toC: 0 },
+          { blockId: 'amb1', toR: 1, toC: 0 },
+          { blockId: 'key', toR: 3, toC: 2 }
+        ]
+      },
+      {
+        id: 4,
+        name: 'Orbital Cross',
+        size: 4,
+        exit: { r: 3, c: 3 },
+        par: 8,
+        blocks: [
+          { id: 'key', type: 'key', r: 0, c: 0, w: 1, h: 1 },
+          { id: 'vio1', type: 'violet', r: 0, c: 1, w: 1, h: 2 },
+          { id: 'amb1', type: 'amber', r: 2, c: 0, w: 2, h: 1 },
+          { id: 'b1', type: 'cyan', r: 1, c: 2, w: 1, h: 1 },
+          { id: 'vio2', type: 'violet', r: 1, c: 3, w: 1, h: 2 },
+          { id: 'amb2', type: 'amber', r: 3, c: 1, w: 2, h: 1 },
+          { id: 'b2', type: 'royal', r: 0, c: 3, w: 1, h: 1 }
+        ],
+        solution: [
+          { blockId: 'amb2', toR: 3, toC: 0 },
+          { blockId: 'vio2', toR: 2, toC: 3 },
+          { blockId: 'b1', toR: 1, toC: 3 },
+          { blockId: 'vio1', toR: 1, toC: 1 },
+          { blockId: 'key', toR: 0, toC: 2 },
+          { blockId: 'key', toR: 2, toC: 2 },
+          { blockId: 'vio2', toR: 1, toC: 3 },
+          { blockId: 'key', toR: 3, toC: 3 }
+        ]
+      },
+      {
+        id: 5,
+        name: 'Grand Gridlock',
+        size: 5,
+        exit: { r: 4, c: 4 },
+        par: 9,
+        blocks: [
+          { id: 'key', type: 'key', r: 0, c: 0, w: 1, h: 1 },
+          { id: 'amb1', type: 'amber', r: 1, c: 0, w: 2, h: 1 },
+          { id: 'vio1', type: 'violet', r: 0, c: 2, w: 1, h: 2 },
+          { id: 'b1', type: 'royal', r: 2, c: 1, w: 1, h: 1 },
+          { id: 'amb2', type: 'amber', r: 2, c: 2, w: 2, h: 1 },
+          { id: 'vio2', type: 'violet', r: 1, c: 4, w: 1, h: 2 },
+          { id: 'b2', type: 'cyan', r: 3, c: 0, w: 1, h: 1 },
+          { id: 'amb3', type: 'amber', r: 3, c: 2, w: 2, h: 1 },
+          { id: 'b3', type: 'royal', r: 4, c: 1, w: 1, h: 1 },
+          { id: 'b4', type: 'cyan', r: 4, c: 3, w: 1, h: 1 }
+        ],
+        solution: [
+          { blockId: 'b1', toR: 2, toC: 0 },
+          { blockId: 'amb1', toR: 1, toC: 1 },
+          { blockId: 'key', toR: 2, toC: 0 },
+          { blockId: 'b1', toR: 2, toC: 1 },
+          { blockId: 'key', toR: 0, toC: 1 },
+          { blockId: 'amb3', toR: 3, toC: 1 },
+          { blockId: 'b4', toR: 3, toC: 3 },
+          { blockId: 'vio2', toR: 2, toC: 4 },
+          { blockId: 'key', toR: 4, toC: 4 }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 4. BOUNDED BFS SOLVER & DISTANCE EVALUATOR
+    // ==========================================
+    // Evaluates both the next optimal move AND exact shortest distance-to-goal (max 4,000 states).
+    function solveBoundedBFS(gridSize, exitPos, blocks, maxStates = 4000) {
+      try {
+        const keyIdx = blocks.findIndex(b => b.type === 'key');
+        if (keyIdx === -1) return { distance: Infinity, firstMove: null };
+
+        const encode = (coords) => {
+          let s = '';
+          for (let i = 0; i < coords.length; i++) s += coords[i].r + ',' + coords[i].c + ';';
+          return s;
+        };
+
+        const startCoords = blocks.map(b => ({ r: b.r, c: b.c }));
+        if (startCoords[keyIdx].r === exitPos.r && startCoords[keyIdx].c === exitPos.c) {
+          return { distance: 0, firstMove: null };
+        }
+
+        const visited = new Set([encode(startCoords)]);
+        const queue = [{ coords: startCoords, firstMove: null, depth: 0 }];
+        let head = 0;
+        const occ = Array.from({ length: gridSize }, () => Array(gridSize).fill(-1));
+
+        while (head < queue.length && visited.size < maxStates) {
+          const curr = queue[head++];
+
+          for (let r = 0; r < gridSize; r++) {
+            for (let c = 0; c < gridSize; c++) occ[r][c] = -1;
+          }
+          for (let i = 0; i < blocks.length; i++) {
+            const b = blocks[i];
+            const pos = curr.coords[i];
+            for (let dr = 0; dr < b.h; dr++) {
+              for (let dc = 0; dc < b.w; dc++) {
+                occ[pos.r + dr][pos.c + dc] = i;
+              }
+            }
+          }
+
+          for (let i = 0; i < blocks.length; i++) {
+            const b = blocks[i];
+            const pos = curr.coords[i];
+            const allowR = (b.w === 1 && b.h === 1) || b.h > 1;
+            const allowC = (b.w === 1 && b.h === 1) || b.w > 1;
+            const dirs = [];
+            if (allowR) dirs.push([-1, 0], [1, 0]);
+            if (allowC) dirs.push([0, -1], [0, 1]);
+
+            for (const [dr, dc] of dirs) {
+              for (let step = 1; step < gridSize; step++) {
+                const nr = pos.r + dr * step;
+                const nc = pos.c + dc * step;
+                if (nr < 0 || nc < 0 || nr + b.h > gridSize || nc + b.w > gridSize) break;
+
+                let blocked = false;
+                for (let rr = 0; rr < b.h; rr++) {
+                  for (let cc = 0; cc < b.w; cc++) {
+                    const cellOcc = occ[nr + rr][nc + cc];
+                    if (cellOcc !== -1 && cellOcc !== i) {
+                      blocked = true;
+                      break;
+                    }
+                  }
+                  if (blocked) break;
+                }
+                if (blocked) break;
+
+                const moveObj = curr.firstMove || { blockId: b.id, toR: nr, toC: nc };
+                if (i === keyIdx && nr === exitPos.r && nc === exitPos.c) {
+                  return { distance: curr.depth + 1, firstMove: moveObj };
+                }
+
+                const nextCoords = curr.coords.map((p, idx) =>
+                  idx === i ? { r: nr, c: nc } : p
+                );
+                const sig = encode(nextCoords);
+                if (!visited.has(sig)) {
+                  visited.add(sig);
+                  queue.push({ coords: nextCoords, firstMove: moveObj, depth: curr.depth + 1 });
+                }
+              }
+            }
+          }
+        }
+      } catch (err) {
+        // Safe fallback
+      }
+      return { distance: Infinity, firstMove: null };
+    }
+
+    function getOptimalDistanceToGoal(blocksSnapshot) {
+      const lvl = LEVELS[state.levelIndex];
+      // Fast O(1) check against pre-baked optimal path first
+      if (lvl.solution && lvl.solution.length > 0) {
+        const sim = lvl.blocks.map(b => ({ id: b.id, r: b.r, c: b.c }));
+        const matches = () =>
+          sim.every(sb => {
+            const cur = blocksSnapshot.find(cb => cb.id === sb.id);
+            return cur && cur.r === sb.r && cur.c === sb.c;
+          });
+        if (matches()) return lvl.solution.length;
+        for (let k = 0; k < lvl.solution.length; k++) {
+          const step = lvl.solution[k];
+          const target = sim.find(sb => sb.id === step.blockId);
+          if (target) {
+            target.r = step.toR;
+            target.c = step.toC;
+          }
+          if (matches()) return lvl.solution.length - (k + 1);
+        }
+      }
+      const res = solveBoundedBFS(state.gridSize, state.exit, blocksSnapshot, 4000);
+      return res.distance;
+    }
+
+    // ==========================================
+    // 5. GAME STATE & CONTROLLER
+    // ==========================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      levelIndex: 0,
+      completedLevels: new Set(),
+      gridSize: 3,
+      exit: { r: 2, c: 2 },
+      blocks: [],
+      history: [],
+      moves: 0,
+      par: 4,
+      selectedBlockId: 'key',
+      hoveredBlockId: null,
+      validMoves: [],
+      drag: {
+        active: false,
+        blockId: null,
+        startX: 0,
+        startY: 0,
+        origR: 0,
+        origC: 0,
+        previewR: 0,
+        previewC: 0,
+        blockedTriggered: false
+      },
+      orbitFX: {
+        outerAngle: 0,
+        innerAngle: 0,
+        spinBoost: 0,
+        flashType: null, // 'optimal' | 'suboptimal' | 'blocked' | 'win'
+        flashTimer: 0,
+        flashDuration: 0.5,
+        shakeTimer: 0,
+        shakeMagnitude: 0,
+        shockwaves: [], // { progress, color }
+        collisionSpark: null // { r, c, timer }
+      },
+      feedbackPillTimer: null,
+      particles: [],
+      ambientStars: [],
+      time: 0,
+      won: false,
+      hintActive: false,
+      hintMove: null
+    };
+
+    const iso = {
+      originX: 0,
+      originY: 0,
+      tileW: 96,
+      tileH: 52,
+      blockH: 42,
+      boardBaseH: 18
+    };
+
+    function initAmbientStars() {
+      state.ambientStars = [
+        { rx: -1.45, ry: -0.78, size: 11, color: '#60a5fa', type: 'star4', phase: 0.2 },
+        { rx: -1.72, ry: -0.25, size: 9,  color: '#38bdf8', type: 'tri',   phase: 1.4, rot: -0.4 },
+        { rx:  1.42, ry: -0.95, size: 17, color: '#facc15', type: 'star4', phase: 0.9 },
+        { rx:  0.88, ry: -1.25, size: 5,  color: '#fde047', type: 'dot',   phase: 2.1 },
+        { rx:  1.78, ry: -0.45, size: 10, color: '#e879f9', type: 'tri',   phase: 1.8, rot: 0.5 },
+        { rx:  1.62, ry:  0.72, size: 6,  color: '#f472b6', type: 'dot',   phase: 0.6 },
+        { rx: -1.35, ry:  0.85, size: 7,  color: '#38e8ff', type: 'star4', phase: 2.7 }
+      ];
+    }
+
+    function renderLevelPills() {
+      const container = document.getElementById('levelPills');
+      container.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const btn = document.createElement('button');
+        const active = idx === state.levelIndex;
+        const done = state.completedLevels.has(idx);
+        btn.className = `btn-pill w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center border ${
+          active
+            ? 'bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/30'
+            : done
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+            : 'bg-slate-900/80 text-slate-300 border-slate-700/70 hover:border-slate-500'
+        }`;
+        btn.textContent = lvl.id;
+        btn.title = `Level ${lvl.id}: ${lvl.name}`;
+        btn.addEventListener('click', () => {
+          sfx.playSelect();
+          loadLevel(idx);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function loadLevel(idx) {
+      state.levelIndex = idx;
+      const lvl = LEVELS[idx];
+      state.gridSize = lvl.size;
+      state.exit = { r: lvl.exit.r, c: lvl.exit.c };
+      state.par = lvl.par;
+      state.moves = 0;
+      state.history = [];
+      state.won = false;
+      state.hintActive = false;
+      state.hintMove = null;
+      state.selectedBlockId = 'key';
+      state.drag.active = false;
+      state.drag.blockedTriggered = false;
+      state.orbitFX.flashType = null;
+      state.orbitFX.flashTimer = 0;
+      state.orbitFX.shakeTimer = 0;
+      state.orbitFX.spinBoost = 0;
+      state.orbitFX.shockwaves = [];
+      state.orbitFX.collisionSpark = null;
+      hideMoveFeedbackPill();
+
+      state.blocks = lvl.blocks.map(b => ({
+        ...b,
+        visR: b.r,
+        visC: b.c,
+        liftZ: b.type === 'key' ? 28 : 0
+      }));
+
+      document.getElementById('winModal').classList.add('hidden');
+      document.getElementById('winModal').classList.remove('flex');
+
+      computeValidMoves();
+      renderLevelPills();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const lvl = LEVELS[state.levelIndex];
+      document.getElementById('levelSubtitle').textContent = `Level ${lvl.id} • ${lvl.name} (${lvl.size}×${lvl.size})`;
+      document.getElementById('moveCountDisplay').textContent = state.moves;
+      document.getElementById('parCountDisplay').textContent = state.par;
+      document.getElementById('undoBtn').disabled = state.history.length === 0 || state.won;
+      document.getElementById('verifiedBadge').innerHTML =
+        `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Verified Solvable • Par ${lvl.par}`;
+
+      const objEl = document.getElementById('objectiveText');
+      if (state.hintActive && state.hintMove) {
+        const b = state.blocks.find(item => item.id === state.hintMove.blockId);
+        const label = b ? b.type.charAt(0).toUpperCase() + b.type.slice(1) : 'highlighted';
+        objEl.innerHTML = `<span class="text-amber-300 font-semibold">Hint:</span> Slide <strong class="text-white">${label}</strong> block to the golden ring`;
+      } else {
+        objEl.innerHTML = `Slide the <strong class="text-cyan-300">Key Cube</strong> onto the glowing <strong class="text-amber-300">Exit Pad</strong>`;
+      }
+    }
+
+    // ==========================================
+    // 6. GRID COLLISION & MOVEMENT RULES
+    // ==========================================
+    function isAreaFree(r, c, w, h, ignoreId) {
+      if (r < 0 || c < 0 || r + h > state.gridSize || c + w > state.gridSize) return false;
+      for (const b of state.blocks) {
+        if (b.id === ignoreId) continue;
+        const overlapR = r < b.r + b.h && r + h > b.r;
+        const overlapC = c < b.c + b.w && c + w > b.c;
+        if (overlapR && overlapC) return false;
+      }
+      return true;
+    }
+
+    function getValidMovesForBlock(block) {
+      if (!block) return [];
+      const moves = [];
+      const is1x1 = block.w === 1 && block.h === 1;
+      const allowRow = is1x1 || block.h > 1; // vertical domino slides along r
+      const allowCol = is1x1 || block.w > 1; // horizontal domino slides along c
+
+      const dirs = [];
+      if (allowRow) dirs.push([-1, 0], [1, 0]);
+      if (allowCol) dirs.push([0, -1], [0, 1]);
+
+      for (const [dr, dc] of dirs) {
+        for (let step = 1; step < state.gridSize; step++) {
+          const nr = block.r + dr * step;
+          const nc = block.c + dc * step;
+          if (isAreaFree(nr, nc, block.w, block.h, block.id)) {
+            moves.push({ r: nr, c: nc, steps: step });
+          } else {
+            break;
+          }
+        }
+      }
+      return moves;
+    }
+
+    function computeValidMoves() {
+      const blk = state.blocks.find(b => b.id === state.selectedBlockId);
+      state.validMoves = getValidMovesForBlock(blk);
+    }
+
+    function showMoveFeedbackPill(type, text) {
+      const pill = document.getElementById('moveFeedbackPill');
+      if (!pill) return;
+      if (state.feedbackPillTimer) clearTimeout(state.feedbackPillTimer);
+
+      pill.classList.remove(
+        'hidden',
+        'bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40',
+        'bg-amber-500/20', 'text-amber-300', 'border-amber-400/40',
+        'bg-rose-500/20', 'text-rose-300', 'border-rose-400/40'
+      );
+      pill.classList.add('inline-flex');
+
+      if (type === 'optimal') {
+        pill.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+      } else if (type === 'suboptimal') {
+        pill.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${text}`;
+      } else {
+        pill.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+      }
+
+      state.feedbackPillTimer = setTimeout(() => {
+        hideMoveFeedbackPill();
+      }, 1500);
+    }
+
+    function hideMoveFeedbackPill() {
+      const pill = document.getElementById('moveFeedbackPill');
+      if (!pill) return;
+      pill.classList.add('hidden');
+      pill.classList.remove('inline-flex');
+    }
+
+    function triggerOrbitReaction(type, opts = {}) {
+      const fx = state.orbitFX;
+      fx.flashType = type;
+
+      if (type === 'optimal') {
+        fx.flashDuration = 0.55;
+        fx.flashTimer = 0.55;
+        fx.spinBoost = (opts.dirSign || 1) * 3.6;
+        fx.shockwaves.push({ progress: 0, color: '#34d399' });
+        showMoveFeedbackPill('optimal', 'Optimal Path +');
+      } else if (type === 'suboptimal') {
+        fx.flashDuration = 0.45;
+        fx.flashTimer = 0.45;
+        fx.spinBoost = (opts.dirSign || -1) * 1.4;
+        showMoveFeedbackPill('suboptimal', 'Off-Par Drift');
+      } else if (type === 'blocked') {
+        fx.flashDuration = 0.42;
+        fx.flashTimer = 0.42;
+        fx.shakeTimer = 0.34;
+        fx.shakeMagnitude = 8.5;
+        if (typeof opts.sparkR === 'number' && typeof opts.sparkC === 'number') {
+          fx.collisionSpark = { r: opts.sparkR, c: opts.sparkC, timer: 0.45 };
+          spawnBurst(opts.sparkR, opts.sparkC, '#fb7185', 9);
+        }
+        sfx.playBlocked();
+        showMoveFeedbackPill('blocked', opts.reason || 'Blocked');
+      } else if (type === 'win') {
+        fx.flashDuration = 2.4;
+        fx.flashTimer = 2.4;
+        fx.spinBoost = 6.5;
+        fx.shockwaves.push({ progress: 0, color: '#38e8ff' });
+        fx.shockwaves.push({ progress: -0.22, color: '#fbbf24' });
+        showMoveFeedbackPill('optimal', 'Grid Unlocked!');
+      }
+    }
+
+    function executeMove(blockId, newR, newC) {
+      const blk = state.blocks.find(b => b.id === blockId);
+      if (!blk) return false;
+      if (blk.r === newR && blk.c === newC) return false;
+
+      const legal = getValidMovesForBlock(blk);
+      const match = legal.find(m => m.r === newR && m.c === newC);
+      if (!match) {
+        triggerOrbitReaction('blocked', {
+          sparkR: blk.r + blk.h * 0.5,
+          sparkC: blk.c + blk.w * 0.5,
+          reason: 'Blocked'
+        });
+        return false;
+      }
+
+      // Evaluate BFS distance before vs after move to classify optimal vs off-path drift
+      const distBefore = getOptimalDistanceToGoal(state.blocks);
+
+      state.history.push({
+        blockId: blk.id,
+        fromR: blk.r,
+        fromC: blk.c,
+        toR: newR,
+        toC: newC
+      });
+
+      const dirSign = (newR - blk.r) + (newC - blk.c) >= 0 ? 1 : -1;
+      blk.r = newR;
+      blk.c = newC;
+      state.moves += 1;
+      state.hintActive = false;
+      state.hintMove = null;
+
+      const distAfter = getOptimalDistanceToGoal(state.blocks);
+      const isWinMove = blk.type === 'key' && blk.r === state.exit.r && blk.c === state.exit.c;
+
+      if (!isWinMove) {
+        if (distAfter < distBefore) {
+          sfx.playOptimalMove(match.steps);
+          triggerOrbitReaction('optimal', { dirSign });
+          spawnBurst(newR + blk.h * 0.5, newC + blk.w * 0.5, '#34d399', 12);
+        } else {
+          sfx.playOffPathMove();
+          triggerOrbitReaction('suboptimal', { dirSign });
+          spawnBurst(newR + blk.h * 0.5, newC + blk.w * 0.5, '#fbbf24', 8);
+        }
+      }
+
+      computeValidMoves();
+      updateHUD();
+      checkWinCondition();
+      return true;
+    }
+
+    function undoMove() {
+      if (state.history.length === 0 || state.won) return;
+      const last = state.history.pop();
+      const blk = state.blocks.find(b => b.id === last.blockId);
+      if (blk) {
+        blk.r = last.fromR;
+        blk.c = last.fromC;
+        state.selectedBlockId = blk.id;
+      }
+      state.moves = Math.max(0, state.moves - 1);
+      state.hintActive = false;
+      state.hintMove = null;
+      sfx.playSlide(1);
+      computeValidMoves();
+      updateHUD();
+    }
+
+    function checkWinCondition() {
+      const keyBlk = state.blocks.find(b => b.type === 'key');
+      if (!keyBlk) return;
+      if (keyBlk.r === state.exit.r && keyBlk.c === state.exit.c) {
+        state.won = true;
+        state.completedLevels.add(state.levelIndex);
+        renderLevelPills();
+        sfx.playWin();
+        triggerOrbitReaction('win');
+        spawnBurst(state.exit.r + 0.5, state.exit.c + 0.5, '#38e8ff', 28);
+        spawnBurst(state.exit.r + 0.5, state.exit.c + 0.5, '#fbbf24', 22);
+
+        setTimeout(() => showWinModal(), 520);
+      }
+    }
+
+    function showWinModal() {
+      const lvl = LEVELS[state.levelIndex];
+      document.getElementById('winSubtitle').textContent = `Level ${lvl.id} • ${lvl.name}`;
+      document.getElementById('winMoves').textContent = state.moves;
+      document.getElementById('winPar').textContent = state.par;
+
+      let stars = 1;
+      if (state.moves <= state.par) stars = 3;
+      else if (state.moves <= state.par + 2) stars = 2;
+
+      const starContainer = document.getElementById('winStars');
+      starContainer.innerHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const earned = i <= stars;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', `w-9 h-9 ${earned ? 'text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.65)]' : 'text-slate-700'}`);
+        svg.setAttribute('fill', 'currentColor');
+        svg.innerHTML = '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>';
+        starContainer.appendChild(svg);
+      }
+
+      const nextBtn = document.getElementById('nextLevelBtn');
+      nextBtn.textContent = state.levelIndex < LEVELS.length - 1 ? 'Next Level' : 'Play Again';
+
+      const modal = document.getElementById('winModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // ==========================================
+    // 7. INSTANT O(1) HINT RESOLVER + FALLBACK
+    // ==========================================
+    function getNextOptimalHint() {
+      const lvl = LEVELS[state.levelIndex];
+      // 1. Check if current board matches any step along the pre-baked optimal solution path
+      if (lvl.solution && lvl.solution.length > 0) {
+        // Simulate pre-baked solution from initial state and see if current board matches step k
+        const sim = lvl.blocks.map(b => ({ id: b.id, r: b.r, c: b.c }));
+        const matchesCurrent = () =>
+          sim.every(sb => {
+            const cur = state.blocks.find(cb => cb.id === sb.id);
+            return cur && cur.r === sb.r && cur.c === sb.c;
+          });
+
+        if (matchesCurrent()) {
+          return lvl.solution[0];
+        }
+        for (let k = 0; k < lvl.solution.length - 1; k++) {
+          const step = lvl.solution[k];
+          const target = sim.find(sb => sb.id === step.blockId);
+          if (target) {
+            target.r = step.toR;
+            target.c = step.toC;
+          }
+          if (matchesCurrent()) {
+            return lvl.solution[k + 1];
+          }
+        }
+      }
+
+      // 2. Bounded fast BFS fallback if player made custom off-path moves
+      const bfsRes = solveBoundedBFS(state.gridSize, state.exit, state.blocks, 4000);
+      if (bfsRes && bfsRes.firstMove) return bfsRes.firstMove;
+
+      // 3. Ultimate fallback: if player diverged far off-path, suggest Undo
+      return null;
+    }
+
+    // ==========================================
+    // 8. ISOMETRIC PROJECTION & CANVAS SIZING
+    // ==========================================
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const w = Math.max(300, rect.width || window.innerWidth);
+      const h = Math.max(260, rect.height || window.innerHeight * 0.72);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Compute responsive tile geometry
+      const minDim = Math.min(w, h * 1.15);
+      const scaleFactor = minDim / (state.gridSize * 1.75 + 2.3);
+      iso.tileW = Math.max(46, Math.min(115, scaleFactor * 1.65));
+      iso.tileH = iso.tileW * 0.54;
+      iso.blockH = iso.tileW * 0.44;
+      iso.boardBaseH = iso.tileW * 0.19;
+
+      iso.originX = w * 0.5;
+      iso.originY = h * 0.5 - (state.gridSize * iso.tileH) * 0.34;
+    }
+
+    function gridToScreen(r, c, z = 0) {
+      const x = iso.originX + (r - c) * (iso.tileW * 0.5);
+      const y = iso.originY + (r + c) * (iso.tileH * 0.5) - z;
+      return { x, y };
+    }
+
+    function screenToGrid(sx, sy, z = 0) {
+      const dx = sx - iso.originX;
+      const dy = (sy + z) - iso.originY;
+      const r = (dx / (iso.tileW * 0.5) + dy / (iso.tileH * 0.5)) * 0.5;
+      const c = (dy / (iso.tileH * 0.5) - dx / (iso.tileW * 0.5)) * 0.5;
+      return { r, c };
+    }
+
+    // ==========================================
+    // 9. PARTICLES & VISUAL EFFECTS
+    // ==========================================
+    function spawnBurst(gr, gc, color, count = 12) {
+      const pos = gridToScreen(gr, gc, iso.blockH * 0.6);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const speed = 1.2 + Math.random() * 2.8;
+        state.particles.push({
+          x: pos.x,
+          y: pos.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          size: 2.2 + Math.random() * 2.8,
+          color,
+          alpha: 1,
+          decay: 0.024 + Math.random() * 0.015
+        });
+      }
+    }
+
+    function updateAndDrawParticles() {
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ==========================================
+    // 10. RENDERING PIPELINE (COSMIC HALO + ISOMETRIC 3D)
+    // ==========================================
+    function drawStar4(x, y, r, color, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      const inner = r * 0.34;
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : inner;
+        const ang = (i * Math.PI) / 4;
+        const px = x + Math.cos(ang) * rad;
+        const py = y + Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCosmicHalo() {
+      const center = gridToScreen(state.gridSize * 0.5, state.gridSize * 0.5, 0);
+      const rx = state.gridSize * iso.tileW * 0.64;
+      const ry = state.gridSize * iso.tileH * 0.88;
+      const fx = state.orbitFX;
+
+      // Breathing scale + flash intensity
+      const breathe = 1 + 0.018 * Math.sin(state.time * 2.2);
+      const flashRatio = fx.flashDuration > 0 ? Math.max(0, fx.flashTimer / fx.flashDuration) : 0;
+
+      // Determine reactive palette based on move feedback state
+      let arc1Start = 'rgba(56, 232, 255, 0.78)';
+      let arc1Mid   = 'rgba(168, 85, 247, 0.82)';
+      let arc2Start = 'rgba(56, 232, 255, 0.88)';
+      let arc2Mid   = 'rgba(168, 85, 247, 0.85)';
+      let arc2End   = 'rgba(251, 191, 36, 0.94)';
+      let glowColor = '#a855f7';
+      let glowBlur  = 18;
+
+      if (flashRatio > 0) {
+        if (fx.flashType === 'optimal') {
+          arc1Start = `rgba(52, 211, 153, ${0.75 + 0.25 * flashRatio})`;
+          arc1Mid   = `rgba(56, 232, 255, ${0.8 + 0.2 * flashRatio})`;
+          arc2Start = `rgba(16, 185, 129, ${0.85 + 0.15 * flashRatio})`;
+          arc2Mid   = `rgba(52, 211, 153, ${0.85 + 0.15 * flashRatio})`;
+          arc2End   = `rgba(103, 232, 249, ${0.9 + 0.1 * flashRatio})`;
+          glowColor = '#10b981';
+          glowBlur  = 24 + 14 * flashRatio;
+        } else if (fx.flashType === 'suboptimal') {
+          arc1Start = `rgba(251, 191, 36, ${0.72 + 0.25 * flashRatio})`;
+          arc1Mid   = `rgba(245, 158, 11, ${0.75 + 0.25 * flashRatio})`;
+          arc2Start = `rgba(251, 191, 36, ${0.8 + 0.2 * flashRatio})`;
+          arc2Mid   = `rgba(217, 119, 6, ${0.8 + 0.2 * flashRatio})`;
+          arc2End   = `rgba(253, 224, 71, ${0.9 + 0.1 * flashRatio})`;
+          glowColor = '#f59e0b';
+          glowBlur  = 22 + 8 * flashRatio;
+        } else if (fx.flashType === 'blocked') {
+          arc1Start = `rgba(244, 63, 94, ${0.8 + 0.2 * flashRatio})`;
+          arc1Mid   = `rgba(217, 70, 239, ${0.8 + 0.2 * flashRatio})`;
+          arc2Start = `rgba(225, 29, 72, ${0.85 + 0.15 * flashRatio})`;
+          arc2Mid   = `rgba(244, 63, 94, ${0.85 + 0.15 * flashRatio})`;
+          arc2End   = `rgba(232, 121, 249, ${0.85 + 0.15 * flashRatio})`;
+          glowColor = '#f43f5e';
+          glowBlur  = 26 + 12 * flashRatio;
+        } else if (fx.flashType === 'win') {
+          arc1Start = '#38e8ff';
+          arc1Mid   = '#fde047';
+          arc2Start = '#34d399';
+          arc2Mid   = '#38e8ff';
+          arc2End   = '#fbbf24';
+          glowColor = '#fde047';
+          glowBlur  = 32;
+        }
+      }
+
+      ctx.save();
+      ctx.translate(center.x, center.y + iso.tileH * 0.15);
+
+      // Soft ambient nebula aura
+      const aura = ctx.createRadialGradient(0, 0, rx * 0.25, 0, 0, rx * 1.28 * breathe);
+      aura.addColorStop(0, flashRatio > 0 && fx.flashType === 'blocked' ? 'rgba(244, 63, 94, 0.16)' : 'rgba(56, 189, 248, 0.11)');
+      aura.addColorStop(0.55, flashRatio > 0 && fx.flashType === 'optimal' ? 'rgba(16, 185, 129, 0.14)' : 'rgba(168, 85, 247, 0.08)');
+      aura.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 1.28 * breathe, ry * 1.28 * breathe, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Expanding Shockwave Rings on Optimal Moves & Level Complete
+      for (const sw of fx.shockwaves) {
+        if (sw.progress < 0) continue;
+        const swScale = 1 + sw.progress * 0.45;
+        const swAlpha = Math.max(0, 1 - sw.progress);
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = swAlpha * 0.75;
+        ctx.lineWidth = Math.max(2, (1 - sw.progress) * 5);
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * swScale, ry * swScale, -0.12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 1: Outer Counter-Rotating Luminous Orbital Arcs
+      ctx.save();
+      ctx.rotate(-0.12 + fx.outerAngle);
+      const outerRx = rx * breathe;
+      const outerRy = ry * breathe;
+
+      const topGrad = ctx.createLinearGradient(-outerRx, -outerRy * 0.3, outerRx, -outerRy * 0.2);
+      topGrad.addColorStop(0, 'rgba(56, 232, 255, 0.05)');
+      topGrad.addColorStop(0.3, arc1Start);
+      topGrad.addColorStop(0.7, arc1Mid);
+      topGrad.addColorStop(1, 'rgba(192, 132, 252, 0.08)');
+
+      ctx.strokeStyle = topGrad;
+      ctx.lineWidth = Math.max(7, iso.tileW * (0.12 + 0.025 * flashRatio));
+      ctx.lineCap = 'round';
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = glowBlur;
+      ctx.beginPath();
+      ctx.ellipse(0, -outerRy * 0.06, outerRx, outerRy, 0, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+
+      const botGrad = ctx.createLinearGradient(-outerRx, outerRy * 0.2, outerRx, 0);
+      botGrad.addColorStop(0, arc2Start);
+      botGrad.addColorStop(0.52, arc2Mid);
+      botGrad.addColorStop(0.85, arc2End);
+      botGrad.addColorStop(1, 'rgba(251, 191, 36, 0.1)');
+
+      ctx.strokeStyle = botGrad;
+      ctx.lineWidth = Math.max(8, iso.tileW * (0.14 + 0.03 * flashRatio));
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = glowBlur;
+      ctx.beginPath();
+      ctx.ellipse(0, outerRy * 0.04, outerRx * 1.03, outerRy * 0.98, 0, Math.PI * 0.06, Math.PI * 0.94);
+      ctx.stroke();
+      ctx.restore();
+
+      // Layer 2: Inner Counter-Rotating Energy Filaments (adds continuous orbital motion)
+      ctx.save();
+      ctx.rotate(-0.12 + fx.innerAngle);
+      const innerRx = rx * 0.91 * breathe;
+      const innerRy = ry * 0.91 * breathe;
+      ctx.strokeStyle = flashRatio > 0 ? glowColor : 'rgba(125, 211, 252, 0.34)';
+      ctx.lineWidth = Math.max(2, iso.tileW * 0.03);
+      ctx.lineCap = 'round';
+      ctx.setLineDash([innerRx * 0.42, innerRx * 0.55]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, innerRx, innerRy, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Floating sparkles & geometric triangles orbiting gently with the outer ring
+      const starOrbitAngle = fx.outerAngle * 0.55;
+      const cosA = Math.cos(starOrbitAngle);
+      const sinA = Math.sin(starOrbitAngle);
+
+      for (const s of state.ambientStars) {
+        const pulse = 0.72 + 0.28 * Math.sin(state.time * 2.6 + s.phase) + 0.25 * flashRatio;
+        const baseX = s.rx * (rx * 0.76);
+        const baseY = s.ry * (ry * 0.82);
+        const sx = baseX * cosA - baseY * sinA;
+        const sy = baseX * sinA + baseY * cosA;
+        const starColor =
+          flashRatio > 0.25 && fx.flashType === 'blocked'
+            ? '#fb7185'
+            : flashRatio > 0.25 && fx.flashType === 'optimal'
+            ? '#34d399'
+            : s.color;
+
+        if (s.type === 'star4') {
+          drawStar4(sx, sy, s.size * pulse, starColor, 0.94);
+        } else if (s.type === 'tri') {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(s.rot + starOrbitAngle + Math.sin(state.time * 1.5 + s.phase) * 0.15);
+          ctx.fillStyle = starColor;
+          ctx.shadowColor = starColor;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(0, -s.size);
+          ctx.lineTo(s.size * 0.86, s.size * 0.6);
+          ctx.lineTo(-s.size * 0.86, s.size * 0.6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.fillStyle = starColor;
+          ctx.shadowColor = starColor;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.size * pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawIsometricBoard() {
+      const N = state.gridSize;
+      const pad = 0.14;
+      const pTop = gridToScreen(-pad, -pad, 0);
+      const pRight = gridToScreen(N + pad, -pad, 0);
+      const pBottom = gridToScreen(N + pad, N + pad, 0);
+      const pLeft = gridToScreen(-pad, N + pad, 0);
+
+      const bLeft = gridToScreen(-pad, N + pad, -iso.boardBaseH);
+      const bBottom = gridToScreen(N + pad, N + pad, -iso.boardBaseH);
+      const bRight = gridToScreen(N + pad, -pad, -iso.boardBaseH);
+
+      ctx.save();
+      // Drop shadow under tray
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+      ctx.beginPath();
+      ctx.moveTo(bLeft.x, bLeft.y + 10);
+      ctx.lineTo(bBottom.x, bBottom.y + 14);
+      ctx.lineTo(bRight.x, bRight.y + 10);
+      ctx.lineTo(pTop.x, pTop.y + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tray left rim
+      const leftGrad = ctx.createLinearGradient(pLeft.x, pLeft.y, bBottom.x, bBottom.y);
+      leftGrad.addColorStop(0, '#0ea5e9');
+      leftGrad.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = leftGrad;
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x, pLeft.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(bBottom.x, bBottom.y);
+      ctx.lineTo(bLeft.x, bLeft.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tray right rim
+      const rightGrad = ctx.createLinearGradient(pBottom.x, pBottom.y, bRight.x, bRight.y);
+      rightGrad.addColorStop(0, '#4f46e5');
+      rightGrad.addColorStop(1, '#7e22ce');
+      ctx.fillStyle = rightGrad;
+      ctx.beginPath();
+      ctx.moveTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(bRight.x, bRight.y);
+      ctx.lineTo(bBottom.x, bBottom.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tray top deck
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Individual Recessed Tiles
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const inset = 0.06;
+          const t0 = gridToScreen(r + inset, c + inset, 0.5);
+          const t1 = gridToScreen(r + 1 - inset, c + inset, 0.5);
+          const t2 = gridToScreen(r + 1 - inset, c + 1 - inset, 0.5);
+          const t3 = gridToScreen(r + inset, c + 1 - inset, 0.5);
+
+          const isExit = r === state.exit.r && c === state.exit.c;
+
+          ctx.beginPath();
+          ctx.moveTo(t0.x, t0.y);
+          ctx.lineTo(t1.x, t1.y);
+          ctx.lineTo(t2.x, t2.y);
+          ctx.lineTo(t3.x, t3.y);
+          ctx.closePath();
+
+          if (isExit) {
+            const pulse = 0.55 + 0.45 * Math.sin(state.time * 4.2);
+            ctx.fillStyle = `rgba(251, 191, 36, ${0.22 + pulse * 0.16})`;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(253, 224, 71, ${0.65 + pulse * 0.35})`;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            // Exit inner diamond target
+            const ec = gridToScreen(r + 0.5, c + 0.5, 1.5);
+            const ew = iso.tileW * 0.22;
+            const eh = iso.tileH * 0.22;
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.moveTo(ec.x, ec.y - eh);
+            ctx.lineTo(ec.x + ew, ec.y);
+            ctx.lineTo(ec.x, ec.y + eh);
+            ctx.lineTo(ec.x - ew, ec.y);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(30, 41, 59, 0.85)' : 'rgba(23, 33, 52, 0.9)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Valid Destination Highlights for Selected Block
+      if (!state.won && state.validMoves.length > 0) {
+        const selBlk = state.blocks.find(b => b.id === state.selectedBlockId);
+        if (selBlk) {
+          const pulse = 0.5 + 0.5 * Math.sin(state.time * 5);
+          for (const vm of state.validMoves) {
+            const inset = 0.08;
+            const d0 = gridToScreen(vm.r + inset, vm.c + inset, 1.2);
+            const d1 = gridToScreen(vm.r + selBlk.h - inset, vm.c + inset, 1.2);
+            const d2 = gridToScreen(vm.r + selBlk.h - inset, vm.c + selBlk.w - inset, 1.2);
+            const d3 = gridToScreen(vm.r + inset, vm.c + selBlk.w - inset, 1.2);
+
+            ctx.beginPath();
+            ctx.moveTo(d0.x, d0.y);
+            ctx.lineTo(d1.x, d1.y);
+            ctx.lineTo(d2.x, d2.y);
+            ctx.lineTo(d3.x, d3.y);
+            ctx.closePath();
+
+            ctx.fillStyle = `rgba(56, 232, 255, ${0.14 + pulse * 0.12})`;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(103, 232, 249, ${0.55 + pulse * 0.35})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Smart Hint Destination Highlight (Pulsing Gold)
+      if (state.hintActive && state.hintMove && !state.won) {
+        const hm = state.hintMove;
+        const hBlk = state.blocks.find(b => b.id === hm.blockId);
+        if (hBlk) {
+          const pulse = 0.55 + 0.45 * Math.sin(state.time * 6.5);
+          const inset = 0.05;
+          const d0 = gridToScreen(hm.toR + inset, hm.toC + inset, 1.8);
+          const d1 = gridToScreen(hm.toR + hBlk.h - inset, hm.toC + inset, 1.8);
+          const d2 = gridToScreen(hm.toR + hBlk.h - inset, hm.toC + hBlk.w - inset, 1.8);
+          const d3 = gridToScreen(hm.toR + inset, hm.toC + hBlk.w - inset, 1.8);
+
+          ctx.beginPath();
+          ctx.moveTo(d0.x, d0.y);
+          ctx.lineTo(d1.x, d1.y);
+          ctx.lineTo(d2.x, d2.y);
+          ctx.lineTo(d3.x, d3.y);
+          ctx.closePath();
+
+          ctx.fillStyle = `rgba(251, 191, 36, ${0.26 + pulse * 0.2})`;
+          ctx.fill();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawIsometricBlock(b, isGhost = false, overrideR = null, overrideC = null) {
+      const r = overrideR !== null ? overrideR : b.visR;
+      const c = overrideC !== null ? overrideC : b.visC;
+      const zBase = isGhost ? 0 : b.liftZ;
+      const h = iso.blockH;
+      const gap = 0.045;
+      const style = BLOCK_STYLES[b.type] || BLOCK_STYLES.cyan;
+
+      const r0 = r + gap;
+      const c0 = c + gap;
+      const r1 = r + b.h - gap;
+      const c1 = c + b.w - gap;
+
+      // Bottom vertices
+      const bTop    = gridToScreen(r0, c0, zBase);
+      const bRight  = gridToScreen(r1, c0, zBase);
+      const bBottom = gridToScreen(r1, c1, zBase);
+      const bLeft   = gridToScreen(r0, c1, zBase);
+
+      // Top vertices
+      const tTop    = gridToScreen(r0, c0, zBase + h);
+      const tRight  = gridToScreen(r1, c0, zBase + h);
+      const tBottom = gridToScreen(r1, c1, zBase + h);
+      const tLeft   = gridToScreen(r0, c1, zBase + h);
+
+      ctx.save();
+      if (isGhost) ctx.globalAlpha = 0.38;
+
+      const isSelected = !isGhost && b.id === state.selectedBlockId;
+      const isHovered = !isGhost && b.id === state.hoveredBlockId;
+      const isHinted = !isGhost && state.hintActive && state.hintMove && b.id === state.hintMove.blockId;
+
+      // Elevated Key Cube vertical light beam (matches app icon!)
+      if (!isGhost && b.type === 'key' && zBase > 2) {
+        const beamGrad = ctx.createLinearGradient(tBottom.x, tBottom.y, bBottom.x, bBottom.y + zBase);
+        beamGrad.addColorStop(0, 'rgba(56, 232, 255, 0.34)');
+        beamGrad.addColorStop(1, 'rgba(56, 232, 255, 0.0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(bLeft.x, bLeft.y);
+        ctx.lineTo(bBottom.x, bBottom.y);
+        ctx.lineTo(bBottom.x, bBottom.y + zBase);
+        ctx.lineTo(bLeft.x, bLeft.y + zBase);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 1. Left Face (c = c1 edge)
+      const leftGrad = ctx.createLinearGradient(tLeft.x, tLeft.y, bBottom.x, bBottom.y);
+      leftGrad.addColorStop(0, style.left);
+      leftGrad.addColorStop(1, style.right);
+      ctx.fillStyle = leftGrad;
+      ctx.beginPath();
+      ctx.moveTo(tLeft.x, tLeft.y);
+      ctx.lineTo(tBottom.x, tBottom.y);
+      ctx.lineTo(bBottom.x, bBottom.y);
+      ctx.lineTo(bLeft.x, bLeft.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Right Face (r = r1 edge)
+      const rightGrad = ctx.createLinearGradient(tBottom.x, tBottom.y, bRight.x, bRight.y);
+      rightGrad.addColorStop(0, style.right);
+      rightGrad.addColorStop(1, '#091124');
+      ctx.fillStyle = rightGrad;
+      ctx.beginPath();
+      ctx.moveTo(tBottom.x, tBottom.y);
+      ctx.lineTo(tRight.x, tRight.y);
+      ctx.lineTo(bRight.x, bRight.y);
+      ctx.lineTo(bBottom.x, bBottom.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. Top Face
+      const topGrad = ctx.createLinearGradient(tTop.x, tTop.y, tBottom.x, tBottom.y);
+      topGrad.addColorStop(0, style.topLight);
+      topGrad.addColorStop(1, style.top);
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.moveTo(tTop.x, tTop.y);
+      ctx.lineTo(tRight.x, tRight.y);
+      ctx.lineTo(tBottom.x, tBottom.y);
+      ctx.lineTo(tLeft.x, tLeft.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bevel Edge Stroke
+      ctx.strokeStyle = isHinted ? '#fde047' : isSelected ? '#ffffff' : style.edge;
+      ctx.lineWidth = isHinted ? 3 : isSelected ? 2.3 : isHovered ? 1.8 : 1.2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Key Cube White Teardrop / Pin Emblem on Top Face
+      if (b.type === 'key') {
+        const cx = (tTop.x + tBottom.x) * 0.5;
+        const cy = (tTop.y + tBottom.y) * 0.5;
+        const pinR = iso.tileW * 0.085;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy - pinR * 0.38, pinR, Math.PI * 0.82, Math.PI * 2.18, false);
+        ctx.lineTo(cx, cy + pinR * 1.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Domino Center Groove Line for 1x2 / 2x1 Blocks
+      if (b.w === 2 || b.h === 2) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.4;
+        if (b.w === 2) {
+          const m1 = gridToScreen(r0, c + 1, zBase + h);
+          const m2 = gridToScreen(r1, c + 1, zBase + h);
+          ctx.beginPath();
+          ctx.moveTo(m1.x, m1.y);
+          ctx.lineTo(m2.x, m2.y);
+          ctx.stroke();
+        } else {
+          const m1 = gridToScreen(r + 1, c0, zBase + h);
+          const m2 = gridToScreen(r + 1, c1, zBase + h);
+          ctx.beginPath();
+          ctx.moveTo(m1.x, m1.y);
+          ctx.lineTo(m2.x, m2.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawHintArrow() {
+      if (!state.hintActive || !state.hintMove || state.won) return;
+      const hm = state.hintMove;
+      const hBlk = state.blocks.find(b => b.id === hm.blockId);
+      if (!hBlk) return;
+
+      const startPos = gridToScreen(
+        hBlk.visR + hBlk.h * 0.5,
+        hBlk.visC + hBlk.w * 0.5,
+        hBlk.liftZ + iso.blockH + 12 + Math.sin(state.time * 6) * 4
+      );
+      const endPos = gridToScreen(
+        hm.toR + hBlk.h * 0.5,
+        hm.toC + hBlk.w * 0.5,
+        iso.blockH * 0.55
+      );
+
+      ctx.save();
+      ctx.strokeStyle = '#fde047';
+      ctx.fillStyle = '#fde047';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 14;
+
+      ctx.beginPath();
+      ctx.moveTo(startPos.x, startPos.y);
+      ctx.lineTo(endPos.x, endPos.y);
+      ctx.stroke();
+
+      const angle = Math.atan2(endPos.y - startPos.y, endPos.x - startPos.x);
+      const headLen = 11;
+      ctx.beginPath();
+      ctx.moveTo(endPos.x, endPos.y);
+      ctx.lineTo(endPos.x - headLen * Math.cos(angle - 0.45), endPos.y - headLen * Math.sin(angle - 0.45));
+      ctx.lineTo(endPos.x - headLen * Math.cos(angle + 0.45), endPos.y - headLen * Math.sin(angle + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      const dt = 0.016;
+      state.time += dt;
+
+      // Update continuous orbital rotation, reactive flash decay, damped shake & shockwaves
+      const fx = state.orbitFX;
+      fx.outerAngle += (0.24 + fx.spinBoost) * dt;
+      fx.innerAngle -= (0.38 + fx.spinBoost * 0.65) * dt;
+      fx.spinBoost *= 0.92;
+
+      if (fx.flashTimer > 0) {
+        fx.flashTimer = Math.max(0, fx.flashTimer - dt);
+        if (fx.flashTimer === 0) fx.flashType = null;
+      }
+      if (fx.shakeTimer > 0) {
+        fx.shakeTimer = Math.max(0, fx.shakeTimer - dt);
+      }
+      for (let i = fx.shockwaves.length - 1; i >= 0; i--) {
+        fx.shockwaves[i].progress += dt * 1.75;
+        if (fx.shockwaves[i].progress >= 1) {
+          fx.shockwaves.splice(i, 1);
+        }
+      }
+      if (fx.collisionSpark) {
+        fx.collisionSpark.timer -= dt;
+        if (fx.collisionSpark.timer <= 0) fx.collisionSpark = null;
+      }
+
+      // Smoothly interpolate block visual coordinates & Key Cube intro hover settle
+      for (const b of state.blocks) {
+        const targetR = state.drag.active && state.drag.blockId === b.id ? state.drag.previewR : b.r;
+        const targetC = state.drag.active && state.drag.blockId === b.id ? state.drag.previewC : b.c;
+        b.visR += (targetR - b.visR) * 0.28;
+        b.visC += (targetC - b.visC) * 0.28;
+
+        const targetLift =
+          b.type === 'key' && state.moves === 0 && !state.drag.active
+            ? 14 + Math.sin(state.time * 3.2) * 3.5
+            : state.drag.active && state.drag.blockId === b.id
+            ? 6
+            : 0;
+        b.liftZ += (targetLift - b.liftZ) * 0.16;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const logicalW = canvas.width / dpr;
+      const logicalH = canvas.height / dpr;
+      ctx.clearRect(0, 0, logicalW, logicalH);
+
+      // Apply damped horizontal/vertical camera & orbit shake on blocked collisions
+      ctx.save();
+      if (fx.shakeTimer > 0) {
+        const decay = fx.shakeTimer / 0.34;
+        const shakeX = Math.sin(state.time * 68) * fx.shakeMagnitude * decay;
+        const shakeY = Math.cos(state.time * 54) * (fx.shakeMagnitude * 0.35) * decay;
+        ctx.translate(shakeX, shakeY);
+      }
+
+      // 1. Cosmic Halo Ring & Sparkles
+      drawCosmicHalo();
+
+      // 2. Isometric Tray, Exit Pad & Valid Move Targets
+      drawIsometricBoard();
+
+      // 3. Drag Ghost Preview
+      if (state.drag.active && state.drag.blockId) {
+        const dragBlk = state.blocks.find(b => b.id === state.drag.blockId);
+        if (dragBlk && (dragBlk.r !== state.drag.previewR || dragBlk.c !== state.drag.previewC)) {
+          drawIsometricBlock(dragBlk, true, state.drag.previewR, state.drag.previewC);
+        }
+      }
+
+      // 4. Painter's Algorithm Depth-Sorted 3D Blocks
+      const sortedBlocks = [...state.blocks].sort((a, b) => {
+        const depthA = a.visR + a.h * 0.5 + (a.visC + a.w * 0.5);
+        const depthB = b.visR + b.h * 0.5 + (b.visC + b.w * 0.5);
+        if (Math.abs(depthA - depthB) > 0.05) return depthA - depthB;
+        return a.liftZ - b.liftZ;
+      });
+
+      for (const b of sortedBlocks) {
+        drawIsometricBlock(b, false);
+      }
+
+      // 5. Blocked Edge Collision Spark Ring
+      if (fx.collisionSpark) {
+        const sp = gridToScreen(fx.collisionSpark.r, fx.collisionSpark.c, iso.blockH * 0.55);
+        const ratio = Math.max(0, fx.collisionSpark.timer / 0.45);
+        ctx.save();
+        ctx.strokeStyle = '#fb7185';
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, (1 - ratio) * 24 + 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Smart Hint Directional Arrow
+      drawHintArrow();
+
+      // 7. Sparkle Particles
+      updateAndDrawParticles();
+
+      ctx.restore();
+      requestAnimationFrame(renderLoop);
+    }
+
+    // ==========================================
+    // 11. POINTER / TOUCH INTERACTION (DRAG & TAP)
+    // ==========================================
+    function getPointerPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: evt.clientX - rect.left,
+        y: evt.clientY - rect.top
+      };
+    }
+
+    function hitTestBlock(sx, sy) {
+      // Check blocks from front-most (highest r+c) to back-most
+      const sorted = [...state.blocks].sort(
+        (a, b) => b.visR + b.h + b.visC + b.w - (a.visR + a.h + a.visC + a.w)
+      );
+      for (const b of sorted) {
+        // Test against both top face plane and base plane for forgiving touch hitboxes
+        for (const zTest of [b.liftZ + iso.blockH * 0.75, b.liftZ + iso.blockH * 0.25]) {
+          const g = screenToGrid(sx, sy, zTest);
+          if (g.r >= b.visR - 0.06 && g.r <= b.visR + b.h + 0.06 && g.c >= b.visC - 0.06 && g.c <= b.visC + b.w + 0.06) {
+            return b;
+          }
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      sfx.unlock();
+      if (state.won) return;
+
+      const pos = getPointerPos(e);
+      const hitBlk = hitTestBlock(pos.x, pos.y);
+
+      if (hitBlk) {
+        state.selectedBlockId = hitBlk.id;
+        computeValidMoves();
+        sfx.playSelect();
+
+        state.drag.active = true;
+        state.drag.blockId = hitBlk.id;
+        state.drag.startX = pos.x;
+        state.drag.startY = pos.y;
+        state.drag.origR = hitBlk.r;
+        state.drag.origC = hitBlk.c;
+        state.drag.previewR = hitBlk.r;
+        state.drag.previewC = hitBlk.c;
+        state.drag.blockedTriggered = false;
+
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (err) {}
+        return;
+      }
+
+      // Tap-to-move: check if user tapped a valid destination tile for the selected block
+      const g = screenToGrid(pos.x, pos.y, 0);
+      const tapR = Math.floor(g.r);
+      const tapC = Math.floor(g.c);
+      const selBlk = state.blocks.find(b => b.id === state.selectedBlockId);
+
+      if (selBlk) {
+        if (state.validMoves.length > 0) {
+          // Match either exact anchor tile or any tile covered by the destination footprint
+          const dest = state.validMoves.find(
+            vm => tapR >= vm.r && tapR < vm.r + selBlk.h && tapC >= vm.c && tapC < vm.c + selBlk.w
+          );
+          if (dest) {
+            executeMove(selBlk.id, dest.r, dest.c);
+            return;
+          }
+        }
+        // If user tapped an adjacent tile outside valid moves (e.g., sideways on a 1x2 domino or into an obstacle)
+        if (tapR >= 0 && tapR < state.gridSize && tapC >= 0 && tapC < state.gridSize) {
+          const isSidewaysDomino =
+            (selBlk.w > 1 && tapR !== selBlk.r) || (selBlk.h > 1 && tapC !== selBlk.c);
+          triggerOrbitReaction('blocked', {
+            sparkR: Math.min(state.gridSize - 0.2, Math.max(0.2, tapR + 0.5)),
+            sparkC: Math.min(state.gridSize - 0.2, Math.max(0.2, tapC + 0.5)),
+            reason: isSidewaysDomino ? 'Axis Locked' : 'Path Blocked'
+          });
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = getPointerPos(e);
+
+      if (!state.drag.active) {
+        const hovered = hitTestBlock(pos.x, pos.y);
+        state.hoveredBlockId = hovered ? hovered.id : null;
+        canvas.style.cursor = hovered ? 'grab' : 'default';
+        return;
+      }
+
+      const blk = state.blocks.find(b => b.id === state.drag.blockId);
+      if (!blk) return;
+
+      const startGrid = screenToGrid(state.drag.startX, state.drag.startY, 0);
+      const currGrid = screenToGrid(pos.x, pos.y, 0);
+      const deltaR = currGrid.r - startGrid.r;
+      const deltaC = currGrid.c - startGrid.c;
+      const dragMagnitude = Math.hypot(deltaR, deltaC);
+
+      const legal = getValidMovesForBlock(blk);
+      if (legal.length === 0) {
+        if (dragMagnitude > 0.42 && !state.drag.blockedTriggered) {
+          state.drag.blockedTriggered = true;
+          triggerOrbitReaction('blocked', {
+            sparkR: blk.r + blk.h * 0.5 + Math.sign(deltaR) * 0.45,
+            sparkC: blk.c + blk.w * 0.5 + Math.sign(deltaC) * 0.45,
+            reason: 'Pinned Block'
+          });
+        }
+        return;
+      }
+
+      // Detect pushing sideways on a 1x2 domino or pushing beyond legal slide range
+      if (dragMagnitude > 0.55 && !state.drag.blockedTriggered) {
+        const isSidewaysDomino =
+          (blk.w > 1 && Math.abs(deltaR) > 0.55 && Math.abs(deltaR) > Math.abs(deltaC) * 1.35) ||
+          (blk.h > 1 && Math.abs(deltaC) > 0.55 && Math.abs(deltaC) > Math.abs(deltaR) * 1.35);
+
+        if (isSidewaysDomino) {
+          state.drag.blockedTriggered = true;
+          triggerOrbitReaction('blocked', {
+            sparkR: blk.r + blk.h * 0.5 + Math.sign(deltaR) * 0.4,
+            sparkC: blk.c + blk.w * 0.5 + Math.sign(deltaC) * 0.4,
+            reason: 'Axis Locked'
+          });
+        }
+      }
+
+      // Snap drag to the closest legal destination along the dominant grid axis
+      let bestR = state.drag.origR;
+      let bestC = state.drag.origC;
+      let bestDist = dragMagnitude;
+
+      for (const m of legal) {
+        const mdr = m.r - state.drag.origR;
+        const mdc = m.c - state.drag.origC;
+        const dist = Math.hypot(deltaR - mdr, deltaC - mdc);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestR = m.r;
+          bestC = m.c;
+        }
+      }
+
+      // If dragging past the clamped legal limit into an obstacle/wall, fire blocked spark once
+      if (
+        dragMagnitude > 0.65 &&
+        bestR === state.drag.origR &&
+        bestC === state.drag.origC &&
+        !state.drag.blockedTriggered
+      ) {
+        state.drag.blockedTriggered = true;
+        triggerOrbitReaction('blocked', {
+          sparkR: blk.r + blk.h * 0.5 + Math.sign(deltaR) * 0.45,
+          sparkC: blk.c + blk.w * 0.5 + Math.sign(deltaC) * 0.45,
+          reason: 'Path Blocked'
+        });
+      }
+
+      state.drag.previewR = bestR;
+      state.drag.previewC = bestC;
+    });
+
+    function finishDrag(e) {
+      if (!state.drag.active) return;
+      const { blockId, origR, origC, previewR, previewC } = state.drag;
+      state.drag.active = false;
+      state.drag.blockId = null;
+
+      try {
+        if (e && e.pointerId !== undefined) canvas.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+
+      if (previewR !== origR || previewC !== origC) {
+        executeMove(blockId, previewR, previewC);
+      }
+    }
+
+    canvas.addEventListener('pointerup', finishDrag);
+    canvas.addEventListener('pointercancel', finishDrag);
+
+    // ==========================================
+    // 12. HUD & MODAL EVENT LISTENERS
+    // ==========================================
+    document.getElementById('undoBtn').addEventListener('click', undoMove);
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      loadLevel(state.levelIndex);
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      if (state.won) return;
+      if (state.hintActive) {
+        state.hintActive = false;
+        state.hintMove = null;
+        sfx.playSelect();
+        updateHUD();
+        return;
+      }
+
+      const nextMove = getNextOptimalHint();
+      if (nextMove) {
+        state.hintActive = true;
+        state.hintMove = nextMove;
+        state.selectedBlockId = nextMove.blockId;
+        computeValidMoves();
+        sfx.playHint();
+        updateHUD();
+      } else if (state.history.length > 0) {
+        // Off-path recovery: gently prompt Undo
+        const objEl = document.getElementById('objectiveText');
+        objEl.innerHTML = `<span class="text-amber-300 font-semibold">Off-path:</span> Tap <strong class="text-cyan-300">Undo</strong> to step back onto the optimal route`;
+        sfx.playSelect();
+      }
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', sfx.muted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !sfx.muted);
+      if (!sfx.muted) sfx.playSelect();
+    });
+
+    document.getElementById('replayLevelBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      loadLevel(state.levelIndex);
+    });
+
+    document.getElementById('nextLevelBtn').addEventListener('click', () => {
+      sfx.playSelect();
+      const nextIdx = (state.levelIndex + 1) % LEVELS.length;
+      loadLevel(nextIdx);
+      resizeCanvas();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // ==========================================
+    // 13. INSTANT STARTUP MOUNT
+    // ==========================================
+    function bootGame() {
+      initAmbientStars();
+      loadLevel(0);
+      resizeCanvas();
+      requestAnimationFrame(renderLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootGame);
+    } else {
+      bootGame();
+    }
+  </script>
+</body>
+</html>

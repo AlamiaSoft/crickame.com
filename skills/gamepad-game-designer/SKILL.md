@@ -23,6 +23,8 @@ Read this hub first, then load the exact reference modules needed for your task 
 
 | Task / Need | Mandatory Reference Module |
 |---|---|
+| **Cosmic Obsidian + Isometric 3D Master Standard & Anti-Clone Matrix (Authoritative)** | [`references/cosmic-isometric-3d-system.md`](references/cosmic-isometric-3d-system.md) |
+| **Reusable Single-File / Platform Game Prompt Pack** | [`references/prompt-pack.md`](references/prompt-pack.md) |
 | **Lighting, bevels, DOM/CSS & Canvas 2D material recipes, SVG hygiene, `luminous-primitives` API** | [`references/luminous-materials-and-primitives.md`](references/luminous-materials-and-primitives.md) |
 | **Per-game visual identity, board frames, motifs, and Art Direction Contract template** | [`references/art-direction-contracts.md`](references/art-direction-contracts.md) |
 | **Daily puzzles, Arcade Canvas loops, Card Tables, Kids Safe Play rules** | [`references/domain-archetypes.md`](references/domain-archetypes.md) |

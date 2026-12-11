@@ -30,7 +30,8 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(10);
+    expect(creatorNames).toHaveLength(11);
+    expect(creatorNames).toContain('studio_get_design_system');
     expect(creatorNames.some((n) => n.startsWith('admin_'))).toBe(false);
 
     const adminListRes = await callMcpRpc(
@@ -41,8 +42,24 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(13);
+    expect(adminList.result.tools).toHaveLength(14);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
+
+    const dsRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 31,
+      method: 'tools/call',
+      params: { name: 'studio_get_design_system', arguments: {} },
+    });
+    expect(dsRes.status).toBe(200);
+    const dsJson = (await dsRes.json()) as { result: { content: Array<{ text: string }> } };
+    const dsPayload = JSON.parse(dsJson.result.content[0]!.text) as {
+      palette: { electricCyan: string; bgVoid: string };
+      verticals: Record<string, unknown>;
+    };
+    expect(dsPayload.palette.electricCyan).toBe('#2BE4FF');
+    expect(dsPayload.palette.bgVoid).toBe('#07090F');
+    expect(Object.keys(dsPayload.verticals)).toEqual(['puzzles', 'arcade', 'tabletop', 'kids']);
   });
 
   it('blocks unauthenticated admin tool execution and prevents creator system-template escalation', async () => {

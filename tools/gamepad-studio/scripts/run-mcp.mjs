@@ -274,6 +274,11 @@ function blitBox(src, dst, sx, sy, w, h, dx, dy) {
 
 const TOOLS = [
   {
+    name: 'brand_design_tokens',
+    description: 'Returns GAMEPAD.win Cosmic Obsidian & Isometric 3D Luminous Design System palette, material shading ratios, 4-vertical anti-clone rules, and sprite art direction.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
     name: 'sound_presets',
     description: 'Lists all available procedural audio effect archetypes and sound design presets.',
     inputSchema: { type: 'object', properties: {} },
@@ -390,6 +395,28 @@ const TOOLS = [
 
 async function handleToolCall(name, args = {}) {
   switch (name) {
+    case 'brand_design_tokens':
+      return {
+        version: '2026-12-11',
+        palette: {
+          bgVoid: '#07090F',
+          bgNebula: '#11182B',
+          electricCyan: '#2BE4FF',
+          cyanHighlight: '#7CEEFF',
+          royalCobalt: '#1D6EFF',
+          cosmicViolet: '#B24BF3',
+          solarAmber: '#FFB81C',
+          emeraldProgress: '#34D399',
+          crimsonAlert: '#F43F5E',
+          brandPinWhite: '#FFFFFF',
+          kidsDaylightGround: '#EEF6FF',
+        },
+        isometricRatios: { tileH_to_tileW: 0.54, blockH_to_tileW: 0.44, sweepitDenseTileH: 0.72 },
+        spriteArtDirection:
+          'Outline-free isometric 3D luminous jewel style; Cosmic Obsidian grounds; crisp top-left specular bevels; zero thick black outlines.',
+        goldStandardHtml: 'docs/Latest-Design-System-Working/games/gridlock_final_verified_isometric_puzzle.html',
+      };
+
     case 'sound_presets':
       return { presets: SOUND_PRESETS, total: SOUND_PRESETS.length };
 
@@ -627,6 +654,8 @@ async function handleToolCall(name, args = {}) {
 // Support --verify / --test verification flag
 if (process.argv.includes('--verify') || process.argv.includes('--test')) {
   console.log('[GAMEPAD Studio MCP] Running security & tool checks...');
+  const tokens = await handleToolCall('brand_design_tokens');
+  if (!tokens?.palette?.electricCyan) throw new Error('brand_design_tokens missing palette');
   const presets = await handleToolCall('sound_presets');
   if (presets.total < 5) throw new Error('Sound presets verification failed');
 

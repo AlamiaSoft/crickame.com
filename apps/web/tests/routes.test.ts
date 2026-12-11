@@ -31,6 +31,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/arcade/galaxy-invaders')).toBe('galaxy-invaders.html');
     expect(resolveHtmlFileForPath('/arcade/thumb-duel')).toBe('thumb-duel.html');
     expect(resolveHtmlFileForPath('/puzzles/floodit')).toBe('floodit.html');
+    expect(resolveHtmlFileForPath('/puzzles/orbitlink')).toBe('orbitlink.html');
     expect(resolveHtmlFileForPath('/puzzles/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/puzzles/minefield')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/cards/bhaabi')).toBe('bhaabi.html');
@@ -54,6 +55,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/galaxy-invaders')).toBe('galaxy-invaders.html');
     expect(resolveHtmlFileForPath('/thumb-duel')).toBe('thumb-duel.html');
     expect(resolveHtmlFileForPath('/floodit')).toBe('floodit.html');
+    expect(resolveHtmlFileForPath('/orbitlink')).toBe('orbitlink.html');
     expect(resolveHtmlFileForPath('/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/minefield')).toBe('sweepit.html');
   });

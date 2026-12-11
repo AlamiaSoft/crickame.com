@@ -11,3 +11,4 @@ export * from './haptics';
 export * from './particles';
 export * from './mascot-controller';
 export * from './drums';
+export * from './playlist';

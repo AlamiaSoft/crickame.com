@@ -1,0 +1,1213 @@
+import {
+  adultSound,
+  AUDIO_SETTINGS_EVENT,
+  COSMIC_TRACK_PLAYLIST,
+  cosmicPlaylist,
+  type CosmicSynthTrack,
+  ORBITLINK_CIRCUITS,
+  ORBITLINK_DIRS,
+  type OrbitlinkRotationStep,
+  type OrbitlinkTileKind,
+  computeOrbitlinkFlux,
+  computeOrbitlinkScore,
+  findOrbitlinkNextHint,
+  getDailyOrbitlinkCircuitIndex,
+  getOrbitlinkConnectors,
+} from '@crickiq/game-engine';
+import { getGameIconSvg } from '../assets/game-icons';
+import { bindFullscreenButton } from '../services/fullscreen';
+import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+
+interface VisualCell {
+  r: number;
+  c: number;
+  kind: OrbitlinkTileKind;
+  rot: number;
+  visRot: number;
+  locked: boolean;
+  pulse: number;
+  elev: number;
+}
+
+interface HistoryStep {
+  r: number;
+  c: number;
+  prevRot: number;
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  alpha: number;
+  decay: number;
+}
+
+interface AmbientNode {
+  angle: number;
+  distRatio: number;
+  radius: number;
+  color: string;
+  kind: 'diamond' | 'dot';
+  phase: number;
+}
+
+class OrbitAudio {
+  private ctx: AudioContext | null = null;
+  muted = false;
+
+  unlock(): void {
+    try {
+      if (!this.ctx) {
+        const AudioCtx =
+          window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        void this.ctx.resume();
+      }
+    } catch {
+      // Ignore audio block
+    }
+  }
+
+  private play(freq: number, type: OscillatorType = 'sine', duration = 0.12, volume = 0.08, delay = 0): void {
+    if (this.muted || adultSound.isMuted()) return;
+    this.unlock();
+    if (!this.ctx) return;
+    try {
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  playRotate(): void {
+    this.play(510, 'sine', 0.08, 0.06, 0);
+  }
+
+  playProgress(): void {
+    this.play(440, 'triangle', 0.12, 0.075, 0);
+    this.play(660, 'sine', 0.16, 0.07, 0.045);
+  }
+
+  playDrift(): void {
+    this.play(320, 'sine', 0.11, 0.06, 0);
+  }
+
+  playLocked(): void {
+    this.play(150, 'sawtooth', 0.11, 0.07, 0);
+    this.play(115, 'triangle', 0.13, 0.075, 0.04);
+  }
+
+  playHint(): void {
+    this.play(587.33, 'sine', 0.2, 0.08, 0);
+    this.play(880, 'sine', 0.25, 0.08, 0.08);
+  }
+
+  playWin(): void {
+    [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+      this.play(n, 'triangle', 0.28, 0.1, idx * 0.08);
+    });
+  }
+}
+
+const sfx = new OrbitAudio();
+
+const DIR_ANGLES = ORBITLINK_DIRS.map((d) => ({ ...d, angle: Math.atan2(d.dr, d.dc) }));
+
+const canvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d')!;
+
+const utcDateKey = new Date().toISOString().slice(0, 10);
+const dailyCircuitIndex = getDailyOrbitlinkCircuitIndex(utcDateKey);
+
+const state = {
+  levelIndex: dailyCircuitIndex,
+  mode: 'daily' as 'daily' | 'practice',
+  completedLevels: new Set<number>(),
+  gridSize: 3,
+  source: { r: 0, c: 0, dir: 3 },
+  relay: { r: 2, c: 2 },
+  par: 4,
+  runStartedAtMs: Date.now(),
+  grid: [] as VisualCell[][],
+  energized: [] as boolean[][],
+  energizedCount: 0,
+  totalConduits: 0,
+  history: [] as HistoryStep[],
+  moves: 0,
+  won: false,
+  hoveredCell: null as { r: number; c: number } | null,
+  hintMove: null as OrbitlinkRotationStep | null,
+  orbitFX: {
+    ringAngle: 0,
+    ringSpeedBoost: 0,
+    flashType: null as 'optimal' | 'suboptimal' | 'blocked' | 'win' | null,
+    flashTimer: 0,
+    flashDuration: 0.45,
+    shakeTimer: 0,
+    shakeMagnitude: 0,
+    shockwaves: [] as { progress: number; color: string }[],
+    spark: null as { r: number; c: number; timer: number } | null,
+  },
+  feedbackTimer: null as ReturnType<typeof setTimeout> | null,
+  particles: [] as Particle[],
+  ambientNodes: [] as AmbientNode[],
+  time: 0,
+};
+
+const boardGeo = {
+  originX: 0,
+  originY: 0,
+  cellSize: 82,
+  gap: 8,
+  boardPx: 260,
+};
+
+function initAmbientNodes(): void {
+  state.ambientNodes = [
+    { angle: -0.78, distRatio: 1.24, radius: 6, color: '#2BE4FF', kind: 'diamond', phase: 0.2 },
+    { angle: 0.78, distRatio: 1.24, radius: 6, color: '#B24BF3', kind: 'diamond', phase: 1.4 },
+    { angle: 2.35, distRatio: 1.24, radius: 6, color: '#FFB81C', kind: 'diamond', phase: 2.5 },
+    { angle: -2.35, distRatio: 1.24, radius: 6, color: '#1D6EFF', kind: 'diamond', phase: 3.7 },
+    { angle: 0.0, distRatio: 1.32, radius: 4, color: '#67e8f9', kind: 'dot', phase: 0.8 },
+    { angle: 1.57, distRatio: 1.32, radius: 4, color: '#c084fc', kind: 'dot', phase: 2.1 },
+    { angle: 3.14, distRatio: 1.32, radius: 4, color: '#fde047', kind: 'dot', phase: 3.3 },
+    { angle: -1.57, distRatio: 1.32, radius: 4, color: '#34d399', kind: 'dot', phase: 4.4 },
+  ];
+}
+
+function renderLevelPills(): void {
+  const container = document.getElementById('levelPills');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const dailyBtn = document.createElement('button');
+  dailyBtn.type = 'button';
+  const isDaily = state.mode === 'daily';
+  dailyBtn.className = `btn-pill h-8 px-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1 border cursor-pointer ${
+    isDaily
+      ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border-amber-200 shadow-md shadow-amber-500/25'
+      : 'bg-slate-900/80 text-amber-300 border-amber-500/30 hover:border-amber-400/60'
+  }`;
+  dailyBtn.textContent = 'Daily';
+  dailyBtn.title = `Today's Daily Circuit (${utcDateKey})`;
+  dailyBtn.addEventListener('click', () => {
+    sfx.playRotate();
+    loadCircuit(dailyCircuitIndex, 'daily');
+  });
+  container.appendChild(dailyBtn);
+
+  ORBITLINK_CIRCUITS.forEach((lvl, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const active = state.mode === 'practice' && idx === state.levelIndex;
+    const done = state.completedLevels.has(idx);
+    btn.className = `btn-pill w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center border cursor-pointer ${
+      active
+        ? 'bg-gradient-to-br from-[#2BE4FF] to-[#1D6EFF] text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/30'
+        : done
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+        : 'bg-slate-900/80 text-slate-300 border-slate-700/70 hover:border-slate-500'
+    }`;
+    btn.textContent = String(lvl.id);
+    btn.title = `Circuit ${lvl.id}: ${lvl.name}`;
+    btn.addEventListener('click', () => {
+      sfx.playRotate();
+      loadCircuit(idx, 'practice');
+    });
+    container.appendChild(btn);
+  });
+}
+
+function loadCircuit(idx: number, mode: 'daily' | 'practice' = state.mode): void {
+  const lvl = ORBITLINK_CIRCUITS[idx];
+  if (!lvl) return;
+  state.levelIndex = idx;
+  state.mode = mode;
+  state.gridSize = lvl.size;
+  state.source = { ...lvl.source };
+  state.relay = { ...lvl.relay };
+  state.par = lvl.par;
+  state.moves = 0;
+  state.runStartedAtMs = Date.now();
+  state.history = [];
+  state.won = false;
+  state.hintMove = null;
+  state.hoveredCell = null;
+
+  state.orbitFX.flashType = null;
+  state.orbitFX.flashTimer = 0;
+  state.orbitFX.shakeTimer = 0;
+  state.orbitFX.ringSpeedBoost = 0;
+  state.orbitFX.shockwaves = [];
+  state.orbitFX.spark = null;
+  hideFeedbackPill();
+
+  state.grid = lvl.tiles.map((row, r) =>
+    row.map((cell, c) => ({
+      r,
+      c,
+      kind: cell.kind,
+      rot: cell.rot % 4,
+      visRot: cell.rot % 4,
+      locked: Boolean(cell.locked),
+      pulse: 0,
+      elev: 0,
+    })),
+  );
+
+  const status = computeOrbitlinkFlux(state.grid, state.source, state.relay);
+  state.energized = status.energized;
+  state.energizedCount = status.energizedCount;
+  state.totalConduits = status.totalConduits;
+  for (let r = 0; r < state.gridSize; r++) {
+    const row = state.grid[r];
+    if (!row) continue;
+    for (let c = 0; c < state.gridSize; c++) {
+      const cell = row[c];
+      if (cell) cell.elev = state.energized[r]?.[c] ? 1 : 0;
+    }
+  }
+
+  const verified = findOrbitlinkNextHint(state.grid, state.source, state.relay, 40000);
+  if (verified && Number.isFinite(verified.distance)) {
+    state.par = verified.distance;
+  }
+
+  const winModal = document.getElementById('winModal');
+  winModal?.classList.add('hidden');
+  winModal?.classList.remove('flex');
+
+  void startTrackedGameRun('orbitlink', mode);
+  renderLevelPills();
+  resizeCanvas();
+  updateHUD();
+}
+
+function updateHUD(): void {
+  const lvl = ORBITLINK_CIRCUITS[state.levelIndex];
+  if (!lvl) return;
+  const modeTag = state.mode === 'daily' ? 'Daily • ' : '';
+  const sub = document.getElementById('levelSubtitle');
+  if (sub) sub.textContent = `${modeTag}Circuit ${lvl.id} • ${lvl.name} (${lvl.size}×${lvl.size})`;
+  const mv = document.getElementById('movesDisplay');
+  if (mv) mv.textContent = String(state.moves);
+  const fx = document.getElementById('fluxDisplay');
+  if (fx) fx.textContent = `${state.energizedCount}/${state.totalConduits}`;
+  const par = document.getElementById('parDisplay');
+  if (par) par.textContent = String(state.par);
+
+  const undoBtn = document.getElementById('undoBtn') as HTMLButtonElement | null;
+  if (undoBtn) undoBtn.disabled = state.history.length === 0 || state.won;
+
+  const badge = document.getElementById('circuitBadge');
+  if (badge) {
+    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% Full Flux • Par ${state.par}`;
+  }
+
+  const objEl = document.getElementById('objectiveText');
+  if (!objEl) return;
+  if (state.won) {
+    objEl.innerHTML = `<span class="text-emerald-300 font-bold">100% Flux Linked!</span> Inspecting active 2.5D grid • <button id="reopenWinBtn" type="button" class="underline text-[#2BE4FF] font-bold hover:text-white ml-1 cursor-pointer bg-transparent border-0 p-0">Summary</button>`;
+    document.getElementById('reopenWinBtn')?.addEventListener('click', () => {
+      const modal = document.getElementById('winModal');
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+    });
+  } else if (state.hintMove) {
+    objEl.innerHTML = `<span class="text-[#FFB81C] font-semibold">Hint:</span> Tap the <strong class="text-white">golden-ringed</strong> conduit to rotate`;
+  } else {
+    objEl.innerHTML = `Energize <strong class="text-[#2BE4FF]">ALL Conduits</strong> &amp; link the <strong class="text-[#FFB81C]">Amber Relay</strong>`;
+  }
+}
+
+function showFeedbackPill(type: 'optimal' | 'suboptimal' | 'blocked', text: string): void {
+  const pill = document.getElementById('feedbackPill');
+  if (!pill) return;
+  if (state.feedbackTimer) clearTimeout(state.feedbackTimer);
+
+  pill.classList.remove(
+    'hidden',
+    'bg-emerald-500/20',
+    'text-emerald-300',
+    'border-emerald-400/40',
+    'bg-amber-500/20',
+    'text-amber-300',
+    'border-amber-400/40',
+    'bg-rose-500/20',
+    'text-rose-300',
+    'border-rose-400/40',
+  );
+  pill.classList.add('inline-flex');
+
+  if (type === 'optimal') {
+    pill.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
+    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+  } else if (type === 'suboptimal') {
+    pill.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${text}`;
+  } else {
+    pill.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-400/40');
+    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+  }
+
+  state.feedbackTimer = setTimeout(() => {
+    hideFeedbackPill();
+  }, 1450);
+}
+
+function hideFeedbackPill(): void {
+  const pill = document.getElementById('feedbackPill');
+  if (!pill) return;
+  pill.classList.add('hidden');
+  pill.classList.remove('inline-flex');
+}
+
+function triggerOrbitFeedback(
+  type: 'optimal' | 'suboptimal' | 'blocked' | 'win',
+  opts: { label?: string; r?: number; c?: number } = {},
+): void {
+  const fx = state.orbitFX;
+  fx.flashType = type;
+
+  if (type === 'optimal') {
+    fx.flashDuration = 0.5;
+    fx.flashTimer = 0.5;
+    fx.ringSpeedBoost = 3.4;
+    fx.shockwaves.push({ progress: 0, color: '#34d399' });
+    showFeedbackPill('optimal', opts.label || 'Flux Linked +');
+  } else if (type === 'suboptimal') {
+    fx.flashDuration = 0.42;
+    fx.flashTimer = 0.42;
+    fx.ringSpeedBoost = 1.3;
+    showFeedbackPill('suboptimal', opts.label || 'Route Shift');
+  } else if (type === 'blocked') {
+    fx.flashDuration = 0.42;
+    fx.flashTimer = 0.42;
+    fx.shakeTimer = 0.34;
+    fx.shakeMagnitude = 8.5;
+    if (typeof opts.r === 'number' && typeof opts.c === 'number') {
+      fx.spark = { r: opts.r, c: opts.c, timer: 0.42 };
+      spawnBurst(opts.r + 0.5, opts.c + 0.5, '#f43f5e', 10);
+    }
+    sfx.playLocked();
+    showFeedbackPill('blocked', opts.label || 'Node Locked');
+  } else if (type === 'win') {
+    fx.flashDuration = 2.2;
+    fx.flashTimer = 2.2;
+    fx.ringSpeedBoost = 6.2;
+    fx.shockwaves.push({ progress: 0, color: '#2BE4FF' });
+    fx.shockwaves.push({ progress: -0.2, color: '#FFB81C' });
+    showFeedbackPill('optimal', '100% Flux Linked!');
+  }
+}
+
+function rotateCell(r: number, c: number): void {
+  if (state.won) return;
+  const cell = state.grid[r]?.[c];
+  if (!cell) return;
+
+  if (cell.locked || cell.kind === 'locked') {
+    triggerOrbitFeedback('blocked', { r, c, label: 'Node Locked' });
+    return;
+  }
+
+  const beforeEval = findOrbitlinkNextHint(state.grid, state.source, state.relay, 40000);
+
+  state.history.push({ r, c, prevRot: cell.rot });
+  cell.rot = (cell.rot + 1) % 4;
+  cell.pulse = 1.0;
+  state.moves += 1;
+  state.hintMove = null;
+
+  const status = computeOrbitlinkFlux(state.grid, state.source, state.relay);
+  state.energized = status.energized;
+  state.energizedCount = status.energizedCount;
+  state.totalConduits = status.totalConduits;
+
+  if (status.isSolved) {
+    state.won = true;
+    state.completedLevels.add(state.levelIndex);
+    renderLevelPills();
+    sfx.playWin();
+    triggerOrbitFeedback('win');
+    spawnBurst(state.relay.r + 0.5, state.relay.c + 0.5, '#2BE4FF', 24);
+    spawnBurst(state.relay.r + 0.5, state.relay.c + 0.5, '#FFB81C', 20);
+    updateHUD();
+
+    const elapsedSeconds = Math.max(1, Math.round((Date.now() - state.runStartedAtMs) / 1000));
+    const score = computeOrbitlinkScore(state.moves, state.par, elapsedSeconds);
+    void reportGameScore({
+      gameId: 'orbitlink',
+      rawScore: score,
+      won: true,
+      mode: state.mode,
+      durationSeconds: elapsedSeconds,
+      idempotencyKey: `orbitlink-${state.mode}-${utcDateKey}-c${state.levelIndex}-${state.runStartedAtMs}`,
+      mountEl: document.getElementById('winScoreReport'),
+    });
+
+    setTimeout(() => showWinModal(score), 1450);
+    return;
+  }
+
+  if (status.connectedToRelay && !status.allConduitsEnergized) {
+    sfx.playProgress();
+    const remaining = status.totalConduits - status.energizedCount;
+    triggerOrbitFeedback('suboptimal', {
+      label: `${remaining} Conduit${remaining > 1 ? 's' : ''} Unlit`,
+    });
+    updateHUD();
+    return;
+  }
+
+  const afterEval = findOrbitlinkNextHint(state.grid, state.source, state.relay, 40000);
+  if (afterEval && beforeEval && afterEval.distance < beforeEval.distance) {
+    sfx.playProgress();
+    triggerOrbitFeedback('optimal', { label: 'Flux Linked +' });
+    spawnBurst(r + 0.5, c + 0.5, '#34d399', 10);
+  } else {
+    sfx.playDrift();
+    triggerOrbitFeedback('suboptimal', { label: 'Route Shift' });
+  }
+
+  updateHUD();
+}
+
+function undoMove(): void {
+  if (state.history.length === 0 || state.won) return;
+  const last = state.history.pop();
+  if (!last) return;
+  const cell = state.grid[last.r]?.[last.c];
+  if (cell) {
+    cell.rot = last.prevRot;
+    cell.pulse = 0.8;
+  }
+  state.moves = Math.max(0, state.moves - 1);
+  state.hintMove = null;
+
+  const status = computeOrbitlinkFlux(state.grid, state.source, state.relay);
+  state.energized = status.energized;
+  state.energizedCount = status.energizedCount;
+  state.totalConduits = status.totalConduits;
+
+  sfx.playRotate();
+  updateHUD();
+}
+
+function showWinModal(score: number): void {
+  const lvl = ORBITLINK_CIRCUITS[state.levelIndex];
+  if (!lvl) return;
+  const sub = document.getElementById('winSubtitle');
+  if (sub) sub.textContent = `${state.mode === 'daily' ? 'Daily • ' : ''}Circuit ${lvl.id} • ${lvl.name}`;
+  const mv = document.getElementById('winMoves');
+  if (mv) mv.textContent = String(state.moves);
+  const parEl = document.getElementById('winPar');
+  if (parEl) parEl.textContent = String(state.par);
+  const scEl = document.getElementById('winScore');
+  if (scEl) scEl.textContent = String(score);
+
+  let stars = 1;
+  if (state.moves <= state.par) stars = 3;
+  else if (state.moves <= state.par + 2) stars = 2;
+
+  const starContainer = document.getElementById('winStars');
+  if (starContainer) {
+    starContainer.innerHTML = '';
+    for (let i = 1; i <= 3; i++) {
+      const earned = i <= stars;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute(
+        'class',
+        `w-9 h-9 ${earned ? 'text-[#FFB81C] drop-shadow-[0_0_10px_rgba(255,184,28,0.65)]' : 'text-slate-700'}`,
+      );
+      svg.setAttribute('fill', 'currentColor');
+      svg.innerHTML =
+        '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>';
+      starContainer.appendChild(svg);
+    }
+  }
+
+  const nextBtn = document.getElementById('nextBtn');
+  if (nextBtn) {
+    nextBtn.textContent = state.levelIndex < ORBITLINK_CIRCUITS.length - 1 ? 'Next Circuit' : 'Play Again';
+  }
+
+  const modal = document.getElementById('winModal');
+  modal?.classList.remove('hidden');
+  modal?.classList.add('flex');
+}
+
+function resizeCanvas(): void {
+  const wrapper = document.getElementById('canvasWrapper');
+  if (!wrapper) return;
+  const rect = wrapper.getBoundingClientRect();
+  const w = Math.max(300, rect.width || window.innerWidth);
+  const h = Math.max(260, rect.height || window.innerHeight * 0.72);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const minDim = Math.min(w, h);
+  const N = state.gridSize;
+  boardGeo.gap = Math.max(6, Math.min(12, minDim * 0.016));
+  const maxBoard = minDim * 0.62;
+  boardGeo.cellSize = Math.max(44, Math.min(104, (maxBoard - boardGeo.gap * (N - 1)) / N));
+  boardGeo.boardPx = boardGeo.cellSize * N + boardGeo.gap * (N - 1);
+  boardGeo.originX = (w - boardGeo.boardPx) * 0.5;
+  boardGeo.originY = (h - boardGeo.boardPx) * 0.5 + 4;
+}
+
+function cellCenter(r: number, c: number): { x: number; y: number } {
+  const step = boardGeo.cellSize + boardGeo.gap;
+  return {
+    x: boardGeo.originX + c * step + boardGeo.cellSize * 0.5,
+    y: boardGeo.originY + r * step + boardGeo.cellSize * 0.5,
+  };
+}
+
+function screenToCell(sx: number, sy: number): { r: number; c: number } | null {
+  const step = boardGeo.cellSize + boardGeo.gap;
+  const relX = sx - boardGeo.originX;
+  const relY = sy - boardGeo.originY;
+  if (relX < 0 || relY < 0 || relX > boardGeo.boardPx || relY > boardGeo.boardPx) return null;
+  const c = Math.floor(relX / step);
+  const r = Math.floor(relY / step);
+  if (r < 0 || r >= state.gridSize || c < 0 || c >= state.gridSize) return null;
+  const inCellX = relX - c * step;
+  const inCellY = relY - r * step;
+  if (inCellX > boardGeo.cellSize || inCellY > boardGeo.cellSize) return null;
+  return { r, c };
+}
+
+function spawnBurst(gr: number, gc: number, color: string, count = 12): void {
+  const step = boardGeo.cellSize + boardGeo.gap;
+  const px = boardGeo.originX + gc * step - boardGeo.gap * 0.5;
+  const py = boardGeo.originY + gr * step - boardGeo.gap * 0.5;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const speed = 1.2 + Math.random() * 2.8;
+    state.particles.push({
+      x: px,
+      y: py,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: 2.2 + Math.random() * 2.4,
+      color,
+      alpha: 1,
+      decay: 0.028 + Math.random() * 0.015,
+    });
+  }
+}
+
+function updateAndDrawParticles(): void {
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    if (!p) continue;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.alpha -= p.decay;
+    if (p.alpha <= 0) {
+      state.particles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawRoundRect(x: number, y: number, w: number, h: number, r: number): void {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function drawTeardropPin(cx: number, cy: number, r: number, color = '#ffffff'): void {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.arc(cx, cy - r * 0.35, r, Math.PI * 0.82, Math.PI * 2.18, false);
+  ctx.lineTo(cx, cy + r * 1.35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPlanarOrbitalFrame(): void {
+  const cx = boardGeo.originX + boardGeo.boardPx * 0.5;
+  const cy = boardGeo.originY + boardGeo.boardPx * 0.5;
+  const baseRadius = boardGeo.boardPx * 0.76;
+  const fx = state.orbitFX;
+
+  const breathe = 1 + 0.015 * Math.sin(state.time * 2.1);
+  const flashRatio = fx.flashDuration > 0 ? Math.max(0, fx.flashTimer / fx.flashDuration) : 0;
+
+  let c1 = '#2BE4FF';
+  let c2 = '#B24BF3';
+  let c3 = '#FFB81C';
+
+  if (flashRatio > 0) {
+    if (fx.flashType === 'optimal') {
+      c1 = '#34d399';
+      c2 = '#2BE4FF';
+      c3 = '#6ee7b7';
+    } else if (fx.flashType === 'suboptimal') {
+      c1 = '#FFB81C';
+      c2 = '#f59e0b';
+      c3 = '#fde047';
+    } else if (fx.flashType === 'blocked') {
+      c1 = '#f43f5e';
+      c2 = '#d946ef';
+      c3 = '#fb7185';
+    } else if (fx.flashType === 'win') {
+      c1 = '#2BE4FF';
+      c2 = '#34d399';
+      c3 = '#FFB81C';
+    }
+  }
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  const glow = ctx.createRadialGradient(0, 0, baseRadius * 0.3, 0, 0, baseRadius * 1.25 * breathe);
+  glow.addColorStop(
+    0,
+    flashRatio > 0 && fx.flashType === 'blocked' ? 'rgba(244, 63, 94, 0.15)' : 'rgba(43, 228, 255, 0.1)',
+  );
+  glow.addColorStop(0.65, 'rgba(178, 75, 243, 0.07)');
+  glow.addColorStop(1, 'rgba(7, 9, 15, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, baseRadius * 1.25 * breathe, 0, Math.PI * 2);
+  ctx.fill();
+
+  for (const sw of fx.shockwaves) {
+    if (sw.progress < 0) continue;
+    const r = baseRadius * (1 + sw.progress * 0.24);
+    ctx.save();
+    ctx.strokeStyle = sw.color;
+    ctx.globalAlpha = Math.max(0, (1 - sw.progress) * 0.72);
+    ctx.lineWidth = Math.max(2, (1 - sw.progress) * 4.5);
+    ctx.shadowColor = sw.color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.rotate(fx.ringAngle);
+  const ringR = baseRadius * breathe;
+  const ringWidth = Math.max(4, boardGeo.cellSize * 0.065 + flashRatio * 2);
+  const segSpan = (Math.PI * 2) / 3 - 0.28;
+  const segColors = [c1, c2, c3] as const;
+
+  for (let i = 0; i < 3; i++) {
+    const startA = i * ((Math.PI * 2) / 3);
+    const col = segColors[i] ?? '#2BE4FF';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = ringWidth;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 12 + flashRatio * 10;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR, startA, startA + segSpan);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  for (const node of state.ambientNodes) {
+    const ang = node.angle + fx.ringAngle * 0.65;
+    const dist = baseRadius * node.distRatio * breathe;
+    const nx = Math.cos(ang) * dist;
+    const ny = Math.sin(ang) * dist;
+    const pulse = 0.8 + 0.2 * Math.sin(state.time * 2.5 + node.phase);
+    const col = flashRatio > 0.25 ? c1 : node.color;
+
+    ctx.save();
+    ctx.fillStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 10;
+    if (node.kind === 'diamond') {
+      const rad = node.radius * pulse;
+      ctx.beginPath();
+      ctx.moveTo(nx, ny - rad);
+      ctx.lineTo(nx + rad, ny);
+      ctx.lineTo(nx, ny + rad);
+      ctx.lineTo(nx - rad, ny);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(nx, ny, node.radius * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawPlanarBoard(): void {
+  const pad = Math.max(8, boardGeo.gap * 1.4);
+  const bx = boardGeo.originX - pad;
+  const by = boardGeo.originY - pad;
+  const bw = boardGeo.boardPx + pad * 2;
+  const bh = boardGeo.boardPx + pad * 2;
+
+  ctx.save();
+  drawRoundRect(bx, by, bw, bh, 18);
+  ctx.fillStyle = 'rgba(13, 19, 34, 0.92)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(43, 228, 255, 0.28)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  const srcCenter = cellCenter(state.source.r, state.source.c);
+  const srcDir = DIR_ANGLES[state.source.dir] ?? DIR_ANGLES[3]!;
+  const entryX = srcCenter.x + Math.cos(srcDir.angle) * (boardGeo.cellSize * 0.65);
+  const entryY = srcCenter.y + Math.sin(srcDir.angle) * (boardGeo.cellSize * 0.65);
+  ctx.strokeStyle = '#2BE4FF';
+  ctx.lineWidth = Math.max(4, boardGeo.cellSize * 0.085);
+  ctx.lineCap = 'round';
+  ctx.shadowColor = '#2BE4FF';
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(entryX, entryY);
+  ctx.lineTo(srcCenter.x, srcCenter.y);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawPlanarCell(cell: VisualCell): void {
+  const { r, c } = cell;
+  const step = boardGeo.cellSize + boardGeo.gap;
+  const baseX = boardGeo.originX + c * step;
+  const baseY = boardGeo.originY + r * step;
+  const w = boardGeo.cellSize;
+  const h = boardGeo.cellSize;
+  const rad = Math.max(8, w * 0.14);
+
+  const isEnergized = Boolean(state.energized[r]?.[c]);
+  const isSource = state.source.r === r && state.source.c === c;
+  const isRelay = state.relay.r === r && state.relay.c === c;
+  const isHovered = !state.won && state.hoveredCell !== null && state.hoveredCell.r === r && state.hoveredCell.c === c;
+  const isHinted = !state.won && state.hintMove !== null && state.hintMove.r === r && state.hintMove.c === c;
+
+  const liftPx = cell.elev * Math.max(5, w * 0.11);
+  const x = baseX;
+  const y = baseY - liftPx;
+  const cx = x + w * 0.5;
+  const cy = y + h * 0.5;
+
+  ctx.save();
+
+  if (liftPx > 0.4) {
+    ctx.save();
+    drawRoundRect(baseX + 1, baseY + 3, w - 2, h, rad);
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+    ctx.fill();
+    ctx.restore();
+
+    const skirtGrad = ctx.createLinearGradient(x, y + h - rad, x + w, baseY + h);
+    if (isRelay && state.won) {
+      skirtGrad.addColorStop(0, '#d97706');
+      skirtGrad.addColorStop(1, '#78350f');
+    } else {
+      skirtGrad.addColorStop(0, '#0284c7');
+      skirtGrad.addColorStop(0.55, '#1D6EFF');
+      skirtGrad.addColorStop(1, '#1e3a8a');
+    }
+    drawRoundRect(x, y + rad * 0.5, w, h + liftPx - rad * 0.5, rad);
+    ctx.fillStyle = skirtGrad;
+    ctx.fill();
+  }
+
+  drawRoundRect(x, y, w, h, rad);
+  if (isRelay) {
+    const relayGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+    relayGrad.addColorStop(0, state.won ? 'rgba(255, 184, 28, 0.36)' : 'rgba(255, 184, 28, 0.16)');
+    relayGrad.addColorStop(1, 'rgba(120, 53, 15, 0.35)');
+    ctx.fillStyle = relayGrad;
+  } else if (cell.locked) {
+    ctx.fillStyle = 'rgba(30, 27, 58, 0.92)';
+  } else if (isEnergized) {
+    const topGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+    topGrad.addColorStop(0, 'rgba(18, 62, 99, 0.98)');
+    topGrad.addColorStop(1, 'rgba(13, 36, 68, 0.98)');
+    ctx.fillStyle = topGrad;
+  } else {
+    ctx.fillStyle = 'rgba(21, 30, 48, 0.9)';
+  }
+  ctx.fill();
+
+  ctx.strokeStyle = isHinted
+    ? '#FFB81C'
+    : isRelay
+    ? '#FFB81C'
+    : isEnergized
+    ? '#67e8f9'
+    : isHovered
+    ? 'rgba(255, 255, 255, 0.45)'
+    : 'rgba(148, 163, 184, 0.18)';
+  ctx.lineWidth = isHinted || isRelay ? 2.4 : isEnergized ? 2.0 : 1.2;
+  ctx.stroke();
+
+  if (!cell.locked && cell.kind !== 'locked') {
+    const conns = getOrbitlinkConnectors(cell.kind, 0);
+    const traceColor = isEnergized ? '#2BE4FF' : '#64748b';
+    const traceWidth = Math.max(4, w * 0.095);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(cell.visRot * (Math.PI / 2));
+    if (cell.pulse > 0.01) {
+      const s = 1 + cell.pulse * 0.08;
+      ctx.scale(s, s);
+    }
+
+    ctx.strokeStyle = traceColor;
+    ctx.lineWidth = traceWidth;
+    ctx.lineCap = 'round';
+    if (isEnergized) {
+      ctx.shadowColor = '#2BE4FF';
+      ctx.shadowBlur = 12;
+    }
+
+    for (const d of conns) {
+      const dirObj = DIR_ANGLES[((d % 4) + 4) % 4];
+      if (!dirObj) continue;
+      const ang = dirObj.angle;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(ang) * (w * 0.42), Math.sin(ang) * (h * 0.42));
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = isEnergized ? '#ffffff' : '#94a3b8';
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(3.5, w * 0.085), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  } else {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = '#B24BF3';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#B24BF3';
+    ctx.shadowBlur = 8;
+    const rLock = w * 0.18;
+    ctx.beginPath();
+    ctx.moveTo(-rLock, -rLock);
+    ctx.lineTo(rLock, rLock);
+    ctx.moveTo(rLock, -rLock);
+    ctx.lineTo(-rLock, rLock);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (isSource) {
+    drawTeardropPin(cx, cy - w * 0.04, Math.max(5, w * 0.13), '#ffffff');
+  }
+
+  if (isRelay) {
+    const pulse = 0.65 + 0.35 * Math.sin(state.time * 4.5);
+    ctx.save();
+    ctx.strokeStyle = '#FFB81C';
+    ctx.lineWidth = 2.4;
+    ctx.globalAlpha = pulse;
+    ctx.shadowColor = '#FFB81C';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(cx, cy, w * 0.24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (isHinted) {
+    const pulse = 0.55 + 0.45 * Math.sin(state.time * 6.5);
+    ctx.save();
+    ctx.strokeStyle = '#FFB81C';
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.55 + pulse * 0.45;
+    ctx.shadowColor = '#FFB81C';
+    ctx.shadowBlur = 14;
+    drawRoundRect(x + 3, y + 3, w - 6, h - 6, Math.max(6, w * 0.12));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function renderLoop(): void {
+  const dt = 0.016;
+  state.time += dt;
+
+  const fx = state.orbitFX;
+  fx.ringAngle += (0.22 + fx.ringSpeedBoost) * dt;
+  fx.ringSpeedBoost *= 0.92;
+
+  if (fx.flashTimer > 0) {
+    fx.flashTimer = Math.max(0, fx.flashTimer - dt);
+    if (fx.flashTimer === 0) fx.flashType = null;
+  }
+  if (fx.shakeTimer > 0) {
+    fx.shakeTimer = Math.max(0, fx.shakeTimer - dt);
+  }
+  for (let i = fx.shockwaves.length - 1; i >= 0; i--) {
+    const sw = fx.shockwaves[i];
+    if (!sw) continue;
+    sw.progress += dt * 1.75;
+    if (sw.progress >= 1) {
+      fx.shockwaves.splice(i, 1);
+    }
+  }
+  if (fx.spark) {
+    fx.spark.timer -= dt;
+    if (fx.spark.timer <= 0) fx.spark = null;
+  }
+
+  for (let r = 0; r < state.gridSize; r++) {
+    const row = state.grid[r];
+    if (!row) continue;
+    for (let c = 0; c < state.gridSize; c++) {
+      const cell = row[c];
+      if (!cell) continue;
+      const targetAngle = cell.rot * (Math.PI / 2);
+      const curAngle = cell.visRot * (Math.PI / 2);
+      let diff = targetAngle - curAngle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      cell.visRot = (curAngle + diff * 0.32) / (Math.PI / 2);
+      cell.pulse = Math.max(0, cell.pulse - dt * 3.5);
+
+      const isEnergized = Boolean(state.energized[r]?.[c]);
+      const targetElev = isEnergized ? 1 : 0;
+      cell.elev += (targetElev - cell.elev) * 0.24;
+    }
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const logicalW = canvas.width / dpr;
+  const logicalH = canvas.height / dpr;
+  ctx.clearRect(0, 0, logicalW, logicalH);
+
+  ctx.save();
+  if (fx.shakeTimer > 0) {
+    const decay = fx.shakeTimer / 0.34;
+    const sx = Math.sin(state.time * 68) * fx.shakeMagnitude * decay;
+    const sy = Math.cos(state.time * 54) * (fx.shakeMagnitude * 0.35) * decay;
+    ctx.translate(sx, sy);
+  }
+
+  drawPlanarOrbitalFrame();
+  drawPlanarBoard();
+
+  for (let r = 0; r < state.gridSize; r++) {
+    const row = state.grid[r];
+    if (!row) continue;
+    for (let c = 0; c < state.gridSize; c++) {
+      const cell = row[c];
+      if (cell) drawPlanarCell(cell);
+    }
+  }
+
+  if (fx.spark) {
+    const pt = cellCenter(fx.spark.r, fx.spark.c);
+    const ratio = Math.max(0, fx.spark.timer / 0.42);
+    ctx.save();
+    ctx.strokeStyle = '#fb7185';
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+    ctx.lineWidth = 2.4;
+    ctx.shadowColor = '#f43f5e';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, (1 - ratio) * 24 + 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  updateAndDrawParticles();
+  ctx.restore();
+
+  requestAnimationFrame(renderLoop);
+}
+
+canvas.addEventListener('pointermove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  state.hoveredCell = screenToCell(e.clientX - rect.left, e.clientY - rect.top);
+});
+
+canvas.addEventListener('pointerleave', () => {
+  state.hoveredCell = null;
+});
+
+canvas.addEventListener('pointerdown', (e) => {
+  sfx.unlock();
+  cosmicPlaylist.resumeIfEnabled();
+  if (state.won) return;
+  const rect = canvas.getBoundingClientRect();
+  const hit = screenToCell(e.clientX - rect.left, e.clientY - rect.top);
+  if (!hit) return;
+  rotateCell(hit.r, hit.c);
+});
+
+function syncSoundUI(): void {
+  const muted = sfx.muted || adultSound.isMuted();
+  document.getElementById('soundOnIcon')?.classList.toggle('hidden', muted);
+  document.getElementById('soundOffIcon')?.classList.toggle('hidden', !muted);
+}
+
+function initPlaylistControls(): void {
+  const trackSelect = document.getElementById('trackSelect') as HTMLSelectElement | null;
+  if (trackSelect) {
+    trackSelect.innerHTML = '';
+    COSMIC_TRACK_PLAYLIST.forEach((tr) => {
+      const opt = document.createElement('option');
+      opt.value = tr.id;
+      opt.textContent = tr.name;
+      if (tr.id === cosmicPlaylist.getCurrentTrackId()) opt.selected = true;
+      trackSelect.appendChild(opt);
+    });
+    trackSelect.addEventListener('change', () => {
+      cosmicPlaylist.setTrack(trackSelect.value as CosmicSynthTrack['id']);
+      if (!adultSound.isMuted() && !sfx.muted) {
+        cosmicPlaylist.start();
+      }
+    });
+  }
+  syncSoundUI();
+  window.addEventListener(AUDIO_SETTINGS_EVENT, () => {
+    syncSoundUI();
+    cosmicPlaylist.syncWithAudioSettings();
+  });
+}
+
+function bootApp(): void {
+  const iconSvg = getGameIconSvg('orbitlink');
+  const brandIcon = document.getElementById('gameBrandIcon');
+  if (brandIcon) brandIcon.innerHTML = iconSvg;
+  const winBrandIcon = document.getElementById('winBrandIcon');
+  if (winBrandIcon) winBrandIcon.innerHTML = iconSvg;
+
+  bindFullscreenButton(document.getElementById('fullscreenBtn'), { targetEl: document.documentElement });
+  initPlaylistControls();
+
+  document.getElementById('undoBtn')?.addEventListener('click', undoMove);
+
+  document.getElementById('resetBtn')?.addEventListener('click', () => {
+    sfx.playRotate();
+    loadCircuit(state.levelIndex, state.mode);
+  });
+
+  document.getElementById('hintBtn')?.addEventListener('click', () => {
+    if (state.won) return;
+    const res = findOrbitlinkNextHint(state.grid, state.source, state.relay, 40000);
+    if (res && res.step) {
+      state.hintMove = res.step;
+      sfx.playHint();
+      updateHUD();
+    } else {
+      triggerOrbitFeedback('suboptimal', { label: 'Try Undo' });
+    }
+  });
+
+  document.getElementById('muteBtn')?.addEventListener('click', () => {
+    const nextEnabled = adultSound.isMuted();
+    sfx.muted = !nextEnabled;
+    adultSound.setMuted(!nextEnabled);
+    syncSoundUI();
+    if (nextEnabled) {
+      sfx.playRotate();
+      cosmicPlaylist.start();
+    } else {
+      cosmicPlaylist.stop();
+    }
+  });
+
+  document.getElementById('shareBtn')?.addEventListener('click', () => {
+    const lvl = ORBITLINK_CIRCUITS[state.levelIndex];
+    if (!lvl) return;
+    const stars = state.moves <= state.par ? '★★★' : state.moves <= state.par + 2 ? '★★☆' : '★☆☆';
+    const text = `GAMEPAD.win Orbitlink (${lvl.name} ${lvl.size}×${lvl.size}) ${stars}\nMoves: ${state.moves}/${state.par} Par • 100% Flux Linked\nhttps://play.gamepad.win/puzzles/orbitlink`;
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(text);
+    }
+    const btn = document.getElementById('shareBtn');
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => {
+        btn.textContent = prev || 'Share Recap';
+      }, 1500);
+    }
+  });
+
+  document.getElementById('replayBtn')?.addEventListener('click', () => {
+    sfx.playRotate();
+    loadCircuit(state.levelIndex, state.mode);
+  });
+
+  document.getElementById('nextBtn')?.addEventListener('click', () => {
+    sfx.playRotate();
+    const nextIdx = (state.levelIndex + 1) % ORBITLINK_CIRCUITS.length;
+    loadCircuit(nextIdx, 'practice');
+  });
+
+  document.getElementById('viewBoardBtn')?.addEventListener('click', () => {
+    sfx.playRotate();
+    const modal = document.getElementById('winModal');
+    modal?.classList.add('hidden');
+    modal?.classList.remove('flex');
+    updateHUD();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  initAmbientNodes();
+  loadCircuit(dailyCircuitIndex, 'daily');
+  requestAnimationFrame(renderLoop);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootApp);
+} else {
+  bootApp();
+}

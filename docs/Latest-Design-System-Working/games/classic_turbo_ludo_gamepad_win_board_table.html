@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ludo — GAMEPAD.win Cosmic Board Table</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 45%, #11182b 0%, #07090f 74%, #05070c 100%);
+      color: #f8fafc;
+    }
+
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .glass-panel {
+      background: rgba(13, 19, 34, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-pill {
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-pill:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .btn-pill:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between h-screen w-screen overflow-hidden">
+
+  <!-- SLIM TOP HUD BAR -->
+  <header class="w-full px-2.5 sm:px-5 pt-2 pb-1 z-20 flex items-center justify-between gap-2 max-w-5xl mx-auto">
+    <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2 w-full">
+      <!-- Brand Mark + Turn Telemetry -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] p-0.5 shadow-lg shadow-cyan-500/20 flex-shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-[#07090F]/90 flex items-center justify-center">
+            <!-- Signature White Teardrop Pin Mark -->
+            <svg class="w-4 h-4 text-[#2BE4FF]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-wider bg-gradient-to-r from-[#2BE4FF] via-[#B24BF3] to-[#FFB81C] bg-clip-text text-transparent truncate">
+              LUDO ARENA
+            </h1>
+            <span id="calloutPill" class="hidden items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all duration-200 whitespace-nowrap">
+              <!-- Dynamic callout -->
+            </span>
+          </div>
+          <p id="subtitleText" class="text-[11px] text-slate-300/90 font-medium truncate">Classic 4P • Your Turn to Roll</p>
+        </div>
+      </div>
+
+      <!-- Compact Metrics + Info (i) & Settings Gear Triggers -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <div class="px-2 py-0.5 rounded-xl bg-slate-900/90 border border-cyan-400/30 text-center min-w-[54px]">
+          <div class="text-[9px] uppercase tracking-wider text-cyan-300/80 font-semibold">Home</div>
+          <div id="homeCountDisplay" class="text-xs sm:text-sm font-extrabold text-[#2BE4FF]">0 / 4</div>
+        </div>
+        <div class="hidden sm:block px-2 py-0.5 rounded-xl bg-slate-900/90 border border-amber-400/30 text-center min-w-[56px]">
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/80 font-semibold">Credits</div>
+          <div id="creditsDisplay" class="text-xs sm:text-sm font-extrabold text-[#FFB81C]">500</div>
+        </div>
+
+        <!-- Info (i) Icon -->
+        <button id="rulesBtn" aria-label="Ludo Rules" title="How to Play Ludo" class="btn-pill w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-cyan-300 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+          </svg>
+        </button>
+
+        <!-- Settings Gear Icon -->
+        <button id="settingsBtn" aria-label="Board & Pawn Settings" title="Settings: Mode, Board Theme, Pawns, Rooms & Music" class="btn-pill w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-amber-400/45 text-[#FFB81C] flex items-center justify-center shadow-md shadow-amber-500/10">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAXIMIZED 2.5D PERSPECTIVE LUDO BOARD STAGE -->
+  <main class="flex-1 w-full flex items-center justify-center overflow-hidden relative">
+    <div id="canvasWrapper" class="w-full h-full max-w-5xl mx-auto">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <div id="toastBanner" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-40 hidden px-4 py-1.5 rounded-full bg-slate-900/95 border border-cyan-400/50 text-xs font-bold text-cyan-200 shadow-xl">
+      Updated!
+    </div>
+  </main>
+
+  <!-- SLIM BOTTOM BAR: QUICK EMOJIS + 3D DICE ROLLER + ROOM/NEW -->
+  <footer class="w-full px-2.5 sm:px-5 pb-2 pt-1 z-20 max-w-5xl mx-auto">
+    <div class="glass-panel rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+      <!-- Quick Emoji Reactions -->
+      <div id="emojiBar" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Primary Dice & Match Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <button id="roomCodeBtn" class="hidden btn-pill px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-[11px] font-bold text-purple-200 items-center gap-1">
+          <span id="roomCodeLabel">#GP-7190</span>
+        </button>
+
+        <button id="rollDiceBtn" class="btn-pill px-4 py-2 rounded-xl bg-gradient-to-r from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] hover:brightness-110 text-xs sm:text-sm font-extrabold text-slate-950 flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/25">
+          <span id="diceBtnIcon" class="text-base leading-none">🎲</span>
+          <span id="rollBtnLabel">Roll Dice</span>
+        </button>
+
+        <button id="newMatchBtn" class="btn-pill px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1">
+          <svg class="w-3.5 h-3.5 text-[#B24BF3]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+          </svg>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- COLLAPSIBLE SETTINGS POPUP DRAWER (MODE, BOARD SKIN, PAWN STYLE, ROOMS & MUSIC) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090F]/80 backdrop-blur-md p-3 sm:p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 text-left border border-cyan-400/35 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold bg-gradient-to-r from-[#2BE4FF] via-white to-[#FFB81C] bg-clip-text text-transparent">
+          Ludo Arena Settings
+        </h2>
+        <button id="closeSettingsBtn" class="btn-pill w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-300 flex items-center justify-center font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        <!-- 1. Game Mode & Room Lobby -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/60">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2">Match Mode</div>
+            <div id="modePills" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/60">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2">Room &amp; Lobby</div>
+            <div id="roomPills" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 2. Selectable Board Surface Themes -->
+        <div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/60">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2">2.5D Board Surface Theme</div>
+          <div id="boardThemeCards" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- 3. Selectable Pawn Token Designs -->
+        <div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/60">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2">Pawn Token Style</div>
+          <div id="pawnStyleCards" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- 4. Lounge Playlist & Sound Controls -->
+        <div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="trackBtn" class="btn-pill px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-xs font-bold text-amber-200 flex items-center gap-1.5">
+              <span>🎵</span>
+              <span id="trackNameLabel">Royal Courtyard</span>
+            </button>
+            <button id="musicBtn" class="btn-pill px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-xs font-bold text-slate-300 flex items-center gap-1.5">
+              <svg id="musicIcon" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+              </svg>
+              <span>Music</span>
+            </button>
+          </div>
+
+          <button id="muteBtn" class="btn-pill px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-xs font-bold text-slate-200 flex items-center gap-1.5">
+            <svg id="soundOnIcon" class="w-4 h-4 text-[#2BE4FF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+            </svg>
+            <svg id="soundOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+            </svg>
+            <span>Board SFX</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="doneSettingsBtn" class="btn-pill mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-[#2BE4FF] to-[#1D6EFF] text-xs font-extrabold text-slate-950">
+        Done — Back to Board
+      </button>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090F]/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 text-left border border-cyan-400/35 shadow-2xl">
+      <h2 class="text-xl font-extrabold bg-gradient-to-r from-[#2BE4FF] via-white to-[#FFB81C] bg-clip-text text-transparent mb-2">
+        How to Play Ludo Arena
+      </h2>
+      <ul class="text-xs sm:text-sm text-slate-300 space-y-2 leading-relaxed">
+        <li>• <strong class="text-white">Deploy on a 6:</strong> Roll a <strong class="text-[#FFB81C]">6</strong> to deploy a pawn from your Yard onto your starting square (and earn a bonus roll!).</li>
+        <li>• <strong class="text-[#2BE4FF]">Capture Opponents:</strong> Landing on a single opponent pawn on any non-star square sends it back to its Yard and grants you a <strong>bonus roll</strong>!</li>
+        <li>• <strong class="text-emerald-300">Star Safe Zones (★):</strong> Pawns resting on Star tiles cannot be captured.</li>
+        <li>• <strong class="text-[#B24BF3]">Turbo Ludo (2 Pawns):</strong> Fast-paced sprint where each player races 2 pawns (1 already deployed on start!) into the Home Crown.</li>
+      </ul>
+      <button id="closeRulesBtn" class="btn-pill mt-5 w-full py-2.5 rounded-xl bg-gradient-to-r from-[#2BE4FF] to-[#1D6EFF] text-sm font-extrabold text-slate-950">
+        Got It — Roll On!
+      </button>
+    </div>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div id="endModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090F]/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center border border-cyan-400/35 shadow-2xl shadow-cyan-500/20">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] mb-3 shadow-lg shadow-cyan-500/30">
+        <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+        </svg>
+      </div>
+      <h2 id="endTitle" class="text-2xl font-extrabold bg-gradient-to-r from-[#2BE4FF] via-white to-[#FFB81C] bg-clip-text text-transparent">
+        Crown Victory!
+      </h2>
+      <p id="endSubtitle" class="text-sm text-slate-300 mt-1">All pawns reached the Home Crown!</p>
+
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-900/80 rounded-2xl p-3 border border-slate-700/60 my-4">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Match Reward</div>
+          <div id="endReward" class="text-base font-extrabold text-emerald-300">+200 Credits</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-amber-300/80">Total Credits</div>
+          <div id="endCredits" class="text-base font-extrabold text-[#FFB81C]">700</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="modalReplayBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#2BE4FF] via-[#1D6EFF] to-[#B24BF3] hover:brightness-110 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25">
+          Play Again
+        </button>
+        <button id="modalShareBtn" class="btn-pill flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-sm font-bold text-amber-200">
+          Share Match
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. LOUNGE PLAYLIST & TACTILE BOARD AUDIO ENGINE
+    // =========================================================================
+    const LUDO_PLAYLIST = [
+      {
+        id: 'royal-courtyard',
+        name: 'Royal Courtyard',
+        stepMs: 300,
+        chords: [
+          [174.61, 220.0, 261.63, 329.63],
+          [196.0, 246.94, 293.66, 349.23],
+          [164.81, 196.0, 246.94, 329.63],
+          [146.83, 174.61, 220.0, 261.63]
+        ],
+        plucks: [523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 659.25]
+      },
+      {
+        id: 'neon-pachisi',
+        name: 'Neon Pachisi',
+        stepMs: 280,
+        chords: [
+          [146.83, 174.61, 220.0, 261.63],
+          [130.81, 164.81, 196.0, 246.94],
+          [116.54, 174.61, 220.0, 261.63],
+          [130.81, 196.0, 246.94, 293.66]
+        ],
+        plucks: [587.33, 783.99, 880.0, 659.25, 587.33, 523.25, 659.25, 783.99]
+      },
+      {
+        id: 'cosmic-dice',
+        name: 'Cosmic Dice',
+        stepMs: 320,
+        chords: [
+          [130.81, 164.81, 196.0, 246.94],
+          [110.0, 130.81, 164.81, 196.0],
+          [174.61, 220.0, 261.63, 329.63],
+          [196.0, 246.94, 293.66, 349.23]
+        ],
+        plucks: [493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 440.0]
+      }
+    ];
+
+    class LudoAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.musicOn = false;
+        this.musicTimer = null;
+        this.step = 0;
+        this.trackIndex = 0;
+      }
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {}
+      }
+
+      tone(freq, type = 'sine', duration = 0.14, volume = 0.085, delay = 0) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {}
+      }
+
+      nextTrack() {
+        this.trackIndex = (this.trackIndex + 1) % LUDO_PLAYLIST.length;
+        if (this.musicOn) this.startMusicLoop();
+        return LUDO_PLAYLIST[this.trackIndex];
+      }
+
+      toggleMusic() {
+        this.musicOn = !this.musicOn;
+        if (this.musicOn) {
+          this.unlock();
+          this.startMusicLoop();
+        } else {
+          this.stopMusicLoop();
+        }
+        return this.musicOn;
+      }
+
+      startMusicLoop() {
+        this.stopMusicLoop();
+        const track = LUDO_PLAYLIST[this.trackIndex];
+        const tick = () => {
+          if (!this.musicOn) return;
+          this.unlock();
+          if (this.ctx && this.ctx.state === 'running') {
+            const now = this.ctx.currentTime;
+            const bar = Math.floor(this.step / 8) % track.chords.length;
+            const beat = this.step % 8;
+            const chord = track.chords[bar];
+
+            if (beat === 0) {
+              chord.forEach((f) => {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, now);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(0.018, now + 0.14);
+                g.gain.exponentialRampToValueAtTime(0.0008, now + 2.1);
+                osc.connect(g);
+                g.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 2.15);
+              });
+            }
+
+            if (beat % 2 === 1) {
+              const note = track.plucks[(this.step + bar) % track.plucks.length];
+              const plk = this.ctx.createOscillator();
+              const pg = this.ctx.createGain();
+              plk.type = 'sine';
+              plk.frequency.setValueAtTime(note, now);
+              pg.gain.setValueAtTime(0.016, now);
+              pg.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+              plk.connect(pg);
+              pg.connect(this.ctx.destination);
+              plk.start(now);
+              plk.stop(now + 0.3);
+            }
+          }
+          this.step++;
+        };
+        tick();
+        this.musicTimer = setInterval(tick, track.stepMs);
+      }
+
+      stopMusicLoop() {
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+      }
+
+      playDiceShake() {
+        for (let i = 0; i < 4; i++) {
+          this.tone(320 + i * 75, 'triangle', 0.045, 0.07, i * 0.045);
+        }
+      }
+
+      playSixRolled() {
+        this.tone(523.25, 'triangle', 0.14, 0.09, 0);
+        this.tone(659.25, 'sine', 0.16, 0.09, 0.04);
+        this.tone(1046.5, 'triangle', 0.22, 0.09, 0.08);
+      }
+
+      playHop(stepIdx = 0) {
+        this.tone(420 + stepIdx * 28, 'sine', 0.07, 0.075, 0);
+      }
+
+      playCapture() {
+        this.tone(240, 'sawtooth', 0.15, 0.1, 0);
+        this.tone(587.33, 'triangle', 0.2, 0.1, 0.06);
+        this.tone(880, 'sine', 0.24, 0.09, 0.12);
+      }
+
+      playHomeGoal() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => this.tone(f, 'triangle', 0.28, 0.1, i * 0.07));
+      }
+
+      playEmoji() {
+        this.tone(680, 'sine', 0.07, 0.06, 0);
+        this.tone(980, 'sine', 0.09, 0.05, 0.03);
+      }
+    }
+
+    const sfx = new LudoAudio();
+
+    function haptic(pattern = 12) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. CLASSIC 15x15 LUDO COORDINATE PATHS & BRAND PLAYER PALETTE
+    // =========================================================================
+    const OUTER_TRACK = [
+      [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
+      [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],
+      [7, 0],
+      [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
+      [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
+      [0, 7],
+      [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
+      [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],
+      [7, 14],
+      [8, 14], [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
+      [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
+      [14, 7], [14, 6]
+    ];
+
+    const SAFE_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+    const PLAYER_HOUSES = [
+      {
+        id: 0,
+        name: 'You',
+        colorName: 'Cyan',
+        light: '#7ceeff',
+        main: '#2BE4FF',
+        dark: '#0284c7',
+        deep: '#0c4a6e',
+        startOffset: 0,
+        yardCoords: [[10.8, 1.8], [10.8, 3.6], [12.6, 1.8], [12.6, 3.6]],
+        homeStretch: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]]
+      },
+      {
+        id: 1,
+        name: 'Bot West',
+        colorName: 'Rose',
+        light: '#fda4af',
+        main: '#F43F5E',
+        dark: '#be123c',
+        deep: '#4c0519',
+        startOffset: 13,
+        yardCoords: [[1.8, 1.8], [1.8, 3.6], [3.6, 1.8], [3.6, 3.6]],
+        homeStretch: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]]
+      },
+      {
+        id: 2,
+        name: 'Bot North',
+        colorName: 'Amber',
+        light: '#ffe074',
+        main: '#FFB81C',
+        dark: '#d97706',
+        deep: '#78350f',
+        startOffset: 26,
+        yardCoords: [[1.8, 10.8], [1.8, 12.6], [3.6, 10.8], [3.6, 12.6]],
+        homeStretch: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]]
+      },
+      {
+        id: 3,
+        name: 'Bot East',
+        colorName: 'Violet',
+        light: '#e88cff',
+        main: '#B24BF3',
+        dark: '#7e22ce',
+        deep: '#3b0764',
+        startOffset: 39,
+        yardCoords: [[10.8, 10.8], [10.8, 12.6], [12.6, 10.8], [12.6, 12.6]],
+        homeStretch: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]]
+      }
+    ];
+
+    const BOARD_THEMES = [
+      { id: 'alabaster', name: 'Classic Ivory', deck: '#0f172a', cellA: '#f8fafc', cellB: '#e2e8f0', cellBorder: '#cbd5e1', starColor: '#475569', rim: '#FFB81C' },
+      { id: 'obsidian', name: 'Cosmic Slate', deck: '#0b1120', cellA: '#1e293b', cellB: '#162033', cellBorder: '#334155', starColor: '#e2e8f0', rim: '#2BE4FF' },
+      { id: 'walnut', name: 'Royal Walnut', deck: '#271710', cellA: '#fef3c7', cellB: '#fde68a', cellBorder: '#d97706', starColor: '#92400e', rim: '#FFB81C' }
+    ];
+
+    const PAWN_STYLES = [
+      { id: 'classic3d', name: 'Classic 3D Got' },
+      { id: 'pin3d', name: 'GAMEPAD Pin' },
+      { id: 'royal3d', name: 'Royal Crown' }
+    ];
+
+    const QUICK_EMOJIS = ['🎲', '🔥', '😂', '😱', '👑', '💀'];
+
+    // =========================================================================
+    // 3. GAME STATE & LUDO RULES ENGINE
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const MODES = [
+      { id: 'classic4', label: 'Classic 4P' },
+      { id: 'duel1v1', label: '1v1 Duel' },
+      { id: 'turbo2', label: 'Turbo (2)' }
+    ];
+
+    const ROOM_MODES = [
+      { id: 'bots', label: 'vs Bots' },
+      { id: 'public', label: 'Public' },
+      { id: 'private', label: 'Private' },
+      { id: 'watch', label: 'Watch' }
+    ];
+
+    const state = {
+      mode: 'classic4',
+      roomType: 'bots',
+      roomCode: 'GP-7190',
+      boardThemeIdx: 0,
+      pawnStyleIdx: 0,
+      credits: 500,
+      players: [],
+      turnSlot: 0,
+      diceValue: 6,
+      rolling: false,
+      awaitingMove: false,
+      consecutiveSixes: 0,
+      matchOver: false,
+      winnerId: -1,
+      botTimer: null,
+      sweepRings: [],
+      particles: [],
+      floatingEmojis: [],
+      calloutTimer: null,
+      time: 0
+    };
+
+    const boardGeo = {
+      w: 420,
+      h: 640,
+      originX: 0,
+      originY: 0,
+      cellSize: 28,
+      boardPx: 420
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    function showCallout(type, text) {
+      const pill = document.getElementById('calloutPill');
+      if (!pill) return;
+      if (state.calloutTimer) clearTimeout(state.calloutTimer);
+
+      pill.classList.remove(
+        'hidden',
+        'bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40',
+        'bg-amber-500/20', 'text-amber-300', 'border-amber-400/40',
+        'bg-rose-500/20', 'text-rose-300', 'border-rose-400/40'
+      );
+      pill.classList.add('inline-flex');
+
+      if (type === 'good') {
+        pill.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+      } else if (type === 'six') {
+        pill.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${text}`;
+      } else {
+        pill.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-400/40');
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+      }
+
+      state.calloutTimer = setTimeout(() => {
+        pill.classList.add('hidden');
+        pill.classList.remove('inline-flex');
+      }, 1750);
+    }
+
+    function stepToGridCoords(house, pawnIdx, step) {
+      if (step < 0) {
+        const yc = house.yardCoords[pawnIdx];
+        return { r: yc[0], c: yc[1] };
+      }
+      if (step <= 50) {
+        const trackIdx = (house.startOffset + step) % 52;
+        const sq = OUTER_TRACK[trackIdx];
+        return { r: sq[0] + 0.5, c: sq[1] + 0.5 };
+      }
+      const homeIdx = Math.min(5, step - 51);
+      const hq = house.homeStretch[homeIdx];
+      return { r: hq[0] + 0.5, c: hq[1] + 0.5 };
+    }
+
+    function initMatch(mode = state.mode) {
+      if (state.botTimer) clearTimeout(state.botTimer);
+      state.mode = mode;
+      state.matchOver = false;
+      state.winnerId = -1;
+      state.rolling = false;
+      state.awaitingMove = false;
+      state.consecutiveSixes = 0;
+      state.diceValue = 6;
+      state.sweepRings = [];
+
+      const activeHouseIds = mode === 'duel1v1' ? [0, 2] : [0, 1, 2, 3];
+      const pawnsPerPlayer = mode === 'turbo2' ? 2 : 4;
+      const watchAll = state.roomType === 'watch';
+
+      state.players = activeHouseIds.map((hid) => {
+        const house = PLAYER_HOUSES[hid];
+        const isBot = watchAll ? true : hid !== 0;
+        const pawns = Array.from({ length: pawnsPerPlayer }, (_, pid) => {
+          const initStep = mode === 'turbo2' && pid === 0 ? 0 : -1;
+          const pos = stepToGridCoords(house, pid, initStep);
+          return {
+            id: pid,
+            step: initStep,
+            visR: pos.r,
+            visC: pos.c,
+            hopZ: 0
+          };
+        });
+        return {
+          id: hid,
+          house,
+          name: hid === 0 ? (watchAll ? 'South AI' : 'You') : house.name,
+          isBot,
+          pawns
+        };
+      });
+
+      state.turnSlot = 0;
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('endModal').classList.remove('flex');
+
+      renderModePills();
+      updateHUD();
+
+      if (getCurrentPlayer().isBot) {
+        scheduleBotAction(750);
+      }
+    }
+
+    function getCurrentPlayer() {
+      return state.players[state.turnSlot] || state.players[0];
+    }
+
+    function getMovablePawns(player, dice) {
+      if (!player) return [];
+      return player.pawns.filter((p) => {
+        if (p.step === 56) return false;
+        if (p.step === -1) return dice === 6;
+        return p.step + dice <= 56;
+      });
+    }
+
+    function rollDice() {
+      sfx.unlock();
+      if (state.matchOver || state.rolling || state.awaitingMove) return;
+
+      const cur = getCurrentPlayer();
+      state.rolling = true;
+      sfx.playDiceShake();
+      if (!cur.isBot) haptic(14);
+      updateHUD();
+
+      let ticks = 0;
+      const spinInterval = setInterval(() => {
+        state.diceValue = 1 + Math.floor(Math.random() * 6);
+        ticks++;
+        if (ticks >= 7) {
+          clearInterval(spinInterval);
+          finalizeDiceRoll();
+        }
+      }, 45);
+    }
+
+    function finalizeDiceRoll() {
+      state.rolling = false;
+      const cur = getCurrentPlayer();
+
+      const allInYard = cur.pawns.every((p) => p.step === -1);
+      if (allInYard && Math.random() < 0.34) {
+        state.diceValue = 6;
+      } else {
+        state.diceValue = 1 + Math.floor(Math.random() * 6);
+      }
+
+      if (state.diceValue === 6) {
+        state.consecutiveSixes++;
+        sfx.playSixRolled();
+        showCallout('six', `${cur.name} rolled a 6! Bonus Roll!`);
+        if (state.consecutiveSixes >= 3) {
+          state.consecutiveSixes = 0;
+          showCallout('warn', 'Three 6s! Turn passes');
+          advanceTurn();
+          return;
+        }
+      } else {
+        state.consecutiveSixes = 0;
+      }
+
+      const movable = getMovablePawns(cur, state.diceValue);
+      if (movable.length === 0) {
+        updateHUD();
+        setTimeout(() => advanceTurn(), 650);
+        return;
+      }
+
+      const distinctSteps = new Set(movable.map((p) => p.step));
+      if (cur.isBot) {
+        state.awaitingMove = true;
+        updateHUD();
+        const pick = chooseSmartPawn(cur, movable, state.diceValue);
+        setTimeout(() => executePawnMove(cur, pick), 420);
+      } else if (distinctSteps.size === 1) {
+        state.awaitingMove = true;
+        updateHUD();
+        setTimeout(() => executePawnMove(cur, movable[0]), 260);
+      } else {
+        state.awaitingMove = true;
+        updateHUD();
+      }
+    }
+
+    function chooseSmartPawn(player, movable, dice) {
+      let best = movable[0];
+      let bestScore = -999;
+
+      for (const p of movable) {
+        let score = 0;
+        if (p.step === -1 && dice === 6) score += 65;
+        const targetStep = p.step === -1 ? 0 : p.step + dice;
+        if (targetStep === 56) score += 120;
+
+        if (targetStep >= 0 && targetStep <= 50) {
+          const trackIdx = (player.house.startOffset + targetStep) % 52;
+          if (SAFE_INDICES.has(trackIdx)) score += 35;
+
+          for (const other of state.players) {
+            if (other.id === player.id) continue;
+            for (const op of other.pawns) {
+              if (op.step >= 0 && op.step <= 50) {
+                const opTrack = (other.house.startOffset + op.step) % 52;
+                if (opTrack === trackIdx && !SAFE_INDICES.has(trackIdx)) {
+                  score += 95;
+                }
+              }
+            }
+          }
+        }
+        score += targetStep * 0.4;
+        if (score > bestScore) {
+          bestScore = score;
+          best = p;
+        }
+      }
+      return best;
+    }
+
+    function executePawnMove(player, pawn) {
+      if (state.matchOver) return;
+      state.awaitingMove = false;
+
+      const startStep = pawn.step;
+      const endStep = startStep === -1 ? 0 : startStep + state.diceValue;
+      const stepsToHop = startStep === -1 ? 1 : state.diceValue;
+
+      let hopCount = 0;
+      const hopTimer = setInterval(() => {
+        hopCount++;
+        pawn.step = startStep === -1 ? 0 : startStep + hopCount;
+        pawn.hopZ = 1.0;
+        const targetPos = stepToGridCoords(player.house, pawn.id, pawn.step);
+        pawn.visR = targetPos.r;
+        pawn.visC = targetPos.c;
+        sfx.playHop(hopCount);
+
+        if (hopCount >= stepsToHop) {
+          clearInterval(hopTimer);
+          pawn.step = endStep;
+          finishPawnMove(player, pawn);
+        }
+      }, 115);
+    }
+
+    function finishPawnMove(player, pawn) {
+      let earnedBonusRoll = state.diceValue === 6;
+
+      if (pawn.step === 56) {
+        earnedBonusRoll = true;
+        sfx.playHomeGoal();
+        showCallout('good', `${player.name} scored a Home Crown!`);
+        const midX = boardGeo.originX + boardGeo.boardPx * 0.5;
+        const midY = boardGeo.originY + boardGeo.boardPx * 0.5;
+        spawnBurst(midX, midY, player.house.main, 24);
+        state.sweepRings.push({ progress: 0, color: player.house.main });
+      }
+
+      if (pawn.step >= 0 && pawn.step <= 50) {
+        const myTrack = (player.house.startOffset + pawn.step) % 52;
+        if (!SAFE_INDICES.has(myTrack)) {
+          for (const other of state.players) {
+            if (other.id === player.id) continue;
+            const victims = other.pawns.filter(
+              (op) => op.step >= 0 && op.step <= 50 && (other.house.startOffset + op.step) % 52 === myTrack
+            );
+            if (victims.length === 1) {
+              const victim = victims[0];
+              const hitPos = gridToScreen(victim.visR, victim.visC);
+              spawnBurst(hitPos.x, hitPos.y, other.house.main, 22);
+              state.sweepRings.push({ progress: 0, color: '#F43F5E' });
+
+              victim.step = -1;
+              const yardPos = stepToGridCoords(other.house, victim.id, -1);
+              victim.visR = yardPos.r;
+              victim.visC = yardPos.c;
+
+              earnedBonusRoll = true;
+              sfx.playCapture();
+              haptic([25, 35, 25]);
+              showCallout('good', `${player.name} captured ${other.name}! Bonus Roll!`);
+            }
+          }
+        }
+      }
+
+      updateHUD();
+
+      if (player.pawns.every((p) => p.step === 56)) {
+        state.matchOver = true;
+        state.winnerId = player.id;
+        const won = player.id === 0 && state.roomType !== 'watch';
+        const reward = won ? 200 : 50;
+        state.credits += reward;
+        updateHUD();
+
+        document.getElementById('endTitle').textContent = won
+          ? 'Crown Victory!'
+          : `${player.name} Wins!`;
+        document.getElementById('endSubtitle').textContent = `${player.house.colorName} House completed all ${player.pawns.length} gots!`;
+        document.getElementById('endReward').textContent = `+${reward} Credits`;
+        document.getElementById('endCredits').textContent = state.credits;
+
+        setTimeout(() => {
+          document.getElementById('endModal').classList.remove('hidden');
+          document.getElementById('endModal').classList.add('flex');
+        }, 650);
+        return;
+      }
+
+      if (earnedBonusRoll) {
+        updateHUD();
+        if (player.isBot) {
+          scheduleBotAction(650);
+        }
+      } else {
+        advanceTurn();
+      }
+    }
+
+    function advanceTurn() {
+      state.consecutiveSixes = 0;
+      state.awaitingMove = false;
+      state.turnSlot = (state.turnSlot + 1) % state.players.length;
+      updateHUD();
+
+      if (getCurrentPlayer().isBot) {
+        scheduleBotAction(620);
+      }
+    }
+
+    function scheduleBotAction(delayMs) {
+      if (state.botTimer) clearTimeout(state.botTimer);
+      state.botTimer = setTimeout(() => {
+        if (state.matchOver) return;
+        const cur = getCurrentPlayer();
+        if (cur && cur.isBot && !state.rolling && !state.awaitingMove) {
+          rollDice();
+        }
+      }, delayMs);
+    }
+
+    function updateHUD() {
+      const user = state.players.find((p) => p.id === 0) || state.players[0];
+      const homeDone = user ? user.pawns.filter((p) => p.step === 56).length : 0;
+      const totalPawns = user ? user.pawns.length : 4;
+      document.getElementById('homeCountDisplay').textContent = `${homeDone} / ${totalPawns}`;
+      document.getElementById('creditsDisplay').textContent = state.credits;
+
+      const cur = getCurrentPlayer();
+      const modeName = MODES.find((m) => m.id === state.mode)?.label || 'Classic 4P';
+      let actionHint = 'Your Turn to Roll';
+      if (state.matchOver) actionHint = 'Match Complete';
+      else if (cur.isBot) actionHint = `${cur.name} (${cur.house.colorName}) Thinking...`;
+      else if (state.awaitingMove) actionHint = `Rolled ${state.diceValue} — Tap a glowing Got!`;
+
+      document.getElementById('subtitleText').textContent = `${modeName} • ${actionHint}`;
+
+      const rollBtn = document.getElementById('rollDiceBtn');
+      const rollLabel = document.getElementById('rollBtnLabel');
+      const diceIcon = document.getElementById('diceBtnIcon');
+      const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      diceIcon.textContent = diceFaces[(state.diceValue - 1) % 6] || '🎲';
+
+      rollBtn.disabled = state.matchOver || cur.isBot || state.rolling || state.awaitingMove;
+      rollLabel.textContent = state.rolling
+        ? 'Rolling...'
+        : state.awaitingMove && !cur.isBot
+        ? `Move (${state.diceValue})`
+        : 'Roll Dice';
+    }
+
+    // =========================================================================
+    // 4. 2.5D PERSPECTIVE LUDO BOARD & 3D LATHED GOT RENDERER
+    // =========================================================================
+    function spawnBurst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const spd = 45 + Math.random() * 140;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 2.2 + Math.random() * 2.5,
+          color,
+          alpha: 1,
+          decay: 1.7
+        });
+      }
+    }
+
+    function gridToScreen(r, c) {
+      return {
+        x: boardGeo.originX + c * boardGeo.cellSize,
+        y: boardGeo.originY + r * boardGeo.cellSize
+      };
+    }
+
+    function drawRoundRect(x, y, w, h, r) {
+      const rad = Math.min(r, w * 0.5, h * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function drawStar(cx, cy, r, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.44;
+        const ang = (i * Math.PI) / 5 - Math.PI * 0.5;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDirectionalArrow(cx, cy, size, dir, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const angles = { up: -Math.PI * 0.5, right: 0, down: Math.PI * 0.5, left: Math.PI };
+      ctx.rotate(angles[dir] || 0);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(size * 0.55, 0);
+      ctx.lineTo(-size * 0.35, -size * 0.46);
+      ctx.lineTo(-size * 0.14, 0);
+      ctx.lineTo(-size * 0.35, size * 0.46);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPawnToken(x, y, radius, house, highlight = false, hopOffset = 0, stackScale = 1) {
+      const styleId = PAWN_STYLES[state.pawnStyleIdx]?.id || 'classic3d';
+      const r = radius * stackScale;
+      const bounce = highlight ? Math.abs(Math.sin(state.time * 6)) * 5 : 0;
+      const py = y - bounce - hopOffset * 13;
+
+      ctx.save();
+
+      // 1. Movable Pulse Halo Ring on the Board Surface
+      if (highlight) {
+        const pulse = 1.15 + 0.32 * Math.sin(state.time * 7);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.4;
+        ctx.shadowColor = house.main;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.ellipse(x, y + r * 0.18, r * pulse * 1.1, r * pulse * 0.65, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // 2. Ambient Ground Contact Shadow
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
+      ctx.beginPath();
+      ctx.ellipse(x + 1.5, y + r * 0.24, r * 0.96, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Weighted Circular Base Plinth (3D Lathe Pedestal)
+      const baseH = r * 0.34;
+      const baseGrad = ctx.createLinearGradient(x - r, py, x + r, py);
+      baseGrad.addColorStop(0, house.deep);
+      baseGrad.addColorStop(0.35, house.main);
+      baseGrad.addColorStop(0.75, house.dark);
+      baseGrad.addColorStop(1, house.deep);
+
+      ctx.fillStyle = baseGrad;
+      ctx.beginPath();
+      ctx.ellipse(x, py + r * 0.12, r * 0.92, r * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Upper beveled rim of base disc
+      ctx.fillStyle = house.light;
+      ctx.beginPath();
+      ctx.ellipse(x, py + r * 0.12 - baseH * 0.45, r * 0.82, r * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Tapered Conical Skirt Body (Physical 3D Got Silhouette)
+      const neckY = py - r * 0.88;
+      const coneGrad = ctx.createLinearGradient(x - r * 0.8, py, x + r * 0.8, neckY);
+      coneGrad.addColorStop(0, house.deep);
+      coneGrad.addColorStop(0.3, house.light);
+      coneGrad.addColorStop(0.65, house.main);
+      coneGrad.addColorStop(1, house.dark);
+
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.76, py + r * 0.04);
+      ctx.quadraticCurveTo(x - r * 0.46, py - r * 0.45, x - r * 0.32, neckY);
+      ctx.lineTo(x + r * 0.32, neckY);
+      ctx.quadraticCurveTo(x + r * 0.46, py - r * 0.45, x + r * 0.76, py + r * 0.04);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = highlight ? '#ffffff' : 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // 5. Golden / Metallic Collar Ring around Neck
+      ctx.fillStyle = styleId === 'royal3d' ? '#FFB81C' : '#f8fafc';
+      ctx.beginPath();
+      ctx.ellipse(x, neckY, r * 0.38, r * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 6. Sculpted Spherical Crown Head (with Specular Highlight)
+      const headY = neckY - r * 0.42;
+      const headR = r * 0.54;
+      const headGrad = ctx.createRadialGradient(
+        x - headR * 0.36,
+        headY - headR * 0.36,
+        headR * 0.1,
+        x,
+        headY,
+        headR
+      );
+      headGrad.addColorStop(0, '#ffffff');
+      headGrad.addColorStop(0.32, house.light);
+      headGrad.addColorStop(0.75, house.main);
+      headGrad.addColorStop(1, house.deep);
+
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(x, headY, headR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = highlight ? '#ffffff' : 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = highlight ? 1.8 : 1.1;
+      ctx.stroke();
+
+      // Style-specific finial detail
+      if (styleId === 'pin3d') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, headY, headR * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (styleId === 'royal3d') {
+        ctx.fillStyle = '#FFB81C';
+        ctx.beginPath();
+        ctx.arc(x, headY - headR * 0.95, headR * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function draw3DDice(cx, cy, size, val, rolling) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (rolling) {
+        ctx.rotate(Math.sin(state.time * 42) * 0.28);
+        const s = 1.08 + Math.sin(state.time * 30) * 0.06;
+        ctx.scale(s, s);
+      }
+
+      const hs = size * 0.5;
+      const rad = size * 0.22;
+
+      // Ground shadow
+      drawRoundRect(-hs + 2, -hs + 5, size, size, rad);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+      ctx.fill();
+
+      // Glossy ivory-white 3D cube face
+      const grad = ctx.createLinearGradient(-hs, -hs, hs, hs);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(1, '#e2e8f0');
+      drawRoundRect(-hs, -hs, size, size, rad);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      const cur = getCurrentPlayer();
+      ctx.strokeStyle = cur ? cur.house.main : '#2BE4FF';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Crisp Pips
+      const pipR = size * 0.095;
+      const off = size * 0.26;
+      const pipColor = val === 6 ? '#be123c' : '#0f172a';
+      ctx.fillStyle = pipColor;
+
+      const pipMap = {
+        1: [[0, 0]],
+        2: [[-off, -off], [off, off]],
+        3: [[-off, -off], [0, 0], [off, off]],
+        4: [[-off, -off], [off, -off], [-off, off], [off, off]],
+        5: [[-off, -off], [off, -off], [0, 0], [-off, off], [off, off]],
+        6: [[-off, -off], [off, -off], [-off, 0], [off, 0], [-off, off], [off, off]]
+      };
+
+      (pipMap[val] || pipMap[1]).forEach(([px, py]) => {
+        ctx.beginPath();
+        ctx.arc(px, py, pipR, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      const dt = 0.016;
+      state.time += dt;
+
+      for (let i = state.sweepRings.length - 1; i >= 0; i--) {
+        state.sweepRings[i].progress += dt * 1.65;
+        if (state.sweepRings[i].progress >= 1) state.sweepRings.splice(i, 1);
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= p.decay * dt;
+        if (p.alpha <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.floatingEmojis.length - 1; i >= 0; i--) {
+        const em = state.floatingEmojis[i];
+        em.y += em.vy * dt;
+        em.age += dt;
+        if (em.age >= em.life) state.floatingEmojis.splice(i, 1);
+      }
+
+      for (const pl of state.players) {
+        for (const p of pl.pawns) {
+          if (p.hopZ > 0) {
+            p.hopZ = Math.max(0, p.hopZ - dt * 6.5);
+          }
+        }
+      }
+
+      const w = boardGeo.w;
+      const h = boardGeo.h;
+      ctx.clearRect(0, 0, w, h);
+
+      const theme = BOARD_THEMES[state.boardThemeIdx] || BOARD_THEMES[0];
+      const bx = boardGeo.originX;
+      const by = boardGeo.originY;
+      const bp = boardGeo.boardPx;
+      const cs = boardGeo.cellSize;
+
+      // 1. 2.5D Extruded Wooden / Metallic Board Tray & Beveled Frame
+      const rimPad = 12;
+      const depth = 16;
+
+      ctx.save();
+      drawRoundRect(bx - rimPad, by - rimPad + depth + 8, bp + rimPad * 2, bp + rimPad * 2, 22);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+      ctx.fill();
+
+      const skirtGrad = ctx.createLinearGradient(bx - rimPad, by, bx + bp + rimPad, by + bp + depth);
+      skirtGrad.addColorStop(0, '#0f172a');
+      skirtGrad.addColorStop(0.5, '#334155');
+      skirtGrad.addColorStop(1, '#090d16');
+      drawRoundRect(bx - rimPad, by - rimPad + depth, bp + rimPad * 2, bp + rimPad * 2, 22);
+      ctx.fillStyle = skirtGrad;
+      ctx.fill();
+
+      drawRoundRect(bx - rimPad, by - rimPad, bp + rimPad * 2, bp + rimPad * 2, 22);
+      ctx.fillStyle = theme.deck;
+      ctx.fill();
+      ctx.strokeStyle = theme.rim;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 15x15 Tactile Physical Track Squares
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          if ((r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c < 6) || (r > 8 && c > 8)) continue;
+          if (r >= 6 && r <= 8 && c >= 6 && c <= 8) continue;
+
+          const x = bx + c * cs;
+          const y = by + r * cs;
+
+          let fill = (r + c) % 2 === 0 ? theme.cellA : theme.cellB;
+          let arrowDir = null;
+
+          // Colored Home Stretches & Start Squares
+          if (c === 7 && r >= 9 && r <= 13) fill = PLAYER_HOUSES[0].main;
+          if (r === 13 && c === 6) fill = PLAYER_HOUSES[0].main;
+          if (r === 14 && c === 7) arrowDir = 'up';
+
+          if (r === 7 && c >= 1 && c <= 5) fill = PLAYER_HOUSES[1].main;
+          if (r === 6 && c === 1) fill = PLAYER_HOUSES[1].main;
+          if (r === 7 && c === 0) arrowDir = 'right';
+
+          if (c === 7 && r >= 1 && r <= 5) fill = PLAYER_HOUSES[2].main;
+          if (r === 1 && c === 8) fill = PLAYER_HOUSES[2].main;
+          if (r === 0 && c === 7) arrowDir = 'down';
+
+          if (r === 7 && c >= 9 && c <= 13) fill = PLAYER_HOUSES[3].main;
+          if (r === 8 && c === 13) fill = PLAYER_HOUSES[3].main;
+          if (r === 7 && c === 14) arrowDir = 'left';
+
+          ctx.fillStyle = fill;
+          ctx.fillRect(x, y, cs, cs);
+
+          // Crisp tile bevel highlight & border
+          ctx.strokeStyle = theme.cellBorder;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cs - 1, cs - 1);
+
+          // Entry Arrow into Home Lane
+          if (arrowDir) {
+            const arrowCol =
+              arrowDir === 'up'
+                ? PLAYER_HOUSES[0].dark
+                : arrowDir === 'right'
+                ? PLAYER_HOUSES[1].dark
+                : arrowDir === 'down'
+                ? PLAYER_HOUSES[2].dark
+                : PLAYER_HOUSES[3].dark;
+            drawDirectionalArrow(x + cs * 0.5, y + cs * 0.5, cs * 0.52, arrowDir, arrowCol);
+          }
+
+          // Safe Star Emblem on Safe Track Squares
+          const trackIdx = OUTER_TRACK.findIndex((sq) => sq[0] === r && sq[1] === c);
+          if (trackIdx !== -1 && SAFE_INDICES.has(trackIdx)) {
+            const isStartSq = trackIdx % 13 === 0;
+            drawStar(x + cs * 0.5, y + cs * 0.5, cs * 0.3, isStartSq ? '#ffffff' : theme.starColor);
+          }
+        }
+      }
+
+      // 3. Four Ornate 2.5D Corner Yards with Recessed Circular Sockets
+      const yards = [
+        { house: PLAYER_HOUSES[0], r0: 9, c0: 0 },
+        { house: PLAYER_HOUSES[1], r0: 0, c0: 0 },
+        { house: PLAYER_HOUSES[2], r0: 0, c0: 9 },
+        { house: PLAYER_HOUSES[3], r0: 9, c0: 9 }
+      ];
+
+      yards.forEach(({ house, r0, c0 }) => {
+        const yx = bx + c0 * cs;
+        const yy = by + r0 * cs;
+        const yw = cs * 6;
+        const isActiveTurn = !state.matchOver && getCurrentPlayer().id === house.id;
+
+        const yGrad = ctx.createLinearGradient(yx, yy, yx + yw, yy + yw);
+        yGrad.addColorStop(0, house.light);
+        yGrad.addColorStop(0.5, house.main);
+        yGrad.addColorStop(1, house.dark);
+        ctx.fillStyle = yGrad;
+        ctx.fillRect(yx, yy, yw, yw);
+
+        ctx.strokeStyle = isActiveTurn ? '#ffffff' : 'rgba(15, 23, 42, 0.55)';
+        ctx.lineWidth = isActiveTurn ? 3 : 1.5;
+        ctx.strokeRect(yx + 1, yy + 1, yw - 2, yw - 2);
+
+        // Inner sculpted white/ivory yard court
+        const pad = cs * 0.85;
+        drawRoundRect(yx + pad, yy + pad, yw - pad * 2, yw - pad * 2, 16);
+        ctx.fillStyle = theme.cellA;
+        ctx.fill();
+        ctx.strokeStyle = house.dark;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 4 Recessed circular base sockets
+        house.yardCoords.forEach(([sr, sc]) => {
+          const pt = gridToScreen(sr, sc);
+          ctx.fillStyle = house.main;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, cs * 0.46, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = house.dark;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        });
+      });
+
+      // 4. Center 3x3 Home Crown Triangles & 3D Dice
+      const cx0 = bx + 6 * cs;
+      const cy0 = by + 6 * cs;
+      const cw3 = cs * 3;
+      const midX = cx0 + cw3 * 0.5;
+      const midY = cy0 + cw3 * 0.5;
+
+      const crownTris = [
+        { color: PLAYER_HOUSES[0].main, p1: [cx0, cy0 + cw3], p2: [cx0 + cw3, cy0 + cw3] },
+        { color: PLAYER_HOUSES[1].main, p1: [cx0, cy0], p2: [cx0, cy0 + cw3] },
+        { color: PLAYER_HOUSES[2].main, p1: [cx0, cy0], p2: [cx0 + cw3, cy0] },
+        { color: PLAYER_HOUSES[3].main, p1: [cx0 + cw3, cy0], p2: [cx0 + cw3, cy0 + cw3] }
+      ];
+
+      crownTris.forEach((tr) => {
+        ctx.fillStyle = tr.color;
+        ctx.beginPath();
+        ctx.moveTo(midX, midY);
+        ctx.lineTo(tr.p1[0], tr.p1[1]);
+        ctx.lineTo(tr.p2[0], tr.p2[1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+
+      // Center 3D Dice inside Home Crown
+      draw3DDice(midX, midY, cs * 1.48, state.diceValue, state.rolling);
+
+      // 5. Sweep Rings on Captures / Home Goals
+      for (const sw of state.sweepRings) {
+        ctx.save();
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = Math.max(0, 1 - sw.progress);
+        ctx.lineWidth = 4 * (1 - sw.progress);
+        ctx.beginPath();
+        ctx.arc(midX, midY, bp * (0.15 + sw.progress * 0.45), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. All Active Pawns (With Multi-Pawn Cluster Offsets + Painter's Depth Sort)
+      const curPlayer = getCurrentPlayer();
+      const movableIds = new Set(
+        !state.matchOver && !curPlayer.isBot && state.awaitingMove
+          ? getMovablePawns(curPlayer, state.diceValue).map((p) => `${curPlayer.id}-${p.id}`)
+          : []
+      );
+
+      // Group pawns sharing the exact same board square so they offset cleanly side-by-side
+      const cellGroups = new Map();
+      const renderList = [];
+      for (const pl of state.players) {
+        for (const p of pl.pawns) {
+          if (p.step === 56) continue;
+          const key = p.step >= 0 ? `${Math.round(p.visR * 10)}_${Math.round(p.visC * 10)}` : `yard_${pl.id}_${p.id}`;
+          if (!cellGroups.has(key)) cellGroups.set(key, []);
+          const entry = { pl, p, key };
+          cellGroups.get(key).push(entry);
+          renderList.push(entry);
+        }
+      }
+
+      // Sort back-to-front (by Y) so closer gots overlap naturally in 2.5D
+      renderList.sort((a, b) => a.p.visR - b.p.visR);
+
+      for (const item of renderList) {
+        const { pl, p, key } = item;
+        const group = cellGroups.get(key);
+        const idxInGroup = group.indexOf(item);
+        const count = group.length;
+
+        let offsetX = 0;
+        let offsetY = 0;
+        let stackScale = 1.0;
+
+        if (count > 1) {
+          stackScale = count === 2 ? 0.84 : 0.74;
+          const spread = cs * 0.22;
+          const angle = (Math.PI * 2 * idxInGroup) / count + Math.PI * 0.25;
+          offsetX = Math.cos(angle) * spread;
+          offsetY = Math.sin(angle) * spread * 0.75;
+        }
+
+        const pt = gridToScreen(p.visR, p.visC);
+        const isMovable = movableIds.has(`${pl.id}-${p.id}`);
+        drawPawnToken(pt.x + offsetX, pt.y + offsetY, cs * 0.44, pl.house, isMovable, p.hopZ, stackScale);
+      }
+
+      // 7. Particles & Quick Emojis
+      for (const pt of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.alpha);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const em of state.floatingEmojis) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - em.age / em.life);
+        ctx.font = '26px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(em.emoji, em.x, em.y);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // =========================================================================
+    // 5. POINTER INTERACTION, SETTINGS PICKERS & BOOT
+    // =========================================================================
+    function renderEmojiBar() {
+      const bar = document.getElementById('emojiBar');
+      if (!bar) return;
+      bar.innerHTML = '';
+      QUICK_EMOJIS.forEach((em) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-pill w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sm flex items-center justify-center';
+        btn.textContent = em;
+        btn.addEventListener('click', () => {
+          sfx.unlock();
+          sfx.playEmoji();
+          state.floatingEmojis.push({
+            emoji: em,
+            x: boardGeo.originX + boardGeo.boardPx * 0.22 + Math.random() * 20,
+            y: boardGeo.originY + boardGeo.boardPx * 0.85,
+            vy: -36,
+            age: 0,
+            life: 1.8
+          });
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderModePills() {
+      const container = document.getElementById('modePills');
+      if (!container) return;
+      container.innerHTML = '';
+      MODES.forEach((m) => {
+        const btn = document.createElement('button');
+        const active = state.mode === m.id;
+        btn.className = `btn-pill px-2.5 h-7 rounded-xl text-[11px] font-extrabold border ${
+          active
+            ? 'bg-gradient-to-r from-[#2BE4FF] to-[#1D6EFF] text-slate-950 border-cyan-200'
+            : 'bg-slate-900/80 text-slate-300 border-slate-700/70'
+        }`;
+        btn.textContent = m.label;
+        btn.addEventListener('click', () => {
+          sfx.playHop(1);
+          initMatch(m.id);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderRoomPills() {
+      const container = document.getElementById('roomPills');
+      if (!container) return;
+      container.innerHTML = '';
+      ROOM_MODES.forEach((rm) => {
+        const btn = document.createElement('button');
+        const active = state.roomType === rm.id;
+        btn.className = `btn-pill px-2 h-7 rounded-xl text-[11px] font-bold border ${
+          active
+            ? 'bg-purple-500/25 text-purple-200 border-purple-400/60'
+            : 'bg-slate-900/75 text-slate-400 border-slate-700/60'
+        }`;
+        btn.textContent = rm.label;
+        btn.addEventListener('click', () => {
+          state.roomType = rm.id;
+          state.roomCode = `GP-${Math.floor(1000 + Math.random() * 9000)}`;
+          const codeBtn = document.getElementById('roomCodeBtn');
+          const codeLabel = document.getElementById('roomCodeLabel');
+          if (rm.id !== 'bots') {
+            codeBtn.classList.remove('hidden');
+            codeBtn.classList.add('inline-flex');
+            codeLabel.textContent = rm.id === 'watch' ? `Spectating #${state.roomCode}` : `#${state.roomCode}`;
+          } else {
+            codeBtn.classList.add('hidden');
+            codeBtn.classList.remove('inline-flex');
+          }
+          renderRoomPills();
+          initMatch(state.mode);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSettingsPickers() {
+      const bWrap = document.getElementById('boardThemeCards');
+      if (bWrap) {
+        bWrap.innerHTML = '';
+        BOARD_THEMES.forEach((t, idx) => {
+          const active = state.boardThemeIdx === idx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-pill p-2 rounded-xl border text-left flex items-center gap-1.5 ${
+            active ? 'bg-cyan-500/20 border-[#2BE4FF] text-white' : 'bg-slate-800/80 border-slate-700/70 text-slate-300'
+          }`;
+          btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-full border border-white/40 flex-shrink-0" style="background:${t.cellA}"></span><span class="font-bold truncate">${t.name}</span>`;
+          btn.addEventListener('click', () => {
+            state.boardThemeIdx = idx;
+            renderSettingsPickers();
+            showToast(`Board: ${t.name}`);
+          });
+          bWrap.appendChild(btn);
+        });
+      }
+
+      const pWrap = document.getElementById('pawnStyleCards');
+      if (pWrap) {
+        pWrap.innerHTML = '';
+        PAWN_STYLES.forEach((ps, idx) => {
+          const active = state.pawnStyleIdx === idx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-pill p-2 rounded-xl border text-center font-bold ${
+            active ? 'bg-amber-500/20 border-[#FFB81C] text-amber-200' : 'bg-slate-800/80 border-slate-700/70 text-slate-300'
+          }`;
+          btn.textContent = ps.name;
+          btn.addEventListener('click', () => {
+            state.pawnStyleIdx = idx;
+            renderSettingsPickers();
+            showToast(`Got Style: ${ps.name}`);
+          });
+          pWrap.appendChild(btn);
+        });
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      sfx.unlock();
+      if (state.matchOver) return;
+      const cur = getCurrentPlayer();
+      if (cur.isBot) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+
+      // Tap center dice to roll
+      const midX = boardGeo.originX + boardGeo.boardPx * 0.5;
+      const midY = boardGeo.originY + boardGeo.boardPx * 0.5;
+      if (!state.awaitingMove && !state.rolling && Math.hypot(sx - midX, sy - midY) < boardGeo.cellSize * 1.45) {
+        rollDice();
+        return;
+      }
+
+      // Tap a movable got to advance
+      if (state.awaitingMove) {
+        const movable = getMovablePawns(cur, state.diceValue);
+        let bestPawn = null;
+        let bestDist = boardGeo.cellSize * 0.85;
+        for (const p of movable) {
+          const pt = gridToScreen(p.visR, p.visC);
+          const d = Math.hypot(sx - pt.x, sy - pt.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestPawn = p;
+          }
+        }
+        if (bestPawn) {
+          executePawnMove(cur, bestPawn);
+        }
+      }
+    });
+
+    document.getElementById('rollDiceBtn').addEventListener('click', rollDice);
+
+    document.getElementById('newMatchBtn').addEventListener('click', () => {
+      sfx.playHop(1);
+      initMatch(state.mode);
+    });
+
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      renderSettingsPickers();
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingsModal').classList.add('flex');
+    });
+
+    const closeSettings = () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('flex');
+    };
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+    document.getElementById('doneSettingsBtn').addEventListener('click', closeSettings);
+
+    document.getElementById('rulesBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.remove('hidden');
+      document.getElementById('rulesModal').classList.add('flex');
+    });
+
+    document.getElementById('closeRulesBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.add('hidden');
+      document.getElementById('rulesModal').classList.remove('flex');
+    });
+
+    document.getElementById('trackBtn').addEventListener('click', () => {
+      const next = sfx.nextTrack();
+      document.getElementById('trackNameLabel').textContent = next.name;
+      if (!sfx.musicOn) {
+        const active = sfx.toggleMusic();
+        document.getElementById('musicBtn').classList.toggle('border-cyan-400', active);
+        document.getElementById('musicIcon').classList.toggle('text-[#2BE4FF]', active);
+      }
+      showToast(`Track: ${next.name}`);
+    });
+
+    document.getElementById('musicBtn').addEventListener('click', () => {
+      const active = sfx.toggleMusic();
+      document.getElementById('musicBtn').classList.toggle('border-cyan-400', active);
+      document.getElementById('musicIcon').classList.toggle('text-[#2BE4FF]', active);
+      showToast(active ? `${LUDO_PLAYLIST[sfx.trackIndex].name} ON` : 'Music OFF');
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', sfx.muted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !sfx.muted);
+    });
+
+    document.getElementById('modalReplayBtn').addEventListener('click', () => {
+      initMatch(state.mode);
+    });
+
+    document.getElementById('modalShareBtn').addEventListener('click', () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = `GAMEPAD.win • Ludo Arena (${state.mode}) — Room #${state.roomCode}`;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+      showToast('Match summary copied!');
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      boardGeo.w = Math.max(300, rect.width || window.innerWidth);
+      boardGeo.h = Math.max(240, rect.height || window.innerHeight * 0.76);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(boardGeo.w * dpr);
+      canvas.height = Math.floor(boardGeo.h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const minDim = Math.min(boardGeo.w - 32, boardGeo.h - 36);
+      boardGeo.cellSize = Math.max(18, Math.floor(minDim / 15));
+      boardGeo.boardPx = boardGeo.cellSize * 15;
+      boardGeo.originX = (boardGeo.w - boardGeo.boardPx) * 0.5;
+      boardGeo.originY = (boardGeo.h - boardGeo.boardPx) * 0.5 - 4;
+    }
+
+    function bootGame() {
+      resizeCanvas();
+      renderEmojiBar();
+      renderRoomPills();
+      renderSettingsPickers();
+      initMatch('classic4');
+      requestAnimationFrame(renderLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootGame);
+    } else {
+      bootGame();
+    }
+  </script>
+</body>
+</html>

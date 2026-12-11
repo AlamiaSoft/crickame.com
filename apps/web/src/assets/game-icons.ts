@@ -40,7 +40,8 @@ export type GameIconId =
   | 'carrom-strike'
   | 'turbo-ludo'
   | 'classic-ludo'
-  | 'thumb-duel';
+  | 'thumb-duel'
+  | 'orbitlink';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -309,6 +310,14 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #22C55E, #0F172A)',
     motifId: 'arcade-ribbons',
     hrefMatchers: ['/arcade/thumb-duel', '/thumb-duel'],
+  },
+  {
+    id: 'orbitlink',
+    title: 'Orbitlink',
+    subtitle: 'Planar 2.5D Circuit Routing',
+    cardGradient: 'linear-gradient(135deg, #2BE4FF, #FFB81C)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/puzzles/orbitlink', '/orbitlink'],
   },
 ] as const;
 
@@ -1075,6 +1084,7 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'turbo-ludo': return buildTurboLudoIconSvg();
     case 'classic-ludo': return buildClassicLudoIconSvg();
     case 'thumb-duel': return buildThumbDuelIconSvg();
+    case 'orbitlink': return buildOrbitlinkIconSvg();
   }
 }
 
@@ -1290,6 +1300,26 @@ function buildThumbDuelIconSvg(): string {
   <path d="M68 42L52 67H64L59 90L77 63H65Z" fill="url(#tdBolt)" stroke="#FFFBEB" stroke-opacity=".85" stroke-width="1" stroke-linejoin="round" filter="url(#tdB)"/>
   ${star4(95, 31, 6.5, '#F43F5E')}
   ${star4(32, 34, 5.5, '#38F2FF')}
+</svg>`;
+}
+
+function buildOrbitlinkIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ol')}
+    <linearGradient id="olRing" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2BE4FF"/><stop offset="55%" stop-color="#4C8DFF"/><stop offset="100%" stop-color="#FFB81C"/></linearGradient>
+    <linearGradient id="olSlab" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1E2B4D"/><stop offset="100%" stop-color="#0B1124"/></linearGradient>
+    <radialGradient id="olRelay" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="55%" stop-color="#FFB81C"/><stop offset="100%" stop-color="#B45309"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#olBg)"/>
+  <circle cx="64" cy="66" r="42" fill="none" stroke="url(#olRing)" stroke-opacity=".75" stroke-width="2.2" stroke-dasharray="18 8" filter="url(#olB)"/>
+  <rect x="28" y="34" width="72" height="64" rx="14" fill="#080E20"/>
+  <rect x="28" y="30" width="72" height="64" rx="14" fill="url(#olSlab)" stroke="#2BE4FF" stroke-opacity=".5" stroke-width="1.4"/>
+  <path d="M22 48H62V78H104" fill="none" stroke="#2BE4FF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#olB)"/>
+  <path d="M22 48H62V78H104" fill="none" stroke="#E0FCFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="48" r="7.5" fill="#2BE4FF" stroke="#E0FCFF" stroke-width="1.4" filter="url(#olB)"/>
+  <circle cx="102" cy="78" r="9.5" fill="url(#olRelay)" stroke="#FFFBEB" stroke-width="1.4" filter="url(#olB)"/>
+  ${star4(94, 28, 7, '#FFB81C')}
+  ${star4(32, 86, 5.5, '#2BE4FF')}
 </svg>`;
 }
 

@@ -75,17 +75,18 @@ describe('GamePad Fullscreen & Smart Navigation Service', () => {
 
   describe('Platform-wide arena UX standardization invariants', () => {
     const ARENA_HEADER_GAMES = [
-      'gridlock.html',
       'daily-flip.html',
       'target-six.html',
       'word-ladder.html',
       'codebreak.html',
       'number-steps.html',
-      'floodit.html',
       'sweepit.html',
     ];
 
     const CUSTOM_TOPBAR_GAMES: Array<{ file: string; fsId: string }> = [
+      { file: 'gridlock.html', fsId: 'fullscreenBtn' },
+      { file: 'floodit.html', fsId: 'fullscreenBtn' },
+      { file: 'orbitlink.html', fsId: 'fullscreenBtn' },
       { file: 'brickit.html', fsId: 'btn-fullscreen' },
       { file: 'galaxy-invaders.html', fsId: 'btn-fullscreen' },
       { file: 'cosmic-dash.html', fsId: 'btn-fullscreen-toggle' },
@@ -97,7 +98,7 @@ describe('GamePad Fullscreen & Smart Navigation Service', () => {
 
     const KIDS_HEADER_GAMES = ['piano.html', 'bubbles.html'];
 
-    it('uses arena header without bottom-nav clutter on all 8 arena-header puzzle pages', () => {
+    it('uses arena header without bottom-nav clutter on all 6 arena-header puzzle pages', () => {
       for (const file of ARENA_HEADER_GAMES) {
         const html = fs.readFileSync(path.join(WEB_ROOT, file), 'utf8');
         expect(html, `${file} should mount arena header`).toContain('<gamepad-header variant="arena"');
@@ -105,10 +106,11 @@ describe('GamePad Fullscreen & Smart Navigation Service', () => {
       }
     });
 
-    it('exposes a mobile-visible fullscreen toggle on all 7 custom-topbar game arenas', () => {
+    it('exposes a mobile-visible fullscreen toggle without bottom-nav clutter on all 10 custom-topbar game arenas', () => {
       for (const { file, fsId } of CUSTOM_TOPBAR_GAMES) {
         const html = fs.readFileSync(path.join(WEB_ROOT, file), 'utf8');
         expect(html, `${file} should define #${fsId}`).toContain(`id="${fsId}"`);
+        expect(html, `${file} should not mount gamepad-bottom-nav during active play`).not.toContain('<gamepad-bottom-nav');
         const btnTagMatch = html.match(new RegExp(`<button[^>]*id="${fsId}"[^>]*>`));
         expect(btnTagMatch, `${file} should render button tag for #${fsId}`).toBeTruthy();
         expect(btnTagMatch![0], `${file} #${fsId} must stay visible on mobile (no hidden sm:)`).not.toContain('hidden sm:');

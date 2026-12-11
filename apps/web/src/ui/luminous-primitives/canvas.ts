@@ -243,3 +243,282 @@ export function drawLuminousOrb(
 
   ctx.restore();
 }
+
+/**
+ * Authoritative GAMEPAD.win Cosmic Obsidian & Prismatic Jewel Palette
+ */
+export const COSMIC_JEWEL_PALETTE = {
+  voidBg: '#07090F',
+  nebulaBg: '#11182B',
+  cyan: '#2BE4FF',
+  cyanLight: '#7CEEFF',
+  cobalt: '#1D6EFF',
+  violet: '#B24BF3',
+  violetLight: '#E88CFF',
+  amber: '#FFB81C',
+  amberLight: '#FFE074',
+  emerald: '#34D399',
+  rose: '#F43F5E',
+  pinWhite: '#FFFFFF',
+} as const;
+
+export interface IsometricCubeOptions {
+  cx: number;
+  cy: number;
+  tileW: number;
+  tileH: number;
+  blockH: number;
+  topLight: string;
+  top: string;
+  left: string;
+  right: string;
+  edge?: string;
+  glowColor?: string;
+  glowBlur?: number;
+}
+
+/**
+ * Draws an outline-free 3-plane shaded isometric 3D prism matching the
+ * GridLock Isometric 3D Gold Standard (`gridlock_final_verified_isometric_puzzle.html`).
+ */
+export function drawIsometricCube(
+  ctx: CanvasRenderingContext2D,
+  opts: IsometricCubeOptions,
+): void {
+  const {
+    cx,
+    cy,
+    tileW,
+    tileH,
+    blockH,
+    topLight,
+    top,
+    left,
+    right,
+    edge = 'rgba(255, 255, 255, 0.72)',
+    glowColor,
+    glowBlur = 0,
+  } = opts;
+  const hw = tileW * 0.5;
+  const hh = tileH * 0.5;
+
+  const pTop = { x: cx, y: cy - blockH };
+  const pRight = { x: cx + hw, y: cy + hh - blockH };
+  const pBottom = { x: cx, y: cy + tileH - blockH };
+  const pLeft = { x: cx - hw, y: cy + hh - blockH };
+
+  ctx.save();
+  if (glowColor && glowBlur > 0) {
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = Math.min(MAX_SAFE_GLOW_BLUR, glowBlur);
+  }
+
+  // Left vertical plane
+  ctx.beginPath();
+  ctx.moveTo(pLeft.x, pLeft.y);
+  ctx.lineTo(pBottom.x, pBottom.y);
+  ctx.lineTo(pBottom.x, pBottom.y + blockH);
+  ctx.lineTo(pLeft.x, pLeft.y + blockH);
+  ctx.closePath();
+  ctx.fillStyle = left;
+  ctx.fill();
+
+  // Right vertical plane
+  ctx.beginPath();
+  ctx.moveTo(pRight.x, pRight.y);
+  ctx.lineTo(pBottom.x, pBottom.y);
+  ctx.lineTo(pBottom.x, pBottom.y + blockH);
+  ctx.lineTo(pRight.x, pRight.y + blockH);
+  ctx.closePath();
+  ctx.fillStyle = right;
+  ctx.fill();
+
+  // Top isometric diamond face with specular linear sheen
+  const topGrad = ctx.createLinearGradient(pLeft.x, pTop.y, pRight.x, pBottom.y);
+  topGrad.addColorStop(0, topLight);
+  topGrad.addColorStop(1, top);
+  ctx.beginPath();
+  ctx.moveTo(pTop.x, pTop.y);
+  ctx.lineTo(pRight.x, pRight.y);
+  ctx.lineTo(pBottom.x, pBottom.y);
+  ctx.lineTo(pLeft.x, pLeft.y);
+  ctx.closePath();
+  ctx.fillStyle = topGrad;
+  ctx.fill();
+
+  // Crisp luminous ridge highlight
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  ctx.moveTo(pLeft.x, pLeft.y);
+  ctx.lineTo(pTop.x, pTop.y);
+  ctx.lineTo(pRight.x, pRight.y);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+export interface Extruded25DTileOptions {
+  x: number;
+  y: number;
+  size: number;
+  radius?: number;
+  liftRatio: number;
+  maxLift?: number;
+  topLight: string;
+  topBody: string;
+  faceBot: string;
+  skirtTop: string;
+  skirtBot: string;
+  glowColor?: string;
+}
+
+/**
+ * Draws a Hybrid Top-Down 2D -> Selective 2.5D elevated crystal tile.
+ */
+export function drawExtruded25DTile(
+  ctx: CanvasRenderingContext2D,
+  opts: Extruded25DTileOptions,
+): void {
+  const {
+    x,
+    y,
+    size,
+    liftRatio,
+    maxLift = Math.max(7, size * 0.14),
+    topLight,
+    topBody,
+    faceBot,
+    skirtTop,
+    skirtBot,
+    glowColor = 'rgba(43, 228, 255, 0.35)',
+  } = opts;
+  const r = Math.min(opts.radius ?? Math.max(8, size * 0.18), size * 0.45);
+  const lift = Math.max(0, Math.min(1, liftRatio));
+  const liftPx = maxLift * lift;
+  const topY = y - liftPx;
+
+  ctx.save();
+  if (lift > 0.02) {
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y + 3, size - 4, size - 2, r);
+    ctx.fillStyle = `rgba(2, 6, 20, ${(0.55 * lift).toFixed(2)})`;
+    ctx.fill();
+
+    const skirtGrad = ctx.createLinearGradient(x, topY + size - 4, x, y + size);
+    skirtGrad.addColorStop(0, skirtTop);
+    skirtGrad.addColorStop(1, skirtBot);
+    ctx.beginPath();
+    ctx.roundRect(x, topY + liftPx * 0.35, size, size - liftPx * 0.35 + liftPx, r);
+    ctx.fillStyle = skirtGrad;
+    ctx.fill();
+  }
+
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = Math.min(MAX_SAFE_GLOW_BLUR, 12 * Math.max(0.2, lift));
+  const topGrad = ctx.createLinearGradient(x, topY, x, topY + size);
+  topGrad.addColorStop(0, topLight);
+  topGrad.addColorStop(0.45, topBody);
+  topGrad.addColorStop(1, faceBot);
+  ctx.beginPath();
+  ctx.roundRect(x, topY, size, size, r);
+  ctx.fillStyle = topGrad;
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Draws the GAMEPAD.win signature white teardrop/faceted pin emblem.
+ */
+export function drawBrandPinEmblem(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  color = '#FFFFFF',
+): void {
+  const r = size * 0.42;
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.arc(cx, cy - r * 0.32, r * 0.72, Math.PI, 0, false);
+  ctx.quadraticCurveTo(cx + r * 0.74, cy + r * 0.25, cx, cy + r * 1.15);
+  ctx.quadraticCurveTo(cx - r * 0.74, cy + r * 0.25, cx - r * 0.72, cy - r * 0.32);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(7, 9, 15, 0.45)';
+  ctx.beginPath();
+  ctx.arc(cx, cy - r * 0.3, r * 0.26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export interface AdditiveFlameCometOptions {
+  trail: ReadonlyArray<{ x: number; y: number }>;
+  headX: number;
+  headY: number;
+  coreRadius?: number;
+  fuelRatio?: number;
+}
+
+/**
+ * Draws the 4-layer additive golden flame comet (`globalCompositeOperation = 'lighter'`)
+ * with natural deep-space burn-out scaling (`fuelRatio: 1 -> 0`).
+ */
+export function drawAdditiveFlameComet(
+  ctx: CanvasRenderingContext2D,
+  opts: AdditiveFlameCometOptions,
+): void {
+  const fuel = Math.max(0.05, Math.min(1, opts.fuelRatio ?? 1));
+  const coreR = (opts.coreRadius ?? 5.5) * (0.4 + 0.6 * fuel);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = fuel;
+
+  if (opts.trail.length >= 2) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(opts.trail[0]!.x, opts.trail[0]!.y);
+    for (let i = 1; i < opts.trail.length; i++) {
+      ctx.lineTo(opts.trail[i]!.x, opts.trail[i]!.y);
+    }
+    ctx.lineTo(opts.headX, opts.headY);
+
+    ctx.strokeStyle = 'rgba(255, 184, 28, 0.32)';
+    ctx.lineWidth = coreR * 2.4;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 251, 235, 0.75)';
+    ctx.lineWidth = coreR * 1.05;
+    ctx.stroke();
+  }
+
+  const bloomR = coreR * 3.2;
+  const bloom = ctx.createRadialGradient(opts.headX, opts.headY, 0, opts.headX, opts.headY, bloomR);
+  bloom.addColorStop(0, 'rgba(255, 251, 235, 0.92)');
+  bloom.addColorStop(0.5, 'rgba(255, 184, 28, 0.28)');
+  bloom.addColorStop(1, 'rgba(255, 184, 28, 0)');
+  ctx.fillStyle = bloom;
+  ctx.beginPath();
+  ctx.arc(opts.headX, opts.headY, bloomR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#FFFBEB';
+  ctx.beginPath();
+  ctx.arc(opts.headX, opts.headY, coreR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}

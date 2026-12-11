@@ -771,7 +771,9 @@ export async function generateSpriteSheetImageWithActiveProvider(
   const frameCount = Math.max(2, Math.min(6, Math.round(params.frameCount ?? 4)));
   const cleanPrompt = params.prompt.trim().slice(0, 300);
   const styleLabel =
-    params.style === 'pixel'
+    params.style === 'cosmic3d'
+      ? 'outline-free isometric 3D luminous jewel game sprite in GAMEPAD.win Cosmic Obsidian palette (Electric Cyan #2BE4FF, Royal Cobalt #1D6EFF, Cosmic Violet #B24BF3, Solar Amber #FFB81C), crisp top-left specular bevels, zero black comic outlines'
+      : params.style === 'pixel'
       ? 'crisp 16-bit pixel art'
       : params.style === 'chibi'
       ? 'cute chibi 2D mobile game illustration'
