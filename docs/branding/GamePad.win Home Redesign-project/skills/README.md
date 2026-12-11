@@ -1,4 +1,6 @@
-# GamePad skills index
+> **SUPERSEDED ARCHIVE**: These historical redesign skill drafts have been consolidated and updated to match `docs/design/VISUAL-DIRECTION.md` inside [`skills/gamepad-game-designer/SKILL.md`](../../../../skills/gamepad-game-designer/SKILL.md). Do not load these archived files for active work.
+
+# GamePad skills index (Legacy Archive)
 
 | Skill | Use it for |
 |---|---|

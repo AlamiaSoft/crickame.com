@@ -1,9 +1,11 @@
 ---
-name: gamepad-kids-safe-play
-description: Design and build the GamePad.win Kids Zone (ages 4–12): theme, parent PIN gate, content rules and child-safe interaction patterns. Use for any kids game, kids screen or change to Kids Zone navigation or settings.
+name: gamepad-kids-safe-play-legacy-archive
+description: ARCHIVED / SUPERSEDED — Consolidated into skills/gamepad-game-designer/references/domain-archetypes.md. Do NOT use this archive copy.
 ---
 
-# Kids Zone
+> **SUPERSEDED ARCHIVE**: Consolidated into [`skills/gamepad-game-designer/references/domain-archetypes.md`](../../../../skills/gamepad-game-designer/references/domain-archetypes.md).
+
+# Kids Zone (Legacy Archive)
 
 ## Mode, not a section
 Kids Zone is a separate mode with its own theme, entered from one tile. Inside it, the adult app is unreachable: no bottom nav to adult games, no leaderboards, no friend challenges.

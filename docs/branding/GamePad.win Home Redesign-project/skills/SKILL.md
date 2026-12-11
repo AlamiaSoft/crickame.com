@@ -1,9 +1,12 @@
 ---
-name: gamepad-game-designer
-description: Design and build polished, mobile-first mini games for the GamePad.win PWA (puzzle, card, word, math and kids games). Use whenever a new GamePad game, daily puzzle, game screen, result screen or game tile/cover is requested, or an existing game's look and feel needs improving.
+name: gamepad-game-designer-legacy-archive
+description: ARCHIVED / SUPERSEDED — Contains outdated tokens (#0B1020, Space Grotesk, Inter, single-file HTML). Do NOT use. Use skills/gamepad-game-designer/SKILL.md instead.
 ---
 
-# GamePad Game Designer
+> **SUPERSEDED ARCHIVE**: This historical redesign draft contains older tokens (`#0B1020`, `Space Grotesk`, `Inter`, single-file inline HTML) that **conflict with `docs/design/VISUAL-DIRECTION.md`**.
+> **Use the canonical consolidated skill instead:** [`skills/gamepad-game-designer/SKILL.md`](../../../../skills/gamepad-game-designer/SKILL.md).
+
+# GamePad Game Designer (Legacy Archive)
 
 Goal: every game feels like a premium, rewarding, 2-minute ritual on a phone. Quick to understand, satisfying to touch, easy to share.
 

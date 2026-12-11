@@ -1,9 +1,11 @@
 ---
-name: gamepad-daily-puzzle-engine
-description: Build the logic layer for GamePad.win daily puzzles and solo games: seeded generation, solvability checks, scoring, streaks, spoiler-free share text and leaderboard submission. Use whenever a puzzle is generated, validated, scored or shared.
+name: gamepad-daily-puzzle-engine-legacy-archive
+description: ARCHIVED / SUPERSEDED — Consolidated into skills/gamepad-game-designer/references/domain-archetypes.md. Do NOT use this archive copy.
 ---
 
-# Daily Puzzle Engine
+> **SUPERSEDED ARCHIVE**: Consolidated into [`skills/gamepad-game-designer/references/domain-archetypes.md`](../../../../skills/gamepad-game-designer/references/domain-archetypes.md).
+
+# Daily Puzzle Engine (Legacy Archive)
 
 ## Determinism
 - Seed = UTC date as integer (YYYYMMDD) combined with the game id hash. Same puzzle for every player worldwide, resets at 00:00 UTC.

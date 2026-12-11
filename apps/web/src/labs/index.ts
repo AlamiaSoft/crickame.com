@@ -39,8 +39,14 @@ import {
   setLocalPreviewSkin,
 } from '../services/brand-skin';
 import { getApiBaseUrl } from '../services/storage';
+import {
+  hydrateIconStageAuditCanvases,
+  renderIconStageAuditHtml,
+  type IconAuditDomainFilter,
+  type IconAuditTheme,
+} from './icon-stage-harness';
 
-type LabModule = 'live' | 'uiux' | 'juice' | 'experiments';
+type LabModule = 'live' | 'icon-audit' | 'uiux' | 'juice' | 'experiments';
 type VariantId = 'A' | 'B' | 'C';
 type FrameMode = 'full' | 'tablet' | 'phone';
 type VcSurface = 'obsidian' | 'daylight';
@@ -51,6 +57,8 @@ interface LabState {
   variant: VariantId;
   frame: FrameMode;
   vcSurface: VcSurface;
+  auditFilter: IconAuditDomainFilter;
+  auditTheme: IconAuditTheme;
   sfxEnabled: boolean;
   shakeEnabled: boolean;
   reduceMotion: boolean;
@@ -83,6 +91,8 @@ const state: LabState = {
   variant: 'C',
   frame: 'full',
   vcSurface: 'obsidian',
+  auditFilter: 'all',
+  auditTheme: 'dark',
   sfxEnabled: true,
   shakeEnabled: true,
   reduceMotion: false,
@@ -1599,7 +1609,9 @@ function renderCurrentView(): void {
 
   // Update Spec Banner for non-live modules
   if (specSummary) {
-    if (state.module === 'uiux') {
+    if (state.module === 'icon-audit') {
+      specSummary.innerHTML = `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">Icon vs. Stage Audit</span> <strong class="text-white">Luminous Design System Verification</strong> <span class="text-slate-400 hidden xl:inline">— Compare official 3D SVG icons side-by-side against live outline-free stage primitives.</span>`;
+    } else if (state.module === 'uiux') {
       const spec = VARIANT_SPECS[state.variant];
       specSummary.innerHTML = `
         <span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">${spec.badge}</span>
@@ -1614,7 +1626,13 @@ function renderCurrentView(): void {
   }
   updateStackBadge();
 
-  if (state.module === 'uiux') {
+  if (state.module === 'icon-audit') {
+    mount.innerHTML = renderIconStageAuditHtml({
+      filter: state.auditFilter,
+      theme: state.auditTheme,
+    });
+    hydrateIconStageAuditCanvases(mount);
+  } else if (state.module === 'uiux') {
     if (state.variant === 'A') mount.innerHTML = renderVariantAB(false);
     else if (state.variant === 'B') mount.innerHTML = renderVariantAB(true);
     else mount.innerHTML = renderVariantC();
@@ -1722,6 +1740,23 @@ function bindMountEvents(mount: HTMLElement): void {
     btn.addEventListener('click', () => {
       state.module = (btn.dataset.openModule as LabModule) || 'live';
       syncTopbarControls();
+      renderCurrentView();
+    });
+  });
+
+  // Icon vs. Stage Audit filter & theme toggles
+  mount.querySelectorAll<HTMLButtonElement>('[data-audit-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.auditFilter = (btn.dataset.auditFilter as IconAuditDomainFilter) || 'all';
+      playSfx('click');
+      renderCurrentView();
+    });
+  });
+
+  mount.querySelectorAll<HTMLButtonElement>('[data-audit-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.auditTheme = (btn.dataset.auditTheme as IconAuditTheme) || 'dark';
+      playSfx('tactile');
       renderCurrentView();
     });
   });

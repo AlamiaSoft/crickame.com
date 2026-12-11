@@ -1,0 +1,268 @@
+/**
+ * GAMEPAD.win Luminous 3D Design System — Shared Outline-Free Stylesheet
+ *
+ * Provides the canonical 2px luminous gradient board bezels, 7 outline-free
+ * 3D tile materials, faceted emblems, and star rating geometry with full
+ * Dark Cosmic Obsidian & Daylight Paper Light Mode parity.
+ */
+
+/* -------------------------------------------------------------------------
+ * 1. Luminous 2px Gradient Board Bezels (`data-luminous-stage="true"`)
+ * ------------------------------------------------------------------------- */
+.gp-luminous-board[data-luminous-stage="true"] {
+  position: relative;
+  padding: 2px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(8, 188, 235, 0.58) 0%, rgba(23, 105, 245, 0.42) 55%, rgba(168, 85, 247, 0.45) 100%);
+  box-shadow:
+    0 20px 44px rgba(2, 6, 23, 0.52),
+    0 0 28px rgba(8, 188, 235, 0.14);
+}
+
+.gp-luminous-board-inner[data-luminous-stage="true"] {
+  border-radius: 20px;
+  padding: clamp(10px, 1.8vw, 16px);
+  background: radial-gradient(circle at 50% 0%, #152147 0%, #0C132C 78%, #090F24 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -10px 24px rgba(4, 8, 22, 0.42);
+}
+
+/* Frame Archetype Variations */
+.gp-luminous-board[data-frame-archetype="chamfered-sapphire"] {
+  background: linear-gradient(145deg, rgba(56, 242, 255, 0.68) 0%, rgba(23, 105, 245, 0.48) 52%, rgba(255, 194, 28, 0.45) 100%);
+}
+.gp-luminous-board[data-frame-archetype="chamfered-sapphire"] > .gp-luminous-board-inner {
+  background: radial-gradient(circle at 50% 0%, #172756 0%, #0D1533 72%, #080E23 100%);
+}
+
+.gp-luminous-board[data-frame-archetype="luminous-soft-glass"] {
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(8, 188, 235, 0.56) 0%, rgba(168, 85, 247, 0.46) 55%, rgba(16, 185, 129, 0.46) 100%);
+}
+.gp-luminous-board[data-frame-archetype="luminous-soft-glass"] > .gp-luminous-board-inner {
+  border-radius: 22px;
+}
+
+.gp-luminous-board[data-frame-archetype="emerald-prism-tray"] {
+  background: linear-gradient(145deg, rgba(52, 211, 153, 0.64) 0%, rgba(8, 188, 235, 0.46) 52%, rgba(255, 194, 28, 0.46) 100%);
+}
+.gp-luminous-board[data-frame-archetype="emerald-prism-tray"] > .gp-luminous-board-inner {
+  background: radial-gradient(circle at 50% 0%, #112C3C 0%, #091722 100%);
+}
+
+.gp-luminous-board[data-frame-archetype="recessed-cosmic-viewport"] {
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(56, 242, 255, 0.68) 0%, rgba(168, 85, 247, 0.52) 52%, rgba(244, 63, 94, 0.48) 100%);
+}
+.gp-luminous-board[data-frame-archetype="recessed-cosmic-viewport"] > .gp-luminous-board-inner {
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #0E1838 0%, #060A18 100%);
+}
+
+.gp-luminous-board[data-frame-archetype="emerald-felt-oval"] {
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255, 194, 28, 0.65) 0%, rgba(16, 185, 129, 0.52) 55%, rgba(244, 63, 94, 0.42) 100%);
+}
+.gp-luminous-board[data-frame-archetype="emerald-felt-oval"] > .gp-luminous-board-inner {
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 50% 40%, #134E4A 0%, #0B2E2C 70%, #071F1E 100%);
+}
+
+.gp-luminous-board[data-frame-archetype="kids-soft-cloud"] {
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.72) 0%, rgba(251, 191, 36, 0.72) 50%, rgba(244, 114, 182, 0.72) 100%);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+}
+.gp-luminous-board[data-frame-archetype="kids-soft-cloud"] > .gp-luminous-board-inner {
+  border-radius: 26px;
+  background: linear-gradient(180deg, #FFFBF2 0%, #F0F9FF 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* -------------------------------------------------------------------------
+ * 2. Outline-Free 3D Luminous Tile Primitives (7 Materials)
+ * ------------------------------------------------------------------------- */
+.gp-luminous-tile[data-luminous-stage="true"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 12px;
+  aspect-ratio: 1;
+  font-family: var(--gp-font-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  font-weight: 800;
+  user-select: none;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, box-shadow 0.16s ease;
+}
+
+.gp-luminous-tile-label {
+  font-size: 13px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.gp-luminous-tile-sub {
+  font-family: var(--gp-font-mono, 'DM Mono', monospace);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.84;
+}
+
+/* Material 1: Recessed Well */
+.gp-luminous-tile[data-material="recessed-well"] {
+  background: linear-gradient(180deg, #080E24 0%, #0D1636 100%);
+  color: #9BB3DB;
+  box-shadow:
+    inset 0 3px 8px rgba(3, 6, 18, 0.72),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Material 2: Sapphire Glass (Idle) */
+.gp-luminous-tile[data-material="sapphire"] {
+  background: linear-gradient(155deg, #21346E 0%, #15234E 55%, #0E1839 100%);
+  color: #F8FAFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(4, 9, 26, 0.52),
+    0 5px 12px rgba(3, 7, 22, 0.42);
+}
+
+/* Material 3: Neon Cyan Beam (Active / Visited) */
+.gp-luminous-tile[data-material="cyan"] {
+  background: linear-gradient(145deg, #6CEBFF 0%, #08BCEB 46%, #1769F5 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(7, 24, 68, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 0 rgba(12, 54, 150, 0.55),
+    0 6px 16px rgba(8, 188, 235, 0.36);
+}
+
+/* Material 4: Molten Gold (Checkpoint / Featured) */
+.gp-luminous-tile[data-material="gold"] {
+  background: linear-gradient(145deg, #FEF08A 0%, #FFC21C 48%, #D97706 100%);
+  color: #1A1102;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(146, 64, 14, 0.5),
+    0 6px 16px rgba(255, 194, 28, 0.34);
+}
+
+/* Material 5: Emerald Lock (Solved / Matched) */
+.gp-luminous-tile[data-material="emerald"] {
+  background: linear-gradient(145deg, #6EE7B7 0%, #10B981 48%, #047857 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(4, 47, 36, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -3px 0 rgba(6, 78, 59, 0.55),
+    0 6px 16px rgba(16, 185, 129, 0.34);
+}
+
+/* Material 6: Prism Amethyst (Lit / Magic) */
+.gp-luminous-tile[data-material="amethyst"] {
+  background: linear-gradient(145deg, #E879F9 0%, #A855F7 48%, #6D28D9 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(59, 7, 100, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -3px 0 rgba(76, 29, 149, 0.55),
+    0 6px 16px rgba(168, 85, 247, 0.36);
+}
+
+/* Material 7: Arcade Ruby (Hazard / High Energy) */
+.gp-luminous-tile[data-material="ruby"] {
+  background: linear-gradient(145deg, #FDA4AF 0%, #F43F5E 48%, #BE123C 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(76, 5, 25, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 0 rgba(136, 19, 55, 0.55),
+    0 6px 16px rgba(244, 63, 94, 0.36);
+}
+
+.gp-luminous-tile.is-current {
+  box-shadow:
+    0 0 0 2.5px #FFC21C,
+    0 0 18px rgba(255, 194, 28, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* -------------------------------------------------------------------------
+ * 3. Luminous SVG Stars & Emblems
+ * ------------------------------------------------------------------------- */
+.gp-star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.gp-star-svg.is-lit {
+  filter: drop-shadow(0 2px 6px rgba(255, 194, 28, 0.45));
+}
+
+.gp-faceted-emblem {
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(3, 8, 24, 0.36));
+}
+
+/* -------------------------------------------------------------------------
+ * 4. Daylight Paper Light Mode Parity (`html[data-gamepad-mode="light"]`)
+ * ------------------------------------------------------------------------- */
+html[data-gamepad-mode="light"] .gp-luminous-board[data-luminous-stage="true"],
+[data-luminous-theme="light"] .gp-luminous-board[data-luminous-stage="true"] {
+  box-shadow:
+    0 16px 36px rgba(15, 23, 42, 0.1),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+html[data-gamepad-mode="light"] .gp-luminous-board[data-frame-archetype="chamfered-sapphire"] > .gp-luminous-board-inner,
+html[data-gamepad-mode="light"] .gp-luminous-board[data-frame-archetype="luminous-soft-glass"] > .gp-luminous-board-inner,
+[data-luminous-theme="light"] .gp-luminous-board[data-frame-archetype="chamfered-sapphire"] > .gp-luminous-board-inner,
+[data-luminous-theme="light"] .gp-luminous-board[data-frame-archetype="luminous-soft-glass"] > .gp-luminous-board-inner {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F2F6FC 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -8px 18px rgba(15, 23, 42, 0.05);
+}
+
+html[data-gamepad-mode="light"] .gp-luminous-board[data-frame-archetype="emerald-prism-tray"] > .gp-luminous-board-inner,
+[data-luminous-theme="light"] .gp-luminous-board[data-frame-archetype="emerald-prism-tray"] > .gp-luminous-board-inner {
+  background: linear-gradient(180deg, #FFFFFF 0%, #ECF7F3 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-gamepad-mode="light"] .gp-luminous-tile[data-material="recessed-well"],
+[data-luminous-theme="light"] .gp-luminous-tile[data-material="recessed-well"] {
+  background: linear-gradient(180deg, #E2E9F5 0%, #EDF2FA 100%);
+  color: #475569;
+  box-shadow:
+    inset 0 2px 6px rgba(15, 23, 42, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-gamepad-mode="light"] .gp-luminous-tile[data-material="sapphire"],
+[data-luminous-theme="light"] .gp-luminous-tile[data-material="sapphire"] {
+  background: linear-gradient(155deg, #FFFFFF 0%, #F1F6FE 58%, #E1EAF8 100%);
+  color: #0F172A;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 rgba(148, 163, 184, 0.35),
+    0 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-luminous-tile[data-luminous-stage="true"] {
+    transition: none;
+  }
+}

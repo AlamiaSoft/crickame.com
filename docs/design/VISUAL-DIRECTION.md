@@ -1,85 +1,73 @@
-# GAMEPAD.win — Play Platform Visual Direction, Motion & Audio SSOT
+# GAMEPAD Play Platform — Visual Direction SSOT (`Luminous 3D Studio OS`)
 
-> **Status:** Canonical Single Source of Truth (Permanent Architectural Standard)  
-> **Scope:** Entire Play Platform (`play.gamepad.win`: Home, Hubs, Ranks, Stats, Duels, Results, and all 15 Game Arenas)  
-> **Exclusions:** Marketing site (`landing.html`, `privacy.html`, `terms.html`) remains independent; Kids Zone (`/kids`, `/piano`, `/bubbles`, `/learn`) maintains COPPA-safe visual isolation by default (`isolateKids: true`).  
-> **Executable Implementation:** `gamepad-luminous-os-dark` & `gamepad-luminous-os-light` in [`apps/web/src/labs/skin-engine.ts`](../../apps/web/src/labs/skin-engine.ts), zero-network 3D SVG kits in [`apps/web/src/labs/emblem-3d-svg.ts`](../../apps/web/src/labs/emblem-3d-svg.ts) & [`apps/web/src/assets/game-icons.ts`](../../apps/web/src/assets/game-icons.ts), and mastered Web Audio + Juice in [`packages/game-engine/src/juice/`](../../packages/game-engine/src/juice/).
-
----
-
-## 1. Visual World & Brand DNA
-
-GAMEPAD's Play Platform is built on the **Luminous Arcade-Console OS** aesthetic — directly derived from our master marketing artwork (`apps/web/public/assets/marketing/Game_marketing_artwork_with_puzz_optimized.webp`, `Gaming_emblem_badges_set_optimized.webp`, and `GamePad_marketing_artwork_design_optimized (3).webp`).
-
-### Core Visual Pillars
-1. **Cosmic Sapphire Foundation (Dark Flagship) + Daylight Paper (Light Pair):** Deep midnight-sapphire grounds let luminous cyan, violet, and molten-gold interactive elements breathe without visual noise. Players can switch smoothly to warm Daylight Paper via `<gamepad-header>`.
-2. **Outline-Free Luminous 3D Isometric Art:** Game icons, cover motifs, and hero art use sculpted 3-face isometric shading, razor-thin rim lighting, soft SVG `<feGaussianBlur>` neon blooms, cyan→violet→gold kinetic energy ribbons, and 4-point star flares — **never** flat generic Material icons or thick black comic/emoji sticker outlines.
-3. **Zero-Network Parametric SVG Primitives:** All 15 bespoke game icons, 8 game card cover motifs, 6 9-slice board frame silhouettes, and 7 glossy 3D game cells compile dynamically to inline SVG data URIs (`0` HTTP requests, infinite Retina/4K sharpness, 100% offline PWA safe).
-4. **Tactile Console Physicality:** Interactive buttons, tiles, and cards feature subtle physical bevel lips (`3–4px`), crisp press-down depth (`translateY`), spring squash-and-stretch pops, and instant audio feedback.
+- **Status:** Authoritative Single Source of Truth (Play Platform: `play.gamepad.win`)
+- **Supersedes:** Legacy CrickIQ / Option 2 flat `#0B1020` styles, older redesign skill tokens (`Space Grotesk` / `Inter`), and thick black-outlined `emblem-3d-sprite` toy cubes
+- **Canonical Agent Skill Family:** [`skills/gamepad-game-designer/SKILL.md`](../../skills/gamepad-game-designer/SKILL.md)
+- **Executable Implementation:** `gamepad-luminous-os-dark` & `gamepad-luminous-os-light` in [`apps/web/src/labs/skin-engine.ts`](../../apps/web/src/labs/skin-engine.ts), outline-free runtime primitives in [`apps/web/src/ui/luminous-primitives/`](../../apps/web/src/ui/luminous-primitives/index.ts), zero-network 3D SVG icons in [`apps/web/src/assets/game-icons.ts`](../../apps/web/src/assets/game-icons.ts), and mastered Web Audio + Juice in [`packages/game-engine/src/juice/`](../../packages/game-engine/src/juice/).
 
 ---
 
-## 2. Canonical Design Tokens (Executable via `--gp-*`)
+## 1. Core Architectural Distinction: Game Identity vs. Game Presentation
 
-Every Play Platform page, component, and game arena MUST consume `--gp-*` CSS custom properties (never hardcode legacy `#0B1020`, `#141B33`, or CrickIQ `#c3f400` values):
+Every game on GAMEPAD maintains its own recognizable personality while sharing one consistent studio craft across five explicit layers:
 
-| Semantic Token | Cosmic Sapphire (Dark Flagship) | Daylight Paper (Light Flagship) | Role |
+| Layer | Responsibility | Scope |
+|---|---|---|
+| **1. Game Icon** | Distinctive silhouette, palette hook, and visual promise (`apps/web/src/assets/game-icons.ts`) | Unique per game |
+| **2. Game-Specific Art Direction Contract** | Signature materials, board frame archetype, focal motifs, and semantic accents (`skills/gamepad-game-designer/references/art-direction-contracts.md` & `apps/web/src/ui/luminous-primitives/contracts.ts`) | Unique per game |
+| **3. Shared Design System** | Outline-free studio lighting, specular bevels, depth planes, glow budgets, `--gp-*` dual-theme tokens, typography, motion, audio/haptics | Shared platform-wide |
+| **4. Gameplay Renderer & Primitives** | Reusable outline-free board frames, cells, tiles, cards, and Canvas 2D shaders (`apps/web/src/ui/luminous-primitives/` alongside legacy `emblem-3d-svg.ts`) | Shared primitives, parameterized per game |
+| **5. Game Shell** | Category arena archetype (Puzzle, Arcade Canvas, Card Table, Kids), universal `<gamepad-header>`, HUD, stats, controls, and result screen | Shared per category archetype |
+
+---
+
+## 2. Visual Identity & Outline-Free Material Grammar
+
+GAMEPAD's Play Platform unifies hubs, social screens, and in-game stages directly with the **Luminous 3D Isometric Studio Icon Collection** (`apps/web/src/assets/game-icons.ts`):
+
+- **Outline-Free Sculpted Glass & Prism Surfaces**: Zero thick black cartoon outlines (`0px` `#090E22` / `#000` outer strokes). Depth emerges from directional top-left specular rims, rich lower bevel shadows, fine inner luminous hairlines, recessed wells, and budgeted ambient bloom.
+- **2px Luminous Gradient Board Bezel**: Primary boards and arcade viewports sit inside deep recessed wells framed by a 2px gradient rim tailored to each game's Art Direction Contract (`chamfered-sapphire`, `luminous-soft-glass`, `emerald-prism-tray`, `recessed-cosmic-viewport`, `emerald-felt-oval`, or `kids-soft-cloud`).
+- **Signature Spectrum**: Electric Cyan (`#22F2FF`) → Cobalt Sapphire (`#4F8DFF`) → Amethyst Violet (`#A855F7`) → Molten Gold (`#FFC83D`), plus Emerald Resonance (`#22E58B` / `#34D399`) and Rose Alert (`#FB7185`).
+- **Typography (2+1 System)**: `Bricolage Grotesque` (Display, 600–800) · `Plus Jakarta Sans` (Body & UI, 400–700) · `DM Mono` (`tabular-nums` for counters, timers, scores, and quiet unboxed metadata).
+
+---
+
+## 3. Canonical Semantic Tokens (`--gp-*`) & Dual-Theme Parity
+
+| Token | Cosmic Sapphire (Dark Flagship) | Daylight Paper (Light Mode) | Role |
 |---|---|---|---|
 | `--gp-bg` | `#070B1E` | `#F4F2EC` | Page canvas ground |
-| `--gp-surface` | `#101733` | `#FFFFFF` | Primary cards, arena panels, modals |
-| `--gp-surface-2` | `#18224A` | `#ECE9E0` | Recessed controls, secondary chips, HUD pills |
-| `--gp-border` | `#28376B` | `#D5CFC0` | Crisp 1–2px structural boundaries |
-| `--gp-text` | `#F8FAFF` | `#14161F` | Primary headline & body ink |
-| `--gp-muted` | `#9FB0D9` | `#575E73` | Metadata, hints, captions (WCAG AA ≥ 4.5:1) |
-| `--gp-accent` | `#08BCEB` | `#2563EB` | Primary interactive highlight, active states |
+| `--gp-surface` | `#101733` | `#FFFFFF` | Primary glass/elevated cards & arena panels |
+| `--gp-surface-2` | `#18224A` | `#ECE9E0` | Recessed tracks & secondary controls |
+| `--gp-border` | `#28376B` | `#D5CFC0` | Crisp 1–2px structural borders |
+| `--gp-text` | `#F8FAFF` | `#14161F` | Primary ink (`>= 4.5:1`) |
+| `--gp-muted` | `#9FB0D9` | `#575E73` | Secondary copy & quiet metadata |
+| `--gp-accent` | `#08BCEB` | `#2563EB` | Brand interactive accent |
 | `--gp-accent-lip` | `#0E7490` | `#1E40AF` | Tactile 3D button lower lip (accent) |
-| `--gp-gold` | `#FFC21C` | `#F5B51C` | Primary Play CTAs, streaks, checkpoints, trophies |
+| `--gp-gold` | `#FFC21C` | `#F5B51C` | Active reveal, rewards, stars, checkpoints |
 | `--gp-gold-lip` | `#B87800` | `#B4690E` | Tactile 3D button lower lip (gold CTA) |
 | `--accent-cards` | `#FF4D5A` | `#E13B4B` | Cards category & danger/ruby tiles |
 | `--accent-puzzles` | `#4C8DFF` | `#2563EB` | Puzzles category & cobalt highlights |
 | `--accent-arcade` | `#08BCEB` | `#0891B2` | Arcade category & neon cyan accents |
 | `--accent-words` | `#A855F7` | `#7C3AED` | Words category & violet highlights |
 | `--accent-kids` | `#FF9417` | `#EA580C` | Kids accent & warm amber highlights |
-| `--accent-mint` | `#22E58B` | `#16A34A` | Success, solved states, emerald tiles |
+| `--accent-mint` | `#22E58B` | `#16A34A` | Locked/matched/solved resonance |
 
-Signature brand accent gradient (reserved for hero borders, headline highlights, and active progress bars — never flooded across every card):
-```css
-background: linear-gradient(110deg, #08BCEB 0%, #4C8DFF 48%, #7928E8 100%);
-```
+- **Arcade Viewport Parity**: In Daylight Paper Light Mode, surrounding headers, buttons, and glass overlays adapt to warm light surfaces while real-time space/neon `<canvas>` viewports may stay recessed deep-cosmic dark framed by a 2px luminous rim.
 
 ---
 
-## 3. Typography & Layout Standards
+## 4. Arena Archetypes, Hard Platform Boundaries & Skin-Engine Coexistence
 
-| Role | Font Family | Weight | Usage |
-|---|---|---|---|
-| **Display & Headings** | `Bricolage Grotesque` | `700–800` | Hero titles, game titles, CTAs, modal banners |
-| **Body & UI Copy** | `Plus Jakarta Sans` | `400–600` | Rules, descriptions, chips, navigation |
-| **Numeric / HUD Data** | `DM Mono` | `600–700` | Timers, scores, streaks, rank numbers |
-
-- **Bottom Navigation Default:** Full-width **Docked Bar** (`navStyle: 'docked'`) with **Neon Glow** active tab highlight (`navActiveStyle: 'glow'`).
-
-- **Touch Targets:** Minimum `44 × 44px` on all interactive buttons, grid cells, and nav items (`48px` in Kids Zone).
-- **Universal Shell:** Every Play Platform hub (`index`, `puzzles`, `cards`, `arcade`, `ranks`, `stats`, `duels`, `games`, `results`) mounts `<gamepad-header variant="hub">` and `<gamepad-bottom-nav>`. Every game arena mounts `<gamepad-header variant="arena">` or a token-aligned compact arena bar synced to global Theme, SFX, BGM, and Volume state.
-- **No Nested Card Clutter:** Maximum one card surface level; use clean hairlines or `--gp-surface-2` recessed pockets inside a card instead of nested bordered boxes.
-
----
-
-## 4. In-Game 3D Art Standards
-
-### 4.1 Parametric 9-Slice Board Frames (`boardFrameStyle: 'varied'`)
-Boards must NEVER look like bare flat HTML tables. By default (`varied`), each game receives a signature 9-slice parametric SVG frame auto-tinted to the active skin:
-- **GridLock & Default Puzzles:** `chamfered-sapphire` (Octagonal arcade bezel + prismatic corners)
-- **Merge Rush:** `tabletop-brass` (Double-molded felt tray + brass corner caps)
-- **Circuit Run & Minefield:** `notched-cyber` (Stepped blueprint chassis + glowing L-brackets)
-- **Daily Flip:** `soft-pillow` (Tactile clay cushion rim + corner specular arcs)
-- **Word Ladder:** `riveted-console` (Handheld console shell + metallic corner rivets)
-- **Courtyard Craft:** `carved-botanical` (Mitered craft joinery + botanical corner inlays)
-
-### 4.2 Game Card Covers & 15 Luminous 3D Studio Icons
-- Game cards NEVER use repetitive corner circles (`cardMotifStyle: 'varied-3d'` assigns 8 unique 3D SVG cover motifs by game family).
-- Game cards NEVER default to flat monochrome Material Symbols (`gameIconStyle: 'studio-3d-svg'` maps all 15 games to bespoke Luminous 3D SVG icons in `apps/web/src/assets/game-icons.ts`).
-- Every new game MUST add its bespoke Luminous 3D SVG icon (`128×128` viewBox, zero thick black comic outlines, soft SVG bloom, subtle dark-indigo contrast halo) to `apps/web/src/assets/game-icons.ts`.
+1. **Four Canonical Arena Shells**:
+   - **Daily & Grid Puzzle Arena** (`/puzzles/*`): Compact icon-paired title lockup, segmented difficulty track, single dominant above-the-fold board, translucent glass HUD, and Luminous Result Card.
+   - **Full-Viewport Arcade Canvas Arena** (`/arcade/*`, `/cosmic-dash`): Locked `100dvh`, `touch-action: none` `<canvas>`, slim floating HUD (`<= 15%` mobile height), retina DPR scaling (`<= 2`), and glass overlays.
+   - **Landscape Card & Tabletop Arena** (`/cards/*`, `/board/*`): Safe-area landscape felt/tabletop layout, no-scroll fanned hand with legal-play lift, and pure decoupled rules engine.
+   - **Kids Safe Play Arena** (`/kids/*`, `/piano`, `/bubbles`, `/learn`): COPPA-safe isolated mode (`isolateKids: true`), `>= 48px–72px` targets, zero ads/chat/punishing timers, and parent PIN/math gate.
+2. **Marketing Site Boundary**: `/landing`, `/privacy`, `/terms`, and apex `gamepad.win` are never modified by Play Platform runtime skins.
+3. **Primitives & Skin-Engine Coexistence**:
+   - All bespoke outline-free stages, tiles, cards, canvases, and segmented controls carry `data-luminous-stage="true"` so `apps/web/src/labs/skin-engine.ts` preserves their surfaces without injecting legacy black-outlined `emblem-3d-sprite` rules.
+   - Reusable outline-free DOM/CSS and Canvas 2D primitives live in `apps/web/src/ui/luminous-primitives/` alongside legacy `apps/web/src/labs/emblem-3d-svg.ts`.
 
 ---
 
@@ -92,10 +80,9 @@ Mobile phone speakers physically drop low pure sine waves and amplify harsh `6�
 3. **Ear-Care Low-Pass Filter (`4.5 kHz`)** — smooths shrill frequencies so sounds stay warm and gentle for both kids and adults.
 4. **Soft-Knee `DynamicsCompressorNode` (`-14 dB` threshold, `18 dB` knee, `4:1` ratio)** + **User Master Volume Gain (`0–100%`, default `85%`)** — lifts perceived mobile volume by `+8–10 dB` while preventing clipping or startling spikes.
 
-### 5.2 Procedural BGM Headroom (`PlatformBgmEngine`)
-Following `agy-game-studio/skills/procedural-music`:
+### 5.2 Procedural BGM Headroom (`PlatformBgmEngine` & `worldAudioEngine`)
 - Ambient BGM is **opt-in** via the `<gamepad-header>` Audio Mixer popover (persisted in `localStorage`) and pauses automatically when the tab is hidden (`visibilitychange`).
-- BGM bass/pads stay warm below `260 Hz` and low-passed so mid/high SFX always cut cleanly through the mix.
+- BGM bass/pads stay warm below `260 Hz` and low-passed so mid/high SFX always cut cleanly through the mix (with automatic SFX ducking in `worldAudioEngine`).
 
 ### 5.3 Required Juice & Motion Verbs (`JuiceDirector`)
 Every game MUST wire audio + visual feedback for its core verbs (while strictly honoring `prefers-reduced-motion`):
@@ -104,3 +91,9 @@ Every game MUST wire audio + visual feedback for its core verbs (while strictly 
 - **Invalid Move / Hazard:** `playMismatch()` / `playExplosion()` + trauma-decayed `shake(boardEl, trauma)`
 - **Board Open:** `staggerEnter(boardEl, cellSelector)` (`20–25ms` wave)
 - **Victory:** `celebrate(boardEl)` (confetti + gold stars + multi-voice `playVictory()` fanfare)
+
+---
+
+## 6. Verification & QA Standard
+
+- Every new or upgraded game must pass the 12-Gate Checklist and Icon-to-Gameplay Parity Audit in [`skills/gamepad-game-designer/references/qa-and-visual-verification.md`](../../skills/gamepad-game-designer/references/qa-and-visual-verification.md), backed by automated Vitest token/contract checks ([`apps/web/tests/luminous-design-contracts.test.ts`](../../apps/web/tests/luminous-design-contracts.test.ts)) and the live side-by-side **Icon vs. Stage Audit** harness in `/labs`.

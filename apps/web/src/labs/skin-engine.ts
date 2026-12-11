@@ -1007,7 +1007,7 @@ function buildBoardFrameBezelCss(skin: SkinConfig, kit: EmblemSvgKit, boardSel: 
     :is(.z-grid, #circuit-board, .cr-board, .minefield-board, #minefield-board) {
       border-image-source: url("${v['notched-cyber']}") !important;
     }
-    :is(.daily-flip-board, #flip-board, .df-grid) {
+    :is(.daily-flip-board, #flip-board, .df-grid):not([data-luminous-stage="true"]) {
       border-image-source: url("${v['soft-pillow']}") !important;
     }
     :is(.word-ladder-arena) {
@@ -1025,8 +1025,8 @@ function buildBoardFrameBezelCss(skin: SkinConfig, kit: EmblemSvgKit, boardSel: 
 }
 
 function buildInGame3DCellsCss(skin: SkinConfig, kit: EmblemSvgKit): string {
-  const cellSel = `:is(.grid-cell, .gl-cell, .gridlock-cell, .cr-cell, .z-cell, .mr-tile, .sb-tile, .df-card-face, .daily-flip-face, .wl-tile, .word-ladder-letter, .ts-tile, .target-six-tile, .ns-tile, .number-steps-btn, .mf-cell, .mine-cell, .cb-slot, .puzzle-cell, [data-cell], .tile-cell)`;
-  const boardSel = `:is(.grid-board, .gl-board, .gridlock-board, #gridlock-board, .cr-board, .z-grid, .mr-board, .sb-board, .df-grid, .daily-flip-board, #flip-board, .minefield-board, #minefield-board, .word-ladder-arena, .cc-board, #cc-board, .courtyard-board, .puzzle-board, #merge-board, #circuit-board)`;
+  const cellSel = `:is(.grid-cell, .gl-cell, .gridlock-cell:not([data-luminous-stage="true"]), .cr-cell, .z-cell, .mr-tile, .sb-tile, .df-card-face, .daily-flip-face:not([data-luminous-stage="true"]), .wl-tile, .word-ladder-letter, .ts-tile, .target-six-tile, .ns-tile, .number-steps-btn, .mf-cell, .mine-cell, .cb-slot, .puzzle-cell, [data-cell]:not([data-luminous-stage="true"]), .tile-cell)`;
+  const boardSel = `:is(.grid-board, .gl-board, .gridlock-board:not([data-luminous-stage="true"]), #gridlock-board:not([data-luminous-stage="true"]), .cr-board, .z-grid, .mr-board, .sb-board, .df-grid, .daily-flip-board:not([data-luminous-stage="true"]), #flip-board:not([data-luminous-stage="true"]), .minefield-board, #minefield-board, .word-ladder-arena, .cc-board, #cc-board, .courtyard-board, .puzzle-board, #merge-board, #circuit-board)`;
   const boardFrameCss = buildBoardFrameBezelCss(skin, kit, boardSel);
 
   if (skin.gameCellStyle === 'emblem-3d-sprite') {
@@ -1043,7 +1043,7 @@ function buildInGame3DCellsCss(skin: SkinConfig, kit: EmblemSvgKit): string {
     ${boardFrameCss}
 
     /* Recessed empty board slot wells (adapts to dark & light modes) */
-    :is(.sb-cell, .gridlock-cell:not(.is-visited):not(.is-current):not(.is-checkpoint):not(.is-blocked), .z-cell:not(.on):not(.hinted), .mine-cell:not(.revealed):not(.flagged):not(.mine)) {
+    :is(.sb-cell, .gridlock-cell:not([data-luminous-stage="true"]):not(.is-visited):not(.is-current):not(.is-checkpoint):not(.is-blocked), .z-cell:not(.on):not(.hinted), .mine-cell:not(.revealed):not(.flagged):not(.mine)) {
       background-color: transparent !important;
       background-image: url("${kit.slotWellUri}") !important;
       background-size: 100% 100% !important;
@@ -1055,7 +1055,7 @@ function buildInGame3DCellsCss(skin: SkinConfig, kit: EmblemSvgKit): string {
     }
 
     /* Default glossy Pearl 3D cube (high readability for numbers & symbols) */
-    :is(.target-six-tile, .number-steps-btn, .daily-flip-front, .mine-cell.revealed, .gridlock-cell.is-blocked, .cb-slot, .puzzle-cell) {
+    :is(.target-six-tile, .number-steps-btn, .daily-flip-front:not([data-luminous-stage="true"]), .mine-cell.revealed, .gridlock-cell:not([data-luminous-stage="true"]).is-blocked, .cb-slot, .puzzle-cell) {
       background-color: transparent !important;
       background-image: url("${kit.pearlUri}") !important;
       background-size: 100% 100% !important;
@@ -1068,13 +1068,13 @@ function buildInGame3DCellsCss(skin: SkinConfig, kit: EmblemSvgKit): string {
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78) !important;
       transition: transform 0.08s ease, filter 0.08s ease !important;
     }
-    .gridlock-cell.is-blocked {
+    .gridlock-cell:not([data-luminous-stage="true"]).is-blocked {
       filter: brightness(0.45) saturate(0.4) !important;
       color: rgba(255, 255, 255, 0.35) !important;
     }
 
     /* Glossy Sky / Brand Accent 3D cube — Active / Current / Card Back / Tier 0 */
-    :is(.gridlock-cell.is-current, .sb-tile[data-tier="0"], .daily-flip-back, .z-cell.on, .target-six-tile.is-selected, .target-six-tile.selected, .target-six-tile[aria-pressed="true"]) {
+    :is(.gridlock-cell:not([data-luminous-stage="true"]).is-current, .sb-tile[data-tier="0"], .daily-flip-back:not([data-luminous-stage="true"]), .z-cell.on, .target-six-tile.is-selected, .target-six-tile.selected, .target-six-tile[aria-pressed="true"]) {
       background-color: transparent !important;
       background-image: url("${kit.skyUri}") !important;
       background-size: 100% 100% !important;
@@ -1087,7 +1087,7 @@ function buildInGame3DCellsCss(skin: SkinConfig, kit: EmblemSvgKit): string {
     }
 
     /* Glossy Emerald / Success 3D cube — Solved / Visited / Matched / Confirm */
-    :is(.gridlock-cell.is-visited, .sb-tile.selected, .daily-flip-card.is-matched .daily-flip-front, .daily-flip-card.matched .daily-flip-front, .word-ladder-rung.is-solved .word-ladder-letter) {
+    :is(.gridlock-cell:not([data-luminous-stage="true"]).is-visited, .sb-tile.selected, .daily-flip-card.is-matched .daily-flip-front:not([data-luminous-stage="true"]), .daily-flip-card.matched .daily-flip-front:not([data-luminous-stage="true"]), .word-ladder-rung.is-solved .word-ladder-letter) {
       background-color: transparent !important;
       background-image: url("${kit.emeraldUri}") !important;
       background-size: 100% 100% !important;
@@ -1100,7 +1100,7 @@ function buildInGame3DCellsCss(skin: SkinConfig, kit: EmblemSvgKit): string {
     }
 
     /* Glossy Gold 3D cube — Checkpoints / Wild Tiles / Hints / Flags / Target Rung */
-    :is(.gridlock-cell.is-checkpoint, .sb-tile.wild, .z-cell.hinted, .mine-cell.flagged, .word-ladder-rung.target-rung .word-ladder-letter) {
+    :is(.gridlock-cell:not([data-luminous-stage="true"]).is-checkpoint, .sb-tile.wild, .z-cell.hinted, .mine-cell.flagged, .word-ladder-rung.target-rung .word-ladder-letter) {
       background-color: transparent !important;
       background-image: url("${kit.goldUri}") !important;
       background-size: 100% 100% !important;
@@ -1755,7 +1755,7 @@ ${gameIconPackCss}
 ${inGame3DCss}
 
 /* Interactive Buttons & Tactile 2D/3D Uplift */
-main button:not([data-cell]):not(.tile):not(.key):not(.piano-key),
+main button:not([data-cell]):not(.tile):not(.key):not(.piano-key):not([data-luminous-stage="true"]):not(.daily-flip-chip),
 main a[class*="px-"][class*="py-"],
 main a[class*="rounded-full"][class*="h-12"],
 main a[class*="rounded-2xl"][class*="h-13"] {
@@ -1766,7 +1766,7 @@ main a[class*="rounded-2xl"][class*="h-13"] {
   transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease !important;
 }
 
-main button:not([data-cell]):not(.tile):not(.key):not(.piano-key):active,
+main button:not([data-cell]):not(.tile):not(.key):not(.piano-key):not([data-luminous-stage="true"]):not(.daily-flip-chip):active,
 main a[class*="px-"][class*="py-"]:active,
 main a[class*="rounded-full"][class*="h-12"]:active,
 main a[class*="rounded-2xl"][class*="h-13"]:active {

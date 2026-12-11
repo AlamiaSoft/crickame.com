@@ -1,9 +1,11 @@
 ---
-name: gamepad-card-table
-description: Design and implement multiplayer card game tables for GamePad.win (Bhaabi/Get Away, and other trick-taking or shedding games). Use for any card table screen, hand layout, trick pile, seating, turn timer, or card rules engine.
+name: gamepad-card-table-legacy-archive
+description: ARCHIVED / SUPERSEDED — Consolidated into skills/gamepad-game-designer/references/domain-archetypes.md. Do NOT use this archive copy.
 ---
 
-# Card Table Design
+> **SUPERSEDED ARCHIVE**: Consolidated into [`skills/gamepad-game-designer/references/domain-archetypes.md`](../../../../skills/gamepad-game-designer/references/domain-archetypes.md).
+
+# Card Table Design (Legacy Archive)
 
 ## Layout (landscape 844×390 baseline)
 - Landscape is the default for 3+ players. Lock orientation when the table opens; show a "rotate your phone" screen in portrait.
