@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import app from '../src/index';
-import { ensurePlayer, getPlayerByGoogleSub, linkGoogleAccount } from '../src/db';
+import { ensurePlayer, getPlayerByGoogleSub, linkGoogleAccount, memoryStore } from '../src/db';
+import { SEED_PUZZLES } from '@crickiq/content';
 
 describe('CrickIQ Cloudflare Workers API', () => {
   it('responds with 200 on /health', async () => {
@@ -127,37 +128,46 @@ describe('CrickIQ Cloudflare Workers API', () => {
   });
 
   it('strictly blocks access, attempts, and concedes on future unreleased puzzles (Answer Secrecy)', async () => {
-    // Tomorrow's puzzle is 2026-11-13
-    const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-    const futurePuzzleId = 'crickiq-' + tomorrow;
-
-    // 1. GET future puzzle must return 403 Forbidden
-    const getRes = await app.request(`/api/puzzles/${futurePuzzleId}`);
-    expect(getRes.status).toBe(403);
-    const getBody: any = await getRes.json();
-    expect(getBody.error).toContain('not been released yet');
-
-    // 2. POST attempt on future puzzle must return 403 Forbidden
-    const attemptRes = await app.request(`/api/puzzles/${futurePuzzleId}/attempts`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Player-ID': 'attacker_player_1'
-      },
-      body: JSON.stringify({ guess: 'Muttiah Muralitharan' })
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0]!;
+    const futurePuzzleId = 'crickiq-future-' + tomorrow;
+    memoryStore.customPuzzles.set(futurePuzzleId, {
+      ...SEED_PUZZLES[0]!,
+      id: futurePuzzleId,
+      scheduled_date: tomorrow,
+      status: 'scheduled',
     });
-    expect(attemptRes.status).toBe(403);
 
-    // 3. POST concede on future puzzle must return 403 Forbidden (preventing answer extraction)
-    const concedeRes = await app.request(`/api/puzzles/${futurePuzzleId}/concede`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Player-ID': 'attacker_player_1'
-      },
-      body: JSON.stringify({ timeTakenSeconds: 1 })
-    });
-    expect(concedeRes.status).toBe(403);
+    try {
+      // 1. GET future puzzle must return 403 Forbidden
+      const getRes = await app.request(`/api/puzzles/${futurePuzzleId}`);
+      expect(getRes.status).toBe(403);
+      const getBody: any = await getRes.json();
+      expect(getBody.error).toContain('not been released yet');
+
+      // 2. POST attempt on future puzzle must return 403 Forbidden
+      const attemptRes = await app.request(`/api/puzzles/${futurePuzzleId}/attempts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': 'attacker_player_1'
+        },
+        body: JSON.stringify({ guess: 'Muttiah Muralitharan' })
+      });
+      expect(attemptRes.status).toBe(403);
+
+      // 3. POST concede on future puzzle must return 403 Forbidden (preventing answer extraction)
+      const concedeRes = await app.request(`/api/puzzles/${futurePuzzleId}/concede`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-ID': 'attacker_player_1'
+        },
+        body: JSON.stringify({ timeTakenSeconds: 1 })
+      });
+      expect(concedeRes.status).toBe(403);
+    } finally {
+      memoryStore.customPuzzles.delete(futurePuzzleId);
+    }
   });
 
   it('manages 1v1 Friend Duels with full edge-case integrity (self-play, duplicates, ties)', async () => {
