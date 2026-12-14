@@ -1548,7 +1548,7 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
       for (const d of s.level.dominoes) {
         if (!d.falling) continue;
         if (d.fall < 1) {
-          d.fall = Math.min(1, d.fall + dt * 5.0);
+          d.fall = Math.min(1, d.fall + dt * 2.8);
           anythingMoving = true;
         }
         if (d.fall >= 0.32 && !d.triggeredNext) {
