@@ -37,6 +37,11 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/board/ludo-arena')).toBe('ludo-arena.html');
     expect(resolveHtmlFileForPath('/arcade/orbit-snap')).toBe('orbit-snap.html');
     expect(resolveHtmlFileForPath('/arcade/hellfire-rider')).toBe('hellfire-rider.html');
+    expect(resolveHtmlFileForPath('/arcade/prism-break')).toBe('prism-break.html');
+    expect(resolveHtmlFileForPath('/arcade/stack-snap')).toBe('stack-snap.html');
+    expect(resolveHtmlFileForPath('/arcade/ramp-runner')).toBe('ramp-runner.html');
+    expect(resolveHtmlFileForPath('/arcade/ricochet-heist')).toBe('ricochet-heist.html');
+    expect(resolveHtmlFileForPath('/puzzles/domino-spark')).toBe('domino-spark.html');
     expect(resolveHtmlFileForPath('/puzzles/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/puzzles/minefield')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/cards/bhaabi')).toBe('bhaabi.html');
@@ -65,6 +70,11 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/ludo-arena')).toBe('ludo-arena.html');
     expect(resolveHtmlFileForPath('/orbit-snap')).toBe('orbit-snap.html');
     expect(resolveHtmlFileForPath('/hellfire-rider')).toBe('hellfire-rider.html');
+    expect(resolveHtmlFileForPath('/prism-break')).toBe('prism-break.html');
+    expect(resolveHtmlFileForPath('/stack-snap')).toBe('stack-snap.html');
+    expect(resolveHtmlFileForPath('/ramp-runner')).toBe('ramp-runner.html');
+    expect(resolveHtmlFileForPath('/ricochet-heist')).toBe('ricochet-heist.html');
+    expect(resolveHtmlFileForPath('/domino-spark')).toBe('domino-spark.html');
     expect(resolveHtmlFileForPath('/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/minefield')).toBe('sweepit.html');
   });

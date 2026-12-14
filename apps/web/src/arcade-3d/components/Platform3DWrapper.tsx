@@ -1,0 +1,105 @@
+import React, { useCallback, useEffect, useRef } from 'react';
+import { type ScorePlayMode } from '@crickiq/game-engine';
+import { bindFullscreenButton, resolveSmartBackHref } from '../../services/fullscreen';
+import { reportGameScore, startTrackedGameRun } from '../../services/score-reporter';
+
+export interface Platform3DWrapperProps {
+  gameId: string;
+  bestScoreKey: string;
+  mode?: ScorePlayMode;
+  children: (ctx: { onBackToHub: () => void }) => React.ReactNode;
+}
+
+/**
+ * Shared platform bridge for all isolated 3D games in `src/arcade-3d`:
+ * - Tracks run start & automatically submits `reportGameScore` when `bestScoreKey` advances.
+ * - Exposes a touch-friendly, always-reachable `#fullscreenBtn` wired to `bindFullscreenButton`.
+ * - Resolves category-aware Back navigation via `resolveSmartBackHref`.
+ */
+export function Platform3DWrapper({
+  gameId,
+  bestScoreKey,
+  mode = 'arcade',
+  children,
+}: Platform3DWrapperProps) {
+  const fullscreenBtnRef = useRef<HTMLButtonElement | null>(null);
+  const runStartedAtRef = useRef<number>(Date.now());
+  const lastSubmittedBestRef = useRef<number>(0);
+
+  useEffect(() => {
+    try {
+      const initial = Number(window.localStorage.getItem(bestScoreKey) || '0');
+      lastSubmittedBestRef.current = Number.isFinite(initial) ? initial : 0;
+    } catch {
+      lastSubmittedBestRef.current = 0;
+    }
+    runStartedAtRef.current = Date.now();
+    void startTrackedGameRun(gameId, mode);
+  }, [bestScoreKey, gameId, mode]);
+
+  useEffect(() => {
+    const btn = fullscreenBtnRef.current;
+    if (!btn) return;
+    return bindFullscreenButton(btn, { targetEl: document.documentElement });
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof Storage === 'undefined') return;
+
+    const proto = Storage.prototype;
+    const origSetItem = proto.setItem;
+
+    proto.setItem = function wrappedSetItem(this: Storage, key: string, value: string) {
+      origSetItem.call(this, key, value);
+      if (this === window.localStorage && key === bestScoreKey) {
+        const numeric = Number(value);
+        if (Number.isFinite(numeric) && numeric > lastSubmittedBestRef.current) {
+          lastSubmittedBestRef.current = numeric;
+          const durationSeconds = Math.max(
+            5,
+            Math.round((Date.now() - runStartedAtRef.current) / 1000)
+          );
+          runStartedAtRef.current = Date.now();
+          void reportGameScore({
+            gameId,
+            rawScore: numeric,
+            won: true,
+            mode,
+            durationSeconds,
+            idempotencyKey: `${gameId}:${bestScoreKey}:${numeric}:${Date.now()}`,
+            showToastFallback: true,
+          }).then(() => {
+            void startTrackedGameRun(gameId, mode);
+          });
+        }
+      }
+    };
+
+    return () => {
+      proto.setItem = origSetItem;
+    };
+  }, [bestScoreKey, gameId, mode]);
+
+  const handleBackToHub = useCallback(() => {
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+    window.location.assign(resolveSmartBackHref(pathname));
+  }, []);
+
+  return (
+    <div className="relative h-dvh w-screen overflow-hidden">
+      {children({ onBackToHub: handleBackToHub })}
+      <button
+        id="fullscreenBtn"
+        ref={fullscreenBtnRef}
+        type="button"
+        aria-label="Enter Fullscreen"
+        title="Fullscreen (F)"
+        className="fixed top-[54px] right-2.5 z-40 flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-slate-900/90 text-slate-200 shadow-lg transition hover:border-cyan-400/70 hover:text-white cursor-pointer"
+      >
+        <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
+          fullscreen
+        </span>
+      </button>
+    </div>
+  );
+}

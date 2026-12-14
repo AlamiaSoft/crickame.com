@@ -123,6 +123,7 @@ export const PLATFORM_SCORING_CONFIG = {
     'prism-pulse': 1600,
     sweepit: 1100,
     'courtyard-craft': 3000,
+    'domino-spark': 2000,
   } as Record<string, number>,
 } as const;
 
@@ -144,6 +145,10 @@ export const ARCADE_GAME_IDS = [
   'ludo-arena',
   'thumb-duel',
   'hellfire-rider',
+  'prism-break',
+  'stack-snap',
+  'ramp-runner',
+  'ricochet-heist',
 ] as const;
 export const KIDS_GAME_IDS = ['piano', 'virtual-piano', 'bubbles', 'melody-bubbles'] as const;
 export const CARD_GAME_IDS = ['bhaabi', 'card-table', 'getaway', 'rung'] as const;
@@ -162,6 +167,7 @@ export const PUZZLE_GAME_IDS = [
   'orbitlink',
   'prism-pulse',
   'courtyard-craft',
+  'domino-spark',
   'crickiq',
 ] as const;
 

@@ -295,7 +295,7 @@ export function resolveSmartBackHref(pathname?: string): string {
 
   if (
     raw.startsWith('/arcade/') ||
-    ['/brickit', '/galaxy-invaders', '/cosmic-dash', '/hellfire-rider', '/hellfire'].includes(raw)
+    ['/brickit', '/galaxy-invaders', '/cosmic-dash', '/hellfire-rider', '/hellfire', '/prism-break', '/stack-snap', '/ramp-runner', '/ricochet-heist'].includes(raw)
   ) {
     return '/arcade';
   }
@@ -321,6 +321,7 @@ export function resolveSmartBackHref(pathname?: string): string {
       '/merge-rush',
       '/circuit-run',
       '/courtyard-craft',
+      '/domino-spark',
     ].includes(raw)
   ) {
     return '/puzzles';

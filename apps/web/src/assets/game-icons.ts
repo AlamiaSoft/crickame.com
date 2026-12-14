@@ -44,7 +44,12 @@ export type GameIconId =
   | 'orbitlink'
   | 'prism-pulse'
   | 'ludo-arena'
-  | 'hellfire-rider';
+  | 'hellfire-rider'
+  | 'prism-break'
+  | 'stack-snap'
+  | 'ramp-runner'
+  | 'ricochet-heist'
+  | 'domino-spark';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -345,6 +350,46 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #F97316, #7F1D1D)',
     motifId: 'arcade-ribbons',
     hrefMatchers: ['/arcade/hellfire-rider', '/hellfire-rider', 'hellfire'],
+  },
+  {
+    id: 'prism-break',
+    title: 'Prism Break 3D',
+    subtitle: 'Crystal Polygon Slingshot',
+    cardGradient: 'linear-gradient(135deg, #22D3EE, #4F46E5)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/prism-break', '/prism-break'],
+  },
+  {
+    id: 'stack-snap',
+    title: 'Stack Snap 3D',
+    subtitle: 'Physics Tower Demolition',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #0EA5E9)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/stack-snap', '/stack-snap'],
+  },
+  {
+    id: 'ramp-runner',
+    title: 'Ramp Runner 3D',
+    subtitle: 'Neon Stunt Supercar',
+    cardGradient: 'linear-gradient(135deg, #06B6D4, #A855F7)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/ramp-runner', '/ramp-runner'],
+  },
+  {
+    id: 'ricochet-heist',
+    title: 'Ricochet Heist 3D',
+    subtitle: '1-Shot Bank-Shot Stealth',
+    cardGradient: 'linear-gradient(135deg, #2BE4FF, #10B981)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/ricochet-heist', '/ricochet-heist'],
+  },
+  {
+    id: 'domino-spark',
+    title: 'Domino Spark 3D',
+    subtitle: 'Musical Chain-Reaction Board',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #B45309)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/puzzles/domino-spark', '/domino-spark'],
   },
 ] as const;
 
@@ -1115,6 +1160,11 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'prism-pulse': return buildPrismPulseIconSvg();
     case 'ludo-arena': return buildLudoArenaIconSvg();
     case 'hellfire-rider': return buildHellfireRiderIconSvg();
+    case 'prism-break': return buildPrismBreakIconSvg();
+    case 'stack-snap': return buildStackSnapIconSvg();
+    case 'ramp-runner': return buildRampRunnerIconSvg();
+    case 'ricochet-heist': return buildRicochetHeistIconSvg();
+    case 'domino-spark': return buildDominoSparkIconSvg();
   }
 }
 
@@ -1445,6 +1495,96 @@ function buildHellfireRiderIconSvg(): string {
   <circle cx="71" cy="44" r="1.4" fill="#FDE047"/>
   ${star4(98, 28, 8.5, '#FDE047')}
   ${star4(26, 42, 6, '#FB923C')}
+</svg>`;
+}
+
+function buildPrismBreakIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('pb')}
+    <linearGradient id="pbPrism" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E0FCFF"/><stop offset="45%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+    <radialGradient id="pbOrb" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#pbBg)"/>
+  <polygon points="64,22 98,42 98,86 64,106 30,86 30,42" fill="none" stroke="#38F2FF" stroke-opacity=".55" stroke-width="2.5" filter="url(#pbB)"/>
+  <polygon points="64,34 86,58 64,88 42,58" fill="url(#pbPrism)" stroke="#E0FCFF" stroke-opacity=".85" stroke-width="1.6" filter="url(#pbB)"/>
+  <path d="M32 76L64 58L94 42" fill="none" stroke="#FDE047" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <circle cx="88" cy="44" r="9" fill="url(#pbOrb)" stroke="#FFFBEB" stroke-width="1.4" filter="url(#pbB)"/>
+  ${star4(96, 28, 7, '#22D3EE')}
+  ${star4(30, 36, 6, '#F59E0B')}
+</svg>`;
+}
+
+function buildStackSnapIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('sn')}
+    <linearGradient id="snCrown" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    <linearGradient id="snBlock" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#snBg)"/>
+  <rect x="34" y="82" width="60" height="14" rx="4" fill="#1E293B" stroke="#38BDF8" stroke-opacity=".6" stroke-width="1.4"/>
+  <rect x="38" y="64" width="24" height="14" rx="3" fill="url(#snBlock)" filter="url(#snB)"/>
+  <rect x="66" y="64" width="24" height="14" rx="3" fill="#F43F5E" stroke="#FFE4E6" stroke-width="1.2"/>
+  <rect x="40" y="47" width="48" height="13" rx="3" fill="url(#snBlock)" stroke="#E0F2FE" stroke-opacity=".7" stroke-width="1.2"/>
+  <path d="M46 44L50 28L60 36L64 24L68 36L78 28L82 44Z" fill="url(#snCrown)" stroke="#FFFBEB" stroke-width="1.4" stroke-linejoin="round" filter="url(#snB)"/>
+  ${star4(97, 30, 7, '#FDE047')}
+  ${star4(30, 38, 6, '#38BDF8')}
+</svg>`;
+}
+
+function buildRampRunnerIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('rr')}
+    <linearGradient id="rrRamp" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0F172A"/><stop offset="65%" stop-color="#0284C7"/><stop offset="100%" stop-color="#22D3EE"/></linearGradient>
+    <linearGradient id="rrCar" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F0ABFC"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#rrBg)"/>
+  <path d="M22 92C50 92 78 76 98 52L102 92Z" fill="url(#rrRamp)" stroke="#38BDF8" stroke-opacity=".75" stroke-width="1.6"/>
+  <g transform="rotate(-24 58 54)">
+    <rect x="34" y="45" width="46" height="15" rx="7" fill="url(#rrCar)" stroke="#E0FCFF" stroke-width="1.4" filter="url(#rrB)"/>
+    <path d="M44 45L52 36H68L73 45Z" fill="#BAE6FD" opacity=".9"/>
+    <circle cx="43" cy="60" r="6" fill="#0B1120" stroke="#22D3EE" stroke-width="2.5"/>
+    <circle cx="71" cy="60" r="6" fill="#0B1120" stroke="#22D3EE" stroke-width="2.5"/>
+  </g>
+  ${star4(96, 28, 7.5, '#22D3EE')}
+  ${star4(28, 40, 6, '#F0ABFC')}
+</svg>`;
+}
+
+function buildRicochetHeistIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('rh')}
+    <radialGradient id="rhPuck" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#E0FCFF"/><stop offset="55%" stop-color="#2BE4FF"/><stop offset="100%" stop-color="#0284C7"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#rhBg)"/>
+  <path d="M28 84L50 38L84 68L98 34" fill="none" stroke="#2BE4FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" filter="url(#rhB)"/>
+  <rect x="40" y="32" width="22" height="7" rx="3" transform="rotate(-18 51 35)" fill="#10B981" stroke="#D1FAE5" stroke-width="1.2"/>
+  <circle cx="84" cy="68" r="10" fill="#F43F5E" stroke="#FFE4E6" stroke-width="1.6" filter="url(#rhB)"/>
+  <circle cx="96" cy="34" r="9.5" fill="url(#rhPuck)" stroke="#FFFFFF" stroke-width="1.5" filter="url(#rhB)"/>
+  ${star4(94, 88, 6.5, '#10B981')}
+  ${star4(28, 38, 6, '#2BE4FF')}
+</svg>`;
+}
+
+function buildDominoSparkIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ds')}
+    <linearGradient id="dsTile" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+    <linearGradient id="dsTile2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#dsBg)"/>
+  <g transform="rotate(-24 44 68)" filter="url(#dsB)">
+    <rect x="33" y="42" width="22" height="44" rx="5" fill="url(#dsTile2)" stroke="#E0F2FE" stroke-width="1.4"/>
+    <circle cx="44" cy="54" r="3" fill="#0F172A"/>
+    <circle cx="44" cy="74" r="3" fill="#0F172A"/>
+  </g>
+  <g transform="rotate(14 78 66)" filter="url(#dsB)">
+    <rect x="67" y="40" width="22" height="46" rx="5" fill="url(#dsTile)" stroke="#FFFBEB" stroke-width="1.4"/>
+    <line x1="70" y1="63" x2="86" y2="63" stroke="#78350F" stroke-width="1.6"/>
+    <circle cx="78" cy="51" r="3" fill="#451A03"/>
+    <circle cx="78" cy="75" r="3" fill="#451A03"/>
+  </g>
+  ${star4(95, 29, 7.5, '#FDE047')}
+  ${star4(30, 34, 6, '#38BDF8')}
 </svg>`;
 }
 

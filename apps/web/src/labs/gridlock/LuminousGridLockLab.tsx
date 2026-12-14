@@ -45,7 +45,7 @@ import {
   type GridLockStage,
   type GridLockState,
 } from './gridlockEngine';
-import { soundEngine } from '../../games/hellfire/hellfire-audio';
+import { soundEngine } from './gridlock-audio';
 
 interface LuminousGridLockLabProps {
   onBack: () => void;

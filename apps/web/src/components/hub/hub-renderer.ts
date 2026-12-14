@@ -43,6 +43,15 @@ const ICON_KEY_MAP: Record<string, GameIconId> = {
   'slice-balance': 'slice-balance',
   'snack-drop': 'snack-drop',
   'orbit-snap': 'orbit-snap',
+  'orbitlink': 'orbitlink',
+  'prism-pulse': 'prism-pulse',
+  'domino-spark': 'domino-spark',
+  'thumb-duel': 'thumb-duel',
+  'hellfire-rider': 'hellfire-rider',
+  'prism-break': 'prism-break',
+  'stack-snap': 'stack-snap',
+  'ramp-runner': 'ramp-runner',
+  'ricochet-heist': 'ricochet-heist',
   'tiny-horde': 'tiny-horde',
   'stack-crush': 'stack-crush',
   'flip-stick': 'flip-stick',
@@ -51,6 +60,7 @@ const ICON_KEY_MAP: Record<string, GameIconId> = {
   'carrom-strike': 'carrom-strike',
   'turbo-ludo': 'turbo-ludo',
   'classic-ludo': 'classic-ludo',
+  'ludo-arena': 'ludo-arena',
 };
 
 export function resolveCatalogIconUri(iconKey: string): string {
