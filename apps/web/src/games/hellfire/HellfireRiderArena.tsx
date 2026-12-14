@@ -741,8 +741,9 @@ export const HellfireRiderArena: React.FC<HellfireRiderArenaProps> = ({
 
             {/* Glass Title Menu Overlay (World + Procedural Stages + Chopper Garage) */}
             {hud.status === 'TITLE_MENU' && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center p-3 sm:p-4 bg-[#050816]/68 backdrop-blur-xs overflow-y-auto">
-                <div className="w-full max-w-xl rounded-2xl bg-[#0B122B]/94 border border-orange-400/30 p-4 sm:p-5 text-center shadow-[0_24px_60px_rgba(2,6,23,0.85)] my-auto">
+              <div className="absolute inset-0 z-20 flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-[#050816]/72 backdrop-blur-sm overflow-y-auto overscroll-contain touch-pan-y">
+                <div className="w-full max-w-xl max-h-full flex flex-col rounded-2xl bg-[#0B122B]/95 border border-orange-400/30 p-3.5 sm:p-5 text-center shadow-[0_24px_60px_rgba(2,6,23,0.85)] overflow-hidden my-auto">
+                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y pr-0.5">
                   {/* Brand Header showcasing Custom Bike & Helmet Artwork */}
                   <div className="flex items-center justify-center gap-3 mb-2.5">
                     <div className="flex items-center -space-x-2 shrink-0">
@@ -1034,39 +1035,42 @@ export const HellfireRiderArena: React.FC<HellfireRiderArenaProps> = ({
                       <span>Penance</span>
                     </div>
                   </div>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleStart(selectedMode, selectedWorld, selectedStageIndex)}
-                    className="w-full min-h-[46px] px-5 py-2.5 rounded-xl font-extrabold text-sm text-[#1A0802] bg-gradient-to-b from-[#FEF08A] via-[#F97316] to-[#EA580C] shadow-[0_10px_28px_rgba(249,115,22,0.45)] hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap"
-                  >
-                    <Flame className="w-4 h-4 fill-current" />
-                    <span>
-                      {selectedMode === 'campaign' && selectedStageBlueprint
-                        ? `Ride Stage ${selectedStageBlueprint.stageCode} · ${selectedStageBlueprint.title}`
-                        : selectedMode === 'daily'
-                          ? `Start Daily #${hud.dailyNumber}`
-                          : 'Start Endless Hellride'}
-                    </span>
-                  </button>
-
-                  {savedStats.bestScore > 0 && (
-                    <div
-                      className="mt-2 text-[11px] text-slate-400 tabular-nums"
-                      style={{ fontFamily: "'DM Mono', monospace" }}
+                  <div className="shrink-0 pt-2.5 mt-2 border-t border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => handleStart(selectedMode, selectedWorld, selectedStageIndex)}
+                      className="w-full min-h-[46px] px-4 sm:px-5 py-2.5 rounded-xl font-extrabold text-sm text-[#1A0802] bg-gradient-to-b from-[#FEF08A] via-[#F97316] to-[#EA580C] shadow-[0_10px_28px_rgba(249,115,22,0.45)] hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer inline-flex items-center justify-center gap-2"
                     >
-                      Best {savedStats.bestScore.toLocaleString()} pts · {savedStats.totalFlips} Flips
-                      {savedStats.bossesDefeated > 0 ? ` · ${savedStats.bossesDefeated} Wardens Banished` : ''}
-                    </div>
-                  )}
+                      <Flame className="w-4 h-4 fill-current shrink-0" />
+                      <span className="min-w-0 truncate">
+                        {selectedMode === 'campaign' && selectedStageBlueprint
+                          ? `Ride Stage ${selectedStageBlueprint.stageCode} · ${selectedStageBlueprint.title}`
+                          : selectedMode === 'daily'
+                            ? `Start Daily #${hud.dailyNumber}`
+                            : 'Start Endless Hellride'}
+                      </span>
+                    </button>
+
+                    {savedStats.bestScore > 0 && (
+                      <div
+                        className="mt-2 text-[11px] text-slate-400 tabular-nums"
+                        style={{ fontFamily: "'DM Mono', monospace" }}
+                      >
+                        Best {savedStats.bestScore.toLocaleString()} pts · {savedStats.totalFlips} Flips
+                        {savedStats.bossesDefeated > 0 ? ` · ${savedStats.bossesDefeated} Wardens Banished` : ''}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
 
             {/* Pause Glass Overlay */}
             {hud.status === 'PAUSED' && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#050816]/72 backdrop-blur-xs">
-                <div className="w-full max-w-xs rounded-2xl bg-[#0B122B]/95 border border-white/15 p-5 text-center shadow-2xl">
+              <div className="absolute inset-0 z-20 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-[#050816]/72 backdrop-blur-sm overflow-y-auto overscroll-contain touch-pan-y">
+                <div className="w-full max-w-xs max-h-full overflow-y-auto my-auto rounded-2xl bg-[#0B122B]/95 border border-white/15 p-5 text-center shadow-2xl">
                   <h2
                     className="text-xl font-extrabold m-0 mb-1"
                     style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
@@ -1112,8 +1116,9 @@ export const HellfireRiderArena: React.FC<HellfireRiderArenaProps> = ({
 
             {/* Stage Clear Victory & Run Summary Luminous Scorecard */}
             {(hud.status === 'SECTOR_CLEAR' || hud.status === 'GAME_OVER') && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#050816]/76 backdrop-blur-xs">
-                <div className="w-full max-w-sm rounded-2xl bg-gradient-to-b from-[#131B3A] to-[#090E23] border border-orange-400/35 p-5 sm:p-6 text-center shadow-[0_24px_60px_rgba(2,6,23,0.88)]">
+              <div className="absolute inset-0 z-20 flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-[#050816]/78 backdrop-blur-sm overflow-y-auto overscroll-contain touch-pan-y">
+                <div className="w-full max-w-sm max-h-full flex flex-col rounded-2xl bg-gradient-to-b from-[#131B3A] to-[#090E23] border border-orange-400/35 p-4 sm:p-5 text-center shadow-[0_24px_60px_rgba(2,6,23,0.88)] overflow-hidden my-auto">
+                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y pr-0.5">
                   <div className="flex justify-center mb-2" dangerouslySetInnerHTML={{ __html: starsSvg }} />
 
                   <h2
@@ -1190,7 +1195,9 @@ export const HellfireRiderArena: React.FC<HellfireRiderArenaProps> = ({
                   </div>
 
                   <div ref={scoreSyncRef} className="w-full min-h-[20px] mb-2 text-xs" />
+                  </div>
 
+                  <div className="shrink-0 pt-2.5 mt-2 border-t border-white/10">
                   {/* Viral Share Challenge Card CTA */}
                   <button
                     type="button"
@@ -1251,6 +1258,7 @@ export const HellfireRiderArena: React.FC<HellfireRiderArenaProps> = ({
                       </button>
                     </div>
                   )}
+                  </div>
                 </div>
               </div>
             )}
