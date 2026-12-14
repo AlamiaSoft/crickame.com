@@ -1,9 +1,12 @@
 /**
- * GAMEPAD.win Luminous 3D Design System — Outline-Free HTML5 Canvas 2D Primitives
+ * GAMEPAD.win Luminous 3D Design System — Outline-Free HTML5 Canvas 2D & FX Primitives
  *
- * Shared 60fps canvas render helpers for Arcade games (BrickIt, Cosmic Dash, etc.)
- * implementing sculpted top-left specular gradients, delicate 1px light rims,
- * zero heavy dark cartoon outlines, and mobile-safe glow caps (`shadowBlur <= 14`).
+ * Shared 60fps canvas render helpers for Arcade games & Puzzle FX overlays:
+ * - Sculpted 2.5D blocks, luminous capsule beams, and plasma orbs
+ * - 3-pass polyline energy conduits (`drawLuminousEnergyPath`)
+ * - 4-point studio kinetic star flares (`drawLuminousStarFlare`)
+ * - Sweeping cyan → violet → molten-gold kinetic ribbons (`drawLuminousRibbonSweep`)
+ * - Mobile-safe `<60`-particle `LuminousParticleSystem` for checkpoint sparks & win celebrations
  */
 
 export interface LuminousBlockOptions {
@@ -41,7 +44,31 @@ export interface LuminousBeamOptions {
   glowBlur?: number;
 }
 
+export interface LuminousEnergyPathOptions {
+  points: ReadonlyArray<{ x: number; y: number }>;
+  width?: number;
+  coreColor?: string;
+  glowColor?: string;
+  filamentColor?: string;
+}
+
+export interface LuminousStarFlareOptions {
+  x: number;
+  y: number;
+  radius: number;
+  color?: string;
+  alpha?: number;
+  rotationRad?: number;
+}
+
+export interface LuminousRibbonSweepOptions {
+  width: number;
+  height: number;
+  progress: number;
+}
+
 const MAX_SAFE_GLOW_BLUR = 14;
+const MAX_PARTICLES = 56;
 
 /**
  * Draws a subtle recessed blueprint grid inside an Arcade cosmic viewport.
@@ -70,7 +97,7 @@ export function drawLuminousViewportGrid(
 }
 
 /**
- * Draws an outline-free 3D sculpted rounded block (bricks, tiles, barriers).
+ * Draws an outline-free 2.5D sculpted rounded block (bricks, tiles, barriers).
  * Uses a 3-stop body gradient, soft top specular sheen, subtle bottom lip, and 1px light rim.
  */
 export function drawLuminousBlock(
@@ -106,7 +133,7 @@ export function drawLuminousBlock(
   // Top-left luminous gloss bevel strip (gives 3D glass thickness without black outlines)
   const glossH = Math.max(2, height * 0.34);
   const glossGrad = ctx.createLinearGradient(x, y + 1, x, y + 1 + glossH);
-  glossGrad.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+  glossGrad.addColorStop(0, 'rgba(255, 255, 255, 0.44)');
   glossGrad.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
   ctx.beginPath();
   ctx.roundRect(x + 1.5, y + 1.2, Math.max(0, width - 3), glossH, Math.max(1, r - 1.5));
@@ -116,7 +143,7 @@ export function drawLuminousBlock(
   // Delicate 1px specular light rim (never dark stroke)
   ctx.beginPath();
   ctx.roundRect(x + 0.5, y + 0.5, Math.max(0, width - 1), Math.max(0, height - 1), r);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -195,6 +222,58 @@ export function drawLuminousBeam(
 }
 
 /**
+ * Draws a 3-pass outline-free polyline energy conduit (soft bloom -> vibrant core -> white filament).
+ */
+export function drawLuminousEnergyPath(
+  ctx: CanvasRenderingContext2D,
+  opts: LuminousEnergyPathOptions,
+): void {
+  const {
+    points,
+    width = 8,
+    coreColor = '#08BCEB',
+    glowColor = 'rgba(56, 242, 255, 0.26)',
+    filamentColor = 'rgba(255, 255, 255, 0.9)',
+  } = opts;
+  if (points.length < 2) return;
+
+  const trace = () => {
+    const p0 = points[0];
+    if (!p0) return;
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    for (let i = 1; i < points.length; i += 1) {
+      const pt = points[i];
+      if (pt) ctx.lineTo(pt.x, pt.y);
+    }
+  };
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Pass 1: Wide soft bloom
+  trace();
+  ctx.strokeStyle = glowColor;
+  ctx.lineWidth = width * 2.4;
+  ctx.stroke();
+
+  // Pass 2: Saturated luminous core
+  trace();
+  ctx.strokeStyle = coreColor;
+  ctx.lineWidth = width;
+  ctx.stroke();
+
+  // Pass 3: Crisp white inner filament
+  trace();
+  ctx.strokeStyle = filamentColor;
+  ctx.lineWidth = Math.max(1.5, width * 0.34);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/**
  * Draws an outline-free 3D luminous plasma orb with off-center specular core.
  */
 export function drawLuminousOrb(
@@ -245,280 +324,307 @@ export function drawLuminousOrb(
 }
 
 /**
- * Authoritative GAMEPAD.win Cosmic Obsidian & Prismatic Jewel Palette
+ * Draws a studio 4-point diamond star flare (`star4` motif from `game-icons.ts`).
  */
-export const COSMIC_JEWEL_PALETTE = {
-  voidBg: '#07090F',
-  nebulaBg: '#11182B',
-  cyan: '#2BE4FF',
-  cyanLight: '#7CEEFF',
-  cobalt: '#1D6EFF',
-  violet: '#B24BF3',
-  violetLight: '#E88CFF',
-  amber: '#FFB81C',
-  amberLight: '#FFE074',
-  emerald: '#34D399',
-  rose: '#F43F5E',
-  pinWhite: '#FFFFFF',
-} as const;
-
-export interface IsometricCubeOptions {
-  cx: number;
-  cy: number;
-  tileW: number;
-  tileH: number;
-  blockH: number;
-  topLight: string;
-  top: string;
-  left: string;
-  right: string;
-  edge?: string;
-  glowColor?: string;
-  glowBlur?: number;
-}
-
-/**
- * Draws an outline-free 3-plane shaded isometric 3D prism matching the
- * GridLock Isometric 3D Gold Standard (`gridlock_final_verified_isometric_puzzle.html`).
- */
-export function drawIsometricCube(
+export function drawLuminousStarFlare(
   ctx: CanvasRenderingContext2D,
-  opts: IsometricCubeOptions,
+  opts: LuminousStarFlareOptions,
 ): void {
-  const {
-    cx,
-    cy,
-    tileW,
-    tileH,
-    blockH,
-    topLight,
-    top,
-    left,
-    right,
-    edge = 'rgba(255, 255, 255, 0.72)',
-    glowColor,
-    glowBlur = 0,
-  } = opts;
-  const hw = tileW * 0.5;
-  const hh = tileH * 0.5;
+  const { x, y, radius, color = '#FDE047', alpha = 1, rotationRad = 0 } = opts;
+  if (radius <= 0.5 || alpha <= 0.01) return;
 
-  const pTop = { x: cx, y: cy - blockH };
-  const pRight = { x: cx + hw, y: cy + hh - blockH };
-  const pBottom = { x: cx, y: cy + tileH - blockH };
-  const pLeft = { x: cx - hw, y: cy + hh - blockH };
-
+  const ir = radius * 0.26;
   ctx.save();
-  if (glowColor && glowBlur > 0) {
-    ctx.shadowColor = glowColor;
-    ctx.shadowBlur = Math.min(MAX_SAFE_GLOW_BLUR, glowBlur);
-  }
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.translate(x, y);
+  ctx.rotate(rotationRad);
 
-  // Left vertical plane
+  ctx.shadowColor = color;
+  ctx.shadowBlur = Math.min(MAX_SAFE_GLOW_BLUR, radius * 0.85);
+
   ctx.beginPath();
-  ctx.moveTo(pLeft.x, pLeft.y);
-  ctx.lineTo(pBottom.x, pBottom.y);
-  ctx.lineTo(pBottom.x, pBottom.y + blockH);
-  ctx.lineTo(pLeft.x, pLeft.y + blockH);
+  ctx.moveTo(0, -radius);
+  ctx.lineTo(ir, -ir);
+  ctx.lineTo(radius, 0);
+  ctx.lineTo(ir, ir);
+  ctx.lineTo(0, radius);
+  ctx.lineTo(-ir, ir);
+  ctx.lineTo(-radius, 0);
+  ctx.lineTo(-ir, -ir);
   ctx.closePath();
-  ctx.fillStyle = left;
+  ctx.fillStyle = color;
   ctx.fill();
 
-  // Right vertical plane
-  ctx.beginPath();
-  ctx.moveTo(pRight.x, pRight.y);
-  ctx.lineTo(pBottom.x, pBottom.y);
-  ctx.lineTo(pBottom.x, pBottom.y + blockH);
-  ctx.lineTo(pRight.x, pRight.y + blockH);
-  ctx.closePath();
-  ctx.fillStyle = right;
-  ctx.fill();
-
-  // Top isometric diamond face with specular linear sheen
-  const topGrad = ctx.createLinearGradient(pLeft.x, pTop.y, pRight.x, pBottom.y);
-  topGrad.addColorStop(0, topLight);
-  topGrad.addColorStop(1, top);
-  ctx.beginPath();
-  ctx.moveTo(pTop.x, pTop.y);
-  ctx.lineTo(pRight.x, pRight.y);
-  ctx.lineTo(pBottom.x, pBottom.y);
-  ctx.lineTo(pLeft.x, pLeft.y);
-  ctx.closePath();
-  ctx.fillStyle = topGrad;
-  ctx.fill();
-
-  // Crisp luminous ridge highlight
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = edge;
-  ctx.lineWidth = 1.15;
   ctx.beginPath();
-  ctx.moveTo(pLeft.x, pLeft.y);
-  ctx.lineTo(pTop.x, pTop.y);
-  ctx.lineTo(pRight.x, pRight.y);
-  ctx.stroke();
+  ctx.arc(0, 0, Math.max(1.2, ir * 0.72), 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
 
   ctx.restore();
 }
 
-export interface Extruded25DTileOptions {
+/**
+ * Draws a sweeping cyan -> violet -> molten-gold kinetic celebration arc on canvas.
+ */
+export function drawLuminousRibbonSweep(
+  ctx: CanvasRenderingContext2D,
+  opts: LuminousRibbonSweepOptions,
+): void {
+  const { width, height, progress } = opts;
+  if (progress <= 0 || progress >= 1) return;
+
+  const alpha = progress < 0.25 ? progress / 0.25 : 1 - (progress - 0.25) / 0.75;
+  const cx = width * 0.5;
+  const cy = height * 0.54;
+  const rx = width * (0.34 + progress * 0.14);
+  const ry = height * (0.28 + progress * 0.12);
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.85));
+  const grad = ctx.createLinearGradient(cx - rx, cy + ry * 0.5, cx + rx, cy - ry * 0.5);
+  grad.addColorStop(0, '#22F2FF');
+  grad.addColorStop(0.5, '#A855F7');
+  grad.addColorStop(1, '#FFC21C');
+
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = Math.max(3, 10 * (1 - progress * 0.45));
+  ctx.lineCap = 'round';
+  ctx.shadowColor = '#22F2FF';
+  ctx.shadowBlur = 12;
+
+  ctx.beginPath();
+  const startA = Math.PI * (0.15 + progress * 0.35);
+  const endA = startA + Math.PI * 0.92;
+  ctx.ellipse(cx, cy, rx, ry, -0.22, startA, endA);
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+interface FxParticle {
   x: number;
   y: number;
-  size: number;
-  radius?: number;
-  liftRatio: number;
-  maxLift?: number;
-  topLight: string;
-  topBody: string;
-  faceBot: string;
-  skirtTop: string;
-  skirtBot: string;
-  glowColor?: string;
+  vx: number;
+  vy: number;
+  radius: number;
+  color: string;
+  kind: 'star' | 'shard' | 'orb';
+  age: number;
+  life: number;
+  rot: number;
+  vrot: number;
 }
 
 /**
- * Draws a Hybrid Top-Down 2D -> Selective 2.5D elevated crystal tile.
+ * Mobile-safe `<60`-particle Canvas 2D FX engine for checkpoint star-flare bursts,
+ * step sparks, and branded win celebrations. Auto-sleeps when idle to save battery.
  */
-export function drawExtruded25DTile(
-  ctx: CanvasRenderingContext2D,
-  opts: Extruded25DTileOptions,
-): void {
-  const {
-    x,
-    y,
-    size,
-    liftRatio,
-    maxLift = Math.max(7, size * 0.14),
-    topLight,
-    topBody,
-    faceBot,
-    skirtTop,
-    skirtBot,
-    glowColor = 'rgba(43, 228, 255, 0.35)',
-  } = opts;
-  const r = Math.min(opts.radius ?? Math.max(8, size * 0.18), size * 0.45);
-  const lift = Math.max(0, Math.min(1, liftRatio));
-  const liftPx = maxLift * lift;
-  const topY = y - liftPx;
+export class LuminousParticleSystem {
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D | null;
+  private particles: FxParticle[] = [];
+  private ribbonProgress = -1;
+  private rafId: number | null = null;
+  private lastTs = 0;
+  private reducedMotion = false;
+  private width = 0;
+  private height = 0;
 
-  ctx.save();
-  if (lift > 0.02) {
-    ctx.beginPath();
-    ctx.roundRect(x + 2, y + 3, size - 4, size - 2, r);
-    ctx.fillStyle = `rgba(2, 6, 20, ${(0.55 * lift).toFixed(2)})`;
-    ctx.fill();
-
-    const skirtGrad = ctx.createLinearGradient(x, topY + size - 4, x, y + size);
-    skirtGrad.addColorStop(0, skirtTop);
-    skirtGrad.addColorStop(1, skirtBot);
-    ctx.beginPath();
-    ctx.roundRect(x, topY + liftPx * 0.35, size, size - liftPx * 0.35 + liftPx, r);
-    ctx.fillStyle = skirtGrad;
-    ctx.fill();
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.resize();
   }
 
-  ctx.shadowColor = glowColor;
-  ctx.shadowBlur = Math.min(MAX_SAFE_GLOW_BLUR, 12 * Math.max(0.2, lift));
-  const topGrad = ctx.createLinearGradient(x, topY, x, topY + size);
-  topGrad.addColorStop(0, topLight);
-  topGrad.addColorStop(0.45, topBody);
-  topGrad.addColorStop(1, faceBot);
-  ctx.beginPath();
-  ctx.roundRect(x, topY, size, size, r);
-  ctx.fillStyle = topGrad;
-  ctx.fill();
-
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
-  ctx.lineWidth = 1.1;
-  ctx.stroke();
-  ctx.restore();
-}
-
-/**
- * Draws the GAMEPAD.win signature white teardrop/faceted pin emblem.
- */
-export function drawBrandPinEmblem(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  size: number,
-  color = '#FFFFFF',
-): void {
-  const r = size * 0.42;
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
-  ctx.shadowBlur = 8;
-  ctx.beginPath();
-  ctx.arc(cx, cy - r * 0.32, r * 0.72, Math.PI, 0, false);
-  ctx.quadraticCurveTo(cx + r * 0.74, cy + r * 0.25, cx, cy + r * 1.15);
-  ctx.quadraticCurveTo(cx - r * 0.74, cy + r * 0.25, cx - r * 0.72, cy - r * 0.32);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = 'rgba(7, 9, 15, 0.45)';
-  ctx.beginPath();
-  ctx.arc(cx, cy - r * 0.3, r * 0.26, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-export interface AdditiveFlameCometOptions {
-  trail: ReadonlyArray<{ x: number; y: number }>;
-  headX: number;
-  headY: number;
-  coreRadius?: number;
-  fuelRatio?: number;
-}
-
-/**
- * Draws the 4-layer additive golden flame comet (`globalCompositeOperation = 'lighter'`)
- * with natural deep-space burn-out scaling (`fuelRatio: 1 -> 0`).
- */
-export function drawAdditiveFlameComet(
-  ctx: CanvasRenderingContext2D,
-  opts: AdditiveFlameCometOptions,
-): void {
-  const fuel = Math.max(0.05, Math.min(1, opts.fuelRatio ?? 1));
-  const coreR = (opts.coreRadius ?? 5.5) * (0.4 + 0.6 * fuel);
-
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = fuel;
-
-  if (opts.trail.length >= 2) {
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(opts.trail[0]!.x, opts.trail[0]!.y);
-    for (let i = 1; i < opts.trail.length; i++) {
-      ctx.lineTo(opts.trail[i]!.x, opts.trail[i]!.y);
+  public setReducedMotion(reduced: boolean): void {
+    this.reducedMotion = reduced;
+    if (reduced) {
+      this.clear();
     }
-    ctx.lineTo(opts.headX, opts.headY);
-
-    ctx.strokeStyle = 'rgba(255, 184, 28, 0.32)';
-    ctx.lineWidth = coreR * 2.4;
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(255, 251, 235, 0.75)';
-    ctx.lineWidth = coreR * 1.05;
-    ctx.stroke();
   }
 
-  const bloomR = coreR * 3.2;
-  const bloom = ctx.createRadialGradient(opts.headX, opts.headY, 0, opts.headX, opts.headY, bloomR);
-  bloom.addColorStop(0, 'rgba(255, 251, 235, 0.92)');
-  bloom.addColorStop(0.5, 'rgba(255, 184, 28, 0.28)');
-  bloom.addColorStop(1, 'rgba(255, 184, 28, 0)');
-  ctx.fillStyle = bloom;
-  ctx.beginPath();
-  ctx.arc(opts.headX, opts.headY, bloomR, 0, Math.PI * 2);
-  ctx.fill();
+  public resize(): void {
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = Math.max(1, rect.width);
+    this.height = Math.max(1, rect.height);
+    const targetW = Math.floor(this.width * dpr);
+    const targetH = Math.floor(this.height * dpr);
+    if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+      this.canvas.width = targetW;
+      this.canvas.height = targetH;
+    }
+    if (this.ctx) {
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
 
-  ctx.fillStyle = '#FFFBEB';
-  ctx.beginPath();
-  ctx.arc(opts.headX, opts.headY, coreR, 0, Math.PI * 2);
-  ctx.fill();
+  public burstStarFlares(
+    normX: number,
+    normY: number,
+    count = 12,
+    palette: readonly string[] = ['#FFF7B2', '#FFC21C', '#38F2FF', '#A855F7'],
+  ): void {
+    if (this.reducedMotion) return;
+    this.resize();
+    const cx = normX * this.width;
+    const cy = normY * this.height;
+    const safeCount = Math.min(count, MAX_PARTICLES - this.particles.length);
 
-  ctx.restore();
+    for (let i = 0; i < safeCount; i += 1) {
+      const angle = (Math.PI * 2 * i) / Math.max(1, safeCount) + (Math.random() - 0.5) * 0.45;
+      const speed = 55 + Math.random() * 135;
+      this.particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 18,
+        radius: 4.5 + Math.random() * 6.5,
+        color: palette[i % palette.length] ?? '#22F2FF',
+        kind: i % 3 === 0 ? 'star' : i % 3 === 1 ? 'shard' : 'orb',
+        age: 0,
+        life: 0.48 + Math.random() * 0.36,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 5.2,
+      });
+    }
+    this.ensureLoop();
+  }
+
+  public celebrateWin(): void {
+    if (this.reducedMotion) return;
+    this.resize();
+    this.ribbonProgress = 0.001;
+    const palette = ['#22F2FF', '#FFC21C', '#22E58B', '#E879F9', '#FFF7B2'];
+    const budget = Math.min(44, MAX_PARTICLES - this.particles.length);
+
+    for (let i = 0; i < budget; i += 1) {
+      const angle = (Math.PI * 2 * i) / Math.max(1, budget) + (Math.random() - 0.5) * 0.35;
+      const speed = 90 + Math.random() * 210;
+      this.particles.push({
+        x: this.width * (0.28 + Math.random() * 0.44),
+        y: this.height * (0.28 + Math.random() * 0.44),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 55,
+        radius: 5 + Math.random() * 7.5,
+        color: palette[i % palette.length] ?? '#22F2FF',
+        kind: i % 2 === 0 ? 'star' : 'shard',
+        age: 0,
+        life: 0.95 + Math.random() * 0.55,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 6.5,
+      });
+    }
+    this.ensureLoop();
+  }
+
+  public clear(): void {
+    this.particles = [];
+    this.ribbonProgress = -1;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    if (this.ctx) {
+      this.ctx.clearRect(0, 0, this.width, this.height);
+    }
+  }
+
+  public dispose(): void {
+    this.clear();
+  }
+
+  private ensureLoop(): void {
+    if (this.rafId !== null) return;
+    this.lastTs = performance.now();
+    this.rafId = requestAnimationFrame(this.tick);
+  }
+
+  private tick = (now: number): void => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTs) / 1000));
+    this.lastTs = now;
+
+    const ctx = this.ctx;
+    if (!ctx) {
+      this.rafId = null;
+      return;
+    }
+
+    ctx.clearRect(0, 0, this.width, this.height);
+
+    if (this.ribbonProgress > 0) {
+      drawLuminousRibbonSweep(ctx, {
+        width: this.width,
+        height: this.height,
+        progress: this.ribbonProgress,
+      });
+      this.ribbonProgress += dt * 0.92;
+      if (this.ribbonProgress >= 1) {
+        this.ribbonProgress = -1;
+      }
+    }
+
+    for (let i = this.particles.length - 1; i >= 0; i -= 1) {
+      const p = this.particles[i];
+      if (!p) continue;
+      p.age += dt;
+      if (p.age >= p.life) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      const t = p.age / p.life;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.955;
+      p.vy = p.vy * 0.955 + 160 * dt;
+      p.rot += p.vrot * dt;
+
+      const alpha = 1 - t * t;
+      const scale = 1 - t * 0.35;
+
+      if (p.kind === 'star') {
+        drawLuminousStarFlare(ctx, {
+          x: p.x,
+          y: p.y,
+          radius: p.radius * scale,
+          color: p.color,
+          alpha,
+          rotationRad: p.rot,
+        });
+      } else if (p.kind === 'shard') {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.radius * 0.9 * scale);
+        ctx.lineTo(p.radius * 0.55 * scale, p.radius * 0.7 * scale);
+        ctx.lineTo(-p.radius * 0.55 * scale, p.radius * 0.7 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        drawLuminousOrb(ctx, {
+          x: p.x,
+          y: p.y,
+          radius: Math.max(1.8, p.radius * 0.5 * scale),
+          stops: ['#FFFFFF', p.color, p.color],
+          glowColor: p.color,
+          glowBlur: 8,
+        });
+      }
+    }
+
+    if (this.particles.length > 0 || this.ribbonProgress > 0) {
+      this.rafId = requestAnimationFrame(this.tick);
+    } else {
+      this.rafId = null;
+    }
+  };
 }

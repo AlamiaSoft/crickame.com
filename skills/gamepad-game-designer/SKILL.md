@@ -25,10 +25,11 @@ Read this hub first, then load the exact reference modules needed for your task 
 |---|---|
 | **Cosmic Obsidian + Isometric 3D Master Standard & Anti-Clone Matrix (Authoritative)** | [`references/cosmic-isometric-3d-system.md`](references/cosmic-isometric-3d-system.md) |
 | **Reusable Single-File / Platform Game Prompt Pack** | [`references/prompt-pack.md`](references/prompt-pack.md) |
-| **Lighting, bevels, DOM/CSS & Canvas 2D material recipes, SVG hygiene, `luminous-primitives` API** | [`references/luminous-materials-and-primitives.md`](references/luminous-materials-and-primitives.md) |
-| **Per-game visual identity, board frames, motifs, and Art Direction Contract template** | [`references/art-direction-contracts.md`](references/art-direction-contracts.md) |
+| **Lighting, 2.5D bevels, DOM/CSS & Canvas 2D material recipes, SVG hygiene, `luminous-primitives` API** | [`references/luminous-materials-and-primitives.md`](references/luminous-materials-and-primitives.md) |
+| **Cell travel beams, 3D card flips, checkpoint ignition, recoil, win/loss celebrations & reduced-motion rules** | [`references/motion-and-feedback-choreography.md`](references/motion-and-feedback-choreography.md) |
+| **Per-game visual identity, board frames, motifs, and Art Direction + Choreography Contract template** | [`references/art-direction-contracts.md`](references/art-direction-contracts.md) |
 | **Daily puzzles, Arcade Canvas loops, Card Tables, Kids Safe Play rules** | [`references/domain-archetypes.md`](references/domain-archetypes.md) |
-| **Icon-to-Gameplay audit, 12-Gate QA checklist, Vitest token tests & Labs Icon-vs-Stage harness spec** | [`references/qa-and-visual-verification.md`](references/qa-and-visual-verification.md) |
+| **Icon-to-Gameplay audit, 14-Gate QA checklist, Vitest token tests & interactive Labs Icon-vs-Stage harness spec** | [`references/qa-and-visual-verification.md`](references/qa-and-visual-verification.md) |
 
 ---
 
@@ -39,27 +40,30 @@ Every GAMEPAD game MUST feel unmistakably its own while sharing the same studio 
 | Layer | Responsibility | Ownership |
 |---|---|---|
 | **1. Game Icon** | Distinctive silhouette, palette hook, and visual promise (`apps/web/src/assets/game-icons.ts`) | Unique per game |
-| **2. Game-Specific Art Direction Contract** | Signature materials, board frame archetype, focal motifs, and state-color mapping | Unique per game |
-| **3. Shared Design System** | Outline-free studio lighting, specular bevels, depth hierarchy, glow budgets, `--gp-*` tokens, typography, motion, audio/haptics | Shared platform-wide |
-| **4. Gameplay Renderer & Primitives** | Outline-free board frames, cells, tiles, cards, and Canvas 2D shaders (`luminous-primitives` contract alongside legacy `emblem-3d-svg.ts`) | Shared primitives, parameterized per game |
+| **2. Game-Specific Art Direction & Choreography Contract** | Signature materials, board frame archetype, focal motifs, state-color mapping, and required animation cues (`onMove`, `onCheckpointOrMatch`, `onInvalid`, `onWin`, `onLose`) | Unique per game |
+| **3. Shared Design System** | Outline-free sculpted 2.5D studio lighting, extruded bevel lips, inner glass hairlines, volumetric glows, kinetic star flares, `--gp-*` tokens, typography, motion, audio/haptics | Shared platform-wide |
+| **4. Gameplay Renderer & Primitives** | Sculpted 2.5D board frames, tiles, energy conduits, 3D flip cards, Canvas 2D shaders, and `LuminousParticleSystem` (`luminous-primitives` alongside legacy `emblem-3d-svg.ts`) | Shared primitives, parameterized per game |
 | **5. Game Shell** | Category arena archetype (Puzzle, Arcade Canvas, Card Table, Kids), universal header, HUD, stats, controls, result screen, and catalog registration | Shared per category archetype |
 
-**Rule of Thumb**: Never give two games identical generic flat tiles (violates Layer 2), and never invent ad-hoc fonts, heavy black comic strokes, or uncalibrated dark-only colors (violates Layer 3).
+**Rule of Thumb**: Never ship flat, static gradient squares (violates Layers 2 & 3), never omit move/checkpoint/invalid/win/loss feedback animations, and never invent ad-hoc fonts, heavy black comic strokes, or uncalibrated dark-only colors.
 
 ---
 
 ## 2. Shared Design System (Layer 3 Invariants)
 
-### A. Outline-Free Luminous 3D Material Grammar
+### A. Outline-Free Sculpted 2.5D Luminous Material Grammar
 1. **Zero Thick Black Cartoon Outlines**: NEVER render chunky `#090E22` / `#000000` outer comic strokes or jelly/candy white pill-blob highlights on playable tiles, cards, sprites, or board frames.
-2. **Sculpted Internal Light**: Define silhouettes via directional top-edge specular rims (`inset 0 1.5px 0 rgba(255,255,255,0.55)`), rich lower bevel depth (`inset 0 -3px 8px`), fine inner luminous hairline frames (`1px solid rgba(255,255,255,0.28)`), and controlled ambient halo bloom.
-3. **2px Luminous Gradient Board Bezel**: Frame primary boards and viewports inside a deep recessed well bordered by a **2px razor-sharp gradient rim** (using CSS `::before` `mask-composite: exclude` in DOM or stroked linear-gradient path in Canvas 2D) drawn from the game's Art Direction Contract.
-4. **Canonical Four-State Material Semantics**:
-   - **Recessed / Empty Well**: Deep translucent recessed pocket with inner cast shadow and faint bottom catch-light.
-   - **Idle / Covered / Dormant Piece**: Sculpted sapphire-violet or contract-tinted beveled glass with an inner hairline and centered faceted emblem.
-   - **Active / Selected / Revealed Piece**: Radiant **Molten-Gold** holographic glass (`#FFF7B2 → #FFC83D → #EA580C`) with diagonal upper sheen and crisp high-contrast content.
-   - **Locked / Solved / Matched Piece**: Luminous **Emerald-Teal Crystal** (`#34D399 → #0D9488 → #065F46`) with ice-mint iconography and subtle shimmer confirmation.
-   - **Error / Mismatch / Hazard**: Rose-crimson rim flare (`#FB7185`) paired with compositor-only motion (`<= 300ms`) and/or explicit text/icon feedback — **never hue alone**.
+2. **Sculpted 2.5D Physical Depth**: Active tiles and pieces MUST feel extruded, never flat 2D CSS squares. Pair a `4px–5px` shaded lower 3D pedestal lip (`0 4px 0 <lip-color>` + ambient cast shadow), directional top-left specular catch-light (`inset 0 1.5px 0 rgba(255,255,255,0.58)`), and a `4px`-inset translucent inner glass hairline frame (`::after`) echoing the 3D icons.
+3. **2px Luminous Gradient Board Bezel**: Frame primary boards and viewports inside a deep recessed well bordered by a **2px razor-sharp gradient rim** drawn from the game's Art Direction Contract, with faint internal blueprint grid hairlines where appropriate.
+4. **Volumetric Energy & Kinetic Flares**: Represent connections, paths, and focal energy via 3-pass glowing conduits (`bloom + core + white filament`), vertical lock-in beams on active heads, and 4-point golden/cyan star flares (`star4` / `LuminousParticleSystem`) during checkpoints, matches, and wins.
+5. **Canonical Material Roles** (exact CSS `[data-material="..."]` & TS `LuminousMaterialRole` values):
+   - `recessed-well`: Deep translucent recessed pocket with inner cast shadow and faint bottom catch-light.
+   - `sapphire`: Sculpted sapphire-violet beveled 2.5D glass with inner hairline and centered faceted emblem.
+   - `cyan`: Luminous neon cyan-cobalt energy prism (`#6CEBFF → #08BCEB → #1769F5`) for active paths & energized pieces.
+   - `gold`: Radiant **Molten-Gold** holographic 2.5D glass (`#FEF08A → #FFC21C → #D97706`) for checkpoints, reveals, and active heroes.
+   - `emerald`: Luminous **Emerald-Teal Crystal** (`#6EE7B7 → #10B981 → #047857`) for locked/matched/solved resonance.
+   - `amethyst`: Prism amethyst crystal (`#E879F9 → #A855F7 → #6D28D9`) for special modifiers, magic, or secondary tiers.
+   - `ruby`: Arcade ruby / rose-crimson flare (`#FDA4AF → #F43F5E → #BE123C`) paired with recoil motion (`<= 240ms`) and explicit text/icon feedback — **never hue alone**.
 
 ### B. Canonical Dual-Theme Tokens (`--gp-*`)
 Consume semantic `--gp-*` tokens everywhere. **Hardcoded legacy tokens (`#0B1020`, `#141B33`, `#c3f400`, `Space Grotesk`, `Inter`) are banned in new and upgraded work.**
@@ -94,17 +98,19 @@ Consume semantic `--gp-*` tokens everywhere. **Hardcoded legacy tokens (`#0B1020
 
 ## 3. Mandatory Icon-to-Gameplay Translation Workflow
 
-Before coding any new game or restyling an existing game, complete this 5-step translation pass (documented in [`references/art-direction-contracts.md`](references/art-direction-contracts.md)):
+Before coding any new game or restyling an existing game, complete this 6-step translation pass (documented in [`references/art-direction-contracts.md`](references/art-direction-contracts.md) and [`references/motion-and-feedback-choreography.md`](references/motion-and-feedback-choreography.md)):
 
 1. **Inspect or Author the 3D Studio Icon**: Examine the game's icon in `apps/web/src/assets/game-icons.ts` (or author a new outline-free isometric 3D SVG icon using `studioDefs`, `isoCube`, and `star4`).
-2. **Extract 4 Visual Anchors**:
+2. **Extract 5 Visual & Kinetic Anchors**:
    - *Board Frame Geometry* (e.g., chamfered sapphire for GridLock, luminous soft-bevel glass for Daily Flip, recessed cosmic viewport for Arcade, emerald felt oval for Cards).
-   - *Primary Idle Surface* (color stops + specular rim matching the icon's base pieces).
-   - *Hero Energy / Active Accent* (matching the icon's glowing path, orb, ribbon, or focal tile).
-   - *Signature Geometric Motif* (outline-free faceted emblem carried from icon into playable pieces).
-3. **Declare the Art Direction Contract**: Fill out the game's contract entry in `references/art-direction-contracts.md`.
+   - *Sculpted 2.5D Idle Surface* (color stops + extruded lower lip + inner glass hairline matching the icon's base pieces).
+   - *Hero Energy / Active Accent* (matching the icon's glowing path beam, orb, ribbon, or focal tile).
+   - *Signature Geometric Motif* (outline-free faceted emblem or keyhole/starburst carried from icon into playable pieces).
+   - *Implied Motion Story* (what moves, glows, flips, ignites, recoils, or cascades when the icon comes alive in gameplay).
+3. **Declare the Art Direction & Choreography Contract**: Fill out the game's contract entry (including `choreography: { onMove, onCheckpointOrMatch, onInvalid, onWin, onLose }`) in `references/art-direction-contracts.md` and `luminous-primitives/contracts.ts`.
 4. **Mount the Icon in the Title Lockup**: Pair `getGameIconSvg('<id>')` directly beside the game's compact title lockup (or floating arcade title overlay) for instant icon-to-stage brand cohesion.
-5. **Run the Icon-to-Gameplay Parity Check**: Visually compare the 3D icon side-by-side with the playable board in both Dark and Light modes against the 3 contract assertions.
+5. **Wire Shared 2.5D & Motion Primitives**: Consume `luminous-primitives` (CSS 2.5D tiles, SVG energy conduits, 3D flip wrappers, Canvas helpers, and `LuminousParticleSystem`) rather than reinventing flat CSS boxes.
+6. **Run the Interactive Icon-to-Gameplay Parity Check**: Visually and interactively test the live stage beside its 3D icon in both Cosmic Dark and Daylight Paper modes—verifying movement, checkpoints/matches, invalid recoil, win celebration, dead-end/loss feedback, and Reduced Motion compliance.
 
 ---
 
@@ -142,4 +148,4 @@ A new game is incomplete until wired into all 6 platform entry points:
 
 ## 7. Pre-Ship Verification
 
-Before marking any game or visual change complete, pass all 12 gates in [`references/qa-and-visual-verification.md`](references/qa-and-visual-verification.md) — including the Icon-to-Gameplay Parity Audit, Dual-Theme Contrast Check, `lint`, and `build`.
+Before marking any game or visual change complete, pass all **14 gates** in [`references/qa-and-visual-verification.md`](references/qa-and-visual-verification.md) — including the Icon-to-Gameplay Parity Audit, Motion & Win/Loss Feedback Verification, Dual-Theme Contrast Check, `lint`, and `build`.

@@ -143,6 +143,7 @@ export const ARCADE_GAME_IDS = [
   'classic-ludo',
   'ludo-arena',
   'thumb-duel',
+  'hellfire-rider',
 ] as const;
 export const KIDS_GAME_IDS = ['piano', 'virtual-piano', 'bubbles', 'melody-bubbles'] as const;
 export const CARD_GAME_IDS = ['bhaabi', 'card-table', 'getaway', 'rung'] as const;
@@ -168,6 +169,7 @@ export const PUZZLE_GAME_IDS = [
 export function canonicalizeGameId(gameId: string): string {
   const id = (gameId || '').trim().toLowerCase();
   if (id === 'word-ladder') return 'word-ladder-duel';
+  if (id === 'hellfire') return 'hellfire-rider';
   if (id === 'card-table' || id === 'getaway') return 'bhaabi';
   if (id === 'virtual-piano') return 'piano';
   if (id === 'melody-bubbles') return 'bubbles';

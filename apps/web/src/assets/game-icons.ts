@@ -43,7 +43,8 @@ export type GameIconId =
   | 'thumb-duel'
   | 'orbitlink'
   | 'prism-pulse'
-  | 'ludo-arena';
+  | 'ludo-arena'
+  | 'hellfire-rider';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -336,6 +337,14 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #2BE4FF, #B24BF3)',
     motifId: 'iso-cubes',
     hrefMatchers: ['/board/ludo-arena', '/ludo-arena'],
+  },
+  {
+    id: 'hellfire-rider',
+    title: 'Hellfire Rider',
+    subtitle: 'Blazing Chopper & Chain',
+    cardGradient: 'linear-gradient(135deg, #F97316, #7F1D1D)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/hellfire-rider', '/hellfire-rider', 'hellfire'],
   },
 ] as const;
 
@@ -1105,6 +1114,7 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'orbitlink': return buildOrbitlinkIconSvg();
     case 'prism-pulse': return buildPrismPulseIconSvg();
     case 'ludo-arena': return buildLudoArenaIconSvg();
+    case 'hellfire-rider': return buildHellfireRiderIconSvg();
   }
 }
 
@@ -1386,6 +1396,55 @@ function buildLudoArenaIconSvg(): string {
   <circle cx="76" cy="34" r="2.2" fill="#451A03"/>
   ${star4(98, 26, 7, '#2BE4FF')}
   ${star4(28, 36, 6, '#FFB81C')}
+</svg>`;
+}
+
+function buildHellfireRiderIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('hr')}
+    <radialGradient id="hrFire" cx="50%" cy="62%" r="54%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="32%" stop-color="#FDE047"/>
+      <stop offset="68%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </radialGradient>
+    <linearGradient id="hrFlame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="48%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+    <linearGradient id="hrWheel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+    <linearGradient id="hrFork" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="hrChain" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="55%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#38F2FF"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#hrBg)"/>
+  <path d="M18 82C36 108 86 110 108 78C115 67 115 48 104 38" fill="none" stroke="url(#hrChain)" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="9 5" filter="url(#hrB)"/>
+  <path d="M40 52C34 32 48 18 60 22C66 13 80 18 78 32C88 26 94 38 86 50C92 56 84 68 72 68H44Z" fill="url(#hrFlame)" filter="url(#hrB)"/>
+  <circle cx="41" cy="83" r="16" fill="#0B0F1E" stroke="url(#hrWheel)" stroke-width="5.5" filter="url(#hrB)"/>
+  <circle cx="41" cy="83" r="5.5" fill="#FDE047"/>
+  <circle cx="89" cy="83" r="15" fill="#0B0F1E" stroke="url(#hrWheel)" stroke-width="5.2" filter="url(#hrB)"/>
+  <circle cx="89" cy="83" r="5" fill="#FDE047"/>
+  <path d="M41 83L58 63L76 58L89 83" fill="none" stroke="url(#hrFork)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 72L68 68L62 79Z" fill="#EA580C" stroke="#FDE047" stroke-width="1.3"/>
+  <path d="M51 44C51 35 58 30 66 30C74 30 80 36 80 44C80 50 76 54 73 56V61H58V56C54 54 51 50 51 44Z" fill="url(#hrFire)" stroke="#FFFBEB" stroke-width="1.2" filter="url(#hrB)"/>
+  <ellipse cx="61" cy="44" rx="3.4" ry="2.8" fill="#1A0A04"/>
+  <ellipse cx="71" cy="44" rx="3.4" ry="2.8" fill="#1A0A04"/>
+  <circle cx="61" cy="44" r="1.4" fill="#FDE047"/>
+  <circle cx="71" cy="44" r="1.4" fill="#FDE047"/>
+  ${star4(98, 28, 8.5, '#FDE047')}
+  ${star4(26, 42, 6, '#FB923C')}
 </svg>`;
 }
 

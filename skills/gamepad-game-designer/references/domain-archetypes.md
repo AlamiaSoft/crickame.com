@@ -50,6 +50,6 @@ Reference module for [`skills/gamepad-game-designer/SKILL.md`](../SKILL.md). Con
 ## 4. Kids Safe Play Rules (Ages 4–12, COPPA-Safe Isolation)
 
 - **Mode Isolation**: Kids Zone is an isolated mode (`isolateKids: true`) with zero links back to adult leaderboards, social duels, chat, ads, external URLs, or purchases.
-- **Warm Accessible Ergonomics**: Soft twilight indigo backdrop (`#34208A → #1B1150`), warm gold `#FFD66B` highlights, `>= 15px` body type, `>= 48px` buttons (`>= 72px` interactive targets for ages 4–6), and outline-free friendly geometric artwork.
-- **Encouraging, Zero-Stress Gameplay**: Never punish kids with losing countdown timers or harsh `"Wrong"` flashes; use calm encouraging prompts (`"Try another!"`), spoken audio/icon cues for early readers, and sticker/badge rewards.
+- **Warm Accessible Ergonomics**: Always-bright warm cloud-soft daylight backdrop (`#FFFBF2 → #F0F9FF`, `kids-soft-cloud`), joyful sky-gold-rose bezel highlights (`#38BDF8 → #FBBF24 → #F472B6`), `>= 15px` body type, `>= 48px` buttons (`>= 72px` interactive targets for ages 4–6), and outline-free friendly 2.5D geometric artwork.
+- **Encouraging, Zero-Stress Gameplay**: Never punish kids with losing countdown timers or harsh `"Wrong"` flashes; use calm encouraging prompts (`"Try another!"`), gentle star-flare bursts, spoken audio/icon cues for early readers, and sticker/badge rewards.
 - **Parent Gate**: Protect exit, settings, and progress resets behind a 4-digit Parent PIN or adult-level math gate (3 wrong tries trigger a 60s cooldown).

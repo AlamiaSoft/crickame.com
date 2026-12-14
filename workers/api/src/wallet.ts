@@ -52,6 +52,7 @@ const DEFAULT_UNLOCKED_COSMETICS: Record<string, string[]> = {
   carrom: ['ivory_star'],
   ludo: ['cyan_royal'],
   classic_ludo: ['royal_parchment'],
+  hellfire: ['classic'],
 };
 
 const DEFAULT_EQUIPPED_COSMETICS: Record<string, string> = {
@@ -66,6 +67,7 @@ const DEFAULT_EQUIPPED_COSMETICS: Record<string, string> = {
   carrom: 'ivory_star',
   ludo: 'cyan_royal',
   classic_ludo: 'royal_parchment',
+  hellfire: 'classic',
 };
 
 const REWARDED_DROP_COINS = 75;

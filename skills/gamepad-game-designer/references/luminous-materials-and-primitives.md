@@ -153,9 +153,12 @@ When rendering on `<canvas>`, NEVER draw flat `fillRect` boxes or thick black `s
    - Step 4: Optional controlled glow (`ctx.shadowColor`, `ctx.shadowBlur <= 14`) strictly on hero entities (ball, laser, active power-up, player ship) — reset `ctx.shadowBlur = 0` immediately after drawing to protect 60fps mobile frame budgets.
 3. **Luminous Energy Orb / Ball / Projectile (`drawLuminousOrb`)**:
    - Off-center radial gradient (`cx - r*0.3, cy - r*0.3`) transitioning `#FFFFFF → accent → deep rim`, plus a soft additive outer halo (`globalCompositeOperation = 'lighter'` at `0.28` alpha, restored to `'source-over'`).
-4. **Energy Path / Laser Beam (`drawLuminousBeam`)**:
-   - Three-pass outline-free stroke: wide soft bloom (`lineWidth * 2.4`, `0.22` alpha) → vibrant core (`lineWidth`, `0.95` alpha) → crisp white filament (`lineWidth * 0.36`, `0.88` alpha).
-5. **Sprite Baking for Dense Scenes**:
+4. **Energy Path / Polyline Conduit (`drawLuminousEnergyPath`) & Paddle Beam (`drawLuminousBeam`)**:
+   - `drawLuminousEnergyPath(ctx, { points, width, coreColor, glowColor })`: Three-pass outline-free polyline stroke connecting path coordinates — wide soft bloom (`width * 2.4`, `0.24` alpha) → vibrant cyan-cobalt core (`width`, `0.95` alpha) → crisp white inner filament (`width * 0.34`, `0.9` alpha).
+   - `drawLuminousBeam(ctx, { x, y, width, height, stops, glowColor })`: Horizontal/capsule glowing paddle bar or rail.
+5. **Kinetic Star Flares (`drawLuminousStarFlare`) & Branded Ribbon Sweep (`drawLuminousRibbonSweep`)**:
+   - Four-point diamond starbursts (`star4` geometry) and cyan→violet→gold kinetic arcs rendered on `<canvas>` via `LuminousParticleSystem` (capped at `< 60` particles, `1.5s` celebratory decay, automatically skipped under reduced motion).
+6. **Sprite Baking for Dense Scenes**:
    - If a canvas draws `> 25` glowing pieces per frame (e.g., BrickIt bricks, asteroid fields), pre-render each material variant onto an offscreen `<canvas>` once on resize/theme change and stamp via `drawImage()` for rock-solid 60fps performance.
 
 ---
@@ -165,26 +168,24 @@ When rendering on `<canvas>`, NEVER draw flat `fillRect` boxes or thick black `s
 When rendering N repeated tiles, cards, or stars in the DOM:
 - **BANNED**: Repeating `<defs><linearGradient id="sameId">` inside every tile (breaks SVG rendering in Safari/Firefox when a tile is hidden or removed).
 - **ALLOWED**:
-  1. Pure faceted polygons using `currentColor` + translucent white/tint highlight polygons (`fill="#FFFFFF" fill-opacity="0.42"`), OR
-  2. Hoisting shared `<defs>` once into a single hidden `<svg width="0" height="0" aria-hidden="true">` sprite per page.
+  1. Auto-incremented unique SVG `<defs>` IDs via `nextSvgUid(prefix)` (as used by `renderLuminousRatingStars` and `renderFacetedEmblemSvg`), OR
+  2. Pure faceted polygons using `currentColor` + translucent white/tint highlight polygons (`fill="#FFFFFF" fill-opacity="0.42"`).
 
 ---
 
-## 5. Phase 2 Contract: `luminous-primitives` Module Specification
+## 5. Canonical `luminous-primitives` Public Interface Contract
 
-> **Architectural Decision (Confirmed)**: Create a clean new `apps/web/src/ui/luminous-primitives/` module **alongside** `apps/web/src/labs/emblem-3d-svg.ts` (never breaking legacy Labs presets).
-
-### Proposed Public Interface Contract
+> **Architectural Decision (Confirmed)**: `src/ui/luminous-primitives/` (`apps/web/src/ui/luminous-primitives/` in prod) is the single source of truth alongside legacy `emblem-3d-svg.ts`. All material role names and function signatures below match the TypeScript exports 1:1.
 
 ```ts
 export type LuminousMaterialRole =
-  | 'well'
-  | 'idle-sapphire'
-  | 'active-gold'
-  | 'locked-emerald'
-  | 'alert-rose'
-  | 'prism-violet'
-  | 'arcade-cyan';
+  | 'recessed-well'
+  | 'sapphire'
+  | 'cyan'
+  | 'gold'
+  | 'emerald'
+  | 'amethyst'
+  | 'ruby';
 
 export type LuminousFrameArchetype =
   | 'chamfered-sapphire'
@@ -194,50 +195,39 @@ export type LuminousFrameArchetype =
   | 'emerald-felt-oval'
   | 'kids-soft-cloud';
 
-export interface LuminousTileSpec {
-  role: LuminousMaterialRole;
-  radiusPx?: number;
-  sheenAngleDeg?: number;
-  glowIntensity?: 'none' | 'subtle' | 'hero';
-  emblemSvg?: string; // Must contain zero <defs> gradient IDs
+export interface GameChoreographyContract {
+  onMove: string;
+  onCheckpointOrMatch: string;
+  onInvalid: string;
+  onWin: string;
+  onLose: string;
 }
 
-// DOM / CSS Primitive Helpers
-export function createLuminousBoardFrame(options: {
-  archetype: LuminousFrameArchetype;
-  cols?: number;
-  rows?: number;
-  ariaLabel: string;
-}): HTMLElement; // Automatically sets data-luminous-stage="true"
+// DOM & SVG Primitive Helpers (`dom.ts`)
+export function createLuminousBoardFrame(options: LuminousBoardFrameOptions): {
+  frameEl: HTMLDivElement;
+  innerEl: HTMLDivElement;
+};
+export function renderLuminousRatingStars(earned: number, total?: number, idPrefix?: string): string;
+export function renderFacetedEmblemSvg(shape: FacetedEmblemShape, role?: LuminousMaterialRole, size?: number, idPrefix?: string): string;
+export function renderLuminousTileMarkup(options: LuminousTilePreviewOptions): string;
+export function renderLuminousEnergyConduitSvg(options: LuminousConduitSvgOptions): string;
+export function renderLuminousStarFlareSvg(size?: number, color?: string, idPrefix?: string): string;
+export function renderLuminousKineticRibbonSvg(idPrefix?: string): string;
 
-export function renderLuminousRatingStars(count: number, max?: number): string;
-export function renderFacetedEmblemSvg(name: string, paths: string): string;
-
-// Canvas 2D Primitive Helpers
-export function drawLuminousBlock(
-  ctx: CanvasRenderingContext2D,
-  rect: { x: number; y: number; w: number; h: number; r?: number },
-  role: LuminousMaterialRole,
-  options?: { glow?: boolean; cracked?: boolean }
-): void;
-
-export function drawLuminousOrb(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  colorHex: string
-): void;
-
-export function drawLuminousBeam(
-  ctx: CanvasRenderingContext2D,
-  points: ReadonlyArray<{ x: number; y: number }>,
-  width: number,
-  colorHex: string
-): void;
+// Canvas 2D & Particle FX Helpers (`canvas.ts`)
+export function drawLuminousViewportGrid(ctx: CanvasRenderingContext2D, width: number, height: number, step?: number, lineColor?: string): void;
+export function drawLuminousBlock(ctx: CanvasRenderingContext2D, opts: LuminousBlockOptions): void;
+export function drawLuminousBeam(ctx: CanvasRenderingContext2D, opts: LuminousBeamOptions): void;
+export function drawLuminousOrb(ctx: CanvasRenderingContext2D, opts: LuminousOrbOptions): void;
+export function drawLuminousEnergyPath(ctx: CanvasRenderingContext2D, opts: LuminousEnergyPathOptions): void;
+export function drawLuminousStarFlare(ctx: CanvasRenderingContext2D, opts: LuminousStarFlareOptions): void;
+export function drawLuminousRibbonSweep(ctx: CanvasRenderingContext2D, opts: LuminousRibbonSweepOptions): void;
+export class LuminousParticleSystem { /* 60fps <60-particle star-flare & win celebration engine */ }
 ```
 
 All helpers in `luminous-primitives` MUST guarantee:
 - Zero thick black outer strokes (`#090E22` / `#000` strokes strictly prohibited).
+- Sculpted 2.5D depth (extruded lower lip, inner glass hairline, top-left specular catch-light).
 - Automatic `data-luminous-stage="true"` tagging on DOM elements for `skin-engine.ts` coexistence.
-- Full Cosmic Sapphire Dark & Daylight Paper Light token resolution via CSS custom properties.
+- Full Cosmic Sapphire Dark & Daylight Paper Light token resolution + `[data-reduced-motion="true"]` support.

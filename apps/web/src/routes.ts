@@ -33,6 +33,7 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/trivia', file: 'trivia.html', category: 'core', isCanonical: true },
   { path: '/learn', file: 'learn.html', category: 'core', isCanonical: true },
   { path: '/labs', file: 'labs.html', category: 'core', isCanonical: true },
+  { path: '/labs/luminous-gridlock', file: 'luminous-lab.html', category: 'core', isCanonical: false },
   { path: '/ui-sandbox', file: 'labs.html', category: 'core', isCanonical: false },
 
   // --- Category Hubs ---
@@ -87,6 +88,9 @@ export const PLATFORM_ROUTES: RouteEntry[] = [
   { path: '/pocket-golf', file: 'arcade-play.html', category: 'arcade', isCanonical: false },
   { path: '/arcade/ricochet-shot', file: 'arcade-play.html', category: 'arcade', isCanonical: true },
   { path: '/ricochet-shot', file: 'arcade-play.html', category: 'arcade', isCanonical: false },
+  { path: '/arcade/hellfire-rider', file: 'hellfire-rider.html', category: 'arcade', isCanonical: true },
+  { path: '/hellfire-rider', file: 'hellfire-rider.html', category: 'arcade', isCanonical: false },
+  { path: '/hellfire', file: 'hellfire-rider.html', category: 'arcade', isCanonical: false },
   { path: '/board/carrom-strike', file: 'arcade-play.html', category: 'board', isCanonical: true },
   { path: '/arcade/carrom-strike', file: 'arcade-play.html', category: 'board', isCanonical: false },
   { path: '/carrom-strike', file: 'arcade-play.html', category: 'board', isCanonical: false },

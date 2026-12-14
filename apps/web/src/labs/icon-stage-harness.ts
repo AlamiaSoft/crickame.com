@@ -11,6 +11,8 @@ import {
   drawLuminousBeam,
   drawLuminousBlock,
   drawLuminousOrb,
+  drawLuminousRibbonSweep,
+  drawLuminousStarFlare,
   drawLuminousViewportGrid,
   GAME_ART_CONTRACTS,
   LUMINOUS_FRAME_GRADIENTS,
@@ -105,11 +107,16 @@ function renderStagePreview(contract: GameArtDirectionContract): string {
   return `
     <div class="gp-luminous-board" data-luminous-stage="true" data-frame-archetype="${contract.frameArchetype}">
       <div class="gp-luminous-board-inner" data-luminous-stage="true">
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-4 gap-2" data-audit-tiles="${contract.id}">
           ${tilesHtml}
         </div>
-        <div class="mt-2.5 flex items-center justify-between text-[11px] font-mono opacity-85">
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono opacity-90">
           <span>${LUMINOUS_FRAME_GRADIENTS[contract.frameArchetype].label}</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-audit-cue="step" data-audit-target="${contract.id}" class="px-2 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30 text-[10px] cursor-pointer whitespace-nowrap">Step</button>
+            <button type="button" data-audit-cue="recoil" data-audit-target="${contract.id}" class="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/30 text-[10px] cursor-pointer whitespace-nowrap">Recoil</button>
+            <button type="button" data-audit-cue="win" data-audit-target="${contract.id}" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 text-[10px] cursor-pointer whitespace-nowrap">Win Wave</button>
+          </div>
           ${renderLuminousRatingStars(3, 3, `audit-${contract.id}`)}
         </div>
       </div>
@@ -207,8 +214,32 @@ function renderContractCard(contract: GameArtDirectionContract, theme: IconAudit
         </div>
       </div>
 
+      <!-- Choreography Contract -->
+      <div class="mt-4 pt-3 border-t ${isLight ? 'border-slate-200' : 'border-white/10'} grid grid-cols-1 md:grid-cols-5 gap-2 text-[11px]">
+        <div class="rounded-lg p-2 ${wellBg} border">
+          <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-cyan-400 mb-0.5">Move</div>
+          <div class="${mutedText} leading-snug">${contract.choreography.onMove}</div>
+        </div>
+        <div class="rounded-lg p-2 ${wellBg} border">
+          <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-amber-400 mb-0.5">Checkpoint</div>
+          <div class="${mutedText} leading-snug">${contract.choreography.onCheckpointOrMatch}</div>
+        </div>
+        <div class="rounded-lg p-2 ${wellBg} border">
+          <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-rose-400 mb-0.5">Invalid</div>
+          <div class="${mutedText} leading-snug">${contract.choreography.onInvalid}</div>
+        </div>
+        <div class="rounded-lg p-2 ${wellBg} border">
+          <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-emerald-400 mb-0.5">Win</div>
+          <div class="${mutedText} leading-snug">${contract.choreography.onWin}</div>
+        </div>
+        <div class="rounded-lg p-2 ${wellBg} border">
+          <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-violet-400 mb-0.5">Lose / Stall</div>
+          <div class="${mutedText} leading-snug">${contract.choreography.onLose}</div>
+        </div>
+      </div>
+
       <!-- Parity Checklist -->
-      <ul class="mt-4 pt-3 border-t ${isLight ? 'border-slate-200' : 'border-white/10'} grid grid-cols-1 md:grid-cols-3 gap-2 list-none p-0 m-0">
+      <ul class="mt-3 pt-3 border-t ${isLight ? 'border-slate-200' : 'border-white/10'} grid grid-cols-1 md:grid-cols-3 gap-2 list-none p-0 m-0">
         ${checksHtml}
       </ul>
     </article>
@@ -431,12 +462,48 @@ export function hydrateIconStageAuditCanvases(mount: HTMLElement): void {
         glowBlur: 12,
       });
 
-      // Gold pickup orb
+      // Gold pickup orb + studio star flare & kinetic ribbon
+      drawLuminousRibbonSweep(ctx, {
+        width: w,
+        height: h,
+        progress: 0.42,
+      });
       drawLuminousOrb(ctx, {
         x: 214,
         y: 84,
         radius: 8,
       });
+      drawLuminousStarFlare(ctx, {
+        x: 214,
+        y: 84,
+        radius: 14,
+        color: '#FFF6CC',
+        alpha: 0.9,
+      });
     }
+  });
+
+  // Bind interactive choreography preview cue buttons
+  mount.querySelectorAll<HTMLButtonElement>('button[data-audit-cue]').forEach((btn) => {
+    btn.onclick = () => {
+      const targetId = btn.dataset.auditTarget;
+      const cue = btn.dataset.auditCue;
+      if (!targetId || !cue) return;
+      const grid = mount.querySelector<HTMLElement>(`[data-audit-tiles="${targetId}"]`);
+      if (!grid) return;
+      const tiles = Array.from(grid.querySelectorAll<HTMLElement>('.gp-luminous-tile'));
+      tiles.forEach((tile, idx) => {
+        tile.classList.remove('gp-anim-step', 'gp-anim-recoil', 'gp-anim-win');
+        void tile.offsetWidth;
+        if (cue === 'step' && idx === 2) {
+          tile.classList.add('gp-anim-step');
+        } else if (cue === 'recoil' && idx === 2) {
+          tile.classList.add('gp-anim-recoil');
+        } else if (cue === 'win') {
+          tile.style.setProperty('--gp-wave-delay', `${idx * 65}ms`);
+          tile.classList.add('gp-anim-win');
+        }
+      });
+    };
   });
 }

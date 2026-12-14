@@ -600,6 +600,26 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     showInHomeAll: true,
     leaderboardGroup: 'arcade',
   },
+  {
+    id: 'hellfire-rider',
+    name: 'Hellfire Rider',
+    category: 'arcade',
+    subgenre: '2.5D Stunt Action',
+    metaLabel: '5 Worlds · Bosses',
+    shortDescription: 'Blaze across 5 demon worlds on a flaming chopper, smash rivals with your Hellfire Chain, and banish World Bosses.',
+    howToPlay: [
+      'Hold Jump (W / Up / left side) to launch off ramps and pull 360° backflips for Inferno charge.',
+      'Snap the Hellfire Chain (Space / D / right side) to smash enemies, grapple hooks, and deflect boss fireballs.',
+      'Fill your Inferno gauge to unleash Penance Overdrive slow-mo across Daily, 15-Stage Campaign, or Endless runs.',
+    ],
+    route: '/arcade/hellfire-rider',
+    canonicalUrl: `${PLAY_ORIGIN}/arcade/hellfire-rider`,
+    gradient: ['#F97316', '#7F1D1D'],
+    iconKey: 'hellfire-rider',
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
 
   // =========================================================================
   // BOARD & TABLETOP (3)

@@ -175,6 +175,21 @@ export default function App() {
   });
 
   const [screen, setScreen] = useState<'HUB' | 'GAME'>('HUB');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const lab = params.get('lab');
+    const game = params.get('game');
+    if (game === 'hellfire' || game === 'hellfire-rider' || lab === 'hellfire') {
+      const forward = new URLSearchParams();
+      if (params.get('challenge')) forward.set('challenge', params.get('challenge')!);
+      if (params.get('mode')) forward.set('mode', params.get('mode')!);
+      const qs = forward.toString();
+      window.location.replace(`/arcade/hellfire-rider${qs ? `?${qs}` : ''}`);
+    } else if (lab === 'gridlock' || lab === 'luminous') {
+      window.location.replace('/labs/luminous-gridlock');
+    }
+  }, []);
   const [activeGame, setActiveGame] = useState<GameId>('orbit');
   const [mode, setMode] = useState<GameMode>('daily');
   const [gameState, setGameState] = useState<GameState>('PLAYING');

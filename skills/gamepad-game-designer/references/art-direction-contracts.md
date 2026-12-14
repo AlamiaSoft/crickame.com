@@ -23,10 +23,16 @@ materials:
   locked: "<material role + completion cue>"
   alert: "<rose rim + motion cue>"
 signatureMotif: "<outline-free vector motif carried directly from the 3D icon>"
+choreography:
+  onMove: "<sculpted step pop + energy conduit / card flip / movement cue>"
+  onCheckpointOrMatch: "<molten-gold ignition + 4-point star flare burst + lock shimmer>"
+  onInvalid: "<220ms horizontal recoil + rose rim flare + non-hue text reason>"
+  onWin: "<staggered emerald-gold crystal wave + kinetic ribbon + star-flare celebration>"
+  onLose: "<calm amber-rose pulse + soft board dim + immediate undo/retry cue>"
 iconToStageParityAssertions:
   - "<Assertion 1: Frame & silhouette match>"
-  - "<Assertion 2: Piece material & glow match>"
-  - "<Assertion 3: Motifs & non-hue state readability match>"
+  - "<Assertion 2: Sculpted 2.5D material & glow match>"
+  - "<Assertion 3: Motifs, motion choreography & non-hue state readability match>"
 ```
 
 ---
@@ -61,19 +67,25 @@ iconToStageParityAssertions:
   2. Every prism uses outline-free faceted SVG polygons with zero duplicate gradient IDs.
   3. Hover/focus cascade preview makes orthogonal toggles readable without cluttering the board with text labels.
 
-### 3. GridLock (`gridlock`) — *Priority Phase 2 Upgrade Target*
-- **Icon**: `gridlock` (Luminous isometric sapphire/cobalt path cubes with glowing golden numbered checkpoints and cyan-gold energy ribbon)
-- **Archetype / Renderer**: `puzzle` · `dom-css` (`data-luminous-stage="true"`)
-- **Board Frame**: `chamfered-sapphire` · Rim `linear-gradient(125deg, #22F2FF 0%, #4F8DFF 50%, #A855F7 100%)` · Light mode adapts to clean frosted sapphire-slate tray
-- **Materials**:
-  - *Idle (Unvisited Cell)*: Recessed dark-sapphire glass well with faint diagonal sheen and crisp inner rim
-  - *Active (Traced Path & Head)*: Continuous glowing cyan-to-cobalt energy beam connecting visited cells, terminating in a luminous molten-gold active cursor tile
-  - *Checkpoints (Numbered Anchors)*: Sculpted molten-gold beveled prisms with bold tabular numerals (turning emerald-teal crystal once locked in sequence)
-  - *Walls / Barriers*: Recessed smoked-obsidian dividers with subtle violet top specular catch-light (never chunky black comic bars)
+### 3. GridLock (`gridlock`) — *Reference 2.5D & Choreography Pilot*
+- **Icon**: `gridlock` (Luminous isometric sapphire/cobalt path cubes with hovering locking cyan cube, glowing vertical light beam, golden checkpoints, and cyan→violet→gold energy ribbon)
+- **Archetype / Renderer**: `puzzle` · `dom-css + svg-conduit + canvas-fx` (`data-luminous-stage="true"`)
+- **Board Frame**: `chamfered-sapphire` · Rim `linear-gradient(125deg, #22F2FF 0%, #4F8DFF 50%, #A855F7 82%, #FFC83D 100%)` · Subtle cyan blueprint grid hairlines · Light mode adapts to clean frosted sapphire-slate tray
+- **Materials (Sculpted 2.5D)**:
+  - *Idle (Unvisited Cell)*: Recessed sapphire glass well with inner depth shadow and subtle catch-light
+  - *Active (Traced Path & Head)*: Extruded 2.5D cyan-cobalt prisms linked by a 3-pass glowing SVG energy conduit (`bloom + core + white filament`), terminating in a hovering active head tile crowned with a volumetric cyan lock-in beam and keyhole crest
+  - *Checkpoints (Numbered Anchors)*: Sculpted molten-gold 2.5D beveled prisms with bold tabular numerals that burst with 4-point star flares when reached in order and lock into shimmering emerald-teal crystal
+  - *Walls / Barriers*: Sculpted smoked-obsidian chamfered blocks with subtle violet top specular catch-light (never flat black bars)
+- **Choreography**:
+  - *onMove*: `160ms` `.gp-anim-step-lock` pop + continuous SVG energy conduit draw-in + ascending harmonic glass pluck
+  - *onCheckpointOrMatch*: `.gp-anim-checkpoint-ignite` + Canvas 4-point star-flare burst + emerald crystal shimmer lock
+  - *onInvalid*: `220ms` `.gp-anim-recoil` horizontal shake + rose rim flash + inline non-hue reason (`"Wall blocked"`, `"Visit checkpoint N first"`)
+  - *onWin*: Staggered diagonal emerald-gold crystal resonance wave + sweeping cyan→violet→gold kinetic ribbon + `<60` particle star-flare celebration + 3-star Luminous Victory card
+  - *onLose (Dead-End)*: Calm amber-rose ring pulse on the trapped head cell (`.gp-anim-stall-pulse`) + soft board dim + instant Undo / Reset affordances
 - **Icon-to-Stage Parity Assertions**:
-  1. Path segments visually read as one luminous energy ribbon gliding over recessed sapphire wells, matching the icon's glowing connectors.
-  2. Numbered checkpoints feel like tactile sculpted gold glass cubes rather than flat colored squares.
-  3. Zero thick black outlines exist on cells, checkpoints, or the chamfered board bezel.
+  1. Path segments visually read as one luminous 3-pass energy conduit gliding over recessed sapphire wells, with a hovering lock-in beam on the active head echoing the GridLock 3D icon.
+  2. Numbered checkpoints feel like extruded 2.5D molten-gold glass prisms that ignite with 4-point star flares upon sequential capture.
+  3. Zero thick black outlines exist on cells, walls, checkpoints, or the chamfered board bezel in either Dark or Daylight Paper mode.
 
 ### 4. Merge Rush (`merge-rush`) & Target Six (`target-six`)
 - **Icon**: `merge-rush` (Fusing 3D emerald/cyan/gold energy cubes) · `target-six` (Orbital bullseye prism)
@@ -129,9 +141,9 @@ iconToStageParityAssertions:
 ### 8. Kids Zone (`kids-zone`, `piano-safari`, `melody-bubbles`, `number-steps`)
 - **Icon**: `kids-zone` / `piano-safari` / `melody-bubbles`
 - **Archetype / Renderer**: `kids` · `dom-css` or `canvas-2d` (`isolateKids: true`)
-- **Board Frame**: `kids-soft-cloud` · Friendly deep-indigo/violet twilight backdrop (`#34208A → #1B1150`) with warm sunny-gold `#FFD66B` highlights
-- **Materials**: Oversized tactile glossy shapes (`>= 48px–72px` targets, `20px+` radii) using soft inner light rather than harsh black outlines, gentle celebration stickers, and audio/icon prompts.
+- **Board Frame**: `kids-soft-cloud` · Always-bright warm cloud-soft daylight playground (`linear-gradient(180deg, #FFFBF2 0%, #F0F9FF 100%)`) framed by a joyful sky-gold-rose gradient bezel (`#38BDF8 → #FBBF24 → #F472B6`) isolated from dark obsidian arcade skins
+- **Materials**: Oversized tactile 2.5D glossy candy-glass shapes (`>= 48px–72px` targets, `20px+` radii) using soft inner light rather than harsh black outlines, gentle celebration star-flares, and audio/icon prompts.
 - **Icon-to-Stage Parity Assertions**:
-  1. Warm playful palette and bold friendly silhouettes mirror the Kids Zone 3D icons with zero adult HUD clutter.
+  1. Warm bright daylight palette and bold friendly silhouettes mirror the Kids Zone 3D icons with zero adult HUD clutter or harsh dark neon.
   2. Zero ads, chat, external links, or punishing countdown timers appear anywhere inside the arena.
   3. Exit and settings remain protected behind the Parent PIN / adult math gate.

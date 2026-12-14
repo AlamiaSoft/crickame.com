@@ -1,4 +1,4 @@
-import { Calendar, Check, Coins, Edit3, Flag, Infinity as InfinityIcon, Pencil, Play, Settings, ShoppingBag, Sliders, Sparkles, Swords, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { Calendar, Check, Coins, Edit3, Flag, Flame, Infinity as InfinityIcon, Pencil, Play, Settings, ShoppingBag, Sliders, Sparkles, Swords, Users, Volume2, VolumeX, X } from 'lucide-react';
 import { useState } from 'react';
 import { ArcadeUgcCreation, getUgcStudioMeta, UgcGameId } from '../game/arcadeUgc';
 import { getGameLabel } from '../game/duel';
@@ -129,6 +129,14 @@ export function HubView({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="/labs/luminous-gridlock"
+              aria-label="Open Luminous GridLock Lab"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-gradient-to-b from-cyan-500/20 to-indigo-500/20 hover:from-cyan-500/30 hover:to-indigo-500/30 border border-cyan-400/40 text-xs sm:text-sm font-semibold text-cyan-200 inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap no-underline"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+              <span className="hidden sm:inline">Luminous Lab</span>
+            </a>
             <button
               type="button"
               onClick={onOpenShop}
@@ -388,11 +396,66 @@ export function HubView({
           </section>
         )}
 
+        {/* Featured New Arcade Release: Hellfire Rider */}
+        {(() => {
+          let bestScore = 0;
+          let starsTotal = 0;
+          try {
+            const raw = window.localStorage.getItem('gpad_hellfire_rider_stats_v2');
+            if (raw) {
+              const parsed = JSON.parse(raw) as { bestScore?: number; worldStars?: Record<string, number> };
+              bestScore = Number(parsed.bestScore) || 0;
+              starsTotal = Object.values(parsed.worldStars ?? {}).reduce((s, v) => s + (Number(v) || 0), 0);
+            }
+          } catch {
+            // Ignore blocked storage
+          }
+          return (
+            <section className="rounded-3xl bg-gradient-to-br from-[#1A0D1E] via-[#12102B] to-[#0B122B] border border-orange-400/35 p-5 sm:p-6 shadow-[0_18px_48px_rgba(249,115,22,0.16)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 bg-[#050816] border border-orange-400/45 shadow-[0_10px_28px_rgba(249,115,22,0.42)]">
+                    <img
+                      src="/assets/aistudio/hellfire-bike-optimized_39633e2e.webp"
+                      alt="Hellfire Rider chopper artwork"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold text-amber-300 font-mono-tabular">
+                      5 Worlds · 4 Chopper Skins · Daily #{dailyNumber}
+                      {starsTotal > 0 ? ` · ${starsTotal}/15 ★` : ''}
+                      {bestScore > 0 ? ` · Best ${bestScore.toLocaleString()} pts` : ''}
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-0.5">
+                      Hellfire Rider
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">
+                      Blaze across Midnight Highway, Obsidian Skyscraper, Brimstone Bridge, Cursed Catacombs, and Hell&apos;s Citadel—deflect Demon Warden fireballs and share 1v1 challenge links.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="shrink-0">
+                  <a
+                    href="/arcade/hellfire-rider"
+                    className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-gradient-to-b from-[#FEF08A] via-[#F97316] to-[#EA580C] hover:brightness-105 active:scale-[0.98] text-[#1A0802] font-display font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-[0_10px_26px_rgba(249,115,22,0.38)] transition-all cursor-pointer whitespace-nowrap no-underline"
+                  >
+                    <Flame className="w-4 h-4 fill-current" />
+                    <span>Ride Now</span>
+                  </a>
+                </div>
+              </div>
+            </section>
+          );
+        })()}
+
         {/* Intro Hero + AI Game Builder Launcher */}
         <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
-              11 Instant Arcade Games
+              12 Instant Arcade Games
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-400">
               Daily seeds · 1v1 Bot Duels · AI Game Builder

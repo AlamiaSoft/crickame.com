@@ -295,7 +295,7 @@ export function resolveSmartBackHref(pathname?: string): string {
 
   if (
     raw.startsWith('/arcade/') ||
-    ['/brickit', '/galaxy-invaders', '/cosmic-dash'].includes(raw)
+    ['/brickit', '/galaxy-invaders', '/cosmic-dash', '/hellfire-rider', '/hellfire'].includes(raw)
   ) {
     return '/arcade';
   }

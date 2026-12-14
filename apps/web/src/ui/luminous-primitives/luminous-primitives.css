@@ -1,51 +1,136 @@
 /**
- * GAMEPAD.win Luminous 3D Design System — Shared Outline-Free Stylesheet
+ * GAMEPAD.win Luminous 3D Design System — Sculpted 2.5D & Motion Stylesheet
  *
- * Provides the canonical 2px luminous gradient board bezels, 7 outline-free
- * 3D tile materials, faceted emblems, and star rating geometry with full
- * Dark Cosmic Obsidian & Daylight Paper Light Mode parity.
+ * Provides:
+ * 1. Canonical 2px luminous gradient board bezels & blueprint matrix surfaces
+ * 2. Sculpted 2.5D extruded tile materials (7 roles + smoked-obsidian barrier)
+ *    with lower bevel lips, inner glass hairlines, and directional catch-lights
+ * 3. Volumetric active-head lock-in beam & 3-pass glowing SVG conduit styles
+ * 4. Reusable compositor-only motion choreography (step lock-in, checkpoint
+ *    ignition, emerald shimmer, invalid recoil, hint pulse, win resonance wave,
+ *    calm stall cue, kinetic ribbon sweep, and 3D card-flip primitives)
+ * 5. Full Cosmic Sapphire Dark, Daylight Paper Light, and Reduced Motion parity
  */
 
 /* -------------------------------------------------------------------------
- * 1. Luminous 2px Gradient Board Bezels (`data-luminous-stage="true"`)
+ * 1. Atmospheric Arena Canvas & Canonical --gp-* Tokens
+ * ------------------------------------------------------------------------- */
+.gp-luminous-shell {
+  --gp-bg: #070B1E;
+  --gp-surface: #101733;
+  --gp-surface-2: #18224A;
+  --gp-border: #28376B;
+  --gp-text: #F8FAFF;
+  --gp-muted: #9FB0D9;
+  --gp-accent: #08BCEB;
+  --gp-gold: #FFC21C;
+  --gp-accent-success: #22E58B;
+  --gp-font-display: 'Bricolage Grotesque', 'Outfit', system-ui, sans-serif;
+  --gp-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --gp-font-mono: 'DM Mono', 'JetBrains Mono', ui-monospace, monospace;
+
+  background-color: var(--gp-bg);
+  background-image:
+    radial-gradient(58% 48% at 14% 18%, rgba(34, 242, 255, 0.13) 0%, transparent 68%),
+    radial-gradient(52% 46% at 88% 12%, rgba(255, 194, 28, 0.11) 0%, transparent 66%),
+    radial-gradient(56% 52% at 60% 94%, rgba(168, 85, 247, 0.13) 0%, transparent 70%);
+  color: var(--gp-text);
+  font-family: var(--gp-font-body);
+}
+
+.gp-luminous-shell[data-luminous-theme="light"],
+html[data-gamepad-mode="light"] .gp-luminous-shell {
+  --gp-bg: #F4F2EC;
+  --gp-surface: #FFFFFF;
+  --gp-surface-2: #ECE9E0;
+  --gp-border: #D5CFC0;
+  --gp-text: #14161F;
+  --gp-muted: #575E73;
+  --gp-accent: #2563EB;
+  --gp-gold: #F5B51C;
+  --gp-accent-success: #16A34A;
+
+  background-color: var(--gp-bg);
+  background-image:
+    radial-gradient(56% 46% at 14% 20%, rgba(37, 99, 235, 0.08) 0%, transparent 66%),
+    radial-gradient(50% 44% at 88% 14%, rgba(245, 181, 28, 0.12) 0%, transparent 64%),
+    radial-gradient(52% 48% at 62% 92%, rgba(124, 58, 237, 0.06) 0%, transparent 68%);
+  color: var(--gp-text);
+}
+
+.gp-font-display {
+  font-family: var(--gp-font-display, 'Bricolage Grotesque', system-ui, sans-serif);
+}
+
+.gp-font-mono {
+  font-family: var(--gp-font-mono, 'DM Mono', ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+ * 2. Luminous 2px Gradient Board Bezels (`data-luminous-stage="true"`)
  * ------------------------------------------------------------------------- */
 .gp-luminous-board[data-luminous-stage="true"] {
   position: relative;
   padding: 2px;
-  border-radius: 22px;
-  background: linear-gradient(145deg, rgba(8, 188, 235, 0.58) 0%, rgba(23, 105, 245, 0.42) 55%, rgba(168, 85, 247, 0.45) 100%);
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(56, 242, 255, 0.72) 0%, rgba(23, 105, 245, 0.5) 45%, rgba(168, 85, 247, 0.52) 76%, rgba(255, 194, 28, 0.54) 100%);
   box-shadow:
-    0 20px 44px rgba(2, 6, 23, 0.52),
-    0 0 28px rgba(8, 188, 235, 0.14);
+    0 24px 52px rgba(2, 6, 23, 0.58),
+    -10px 0 32px rgba(34, 242, 255, 0.14),
+    10px 0 32px rgba(255, 194, 28, 0.12);
+  transition: box-shadow 0.24s ease, filter 0.24s ease;
+}
+
+.gp-luminous-board[data-luminous-stage="true"].gp-board-won {
+  box-shadow:
+    0 24px 56px rgba(2, 6, 23, 0.62),
+    0 0 38px rgba(34, 229, 139, 0.34),
+    0 0 22px rgba(255, 194, 28, 0.28);
+}
+
+.gp-luminous-board[data-luminous-stage="true"].gp-board-stalled {
+  box-shadow:
+    0 22px 48px rgba(2, 6, 23, 0.56),
+    0 0 28px rgba(251, 113, 133, 0.24);
 }
 
 .gp-luminous-board-inner[data-luminous-stage="true"] {
-  border-radius: 20px;
-  padding: clamp(10px, 1.8vw, 16px);
-  background: radial-gradient(circle at 50% 0%, #152147 0%, #0C132C 78%, #090F24 100%);
+  position: relative;
+  border-radius: 22px;
+  padding: clamp(12px, 2vw, 18px);
+  background: radial-gradient(circle at 50% 0%, #172756 0%, #0C1430 74%, #080E23 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -10px 24px rgba(4, 8, 22, 0.42);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -12px 26px rgba(4, 8, 22, 0.48);
+  overflow: hidden;
 }
 
 /* Frame Archetype Variations */
 .gp-luminous-board[data-frame-archetype="chamfered-sapphire"] {
-  background: linear-gradient(145deg, rgba(56, 242, 255, 0.68) 0%, rgba(23, 105, 245, 0.48) 52%, rgba(255, 194, 28, 0.45) 100%);
+  background: linear-gradient(135deg, rgba(56, 242, 255, 0.82) 0%, rgba(23, 105, 245, 0.58) 44%, rgba(168, 85, 247, 0.54) 76%, rgba(255, 194, 28, 0.58) 100%);
 }
 .gp-luminous-board[data-frame-archetype="chamfered-sapphire"] > .gp-luminous-board-inner {
-  background: radial-gradient(circle at 50% 0%, #172756 0%, #0D1533 72%, #080E23 100%);
+  background-color: #0B122B;
+  background-image:
+    radial-gradient(64% 52% at 20% 14%, rgba(34, 242, 255, 0.12) 0%, transparent 62%),
+    radial-gradient(60% 50% at 86% 88%, rgba(168, 85, 247, 0.12) 0%, transparent 62%),
+    linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, #172756 0%, #0C1430 72%, #080E23 100%);
+  background-size: auto, auto, 28px 28px, 28px 28px, auto;
 }
 
 .gp-luminous-board[data-frame-archetype="luminous-soft-glass"] {
-  border-radius: 24px;
-  background: linear-gradient(145deg, rgba(8, 188, 235, 0.56) 0%, rgba(168, 85, 247, 0.46) 55%, rgba(16, 185, 129, 0.46) 100%);
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(8, 188, 235, 0.6) 0%, rgba(168, 85, 247, 0.48) 55%, rgba(16, 185, 129, 0.48) 100%);
 }
 .gp-luminous-board[data-frame-archetype="luminous-soft-glass"] > .gp-luminous-board-inner {
-  border-radius: 22px;
+  border-radius: 24px;
 }
 
 .gp-luminous-board[data-frame-archetype="emerald-prism-tray"] {
-  background: linear-gradient(145deg, rgba(52, 211, 153, 0.64) 0%, rgba(8, 188, 235, 0.46) 52%, rgba(255, 194, 28, 0.46) 100%);
+  background: linear-gradient(145deg, rgba(52, 211, 153, 0.66) 0%, rgba(8, 188, 235, 0.48) 52%, rgba(255, 194, 28, 0.48) 100%);
 }
 .gp-luminous-board[data-frame-archetype="emerald-prism-tray"] > .gp-luminous-board-inner {
   background: radial-gradient(circle at 50% 0%, #112C3C 0%, #091722 100%);
@@ -53,7 +138,7 @@
 
 .gp-luminous-board[data-frame-archetype="recessed-cosmic-viewport"] {
   border-radius: 18px;
-  background: linear-gradient(145deg, rgba(56, 242, 255, 0.68) 0%, rgba(168, 85, 247, 0.52) 52%, rgba(244, 63, 94, 0.48) 100%);
+  background: linear-gradient(145deg, rgba(56, 242, 255, 0.7) 0%, rgba(168, 85, 247, 0.54) 52%, rgba(244, 63, 94, 0.5) 100%);
 }
 .gp-luminous-board[data-frame-archetype="recessed-cosmic-viewport"] > .gp-luminous-board-inner {
   border-radius: 16px;
@@ -83,7 +168,7 @@
 }
 
 /* -------------------------------------------------------------------------
- * 2. Outline-Free 3D Luminous Tile Primitives (7 Materials)
+ * 3. Sculpted 2.5D Luminous Tile Primitives (Extruded Lips & Inner Glass)
  * ------------------------------------------------------------------------- */
 .gp-luminous-tile[data-luminous-stage="true"] {
   position: relative;
@@ -93,142 +178,498 @@
   justify-content: center;
   gap: 2px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 13px;
   aspect-ratio: 1;
   font-family: var(--gp-font-display, 'Bricolage Grotesque', system-ui, sans-serif);
   font-weight: 800;
   user-select: none;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, box-shadow 0.16s ease;
+  isolation: isolate;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.16s ease,
+    box-shadow 0.18s ease;
+}
+
+.gp-luminous-tile[data-luminous-stage="true"]:focus-visible {
+  outline: 2px solid #22F2FF;
+  outline-offset: 2px;
+}
+
+/* Inner translucent glass hairline frame on all extruded 2.5D pieces */
+.gp-luminous-tile[data-luminous-stage="true"]:not([data-material="recessed-well"])::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(138deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 100%);
+  pointer-events: none;
 }
 
 .gp-luminous-tile-label {
+  position: relative;
+  z-index: 2;
   font-size: 13px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .gp-luminous-tile-sub {
+  position: relative;
+  z-index: 2;
   font-family: var(--gp-font-mono, 'DM Mono', monospace);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.84;
+  opacity: 0.86;
 }
 
-/* Material 1: Recessed Well */
+/* Material 1: Recessed Well (Hollow Matrix Pocket) */
 .gp-luminous-tile[data-material="recessed-well"] {
-  background: linear-gradient(180deg, #080E24 0%, #0D1636 100%);
+  background: linear-gradient(180deg, rgba(6, 11, 28, 0.88) 0%, rgba(14, 24, 56, 0.78) 100%);
   color: #9BB3DB;
   box-shadow:
-    inset 0 3px 8px rgba(3, 6, 18, 0.72),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    inset 0 3px 9px rgba(2, 5, 16, 0.78),
+    inset 0 0 0 1px rgba(112, 148, 255, 0.16),
+    inset 0 -1px 0 rgba(147, 197, 253, 0.14);
 }
 
-/* Material 2: Sapphire Glass (Idle) */
+/* Material 2: Sapphire Glass (Idle / Sculpted 2.5D Prism) */
 .gp-luminous-tile[data-material="sapphire"] {
-  background: linear-gradient(155deg, #21346E 0%, #15234E 55%, #0E1839 100%);
+  background:
+    radial-gradient(85% 65% at 22% 14%, rgba(125, 211, 252, 0.28) 0%, transparent 56%),
+    linear-gradient(150deg, #284086 0%, #172759 56%, #0E193C 100%);
   color: #F8FAFF;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -3px 0 rgba(4, 9, 26, 0.52),
-    0 5px 12px rgba(3, 7, 22, 0.42);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px rgba(147, 197, 253, 0.26),
+    0 4px 0 #09102A,
+    0 9px 18px rgba(3, 7, 22, 0.52);
 }
 
-/* Material 3: Neon Cyan Beam (Active / Visited) */
+/* Material 3: Neon Cyan Beam (Active / Traced Path 2.5D Cube) */
 .gp-luminous-tile[data-material="cyan"] {
-  background: linear-gradient(145deg, #6CEBFF 0%, #08BCEB 46%, #1769F5 100%);
+  background:
+    radial-gradient(85% 65% at 22% 14%, rgba(224, 252, 255, 0.45) 0%, transparent 54%),
+    linear-gradient(146deg, #7CF2FF 0%, #08BCEB 44%, #1769F5 100%);
   color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(7, 24, 68, 0.55);
+  text-shadow: 0 1px 2px rgba(7, 24, 68, 0.62);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -3px 0 rgba(12, 54, 150, 0.55),
-    0 6px 16px rgba(8, 188, 235, 0.36);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+    inset 0 0 0 1px rgba(186, 246, 255, 0.52),
+    0 4px 0 #0E3A9A,
+    0 10px 20px rgba(8, 188, 235, 0.36);
 }
 
-/* Material 4: Molten Gold (Checkpoint / Featured) */
+/* Material 4: Molten Gold (Checkpoint / Featured 2.5D Prism) */
 .gp-luminous-tile[data-material="gold"] {
-  background: linear-gradient(145deg, #FEF08A 0%, #FFC21C 48%, #D97706 100%);
+  background:
+    radial-gradient(85% 65% at 22% 14%, rgba(255, 254, 235, 0.62) 0%, transparent 54%),
+    linear-gradient(146deg, #FFF7B2 0%, #FFC21C 46%, #D97706 100%);
   color: #1A1102;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    inset 0 -3px 0 rgba(146, 64, 14, 0.5),
-    0 6px 16px rgba(255, 194, 28, 0.34);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(255, 251, 235, 0.72),
+    0 4px 0 #92400E,
+    0 10px 22px rgba(255, 194, 28, 0.36);
 }
 
-/* Material 5: Emerald Lock (Solved / Matched) */
+/* Material 5: Emerald Lock (Solved / Matched 2.5D Crystal) */
 .gp-luminous-tile[data-material="emerald"] {
-  background: linear-gradient(145deg, #6EE7B7 0%, #10B981 48%, #047857 100%);
+  background:
+    radial-gradient(85% 65% at 22% 14%, rgba(209, 250, 229, 0.46) 0%, transparent 56%),
+    linear-gradient(146deg, #6EE7B7 0%, #10B981 48%, #047857 100%);
   color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(4, 47, 36, 0.55);
+  text-shadow: 0 1px 2px rgba(4, 47, 36, 0.58);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.52),
-    inset 0 -3px 0 rgba(6, 78, 59, 0.55),
-    0 6px 16px rgba(16, 185, 129, 0.34);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
+    inset 0 0 0 1px rgba(167, 243, 208, 0.55),
+    0 4px 0 #064E3B,
+    0 10px 20px rgba(16, 185, 129, 0.36);
 }
 
-/* Material 6: Prism Amethyst (Lit / Magic) */
+/* Material 6: Prism Amethyst (Special / Magic 2.5D Crystal) */
 .gp-luminous-tile[data-material="amethyst"] {
-  background: linear-gradient(145deg, #E879F9 0%, #A855F7 48%, #6D28D9 100%);
+  background:
+    radial-gradient(85% 65% at 22% 14%, rgba(245, 208, 254, 0.46) 0%, transparent 56%),
+    linear-gradient(146deg, #F0ABFC 0%, #A855F7 48%, #6D28D9 100%);
   color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(59, 7, 100, 0.55);
+  text-shadow: 0 1px 2px rgba(59, 7, 100, 0.58);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.52),
-    inset 0 -3px 0 rgba(76, 29, 149, 0.55),
-    0 6px 16px rgba(168, 85, 247, 0.36);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.66),
+    inset 0 0 0 1px rgba(245, 208, 254, 0.48),
+    0 4px 0 #4C1D95,
+    0 10px 20px rgba(168, 85, 247, 0.38);
 }
 
-/* Material 7: Arcade Ruby (Hazard / High Energy) */
+/* Material 7: Arcade Ruby (Hazard / Alert 2.5D Prism) */
 .gp-luminous-tile[data-material="ruby"] {
-  background: linear-gradient(145deg, #FDA4AF 0%, #F43F5E 48%, #BE123C 100%);
+  background:
+    radial-gradient(85% 65% at 22% 14%, rgba(255, 228, 230, 0.45) 0%, transparent 56%),
+    linear-gradient(146deg, #FDA4AF 0%, #F43F5E 48%, #BE123C 100%);
   color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(76, 5, 25, 0.55);
+  text-shadow: 0 1px 2px rgba(76, 5, 25, 0.58);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -3px 0 rgba(136, 19, 55, 0.55),
-    0 6px 16px rgba(244, 63, 94, 0.36);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.64),
+    inset 0 0 0 1px rgba(254, 205, 211, 0.52),
+    0 4px 0 #881337,
+    0 10px 20px rgba(244, 63, 94, 0.38);
 }
 
-.gp-luminous-tile.is-current {
+/* Smoked-Obsidian Chamfered Barrier Wall (GridLock & Circuit Run Obstacles) */
+.gp-luminous-tile[data-material="obsidian-wall"] {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(168, 85, 247, 0.08) 0px,
+      rgba(168, 85, 247, 0.08) 4px,
+      transparent 4px,
+      transparent 10px
+    ),
+    linear-gradient(150deg, #1E1B4B 0%, #11152D 54%, #090C1C 100%);
+  color: rgba(196, 181, 253, 0.55);
   box-shadow:
+    inset 0 1.5px 0 rgba(192, 132, 252, 0.36),
+    inset 0 0 0 1px rgba(139, 92, 246, 0.24),
+    0 4px 0 #050712,
+    0 6px 14px rgba(2, 6, 20, 0.55);
+}
+
+/* Active Head Hover + Volumetric Lock-In Glow */
+.gp-luminous-tile.is-current {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
     0 0 0 2.5px #FFC21C,
-    0 0 18px rgba(255, 194, 28, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    0 5px 0 #0E3A9A,
+    0 0 22px rgba(34, 242, 255, 0.52),
+    0 12px 24px rgba(3, 8, 28, 0.56);
+  animation: gp-head-float 2.4s ease-in-out infinite;
+}
+
+/* Vertical Volumetric Cyan Lock-In Beam (Echoing GridLock Icon) */
+.gp-head-beam {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: -18px;
+  height: 22px;
+  background: linear-gradient(180deg, rgba(56, 242, 255, 0) 0%, rgba(56, 242, 255, 0.42) 60%, rgba(186, 250, 255, 0.78) 100%);
+  clip-path: polygon(16% 0%, 84% 0%, 100% 100%, 0% 100%);
+  filter: blur(0.6px);
+  pointer-events: none;
+  z-index: 4;
 }
 
 /* -------------------------------------------------------------------------
- * 3. Luminous SVG Stars & Emblems
+ * 4. Compositor-Only Motion & Feedback Choreography Keyframes
+ * ------------------------------------------------------------------------- */
+@keyframes gp-step-lock {
+  0% {
+    transform: scale(0.9) translateY(2px);
+    filter: brightness(1.32);
+  }
+  55% {
+    transform: scale(1.05) translateY(-2px);
+    filter: brightness(1.12);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes gp-checkpoint-ignite {
+  0% {
+    transform: scale(0.92);
+    filter: brightness(1.45);
+  }
+  45% {
+    transform: scale(1.1) translateY(-3px);
+    filter: brightness(1.22);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes gp-emerald-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(180%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gp-recoil-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(5px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+  88% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes gp-head-float {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes gp-hint-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      inset 0 0 0 2px rgba(56, 242, 255, 0.85),
+      0 0 0 0 rgba(255, 194, 28, 0.55);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 247, 178, 0.95),
+      0 0 18px 2px rgba(56, 242, 255, 0.55);
+  }
+}
+
+@keyframes gp-win-cascade {
+  0% {
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+  40% {
+    transform: scale(1.08) translateY(-5px);
+    filter: brightness(1.32);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    filter: brightness(1.05);
+  }
+}
+
+@keyframes gp-stall-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2.5px #FB7185,
+      0 0 14px rgba(251, 113, 133, 0.42),
+      0 4px 0 #881337;
+  }
+  50% {
+    box-shadow:
+      0 0 0 3.5px #FBBF24,
+      0 0 24px rgba(251, 113, 133, 0.65),
+      0 4px 0 #881337;
+  }
+}
+
+@keyframes gp-conduit-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gp-ribbon-sweep {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) rotate(-6deg);
+  }
+  25% {
+    opacity: 0.96;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08) rotate(3deg);
+  }
+}
+
+@keyframes gp-star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-24deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.gp-anim-step-lock {
+  animation: gp-step-lock 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gp-anim-checkpoint-ignite {
+  animation: gp-checkpoint-ignite 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gp-anim-recoil {
+  animation: gp-recoil-shake 220ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  box-shadow:
+    inset 0 0 0 2px #FB7185,
+    0 0 18px rgba(251, 113, 133, 0.56) !important;
+}
+
+.gp-anim-hint-pulse {
+  animation: gp-hint-pulse 1.1s ease-in-out infinite;
+}
+
+.gp-anim-win-cascade {
+  animation: gp-win-cascade 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--gp-stagger-index, 0) * 32ms);
+}
+
+.gp-anim-stall-pulse {
+  animation: gp-stall-pulse 1.15s ease-in-out infinite;
+}
+
+.gp-anim-ribbon-sweep {
+  animation: gp-ribbon-sweep 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gp-shimmer-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.gp-shimmer-sheen::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: gp-emerald-shimmer 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gp-conduit-flow-line {
+  stroke-dasharray: 10 26;
+  animation: gp-conduit-flow 1.3s linear infinite;
+}
+
+/* -------------------------------------------------------------------------
+ * 5. Reusable 3D Card-Flip Choreography Primitive (Daily Flip & Card Tables)
+ * ------------------------------------------------------------------------- */
+.gp-card-3d {
+  perspective: 900px;
+}
+
+.gp-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gp-card-3d.is-flipped .gp-card-inner {
+  transform: rotateY(180deg);
+}
+
+.gp-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 13px;
+}
+
+.gp-card-face-front {
+  transform: rotateY(180deg);
+}
+
+/* -------------------------------------------------------------------------
+ * 6. Luminous SVG Stars & Emblems
  * ------------------------------------------------------------------------- */
 .gp-star-row {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   vertical-align: middle;
 }
 
 .gp-star-svg.is-lit {
-  filter: drop-shadow(0 2px 6px rgba(255, 194, 28, 0.45));
+  filter: drop-shadow(0 2px 7px rgba(255, 194, 28, 0.5));
+}
+
+.gp-star-row.gp-star-animated .gp-star-svg.is-lit {
+  animation: gp-star-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gp-star-row.gp-star-animated .gp-star-svg.is-lit:nth-child(2) {
+  animation-delay: 110ms;
+}
+
+.gp-star-row.gp-star-animated .gp-star-svg.is-lit:nth-child(3) {
+  animation-delay: 220ms;
 }
 
 .gp-faceted-emblem {
+  position: relative;
+  z-index: 2;
   display: block;
   filter: drop-shadow(0 3px 6px rgba(3, 8, 24, 0.36));
 }
 
 /* -------------------------------------------------------------------------
- * 4. Daylight Paper Light Mode Parity (`html[data-gamepad-mode="light"]`)
+ * 7. Daylight Paper Light Mode Parity
  * ------------------------------------------------------------------------- */
 html[data-gamepad-mode="light"] .gp-luminous-board[data-luminous-stage="true"],
 [data-luminous-theme="light"] .gp-luminous-board[data-luminous-stage="true"] {
   box-shadow:
-    0 16px 36px rgba(15, 23, 42, 0.1),
+    0 18px 40px rgba(15, 23, 42, 0.12),
     0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
 html[data-gamepad-mode="light"] .gp-luminous-board[data-frame-archetype="chamfered-sapphire"] > .gp-luminous-board-inner,
+[data-luminous-theme="light"] .gp-luminous-board[data-frame-archetype="chamfered-sapphire"] > .gp-luminous-board-inner {
+  background-color: #F4F7FC;
+  background-image:
+    radial-gradient(60% 50% at 18% 12%, rgba(37, 99, 235, 0.08) 0%, transparent 62%),
+    radial-gradient(56% 48% at 86% 88%, rgba(245, 181, 28, 0.09) 0%, transparent 62%),
+    linear-gradient(rgba(37, 99, 235, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.065) 1px, transparent 1px),
+    linear-gradient(180deg, #FFFFFF 0%, #EEF4FC 100%);
+  background-size: auto, auto, 28px 28px, 28px 28px, auto;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -8px 18px rgba(15, 23, 42, 0.06);
+}
+
 html[data-gamepad-mode="light"] .gp-luminous-board[data-frame-archetype="luminous-soft-glass"] > .gp-luminous-board-inner,
-[data-luminous-theme="light"] .gp-luminous-board[data-frame-archetype="chamfered-sapphire"] > .gp-luminous-board-inner,
 [data-luminous-theme="light"] .gp-luminous-board[data-frame-archetype="luminous-soft-glass"] > .gp-luminous-board-inner {
   background: linear-gradient(180deg, #FFFFFF 0%, #F2F6FC 100%);
   box-shadow:
@@ -244,25 +685,76 @@ html[data-gamepad-mode="light"] .gp-luminous-board[data-frame-archetype="emerald
 
 html[data-gamepad-mode="light"] .gp-luminous-tile[data-material="recessed-well"],
 [data-luminous-theme="light"] .gp-luminous-tile[data-material="recessed-well"] {
-  background: linear-gradient(180deg, #E2E9F5 0%, #EDF2FA 100%);
+  background: linear-gradient(180deg, #DDE6F4 0%, #EBF1FA 100%);
   color: #475569;
   box-shadow:
     inset 0 2px 6px rgba(15, 23, 42, 0.14),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 0 0 1px rgba(148, 163, 184, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.92);
 }
 
 html[data-gamepad-mode="light"] .gp-luminous-tile[data-material="sapphire"],
 [data-luminous-theme="light"] .gp-luminous-tile[data-material="sapphire"] {
-  background: linear-gradient(155deg, #FFFFFF 0%, #F1F6FE 58%, #E1EAF8 100%);
+  background: linear-gradient(150deg, #FFFFFF 0%, #EFF5FE 58%, #DCE7F8 100%);
   color: #0F172A;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -2px 0 rgba(148, 163, 184, 0.35),
-    0 4px 10px rgba(15, 23, 42, 0.08);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 0 1px rgba(148, 163, 184, 0.32),
+    0 4px 0 #B6C8E4,
+    0 7px 14px rgba(15, 23, 42, 0.1);
 }
 
+html[data-gamepad-mode="light"] .gp-luminous-tile[data-material="obsidian-wall"],
+[data-luminous-theme="light"] .gp-luminous-tile[data-material="obsidian-wall"] {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(99, 102, 241, 0.12) 0px,
+      rgba(99, 102, 241, 0.12) 4px,
+      transparent 4px,
+      transparent 10px
+    ),
+    linear-gradient(150deg, #475569 0%, #334155 58%, #1E293B 100%);
+  color: rgba(226, 232, 240, 0.72);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+    0 4px 0 #0F172A,
+    0 6px 12px rgba(15, 23, 42, 0.18);
+}
+
+/* -------------------------------------------------------------------------
+ * 8. Reduced Motion Compliance (Media Query + Interactive Lab Override)
+ * ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .gp-luminous-tile[data-luminous-stage="true"] {
-    transition: none;
+  .gp-luminous-tile[data-luminous-stage="true"],
+  .gp-card-inner,
+  .gp-anim-step-lock,
+  .gp-anim-checkpoint-ignite,
+  .gp-anim-recoil,
+  .gp-anim-hint-pulse,
+  .gp-anim-win-cascade,
+  .gp-anim-stall-pulse,
+  .gp-anim-ribbon-sweep,
+  .gp-conduit-flow-line,
+  .gp-shimmer-sheen::before,
+  .gp-star-row.gp-star-animated .gp-star-svg.is-lit {
+    animation: none !important;
+    transition: none !important;
   }
+}
+
+[data-reduced-motion="true"] .gp-luminous-tile[data-luminous-stage="true"],
+[data-reduced-motion="true"] .gp-card-inner,
+[data-reduced-motion="true"] .gp-anim-step-lock,
+[data-reduced-motion="true"] .gp-anim-checkpoint-ignite,
+[data-reduced-motion="true"] .gp-anim-recoil,
+[data-reduced-motion="true"] .gp-anim-hint-pulse,
+[data-reduced-motion="true"] .gp-anim-win-cascade,
+[data-reduced-motion="true"] .gp-anim-stall-pulse,
+[data-reduced-motion="true"] .gp-anim-ribbon-sweep,
+[data-reduced-motion="true"] .gp-conduit-flow-line,
+[data-reduced-motion="true"] .gp-shimmer-sheen::before,
+[data-reduced-motion="true"] .gp-star-row.gp-star-animated .gp-star-svg.is-lit {
+  animation: none !important;
+  transition: none !important;
 }

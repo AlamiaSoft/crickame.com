@@ -333,6 +333,8 @@ export default defineConfig({
         orbitSnap: resolve(__dirname, 'orbit-snap.html'),
         brickit: resolve(__dirname, 'brickit.html'),
         galaxyInvaders: resolve(__dirname, 'galaxy-invaders.html'),
+        hellfireRider: resolve(__dirname, 'hellfire-rider.html'),
+        luminousLab: resolve(__dirname, 'luminous-lab.html'),
         thumbDuel: resolve(__dirname, 'thumb-duel.html'),
         codebreak: resolve(__dirname, 'codebreak.html'),
         piano: resolve(__dirname, 'piano.html'),

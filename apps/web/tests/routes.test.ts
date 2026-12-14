@@ -17,6 +17,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/studio')).toBe('arcade-play.html');
     expect(resolveHtmlFileForPath('/offline')).toBe('offline.html');
     expect(resolveHtmlFileForPath('/labs')).toBe('labs.html');
+    expect(resolveHtmlFileForPath('/labs/luminous-gridlock')).toBe('luminous-lab.html');
     expect(resolveHtmlFileForPath('/ui-sandbox')).toBe('labs.html');
   });
 
@@ -35,6 +36,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/puzzles/prism-pulse')).toBe('prism-pulse.html');
     expect(resolveHtmlFileForPath('/board/ludo-arena')).toBe('ludo-arena.html');
     expect(resolveHtmlFileForPath('/arcade/orbit-snap')).toBe('orbit-snap.html');
+    expect(resolveHtmlFileForPath('/arcade/hellfire-rider')).toBe('hellfire-rider.html');
     expect(resolveHtmlFileForPath('/puzzles/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/puzzles/minefield')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/cards/bhaabi')).toBe('bhaabi.html');
@@ -62,6 +64,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/prism-pulse')).toBe('prism-pulse.html');
     expect(resolveHtmlFileForPath('/ludo-arena')).toBe('ludo-arena.html');
     expect(resolveHtmlFileForPath('/orbit-snap')).toBe('orbit-snap.html');
+    expect(resolveHtmlFileForPath('/hellfire-rider')).toBe('hellfire-rider.html');
     expect(resolveHtmlFileForPath('/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/minefield')).toBe('sweepit.html');
   });
