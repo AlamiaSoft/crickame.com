@@ -41,6 +41,10 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/arcade/stack-snap')).toBe('stack-snap.html');
     expect(resolveHtmlFileForPath('/arcade/ramp-runner')).toBe('ramp-runner.html');
     expect(resolveHtmlFileForPath('/arcade/ricochet-heist')).toBe('ricochet-heist.html');
+    expect(resolveHtmlFileForPath('/arcade/solo-pocket')).toBe('solo-pocket.html');
+    expect(resolveHtmlFileForPath('/arcade/ring-out')).toBe('ring-out.html');
+    expect(resolveHtmlFileForPath('/arcade/pac-quest')).toBe('pac-quest.html');
+    expect(resolveHtmlFileForPath('/arcade/aqua-arcade')).toBe('aqua-arcade.html');
     expect(resolveHtmlFileForPath('/puzzles/domino-spark')).toBe('domino-spark.html');
     expect(resolveHtmlFileForPath('/puzzles/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/puzzles/minefield')).toBe('sweepit.html');
@@ -74,6 +78,10 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/stack-snap')).toBe('stack-snap.html');
     expect(resolveHtmlFileForPath('/ramp-runner')).toBe('ramp-runner.html');
     expect(resolveHtmlFileForPath('/ricochet-heist')).toBe('ricochet-heist.html');
+    expect(resolveHtmlFileForPath('/solo-pocket')).toBe('solo-pocket.html');
+    expect(resolveHtmlFileForPath('/ring-out')).toBe('ring-out.html');
+    expect(resolveHtmlFileForPath('/pac-quest')).toBe('pac-quest.html');
+    expect(resolveHtmlFileForPath('/aqua-arcade')).toBe('aqua-arcade.html');
     expect(resolveHtmlFileForPath('/domino-spark')).toBe('domino-spark.html');
     expect(resolveHtmlFileForPath('/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/minefield')).toBe('sweepit.html');

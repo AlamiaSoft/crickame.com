@@ -149,6 +149,10 @@ export const ARCADE_GAME_IDS = [
   'stack-snap',
   'ramp-runner',
   'ricochet-heist',
+  'solo-pocket',
+  'ring-out',
+  'pac-quest',
+  'aqua-arcade',
 ] as const;
 export const KIDS_GAME_IDS = ['piano', 'virtual-piano', 'bubbles', 'melody-bubbles'] as const;
 export const CARD_GAME_IDS = ['bhaabi', 'card-table', 'getaway', 'rung'] as const;

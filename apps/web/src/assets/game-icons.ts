@@ -49,7 +49,11 @@ export type GameIconId =
   | 'stack-snap'
   | 'ramp-runner'
   | 'ricochet-heist'
-  | 'domino-spark';
+  | 'domino-spark'
+  | 'solo-pocket'
+  | 'ring-out'
+  | 'pac-quest'
+  | 'aqua-arcade';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -390,6 +394,38 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #F59E0B, #B45309)',
     motifId: 'iso-cubes',
     hrefMatchers: ['/puzzles/domino-spark', '/domino-spark'],
+  },
+  {
+    id: 'solo-pocket',
+    title: 'Solo Pocket 3D',
+    subtitle: '1-Vortex Trick-Shot Billiards',
+    cardGradient: 'linear-gradient(135deg, #10B981, #065F46)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/solo-pocket', '/solo-pocket'],
+  },
+  {
+    id: 'ring-out',
+    title: 'Ring Out',
+    subtitle: 'Polygon Arena Knockout',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #B91C1C)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/ring-out', '/ring-out'],
+  },
+  {
+    id: 'pac-quest',
+    title: 'Pac Quest',
+    subtitle: 'Neon Maze Overdrive',
+    cardGradient: 'linear-gradient(135deg, #FACC15, #2563EB)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/pac-quest', '/pac-quest'],
+  },
+  {
+    id: 'aqua-arcade',
+    title: 'Aqua Arcade',
+    subtitle: 'Hydro Jet Pinball & Rings',
+    cardGradient: 'linear-gradient(135deg, #06B6D4, #1D4ED8)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/aqua-arcade', '/aqua-arcade'],
   },
 ] as const;
 
@@ -1165,6 +1201,10 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'ramp-runner': return buildRampRunnerIconSvg();
     case 'ricochet-heist': return buildRicochetHeistIconSvg();
     case 'domino-spark': return buildDominoSparkIconSvg();
+    case 'solo-pocket': return buildSoloPocketIconSvg();
+    case 'ring-out': return buildRingOutIconSvg();
+    case 'pac-quest': return buildPacQuestIconSvg();
+    case 'aqua-arcade': return buildAquaArcadeIconSvg();
   }
 }
 
@@ -1585,6 +1625,71 @@ function buildDominoSparkIconSvg(): string {
   </g>
   ${star4(95, 29, 7.5, '#FDE047')}
   ${star4(30, 34, 6, '#38BDF8')}
+</svg>`;
+}
+
+function buildSoloPocketIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('sp')}
+    <radialGradient id="spFelt" cx="45%" cy="40%" r="65%"><stop offset="0%" stop-color="#10B981"/><stop offset="70%" stop-color="#047857"/><stop offset="100%" stop-color="#064E3B"/></radialGradient>
+    <radialGradient id="spBall" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#spBg)"/>
+  <circle cx="64" cy="66" r="40" fill="url(#spFelt)" stroke="#F59E0B" stroke-opacity=".75" stroke-width="3" filter="url(#spB)"/>
+  <circle cx="64" cy="66" r="14" fill="#050814" stroke="#22D3EE" stroke-width="2.5"/>
+  <circle cx="43" cy="54" r="8.5" fill="url(#spBall)" stroke="#FFFFFF" stroke-width="1.2" filter="url(#spB)"/>
+  <circle cx="85" cy="79" r="8" fill="#F43F5E" stroke="#FFE4E6" stroke-width="1.2" filter="url(#spB)"/>
+  <path d="M49 58L60 64" stroke="#E0FCFF" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 3"/>
+  ${star4(96, 30, 7, '#FDE047')}
+  ${star4(31, 37, 6, '#34D399')}
+</svg>`;
+}
+
+function buildRingOutIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ro')}
+    <linearGradient id="roStage" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+    <radialGradient id="roBot" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#C2410C"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#roBg)"/>
+  <polygon points="64,26 98,46 98,86 64,106 30,86 30,46" fill="url(#roStage)" stroke="#F59E0B" stroke-width="2.6" filter="url(#roB)"/>
+  <circle cx="56" cy="62" r="13" fill="url(#roBot)" stroke="#FFFBEB" stroke-width="1.5" filter="url(#roB)"/>
+  <circle cx="84" cy="76" r="9.5" fill="#F43F5E" stroke="#FFE4E6" stroke-width="1.4" filter="url(#roB)"/>
+  <path d="M68 68L92 80" stroke="#38F2FF" stroke-width="3" stroke-linecap="round"/>
+  ${star4(94, 30, 7.5, '#F59E0B')}
+  ${star4(29, 40, 6, '#38F2FF')}
+</svg>`;
+}
+
+function buildPacQuestIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('pq')}
+    <radialGradient id="pqPac" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="55%" stop-color="#FACC15"/><stop offset="100%" stop-color="#CA8A04"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#pqBg)"/>
+  <rect x="24" y="34" width="80" height="64" rx="14" fill="none" stroke="#3B82F6" stroke-width="3" stroke-opacity=".75" filter="url(#pqB)"/>
+  <path d="M56 66L78 51A24 24 0 1 0 78 81Z" fill="url(#pqPac)" stroke="#FEF9C3" stroke-width="1.3" filter="url(#pqB)"/>
+  <circle cx="80" cy="66" r="4.5" fill="#38F2FF" filter="url(#pqB)"/>
+  <circle cx="94" cy="66" r="4.5" fill="#F43F5E" filter="url(#pqB)"/>
+  ${star4(95, 29, 7, '#FACC15')}
+  ${star4(30, 35, 6, '#38F2FF')}
+</svg>`;
+}
+
+function buildAquaArcadeIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('aa')}
+    <radialGradient id="aaTank" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#22D3EE"/><stop offset="65%" stop-color="#0284C7"/><stop offset="100%" stop-color="#1E3A8A"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#aaBg)"/>
+  <rect x="30" y="28" width="68" height="76" rx="16" fill="url(#aaTank)" stroke="#A5F3FC" stroke-opacity=".8" stroke-width="2" filter="url(#aaB)"/>
+  <circle cx="48" cy="54" r="10.5" fill="none" stroke="#F59E0B" stroke-width="4.5" filter="url(#aaB)"/>
+  <circle cx="78" cy="48" r="9.5" fill="none" stroke="#F43F5E" stroke-width="4.5" filter="url(#aaB)"/>
+  <circle cx="62" cy="76" r="8.5" fill="none" stroke="#34D399" stroke-width="4.5" filter="url(#aaB)"/>
+  <circle cx="44" cy="86" r="4" fill="#E0FCFF" opacity=".85"/>
+  <circle cx="78" cy="82" r="3.2" fill="#E0FCFF" opacity=".85"/>
+  ${star4(94, 28, 7.5, '#A5F3FC')}
+  ${star4(30, 36, 6, '#F59E0B')}
 </svg>`;
 }
 

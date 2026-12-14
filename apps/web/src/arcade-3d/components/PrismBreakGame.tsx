@@ -131,15 +131,18 @@ export function PrismBreakGame({ onBackToHub }: PrismBreakGameProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const engine = new PrismBreakEngine(canvas, (nextHud) => {
+    let engine: PrismBreakEngine | null = null;
+    engine = new PrismBreakEngine(canvas, (nextHud) => {
       setHud(nextHud);
-      setClearedStages(engine.getClearedStages());
+      if (engine) {
+        setClearedStages(engine.getClearedStages());
+      }
     });
     engineRef.current = engine;
     setClearedStages(engine.getClearedStages());
     setEngineReady(true);
     return () => {
-      engine.destroy();
+      engine?.destroy();
       engineRef.current = null;
       setEngineReady(false);
     };
