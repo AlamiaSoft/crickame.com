@@ -1,7 +1,7 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Creator Studio V2 (M1–M4.5 + Dual-Tier Secure MCP + ADR-010) Live in Production on main.`
-**Active Branch:** `main` (merged from `feat/creator-studio-v2`)  
+**Current Phase:** `AI-Native Game Factory Phase 0 Architecture Audit Complete — awaiting approval for Phase 1.`
+**Active Branch:** `feat/eight-ball-legend-global-settings` (branched from `main` @ `46e230f`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 
@@ -295,6 +295,8 @@
 - [x] **Deploy Sprint 14 API & Web Workers**: `gamepad-win-api` (`0266ae01-92fd-48db-845c-86374f751e9b`) and `gamepad-win` (`277c8c06-3ee2-4690-8573-5e8d7565becf`) live in production and smoke-checked.
 - [x] **Deploy Sprint 14 Web Worker (`gamepad-win` audio overhaul)**: `970437cf-e9c1-4164-97e6-f6dc79cc28a7` live on `gamepad.win` & `play.gamepad.win`.
 - [x] **Deploy Sprint 14 Admin UI (`gamepad-win-admin`)**: `677d4fa5-bae7-4825-b3da-9d3d579fd7f7` live at `platformadmin.gamepad.win`.
+- [x] **Game Factory Phase 0 Architecture Audit (`docs/audits/GAME-STUDIO-AI-FACTORY-ARCHITECTURE-AUDIT.md`)**: Completed full 8-domain audit, target 5-layer composable capability architecture, TypeScript contract schemas (`CapabilityDefinition`, `GamePackageV2`, `CertificationReport`), unified MCP toolset plan, Factory Proof Point #1 blueprint (Cat Sliding-Bar Tower Climber), and zero-rewrite Phases 0–6 roadmap aligned with `docs/reviews/gamestudio-review-16-dec-2026.md`.
+- [ ] **NEXT (Pending User Approval): Phase 1 — Capability Registry & Composable Core**: Implement `packages/game-engine/src/capabilities/` registry, `GameSpecV2`/`GamePackageV2` schemas, deterministic headless simulation core, and `GameSpecV1 -> V2` adapter before building Factory Proof Point #1 (Cat Sliding-Bar Tower Climber) in Phase 2.
 - [ ] **TODO (Future — Stripe / Paddle Live Keys)**: Provision `STRIPE_WEBHOOK_SECRET` & `PADDLE_WEBHOOK_SECRET` via `wrangler secret put --env production` when Stripe/Paddle accounts are ready (platform currently operates normally without them, failing closed `503` on webhook routes).
 - [ ] **TODO (Future — Optional Audio Hookup & Gold Creator Pass Audio Tiers)**:
   - **Engine & Master Bus (Done):** `packages/game-engine/src/juice/audio.ts` master bus and `apps/web/src/arcade-suite/game/worldAudioEngine.ts` (M1 generalized 10-biome adaptive lookahead sequencer + stereo reverb + SFX auto-ducking) are built and active for **Orbit Snap** (`orbitAudio.ts`) and all **Creator Studio V2** games (`gameSpecEngine.ts`).
