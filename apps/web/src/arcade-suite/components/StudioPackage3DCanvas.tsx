@@ -9,6 +9,7 @@ import {
 
 export interface StudioPackage3DCanvasProps {
   snapshot: StudioSimulationSnapshot | null;
+  getSnapshot?: () => StudioSimulationSnapshot | null;
   spriteUrl: string;
   onTap: () => void;
 }
@@ -35,12 +36,15 @@ function toWorldY(py: number, vh: number): number {
 
 export function StudioPackage3DCanvas({
   snapshot,
+  getSnapshot,
   spriteUrl,
   onTap,
 }: StudioPackage3DCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const snapshotRef = useRef<StudioSimulationSnapshot | null>(snapshot);
   snapshotRef.current = snapshot;
+  const getSnapshotRef = useRef<(() => StudioSimulationSnapshot | null) | undefined>(getSnapshot);
+  getSnapshotRef.current = getSnapshot;
 
   const visualRef = useRef<PlatformVisualSettings>(getPlatformVisualSettings());
   const [webglError, setWebglError] = useState(false);
@@ -67,6 +71,8 @@ export function StudioPackage3DCanvas({
           return;
         }
         tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
         tex.repeat.set(0.25, 0.5);
         tex.offset.set(0, 0.5);
         tex.needsUpdate = true;
@@ -193,7 +199,7 @@ export function StudioPackage3DCanvas({
       transparent: true,
     });
     const heroSprite = new THREE.Sprite(heroMat);
-    heroSprite.scale.set(1.85, 1.85, 1);
+    heroSprite.scale.set(2.15, 2.15, 1);
     heroSpriteRef.current = heroSprite;
     scene.add(heroSprite);
 
@@ -222,7 +228,7 @@ export function StudioPackage3DCanvas({
 
     let rafId = 0;
     const renderLoop = () => {
-      const snap = snapshotRef.current;
+      const snap = getSnapshotRef.current?.() ?? snapshotRef.current;
       const vis = visualRef.current;
       const glow = vis.studio.neonGlow;
       const exposure = vis.studio.lighting;
@@ -238,7 +244,12 @@ export function StudioPackage3DCanvas({
         const vh = snap.viewportHeight;
         const camOffsetWorldY = -snap.cameraY * SCALE;
 
-        camera.position.set(0, camOffsetWorldY + 1.2, 22);
+        // Dynamically fit camera distance so the entire 12.8-unit tower corridor stays unclipped on portrait & desktop
+        const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+        const minZForWidth = 6.5 / (Math.max(0.35, camera.aspect) * halfTan);
+        const camZ = Math.max(22, minZForWidth);
+
+        camera.position.set(0, camOffsetWorldY + 1.2, camZ);
         camera.lookAt(0, camOffsetWorldY + 0.5, 0);
 
         leftRail.position.y = camOffsetWorldY;
@@ -289,7 +300,7 @@ export function StudioPackage3DCanvas({
         }
 
         const hx = toWorldX(snap.hero.x, vw);
-        const hy = toWorldY(snap.hero.y, vh);
+        const hy = toWorldY(snap.hero.y, vh) + 0.12;
         heroSprite.position.set(hx, hy, 0.95);
         heroSprite.material.rotation =
           snap.hero.state === 'tumble' ? (-snap.hero.tumbleAngleDeg * Math.PI) / 180 : 0;

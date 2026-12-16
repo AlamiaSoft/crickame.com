@@ -61,6 +61,8 @@ export function StudioPackagePlayOverlay({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const simRef = useRef<StudioSimulation | null>(null);
   const rendererRef = useRef<StudioPackageRenderer | null>(null);
+  const renderModeRef = useRef<'2d' | '3d'>(renderMode);
+  renderModeRef.current = renderMode;
   const audioRef = useRef<StudioPackageAudio | null>(null);
   const jumpQueuedRef = useRef(false);
   const fastDropQueuedRef = useRef(false);
@@ -129,7 +131,7 @@ export function StudioPackagePlayOverlay({
       const sim = simRef.current;
       const renderer = rendererRef.current;
       const canvas = canvasRef.current;
-      if (sim && renderer && canvas) {
+      if (sim) {
         if (phase === 'playing' && !spriteViewerOpen) {
           accumulator += dt;
           let steps = 0;
@@ -207,9 +209,11 @@ export function StudioPackagePlayOverlay({
           setHud(sim.getSnapshot());
         }
 
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          renderer.render(ctx, sim.getSnapshot(), canvas.width, canvas.height);
+        if (renderModeRef.current === '2d' && renderer && canvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            renderer.render(ctx, sim.getSnapshot(), canvas.width, canvas.height);
+          }
         }
       }
 
@@ -374,6 +378,7 @@ export function StudioPackagePlayOverlay({
             >
               <StudioPackage3DCanvas
                 snapshot={hud}
+                getSnapshot={() => simRef.current?.getSnapshot() ?? null}
                 spriteUrl={heroSpriteUrl}
                 onTap={handleTapStage}
               />
