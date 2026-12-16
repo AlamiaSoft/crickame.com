@@ -294,15 +294,25 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
     }
   });
 
-  it('exposes unified STUDIO_SPRITE_LIBRARY with Cat Climber & Creator Pass AI daily quotas', () => {
+  it('exposes unified STUDIO_SPRITE_LIBRARY with Cat Climber, starter platformer sprites & Creator Pass AI daily quotas', () => {
     const heroSprites = listStudioSprites({ role: 'hero' });
     expect(heroSprites.some((s) => s.slug === 'cat-climber')).toBe(true);
+    expect(heroSprites.some((s) => s.slug === 'astro-fox')).toBe(true);
+    expect(listStudioSprites({ role: 'enemy' }).some((s) => s.slug === 'slime-patroller')).toBe(true);
+    expect(listStudioSprites({ role: 'collectible' }).some((s) => s.slug === 'star-gem')).toBe(true);
     const cat = getStudioSpriteById('cat-climber');
     expect(cat?.cols).toBe(4);
     expect(cat?.rows).toBe(2);
     const sheetCfg = toGameSpecSpriteSheetConfig(cat!);
     expect(sheetCfg.atlasUrl).toBe('/assets/sprites/cat-climber.png');
     expect(sheetCfg.frames).toHaveLength(8);
+
+    const webPublic = path.resolve(__dirname, '../../../apps/web/public');
+    for (const spr of STUDIO_SPRITE_LIBRARY) {
+      const full = path.join(webPublic, spr.atlasUrl.replace(/^\//, ''));
+      expect(fs.existsSync(full)).toBe(true);
+      expect(fs.statSync(full).size).toBeLessThanOrEqual(150 * 1024);
+    }
 
     expect(resolveStudioAiDailyLimits({ isSignedIn: false })).toEqual({
       tier: 'guest',
@@ -322,5 +332,86 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
       draftsPerDay: 30,
     });
     expect(resolveStudioAiDailyLimits({ isSignedIn: true, isAdmin: true }).tier).toBe('admin');
+  });
+
+  it('composes, simulates, and 8-gate certifies a side-scroller platformer with double-jump, enemies, collectibles, and goal portal', () => {
+    expect(STUDIO_CAPABILITY_REGISTRY.length).toBeGreaterThanOrEqual(16);
+
+    const conflictGraph = validateCapabilityGraph([
+      { capabilityId: 'world.vertical_climb_camera' },
+      { capabilityId: 'world.side_scroll_tilemap' },
+    ]);
+    expect(conflictGraph.valid).toBe(false);
+
+    const sideComposed = createGamePackageV2({
+      title: 'Astro Fox Trail',
+      orientation: 'landscape',
+      capabilities: [
+        {
+          capabilityId: 'world.side_scroll_tilemap',
+          params: {
+            viewportWidth: 720,
+            viewportHeight: 420,
+            stageLengthPx: 2000,
+            platformCount: 8,
+            gapFrequency: 0.35,
+            maxGapWidthPx: 100,
+            hazardCount: 3,
+          },
+        },
+        {
+          capabilityId: 'physics.platformer_2d',
+          params: { gravity: 1500, jumpVelocity: 580, horizontalSpeed: 240 },
+        },
+        {
+          capabilityId: 'controls.platformer_moveset',
+          params: { maxAirJumps: 1, allowWallJump: true, allowDash: true },
+        },
+        {
+          capabilityId: 'actors.sprite_sheet_hero',
+          params: { spriteId: 'astro-fox', widthPx: 42, heightPx: 42, frameCols: 4, frameRows: 2 },
+        },
+        {
+          capabilityId: 'actors.patrol_enemy',
+          params: { enemyCount: 5, patrolSpeed: 84, heroLives: 3 },
+        },
+        {
+          capabilityId: 'actors.collectibles_and_goal',
+          params: { collectibleCount: 12, requireKeyForGoal: true, checkpointEnabled: true },
+        },
+        {
+          capabilityId: 'presentation.luminous_vertical_stage',
+          params: { subscribeGlobalVisualSettings: true },
+        },
+        {
+          capabilityId: 'audio.adaptive_tempo_synth',
+          params: { useEarSafeMasterBus: true, masterCeiling: 0.85 },
+        },
+      ],
+      assets: {
+        heroSpriteId: 'astro-fox',
+        spriteSheetUrls: {
+          hero: '/assets/sprites/astro-fox.svg',
+          enemy: '/assets/sprites/slime-patroller.svg',
+          collectible: '/assets/sprites/star-gem.svg',
+        },
+        paletteId: 'cosmic-sapphire',
+      },
+      createdWith: 'ai_mcp',
+    });
+
+    expect(sideComposed.errors).toEqual([]);
+    const sim = createStudioSimulation(sideComposed.pkg, { seed: 'astro-fox-test' });
+    const bot = sim.runHeadlessBot(60, 'skilled');
+    expect(bot.worldMode).toBe('side_scroll');
+    expect(bot.nanDetected).toBe(false);
+    expect(bot.outOfBoundsCount).toBe(0);
+    expect(bot.goalReached).toBe(true);
+    expect(bot.score).toBeGreaterThanOrEqual(500);
+
+    const cert = certifyGamePackage(sideComposed.pkg);
+    expect(cert.certified).toBe(true);
+    expect(cert.score).toBe(100);
+    expect(cert.checks).toHaveLength(8);
   });
 });

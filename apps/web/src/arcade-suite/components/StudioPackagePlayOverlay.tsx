@@ -16,6 +16,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import {
   FIXED_DT,
   certifyGamePackage,
+  computeSideScrollerBotInput,
   createStudioSimulation,
   type GamePackageV2,
   type StudioSimulation,
@@ -46,6 +47,14 @@ export function StudioPackagePlayOverlay({
   onClose,
 }: StudioPackagePlayOverlayProps) {
   const isStudioPreview = mode === 'studio_preview';
+  const isSideScroller = useMemo(
+    () => pkg.spec.capabilities.some((c) => c.capabilityId === 'world.side_scroll_tilemap'),
+    [pkg]
+  );
+  const allowDash = useMemo(() => {
+    const cap = pkg.spec.capabilities.find((c) => c.capabilityId === 'controls.platformer_moveset');
+    return Boolean(cap?.params?.allowDash);
+  }, [pkg]);
   const [renderMode, setRenderMode] = useState<'2d' | '3d'>(initialRenderMode);
   const [phase, setPhase] = useState<'ready' | 'playing' | 'won' | 'lost'>('ready');
   const [stage, setStage] = useState(1);
@@ -57,6 +66,10 @@ export function StudioPackagePlayOverlay({
   const [heroSpriteUrl, setHeroSpriteUrl] = useState(
     pkg.spec.assets.spriteSheetUrls.hero || '/assets/sprites/cat-climber.png'
   );
+  const enemySpriteUrl =
+    pkg.spec.assets.spriteSheetUrls.enemy || '/assets/sprites/slime-patroller.svg';
+  const collectibleSpriteUrl =
+    pkg.spec.assets.spriteSheetUrls.collectible || '/assets/sprites/star-gem.svg';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const simRef = useRef<StudioSimulation | null>(null);
@@ -66,6 +79,9 @@ export function StudioPackagePlayOverlay({
   const audioRef = useRef<StudioPackageAudio | null>(null);
   const jumpQueuedRef = useRef(false);
   const fastDropQueuedRef = useRef(false);
+  const dashQueuedRef = useRef(false);
+  const leftHeldRef = useRef(false);
+  const rightHeldRef = useRef(false);
   const nudgeRef = useRef(0);
   const reportedRunRef = useRef(false);
   const seenEventTickRef = useRef(-1);
@@ -88,7 +104,7 @@ export function StudioPackagePlayOverlay({
   );
 
   useEffect(() => {
-    const renderer = new StudioPackageRenderer(heroSpriteUrl);
+    const renderer = new StudioPackageRenderer(heroSpriteUrl, enemySpriteUrl, collectibleSpriteUrl);
     rendererRef.current = renderer;
     const audio = new StudioPackageAudio();
     audioRef.current = audio;
@@ -141,39 +157,51 @@ export function StudioPackagePlayOverlay({
 
             let jumpPressed = jumpQueuedRef.current;
             let fastDropPressed = fastDropQueuedRef.current;
+            let dashPressed = dashQueuedRef.current;
             jumpQueuedRef.current = false;
             fastDropQueuedRef.current = false;
+            dashQueuedRef.current = false;
+            let stepNudge = leftHeldRef.current !== rightHeldRef.current
+              ? (rightHeldRef.current ? 1 : -1)
+              : nudgeRef.current;
 
             const currentSnap = sim.getSnapshot();
             if (isStudioPreview && botEnabled && currentSnap.status === 'PLAYING') {
-              const nextBar = currentSnap.bars.find((b) => !b.landed);
-              if (currentSnap.hero.state === 'claw_hang') {
-                jumpPressed = true;
-              } else if (nextBar && currentSnap.hero.onBarId !== null) {
-                const leadEdge = nextBar.vx >= 0 ? nextBar.x + nextBar.width : nextBar.x;
-                const edgeDist =
-                  nextBar.vx >= 0
-                    ? currentSnap.hero.x - currentSnap.hero.width * 0.45 - leadEdge
-                    : leadEdge - (currentSnap.hero.x + currentSnap.hero.width * 0.45);
-                if (edgeDist >= 4 && edgeDist <= 38) {
+              if (currentSnap.worldMode === 'side_scroll') {
+                const botIn = computeSideScrollerBotInput(currentSnap, 'skilled');
+                jumpPressed = Boolean(botIn.jumpPressed);
+                stepNudge = botIn.nudgeX ?? 0;
+              } else {
+                const nextBar = currentSnap.bars.find((b) => !b.landed);
+                if (currentSnap.hero.state === 'claw_hang') {
                   jumpPressed = true;
+                } else if (nextBar && currentSnap.hero.onBarId !== null) {
+                  const leadEdge = nextBar.vx >= 0 ? nextBar.x + nextBar.width : nextBar.x;
+                  const edgeDist =
+                    nextBar.vx >= 0
+                      ? currentSnap.hero.x - currentSnap.hero.width * 0.45 - leadEdge
+                      : leadEdge - (currentSnap.hero.x + currentSnap.hero.width * 0.45);
+                  if (edgeDist >= 4 && edgeDist <= 38) {
+                    jumpPressed = true;
+                  }
+                } else if (
+                  nextBar &&
+                  currentSnap.hero.onBarId === null &&
+                  currentSnap.hero.vy > 0 &&
+                  currentSnap.hero.y + currentSnap.hero.height / 2 < nextBar.y - 4 &&
+                  currentSnap.hero.x >= nextBar.x + 12 &&
+                  currentSnap.hero.x <= nextBar.x + nextBar.width - 12
+                ) {
+                  fastDropPressed = true;
                 }
-              } else if (
-                nextBar &&
-                currentSnap.hero.onBarId === null &&
-                currentSnap.hero.vy > 0 &&
-                currentSnap.hero.y + currentSnap.hero.height / 2 < nextBar.y - 4 &&
-                currentSnap.hero.x >= nextBar.x + 12 &&
-                currentSnap.hero.x <= nextBar.x + nextBar.width - 12
-              ) {
-                fastDropPressed = true;
               }
             }
 
             const snap = sim.step({
               jumpPressed,
               fastDropPressed,
-              nudgeX: nudgeRef.current,
+              dashPressed,
+              nudgeX: stepNudge,
             });
 
             // Audio triggers & intensity curve
@@ -249,20 +277,20 @@ export function StudioPackagePlayOverlay({
       } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         e.preventDefault();
         fastDropQueuedRef.current = true;
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyX') {
+        e.preventDefault();
+        dashQueuedRef.current = true;
       } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-        nudgeRef.current = -1;
+        leftHeldRef.current = true;
       } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-        nudgeRef.current = 1;
+        rightHeldRef.current = true;
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (
-        e.code === 'ArrowLeft' ||
-        e.code === 'KeyA' ||
-        e.code === 'ArrowRight' ||
-        e.code === 'KeyD'
-      ) {
-        nudgeRef.current = 0;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        leftHeldRef.current = false;
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        rightHeldRef.current = false;
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -276,7 +304,9 @@ export function StudioPackagePlayOverlay({
   return (
     <div className="fixed inset-0 z-50 bg-[#070B16] text-white flex flex-col items-center justify-between overflow-hidden">
       {/* Compact Header HUD */}
-      <header className="w-full max-w-[460px] px-3 py-2.5 flex items-center justify-between gap-2 border-b border-white/10 bg-[#0B1224]/90 backdrop-blur-md z-10">
+      <header
+        className={`w-full ${isSideScroller ? 'max-w-[780px]' : 'max-w-[460px]'} px-3 py-2.5 flex items-center justify-between gap-2 border-b border-white/10 bg-[#0B1224]/90 backdrop-blur-md z-10`}
+      >
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -295,7 +325,9 @@ export function StudioPackagePlayOverlay({
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-cyan-300 font-semibold whitespace-nowrap">
               <span>
-                Stage {stage} • Floor {hud?.barsCleared ?? 0}/{hud?.summitTargetBars ?? 12}
+                {isSideScroller
+                  ? `Stage ${stage} • Lives ${hud?.lives ?? 3} • Gems ${hud?.collectiblesCollected ?? 0}/${hud?.collectiblesTotal ?? 0}`
+                  : `Stage ${stage} • Floor ${hud?.barsCleared ?? 0}/${hud?.summitTargetBars ?? 12}`}
               </span>
               {isStudioPreview && (
                 <span
@@ -365,9 +397,19 @@ export function StudioPackagePlayOverlay({
         </div>
       </header>
 
-      {/* Main Portrait Stage */}
-      <main className="relative flex-1 w-full max-w-[460px] flex items-center justify-center overflow-hidden px-2 py-2">
-        <div className="relative w-full h-full max-h-[760px] aspect-[390/720] rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#081022]">
+      {/* Main Stage */}
+      <main
+        className={`relative flex-1 w-full ${
+          isSideScroller ? 'max-w-[780px]' : 'max-w-[460px]'
+        } flex items-center justify-center overflow-hidden px-2 py-2`}
+      >
+        <div
+          className={`relative w-full ${
+            isSideScroller
+              ? 'max-h-[460px] aspect-[720/420]'
+              : 'h-full max-h-[760px] aspect-[390/720]'
+          } rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#081022]`}
+        >
           {renderMode === '3d' ? (
             <Suspense
               fallback={
@@ -386,8 +428,8 @@ export function StudioPackagePlayOverlay({
           ) : (
             <canvas
               ref={canvasRef}
-              width={390}
-              height={720}
+              width={hud?.viewportWidth ?? (isSideScroller ? 720 : 390)}
+              height={hud?.viewportHeight ?? (isSideScroller ? 420 : 720)}
               onPointerDown={handleTapStage}
               className="w-full h-full block touch-none cursor-pointer"
             />
@@ -404,8 +446,9 @@ export function StudioPackagePlayOverlay({
                 )}
                 <h1 className="font-display text-2xl font-extrabold mb-2">{pkg.spec.title}</h1>
                 <p className="text-xs text-slate-300 mb-4 leading-relaxed">
-                  Tap anywhere to leap onto incoming sliding bars! Land cleanly in the glowing
-                  gold center for Perfect combos — don&apos;t get clipped from the side!
+                  {isSideScroller
+                    ? 'Run, double-jump, wall-kick, and stomp patrol slimes to collect gems and reach the glowing Goal Portal!'
+                    : "Tap anywhere to leap onto incoming sliding bars! Land cleanly in the glowing gold center for Perfect combos — don't get clipped from the side!"}
                 </p>
                 <div className="flex flex-col gap-2">
                   <button
@@ -414,7 +457,7 @@ export function StudioPackagePlayOverlay({
                     className="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-current" />
-                    Start Tower Climb
+                    {isSideScroller ? 'Start Adventure' : 'Start Tower Climb'}
                   </button>
                   {isStudioPreview && (
                     <button
@@ -439,14 +482,19 @@ export function StudioPackagePlayOverlay({
                     phase === 'won' ? 'text-amber-300' : 'text-rose-400'
                   }`}
                 >
-                  {phase === 'won' ? `Summit Stage ${stage} Cleared!` : 'Tumbled Off Tower!'}
+                  {phase === 'won'
+                    ? `Stage ${stage} Cleared!`
+                    : isSideScroller
+                      ? 'Out of Lives!'
+                      : 'Tumbled Off Tower!'}
                 </div>
                 <div className="text-3xl font-display font-extrabold mb-1">
                   {hud?.score ?? 0}
                 </div>
                 <div className="text-xs text-slate-300 mb-4">
-                  Floors: {hud?.barsCleared ?? 0}/{hud?.summitTargetBars ?? 12} • Best Streak: ×
-                  {hud?.maxCombo ?? 0} • Perfects: {hud?.perfectLandings ?? 0}
+                  {isSideScroller
+                    ? `Gems: ${hud?.collectiblesCollected ?? 0}/${hud?.collectiblesTotal ?? 0} • Stomps: ${hud?.enemiesDefeated ?? 0}`
+                    : `Floors: ${hud?.barsCleared ?? 0}/${hud?.summitTargetBars ?? 12} • Best Streak: ×${hud?.maxCombo ?? 0} • Perfects: ${hud?.perfectLandings ?? 0}`}
                 </div>
                 <div className="flex flex-col gap-2">
                   {phase === 'won' && (
@@ -478,7 +526,9 @@ export function StudioPackagePlayOverlay({
       </main>
 
       {/* Bottom Touch Controls */}
-      <footer className="w-full max-w-[460px] px-3 py-2 flex items-center justify-between gap-2 border-t border-white/10 bg-[#0B1224]/90 z-10">
+      <footer
+        className={`w-full ${isSideScroller ? 'max-w-[780px]' : 'max-w-[460px]'} px-3 py-2 flex items-center justify-between gap-2 border-t border-white/10 bg-[#0B1224]/90 z-10`}
+      >
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -516,17 +566,32 @@ export function StudioPackagePlayOverlay({
           JUMP
         </button>
 
-        <button
-          type="button"
-          onPointerDown={() => {
-            audioRef.current?.unlock();
-            fastDropQueuedRef.current = true;
-          }}
-          className="px-3.5 py-2 rounded-xl bg-white/10 active:bg-amber-400 active:text-slate-950 font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
-        >
-          <ArrowDown className="w-4 h-4" />
-          Drop
-        </button>
+        {isSideScroller ? (
+          allowDash ? (
+            <button
+              type="button"
+              onPointerDown={() => {
+                audioRef.current?.unlock();
+                dashQueuedRef.current = true;
+              }}
+              className="px-3.5 py-2 rounded-xl bg-white/10 active:bg-amber-400 active:text-slate-950 font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
+            >
+              Dash
+            </button>
+          ) : null
+        ) : (
+          <button
+            type="button"
+            onPointerDown={() => {
+              audioRef.current?.unlock();
+              fastDropQueuedRef.current = true;
+            }}
+            className="px-3.5 py-2 rounded-xl bg-white/10 active:bg-amber-400 active:text-slate-950 font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
+          >
+            <ArrowDown className="w-4 h-4" />
+            Drop
+          </button>
+        )}
       </footer>
 
       {isStudioPreview && spriteViewerOpen && (

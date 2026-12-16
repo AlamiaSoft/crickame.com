@@ -2,6 +2,7 @@ import { createRng, hashSeed, type Rng } from '../prng';
 import { evaluateBehaviorRules } from './behavior-rules';
 import { validateCapabilityGraph } from './capability-registry';
 import { getMechanicPlugin } from './plugin-registry';
+import { SideScrollerRuntime } from './side-scroller-sim';
 import type {
   BehaviorRuleNode,
   GamePackageV2,
@@ -155,6 +156,7 @@ export class StudioSimulation {
   private readonly rules: readonly BehaviorRuleNode[];
   private readonly plugins: readonly MechanicPlugin[];
   private readonly state: StudioSimulationInternalState;
+  private readonly sideScroller: SideScrollerRuntime | null = null;
   private recentEvents: StudioSimulationEvent[] = [];
 
   constructor(
@@ -166,6 +168,11 @@ export class StudioSimulation {
       viewportHeight?: number;
     }
   ) {
+    const graphCheck = validateCapabilityGraph(pkg.spec.capabilities);
+    if (graphCheck.resolvedParams['world.side_scroll_tilemap']) {
+      this.sideScroller = new SideScrollerRuntime(pkg, options);
+    }
+
     const stage = Math.max(1, Math.round(options?.stage ?? 1));
     this.cfg = buildConfig(pkg, stage, options?.viewportWidth, options?.viewportHeight);
     this.rng = createRng(options?.seed ?? `${pkg.slug}:stage-${stage}`);
@@ -317,6 +324,9 @@ export class StudioSimulation {
   }
 
   public step(input: StudioSimulationInput = {}, dt = FIXED_DT): StudioSimulationSnapshot {
+    if (this.sideScroller) {
+      return this.sideScroller.step(input, dt);
+    }
     if (this.state.status !== 'PLAYING') {
       return this.getSnapshot();
     }
@@ -638,6 +648,9 @@ export class StudioSimulation {
   }
 
   public getReplayHash(): string {
+    if (this.sideScroller) {
+      return this.sideScroller.getReplayHash();
+    }
     const raw = [
       this.state.tick,
       this.state.status,
@@ -652,7 +665,11 @@ export class StudioSimulation {
   }
 
   public getSnapshot(): StudioSimulationSnapshot {
+    if (this.sideScroller) {
+      return this.sideScroller.getSnapshot();
+    }
     return {
+      worldMode: 'vertical_climb',
       tick: this.state.tick,
       elapsedSec: this.state.elapsedSec,
       status: this.state.status,
@@ -679,6 +696,9 @@ export class StudioSimulation {
     durationSec = 60,
     skillTier: 'novice' | 'skilled' = 'skilled'
   ): StudioHeadlessBotResult {
+    if (this.sideScroller) {
+      return this.sideScroller.runHeadlessBot(durationSec, skillTier);
+    }
     const totalTicks = Math.max(60, Math.round(durationSec / FIXED_DT));
     const reactionDelayTicks = Math.max(
       1,

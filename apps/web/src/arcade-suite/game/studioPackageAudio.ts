@@ -207,6 +207,42 @@ export class StudioPackageAudio {
       case 'actor.shield_absorbed':
         this.triggerTone(740, 0.16, 'sine', 0.28, this.sfxGain, t, 480);
         break;
+      case 'controls.air_jump_requested':
+        this.triggerTone(440, 0.11, 'sine', 0.3, this.sfxGain, t, 820);
+        break;
+      case 'controls.wall_jump_requested':
+        this.triggerTone(390, 0.1, 'triangle', 0.32, this.sfxGain, t, 760);
+        break;
+      case 'controls.dash_requested':
+        this.triggerTone(280, 0.12, 'sawtooth', 0.22, this.sfxGain, t, 640);
+        break;
+      case 'actor.enemy_stomped': {
+        const lift = Math.min(5, Math.max(0, combo));
+        const freq = 420 * Math.pow(1.06, lift);
+        this.triggerTone(freq, 0.13, 'triangle', 0.34, this.sfxGain, t, freq * 1.45);
+        break;
+      }
+      case 'actor.hero_damaged':
+        this.triggerTone(280, 0.28, 'sawtooth', 0.28, this.sfxGain, t, 95);
+        break;
+      case 'actor.collectible_picked':
+        this.triggerTone(784, 0.09, 'sine', 0.26, this.sfxGain, t, 1046.5);
+        break;
+      case 'actor.key_picked':
+        [659.25, 880, 1174.66].forEach((f, idx) => {
+          this.triggerTone(f, 0.14, 'triangle', 0.28, this.sfxGain!, t + idx * 0.055);
+        });
+        break;
+      case 'world.checkpoint_reached':
+        [440, 554.37, 659.25].forEach((f, idx) => {
+          this.triggerTone(f, 0.16, 'sine', 0.26, this.sfxGain!, t + idx * 0.06);
+        });
+        break;
+      case 'world.goal_reached':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.triggerTone(f, 0.24, 'triangle', 0.34, this.sfxGain!, t + idx * 0.08);
+        });
+        break;
       default:
         break;
     }

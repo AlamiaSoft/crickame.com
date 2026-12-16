@@ -4,6 +4,7 @@ export * from './behavior-rules';
 export * from './plugin-registry';
 export * from './package-schema';
 export * from './simulation-core';
+export * from './side-scroller-sim';
 export * from './certifier';
 export * from './catalog-packages';
 export * from './sprite-library';

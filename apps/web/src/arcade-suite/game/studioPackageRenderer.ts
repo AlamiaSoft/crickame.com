@@ -27,10 +27,14 @@ interface SparkParticle {
 
 const STATE_FRAME_MAP: Record<StudioHeroState, number[]> = {
   idle: [0, 1],
+  run: [0, 1],
   jump: [2],
   fall: [3],
+  wall_slide: [4, 5],
+  dash: [4],
   claw_hang: [4, 5],
   tumble: [6],
+  hurt: [6],
   celebrate: [7],
 };
 
@@ -38,19 +42,59 @@ export class StudioPackageRenderer {
   private spriteImg: HTMLImageElement | null = null;
   private spriteLoaded = false;
   private spriteUrl = '';
+  private enemyImg: HTMLImageElement | null = null;
+  private enemyLoaded = false;
+  private enemyUrl = '';
+  private collectibleImg: HTMLImageElement | null = null;
+  private collectibleLoaded = false;
+  private collectibleUrl = '';
   private visualSettings: PlatformVisualSettings = getPlatformVisualSettings();
   private unsubscribeVisual: (() => void) | null = null;
   private popups: FloatingPopup[] = [];
   private particles: SparkParticle[] = [];
   private lastSeenTick = -1;
 
-  constructor(spriteUrl?: string) {
+  constructor(spriteUrl?: string, enemyUrl?: string, collectibleUrl?: string) {
     if (spriteUrl) {
       this.setSpriteUrl(spriteUrl);
+    }
+    if (enemyUrl) {
+      this.setEnemySpriteUrl(enemyUrl);
+    }
+    if (collectibleUrl) {
+      this.setCollectibleSpriteUrl(collectibleUrl);
     }
     this.unsubscribeVisual = subscribePlatformVisualSettings((next) => {
       this.visualSettings = next;
     });
+  }
+
+  public setEnemySpriteUrl(url: string): void {
+    if (!url || url === this.enemyUrl) return;
+    this.enemyUrl = url;
+    this.enemyLoaded = false;
+    if (typeof Image === 'undefined') return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      this.enemyLoaded = true;
+    };
+    img.src = url;
+    this.enemyImg = img;
+  }
+
+  public setCollectibleSpriteUrl(url: string): void {
+    if (!url || url === this.collectibleUrl) return;
+    this.collectibleUrl = url;
+    this.collectibleLoaded = false;
+    if (typeof Image === 'undefined') return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      this.collectibleLoaded = true;
+    };
+    img.src = url;
+    this.collectibleImg = img;
   }
 
   public setSpriteUrl(url: string): void {
@@ -97,6 +141,11 @@ export class StudioPackageRenderer {
     width: number,
     height: number
   ): void {
+    if (snapshot.worldMode === 'side_scroll') {
+      this.renderSideScroller(ctx, snapshot, width, height);
+      return;
+    }
+
     const scaleX = width / Math.max(1, snapshot.viewportWidth);
     const scaleY = height / Math.max(1, snapshot.viewportHeight);
     const scale = Math.min(scaleX, scaleY);
@@ -320,6 +369,297 @@ export class StudioPackageRenderer {
 
     ctx.restore(); // camera
     ctx.restore(); // viewport transform
+  }
+
+  private renderSideScroller(
+    ctx: CanvasRenderingContext2D,
+    snapshot: StudioSimulationSnapshot,
+    width: number,
+    height: number
+  ): void {
+    const scaleX = width / Math.max(1, snapshot.viewportWidth);
+    const scaleY = height / Math.max(1, snapshot.viewportHeight);
+    const scale = Math.min(scaleX, scaleY);
+    const offsetX = (width - snapshot.viewportWidth * scale) / 2;
+    const offsetY = (height - snapshot.viewportHeight * scale) / 2;
+    const camX = snapshot.cameraX ?? 0;
+
+    const glow = this.visualSettings.studio.neonGlow;
+    const exposure = this.visualSettings.studio.lighting;
+    const rim = this.visualSettings.studio.neonRim;
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, '#071024');
+    bgGrad.addColorStop(0.6, '#0E1C3D');
+    bgGrad.addColorStop(1, '#091229');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    // Parallax stars & distant skyline pillars
+    ctx.fillStyle = `rgba(124, 238, 255, ${0.14 + exposure * 0.08})`;
+    for (let i = 0; i < 22; i++) {
+      const sx = (((i * 89 - camX * 0.16) % snapshot.viewportWidth) + snapshot.viewportWidth) % snapshot.viewportWidth;
+      const sy = 20 + ((i * 53) % Math.max(80, snapshot.viewportHeight - 130));
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.translate(-camX, 0);
+
+    // Platforms
+    for (const plat of snapshot.platforms ?? []) {
+      if (plat.collapsed) continue;
+      if (plat.x + plat.width < camX - 40 || plat.x > camX + snapshot.viewportWidth + 40) continue;
+      const grad = ctx.createLinearGradient(plat.x, plat.y, plat.x, plat.y + plat.height);
+      if (plat.kind === 'ground') {
+        grad.addColorStop(0, '#1E3A8A');
+        grad.addColorStop(0.25, '#172554');
+        grad.addColorStop(1, '#090D1C');
+      } else if (plat.kind === 'bouncy') {
+        grad.addColorStop(0, '#FDE047');
+        grad.addColorStop(1, '#EA580C');
+      } else if (plat.kind === 'moving') {
+        grad.addColorStop(0, '#A855F7');
+        grad.addColorStop(1, '#4C1D95');
+      } else {
+        grad.addColorStop(0, '#38BDF8');
+        grad.addColorStop(1, '#1E3A8A');
+      }
+      ctx.save();
+      if (glow > 0.05 && plat.kind !== 'ground') {
+        ctx.shadowColor = plat.kind === 'bouncy' ? '#FACC15' : '#2BE4FF';
+        ctx.shadowBlur = 8 + glow * 14;
+      }
+      ctx.fillStyle = grad;
+      this.roundRect(ctx, plat.x, plat.y, plat.width, plat.height, plat.kind === 'ground' ? 6 : 8);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.22 + rim * 0.22})`;
+      this.roundRect(ctx, plat.x + 4, plat.y + 1.5, Math.max(0, plat.width - 8), 3, 1.5);
+      ctx.fill();
+    }
+
+    // Hazards (Crystal Spikes)
+    for (const haz of snapshot.hazards ?? []) {
+      if (haz.x + haz.width < camX - 20 || haz.x > camX + snapshot.viewportWidth + 20) continue;
+      ctx.fillStyle = '#FB7185';
+      const teeth = 3;
+      const step = haz.width / teeth;
+      for (let i = 0; i < teeth; i++) {
+        ctx.beginPath();
+        ctx.moveTo(haz.x + i * step, haz.y + haz.height);
+        ctx.lineTo(haz.x + (i + 0.5) * step, haz.y);
+        ctx.lineTo(haz.x + (i + 1) * step, haz.y + haz.height);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Checkpoint Flag
+    const cp = snapshot.checkpoint;
+    if (cp) {
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(cp.x + 10, cp.y, 4, cp.height);
+      ctx.fillStyle = cp.activated ? '#22C55E' : '#FACC15';
+      ctx.beginPath();
+      ctx.moveTo(cp.x + 14, cp.y + 4);
+      ctx.lineTo(cp.x + 34, cp.y + 12);
+      ctx.lineTo(cp.x + 14, cp.y + 22);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Goal Portal
+    const goal = snapshot.goal;
+    if (goal) {
+      const unlocked = !goal.requiresKey || Boolean(snapshot.hasKey);
+      ctx.save();
+      ctx.shadowColor = unlocked ? '#22D3EE' : '#F43F5E';
+      ctx.shadowBlur = 14 + glow * 16;
+      const portalGrad = ctx.createRadialGradient(
+        goal.x + goal.width / 2,
+        goal.y + goal.height / 2,
+        4,
+        goal.x + goal.width / 2,
+        goal.y + goal.height / 2,
+        goal.width * 0.85
+      );
+      portalGrad.addColorStop(0, '#FFFFFF');
+      portalGrad.addColorStop(0.55, unlocked ? '#22D3EE' : '#FB7185');
+      portalGrad.addColorStop(1, 'rgba(15, 23, 42, 0.1)');
+      ctx.fillStyle = portalGrad;
+      this.roundRect(ctx, goal.x, goal.y, goal.width, goal.height, 18);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Collectibles
+    for (const item of snapshot.collectibles ?? []) {
+      if (item.collected) continue;
+      const bob = Math.sin(snapshot.elapsedSec * 5 + item.id) * 4;
+      const drawY = item.y + bob;
+      if (item.kind === 'key') {
+        ctx.fillStyle = '#FDE047';
+        ctx.beginPath();
+        ctx.arc(item.x - 4, drawY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(item.x + 2, drawY - 2.5, 13, 5);
+        ctx.fillRect(item.x + 10, drawY + 2, 3, 5);
+      } else if (this.collectibleLoaded && this.collectibleImg) {
+        const frame = Math.floor(snapshot.elapsedSec * 9 + item.id) % 4;
+        const cellW = this.collectibleImg.naturalWidth / 4;
+        const cellH = this.collectibleImg.naturalHeight / 2;
+        const sz = item.radius * 2.5;
+        ctx.drawImage(this.collectibleImg, frame * cellW, 0, cellW, cellH, item.x - sz / 2, drawY - sz / 2, sz, sz);
+      } else {
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath();
+        ctx.arc(item.x, drawY, item.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Patrol Enemies
+    for (const enemy of snapshot.enemies ?? []) {
+      if (!enemy.alive) continue;
+      ctx.save();
+      ctx.translate(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2);
+      if (enemy.vx < 0) ctx.scale(-1, 1);
+      if (this.enemyLoaded && this.enemyImg) {
+        const frame = Math.floor(snapshot.elapsedSec * 8 + enemy.id) % 4;
+        const cellW = this.enemyImg.naturalWidth / 4;
+        const cellH = this.enemyImg.naturalHeight / 2;
+        const sz = enemy.width * 1.35;
+        ctx.drawImage(this.enemyImg, frame * cellW, 0, cellW, cellH, -sz / 2, -sz / 2 - 2, sz, sz);
+      } else {
+        ctx.fillStyle = '#E11D48';
+        this.roundRect(ctx, -enemy.width / 2, -enemy.height / 2, enemy.width, enemy.height, 10);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Events -> bursts & floating popups
+    if (snapshot.tick !== this.lastSeenTick) {
+      for (const ev of snapshot.recentEvents) {
+        if (ev.tick <= this.lastSeenTick) continue;
+        if (ev.type === 'actor.enemy_stomped') {
+          this.spawnBurst(snapshot.hero.x, snapshot.hero.y + 18, '#FDE047', 10);
+          this.popups.push({
+            x: snapshot.hero.x,
+            y: snapshot.hero.y - 24,
+            text: `STOMP! +${Number(ev.payload?.points ?? 150)}`,
+            color: '#FDE047',
+            life: 0.7,
+            maxLife: 0.7,
+          });
+        } else if (ev.type === 'actor.key_picked') {
+          this.spawnBurst(snapshot.hero.x, snapshot.hero.y, '#FACC15', 14);
+          this.popups.push({
+            x: snapshot.hero.x,
+            y: snapshot.hero.y - 28,
+            text: 'KEY UNLOCKED!',
+            color: '#FDE047',
+            life: 0.9,
+            maxLife: 0.9,
+          });
+        } else if (ev.type === 'world.checkpoint_reached') {
+          this.popups.push({
+            x: snapshot.hero.x,
+            y: snapshot.hero.y - 28,
+            text: 'CHECKPOINT!',
+            color: '#4ADE80',
+            life: 0.9,
+            maxLife: 0.9,
+          });
+        } else if (ev.type === 'actor.hero_damaged') {
+          this.spawnBurst(snapshot.hero.x, snapshot.hero.y, '#FB7185', 12);
+          this.popups.push({
+            x: snapshot.hero.x,
+            y: snapshot.hero.y - 24,
+            text: 'OUCH!',
+            color: '#FB7185',
+            life: 0.8,
+            maxLife: 0.8,
+          });
+        }
+      }
+      this.lastSeenTick = snapshot.tick;
+    }
+
+    // Hero
+    const hero = snapshot.hero;
+    const invulnFlicker = (snapshot.invulnMs ?? 0) > 0 && Math.floor(snapshot.elapsedSec * 18) % 2 === 0;
+    if (!invulnFlicker) {
+      ctx.save();
+      ctx.translate(hero.x, hero.y);
+      if (hero.facing < 0) ctx.scale(-1, 1);
+      if (this.spriteLoaded && this.spriteImg) {
+        const frames = STATE_FRAME_MAP[hero.state] ?? [0];
+        const frame = frames[Math.floor(snapshot.elapsedSec * 9) % frames.length] ?? 0;
+        const cols = 4;
+        const rows = 2;
+        const cellW = this.spriteImg.naturalWidth / cols;
+        const cellH = this.spriteImg.naturalHeight / rows;
+        const col = frame % cols;
+        const row = Math.floor(frame / cols);
+        const drawSize = hero.width * 1.35;
+        ctx.drawImage(
+          this.spriteImg,
+          col * cellW,
+          row * cellH,
+          cellW,
+          cellH,
+          -drawSize / 2,
+          -drawSize / 2 - 4,
+          drawSize,
+          drawSize
+        );
+      } else {
+        this.drawFallbackCat(ctx, hero.width, hero.state);
+      }
+      ctx.restore();
+    }
+
+    // Particles & Popups
+    const dtApprox = 1 / 60;
+    this.particles = this.particles.filter((p) => {
+      p.life -= dtApprox;
+      p.x += p.vx * dtApprox;
+      p.y += p.vy * dtApprox;
+      p.vy += 320 * dtApprox;
+      if (p.life <= 0) return false;
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      return true;
+    });
+    ctx.globalAlpha = 1;
+
+    this.popups = this.popups.filter((pop) => {
+      pop.life -= dtApprox;
+      pop.y -= 28 * dtApprox;
+      if (pop.life <= 0) return false;
+      ctx.globalAlpha = Math.min(1, pop.life / pop.maxLife + 0.2);
+      ctx.fillStyle = pop.color;
+      ctx.font = '800 13px "Bricolage Grotesque", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(pop.text, pop.x, pop.y);
+      return true;
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore(); // camera
+    ctx.restore(); // viewport
   }
 
   private drawFallbackCat(ctx: CanvasRenderingContext2D, size: number, state: StudioHeroState): void {

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="256" viewBox="0 0 512 256">
+  <defs>
+    <linearGradient id="gemFacet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="gemHighlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FACC15" stop-opacity="0.15"/>
+    </linearGradient>
+    <radialGradient id="gemGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FACC15" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
+    </radialGradient>
+    <g id="gemCore">
+      <circle cx="0" cy="0" r="42" fill="url(#gemGlow)"/>
+      <polygon points="0,-34 26,0 0,34 -26,0" fill="url(#gemFacet)"/>
+      <polygon points="0,-34 13,0 0,34 -13,0" fill="url(#gemHighlight)"/>
+      <circle cx="0" cy="-8" r="4" fill="#FFFFFF" opacity="0.85"/>
+    </g>
+  </defs>
+  <g transform="translate(64,64)"><use href="#gemCore" transform="scale(1,1)"/></g>
+  <g transform="translate(192,62)"><use href="#gemCore" transform="scale(0.84,1.02)"/></g>
+  <g transform="translate(320,60)"><use href="#gemCore" transform="scale(0.56,1.04)"/></g>
+  <g transform="translate(448,62)"><use href="#gemCore" transform="scale(0.84,1.02)"/></g>
+  <g transform="translate(64,192)"><use href="#gemCore" transform="scale(1.06,0.98)"/></g>
+  <g transform="translate(192,190)"><use href="#gemCore" transform="scale(0.84,1.02)"/></g>
+  <g transform="translate(320,192)">
+    <polygon points="0,-24 6,-6 24,0 6,6 0,24 -6,6 -24,0 -6,-6" fill="#FEF08A"/>
+  </g>
+  <g transform="translate(448,192)">
+    <circle cx="0" cy="0" r="24" fill="#FDE047" opacity="0.35"/>
+    <use href="#gemCore" transform="scale(1.12)"/>
+  </g>
+</svg>

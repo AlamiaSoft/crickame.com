@@ -90,6 +90,7 @@ export function certifyGamePackage(
 
   // 3. Fairness, Reaction Window & Playability
   const hasSlidingBars = Boolean(p['behaviors.sliding_bar_spawner']);
+  const isSideScroller = Boolean(p['world.side_scroll_tilemap']);
   const declaredReactionMs = hasSlidingBars
     ? Number(p['behaviors.sliding_bar_spawner']?.minReactionWindowMs ?? 0)
     : 300;
@@ -97,39 +98,73 @@ export function certifyGamePackage(
   const noviceRes = noviceSim.runHeadlessBot(30, 'novice');
 
   const fairnessFindings: string[] = [];
-  if (declaredReactionMs < 220) {
-    fairnessFindings.push(
-      `Reaction window ${declaredReactionMs}ms is below 220ms human fairness threshold.`
-    );
-  }
-  if (hasSlidingBars && resA.barsCleared < 2) {
-    fairnessFindings.push(
-      `Skilled bot only cleared ${resA.barsCleared} sliding bars (expected >= 2). Check jump/gravity vs floor spacing.`
-    );
-  }
-  if (hasSlidingBars && resA.minObservedReactionMs < 200) {
-    fairnessFindings.push(
-      `Minimum observed reaction window ${resA.minObservedReactionMs}ms fell below 200ms.`
-    );
+  if (isSideScroller) {
+    const horizSpeed = Number(p['physics.platformer_2d']?.horizontalSpeed ?? 240);
+    const jumpVel = Number(p['physics.platformer_2d']?.jumpVelocity ?? 560);
+    const grav = Number(p['physics.platformer_2d']?.gravity ?? 1500);
+    const singleJumpReach = horizSpeed * ((2 * jumpVel) / Math.max(200, grav));
+    const maxGap = Number(p['world.side_scroll_tilemap']?.maxGapWidthPx ?? 110);
+    if (maxGap > singleJumpReach * 0.9) {
+      fairnessFindings.push(
+        `Configured maxGapWidthPx (${maxGap}px) exceeds single-jump reach (${Math.round(singleJumpReach)}px).`
+      );
+    }
+    const dist = resA.distanceReachedPx ?? 0;
+    if (!resA.goalReached && dist < 600) {
+      fairnessFindings.push(
+        `Skilled bot only traversed ${dist}px without reaching goal (expected goal completion or >= 600px).`
+      );
+    }
+    if (resA.score <= 0) {
+      fairnessFindings.push('Skilled side-scroller run scored 0 points (check collectibles/goal setup).');
+    }
+  } else {
+    if (declaredReactionMs < 220) {
+      fairnessFindings.push(
+        `Reaction window ${declaredReactionMs}ms is below 220ms human fairness threshold.`
+      );
+    }
+    if (hasSlidingBars && resA.barsCleared < 2) {
+      fairnessFindings.push(
+        `Skilled bot only cleared ${resA.barsCleared} sliding bars (expected >= 2). Check jump/gravity vs floor spacing.`
+      );
+    }
+    if (hasSlidingBars && resA.minObservedReactionMs < 200) {
+      fairnessFindings.push(
+        `Minimum observed reaction window ${resA.minObservedReactionMs}ms fell below 200ms.`
+      );
+    }
   }
 
   checks.push({
     gateId: 'fairness_difficulty',
     passed: fairnessFindings.length === 0,
     severity: 'blocker',
-    metrics: {
-      declaredMinReactionMs: declaredReactionMs,
-      observedMinReactionMs: resA.minObservedReactionMs,
-      skilledBarsCleared: resA.barsCleared,
-      skilledStatus: resA.status,
-      noviceBarsCleared: noviceRes.barsCleared,
-    },
+    metrics: isSideScroller
+      ? {
+          worldMode: 'side_scroll',
+          skilledGoalReached: Boolean(resA.goalReached),
+          skilledDistancePx: resA.distanceReachedPx ?? 0,
+          skilledCollectibles: resA.collectiblesCollected ?? 0,
+          noviceDistancePx: noviceRes.distanceReachedPx ?? 0,
+        }
+      : {
+          declaredMinReactionMs: declaredReactionMs,
+          observedMinReactionMs: resA.minObservedReactionMs,
+          skilledBarsCleared: resA.barsCleared,
+          skilledStatus: resA.status,
+          noviceBarsCleared: noviceRes.barsCleared,
+        },
     findings:
       fairnessFindings.length > 0
         ? fairnessFindings
-        : [
-            `Fairness passed (skilled cleared ${resA.barsCleared} bars, min reaction ${resA.minObservedReactionMs}ms).`,
-          ],
+        : isSideScroller
+          ? [
+              `Side-scroller fairness passed (skilled ${resA.goalReached ? 'reached goal' : `${resA.distanceReachedPx ?? 0}px`}, ${resA.collectiblesCollected ?? 0} collectibles).`,
+            ]
+          : [
+              `Fairness passed (skilled cleared ${resA.barsCleared} bars, min reaction ${resA.minObservedReactionMs}ms).`,
+            ],
   });
 
   // 4. Responsive Viewport Bounds (Portrait 390x844 + Desktop 1280x720)

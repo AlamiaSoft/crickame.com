@@ -302,6 +302,19 @@ const MCP_TOOLS: McpToolDef[] = [
       required: ['prompt'],
     },
   },
+  {
+    name: 'studio_save_factory_package',
+    description: 'Creator-safe persistence for a certified GamePackageV2 (side-scroller or tower climber) to /arcade/play/<slug>. Never overwrites official system packages.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pkg: { type: 'object' },
+        assetByteSizes: { type: 'object' },
+      },
+      required: ['pkg'],
+    },
+  },
   // --- Admin-Scoped Tools (omitted from unauthenticated tools/list; enforced -32001 on call) ---
   {
     name: 'admin_platform_health',
@@ -747,11 +760,24 @@ mcpRouter.post('/', async (c) => {
         }).runHeadlessBot(45, 'skilled');
 
         const recommendedAdjustments: string[] = [];
-        if (skilledStage1.barsCleared < 3) {
-          recommendedAdjustments.push('Increase baseBarWidth or jumpVelocity so Stage 1 allows cleaner clears.');
-        }
-        if (skilledStage1.minObservedReactionMs < 240) {
-          recommendedAdjustments.push('Increase minReactionWindowMs above 240ms for fairer mobile reaction times.');
+        if (skilledStage1.worldMode === 'side_scroll') {
+          if (!skilledStage1.goalReached && (skilledStage1.distanceReachedPx ?? 0) < 900) {
+            recommendedAdjustments.push(
+              'Reduce maxGapWidthPx or increase jumpVelocity so Stage 1 side-scroller gaps clear cleanly.'
+            );
+          }
+          if (skilledStage1.status === 'LOST') {
+            recommendedAdjustments.push(
+              'Lower patrolSpeed or enemyCount (or add heroLives) to smooth Stage 1 difficulty.'
+            );
+          }
+        } else {
+          if (skilledStage1.barsCleared < 3) {
+            recommendedAdjustments.push('Increase baseBarWidth or jumpVelocity so Stage 1 allows cleaner clears.');
+          }
+          if (skilledStage1.minObservedReactionMs < 240) {
+            recommendedAdjustments.push('Increase minReactionWindowMs above 240ms for fairer mobile reaction times.');
+          }
         }
         payload = {
           slug: normalized.pkg.slug,
@@ -811,6 +837,23 @@ mcpRouter.post('/', async (c) => {
         });
         if (res.status >= 400) {
           throw new Error(String(res.data.error || 'Sprite generation failed'));
+        }
+        payload = res.data;
+        break;
+      }
+
+      case 'studio_save_factory_package': {
+        const adminKey = isAdmin ? getConfiguredAdminKey(c.env) : null;
+        const res = await invokeStudioSubroute(c.env, '/factory/packages', {
+          method: 'POST',
+          adminToken: adminKey,
+          body: {
+            pkg: args.pkg,
+            assetByteSizes: args.assetByteSizes,
+          },
+        });
+        if (res.status >= 400) {
+          throw new Error(String(res.data.error || 'Factory package save failed'));
         }
         payload = res.data;
         break;

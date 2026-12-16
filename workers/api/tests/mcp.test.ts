@@ -30,7 +30,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(20);
+    expect(creatorNames).toHaveLength(21);
     expect(creatorNames).toContain('studio_get_design_system');
     expect(creatorNames).toContain('studio_list_capabilities');
     expect(creatorNames).toContain('studio_compose_game');
@@ -40,6 +40,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     expect(creatorNames).toContain('studio_list_sprites');
     expect(creatorNames).toContain('studio_inspect_sprite');
     expect(creatorNames).toContain('studio_generate_sprite');
+    expect(creatorNames).toContain('studio_save_factory_package');
     expect(creatorNames.some((n) => n.startsWith('admin_'))).toBe(false);
     expect(creatorNames).not.toContain('studio_promote_to_catalog');
 
@@ -51,7 +52,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(24);
+    expect(adminList.result.tools).toHaveLength(25);
     expect(adminList.result.tools.some((t) => t.name === 'studio_promote_to_catalog')).toBe(true);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
 
@@ -358,5 +359,87 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     ) as { under150KbBudget: boolean; sheetDimensionsPx: string };
     expect(inspectedSpr.under150KbBudget).toBe(true);
     expect(inspectedSpr.sheetDimensionsPx).toBe('512x256');
+  });
+
+  it('allows an unauthenticated creator agent to compose, certify, and save a side-scroller platformer via studio_save_factory_package', async () => {
+    const sideComposeRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 21,
+      method: 'tools/call',
+      params: {
+        name: 'studio_compose_game',
+        arguments: {
+          title: 'MCP Astro Hop',
+          slug: 'mcp-astro-hop',
+          orientation: 'landscape',
+          capabilities: [
+            {
+              capabilityId: 'world.side_scroll_tilemap',
+              params: { stageLengthPx: 1800, maxGapWidthPx: 96, hazardCount: 3 },
+            },
+            {
+              capabilityId: 'physics.platformer_2d',
+              params: { gravity: 1500, jumpVelocity: 580, horizontalSpeed: 240 },
+            },
+            { capabilityId: 'controls.platformer_moveset', params: { maxAirJumps: 1 } },
+            { capabilityId: 'actors.sprite_sheet_hero', params: { spriteId: 'astro-fox' } },
+            { capabilityId: 'actors.patrol_enemy', params: { enemyCount: 4 } },
+            { capabilityId: 'actors.collectibles_and_goal', params: { collectibleCount: 10 } },
+            { capabilityId: 'presentation.luminous_vertical_stage', params: { subscribeGlobalVisualSettings: true } },
+            { capabilityId: 'audio.adaptive_tempo_synth', params: { useEarSafeMasterBus: true, masterCeiling: 0.85 } },
+          ],
+          assets: {
+            heroSpriteId: 'astro-fox',
+            spriteSheetUrls: {
+              hero: '/assets/sprites/astro-fox.svg',
+              enemy: '/assets/sprites/slime-patroller.svg',
+              collectible: '/assets/sprites/star-gem.svg',
+            },
+            paletteId: 'cosmic-sapphire',
+          },
+          author: 'AgentBuilder',
+        },
+      },
+    });
+    const composed = JSON.parse(
+      ((await sideComposeRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { valid: boolean; package: Record<string, unknown> };
+    expect(composed.valid).toBe(true);
+
+    const saveRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 22,
+      method: 'tools/call',
+      params: {
+        name: 'studio_save_factory_package',
+        arguments: { pkg: composed.package },
+      },
+    });
+    const saved = JSON.parse(
+      ((await saveRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { saved: boolean; slug: string; playUrl: string; package: { tier: string } };
+    expect(saved.saved).toBe(true);
+    expect(saved.playUrl).toBe('/arcade/play/mcp-astro-hop');
+    expect(saved.package.tier).toBe('community');
+
+    const getRes = await app.request('/api/studio/factory/packages/mcp-astro-hop');
+    expect(getRes.status).toBe(200);
+
+    // Creator cannot overwrite built-in system cat-jump via studio_save_factory_package
+    const hijackedPkg = {
+      ...composed.package,
+      slug: 'cat-jump',
+    };
+    const blockedRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 23,
+      method: 'tools/call',
+      params: {
+        name: 'studio_save_factory_package',
+        arguments: { pkg: hijackedPkg },
+      },
+    });
+    const blockedJson = (await blockedRes.json()) as { result?: { isError?: boolean } };
+    expect(blockedJson.result?.isError).toBe(true);
   });
 });

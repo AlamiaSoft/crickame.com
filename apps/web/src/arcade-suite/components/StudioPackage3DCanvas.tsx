@@ -16,10 +16,14 @@ export interface StudioPackage3DCanvasProps {
 
 const STATE_FRAME_MAP: Record<StudioHeroState, number[]> = {
   idle: [0, 1],
+  run: [0, 1],
   jump: [2],
   fall: [3],
+  wall_slide: [4, 5],
+  dash: [4],
   claw_hang: [4, 5],
   tumble: [6],
+  hurt: [6],
   celebrate: [7],
 };
 
@@ -216,6 +220,83 @@ export function StudioPackage3DCanvas({
     shieldBubble.visible = false;
     scene.add(shieldBubble);
 
+    // Side-scroller pooled meshes (platforms, enemies, collectibles, spikes, goal, checkpoint)
+    const platMeshes: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 36; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#2563EB',
+        emissive: '#0EA5E9',
+        emissiveIntensity: 0.35,
+        roughness: 0.28,
+        metalness: 0.4,
+      });
+      const mesh = new THREE.Mesh(barGeo, mat);
+      mesh.visible = false;
+      scene.add(mesh);
+      platMeshes.push({ mesh, mat });
+    }
+
+    const enemyGeo = new THREE.SphereGeometry(0.48, 16, 12);
+    const enemyMat = new THREE.MeshStandardMaterial({
+      color: '#F43F5E',
+      emissive: '#9F1239',
+      emissiveIntensity: 0.5,
+      roughness: 0.3,
+    });
+    const enemyMeshes: THREE.Mesh[] = [];
+    for (let i = 0; i < 20; i++) {
+      const m = new THREE.Mesh(enemyGeo, enemyMat);
+      m.visible = false;
+      scene.add(m);
+      enemyMeshes.push(m);
+    }
+
+    const gemGeo = new THREE.OctahedronGeometry(0.32, 0);
+    const gemMat = new THREE.MeshStandardMaterial({
+      color: '#FDE047',
+      emissive: '#F59E0B',
+      emissiveIntensity: 0.75,
+      roughness: 0.15,
+      metalness: 0.5,
+    });
+    const gemMeshes: THREE.Mesh[] = [];
+    for (let i = 0; i < 42; i++) {
+      const m = new THREE.Mesh(gemGeo, gemMat);
+      m.visible = false;
+      scene.add(m);
+      gemMeshes.push(m);
+    }
+
+    const spikeGeo = new THREE.ConeGeometry(0.28, 0.52, 6);
+    const spikeMat = new THREE.MeshStandardMaterial({
+      color: '#FB7185',
+      emissive: '#E11D48',
+      emissiveIntensity: 0.45,
+      roughness: 0.25,
+    });
+    const spikeMeshes: THREE.Mesh[] = [];
+    for (let i = 0; i < 16; i++) {
+      const m = new THREE.Mesh(spikeGeo, spikeMat);
+      m.visible = false;
+      scene.add(m);
+      spikeMeshes.push(m);
+    }
+
+    const cpMesh = new THREE.Mesh(
+      barGeo,
+      new THREE.MeshStandardMaterial({ color: '#FACC15', emissive: '#22C55E', emissiveIntensity: 0.35 })
+    );
+    cpMesh.scale.set(0.55, 1.5, 0.6);
+    cpMesh.visible = false;
+    scene.add(cpMesh);
+
+    const goalPortalMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(0.85, 0.12, 12, 32),
+      new THREE.MeshStandardMaterial({ color: '#22D3EE', emissive: '#0EA5E9', emissiveIntensity: 0.9 })
+    );
+    goalPortalMesh.visible = false;
+    scene.add(goalPortalMesh);
+
     const ro = new ResizeObserver(() => {
       if (!host) return;
       const w = Math.max(1, host.clientWidth);
@@ -242,60 +323,194 @@ export function StudioPackage3DCanvas({
       if (snap) {
         const vw = snap.viewportWidth;
         const vh = snap.viewportHeight;
-        const camOffsetWorldY = -snap.cameraY * SCALE;
+        const isSide = snap.worldMode === 'side_scroll';
 
-        // Dynamically fit camera distance so the entire 12.8-unit tower corridor stays unclipped on portrait & desktop
-        const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-        const minZForWidth = 6.5 / (Math.max(0.35, camera.aspect) * halfTan);
-        const camZ = Math.max(22, minZForWidth);
+        leftRail.visible = !isSide;
+        rightRail.visible = !isSide;
+        summitRing.visible = !isSide;
 
-        camera.position.set(0, camOffsetWorldY + 1.2, camZ);
-        camera.lookAt(0, camOffsetWorldY + 0.5, 0);
+        if (isSide) {
+          const camCenterWorldX = toWorldX((snap.cameraX ?? 0) + vw / 2, vw);
+          const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+          const spanHalfWorldW = (vw * SCALE) * 0.52;
+          const minZForWidth = spanHalfWorldW / (Math.max(0.4, camera.aspect) * halfTan);
+          const camZ = Math.max(15, minZForWidth);
 
-        leftRail.position.y = camOffsetWorldY;
-        rightRail.position.y = camOffsetWorldY;
+          camera.position.set(camCenterWorldX, 0.6, camZ);
+          camera.lookAt(camCenterWorldX, 0, 0);
 
-        const summitPxY = vh - 110 - snap.summitTargetBars * 24 - 36;
-        summitRing.position.set(0, toWorldY(summitPxY, vh), 0);
-        summitRing.rotation.z = snap.elapsedSec * 1.4;
-        summitMat.emissiveIntensity = 0.6 + glow * 1.1;
-
-        for (let i = 0; i < barMeshes.length; i++) {
-          const pool = barMeshes[i]!;
-          const bar = snap.bars[i];
-          if (!bar) {
+          for (const pool of barMeshes) {
             pool.body.visible = false;
             pool.perfect.visible = false;
-            continue;
-          }
-          pool.body.visible = true;
-          const bw = bar.width * SCALE;
-          const bh = bar.height * SCALE;
-          const cx = toWorldX(bar.x + bar.width / 2, vw);
-          const cy = toWorldY(bar.y + bar.height / 2, vh);
-          pool.body.scale.set(bw, bh, 1.5);
-          pool.body.position.set(cx, cy, 0);
-
-          if (bar.floorIndex === 0) {
-            pool.bodyMat.color.set('#334155');
-            pool.bodyMat.emissive.set('#1E293B');
-            pool.bodyMat.emissiveIntensity = 0.2;
-          } else if (bar.landed) {
-            pool.bodyMat.color.set('#38BDF8');
-            pool.bodyMat.emissive.set('#2563EB');
-            pool.bodyMat.emissiveIntensity = 0.35 + glow * 0.5;
-          } else {
-            pool.bodyMat.color.set(snap.feverActive ? '#E879F9' : '#2BE4FF');
-            pool.bodyMat.emissive.set(snap.feverActive ? '#C026D3' : '#0284C7');
-            pool.bodyMat.emissiveIntensity = 0.55 + glow * 0.9;
           }
 
-          if (bar.floorIndex > 0 && bar.perfectZoneWidth > 0) {
-            pool.perfect.visible = true;
-            pool.perfect.scale.set(bar.perfectZoneWidth * SCALE, bh * 0.24, 1.56);
-            pool.perfect.position.set(cx, cy + bh * 0.42, 0);
+          const plats = snap.platforms ?? [];
+          for (let i = 0; i < platMeshes.length; i++) {
+            const p = platMeshes[i]!;
+            const plat = plats[i];
+            if (!plat || plat.collapsed) {
+              p.mesh.visible = false;
+              continue;
+            }
+            p.mesh.visible = true;
+            p.mesh.scale.set(plat.width * SCALE, plat.height * SCALE, 1.8);
+            p.mesh.position.set(
+              toWorldX(plat.x + plat.width / 2, vw),
+              toWorldY(plat.y + plat.height / 2, vh),
+              0
+            );
+            if (plat.kind === 'ground') {
+              p.mat.color.set('#1E3A8A');
+              p.mat.emissive.set('#0F172A');
+              p.mat.emissiveIntensity = 0.25;
+            } else if (plat.kind === 'bouncy') {
+              p.mat.color.set('#FACC15');
+              p.mat.emissive.set('#EA580C');
+              p.mat.emissiveIntensity = 0.5 + glow * 0.6;
+            } else if (plat.kind === 'moving') {
+              p.mat.color.set('#A855F7');
+              p.mat.emissive.set('#7E22CE');
+              p.mat.emissiveIntensity = 0.45 + glow * 0.6;
+            } else {
+              p.mat.color.set('#38BDF8');
+              p.mat.emissive.set('#0284C7');
+              p.mat.emissiveIntensity = 0.45 + glow * 0.5;
+            }
+          }
+
+          const enemies = snap.enemies ?? [];
+          for (let i = 0; i < enemyMeshes.length; i++) {
+            const m = enemyMeshes[i]!;
+            const en = enemies[i];
+            if (!en || !en.alive) {
+              m.visible = false;
+              continue;
+            }
+            m.visible = true;
+            m.position.set(
+              toWorldX(en.x + en.width / 2, vw),
+              toWorldY(en.y + en.height / 2, vh),
+              0.4
+            );
+          }
+
+          const items = snap.collectibles ?? [];
+          for (let i = 0; i < gemMeshes.length; i++) {
+            const m = gemMeshes[i]!;
+            const item = items[i];
+            if (!item || item.collected) {
+              m.visible = false;
+              continue;
+            }
+            m.visible = true;
+            const scaleBoost = item.kind === 'key' ? 1.5 : 1;
+            m.scale.setScalar(scaleBoost);
+            m.position.set(
+              toWorldX(item.x, vw),
+              toWorldY(item.y + Math.sin(snap.elapsedSec * 5 + item.id) * 4, vh),
+              0.45
+            );
+            m.rotation.y = snap.elapsedSec * 3 + item.id;
+          }
+
+          const hazList = snap.hazards ?? [];
+          for (let i = 0; i < spikeMeshes.length; i++) {
+            const m = spikeMeshes[i]!;
+            const h = hazList[i];
+            if (!h) {
+              m.visible = false;
+              continue;
+            }
+            m.visible = true;
+            m.position.set(toWorldX(h.x + h.width / 2, vw), toWorldY(h.y + h.height / 2, vh), 0.2);
+          }
+
+          if (snap.checkpoint) {
+            cpMesh.visible = true;
+            cpMesh.position.set(
+              toWorldX(snap.checkpoint.x + snap.checkpoint.width / 2, vw),
+              toWorldY(snap.checkpoint.y + snap.checkpoint.height / 2, vh),
+              0.15
+            );
+            (cpMesh.material as THREE.MeshStandardMaterial).emissiveIntensity = snap.checkpoint.activated ? 0.9 : 0.25;
           } else {
-            pool.perfect.visible = false;
+            cpMesh.visible = false;
+          }
+
+          if (snap.goal) {
+            goalPortalMesh.visible = true;
+            goalPortalMesh.position.set(
+              toWorldX(snap.goal.x + snap.goal.width / 2, vw),
+              toWorldY(snap.goal.y + snap.goal.height / 2, vh),
+              0.2
+            );
+            goalPortalMesh.rotation.z = snap.elapsedSec * 1.8;
+          } else {
+            goalPortalMesh.visible = false;
+          }
+        } else {
+          for (const p of platMeshes) p.mesh.visible = false;
+          for (const m of enemyMeshes) m.visible = false;
+          for (const m of gemMeshes) m.visible = false;
+          for (const m of spikeMeshes) m.visible = false;
+          cpMesh.visible = false;
+          goalPortalMesh.visible = false;
+
+          const camOffsetWorldY = -snap.cameraY * SCALE;
+
+          // Dynamically fit camera distance so the entire 12.8-unit tower corridor stays unclipped on portrait & desktop
+          const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+          const minZForWidth = 6.5 / (Math.max(0.35, camera.aspect) * halfTan);
+          const camZ = Math.max(22, minZForWidth);
+
+          camera.position.set(0, camOffsetWorldY + 1.2, camZ);
+          camera.lookAt(0, camOffsetWorldY + 0.5, 0);
+
+          leftRail.position.y = camOffsetWorldY;
+          rightRail.position.y = camOffsetWorldY;
+
+          const summitPxY = vh - 110 - snap.summitTargetBars * 24 - 36;
+          summitRing.position.set(0, toWorldY(summitPxY, vh), 0);
+          summitRing.rotation.z = snap.elapsedSec * 1.4;
+          summitMat.emissiveIntensity = 0.6 + glow * 1.1;
+
+          for (let i = 0; i < barMeshes.length; i++) {
+            const pool = barMeshes[i]!;
+            const bar = snap.bars[i];
+            if (!bar) {
+              pool.body.visible = false;
+              pool.perfect.visible = false;
+              continue;
+            }
+            pool.body.visible = true;
+            const bw = bar.width * SCALE;
+            const bh = bar.height * SCALE;
+            const cx = toWorldX(bar.x + bar.width / 2, vw);
+            const cy = toWorldY(bar.y + bar.height / 2, vh);
+            pool.body.scale.set(bw, bh, 1.5);
+            pool.body.position.set(cx, cy, 0);
+
+            if (bar.floorIndex === 0) {
+              pool.bodyMat.color.set('#334155');
+              pool.bodyMat.emissive.set('#1E293B');
+              pool.bodyMat.emissiveIntensity = 0.2;
+            } else if (bar.landed) {
+              pool.bodyMat.color.set('#38BDF8');
+              pool.bodyMat.emissive.set('#2563EB');
+              pool.bodyMat.emissiveIntensity = 0.35 + glow * 0.5;
+            } else {
+              pool.bodyMat.color.set(snap.feverActive ? '#E879F9' : '#2BE4FF');
+              pool.bodyMat.emissive.set(snap.feverActive ? '#C026D3' : '#0284C7');
+              pool.bodyMat.emissiveIntensity = 0.55 + glow * 0.9;
+            }
+
+            if (bar.floorIndex > 0 && bar.perfectZoneWidth > 0) {
+              pool.perfect.visible = true;
+              pool.perfect.scale.set(bar.perfectZoneWidth * SCALE, bh * 0.24, 1.56);
+              pool.perfect.position.set(cx, cy + bh * 0.42, 0);
+            } else {
+              pool.perfect.visible = false;
+            }
           }
         }
 
@@ -346,6 +561,19 @@ export function StudioPackage3DCanvas({
         m.bodyMat.dispose();
         m.perfMat.dispose();
       }
+      for (const p of platMeshes) {
+        p.mat.dispose();
+      }
+      enemyGeo.dispose();
+      enemyMat.dispose();
+      gemGeo.dispose();
+      gemMat.dispose();
+      spikeGeo.dispose();
+      spikeMat.dispose();
+      cpMesh.geometry.dispose();
+      (cpMesh.material as THREE.Material).dispose();
+      goalPortalMesh.geometry.dispose();
+      (goalPortalMesh.material as THREE.Material).dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);

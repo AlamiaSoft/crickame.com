@@ -119,16 +119,21 @@ export interface StudioHeroStateSnapshot {
 
 export type StudioHeroState =
   | 'idle'
+  | 'run'
   | 'jump'
   | 'fall'
+  | 'wall_slide'
+  | 'dash'
   | 'claw_hang'
   | 'tumble'
+  | 'hurt'
   | 'celebrate';
 
 export interface StudioSimulationInput {
   jumpPressed?: boolean;
   jumpHeld?: boolean;
   fastDropPressed?: boolean;
+  dashPressed?: boolean;
   nudgeX?: number;
 }
 
@@ -143,6 +148,71 @@ export interface StudioSlidingBar {
   direction: -1 | 1;
   landed: boolean;
   perfectZoneWidth: number;
+}
+
+export type StudioPlatformKind = 'ground' | 'static' | 'moving' | 'bouncy' | 'crumbling';
+
+export interface StudioPlatform {
+  id: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  kind: StudioPlatformKind;
+  vx: number;
+  minX?: number;
+  maxX?: number;
+  bounceVelocity?: number;
+  crumbleTicksLeft?: number;
+  collapsed?: boolean;
+}
+
+export interface StudioEnemy {
+  id: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  vx: number;
+  minX: number;
+  maxX: number;
+  alive: boolean;
+  spriteId?: string;
+}
+
+export interface StudioCollectible {
+  id: number;
+  x: number;
+  y: number;
+  radius: number;
+  kind: 'gem' | 'key';
+  points: number;
+  collected: boolean;
+}
+
+export interface StudioHazard {
+  id: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  kind: 'spike';
+}
+
+export interface StudioCheckpoint {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  activated: boolean;
+}
+
+export interface StudioGoalGate {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  requiresKey: boolean;
 }
 
 export interface StudioSimulationEvent {
@@ -171,6 +241,23 @@ export interface StudioSimulationSnapshot {
   bars: readonly StudioSlidingBar[];
   recentEvents: readonly StudioSimulationEvent[];
   cues: readonly string[];
+  worldMode?: 'vertical_climb' | 'side_scroll';
+  cameraX?: number;
+  stageLengthPx?: number;
+  lives?: number;
+  maxLives?: number;
+  invulnMs?: number;
+  collectiblesCollected?: number;
+  collectiblesTotal?: number;
+  enemiesDefeated?: number;
+  airJumpsRemaining?: number;
+  hasKey?: boolean;
+  platforms?: readonly StudioPlatform[];
+  enemies?: readonly StudioEnemy[];
+  collectibles?: readonly StudioCollectible[];
+  hazards?: readonly StudioHazard[];
+  checkpoint?: StudioCheckpoint | null;
+  goal?: StudioGoalGate | null;
 }
 
 export interface StudioSimulationInternalState {
@@ -199,6 +286,23 @@ export interface StudioSimulationInternalState {
   outOfBoundsCount: number;
   minObservedReactionMs: number;
   nextBarId: number;
+  worldMode?: 'vertical_climb' | 'side_scroll';
+  cameraX?: number;
+  stageLengthPx?: number;
+  lives?: number;
+  maxLives?: number;
+  invulnMs?: number;
+  collectiblesCollected?: number;
+  collectiblesTotal?: number;
+  enemiesDefeated?: number;
+  airJumpsRemaining?: number;
+  hasKey?: boolean;
+  platforms?: StudioPlatform[];
+  enemies?: StudioEnemy[];
+  collectibles?: StudioCollectible[];
+  hazards?: StudioHazard[];
+  checkpoint?: StudioCheckpoint | null;
+  goal?: StudioGoalGate | null;
 }
 
 export interface MechanicPlugin {
@@ -303,4 +407,9 @@ export interface StudioHeadlessBotResult {
   nanDetected: boolean;
   replayHash: string;
   failureReasons: string[];
+  worldMode?: 'vertical_climb' | 'side_scroll';
+  distanceReachedPx?: number;
+  collectiblesCollected?: number;
+  enemiesDefeated?: number;
+  goalReached?: boolean;
 }

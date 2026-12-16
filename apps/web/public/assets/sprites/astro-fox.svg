@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="256" viewBox="0 0 512 256">
+  <defs>
+    <linearGradient id="foxFur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="55%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="foxVisor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="foxSuit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <radialGradient id="foxGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <g id="foxBody">
+      <circle cx="0" cy="-2" r="44" fill="url(#foxGlow)"/>
+      <path d="M-24,10 Q-44,4 -40,-10 Q-30,0 -20,2 Z" fill="url(#foxFur)"/>
+      <circle cx="-39" cy="-8" r="5" fill="#F8FAFC"/>
+      <rect x="-15" y="-2" width="30" height="30" rx="14" fill="url(#foxSuit)"/>
+      <rect x="-8" y="4" width="16" height="12" rx="5" fill="url(#foxVisor)"/>
+      <polygon points="-20,-28 -12,-50 -2,-30" fill="url(#foxFur)"/>
+      <polygon points="4,-30 15,-50 22,-28" fill="url(#foxFur)"/>
+      <ellipse cx="0" cy="-18" rx="22" ry="18" fill="url(#foxFur)"/>
+      <ellipse cx="4" cy="-14" rx="14" ry="10" fill="#FED7AA"/>
+      <rect x="-12" y="-27" width="28" height="11" rx="5.5" fill="url(#foxVisor)" opacity="0.88"/>
+      <circle cx="-4" cy="-21" r="2.6" fill="#0F172A"/>
+      <circle cx="10" cy="-21" r="2.6" fill="#0F172A"/>
+      <circle cx="15" cy="-14" r="3" fill="#0F172A"/>
+    </g>
+  </defs>
+  <!-- 0: idle A -->
+  <g transform="translate(64,72)">
+    <use href="#foxBody"/>
+    <rect x="-12" y="24" width="9" height="14" rx="4.5" fill="#1E293B"/>
+    <rect x="4" y="24" width="9" height="14" rx="4.5" fill="#1E293B"/>
+  </g>
+  <!-- 1: run / stride B -->
+  <g transform="translate(192,70)">
+    <use href="#foxBody" transform="rotate(6)"/>
+    <rect x="-18" y="22" width="9" height="14" rx="4.5" fill="#1E293B" transform="rotate(22 -14 22)"/>
+    <rect x="7" y="22" width="9" height="14" rx="4.5" fill="#1E293B" transform="rotate(-22 11 22)"/>
+  </g>
+  <!-- 2: jump -->
+  <g transform="translate(320,64)">
+    <ellipse cx="0" cy="40" rx="14" ry="6" fill="#38BDF8" opacity="0.55"/>
+    <use href="#foxBody" transform="rotate(-8) scale(0.96,1.06)"/>
+    <rect x="-14" y="22" width="9" height="12" rx="4.5" fill="#1E293B" transform="rotate(-18 -10 22)"/>
+    <rect x="5" y="20" width="9" height="12" rx="4.5" fill="#1E293B" transform="rotate(14 9 20)"/>
+  </g>
+  <!-- 3: fall -->
+  <g transform="translate(448,68)">
+    <use href="#foxBody" transform="rotate(9)"/>
+    <rect x="-16" y="24" width="9" height="13" rx="4.5" fill="#1E293B" transform="rotate(12 -12 24)"/>
+    <rect x="7" y="24" width="9" height="13" rx="4.5" fill="#1E293B" transform="rotate(-10 11 24)"/>
+  </g>
+  <!-- 4: wall slide / dash A -->
+  <g transform="translate(64,198)">
+    <rect x="-42" y="-12" width="22" height="5" rx="2.5" fill="#38BDF8" opacity="0.65"/>
+    <rect x="-46" y="0" width="26" height="5" rx="2.5" fill="#38BDF8" opacity="0.45"/>
+    <use href="#foxBody" transform="rotate(14)"/>
+  </g>
+  <!-- 5: wall slide B -->
+  <g transform="translate(192,198)">
+    <use href="#foxBody" transform="scale(-1,1) rotate(-10)"/>
+  </g>
+  <!-- 6: hurt / tumble -->
+  <g transform="translate(320,196)">
+    <circle cx="0" cy="0" r="38" fill="#FB7185" opacity="0.22"/>
+    <use href="#foxBody" transform="rotate(-24)"/>
+  </g>
+  <!-- 7: celebrate -->
+  <g transform="translate(448,194)">
+    <polygon points="0,-54 4,-44 14,-44 6,-38 9,-28 0,-34 -9,-28 -6,-38 -14,-44 -4,-44" fill="#FDE047"/>
+    <use href="#foxBody" transform="scale(1.04)"/>
+    <rect x="-12" y="24" width="9" height="14" rx="4.5" fill="#1E293B"/>
+    <rect x="4" y="24" width="9" height="14" rx="4.5" fill="#1E293B"/>
+  </g>
+</svg>
