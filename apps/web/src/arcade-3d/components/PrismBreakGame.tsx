@@ -116,13 +116,7 @@ export function PrismBreakGame({ onBackToHub }: PrismBreakGameProps) {
   const adapter = useMemo(
     () =>
       createPrism3DAdapter({
-        getState: () => {
-          const eng = engineRef.current;
-          if (!eng) {
-            throw new Error('PrismBreakEngine not initialized');
-          }
-          return eng.get3DSnapshot();
-        },
+        getState: () => (engineRef.current ? engineRef.current.get3DSnapshot() : null),
       }),
     []
   );
@@ -139,6 +133,7 @@ export function PrismBreakGame({ onBackToHub }: PrismBreakGameProps) {
       }
     });
     engineRef.current = engine;
+    engine.setRenderMode(loadSavedViewMode());
     setClearedStages(engine.getClearedStages());
     setEngineReady(true);
     return () => {
@@ -307,22 +302,24 @@ export function PrismBreakGame({ onBackToHub }: PrismBreakGameProps) {
 
       {/* 3D Glassy Crystal Vault Stage */}
       {activeViewMode === '3d' && engineReady && (
-        <Arcade3DStage
-          ref={stageRef}
-          adapter={adapter}
-          presets={PRISM_CAMERA_PRESETS}
-          activePreset={cameraPreset}
-          fitAspect={0.95}
-          shadowBounds={14}
-          bloom={{ strength: 0.42, radius: 0.55, threshold: 0.78 }}
-          backdropPreset="obsidian-chamber"
-          onWebGLUnavailable={() => setWebglFailed(true)}
-          onPointerDown={handle3DPointerDown}
-          onPointerMove={handle3DPointerMove}
-          onPointerUp={handle3DPointerUp}
-          onPointerCancel={handle3DPointerUp}
-          className="absolute inset-0 h-full w-full touch-none cursor-crosshair"
-        />
+        <div className="absolute inset-0 h-full w-full">
+          <Arcade3DStage
+            ref={stageRef}
+            adapter={adapter}
+            presets={PRISM_CAMERA_PRESETS}
+            activePreset={cameraPreset}
+            fitAspect={0.95}
+            shadowBounds={14}
+            bloom={{ strength: 0.42, radius: 0.55, threshold: 0.78 }}
+            backdropPreset="obsidian-chamber"
+            onWebGLUnavailable={() => setWebglFailed(true)}
+            onPointerDown={handle3DPointerDown}
+            onPointerMove={handle3DPointerMove}
+            onPointerUp={handle3DPointerUp}
+            onPointerCancel={handle3DPointerUp}
+            className="h-full w-full cursor-crosshair"
+          />
+        </div>
       )}
 
       {/* Top Slim HUD Bar (solid dark translucent, zero backdrop-blur over WebGL) */}

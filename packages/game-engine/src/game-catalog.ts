@@ -803,6 +803,26 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     showInHomeAll: true,
     leaderboardGroup: 'arcade',
   },
+  {
+    id: 'eight-ball-legend',
+    name: '8-Ball Legend 3D',
+    category: 'arcade',
+    subgenre: '3D Billiards & Trick-Shots',
+    metaLabel: '3D · 8-Ball + Golf + Editor',
+    shortDescription: 'Sink trick-shot campaigns, battle 8-Ball AI, tee off 9-Hole Pocket Golf, and craft custom neon tables.',
+    howToPlay: [
+      'Pull back your Pro Cue or drag on the felt with English spin for razor-sharp bank & combo shots.',
+      'Conquer multi-world Trick-Shot campaigns, 8-Ball vs AI or Pass & Play, Daily Tables, and A–Z Letter Golf.',
+      'Customize Global Neon Studio Lighting, Table Baize Cloth, Pro Cues, or build tables in the Stage Editor.',
+    ],
+    route: '/arcade/eight-ball-legend',
+    canonicalUrl: `${PLAY_ORIGIN}/arcade/eight-ball-legend`,
+    gradient: ['#0D9488', '#3B82F6'],
+    iconKey: 'eight-ball-legend',
+    duelEligible: true,
+    showInHomeAll: true,
+    leaderboardGroup: 'arcade',
+  },
 
   // =========================================================================
   // BOARD & TABLETOP (3)

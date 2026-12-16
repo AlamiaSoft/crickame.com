@@ -9,6 +9,12 @@ import {
   StudioBackdropPreset,
   StudioBackdropRig,
 } from '../game/arcade3DKit';
+import {
+  DEFAULT_PLATFORM_STUDIO_LIGHTING,
+  getPlatformVisualSettings,
+  subscribePlatformVisualSettings,
+  type PlatformVisualSettings,
+} from '../../services/platform-visual-settings';
 
 export type CameraPresetId = 'iso' | 'drama' | 'top';
 
@@ -377,12 +383,21 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
       }
 
       // Opt-In Selective Optical Bloom (Hardware GPU only; clean bypass on software WebGL)
+      const cfg: Arcade3DBloomConfig = typeof bloom === 'object' ? bloom : {};
+      let baseExposure = 1.04;
+      let baseKeyIntensity = 1.65;
+      let baseRimIntensity = 0.88;
+      let baseBloomStrength = cfg.strength ?? 0.22;
+      let baseBloomRadius = cfg.radius ?? 0.28;
+      let baseBloomThreshold = cfg.threshold ?? 1.15;
+      let activeVisualSettings: PlatformVisualSettings = getPlatformVisualSettings();
+      let useComposerNow = false;
+
       let composer: EffectComposer | null = null;
       let bloomPass: UnrealBloomPass | null = null;
       let composerRT: THREE.WebGLRenderTarget | null = null;
       const bloomEnabled = Boolean(bloom) && !isSoftwareGl;
       if (bloomEnabled) {
-        const cfg: Arcade3DBloomConfig = typeof bloom === 'object' ? bloom : {};
         composerRT = new THREE.WebGLRenderTarget(initW, initH, {
           type: THREE.HalfFloatType,
           samples: 4,
@@ -391,15 +406,33 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
         const renderPass = new RenderPass(scene, camera);
         bloomPass = new UnrealBloomPass(
           new THREE.Vector2(initW, initH),
-          cfg.strength ?? 0.22,
-          cfg.radius ?? 0.28,
-          cfg.threshold ?? 1.15
+          baseBloomStrength,
+          baseBloomRadius,
+          baseBloomThreshold
         );
         const outputPass = new OutputPass();
         composer.addPass(renderPass);
         composer.addPass(bloomPass);
         composer.addPass(outputPass);
       }
+
+      const applyVisualSettingsToStage = (s: PlatformVisualSettings) => {
+        const isNeon = s.visualStyle !== 'classic_club';
+        const lightingRatio = s.studio.lighting / DEFAULT_PLATFORM_STUDIO_LIGHTING.lighting;
+        const rimRatio = s.studio.neonRim / DEFAULT_PLATFORM_STUDIO_LIGHTING.neonRim;
+        const glowRatio = s.studio.neonGlow / DEFAULT_PLATFORM_STUDIO_LIGHTING.neonGlow;
+
+        renderer.toneMappingExposure = baseExposure * lightingRatio;
+        keyLight.intensity = baseKeyIntensity * (0.62 + s.studio.lighting * 0.38);
+        rimLight.intensity = baseRimIntensity * (isNeon ? rimRatio : 0.25);
+
+        if (bloomPass) {
+          bloomPass.strength = isNeon ? baseBloomStrength * glowRatio : 0;
+          bloomPass.radius = Math.max(0.04, 0.04 + s.studio.glowBlur * 0.56);
+          bloomPass.threshold = baseBloomThreshold;
+        }
+        useComposerNow = Boolean(composer && bloomPass && isNeon && s.studio.neonGlow > 0.01);
+      };
 
       const stageCtx: Arcade3DContext = {
         scene,
@@ -411,23 +444,23 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
           scene.background = new THREE.Color(atm.backgroundHex);
           scene.fog = new THREE.FogExp2(atm.fogHex, atm.fogDensity ?? 0.0045);
           if (atm.keyLightHex) keyLight.color.set(atm.keyLightHex);
-          if (atm.keyLightIntensity !== undefined) keyLight.intensity = atm.keyLightIntensity;
+          if (atm.keyLightIntensity !== undefined) baseKeyIntensity = atm.keyLightIntensity;
           if (atm.rimLightHex) rimLight.color.set(atm.rimLightHex);
-          if (atm.rimLightIntensity !== undefined) rimLight.intensity = atm.rimLightIntensity;
+          if (atm.rimLightIntensity !== undefined) baseRimIntensity = atm.rimLightIntensity;
           if (atm.hemiSkyHex) hemiLight.color.set(atm.hemiSkyHex);
           if (atm.hemiGroundHex) hemiLight.groundColor.set(atm.hemiGroundHex);
           if (atm.hemiIntensity !== undefined) hemiLight.intensity = atm.hemiIntensity;
           if (atm.envIntensity !== undefined) scene.environmentIntensity = atm.envIntensity;
-          if (atm.exposure !== undefined) renderer.toneMappingExposure = atm.exposure;
+          if (atm.exposure !== undefined) baseExposure = atm.exposure;
+          applyVisualSettingsToStage(activeVisualSettings);
         },
         setFocusTarget: (focus: Arcade3DFocusTarget | null) => {
           activeFocus = focus;
         },
         setBloomParams: (strength: number, threshold?: number) => {
-          if (bloomPass) {
-            bloomPass.strength = strength;
-            if (threshold !== undefined) bloomPass.threshold = threshold;
-          }
+          baseBloomStrength = strength;
+          if (threshold !== undefined) baseBloomThreshold = threshold;
+          applyVisualSettingsToStage(activeVisualSettings);
         },
         setBackdropAccent: (hex: string) => {
           backdropAccentHex = hex;
@@ -465,6 +498,11 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
       dom.addEventListener('webglcontextrestored', handleContextRestored, false);
 
       adapterRef.current.onInit(stageCtx);
+      applyVisualSettingsToStage(activeVisualSettings);
+      const unsubVisualSettings = subscribePlatformVisualSettings((next) => {
+        activeVisualSettings = next;
+        applyVisualSettingsToStage(next);
+      });
 
       // Software-WebGL safe frame pacing using WebGL2 fenceSync so UI stays responsive
       const afterDraw = (next: () => void) => {
@@ -575,7 +613,7 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
             camera.lookAt(currentTarget);
           }
 
-          if (composer) {
+          if (composer && useComposerNow) {
             composer.render();
           } else {
             renderer.render(scene, camera);
@@ -593,6 +631,7 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
 
       return () => {
         disposed = true;
+        unsubVisualSettings();
         cancelAnimationFrame(rafId);
         ro.disconnect();
         dom.removeEventListener('webglcontextlost', handleContextLost);

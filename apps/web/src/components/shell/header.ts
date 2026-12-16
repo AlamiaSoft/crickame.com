@@ -23,6 +23,13 @@ import {
   isFullscreenActive,
   resolveSmartBackHref,
 } from '../../services/fullscreen';
+import {
+  PLATFORM_STUDIO_PRESETS,
+  getPlatformVisualSettings,
+  resetPlatformVisualSettings,
+  subscribePlatformVisualSettings,
+  updatePlatformVisualSettings,
+} from '../../services/platform-visual-settings';
 import { triggerPlatformGoogleSignIn } from '../../services/platform-state';
 import { openPlatformShopModal } from './cosmetic-shop-modal';
 
@@ -71,8 +78,10 @@ export class GamepadHeader extends BaseElement {
   private isGoogleAuthed = false;
   private avatarUrl = '';
   private audioMenuOpen = false;
+  private settingsTab: 'audio' | 'visual' = 'audio';
   private outsideClickHandler: ((e: MouseEvent) => void) | null = null;
   private cleanupFullscreen: (() => void) | null = null;
+  private unsubVisualSettings: (() => void) | null = null;
 
   connectedCallback(): void {
     this.readLocalSession();
@@ -88,6 +97,10 @@ export class GamepadHeader extends BaseElement {
     if (this.cleanupFullscreen) {
       this.cleanupFullscreen();
       this.cleanupFullscreen = null;
+    }
+    if (this.unsubVisualSettings) {
+      this.unsubVisualSettings();
+      this.unsubVisualSettings = null;
     }
   }
 
@@ -158,6 +171,12 @@ export class GamepadHeader extends BaseElement {
       this.syncAudioControlsUi();
     });
 
+    if (!this.unsubVisualSettings) {
+      this.unsubVisualSettings = subscribePlatformVisualSettings(() => {
+        this.syncVisualControlsUi();
+      });
+    }
+
     if (!this.outsideClickHandler && typeof document !== 'undefined') {
       this.outsideClickHandler = (ev: MouseEvent) => {
         if (!this.audioMenuOpen) return;
@@ -181,6 +200,8 @@ export class GamepadHeader extends BaseElement {
     const volPct = Math.round(getMasterVolume() * 100);
     const iconName = !sfxOn || volPct === 0 ? 'volume_off' : volPct < 45 ? 'volume_down' : 'volume_up';
     const btnSize = compact ? 'w-8 h-8 rounded-full' : 'w-8 h-8 sm:w-9 sm:h-9 rounded-full';
+    const vs = getPlatformVisualSettings();
+    const isAudioTab = this.settingsTab === 'audio';
 
     return `
       <div class="relative shrink-0" id="header-audio-wrap">
@@ -189,58 +210,217 @@ export class GamepadHeader extends BaseElement {
                 class="relative flex items-center justify-center ${btnSize} p-0 bg-transparent border-0 hover:bg-white/10 text-[#F1F4FF] transition-colors cursor-pointer"
                 aria-label="Audio & Volume Settings"
                 aria-expanded="${this.audioMenuOpen ? 'true' : 'false'}"
-                title="Sound, Music & Volume (${volPct}%)">
+                title="Sound, Music &amp; 3D Visual Settings (${volPct}%)">
           <span id="header-audio-icon" class="material-symbols-outlined text-[18px]">${iconName}</span>
           <span id="header-bgm-dot" class="${bgmOn ? '' : 'hidden '}absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#08BCEB]"></span>
         </button>
 
         <div id="header-audio-popover"
-             class="${this.audioMenuOpen ? '' : 'hidden '}absolute right-0 mt-2 w-64 rounded-2xl p-3.5 shadow-2xl z-[60] border"
+             class="${this.audioMenuOpen ? '' : 'hidden '}absolute right-0 mt-2 w-72 max-h-[80dvh] overflow-y-auto overscroll-contain rounded-2xl p-3.5 shadow-2xl z-[60] border"
              style="background: var(--gp-surface, #101733); border-color: var(--gp-border, #28376B); color: var(--gp-text, #F8FAFF);"
              role="dialog"
-             aria-label="Audio Mixer">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-bold tracking-wide uppercase text-cyan-300">Audio Mixer</span>
-            <span id="header-volume-val" class="text-xs font-mono font-bold text-[#FFC21C]">${volPct}%</span>
+             aria-label="Quick Settings">
+          <div class="grid grid-cols-2 gap-1 p-1 mb-3 rounded-xl bg-white/5 border border-white/10">
+            <button id="header-tab-audio"
+                    type="button"
+                    class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      isAudioTab ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/45' : 'text-slate-400 hover:text-white border border-transparent'
+                    }">
+              Audio
+            </button>
+            <button id="header-tab-visual"
+                    type="button"
+                    class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      !isAudioTab ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/45' : 'text-slate-400 hover:text-white border border-transparent'
+                    }">
+              Neon &amp; 3D
+            </button>
           </div>
 
-          <div class="mb-3">
-            <label for="header-volume-slider" class="sr-only">Master Volume</label>
-            <input id="header-volume-slider"
-                   type="range"
-                   min="0"
-                   max="100"
-                   step="5"
-                   value="${volPct}"
-                   class="w-full accent-[#08BCEB] cursor-pointer h-2 rounded-lg" />
+          <div id="header-pane-audio" class="${isAudioTab ? '' : 'hidden'}">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold tracking-wide uppercase text-cyan-300">Audio Mixer</span>
+              <span id="header-volume-val" class="text-xs font-mono font-bold text-[#FFC21C]">${volPct}%</span>
+            </div>
+
+            <div class="mb-3">
+              <label for="header-volume-slider" class="sr-only">Master Volume</label>
+              <input id="header-volume-slider"
+                     type="range"
+                     min="0"
+                     max="100"
+                     step="5"
+                     value="${volPct}"
+                     class="w-full accent-[#08BCEB] cursor-pointer h-2 rounded-lg" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="header-sfx-toggle"
+                      type="button"
+                      class="flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        sfxOn
+                          ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
+                          : 'bg-white/5 border-white/10 text-slate-400'
+                      }">
+                <span class="material-symbols-outlined text-[16px]">${sfxOn ? 'volume_up' : 'volume_off'}</span>
+                <span>SFX ${sfxOn ? 'ON' : 'OFF'}</span>
+              </button>
+
+              <button id="header-bgm-toggle"
+                      type="button"
+                      class="flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        bgmOn
+                          ? 'bg-violet-500/25 border-violet-400/50 text-violet-200'
+                          : 'bg-white/5 border-white/10 text-slate-400'
+                      }">
+                <span class="material-symbols-outlined text-[16px]">${bgmOn ? 'music_note' : 'music_off'}</span>
+                <span>BGM ${bgmOn ? 'ON' : 'OFF'}</span>
+              </button>
+            </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button id="header-sfx-toggle"
-                    type="button"
-                    class="flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      sfxOn
-                        ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
-                        : 'bg-white/5 border-white/10 text-slate-400'
-                    }">
-              <span class="material-symbols-outlined text-[16px]">${sfxOn ? 'volume_up' : 'volume_off'}</span>
-              <span>SFX ${sfxOn ? 'ON' : 'OFF'}</span>
-            </button>
+          <div id="header-pane-visual" class="${isAudioTab ? 'hidden' : ''} space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wide uppercase text-cyan-300">Neon &amp; 3D Studio</span>
+              <button id="header-visual-reset"
+                      type="button"
+                      class="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer">
+                Reset
+              </button>
+            </div>
 
-            <button id="header-bgm-toggle"
-                    type="button"
-                    class="flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      bgmOn
-                        ? 'bg-violet-500/25 border-violet-400/50 text-violet-200'
-                        : 'bg-white/5 border-white/10 text-slate-400'
-                    }">
-              <span class="material-symbols-outlined text-[16px]">${bgmOn ? 'music_note' : 'music_off'}</span>
-              <span>BGM ${bgmOn ? 'ON' : 'OFF'}</span>
-            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button"
+                      data-visual-style="gamepad_neon"
+                      class="header-visual-style-btn py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                        vs.visualStyle === 'gamepad_neon'
+                          ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200'
+                          : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+                      }">
+                GAMEPAD Neon
+              </button>
+              <button type="button"
+                      data-visual-style="classic_club"
+                      class="header-visual-style-btn py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                        vs.visualStyle === 'classic_club'
+                          ? 'border-amber-400 bg-amber-400/20 text-amber-200'
+                          : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+                      }">
+                Classic Club
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1">
+              ${PLATFORM_STUDIO_PRESETS.map((p) => {
+                const active =
+                  Math.abs(vs.studio.neonGlow - p.studio.neonGlow) < 0.02 &&
+                  Math.abs(vs.studio.glowBlur - p.studio.glowBlur) < 0.02 &&
+                  Math.abs(vs.studio.lighting - p.studio.lighting) < 0.02 &&
+                  Math.abs(vs.studio.neonRim - p.studio.neonRim) < 0.02;
+                return `<button type="button"
+                        data-visual-preset="${p.id}"
+                        class="header-visual-preset-btn py-1.5 px-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                          active
+                            ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200'
+                            : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+                        }">${p.label}</button>`;
+              }).join('')}
+            </div>
+
+            <div class="space-y-2 pt-0.5 text-[11px]">
+              <label class="block space-y-1">
+                <div class="flex justify-between">
+                  <span class="font-semibold text-slate-300">Neon Glow</span>
+                  <span id="header-val-neonGlow" class="font-mono font-bold text-cyan-300">${Math.round(vs.studio.neonGlow * 100)}%</span>
+                </div>
+                <input id="header-slider-neonGlow" type="range" min="0" max="1" step="0.02" value="${vs.studio.neonGlow}" class="w-full h-1.5 accent-cyan-400 cursor-pointer" />
+              </label>
+
+              <label class="block space-y-1">
+                <div class="flex justify-between">
+                  <span class="font-semibold text-slate-300">Glow Blur</span>
+                  <span id="header-val-glowBlur" class="font-mono font-bold text-cyan-300">${Math.round(vs.studio.glowBlur * 100)}%</span>
+                </div>
+                <input id="header-slider-glowBlur" type="range" min="0" max="1" step="0.02" value="${vs.studio.glowBlur}" class="w-full h-1.5 accent-cyan-400 cursor-pointer" />
+              </label>
+
+              <label class="block space-y-1">
+                <div class="flex justify-between">
+                  <span class="font-semibold text-slate-300">Studio Lighting</span>
+                  <span id="header-val-lighting" class="font-mono font-bold text-amber-300">${Math.round(vs.studio.lighting * 100)}%</span>
+                </div>
+                <input id="header-slider-lighting" type="range" min="0.7" max="1.4" step="0.02" value="${vs.studio.lighting}" class="w-full h-1.5 accent-amber-400 cursor-pointer" />
+              </label>
+
+              <label class="block space-y-1">
+                <div class="flex justify-between">
+                  <span class="font-semibold text-slate-300">Neon Rim Light</span>
+                  <span id="header-val-neonRim" class="font-mono font-bold text-fuchsia-300">${Math.round(vs.studio.neonRim * 100)}%</span>
+                </div>
+                <input id="header-slider-neonRim" type="range" min="0" max="1" step="0.02" value="${vs.studio.neonRim}" class="w-full h-1.5 accent-fuchsia-400 cursor-pointer" />
+              </label>
+            </div>
           </div>
         </div>
       </div>
     `;
+  }
+
+  private syncVisualControlsUi(): void {
+    const vs = getPlatformVisualSettings();
+    const isAudioTab = this.settingsTab === 'audio';
+
+    this.querySelector('#header-pane-audio')?.classList.toggle('hidden', !isAudioTab);
+    this.querySelector('#header-pane-visual')?.classList.toggle('hidden', isAudioTab);
+
+    const tabAudio = this.querySelector('#header-tab-audio');
+    const tabVisual = this.querySelector('#header-tab-visual');
+    if (tabAudio) {
+      tabAudio.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+        isAudioTab ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/45' : 'text-slate-400 hover:text-white border border-transparent'
+      }`;
+    }
+    if (tabVisual) {
+      tabVisual.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+        !isAudioTab ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/45' : 'text-slate-400 hover:text-white border border-transparent'
+      }`;
+    }
+
+    this.querySelectorAll('.header-visual-style-btn').forEach((btn) => {
+      const style = btn.getAttribute('data-visual-style');
+      const active = style === vs.visualStyle;
+      btn.className = `header-visual-style-btn py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+        active
+          ? style === 'classic_club'
+            ? 'border-amber-400 bg-amber-400/20 text-amber-200'
+            : 'border-cyan-400 bg-cyan-400/20 text-cyan-200'
+          : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+      }`;
+    });
+
+    this.querySelectorAll('.header-visual-preset-btn').forEach((btn) => {
+      const pid = btn.getAttribute('data-visual-preset');
+      const p = PLATFORM_STUDIO_PRESETS.find((x) => x.id === pid);
+      const active = Boolean(
+        p &&
+          Math.abs(vs.studio.neonGlow - p.studio.neonGlow) < 0.02 &&
+          Math.abs(vs.studio.glowBlur - p.studio.glowBlur) < 0.02 &&
+          Math.abs(vs.studio.lighting - p.studio.lighting) < 0.02 &&
+          Math.abs(vs.studio.neonRim - p.studio.neonRim) < 0.02
+      );
+      btn.className = `header-visual-preset-btn py-1.5 px-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+        active
+          ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200'
+          : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+      }`;
+    });
+
+    (['neonGlow', 'glowBlur', 'lighting', 'neonRim'] as const).forEach((key) => {
+      const valEl = this.querySelector(`#header-val-${key}`);
+      if (valEl) valEl.textContent = `${Math.round(vs.studio[key] * 100)}%`;
+      const sl = this.querySelector(`#header-slider-${key}`) as HTMLInputElement | null;
+      if (sl && Number(sl.value) !== vs.studio[key]) sl.value = String(vs.studio[key]);
+    });
   }
 
   private syncAudioControlsUi(): void {
@@ -326,6 +506,51 @@ export class GamepadHeader extends BaseElement {
       platformBgm.toggle();
       adultSound.playUiTap();
       this.syncAudioControlsUi();
+    });
+
+    this.querySelector('#header-tab-audio')?.addEventListener('click', () => {
+      this.settingsTab = 'audio';
+      adultSound.playUiTap();
+      this.syncVisualControlsUi();
+    });
+
+    this.querySelector('#header-tab-visual')?.addEventListener('click', () => {
+      this.settingsTab = 'visual';
+      adultSound.playUiTap();
+      this.syncVisualControlsUi();
+    });
+
+    this.querySelector('#header-visual-reset')?.addEventListener('click', () => {
+      resetPlatformVisualSettings();
+      adultSound.playUiTap();
+    });
+
+    this.querySelectorAll('.header-visual-style-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const style = btn.getAttribute('data-visual-style');
+        if (style === 'gamepad_neon' || style === 'classic_club') {
+          updatePlatformVisualSettings({ visualStyle: style });
+          adultSound.playUiTap();
+        }
+      });
+    });
+
+    this.querySelectorAll('.header-visual-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = btn.getAttribute('data-visual-preset');
+        const preset = PLATFORM_STUDIO_PRESETS.find((p) => p.id === pid);
+        if (preset) {
+          updatePlatformVisualSettings({ studio: { ...preset.studio } });
+          adultSound.playUiTap();
+        }
+      });
+    });
+
+    (['neonGlow', 'glowBlur', 'lighting', 'neonRim'] as const).forEach((key) => {
+      const sl = this.querySelector(`#header-slider-${key}`) as HTMLInputElement | null;
+      sl?.addEventListener('input', () => {
+        updatePlatformVisualSettings({ studio: { [key]: Number(sl.value) } });
+      });
     });
   }
 

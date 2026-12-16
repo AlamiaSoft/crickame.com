@@ -343,6 +343,7 @@ export default defineConfig({
         ringOut: resolve(__dirname, 'ring-out.html'),
         pacQuest: resolve(__dirname, 'pac-quest.html'),
         aquaArcade: resolve(__dirname, 'aqua-arcade.html'),
+        eightBallLegend: resolve(__dirname, 'eight-ball-legend.html'),
         luminousLab: resolve(__dirname, 'luminous-lab.html'),
         thumbDuel: resolve(__dirname, 'thumb-duel.html'),
         codebreak: resolve(__dirname, 'codebreak.html'),

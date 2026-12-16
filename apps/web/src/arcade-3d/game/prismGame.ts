@@ -1404,27 +1404,43 @@ export class PrismBreakEngine {
       ctx.restore();
     }
 
-    // 6. Paddle
+    // 6. Sculpted Launch Pad / Energy Deflector Paddle
     ctx.save();
-    const pGrad = ctx.createLinearGradient(
-      this.paddleX - this.paddleW * 0.5,
-      this.paddleY,
-      this.paddleX + this.paddleW * 0.5,
-      this.paddleY
-    );
-    pGrad.addColorStop(0, this.paddleFlash > 0.2 ? '#6ee7b7' : '#0284c7');
-    pGrad.addColorStop(0.5, this.paddleFlash > 0.2 ? '#ffffff' : theme.railHex);
-    pGrad.addColorStop(1, this.paddleFlash > 0.2 ? '#6ee7b7' : '#0284c7');
-    ctx.fillStyle = pGrad;
+    const px = this.paddleX - this.paddleW * 0.5;
+    const py = this.paddleY - this.paddleH * 0.5;
+    const bodyGrad = ctx.createLinearGradient(px, py, px, py + this.paddleH);
+    bodyGrad.addColorStop(0, '#334155');
+    bodyGrad.addColorStop(0.5, '#1e293b');
+    bodyGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.roundRect(
-      this.paddleX - this.paddleW * 0.5,
-      this.paddleY - this.paddleH * 0.5,
-      this.paddleW,
-      this.paddleH,
-      6
-    );
+    ctx.roundRect(px, py - 1, this.paddleW, this.paddleH + 2, 7);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Glowing front plasma bumper rail
+    const railGlow = this.paddleFlash > 0.2 ? '#6ee7b7' : theme.railHex;
+    const railGrad = ctx.createLinearGradient(px + 10, py, px + this.paddleW - 10, py);
+    railGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+    railGrad.addColorStop(0.5, this.paddleFlash > 0.2 ? '#ffffff' : railGlow);
+    railGrad.addColorStop(1, 'rgba(56, 189, 248, 0.45)');
+    ctx.fillStyle = railGrad;
+    ctx.beginPath();
+    ctx.roundRect(px + 10, py - 2, this.paddleW - 20, 5, 3);
+    ctx.fill();
+
+    // Twin round emitter end-caps
+    for (const capX of [px + 5, px + this.paddleW - 5]) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(capX, this.paddleY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = railGlow;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
     ctx.restore();
 
     // 7. Cue orb
@@ -1520,21 +1536,9 @@ export class PrismBreakEngine {
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
 
-    const fill =
-      p.hitFlash > 0.2
-        ? '#ffffff'
-        : p.kind === 'BOSS'
-          ? 'rgba(244, 114, 182, 0.34)'
-          : p.kind === 'NOVA'
-            ? 'rgba(245, 158, 11, 0.28)'
-            : p.kind === 'SPLITTER'
-              ? 'rgba(16, 185, 129, 0.28)'
-              : p.kind === 'ARMOR'
-                ? 'rgba(139, 92, 246, 0.3)'
-                : 'rgba(14, 165, 233, 0.26)';
     const stroke =
       p.kind === 'BOSS'
-        ? '#f472b6'
+        ? '#fb7185'
         : p.kind === 'NOVA'
           ? '#fbbf24'
           : p.kind === 'SPLITTER'
@@ -1543,38 +1547,73 @@ export class PrismBreakEngine {
               ? '#c084fc'
               : '#38bdf8';
 
-    ctx.beginPath();
+    const innerTone =
+      p.hitFlash > 0.2
+        ? '#ffffff'
+        : p.kind === 'BOSS'
+          ? 'rgba(251, 113, 133, 0.52)'
+          : p.kind === 'NOVA'
+            ? 'rgba(251, 191, 36, 0.45)'
+            : p.kind === 'SPLITTER'
+              ? 'rgba(52, 211, 153, 0.44)'
+              : p.kind === 'ARMOR'
+                ? 'rgba(192, 132, 252, 0.46)'
+                : 'rgba(56, 189, 248, 0.42)';
+
+    const outerTone =
+      p.hitFlash > 0.2
+        ? '#f8fafc'
+        : p.kind === 'BOSS'
+          ? 'rgba(159, 18, 57, 0.72)'
+          : p.kind === 'NOVA'
+            ? 'rgba(146, 64, 14, 0.65)'
+            : p.kind === 'SPLITTER'
+              ? 'rgba(6, 78, 59, 0.68)'
+              : p.kind === 'ARMOR'
+                ? 'rgba(88, 28, 135, 0.72)'
+                : 'rgba(7, 89, 133, 0.65)';
+
+    const grad = ctx.createRadialGradient(-p.r * 0.25, -p.r * 0.25, p.r * 0.1, 0, 0, p.r);
+    grad.addColorStop(0, innerTone);
+    grad.addColorStop(1, outerTone);
+
+    const outerVerts: Array<{ x: number; y: number }> = [];
+    const innerVerts: Array<{ x: number; y: number }> = [];
     for (let i = 0; i < p.sides; i++) {
       const ang = (Math.PI * 2 * i) / p.sides;
-      const vx = Math.cos(ang) * p.r;
-      const vy = Math.sin(ang) * p.r;
-      if (i === 0) ctx.moveTo(vx, vy);
-      else ctx.lineTo(vx, vy);
+      outerVerts.push({ x: Math.cos(ang) * p.r, y: Math.sin(ang) * p.r });
+      innerVerts.push({ x: Math.cos(ang) * p.r * 0.56, y: Math.sin(ang) * p.r * 0.56 });
     }
+
+    // Outer cut-gem body
+    ctx.beginPath();
+    outerVerts.forEach((v, idx) => (idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)));
     ctx.closePath();
-    ctx.fillStyle = fill;
+    ctx.fillStyle = grad;
     ctx.fill();
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = p.kind === 'BOSS' ? 3.2 : 2.4;
+    ctx.lineWidth = p.kind === 'BOSS' ? 3 : 2.2;
     ctx.stroke();
 
-    if (p.kind === 'BOSS') {
+    // Facet spoke cut-lines & polished inner crown table
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < p.sides; i++) {
       ctx.beginPath();
-      for (let i = 0; i < p.sides; i++) {
-        const ang = (Math.PI * 2 * i) / p.sides + Math.PI / p.sides;
-        const vx = Math.cos(ang) * p.r * 0.62;
-        const vy = Math.sin(ang) * p.r * 0.62;
-        if (i === 0) ctx.moveTo(vx, vy);
-        else ctx.lineTo(vx, vy);
-      }
-      ctx.closePath();
-      ctx.strokeStyle = 'rgba(255, 228, 230, 0.7)';
-      ctx.lineWidth = 1.4;
+      ctx.moveTo(outerVerts[i].x, outerVerts[i].y);
+      ctx.lineTo(innerVerts[i].x, innerVerts[i].y);
       ctx.stroke();
     }
+    ctx.beginPath();
+    innerVerts.forEach((v, idx) => (idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx.stroke();
 
     ctx.rotate(-p.rot);
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = '#ffffff';
     ctx.font = p.kind === 'BOSS' ? '900 14px JetBrains Mono, monospace' : '800 12px JetBrains Mono, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

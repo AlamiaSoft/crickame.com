@@ -53,7 +53,8 @@ export type GameIconId =
   | 'solo-pocket'
   | 'ring-out'
   | 'pac-quest'
-  | 'aqua-arcade';
+  | 'aqua-arcade'
+  | 'eight-ball-legend';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -426,6 +427,14 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #06B6D4, #1D4ED8)',
     motifId: 'arcade-ribbons',
     hrefMatchers: ['/arcade/aqua-arcade', '/aqua-arcade'],
+  },
+  {
+    id: 'eight-ball-legend',
+    title: '8-Ball Legend 3D',
+    subtitle: 'Trick-Shots, Golf & Table Editor',
+    cardGradient: 'linear-gradient(135deg, #0D9488, #3B82F6)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/eight-ball-legend', '/eight-ball-legend', '/8-ball-legend'],
   },
 ] as const;
 
@@ -1205,6 +1214,7 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'ring-out': return buildRingOutIconSvg();
     case 'pac-quest': return buildPacQuestIconSvg();
     case 'aqua-arcade': return buildAquaArcadeIconSvg();
+    case 'eight-ball-legend': return buildEightBallLegendIconSvg();
   }
 }
 
@@ -1689,6 +1699,24 @@ function buildAquaArcadeIconSvg(): string {
   <circle cx="44" cy="86" r="4" fill="#E0FCFF" opacity=".85"/>
   <circle cx="78" cy="82" r="3.2" fill="#E0FCFF" opacity=".85"/>
   ${star4(94, 28, 7.5, '#A5F3FC')}
+  ${star4(30, 36, 6, '#F59E0B')}
+</svg>`;
+}
+
+function buildEightBallLegendIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('eb')}
+    <linearGradient id="ebBaize" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0F766E"/><stop offset="100%" stop-color="#0C3B4A"/></linearGradient>
+    <radialGradient id="ebEight" cx="35%" cy="30%" r="68%"><stop offset="0%" stop-color="#475569"/><stop offset="45%" stop-color="#0F172A"/><stop offset="100%" stop-color="#020617"/></radialGradient>
+    <linearGradient id="ebCue" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F59E0B"/><stop offset="65%" stop-color="#FEF3C7"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#ebBg)"/>
+  <rect x="22" y="34" width="84" height="64" rx="14" fill="url(#ebBaize)" stroke="#22D3EE" stroke-opacity=".8" stroke-width="2.4" filter="url(#ebB)"/>
+  <line x1="28" y1="88" x2="98" y2="42" stroke="url(#ebCue)" stroke-width="4.5" stroke-linecap="round" filter="url(#ebB)"/>
+  <circle cx="64" cy="66" r="20" fill="url(#ebEight)" stroke="#38BDF8" stroke-opacity=".45" stroke-width="1.4" filter="url(#ebB)"/>
+  <circle cx="64" cy="64" r="9.5" fill="#F8FAFC"/>
+  <text x="64" y="68" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="12" fill="#0F172A">8</text>
+  ${star4(95, 29, 7, '#22D3EE')}
   ${star4(30, 36, 6, '#F59E0B')}
 </svg>`;
 }

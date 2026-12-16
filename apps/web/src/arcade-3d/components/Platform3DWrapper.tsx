@@ -1,7 +1,13 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { type ScorePlayMode } from '@crickiq/game-engine';
 import { bindFullscreenButton, resolveSmartBackHref } from '../../services/fullscreen';
+import {
+  getPlatformVisualSettings,
+  subscribePlatformVisualSettings,
+  type PlatformVisualSettings,
+} from '../../services/platform-visual-settings';
 import { reportGameScore, startTrackedGameRun } from '../../services/score-reporter';
+import { PlatformVisualSettingsModal } from './PlatformVisualSettingsModal';
 
 export interface Platform3DWrapperProps {
   gameId: string;
@@ -14,6 +20,7 @@ export interface Platform3DWrapperProps {
  * Shared platform bridge for all isolated 3D games in `src/arcade-3d`:
  * - Tracks run start & automatically submits `reportGameScore` when `bestScoreKey` advances.
  * - Exposes a touch-friendly, always-reachable `#fullscreenBtn` wired to `bindFullscreenButton`.
+ * - Exposes `#studioSettingsBtn` for live global Neon & 3D Studio Lighting adjustment.
  * - Resolves category-aware Back navigation via `resolveSmartBackHref`.
  */
 export function Platform3DWrapper({
@@ -25,6 +32,16 @@ export function Platform3DWrapper({
   const fullscreenBtnRef = useRef<HTMLButtonElement | null>(null);
   const runStartedAtRef = useRef<number>(Date.now());
   const lastSubmittedBestRef = useRef<number>(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [visualSettings, setVisualSettings] = useState<PlatformVisualSettings>(
+    getPlatformVisualSettings
+  );
+
+  useEffect(() => {
+    return subscribePlatformVisualSettings((next) => {
+      setVisualSettings(next);
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -86,7 +103,12 @@ export function Platform3DWrapper({
   }, []);
 
   return (
-    <div className="relative h-dvh w-screen overflow-hidden">
+    <div
+      className="relative h-dvh w-screen overflow-hidden"
+      onClick={() => {
+        if (settingsOpen) setSettingsOpen(false);
+      }}
+    >
       {children({ onBackToHub: handleBackToHub })}
       <button
         id="fullscreenBtn"
@@ -100,6 +122,31 @@ export function Platform3DWrapper({
           fullscreen
         </span>
       </button>
+      <button
+        id="studioSettingsBtn"
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setSettingsOpen((prev) => !prev);
+        }}
+        aria-label="Global Neon and 3D Studio Settings"
+        aria-expanded={settingsOpen}
+        title="Neon & 3D Studio Settings"
+        className={`fixed top-[94px] right-2.5 z-40 flex h-8 w-8 items-center justify-center rounded-lg border shadow-lg transition cursor-pointer ${
+          settingsOpen
+            ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200'
+            : 'border-white/15 bg-slate-900/90 text-slate-200 hover:border-cyan-400/70 hover:text-white'
+        }`}
+      >
+        <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
+          tune
+        </span>
+      </button>
+      <PlatformVisualSettingsModal
+        open={settingsOpen}
+        settings={visualSettings}
+        onClose={() => setSettingsOpen(false)}
+      />
     </div>
   );
 }

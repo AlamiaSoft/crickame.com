@@ -295,7 +295,7 @@ export function resolveSmartBackHref(pathname?: string): string {
 
   if (
     raw.startsWith('/arcade/') ||
-    ['/brickit', '/galaxy-invaders', '/cosmic-dash', '/hellfire-rider', '/hellfire', '/prism-break', '/stack-snap', '/ramp-runner', '/ricochet-heist', '/solo-pocket', '/ring-out', '/pac-quest', '/aqua-arcade'].includes(raw)
+    ['/brickit', '/galaxy-invaders', '/cosmic-dash', '/hellfire-rider', '/hellfire', '/prism-break', '/stack-snap', '/ramp-runner', '/ricochet-heist', '/solo-pocket', '/ring-out', '/pac-quest', '/aqua-arcade', '/eight-ball-legend', '/8-ball-legend'].includes(raw)
   ) {
     return '/arcade';
   }

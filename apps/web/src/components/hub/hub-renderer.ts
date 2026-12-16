@@ -56,6 +56,7 @@ const ICON_KEY_MAP: Record<string, GameIconId> = {
   'ring-out': 'ring-out',
   'pac-quest': 'pac-quest',
   'aqua-arcade': 'aqua-arcade',
+  'eight-ball-legend': 'eight-ball-legend',
   'tiny-horde': 'tiny-horde',
   'stack-crush': 'stack-crush',
   'flip-stick': 'flip-stick',
