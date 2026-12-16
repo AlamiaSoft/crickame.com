@@ -1,0 +1,1080 @@
+import type {
+  CapabilityBinding,
+  CapabilityCategory,
+  CapabilityDefinition,
+  CapabilityGraphValidation,
+  CapabilityParamSpec,
+  CapabilityRenderAdapter,
+} from './types';
+
+const VERIFIED_DATE = '2026-12-16';
+
+export const STUDIO_CAPABILITY_REGISTRY: readonly CapabilityDefinition[] = [
+  {
+    id: 'world.vertical_climb_camera',
+    version: '1.0.0',
+    category: 'world',
+    title: 'Vertical Climb Camera & Bounds',
+    description:
+      'Portrait-first upward camera tracking floor spacing, horizontal safe margins, and tower summit look-ahead.',
+    parameters: [
+      {
+        key: 'viewportWidth',
+        type: 'number',
+        description: 'Logical stage width in pixels.',
+        defaultValue: 390,
+        min: 300,
+        max: 1280,
+        step: 10,
+        recommendedRange: [360, 480],
+      },
+      {
+        key: 'viewportHeight',
+        type: 'number',
+        description: 'Logical stage height in pixels.',
+        defaultValue: 720,
+        min: 520,
+        max: 1080,
+        step: 10,
+        recommendedRange: [640, 860],
+      },
+      {
+        key: 'clampMarginPx',
+        type: 'number',
+        description: 'Minimum horizontal keep-in margin from screen edges.',
+        defaultValue: 16,
+        min: 6,
+        max: 64,
+        step: 2,
+      },
+      {
+        key: 'floorSpacingPx',
+        type: 'number',
+        description: 'Vertical step between consecutive stacked sliding bars.',
+        defaultValue: 24,
+        min: 14,
+        max: 140,
+        step: 2,
+      },
+      {
+        key: 'lookAheadRatio',
+        type: 'number',
+        description: 'Upward vertical camera offset ratio relative to viewport height.',
+        defaultValue: 0.34,
+        min: 0.15,
+        max: 0.5,
+        step: 0.02,
+      },
+    ],
+    requires: [],
+    compatibleWith: [
+      'physics.platformer_2d',
+      'behaviors.sliding_bar_spawner',
+      'presentation.luminous_vertical_stage',
+    ],
+    conflictsWith: ['world.arena_bounds'],
+    eventsEmitted: ['world.camera_advanced', 'world.out_of_bounds'],
+    eventsHandled: ['actor.landed_on_platform'],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Cat Tower Portrait',
+        summary: '390x720 portrait tower climb with 24px stacked bar pitch.',
+        params: {
+          viewportWidth: 390,
+          viewportHeight: 720,
+          clampMarginPx: 16,
+          floorSpacingPx: 24,
+          lookAheadRatio: 0.34,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'world.arena_bounds',
+    version: '1.0.0',
+    category: 'world',
+    title: 'Bounded 2D Playfield',
+    description:
+      'Fixed-frame bounded arena with optional horizontal screen wrapping for top-down, lane, and dodge genres.',
+    parameters: [
+      {
+        key: 'viewportWidth',
+        type: 'number',
+        description: 'Logical arena width in pixels.',
+        defaultValue: 480,
+        min: 300,
+        max: 1280,
+        step: 10,
+      },
+      {
+        key: 'viewportHeight',
+        type: 'number',
+        description: 'Logical arena height in pixels.',
+        defaultValue: 720,
+        min: 420,
+        max: 1080,
+        step: 10,
+      },
+      {
+        key: 'clampMarginPx',
+        type: 'number',
+        description: 'Edge keep-in padding for active entities.',
+        defaultValue: 12,
+        min: 0,
+        max: 48,
+        step: 2,
+      },
+      {
+        key: 'wrapHorizontal',
+        type: 'boolean',
+        description: 'Wrap actors horizontally across opposite edges.',
+        defaultValue: false,
+      },
+    ],
+    requires: [],
+    compatibleWith: ['physics.platformer_2d', 'actors.sprite_sheet_hero'],
+    conflictsWith: ['world.vertical_climb_camera'],
+    eventsEmitted: ['world.boundary_hit'],
+    eventsHandled: [],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Compact Arcade Box',
+        summary: 'Single-screen bounded stage for arcade action.',
+        params: {
+          viewportWidth: 480,
+          viewportHeight: 720,
+          clampMarginPx: 12,
+          wrapHorizontal: false,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'physics.platformer_2d',
+    version: '1.0.0',
+    category: 'physics',
+    title: 'Fixed-Timestep 2D Platformer Physics',
+    description:
+      'Deterministic gravity, vertical jump impulse, fall-speed cap, and bounded horizontal velocity integration.',
+    parameters: [
+      {
+        key: 'gravity',
+        type: 'number',
+        description: 'Downward gravitational acceleration (px/s^2).',
+        defaultValue: 1650,
+        min: 600,
+        max: 2600,
+        step: 20,
+        recommendedRange: [1200, 1900],
+      },
+      {
+        key: 'jumpVelocity',
+        type: 'number',
+        description: 'Initial upward jump speed (px/s).',
+        defaultValue: 520,
+        min: 320,
+        max: 1100,
+        step: 10,
+        recommendedRange: [460, 680],
+      },
+      {
+        key: 'maxFallSpeed',
+        type: 'number',
+        description: 'Terminal downward fall velocity (px/s).',
+        defaultValue: 920,
+        min: 400,
+        max: 1600,
+        step: 20,
+      },
+      {
+        key: 'horizontalSpeed',
+        type: 'number',
+        description: 'Optional horizontal air/ground control speed (px/s).',
+        defaultValue: 220,
+        min: 0,
+        max: 520,
+        step: 10,
+      },
+    ],
+    requires: [],
+    compatibleWith: [
+      'controls.tap_jump_fast_drop',
+      'behaviors.platform_carry_and_knockoff',
+      'world.vertical_climb_camera',
+    ],
+    conflictsWith: [],
+    eventsEmitted: ['physics.apex_reached', 'physics.landed'],
+    eventsHandled: ['controls.jump_requested', 'controls.fast_drop_requested'],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Crisp Climber Hop',
+        summary: 'Snappy 1.48G arc tuned to clear 96px climb floors cleanly.',
+        params: {
+          gravity: 1480,
+          jumpVelocity: 640,
+          maxFallSpeed: 920,
+          horizontalSpeed: 220,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'controls.tap_jump_fast_drop',
+    version: '1.0.0',
+    category: 'controls',
+    title: 'Single-Tap Jump & Fast-Drop Input',
+    description:
+      'Responsive mobile-first single-tap jump with coyote window, jump buffering, and midair fast-drop slam.',
+    parameters: [
+      {
+        key: 'coyoteMs',
+        type: 'number',
+        description: 'Grace window after stepping off a ledge where jump still fires.',
+        defaultValue: 110,
+        min: 0,
+        max: 250,
+        step: 10,
+      },
+      {
+        key: 'jumpBufferMs',
+        type: 'number',
+        description: 'Pre-landing tap buffer duration in milliseconds.',
+        defaultValue: 120,
+        min: 0,
+        max: 250,
+        step: 10,
+      },
+      {
+        key: 'fastDropVelocity',
+        type: 'number',
+        description: 'Downward slam velocity applied on midair fast-drop input.',
+        defaultValue: 860,
+        min: 300,
+        max: 1500,
+        step: 20,
+      },
+      {
+        key: 'allowHorizontalNudge',
+        type: 'boolean',
+        description: 'Permit optional left/right micro-steering while airborne or grounded.',
+        defaultValue: true,
+      },
+    ],
+    requires: ['physics.platformer_2d'],
+    compatibleWith: ['world.vertical_climb_camera', 'behaviors.platform_carry_and_knockoff'],
+    conflictsWith: [],
+    eventsEmitted: ['controls.jump_requested', 'controls.fast_drop_requested'],
+    eventsHandled: [],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Forgiving Mobile Tap',
+        summary: '110ms coyote time + 120ms input buffer + midair slam.',
+        params: {
+          coyoteMs: 110,
+          jumpBufferMs: 120,
+          fastDropVelocity: 860,
+          allowHorizontalNudge: true,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'actors.sprite_sheet_hero',
+    version: '1.0.0',
+    category: 'actors',
+    title: 'Configurable Animated Sprite Hero',
+    description:
+      'Hot-swappable sprite-sheet actor supporting idle, jump, fall, claw_hang, tumble, and celebrate animation states.',
+    parameters: [
+      {
+        key: 'spriteId',
+        type: 'string',
+        description: 'Registered sprite sheet asset identifier (e.g. cat-climber).',
+        defaultValue: 'cat-climber',
+      },
+      {
+        key: 'widthPx',
+        type: 'number',
+        description: 'Hero collision & render width in logical pixels.',
+        defaultValue: 44,
+        min: 24,
+        max: 96,
+        step: 2,
+      },
+      {
+        key: 'heightPx',
+        type: 'number',
+        description: 'Hero collision & render height in logical pixels.',
+        defaultValue: 44,
+        min: 24,
+        max: 96,
+        step: 2,
+      },
+      {
+        key: 'frameCols',
+        type: 'number',
+        description: 'Columns in sprite sheet grid.',
+        defaultValue: 4,
+        min: 1,
+        max: 16,
+        step: 1,
+      },
+      {
+        key: 'frameRows',
+        type: 'number',
+        description: 'Rows in sprite sheet grid.',
+        defaultValue: 2,
+        min: 1,
+        max: 16,
+        step: 1,
+      },
+    ],
+    requires: [],
+    compatibleWith: ['physics.platformer_2d', 'presentation.luminous_vertical_stage'],
+    conflictsWith: [],
+    eventsEmitted: ['actor.state_changed'],
+    eventsHandled: ['actor.landed_on_platform', 'actor.side_knockoff', 'actor.claw_save'],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Cat Climber Hero',
+        summary: '44x44 agile cat hero bound to 4x2 sprite atlas.',
+        params: {
+          spriteId: 'cat-climber',
+          widthPx: 44,
+          heightPx: 44,
+          frameCols: 4,
+          frameRows: 2,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'behaviors.sliding_bar_spawner',
+    version: '1.0.0',
+    category: 'behaviors',
+    title: 'Alternating Horizontal Sliding Bar Spawner',
+    description:
+      'Spawns moving horizontal bars entering from alternating edges with progressive speed ramps, narrowing widths, and enforceable reaction windows.',
+    parameters: [
+      {
+        key: 'alternateSides',
+        type: 'boolean',
+        description: 'Alternate spawning from left vs right edges each floor.',
+        defaultValue: true,
+      },
+      {
+        key: 'baseBarWidth',
+        type: 'number',
+        description: 'Starting bar width in pixels on floor 1.',
+        defaultValue: 164,
+        min: 60,
+        max: 260,
+        step: 4,
+      },
+      {
+        key: 'minBarWidth',
+        type: 'number',
+        description: 'Minimum bar width at high tower floors.',
+        defaultValue: 86,
+        min: 48,
+        max: 180,
+        step: 2,
+      },
+      {
+        key: 'baseSpeed',
+        type: 'number',
+        description: 'Initial bar slide speed (px/s).',
+        defaultValue: 130,
+        min: 40,
+        max: 360,
+        step: 5,
+      },
+      {
+        key: 'maxSpeed',
+        type: 'number',
+        description: 'Maximum capped bar slide speed (px/s).',
+        defaultValue: 300,
+        min: 80,
+        max: 520,
+        step: 10,
+      },
+      {
+        key: 'speedStepPerFloor',
+        type: 'number',
+        description: 'Speed increase added per cleared floor (px/s).',
+        defaultValue: 9,
+        min: 0,
+        max: 40,
+        step: 1,
+      },
+      {
+        key: 'barHeight',
+        type: 'number',
+        description: 'Vertical thickness of each sliding bar in pixels.',
+        defaultValue: 20,
+        min: 12,
+        max: 40,
+        step: 2,
+      },
+      {
+        key: 'minReactionWindowMs',
+        type: 'number',
+        description: 'Guaranteed minimum reaction window before bar reaches center.',
+        defaultValue: 280,
+        min: 120,
+        max: 900,
+        step: 10,
+        recommendedRange: [240, 450],
+      },
+    ],
+    requires: ['world.vertical_climb_camera'],
+    compatibleWith: ['behaviors.platform_carry_and_knockoff', 'rules.precision_landing_combo'],
+    conflictsWith: [],
+    eventsEmitted: ['behavior.bar_spawned', 'behavior.bar_bounced'],
+    eventsHandled: ['actor.landed_on_platform'],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Tower Climb Sliding Bars',
+        summary: 'Alternating L/R bars with >=280ms human reaction window.',
+        params: {
+          alternateSides: true,
+          baseBarWidth: 164,
+          minBarWidth: 86,
+          baseSpeed: 130,
+          maxSpeed: 300,
+          speedStepPerFloor: 9,
+          barHeight: 20,
+          minReactionWindowMs: 280,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'behaviors.platform_carry_and_knockoff',
+    version: '1.0.0',
+    category: 'behaviors',
+    title: 'Platform Carry, Edge Claw-Save & Side Knockoff',
+    description:
+      'Top landings anchor cleanly onto moving bars; near-edge grazes trigger a recoverable claw-hang window; side impacts apply horizontal drag + tumble fall.',
+    parameters: [
+      {
+        key: 'rideFraction',
+        type: 'number',
+        description: 'Fraction of bar horizontal velocity transferred while standing on it.',
+        defaultValue: 0.75,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: 'sideDragImpulse',
+        type: 'number',
+        description: 'Horizontal drag speed imparted when struck by a bar edge (px/s).',
+        defaultValue: 240,
+        min: 80,
+        max: 600,
+        step: 10,
+      },
+      {
+        key: 'tumbleSpinDegPerSec',
+        type: 'number',
+        description: 'Visual spin velocity during knockoff tumble fall (deg/s).',
+        defaultValue: 540,
+        min: 180,
+        max: 1080,
+        step: 30,
+      },
+      {
+        key: 'edgeClawSaveWindowMs',
+        type: 'number',
+        description: 'Forgiving claw-hang recovery window when clipping a bar corner.',
+        defaultValue: 180,
+        min: 0,
+        max: 450,
+        step: 10,
+      },
+      {
+        key: 'edgeClawMarginPx',
+        type: 'number',
+        description: 'Outer pixel band of a bar edge qualifying for claw-save recovery.',
+        defaultValue: 14,
+        min: 0,
+        max: 32,
+        step: 2,
+      },
+    ],
+    requires: ['behaviors.sliding_bar_spawner', 'physics.platformer_2d'],
+    compatibleWith: ['rules.precision_landing_combo'],
+    conflictsWith: [],
+    eventsEmitted: ['actor.landed_on_platform', 'actor.claw_save', 'actor.side_knockoff'],
+    eventsHandled: ['controls.jump_requested'],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Cat Claw-Save & Knockoff',
+        summary: 'Balanced 180ms claw scramble with crisp side-drag tumble on miss.',
+        params: {
+          rideFraction: 0.75,
+          sideDragImpulse: 240,
+          tumbleSpinDegPerSec: 540,
+          edgeClawSaveWindowMs: 180,
+          edgeClawMarginPx: 14,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'rules.precision_landing_combo',
+    version: '1.0.0',
+    category: 'rules',
+    title: 'Precision Landing & Streak Multiplier',
+    description:
+      'Rewards center-zone bar landings with escalating score multipliers, Perfect! streak callouts, and Fever glow threshold.',
+    parameters: [
+      {
+        key: 'centerZoneRatio',
+        type: 'number',
+        description: 'Fraction of bar center width that counts as a Perfect landing.',
+        defaultValue: 0.28,
+        min: 0.1,
+        max: 0.6,
+        step: 0.02,
+      },
+      {
+        key: 'baseLandingPoints',
+        type: 'number',
+        description: 'Points awarded for a standard landing.',
+        defaultValue: 100,
+        min: 10,
+        max: 500,
+        step: 10,
+      },
+      {
+        key: 'perfectBonusPoints',
+        type: 'number',
+        description: 'Additional points awarded for center-zone precision landings.',
+        defaultValue: 150,
+        min: 20,
+        max: 1000,
+        step: 10,
+      },
+      {
+        key: 'maxMultiplier',
+        type: 'number',
+        description: 'Maximum combo multiplier cap.',
+        defaultValue: 5,
+        min: 1,
+        max: 12,
+        step: 1,
+      },
+      {
+        key: 'feverThreshold',
+        type: 'number',
+        description: 'Consecutive Perfect landings needed to ignite Fever state.',
+        defaultValue: 4,
+        min: 2,
+        max: 10,
+        step: 1,
+      },
+    ],
+    requires: [],
+    compatibleWith: ['behaviors.platform_carry_and_knockoff', 'progression.summit_tower_campaign'],
+    conflictsWith: [],
+    eventsEmitted: ['rules.perfect_landing', 'rules.fever_activated', 'rules.combo_reset'],
+    eventsHandled: ['actor.landed_on_platform'],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Stack-Style Center Combo',
+        summary: '28% sweet-spot with 5x max streak & 4-streak Fever.',
+        params: {
+          centerZoneRatio: 0.28,
+          baseLandingPoints: 100,
+          perfectBonusPoints: 150,
+          maxMultiplier: 5,
+          feverThreshold: 4,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'progression.summit_tower_campaign',
+    version: '1.0.0',
+    category: 'progression',
+    title: 'Summit Tower Stages & Endless Bonus',
+    description:
+      'Structured tower height milestones toward a visible Summit Goal, with optional endless climb extension and seeded Daily/Duel parity.',
+    parameters: [
+      {
+        key: 'summitBars',
+        type: 'number',
+        description: 'Target bars required to reach stage summit destination.',
+        defaultValue: 12,
+        min: 5,
+        max: 100,
+        step: 1,
+      },
+      {
+        key: 'stageBonusPoints',
+        type: 'number',
+        description: 'Bonus points granted upon reaching the summit beacon.',
+        defaultValue: 500,
+        min: 100,
+        max: 5000,
+        step: 50,
+      },
+      {
+        key: 'endlessAfterSummit',
+        type: 'boolean',
+        description: 'Continue into endless summit climb after clearing target floor.',
+        defaultValue: false,
+      },
+      {
+        key: 'difficultyScalePerStage',
+        type: 'number',
+        description: 'Speed multiplier applied per campaign stage increment.',
+        defaultValue: 1.12,
+        min: 1,
+        max: 1.5,
+        step: 0.02,
+      },
+    ],
+    requires: [],
+    compatibleWith: ['world.vertical_climb_camera', 'rules.precision_landing_combo'],
+    conflictsWith: [],
+    eventsEmitted: ['progression.milestone_reached', 'progression.summit_reached'],
+    eventsHandled: ['actor.landed_on_platform'],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: '12-Floor Tower Stage',
+        summary: 'Accessible 12-bar summit sprint + 500pt beacon clear bonus.',
+        params: {
+          summitBars: 12,
+          stageBonusPoints: 500,
+          endlessAfterSummit: false,
+          difficultyScalePerStage: 1.12,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'presentation.luminous_vertical_stage',
+    version: '1.0.0',
+    category: 'presentation',
+    title: 'Luminous 3D/2D Vertical Stage & Visual Settings',
+    description:
+      'Renders parallax tower atmosphere, sweet-spot bar highlights, and edge claw sparks wired to platform-visual-settings.ts.',
+    parameters: [
+      {
+        key: 'themePreset',
+        type: 'enum',
+        description: 'Coordinated visual palette preset.',
+        defaultValue: 'cosmic-tower',
+        enumValues: ['cosmic-tower', 'sunset-rooftop', 'neon-dojo', 'daylight-paper'],
+      },
+      {
+        key: 'subscribeGlobalVisualSettings',
+        type: 'boolean',
+        description: 'Inherit global Neon Glow, Glow Blur, and Studio Lighting values.',
+        defaultValue: true,
+      },
+      {
+        key: 'parallaxLayers',
+        type: 'number',
+        description: 'Number of depth skyline/tower parallax layers.',
+        defaultValue: 3,
+        min: 0,
+        max: 5,
+        step: 1,
+      },
+      {
+        key: 'showLandingZoneGlow',
+        type: 'boolean',
+        description: 'Highlight center sweet-spot target band on each sliding bar.',
+        defaultValue: true,
+      },
+    ],
+    requires: [],
+    compatibleWith: ['world.vertical_climb_camera', 'actors.sprite_sheet_hero'],
+    conflictsWith: [],
+    eventsEmitted: [],
+    eventsHandled: ['rules.perfect_landing', 'rules.fever_activated', 'actor.claw_save'],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Cosmic Sapphire Tower',
+        summary: 'Default Luminous 3D stage subscribing to global Studio settings.',
+        params: {
+          themePreset: 'cosmic-tower',
+          subscribeGlobalVisualSettings: true,
+          parallaxLayers: 3,
+          showLandingZoneGlow: true,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'audio.adaptive_tempo_synth',
+    version: '1.0.0',
+    category: 'audio',
+    title: 'Adaptive Tempo Synth & Ear-Safe Bus',
+    description:
+      'Generates upbeat synthwave loop + tactile jump/land/perfect/tumble/summit cues routed safely through EarSafeMasterBus.',
+    parameters: [
+      {
+        key: 'useEarSafeMasterBus',
+        type: 'boolean',
+        description: 'Enforce platform ear-safe limiter & gain bus.',
+        defaultValue: true,
+      },
+      {
+        key: 'baseBpm',
+        type: 'number',
+        description: 'Starting music tempo in beats per minute.',
+        defaultValue: 118,
+        min: 70,
+        max: 180,
+        step: 2,
+      },
+      {
+        key: 'climaxBpmBoost',
+        type: 'number',
+        description: 'Tempo lift near summit or high Fever streak.',
+        defaultValue: 18,
+        min: 0,
+        max: 48,
+        step: 2,
+      },
+      {
+        key: 'masterCeiling',
+        type: 'number',
+        description: 'Normalized master bus ceiling (must stay <= 0.95).',
+        defaultValue: 0.85,
+        min: 0.1,
+        max: 0.95,
+        step: 0.05,
+      },
+    ],
+    requires: [],
+    compatibleWith: ['rules.precision_landing_combo', 'progression.summit_tower_campaign'],
+    conflictsWith: [],
+    eventsEmitted: [],
+    eventsHandled: [
+      'controls.jump_requested',
+      'actor.landed_on_platform',
+      'rules.perfect_landing',
+      'actor.claw_save',
+      'actor.side_knockoff',
+      'progression.summit_reached',
+    ],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Upbeat Rooftop Synth (118 -> 136 BPM)',
+        summary: 'Lifts tempo past 75% summit climb with safe limiter ceiling.',
+        params: {
+          useEarSafeMasterBus: true,
+          baseBpm: 118,
+          climaxBpmBoost: 18,
+          masterCeiling: 0.85,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+  {
+    id: 'intelligence.copilot_bot',
+    version: '1.0.0',
+    category: 'intelligence',
+    title: 'Headless & Live CoPilot Playtest Bot',
+    description:
+      'Deterministic multi-tier AI playtester used in CI certification and Studio CoPilot inspection to verify reaction windows and fairness.',
+    parameters: [
+      {
+        key: 'noviceReactionMs',
+        type: 'number',
+        description: 'Simulated human reaction delay for novice playtests.',
+        defaultValue: 310,
+        min: 180,
+        max: 600,
+        step: 10,
+      },
+      {
+        key: 'skilledReactionMs',
+        type: 'number',
+        description: 'Simulated reaction delay for experienced playtests.',
+        defaultValue: 150,
+        min: 60,
+        max: 320,
+        step: 10,
+      },
+      {
+        key: 'autoJumpLeadPx',
+        type: 'number',
+        description: 'Horizontal bar-to-hero lead distance targeted by bot jumps.',
+        defaultValue: 26,
+        min: 0,
+        max: 90,
+        step: 2,
+      },
+    ],
+    requires: [],
+    compatibleWith: ['physics.platformer_2d', 'behaviors.sliding_bar_spawner'],
+    conflictsWith: [],
+    eventsEmitted: ['intelligence.bot_tick'],
+    eventsHandled: [],
+    renderAdapters: ['canvas2d', 'three3d'],
+    examples: [
+      {
+        title: 'Certified Fairness Bot Pair',
+        summary: 'Validates novice (>=310ms) and skilled (150ms) survival bands.',
+        params: {
+          noviceReactionMs: 310,
+          skilledReactionMs: 150,
+          autoJumpLeadPx: 26,
+        },
+      },
+    ],
+    testCoverage: {
+      unitTests: true,
+      headlessSimulationTested: true,
+      lastVerifiedAt: VERIFIED_DATE,
+    },
+  },
+];
+
+const CAPABILITY_MAP = new Map<string, CapabilityDefinition>(
+  STUDIO_CAPABILITY_REGISTRY.map((cap) => [cap.id, cap])
+);
+
+export function getStudioCapability(id: string): CapabilityDefinition | undefined {
+  return CAPABILITY_MAP.get(id.trim());
+}
+
+export function listStudioCapabilities(filter?: {
+  category?: CapabilityCategory;
+  renderAdapter?: CapabilityRenderAdapter;
+  query?: string;
+}): CapabilityDefinition[] {
+  const q = filter?.query?.trim().toLowerCase() ?? '';
+  return STUDIO_CAPABILITY_REGISTRY.filter((cap) => {
+    if (filter?.category && cap.category !== filter.category) return false;
+    if (filter?.renderAdapter && !cap.renderAdapters.includes(filter.renderAdapter)) {
+      return false;
+    }
+    if (q) {
+      const hay = `${cap.id} ${cap.title} ${cap.description} ${cap.category}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function coerceAndClampParam(
+  spec: CapabilityParamSpec,
+  rawVal: unknown,
+  warnings: string[],
+  capabilityId: string
+): number | boolean | string {
+  if (rawVal === undefined || rawVal === null) {
+    return spec.defaultValue;
+  }
+
+  if (spec.type === 'number') {
+    const n = typeof rawVal === 'number' ? rawVal : Number(rawVal);
+    if (!Number.isFinite(n)) {
+      warnings.push(
+        `${capabilityId}.${spec.key} received non-finite value; reverted to default ${spec.defaultValue}.`
+      );
+      return spec.defaultValue;
+    }
+    let clamped = n;
+    if (spec.min !== undefined && clamped < spec.min) {
+      clamped = spec.min;
+      warnings.push(`${capabilityId}.${spec.key} clamped up to min ${spec.min}.`);
+    }
+    if (spec.max !== undefined && clamped > spec.max) {
+      clamped = spec.max;
+      warnings.push(`${capabilityId}.${spec.key} clamped down to max ${spec.max}.`);
+    }
+    return clamped;
+  }
+
+  if (spec.type === 'boolean') {
+    if (typeof rawVal === 'boolean') return rawVal;
+    if (rawVal === 'true' || rawVal === 1) return true;
+    if (rawVal === 'false' || rawVal === 0) return false;
+    warnings.push(
+      `${capabilityId}.${spec.key} expected boolean; reverted to default ${String(spec.defaultValue)}.`
+    );
+    return spec.defaultValue;
+  }
+
+  const str = String(rawVal).trim();
+  if (spec.type === 'enum' && spec.enumValues && !spec.enumValues.includes(str)) {
+    warnings.push(
+      `${capabilityId}.${spec.key} value "${str}" not in [${spec.enumValues.join(', ')}]; reverted to ${String(spec.defaultValue)}.`
+    );
+    return spec.defaultValue;
+  }
+  return str.slice(0, 120);
+}
+
+export function resolveCapabilityParams(binding: CapabilityBinding): {
+  params: Record<string, number | boolean | string>;
+  errors: string[];
+  warnings: string[];
+} {
+  const def = getStudioCapability(binding.capabilityId);
+  if (!def) {
+    return {
+      params: {},
+      errors: [`Unknown capability "${binding.capabilityId}".`],
+      warnings: [],
+    };
+  }
+
+  const warnings: string[] = [];
+  const params: Record<string, number | boolean | string> = {};
+  const input = binding.params ?? {};
+
+  for (const paramSpec of def.parameters) {
+    params[paramSpec.key] = coerceAndClampParam(
+      paramSpec,
+      input[paramSpec.key],
+      warnings,
+      def.id
+    );
+  }
+
+  const knownKeys = new Set(def.parameters.map((p) => p.key));
+  for (const k of Object.keys(input)) {
+    if (!knownKeys.has(k)) {
+      warnings.push(`${def.id} ignored unknown parameter "${k}".`);
+    }
+  }
+
+  return { params, errors: [], warnings };
+}
+
+export function validateCapabilityGraph(
+  bindings: readonly CapabilityBinding[]
+): CapabilityGraphValidation {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const resolvedParams: Record<string, Record<string, number | boolean | string>> = {};
+  const presentIds = new Set<string>();
+
+  if (!Array.isArray(bindings) || bindings.length === 0) {
+    return {
+      valid: false,
+      errors: ['At least one capability binding is required.'],
+      warnings: [],
+      resolvedParams,
+    };
+  }
+
+  for (const binding of bindings) {
+    if (!binding || typeof binding.capabilityId !== 'string') {
+      errors.push('Invalid capability binding entry.');
+      continue;
+    }
+    const id = binding.capabilityId.trim();
+    if (presentIds.has(id)) {
+      errors.push(`Duplicate capability binding "${id}".`);
+      continue;
+    }
+    const resolved = resolveCapabilityParams(binding);
+    errors.push(...resolved.errors);
+    warnings.push(...resolved.warnings);
+    if (resolved.errors.length === 0) {
+      presentIds.add(id);
+      resolvedParams[id] = resolved.params;
+    }
+  }
+
+  for (const id of presentIds) {
+    const def = getStudioCapability(id);
+    if (!def) continue;
+
+    for (const reqId of def.requires) {
+      if (!presentIds.has(reqId)) {
+        errors.push(`Capability "${id}" requires missing capability "${reqId}".`);
+      }
+    }
+
+    for (const conflictId of def.conflictsWith) {
+      if (presentIds.has(conflictId) && id < conflictId) {
+        errors.push(`Capabilities "${id}" and "${conflictId}" conflict and cannot be combined.`);
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings,
+    resolvedParams,
+  };
+}

@@ -30,8 +30,11 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(11);
+    expect(creatorNames).toHaveLength(15);
     expect(creatorNames).toContain('studio_get_design_system');
+    expect(creatorNames).toContain('studio_list_capabilities');
+    expect(creatorNames).toContain('studio_compose_game');
+    expect(creatorNames).toContain('studio_certify_game');
     expect(creatorNames.some((n) => n.startsWith('admin_'))).toBe(false);
 
     const adminListRes = await callMcpRpc(
@@ -42,7 +45,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(14);
+    expect(adminList.result.tools).toHaveLength(18);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
 
     const dsRes = await callMcpRpc({
@@ -164,5 +167,99 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
 
     const fetchSprite = await app.request(uploaded.url);
     expect(fetchSprite.status).toBe(200);
+  });
+
+  it('discovers Factory capabilities, composes GamePackageV2, and runs 8-gate certification via MCP', async () => {
+    const listCapRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 9,
+      method: 'tools/call',
+      params: {
+        name: 'studio_list_capabilities',
+        arguments: { category: 'behaviors' },
+      },
+    });
+    const listCapJson = (await listCapRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const listedCaps = JSON.parse(listCapJson.result.content[0]!.text) as {
+      total: number;
+      capabilities: Array<{ id: string }>;
+    };
+    expect(listedCaps.total).toBeGreaterThanOrEqual(2);
+    expect(listedCaps.capabilities.some((c) => c.id === 'behaviors.sliding_bar_spawner')).toBe(true);
+
+    const inspectRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 10,
+      method: 'tools/call',
+      params: {
+        name: 'studio_inspect_capability',
+        arguments: { id: 'behaviors.sliding_bar_spawner' },
+      },
+    });
+    const inspectJson = (await inspectRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const inspected = JSON.parse(inspectJson.result.content[0]!.text) as {
+      capability: { id: string; parameters: Array<{ key: string }> };
+    };
+    expect(inspected.capability.id).toBe('behaviors.sliding_bar_spawner');
+    expect(inspected.capability.parameters.some((p) => p.key === 'minReactionWindowMs')).toBe(true);
+
+    const composeRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 11,
+      method: 'tools/call',
+      params: {
+        name: 'studio_compose_game',
+        arguments: {
+          title: 'MCP Cat Tower',
+          author: 'FactoryBot',
+          capabilities: [
+            { capabilityId: 'world.vertical_climb_camera' },
+            { capabilityId: 'physics.platformer_2d' },
+            { capabilityId: 'controls.tap_jump_fast_drop' },
+            { capabilityId: 'actors.sprite_sheet_hero', params: { spriteId: 'cat-climber' } },
+            { capabilityId: 'behaviors.sliding_bar_spawner' },
+            { capabilityId: 'behaviors.platform_carry_and_knockoff' },
+            { capabilityId: 'rules.precision_landing_combo' },
+            { capabilityId: 'progression.summit_tower_campaign', params: { summitBars: 6 } },
+            { capabilityId: 'presentation.luminous_vertical_stage' },
+            { capabilityId: 'audio.adaptive_tempo_synth' },
+            { capabilityId: 'intelligence.copilot_bot' },
+          ],
+        },
+      },
+    });
+    const composeJson = (await composeRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const composed = JSON.parse(composeJson.result.content[0]!.text) as {
+      valid: boolean;
+      errors: string[];
+      package: Record<string, unknown>;
+    };
+    expect(composed.valid).toBe(true);
+    expect(composed.errors).toEqual([]);
+
+    const certifyRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 12,
+      method: 'tools/call',
+      params: {
+        name: 'studio_certify_game',
+        arguments: { pkg: composed.package },
+      },
+    });
+    const certifyJson = (await certifyRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const certified = JSON.parse(certifyJson.result.content[0]!.text) as {
+      report: { certified: boolean; score: number; checks: Array<{ gateId: string; passed: boolean }> };
+    };
+    expect(certified.report.certified).toBe(true);
+    expect(certified.report.score).toBe(100);
+    expect(certified.report.checks).toHaveLength(8);
   });
 });

@@ -1,0 +1,262 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  GAME_SPEC_PRESETS,
+  STUDIO_CAPABILITY_REGISTRY,
+  adaptGameSpecV1ToV2,
+  certifyGamePackage,
+  clearMechanicPluginsForTests,
+  createGamePackageV2,
+  createStudioSimulation,
+  forkGamePackageV2,
+  getStudioCapability,
+  listStudioCapabilities,
+  registerMechanicPlugin,
+  validateBehaviorRules,
+  validateCapabilityGraph,
+  type CapabilityBinding,
+  type GamePackageV2,
+} from '../src';
+
+function buildCatTowerTestBindings(): CapabilityBinding[] {
+  return [
+    {
+      capabilityId: 'world.vertical_climb_camera',
+      params: { viewportWidth: 390, viewportHeight: 720, clampMarginPx: 16, floorSpacingPx: 24 },
+    },
+    {
+      capabilityId: 'physics.platformer_2d',
+      params: { gravity: 1650, jumpVelocity: 520, maxFallSpeed: 920, horizontalSpeed: 220 },
+    },
+    {
+      capabilityId: 'controls.tap_jump_fast_drop',
+      params: { coyoteMs: 110, jumpBufferMs: 120, fastDropVelocity: 860, allowHorizontalNudge: true },
+    },
+    {
+      capabilityId: 'actors.sprite_sheet_hero',
+      params: { spriteId: 'cat-climber', widthPx: 44, heightPx: 44, frameCols: 4, frameRows: 2 },
+    },
+    {
+      capabilityId: 'behaviors.sliding_bar_spawner',
+      params: {
+        alternateSides: true,
+        baseBarWidth: 164,
+        minBarWidth: 92,
+        baseSpeed: 130,
+        maxSpeed: 280,
+        minReactionWindowMs: 280,
+      },
+    },
+    {
+      capabilityId: 'behaviors.platform_carry_and_knockoff',
+      params: {
+        rideFraction: 0.75,
+        sideDragImpulse: 240,
+        tumbleSpinDegPerSec: 540,
+        edgeClawSaveWindowMs: 180,
+        edgeClawMarginPx: 14,
+      },
+    },
+    {
+      capabilityId: 'rules.precision_landing_combo',
+      params: { centerZoneRatio: 0.28, baseLandingPoints: 100, perfectBonusPoints: 150, maxMultiplier: 5 },
+    },
+    {
+      capabilityId: 'progression.summit_tower_campaign',
+      params: { summitBars: 6, stageBonusPoints: 500, endlessAfterSummit: false },
+    },
+    {
+      capabilityId: 'presentation.luminous_vertical_stage',
+      params: { themePreset: 'cosmic-tower', subscribeGlobalVisualSettings: true, parallaxLayers: 3 },
+    },
+    {
+      capabilityId: 'audio.adaptive_tempo_synth',
+      params: { useEarSafeMasterBus: true, baseBpm: 118, climaxBpmBoost: 18, masterCeiling: 0.85 },
+    },
+    {
+      capabilityId: 'intelligence.copilot_bot',
+      params: { noviceReactionMs: 310, skilledReactionMs: 150, autoJumpLeadPx: 26 },
+    },
+  ];
+}
+
+describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Simulation', () => {
+  afterEach(() => {
+    clearMechanicPluginsForTests();
+  });
+
+  it('exposes discoverable capabilities spanning all 10 categories and detects conflicts/dependencies', () => {
+    const categories = new Set(STUDIO_CAPABILITY_REGISTRY.map((c) => c.category));
+    expect(categories.size).toBe(10);
+    expect(STUDIO_CAPABILITY_REGISTRY.length).toBeGreaterThanOrEqual(12);
+
+    const behaviors = listStudioCapabilities({ category: 'behaviors' });
+    expect(behaviors.some((b) => b.id === 'behaviors.sliding_bar_spawner')).toBe(true);
+    expect(getStudioCapability('controls.tap_jump_fast_drop')?.requires).toContain(
+      'physics.platformer_2d'
+    );
+
+    const missingReq = validateCapabilityGraph([
+      { capabilityId: 'controls.tap_jump_fast_drop', params: {} },
+    ]);
+    expect(missingReq.valid).toBe(false);
+    expect(missingReq.errors.some((e) => e.includes('physics.platformer_2d'))).toBe(true);
+
+    const conflictingWorlds = validateCapabilityGraph([
+      { capabilityId: 'world.vertical_climb_camera' },
+      { capabilityId: 'world.arena_bounds' },
+    ]);
+    expect(conflictingWorlds.valid).toBe(false);
+    expect(conflictingWorlds.errors.some((e) => e.includes('conflict'))).toBe(true);
+  });
+
+  it('creates, forks with provenance lineage, and adapts all GameSpecV1 presets cleanly', () => {
+    const created = createGamePackageV2({
+      title: 'Cat Rooftop Hop',
+      tier: 'factory_official',
+      capabilities: buildCatTowerTestBindings(),
+      behaviorRules: [
+        {
+          id: 'rule-perfect-shield',
+          trigger: 'rules.perfect_landing',
+          condition: { metric: 'combo', op: 'gte', value: 2 },
+          actions: [{ type: 'emit_cue', params: { cue: 'combo_spark' } }],
+        },
+      ],
+      now: 1700000000000,
+    });
+    expect(created.errors).toEqual([]);
+    expect(created.pkg.spec.schemaVersion).toBe(3);
+
+    const forked = forkGamePackageV2(created.pkg, {
+      title: 'Turbo Cat Remix',
+      authorId: 'u_remixer',
+      authorDisplay: 'Sam',
+      patchCapabilities: [
+        { capabilityId: 'progression.summit_tower_campaign', params: { summitBars: 10 } },
+      ],
+      now: 1700000005000,
+    });
+    expect(forked.errors).toEqual([]);
+    expect(forked.pkg.tier).toBe('creator_remix');
+    expect(forked.pkg.provenance.parentPackageId).toBe(created.pkg.packageId);
+
+    for (const preset of GAME_SPEC_PRESETS) {
+      const adapted = adaptGameSpecV1ToV2(preset);
+      expect(adapted.spec.legacyV1?.id).toBe(preset.id);
+      const capCheck = validateCapabilityGraph(adapted.spec.capabilities);
+      expect(capCheck.valid).toBe(true);
+    }
+  });
+
+  it('rejects unsafe behavior rule payloads and undocumented Level-3 plugins', () => {
+    const unsafe = validateBehaviorRules([
+      {
+        id: 'bad-xss',
+        trigger: 'actor.landed_on_platform',
+        actions: [{ type: 'emit_cue', params: { cue: 'javascript:alert(1)' } }],
+      },
+    ]);
+    expect(unsafe.valid).toBe(false);
+
+    const badPluginPkg = createGamePackageV2({
+      title: 'Bad Plugin Game',
+      capabilities: buildCatTowerTestBindings(),
+      plugins: [{ pluginId: 'custom.magnet', version: '1.0.0', justification: 'too short' }],
+    });
+    expect(badPluginPkg.errors.length).toBeGreaterThan(0);
+
+    registerMechanicPlugin({
+      id: 'custom.bonus_tick',
+      version: '1.0.0',
+      description: 'Adds 1 point per tick to prove Level-3 hook integration.',
+      onAfterStep: (state) => {
+        state.score += 1;
+      },
+    });
+    const validPluginPkg = createGamePackageV2({
+      title: 'Plugin Test',
+      capabilities: buildCatTowerTestBindings(),
+      plugins: [
+        {
+          pluginId: 'custom.bonus_tick',
+          version: '1.0.0',
+          justification: 'Prototype tick passive aura not yet in rule actions.',
+        },
+      ],
+    });
+    expect(validPluginPkg.errors).toEqual([]);
+    const sim = createStudioSimulation(validPluginPkg.pkg, { seed: 'plugin-seed' });
+    const snap = sim.step();
+    expect(snap.score).toBe(1);
+  });
+
+  it('produces identical deterministic replays, handles side-impact tumble knockoff, and climbs via headless bot', () => {
+    const { pkg } = createGamePackageV2({
+      title: 'Cat Tower Test',
+      tier: 'factory_official',
+      capabilities: buildCatTowerTestBindings(),
+    });
+
+    const sim1 = createStudioSimulation(pkg, { seed: 'determinism-seed' });
+    const bot1 = sim1.runHeadlessBot(45, 'skilled');
+    const sim2 = createStudioSimulation(pkg, { seed: 'determinism-seed' });
+    const bot2 = sim2.runHeadlessBot(45, 'skilled');
+
+    expect(bot1.nanDetected).toBe(false);
+    expect(bot1.outOfBoundsCount).toBe(0);
+    expect(bot1.barsCleared).toBeGreaterThanOrEqual(2);
+    expect(bot1.replayHash).toBe(bot2.replayHash);
+    expect(bot1.score).toBe(bot2.score);
+
+    // Side-impact test: standing idle lets the incoming sliding bar collide and knock hero into tumble
+    const knockSim = createStudioSimulation(pkg, { seed: 'knockoff-seed' });
+    let sawTumble = false;
+    for (let i = 0; i < 300; i++) {
+      const s = knockSim.step({});
+      if (s.hero.state === 'tumble') {
+        sawTumble = true;
+        break;
+      }
+    }
+    expect(sawTumble).toBe(true);
+  });
+
+  it('runs all 8 automated CertificationReport gates and catches bad specs & oversized assets', () => {
+    const valid = createGamePackageV2({
+      title: 'Cat Tower Official',
+      tier: 'factory_official',
+      capabilities: buildCatTowerTestBindings(),
+    });
+    const passReport = certifyGamePackage(valid.pkg, {
+      assetByteSizes: { 'cat-climber.webp': 42000 },
+    });
+    expect(passReport.certified).toBe(true);
+    expect(passReport.score).toBe(100);
+    expect(passReport.checks).toHaveLength(8);
+
+    // Deliberately unsafe package: <220ms reaction window + >150KB asset + non-monotonic scoring
+    const badPkg: GamePackageV2 = {
+      ...valid.pkg,
+      spec: {
+        ...valid.pkg.spec,
+        capabilities: valid.pkg.spec.capabilities.map((c) =>
+          c.capabilityId === 'behaviors.sliding_bar_spawner'
+            ? { ...c, params: { ...(c.params ?? {}), minReactionWindowMs: 130, baseSpeed: 340 } }
+            : c
+        ),
+        scoring: {
+          starThresholds: [500, 400, 300, 200, 100],
+          maxValidRawScore: 200,
+          maxScorePerSecond: 1000,
+        },
+      },
+    };
+    const failReport = certifyGamePackage(badPkg, {
+      assetByteSizes: { 'huge-atlas.webp': 220 * 1024 },
+    });
+    expect(failReport.certified).toBe(false);
+    expect(failReport.checks.find((c) => c.gateId === 'fairness_difficulty')?.passed).toBe(false);
+    expect(failReport.checks.find((c) => c.gateId === 'asset_bundle_budget')?.passed).toBe(false);
+    expect(failReport.checks.find((c) => c.gateId === 'scoring_security')?.passed).toBe(false);
+  });
+});

@@ -192,3 +192,4 @@ export * from './games/sweepit';
 export * from './games/galaxy-invaders';
 export * from './creator-studio';
 export * from './stage-generator';
+export * from './studio-factory';

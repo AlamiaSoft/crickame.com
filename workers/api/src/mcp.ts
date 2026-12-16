@@ -2,12 +2,21 @@ import { Hono, type Context } from 'hono';
 import {
   COSMIC_DESIGN_SYSTEM_TOKENS,
   GAME_CATALOG,
+  certifyGamePackage,
+  createGamePackageV2,
   getDeterministicSuggestions,
+  getStudioCapability,
+  listStudioCapabilities,
   validateAndNormalizeArcadeAsset,
+  validateAndNormalizeGamePackageV2,
   validateAndNormalizeGameSpec,
   verifyAndRepairGameSpec,
+  type CapabilityBinding,
+  type CapabilityCategory,
+  type CapabilityRenderAdapter,
   type GameSpecEnvironment,
   type GameSpecMechanic,
+  type GameSpecV2,
 } from '@crickiq/game-engine';
 import { creatorStudioRouter } from './creator-studio';
 import { getAdminAnalytics, getPwaMetrics } from './db';
@@ -166,6 +175,64 @@ const MCP_TOOLS: McpToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {},
+    },
+  },
+  {
+    name: 'studio_list_capabilities',
+    description: 'Discovers composable Game Factory capabilities across world, physics, controls, actors, behaviors, rules, progression, presentation, audio, and intelligence.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        category: { type: 'string' },
+        renderAdapter: { type: 'string', description: 'canvas2d | three3d' },
+        query: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'studio_inspect_capability',
+    description: 'Returns detailed parameter constraints, dependency edges, emitted events, and examples for a single Game Factory capability.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+    },
+  },
+  {
+    name: 'studio_compose_game',
+    description: 'Composes a validated, versioned GamePackageV2 (GameSpecV2 schema v3) from capability bindings and declarative Level-2 behavior rules.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        slug: { type: 'string' },
+        archetype: { type: 'string' },
+        orientation: { type: 'string' },
+        capabilities: { type: 'array' },
+        behaviorRules: { type: 'array' },
+        assets: { type: 'object' },
+        audio: { type: 'object' },
+        progression: { type: 'object' },
+        scoring: { type: 'object' },
+        author: { type: 'string' },
+      },
+      required: ['title', 'capabilities'],
+    },
+  },
+  {
+    name: 'studio_certify_game',
+    description: 'Runs all 8 automated Game Factory quality & certification gates (schema, 60s headless determinism, fairness, responsive viewports, visual settings, budgets, audio, scoring) on a GamePackageV2.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pkg: { type: 'object' },
+        assetByteSizes: { type: 'object' },
+      },
+      required: ['pkg'],
     },
   },
   // --- Admin-Scoped Tools (omitted from unauthenticated tools/list; enforced -32001 on call) ---
@@ -462,6 +529,104 @@ mcpRouter.post('/', async (c) => {
 
       case 'studio_get_design_system': {
         payload = COSMIC_DESIGN_SYSTEM_TOKENS;
+        break;
+      }
+
+      case 'studio_list_capabilities': {
+        const list = listStudioCapabilities({
+          category:
+            typeof args.category === 'string'
+              ? (args.category.trim() as CapabilityCategory)
+              : undefined,
+          renderAdapter:
+            args.renderAdapter === 'canvas2d' || args.renderAdapter === 'three3d'
+              ? (args.renderAdapter as CapabilityRenderAdapter)
+              : undefined,
+          query: typeof args.query === 'string' ? args.query : undefined,
+        });
+        payload = {
+          total: list.length,
+          capabilities: list.map((cap) => ({
+            id: cap.id,
+            version: cap.version,
+            category: cap.category,
+            title: cap.title,
+            description: cap.description,
+            requires: cap.requires,
+            conflictsWith: cap.conflictsWith,
+            renderAdapters: cap.renderAdapters,
+          })),
+        };
+        break;
+      }
+
+      case 'studio_inspect_capability': {
+        const capId = typeof args.id === 'string' ? args.id.trim() : '';
+        const capability = getStudioCapability(capId);
+        if (!capability) {
+          throw new Error(`Capability "${capId}" not found.`);
+        }
+        payload = { capability };
+        break;
+      }
+
+      case 'studio_compose_game': {
+        const title = typeof args.title === 'string' ? args.title : 'Composed Studio Game';
+        const capabilities = Array.isArray(args.capabilities)
+          ? (args.capabilities as CapabilityBinding[])
+          : [];
+        const composed = createGamePackageV2({
+          title,
+          slug: typeof args.slug === 'string' ? args.slug : undefined,
+          archetype:
+            typeof args.archetype === 'string'
+              ? (args.archetype as GameSpecV2['archetype'])
+              : undefined,
+          orientation:
+            typeof args.orientation === 'string'
+              ? (args.orientation as GameSpecV2['orientation'])
+              : undefined,
+          capabilities,
+          behaviorRules: Array.isArray(args.behaviorRules) ? args.behaviorRules : [],
+          assets:
+            args.assets && typeof args.assets === 'object'
+              ? (args.assets as Partial<GameSpecV2['assets']>)
+              : undefined,
+          audio:
+            args.audio && typeof args.audio === 'object'
+              ? (args.audio as Partial<GameSpecV2['audio']>)
+              : undefined,
+          progression:
+            args.progression && typeof args.progression === 'object'
+              ? (args.progression as Partial<GameSpecV2['progression']>)
+              : undefined,
+          scoring:
+            args.scoring && typeof args.scoring === 'object'
+              ? (args.scoring as Partial<GameSpecV2['scoring']>)
+              : undefined,
+          authorDisplay: typeof args.author === 'string' ? args.author : 'Creator',
+          createdWith: 'ai_mcp',
+        });
+        payload = {
+          valid: composed.errors.length === 0,
+          errors: composed.errors,
+          warnings: composed.warnings,
+          package: composed.pkg,
+        };
+        break;
+      }
+
+      case 'studio_certify_game': {
+        const normalized = validateAndNormalizeGamePackageV2(args.pkg ?? {});
+        const assetSizes =
+          args.assetByteSizes && typeof args.assetByteSizes === 'object'
+            ? (args.assetByteSizes as Record<string, number>)
+            : undefined;
+        const report = certifyGamePackage(normalized.pkg, { assetByteSizes: assetSizes });
+        payload = {
+          report,
+          package: normalized.pkg,
+        };
         break;
       }
 
