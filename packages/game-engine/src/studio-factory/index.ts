@@ -6,3 +6,4 @@ export * from './package-schema';
 export * from './simulation-core';
 export * from './certifier';
 export * from './catalog-packages';
+export * from './sprite-library';

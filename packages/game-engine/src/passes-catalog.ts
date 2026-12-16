@@ -18,8 +18,15 @@ export type PlatformPerk =
   | 'coin_multiplier'
   | 'unlimited_ugc'
   | 'creator_badge'
+  | 'studio_ai_quota_boost'
   | 'ad_free'
   | 'vip_badge';
+
+export const STUDIO_AI_QUOTAS = {
+  guest: { spritesPerDay: 0, draftsPerDay: 1 },
+  free: { spritesPerDay: 2, draftsPerDay: 3 },
+  creatorPass: { spritesPerDay: 20, draftsPerDay: 30 },
+} as const;
 
 export type EntitlementGrantType = 'coin_unlock' | 'subscription' | 'iap' | 'promo_grant';
 export type EntitlementGrantStatus = 'active' | 'expired' | 'revoked';
@@ -65,11 +72,11 @@ export const PLATFORM_PASSES: readonly PlatformPassDefinition[] = [
   {
     id: 'creator_pass',
     name: 'Creator Pass',
-    tagline: 'Unlimited custom levels · Creator badge',
-    description: 'Build & publish unlimited Pocket Golf courses and future UGC levels, plus unlimited 1v1 duel links.',
+    tagline: 'Unlimited custom levels · 20 AI sprites/day · Creator badge',
+    description: 'Build & publish unlimited custom levels, generate up to 20 AI sprites/day, and earn the Verified Creator badge.',
     priceCoins: 400,
     adsDisabled: false,
-    perks: ['unlimited_ugc', 'creator_badge'],
+    perks: ['unlimited_ugc', 'creator_badge', 'studio_ai_quota_boost'],
     accentColor: '#08BCEB',
   },
   {
@@ -89,7 +96,7 @@ export const PLATFORM_PASSES: readonly PlatformPassDefinition[] = [
     description: 'Complete all-access bundle: Coin Booster + Creator Pass + Ad-Free Pass + exclusive VIP Profile Badge.',
     priceCoins: 1100,
     adsDisabled: true,
-    perks: ['booster_coin_cap', 'coin_multiplier', 'unlimited_ugc', 'creator_badge', 'ad_free', 'vip_badge'],
+    perks: ['booster_coin_cap', 'coin_multiplier', 'unlimited_ugc', 'creator_badge', 'studio_ai_quota_boost', 'ad_free', 'vip_badge'],
     includesPasses: ['coin_booster', 'creator_pass', 'ad_free'],
     accentColor: '#A855F7',
     badgeLabel: 'Best Value',
@@ -157,4 +164,35 @@ export function hasPlatformPerk(
     if (def.perks.includes(perk)) return true;
   }
   return false;
+}
+
+export type StudioAiQuotaTier = 'guest' | 'free' | 'creator_pass' | 'admin';
+
+export function resolveStudioAiDailyLimits(opts: {
+  isSignedIn: boolean;
+  activePasses?: readonly string[] | null;
+  isAdmin?: boolean;
+}): { tier: StudioAiQuotaTier; spritesPerDay: number; draftsPerDay: number } {
+  if (opts.isAdmin) {
+    return { tier: 'admin', spritesPerDay: 9999, draftsPerDay: 9999 };
+  }
+  if (!opts.isSignedIn) {
+    return {
+      tier: 'guest',
+      spritesPerDay: STUDIO_AI_QUOTAS.guest.spritesPerDay,
+      draftsPerDay: STUDIO_AI_QUOTAS.guest.draftsPerDay,
+    };
+  }
+  if (hasPlatformPerk(opts.activePasses, 'studio_ai_quota_boost')) {
+    return {
+      tier: 'creator_pass',
+      spritesPerDay: STUDIO_AI_QUOTAS.creatorPass.spritesPerDay,
+      draftsPerDay: STUDIO_AI_QUOTAS.creatorPass.draftsPerDay,
+    };
+  }
+  return {
+    tier: 'free',
+    spritesPerDay: STUDIO_AI_QUOTAS.free.spritesPerDay,
+    draftsPerDay: STUDIO_AI_QUOTAS.free.draftsPerDay,
+  };
 }

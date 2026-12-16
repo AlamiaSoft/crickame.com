@@ -26,8 +26,8 @@ This document maps high-level game and business concepts to their planned source
 | **ULG Logic Puzzle Suite Integration** | `docs/platform-revamp/ulg-integration/` | `docs/games-for-integration/ulg-main/` | [ULG Suite Integration Guide](file:///e:/Alamia/crickame.com/docs/platform-revamp/ulg-integration/README.md) & [gamepad-ulg-adapter Skill](file:///e:/Alamia/crickame.com/skills/gamepad-ulg-adapter/SKILL.md) |
 | **Getaway (Bhabhi) Standalone PWA & DO** | `apps/getaway/` | `docs/games-for-integration/getaway/` | [getaway.gamepad.win](https://getaway.gamepad.win) - Cloudflare Durable Objects multiplayer & solo PWA |
 | **D1 Database Migrations & Seeds** | `database/migrations/` | `database/seeds/` | [.ai/permanent/architecture/01-system-architecture.md](file:///e:/Alamia/crickame.com/.ai/permanent/architecture/01-system-architecture.md#3-core-architectural-invariants) |
-| **Creator Studio V2 & Sprite Creator** | `packages/game-engine/src/creator-studio/` | `apps/web/src/arcade-suite/` & `workers/api/src/creator-studio.ts` | [ADR-010](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-010-creator-studio-v2-sprite-pipeline-and-dual-tier-mcp.md) |
-| **Dual-Tier Platform MCP (Remote + Local)** | `workers/api/src/mcp.ts` | `tools/gamepad-studio/scripts/run-mcp.mjs` & `workers/api/tests/mcp.test.ts` | [ADR-010](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-010-creator-studio-v2-sprite-pipeline-and-dual-tier-mcp.md) |
+| **GAMEPAD AI Game Factory & Studio** | `packages/game-engine/src/studio-factory/` & `apps/web/src/arcade-suite/` | `workers/api/src/creator-studio.ts`, `mcp.ts`, `database/migrations/0031_studio_ai_quota.sql` | [Canonical Game Studio Map](file:///e:/Alamia/crickame.com/docs/studio/GAME-STUDIO-ARCHITECTURE-AND-MAP.md) & [Phase 0 Audit](file:///e:/Alamia/crickame.com/docs/audits/GAME-STUDIO-AI-FACTORY-ARCHITECTURE-AUDIT.md) |
+| **Dual-Tier Platform MCP (Remote + Local)** | `workers/api/src/mcp.ts` | `tools/gamepad-studio/scripts/run-mcp.mjs` & `workers/api/tests/mcp.test.ts` | [Canonical Game Studio Map](file:///e:/Alamia/crickame.com/docs/studio/GAME-STUDIO-ARCHITECTURE-AND-MAP.md#5-workers-rest-endpoints-apistudio--mcp-catalog-apimcp) & [ADR-010](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-010-creator-studio-v2-sprite-pipeline-and-dual-tier-mcp.md) |
 | **Automated Test Suites** | `tests/` | `tests/unit/`, `tests/e2e/` | [.ai/permanent/standards/01-coding-standards.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/01-coding-standards.md#4-testing-discipline) |
 
 ---
@@ -52,6 +52,7 @@ This document maps high-level game and business concepts to their planned source
 | `arcade_game_versions` | Cloudflare D1 | Versioned verified `GameSpec` JSON snapshots per `arcade_games.id` (`0029`). |
 | `arcade_assets` | Cloudflare D1 | Modular sprites (`'sprite_sheet'`), vector rigs, biomes, audio profiles, and rule presets (`0029`). |
 | `studio_ai_config` | Cloudflare D1 | Singleton operator AI provider/model routing config (`0029`); secrets remain in Worker env bindings. |
+| `studio_ai_daily_usage` | Cloudflare D1 | Creator Studio daily UTC AI sprite/draft generation counters (`0031`), enforcing guest/free/Creator Pass quotas. |
 | `arcade_sprite_blobs` | Cloudflare D1 / R2 | D1 binary WebP/PNG sprite atlas fallback (`0030`, `<= 512 KB`) when R2 `STUDIO_ASSETS` is unbound. |
 
 ---

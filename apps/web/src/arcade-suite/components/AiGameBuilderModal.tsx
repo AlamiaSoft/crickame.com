@@ -114,6 +114,7 @@ import {
   type WizardAiSuggestions,
   type WizardBrief,
 } from '../game/wizardOntology';
+import { AnimatedSpriteCastPicker } from './AnimatedSpriteCastPicker';
 import { AssetWorkshopPanel } from './AssetWorkshopPanel';
 import {
   CoPilotCursorOverlay,
@@ -884,7 +885,7 @@ export function AiGameBuilderModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-sm sm:p-3 lg:p-5"
+      className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm sm:p-3 lg:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -1441,8 +1442,23 @@ export function AiGameBuilderModal({
                       </div>
 
                       {/* Hero */}
-                      <div className="space-y-2">
-                        <label className="block text-xs font-medium text-slate-300">Hero</label>
+                      <div className="space-y-2.5">
+                        <label className="block text-xs font-medium text-slate-300">
+                          Hero (Animated Sprites or Quick Name)
+                        </label>
+                        <AnimatedSpriteCastPicker
+                          role="hero"
+                          selectedLabel={draft.hero}
+                          selectedAtlasUrl={draft.customPlayerSpriteSheet?.atlasUrl}
+                          onSelectSprite={(entry, sheetConfig) =>
+                            updateDraft({
+                              hero: entry.name,
+                              customPlayerColor: undefined,
+                              customPlayerRig: undefined,
+                              customPlayerSpriteSheet: sheetConfig,
+                            })
+                          }
+                        />
                         <div className="grid grid-cols-2 gap-1.5">
                           {suggestions.heroes.map((h) => (
                             <button
@@ -1483,10 +1499,23 @@ export function AiGameBuilderModal({
                       </div>
 
                       {/* Enemies */}
-                      <div className="pt-3 border-t border-slate-800/80 space-y-2">
+                      <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
                         <label className="block text-xs font-medium text-slate-300">
-                          Enemies / Obstacles
+                          Enemies / Obstacles (Animated Sprites or Quick Name)
                         </label>
+                        <AnimatedSpriteCastPicker
+                          role="enemy"
+                          selectedLabel={draft.enemies}
+                          selectedAtlasUrl={draft.customHazardSpriteSheet?.atlasUrl}
+                          onSelectSprite={(entry, sheetConfig) =>
+                            updateDraft({
+                              enemies: entry.name,
+                              customHazardColor: undefined,
+                              customHazardRig: undefined,
+                              customHazardSpriteSheet: sheetConfig,
+                            })
+                          }
+                        />
                         <div className="grid grid-cols-2 gap-1.5">
                           {suggestions.enemies.map((en) => (
                             <button

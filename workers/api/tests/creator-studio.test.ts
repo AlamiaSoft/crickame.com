@@ -244,4 +244,34 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     });
     expect(unsafeRemixRes.status).toBe(422);
   });
+
+  it('exposes unified /factory/sprites (with Cat Climber) and /ai/quota tier limits', async () => {
+    const spritesRes = await app.request('/api/studio/factory/sprites?role=hero');
+    expect(spritesRes.status).toBe(200);
+    const spritesData = (await spritesRes.json()) as {
+      total: number;
+      sprites: Array<{ slug: string; atlasUrl: string }>;
+    };
+    expect(spritesData.total).toBeGreaterThanOrEqual(1);
+    expect(spritesData.sprites.some((s) => s.slug === 'cat-climber')).toBe(true);
+
+    const guestQuotaRes = await app.request('/api/studio/ai/quota');
+    expect(guestQuotaRes.status).toBe(200);
+    const guestQuota = (await guestQuotaRes.json()) as {
+      tier: string;
+      requiresSignIn: boolean;
+      sprites: { limit: number; remaining: number };
+    };
+    expect(guestQuota.tier).toBe('guest');
+    expect(guestQuota.requiresSignIn).toBe(true);
+    expect(guestQuota.sprites.limit).toBe(0);
+
+    const adminQuotaRes = await app.request('/api/studio/ai/quota', {
+      headers: { Authorization: 'Bearer crickiq-admin-secret-2026' },
+    });
+    expect(adminQuotaRes.status).toBe(200);
+    const adminQuota = (await adminQuotaRes.json()) as { tier: string; hasCreatorPass: boolean };
+    expect(adminQuota.tier).toBe('admin');
+    expect(adminQuota.hasCreatorPass).toBe(true);
+  });
 });

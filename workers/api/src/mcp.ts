@@ -7,7 +7,9 @@ import {
   createStudioSimulation,
   getDeterministicSuggestions,
   getStudioCapability,
+  getStudioSpriteById,
   listStudioCapabilities,
+  listStudioSprites,
   validateAndNormalizeArcadeAsset,
   validateAndNormalizeGamePackageV2,
   validateAndNormalizeGameSpec,
@@ -262,6 +264,42 @@ const MCP_TOOLS: McpToolDef[] = [
         seed: { type: 'string' },
       },
       required: ['pkg'],
+    },
+  },
+  {
+    name: 'studio_list_sprites',
+    description: 'Lists unified Studio animated sprite sheets (Cat Climber + uploaded actor atlases) filterable by role (hero | enemy | collectible | prop) or query.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        role: { type: 'string' },
+        query: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'studio_inspect_sprite',
+    description: 'Inspects detailed animation states, grid layout, frame size, and 150 KB budget compliance for a Studio sprite by id or slug.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+    },
+  },
+  {
+    name: 'studio_generate_sprite',
+    description: 'Generates a sprite sheet via configured AI image provider (subject to Creator Pass / daily quota unless admin authorized).',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string' },
+        style: { type: 'string', description: 'pixel | vector | chibi | cosmic3d' },
+        frameCount: { type: 'number' },
+      },
+      required: ['prompt'],
     },
   },
   // --- Admin-Scoped Tools (omitted from unauthenticated tools/list; enforced -32001 on call) ---
@@ -722,6 +760,59 @@ mcpRouter.post('/', async (c) => {
           skilledStage2,
           recommendedAdjustments,
         };
+        break;
+      }
+
+      case 'studio_list_sprites': {
+        const qs = new URLSearchParams();
+        if (typeof args.role === 'string') qs.set('role', args.role);
+        if (typeof args.query === 'string') qs.set('q', args.query);
+        const res = await invokeStudioSubroute(
+          c.env,
+          `/factory/sprites${qs.toString() ? `?${qs.toString()}` : ''}`,
+          {}
+        );
+        if (res.status >= 400) {
+          payload = {
+            total: listStudioSprites().length,
+            sprites: listStudioSprites(),
+          };
+        } else {
+          payload = res.data;
+        }
+        break;
+      }
+
+      case 'studio_inspect_sprite': {
+        const id = typeof args.id === 'string' ? args.id.trim() : '';
+        const sprite = getStudioSpriteById(id);
+        if (!sprite) {
+          throw new Error(`Sprite "${id}" not found.`);
+        }
+        const underBudget = sprite.byteSize === undefined || sprite.byteSize <= 150 * 1024;
+        payload = {
+          sprite,
+          under150KbBudget: underBudget,
+          sheetDimensionsPx: `${sprite.cols * sprite.frameW}x${sprite.rows * sprite.frameH}`,
+        };
+        break;
+      }
+
+      case 'studio_generate_sprite': {
+        const adminKey = isAdmin ? getConfiguredAdminKey(c.env) : null;
+        const res = await invokeStudioSubroute(c.env, '/ai/sprite', {
+          method: 'POST',
+          adminToken: adminKey,
+          body: {
+            prompt: args.prompt,
+            style: typeof args.style === 'string' ? args.style : 'cosmic3d',
+            frameCount: typeof args.frameCount === 'number' ? args.frameCount : 4,
+          },
+        });
+        if (res.status >= 400) {
+          throw new Error(String(res.data.error || 'Sprite generation failed'));
+        }
+        payload = res.data;
         break;
       }
 

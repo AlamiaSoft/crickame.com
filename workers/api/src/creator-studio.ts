@@ -2,12 +2,16 @@ import { Hono, type Context } from 'hono';
 import {
   FACTORY_CATALOG_PACKAGES,
   GAME_SPEC_PRESETS,
+  STUDIO_SPRITE_LIBRARY,
   SYSTEM_ARCADE_ASSETS,
   certifyGamePackage,
   forkGamePackageV2,
   generateGameSpecId,
+  getActivePassesFromGrants,
   getFactoryPackageBySlug,
   isValidSlug,
+  listStudioSprites,
+  resolveStudioAiDailyLimits,
   slugifyName,
   validateAndNormalizeArcadeAsset,
   validateAndNormalizeGamePackageV2,
@@ -18,6 +22,9 @@ import {
   type GamePackageV2,
   type GameSpecEnvironment,
   type GameSpecMechanic,
+  type PlayerEntitlementGrantDTO,
+  type StudioSpriteEntry,
+  type StudioSpriteRole,
   type TemplateKind,
   type WizardBrief,
 } from '@crickiq/game-engine';
@@ -27,6 +34,7 @@ import {
   isAdminAuthorized,
   timingSafeEqual,
 } from './security';
+import { resolveVerifiedPlayer } from './session-auth';
 import {
   generateGameSpecWithActiveProvider,
   generateSpriteSheetImageWithActiveProvider,
@@ -77,6 +85,7 @@ const memoryGames = new Map<string, ArcadeGameRecord>();
 const memoryFactoryPackages = new Map<string, GamePackageV2>();
 const memoryAssets = new Map<string, ArcadeAssetRecord>();
 const memorySprites = new Map<string, { contentType: string; bytes: Uint8Array }>();
+const memoryAiDailyUsage = new Map<string, number>();
 let memorySeeded = false;
 
 function ensureMemorySeeded(): void {
@@ -117,8 +126,133 @@ export function resetMemoryStudioStore(): void {
   memoryFactoryPackages.clear();
   memoryAssets.clear();
   memorySprites.clear();
+  memoryAiDailyUsage.clear();
   memorySeeded = false;
   ensureMemorySeeded();
+}
+
+function getTodayUtcDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function resolveCallerAiIdentity(c: Context<{ Bindings: Env }>): Promise<{
+  playerId: string;
+  isAdmin: boolean;
+  isSignedIn: boolean;
+  activePasses: string[];
+}> {
+  if (isAdminAuthorized(c)) {
+    return { playerId: 'admin', isAdmin: true, isSignedIn: true, activePasses: ['vip_all_access'] };
+  }
+
+  const verified = await resolveVerifiedPlayer(c);
+  if (!verified.ok) {
+    return { playerId: 'guest', isAdmin: false, isSignedIn: false, activePasses: [] };
+  }
+
+  const isSignedIn = verified.session.auth === 'google';
+  let activePasses: string[] = [];
+  if (isSignedIn && c.env?.DB) {
+    try {
+      const { results } = await c.env.DB.prepare(
+        "SELECT pass_id AS passId, status, expires_at AS expiresAt, revoked_at AS revokedAt FROM player_entitlement_grants WHERE player_id = ? AND status = 'active'"
+      )
+        .bind(verified.session.playerId)
+        .all<Pick<PlayerEntitlementGrantDTO, 'passId' | 'status' | 'expiresAt' | 'revokedAt'>>();
+      activePasses = getActivePassesFromGrants(results);
+    } catch {
+      activePasses = [];
+    }
+  }
+  return {
+    playerId: verified.session.playerId,
+    isAdmin: false,
+    isSignedIn,
+    activePasses,
+  };
+}
+
+async function readDailyAiUsageCount(
+  c: Context<{ Bindings: Env }>,
+  playerId: string,
+  utcDate: string,
+  kind: 'sprite' | 'draft'
+): Promise<number> {
+  if (playerId === 'admin') return 0;
+  if (c.env?.DB) {
+    try {
+      const row = await c.env.DB.prepare(
+        'SELECT used_count FROM studio_ai_daily_usage WHERE player_id = ? AND utc_date = ? AND kind = ?'
+      )
+        .bind(playerId, utcDate, kind)
+        .first<{ used_count: number }>();
+      return Number(row?.used_count) || 0;
+    } catch {
+      // Fallback if 0031 migration is not yet applied
+    }
+  }
+  return memoryAiDailyUsage.get(`${playerId}:${utcDate}:${kind}`) ?? 0;
+}
+
+async function incrementDailyAiUsage(
+  c: Context<{ Bindings: Env }>,
+  playerId: string,
+  utcDate: string,
+  kind: 'sprite' | 'draft'
+): Promise<number> {
+  if (playerId === 'admin') return 0;
+  const now = Date.now();
+  if (c.env?.DB) {
+    try {
+      await c.env.DB.prepare(
+        `INSERT INTO studio_ai_daily_usage (player_id, utc_date, kind, used_count, updated_at)
+         VALUES (?, ?, ?, 1, ?)
+         ON CONFLICT(player_id, utc_date, kind) DO UPDATE SET
+           used_count = studio_ai_daily_usage.used_count + 1,
+           updated_at = excluded.updated_at`
+      )
+        .bind(playerId, utcDate, kind, now)
+        .run();
+      return readDailyAiUsageCount(c, playerId, utcDate, kind);
+    } catch {
+      // Fallback
+    }
+  }
+  const key = `${playerId}:${utcDate}:${kind}`;
+  const next = (memoryAiDailyUsage.get(key) ?? 0) + 1;
+  memoryAiDailyUsage.set(key, next);
+  return next;
+}
+
+async function getFullAiQuotaSnapshot(c: Context<{ Bindings: Env }>) {
+  const identity = await resolveCallerAiIdentity(c);
+  const utcDate = getTodayUtcDate();
+  const limits = resolveStudioAiDailyLimits({
+    isSignedIn: identity.isSignedIn,
+    activePasses: identity.activePasses,
+    isAdmin: identity.isAdmin,
+  });
+  const [spriteUsed, draftUsed] = await Promise.all([
+    readDailyAiUsageCount(c, identity.playerId, utcDate, 'sprite'),
+    readDailyAiUsageCount(c, identity.playerId, utcDate, 'draft'),
+  ]);
+  return {
+    tier: limits.tier,
+    utcDate,
+    requiresSignIn: !identity.isSignedIn,
+    hasCreatorPass: limits.tier === 'creator_pass' || limits.tier === 'admin',
+    creatorPassPriceCoins: 400,
+    sprites: {
+      used: spriteUsed,
+      limit: limits.spritesPerDay,
+      remaining: Math.max(0, limits.spritesPerDay - spriteUsed),
+    },
+    drafts: {
+      used: draftUsed,
+      limit: limits.draftsPerDay,
+      remaining: Math.max(0, limits.draftsPerDay - draftUsed),
+    },
+  };
 }
 
 async function readJsonBody(c: Context, maxBytes = MAX_BODY_BYTES): Promise<Record<string, unknown>> {
@@ -186,6 +320,10 @@ creatorStudioRouter.get('/ai/config', async (c) => {
   });
 });
 
+creatorStudioRouter.get('/ai/quota', async (c) => {
+  return c.json(await getFullAiQuotaSnapshot(c));
+});
+
 creatorStudioRouter.post('/ai/suggest', async (c) => {
   try {
     const body = await readJsonBody(c);
@@ -230,12 +368,39 @@ creatorStudioRouter.post('/ai/generate', async (c) => {
       return c.json({ error: 'Prompt must be between 3 and 800 characters.' }, 400);
     }
 
+    const aiCfg = await getPublicAiConfig(c.env);
+    const identity = await resolveCallerAiIdentity(c);
+    const utcDate = getTodayUtcDate();
+    const limits = resolveStudioAiDailyLimits({
+      isSignedIn: identity.isSignedIn,
+      activePasses: identity.activePasses,
+      isAdmin: identity.isAdmin,
+    });
+    if (aiCfg.keyConfigured) {
+      const used = await readDailyAiUsageCount(c, identity.playerId, utcDate, 'draft');
+      if (used >= limits.draftsPerDay) {
+        return c.json(
+          {
+            error: identity.isSignedIn
+              ? `Daily AI draft limit (${limits.draftsPerDay}/day) reached. Upgrade to Creator Pass for 30 AI drafts/day.`
+              : 'Sign in with Google for more AI game drafts.',
+            requiresSignIn: !identity.isSignedIn,
+            requiresUpgrade: identity.isSignedIn && limits.tier === 'free',
+          },
+          identity.isSignedIn ? 429 : 401
+        );
+      }
+    }
+
     const result = await generateGameSpecWithActiveProvider(c.env, {
       prompt,
       wizardBrief,
       author,
       currentSpec,
     });
+    if (aiCfg.keyConfigured) {
+      await incrementDailyAiUsage(c, identity.playerId, utcDate, 'draft');
+    }
     return c.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'AI generation failed.';
@@ -899,13 +1064,57 @@ creatorStudioRouter.post('/ai/sprite', async (c) => {
     const referenceImageDataUrl =
       typeof body.referenceImageDataUrl === 'string' ? body.referenceImageDataUrl : undefined;
 
+    const aiCfg = await getPublicAiConfig(c.env);
+    if (!aiCfg.keyConfigured) {
+      return c.json(
+        { error: `AI sprite generation is not configured on this worker (missing ${aiCfg.apiKeyEnvVar}).` },
+        503
+      );
+    }
+
+    const identity = await resolveCallerAiIdentity(c);
+    const utcDate = getTodayUtcDate();
+    const limits = resolveStudioAiDailyLimits({
+      isSignedIn: identity.isSignedIn,
+      activePasses: identity.activePasses,
+      isAdmin: identity.isAdmin,
+    });
+    if (!identity.isSignedIn) {
+      return c.json(
+        {
+          error: 'Sign in with Google to generate custom AI sprites (2/day free, 20/day with Creator Pass).',
+          requiresSignIn: true,
+        },
+        401
+      );
+    }
+    const used = await readDailyAiUsageCount(c, identity.playerId, utcDate, 'sprite');
+    if (used >= limits.spritesPerDay) {
+      return c.json(
+        {
+          error: `Daily AI sprite limit (${limits.spritesPerDay}/day) reached. Unlock Creator Pass (400 Coins) for 20 AI sprites/day!`,
+          requiresUpgrade: limits.tier === 'free',
+        },
+        429
+      );
+    }
+
     const result = await generateSpriteSheetImageWithActiveProvider(c.env, {
       prompt,
       style,
       frameCount,
       referenceImageDataUrl,
     });
-    return c.json(result);
+    const nextUsed = await incrementDailyAiUsage(c, identity.playerId, utcDate, 'sprite');
+    return c.json({
+      ...result,
+      quota: {
+        tier: limits.tier,
+        used: nextUsed,
+        limit: limits.spritesPerDay,
+        remaining: Math.max(0, limits.spritesPerDay - nextUsed),
+      },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'AI sprite generation failed.';
     const status = message.includes('not configured') ? 503 : 502;
@@ -1033,6 +1242,74 @@ creatorStudioRouter.get('/sprites/:file', async (c) => {
 });
 
 // ==================== /api/studio/factory ====================
+creatorStudioRouter.get('/factory/sprites', async (c) => {
+  const roleParam = c.req.query('role')?.trim().toLowerCase();
+  const role: StudioSpriteRole | undefined =
+    roleParam === 'hero' ||
+    roleParam === 'enemy' ||
+    roleParam === 'collectible' ||
+    roleParam === 'prop'
+      ? roleParam
+      : undefined;
+  const query = c.req.query('q') ?? undefined;
+
+  const extraSprites: StudioSpriteEntry[] = [];
+  const collectAsset = (rec: ArcadeAssetRecord) => {
+    if (rec.assetType !== 'actor') return;
+    const payload = rec.payload as {
+      role?: string;
+      sprite?: string;
+      spriteSheet?: { atlasUrl?: string; frameW?: number; frameH?: number; frames?: unknown[]; fps?: number };
+    };
+    const sheet = payload.spriteSheet;
+    if (!sheet?.atlasUrl) return;
+    const cols = Math.max(1, Math.min(8, Math.round((sheet.frames?.length ?? 4) > 4 ? 4 : sheet.frames?.length ?? 4)));
+    const rows = Math.max(1, Math.ceil((sheet.frames?.length ?? cols) / cols));
+    extraSprites.push({
+      id: rec.id,
+      slug: rec.slug,
+      name: rec.name,
+      role: payload.role === 'enemy' ? 'enemy' : 'hero',
+      description: rec.description || 'Creator actor sprite sheet',
+      tags: ['studio', rec.templateKind],
+      atlasUrl: sheet.atlasUrl,
+      cols,
+      rows,
+      frameW: sheet.frameW ?? 64,
+      frameH: sheet.frameH ?? 64,
+      fps: sheet.fps ?? 8,
+      animations: { idle: [0, 1], move: [0, Math.max(0, cols - 1)] },
+      author: rec.author,
+      source: rec.templateKind === 'system' ? 'builtin' : rec.templateKind,
+    });
+  };
+
+  if (c.env?.DB) {
+    try {
+      const { results } = await c.env.DB.prepare(
+        "SELECT * FROM arcade_assets WHERE asset_type = 'actor' ORDER BY updated_at DESC LIMIT 60"
+      ).all<AssetRow>();
+      for (const row of results) {
+        try {
+          collectAsset(mapAssetRow(row));
+        } catch {
+          // Ignore malformed asset rows
+        }
+      }
+    } catch {
+      // Fallback to built-in STUDIO_SPRITE_LIBRARY
+    }
+  } else {
+    ensureMemorySeeded();
+    for (const asset of memoryAssets.values()) {
+      collectAsset(asset);
+    }
+  }
+
+  const sprites = listStudioSprites({ role, query }, extraSprites);
+  return c.json({ total: sprites.length, sprites: sprites.length > 0 ? sprites : STUDIO_SPRITE_LIBRARY });
+});
+
 creatorStudioRouter.get('/factory/packages', async (c) => {
   const bySlug = new Map<string, GamePackageV2>();
   for (const builtIn of FACTORY_CATALOG_PACKAGES) {

@@ -30,13 +30,16 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(17);
+    expect(creatorNames).toHaveLength(20);
     expect(creatorNames).toContain('studio_get_design_system');
     expect(creatorNames).toContain('studio_list_capabilities');
     expect(creatorNames).toContain('studio_compose_game');
     expect(creatorNames).toContain('studio_certify_game');
     expect(creatorNames).toContain('studio_simulate_playtest');
     expect(creatorNames).toContain('studio_analyze_difficulty');
+    expect(creatorNames).toContain('studio_list_sprites');
+    expect(creatorNames).toContain('studio_inspect_sprite');
+    expect(creatorNames).toContain('studio_generate_sprite');
     expect(creatorNames.some((n) => n.startsWith('admin_'))).toBe(false);
     expect(creatorNames).not.toContain('studio_promote_to_catalog');
 
@@ -48,7 +51,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(21);
+    expect(adminList.result.tools).toHaveLength(24);
     expect(adminList.result.tools.some((t) => t.name === 'studio_promote_to_catalog')).toBe(true);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
 
@@ -331,5 +334,29 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     expect(fetchPromoted.status).toBe(200);
     const fetchedJson = (await fetchPromoted.json()) as { package: { slug: string } };
     expect(fetchedJson.package.slug).toBe(promoData.slug);
+
+    // Unified Sprite MCP discovery & inspection
+    const listSprRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 17,
+      method: 'tools/call',
+      params: { name: 'studio_list_sprites', arguments: { role: 'hero' } },
+    });
+    const listSpr = JSON.parse(
+      ((await listSprRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { sprites: Array<{ slug: string }> };
+    expect(listSpr.sprites.some((s) => s.slug === 'cat-climber')).toBe(true);
+
+    const inspectSprRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 18,
+      method: 'tools/call',
+      params: { name: 'studio_inspect_sprite', arguments: { id: 'cat-climber' } },
+    });
+    const inspectedSpr = JSON.parse(
+      ((await inspectSprRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { under150KbBudget: boolean; sheetDimensionsPx: string };
+    expect(inspectedSpr.under150KbBudget).toBe(true);
+    expect(inspectedSpr.sheetDimensionsPx).toBe('512x256');
   });
 });

@@ -6,6 +6,7 @@ import {
   FACTORY_CATALOG_PACKAGES,
   GAME_SPEC_PRESETS,
   STUDIO_CAPABILITY_REGISTRY,
+  STUDIO_SPRITE_LIBRARY,
   adaptGameSpecV1ToV2,
   certifyGamePackage,
   clearMechanicPluginsForTests,
@@ -14,8 +15,12 @@ import {
   forkGamePackageV2,
   getFactoryPackageBySlug,
   getStudioCapability,
+  getStudioSpriteById,
   listStudioCapabilities,
+  listStudioSprites,
   registerMechanicPlugin,
+  resolveStudioAiDailyLimits,
+  toGameSpecSpriteSheetConfig,
   validateBehaviorRules,
   validateCapabilityGraph,
   type CapabilityBinding,
@@ -287,5 +292,35 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
       expect(report.score).toBe(100);
       expect(report.checks).toHaveLength(8);
     }
+  });
+
+  it('exposes unified STUDIO_SPRITE_LIBRARY with Cat Climber & Creator Pass AI daily quotas', () => {
+    const heroSprites = listStudioSprites({ role: 'hero' });
+    expect(heroSprites.some((s) => s.slug === 'cat-climber')).toBe(true);
+    const cat = getStudioSpriteById('cat-climber');
+    expect(cat?.cols).toBe(4);
+    expect(cat?.rows).toBe(2);
+    const sheetCfg = toGameSpecSpriteSheetConfig(cat!);
+    expect(sheetCfg.atlasUrl).toBe('/assets/sprites/cat-climber.png');
+    expect(sheetCfg.frames).toHaveLength(8);
+
+    expect(resolveStudioAiDailyLimits({ isSignedIn: false })).toEqual({
+      tier: 'guest',
+      spritesPerDay: 0,
+      draftsPerDay: 1,
+    });
+    expect(resolveStudioAiDailyLimits({ isSignedIn: true, activePasses: [] })).toEqual({
+      tier: 'free',
+      spritesPerDay: 2,
+      draftsPerDay: 3,
+    });
+    expect(
+      resolveStudioAiDailyLimits({ isSignedIn: true, activePasses: ['creator_pass'] })
+    ).toEqual({
+      tier: 'creator_pass',
+      spritesPerDay: 20,
+      draftsPerDay: 30,
+    });
+    expect(resolveStudioAiDailyLimits({ isSignedIn: true, isAdmin: true }).tier).toBe('admin');
   });
 });

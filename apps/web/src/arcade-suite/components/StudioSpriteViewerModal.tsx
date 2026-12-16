@@ -1,19 +1,21 @@
 import { Pause, Play, RotateCcw, SkipForward, Sparkles, Upload, X } from 'lucide-react';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
-import type { StudioHeroState } from '@crickiq/game-engine';
+import {
+  STUDIO_SPRITE_LIBRARY,
+  type StudioHeroState,
+  type StudioSpriteEntry,
+} from '@crickiq/game-engine';
 
 export interface StudioSpriteViewerModalProps {
   spriteUrl?: string;
   title?: string;
   cols?: number;
   rows?: number;
-  onClose: () => void;
+  embedded?: boolean;
+  sprites?: readonly StudioSpriteEntry[];
+  onClose?: () => void;
   onSelectSpriteUrl?: (nextUrl: string) => void;
 }
-
-const BUILTIN_STUDIO_SPRITES = [
-  { id: 'cat-climber', label: 'Cat Climber (4×2)', url: '/assets/sprites/cat-climber.png', cols: 4, rows: 2 },
-] as const;
 
 const FRAME_METADATA: Array<{
   idx: number;
@@ -41,10 +43,12 @@ const STATE_FRAMES: Record<'all' | StudioHeroState, number[]> = {
 };
 
 export function StudioSpriteViewerModal({
-  spriteUrl: initialSpriteUrl = BUILTIN_STUDIO_SPRITES[0].url,
+  spriteUrl: initialSpriteUrl = STUDIO_SPRITE_LIBRARY[0]?.atlasUrl ?? '/assets/sprites/cat-climber.png',
   title = 'Studio Sprite Sheet Viewer',
   cols = 4,
   rows = 2,
+  embedded = false,
+  sprites = STUDIO_SPRITE_LIBRARY,
   onClose,
   onSelectSpriteUrl,
 }: StudioSpriteViewerModalProps) {
@@ -156,13 +160,14 @@ export function StudioSpriteViewerModal({
   const frameW = imgMeta.loaded ? Math.round(imgMeta.width / cols) : 0;
   const frameH = imgMeta.loaded ? Math.round(imgMeta.height / rows) : 0;
 
-  return (
+  const body = (
     <div
-      className="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
-      role="dialog"
-      aria-label="Studio Sprite Viewer"
+      className={
+        embedded
+          ? 'w-full bg-[#0D1528] border border-cyan-400/20 rounded-3xl p-4 sm:p-5 text-white'
+          : 'w-full max-w-3xl bg-[#0D1528] border border-cyan-400/25 rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto text-white'
+      }
     >
-      <div className="w-full max-w-3xl bg-[#0D1528] border border-cyan-400/25 rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto text-white">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
@@ -175,15 +180,38 @@ export function StudioSpriteViewerModal({
                 ? `${imgMeta.width}×${imgMeta.height}px (${cols}×${rows} grid • ${frameW}×${frameH}px/frame)`
                 : 'Loading sprite atlas...'}
             </p>
+            {sprites.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {sprites.map((sp) => (
+                  <button
+                    key={sp.slug}
+                    type="button"
+                    onClick={() => {
+                      setActiveSpriteUrl(sp.atlasUrl);
+                      onSelectSpriteUrl?.(sp.atlasUrl);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${
+                      activeSpriteUrl === sp.atlasUrl
+                        ? 'bg-cyan-400/20 border-cyan-400 text-cyan-200'
+                        : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {sp.name}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            aria-label="Close sprite viewer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {!embedded && onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              aria-label="Close sprite viewer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -386,6 +414,17 @@ export function StudioSpriteViewerModal({
           </div>
         </div>
       </div>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-label="Studio Sprite Viewer"
+    >
+      {body}
     </div>
   );
 }

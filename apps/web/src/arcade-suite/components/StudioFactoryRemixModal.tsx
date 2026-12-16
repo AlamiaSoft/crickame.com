@@ -25,13 +25,17 @@ import { getApiBaseUrl } from '../../services/storage';
 
 export interface StudioFactoryRemixModalProps {
   playerName: string;
-  onClose: () => void;
+  embedded?: boolean;
+  initialHeroSpriteUrl?: string;
+  onClose?: () => void;
   onPreviewPackage: (pkg: GamePackageV2, renderMode: '2d' | '3d') => void;
   onOpenSpriteViewer?: () => void;
 }
 
 export function StudioFactoryRemixModal({
   playerName,
+  embedded = false,
+  initialHeroSpriteUrl,
   onClose,
   onPreviewPackage,
   onOpenSpriteViewer,
@@ -51,9 +55,13 @@ export function StudioFactoryRemixModal({
     }))
   );
   const [heroSpriteUrl, setHeroSpriteUrl] = useState(
-    FACTORY_CATALOG_PACKAGES[0]?.spec.assets.spriteSheetUrls.hero ||
+    initialHeroSpriteUrl ||
+      FACTORY_CATALOG_PACKAGES[0]?.spec.assets.spriteSheetUrls.hero ||
       '/assets/sprites/cat-climber.png'
   );
+  useEffect(() => {
+    if (initialHeroSpriteUrl) setHeroSpriteUrl(initialHeroSpriteUrl);
+  }, [initialHeroSpriteUrl]);
   const [publishing, setPublishing] = useState(false);
   const [publishResult, setPublishResult] = useState<{ playUrl?: string; error?: string } | null>(
     null
@@ -179,13 +187,14 @@ export function StudioFactoryRemixModal({
     URL.revokeObjectURL(url);
   };
 
-  return (
+  const panelContent = (
     <div
-      className="fixed inset-0 z-[65] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
-      role="dialog"
-      aria-label="Factory Capability Remixer"
+      className={
+        embedded
+          ? 'w-full bg-[#0D1528] border border-cyan-400/20 rounded-3xl p-4 sm:p-6 text-white'
+          : 'w-full max-w-4xl bg-[#0D1528] border border-cyan-400/25 rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto text-white'
+      }
     >
-      <div className="w-full max-w-4xl bg-[#0D1528] border border-cyan-400/25 rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto text-white">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
@@ -200,14 +209,16 @@ export function StudioFactoryRemixModal({
               Generated dynamically from capability schemas — tune physics, bar speed, and scoring rules with instant 8-gate certification.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            aria-label="Close capability remixer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {!embedded && onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              aria-label="Close capability remixer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -485,6 +496,17 @@ export function StudioFactoryRemixModal({
           </div>
         </div>
       </div>
+  );
+
+  if (embedded) return panelContent;
+
+  return (
+    <div
+      className="fixed inset-0 z-[65] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      role="dialog"
+      aria-label="Factory Capability Remixer"
+    >
+      {panelContent}
     </div>
   );
 }

@@ -58,39 +58,7 @@ function detectInitialFactoryPackage(): {
   const search = new URLSearchParams(window.location.search);
   const studioFlag = search.get('studio') === '1';
   const spritesOpen = search.get('sprites') === '1';
-  const toolParam = search.get('tool')?.trim().toLowerCase();
   const renderMode = search.get('render')?.trim().toLowerCase() === '3d' ? '3d' : '2d';
-
-  if (
-    (path === '/studio' || path === '/workshop' || path === '/creator') &&
-    toolParam === 'factory'
-  ) {
-    return {
-      pkg: null,
-      mode: 'studio_preview',
-      renderMode,
-      spritesOpen: false,
-      standaloneSpritesOpen: false,
-      factoryRemixerOpen: true,
-      remoteSlug: null,
-    };
-  }
-
-  if (
-    (path === '/studio' || path === '/workshop' || path === '/creator') &&
-    (toolParam === 'sprites' || spritesOpen) &&
-    !search.has('factory')
-  ) {
-    return {
-      pkg: null,
-      mode: 'studio_preview',
-      renderMode,
-      spritesOpen: false,
-      standaloneSpritesOpen: true,
-      factoryRemixerOpen: false,
-      remoteSlug: null,
-    };
-  }
 
   const querySlug = search.get('factory')?.trim().toLowerCase();
   if (querySlug) {
@@ -105,6 +73,9 @@ function detectInitialFactoryPackage(): {
       remoteSlug: found ? null : querySlug,
     };
   }
+
+  // Note: /studio?tab=sprites|factory and ?tool=sprites|factory are rendered inline
+  // inside StudioWorkspaceShell; overlays handle dedicated player/preview routes only.
 
   if (path === '/arcade/cat-jump' || path === '/cat-jump') {
     return {
