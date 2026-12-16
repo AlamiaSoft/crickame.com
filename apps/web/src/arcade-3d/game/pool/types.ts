@@ -534,10 +534,10 @@ export interface StudioVisualSettings {
 }
 
 export const DEFAULT_STUDIO_SETTINGS: StudioVisualSettings = {
-  neonGlow: 0.42,
-  glowBlur: 0.22,
-  lighting: 1.06,
-  neonRim: 0.55,
+  neonGlow: 0.3,
+  glowBlur: 0.4,
+  lighting: 0.9,
+  neonRim: 0.8,
 };
 
 export interface PoolSaveData {

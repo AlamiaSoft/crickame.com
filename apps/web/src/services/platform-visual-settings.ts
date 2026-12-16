@@ -16,15 +16,15 @@ export interface PlatformVisualSettings {
   studio: PlatformStudioLighting;
 }
 
-export const PLATFORM_VISUAL_SETTINGS_KEY = 'gamepad_platform_visual_settings_v1';
+export const PLATFORM_VISUAL_SETTINGS_KEY = 'gamepad_platform_visual_settings_v2';
 export const PLATFORM_VISUAL_SETTINGS_EVENT = 'gamepad:visual-settings-change';
 const LEGACY_POOL_SAVE_KEY = 'gamepad_eight_ball_legend_save_v1';
 
 export const DEFAULT_PLATFORM_STUDIO_LIGHTING: PlatformStudioLighting = {
-  neonGlow: 0.42,
-  glowBlur: 0.22,
-  lighting: 1.06,
-  neonRim: 0.55,
+  neonGlow: 0.3,
+  glowBlur: 0.4,
+  lighting: 0.9,
+  neonRim: 0.8,
 };
 
 export const DEFAULT_PLATFORM_VISUAL_SETTINGS: PlatformVisualSettings = {
@@ -42,12 +42,12 @@ export const PLATFORM_STUDIO_PRESETS: ReadonlyArray<PlatformStudioPreset> = [
   {
     id: 'crisp',
     label: 'Crisp Neon',
-    studio: { ...DEFAULT_PLATFORM_STUDIO_LIGHTING },
+    studio: { neonGlow: 0.42, glowBlur: 0.22, lighting: 1.06, neonRim: 0.55 },
   },
   {
     id: 'arcade',
     label: 'Arcade Glow',
-    studio: { neonGlow: 0.74, glowBlur: 0.42, lighting: 1.12, neonRim: 0.8 },
+    studio: { ...DEFAULT_PLATFORM_STUDIO_LIGHTING },
   },
   {
     id: 'sharp',

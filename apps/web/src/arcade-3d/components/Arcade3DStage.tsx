@@ -10,11 +10,14 @@ import {
   StudioBackdropRig,
 } from '../game/arcade3DKit';
 import {
-  DEFAULT_PLATFORM_STUDIO_LIGHTING,
   getPlatformVisualSettings,
   subscribePlatformVisualSettings,
   type PlatformVisualSettings,
 } from '../../services/platform-visual-settings';
+
+const REF_STUDIO_LIGHTING = 1.06;
+const REF_NEON_RIM = 0.55;
+const REF_NEON_GLOW = 0.42;
 
 export type CameraPresetId = 'iso' | 'drama' | 'top';
 
@@ -418,9 +421,9 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
 
       const applyVisualSettingsToStage = (s: PlatformVisualSettings) => {
         const isNeon = s.visualStyle !== 'classic_club';
-        const lightingRatio = s.studio.lighting / DEFAULT_PLATFORM_STUDIO_LIGHTING.lighting;
-        const rimRatio = s.studio.neonRim / DEFAULT_PLATFORM_STUDIO_LIGHTING.neonRim;
-        const glowRatio = s.studio.neonGlow / DEFAULT_PLATFORM_STUDIO_LIGHTING.neonGlow;
+        const lightingRatio = s.studio.lighting / REF_STUDIO_LIGHTING;
+        const rimRatio = s.studio.neonRim / REF_NEON_RIM;
+        const glowRatio = s.studio.neonGlow / REF_NEON_GLOW;
 
         renderer.toneMappingExposure = baseExposure * lightingRatio;
         keyLight.intensity = baseKeyIntensity * (0.62 + s.studio.lighting * 0.38);

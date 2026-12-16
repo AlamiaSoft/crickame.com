@@ -68,8 +68,16 @@ describe('Global Platform Visual & Neon Settings Store', () => {
     vi.unstubAllGlobals();
   });
 
-  it('returns Crisp Neon defaults and clamps out-of-range inputs cleanly', () => {
+  it('returns Arcade Glow defaults and clamps out-of-range inputs cleanly', () => {
+    expect(DEFAULT_PLATFORM_VISUAL_SETTINGS.studio).toEqual({
+      neonGlow: 0.3,
+      glowBlur: 0.4,
+      lighting: 0.9,
+      neonRim: 0.8,
+    });
     expect(getPlatformVisualSettings()).toEqual(DEFAULT_PLATFORM_VISUAL_SETTINGS);
+    const arcadePreset = PLATFORM_STUDIO_PRESETS.find((p) => p.id === 'arcade')!;
+    expect(arcadePreset.studio).toEqual(DEFAULT_PLATFORM_VISUAL_SETTINGS.studio);
 
     const clamped = clampPlatformVisualSettings({
       visualStyle: 'classic_club',
@@ -109,20 +117,20 @@ describe('Global Platform Visual & Neon Settings Store', () => {
       received.push(`${s.visualStyle}:${s.studio.neonGlow}`);
     });
 
-    const arcadePreset = PLATFORM_STUDIO_PRESETS.find((p) => p.id === 'arcade')!;
+    const crispPreset = PLATFORM_STUDIO_PRESETS.find((p) => p.id === 'crisp')!;
     const updated = updatePlatformVisualSettings({
       visualStyle: 'classic_club',
-      studio: { ...arcadePreset.studio },
+      studio: { ...crispPreset.studio },
     });
 
     expect(updated.visualStyle).toBe('classic_club');
-    expect(updated.studio).toEqual(arcadePreset.studio);
-    expect(cssVars.get('--gp-neon-glow')).toBe(String(arcadePreset.studio.neonGlow));
-    expect(cssVars.get('--gp-glow-blur')).toBe(String(arcadePreset.studio.glowBlur));
-    expect(cssVars.get('--gp-studio-lighting')).toBe(String(arcadePreset.studio.lighting));
-    expect(cssVars.get('--gp-neon-rim')).toBe(String(arcadePreset.studio.neonRim));
+    expect(updated.studio).toEqual(crispPreset.studio);
+    expect(cssVars.get('--gp-neon-glow')).toBe(String(crispPreset.studio.neonGlow));
+    expect(cssVars.get('--gp-glow-blur')).toBe(String(crispPreset.studio.glowBlur));
+    expect(cssVars.get('--gp-studio-lighting')).toBe(String(crispPreset.studio.lighting));
+    expect(cssVars.get('--gp-neon-rim')).toBe(String(crispPreset.studio.neonRim));
     expect(attrs.get('data-gp-visual-style')).toBe('classic_club');
-    expect(received).toEqual([`classic_club:${arcadePreset.studio.neonGlow}`]);
+    expect(received).toEqual([`classic_club:${crispPreset.studio.neonGlow}`]);
 
     const reset = resetPlatformVisualSettings();
     expect(reset).toEqual(DEFAULT_PLATFORM_VISUAL_SETTINGS);

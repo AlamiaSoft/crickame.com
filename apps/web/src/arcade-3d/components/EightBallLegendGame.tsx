@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { EditorUI } from '../editor/EditorUI';
 import {
+  PLATFORM_STUDIO_PRESETS,
   getPlatformVisualSettings,
   resetPlatformVisualSettings,
   subscribePlatformVisualSettings,
@@ -69,7 +70,6 @@ import {
   ClassicOpponent,
   ControlScheme,
   CueSpin,
-  DEFAULT_STUDIO_SETTINGS,
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
   OutcomeCinematic,
@@ -84,28 +84,6 @@ import {
   TrickShotBadge,
   resolveTableBaize,
 } from '../game/pool/types';
-
-const STUDIO_LIGHTING_PRESETS: Array<{
-  id: string;
-  label: string;
-  settings: StudioVisualSettings;
-}> = [
-  {
-    id: 'crisp',
-    label: 'Crisp Neon',
-    settings: { ...DEFAULT_STUDIO_SETTINGS },
-  },
-  {
-    id: 'arcade',
-    label: 'Arcade Glow',
-    settings: { neonGlow: 0.74, glowBlur: 0.42, lighting: 1.12, neonRim: 0.8 },
-  },
-  {
-    id: 'sharp',
-    label: 'Ultra Sharp',
-    settings: { neonGlow: 0, glowBlur: 0, lighting: 1.05, neonRim: 0.3 },
-  },
-];
 
 interface EightBallLegendGameProps {
   onBackToHub: () => void;
@@ -2762,17 +2740,17 @@ export function EightBallLegendGame({
                 )}
 
                 <div className="grid grid-cols-3 gap-1">
-                  {STUDIO_LIGHTING_PRESETS.map((preset) => {
+                  {PLATFORM_STUDIO_PRESETS.map((preset) => {
                     const isActive =
-                      Math.abs(studioSettings.neonGlow - preset.settings.neonGlow) < 0.02 &&
-                      Math.abs(studioSettings.glowBlur - preset.settings.glowBlur) < 0.02 &&
-                      Math.abs(studioSettings.lighting - preset.settings.lighting) < 0.02 &&
-                      Math.abs(studioSettings.neonRim - preset.settings.neonRim) < 0.02;
+                      Math.abs(studioSettings.neonGlow - preset.studio.neonGlow) < 0.02 &&
+                      Math.abs(studioSettings.glowBlur - preset.studio.glowBlur) < 0.02 &&
+                      Math.abs(studioSettings.lighting - preset.studio.lighting) < 0.02 &&
+                      Math.abs(studioSettings.neonRim - preset.studio.neonRim) < 0.02;
                     return (
                       <button
                         key={preset.id}
                         type="button"
-                        onClick={() => handleStudioSettingsChange({ ...preset.settings })}
+                        onClick={() => handleStudioSettingsChange({ ...preset.studio })}
                         className={`rounded-lg border px-1.5 py-1.5 text-[10px] font-bold cursor-pointer ${
                           isActive
                             ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200'
