@@ -3,7 +3,11 @@ import {
   AUDIO_SETTINGS_EVENT,
   COSMIC_TRACK_PLAYLIST,
   cosmicPlaylist,
+  createEarSafeMasterBus,
+  getMasterVolume,
+  type EarSafeMasterBus,
 } from '@crickiq/game-engine';
+import { orbitStudioAudio } from './orbit-audio';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
@@ -14,8 +18,8 @@ type PlayState = 'ready' | 'orbiting' | 'flying' | 'burning' | 'gameover';
 
 interface StageConfig {
   stageIndex: number;
-  dxBase: number;
-  dyRange: number;
+  dyBase: number;
+  dxRange: number;
   speedScale: number;
   captureScale: number;
   relayBias: number;
@@ -129,8 +133,8 @@ function buildStageCatalog(): StageConfig[] {
     const tierWave = Math.sin(i * 0.45) * 0.08;
     catalog.push({
       stageIndex: i + 1,
-      dxBase: 215 + Math.min(130, progress * 140) + Math.cos(i * 0.7) * 18,
-      dyRange: 105 + Math.min(95, progress * 110),
+      dyBase: 190 + Math.min(90, progress * 100) + Math.cos(i * 0.7) * 16,
+      dxRange: 85 + Math.min(70, progress * 75),
       speedScale: 1.0 + progress * 0.58 + tierWave,
       captureScale: Math.max(0.84, 1.08 - progress * 0.24),
       relayBias: Math.max(0.12, 0.22 - progress * 0.08),
@@ -144,20 +148,38 @@ const STAGE_DATA_SOURCE = buildStageCatalog();
 
 class OrbitSfx {
   private ctx: AudioContext | null = null;
+  private masterBus: EarSafeMasterBus | null = null;
   private lastTickAt = 0;
 
+  private isAudioMuted = (): boolean => adultSound.isMuted() || getMasterVolume() <= 0.001;
+
   private ensureContext(): AudioContext | null {
-    if (adultSound.isMuted()) return null;
     if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      const AudioCtor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (AudioCtor) {
         this.ctx = new AudioCtor();
+        this.masterBus = createEarSafeMasterBus(
+          this.ctx,
+          this.isAudioMuted() ? 0 : getMasterVolume()
+        );
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => {});
     }
+    if (this.ctx && this.masterBus) {
+      this.syncMasterBus();
+      orbitStudioAudio.bindContext(this.ctx, this.masterBus.input, this.isAudioMuted);
+    }
     return this.ctx;
+  }
+
+  public syncMasterBus(): void {
+    if (!this.masterBus) return;
+    this.masterBus.setGain(this.isAudioMuted() ? 0 : getMasterVolume());
+    orbitStudioAudio.syncMuteState(this.isAudioMuted());
   }
 
   public unlock(): void {
@@ -166,44 +188,19 @@ class OrbitSfx {
 
   public playLaunch(locked: boolean): void {
     const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = locked ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(locked ? 360 : 280, now);
-    osc.frequency.exponentialRampToValueAtTime(locked ? 780 : 540, now + 0.14);
-    gain.gain.setValueAtTime(0.11, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.17);
+    if (!ctx || this.isAudioMuted()) return;
+    orbitStudioAudio.playLaunch(locked);
   }
 
-  public playCapture(type: PlanetArchetype, streak: number): void {
+  public playCapture(type: PlanetArchetype, streakCount: number, skipped = 0): void {
     const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const baseFreq = type === 'relay' ? 587.33 : type === 'nova' ? 493.88 : 440;
-    const pitchBoost = Math.min(1.6, 1 + streak * 0.045);
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type === 'relay' ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(baseFreq * pitchBoost, now);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * pitchBoost * 1.26, now + 0.12);
-    gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.23);
+    if (!ctx || this.isAudioMuted()) return;
+    orbitStudioAudio.playSnap(type === 'relay' || skipped > 0, Math.max(1, streakCount));
   }
 
   public playNovaWarnTick(): void {
     const ctx = this.ensureContext();
-    if (!ctx) return;
+    if (!ctx || this.isAudioMuted()) return;
     const now = ctx.currentTime;
     if (now - this.lastTickAt < 0.18) return;
     this.lastTickAt = now;
@@ -215,26 +212,15 @@ class OrbitSfx {
     gain.gain.setValueAtTime(0.055, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.masterBus?.input ?? ctx.destination);
     osc.start(now);
     osc.stop(now + 0.065);
   }
 
-  public playFail(reason: 'nova' | 'void'): void {
+  public playFail(): void {
     const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = reason === 'nova' ? 'sawtooth' : 'sine';
-    osc.frequency.setValueAtTime(reason === 'nova' ? 220 : 320, now);
-    osc.frequency.exponentialRampToValueAtTime(65, now + 0.36);
-    gain.gain.setValueAtTime(0.13, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.4);
+    if (!ctx || this.isAudioMuted()) return;
+    orbitStudioAudio.playCrash();
   }
 }
 
@@ -319,6 +305,9 @@ let maxStreak = 0;
 let sectorsCleared = 0;
 let runStartMs = Date.now();
 let runElapsedSeconds = 0;
+let activeTrackMode: 'original' | 'cosmic' = 'original';
+let trackCycleIndex = 0;
+
 let calloutTimeout: number | null = null;
 let lastFrameTime = performance.now();
 
@@ -356,8 +345,8 @@ function initBackdropLayers(): void {
   for (let i = 0; i < 9; i += 1) {
     const palette = nebulaPalettes[i % nebulaPalettes.length] ?? nebulaPalettes[0]!;
     nebulae.push({
-      x: (i * 340) - 200,
-      y: (layerRng() - 0.5) * 620,
+      x: (layerRng() - 0.5) * 620,
+      y: i * 320 - 300,
       radius: 260 + layerRng() * 220,
       parallax: 0.08 + (i % 5) * 0.025, // spans 0.08 - 0.18
       huePrimary: palette[0],
@@ -383,8 +372,13 @@ function showCallout(text: string, colorClass = 'text-amber-300'): void {
 
 function syncAudioUi(): void {
   const muted = adultSound.isMuted();
+  sfx.syncMasterBus();
   muteIconOn.classList.toggle('hidden', muted);
   muteIconOff.classList.toggle('hidden', !muted);
+  if (activeTrackMode === 'original') {
+    trackLabel.textContent = 'Orbit Synthwave';
+    return;
+  }
   const activeId = cosmicPlaylist.getCurrentTrackId();
   const track = COSMIC_TRACK_PLAYLIST.find((t) => t.id === activeId) ?? COSMIC_TRACK_PLAYLIST[0];
   if (track) {
@@ -395,6 +389,7 @@ function syncAudioUi(): void {
 function updateAudioIntensity(): void {
   const tier = streak >= 8 ? 3 : streak >= 4 ? 2 : streak >= 1 ? 1 : 0;
   cosmicPlaylist.setIntensityTier(tier);
+  orbitStudioAudio.setIntensity(Math.max(1, streak));
 }
 
 function getStageConfig(stageIdx: number): StageConfig {
@@ -432,11 +427,15 @@ function spawnPlanetAt(index: number, prevPlanet: OrbitPlanet | null): OrbitPlan
   let x = 0;
   let y = 0;
   if (prevPlanet) {
-    const stepX = cfg.dxBase + (rng() - 0.35) * 44;
-    const rawY = prevPlanet.y + (rng() - 0.5) * 2 * cfg.dyRange;
-    const maxOffset = Math.min(180, viewHeight * 0.28);
-    y = Math.max(-maxOffset, Math.min(maxOffset, rawY));
-    x = prevPlanet.x + stepX;
+    const safeHalf = Math.max(36, Math.min(165, viewWidth * 0.5 - captureRadius - 24));
+    const preferredDir =
+      prevPlanet.x > 16 ? -1 : prevPlanet.x < -16 ? 1 : index % 2 === 0 ? 1 : -1;
+    const lateralStep = (0.35 + rng() * 0.65) * cfg.dxRange * preferredDir;
+    const rawX = prevPlanet.x + lateralStep;
+    x = Math.max(-safeHalf, Math.min(safeHalf, rawX));
+    const minStepY = prevPlanet.captureRadius + captureRadius + 36;
+    const stepY = Math.max(minStepY, cfg.dyBase + (rng() - 0.35) * 34);
+    y = prevPlanet.y - stepY;
   }
 
   const collapseMax = Math.max(3.5, 5.0 - Math.min(1.5, index * 0.008));
@@ -500,13 +499,14 @@ function setupNewRun(autoPlay: boolean): void {
   planets.push(first);
   ensureLookaheadPlanets();
 
+  orbitTheta = 0.25;
   podX = first.x + Math.cos(orbitTheta) * first.orbitRadius;
   podY = first.y + Math.sin(orbitTheta) * first.orbitRadius;
   podVx = 0;
   podVy = 0;
 
-  targetCamX = first.x + 135;
-  targetCamY = first.y;
+  targetCamX = 0;
+  targetCamY = first.y - Math.min(90, viewHeight * 0.13);
   camX = targetCamX;
   camY = targetCamY;
 
@@ -524,8 +524,17 @@ function setupNewRun(autoPlay: boolean): void {
     };
     void startTrackedGameRun('orbit-snap', modeMap[currentMode]);
     if (!adultSound.isMuted()) {
-      cosmicPlaylist.start();
+      if (activeTrackMode === 'original') {
+        cosmicPlaylist.stop();
+        orbitStudioAudio.startMusic(1);
+      } else {
+        orbitStudioAudio.stopMusic();
+        cosmicPlaylist.start();
+      }
     }
+  } else {
+    orbitStudioAudio.stopMusic();
+    cosmicPlaylist.stop();
   }
 }
 
@@ -595,7 +604,9 @@ function triggerGameOver(reasonType: 'nova' | 'void'): void {
   if (playState === 'gameover') return;
   playState = 'gameover';
   screenShake = reasonType === 'nova' ? 14 : 7;
-  sfx.playFail(reasonType);
+  sfx.playFail();
+  orbitStudioAudio.stopMusic();
+  cosmicPlaylist.stop();
   cosmicPlaylist.setIntensityTier(0);
 
   if (score > bestScore) {
@@ -736,8 +747,8 @@ function stepSimulation(dt: number): void {
     targetLockLabel.textContent = lock ? 'Target Lock' : 'Aligning';
     targetLockLabel.className = lock ? 'text-emerald-300' : 'text-slate-400';
 
-    targetCamX = host.x + 145;
-    targetCamY = host.y * 0.7;
+    targetCamX = 0;
+    targetCamY = host.y - Math.min(90, viewHeight * 0.13);
   } else if (playState === 'flying') {
     podX += podVx * dt;
     podY += podVy * dt;
@@ -747,8 +758,8 @@ function stepSimulation(dt: number): void {
       emitParticles(podX, podY, 2, ['#FFFBEB', '#FFB81C', '#FF5E1A'], 75);
     }
 
-    targetCamX = podX + 125;
-    targetCamY = podY * 0.65;
+    targetCamX = 0;
+    targetCamY = podY - Math.min(110, viewHeight * 0.16);
 
     // Check capture on forward planets
     for (let i = hostPlanetIndex + 1; i < planets.length; i += 1) {
@@ -781,7 +792,7 @@ function stepSimulation(dt: number): void {
 
         ensureLookaheadPlanets();
         updateAudioIntensity();
-        sfx.playCapture(candidate.type, streak);
+        sfx.playCapture(candidate.type, streak, skipped);
         emitParticles(
           podX,
           podY,
@@ -975,11 +986,11 @@ function renderScene(): void {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, viewWidth, viewHeight);
 
-  // 2. Multi-Hued Layered Nebula Clouds (0.08 - 0.18 parallax drift)
+  // 2. Multi-Hued Layered Nebula Clouds (0.08 - 0.18 vertical parallax drift)
   for (const cloud of nebulae) {
-    const span = 2600;
-    const rawX = (((cloud.x - camX * cloud.parallax) % span) + span) % span - 350;
-    const rawY = viewHeight * 0.5 + cloud.y - camY * cloud.parallax + Math.sin(cloud.phase) * 14;
+    const spanY = 2600;
+    const rawX = viewWidth * 0.5 + cloud.x - camX * cloud.parallax + Math.sin(cloud.phase) * 14;
+    const rawY = (((cloud.y - camY * cloud.parallax) % spanY) + spanY) % spanY - 350;
     const nGrad = ctx.createRadialGradient(rawX, rawY, cloud.radius * 0.08, rawX, rawY, cloud.radius);
     nGrad.addColorStop(0, cloud.huePrimary);
     nGrad.addColorStop(0.55, cloud.hueSecondary);
@@ -1006,10 +1017,10 @@ function renderScene(): void {
   }
   ctx.globalAlpha = 1;
 
-  // Camera Transform
+  // Camera Transform (Centered horizontally, host planet framed in lower third)
   const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
   const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
-  ctx.translate(viewWidth * 0.34 - camX + shakeX, viewHeight * 0.52 - camY + shakeY);
+  ctx.translate(viewWidth * 0.5 - camX + shakeX, viewHeight * 0.68 - camY + shakeY);
 
   // 4. Emerald Target-Lock Ray when Orbiting
   if (playState === 'orbiting') {
@@ -1106,6 +1117,17 @@ function resizeCanvas(): void {
   dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.floor(viewWidth * dpr);
   canvas.height = Math.floor(viewHeight * dpr);
+
+  // Keep existing planets within horizontal safe bounds on resize/orientation change
+  for (const p of planets) {
+    const safeHalf = Math.max(36, Math.min(165, viewWidth * 0.5 - p.captureRadius - 24));
+    p.x = Math.max(-safeHalf, Math.min(safeHalf, p.x));
+  }
+  const host = planets[hostPlanetIndex];
+  if (host && (playState === 'ready' || playState === 'orbiting')) {
+    podX = host.x + Math.cos(orbitTheta) * host.orbitRadius;
+    podY = host.y + Math.sin(orbitTheta) * host.orbitRadius;
+  }
 }
 
 function setMode(mode: GameModeId): void {
@@ -1155,10 +1177,21 @@ getEl<HTMLButtonElement>('restartBtn').addEventListener('click', () => {
 });
 
 getEl<HTMLButtonElement>('muteBtn').addEventListener('click', () => {
-  adultSound.setMuted(!adultSound.isMuted());
-  if (!adultSound.isMuted()) {
-    cosmicPlaylist.start();
+  const nextMuted = !adultSound.isMuted();
+  adultSound.setMuted(nextMuted);
+  if (!nextMuted) {
+    sfx.unlock();
+    if (activeTrackMode === 'original') {
+      cosmicPlaylist.stop();
+      if (playState === 'orbiting' || playState === 'flying') {
+        orbitStudioAudio.startMusic(Math.max(1, streak));
+      }
+    } else {
+      orbitStudioAudio.stopMusic();
+      cosmicPlaylist.start();
+    }
   } else {
+    orbitStudioAudio.stopMusic();
     cosmicPlaylist.stop();
   }
   syncAudioUi();
@@ -1169,7 +1202,20 @@ const cycleTrack = () => {
   if (adultSound.isMuted()) {
     adultSound.setMuted(false);
   }
-  cosmicPlaylist.nextTrack();
+  trackCycleIndex = (trackCycleIndex + 1) % (COSMIC_TRACK_PLAYLIST.length + 1);
+  if (trackCycleIndex === 0) {
+    activeTrackMode = 'original';
+    cosmicPlaylist.stop();
+    orbitStudioAudio.startMusic(Math.max(1, streak));
+  } else {
+    activeTrackMode = 'cosmic';
+    orbitStudioAudio.stopMusic();
+    if (trackCycleIndex === 1) {
+      cosmicPlaylist.start();
+    } else {
+      cosmicPlaylist.nextTrack();
+    }
+  }
   syncAudioUi();
   showCallout(`TRACK: ${trackLabel.textContent}`, 'text-cyan-300');
 };
@@ -1221,7 +1267,23 @@ window.addEventListener('keydown', (e) => {
       launchPod();
     }
   } else if (e.code === 'KeyM') {
-    adultSound.setMuted(!adultSound.isMuted());
+    const nextMuted = !adultSound.isMuted();
+    adultSound.setMuted(nextMuted);
+    if (!nextMuted) {
+      sfx.unlock();
+      if (activeTrackMode === 'original') {
+        cosmicPlaylist.stop();
+        if (playState === 'orbiting' || playState === 'flying') {
+          orbitStudioAudio.startMusic(Math.max(1, streak));
+        }
+      } else {
+        orbitStudioAudio.stopMusic();
+        cosmicPlaylist.start();
+      }
+    } else {
+      orbitStudioAudio.stopMusic();
+      cosmicPlaylist.stop();
+    }
     syncAudioUi();
   } else if (e.code === 'KeyR') {
     setupNewRun(true);
