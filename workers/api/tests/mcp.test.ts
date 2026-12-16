@@ -442,4 +442,107 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const blockedJson = (await blockedRes.json()) as { result?: { isError?: boolean } };
     expect(blockedJson.result?.isError).toBe(true);
   });
+
+  it('proves end-to-end MCP agent creation, certification, and persistence of a remixed grid puzzle game', async () => {
+    const composeRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 30,
+      method: 'tools/call',
+      params: {
+        name: 'studio_compose_game',
+        arguments: {
+          title: 'Frost Prism',
+          slug: 'frost-prism-puzzle',
+          archetype: 'puzzle',
+          orientation: 'portrait',
+          capabilities: [
+            {
+              capabilityId: 'world.grid_path_board',
+              params: {
+                gridSize: 5,
+                waypointCount: 6,
+                wallCount: 5,
+                themeVariant: 'frost_prism',
+                showHeroToken: true,
+              },
+            },
+            {
+              capabilityId: 'controls.grid_trace_input',
+              params: { allowDragTrace: true, allowUndo: true, maxHints: 3 },
+            },
+            {
+              capabilityId: 'intelligence.grid_path_solver',
+              params: { enforceUniqueSolution: true, maxSolverNodes: 40000, botStepDelayTicks: 4 },
+            },
+            {
+              capabilityId: 'presentation.luminous_vertical_stage',
+              params: { subscribeGlobalVisualSettings: true },
+            },
+            {
+              capabilityId: 'audio.adaptive_tempo_synth',
+              params: { useEarSafeMasterBus: true, masterCeiling: 0.85 },
+            },
+          ],
+          assets: {
+            heroSpriteId: 'cat-climber',
+            spriteSheetUrls: { hero: '/assets/sprites/cat-climber.png' },
+            paletteId: 'cosmic-sapphire',
+          },
+          author: 'McpPuzzleAgent',
+        },
+      },
+    });
+    const composed = JSON.parse(
+      ((await composeRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { valid: boolean; package: Record<string, unknown> };
+    expect(composed.valid).toBe(true);
+
+    const diffRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 31,
+      method: 'tools/call',
+      params: {
+        name: 'studio_analyze_difficulty',
+        arguments: { pkg: composed.package, seed: 'frost-prism-check' },
+      },
+    });
+    const diff = JSON.parse(
+      ((await diffRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { skilledStage1: { worldMode: string; puzzleSolved: boolean } };
+    expect(diff.skilledStage1.worldMode).toBe('grid_puzzle');
+    expect(diff.skilledStage1.puzzleSolved).toBe(true);
+
+    const certRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 32,
+      method: 'tools/call',
+      params: {
+        name: 'studio_certify_game',
+        arguments: { pkg: composed.package },
+      },
+    });
+    const cert = JSON.parse(
+      ((await certRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { report: { certified: boolean; score: number } };
+    expect(cert.report.certified).toBe(true);
+    expect(cert.report.score).toBe(100);
+
+    const saveRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 33,
+      method: 'tools/call',
+      params: {
+        name: 'studio_save_factory_package',
+        arguments: { pkg: composed.package },
+      },
+    });
+    const saved = JSON.parse(
+      ((await saveRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { saved: boolean; playUrl: string };
+    expect(saved.saved).toBe(true);
+    expect(saved.playUrl).toBe('/arcade/play/frost-prism-puzzle');
+
+    const getRes = await app.request('/api/studio/factory/packages/frost-prism-puzzle');
+    expect(getRes.status).toBe(200);
+  });
 });

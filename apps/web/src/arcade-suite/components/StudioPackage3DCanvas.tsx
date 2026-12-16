@@ -12,6 +12,7 @@ export interface StudioPackage3DCanvasProps {
   getSnapshot?: () => StudioSimulationSnapshot | null;
   spriteUrl: string;
   onTap: () => void;
+  onGridCellInteract?: (cell: number, isDrag: boolean) => void;
 }
 
 const STATE_FRAME_MAP: Record<StudioHeroState, number[]> = {
@@ -43,12 +44,15 @@ export function StudioPackage3DCanvas({
   getSnapshot,
   spriteUrl,
   onTap,
+  onGridCellInteract,
 }: StudioPackage3DCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const snapshotRef = useRef<StudioSimulationSnapshot | null>(snapshot);
   snapshotRef.current = snapshot;
   const getSnapshotRef = useRef<(() => StudioSimulationSnapshot | null) | undefined>(getSnapshot);
   getSnapshotRef.current = getSnapshot;
+  const gridInteractRef = useRef(onGridCellInteract);
+  gridInteractRef.current = onGridCellInteract;
 
   const visualRef = useRef<PlatformVisualSettings>(getPlatformVisualSettings());
   const [webglError, setWebglError] = useState(false);
@@ -297,6 +301,122 @@ export function StudioPackage3DCanvas({
     goalPortalMesh.visible = false;
     scene.add(goalPortalMesh);
 
+    // Grid Puzzle 3D Board Group (max 8x8 = 64 cells, walls, nodes, path links)
+    const gridGroup = new THREE.Group();
+    gridGroup.rotation.x = -0.32;
+    gridGroup.visible = false;
+    scene.add(gridGroup);
+
+    const gridHitPlaneGeo = new THREE.PlaneGeometry(1, 1);
+    const gridHitPlaneMat = new THREE.MeshBasicMaterial({ visible: false });
+    const gridHitPlane = new THREE.Mesh(gridHitPlaneGeo, gridHitPlaneMat);
+    gridGroup.add(gridHitPlane);
+
+    const gridTileMeshes: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 64; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#172347',
+        emissive: '#0F172A',
+        emissiveIntensity: 0.25,
+        roughness: 0.3,
+        metalness: 0.35,
+      });
+      const mesh = new THREE.Mesh(barGeo, mat);
+      mesh.visible = false;
+      gridGroup.add(mesh);
+      gridTileMeshes.push({ mesh, mat });
+    }
+
+    const gridNodeGeo = new THREE.CylinderGeometry(0.32, 0.36, 0.22, 20);
+    const gridNodeMeshes: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 16; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#2BE4FF',
+        emissive: '#0284C7',
+        emissiveIntensity: 0.7,
+        roughness: 0.2,
+      });
+      const mesh = new THREE.Mesh(gridNodeGeo, mat);
+      mesh.rotation.x = Math.PI / 2;
+      mesh.visible = false;
+      gridGroup.add(mesh);
+      gridNodeMeshes.push({ mesh, mat });
+    }
+
+    const gridWallMat = new THREE.MeshStandardMaterial({
+      color: '#FB7185',
+      emissive: '#E11D48',
+      emissiveIntensity: 0.85,
+      roughness: 0.25,
+    });
+    const gridWallMeshes: THREE.Mesh[] = [];
+    for (let i = 0; i < 20; i++) {
+      const m = new THREE.Mesh(barGeo, gridWallMat);
+      m.visible = false;
+      gridGroup.add(m);
+      gridWallMeshes.push(m);
+    }
+
+    const gridLinkMat = new THREE.MeshStandardMaterial({
+      color: '#FACC15',
+      emissive: '#F59E0B',
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
+    });
+    const gridLinkMeshes: THREE.Mesh[] = [];
+    for (let i = 0; i < 64; i++) {
+      const m = new THREE.Mesh(barGeo, gridLinkMat);
+      m.visible = false;
+      gridGroup.add(m);
+      gridLinkMeshes.push(m);
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let gridDragging = false;
+    let lastDraggedCell = -1;
+
+    const raycastGridCell = (clientX: number, clientY: number, isDrag: boolean) => {
+      const snap = getSnapshotRef.current?.() ?? snapshotRef.current;
+      const gp = snap?.gridPuzzle;
+      if (!gp || snap?.worldMode !== 'grid_puzzle' || !gridInteractRef.current) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObject(gridHitPlane, false);
+      const uv = hits[0]?.uv;
+      if (!uv) return;
+      const col = Math.min(gp.cols - 1, Math.max(0, Math.floor(uv.x * gp.cols)));
+      const row = Math.min(gp.rows - 1, Math.max(0, Math.floor((1 - uv.y) * gp.rows)));
+      const cell = row * gp.cols + col;
+      if (isDrag && cell === lastDraggedCell) return;
+      lastDraggedCell = cell;
+      gridInteractRef.current(cell, isDrag);
+    };
+
+    const onCanvasPointerDown = (ev: PointerEvent) => {
+      const snap = getSnapshotRef.current?.() ?? snapshotRef.current;
+      if (snap?.worldMode === 'grid_puzzle') {
+        gridDragging = true;
+        lastDraggedCell = -1;
+        raycastGridCell(ev.clientX, ev.clientY, false);
+      }
+    };
+    const onCanvasPointerMove = (ev: PointerEvent) => {
+      if (!gridDragging) return;
+      raycastGridCell(ev.clientX, ev.clientY, true);
+    };
+    const onCanvasPointerUp = () => {
+      gridDragging = false;
+      lastDraggedCell = -1;
+    };
+
+    renderer.domElement.addEventListener('pointerdown', onCanvasPointerDown);
+    window.addEventListener('pointermove', onCanvasPointerMove);
+    window.addEventListener('pointerup', onCanvasPointerUp);
+
     const ro = new ResizeObserver(() => {
       if (!host) return;
       const w = Math.max(1, host.clientWidth);
@@ -323,13 +443,140 @@ export function StudioPackage3DCanvas({
       if (snap) {
         const vw = snap.viewportWidth;
         const vh = snap.viewportHeight;
+        const isGrid = snap.worldMode === 'grid_puzzle' && Boolean(snap.gridPuzzle);
         const isSide = snap.worldMode === 'side_scroll';
 
-        leftRail.visible = !isSide;
-        rightRail.visible = !isSide;
-        summitRing.visible = !isSide;
+        leftRail.visible = !isSide && !isGrid;
+        rightRail.visible = !isSide && !isGrid;
+        summitRing.visible = !isSide && !isGrid;
+        gridGroup.visible = isGrid;
 
-        if (isSide) {
+        if (isGrid && snap.gridPuzzle) {
+          const gp = snap.gridPuzzle;
+          for (const pool of barMeshes) {
+            pool.body.visible = false;
+            pool.perfect.visible = false;
+          }
+          for (const p of platMeshes) p.mesh.visible = false;
+          for (const m of enemyMeshes) m.visible = false;
+          for (const m of gemMeshes) m.visible = false;
+          for (const m of spikeMeshes) m.visible = false;
+          cpMesh.visible = false;
+          goalPortalMesh.visible = false;
+
+          const tileStep = 1.45;
+          const boardWorldW = gp.cols * tileStep;
+          const boardWorldH = gp.rows * tileStep;
+          gridHitPlane.scale.set(boardWorldW, boardWorldH, 1);
+          gridHitPlane.position.set(0, 0, 0.22);
+
+          const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+          const fitWidthZ = (boardWorldW * 0.62) / (Math.max(0.4, camera.aspect) * halfTan);
+          const fitHeightZ = (boardWorldH * 0.68) / halfTan;
+          camera.position.set(0, -0.4, Math.max(12, fitWidthZ, fitHeightZ));
+          camera.lookAt(0, 0, 0);
+
+          const isStar = gp.themeVariant === 'star_trail';
+          const isFrost = gp.themeVariant === 'frost_prism';
+          const isMeadow = gp.themeVariant === 'bot_meadow';
+          gridLinkMat.color.set(isStar ? '#E879F9' : isFrost ? '#67E8F9' : isMeadow ? '#34D399' : '#FFB81C');
+          gridLinkMat.emissive.set(isStar ? '#C026D3' : isFrost ? '#0284C7' : isMeadow ? '#059669' : '#D97706');
+          gridLinkMat.emissiveIntensity = 0.6 + glow * 0.7;
+
+          const visitedSet = new Set(gp.path);
+          const cellCenter = (cell: number) => {
+            const r = Math.floor(cell / gp.cols);
+            const c = cell % gp.cols;
+            return {
+              x: (c - (gp.cols - 1) / 2) * tileStep,
+              y: ((gp.rows - 1) / 2 - r) * tileStep,
+            };
+          };
+
+          const nCells = gp.rows * gp.cols;
+          for (let i = 0; i < gridTileMeshes.length; i++) {
+            const t = gridTileMeshes[i]!;
+            if (i >= nCells) {
+              t.mesh.visible = false;
+              continue;
+            }
+            const pos = cellCenter(i);
+            const visited = visitedSet.has(i);
+            t.mesh.visible = true;
+            t.mesh.scale.set(tileStep * 0.9, tileStep * 0.9, visited ? 0.36 : 0.24);
+            t.mesh.position.set(pos.x, pos.y, visited ? 0.06 : 0);
+            t.mat.color.set(
+              visited
+                ? isStar ? '#3B1E78' : isFrost ? '#164E63' : '#1E3A5F'
+                : isStar ? '#1D153F' : '#14203E'
+            );
+            t.mat.emissiveIntensity = visited ? 0.4 + glow * 0.5 : 0.2;
+          }
+
+          for (let i = 0; i < gridLinkMeshes.length; i++) {
+            const lm = gridLinkMeshes[i]!;
+            const a = gp.path[i];
+            const b = gp.path[i + 1];
+            if (a === undefined || b === undefined) {
+              lm.visible = false;
+              continue;
+            }
+            const pa = cellCenter(a);
+            const pb = cellCenter(b);
+            lm.visible = true;
+            lm.position.set((pa.x + pb.x) / 2, (pa.y + pb.y) / 2, 0.3);
+            if (Math.abs(pa.x - pb.x) > Math.abs(pa.y - pb.y)) {
+              lm.scale.set(tileStep * 1.02, 0.34, 0.22);
+            } else {
+              lm.scale.set(0.34, tileStep * 1.02, 0.22);
+            }
+          }
+
+          let nodeIdx = 0;
+          for (let i = 0; i < nCells && nodeIdx < gridNodeMeshes.length; i++) {
+            const num = gp.numbers[i] ?? 0;
+            if (num <= 0) continue;
+            const nm = gridNodeMeshes[nodeIdx++]!;
+            const pos = cellCenter(i);
+            const reached = visitedSet.has(i);
+            nm.mesh.visible = true;
+            nm.mesh.position.set(pos.x, pos.y, 0.32);
+            nm.mat.color.set(reached ? '#FDE047' : '#2BE4FF');
+            nm.mat.emissive.set(reached ? '#F59E0B' : '#0284C7');
+          }
+          for (let i = nodeIdx; i < gridNodeMeshes.length; i++) {
+            gridNodeMeshes[i]!.mesh.visible = false;
+          }
+
+          for (let i = 0; i < gridWallMeshes.length; i++) {
+            const wm = gridWallMeshes[i]!;
+            const w = gp.walls[i];
+            if (!w) {
+              wm.visible = false;
+              continue;
+            }
+            const pa = cellCenter(w[0]);
+            const pb = cellCenter(w[1]);
+            wm.visible = true;
+            wm.position.set((pa.x + pb.x) / 2, (pa.y + pb.y) / 2, 0.36);
+            if (Math.abs(pa.x - pb.x) > Math.abs(pa.y - pb.y)) {
+              wm.scale.set(0.16, tileStep * 0.94, 0.45);
+            } else {
+              wm.scale.set(tileStep * 0.94, 0.16, 0.45);
+            }
+          }
+
+          const headCell = gp.path[gp.path.length - 1] ?? 0;
+          const headPos = cellCenter(headCell);
+          heroSprite.visible = gp.showHeroToken;
+          if (gp.showHeroToken) {
+            const worldPos = new THREE.Vector3(headPos.x, headPos.y, 0.85);
+            gridGroup.localToWorld(worldPos);
+            heroSprite.position.copy(worldPos);
+            heroSprite.scale.set(1.25, 1.25, 1);
+          }
+          shieldBubble.visible = false;
+        } else if (isSide) {
           const camCenterWorldX = toWorldX((snap.cameraX ?? 0) + vw / 2, vw);
           const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
           const spanHalfWorldW = (vw * SCALE) * 0.52;
@@ -514,11 +761,19 @@ export function StudioPackage3DCanvas({
           }
         }
 
-        const hx = toWorldX(snap.hero.x, vw);
-        const hy = toWorldY(snap.hero.y, vh) + 0.12;
-        heroSprite.position.set(hx, hy, 0.95);
-        heroSprite.material.rotation =
-          snap.hero.state === 'tumble' ? (-snap.hero.tumbleAngleDeg * Math.PI) / 180 : 0;
+        if (!isGrid) {
+          heroSprite.visible = true;
+          heroSprite.scale.set(2.15, 2.15, 1);
+          const hx = toWorldX(snap.hero.x, vw);
+          const hy = toWorldY(snap.hero.y, vh) + 0.12;
+          heroSprite.position.set(hx, hy, 0.95);
+          heroSprite.material.rotation =
+            snap.hero.state === 'tumble' ? (-snap.hero.tumbleAngleDeg * Math.PI) / 180 : 0;
+
+          shieldBubble.visible = snap.shieldCount > 0;
+          shieldBubble.position.copy(heroSprite.position);
+          shieldBubble.rotation.y = snap.elapsedSec * 2.2;
+        }
 
         const frames = STATE_FRAME_MAP[snap.hero.state] ?? [0];
         const frameIdx = frames[Math.floor(snap.elapsedSec * 7) % frames.length] ?? 0;
@@ -532,10 +787,6 @@ export function StudioPackage3DCanvas({
             (1 - row) * 0.5
           );
         }
-
-        shieldBubble.visible = snap.shieldCount > 0;
-        shieldBubble.position.copy(heroSprite.position);
-        shieldBubble.rotation.y = snap.elapsedSec * 2.2;
       }
 
       renderer.render(scene, camera);
@@ -546,7 +797,17 @@ export function StudioPackage3DCanvas({
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
+      window.removeEventListener('pointermove', onCanvasPointerMove);
+      window.removeEventListener('pointerup', onCanvasPointerUp);
       ro.disconnect();
+      gridHitPlaneGeo.dispose();
+      gridHitPlaneMat.dispose();
+      gridNodeGeo.dispose();
+      gridWallMat.dispose();
+      gridLinkMat.dispose();
+      for (const t of gridTileMeshes) t.mat.dispose();
+      for (const n of gridNodeMeshes) n.mat.dispose();
       heroSpriteRef.current = null;
       railGeo.dispose();
       railMat.dispose();

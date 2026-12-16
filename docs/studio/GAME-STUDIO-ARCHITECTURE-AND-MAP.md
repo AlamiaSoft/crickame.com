@@ -15,7 +15,7 @@
 | `/studio?tab=levels` | Arcade/Board UGC Makers | Creators | Pocket Golf, Ricochet, Horde, Carrom, Orbit, Slice, Ludo house rules |
 | `/studio?tab=community` | Cloud Factory & UGC feed | Players & Creators | Live D1 Factory V2 remixes + public UGC levels |
 | `/arcade/cat-jump` (or `/cat-jump`) | `StudioPackagePlayOverlay` (`mode="player"`) | Players | Official Factory game; **clean player HUD only** (`2D / 3D`, score, mute — zero Sprites/Bot/Cert clutter) |
-| `/arcade/play/:slug` | `StudioPackagePlayOverlay` (`mode="player"`) | Players | Dynamic host for any certified Factory/Remix package (resolved built-in or via `GET /api/studio/factory/packages/:slug`) |
+| `/arcade/play/:slug` | `StudioPackagePlayOverlay` (`mode="player"`) | Players | Dynamic host for any certified Factory/Remix package (`cat-jump`, `circuit-run-studio`, `star-trail`, side-scrollers, D1 remixes via `GET /api/studio/factory/packages/:slug`) |
 | `?render=3d` | `StudioPackage3DCanvas` (Three.js r187) | Players | Starts in lazy WebGL 3D mode (toggleable live via `2D / 3D`) |
 | `?studio=1&factory=<slug>` | `StudioPackagePlayOverlay` (`mode="studio_preview"`) | QA / Creators | Unlocks CoPilot Bot toggle, `100%` Cert badge, and quick `Sprites` inspector button |
 
@@ -27,14 +27,15 @@
 | File | Exports & Responsibility |
 | :--- | :--- |
 | [types.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/types.ts) | `CapabilityDefinition`, `GameSpecV2`, `GamePackageV2`, `BehaviorRuleNode`, `MechanicPlugin`, `CertificationReport`, `StudioSimulationSnapshot` |
-| [capability-registry.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/capability-registry.ts) | `STUDIO_CAPABILITY_REGISTRY` (16 capabilities across 10 categories, including 4 side-scroller pack capabilities), `listStudioCapabilities`, `getStudioCapability`, `validateCapabilityGraph` |
+| [capability-registry.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/capability-registry.ts) | `STUDIO_CAPABILITY_REGISTRY` (19 capabilities across 10 categories: tower climb, side-scroller pack, and grid path logic puzzle pack), `listStudioCapabilities`, `getStudioCapability`, `validateCapabilityGraph` |
 | [behavior-rules.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/behavior-rules.ts) | Level-2 declarative `When -> Guard -> Do` AST validator & evaluator (XSS/eval sanitized) |
 | [plugin-registry.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/plugin-registry.ts) | Level-3 `MechanicPlugin` escape hatch registry (requires >=12-char `justification`) |
 | [package-schema.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/package-schema.ts) | `createGamePackageV2`, `forkGamePackageV2` (provenance lineage), `validateAndNormalizeGamePackageV2`, `adaptGameSpecV1ToV2` |
-| [simulation-core.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/simulation-core.ts) | Deterministic fixed-timestep (`1/60s`, seeded PRNG) `StudioSimulation` (routes vertical climb vs side-scroller) + headless `runHeadlessBot()` |
+| [simulation-core.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/simulation-core.ts) | Deterministic fixed-timestep (`1/60s`, seeded PRNG) `StudioSimulation` (routes vertical climb vs side-scroller vs grid puzzle) + headless `runHeadlessBot()` |
 | [side-scroller-sim.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/side-scroller-sim.ts) | `SideScrollerRuntime` (ground spans, gaps, static/moving/bouncy platforms, spikes, patrol enemies, collectibles/key, checkpoint, goal portal) + shared `computeSideScrollerBotInput()` |
-| [certifier.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/certifier.ts) | 8-gate `certifyGamePackage()` (`schema`, `determinism`, `fairness >=220ms` / side-scroller jump reach, `responsive 390x844 & 1280x720`, `visual settings`, `assets <=150KB`, `audio`, `scoring`) |
-| [catalog-packages.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/catalog-packages.ts) | Built-in Factory packages (`CAT_JUMP_PACKAGE`), `FACTORY_CATALOG_PACKAGES`, `getFactoryPackageBySlug()` |
+| [grid-puzzle-sim.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/grid-puzzle-sim.ts) | `GridPathPuzzleRuntime` reusing `circuit-run` solver/rules (`STEP`, `CUT`, `UNDO`, `RESET`, `HINT`), unique-solution generator, & shared solver CoPilot |
+| [certifier.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/certifier.ts) | 8-gate `certifyGamePackage()` (`schema`, `determinism`, `fairness >=220ms` / side-scroller / grid solver, `responsive 390x844 & 1280x720`, `visual settings`, `assets <=150KB`, `audio`, `scoring`) |
+| [catalog-packages.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/catalog-packages.ts) | Built-in Factory packages (`CAT_JUMP_PACKAGE`, `CIRCUIT_RUN_FACTORY_PACKAGE`, `STAR_TRAIL_PACKAGE`), `FACTORY_CATALOG_PACKAGES`, `getFactoryPackageBySlug()` |
 | [sprite-library.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/sprite-library.ts) | `STUDIO_SPRITE_LIBRARY` (4 starter sheets: `Cat Climber`, `Astro Fox`, `Coral Slime Patroller`, `Solar Star Gem`), `listStudioSprites()`, `getStudioSpriteById()`, `toGameSpecSpriteSheetConfig()` |
 
 ### Frontend Studio UI & Renderers (`apps/web/src/arcade-suite/`)
@@ -74,6 +75,9 @@
 | `presentation` | `presentation.luminous_vertical_stage` | `themePreset`, `subscribeGlobalVisualSettings`, `parallaxLayers`, `showLandingZoneGlow` |
 | `audio` | `audio.adaptive_tempo_synth` | `useEarSafeMasterBus`, `baseBpm`, `climaxBpmBoost`, `masterCeiling` (`<=0.95`) |
 | `intelligence` | `intelligence.copilot_bot` | `noviceReactionMs`, `skilledReactionMs`, `autoJumpLeadPx` |
+| `world` | `world.grid_path_board` | `gridSize` (`4..8`), `waypointCount`, `wallCount`, `themeVariant`, `allowPartialCoverage`, `minCoverageRatio`, `showHeroToken` |
+| `controls` | `controls.grid_trace_input` | `allowDragTrace`, `allowUndo`, `maxHints`, `allowCutBacktrack` |
+| `intelligence` | `intelligence.grid_path_solver` | `enforceUniqueSolution`, `maxSolverNodes`, `botStepDelayTicks` |
 
 ---
 

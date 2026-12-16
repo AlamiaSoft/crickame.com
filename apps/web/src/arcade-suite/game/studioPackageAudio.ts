@@ -243,6 +243,26 @@ export class StudioPackageAudio {
           this.triggerTone(f, 0.24, 'triangle', 0.34, this.sfxGain!, t + idx * 0.08);
         });
         break;
+      case 'puzzle.step_made':
+        this.triggerTone(392, 0.06, 'sine', 0.16, this.sfxGain, t, 460);
+        break;
+      case 'puzzle.checkpoint_linked': {
+        const lift = Math.min(6, Math.max(0, combo));
+        const base = 523.25 * Math.pow(1.06, lift);
+        this.triggerTone(base, 0.13, 'triangle', 0.3, this.sfxGain, t, base * 1.33);
+        break;
+      }
+      case 'puzzle.hint_used':
+        this.triggerTone(587.33, 0.12, 'sine', 0.22, this.sfxGain, t, 440);
+        break;
+      case 'puzzle.dead_end':
+        this.triggerTone(220, 0.16, 'sawtooth', 0.18, this.sfxGain, t, 140);
+        break;
+      case 'puzzle.solved':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.triggerTone(f, 0.24, 'triangle', 0.34, this.sfxGain!, t + idx * 0.08);
+        });
+        break;
       default:
         break;
     }

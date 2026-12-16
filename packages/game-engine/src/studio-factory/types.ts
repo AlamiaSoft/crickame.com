@@ -129,12 +129,49 @@ export type StudioHeroState =
   | 'hurt'
   | 'celebrate';
 
+export type StudioGridCommand =
+  | { type: 'STEP'; cell: number }
+  | { type: 'CUT'; cell: number }
+  | { type: 'UNDO' }
+  | { type: 'RESET' }
+  | { type: 'HINT' };
+
+export type StudioGridThemeVariant =
+  | 'circuit_amber'
+  | 'star_trail'
+  | 'frost_prism'
+  | 'bot_meadow';
+
+export interface StudioGridPuzzleSnapshot {
+  rows: number;
+  cols: number;
+  numbers: readonly number[];
+  walls: readonly [number, number][];
+  path: readonly number[];
+  solutionLength: number;
+  uniqueSolutionVerified: boolean;
+  nextCheckpoint: number;
+  totalCheckpoints: number;
+  hintsUsed: number;
+  maxHints: number;
+  moveCount: number;
+  stuckMessage: string | null;
+  stuckCells: readonly number[];
+  themeVariant: StudioGridThemeVariant;
+  showHeroToken: boolean;
+  allowUndo: boolean;
+  allowCutBacktrack: boolean;
+  coverageRatio: number;
+  minCoverageRatio: number;
+}
+
 export interface StudioSimulationInput {
   jumpPressed?: boolean;
   jumpHeld?: boolean;
   fastDropPressed?: boolean;
   dashPressed?: boolean;
   nudgeX?: number;
+  gridCommand?: StudioGridCommand;
 }
 
 export interface StudioSlidingBar {
@@ -241,7 +278,7 @@ export interface StudioSimulationSnapshot {
   bars: readonly StudioSlidingBar[];
   recentEvents: readonly StudioSimulationEvent[];
   cues: readonly string[];
-  worldMode?: 'vertical_climb' | 'side_scroll';
+  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle';
   cameraX?: number;
   stageLengthPx?: number;
   lives?: number;
@@ -258,6 +295,7 @@ export interface StudioSimulationSnapshot {
   hazards?: readonly StudioHazard[];
   checkpoint?: StudioCheckpoint | null;
   goal?: StudioGoalGate | null;
+  gridPuzzle?: StudioGridPuzzleSnapshot | null;
 }
 
 export interface StudioSimulationInternalState {
@@ -286,7 +324,7 @@ export interface StudioSimulationInternalState {
   outOfBoundsCount: number;
   minObservedReactionMs: number;
   nextBarId: number;
-  worldMode?: 'vertical_climb' | 'side_scroll';
+  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle';
   cameraX?: number;
   stageLengthPx?: number;
   lives?: number;
@@ -303,6 +341,7 @@ export interface StudioSimulationInternalState {
   hazards?: StudioHazard[];
   checkpoint?: StudioCheckpoint | null;
   goal?: StudioGoalGate | null;
+  gridPuzzle?: StudioGridPuzzleSnapshot | null;
 }
 
 export interface MechanicPlugin {
@@ -407,9 +446,12 @@ export interface StudioHeadlessBotResult {
   nanDetected: boolean;
   replayHash: string;
   failureReasons: string[];
-  worldMode?: 'vertical_climb' | 'side_scroll';
+  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle';
   distanceReachedPx?: number;
   collectiblesCollected?: number;
   enemiesDefeated?: number;
   goalReached?: boolean;
+  puzzleSolved?: boolean;
+  uniqueSolutionVerified?: boolean;
+  movesTaken?: number;
 }

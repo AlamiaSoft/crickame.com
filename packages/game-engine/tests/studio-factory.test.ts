@@ -3,8 +3,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   CAT_JUMP_PACKAGE,
+  CIRCUIT_RUN_FACTORY_PACKAGE,
   FACTORY_CATALOG_PACKAGES,
   GAME_SPEC_PRESETS,
+  STAR_TRAIL_PACKAGE,
   STUDIO_CAPABILITY_REGISTRY,
   STUDIO_SPRITE_LIBRARY,
   adaptGameSpecV1ToV2,
@@ -413,5 +415,55 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
     expect(cert.certified).toBe(true);
     expect(cert.score).toBe(100);
     expect(cert.checks).toHaveLength(8);
+  });
+
+  it('onboards Circuit Run and creates remixed Star Trail puzzle game passing all 8 certification gates', () => {
+    expect(STUDIO_CAPABILITY_REGISTRY).toHaveLength(19);
+    expect(FACTORY_CATALOG_PACKAGES.map((p) => p.slug)).toEqual([
+      'cat-jump',
+      'circuit-run-studio',
+      'star-trail',
+    ]);
+
+    const gridConflict = validateCapabilityGraph([
+      { capabilityId: 'world.grid_path_board' },
+      { capabilityId: 'world.side_scroll_tilemap' },
+    ]);
+    expect(gridConflict.valid).toBe(false);
+    expect(gridConflict.errors.some((e) => e.includes('conflict'))).toBe(true);
+
+    // Circuit Run Factory Package certification & determinism
+    const circuitCert = certifyGamePackage(CIRCUIT_RUN_FACTORY_PACKAGE);
+    expect(circuitCert.certified).toBe(true);
+    expect(circuitCert.score).toBe(100);
+
+    // Remixed Star Trail (forked from Circuit Run with 5x5 star_trail palette + Astro Fox hero token)
+    expect(STAR_TRAIL_PACKAGE.provenance.parentPackageId).toBe(CIRCUIT_RUN_FACTORY_PACKAGE.packageId);
+    const starCert = certifyGamePackage(STAR_TRAIL_PACKAGE);
+    expect(starCert.certified).toBe(true);
+    expect(starCert.score).toBe(100);
+
+    const simA = createStudioSimulation(STAR_TRAIL_PACKAGE, { seed: 'star-trail-det' });
+    const simB = createStudioSimulation(STAR_TRAIL_PACKAGE, { seed: 'star-trail-det' });
+    const botA = simA.runHeadlessBot(60, 'skilled');
+    const botB = simB.runHeadlessBot(60, 'skilled');
+    expect(botA.worldMode).toBe('grid_puzzle');
+    expect(botA.puzzleSolved).toBe(true);
+    expect(botA.score).toBeGreaterThanOrEqual(700);
+    expect(botA.replayHash).toBe(botB.replayHash);
+
+    // Interactive commands: STEP -> UNDO -> HINT -> RESET
+    const playSim = createStudioSimulation(STAR_TRAIL_PACKAGE, { seed: 'star-trail-interactive' });
+    const firstStep = playSim.getCoPilotGridCommand();
+    expect(firstStep?.type).toBe('STEP');
+    const s1 = playSim.step({ gridCommand: firstStep });
+    expect(s1.gridPuzzle?.path.length).toBe(2);
+    const sUndo = playSim.step({ gridCommand: { type: 'UNDO' } });
+    expect(sUndo.gridPuzzle?.path.length).toBe(1);
+    const sHint = playSim.step({ gridCommand: { type: 'HINT' } });
+    expect(sHint.gridPuzzle?.hintsUsed).toBe(1);
+    expect(sHint.gridPuzzle?.path.length).toBeGreaterThan(1);
+    const sReset = playSim.step({ gridCommand: { type: 'RESET' } });
+    expect(sReset.gridPuzzle?.path.length).toBe(1);
   });
 });

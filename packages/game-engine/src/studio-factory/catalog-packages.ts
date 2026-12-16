@@ -1,4 +1,4 @@
-import { createGamePackageV2 } from './package-schema';
+import { createGamePackageV2, forkGamePackageV2 } from './package-schema';
 import type { GamePackageV2 } from './types';
 
 const CAT_JUMP_CREATED = createGamePackageV2({
@@ -162,8 +162,158 @@ const CAT_JUMP_CREATED = createGamePackageV2({
 
 export const CAT_JUMP_PACKAGE: GamePackageV2 = CAT_JUMP_CREATED.pkg;
 
+const CIRCUIT_RUN_FACTORY_CREATED = createGamePackageV2({
+  title: 'Circuit Run',
+  slug: 'circuit-run-studio',
+  archetype: 'puzzle',
+  orientation: 'portrait',
+  tier: 'factory_official',
+  createdWith: 'ai_mcp',
+  authorId: 'gamepad-factory',
+  authorDisplay: 'GamePad Factory',
+  now: 1765843200000,
+  capabilities: [
+    {
+      capabilityId: 'world.grid_path_board',
+      params: {
+        gridSize: 6,
+        waypointCount: 7,
+        wallCount: 4,
+        themeVariant: 'circuit_amber',
+        allowPartialCoverage: false,
+        minCoverageRatio: 1,
+        showHeroToken: false,
+      },
+    },
+    {
+      capabilityId: 'controls.grid_trace_input',
+      params: {
+        allowDragTrace: true,
+        allowUndo: true,
+        maxHints: 3,
+        allowCutBacktrack: true,
+      },
+    },
+    {
+      capabilityId: 'intelligence.grid_path_solver',
+      params: {
+        enforceUniqueSolution: true,
+        maxSolverNodes: 40000,
+        botStepDelayTicks: 4,
+      },
+    },
+    {
+      capabilityId: 'presentation.luminous_vertical_stage',
+      params: {
+        themePreset: 'circuit-amber',
+        subscribeGlobalVisualSettings: true,
+        parallaxLayers: 2,
+        showLandingZoneGlow: true,
+      },
+    },
+    {
+      capabilityId: 'audio.adaptive_tempo_synth',
+      params: {
+        useEarSafeMasterBus: true,
+        baseBpm: 108,
+        climaxBpmBoost: 14,
+        masterCeiling: 0.85,
+      },
+    },
+  ],
+  behaviorRules: [
+    {
+      id: 'circuit-checkpoint-bonus',
+      trigger: 'puzzle.checkpoint_linked',
+      condition: { metric: 'combo', op: 'gte', value: 2 },
+      actions: [{ type: 'emit_cue', params: { cue: 'relay_surge' } }],
+    },
+  ],
+  assets: {
+    spriteSheetUrls: {},
+    paletteId: 'circuit-amber',
+  },
+  audio: {
+    profileId: 'circuit-relay-synth',
+    enableAdaptiveTempo: true,
+    targetLufs: -14,
+  },
+  progression: {
+    mode: 'summit_stages',
+    stageGeneratorSeed: 'circuit-run-studio-v1',
+    supportsDailySeed: true,
+    supportsDuelSeed: true,
+  },
+  scoring: {
+    starThresholds: [600, 1000, 1500, 2100, 2800],
+    maxValidRawScore: 100000,
+    maxScorePerSecond: 1200,
+  },
+});
+
+export const CIRCUIT_RUN_FACTORY_PACKAGE: GamePackageV2 = CIRCUIT_RUN_FACTORY_CREATED.pkg;
+
+const STAR_TRAIL_FORKED = forkGamePackageV2(CIRCUIT_RUN_FACTORY_PACKAGE, {
+  title: 'Star Trail',
+  slug: 'star-trail',
+  authorId: 'gamepad-factory',
+  authorDisplay: 'GamePad Factory',
+  createdWith: 'ai_mcp',
+  now: 1765843260000,
+  patchCapabilities: [
+    {
+      capabilityId: 'world.grid_path_board',
+      params: {
+        gridSize: 5,
+        waypointCount: 5,
+        wallCount: 6,
+        themeVariant: 'star_trail',
+        allowPartialCoverage: false,
+        minCoverageRatio: 1,
+        showHeroToken: true,
+      },
+    },
+    {
+      capabilityId: 'controls.grid_trace_input',
+      params: {
+        allowDragTrace: true,
+        allowUndo: true,
+        maxHints: 2,
+        allowCutBacktrack: true,
+      },
+    },
+  ],
+});
+
+export const STAR_TRAIL_PACKAGE: GamePackageV2 = {
+  ...STAR_TRAIL_FORKED.pkg,
+  tier: 'factory_official',
+  spec: {
+    ...STAR_TRAIL_FORKED.pkg.spec,
+    behaviorRules: [
+      {
+        id: 'star-trail-checkpoint-surge',
+        trigger: 'puzzle.checkpoint_linked',
+        actions: [
+          { type: 'add_score', params: { points: 100 } },
+          { type: 'trigger_fever', params: { ticks: 120 } },
+        ],
+      },
+    ],
+    assets: {
+      heroSpriteId: 'astro-fox',
+      spriteSheetUrls: {
+        hero: '/assets/sprites/astro-fox.svg',
+      },
+      paletteId: 'star-trail-violet',
+    },
+  },
+};
+
 export const FACTORY_CATALOG_PACKAGES: readonly GamePackageV2[] = [
   CAT_JUMP_PACKAGE,
+  CIRCUIT_RUN_FACTORY_PACKAGE,
+  STAR_TRAIL_PACKAGE,
 ] as const;
 
 export function getFactoryPackageBySlug(slug: string): GamePackageV2 | undefined {

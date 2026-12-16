@@ -1,6 +1,7 @@
 import { createRng, hashSeed, type Rng } from '../prng';
 import { evaluateBehaviorRules } from './behavior-rules';
 import { validateCapabilityGraph } from './capability-registry';
+import { GridPathPuzzleRuntime } from './grid-puzzle-sim';
 import { getMechanicPlugin } from './plugin-registry';
 import { SideScrollerRuntime } from './side-scroller-sim';
 import type {
@@ -157,6 +158,7 @@ export class StudioSimulation {
   private readonly plugins: readonly MechanicPlugin[];
   private readonly state: StudioSimulationInternalState;
   private readonly sideScroller: SideScrollerRuntime | null = null;
+  private readonly gridPuzzle: GridPathPuzzleRuntime | null = null;
   private recentEvents: StudioSimulationEvent[] = [];
 
   constructor(
@@ -169,7 +171,9 @@ export class StudioSimulation {
     }
   ) {
     const graphCheck = validateCapabilityGraph(pkg.spec.capabilities);
-    if (graphCheck.resolvedParams['world.side_scroll_tilemap']) {
+    if (graphCheck.resolvedParams['world.grid_path_board']) {
+      this.gridPuzzle = new GridPathPuzzleRuntime(pkg, options);
+    } else if (graphCheck.resolvedParams['world.side_scroll_tilemap']) {
       this.sideScroller = new SideScrollerRuntime(pkg, options);
     }
 
@@ -323,7 +327,14 @@ export class StudioSimulation {
     }
   }
 
+  public getCoPilotGridCommand() {
+    return this.gridPuzzle?.getCoPilotNextCommand();
+  }
+
   public step(input: StudioSimulationInput = {}, dt = FIXED_DT): StudioSimulationSnapshot {
+    if (this.gridPuzzle) {
+      return this.gridPuzzle.step(input, dt);
+    }
     if (this.sideScroller) {
       return this.sideScroller.step(input, dt);
     }
@@ -648,6 +659,9 @@ export class StudioSimulation {
   }
 
   public getReplayHash(): string {
+    if (this.gridPuzzle) {
+      return this.gridPuzzle.getReplayHash();
+    }
     if (this.sideScroller) {
       return this.sideScroller.getReplayHash();
     }
@@ -665,6 +679,9 @@ export class StudioSimulation {
   }
 
   public getSnapshot(): StudioSimulationSnapshot {
+    if (this.gridPuzzle) {
+      return this.gridPuzzle.getSnapshot();
+    }
     if (this.sideScroller) {
       return this.sideScroller.getSnapshot();
     }
@@ -696,6 +713,9 @@ export class StudioSimulation {
     durationSec = 60,
     skillTier: 'novice' | 'skilled' = 'skilled'
   ): StudioHeadlessBotResult {
+    if (this.gridPuzzle) {
+      return this.gridPuzzle.runHeadlessBot(durationSec, skillTier);
+    }
     if (this.sideScroller) {
       return this.sideScroller.runHeadlessBot(durationSec, skillTier);
     }

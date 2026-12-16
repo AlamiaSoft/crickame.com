@@ -1,4 +1,9 @@
-import type { StudioHeroState, StudioSimulationSnapshot } from '@crickiq/game-engine';
+import {
+  getGridBoardRect,
+  type StudioGridThemeVariant,
+  type StudioHeroState,
+  type StudioSimulationSnapshot,
+} from '@crickiq/game-engine';
 import {
   getPlatformVisualSettings,
   subscribePlatformVisualSettings,
@@ -141,6 +146,10 @@ export class StudioPackageRenderer {
     width: number,
     height: number
   ): void {
+    if (snapshot.worldMode === 'grid_puzzle' && snapshot.gridPuzzle) {
+      this.renderGridPuzzle(ctx, snapshot, width, height);
+      return;
+    }
     if (snapshot.worldMode === 'side_scroll') {
       this.renderSideScroller(ctx, snapshot, width, height);
       return;
@@ -660,6 +669,345 @@ export class StudioPackageRenderer {
 
     ctx.restore(); // camera
     ctx.restore(); // viewport
+  }
+
+  private getGridThemePalette(variant: StudioGridThemeVariant) {
+    switch (variant) {
+      case 'star_trail':
+        return {
+          bgTop: '#120826',
+          bgBottom: '#070B19',
+          boardBg: '#161133',
+          cellBg: '#1F1A45',
+          visitedBg: '#2E1F63',
+          pathColor: '#E879F9',
+          pathGlow: '#2BE4FF',
+          nodeBg: '#2BE4FF',
+          nodeDoneBg: '#FACC15',
+          wallColor: '#FB7185',
+        };
+      case 'frost_prism':
+        return {
+          bgTop: '#071D2E',
+          bgBottom: '#050C1A',
+          boardBg: '#0D263D',
+          cellBg: '#143350',
+          visitedBg: '#1A4B6E',
+          pathColor: '#67E8F9',
+          pathGlow: '#38BDF8',
+          nodeBg: '#FDE047',
+          nodeDoneBg: '#4ADE80',
+          wallColor: '#F472B6',
+        };
+      case 'bot_meadow':
+        return {
+          bgTop: '#082026',
+          bgBottom: '#071019',
+          boardBg: '#0E2D33',
+          cellBg: '#163D44',
+          visitedBg: '#1C5B5A',
+          pathColor: '#34D399',
+          pathGlow: '#22D3EE',
+          nodeBg: '#FBBF24',
+          nodeDoneBg: '#A3E635',
+          wallColor: '#FB7185',
+        };
+      case 'circuit_amber':
+      default:
+        return {
+          bgTop: '#0B1328',
+          bgBottom: '#060A15',
+          boardBg: '#101A36',
+          cellBg: '#172347',
+          visitedBg: '#1F345C',
+          pathColor: '#FFB81C',
+          pathGlow: '#2BE4FF',
+          nodeBg: '#2BE4FF',
+          nodeDoneBg: '#FDE047',
+          wallColor: '#F43F5E',
+        };
+    }
+  }
+
+  private renderGridPuzzle(
+    ctx: CanvasRenderingContext2D,
+    snapshot: StudioSimulationSnapshot,
+    width: number,
+    height: number
+  ): void {
+    const gp = snapshot.gridPuzzle;
+    if (!gp) return;
+
+    const scaleX = width / Math.max(1, snapshot.viewportWidth);
+    const scaleY = height / Math.max(1, snapshot.viewportHeight);
+    const scale = Math.min(scaleX, scaleY);
+    const offsetX = (width - snapshot.viewportWidth * scale) / 2;
+    const offsetY = (height - snapshot.viewportHeight * scale) / 2;
+
+    const pal = this.getGridThemePalette(gp.themeVariant);
+    const glow = this.visualSettings.studio.neonGlow;
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, snapshot.feverActive ? '#1C0E3D' : pal.bgTop);
+    bgGrad.addColorStop(1, pal.bgBottom);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    const { boardX, boardY, boardW, boardH, cellSize } = getGridBoardRect(
+      snapshot.viewportWidth,
+      snapshot.viewportHeight,
+      gp.rows,
+      gp.cols
+    );
+
+    // Subtle cosmic dust stars
+    ctx.fillStyle = 'rgba(124, 238, 255, 0.22)';
+    for (let i = 0; i < 16; i++) {
+      const sx = ((i * 71 + 19) % (snapshot.viewportWidth - 16)) + 8;
+      const sy = ((i * 89 + 23) % (snapshot.viewportHeight - 16)) + 8;
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 3 === 0 ? 1.7 : 1.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Beveled Luminous Board Surface (outline-free depth)
+    ctx.save();
+    ctx.fillStyle = pal.boardBg;
+    if (glow > 0.05) {
+      ctx.shadowColor = pal.pathGlow;
+      ctx.shadowBlur = 14 + glow * 16;
+    }
+    this.roundRect(ctx, boardX - 10, boardY - 10, boardW + 20, boardH + 20, 18);
+    ctx.fill();
+    ctx.restore();
+
+    const visitedSet = new Set(gp.path);
+    const stuckSet = new Set(gp.stuckCells);
+    const headCell = gp.path[gp.path.length - 1] ?? -1;
+
+    // 1. Cells
+    const inset = 3;
+    for (let r = 0; r < gp.rows; r++) {
+      for (let c = 0; c < gp.cols; c++) {
+        const cell = r * gp.cols + c;
+        const cx = boardX + c * cellSize + inset;
+        const cy = boardY + r * cellSize + inset;
+        const cw = cellSize - inset * 2;
+        const ch = cellSize - inset * 2;
+
+        ctx.fillStyle = stuckSet.has(cell)
+          ? '#4C1D2D'
+          : visitedSet.has(cell)
+            ? pal.visitedBg
+            : pal.cellBg;
+        this.roundRect(ctx, cx, cy, cw, ch, Math.min(10, cw * 0.22));
+        ctx.fill();
+
+        // Top specular highlight bevel
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        this.roundRect(ctx, cx + 3, cy + 2, Math.max(4, cw - 6), 3, 1.5);
+        ctx.fill();
+      }
+    }
+
+    // 2. Continuous Path Conduit
+    if (gp.path.length >= 2) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = snapshot.feverActive ? '#E879F9' : pal.pathColor;
+      ctx.lineWidth = Math.max(6, Math.round(cellSize * 0.24));
+      if (glow > 0.05) {
+        ctx.shadowColor = pal.pathColor;
+        ctx.shadowBlur = 10 + glow * 14;
+      }
+      ctx.beginPath();
+      gp.path.forEach((cell, idx) => {
+        const px = boardX + (cell % gp.cols + 0.5) * cellSize;
+        const py = boardY + (Math.floor(cell / gp.cols) + 0.5) * cellSize;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Inner bright core strand
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = Math.max(2, Math.round(cellSize * 0.08));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Barrier Walls
+    if (gp.walls.length > 0) {
+      ctx.save();
+      ctx.strokeStyle = pal.wallColor;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 6;
+      if (glow > 0.05) {
+        ctx.shadowColor = pal.wallColor;
+        ctx.shadowBlur = 8 + glow * 10;
+      }
+      for (const [a, b] of gp.walls) {
+        const ar = Math.floor(a / gp.cols);
+        const ac = a % gp.cols;
+        const br = Math.floor(b / gp.cols);
+        const bc = b % gp.cols;
+        ctx.beginPath();
+        if (ar === br) {
+          const edgeX = boardX + Math.max(ac, bc) * cellSize;
+          const y1 = boardY + ar * cellSize + 5;
+          const y2 = boardY + (ar + 1) * cellSize - 5;
+          ctx.moveTo(edgeX, y1);
+          ctx.lineTo(edgeX, y2);
+        } else {
+          const edgeY = boardY + Math.max(ar, br) * cellSize;
+          const x1 = boardX + ac * cellSize + 5;
+          const x2 = boardX + (ac + 1) * cellSize - 5;
+          ctx.moveTo(x1, edgeY);
+          ctx.lineTo(x2, edgeY);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. Numbered Checkpoint Nodes
+    for (let i = 0; i < gp.numbers.length; i++) {
+      const num = gp.numbers[i] ?? 0;
+      if (num <= 0) continue;
+      const r = Math.floor(i / gp.cols);
+      const c = i % gp.cols;
+      const cx = boardX + (c + 0.5) * cellSize;
+      const cy = boardY + (r + 0.5) * cellSize;
+      const reached = visitedSet.has(i);
+      const isNext = num === gp.nextCheckpoint;
+      const radius = cellSize * (isNext ? 0.33 : 0.29);
+
+      ctx.save();
+      ctx.fillStyle = reached ? pal.nodeDoneBg : pal.nodeBg;
+      if (isNext || reached) {
+        ctx.shadowColor = reached ? pal.nodeDoneBg : pal.nodeBg;
+        ctx.shadowBlur = 10 + glow * 10;
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#070B16';
+      ctx.font = `800 ${Math.max(12, Math.round(cellSize * 0.34))}px "DM Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num), cx, cy + 1);
+    }
+
+    // 5. Path Head Ring or Hero Token Sprite
+    if (headCell >= 0) {
+      const hx = boardX + ((headCell % gp.cols) + 0.5) * cellSize;
+      const hy = boardY + (Math.floor(headCell / gp.cols) + 0.5) * cellSize;
+      if (gp.showHeroToken) {
+        ctx.save();
+        ctx.translate(hx, hy - 2);
+        if (snapshot.hero.facing < 0) ctx.scale(-1, 1);
+        if (this.spriteLoaded && this.spriteImg) {
+          const frames = STATE_FRAME_MAP[snapshot.hero.state] ?? [0, 1];
+          const frame = frames[Math.floor(snapshot.elapsedSec * 7) % frames.length] ?? 0;
+          const cellW = this.spriteImg.naturalWidth / 4;
+          const cellH = this.spriteImg.naturalHeight / 2;
+          const col = frame % 4;
+          const row = Math.floor(frame / 4);
+          const drawSize = cellSize * 0.78;
+          ctx.drawImage(
+            this.spriteImg,
+            col * cellW,
+            row * cellH,
+            cellW,
+            cellH,
+            -drawSize / 2,
+            -drawSize / 2,
+            drawSize,
+            drawSize
+          );
+        } else {
+          this.drawFallbackCat(ctx, cellSize * 0.56, snapshot.hero.state);
+        }
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(hx, hy, cellSize * 0.24 + Math.sin(snapshot.elapsedSec * 6) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 6. Fresh Event Popups & Particles
+    if (snapshot.tick !== this.lastSeenTick) {
+      for (const ev of snapshot.recentEvents) {
+        if (ev.tick <= this.lastSeenTick) continue;
+        if (ev.type === 'puzzle.checkpoint_linked') {
+          this.spawnBurst(snapshot.hero.x, snapshot.hero.y, pal.nodeDoneBg, 8);
+          this.popups.push({
+            x: snapshot.hero.x,
+            y: snapshot.hero.y - 18,
+            text: `LINKED #${ev.payload?.checkpoint ?? ''}`,
+            color: pal.nodeDoneBg,
+            life: 0.7,
+            maxLife: 0.7,
+          });
+        } else if (ev.type === 'puzzle.solved') {
+          this.spawnBurst(snapshot.viewportWidth / 2, boardY + boardH / 2, '#FDE047', 18);
+          this.popups.push({
+            x: snapshot.viewportWidth / 2,
+            y: boardY + 24,
+            text: 'CIRCUIT COMPLETE!',
+            color: '#FDE047',
+            life: 1.0,
+            maxLife: 1.0,
+          });
+        }
+      }
+      this.lastSeenTick = snapshot.tick;
+    }
+
+    const dtApprox = 1 / 60;
+    this.particles = this.particles.filter((p) => {
+      p.life -= dtApprox;
+      p.x += p.vx * dtApprox;
+      p.y += p.vy * dtApprox;
+      p.vy += 240 * dtApprox;
+      if (p.life <= 0) return false;
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      return true;
+    });
+    ctx.globalAlpha = 1;
+
+    this.popups = this.popups.filter((pop) => {
+      pop.life -= dtApprox;
+      pop.y -= 24 * dtApprox;
+      if (pop.life <= 0) return false;
+      ctx.globalAlpha = Math.min(1, pop.life / pop.maxLife + 0.2);
+      ctx.fillStyle = pop.color;
+      ctx.font = '800 13px "Bricolage Grotesque", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(pop.text, pop.x, pop.y);
+      return true;
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
   }
 
   private drawFallbackCat(ctx: CanvasRenderingContext2D, size: number, state: StudioHeroState): void {
