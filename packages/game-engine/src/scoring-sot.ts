@@ -71,6 +71,7 @@ export const PLATFORM_SCORING_CONFIG = {
       'turbo-ludo': 100000,
       'classic-ludo': 100000,
       'thumb-duel': 50000,
+      'cat-jump': 150000,
       default: 500000,
     } as Record<string, number>,
   },
@@ -102,6 +103,7 @@ export const PLATFORM_SCORING_CONFIG = {
     'turbo-ludo': [200, 600, 1400, 2400, 3600] as const,
     'classic-ludo': [200, 650, 1500, 2600, 4000] as const,
     'thumb-duel': [250, 700, 1500, 2600, 4200] as const,
+    'cat-jump': [500, 1200, 2200, 3600, 5200] as const,
     default: [300, 1200, 3000, 6000, 10000] as const,
   },
 
@@ -154,6 +156,7 @@ export const ARCADE_GAME_IDS = [
   'pac-quest',
   'aqua-arcade',
   'eight-ball-legend',
+  'cat-jump',
 ] as const;
 export const KIDS_GAME_IDS = ['piano', 'virtual-piano', 'bubbles', 'melody-bubbles'] as const;
 export const CARD_GAME_IDS = ['bhaabi', 'card-table', 'getaway', 'rung'] as const;

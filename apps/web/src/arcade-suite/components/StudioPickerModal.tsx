@@ -118,6 +118,33 @@ export function StudioPickerModal({
                 </div>
               </button>
             )}
+            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-cyan-500/15 border border-amber-400/35 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-extrabold text-white">Cat Jump</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-bold">
+                    Factory V2 • 100% Certified
+                  </span>
+                </div>
+                <div className="text-xs text-slate-300 mt-0.5">
+                  Composed declaratively from 11 Studio capabilities — animated 4×2 Cat sprite sheet &amp; Sprite Viewer.
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <a
+                  href="/arcade/cat-jump?sprites=1"
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-cyan-200"
+                >
+                  Inspect Sprites
+                </a>
+                <a
+                  href="/arcade/cat-jump"
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold"
+                >
+                  Play
+                </a>
+              </div>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"

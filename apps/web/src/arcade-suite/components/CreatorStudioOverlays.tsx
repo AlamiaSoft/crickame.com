@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { getFactoryPackageBySlug, type GamePackageV2 } from '@crickiq/game-engine';
 import { fetchGameBySlug, recordGamePlay } from '../game/arcadeLibraryClient';
 import { createBuiltinArcadeCoPilotAdapter, type CoPilotTelemetry } from '../game/coPilotTester';
 import type { ArcadeEngineRefs } from '../game/engineMount';
@@ -22,6 +23,28 @@ const AdminAiConfigModal = lazy(() =>
 const GameSpecPlayOverlay = lazy(() =>
   import('./GameSpecPlayOverlay').then((m) => ({ default: m.GameSpecPlayOverlay }))
 );
+const StudioPackagePlayOverlay = lazy(() =>
+  import('./StudioPackagePlayOverlay').then((m) => ({ default: m.StudioPackagePlayOverlay }))
+);
+
+function detectInitialFactoryPackage(): { pkg: GamePackageV2 | null; spritesOpen: boolean } {
+  if (typeof window === 'undefined') return { pkg: null, spritesOpen: false };
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  const search = new URLSearchParams(window.location.search);
+  const spritesOpen = search.get('sprites') === '1';
+
+  const querySlug = search.get('factory')?.trim().toLowerCase();
+  if (querySlug) {
+    const found = getFactoryPackageBySlug(querySlug);
+    if (found) return { pkg: found, spritesOpen };
+  }
+
+  if (path === '/arcade/cat-jump' || path === '/cat-jump') {
+    return { pkg: getFactoryPackageBySlug('cat-jump') ?? null, spritesOpen };
+  }
+
+  return { pkg: null, spritesOpen: false };
+}
 
 export function useCreatorStudioState() {
   const [myGameSpecs, setMyGameSpecs] = useState<GameSpecV1[]>(() => loadMyGameSpecs());
@@ -32,6 +55,13 @@ export function useCreatorStudioState() {
   const [aiBuilderDraft, setAiBuilderDraft] = useState<GameSpecV1 | null>(null);
   const [playingGameSpec, setPlayingGameSpec] = useState<GameSpecV1 | null>(null);
   const [playingGameSlug, setPlayingGameSlug] = useState<string | null>(null);
+  const [initialFactory] = useState(() => detectInitialFactoryPackage());
+  const [playingFactoryPkg, setPlayingFactoryPkg] = useState<GamePackageV2 | null>(
+    initialFactory.pkg
+  );
+  const [factorySpritesOpen, setFactorySpritesOpen] = useState<boolean>(
+    initialFactory.spritesOpen
+  );
   const [adminAiOpen, setAdminAiOpen] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
 
@@ -65,6 +95,16 @@ export function useCreatorStudioState() {
     setPlayingGameSpec,
     playingGameSlug,
     setPlayingGameSlug,
+    playingFactoryPkg,
+    setPlayingFactoryPkg,
+    factorySpritesOpen,
+    setFactorySpritesOpen,
+    openFactoryPackage: (slug: string, spritesOpen = false) => {
+      const found = getFactoryPackageBySlug(slug);
+      if (!found) return;
+      setFactorySpritesOpen(spritesOpen);
+      setPlayingFactoryPkg(found);
+    },
     adminAiOpen,
     setAdminAiOpen,
     adminToken,
@@ -134,6 +174,22 @@ export function CreatorStudioOverlays({
             studio.setPlayingGameSlug(null);
             studio.setAiBuilderDraft(spec);
             studio.setAiBuilderOpen(true);
+          }}
+        />
+      )}
+      {studio.playingFactoryPkg && (
+        <StudioPackagePlayOverlay
+          pkg={studio.playingFactoryPkg}
+          initialSpritesOpen={studio.factorySpritesOpen}
+          onClose={() => {
+            studio.setPlayingFactoryPkg(null);
+            studio.setFactorySpritesOpen(false);
+            if (typeof window !== 'undefined') {
+              const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+              if (path === '/arcade/cat-jump' || path === '/cat-jump') {
+                window.location.href = '/arcade';
+              }
+            }
           }}
         />
       )}

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  CAT_JUMP_PACKAGE,
   GAME_SPEC_PRESETS,
   STUDIO_CAPABILITY_REGISTRY,
   adaptGameSpecV1ToV2,
@@ -8,6 +9,7 @@ import {
   createGamePackageV2,
   createStudioSimulation,
   forkGamePackageV2,
+  getFactoryPackageBySlug,
   getStudioCapability,
   listStudioCapabilities,
   registerMechanicPlugin,
@@ -258,5 +260,19 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
     expect(failReport.checks.find((c) => c.gateId === 'fairness_difficulty')?.passed).toBe(false);
     expect(failReport.checks.find((c) => c.gateId === 'asset_bundle_budget')?.passed).toBe(false);
     expect(failReport.checks.find((c) => c.gateId === 'scoring_security')?.passed).toBe(false);
+  });
+
+  it('ships CAT_JUMP_PACKAGE (Factory Proof Point #1) certified 100% with zero Level-3 plugins', () => {
+    const lookedUp = getFactoryPackageBySlug('cat-jump');
+    expect(lookedUp?.packageId).toBe(CAT_JUMP_PACKAGE.packageId);
+    expect(CAT_JUMP_PACKAGE.spec.plugins).toBeUndefined();
+    expect(CAT_JUMP_PACKAGE.spec.assets.spriteSheetUrls.hero).toBe('/assets/sprites/cat-climber.png');
+
+    const report = certifyGamePackage(CAT_JUMP_PACKAGE, {
+      assetByteSizes: { 'cat-climber.png': 81150 },
+    });
+    expect(report.certified).toBe(true);
+    expect(report.score).toBe(100);
+    expect(report.checks).toHaveLength(8);
   });
 });
