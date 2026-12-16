@@ -1,4 +1,9 @@
 import { getApiBaseUrl } from '../../services/storage';
+import {
+  getPlatformVisualSettings,
+  subscribePlatformVisualSettings,
+  type PlatformVisualSettings,
+} from '../../services/platform-visual-settings';
 import { soundEngine } from './audio';
 import {
   type GameSpecEnemyBehavior,
@@ -268,6 +273,8 @@ export class GameSpecRuntime {
   private secondaryEnemySpawnTimer = 4.5;
   private activeRuleToast: { text: string; color: string; life: number } | null = null;
   private spriteImageCache = new Map<string, HTMLImageElement>();
+  private visualSettings: PlatformVisualSettings = getPlatformVisualSettings();
+  private unsubscribeVisualSettings: (() => void) | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -287,6 +294,9 @@ export class GameSpecRuntime {
     this.onFinish = onFinish;
     this.audioEnabled = options?.audioEnabled ?? true;
     this.rng = mulberry32(spec.seed);
+    this.unsubscribeVisualSettings = subscribePlatformVisualSettings((next) => {
+      this.visualSettings = next;
+    });
     soundEngine.configureWorldAudio(
       this.spec.visuals.environment,
       this.spec.mechanic,
@@ -800,6 +810,8 @@ export class GameSpecRuntime {
       window.cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.unsubscribeVisualSettings?.();
+    this.unsubscribeVisualSettings = null;
     soundEngine.stopWorldMusic();
   }
 
@@ -4196,6 +4208,14 @@ export class GameSpecRuntime {
 
     this.renderEnvironment();
     this.renderCustomAtmosphere();
+
+    const neonAlpha = Math.min(0.45, Math.max(0.05, this.visualSettings.studio.neonRim * 0.35));
+    ctx.save();
+    ctx.strokeStyle = theme.accent;
+    ctx.globalAlpha = neonAlpha;
+    ctx.lineWidth = 2 + this.visualSettings.studio.neonGlow * 3;
+    ctx.strokeRect(2, 2, this.width - 4, this.height - 4);
+    ctx.restore();
 
     if (this.spec.mechanic === 'tile_maze') {
       this.renderMazeBoard();

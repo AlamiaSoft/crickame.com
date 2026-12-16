@@ -4,6 +4,7 @@ import {
   GAME_SPEC_PRESETS,
   SYSTEM_ARCADE_ASSETS,
   certifyGamePackage,
+  forkGamePackageV2,
   generateGameSpecId,
   getFactoryPackageBySlug,
   isValidSlug,
@@ -1177,6 +1178,216 @@ creatorStudioRouter.post('/factory/promote', async (c) => {
     );
   } catch (err) {
     return c.json({ error: err instanceof Error ? err.message : 'Promotion failed.' }, 400);
+  }
+});
+
+// Safe creator-accessible save & provenance-preserving remix for GamePackageV2
+creatorStudioRouter.post('/factory/packages', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const rawPkg = body.pkg ?? body.package ?? body;
+    const assetByteSizes =
+      body.assetByteSizes && typeof body.assetByteSizes === 'object'
+        ? (body.assetByteSizes as Record<string, number>)
+        : undefined;
+
+    const { pkg, errors } = validateAndNormalizeGamePackageV2(rawPkg);
+    if (errors.length > 0) {
+      return c.json({ error: errors.join('; '), errors }, 400);
+    }
+
+    if (getFactoryPackageBySlug(pkg.slug)) {
+      return c.json(
+        { error: `Cannot overwrite official built-in package "${pkg.slug}"; remix it instead.` },
+        403
+      );
+    }
+
+    const report = certifyGamePackage(pkg, { assetByteSizes });
+    if (!report.certified) {
+      return c.json({ error: 'Certification failed', report }, 422);
+    }
+
+    const now = Date.now();
+    const isAdmin = isAdminAuthorized(c);
+    const clampedTier = isAdmin
+      ? pkg.tier
+      : pkg.tier === 'creator_remix'
+        ? 'creator_remix'
+        : 'community';
+
+    const savedPkg: GamePackageV2 = {
+      ...pkg,
+      tier: clampedTier,
+      certification: report,
+      provenance: { ...pkg.provenance, updatedAt: now },
+    };
+
+    if (c.env?.DB) {
+      const existing = await c.env.DB.prepare(
+        'SELECT template_kind FROM arcade_games WHERE slug = ?'
+      )
+        .bind(savedPkg.slug)
+        .first<{ template_kind: string }>();
+      if (existing?.template_kind === 'system' && !isAdmin) {
+        return c.json({ error: 'Cannot overwrite system package.' }, 403);
+      }
+
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_games
+         (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'factory_v2', ?, 'community', 'public', 3, ?, ?, 0, 0, ?, ?)
+         ON CONFLICT(slug) DO UPDATE SET
+           title = excluded.title,
+           author_name = excluded.author_name,
+           environment = excluded.environment,
+           spec_json = excluded.spec_json,
+           updated_at = excluded.updated_at`
+      )
+        .bind(
+          savedPkg.packageId,
+          savedPkg.slug,
+          savedPkg.spec.title,
+          savedPkg.provenance.authorDisplay,
+          savedPkg.spec.assets.paletteId,
+          JSON.stringify(savedPkg),
+          savedPkg.provenance.parentPackageId,
+          savedPkg.provenance.createdAt || now,
+          now
+        )
+        .run();
+    } else {
+      memoryFactoryPackages.set(savedPkg.slug, savedPkg);
+    }
+
+    return c.json(
+      {
+        saved: true,
+        slug: savedPkg.slug,
+        playUrl: `/arcade/play/${savedPkg.slug}`,
+        report,
+        package: savedPkg,
+      },
+      201
+    );
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Save failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
+  const parentSlug = c.req.param('slug').trim().toLowerCase();
+  if (!isValidSlug(parentSlug)) {
+    return c.json({ error: 'Invalid parent package slug.' }, 400);
+  }
+
+  let parentPkg: GamePackageV2 | undefined = getFactoryPackageBySlug(parentSlug);
+  if (!parentPkg) {
+    if (c.env?.DB) {
+      const row = await c.env.DB.prepare(
+        'SELECT spec_json FROM arcade_games WHERE slug = ? AND schema_version = 3'
+      )
+        .bind(parentSlug)
+        .first<{ spec_json: string }>();
+      if (row) {
+        parentPkg = validateAndNormalizeGamePackageV2(JSON.parse(row.spec_json)).pkg;
+      }
+    } else {
+      parentPkg = memoryFactoryPackages.get(parentSlug);
+    }
+  }
+
+  if (!parentPkg) {
+    return c.json({ error: 'Parent Factory package not found.' }, 404);
+  }
+
+  try {
+    const body = await readJsonBody(c);
+    const forked = forkGamePackageV2(parentPkg, {
+      title: typeof body.title === 'string' ? body.title : undefined,
+      slug: typeof body.slug === 'string' ? body.slug : undefined,
+      authorId: typeof body.authorId === 'string' ? body.authorId : undefined,
+      authorDisplay: typeof body.authorDisplay === 'string' ? body.authorDisplay : 'Remixer',
+      createdWith: 'studio_ui',
+      patchCapabilities: Array.isArray(body.patchCapabilities) ? body.patchCapabilities : undefined,
+    });
+
+    if (forked.errors.length > 0) {
+      return c.json({ error: forked.errors.join('; '), errors: forked.errors }, 400);
+    }
+
+    const customSheets =
+      body.spriteSheetUrls && typeof body.spriteSheetUrls === 'object'
+        ? (body.spriteSheetUrls as Record<string, string>)
+        : null;
+    const candidatePkg: GamePackageV2 = customSheets
+      ? {
+          ...forked.pkg,
+          spec: {
+            ...forked.pkg.spec,
+            assets: {
+              ...forked.pkg.spec.assets,
+              spriteSheetUrls: {
+                ...forked.pkg.spec.assets.spriteSheetUrls,
+                ...customSheets,
+              },
+            },
+          },
+        }
+      : forked.pkg;
+
+    const report = certifyGamePackage(candidatePkg);
+    if (!report.certified) {
+      return c.json({ error: 'Certification failed', report }, 422);
+    }
+
+    const now = Date.now();
+    const savedRemix: GamePackageV2 = {
+      ...candidatePkg,
+      tier: 'creator_remix',
+      certification: report,
+      provenance: { ...candidatePkg.provenance, updatedAt: now },
+    };
+
+    if (c.env?.DB) {
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_games
+         (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'factory_v2', ?, 'community', 'public', 3, ?, ?, 0, 0, ?, ?)
+         ON CONFLICT(slug) DO UPDATE SET
+           title = excluded.title,
+           author_name = excluded.author_name,
+           spec_json = excluded.spec_json,
+           updated_at = excluded.updated_at`
+      )
+        .bind(
+          savedRemix.packageId,
+          savedRemix.slug,
+          savedRemix.spec.title,
+          savedRemix.provenance.authorDisplay,
+          savedRemix.spec.assets.paletteId,
+          JSON.stringify(savedRemix),
+          savedRemix.provenance.parentPackageId,
+          savedRemix.provenance.createdAt || now,
+          now
+        )
+        .run();
+    } else {
+      memoryFactoryPackages.set(savedRemix.slug, savedRemix);
+    }
+
+    return c.json(
+      {
+        remixed: true,
+        slug: savedRemix.slug,
+        playUrl: `/arcade/play/${savedRemix.slug}`,
+        report,
+        package: savedRemix,
+      },
+      201
+    );
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Remix failed.' }, 400);
   }
 });
 

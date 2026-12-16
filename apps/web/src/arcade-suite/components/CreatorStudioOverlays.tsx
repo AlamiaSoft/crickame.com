@@ -30,20 +30,27 @@ const StudioPackagePlayOverlay = lazy(() =>
 const StudioSpriteViewerModal = lazy(() =>
   import('./StudioSpriteViewerModal').then((m) => ({ default: m.StudioSpriteViewerModal }))
 );
+const StudioFactoryRemixModal = lazy(() =>
+  import('./StudioFactoryRemixModal').then((m) => ({ default: m.StudioFactoryRemixModal }))
+);
 
 function detectInitialFactoryPackage(): {
   pkg: GamePackageV2 | null;
   mode: 'player' | 'studio_preview';
+  renderMode: '2d' | '3d';
   spritesOpen: boolean;
   standaloneSpritesOpen: boolean;
+  factoryRemixerOpen: boolean;
   remoteSlug: string | null;
 } {
   if (typeof window === 'undefined') {
     return {
       pkg: null,
       mode: 'player',
+      renderMode: '2d',
       spritesOpen: false,
       standaloneSpritesOpen: false,
+      factoryRemixerOpen: false,
       remoteSlug: null,
     };
   }
@@ -52,6 +59,22 @@ function detectInitialFactoryPackage(): {
   const studioFlag = search.get('studio') === '1';
   const spritesOpen = search.get('sprites') === '1';
   const toolParam = search.get('tool')?.trim().toLowerCase();
+  const renderMode = search.get('render')?.trim().toLowerCase() === '3d' ? '3d' : '2d';
+
+  if (
+    (path === '/studio' || path === '/workshop' || path === '/creator') &&
+    toolParam === 'factory'
+  ) {
+    return {
+      pkg: null,
+      mode: 'studio_preview',
+      renderMode,
+      spritesOpen: false,
+      standaloneSpritesOpen: false,
+      factoryRemixerOpen: true,
+      remoteSlug: null,
+    };
+  }
 
   if (
     (path === '/studio' || path === '/workshop' || path === '/creator') &&
@@ -61,8 +84,10 @@ function detectInitialFactoryPackage(): {
     return {
       pkg: null,
       mode: 'studio_preview',
+      renderMode,
       spritesOpen: false,
       standaloneSpritesOpen: true,
+      factoryRemixerOpen: false,
       remoteSlug: null,
     };
   }
@@ -73,8 +98,10 @@ function detectInitialFactoryPackage(): {
     return {
       pkg: found ?? null,
       mode: 'studio_preview',
+      renderMode,
       spritesOpen,
       standaloneSpritesOpen: false,
+      factoryRemixerOpen: false,
       remoteSlug: found ? null : querySlug,
     };
   }
@@ -83,8 +110,10 @@ function detectInitialFactoryPackage(): {
     return {
       pkg: getFactoryPackageBySlug('cat-jump') ?? null,
       mode: studioFlag ? 'studio_preview' : 'player',
+      renderMode,
       spritesOpen: studioFlag && spritesOpen,
       standaloneSpritesOpen: false,
+      factoryRemixerOpen: false,
       remoteSlug: null,
     };
   }
@@ -96,8 +125,10 @@ function detectInitialFactoryPackage(): {
     return {
       pkg: found ?? null,
       mode: studioFlag ? 'studio_preview' : 'player',
+      renderMode,
       spritesOpen: studioFlag && spritesOpen,
       standaloneSpritesOpen: false,
+      factoryRemixerOpen: false,
       remoteSlug: found ? null : slug,
     };
   }
@@ -105,8 +136,10 @@ function detectInitialFactoryPackage(): {
   return {
     pkg: null,
     mode: 'player',
+    renderMode: '2d',
     spritesOpen: false,
     standaloneSpritesOpen: false,
+    factoryRemixerOpen: false,
     remoteSlug: null,
   };
 }
@@ -127,11 +160,17 @@ export function useCreatorStudioState() {
   const [factoryPlayMode, setFactoryPlayMode] = useState<'player' | 'studio_preview'>(
     initialFactory.mode
   );
+  const [factoryRenderMode, setFactoryRenderMode] = useState<'2d' | '3d'>(
+    initialFactory.renderMode
+  );
   const [factorySpritesOpen, setFactorySpritesOpen] = useState<boolean>(
     initialFactory.spritesOpen
   );
   const [standaloneSpritesOpen, setStandaloneSpritesOpen] = useState<boolean>(
     initialFactory.standaloneSpritesOpen
+  );
+  const [factoryRemixerOpen, setFactoryRemixerOpen] = useState<boolean>(
+    initialFactory.factoryRemixerOpen
   );
   const [adminAiOpen, setAdminAiOpen] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
@@ -186,17 +225,23 @@ export function useCreatorStudioState() {
     playingFactoryPkg,
     setPlayingFactoryPkg,
     factoryPlayMode,
+    setFactoryPlayMode,
+    factoryRenderMode,
+    setFactoryRenderMode,
     factorySpritesOpen,
     setFactorySpritesOpen,
     standaloneSpritesOpen,
     setStandaloneSpritesOpen,
+    factoryRemixerOpen,
+    setFactoryRemixerOpen,
     openFactoryPackage: (
       slug: string,
-      opts?: { mode?: 'player' | 'studio_preview'; spritesOpen?: boolean }
+      opts?: { mode?: 'player' | 'studio_preview'; renderMode?: '2d' | '3d'; spritesOpen?: boolean }
     ) => {
       const found = getFactoryPackageBySlug(slug);
       if (!found) return;
       setFactoryPlayMode(opts?.mode ?? 'studio_preview');
+      setFactoryRenderMode(opts?.renderMode ?? '2d');
       setFactorySpritesOpen(Boolean(opts?.spritesOpen));
       setPlayingFactoryPkg(found);
     },
@@ -276,6 +321,7 @@ export function CreatorStudioOverlays({
         <StudioPackagePlayOverlay
           pkg={studio.playingFactoryPkg}
           mode={studio.factoryPlayMode}
+          initialRenderMode={studio.factoryRenderMode}
           initialSpritesOpen={studio.factorySpritesOpen}
           onClose={() => {
             studio.setPlayingFactoryPkg(null);
@@ -291,6 +337,25 @@ export function CreatorStudioOverlays({
               }
             }
           }}
+        />
+      )}
+      {studio.factoryRemixerOpen && (
+        <StudioFactoryRemixModal
+          playerName={playerName}
+          onClose={() => {
+            studio.setFactoryRemixerOpen(false);
+            if (typeof window !== 'undefined' && window.location.search.includes('tool=factory')) {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('tool');
+              window.history.replaceState({}, '', url.toString());
+            }
+          }}
+          onPreviewPackage={(pkg, renderMode) => {
+            studio.setFactoryPlayMode('studio_preview');
+            studio.setFactoryRenderMode(renderMode);
+            studio.setPlayingFactoryPkg(pkg);
+          }}
+          onOpenSpriteViewer={() => studio.setStandaloneSpritesOpen(true)}
         />
       )}
       {studio.standaloneSpritesOpen && (

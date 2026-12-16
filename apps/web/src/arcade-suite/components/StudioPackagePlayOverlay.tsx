@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Bot,
+  Box,
   CheckCircle2,
   Eye,
   Play,
@@ -11,7 +12,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FIXED_DT,
   certifyGamePackage,
@@ -25,9 +26,14 @@ import { StudioPackageAudio } from '../game/studioPackageAudio';
 import { StudioPackageRenderer } from '../game/studioPackageRenderer';
 import { StudioSpriteViewerModal } from './StudioSpriteViewerModal';
 
+const StudioPackage3DCanvas = lazy(() =>
+  import('./StudioPackage3DCanvas').then((m) => ({ default: m.StudioPackage3DCanvas }))
+);
+
 export interface StudioPackagePlayOverlayProps {
   pkg: GamePackageV2;
   mode?: 'player' | 'studio_preview';
+  initialRenderMode?: '2d' | '3d';
   initialSpritesOpen?: boolean;
   onClose: () => void;
 }
@@ -35,10 +41,12 @@ export interface StudioPackagePlayOverlayProps {
 export function StudioPackagePlayOverlay({
   pkg,
   mode = 'player',
+  initialRenderMode = '2d',
   initialSpritesOpen = false,
   onClose,
 }: StudioPackagePlayOverlayProps) {
   const isStudioPreview = mode === 'studio_preview';
+  const [renderMode, setRenderMode] = useState<'2d' | '3d'>(initialRenderMode);
   const [phase, setPhase] = useState<'ready' | 'playing' | 'won' | 'lost'>('ready');
   const [stage, setStage] = useState(1);
   const [botEnabled, setBotEnabled] = useState(false);
@@ -331,6 +339,19 @@ export function StudioPackagePlayOverlay({
           )}
           <button
             type="button"
+            onClick={() => setRenderMode((r) => (r === '2d' ? '3d' : '2d'))}
+            className={`px-2 py-1.5 rounded-xl border text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer ${
+              renderMode === '3d'
+                ? 'bg-indigo-500/80 text-white border-indigo-400'
+                : 'bg-white/10 text-slate-200 border-white/10'
+            }`}
+            title="Switch between 2D Luminous and 3D WebGL stage"
+          >
+            <Box className="w-3.5 h-3.5" />
+            {renderMode.toUpperCase()}
+          </button>
+          <button
+            type="button"
             onClick={() => setMuted((m) => !m)}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/15 cursor-pointer"
             aria-label={muted ? 'Unmute audio' : 'Mute audio'}
@@ -343,13 +364,29 @@ export function StudioPackagePlayOverlay({
       {/* Main Portrait Stage */}
       <main className="relative flex-1 w-full max-w-[460px] flex items-center justify-center overflow-hidden px-2 py-2">
         <div className="relative w-full h-full max-h-[760px] aspect-[390/720] rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#081022]">
-          <canvas
-            ref={canvasRef}
-            width={390}
-            height={720}
-            onPointerDown={handleTapStage}
-            className="w-full h-full block touch-none cursor-pointer"
-          />
+          {renderMode === '3d' ? (
+            <Suspense
+              fallback={
+                <div className="w-full h-full flex items-center justify-center text-xs text-cyan-200">
+                  Loading 3D Stage...
+                </div>
+              }
+            >
+              <StudioPackage3DCanvas
+                snapshot={hud}
+                spriteUrl={heroSpriteUrl}
+                onTap={handleTapStage}
+              />
+            </Suspense>
+          ) : (
+            <canvas
+              ref={canvasRef}
+              width={390}
+              height={720}
+              onPointerDown={handleTapStage}
+              className="w-full h-full block touch-none cursor-pointer"
+            />
+          )}
 
           {/* Scrollable Responsive Ready / End Popups (never clips on short mobile screens) */}
           {phase === 'ready' && (

@@ -195,4 +195,53 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     });
     expect(aiSpriteRes.status).toBe(503);
   });
+
+  it('supports creator-safe Factory V2 remixing with provenance and 8-gate certification', async () => {
+    const listRes = await app.request('/api/studio/factory/packages');
+    expect(listRes.status).toBe(200);
+    const listData = (await listRes.json()) as { packages: Array<{ slug: string }> };
+    expect(listData.packages.some((p) => p.slug === 'cat-jump')).toBe(true);
+
+    const remixRes = await app.request('/api/studio/factory/packages/cat-jump/remix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Turbo Alley Cat',
+        authorDisplay: 'RemixCreator',
+        patchCapabilities: [
+          { capabilityId: 'progression.summit_tower_campaign', params: { summitBars: 8 } },
+        ],
+      }),
+    });
+    expect(remixRes.status).toBe(201);
+    const remixed = (await remixRes.json()) as {
+      remixed: boolean;
+      slug: string;
+      playUrl: string;
+      package: {
+        tier: string;
+        provenance: { parentPackageId: string | null };
+        certification?: { certified: boolean; score: number };
+      };
+    };
+    expect(remixed.remixed).toBe(true);
+    expect(remixed.playUrl).toBe(`/arcade/play/${remixed.slug}`);
+    expect(remixed.package.tier).toBe('creator_remix');
+    expect(remixed.package.provenance.parentPackageId).toBe('pkg-cat-jump');
+    expect(remixed.package.certification?.certified).toBe(true);
+    expect(remixed.package.certification?.score).toBe(100);
+
+    // Rejects uncertified remix attempts (reaction window < 220ms)
+    const unsafeRemixRes = await app.request('/api/studio/factory/packages/cat-jump/remix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Impossible Cat',
+        patchCapabilities: [
+          { capabilityId: 'behaviors.sliding_bar_spawner', params: { minReactionWindowMs: 120, baseSpeed: 350 } },
+        ],
+      }),
+    });
+    expect(unsafeRemixRes.status).toBe(422);
+  });
 });

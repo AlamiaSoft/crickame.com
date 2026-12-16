@@ -132,10 +132,16 @@ export function StudioPickerModal({
               </div>
               <div className="flex items-center gap-1.5">
                 <a
+                  href="/studio?tool=factory"
+                  className="px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold"
+                >
+                  Capability Remixer
+                </a>
+                <a
                   href="/studio?tool=sprites"
                   className="px-3.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold"
                 >
-                  Open Sprite Viewer
+                  Sprite Viewer
                 </a>
               </div>
             </div>
