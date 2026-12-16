@@ -1,6 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   CAT_JUMP_PACKAGE,
+  FACTORY_CATALOG_PACKAGES,
   GAME_SPEC_PRESETS,
   STUDIO_CAPABILITY_REGISTRY,
   adaptGameSpecV1ToV2,
@@ -262,17 +265,27 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
     expect(failReport.checks.find((c) => c.gateId === 'scoring_security')?.passed).toBe(false);
   });
 
-  it('ships CAT_JUMP_PACKAGE (Factory Proof Point #1) certified 100% with zero Level-3 plugins', () => {
+  it('certifies EVERY package in FACTORY_CATALOG_PACKAGES and keeps local sprites under 150 KB', () => {
+    expect(FACTORY_CATALOG_PACKAGES.length).toBeGreaterThanOrEqual(1);
     const lookedUp = getFactoryPackageBySlug('cat-jump');
     expect(lookedUp?.packageId).toBe(CAT_JUMP_PACKAGE.packageId);
     expect(CAT_JUMP_PACKAGE.spec.plugins).toBeUndefined();
-    expect(CAT_JUMP_PACKAGE.spec.assets.spriteSheetUrls.hero).toBe('/assets/sprites/cat-climber.png');
 
-    const report = certifyGamePackage(CAT_JUMP_PACKAGE, {
-      assetByteSizes: { 'cat-climber.png': 81150 },
-    });
-    expect(report.certified).toBe(true);
-    expect(report.score).toBe(100);
-    expect(report.checks).toHaveLength(8);
+    const webPublic = path.resolve(__dirname, '../../../apps/web/public');
+    for (const pkg of FACTORY_CATALOG_PACKAGES) {
+      const assetByteSizes: Record<string, number> = {};
+      for (const [k, url] of Object.entries(pkg.spec.assets.spriteSheetUrls)) {
+        if (url.startsWith('/')) {
+          const full = path.join(webPublic, url.slice(1));
+          expect(fs.existsSync(full)).toBe(true);
+          assetByteSizes[k] = fs.statSync(full).size;
+          expect(assetByteSizes[k]).toBeLessThanOrEqual(150 * 1024);
+        }
+      }
+      const report = certifyGamePackage(pkg, { assetByteSizes });
+      expect(report.certified).toBe(true);
+      expect(report.score).toBe(100);
+      expect(report.checks).toHaveLength(8);
+    }
   });
 });

@@ -54,7 +54,8 @@ export type GameIconId =
   | 'ring-out'
   | 'pac-quest'
   | 'aqua-arcade'
-  | 'eight-ball-legend';
+  | 'eight-ball-legend'
+  | 'cat-jump';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -435,6 +436,14 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #0D9488, #3B82F6)',
     motifId: 'iso-cubes',
     hrefMatchers: ['/arcade/eight-ball-legend', '/eight-ball-legend', '/8-ball-legend'],
+  },
+  {
+    id: 'cat-jump',
+    title: 'Cat Jump',
+    subtitle: 'Tower Climber & Sliding Bars',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #06B6D4)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/cat-jump', '/cat-jump'],
   },
 ] as const;
 
@@ -1215,6 +1224,7 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'pac-quest': return buildPacQuestIconSvg();
     case 'aqua-arcade': return buildAquaArcadeIconSvg();
     case 'eight-ball-legend': return buildEightBallLegendIconSvg();
+    case 'cat-jump': return buildCatJumpIconSvg();
   }
 }
 
@@ -1718,6 +1728,27 @@ function buildEightBallLegendIconSvg(): string {
   <text x="64" y="68" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="12" fill="#0F172A">8</text>
   ${star4(95, 29, 7, '#22D3EE')}
   ${star4(30, 36, 6, '#F59E0B')}
+</svg>`;
+}
+
+function buildCatJumpIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('cj')}
+    <linearGradient id="cjBar" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0284C7"/><stop offset="50%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+    <radialGradient id="cjCat" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#FDE68A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#C2410C"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#cjBg)"/>
+  <rect x="26" y="79" width="76" height="14" rx="7" fill="url(#cjBar)" filter="url(#cjB)"/>
+  <rect x="50" y="79" width="28" height="4.5" rx="2" fill="#FDE047"/>
+  <!-- Stylized Cat Silhouette + Cyan Adventure Bandana -->
+  <path d="M44 45L47 27L58 38H70L81 27L84 45C87 52 84 64 76 68H52C44 64 41 52 44 45Z" fill="url(#cjCat)" filter="url(#cjB)"/>
+  <path d="M49 58C59 62 69 62 79 58L75 66H53Z" fill="#22D3EE"/>
+  <circle cx="57" cy="48" r="3" fill="#0F172A"/>
+  <circle cx="71" cy="48" r="3" fill="#0F172A"/>
+  <circle cx="58" cy="47" r="1" fill="#FFFFFF"/>
+  <circle cx="72" cy="47" r="1" fill="#FFFFFF"/>
+  ${star4(95, 29, 7, '#FDE047')}
+  ${star4(29, 36, 6, '#22D3EE')}
 </svg>`;
 }
 

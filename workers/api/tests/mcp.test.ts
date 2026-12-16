@@ -30,12 +30,15 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(15);
+    expect(creatorNames).toHaveLength(17);
     expect(creatorNames).toContain('studio_get_design_system');
     expect(creatorNames).toContain('studio_list_capabilities');
     expect(creatorNames).toContain('studio_compose_game');
     expect(creatorNames).toContain('studio_certify_game');
+    expect(creatorNames).toContain('studio_simulate_playtest');
+    expect(creatorNames).toContain('studio_analyze_difficulty');
     expect(creatorNames.some((n) => n.startsWith('admin_'))).toBe(false);
+    expect(creatorNames).not.toContain('studio_promote_to_catalog');
 
     const adminListRes = await callMcpRpc(
       { jsonrpc: '2.0', id: 3, method: 'tools/list' },
@@ -45,7 +48,8 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(18);
+    expect(adminList.result.tools).toHaveLength(21);
+    expect(adminList.result.tools.some((t) => t.name === 'studio_promote_to_catalog')).toBe(true);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
 
     const dsRes = await callMcpRpc({
@@ -261,5 +265,71 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     expect(certified.report.certified).toBe(true);
     expect(certified.report.score).toBe(100);
     expect(certified.report.checks).toHaveLength(8);
+
+    // Phase 3: studio_simulate_playtest & studio_analyze_difficulty
+    const simRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 13,
+      method: 'tools/call',
+      params: {
+        name: 'studio_simulate_playtest',
+        arguments: { pkg: composed.package, durationSec: 30, skillTier: 'skilled' },
+      },
+    });
+    const simData = JSON.parse(
+      ((await simRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { result: { barsCleared: number; nanDetected: boolean } };
+    expect(simData.result.nanDetected).toBe(false);
+    expect(simData.result.barsCleared).toBeGreaterThanOrEqual(2);
+
+    const diffRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 14,
+      method: 'tools/call',
+      params: {
+        name: 'studio_analyze_difficulty',
+        arguments: { pkg: composed.package },
+      },
+    });
+    const diffData = JSON.parse(
+      ((await diffRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { skilledStage1: { barsCleared: number }; noviceStage1: { score: number } };
+    expect(diffData.skilledStage1.barsCleared).toBeGreaterThanOrEqual(2);
+    expect(diffData.noviceStage1.score).toBeGreaterThanOrEqual(0);
+
+    // Phase 4: studio_promote_to_catalog blocks unauth & rejects uncertified packages, publishes certified ones
+    const unauthPromote = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 15,
+      method: 'tools/call',
+      params: {
+        name: 'studio_promote_to_catalog',
+        arguments: { pkg: composed.package },
+      },
+    });
+    expect(((await unauthPromote.json()) as { error?: { code: number } }).error?.code).toBe(-32001);
+
+    const promoRes = await callMcpRpc(
+      {
+        jsonrpc: '2.0',
+        id: 16,
+        method: 'tools/call',
+        params: {
+          name: 'studio_promote_to_catalog',
+          arguments: { pkg: composed.package },
+        },
+      },
+      { Authorization: 'Bearer crickiq-admin-secret-2026' }
+    );
+    const promoData = JSON.parse(
+      ((await promoRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { promoted: boolean; slug: string; playUrl: string };
+    expect(promoData.promoted).toBe(true);
+    expect(promoData.playUrl).toBe(`/arcade/play/${promoData.slug}`);
+
+    const fetchPromoted = await app.request(`/api/studio/factory/packages/${promoData.slug}`);
+    expect(fetchPromoted.status).toBe(200);
+    const fetchedJson = (await fetchPromoted.json()) as { package: { slug: string } };
+    expect(fetchedJson.package.slug).toBe(promoData.slug);
   });
 });

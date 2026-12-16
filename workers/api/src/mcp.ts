@@ -4,6 +4,7 @@ import {
   GAME_CATALOG,
   certifyGamePackage,
   createGamePackageV2,
+  createStudioSimulation,
   getDeterministicSuggestions,
   getStudioCapability,
   listStudioCapabilities,
@@ -235,6 +236,34 @@ const MCP_TOOLS: McpToolDef[] = [
       required: ['pkg'],
     },
   },
+  {
+    name: 'studio_simulate_playtest',
+    description: 'Runs a deterministic seeded headless CoPilot bot simulation on a GamePackageV2 for a requested duration and skill tier (novice | skilled).',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pkg: { type: 'object' },
+        durationSec: { type: 'number' },
+        skillTier: { type: 'string', description: 'novice | skilled' },
+        seed: { type: 'string' },
+      },
+      required: ['pkg'],
+    },
+  },
+  {
+    name: 'studio_analyze_difficulty',
+    description: 'Runs novice vs skilled headless bots across Stages 1 and 2 of a GamePackageV2 and returns comparative fairness/difficulty curve diagnostics.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pkg: { type: 'object' },
+        seed: { type: 'string' },
+      },
+      required: ['pkg'],
+    },
+  },
   // --- Admin-Scoped Tools (omitted from unauthenticated tools/list; enforced -32001 on call) ---
   {
     name: 'admin_platform_health',
@@ -261,6 +290,19 @@ const MCP_TOOLS: McpToolDef[] = [
     description: 'Admin-only: reads non-secret active AI provider/model configuration and keyConfigured status.',
     scope: 'admin',
     inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'studio_promote_to_catalog',
+    description: 'Admin-only: enforces 8-gate certification on a GamePackageV2 and publishes it to D1 + live dynamic host route /arcade/play/<slug>.',
+    scope: 'admin',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pkg: { type: 'object' },
+        assetByteSizes: { type: 'object' },
+      },
+      required: ['pkg'],
+    },
   },
 ];
 
@@ -630,6 +672,59 @@ mcpRouter.post('/', async (c) => {
         break;
       }
 
+      case 'studio_simulate_playtest': {
+        const normalized = validateAndNormalizeGamePackageV2(args.pkg ?? {});
+        const durationSec = Math.max(
+          5,
+          Math.min(120, Number(args.durationSec) || 45)
+        );
+        const skillTier = args.skillTier === 'novice' ? 'novice' : 'skilled';
+        const seed =
+          typeof args.seed === 'string' && args.seed.trim()
+            ? args.seed.trim()
+            : `${normalized.pkg.slug}:playtest`;
+        const sim = createStudioSimulation(normalized.pkg, { seed });
+        const result = sim.runHeadlessBot(durationSec, skillTier);
+        payload = { slug: normalized.pkg.slug, skillTier, result };
+        break;
+      }
+
+      case 'studio_analyze_difficulty': {
+        const normalized = validateAndNormalizeGamePackageV2(args.pkg ?? {});
+        const baseSeed =
+          typeof args.seed === 'string' && args.seed.trim()
+            ? args.seed.trim()
+            : `${normalized.pkg.slug}:diff`;
+        const noviceStage1 = createStudioSimulation(normalized.pkg, {
+          seed: `${baseSeed}:n1`,
+          stage: 1,
+        }).runHeadlessBot(30, 'novice');
+        const skilledStage1 = createStudioSimulation(normalized.pkg, {
+          seed: `${baseSeed}:s1`,
+          stage: 1,
+        }).runHeadlessBot(45, 'skilled');
+        const skilledStage2 = createStudioSimulation(normalized.pkg, {
+          seed: `${baseSeed}:s2`,
+          stage: 2,
+        }).runHeadlessBot(45, 'skilled');
+
+        const recommendedAdjustments: string[] = [];
+        if (skilledStage1.barsCleared < 3) {
+          recommendedAdjustments.push('Increase baseBarWidth or jumpVelocity so Stage 1 allows cleaner clears.');
+        }
+        if (skilledStage1.minObservedReactionMs < 240) {
+          recommendedAdjustments.push('Increase minReactionWindowMs above 240ms for fairer mobile reaction times.');
+        }
+        payload = {
+          slug: normalized.pkg.slug,
+          noviceStage1,
+          skilledStage1,
+          skilledStage2,
+          recommendedAdjustments,
+        };
+        break;
+      }
+
       case 'admin_platform_health': {
         const [analytics, pwa] = await Promise.all([
           getAdminAnalytics(c.env?.DB),
@@ -678,6 +773,23 @@ mcpRouter.post('/', async (c) => {
           keyConfigured: cfg.keyConfigured,
           allowedHosts: cfg.allowedHosts,
         };
+        break;
+      }
+
+      case 'studio_promote_to_catalog': {
+        const adminKey = getConfiguredAdminKey(c.env);
+        const res = await invokeStudioSubroute(c.env, '/factory/promote', {
+          method: 'POST',
+          adminToken: adminKey,
+          body: {
+            pkg: args.pkg,
+            assetByteSizes: args.assetByteSizes,
+          },
+        });
+        if (res.status >= 400) {
+          throw new Error(String(res.data.error || 'Factory promotion failed'));
+        }
+        payload = res.data;
         break;
       }
 

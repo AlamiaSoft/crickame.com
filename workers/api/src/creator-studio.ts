@@ -1,15 +1,20 @@
 import { Hono, type Context } from 'hono';
 import {
+  FACTORY_CATALOG_PACKAGES,
   GAME_SPEC_PRESETS,
   SYSTEM_ARCADE_ASSETS,
+  certifyGamePackage,
   generateGameSpecId,
+  getFactoryPackageBySlug,
   isValidSlug,
   slugifyName,
   validateAndNormalizeArcadeAsset,
+  validateAndNormalizeGamePackageV2,
   validateAndNormalizeGameSpec,
   verifyAndRepairGameSpec,
   type ArcadeAssetRecord,
   type ArcadeGameRecord,
+  type GamePackageV2,
   type GameSpecEnvironment,
   type GameSpecMechanic,
   type TemplateKind,
@@ -68,6 +73,7 @@ interface AssetRow {
 
 // In-memory store fallback when running tests without D1
 const memoryGames = new Map<string, ArcadeGameRecord>();
+const memoryFactoryPackages = new Map<string, GamePackageV2>();
 const memoryAssets = new Map<string, ArcadeAssetRecord>();
 const memorySprites = new Map<string, { contentType: string; bytes: Uint8Array }>();
 let memorySeeded = false;
@@ -107,6 +113,7 @@ function ensureMemorySeeded(): void {
 
 export function resetMemoryStudioStore(): void {
   memoryGames.clear();
+  memoryFactoryPackages.clear();
   memoryAssets.clear();
   memorySprites.clear();
   memorySeeded = false;
@@ -310,7 +317,7 @@ creatorStudioRouter.get('/games', async (c) => {
 
   if (c.env?.DB) {
     try {
-      const where: string[] = ["visibility = 'public'"];
+      const where: string[] = ["visibility = 'public'", 'schema_version <= 2'];
       const binds: unknown[] = [];
 
       if (kind === 'system' || kind === 'community' || kind === 'user') {
@@ -1022,6 +1029,155 @@ creatorStudioRouter.get('/sprites/:file', async (c) => {
   }
 
   return c.json({ error: 'Sprite not found.' }, 404);
+});
+
+// ==================== /api/studio/factory ====================
+creatorStudioRouter.get('/factory/packages', async (c) => {
+  const bySlug = new Map<string, GamePackageV2>();
+  for (const builtIn of FACTORY_CATALOG_PACKAGES) {
+    bySlug.set(builtIn.slug, builtIn);
+  }
+
+  if (c.env?.DB) {
+    try {
+      const { results } = await c.env.DB.prepare(
+        "SELECT spec_json FROM arcade_games WHERE schema_version = 3 AND visibility = 'public' ORDER BY updated_at DESC LIMIT 80"
+      ).all<{ spec_json: string }>();
+      for (const row of results) {
+        try {
+          const parsed = validateAndNormalizeGamePackageV2(JSON.parse(row.spec_json));
+          bySlug.set(parsed.pkg.slug, parsed.pkg);
+        } catch {
+          // Ignore malformed legacy rows
+        }
+      }
+    } catch {
+      // Fallback to built-in catalog if D1 schema is unavailable in unit tests
+    }
+  } else {
+    for (const [slug, pkg] of memoryFactoryPackages.entries()) {
+      bySlug.set(slug, pkg);
+    }
+  }
+
+  return c.json({ packages: Array.from(bySlug.values()) });
+});
+
+creatorStudioRouter.get('/factory/packages/:slug', async (c) => {
+  const slug = c.req.param('slug').trim().toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid package slug.' }, 400);
+  }
+
+  const builtIn = getFactoryPackageBySlug(slug);
+  if (builtIn) {
+    return c.json({ package: builtIn, source: 'builtin' });
+  }
+
+  if (c.env?.DB) {
+    const row = await c.env.DB.prepare(
+      'SELECT spec_json FROM arcade_games WHERE slug = ? AND schema_version = 3'
+    )
+      .bind(slug)
+      .first<{ spec_json: string }>();
+    if (row) {
+      const normalized = validateAndNormalizeGamePackageV2(JSON.parse(row.spec_json));
+      return c.json({ package: normalized.pkg, source: 'd1' });
+    }
+  } else {
+    const mem = memoryFactoryPackages.get(slug);
+    if (mem) {
+      return c.json({ package: mem, source: 'memory' });
+    }
+  }
+
+  return c.json({ error: 'Factory package not found.' }, 404);
+});
+
+creatorStudioRouter.post('/factory/promote', async (c) => {
+  if (!isAdminAuthorized(c)) {
+    return c.json({ error: 'Admin authorization required to promote Factory games.' }, 401);
+  }
+
+  try {
+    const body = await readJsonBody(c);
+    const rawPkg = body.pkg ?? body.package ?? body;
+    const assetByteSizes =
+      body.assetByteSizes && typeof body.assetByteSizes === 'object'
+        ? (body.assetByteSizes as Record<string, number>)
+        : undefined;
+
+    const { pkg, errors } = validateAndNormalizeGamePackageV2(rawPkg);
+    if (errors.length > 0) {
+      return c.json({ error: errors.join('; '), errors }, 400);
+    }
+
+    const report = certifyGamePackage(pkg, { assetByteSizes });
+    if (!report.certified) {
+      return c.json(
+        {
+          error: 'Certification failed; package cannot be promoted until all blocker gates pass.',
+          report,
+        },
+        422
+      );
+    }
+
+    const now = Date.now();
+    const promotedPkg: GamePackageV2 = {
+      ...pkg,
+      tier: 'factory_official',
+      certification: report,
+      provenance: {
+        ...pkg.provenance,
+        updatedAt: now,
+      },
+    };
+    const playUrl = `/arcade/play/${promotedPkg.slug}`;
+
+    if (c.env?.DB) {
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_games
+         (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'factory_v2', ?, 'system', 'public', 3, ?, NULL, 0, 0, ?, ?)
+         ON CONFLICT(slug) DO UPDATE SET
+           title = excluded.title,
+           author_name = excluded.author_name,
+           environment = excluded.environment,
+           template_kind = 'system',
+           visibility = 'public',
+           schema_version = 3,
+           spec_json = excluded.spec_json,
+           updated_at = excluded.updated_at`
+      )
+        .bind(
+          promotedPkg.packageId,
+          promotedPkg.slug,
+          promotedPkg.spec.title,
+          promotedPkg.provenance.authorDisplay,
+          promotedPkg.spec.assets.paletteId,
+          JSON.stringify(promotedPkg),
+          promotedPkg.provenance.createdAt || now,
+          now
+        )
+        .run();
+    } else {
+      memoryFactoryPackages.set(promotedPkg.slug, promotedPkg);
+    }
+
+    return c.json(
+      {
+        promoted: true,
+        slug: promotedPkg.slug,
+        playUrl,
+        report,
+        package: promotedPkg,
+      },
+      201
+    );
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Promotion failed.' }, 400);
+  }
 });
 
 export { encodeBytesToBase64 };

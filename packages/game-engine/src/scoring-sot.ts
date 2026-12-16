@@ -7,6 +7,7 @@
  */
 
 import { hasPlatformPerk } from './passes-catalog';
+import { getFactoryPackageBySlug } from './studio-factory/catalog-packages';
 
 export const SCORING_SOT_VERSION = 3;
 
@@ -196,6 +197,10 @@ export function getGameArchetype(gameId: string): GameArchetype {
   if ((ARCADE_GAME_IDS as readonly string[]).includes(id)) return 'arcade';
   if ((CARD_GAME_IDS as readonly string[]).includes(id)) return 'cards';
   if (id === 'piano' || id === 'bubbles') return 'kids';
+  const factoryPkg = getFactoryPackageBySlug(id);
+  if (factoryPkg) {
+    return factoryPkg.spec.archetype === 'board' ? 'arcade' : factoryPkg.spec.archetype;
+  }
   return 'puzzle';
 }
 
@@ -261,10 +266,13 @@ export function calculatePlatformStars(
 
   if (archetype === 'arcade') {
     if (!Number.isFinite(canonicalScore) || canonicalScore <= 0) return 0;
+    const factoryThresholds = getFactoryPackageBySlug(id)?.spec.scoring.starThresholds;
     const thresholds =
       PLATFORM_SCORING_CONFIG.ARCADE_STAR_THRESHOLDS[
         id as keyof typeof PLATFORM_SCORING_CONFIG.ARCADE_STAR_THRESHOLDS
-      ] ?? PLATFORM_SCORING_CONFIG.ARCADE_STAR_THRESHOLDS.default;
+      ] ??
+      factoryThresholds ??
+      PLATFORM_SCORING_CONFIG.ARCADE_STAR_THRESHOLDS.default;
 
     if (canonicalScore >= thresholds[4]) return 5;
     if (canonicalScore >= thresholds[3]) return 4;
@@ -304,10 +312,12 @@ export function validateRawScoreForGame(
   const id = canonicalizeGameId(gameId);
   const rounded = Math.round(rawScore);
   const archetype = getGameArchetype(id);
+  const factoryMax = getFactoryPackageBySlug(id)?.spec.scoring.maxValidRawScore;
   const maxAllowed =
     archetype === 'puzzle'
       ? Math.max(5000, (PLATFORM_SCORING_CONFIG.PUZZLE_RAW_CEILINGS[id] ?? 1000) * 3)
       : (PLATFORM_SCORING_CONFIG.ECONOMY.MAX_VALID_RAW_SCORES[id] ??
+          factoryMax ??
           PLATFORM_SCORING_CONFIG.ECONOMY.MAX_VALID_RAW_SCORES.default ??
           500000);
 

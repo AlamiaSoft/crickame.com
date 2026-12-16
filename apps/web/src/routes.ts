@@ -220,6 +220,11 @@ export function resolveHtmlFileForPath(pathname: string): string | null {
     return ROUTE_MAP[normalized] ?? null;
   }
 
+  // 1b. Dynamic Factory V2 Game Host (/arcade/play/<slug>)
+  if (/^\/arcade\/play\/[a-z0-9][a-z0-9-]{1,47}$/i.test(normalized)) {
+    return 'arcade-play.html';
+  }
+
   // 2. Strip legacy .html extension if present and recheck
   if (normalized.endsWith('.html')) {
     const stripped = normalized.slice(0, -5) || '/';

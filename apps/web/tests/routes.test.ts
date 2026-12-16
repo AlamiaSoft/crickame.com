@@ -46,6 +46,9 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/arcade/pac-quest')).toBe('pac-quest.html');
     expect(resolveHtmlFileForPath('/arcade/aqua-arcade')).toBe('aqua-arcade.html');
     expect(resolveHtmlFileForPath('/arcade/eight-ball-legend')).toBe('eight-ball-legend.html');
+    expect(resolveHtmlFileForPath('/arcade/cat-jump')).toBe('arcade-play.html');
+    expect(resolveHtmlFileForPath('/arcade/play/cat-jump')).toBe('arcade-play.html');
+    expect(resolveHtmlFileForPath('/arcade/play/custom-tower-run')).toBe('arcade-play.html');
     expect(resolveHtmlFileForPath('/puzzles/domino-spark')).toBe('domino-spark.html');
     expect(resolveHtmlFileForPath('/puzzles/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/puzzles/minefield')).toBe('sweepit.html');
@@ -85,6 +88,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/aqua-arcade')).toBe('aqua-arcade.html');
     expect(resolveHtmlFileForPath('/eight-ball-legend')).toBe('eight-ball-legend.html');
     expect(resolveHtmlFileForPath('/8-ball-legend')).toBe('eight-ball-legend.html');
+    expect(resolveHtmlFileForPath('/cat-jump')).toBe('arcade-play.html');
     expect(resolveHtmlFileForPath('/domino-spark')).toBe('domino-spark.html');
     expect(resolveHtmlFileForPath('/sweepit')).toBe('sweepit.html');
     expect(resolveHtmlFileForPath('/minefield')).toBe('sweepit.html');

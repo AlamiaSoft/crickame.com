@@ -3,13 +3,17 @@ import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import type { StudioHeroState } from '@crickiq/game-engine';
 
 export interface StudioSpriteViewerModalProps {
-  spriteUrl: string;
+  spriteUrl?: string;
   title?: string;
   cols?: number;
   rows?: number;
   onClose: () => void;
   onSelectSpriteUrl?: (nextUrl: string) => void;
 }
+
+const BUILTIN_STUDIO_SPRITES = [
+  { id: 'cat-climber', label: 'Cat Climber (4×2)', url: '/assets/sprites/cat-climber.png', cols: 4, rows: 2 },
+] as const;
 
 const FRAME_METADATA: Array<{
   idx: number;
@@ -37,13 +41,17 @@ const STATE_FRAMES: Record<'all' | StudioHeroState, number[]> = {
 };
 
 export function StudioSpriteViewerModal({
-  spriteUrl,
-  title = 'Cat Climber Sprite Sheet',
+  spriteUrl: initialSpriteUrl = BUILTIN_STUDIO_SPRITES[0].url,
+  title = 'Studio Sprite Sheet Viewer',
   cols = 4,
   rows = 2,
   onClose,
   onSelectSpriteUrl,
 }: StudioSpriteViewerModalProps) {
+  const [activeSpriteUrl, setActiveSpriteUrl] = useState(initialSpriteUrl);
+  useEffect(() => {
+    setActiveSpriteUrl(initialSpriteUrl);
+  }, [initialSpriteUrl]);
   const [imgMeta, setImgMeta] = useState<{ width: number; height: number; loaded: boolean }>({
     width: 0,
     height: 0,
@@ -71,11 +79,11 @@ export function StudioSpriteViewerModal({
       imageRef.current = img;
       setImgMeta({ width: img.naturalWidth, height: img.naturalHeight, loaded: true });
     };
-    img.src = spriteUrl;
+    img.src = activeSpriteUrl;
     return () => {
       imageRef.current = null;
     };
-  }, [spriteUrl]);
+  }, [activeSpriteUrl]);
 
   useEffect(() => {
     if (!playing || activeSequence.length <= 1) return;
@@ -134,11 +142,12 @@ export function StudioSpriteViewerModal({
 
   const handleUploadCustomSheet = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !onSelectSpriteUrl) return;
+    if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        onSelectSpriteUrl(reader.result);
+        setActiveSpriteUrl(reader.result);
+        onSelectSpriteUrl?.(reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -312,7 +321,7 @@ export function StudioSpriteViewerModal({
             </div>
 
             <div className="relative rounded-xl overflow-hidden border border-white/10 bg-[#070B16]">
-              <img src={spriteUrl} alt={title} className="w-full h-auto block" />
+              <img src={activeSpriteUrl} alt={title} className="w-full h-auto block" />
               {showGrid && (
                 <div
                   className="absolute inset-0 grid pointer-events-none"
@@ -364,18 +373,16 @@ export function StudioSpriteViewerModal({
               ))}
             </div>
 
-            {onSelectSpriteUrl && (
-              <label className="mt-auto inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold cursor-pointer">
-                <Upload className="w-3.5 h-3.5 text-cyan-300" />
-                Hot-Swap Custom 4×2 Hero Sprite (PNG/WebP)
-                <input
-                  type="file"
-                  accept="image/png,image/webp,image/jpeg"
-                  onChange={handleUploadCustomSheet}
-                  className="hidden"
-                />
-              </label>
-            )}
+            <label className="mt-auto inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold cursor-pointer">
+              <Upload className="w-3.5 h-3.5 text-cyan-300" />
+              Inspect Custom 4×2 Sprite (PNG/WebP)
+              <input
+                type="file"
+                accept="image/png,image/webp,image/jpeg"
+                onChange={handleUploadCustomSheet}
+                className="hidden"
+              />
+            </label>
           </div>
         </div>
       </div>

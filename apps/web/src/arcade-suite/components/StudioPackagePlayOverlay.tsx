@@ -27,20 +27,25 @@ import { StudioSpriteViewerModal } from './StudioSpriteViewerModal';
 
 export interface StudioPackagePlayOverlayProps {
   pkg: GamePackageV2;
+  mode?: 'player' | 'studio_preview';
   initialSpritesOpen?: boolean;
   onClose: () => void;
 }
 
 export function StudioPackagePlayOverlay({
   pkg,
+  mode = 'player',
   initialSpritesOpen = false,
   onClose,
 }: StudioPackagePlayOverlayProps) {
+  const isStudioPreview = mode === 'studio_preview';
   const [phase, setPhase] = useState<'ready' | 'playing' | 'won' | 'lost'>('ready');
   const [stage, setStage] = useState(1);
   const [botEnabled, setBotEnabled] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [spriteViewerOpen, setSpriteViewerOpen] = useState(initialSpritesOpen);
+  const [spriteViewerOpen, setSpriteViewerOpen] = useState(
+    isStudioPreview && initialSpritesOpen
+  );
   const [heroSpriteUrl, setHeroSpriteUrl] = useState(
     pkg.spec.assets.spriteSheetUrls.hero || '/assets/sprites/cat-climber.png'
   );
@@ -130,7 +135,7 @@ export function StudioPackagePlayOverlay({
             fastDropQueuedRef.current = false;
 
             const currentSnap = sim.getSnapshot();
-            if (botEnabled && currentSnap.status === 'PLAYING') {
+            if (isStudioPreview && botEnabled && currentSnap.status === 'PLAYING') {
               const nextBar = currentSnap.bars.find((b) => !b.landed);
               if (currentSnap.hero.state === 'claw_hang') {
                 jumpPressed = true;
@@ -205,7 +210,7 @@ export function StudioPackagePlayOverlay({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [phase, botEnabled, pkg.slug, spriteViewerOpen]);
+  }, [phase, botEnabled, isStudioPreview, pkg.slug, spriteViewerOpen]);
 
   const handleTapStage = useCallback(() => {
     if (phase === 'ready') {
@@ -278,15 +283,17 @@ export function StudioPackagePlayOverlay({
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-cyan-300 font-semibold whitespace-nowrap">
               <span>
-                S{stage} • {hud?.barsCleared ?? 0}/{hud?.summitTargetBars ?? 12}
+                Stage {stage} • Floor {hud?.barsCleared ?? 0}/{hud?.summitTargetBars ?? 12}
               </span>
-              <span
-                className="inline-flex items-center gap-0.5 px-1.5 py-0 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold"
-                title="Automated Studio Certification"
-              >
-                <CheckCircle2 className="w-2.5 h-2.5" />
-                {certReport.score}%
-              </span>
+              {isStudioPreview && (
+                <span
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold"
+                  title="Automated Studio Certification"
+                >
+                  <CheckCircle2 className="w-2.5 h-2.5" />
+                  {certReport.score}%
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -298,26 +305,30 @@ export function StudioPackagePlayOverlay({
               {hud && hud.combo > 0 ? `×${hud.combo} STREAK` : 'READY'}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setSpriteViewerOpen(true)}
-            className="px-2.5 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/35 text-cyan-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            Sprites
-          </button>
-          <button
-            type="button"
-            onClick={() => setBotEnabled((b) => !b)}
-            className={`p-1.5 rounded-xl border text-xs cursor-pointer ${
-              botEnabled
-                ? 'bg-amber-400 text-slate-950 border-amber-300'
-                : 'bg-white/10 text-slate-200 border-white/10'
-            }`}
-            title="Toggle CoPilot Bot Playtester"
-          >
-            <Bot className="w-4 h-4" />
-          </button>
+          {isStudioPreview && (
+            <>
+              <button
+                type="button"
+                onClick={() => setSpriteViewerOpen(true)}
+                className="px-2.5 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/35 text-cyan-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                Sprites
+              </button>
+              <button
+                type="button"
+                onClick={() => setBotEnabled((b) => !b)}
+                className={`p-1.5 rounded-xl border text-xs cursor-pointer ${
+                  botEnabled
+                    ? 'bg-amber-400 text-slate-950 border-amber-300'
+                    : 'bg-white/10 text-slate-200 border-white/10'
+                }`}
+                title="Toggle CoPilot Bot Playtester"
+              >
+                <Bot className="w-4 h-4" />
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}
@@ -344,9 +355,11 @@ export function StudioPackagePlayOverlay({
           {phase === 'ready' && (
             <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
               <div className="w-full max-w-xs rounded-3xl bg-[#0F1933]/95 border border-cyan-400/30 p-5 text-center shadow-2xl max-h-[85dvh] overflow-y-auto">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
-                  Game Factory Proof Point #1
-                </div>
+                {isStudioPreview && (
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
+                    Studio Preview Mode
+                  </div>
+                )}
                 <h1 className="font-display text-2xl font-extrabold mb-2">{pkg.spec.title}</h1>
                 <p className="text-xs text-slate-300 mb-4 leading-relaxed">
                   Tap anywhere to leap onto incoming sliding bars! Land cleanly in the glowing
@@ -361,14 +374,16 @@ export function StudioPackagePlayOverlay({
                     <Play className="w-4 h-4 fill-current" />
                     Start Tower Climb
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setSpriteViewerOpen(true)}
-                    className="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5 text-cyan-300" />
-                    Inspect Cat Sprite Sheet
-                  </button>
+                  {isStudioPreview && (
+                    <button
+                      type="button"
+                      onClick={() => setSpriteViewerOpen(true)}
+                      className="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5 text-cyan-300" />
+                      Inspect Hero Sprite Sheet
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -472,7 +487,7 @@ export function StudioPackagePlayOverlay({
         </button>
       </footer>
 
-      {spriteViewerOpen && (
+      {isStudioPreview && spriteViewerOpen && (
         <StudioSpriteViewerModal
           spriteUrl={heroSpriteUrl}
           title={`${pkg.spec.title} — Hero Sprite Sheet`}

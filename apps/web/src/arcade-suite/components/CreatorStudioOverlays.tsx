@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { getFactoryPackageBySlug, type GamePackageV2 } from '@crickiq/game-engine';
+import { getApiBaseUrl } from '../../services/storage';
 import { fetchGameBySlug, recordGamePlay } from '../game/arcadeLibraryClient';
 import { createBuiltinArcadeCoPilotAdapter, type CoPilotTelemetry } from '../game/coPilotTester';
 import type { ArcadeEngineRefs } from '../game/engineMount';
@@ -26,24 +27,88 @@ const GameSpecPlayOverlay = lazy(() =>
 const StudioPackagePlayOverlay = lazy(() =>
   import('./StudioPackagePlayOverlay').then((m) => ({ default: m.StudioPackagePlayOverlay }))
 );
+const StudioSpriteViewerModal = lazy(() =>
+  import('./StudioSpriteViewerModal').then((m) => ({ default: m.StudioSpriteViewerModal }))
+);
 
-function detectInitialFactoryPackage(): { pkg: GamePackageV2 | null; spritesOpen: boolean } {
-  if (typeof window === 'undefined') return { pkg: null, spritesOpen: false };
+function detectInitialFactoryPackage(): {
+  pkg: GamePackageV2 | null;
+  mode: 'player' | 'studio_preview';
+  spritesOpen: boolean;
+  standaloneSpritesOpen: boolean;
+  remoteSlug: string | null;
+} {
+  if (typeof window === 'undefined') {
+    return {
+      pkg: null,
+      mode: 'player',
+      spritesOpen: false,
+      standaloneSpritesOpen: false,
+      remoteSlug: null,
+    };
+  }
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
   const search = new URLSearchParams(window.location.search);
+  const studioFlag = search.get('studio') === '1';
   const spritesOpen = search.get('sprites') === '1';
+  const toolParam = search.get('tool')?.trim().toLowerCase();
+
+  if (
+    (path === '/studio' || path === '/workshop' || path === '/creator') &&
+    (toolParam === 'sprites' || spritesOpen) &&
+    !search.has('factory')
+  ) {
+    return {
+      pkg: null,
+      mode: 'studio_preview',
+      spritesOpen: false,
+      standaloneSpritesOpen: true,
+      remoteSlug: null,
+    };
+  }
 
   const querySlug = search.get('factory')?.trim().toLowerCase();
   if (querySlug) {
     const found = getFactoryPackageBySlug(querySlug);
-    if (found) return { pkg: found, spritesOpen };
+    return {
+      pkg: found ?? null,
+      mode: 'studio_preview',
+      spritesOpen,
+      standaloneSpritesOpen: false,
+      remoteSlug: found ? null : querySlug,
+    };
   }
 
   if (path === '/arcade/cat-jump' || path === '/cat-jump') {
-    return { pkg: getFactoryPackageBySlug('cat-jump') ?? null, spritesOpen };
+    return {
+      pkg: getFactoryPackageBySlug('cat-jump') ?? null,
+      mode: studioFlag ? 'studio_preview' : 'player',
+      spritesOpen: studioFlag && spritesOpen,
+      standaloneSpritesOpen: false,
+      remoteSlug: null,
+    };
   }
 
-  return { pkg: null, spritesOpen: false };
+  const dynMatch = path.match(/^\/arcade\/play\/([a-z0-9][a-z0-9-]{1,47})$/i);
+  if (dynMatch) {
+    const slug = dynMatch[1]!.toLowerCase();
+    const found = getFactoryPackageBySlug(slug);
+    return {
+      pkg: found ?? null,
+      mode: studioFlag ? 'studio_preview' : 'player',
+      spritesOpen: studioFlag && spritesOpen,
+      standaloneSpritesOpen: false,
+      remoteSlug: found ? null : slug,
+    };
+  }
+
+  return {
+    pkg: null,
+    mode: 'player',
+    spritesOpen: false,
+    standaloneSpritesOpen: false,
+    remoteSlug: null,
+  };
 }
 
 export function useCreatorStudioState() {
@@ -59,8 +124,14 @@ export function useCreatorStudioState() {
   const [playingFactoryPkg, setPlayingFactoryPkg] = useState<GamePackageV2 | null>(
     initialFactory.pkg
   );
+  const [factoryPlayMode, setFactoryPlayMode] = useState<'player' | 'studio_preview'>(
+    initialFactory.mode
+  );
   const [factorySpritesOpen, setFactorySpritesOpen] = useState<boolean>(
     initialFactory.spritesOpen
+  );
+  const [standaloneSpritesOpen, setStandaloneSpritesOpen] = useState<boolean>(
+    initialFactory.standaloneSpritesOpen
   );
   const [adminAiOpen, setAdminAiOpen] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
@@ -83,6 +154,23 @@ export function useCreatorStudioState() {
     };
   }, []);
 
+  useEffect(() => {
+    const slug = initialFactory.remoteSlug;
+    if (!slug) return;
+    let cancelled = false;
+    void fetch(`${getApiBaseUrl()}/api/studio/factory/packages/${encodeURIComponent(slug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { package?: GamePackageV2 } | null) => {
+        if (!cancelled && data?.package) {
+          setPlayingFactoryPkg(data.package);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [initialFactory.remoteSlug]);
+
   return {
     myGameSpecs,
     setMyGameSpecs,
@@ -97,12 +185,19 @@ export function useCreatorStudioState() {
     setPlayingGameSlug,
     playingFactoryPkg,
     setPlayingFactoryPkg,
+    factoryPlayMode,
     factorySpritesOpen,
     setFactorySpritesOpen,
-    openFactoryPackage: (slug: string, spritesOpen = false) => {
+    standaloneSpritesOpen,
+    setStandaloneSpritesOpen,
+    openFactoryPackage: (
+      slug: string,
+      opts?: { mode?: 'player' | 'studio_preview'; spritesOpen?: boolean }
+    ) => {
       const found = getFactoryPackageBySlug(slug);
       if (!found) return;
-      setFactorySpritesOpen(spritesOpen);
+      setFactoryPlayMode(opts?.mode ?? 'studio_preview');
+      setFactorySpritesOpen(Boolean(opts?.spritesOpen));
       setPlayingFactoryPkg(found);
     },
     adminAiOpen,
@@ -180,15 +275,34 @@ export function CreatorStudioOverlays({
       {studio.playingFactoryPkg && (
         <StudioPackagePlayOverlay
           pkg={studio.playingFactoryPkg}
+          mode={studio.factoryPlayMode}
           initialSpritesOpen={studio.factorySpritesOpen}
           onClose={() => {
             studio.setPlayingFactoryPkg(null);
             studio.setFactorySpritesOpen(false);
             if (typeof window !== 'undefined') {
               const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-              if (path === '/arcade/cat-jump' || path === '/cat-jump') {
+              if (
+                path === '/arcade/cat-jump' ||
+                path === '/cat-jump' ||
+                path.startsWith('/arcade/play/')
+              ) {
                 window.location.href = '/arcade';
               }
+            }
+          }}
+        />
+      )}
+      {studio.standaloneSpritesOpen && (
+        <StudioSpriteViewerModal
+          title="Creator Studio — Sprite Sheet Viewer"
+          onClose={() => {
+            studio.setStandaloneSpritesOpen(false);
+            if (typeof window !== 'undefined' && window.location.search.includes('tool=')) {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('tool');
+              url.searchParams.delete('sprites');
+              window.history.replaceState({}, '', url.toString());
             }
           }}
         />

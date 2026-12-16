@@ -121,27 +121,48 @@ export function StudioPickerModal({
             <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-cyan-500/15 border border-amber-400/35 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-extrabold text-white">Cat Jump</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-bold">
-                    Factory V2 • 100% Certified
+                  <span className="text-sm font-extrabold text-white">Creator Studio Sprite Viewer</span>
+                  <span className="px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 text-[10px] font-bold">
+                    Standalone Tool
                   </span>
                 </div>
                 <div className="text-xs text-slate-300 mt-0.5">
-                  Composed declaratively from 11 Studio capabilities — animated 4×2 Cat sprite sheet &amp; Sprite Viewer.
+                  Inspect 4×2 atlases frame-by-frame, test state loops &amp; hot-swap custom sprites cleanly outside live games.
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
                 <a
-                  href="/arcade/cat-jump?sprites=1"
+                  href="/studio?tool=sprites"
+                  className="px-3.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold"
+                >
+                  Open Sprite Viewer
+                </a>
+              </div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-slate-900 border border-amber-400/25 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-extrabold text-white">Cat Jump</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-bold">
+                    Factory V2 • Certified
+                  </span>
+                </div>
+                <div className="text-xs text-slate-300 mt-0.5">
+                  Composed from 11 Studio capabilities — preview with CoPilot Bot or launch live player arena.
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <a
+                  href="/studio?factory=cat-jump"
                   className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-cyan-200"
                 >
-                  Inspect Sprites
+                  Studio Preview
                 </a>
                 <a
                   href="/arcade/cat-jump"
                   className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold"
                 >
-                  Play
+                  Play Live
                 </a>
               </div>
             </div>
