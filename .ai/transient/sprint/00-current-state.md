@@ -1,7 +1,7 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `AI-Native Game Factory + Full-Page Studio Shell + Unified Animated Sprite Hub + Creator Pass AI Quota + Agent Sprite MCP Complete on feat/eight-ball-legend-global-settings.`
-**Active Branch:** `feat/eight-ball-legend-global-settings` (branched from `main` @ `46e230f`)  
+**Current Phase:** `AI-Native Game Factory (Tower Climber + Side-Scroller Capability Pack), Full-Page Studio Shell, 8-Ball Legend & Global 3D Settings — Ready to merge into main & deploy.`
+**Active Branch:** `main` (merged from `feat/eight-ball-legend-global-settings`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 
@@ -290,6 +290,10 @@
 
 ## 3. Next Session Priorities
 
+- [ ] **P0 PRIORITY TODO (Next Session) — Build & Evaluate a Side-Scroller Platformer via Studio/MCP Tools**:
+  - Use `/api/mcp` (`studio_list_capabilities` -> `studio_list_sprites` -> `studio_compose_game` -> `studio_simulate_playtest` -> `studio_analyze_difficulty` -> `studio_certify_game` -> `studio_save_factory_package`) to author a playable side-scrolling platformer end-to-end without writing custom game code.
+  - Playtest the generated game live in both 2D Canvas and Three.js 3D (`/arcade/play/<slug>` and `/arcade/play/<slug>?render=3d`) on desktop and mobile (`390×844`) viewports.
+  - Audit and document how much manual configuration or code adjustment (if any) was still required, and log any remaining Studio/MCP ergonomic gaps.
 - [x] **Production Secret Rotation & Live Rollout (Sprint 13)**: Rotated `ADMIN_KEY` & `SESSION_SECRET` provisioned on `gamepad-win-api`, live deployed across `api.gamepad.win`, `gamepad.win`, `play.gamepad.win`, and `cards.gamepad.win`, merged/pushed `d801c2c` to `origin/main` (staging retired).
 - [x] **Remote D1 Migration `0028` Applied**: `0022`..`0028_ugc_levels_and_community.sql` applied cleanly on remote `crickiq-db` (`ugc_levels` table verified live).
 - [x] **Deploy Sprint 14 API & Web Workers**: `gamepad-win-api` (`0266ae01-92fd-48db-845c-86374f751e9b`) and `gamepad-win` (`277c8c06-3ee2-4690-8573-5e8d7565becf`) live in production and smoke-checked.
