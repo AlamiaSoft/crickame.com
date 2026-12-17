@@ -31,6 +31,7 @@ import type {
   StudioSimulationSnapshot,
   StudioWorldBackdrop,
   StudioWorldRuntimeInstance,
+  StudioWorldSpec,
 } from './types';
 
 const SIM_DT = 1 / 60;
@@ -338,6 +339,7 @@ export class GridPathPuzzleRuntime implements StudioWorldRuntimeInstance {
   private readonly plugins: readonly MechanicPlugin[];
   private readonly customPalette?: Partial<StudioScenePalette>;
   private readonly customBackdrop?: StudioWorldBackdrop;
+  private readonly customWorld?: StudioWorldSpec;
   private readonly puzzle: CircuitRunPuzzle;
   private readonly uniqueSolutionVerified: boolean;
   private circuitState: CircuitRunState;
@@ -353,6 +355,7 @@ export class GridPathPuzzleRuntime implements StudioWorldRuntimeInstance {
       .filter((p): p is MechanicPlugin => Boolean(p));
     this.customPalette = pkg.spec.assets.customPalette;
     this.customBackdrop = pkg.spec.assets.backdrop;
+    this.customWorld = pkg.spec.assets.world;
 
     const seedStr = options?.seed ?? `${pkg.slug}:grid:stage-${stage}`;
     const generated = generateParameterizedGridPuzzle(this.cfg, seedStr);
@@ -638,7 +641,12 @@ export class GridPathPuzzleRuntime implements StudioWorldRuntimeInstance {
       controlProfile: 'grid_puzzle',
       gridPuzzle: gridSnapshot,
     };
-    snap.scene = buildGridPuzzleSceneIR(snap, this.customPalette, this.customBackdrop);
+    snap.scene = buildGridPuzzleSceneIR(
+      snap,
+      this.customPalette,
+      this.customBackdrop,
+      this.customWorld
+    );
     return snap;
   }
 

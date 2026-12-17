@@ -9,6 +9,7 @@
 | URL / Query | Renders | Audience | Purpose |
 | :--- | :--- | :--- | :--- |
 | `/studio` | `StudioWorkspaceShell.tsx` | Creators & Internal Factory | Full-page Creator Studio workspace (no popup overlay over Hub) |
+| `/studio?tab=worlds` (or `?tool=worlds`) | `StudioWorldStudioPanel` | Creators & Internal Factory | **First-Class World Studio**: 8 canonical biomes + 2 extras, 30-step Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), live 2D/3D Diorama & In-Game preview, 3-mode AI Director (`create`/`modify`/`transform`), D1 asset save/remix |
 | `/studio?tab=factory` (or `?tool=factory`) | `StudioFactoryRemixModal` (`embedded`) | Creators & Internal Factory | Dynamic capability sliders (`STUDIO_CAPABILITY_REGISTRY`), 8-gate certifier, `Preview 2D/3D`, Remix publish |
 | `/studio?tab=sprites` (or `?tool=sprites`) | `StudioSpriteHubPanel` | Creators & Internal Factory | **Unified Sprite Hub**: Animated Library (`Cat Climber`), Frame Inspector (`0..7`), inline Prompt-to-Sprite generator |
 | `/studio?tab=builder` | `AiGameBuilderModal` launch | Creators | Split-pane V1/V2 builder with animated `<AnimatedSpriteCastPicker />` in `3. Cast` |
@@ -47,7 +48,8 @@
 
 | File | Responsibility |
 | :--- | :--- |
-| [StudioWorkspaceShell.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioWorkspaceShell.tsx) | Full-page `/studio` application with `Factory · Sprites · Builder · Levels · Community` navigation |
+| [StudioWorkspaceShell.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioWorkspaceShell.tsx) | Full-page `/studio` application with `Factory · Worlds · Sprites · Builder · Levels · Community` navigation |
+| [StudioWorldStudioPanel.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioWorldStudioPanel.tsx) | First-class World Studio tab: 8 canonical biomes + cloud library, 30-step Undo/Redo, 2D/3D Diorama & In-Game preview, 3-mode AI Director (`create`/`modify`/`transform`), Layer/Environment/Lighting/Palette tabs, D1 save/remix, `.world.json` export & Factory V2 apply |
 | [StudioSpriteHubPanel.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioSpriteHubPanel.tsx) | Unified `Sprites` tab: animated Library cards, embedded Frame Inspector, and inline AI Generator |
 | [AnimatedSpriteCastPicker.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/AnimatedSpriteCastPicker.tsx) | Reusable animated sprite cards + inline `"Describe & Generate Sprite"` with live Creator Pass quota badge (used in Builder `3. Cast` & Sprite Hub) |
 | [StudioSpriteViewerModal.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioSpriteViewerModal.tsx) | Frame inspector (`0..7` cell grid, Play/Step, FPS slider, `1×/2×/4×` zoom, `cosmic/paper/checker` bg, local hot-swap); supports `embedded` mode |
@@ -110,16 +112,20 @@ Configured centrally in [passes-catalog.ts](file:///e:/Alamia/crickame.com/packa
 - `GET /api/studio/ai/quota` — Caller tier, daily sprite/draft limits & remaining counts
 - `POST /api/studio/ai/sprite` — Quota-gated AI sprite sheet generation
 - `POST /api/studio/ai/generate` — Quota-gated AI `GameSpec` generation
-- `POST /api/studio/ai/world` — Natural-language AI World Director (`StudioWorldBackdrop` + `palette` synthesis & iterative refinement)
+- `POST /api/studio/ai/world` — Natural-language 3-mode AI World Director (`mode: 'create' | 'modify' | 'transform'`, `currentWorld`, `recentEdits`) returning `StudioWorldSpec`, `changes[]`, and backward-compatible `themeLabel`, `palette`, `backdrop`, `summary`
+- `GET /api/studio/worlds` — Lists all 8 canonical biomes (`0032_seed_canonical_world_assets.sql` + `STUDIO_WORLD_PRESETS`) & community/user D1 world assets (`?biome=`, `?kind=`, `?q=`)
+- `GET /api/studio/worlds/:slug` — Resolves a single canonical or D1 reusable `StudioWorldSpec` asset
+- `POST /api/studio/worlds` — Saves a validated reusable `StudioWorldSpec` into `arcade_assets` (`system` / preset slugs protected by `ADMIN_KEY`)
+- `POST /api/studio/worlds/:slug/remix` — Clones any canonical or user world into a new user-owned reusable world asset
 - `GET /api/studio/factory/sprites` — Unified `STUDIO_SPRITE_LIBRARY` + cloud `actor` atlases (`?role=`, `?q=`)
 - `GET /api/studio/factory/packages` — Built-in Factory packages + D1 `schema_version = 3` published games
 - `GET /api/studio/factory/packages/:slug` — Resolve single `GamePackageV2` for `/arcade/play/:slug`
 - `POST /api/studio/factory/packages` — Creator-safe validated & 8-gate certified save (clamps non-admin tiers)
-- `POST /api/studio/factory/packages/:slug/remix` — Provenance-preserving fork (`patchCapabilities`, `behaviorRules`, `customPalette`, `backdrop`, `spriteSheetUrls`) + 8-gate certification
+- `POST /api/studio/factory/packages/:slug/remix` — Provenance-preserving fork (`patchCapabilities`, `behaviorRules`, `customPalette`, `backdrop`, `world`, `worldAssetSlug`, `spriteSheetUrls`) + 8-gate certification
 - `POST /api/studio/factory/promote` — Admin-only (`ADMIN_KEY`) certified promotion to official `'system'` catalog
 
-### Platform MCP Tools ([workers/api/src/mcp.ts](file:///e:/Alamia/crickame.com/workers/api/src/mcp.ts) — 22 `creator`, 4 `admin`)
-- **Discovery & Design:** `platform_game_catalog`, `studio_get_design_system`, `studio_list_capabilities`, `studio_inspect_capability`, `studio_suggest_world`, `studio_design_world`
+### Platform MCP Tools ([workers/api/src/mcp.ts](file:///e:/Alamia/crickame.com/workers/api/src/mcp.ts) — 25 `creator`, 4 `admin`)
+- **Discovery & Design:** `platform_game_catalog`, `studio_get_design_system`, `studio_list_capabilities`, `studio_inspect_capability`, `studio_suggest_world`, `studio_design_world` (`create`/`modify`/`transform`), `studio_list_worlds`, `studio_save_world`, `studio_apply_world_to_package`
 - **Sprites (Unified Agent Pipeline):** `studio_list_sprites`, `studio_inspect_sprite`, `studio_generate_sprite` (supports `referenceImageDataUrl` image-to-image remix), `studio_upload_sprite` (`<= 128 KB`), `studio_list_assets`, `studio_save_asset`
 - **Composition, Simulation & Certification:** `studio_compose_game`, `studio_verify_gamespec`, `studio_simulate_playtest`, `studio_analyze_difficulty`, `studio_certify_game`
 - **Persistence & Live Promotion:** `studio_list_games`, `studio_get_game`, `studio_save_game`, `studio_remix_game`, `studio_save_factory_package`, `studio_promote_to_catalog` (`admin`), `admin_platform_health` (`admin`), `admin_studio_promote_system` (`admin`), `admin_ai_config_get` (`admin`)

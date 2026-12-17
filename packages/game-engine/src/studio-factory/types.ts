@@ -398,6 +398,8 @@ export type StudioBackdropParticleShape =
 
 export type StudioBackdropParticleMotion = 'twinkle' | 'fall' | 'rise' | 'drift' | 'orbit';
 
+export type StudioWorldDepthBand = 'far' | 'mid' | 'near';
+
 export interface StudioBackdropParticleLayer {
   id: string;
   shape: StudioBackdropParticleShape;
@@ -407,6 +409,8 @@ export interface StudioBackdropParticleLayer {
   size: number;
   color: string;
   parallax: number;
+  depthBand?: StudioWorldDepthBand;
+  visible?: boolean;
 }
 
 export type StudioBackdropWashKind =
@@ -425,7 +429,48 @@ export interface StudioBackdropWashLayer {
   intensity: number;
   scale: number;
   driftSpeed: number;
+  depthBand?: StudioWorldDepthBand;
+  visible?: boolean;
 }
+
+export type StudioWorldBiomeId =
+  | 'ocean'
+  | 'meadow'
+  | 'city'
+  | 'sky'
+  | 'jungle'
+  | 'space'
+  | 'volcano'
+  | 'desert'
+  | 'custom';
+
+export type StudioWorldTimeOfDay = 'dawn' | 'day' | 'sunset' | 'dusk' | 'night';
+
+export type StudioWorldSurfaceFinish = 'luminous' | 'daylight' | 'matte' | 'glossy' | 'metallic';
+
+export type StudioWorldGroundSurface =
+  | 'none'
+  | 'grass'
+  | 'sand'
+  | 'basalt'
+  | 'asphalt'
+  | 'coral'
+  | 'grid';
+
+export type StudioWorldWeatherKind = 'clear' | 'rain' | 'snow' | 'embers' | 'mist' | 'bubbles';
+
+export type StudioWorldLandmarkKind =
+  | 'floating_islands'
+  | 'planet_rings'
+  | 'city_skyline'
+  | 'mountains'
+  | 'forest'
+  | 'coral_reef'
+  | 'volcano_peaks'
+  | 'pyramids'
+  | 'waterfalls'
+  | 'clouds_bank'
+  | 'grid_floor';
 
 export type StudioBackdropHorizonKind =
   | 'none'
@@ -442,6 +487,66 @@ export interface StudioBackdropHorizon {
   parallax: number;
 }
 
+export interface StudioWorldLandmark {
+  id: string;
+  kind: StudioWorldLandmarkKind;
+  color: string;
+  accentColor?: string;
+  scale: number;
+  opacity: number;
+  parallax: number;
+  depthBand: StudioWorldDepthBand;
+  visible?: boolean;
+}
+
+export interface StudioWorldEnvironment {
+  biomeId: StudioWorldBiomeId;
+  skyTop: string;
+  skyMid?: string;
+  skyBottom: string;
+  horizonRatio: number;
+  groundSurface: StudioWorldGroundSurface;
+  groundColor?: string;
+  waterLevel?: number;
+  waterColor?: string;
+}
+
+export interface StudioWorldAtmosphere {
+  washes: readonly StudioBackdropWashLayer[];
+  fogDensity: number;
+  fogColor: string;
+  weather: StudioWorldWeatherKind;
+}
+
+export interface StudioWorldLighting {
+  timeOfDay: StudioWorldTimeOfDay;
+  ambientColor: string;
+  ambientIntensity: number;
+  keyColor: string;
+  keyIntensity: number;
+  rimColor: string;
+  rimIntensity: number;
+  glowMultiplier: number;
+}
+
+export interface StudioWorldSpec {
+  schemaVersion: 1;
+  id: string;
+  name: string;
+  summary?: string;
+  tags?: readonly string[];
+  environment: StudioWorldEnvironment;
+  atmosphere: StudioWorldAtmosphere;
+  particles: readonly StudioBackdropParticleLayer[];
+  lighting: StudioWorldLighting;
+  landmarks: readonly StudioWorldLandmark[];
+  layerOrder: readonly string[];
+  palette: StudioScenePalette;
+  surfaceFinish: StudioWorldSurfaceFinish;
+}
+
+export type StudioWorldDirectorMode = 'create' | 'modify' | 'transform';
+
 export interface StudioWorldBackdrop {
   themeLabel?: string;
   particles: readonly StudioBackdropParticleLayer[];
@@ -453,6 +558,7 @@ export interface StudioSceneIR {
   camera: StudioSceneCamera;
   palette: StudioScenePalette;
   backdrop?: StudioWorldBackdrop;
+  world?: StudioWorldSpec;
   nodes: readonly StudioSceneNode[];
   hitGrid?: StudioSceneHitGrid;
   hudSubtitle?: string;
@@ -574,6 +680,8 @@ export interface GameSpecV2 {
     paletteId: string;
     customPalette?: Partial<StudioScenePalette>;
     backdrop?: StudioWorldBackdrop;
+    world?: StudioWorldSpec;
+    worldAssetSlug?: string;
   };
   audio: {
     profileId: string;

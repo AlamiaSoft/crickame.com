@@ -3,6 +3,7 @@ import { validateBehaviorRules } from './behavior-rules';
 import { validateCapabilityGraph } from './capability-registry';
 import { validatePluginRefs } from './plugin-registry';
 import { sanitizeWorldBackdrop } from './scene-ir';
+import { sanitizeStudioWorldSpec, worldSpecToLegacyBackdrop } from './world-spec';
 import type {
   BehaviorRuleNode,
   CapabilityBinding,
@@ -13,6 +14,7 @@ import type {
   MechanicPluginRef,
   StudioScenePalette,
   StudioWorldBackdrop,
+  StudioWorldSpec,
 } from './types';
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
@@ -162,8 +164,16 @@ export function validateAndNormalizeGameSpecV2(raw: unknown): {
     Math.round(Number(rawScoring.maxScorePerSecond) || 1200)
   );
 
-  const customPalette = sanitizeCustomPalette(rawAssets.customPalette);
-  const backdrop = sanitizeWorldBackdrop(rawAssets.backdrop);
+  const world = sanitizeStudioWorldSpec(rawAssets.world);
+  const customPalette =
+    sanitizeCustomPalette(rawAssets.customPalette) ?? (world ? world.palette : undefined);
+  const backdrop =
+    sanitizeWorldBackdrop(rawAssets.backdrop) ??
+    (world ? worldSpecToLegacyBackdrop(world) : undefined);
+  const worldAssetSlug =
+    typeof rawAssets.worldAssetSlug === 'string' && rawAssets.worldAssetSlug.trim()
+      ? rawAssets.worldAssetSlug.trim().slice(0, 64)
+      : undefined;
 
   const spec: GameSpecV2 = {
     schemaVersion: 3,
@@ -182,9 +192,11 @@ export function validateAndNormalizeGameSpecV2(raw: unknown): {
       paletteId:
         typeof rawAssets.paletteId === 'string' && rawAssets.paletteId.trim()
           ? rawAssets.paletteId.trim().slice(0, 48)
-          : 'cosmic-sapphire',
+          : world?.id || 'cosmic-sapphire',
       ...(customPalette ? { customPalette } : {}),
       ...(backdrop ? { backdrop } : {}),
+      ...(world ? { world } : {}),
+      ...(worldAssetSlug ? { worldAssetSlug } : {}),
     },
     audio: {
       profileId:
@@ -359,6 +371,8 @@ export function forkGamePackageV2(
     behaviorRules?: BehaviorRuleNode[];
     customPalette?: Partial<StudioScenePalette> | null;
     backdrop?: StudioWorldBackdrop | null;
+    world?: StudioWorldSpec | null;
+    worldAssetSlug?: string | null;
     spriteSheetUrls?: Record<string, string>;
     now?: number;
   }
@@ -386,6 +400,23 @@ export function forkGamePackageV2(
       ...(overrides.spriteSheetUrls ?? {}),
     },
   };
+  if (overrides.world === null) {
+    delete nextAssets.world;
+    delete nextAssets.worldAssetSlug;
+  } else if (overrides.world !== undefined) {
+    nextAssets.world = overrides.world;
+    if (overrides.customPalette === undefined) {
+      nextAssets.customPalette = overrides.world.palette;
+    }
+    if (overrides.backdrop === undefined) {
+      nextAssets.backdrop = worldSpecToLegacyBackdrop(overrides.world);
+    }
+  }
+  if (overrides.worldAssetSlug === null) {
+    delete nextAssets.worldAssetSlug;
+  } else if (overrides.worldAssetSlug !== undefined) {
+    nextAssets.worldAssetSlug = overrides.worldAssetSlug;
+  }
   if (overrides.customPalette === null) {
     delete nextAssets.customPalette;
   } else if (overrides.customPalette !== undefined) {

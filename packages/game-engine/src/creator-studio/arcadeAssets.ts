@@ -29,6 +29,8 @@ import {
   type VectorRigPart,
 } from './gameSpec';
 import { verifyAndRepairGameSpec } from './gameSpecVerifier';
+import type { StudioWorldSpec } from '../studio-factory/types';
+import { sanitizeStudioWorldSpec, worldSpecToV1WorldPayload } from '../studio-factory/world-spec';
 
 export type TemplateKind = 'user' | 'community' | 'system';
 export type ArcadeAssetType = 'world' | 'actor' | 'audio' | 'rule';
@@ -42,6 +44,7 @@ export interface WorldAssetPayload {
   gridOpacity: number;
   style: GameSpecThemeStyle;
   biomeAtmosphere?: GameSpecBiomeAtmosphere;
+  worldSpec?: StudioWorldSpec;
 }
 
 export interface ActorAssetPayload {
@@ -174,28 +177,31 @@ export function validateAndNormalizeArcadeAsset(
 
   let payload: ArcadeAssetPayload;
   if (assetType === 'world') {
+    const cleanWorld = rawPayload.worldSpec ? sanitizeStudioWorldSpec(rawPayload.worldSpec) : undefined;
+    const synced = cleanWorld ? worldSpecToV1WorldPayload(cleanWorld) : undefined;
     // Reuse GameSpec validator for guaranteed valid environment/style/theme bounds
     const probe = validateAndNormalizeGameSpec({
       visuals: {
-        environment: rawPayload.environment,
-        biomeAtmosphere: rawPayload.biomeAtmosphere,
+        environment: synced?.environment ?? rawPayload.environment,
+        biomeAtmosphere: synced?.biomeAtmosphere ?? rawPayload.biomeAtmosphere,
       },
       theme: {
-        bgTop: rawPayload.bgTop,
-        bgBottom: rawPayload.bgBottom,
-        accent: rawPayload.accent,
-        gridOpacity: rawPayload.gridOpacity,
-        style: rawPayload.style,
+        bgTop: synced?.bgTop ?? rawPayload.bgTop,
+        bgBottom: synced?.bgBottom ?? rawPayload.bgBottom,
+        accent: synced?.accent ?? rawPayload.accent,
+        gridOpacity: synced?.gridOpacity ?? rawPayload.gridOpacity,
+        style: synced?.style ?? rawPayload.style,
       },
     });
     payload = {
       environment: probe.visuals.environment,
-      bgTop: safeHex(rawPayload.bgTop, probe.theme.bgTop),
-      bgBottom: safeHex(rawPayload.bgBottom, probe.theme.bgBottom),
-      accent: safeHex(rawPayload.accent, probe.theme.accent),
+      bgTop: safeHex(synced?.bgTop ?? rawPayload.bgTop, probe.theme.bgTop),
+      bgBottom: safeHex(synced?.bgBottom ?? rawPayload.bgBottom, probe.theme.bgBottom),
+      accent: safeHex(synced?.accent ?? rawPayload.accent, probe.theme.accent),
       gridOpacity: probe.theme.gridOpacity,
       style: probe.theme.style,
       biomeAtmosphere: probe.visuals.biomeAtmosphere,
+      ...(cleanWorld ? { worldSpec: cleanWorld } : {}),
     };
   } else if (assetType === 'actor') {
     const role: ActorAssetRole =

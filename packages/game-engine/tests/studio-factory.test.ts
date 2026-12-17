@@ -11,7 +11,10 @@ import {
   STAR_TRAIL_PACKAGE,
   STUDIO_CAPABILITY_REGISTRY,
   STUDIO_SPRITE_LIBRARY,
+  STUDIO_WORLD_PRESETS,
+  WIZARD_WORLD_PRESETS,
   adaptGameSpecV1ToV2,
+  applyDeterministicWorldDirector,
   buildDeterministicWorldFromPrompt,
   certifyGamePackage,
   clearMechanicPluginsForTests,
@@ -24,6 +27,7 @@ import {
   getFactoryPackageBySlug,
   getStudioCapability,
   getStudioSpriteById,
+  getStudioWorldPresetById,
   listStudioCapabilities,
   listStudioSprites,
   listStudioWorldDrivers,
@@ -31,11 +35,16 @@ import {
   registerStudioWorldDriver,
   resolveStudioAiDailyLimits,
   resolveStudioWorldDriver,
+  sanitizeStudioWorldSpec,
   sanitizeWorldBackdrop,
   toGameSpecSpriteSheetConfig,
   unregisterStudioWorldDriver,
+  v1WorldPayloadToWorldSpec,
   validateBehaviorRules,
   validateCapabilityGraph,
+  worldBackdropToWorldSpec,
+  worldSpecToLegacyBackdrop,
+  worldSpecToV1WorldPayload,
   type CapabilityBinding,
   type GamePackageV2,
   type StudioWorldDriver,
@@ -783,5 +792,85 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
     const sim = createStudioSimulation(remixedOrbit.pkg, { seed: 'orbit-world-test' });
     expect(sim.getSnapshot().scene?.backdrop?.particles.some((p) => p.shape === 'spark')).toBe(true);
     expect(certifyGamePackage(remixedOrbit.pkg).score).toBe(100);
+  });
+
+  it('unifies all 8 WIZARD_WORLD_PRESETS into StudioWorldSpec, round-trips V1/legacy, supports create/modify/transform, and certifies with scene.world', () => {
+    expect(WIZARD_WORLD_PRESETS).toHaveLength(8);
+    expect(STUDIO_WORLD_PRESETS).toHaveLength(10);
+
+    for (const preset of WIZARD_WORLD_PRESETS) {
+      expect(preset.worldPresetId).toBeTruthy();
+      const resolved = getStudioWorldPresetById(preset.worldPresetId);
+      expect(resolved).toBeDefined();
+      expect(resolved?.environment.biomeId).toBe(preset.id);
+    }
+
+    const sanitized = sanitizeStudioWorldSpec({
+      ...STUDIO_WORLD_PRESETS[0]!,
+      name: '  Oceanic Horizon Horizon Horizon Horizon Horizon  ',
+      atmosphere: {
+        ...STUDIO_WORLD_PRESETS[0]!.atmosphere,
+        fogDensity: 5,
+      },
+      lighting: {
+        ...STUDIO_WORLD_PRESETS[0]!.lighting,
+        glowMultiplier: 9,
+      },
+      layerOrder: ['landmark:nonexistent'],
+    });
+    expect(sanitized).toBeDefined();
+    expect(sanitized!.atmosphere.fogDensity).toBeLessThanOrEqual(1);
+    expect(sanitized!.lighting.glowMultiplier).toBeLessThanOrEqual(2);
+    expect(sanitized!.layerOrder.length).toBeGreaterThan(0);
+
+    const legacyBackdrop = worldSpecToLegacyBackdrop(STUDIO_WORLD_PRESETS[2]!);
+    const roundTripped = worldBackdropToWorldSpec(legacyBackdrop, STUDIO_WORLD_PRESETS[2]!.palette);
+    expect(roundTripped.particles.length).toBeGreaterThanOrEqual(1);
+
+    const v1Payload = worldSpecToV1WorldPayload(STUDIO_WORLD_PRESETS[4]!);
+    expect(v1Payload.worldSpec?.id).toBe(STUDIO_WORLD_PRESETS[4]!.id);
+    const fromV1 = v1WorldPayloadToWorldSpec(v1Payload);
+    expect(fromV1.environment.biomeId).toBe(STUDIO_WORLD_PRESETS[4]!.environment.biomeId);
+
+    const created = applyDeterministicWorldDirector({
+      mode: 'create',
+      prompt: 'Sunlit floating islands above turquoise ocean reefs',
+    });
+    expect(created.mode).toBe('create');
+    expect(created.worldSpec.landmarks.length).toBeGreaterThanOrEqual(1);
+    const initialCount = created.worldSpec.landmarks.length;
+
+    const modified = applyDeterministicWorldDirector({
+      mode: 'modify',
+      prompt: 'add cascading waterfalls and warm sunset glow',
+      currentWorld: created.worldSpec,
+    });
+    expect(modified.mode).toBe('modify');
+    expect(modified.changes.length).toBeGreaterThanOrEqual(1);
+    expect(modified.worldSpec.landmarks.length).toBeGreaterThanOrEqual(initialCount);
+    expect(modified.worldSpec.landmarks.some((l) => l.kind === 'waterfalls')).toBe(true);
+
+    const transformed = applyDeterministicWorldDirector({
+      mode: 'transform',
+      prompt: 'Volcano crater with molten magma embers and obsidian peaks',
+      currentWorld: modified.worldSpec,
+    });
+    expect(transformed.mode).toBe('transform');
+    expect(transformed.worldSpec.environment.biomeId).toBe('volcano');
+    expect(transformed.changes.length).toBeGreaterThanOrEqual(1);
+
+    const remixedCat = forkGamePackageV2(CAT_JUMP_PACKAGE, {
+      title: 'Volcanic Cat Climber',
+      world: transformed.worldSpec,
+      worldAssetSlug: 'system-volcano-crater',
+    });
+    expect(remixedCat.errors).toEqual([]);
+    expect(remixedCat.pkg.spec.assets.worldAssetSlug).toBe('system-volcano-crater');
+    expect(certifyGamePackage(remixedCat.pkg)).toMatchObject({ certified: true, score: 100 });
+
+    const sim = createStudioSimulation(remixedCat.pkg, { seed: 'volcano-world-det' });
+    const sceneWorld = sim.getSnapshot().scene?.world;
+    expect(sceneWorld?.environment.biomeId).toBe('volcano');
+    expect(sceneWorld?.landmarks.length).toBeGreaterThanOrEqual(1);
   });
 });

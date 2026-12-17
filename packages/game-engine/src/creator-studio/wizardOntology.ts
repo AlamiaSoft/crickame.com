@@ -2,6 +2,7 @@ import type { GameSpecEnvironment, GameSpecMechanic } from './gameSpec';
 
 export interface WizardWorldPreset {
   id: GameSpecEnvironment;
+  worldPresetId: string;
   label: string;
   vibe: string;
   swatchTop: string;
@@ -40,6 +41,7 @@ export interface WizardAiSuggestions {
 export const WIZARD_WORLD_PRESETS: WizardWorldPreset[] = [
   {
     id: 'ocean',
+    worldPresetId: 'ocean',
     label: 'Deep Ocean',
     vibe: 'Coral reefs & sunlit currents',
     swatchTop: '#0B5E86',
@@ -56,6 +58,7 @@ export const WIZARD_WORLD_PRESETS: WizardWorldPreset[] = [
   },
   {
     id: 'meadow',
+    worldPresetId: 'meadow',
     label: 'Meadow & Pond',
     vibe: 'Sunlit hedges, wildflowers & ponds',
     swatchTop: '#2E7D32',
@@ -71,6 +74,7 @@ export const WIZARD_WORLD_PRESETS: WizardWorldPreset[] = [
   },
   {
     id: 'city',
+    worldPresetId: 'city',
     label: 'City Highway',
     vibe: 'Midnight neon streets & turbo drift',
     swatchTop: '#0B1026',
@@ -86,6 +90,7 @@ export const WIZARD_WORLD_PRESETS: WizardWorldPreset[] = [
   },
   {
     id: 'sky',
+    worldPresetId: 'sky',
     label: 'Sunlit Sky',
     vibe: 'Fluffy clouds & soaring winds',
     swatchTop: '#2998E8',
@@ -102,6 +107,7 @@ export const WIZARD_WORLD_PRESETS: WizardWorldPreset[] = [
   },
   {
     id: 'jungle',
+    worldPresetId: 'jungle',
     label: 'Tropical Jungle',
     vibe: 'Emerald canopy & ancient ruins',
     swatchTop: '#1E88C7',
@@ -117,6 +123,7 @@ export const WIZARD_WORLD_PRESETS: WizardWorldPreset[] = [
   },
   {
     id: 'space',
+    worldPresetId: 'space',
     label: 'Outer Space',
     vibe: 'Deep cosmos, stars & nebulae',
     swatchTop: '#050816',
@@ -133,6 +140,7 @@ export const WIZARD_WORLD_PRESETS: WizardWorldPreset[] = [
   },
   {
     id: 'volcano',
+    worldPresetId: 'volcano',
     label: 'Volcano Crater',
     vibe: 'Glowing magma & rising embers',
     swatchTop: '#24090B',
@@ -148,6 +156,7 @@ export const WIZARD_WORLD_PRESETS: WizardWorldPreset[] = [
   },
   {
     id: 'desert',
+    worldPresetId: 'desert',
     label: 'Desert Canyon',
     vibe: 'Golden dunes & sunset pyramids',
     swatchTop: '#D97706',

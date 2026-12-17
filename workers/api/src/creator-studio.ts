@@ -9,14 +9,19 @@ import {
   generateGameSpecId,
   getActivePassesFromGrants,
   getFactoryPackageBySlug,
+  getStudioWorldPresetById,
   isValidSlug,
   listStudioSprites,
+  listStudioWorldPresets,
   resolveStudioAiDailyLimits,
+  sanitizeStudioWorldSpec,
   slugifyName,
+  v1WorldPayloadToWorldSpec,
   validateAndNormalizeArcadeAsset,
   validateAndNormalizeGamePackageV2,
   validateAndNormalizeGameSpec,
   verifyAndRepairGameSpec,
+  worldSpecToV1WorldPayload,
   type ArcadeAssetRecord,
   type ArcadeGameRecord,
   type GamePackageV2,
@@ -26,8 +31,11 @@ import {
   type StudioSpriteEntry,
   type StudioSpriteRole,
   type StudioWorldBackdrop,
+  type StudioWorldDirectorMode,
+  type StudioWorldSpec,
   type TemplateKind,
   type WizardBrief,
+  type WorldAssetPayload,
 } from '@crickiq/game-engine';
 import type { Env } from './db/types';
 import {
@@ -446,7 +454,12 @@ creatorStudioRouter.post('/ai/world', async (c) => {
 
     const result = await generateWorldBackdropWithActiveProvider(c.env, {
       prompt,
+      mode:
+        body.mode === 'create' || body.mode === 'modify' || body.mode === 'transform'
+          ? (body.mode as StudioWorldDirectorMode)
+          : undefined,
       driverId: typeof body.driverId === 'string' ? body.driverId : undefined,
+      currentWorld: body.currentWorld ? sanitizeStudioWorldSpec(body.currentWorld) : undefined,
       currentBackdrop:
         body.currentBackdrop && typeof body.currentBackdrop === 'object'
           ? (body.currentBackdrop as StudioWorldBackdrop)
@@ -455,6 +468,9 @@ creatorStudioRouter.post('/ai/world', async (c) => {
         body.currentPalette && typeof body.currentPalette === 'object'
           ? (body.currentPalette as Record<string, string>)
           : undefined,
+      recentEdits: Array.isArray(body.recentEdits)
+        ? body.recentEdits.filter((x): x is string => typeof x === 'string').slice(0, 6)
+        : undefined,
     });
     if (aiCfg.keyConfigured && result.source === 'ai') {
       await incrementDailyAiUsage(c, identity.playerId, utcDate, 'draft');
@@ -1367,6 +1383,336 @@ creatorStudioRouter.get('/factory/sprites', async (c) => {
   return c.json({ total: sprites.length, sprites: sprites.length > 0 ? sprites : STUDIO_SPRITE_LIBRARY });
 });
 
+// ==================== /api/studio/worlds (Reusable World Library) ====================
+interface NormalizedWorldItem {
+  slug: string;
+  name: string;
+  description: string;
+  summary: string;
+  biomeId: string;
+  templateKind: TemplateKind;
+  author: string;
+  usageCount: number;
+  updatedAt: number;
+  worldSpec: StudioWorldSpec;
+}
+
+function assetRecordToWorldItem(rec: ArcadeAssetRecord): NormalizedWorldItem | null {
+  if (rec.assetType !== 'world') return null;
+  const p = rec.payload as WorldAssetPayload;
+  const spec = v1WorldPayloadToWorldSpec(p, rec.name);
+  return {
+    slug: rec.slug,
+    name: rec.name,
+    description: rec.description,
+    summary: spec.summary || rec.description,
+    biomeId: spec.environment.biomeId,
+    templateKind: rec.templateKind,
+    author: rec.author,
+    usageCount: rec.usageCount,
+    updatedAt: rec.updatedAt,
+    worldSpec: spec,
+  };
+}
+
+creatorStudioRouter.get('/worlds', async (c) => {
+  const biome = c.req.query('biome')?.trim().toLowerCase() ?? 'all';
+  const kind = c.req.query('kind')?.trim().toLowerCase() ?? 'all';
+  const q = c.req.query('q')?.trim().toLowerCase() ?? '';
+
+  const bySlug = new Map<string, NormalizedWorldItem>();
+  for (const preset of listStudioWorldPresets()) {
+    bySlug.set(preset.id, {
+      slug: preset.id,
+      name: preset.name,
+      description: preset.summary ?? '',
+      summary: preset.summary ?? '',
+      biomeId: preset.environment.biomeId,
+      templateKind: 'system',
+      author: 'GamePad Studio',
+      usageCount: 0,
+      updatedAt: 0,
+      worldSpec: preset,
+    });
+  }
+
+  if (c.env?.DB) {
+    try {
+      const { results } = await c.env.DB.prepare(
+        "SELECT * FROM arcade_assets WHERE asset_type = 'world' ORDER BY CASE template_kind WHEN 'system' THEN 0 WHEN 'community' THEN 1 ELSE 2 END, updated_at DESC LIMIT 80"
+      ).all<AssetRow>();
+      for (const row of results) {
+        try {
+          const item = assetRecordToWorldItem(mapAssetRow(row));
+          if (item) bySlug.set(item.slug, item);
+        } catch {
+          // Ignore malformed row
+        }
+      }
+    } catch {
+      // Fallback gracefully when table is unavailable
+    }
+  } else {
+    ensureMemorySeeded();
+    for (const asset of memoryAssets.values()) {
+      const item = assetRecordToWorldItem(asset);
+      if (item) bySlug.set(item.slug, item);
+    }
+  }
+
+  let list = Array.from(bySlug.values());
+  if (biome && biome !== 'all') {
+    list = list.filter((w) => w.biomeId.toLowerCase() === biome);
+  }
+  if (kind === 'system' || kind === 'community' || kind === 'user') {
+    list = list.filter((w) => w.templateKind === kind);
+  }
+  if (q) {
+    list = list.filter((w) =>
+      `${w.name} ${w.slug} ${w.biomeId} ${w.description}`.toLowerCase().includes(q)
+    );
+  }
+
+  return c.json({ total: list.length, worlds: list });
+});
+
+creatorStudioRouter.get('/worlds/:slug', async (c) => {
+  const slug = c.req.param('slug').trim().toLowerCase();
+  const preset = getStudioWorldPresetById(slug);
+  if (preset) {
+    return c.json({
+      world: {
+        slug: preset.id,
+        name: preset.name,
+        description: preset.summary ?? '',
+        summary: preset.summary ?? '',
+        biomeId: preset.environment.biomeId,
+        templateKind: 'system',
+        author: 'GamePad Studio',
+        usageCount: 0,
+        updatedAt: 0,
+        worldSpec: preset,
+      },
+    });
+  }
+
+  if (c.env?.DB) {
+    const row = await c.env.DB.prepare(
+      "SELECT * FROM arcade_assets WHERE slug = ? AND asset_type = 'world'"
+    )
+      .bind(slug)
+      .first<AssetRow>();
+    if (!row) return c.json({ error: 'World not found.' }, 404);
+    const item = assetRecordToWorldItem(mapAssetRow(row));
+    return item ? c.json({ world: item }) : c.json({ error: 'Invalid world record.' }, 500);
+  }
+
+  ensureMemorySeeded();
+  const mem = memoryAssets.get(slug);
+  const item = mem ? assetRecordToWorldItem(mem) : null;
+  if (!item) return c.json({ error: 'World not found.' }, 404);
+  return c.json({ world: item });
+});
+
+creatorStudioRouter.post('/worlds', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const worldSpec = sanitizeStudioWorldSpec(body.worldSpec ?? body.world ?? body.spec);
+    if (!worldSpec) {
+      return c.json({ error: 'Valid StudioWorldSpec payload is required (<= 32 KB).' }, 400);
+    }
+    const isAdmin = isAdminAuthorized(c);
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 28)
+        : 'Player';
+    const rawKind = body.templateKind === 'system' && isAdmin
+      ? 'system'
+      : body.templateKind === 'community'
+        ? 'community'
+        : 'user';
+    const name =
+      typeof body.name === 'string' && body.name.trim()
+        ? body.name.trim().slice(0, 40)
+        : worldSpec.name;
+    const rawSlug =
+      typeof body.slug === 'string' && isValidSlug(body.slug.trim().toLowerCase())
+        ? body.slug.trim().toLowerCase()
+        : undefined;
+
+    if (rawSlug && getStudioWorldPresetById(rawSlug) && !isAdmin) {
+      return c.json({ error: 'Cannot overwrite built-in canonical world preset.' }, 403);
+    }
+
+    const asset = validateAndNormalizeArcadeAsset(
+      {
+        assetType: 'world',
+        slug: rawSlug,
+        name,
+        description:
+          typeof body.description === 'string'
+            ? body.description.trim().slice(0, 140)
+            : worldSpec.summary ?? `${worldSpec.environment.biomeId} world`,
+        author,
+        templateKind: rawKind,
+        payload: worldSpecToV1WorldPayload(worldSpec),
+      },
+      author
+    );
+
+    if (c.env?.DB) {
+      const existing = await c.env.DB.prepare(
+        'SELECT id, template_kind FROM arcade_assets WHERE slug = ?'
+      )
+        .bind(asset.slug)
+        .first<{ id: string; template_kind: TemplateKind }>();
+      if (existing && existing.template_kind === 'system' && !isAdmin) {
+        return c.json({ error: 'System worlds cannot be overwritten without admin access.' }, 403);
+      }
+      const now = Date.now();
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_assets
+         (id, slug, asset_type, name, description, author_name, template_kind, payload_json, parent_asset_id, usage_count, created_at, updated_at)
+         VALUES (?, ?, 'world', ?, ?, ?, ?, ?, NULL, 0, ?, ?)
+         ON CONFLICT(slug) DO UPDATE SET
+           name = excluded.name,
+           description = excluded.description,
+           payload_json = excluded.payload_json,
+           updated_at = excluded.updated_at`
+      )
+        .bind(
+          asset.id,
+          asset.slug,
+          asset.name,
+          asset.description,
+          asset.author,
+          asset.templateKind,
+          JSON.stringify(asset.payload),
+          now,
+          now
+        )
+        .run();
+    } else {
+      ensureMemorySeeded();
+      const existing = memoryAssets.get(asset.slug);
+      if (existing && existing.templateKind === 'system' && !isAdmin) {
+        return c.json({ error: 'System worlds cannot be overwritten without admin access.' }, 403);
+      }
+      memoryAssets.set(asset.slug, asset);
+    }
+
+    return c.json({ saved: true, world: assetRecordToWorldItem(asset) }, 201);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Could not save world.' }, 400);
+  }
+});
+
+creatorStudioRouter.post('/worlds/:slug/remix', async (c) => {
+  const sourceSlug = c.req.param('slug').trim().toLowerCase();
+  if (!isValidSlug(sourceSlug)) {
+    return c.json({ error: 'Invalid world slug.' }, 400);
+  }
+  try {
+    const body = await readJsonBody(c);
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 28)
+        : 'Player';
+
+    let baseWorld: StudioWorldSpec | undefined = getStudioWorldPresetById(sourceSlug);
+    let parentAssetId: string | null = null;
+    let sourceName = baseWorld?.name ?? 'World';
+
+    if (!baseWorld) {
+      if (c.env?.DB) {
+        const row = await c.env.DB.prepare(
+          "SELECT * FROM arcade_assets WHERE slug = ? AND asset_type = 'world'"
+        )
+          .bind(sourceSlug)
+          .first<AssetRow>();
+        if (row) {
+          const item = assetRecordToWorldItem(mapAssetRow(row));
+          if (item) {
+            baseWorld = item.worldSpec;
+            parentAssetId = row.id;
+            sourceName = row.name;
+          }
+        }
+      } else {
+        ensureMemorySeeded();
+        const mem = memoryAssets.get(sourceSlug);
+        const item = mem ? assetRecordToWorldItem(mem) : null;
+        if (item && mem) {
+          baseWorld = item.worldSpec;
+          parentAssetId = mem.id;
+          sourceName = mem.name;
+        }
+      }
+    }
+
+    if (!baseWorld) {
+      return c.json({ error: 'Source world not found.' }, 404);
+    }
+
+    const overrideSpec = body.worldSpec ? sanitizeStudioWorldSpec(body.worldSpec) : undefined;
+    const nextName =
+      typeof body.name === 'string' && body.name.trim()
+        ? body.name.trim().slice(0, 40)
+        : `${sourceName} Remix`.slice(0, 40);
+    const forkedSpec = sanitizeStudioWorldSpec({
+      ...(overrideSpec ?? baseWorld),
+      id: slugifyName(nextName, 'world'),
+      name: nextName,
+    })!;
+
+    const forkedAsset = validateAndNormalizeArcadeAsset(
+      {
+        assetType: 'world',
+        name: nextName,
+        description: forkedSpec.summary ?? `Remix of ${sourceName}`,
+        author,
+        templateKind: 'user',
+        parentAssetId,
+        payload: worldSpecToV1WorldPayload(forkedSpec),
+      },
+      author
+    );
+
+    if (c.env?.DB) {
+      const now = Date.now();
+      await c.env.DB.prepare(
+        `INSERT INTO arcade_assets
+         (id, slug, asset_type, name, description, author_name, template_kind, payload_json, parent_asset_id, usage_count, created_at, updated_at)
+         VALUES (?, ?, 'world', ?, ?, ?, 'user', ?, ?, 0, ?, ?)`
+      )
+        .bind(
+          forkedAsset.id,
+          forkedAsset.slug,
+          forkedAsset.name,
+          forkedAsset.description,
+          forkedAsset.author,
+          JSON.stringify(forkedAsset.payload),
+          parentAssetId,
+          now,
+          now
+        )
+        .run();
+      if (parentAssetId) {
+        await c.env.DB.prepare('UPDATE arcade_assets SET usage_count = usage_count + 1 WHERE id = ?')
+          .bind(parentAssetId)
+          .run();
+      }
+    } else {
+      ensureMemorySeeded();
+      memoryAssets.set(forkedAsset.slug, forkedAsset);
+    }
+
+    return c.json({ remixed: true, world: assetRecordToWorldItem(forkedAsset) }, 201);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'World remix failed.' }, 400);
+  }
+});
+
 creatorStudioRouter.get('/factory/packages', async (c) => {
   const bySlug = new Map<string, GamePackageV2>();
   for (const builtIn of FACTORY_CATALOG_PACKAGES) {
@@ -1653,6 +1999,18 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
         : body.backdrop && typeof body.backdrop === 'object'
           ? (body.backdrop as StudioWorldBackdrop)
           : undefined;
+    const world =
+      body.world === null
+        ? null
+        : body.world && typeof body.world === 'object'
+          ? sanitizeStudioWorldSpec(body.world)
+          : undefined;
+    const worldAssetSlug =
+      body.worldAssetSlug === null
+        ? null
+        : typeof body.worldAssetSlug === 'string' && body.worldAssetSlug.trim()
+          ? body.worldAssetSlug.trim().slice(0, 64)
+          : undefined;
     const forked = forkGamePackageV2(parentPkg, {
       title: typeof body.title === 'string' ? body.title : undefined,
       slug: typeof body.slug === 'string' ? body.slug : undefined,
@@ -1663,6 +2021,8 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
       behaviorRules: Array.isArray(body.behaviorRules) ? body.behaviorRules : undefined,
       customPalette,
       backdrop,
+      world,
+      worldAssetSlug,
       spriteSheetUrls: customSheets,
     });
 

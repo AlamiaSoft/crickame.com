@@ -13,7 +13,9 @@ import type {
   StudioSimulationSnapshot,
   StudioGridThemeVariant,
   StudioWorldBackdrop,
+  StudioWorldSpec,
 } from './types';
+import { resolveEffectiveWorldSpec, worldSpecToLegacyBackdrop } from './world-spec';
 
 export const HERO_STATE_FRAME_MAP: Record<StudioHeroState, readonly number[]> = {
   idle: [0, 1],
@@ -977,8 +979,10 @@ function pickHeroFrame(state: StudioHeroState, elapsedSec: number, fps = 7): num
 export function buildVerticalClimbSceneIR(
   snapshot: StudioSimulationSnapshot,
   customPalette?: Partial<StudioScenePalette>,
-  customBackdrop?: StudioWorldBackdrop
+  customBackdrop?: StudioWorldBackdrop,
+  customWorld?: StudioWorldSpec
 ): StudioSceneIR {
+  const effectivePal = customWorld && !customPalette ? customWorld.palette : customPalette;
   const palette = resolveScenePalette(
     {
       bgTop: snapshot.feverActive ? '#170E36' : '#081022',
@@ -989,7 +993,7 @@ export function buildVerticalClimbSceneIR(
       danger: '#FB7185',
       text: '#FFFFFF',
     },
-    customPalette
+    effectivePal
   );
 
   const nodes: StudioSceneNode[] = [];
@@ -1101,6 +1105,16 @@ export function buildVerticalClimbSceneIR(
     z: 0.95,
   });
 
+  const resolvedBackdrop =
+    customBackdrop ??
+    (customWorld ? worldSpecToLegacyBackdrop(customWorld) : getDefaultBackdropForDriver('vertical_climb'));
+  const resolvedWorld = resolveEffectiveWorldSpec({
+    world: customWorld,
+    backdrop: customBackdrop,
+    customPalette,
+    driverId: 'vertical_climb',
+  });
+
   return {
     camera: {
       x: 0,
@@ -1110,7 +1124,8 @@ export function buildVerticalClimbSceneIR(
       showTowerRails: true,
     },
     palette,
-    backdrop: customBackdrop ?? getDefaultBackdropForDriver('vertical_climb'),
+    backdrop: resolvedBackdrop,
+    world: resolvedWorld,
     nodes,
     hudSubtitle: `Stage ${snapshot.stage} • Floor ${snapshot.barsCleared}/${snapshot.summitTargetBars}`,
   };
@@ -1119,8 +1134,10 @@ export function buildVerticalClimbSceneIR(
 export function buildSideScrollerSceneIR(
   snapshot: StudioSimulationSnapshot,
   customPalette?: Partial<StudioScenePalette>,
-  customBackdrop?: StudioWorldBackdrop
+  customBackdrop?: StudioWorldBackdrop,
+  customWorld?: StudioWorldSpec
 ): StudioSceneIR {
+  const effectivePal = customWorld && !customPalette ? customWorld.palette : customPalette;
   const palette = resolveScenePalette(
     {
       bgTop: snapshot.feverActive ? '#170E36' : '#081022',
@@ -1131,7 +1148,7 @@ export function buildSideScrollerSceneIR(
       danger: '#FB7185',
       text: '#FFFFFF',
     },
-    customPalette
+    effectivePal
   );
 
   const nodes: StudioSceneNode[] = [];
@@ -1301,6 +1318,16 @@ export function buildSideScrollerSceneIR(
     z: 0.95,
   });
 
+  const resolvedBackdrop =
+    customBackdrop ??
+    (customWorld ? worldSpecToLegacyBackdrop(customWorld) : getDefaultBackdropForDriver('side_scroll'));
+  const resolvedWorld = resolveEffectiveWorldSpec({
+    world: customWorld,
+    backdrop: customBackdrop,
+    customPalette,
+    driverId: 'side_scroll',
+  });
+
   return {
     camera: {
       x: snapshot.cameraX ?? 0,
@@ -1310,7 +1337,8 @@ export function buildSideScrollerSceneIR(
       showTowerRails: false,
     },
     palette,
-    backdrop: customBackdrop ?? getDefaultBackdropForDriver('side_scroll'),
+    backdrop: resolvedBackdrop,
+    world: resolvedWorld,
     nodes,
     hudSubtitle: `Stage ${snapshot.stage} • Lives ${snapshot.lives ?? 3} • Gems ${snapshot.collectiblesCollected ?? 0}/${snapshot.collectiblesTotal ?? 0}`,
   };
@@ -1319,18 +1347,20 @@ export function buildSideScrollerSceneIR(
 export function buildGridPuzzleSceneIR(
   snapshot: StudioSimulationSnapshot,
   customPalette?: Partial<StudioScenePalette>,
-  customBackdrop?: StudioWorldBackdrop
+  customBackdrop?: StudioWorldBackdrop,
+  customWorld?: StudioWorldSpec
 ): StudioSceneIR | undefined {
   const gp = snapshot.gridPuzzle;
   if (!gp) return undefined;
 
   const base = getGridThemeBasePalette(gp.themeVariant);
+  const effectivePal = customWorld && !customPalette ? customWorld.palette : customPalette;
   const palette = resolveScenePalette(
     {
       ...base,
       bgTop: snapshot.feverActive ? '#1C0E3D' : base.bgTop,
     },
-    customPalette
+    effectivePal
   );
 
   const { boardX, boardY, boardW, boardH, cellSize } = getGridBoardGeometry(
@@ -1480,6 +1510,16 @@ export function buildGridPuzzleSceneIR(
     });
   }
 
+  const resolvedBackdrop =
+    customBackdrop ??
+    (customWorld ? worldSpecToLegacyBackdrop(customWorld) : getDefaultBackdropForDriver('grid_puzzle'));
+  const resolvedWorld = resolveEffectiveWorldSpec({
+    world: customWorld,
+    backdrop: customBackdrop,
+    customPalette,
+    driverId: 'grid_puzzle',
+  });
+
   return {
     camera: {
       x: 0,
@@ -1490,7 +1530,8 @@ export function buildGridPuzzleSceneIR(
       showTowerRails: false,
     },
     palette,
-    backdrop: customBackdrop ?? getDefaultBackdropForDriver('grid_puzzle'),
+    backdrop: resolvedBackdrop,
+    world: resolvedWorld,
     nodes,
     hitGrid: {
       boardX,

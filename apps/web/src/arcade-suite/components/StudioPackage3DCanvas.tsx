@@ -210,6 +210,38 @@ export function StudioPackage3DCanvas({
     const washTmpColor = new THREE.Color();
     const particleTmpColor = new THREE.Color();
 
+    // Pooled 3D Landmarks + Ground/Water Plane driven by StudioWorldSpec
+    const landmarkGroup = new THREE.Group();
+    scene.add(landmarkGroup);
+    const landmarkBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const landmarkPool: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 18; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#1E293B',
+        emissive: '#38BDF8',
+        emissiveIntensity: 0.28,
+        roughness: 0.45,
+        transparent: true,
+        opacity: 0.72,
+      });
+      const mesh = new THREE.Mesh(landmarkBoxGeo, mat);
+      mesh.visible = false;
+      landmarkGroup.add(mesh);
+      landmarkPool.push({ mesh, mat });
+    }
+    const groundPlaneGeo = new THREE.PlaneGeometry(42, 16);
+    const groundPlaneMat = new THREE.MeshStandardMaterial({
+      color: '#172554',
+      roughness: 0.65,
+      metalness: 0.15,
+      transparent: true,
+      opacity: 0.68,
+    });
+    const groundPlaneMesh = new THREE.Mesh(groundPlaneGeo, groundPlaneMat);
+    groundPlaneMesh.rotation.x = -Math.PI * 0.45;
+    groundPlaneMesh.visible = false;
+    landmarkGroup.add(groundPlaneMesh);
+
     const hitPlaneGeo = new THREE.PlaneGeometry(1, 1);
     const hitPlaneMat = new THREE.MeshBasicMaterial({ visible: false });
     const hitPlane = new THREE.Mesh(hitPlaneGeo, hitPlaneMat);
@@ -401,8 +433,26 @@ export function StudioPackage3DCanvas({
       if (snap && ir) {
         const vw = Math.max(1, ir.camera.viewportWidth);
         const vh = Math.max(1, ir.camera.viewportHeight);
-        bgColorTmp.set(ir.palette.bgTop);
+        const worldSpec = ir.world;
+        bgColorTmp.set(worldSpec ? worldSpec.environment.skyTop : ir.palette.bgTop);
         scene.background = bgColorTmp;
+
+        if (worldSpec) {
+          hemiLight.color.set(worldSpec.lighting.ambientColor);
+          hemiLight.intensity = worldSpec.lighting.ambientIntensity * (0.75 + exposure * 0.35);
+          keyLight.color.set(worldSpec.lighting.keyColor);
+          keyLight.intensity = worldSpec.lighting.keyIntensity * (0.8 + exposure * 0.45);
+          rimLight.color.set(worldSpec.lighting.rimColor);
+          rimLight.intensity = worldSpec.lighting.rimIntensity * (0.7 + rim * 0.8);
+          scene.fog = new THREE.FogExp2(
+            worldSpec.atmosphere.fogColor,
+            0.006 + worldSpec.atmosphere.fogDensity * 0.025
+          );
+        } else {
+          keyLight.intensity = 1.0 + exposure * 0.6;
+          rimLight.intensity = 1.1 + rim * 2.2;
+          scene.fog = new THREE.FogExp2(ir.palette.bgBottom, 0.015);
+        }
 
         worldGroup.rotation.x = ir.camera.tilt3D ?? 0;
         leftRail.visible = Boolean(ir.camera.showTowerRails);
@@ -415,17 +465,20 @@ export function StudioPackage3DCanvas({
         const camWorldY = -ir.camera.y * SCALE;
         const baseZ = ir.camera.showTowerRails ? 22 : ir.camera.tilt3D ? 15 : 15;
 
-        // Update Universal 3D Backdrop (washes + dynamic multi-layer particles + accent rim light)
+        // Update Universal 3D Backdrop (washes + multi-depth particles + landmarks + ground/water)
         backdropGroup.position.set(camWorldX, camWorldY, -9);
-        const washes = ir.backdrop?.washes ?? [];
-        if (washes[0]) {
-          rimLight.color.set(washes[0].color);
-        } else {
+        landmarkGroup.position.set(camWorldX, camWorldY, 0);
+        const washes = (worldSpec ? worldSpec.atmosphere.washes : ir.backdrop?.washes) ?? [];
+        const visibleWashes = washes.filter((w) => w.visible !== false);
+        if (visibleWashes[0]) {
+          rimLight.color.set(visibleWashes[0].color);
+        } else if (!worldSpec) {
           rimLight.color.set(ir.palette.primary);
         }
+        const effectiveGlow = worldSpec ? glow * worldSpec.lighting.glowMultiplier : glow;
         for (let i = 0; i < washPool.length; i++) {
           const wp = washPool[i]!;
-          const wash = washes[i];
+          const wash = visibleWashes[i];
           if (!wash) {
             wp.sprite.visible = false;
             continue;
@@ -435,7 +488,8 @@ export function StudioPackage3DCanvas({
           const wx = Math.sin(drift + i * 2.1) * 3.8 + (i - 1) * 4.2;
           const wy = Math.cos(drift * 0.7 + i * 1.6) * 2.4 + (i % 2 === 0 ? 1.8 : -1.8);
           const scaleBase = (wash.kind === 'galaxy_swirl' ? 18 : 15) * wash.scale;
-          wp.sprite.position.set(wx, wy, -i * 1.5);
+          const depthZ = wash.depthBand === 'near' ? 2.5 : wash.depthBand === 'mid' ? 0 : -2;
+          wp.sprite.position.set(wx, wy, depthZ - i * 1.2);
           wp.sprite.scale.set(
             wash.kind === 'galaxy_swirl' ? scaleBase * 1.45 : scaleBase,
             wash.kind === 'aurora' ? scaleBase * 0.55 : scaleBase,
@@ -443,10 +497,66 @@ export function StudioPackage3DCanvas({
           );
           washTmpColor.set(wash.color);
           wp.mat.color.copy(washTmpColor);
-          wp.mat.opacity = Math.min(0.85, wash.intensity * (0.55 + glow * 0.45));
+          wp.mat.opacity = Math.min(0.85, wash.intensity * (0.55 + effectiveGlow * 0.45));
         }
 
-        const pLayers = ir.backdrop?.particles ?? [];
+        // Landmarks in 3D depth bands
+        let lmIdx = 0;
+        const landmarks = worldSpec?.landmarks ?? [];
+        for (const lm of landmarks) {
+          if (lm.visible === false || lmIdx >= landmarkPool.length) continue;
+          const zPlane = lm.depthBand === 'far' ? -13 : lm.depthBand === 'mid' ? -9 : -5.5;
+          const slotCount = lm.kind === 'planet_rings' ? 1 : 3;
+          for (let s = 0; s < slotCount && lmIdx < landmarkPool.length; s++) {
+            const slot = landmarkPool[lmIdx++]!;
+            slot.mesh.visible = true;
+            const pxShift = ((-camWorldX * lm.parallax * 0.5 + (s - 1) * 6.5) % 21);
+            const hScale =
+              lm.kind === 'waterfalls'
+                ? 7.5 * lm.scale
+                : lm.kind === 'clouds_bank'
+                  ? 1.1 * lm.scale
+                  : (2.2 + (s % 2) * 1.3) * lm.scale;
+            const wScale =
+              lm.kind === 'waterfalls'
+                ? 0.9 * lm.scale
+                : lm.kind === 'grid_floor'
+                  ? 22
+                  : (2.6 + (s % 2) * 0.8) * lm.scale;
+            const yPos =
+              lm.kind === 'clouds_bank' || lm.kind === 'planet_rings'
+                ? 3.8 - s * 0.7
+                : lm.kind === 'floating_islands'
+                  ? 0.6 + Math.sin(snap.elapsedSec + s * 2) * 0.35
+                  : -4.2 + hScale * 0.35;
+            slot.mesh.scale.set(wScale, hScale, lm.kind === 'clouds_bank' ? 0.8 : 1.8);
+            slot.mesh.position.set(pxShift, yPos, zPlane - s * 0.4);
+            slot.mat.color.set(lm.color);
+            slot.mat.emissive.set(lm.accentColor ?? lm.color);
+            slot.mat.emissiveIntensity = lm.kind === 'waterfalls' ? 0.65 : 0.25 + effectiveGlow * 0.35;
+            slot.mat.opacity = lm.opacity * 0.85;
+          }
+        }
+        for (let i = lmIdx; i < landmarkPool.length; i++) {
+          landmarkPool[i]!.mesh.visible = false;
+        }
+
+        if (worldSpec && (worldSpec.environment.groundSurface !== 'none' || worldSpec.environment.waterLevel)) {
+          groundPlaneMesh.visible = true;
+          groundPlaneMesh.position.set(0, -6.2, -5.5);
+          groundPlaneMat.color.set(
+            worldSpec.environment.waterLevel
+              ? worldSpec.environment.waterColor ?? '#0EA5E9'
+              : worldSpec.environment.groundColor ?? worldSpec.palette.surface
+          );
+          groundPlaneMat.opacity = worldSpec.environment.waterLevel ? 0.45 : 0.65;
+        } else {
+          groundPlaneMesh.visible = false;
+        }
+
+        const pLayers = ((worldSpec ? worldSpec.particles : ir.backdrop?.particles) ?? []).filter(
+          (p) => p.visible !== false
+        );
         let pCursor = 0;
         const spanW = 19;
         const spanH = 19;
@@ -455,6 +565,7 @@ export function StudioPackage3DCanvas({
           particleTmpColor.set(layer.color);
           const layerCount = Math.min(layer.density, MAX_BG_PARTICLES - pCursor);
           const t = snap.elapsedSec * layer.speed;
+          const depthOffset = layer.depthBand === 'near' ? 2.5 : layer.depthBand === 'far' ? -3 : 0;
           for (let i = 0; i < layerCount; i++) {
             const idx3 = pCursor * 3;
             let px = (((i * 73 + li * 131) % 100) / 100 - 0.5) * spanW - camWorldX * layer.parallax * 0.45;
@@ -474,7 +585,7 @@ export function StudioPackage3DCanvas({
                 : 0.9;
             bgPos[idx3] = px;
             bgPos[idx3 + 1] = py;
-            bgPos[idx3 + 2] = -((i % 5) * 1.1);
+            bgPos[idx3 + 2] = depthOffset - ((i % 5) * 0.9);
             bgCol[idx3] = particleTmpColor.r * twinkle;
             bgCol[idx3 + 1] = particleTmpColor.g * twinkle;
             bgCol[idx3 + 2] = particleTmpColor.b * twinkle;
@@ -685,6 +796,10 @@ export function StudioPackage3DCanvas({
       glowTex?.dispose();
       bgGeo.dispose();
       bgPointsMat.dispose();
+      landmarkBoxGeo.dispose();
+      groundPlaneGeo.dispose();
+      groundPlaneMat.dispose();
+      for (const lm of landmarkPool) lm.mat.dispose();
       for (const wp of washPool) wp.mat.dispose();
       for (const b of boxPool) b.mat.dispose();
       for (const c of cylPool) c.mat.dispose();

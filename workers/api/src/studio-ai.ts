@@ -1,13 +1,19 @@
 import {
+  applyDeterministicWorldDirector,
   buildDeterministicWorldFromPrompt,
   generateGameSpecId,
   getDeterministicSuggestions,
+  sanitizeStudioWorldSpec,
   sanitizeWorldBackdrop,
+  worldBackdropToWorldSpec,
+  worldSpecToLegacyBackdrop,
   type GameSpecEnvironment,
   type GameSpecMechanic,
   type GameSpecV1,
   type StudioScenePalette,
   type StudioWorldBackdrop,
+  type StudioWorldDirectorMode,
+  type StudioWorldSpec,
   type WizardAiSuggestions,
   type WizardBrief,
   validateAndNormalizeGameSpec,
@@ -985,91 +991,114 @@ export async function generateWorldBackdropWithActiveProvider(
   env: Env | undefined,
   params: {
     prompt: string;
+    mode?: StudioWorldDirectorMode;
     driverId?: string;
+    currentWorld?: StudioWorldSpec;
     currentBackdrop?: StudioWorldBackdrop;
     currentPalette?: Partial<StudioScenePalette>;
+    recentEdits?: string[];
   }
 ): Promise<{
+  mode: StudioWorldDirectorMode;
   themeLabel: string;
+  worldSpec: StudioWorldSpec;
   palette: Partial<StudioScenePalette>;
   backdrop: StudioWorldBackdrop;
   summary: string;
+  changes: string[];
   source: 'ai' | 'offline_deterministic';
   provider?: AiProviderId;
   model?: string;
 }> {
   const cleanPrompt = params.prompt.trim().slice(0, 500);
-  const baseline = buildDeterministicWorldFromPrompt(
+  const mode: StudioWorldDirectorMode =
+    params.mode === 'create' || params.mode === 'transform' ? params.mode : params.currentWorld || params.currentBackdrop ? 'modify' : 'create';
+
+  const seededCurrentWorld =
+    params.currentWorld ??
+    (params.currentBackdrop
+      ? worldBackdropToWorldSpec(params.currentBackdrop, params.currentPalette)
+      : undefined);
+
+  const baselineDirector = applyDeterministicWorldDirector({
+    mode,
+    prompt: cleanPrompt,
+    currentWorld: seededCurrentWorld,
+    driverId: params.driverId,
+  });
+  const legacyBaseline = buildDeterministicWorldFromPrompt(
     cleanPrompt,
     params.currentBackdrop,
     params.currentPalette
   );
 
+  const buildFallbackResult = () => ({
+    mode,
+    themeLabel: baselineDirector.worldSpec.name,
+    worldSpec: baselineDirector.worldSpec,
+    palette:
+      mode === 'modify' && !params.currentWorld && params.currentBackdrop
+        ? legacyBaseline.palette
+        : baselineDirector.worldSpec.palette,
+    backdrop:
+      mode === 'modify' && !params.currentWorld && params.currentBackdrop
+        ? legacyBaseline.backdrop
+        : worldSpecToLegacyBackdrop(baselineDirector.worldSpec),
+    summary: baselineDirector.summary,
+    changes: baselineDirector.changes,
+    source: 'offline_deterministic' as const,
+  });
+
   const cfg = await getPublicAiConfig(env);
   if (!env || !cfg.keyConfigured) {
-    return {
-      ...baseline,
-      source: 'offline_deterministic',
-    };
+    return buildFallbackResult();
   }
 
-  const worldSystem = `You are a World & Lighting Art Director for GAMEPAD.win (a 2D + Three.js 3D arcade platform).
-Given a creator's natural-language prompt (and optionally an existing palette & backdrop to refine), return ONLY valid JSON with NO markdown:
+  const worldSystem = `You are the AI World Director for GAMEPAD.win World Studio (supporting Canvas 2D and Three.js 3D games).
+You operate in 3 explicit non-destructive modes:
+- "create": build a complete new cohesive StudioWorldSpec from the creator's description.
+- "modify": surgically add, adjust, or remove elements in currentWorld while preserving untouched layers and landmarks.
+- "transform": preserve structural landmarks & layerOrder from currentWorld while shifting atmosphere, lighting, sky, palette, and mood.
+
+Return ONLY valid JSON with NO markdown matching this structure:
 {
-  "themeLabel": "Short 2-5 word world title",
-  "summary": "1 sentence describing atmosphere, lighting & mood",
-  "palette": {
-    "bgTop": "#RRGGBB",
-    "bgBottom": "#RRGGBB",
-    "surface": "#RRGGBB",
-    "primary": "#RRGGBB",
-    "accent": "#RRGGBB",
-    "danger": "#RRGGBB",
-    "text": "#FFFFFF"
-  },
-  "backdrop": {
-    "themeLabel": "Short 2-5 word title",
-    "particles": [
-      {
-        "id": "layer-id",
-        "shape": "star|orb|rain|snow|ember|bubble|leaf|spark",
-        "motion": "twinkle|fall|rise|drift|orbit",
-        "density": 5..140,
-        "speed": 0.1..4.0,
-        "size": 0.8..8.0,
-        "color": "#RRGGBB",
-        "parallax": 0.0..1.0
-      }
-    ],
-    "washes": [
-      {
-        "id": "wash-id",
-        "kind": "nebula|galaxy_swirl|aurora|light_rays|clouds|fog_band",
-        "color": "#RRGGBB",
-        "secondaryColor": "#RRGGBB",
-        "intensity": 0.05..1.0,
-        "scale": 0.4..2.2,
-        "driftSpeed": 0.0..2.0
-      }
-    ],
-    "horizon": {
-      "kind": "none|planet_rings|city_skyline|mountains|forest|grid_floor",
-      "color": "#RRGGBB",
-      "opacity": 0.05..0.9,
-      "parallax": 0.0..1.0
-    }
+  "summary": "1 sentence describing what changed",
+  "changes": ["short bullet 1", "short bullet 2"],
+  "worldSpec": {
+    "schemaVersion": 1,
+    "id": "slug",
+    "name": "2-4 word world title",
+    "environment": {
+      "biomeId": "ocean|meadow|city|sky|jungle|space|volcano|desert|custom",
+      "skyTop": "#RRGGBB",
+      "skyMid": "#RRGGBB",
+      "skyBottom": "#RRGGBB",
+      "horizonRatio": 0.35..0.92,
+      "groundSurface": "none|grass|sand|basalt|asphalt|coral|grid",
+      "waterLevel": 0.0..0.6,
+      "waterColor": "#RRGGBB"
+    },
+    "atmosphere": {
+      "washes": [{ "id": "wash-1", "kind": "nebula|galaxy_swirl|aurora|light_rays|clouds|fog_band", "color": "#RRGGBB", "secondaryColor": "#RRGGBB", "intensity": 0.1..0.9, "scale": 0.5..2.0, "driftSpeed": 0.0..1.5, "depthBand": "far|mid|near", "visible": true }],
+      "fogDensity": 0.0..0.9,
+      "fogColor": "#RRGGBB",
+      "weather": "clear|rain|snow|embers|mist|bubbles"
+    },
+    "particles": [{ "id": "part-1", "shape": "star|orb|rain|snow|ember|bubble|leaf|spark", "motion": "twinkle|fall|rise|drift|orbit", "density": 10..120, "speed": 0.2..3.0, "size": 1.0..6.0, "color": "#RRGGBB", "parallax": 0.1..0.8, "depthBand": "far|mid|near", "visible": true }],
+    "lighting": { "timeOfDay": "dawn|day|sunset|dusk|night", "ambientColor": "#RRGGBB", "ambientIntensity": 0.4..1.5, "keyColor": "#RRGGBB", "keyIntensity": 0.5..2.0, "rimColor": "#RRGGBB", "rimIntensity": 0.5..2.5, "glowMultiplier": 0.4..1.6 },
+    "landmarks": [{ "id": "lm-1", "kind": "floating_islands|planet_rings|city_skyline|mountains|forest|coral_reef|volcano_peaks|pyramids|waterfalls|clouds_bank|grid_floor", "color": "#RRGGBB", "accentColor": "#RRGGBB", "scale": 0.6..1.8, "opacity": 0.2..0.95, "parallax": 0.1..0.6, "depthBand": "far|mid|near", "visible": true }],
+    "palette": { "bgTop": "#RRGGBB", "bgBottom": "#RRGGBB", "surface": "#RRGGBB", "primary": "#RRGGBB", "accent": "#RRGGBB", "danger": "#RRGGBB", "text": "#FFFFFF" },
+    "surfaceFinish": "luminous|daylight|matte|glossy|metallic"
   }
 }
-Keep max 3 particles layers and max 3 washes layers. Ensure high foreground contrast so gameplay objects remain readable.`;
+Keep max 4 washes, max 4 particles, max 6 landmarks. Preserve foreground readability for gameplay sprites.`;
 
   const worldUser = [
-    params.driverId ? `Game Driver Archetype: ${params.driverId}` : '',
-    params.currentPalette ? `Current Palette: ${JSON.stringify(params.currentPalette)}` : '',
-    params.currentBackdrop ? `Current Backdrop: ${JSON.stringify(params.currentBackdrop)}` : '',
+    `Operation Mode: ${mode.toUpperCase()}`,
+    params.driverId ? `Host Game Driver: ${params.driverId}` : '',
+    params.recentEdits?.length ? `Recent Creator Edits: ${params.recentEdits.join(' -> ')}` : '',
+    seededCurrentWorld ? `Current StudioWorldSpec: ${JSON.stringify(seededCurrentWorld)}` : '',
     `Creator Request: ${cleanPrompt}`,
-    params.currentBackdrop
-      ? 'Refine or enhance the existing world per the request while preserving compatible layers the creator did not ask to remove.'
-      : 'Design a rich, cohesive world matching the creator request.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -1077,30 +1106,55 @@ Keep max 3 particles layers and max 3 washes layers. Ensure high foreground cont
   try {
     const raw = await callProviderWithRetry(env, cfg, worldSystem, worldUser);
     const parsed = extractJsonObject(raw) as Record<string, unknown>;
-    const backdrop = sanitizeWorldBackdrop(parsed.backdrop);
-    const palettePatch = sanitizeWorldPalettePatch(parsed.palette);
-    if (!backdrop) {
-      return { ...baseline, source: 'offline_deterministic' };
+    const aiWorld = sanitizeStudioWorldSpec(parsed.worldSpec ?? parsed);
+    if (aiWorld) {
+      const changes = Array.isArray(parsed.changes)
+        ? parsed.changes.filter((c): c is string => typeof c === 'string').slice(0, 6)
+        : baselineDirector.changes;
+      return {
+        mode,
+        themeLabel: aiWorld.name,
+        worldSpec: aiWorld,
+        palette: aiWorld.palette,
+        backdrop: worldSpecToLegacyBackdrop(aiWorld),
+        summary:
+          typeof parsed.summary === 'string' && parsed.summary.trim()
+            ? parsed.summary.trim().slice(0, 140)
+            : baselineDirector.summary,
+        changes: changes.length > 0 ? changes : [aiWorld.name],
+        source: 'ai',
+        provider: cfg.provider,
+        model: cfg.model,
+      };
     }
-    return {
-      themeLabel:
-        typeof parsed.themeLabel === 'string' && parsed.themeLabel.trim()
-          ? parsed.themeLabel.trim().slice(0, 48)
-          : backdrop.themeLabel || baseline.themeLabel,
-      palette: palettePatch ?? baseline.palette,
-      backdrop,
-      summary:
-        typeof parsed.summary === 'string' && parsed.summary.trim()
-          ? parsed.summary.trim().slice(0, 140)
-          : baseline.summary,
-      source: 'ai',
-      provider: cfg.provider,
-      model: cfg.model,
-    };
+
+    const legacyBackdrop = sanitizeWorldBackdrop(parsed.backdrop);
+    const legacyPal = sanitizeWorldPalettePatch(parsed.palette);
+    if (legacyBackdrop) {
+      const converted = worldBackdropToWorldSpec(
+        legacyBackdrop,
+        legacyPal,
+        cleanPrompt.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) || 'ai-world',
+        typeof parsed.themeLabel === 'string' ? parsed.themeLabel : legacyBackdrop.themeLabel
+      );
+      return {
+        mode,
+        themeLabel: converted.name,
+        worldSpec: converted,
+        palette: legacyPal ?? converted.palette,
+        backdrop: legacyBackdrop,
+        summary:
+          typeof parsed.summary === 'string' && parsed.summary.trim()
+            ? parsed.summary.trim().slice(0, 140)
+            : baselineDirector.summary,
+        changes: baselineDirector.changes,
+        source: 'ai',
+        provider: cfg.provider,
+        model: cfg.model,
+      };
+    }
+    return buildFallbackResult();
   } catch {
-    return {
-      ...baseline,
-      source: 'offline_deterministic',
-    };
+    return buildFallbackResult();
   }
 }

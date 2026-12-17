@@ -29,6 +29,7 @@ import {
   type GamePackageV2,
   type StudioScenePalette,
   type StudioWorldBackdrop,
+  type StudioWorldSpec,
 } from '@crickiq/game-engine';
 import { getApiBaseUrl } from '../../services/storage';
 import { AnimatedSpriteThumbnail } from './AnimatedSpriteCastPicker';
@@ -61,9 +62,12 @@ export interface StudioFactoryRemixModalProps {
   embedded?: boolean;
   initialHeroSpriteUrl?: string;
   heroSpriteSelectionNonce?: number;
+  initialWorld?: StudioWorldSpec;
+  worldSelectionNonce?: number;
   onClose?: () => void;
   onPreviewPackage: (pkg: GamePackageV2, renderMode: '2d' | '3d') => void;
   onOpenSpriteViewer?: () => void;
+  onOpenWorldStudio?: (currentWorld?: StudioWorldSpec) => void;
 }
 
 export function StudioFactoryRemixModal({
@@ -71,9 +75,12 @@ export function StudioFactoryRemixModal({
   embedded = false,
   initialHeroSpriteUrl,
   heroSpriteSelectionNonce,
+  initialWorld,
+  worldSelectionNonce,
   onClose,
   onPreviewPackage,
   onOpenSpriteViewer,
+  onOpenWorldStudio,
 }: StudioFactoryRemixModalProps) {
   const [catalogPackages, setCatalogPackages] = useState<GamePackageV2[]>(() => [
     ...FACTORY_CATALOG_PACKAGES,
@@ -106,6 +113,9 @@ export function StudioFactoryRemixModal({
   const [backdrop, setBackdrop] = useState<StudioWorldBackdrop | undefined>(
     () => FACTORY_CATALOG_PACKAGES[0]?.spec.assets.backdrop
   );
+  const [worldSpec, setWorldSpec] = useState<StudioWorldSpec | undefined>(
+    () => initialWorld ?? FACTORY_CATALOG_PACKAGES[0]?.spec.assets.world
+  );
   const [activeSection, setActiveSection] = useState<'capabilities' | 'rules' | 'palette'>(
     'capabilities'
   );
@@ -126,6 +136,14 @@ export function StudioFactoryRemixModal({
       applyCustomHeroSprite(initialHeroSpriteUrl);
     }
   }, [initialHeroSpriteUrl, heroSpriteSelectionNonce]);
+
+  useEffect(() => {
+    if (initialWorld) {
+      setWorldSpec(initialWorld);
+      setCustomPalette(initialWorld.palette);
+      setPublishResult(null);
+    }
+  }, [initialWorld, worldSelectionNonce]);
 
   // Fetch any D1-promoted packages alongside built-in catalog
   useEffect(() => {
@@ -165,6 +183,7 @@ export function StudioFactoryRemixModal({
       found.spec.assets.customPalette ? { ...found.spec.assets.customPalette } : undefined
     );
     setBackdrop(found.spec.assets.backdrop);
+    setWorldSpec(found.spec.assets.world);
     if (hasCustomHeroSprite) {
       setBindings(withHeroSpriteEnabled(nextBindings));
     } else {
@@ -190,11 +209,17 @@ export function StudioFactoryRemixModal({
 
   const handlePaletteChange = (nextPalette: Partial<StudioScenePalette> | undefined) => {
     setCustomPalette(nextPalette);
+    if (!nextPalette && worldSpec) {
+      setWorldSpec(undefined);
+    }
     setPublishResult(null);
   };
 
   const handleBackdropChange = (nextBackdrop: StudioWorldBackdrop | undefined) => {
     setBackdrop(nextBackdrop);
+    if (!nextBackdrop) {
+      setWorldSpec(undefined);
+    }
     setPublishResult(null);
   };
 
@@ -208,10 +233,11 @@ export function StudioFactoryRemixModal({
         behaviorRules,
         customPalette: customPalette ?? null,
         backdrop: backdrop ?? null,
+        world: worldSpec ?? null,
         spriteSheetUrls: { hero: heroSpriteUrl },
         now: parentPkg.provenance.updatedAt,
       }),
-    [parentPkg, title, authorDisplay, bindings, behaviorRules, customPalette, backdrop, heroSpriteUrl]
+    [parentPkg, title, authorDisplay, bindings, behaviorRules, customPalette, backdrop, worldSpec, heroSpriteUrl]
   );
 
   const certReport: CertificationReport = useMemo(() => certifyGamePackage(draftPkg), [draftPkg]);
@@ -527,8 +553,15 @@ export function StudioFactoryRemixModal({
                 driverId={driverId}
                 customPalette={customPalette}
                 backdrop={backdrop}
+                worldSpec={worldSpec}
                 onChange={handlePaletteChange}
                 onChangeBackdrop={handleBackdropChange}
+                onChangeWorldSpec={(w) => {
+                  setWorldSpec(w);
+                  if (w) setCustomPalette(w.palette);
+                  setPublishResult(null);
+                }}
+                onOpenWorldStudio={onOpenWorldStudio ? () => onOpenWorldStudio(worldSpec) : undefined}
               />
             )}
           </div>

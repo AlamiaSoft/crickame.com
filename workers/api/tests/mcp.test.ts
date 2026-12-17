@@ -30,8 +30,11 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(22);
+    expect(creatorNames).toHaveLength(25);
     expect(creatorNames).toContain('studio_design_world');
+    expect(creatorNames).toContain('studio_list_worlds');
+    expect(creatorNames).toContain('studio_save_world');
+    expect(creatorNames).toContain('studio_apply_world_to_package');
     expect(creatorNames).toContain('studio_get_design_system');
     expect(creatorNames).toContain('studio_list_capabilities');
     expect(creatorNames).toContain('studio_compose_game');
@@ -53,7 +56,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(26);
+    expect(adminList.result.tools).toHaveLength(29);
     expect(adminList.result.tools.some((t) => t.name === 'studio_promote_to_catalog')).toBe(true);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
 
@@ -639,5 +642,123 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       ((await designWorldRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
     ) as { backdrop: { particles: Array<{ shape: string }> } };
     expect(designedWorld.backdrop.particles.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('supports World Studio MCP workflow: list -> design (create/modify/transform) -> save -> apply onto GamePackageV2', async () => {
+    const listRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 50,
+      method: 'tools/call',
+      params: { name: 'studio_list_worlds', arguments: {} },
+    });
+    const listPayload = JSON.parse(
+      ((await listRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { worlds: Array<{ biomeId: string }> };
+    expect(listPayload.worlds.length).toBeGreaterThanOrEqual(8);
+
+    const createRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 51,
+      method: 'tools/call',
+      params: {
+        name: 'studio_design_world',
+        arguments: {
+          mode: 'create',
+          prompt: 'Desert canyon at sunset with sandstone pyramids',
+        },
+      },
+    });
+    const created = JSON.parse(
+      ((await createRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { mode: string; worldSpec: Record<string, unknown> };
+    expect(created.mode).toBe('create');
+
+    const modifyRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 52,
+      method: 'tools/call',
+      params: {
+        name: 'studio_design_world',
+        arguments: {
+          mode: 'modify',
+          prompt: 'add drifting dusk mist and neon glow',
+          currentWorld: created.worldSpec,
+          recentEdits: ['Created desert canyon'],
+        },
+      },
+    });
+    const modified = JSON.parse(
+      ((await modifyRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { mode: string; changes: string[]; worldSpec: Record<string, unknown> };
+    expect(modified.mode).toBe('modify');
+    expect(modified.changes.length).toBeGreaterThanOrEqual(1);
+
+    const saveWorldRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 53,
+      method: 'tools/call',
+      params: {
+        name: 'studio_save_world',
+        arguments: {
+          name: 'Mcp Dusk Canyon',
+          slug: 'mcp-dusk-canyon',
+          author: 'McpWorldAgent',
+          worldSpec: modified.worldSpec,
+        },
+      },
+    });
+    const savedWorld = JSON.parse(
+      ((await saveWorldRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { saved: boolean; world: { slug: string } };
+    expect(savedWorld.saved).toBe(true);
+    expect(savedWorld.world.slug).toBe('mcp-dusk-canyon');
+
+    const hijackRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 54,
+      method: 'tools/call',
+      params: {
+        name: 'studio_save_world',
+        arguments: {
+          slug: 'ocean',
+          worldSpec: modified.worldSpec,
+        },
+      },
+    });
+    const hijackJson = (await hijackRes.json()) as {
+      result?: { isError?: boolean; content?: Array<{ text: string }> };
+    };
+    expect(hijackJson.result?.isError).toBe(true);
+    expect(hijackJson.result?.content?.[0]?.text).toContain(
+      'Cannot overwrite built-in canonical world preset'
+    );
+
+    const catPkgRes = await app.request('/api/studio/factory/packages/cat-jump');
+    expect(catPkgRes.status).toBe(200);
+    const { package: catPkg } = (await catPkgRes.json()) as { package: Record<string, unknown> };
+
+    const applyRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 55,
+      method: 'tools/call',
+      params: {
+        name: 'studio_apply_world_to_package',
+        arguments: {
+          pkg: catPkg,
+          worldSlug: 'mcp-dusk-canyon',
+        },
+      },
+    });
+    const applied = JSON.parse(
+      ((await applyRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as {
+      valid: boolean;
+      report: { certified: boolean; score: number };
+      package: { spec: { assets: { worldAssetSlug?: string; world?: { environment: { biomeId: string } } } } };
+    };
+    expect(applied.valid).toBe(true);
+    expect(applied.report.certified).toBe(true);
+    expect(applied.package.spec.assets.worldAssetSlug).toBe('mcp-dusk-canyon');
+    expect(applied.package.spec.assets.world?.environment.biomeId).toBeTruthy();
   });
 });

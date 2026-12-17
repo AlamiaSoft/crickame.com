@@ -5,12 +5,14 @@ import {
   certifyGamePackage,
   createGamePackageV2,
   createStudioSimulation,
+  forkGamePackageV2,
   getDeterministicSuggestions,
   getStudioCapability,
   getStudioSpriteById,
   listStudioCapabilities,
   listStudioSprites,
   resolveStudioWorldDriver,
+  sanitizeStudioWorldSpec,
   validateAndNormalizeArcadeAsset,
   validateAndNormalizeGamePackageV2,
   validateAndNormalizeGameSpec,
@@ -22,6 +24,7 @@ import {
   type GameSpecMechanic,
   type GameSpecV2,
   type StudioWorldBackdrop,
+  type StudioWorldDirectorMode,
 } from '@crickiq/game-engine';
 import { creatorStudioRouter } from './creator-studio';
 import { getAdminAnalytics, getPwaMetrics } from './db';
@@ -180,17 +183,67 @@ const MCP_TOOLS: McpToolDef[] = [
   {
     name: 'studio_design_world',
     description:
-      'Generates or iteratively refines a universal composable StudioWorldBackdrop (stars/particles, nebula/aurora/light washes, horizon silhouette) and hex palette from natural-language prompts.',
+      'Creates, modifies, or transforms a canonical composable StudioWorldSpec (environment, atmosphere, particles, lighting, landmarks, palette) using natural language in 2D and Three.js 3D.',
     scope: 'creator',
     inputSchema: {
       type: 'object',
       properties: {
+        mode: { type: 'string', description: 'create | modify | transform' },
         prompt: { type: 'string' },
         driverId: { type: 'string' },
+        currentWorld: { type: 'object' },
         currentBackdrop: { type: 'object' },
         currentPalette: { type: 'object' },
+        recentEdits: { type: 'array' },
       },
       required: ['prompt'],
+    },
+  },
+  {
+    name: 'studio_list_worlds',
+    description:
+      'Lists reusable StudioWorldSpec environments (all 8 canonical biomes + showcase presets + saved D1 community/user worlds) filterable by biome, kind, or query.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        biome: { type: 'string' },
+        kind: { type: 'string', description: 'all | system | community | user' },
+        query: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'studio_save_world',
+    description:
+      'Validates and persists a reusable StudioWorldSpec into Creator Studio D1 storage (never overwrites system worlds unless admin).',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string' },
+        description: { type: 'string' },
+        slug: { type: 'string' },
+        templateKind: { type: 'string', description: 'user | community' },
+        author: { type: 'string' },
+        worldSpec: { type: 'object' },
+      },
+      required: ['worldSpec'],
+    },
+  },
+  {
+    name: 'studio_apply_world_to_package',
+    description:
+      'Binds a saved/preset world (worldSlug) or inline StudioWorldSpec onto a GamePackageV2 and returns the updated certified package.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pkg: { type: 'object' },
+        worldSlug: { type: 'string' },
+        worldSpec: { type: 'object' },
+      },
+      required: ['pkg'],
     },
   },
   {
@@ -649,7 +702,12 @@ mcpRouter.post('/', async (c) => {
         }
         payload = await generateWorldBackdropWithActiveProvider(c.env, {
           prompt: worldPrompt,
+          mode:
+            args.mode === 'create' || args.mode === 'modify' || args.mode === 'transform'
+              ? (args.mode as StudioWorldDirectorMode)
+              : undefined,
           driverId: typeof args.driverId === 'string' ? args.driverId : undefined,
+          currentWorld: args.currentWorld ? sanitizeStudioWorldSpec(args.currentWorld) : undefined,
           currentBackdrop:
             args.currentBackdrop && typeof args.currentBackdrop === 'object'
               ? (args.currentBackdrop as StudioWorldBackdrop)
@@ -658,7 +716,85 @@ mcpRouter.post('/', async (c) => {
             args.currentPalette && typeof args.currentPalette === 'object'
               ? (args.currentPalette as Record<string, string>)
               : undefined,
+          recentEdits: Array.isArray(args.recentEdits)
+            ? args.recentEdits.filter((x): x is string => typeof x === 'string').slice(0, 6)
+            : undefined,
         });
+        break;
+      }
+
+      case 'studio_list_worlds': {
+        const qs = new URLSearchParams();
+        if (typeof args.biome === 'string') qs.set('biome', args.biome);
+        if (typeof args.kind === 'string') qs.set('kind', args.kind);
+        if (typeof args.query === 'string') qs.set('q', args.query);
+        const res = await invokeStudioSubroute(
+          c.env,
+          `/worlds${qs.toString() ? `?${qs.toString()}` : ''}`,
+          {}
+        );
+        if (res.status >= 400) throw new Error(String(res.data.error || 'Failed to list worlds'));
+        payload = res.data;
+        break;
+      }
+
+      case 'studio_save_world': {
+        const adminKey = isAdmin ? getConfiguredAdminKey(c.env) : null;
+        const res = await invokeStudioSubroute(c.env, '/worlds', {
+          method: 'POST',
+          adminToken: adminKey,
+          body: {
+            name: args.name,
+            description: args.description,
+            slug: args.slug,
+            templateKind: args.templateKind === 'community' ? 'community' : 'user',
+            author: args.author,
+            worldSpec: args.worldSpec,
+          },
+        });
+        if (res.status >= 400) throw new Error(String(res.data.error || 'Could not save world'));
+        payload = res.data;
+        break;
+      }
+
+      case 'studio_apply_world_to_package': {
+        const normalized = validateAndNormalizeGamePackageV2(args.pkg ?? {});
+        let chosenWorld = args.worldSpec ? sanitizeStudioWorldSpec(args.worldSpec) : undefined;
+        let worldAssetSlug: string | undefined;
+
+        if (!chosenWorld && typeof args.worldSlug === 'string' && args.worldSlug.trim()) {
+          const slug = args.worldSlug.trim().toLowerCase();
+          const res = await invokeStudioSubroute(
+            c.env,
+            `/worlds/${encodeURIComponent(slug)}`,
+            {}
+          );
+          if (res.status >= 400 || !res.data.world) {
+            throw new Error(`World "${slug}" not found.`);
+          }
+          const worldObj = res.data.world as { slug?: string; worldSpec?: unknown };
+          chosenWorld = sanitizeStudioWorldSpec(worldObj.worldSpec);
+          worldAssetSlug = worldObj.slug ?? slug;
+        }
+        if (!chosenWorld) {
+          throw new Error('Provide a valid worldSlug or worldSpec.');
+        }
+
+        const updated = forkGamePackageV2(normalized.pkg, {
+          title: normalized.pkg.spec.title,
+          slug: normalized.pkg.slug,
+          authorId: normalized.pkg.provenance.authorId,
+          authorDisplay: normalized.pkg.provenance.authorDisplay,
+          createdWith: 'ai_mcp',
+          world: chosenWorld,
+          worldAssetSlug,
+        });
+        const report = certifyGamePackage(updated.pkg);
+        payload = {
+          valid: updated.errors.length === 0,
+          report,
+          package: updated.pkg,
+        };
         break;
       }
 

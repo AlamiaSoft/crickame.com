@@ -7,7 +7,7 @@ import {
   STUDIO_BACKDROP_WASH_KINDS,
   STUDIO_PALETTE_FIELDS,
   STUDIO_PALETTE_PRESETS,
-  STUDIO_WORLD_BACKDROP_PRESETS,
+  STUDIO_WORLD_PRESETS,
   getDefaultBackdropForDriver,
   getDefaultPaletteForDriver,
   resolveScenePalette,
@@ -19,6 +19,8 @@ import {
   type StudioBackdropWashLayer,
   type StudioScenePalette,
   type StudioWorldBackdrop,
+  type StudioWorldDirectorMode,
+  type StudioWorldSpec,
 } from '@crickiq/game-engine';
 import { getApiBaseUrl } from '../../services/storage';
 
@@ -26,8 +28,11 @@ export interface StudioPaletteEditorProps {
   driverId: string;
   customPalette?: Partial<StudioScenePalette>;
   backdrop?: StudioWorldBackdrop;
+  worldSpec?: StudioWorldSpec;
   onChange: (nextPalette: Partial<StudioScenePalette> | undefined) => void;
   onChangeBackdrop?: (nextBackdrop: StudioWorldBackdrop | undefined) => void;
+  onChangeWorldSpec?: (nextWorld: StudioWorldSpec | undefined) => void;
+  onOpenWorldStudio?: () => void;
 }
 
 const HEX6_RE = /^#[0-9a-fA-F]{6}$/;
@@ -46,8 +51,11 @@ export function StudioPaletteEditor({
   driverId,
   customPalette,
   backdrop,
+  worldSpec,
   onChange,
   onChangeBackdrop,
+  onChangeWorldSpec,
+  onOpenWorldStudio,
 }: StudioPaletteEditorProps) {
   const basePalette = getDefaultPaletteForDriver(driverId);
   const effectivePalette = resolveScenePalette(basePalette, customPalette);
@@ -55,6 +63,7 @@ export function StudioPaletteEditor({
   const effectiveBackdrop = backdrop ?? defaultBackdrop;
 
   const [hexDrafts, setHexDrafts] = useState<Partial<Record<keyof StudioScenePalette, string>>>({});
+  const [directorMode, setDirectorMode] = useState<StudioWorldDirectorMode>('modify');
   const [worldPrompt, setWorldPrompt] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [aiStatus, setAiStatus] = useState<{ text: string; tone: 'ok' | 'warn' } | null>(null);
@@ -108,28 +117,36 @@ export function StudioPaletteEditor({
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mode: worldSpec || backdrop ? directorMode : 'create',
           prompt: cleanPrompt,
           driverId,
+          currentWorld: worldSpec,
           currentBackdrop: effectiveBackdrop,
           currentPalette: effectivePalette,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         themeLabel?: string;
+        worldSpec?: StudioWorldSpec;
         palette?: Partial<StudioScenePalette>;
         backdrop?: StudioWorldBackdrop;
         summary?: string;
         source?: string;
         error?: string;
       };
-      if (!res.ok || !data.backdrop) {
+      if (!res.ok || (!data.backdrop && !data.worldSpec)) {
         setAiStatus({ text: data.error || 'Could not synthesize world.', tone: 'warn' });
         return;
+      }
+      if (data.worldSpec) {
+        onChangeWorldSpec?.(data.worldSpec);
       }
       if (data.palette) {
         onChange({ ...effectivePalette, ...data.palette });
       }
-      onChangeBackdrop?.(data.backdrop);
+      if (data.backdrop) {
+        onChangeBackdrop?.(data.backdrop);
+      }
       setWorldPrompt('');
       setAiStatus({
         text: `${data.source === 'ai' ? 'AI' : 'Smart'} World applied: ${data.themeLabel || cleanPrompt}`,
@@ -195,15 +212,46 @@ export function StudioPaletteEditor({
                 Create a new world or refine your current one — e.g. &ldquo;more dense stars, violet nebula &amp; golden galaxy rays&rdquo; or &ldquo;neon rain rooftop&rdquo;.
               </p>
             </div>
-            <button
-              type="button"
-              disabled={!customPalette && !backdrop}
-              onClick={handleResetAll}
-              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-40 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Default
-            </button>
+            <div className="flex items-center gap-1.5">
+              {onOpenWorldStudio && (
+                <button
+                  type="button"
+                  onClick={onOpenWorldStudio}
+                  className="px-2.5 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/35 text-xs font-extrabold text-cyan-200 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  Open Full World Studio
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={!customPalette && !backdrop && !worldSpec}
+                onClick={() => {
+                  onChangeWorldSpec?.(undefined);
+                  handleResetAll();
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-40 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset Default
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {(['create', 'modify', 'transform'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setDirectorMode(m)}
+                className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase cursor-pointer border ${
+                  directorMode === m
+                    ? 'bg-indigo-500/25 border-indigo-300 text-indigo-200'
+                    : 'bg-slate-950/70 border-white/10 text-slate-400'
+                }`}
+              >
+                {m}
+              </button>
+            ))}
           </div>
 
           <div className="flex flex-wrap gap-1.5">
@@ -247,28 +295,65 @@ export function StudioPaletteEditor({
             </div>
           )}
 
-          {/* One-click World Presets (Palette + Backdrop) */}
+          {/* Unified Canonical World Presets + Legacy Backdrop Presets */}
           <div className="pt-1 border-t border-white/10">
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-              World Atmosphere Presets
+              Canonical 8 Biomes &amp; World Templates
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {STUDIO_WORLD_BACKDROP_PRESETS.map((wp) => (
+            {(['create', 'modify', 'transform'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setDirectorMode(m)}
+                className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase cursor-pointer border ${
+                  directorMode === m
+                    ? 'bg-indigo-500/25 border-indigo-300 text-indigo-200'
+                    : 'bg-slate-950/70 border-white/10 text-slate-400'
+                }`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+              {STUDIO_WORLD_PRESETS.map((wp) => (
                 <button
                   key={wp.id}
                   type="button"
                   title={wp.summary}
                   onClick={() => {
                     onChange({ ...wp.palette });
+                    onChangeWorldSpec?.(wp);
                     onChangeBackdrop({
-                      ...wp.backdrop,
-                      particles: wp.backdrop.particles.map((p) => ({ ...p })),
-                      washes: wp.backdrop.washes.map((w) => ({ ...w })),
-                      ...(wp.backdrop.horizon ? { horizon: { ...wp.backdrop.horizon } } : {}),
+                      themeLabel: wp.name,
+                      particles: wp.particles.map((p) => ({ ...p })),
+                      washes: wp.atmosphere.washes.map((w) => ({ ...w })),
+                      ...(wp.landmarks[0]
+                        ? {
+                            horizon: {
+                              kind:
+                                wp.landmarks[0].kind === 'planet_rings' ||
+                                wp.landmarks[0].kind === 'city_skyline' ||
+                                wp.landmarks[0].kind === 'forest' ||
+                                wp.landmarks[0].kind === 'grid_floor'
+                                  ? wp.landmarks[0].kind
+                                  : 'mountains',
+                              color: wp.landmarks[0].color,
+                              opacity: wp.landmarks[0].opacity,
+                              parallax: wp.landmarks[0].parallax,
+                            },
+                          }
+                        : {}),
                     });
-                    setAiStatus({ text: `Loaded preset: ${wp.name}`, tone: 'ok' });
+                    setAiStatus({ text: `Loaded world: ${wp.name}`, tone: 'ok' });
                   }}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-white/10 text-[11px] font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                  className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                    worldSpec?.id === wp.id
+                      ? 'bg-cyan-400/20 border-cyan-300 text-cyan-200'
+                      : 'bg-slate-950/80 hover:bg-slate-800 border-white/10 text-slate-200'
+                  }`}
                 >
                   <span className="inline-flex items-center -space-x-1">
                     <span

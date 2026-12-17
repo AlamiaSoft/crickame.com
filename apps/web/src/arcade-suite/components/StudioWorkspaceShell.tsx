@@ -23,11 +23,15 @@ import type { StudioAiQuotaStatus } from './AnimatedSpriteCastPicker';
 import { StudioFactoryRemixModal } from './StudioFactoryRemixModal';
 import { StudioSpriteHubPanel } from './StudioSpriteHubPanel';
 
+const StudioWorldStudioPanel = lazy(() =>
+  import('./StudioWorldStudioPanel').then((m) => ({ default: m.StudioWorldStudioPanel }))
+);
+
 const StudioPackagePlayOverlay = lazy(() =>
   import('./StudioPackagePlayOverlay').then((m) => ({ default: m.StudioPackagePlayOverlay }))
 );
 
-export type StudioTabId = 'factory' | 'sprites' | 'builder' | 'levels' | 'community';
+export type StudioTabId = 'factory' | 'worlds' | 'sprites' | 'builder' | 'levels' | 'community';
 
 const STUDIO_LEVEL_GAMES: Array<{ id: UgcGameId; subtitle: string }> = [
   { id: 'ricochet', subtitle: 'Puzzle Maker' },
@@ -56,6 +60,7 @@ function detectInitialStudioTab(): StudioTabId {
   const tab = search.get('tab')?.trim().toLowerCase();
   if (
     tab === 'factory' ||
+    tab === 'worlds' ||
     tab === 'sprites' ||
     tab === 'builder' ||
     tab === 'levels' ||
@@ -64,6 +69,7 @@ function detectInitialStudioTab(): StudioTabId {
     return tab;
   }
   const tool = search.get('tool')?.trim().toLowerCase();
+  if (tool === 'worlds' || search.get('worlds') === '1') return 'worlds';
   if (tool === 'sprites' || search.get('sprites') === '1') return 'sprites';
   if (tool === 'factory') return 'factory';
   return 'factory';
@@ -81,6 +87,9 @@ export function StudioWorkspaceShell({
   const [quota, setQuota] = useState<StudioAiQuotaStatus | null>(null);
   const [selectedHeroSprite, setSelectedHeroSprite] = useState<
     { url: string; name?: string; nonce: number } | undefined
+  >(undefined);
+  const [selectedWorldState, setSelectedWorldState] = useState<
+    { world: import('@crickiq/game-engine').StudioWorldSpec; slug?: string; nonce: number } | undefined
   >(undefined);
   const [previewState, setPreviewState] = useState<{
     pkg: GamePackageV2;
@@ -148,6 +157,7 @@ export function StudioWorkspaceShell({
 
   const navItems: Array<{ id: StudioTabId; label: string; icon: typeof Layers }> = [
     { id: 'factory', label: 'Factory V2', icon: Layers },
+    { id: 'worlds', label: 'Worlds', icon: Globe },
     { id: 'sprites', label: 'Sprites', icon: Sparkles },
     { id: 'builder', label: 'AI Builder', icon: Wand2 },
     { id: 'levels', label: 'Level Makers', icon: Wrench },
@@ -235,10 +245,36 @@ export function StudioWorkspaceShell({
                 playerName="Creator"
                 initialHeroSpriteUrl={selectedHeroSprite?.url}
                 heroSpriteSelectionNonce={selectedHeroSprite?.nonce}
+                initialWorld={selectedWorldState?.world}
+                worldSelectionNonce={selectedWorldState?.nonce}
                 onPreviewPackage={(pkg, renderMode) => setPreviewState({ pkg, renderMode })}
                 onOpenSpriteViewer={() => switchTab('sprites')}
+                onOpenWorldStudio={(world) => {
+                  if (world) {
+                    setSelectedWorldState({ world, nonce: Date.now() });
+                  }
+                  switchTab('worlds');
+                }}
               />
             </div>
+
+            {activeTab === 'worlds' && (
+              <Suspense
+                fallback={
+                  <div className="py-16 text-center text-xs text-cyan-200">
+                    Loading World Studio...
+                  </div>
+                }
+              >
+                <StudioWorldStudioPanel
+                  initialWorld={selectedWorldState?.world}
+                  onUseWorldInFactory={(world, slug) => {
+                    setSelectedWorldState({ world, slug, nonce: Date.now() });
+                    switchTab('factory');
+                  }}
+                />
+              </Suspense>
+            )}
 
             {activeTab === 'sprites' && (
               <StudioSpriteHubPanel

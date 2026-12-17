@@ -3,6 +3,7 @@ import { evaluateBehaviorRules } from './behavior-rules';
 import { validateCapabilityGraph } from './capability-registry';
 import { getMechanicPlugin } from './plugin-registry';
 import { getDefaultBackdropForDriver, resolveScenePalette } from './scene-ir';
+import { resolveEffectiveWorldSpec, worldSpecToLegacyBackdrop } from './world-spec';
 import type {
   BehaviorRuleNode,
   GamePackageV2,
@@ -20,6 +21,7 @@ import type {
   StudioWorldBackdrop,
   StudioWorldDriver,
   StudioWorldRuntimeInstance,
+  StudioWorldSpec,
 } from './types';
 
 const SIM_DT = 1 / 60;
@@ -133,6 +135,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
   private readonly plugins: readonly MechanicPlugin[];
   private readonly customPalette?: Partial<StudioScenePalette>;
   private readonly customBackdrop?: StudioWorldBackdrop;
+  private readonly customWorld?: StudioWorldSpec;
   private readonly state: StudioSimulationInternalState;
   private readonly anchors: OrbitAnchor[] = [];
   private cometMode: 'ORBITING' | 'FLYING' = 'ORBITING';
@@ -153,6 +156,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
       .filter((p): p is MechanicPlugin => Boolean(p));
     this.customPalette = pkg.spec.assets.customPalette;
     this.customBackdrop = pkg.spec.assets.backdrop;
+    this.customWorld = pkg.spec.assets.world;
 
     const baseGroundY = this.cfg.viewportHeight - 140;
     const captureR = this.cfg.captureRadiusPx;
@@ -510,7 +514,10 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
               text: '#FFFFFF',
             };
 
-    const palette = resolveScenePalette(defaultPal, this.customPalette);
+    const palette = resolveScenePalette(
+      defaultPal,
+      this.customWorld && !this.customPalette ? this.customWorld.palette : this.customPalette
+    );
     const nodes: StudioSceneNode[] = [];
     const currAnchor = this.anchors[this.anchorIndex]!;
     const nextAnchor = this.anchors[this.anchorIndex + 1];
@@ -670,7 +677,17 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
         showTowerRails: false,
       },
       palette,
-      backdrop: this.customBackdrop ?? getDefaultBackdropForDriver('orbital_slingshot'),
+      backdrop:
+        this.customBackdrop ??
+        (this.customWorld
+          ? worldSpecToLegacyBackdrop(this.customWorld)
+          : getDefaultBackdropForDriver('orbital_slingshot')),
+      world: resolveEffectiveWorldSpec({
+        world: this.customWorld,
+        backdrop: this.customBackdrop,
+        customPalette: this.customPalette,
+        driverId: 'orbital_slingshot',
+      }),
       nodes,
       hudSubtitle: `Stage ${snap.stage} • Anchor ${snap.barsCleared}/${snap.summitTargetBars}`,
     };

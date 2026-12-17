@@ -376,4 +376,117 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     };
     expect(remixed.package.spec.assets.backdrop?.horizon?.kind).toBe('grid_floor');
   });
+
+  it('lists all 8 canonical worlds, persists user worlds cleanly, protects system presets, and runs 3-mode /api/studio/ai/world', async () => {
+    const listRes = await app.request('/api/studio/worlds');
+    expect(listRes.status).toBe(200);
+    const listData = (await listRes.json()) as {
+      total: number;
+      worlds: Array<{
+        slug: string;
+        biomeId: string;
+        templateKind: string;
+        worldSpec: { id: string; environment: { biomeId: string } };
+      }>;
+    };
+    const biomes = new Set(listData.worlds.map((w) => w.biomeId));
+    for (const requiredBiome of ['ocean', 'meadow', 'city', 'sky', 'jungle', 'space', 'volcano', 'desert']) {
+      expect(biomes.has(requiredBiome)).toBe(true);
+    }
+
+    const oceanFilterRes = await app.request('/api/studio/worlds?biome=ocean');
+    expect(oceanFilterRes.status).toBe(200);
+    const oceanData = (await oceanFilterRes.json()) as { worlds: Array<{ biomeId: string }> };
+    expect(oceanData.worlds.length).toBeGreaterThanOrEqual(1);
+    expect(oceanData.worlds.every((w) => w.biomeId === 'ocean')).toBe(true);
+
+    const createDirRes = await app.request('/api/studio/ai/world', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'create',
+        prompt: 'Sunlit coral reef bay with crystal ripples and bubbles',
+      }),
+    });
+    expect(createDirRes.status).toBe(200);
+    const createdWorld = (await createDirRes.json()) as {
+      mode: string;
+      changes: string[];
+      worldSpec: { id: string; name: string; environment: { biomeId: string }; landmarks: Array<{ kind: string }> };
+      palette: { primary: string };
+      backdrop: { particles: Array<{ shape: string }> };
+    };
+    expect(createdWorld.mode).toBe('create');
+    expect(createdWorld.worldSpec.environment.biomeId).toBe('ocean');
+    expect(createdWorld.palette.primary).toBeTruthy();
+
+    const modifyDirRes = await app.request('/api/studio/ai/world', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'modify',
+        prompt: 'add cascading waterfalls and sunset glow',
+        currentWorld: createdWorld.worldSpec,
+        recentEdits: ['Created coral bay'],
+      }),
+    });
+    expect(modifyDirRes.status).toBe(200);
+    const modifiedWorld = (await modifyDirRes.json()) as typeof createdWorld;
+    expect(modifiedWorld.mode).toBe('modify');
+    expect(modifiedWorld.changes.length).toBeGreaterThanOrEqual(1);
+    expect(modifiedWorld.worldSpec.landmarks.some((l) => l.kind === 'waterfalls')).toBe(true);
+
+    const transformDirRes = await app.request('/api/studio/ai/world', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'transform',
+        prompt: 'Deep cosmic space nebula with planet rings',
+        currentWorld: modifiedWorld.worldSpec,
+      }),
+    });
+    expect(transformDirRes.status).toBe(200);
+    const transformedWorld = (await transformDirRes.json()) as typeof createdWorld;
+    expect(transformedWorld.mode).toBe('transform');
+    expect(transformedWorld.worldSpec.environment.biomeId).toBe('space');
+
+    const saveRes = await app.request('/api/studio/worlds', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Emerald Nebula Vault',
+        slug: 'emerald-nebula-vault',
+        author: 'WorldTester',
+        worldSpec: transformedWorld.worldSpec,
+      }),
+    });
+    expect(saveRes.status).toBe(201);
+    const saved = (await saveRes.json()) as { saved: boolean; world: { slug: string } };
+    expect(saved.saved).toBe(true);
+    expect(saved.world.slug).toBe('emerald-nebula-vault');
+
+    const overwritePresetRes = await app.request('/api/studio/worlds', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        slug: 'ocean',
+        name: 'Hijack Ocean',
+        worldSpec: transformedWorld.worldSpec,
+      }),
+    });
+    expect(overwritePresetRes.status).toBe(403);
+
+    const remixWorldRes = await app.request('/api/studio/worlds/ocean/remix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Tidal Abyss',
+        author: 'WorldTester',
+      }),
+    });
+    expect(remixWorldRes.status).toBe(201);
+    const remixedWorld = (await remixWorldRes.json()) as { remixed: boolean; world: { slug: string; templateKind: string } };
+    expect(remixedWorld.remixed).toBe(true);
+    expect(remixedWorld.world.templateKind).toBe('user');
+  });
 });
