@@ -7,6 +7,7 @@ export * from './scene-ir';
 export * from './vertical-climb-sim';
 export * from './side-scroller-sim';
 export * from './grid-puzzle-sim';
+export * from './orbital-slingshot-driver';
 export * from './world-driver-registry';
 export * from './simulation-core';
 export * from './certifier';

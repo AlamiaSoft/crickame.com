@@ -6,6 +6,8 @@ import {
   CIRCUIT_RUN_FACTORY_PACKAGE,
   FACTORY_CATALOG_PACKAGES,
   GAME_SPEC_PRESETS,
+  ORBIT_SNAP_FACTORY_PACKAGE,
+  SKY_GRAPPLE_PACKAGE,
   STAR_TRAIL_PACKAGE,
   STUDIO_CAPABILITY_REGISTRY,
   STUDIO_SPRITE_LIBRARY,
@@ -423,11 +425,13 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
   });
 
   it('onboards Circuit Run and creates remixed Star Trail puzzle game passing all 8 certification gates', () => {
-    expect(STUDIO_CAPABILITY_REGISTRY).toHaveLength(19);
+    expect(STUDIO_CAPABILITY_REGISTRY).toHaveLength(21);
     expect(FACTORY_CATALOG_PACKAGES.map((p) => p.slug)).toEqual([
       'cat-jump',
       'circuit-run-studio',
       'star-trail',
+      'orbit-snap-studio',
+      'sky-grapple',
     ]);
 
     const gridConflict = validateCapabilityGraph([
@@ -477,6 +481,7 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
       'vertical_climb',
       'side_scroll',
       'grid_puzzle',
+      'orbital_slingshot',
     ]);
 
     // 1. All built-in packages emit valid StudioSceneIR snapshots + driver metadata
@@ -642,5 +647,35 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
     } finally {
       unregisterStudioWorldDriver('custom_ring_orbit');
     }
+  });
+
+  it('onboards Orbit Snap Studio and remixes Sky Grapple via StudioSceneIR with 100% 8-gate certification', () => {
+    const orbitCert = certifyGamePackage(ORBIT_SNAP_FACTORY_PACKAGE);
+    expect(orbitCert.certified).toBe(true);
+    expect(orbitCert.score).toBe(100);
+
+    expect(SKY_GRAPPLE_PACKAGE.provenance.parentPackageId).toBe(
+      ORBIT_SNAP_FACTORY_PACKAGE.packageId
+    );
+    const grappleCert = certifyGamePackage(SKY_GRAPPLE_PACKAGE);
+    expect(grappleCert.certified).toBe(true);
+    expect(grappleCert.score).toBe(100);
+
+    const simA = createStudioSimulation(SKY_GRAPPLE_PACKAGE, { seed: 'sky-grapple-det' });
+    const simB = createStudioSimulation(SKY_GRAPPLE_PACKAGE, { seed: 'sky-grapple-det' });
+    const snap0 = simA.getSnapshot();
+    expect(snap0.driverId).toBe('orbital_slingshot');
+    expect(snap0.controlProfile).toBe('one_tap_action');
+    expect(snap0.scene?.palette.primary).toBe('#34D399');
+    expect(snap0.scene?.nodes.some((n) => n.kind === 'sprite' && n.sheetRole === 'hero')).toBe(
+      true
+    );
+
+    const botA = simA.runHeadlessBot(60, 'skilled');
+    const botB = simB.runHeadlessBot(60, 'skilled');
+    expect(botA.worldMode).toBe('orbital_slingshot');
+    expect(botA.status).toBe('WON');
+    expect(botA.barsCleared).toBe(10);
+    expect(botA.replayHash).toBe(botB.replayHash);
   });
 });

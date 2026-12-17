@@ -53,6 +53,7 @@ export function StudioPackagePlayOverlay({
   const driver = useMemo(() => resolveStudioWorldDriver(pkg), [pkg]);
   const isGridPuzzle = driver.controlProfile === 'grid_puzzle';
   const isSideScroller = driver.controlProfile === 'side_platformer';
+  const isOneTap = driver.controlProfile === 'one_tap_action';
 
   const allowDash = useMemo(() => {
     const cap = pkg.spec.capabilities.find((c) => c.capabilityId === 'controls.platformer_moveset');
@@ -283,13 +284,17 @@ export function StudioPackagePlayOverlay({
     }
     if (phase !== 'playing') return;
     audioRef.current?.unlock();
+    if (isOneTap) {
+      jumpQueuedRef.current = true;
+      return;
+    }
     const snap = simRef.current?.getSnapshot();
     if (snap && snap.hero.onBarId === null && snap.hero.state === 'fall') {
       fastDropQueuedRef.current = true;
     } else {
       jumpQueuedRef.current = true;
     }
-  }, [isGridPuzzle, phase, stage, startPlay]);
+  }, [isGridPuzzle, isOneTap, phase, stage, startPlay]);
 
   const handle2dCanvasPointer = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>, isDrag: boolean) => {
@@ -647,6 +652,20 @@ export function StudioPackagePlayOverlay({
               Reset
             </button>
           </>
+        ) : isOneTap ? (
+          <button
+            type="button"
+            onPointerDown={() => {
+              if (phase === 'ready') startPlay(stage);
+              else {
+                audioRef.current?.unlock();
+                jumpQueuedRef.current = true;
+              }
+            }}
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-sm tracking-wide cursor-pointer"
+          >
+            LAUNCH / SNAP
+          </button>
         ) : (
           <>
             <div className="flex items-center gap-1.5">

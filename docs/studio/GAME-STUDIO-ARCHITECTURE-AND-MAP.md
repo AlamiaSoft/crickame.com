@@ -15,7 +15,7 @@
 | `/studio?tab=levels` | Arcade/Board UGC Makers | Creators | Pocket Golf, Ricochet, Horde, Carrom, Orbit, Slice, Ludo house rules |
 | `/studio?tab=community` | Cloud Factory & UGC feed | Players & Creators | Live D1 Factory V2 remixes + public UGC levels |
 | `/arcade/cat-jump` (or `/cat-jump`) | `StudioPackagePlayOverlay` (`mode="player"`) | Players | Official Factory game; **clean player HUD only** (`2D / 3D`, score, mute — zero Sprites/Bot/Cert clutter) |
-| `/arcade/play/:slug` | `StudioPackagePlayOverlay` (`mode="player"`) | Players | Dynamic host for any certified Factory/Remix package (`cat-jump`, `circuit-run-studio`, `star-trail`, side-scrollers, D1 remixes via `GET /api/studio/factory/packages/:slug`) |
+| `/arcade/play/:slug` | `StudioPackagePlayOverlay` (`mode="player"`) | Players | Dynamic host for any certified Factory/Remix package (`cat-jump`, `circuit-run-studio`, `star-trail`, `orbit-snap-studio`, `sky-grapple`, side-scrollers, D1 remixes via `GET /api/studio/factory/packages/:slug`) |
 | `?render=3d` | `StudioPackage3DCanvas` (Three.js r187) | Players | Starts in lazy WebGL 3D mode (toggleable live via `2D / 3D`) |
 | `?studio=1&factory=<slug>` | `StudioPackagePlayOverlay` (`mode="studio_preview"`) | QA / Creators | Unlocks CoPilot Bot toggle, `100%` Cert badge, and quick `Sprites` inspector button |
 
@@ -27,7 +27,7 @@
 | File | Exports & Responsibility |
 | :--- | :--- |
 | [types.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/types.ts) | `CapabilityDefinition`, `GameSpecV2`, `GamePackageV2`, `StudioSceneIR`, `StudioWorldDriver`, `StudioSimulationSnapshot` |
-| [capability-registry.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/capability-registry.ts) | `STUDIO_CAPABILITY_REGISTRY` (19 capabilities across 10 categories: tower climb, side-scroller pack, and grid path logic puzzle pack), `listStudioCapabilities`, `getStudioCapability`, `validateCapabilityGraph` |
+| [capability-registry.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/capability-registry.ts) | `STUDIO_CAPABILITY_REGISTRY` (21 capabilities across 10 categories: tower climb, side-scroller pack, grid path puzzle pack, orbital slingshot pack), `listStudioCapabilities`, `getStudioCapability`, `validateCapabilityGraph` |
 | [scene-ir.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/scene-ir.ts) | Renderer-agnostic `StudioSceneIR` builders (`box`, `circle`, `ring`, `polyline`, `polygon`, `sprite`, `text`, `hitGrid`) + free-form hex `customPalette` resolver |
 | [world-driver-registry.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/world-driver-registry.ts) | Pluggable `StudioWorldDriver` registry (`registerStudioWorldDriver`, `resolveStudioWorldDriver`) eliminating mode-specific branching across simulation, certifier, MCP & UI |
 | [behavior-rules.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/behavior-rules.ts) | Level-2 declarative `When -> Guard -> Do` AST validator & evaluator (XSS/eval sanitized) |
@@ -37,8 +37,9 @@
 | [vertical-climb-sim.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/vertical-climb-sim.ts) | `VerticalClimbRuntime` (sliding bars, edge claw saves, perfect zones, summon camera) emitting `StudioSceneIR` |
 | [side-scroller-sim.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/side-scroller-sim.ts) | `SideScrollerRuntime` (ground spans, gaps, static/moving/bouncy platforms, spikes, patrol enemies, collectibles/key, checkpoint, goal portal) emitting `StudioSceneIR` |
 | [grid-puzzle-sim.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/grid-puzzle-sim.ts) | `GridPathPuzzleRuntime` reusing `circuit-run` solver/rules (`STEP`, `CUT`, `UNDO`, `RESET`, `HINT`), unique-solution generator, & shared solver CoPilot emitting `StudioSceneIR` |
+| [orbital-slingshot-driver.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/orbital-slingshot-driver.ts) | Self-contained `OrbitalSlingshotRuntime` & `ORBITAL_SLINGSHOT_DRIVER` (tangent launch, emerald aim ray, drifters, unstable Nova fuses, magnet assist) emitting `StudioSceneIR` |
 | [certifier.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/certifier.ts) | Driver-driven 8-gate `certifyGamePackage()` (`schema`, `determinism`, `worldDriver.evaluateFairness()`, `responsive 390x844 & 1280x720`, `visual settings`, `assets <=150KB`, `audio`, `scoring`) |
-| [catalog-packages.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/catalog-packages.ts) | Built-in Factory packages (`CAT_JUMP_PACKAGE`, `CIRCUIT_RUN_FACTORY_PACKAGE`, `STAR_TRAIL_PACKAGE`), `FACTORY_CATALOG_PACKAGES`, `getFactoryPackageBySlug()` |
+| [catalog-packages.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/catalog-packages.ts) | Built-in Factory packages (`CAT_JUMP_PACKAGE`, `CIRCUIT_RUN_FACTORY_PACKAGE`, `STAR_TRAIL_PACKAGE`, `ORBIT_SNAP_FACTORY_PACKAGE`, `SKY_GRAPPLE_PACKAGE`), `FACTORY_CATALOG_PACKAGES`, `getFactoryPackageBySlug()` |
 | [sprite-library.ts](file:///e:/Alamia/crickame.com/packages/game-engine/src/studio-factory/sprite-library.ts) | `STUDIO_SPRITE_LIBRARY` (4 starter sheets: `Cat Climber`, `Astro Fox`, `Coral Slime Patroller`, `Solar Star Gem`), `listStudioSprites()`, `getStudioSpriteById()`, `toGameSpecSpriteSheetConfig()` |
 
 ### Frontend Studio UI & Renderers (`apps/web/src/arcade-suite/`)
@@ -81,6 +82,8 @@
 | `world` | `world.grid_path_board` | `gridSize` (`4..8`), `waypointCount`, `wallCount`, `themeVariant`, `allowPartialCoverage`, `minCoverageRatio`, `showHeroToken` |
 | `controls` | `controls.grid_trace_input` | `allowDragTrace`, `allowUndo`, `maxHints`, `allowCutBacktrack` |
 | `intelligence` | `intelligence.grid_path_solver` | `enforceUniqueSolution`, `maxSolverNodes`, `botStepDelayTicks` |
+| `world` | `world.orbital_slingshot` | `viewportWidth`, `viewportHeight`, `targetAnchors`, `verticalSpacingPx`, `horizontalSpreadPx`, `anchorStyle`, `showHeroSprite` |
+| `physics` | `physics.orbital_slingshot` | `orbitSpeedRad`, `launchSpeedPx`, `captureRadiusPx`, `unstableNovaRatio`, `drifterRatio`, `novaFuseSec`, `magnetAssist` |
 
 ---
 

@@ -1,5 +1,6 @@
 import { validateCapabilityGraph } from './capability-registry';
 import { GridPathPuzzleRuntime } from './grid-puzzle-sim';
+import { ORBITAL_SLINGSHOT_DRIVER } from './orbital-slingshot-driver';
 import { SideScrollerRuntime } from './side-scroller-sim';
 import { VerticalClimbRuntime } from './vertical-climb-sim';
 import type {
@@ -225,6 +226,7 @@ const VERTICAL_CLIMB_DRIVER: StudioWorldDriver = {
 registerStudioWorldDriver(VERTICAL_CLIMB_DRIVER);
 registerStudioWorldDriver(SIDE_SCROLL_DRIVER);
 registerStudioWorldDriver(GRID_PUZZLE_DRIVER);
+registerStudioWorldDriver(ORBITAL_SLINGSHOT_DRIVER);
 
 export function resolveStudioWorldDriver(
   pkg: GamePackageV2,

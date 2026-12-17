@@ -310,10 +310,164 @@ export const STAR_TRAIL_PACKAGE: GamePackageV2 = {
   },
 };
 
+const ORBIT_SNAP_FACTORY_CREATED = createGamePackageV2({
+  title: 'Orbit Snap Studio',
+  slug: 'orbit-snap-studio',
+  archetype: 'arcade',
+  orientation: 'portrait',
+  tier: 'factory_official',
+  createdWith: 'ai_mcp',
+  authorId: 'gamepad-factory',
+  authorDisplay: 'GamePad Factory',
+  now: 1765843320000,
+  capabilities: [
+    {
+      capabilityId: 'world.orbital_slingshot',
+      params: {
+        viewportWidth: 390,
+        viewportHeight: 720,
+        targetAnchors: 12,
+        verticalSpacingPx: 162,
+        horizontalSpreadPx: 84,
+        anchorStyle: 'planets',
+        showHeroSprite: false,
+      },
+    },
+    {
+      capabilityId: 'physics.orbital_slingshot',
+      params: {
+        orbitSpeedRad: 2.6,
+        launchSpeedPx: 430,
+        captureRadiusPx: 56,
+        unstableNovaRatio: 0.28,
+        drifterRatio: 0.2,
+        novaFuseSec: 3.6,
+        magnetAssist: 0.35,
+      },
+    },
+    {
+      capabilityId: 'presentation.luminous_vertical_stage',
+      params: {
+        themePreset: 'cosmic-orbit',
+        subscribeGlobalVisualSettings: true,
+        parallaxLayers: 3,
+        showLandingZoneGlow: true,
+      },
+    },
+    {
+      capabilityId: 'audio.adaptive_tempo_synth',
+      params: {
+        useEarSafeMasterBus: true,
+        baseBpm: 122,
+        climaxBpmBoost: 20,
+        masterCeiling: 0.85,
+      },
+    },
+  ],
+  behaviorRules: [
+    {
+      id: 'orbit-perfect-snap-fever',
+      trigger: 'rules.perfect_landing',
+      condition: { metric: 'combo', op: 'gte', value: 3 },
+      actions: [{ type: 'trigger_fever', params: { ticks: 150 } }],
+    },
+  ],
+  assets: {
+    spriteSheetUrls: {},
+    paletteId: 'cosmic-orbit',
+  },
+  audio: {
+    profileId: 'orbit-celestial-synth',
+    enableAdaptiveTempo: true,
+    targetLufs: -14,
+  },
+  progression: {
+    mode: 'summit_stages',
+    stageGeneratorSeed: 'orbit-snap-studio-v1',
+    supportsDailySeed: true,
+    supportsDuelSeed: true,
+  },
+  scoring: {
+    starThresholds: [600, 1400, 2400, 3600, 5000],
+    maxValidRawScore: 150000,
+    maxScorePerSecond: 1400,
+  },
+});
+
+export const ORBIT_SNAP_FACTORY_PACKAGE: GamePackageV2 = ORBIT_SNAP_FACTORY_CREATED.pkg;
+
+const SKY_GRAPPLE_FORKED = forkGamePackageV2(ORBIT_SNAP_FACTORY_PACKAGE, {
+  title: 'Sky Grapple',
+  slug: 'sky-grapple',
+  authorId: 'gamepad-factory',
+  authorDisplay: 'GamePad Factory',
+  createdWith: 'ai_mcp',
+  now: 1765843380000,
+  patchCapabilities: [
+    {
+      capabilityId: 'world.orbital_slingshot',
+      params: {
+        targetAnchors: 10,
+        verticalSpacingPx: 158,
+        horizontalSpreadPx: 88,
+        anchorStyle: 'grapple_hooks',
+        showHeroSprite: true,
+      },
+    },
+    {
+      capabilityId: 'physics.orbital_slingshot',
+      params: {
+        orbitSpeedRad: 2.9,
+        launchSpeedPx: 470,
+        captureRadiusPx: 58,
+        drifterRatio: 0.3,
+        unstableNovaRatio: 0.25,
+        novaFuseSec: 3.4,
+        magnetAssist: 0.4,
+      },
+    },
+  ],
+});
+
+export const SKY_GRAPPLE_PACKAGE: GamePackageV2 = {
+  ...SKY_GRAPPLE_FORKED.pkg,
+  tier: 'factory_official',
+  spec: {
+    ...SKY_GRAPPLE_FORKED.pkg.spec,
+    behaviorRules: [
+      {
+        id: 'sky-grapple-perfect-bonus',
+        trigger: 'rules.perfect_landing',
+        actions: [
+          { type: 'add_score', params: { points: 50 } },
+          { type: 'trigger_fever', params: { ticks: 120 } },
+        ],
+      },
+    ],
+    assets: {
+      heroSpriteId: 'astro-fox',
+      spriteSheetUrls: {
+        hero: '/assets/sprites/astro-fox.svg',
+      },
+      paletteId: 'sky-grapple-emerald',
+      customPalette: {
+        bgTop: '#0B1B2B',
+        bgBottom: '#060D17',
+        surface: '#132A40',
+        primary: '#34D399',
+        accent: '#FBBF24',
+        danger: '#F43F5E',
+      },
+    },
+  },
+};
+
 export const FACTORY_CATALOG_PACKAGES: readonly GamePackageV2[] = [
   CAT_JUMP_PACKAGE,
   CIRCUIT_RUN_FACTORY_PACKAGE,
   STAR_TRAIL_PACKAGE,
+  ORBIT_SNAP_FACTORY_PACKAGE,
+  SKY_GRAPPLE_PACKAGE,
 ] as const;
 
 export function getFactoryPackageBySlug(slug: string): GamePackageV2 | undefined {

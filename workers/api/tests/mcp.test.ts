@@ -545,4 +545,81 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const getRes = await app.request('/api/studio/factory/packages/frost-prism-puzzle');
     expect(getRes.status).toBe(200);
   });
+
+  it('proves an AI agent can compose, certify, and save a new orbital slingshot game (nebula-slingshot) via /api/mcp with zero core edits', async () => {
+    const composeRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 40,
+      method: 'tools/call',
+      params: {
+        name: 'studio_compose_game',
+        arguments: {
+          title: 'Nebula Slingshot',
+          slug: 'nebula-slingshot',
+          archetype: 'arcade',
+          orientation: 'portrait',
+          capabilities: [
+            {
+              capabilityId: 'world.orbital_slingshot',
+              params: {
+                targetAnchors: 8,
+                anchorStyle: 'nebula_cores',
+                showHeroSprite: true,
+              },
+            },
+            {
+              capabilityId: 'physics.orbital_slingshot',
+              params: { orbitSpeedRad: 2.8, launchSpeedPx: 460, captureRadiusPx: 58 },
+            },
+            { capabilityId: 'presentation.luminous_vertical_stage', params: { subscribeGlobalVisualSettings: true } },
+            { capabilityId: 'audio.adaptive_tempo_synth', params: { useEarSafeMasterBus: true, masterCeiling: 0.85 } },
+          ],
+          assets: {
+            heroSpriteId: 'astro-fox',
+            spriteSheetUrls: { hero: '/assets/sprites/astro-fox.svg' },
+            paletteId: 'nebula-custom',
+            customPalette: { primary: '#E879F9', accent: '#2BE4FF' },
+          },
+          author: 'McpOrbitAgent',
+        },
+      },
+    });
+    const composed = JSON.parse(
+      ((await composeRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { valid: boolean; package: Record<string, unknown> };
+    expect(composed.valid).toBe(true);
+
+    const certRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 41,
+      method: 'tools/call',
+      params: {
+        name: 'studio_certify_game',
+        arguments: { pkg: composed.package },
+      },
+    });
+    const cert = JSON.parse(
+      ((await certRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { report: { certified: boolean; score: number } };
+    expect(cert.report.certified).toBe(true);
+    expect(cert.report.score).toBe(100);
+
+    const saveRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 42,
+      method: 'tools/call',
+      params: {
+        name: 'studio_save_factory_package',
+        arguments: { pkg: composed.package },
+      },
+    });
+    const saved = JSON.parse(
+      ((await saveRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { saved: boolean; playUrl: string };
+    expect(saved.saved).toBe(true);
+    expect(saved.playUrl).toBe('/arcade/play/nebula-slingshot');
+
+    const getRes = await app.request('/api/studio/factory/packages/nebula-slingshot');
+    expect(getRes.status).toBe(200);
+  });
 });
