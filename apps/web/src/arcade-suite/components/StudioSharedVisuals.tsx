@@ -73,25 +73,32 @@ export function RendererLabel(family: StudioRendererFamily): string {
   }
 }
 
+const ICON_KEY_FALLBACK: Record<string, GameIconId> = {
+  sweepit: 'minefield',
+};
+
 export function ProjectThumbArtwork({ project }: { project: StudioProjectManifest }) {
+  const safeKey = (ICON_KEY_FALLBACK[project.iconKey] ?? project.iconKey) as GameIconId;
   let svg = '';
   try {
-    svg = getGameIconSvg(project.iconKey as GameIconId) || getGameIconSvg('cat-jump');
+    svg = getGameIconSvg(safeKey) || getGameIconSvg('cat-jump');
   } catch {
     svg = getGameIconSvg('cat-jump');
   }
+  const src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 
   return (
     <div
       className="h-32 relative overflow-hidden flex items-center justify-center border-b border-white/10"
       style={{
-        background: `radial-gradient(circle at 35% 25%, ${project.gradient[0]}33, transparent 58%), linear-gradient(135deg, #0D1426 0%, #141E35 100%)`,
+        background: `radial-gradient(circle at 35% 25%, ${project.gradient[0]}44, transparent 58%), radial-gradient(circle at 75% 75%, ${project.gradient[1]}2E, transparent 62%), linear-gradient(135deg, #0D1426 0%, #141E35 100%)`,
       }}
     >
-      <div
-        className="w-20 h-20 drop-shadow-[0_12px_20px_rgba(0,0,0,0.55)] [&>svg]:w-full [&>svg]:h-full"
-        // Safe static SVG returned from first-party game-icons.ts builders
-        dangerouslySetInnerHTML={{ __html: svg }}
+      <img
+        src={src}
+        alt={project.title}
+        className="w-20 h-20 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.55)] select-none"
+        loading="lazy"
       />
       <span className="absolute left-3 bottom-2.5 px-2 py-0.5 rounded-md bg-[#090E1D]/85 border border-white/15 text-[10px] font-semibold text-slate-100">
         {RendererLabel(project.rendererFamily)}

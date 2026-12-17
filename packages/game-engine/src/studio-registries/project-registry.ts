@@ -93,6 +93,25 @@ function detectPilotWave(
   return 'wave_c';
 }
 
+const FACTORY_ICON_BY_SLUG: Record<string, string> = {
+  'cat-jump': 'cat-jump',
+  'circuit-run-studio': 'circuit-run',
+  'star-trail': 'cosmic-dash',
+  'orbit-snap-studio': 'orbit-snap',
+  'sky-grapple': 'flip-stick',
+};
+
+const ENV_ICON_BY_ID: Record<string, string> = {
+  meadow: 'kids-zone',
+  sky: 'melody-bubbles',
+  ocean: 'aqua-arcade',
+  city: 'ramp-runner',
+  space: 'cosmic-dash',
+  volcano: 'hellfire-rider',
+  desert: 'prism-break',
+  jungle: 'courtyard-craft',
+};
+
 function buildFactoryProjectManifest(pkg: GamePackageV2): StudioProjectManifest {
   const catalogMatch = GAME_CATALOG.find((g) => g.id === pkg.slug);
   const worldPresetId =
@@ -165,7 +184,7 @@ function buildFactoryProjectManifest(pkg: GamePackageV2): StudioProjectManifest 
     category: catalogMatch?.category ?? 'arcade',
     subgenre: catalogMatch?.subgenre ?? 'Factory V2 Composable',
     route: catalogMatch?.route ?? `/arcade/play/${pkg.slug}`,
-    iconKey: catalogMatch?.iconKey ?? 'cat-jump',
+    iconKey: catalogMatch?.iconKey ?? FACTORY_ICON_BY_SLUG[pkg.slug] ?? 'cat-jump',
     gradient: catalogMatch?.gradient ?? ['#2BE4FF', '#9B83FF'],
     rendererFamily: 'factory_dual',
     editability: 'native_editable',
@@ -312,7 +331,7 @@ const STUDIO_V1_PROJECTS: StudioProjectManifest[] = GAME_SPEC_PRESETS.map((spec)
   category: 'arcade',
   subgenre: `Creator Studio V1 · ${spec.mechanic}`,
   route: `/studio?tab=remix&section=builder`,
-  iconKey: 'orbit-snap',
+  iconKey: ENV_ICON_BY_ID[spec.visuals?.environment || ''] ?? 'orbit-snap',
   gradient: [spec.theme.bgTop, spec.theme.accent],
   rendererFamily: 'canvas2d',
   editability: 'native_editable',
