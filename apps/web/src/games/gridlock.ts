@@ -22,14 +22,19 @@ import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import {
   applyDomThemeOverride,
+  hydrateActiveStudioProject,
   mountStudioRemixBanner,
-  resolveActiveStudioProject,
   resolveWorldSpecOverride,
 } from '../services/studio-slot-runtime';
 import { renderStudioWorldSpec2D } from '../services/world-backdrop-2d';
 
-const activeStudioProject = resolveActiveStudioProject('gridlock');
-const studioWorldOverride = resolveWorldSpecOverride(activeStudioProject);
+let activeStudioProject = hydrateActiveStudioProject('gridlock', (hydrated) => {
+  activeStudioProject = hydrated;
+  studioWorldOverride = resolveWorldSpecOverride(hydrated);
+  applyDomThemeOverride(hydrated);
+  mountStudioRemixBanner(hydrated, '/puzzles/gridlock');
+});
+let studioWorldOverride = resolveWorldSpecOverride(activeStudioProject);
 if (activeStudioProject) {
   applyDomThemeOverride(activeStudioProject);
   mountStudioRemixBanner(activeStudioProject, '/puzzles/gridlock');

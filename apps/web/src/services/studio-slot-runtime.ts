@@ -11,11 +11,73 @@ import {
   setPlatformVisualSettings,
   type PlatformVisualStyle,
 } from './platform-visual-settings';
+import { getApiBaseUrl } from './storage';
 
 export type StudioArcade3DBackdropId = 'none' | 'obsidian-chamber' | 'warm-music-studio';
 export type StudioDominoThemeOverrideId = 'WALNUT' | 'ICE' | 'NEON' | 'SAKURA' | 'CANDY';
 
+export interface StudioWorkspacePreferences {
+  defaultPreviewRenderer: 'auto' | '2d' | '3d';
+  autoSaveDrafts: boolean;
+  showRemixBanner: boolean;
+}
+
+const DEFAULT_WORKSPACE_PREFS: StudioWorkspacePreferences = {
+  defaultPreviewRenderer: 'auto',
+  autoSaveDrafts: true,
+  showRemixBanner: true,
+};
+
 const DRAFTS_STORAGE_KEY = 'gamepad_studio_project_drafts_v1';
+const CLOUD_CACHE_KEY = 'gamepad_studio_cloud_project_cache_v1';
+const WORKSPACE_PREFS_KEY = 'gamepad_studio_workspace_prefs_v1';
+
+export function getStudioWorkspacePrefs(): StudioWorkspacePreferences {
+  if (typeof window === 'undefined') return { ...DEFAULT_WORKSPACE_PREFS };
+  try {
+    const raw = window.localStorage.getItem(WORKSPACE_PREFS_KEY);
+    if (!raw) return { ...DEFAULT_WORKSPACE_PREFS };
+    const parsed = JSON.parse(raw) as Partial<StudioWorkspacePreferences>;
+    return {
+      defaultPreviewRenderer:
+        parsed.defaultPreviewRenderer === '2d' || parsed.defaultPreviewRenderer === '3d'
+          ? parsed.defaultPreviewRenderer
+          : 'auto',
+      autoSaveDrafts:
+        typeof parsed.autoSaveDrafts === 'boolean' ? parsed.autoSaveDrafts : true,
+      showRemixBanner:
+        typeof parsed.showRemixBanner === 'boolean' ? parsed.showRemixBanner : true,
+    };
+  } catch {
+    return { ...DEFAULT_WORKSPACE_PREFS };
+  }
+}
+
+export function setStudioWorkspacePrefs(
+  patch: Partial<StudioWorkspacePreferences>
+): StudioWorkspacePreferences {
+  const next = { ...getStudioWorkspacePrefs(), ...patch };
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(WORKSPACE_PREFS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+  return next;
+}
+
+export function clearAllStudioLocalDrafts(): number {
+  if (typeof window === 'undefined') return 0;
+  const count = listStudioProjectDrafts().length;
+  try {
+    window.localStorage.removeItem(DRAFTS_STORAGE_KEY);
+    window.localStorage.removeItem(CLOUD_CACHE_KEY);
+  } catch {
+    // ignore
+  }
+  return count;
+}
 
 export function listStudioProjectDrafts(): StudioProjectManifest[] {
   if (typeof window === 'undefined') return [];
@@ -35,18 +97,42 @@ export function loadStudioProjectDraft(
   const clean = (projectIdOrBaseGameId || '').trim().toLowerCase();
   if (!clean) return null;
   const list = listStudioProjectDrafts();
-  return (
+  const direct =
     list.find(
       (d) =>
         d.projectId.toLowerCase() === clean ||
+        d.baseGameId.toLowerCase() === clean ||
         `draft:${d.baseGameId.toLowerCase()}` === clean
-    ) ?? null
-  );
+    ) ?? null;
+  if (direct) return direct;
+
+  if (typeof window !== 'undefined') {
+    try {
+      const rawCache = window.localStorage.getItem(CLOUD_CACHE_KEY);
+      if (rawCache) {
+        const cache = JSON.parse(rawCache) as Record<string, StudioProjectManifest>;
+        if (cache[clean]) return cache[clean]!;
+      }
+    } catch {
+      // ignore malformed cache
+    }
+  }
+  return null;
 }
 
-export function saveStudioProjectDraft(manifest: StudioProjectManifest): void {
+export function saveStudioProjectDraft(
+  manifest: StudioProjectManifest,
+  cloudSlugAlias?: string
+): void {
   if (typeof window === 'undefined') return;
   try {
+    if (cloudSlugAlias) {
+      const rawCache = window.localStorage.getItem(CLOUD_CACHE_KEY);
+      const cache = rawCache ? (JSON.parse(rawCache) as Record<string, StudioProjectManifest>) : {};
+      cache[cloudSlugAlias.trim().toLowerCase()] = manifest;
+      window.localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify(cache));
+      return;
+    }
     const current = listStudioProjectDrafts().filter(
       (d) => d.projectId !== manifest.projectId && d.baseGameId !== manifest.baseGameId
     );
@@ -88,6 +174,37 @@ export function resolveActiveStudioProject(
   } catch {
     return null;
   }
+}
+
+export function hydrateActiveStudioProject(
+  expectedBaseGameId: string,
+  onResolved: (manifest: StudioProjectManifest) => void
+): StudioProjectManifest | null {
+  const local = resolveActiveStudioProject(expectedBaseGameId);
+  if (local) return local;
+  if (typeof window === 'undefined') return null;
+
+  try {
+    const search = new URLSearchParams(window.location.search);
+    const paramId = search.get('studioProject')?.trim();
+    if (!paramId || paramId.toLowerCase().startsWith('draft:')) return null;
+
+    void fetch(`${getApiBaseUrl()}/api/studio/projects/${encodeURIComponent(paramId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { project?: StudioProjectManifest } | null) => {
+        const proj = data?.project;
+        if (!proj) return;
+        if (proj.baseGameId.toLowerCase() !== expectedBaseGameId.toLowerCase()) return;
+        saveStudioProjectDraft(proj, paramId);
+        onResolved(proj);
+      })
+      .catch(() => {
+        // Silent baseline preservation on offline/404
+      });
+  } catch {
+    // ignore URL errors
+  }
+  return null;
 }
 
 export function resolveWorldSpecOverride(
@@ -224,6 +341,7 @@ export function mountStudioRemixBanner(
   originalRoute: string
 ): () => void {
   if (!manifest || typeof document === 'undefined') return () => {};
+  if (!getStudioWorkspacePrefs().showRemixBanner) return () => {};
   const existing = document.getElementById('gamepad-studio-remix-pill');
   if (existing) existing.remove();
 

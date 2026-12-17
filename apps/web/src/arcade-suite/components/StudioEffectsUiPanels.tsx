@@ -7,12 +7,13 @@ import {
   type StudioFxPreset,
   type StudioUiThemeSpec,
 } from '@crickiq/game-engine';
-import { Copy, Download, Pause, Play, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import { CloudUpload, Copy, Download, Pause, Play, RotateCcw, Sparkles, Zap } from 'lucide-react';
 import {
   getPlatformVisualSettings,
   setPlatformVisualSettings,
   type PlatformVisualStyle,
 } from '../../services/platform-visual-settings';
+import { getApiBaseUrl } from '../../services/storage';
 import { EditabilityPill } from './StudioSharedVisuals';
 
 const CUSTOM_FX_KEY = 'gamepad_studio_custom_fx_v1';
@@ -337,6 +338,36 @@ export function StudioEffectsLibraryPanel() {
     setStatusMsg(`Saved custom FX "${cloned.name}" to workspace.`);
   };
 
+  const handlePublishFxVersion = async () => {
+    const updatedPreset: StudioFxPreset = {
+      ...selectedFx,
+      primaryColor: config.primaryColor,
+      secondaryColor: config.secondaryColor,
+    };
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/studio/registries/fx`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assetId: selectedFx.id,
+          name: selectedFx.name,
+          sourceGameId: selectedFx.sourceGameId,
+          author: 'Creator',
+          payload: updatedPreset,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { saved?: boolean; version?: number };
+      if (res.ok && data.saved && data.version) {
+        setStatusMsg(`Published fx:${selectedFx.id}@v${data.version} to immutable Cloud Registry.`);
+        return;
+      }
+    } catch {
+      // fallback below
+    }
+    handleDuplicateFx();
+  };
+
   const handleExportFx = () => {
     const blob = new Blob([JSON.stringify({ preset: selectedFx, parameters: config }, null, 2)], {
       type: 'application/json',
@@ -591,6 +622,14 @@ export function StudioEffectsLibraryPanel() {
             >
               <Copy className="w-3.5 h-3.5" />
               <span>Duplicate FX</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handlePublishFxVersion()}
+              className="px-3 py-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-extrabold text-emerald-200 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <CloudUpload className="w-3.5 h-3.5" />
+              <span>Publish Cloud Version</span>
             </button>
             <button
               type="button"
@@ -1044,6 +1083,51 @@ export function StudioUiLibraryPanel() {
             >
               <Copy className="w-3.5 h-3.5" />
               <span>Duplicate</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void fetch(`${getApiBaseUrl()}/api/studio/registries/ui_theme`, {
+                  method: 'POST',
+                  credentials: 'include',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    assetId: selectedUi.id,
+                    name: selectedUi.name,
+                    sourceGameId: selectedUi.sourceGameId,
+                    author: 'Creator',
+                    payload: {
+                      ...selectedUi,
+                      swatches: [config.bgHex, config.surfaceHex, config.primaryHex, config.secondaryHex],
+                      tokens: {
+                        bgVoid: config.bgHex,
+                        surface: config.surfaceHex,
+                        primary: config.primaryHex,
+                        secondary: config.secondaryHex,
+                        glassOpacity: config.glassOpacity,
+                        blurPx: config.blurPx,
+                        neonGlow: config.neonGlow,
+                        glowBlur: config.glowBlur,
+                        lighting: config.lighting,
+                        visualStyle: config.visualStyle,
+                      },
+                    },
+                  }),
+                })
+                  .then((r) => (r.ok ? r.json() : null))
+                  .then((d: { saved?: boolean; version?: number } | null) => {
+                    if (d?.saved && d.version) {
+                      setAppliedMsg(`Published ui_theme:${selectedUi.id}@v${d.version} to Cloud Registry.`);
+                    } else {
+                      duplicateTheme();
+                    }
+                  })
+                  .catch(() => duplicateTheme());
+              }}
+              className="px-3 py-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-extrabold text-emerald-200 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <CloudUpload className="w-3.5 h-3.5" />
+              <span>Publish Cloud Version</span>
             </button>
             <button
               type="button"

@@ -608,12 +608,33 @@ export function StudioWorkspaceShell({
                     setSelectedWorldState({ world, nonce: Date.now() });
                     switchTab('worlds');
                   }}
+                  onApplyProjectProposal={(manifest) => {
+                    const base = getStudioProjectById(manifest.baseGameId) ?? manifest;
+                    openProject(base);
+                  }}
+                  onOpenFxTab={() => switchTab('effects')}
+                  onOpenUiTab={() => switchTab('ui')}
                 />
               )}
 
-              {activeTab === 'imports' && <StudioImportsMigrationPanel />}
+              {activeTab === 'imports' && (
+                <StudioImportsMigrationPanel
+                  onOpenProjectById={(pid) => {
+                    const found = getStudioProjectById(pid) ?? null;
+                    openProject(found);
+                  }}
+                  onNavigateTab={(tab) => switchTab(tab)}
+                />
+              )}
 
-              {activeTab === 'versions' && <StudioVersionsPanel />}
+              {activeTab === 'versions' && (
+                <StudioVersionsPanel
+                  onOpenProjectById={(pid) => {
+                    const found = getStudioProjectById(pid) ?? null;
+                    openProject(found);
+                  }}
+                />
+              )}
 
               {activeTab === 'settings' && <StudioSettingsPanel />}
             </Suspense>

@@ -2,17 +2,25 @@ import { Hono, type Context } from 'hono';
 import {
   COSMIC_DESIGN_SYSTEM_TOKENS,
   GAME_CATALOG,
+  STUDIO_ENTITY_REGISTRY,
+  STUDIO_FX_REGISTRY,
+  STUDIO_UI_REGISTRY,
+  STUDIO_WORLD_REGISTRY,
   certifyGamePackage,
   createGamePackageV2,
   createStudioSimulation,
+  designDeterministicFxFromPrompt,
+  designDeterministicUiThemeFromPrompt,
   forkGamePackageV2,
   getDeterministicSuggestions,
   getStudioCapability,
   getStudioSpriteById,
   listStudioCapabilities,
   listStudioSprites,
+  patchProjectSlot,
   resolveStudioWorldDriver,
   sanitizeStudioWorldSpec,
+  searchStudioRegistries,
   validateAndNormalizeArcadeAsset,
   validateAndNormalizeGamePackageV2,
   validateAndNormalizeGameSpec,
@@ -23,6 +31,8 @@ import {
   type GameSpecEnvironment,
   type GameSpecMechanic,
   type GameSpecV2,
+  type StudioProjectManifest,
+  type StudioRegistryKind,
   type StudioWorldBackdrop,
   type StudioWorldDirectorMode,
 } from '@crickiq/game-engine';
@@ -388,6 +398,101 @@ const MCP_TOOLS: McpToolDef[] = [
         assetByteSizes: { type: 'object' },
       },
       required: ['pkg'],
+    },
+  },
+  {
+    name: 'studio_list_projects',
+    description:
+      'Lists all Unified Studio projects (52 catalog/Factory baselines + saved cloud remixes), filterable by editability, category, renderer, or query.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        editability: {
+          type: 'string',
+          description: 'all | native_editable | adapted_editable | reference_only',
+        },
+        category: { type: 'string' },
+        renderer: { type: 'string', description: 'all | 2d | 3d | dom | dual' },
+        query: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'studio_inspect_project',
+    description:
+      'Inspects a Unified Studio project (by projectId, baseGameId, or cloud remix slug), returning its declared visual slots, pinned snapshots, and revision timeline.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: { projectId: { type: 'string' } },
+      required: ['projectId'],
+    },
+  },
+  {
+    name: 'studio_search_registry',
+    description:
+      'Searches Unified Studio asset registries across worlds, entities, materials, fx, and ui_theme.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        registry: {
+          type: 'string',
+          description: 'all | world | entity | material | fx | ui_theme',
+        },
+        query: { type: 'string' },
+      },
+      required: ['registry'],
+    },
+  },
+  {
+    name: 'studio_patch_project_slot',
+    description:
+      'Non-destructively binds an asset from Studio registries into a project visual slot (fails cleanly if slot is reference_only). Optionally persists as a versioned cloud remix via saveToCloud=true.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string' },
+        slotId: { type: 'string' },
+        registry: { type: 'string', description: 'world | entity | material | fx | ui_theme' },
+        assetId: { type: 'string' },
+        version: { type: 'number' },
+        saveToCloud: { type: 'boolean' },
+        title: { type: 'string' },
+        slug: { type: 'string' },
+        author: { type: 'string' },
+      },
+      required: ['projectId', 'slotId', 'registry', 'assetId'],
+    },
+  },
+  {
+    name: 'studio_design_fx',
+    description:
+      'Synthesizes or tunes a StudioFxPreset (ambient or gameplay particle/trail/burst profile) from a natural language prompt.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string' },
+        baseFxId: { type: 'string' },
+      },
+      required: ['prompt'],
+    },
+  },
+  {
+    name: 'studio_design_ui_theme',
+    description:
+      'Synthesizes or tunes a StudioUiThemeSpec (surface mode, palette accents, Arcade Glow lighting & backdrop blur tokens) from a natural language prompt.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string' },
+        baseUiId: { type: 'string' },
+      },
+      required: ['prompt'],
     },
   },
   // --- Admin-Scoped Tools (omitted from unauthenticated tools/list; enforced -32001 on call) ---
@@ -1019,6 +1124,192 @@ mcpRouter.post('/', async (c) => {
           throw new Error(String(res.data.error || 'Factory package save failed'));
         }
         payload = res.data;
+        break;
+      }
+
+      case 'studio_list_projects': {
+        const qs = new URLSearchParams();
+        if (typeof args.editability === 'string') qs.set('editability', args.editability);
+        if (typeof args.category === 'string') qs.set('category', args.category);
+        if (typeof args.renderer === 'string') qs.set('renderer', args.renderer);
+        if (typeof args.query === 'string') qs.set('q', args.query);
+        const res = await invokeStudioSubroute(
+          c.env,
+          `/projects${qs.toString() ? `?${qs.toString()}` : ''}`,
+          {}
+        );
+        if (res.status >= 400) {
+          throw new Error(String(res.data.error || 'Failed to list projects'));
+        }
+        payload = res.data;
+        break;
+      }
+
+      case 'studio_inspect_project': {
+        const projectId = typeof args.projectId === 'string' ? args.projectId.trim() : '';
+        if (!projectId) throw new Error('projectId is required.');
+        const res = await invokeStudioSubroute(
+          c.env,
+          `/projects/${encodeURIComponent(projectId)}`,
+          {}
+        );
+        if (res.status >= 400) {
+          throw new Error(String(res.data.error || `Project "${projectId}" not found.`));
+        }
+        payload = res.data;
+        break;
+      }
+
+      case 'studio_search_registry': {
+        const reg =
+          typeof args.registry === 'string' ? args.registry.trim().toLowerCase() : 'all';
+        const q = typeof args.query === 'string' ? args.query.trim() : '';
+        if (reg === 'all') {
+          payload = { registry: 'all', ...searchStudioRegistries(q) };
+        } else {
+          const res = await invokeStudioSubroute(
+            c.env,
+            `/registries/${encodeURIComponent(reg)}${q ? `?q=${encodeURIComponent(q)}` : ''}`,
+            {}
+          );
+          if (res.status >= 400) {
+            throw new Error(String(res.data.error || `Invalid registry "${reg}"`));
+          }
+          payload = res.data;
+        }
+        break;
+      }
+
+      case 'studio_patch_project_slot': {
+        const projectId = typeof args.projectId === 'string' ? args.projectId.trim() : '';
+        const slotId = typeof args.slotId === 'string' ? args.slotId.trim() : '';
+        const registry =
+          typeof args.registry === 'string'
+            ? (args.registry.trim().toLowerCase() as StudioRegistryKind)
+            : ('' as StudioRegistryKind);
+        const assetId = typeof args.assetId === 'string' ? args.assetId.trim() : '';
+        if (!projectId || !slotId || !registry || !assetId) {
+          throw new Error('projectId, slotId, registry, and assetId are required.');
+        }
+
+        const inspectRes = await invokeStudioSubroute(
+          c.env,
+          `/projects/${encodeURIComponent(projectId)}`,
+          {}
+        );
+        if (inspectRes.status >= 400 || !inspectRes.data.project) {
+          throw new Error(String(inspectRes.data.error || `Project "${projectId}" not found.`));
+        }
+        const currentManifest = inspectRes.data.project as StudioProjectManifest;
+
+        let snapshot: unknown;
+        let resolvedVersion =
+          typeof args.version === 'number' && Number.isFinite(args.version) ? args.version : 1;
+
+        if (registry === 'world') {
+          const found = STUDIO_WORLD_REGISTRY.find((w) => w.id === assetId);
+          snapshot = found?.worldSpec;
+          resolvedVersion = found?.version ?? resolvedVersion;
+        } else if (registry === 'entity' || registry === 'material') {
+          const found = STUDIO_ENTITY_REGISTRY.find((e) => e.id === assetId);
+          snapshot = found;
+          resolvedVersion = found?.version ?? resolvedVersion;
+        } else if (registry === 'fx') {
+          const found = STUDIO_FX_REGISTRY.find((f) => f.id === assetId);
+          snapshot = found;
+          resolvedVersion = found?.version ?? resolvedVersion;
+        } else if (registry === 'ui_theme') {
+          const found = STUDIO_UI_REGISTRY.find((u) => u.id === assetId);
+          snapshot = found;
+          resolvedVersion = found?.version ?? resolvedVersion;
+        }
+
+        if (snapshot === undefined) {
+          const regRes = await invokeStudioSubroute(
+            c.env,
+            `/registries/${encodeURIComponent(registry)}?q=${encodeURIComponent(assetId)}`,
+            {}
+          );
+          const cloudList = Array.isArray(regRes.data.cloudVersions)
+            ? (regRes.data.cloudVersions as Array<{
+                assetId: string;
+                version: number;
+                payload: unknown;
+              }>)
+            : [];
+          const cloudMatch = cloudList.find(
+            (cItem) =>
+              cItem.assetId === assetId &&
+              (typeof args.version !== 'number' || cItem.version === args.version)
+          );
+          if (cloudMatch) {
+            snapshot = cloudMatch.payload;
+            resolvedVersion = cloudMatch.version;
+          }
+        }
+
+        const author =
+          typeof args.author === 'string' && args.author.trim() ? args.author.trim() : 'MCP Creator';
+        const patched = patchProjectSlot(
+          currentManifest,
+          slotId,
+          { registry, assetId, version: resolvedVersion },
+          snapshot,
+          author
+        );
+        if (!patched.ok) {
+          throw new Error(patched.error || 'Could not patch project slot.');
+        }
+
+        let cloudResult: Record<string, unknown> | null = null;
+        if (args.saveToCloud === true) {
+          const saveRes = await invokeStudioSubroute(c.env, '/projects', {
+            method: 'POST',
+            body: {
+              manifest: patched.manifest,
+              title: typeof args.title === 'string' ? args.title : patched.manifest.title,
+              slug: typeof args.slug === 'string' ? args.slug : undefined,
+              author,
+              changesSummary: patched.changes.join('; '),
+            },
+          });
+          if (saveRes.status >= 400) {
+            throw new Error(String(saveRes.data.error || 'Cloud project save failed.'));
+          }
+          cloudResult = saveRes.data;
+        }
+
+        payload = {
+          patched: true,
+          savedToCloud: Boolean(cloudResult),
+          changes: patched.changes,
+          manifest: cloudResult?.project ?? patched.manifest,
+          ...(cloudResult
+            ? {
+                slug: cloudResult.slug,
+                revision: cloudResult.revision,
+                remixUrl: cloudResult.remixUrl,
+              }
+            : {}),
+        };
+        break;
+      }
+
+      case 'studio_design_fx': {
+        const fxPrompt = typeof args.prompt === 'string' ? args.prompt.trim() : '';
+        if (fxPrompt.length < 3) throw new Error('prompt (min 3 chars) is required.');
+        const baseFxId = typeof args.baseFxId === 'string' ? args.baseFxId.trim() : '';
+        const baseFx = baseFxId ? STUDIO_FX_REGISTRY.find((f) => f.id === baseFxId) : undefined;
+        payload = designDeterministicFxFromPrompt(fxPrompt, baseFx);
+        break;
+      }
+
+      case 'studio_design_ui_theme': {
+        const uiPrompt = typeof args.prompt === 'string' ? args.prompt.trim() : '';
+        if (uiPrompt.length < 3) throw new Error('prompt (min 3 chars) is required.');
+        const baseUiId = typeof args.baseUiId === 'string' ? args.baseUiId.trim() : '';
+        const baseUi = baseUiId ? STUDIO_UI_REGISTRY.find((u) => u.id === baseUiId) : undefined;
+        payload = designDeterministicUiThemeFromPrompt(uiPrompt, baseUi);
         break;
       }
 

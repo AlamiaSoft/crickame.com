@@ -77,8 +77,8 @@ import {
 } from '../game/domino3DAdapter';
 import {
   applyDomThemeOverride,
+  hydrateActiveStudioProject,
   mountStudioRemixBanner,
-  resolveActiveStudioProject,
   resolveArcade3DBackdropPreset,
   resolveDominoThemeOverride,
 } from '../../services/studio-slot-runtime';
@@ -2634,13 +2634,20 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
     };
   }, [exitCascadeReplay, fireSpark, handleNextLevel, isRecordingRef, loadLevel, standUpKeepEdits, stopRecording, syncHud]);
 
+  const [activeStudioProject, setActiveStudioProject] = useState(() =>
+    hydrateActiveStudioProject('domino-spark', (hydrated) => {
+      setActiveStudioProject(hydrated);
+    })
+  );
+  const activeStudioRef = useRef(activeStudioProject);
+  activeStudioRef.current = activeStudioProject;
+
   const domino3DAdapter = useMemo(
-    () => {
-      const studioProj = resolveActiveStudioProject('domino-spark');
-      const studioTheme = resolveDominoThemeOverride(studioProj);
-      return createDomino3DAdapter({
+    () =>
+      createDomino3DAdapter({
         getSim: () => simRef.current,
-        getThemeId: () => studioTheme ?? profileRef.current.themeId,
+        getThemeId: () =>
+          resolveDominoThemeOverride(activeStudioRef.current) ?? profileRef.current.themeId,
         getSandboxTool: () => sandboxToolRef.current,
         traceBeam: traceMarbleBeam,
         findNearestEmptySlot: (bx: number, by: number, maxDist = 44) => {
@@ -2659,12 +2666,10 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
           }
           return best;
         },
-      });
-    },
+      }),
     []
   );
 
-  const activeStudioProject = useMemo(() => resolveActiveStudioProject('domino-spark'), []);
   const studioBackdropOverride = useMemo(
     () => resolveArcade3DBackdropPreset(activeStudioProject),
     [activeStudioProject]

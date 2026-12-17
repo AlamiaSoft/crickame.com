@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getStudioProjectById,
   getStudioWorkspaceStats,
@@ -6,6 +6,8 @@ import {
   type StudioProjectManifest,
 } from '@crickiq/game-engine';
 import { Globe, Layers, Plus, Sparkles, Wand2, Wrench } from 'lucide-react';
+import { getApiBaseUrl } from '../../services/storage';
+import { listStudioProjectDrafts } from '../../services/studio-slot-runtime';
 import {
   EditabilityPill,
   ProjectThumbArtwork,
@@ -42,7 +44,18 @@ export function StudioOverviewPanel({
   onRunAiDirection,
 }: StudioOverviewPanelProps) {
   const [promptInput, setPromptInput] = useState('');
+  const [cloudRemixes, setCloudRemixes] = useState<
+    Array<{
+      slug: string;
+      baseGameId: string;
+      title: string;
+      revision: number;
+      changesSummary: string;
+      route: string;
+    }>
+  >([]);
   const stats = useMemo(() => getStudioWorkspaceStats(), []);
+  const localDrafts = useMemo(() => listStudioProjectDrafts(), []);
   const recentProjects = useMemo(() => {
     const ids = readRecentStudioProjectIds();
     return ids
@@ -51,7 +64,43 @@ export function StudioOverviewPanel({
       .slice(0, 3);
   }, []);
 
-  const totalProjects = stats.totalProjects + cloudPackageCount;
+  useEffect(() => {
+    let active = true;
+    void fetch(`${getApiBaseUrl()}/api/studio/projects`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          d: {
+            cloudProjects?: Array<{
+              slug: string;
+              baseGameId: string;
+              title: string;
+              revision: number;
+              changesSummary: string;
+              manifest?: { route?: string };
+            }>;
+          } | null
+        ) => {
+          if (!active || !Array.isArray(d?.cloudProjects)) return;
+          setCloudRemixes(
+            d.cloudProjects.slice(0, 4).map((cp) => ({
+              slug: cp.slug,
+              baseGameId: cp.baseGameId,
+              title: cp.title,
+              revision: cp.revision,
+              changesSummary: cp.changesSummary || 'Cloud remix',
+              route: cp.manifest?.route ?? `/arcade/${cp.baseGameId}`,
+            }))
+          );
+        }
+      )
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const totalProjects = stats.totalProjects + cloudPackageCount + cloudRemixes.length;
   const totalWorlds = stats.worldCount + cloudWorldCount;
   const totalAssets = stats.totalReusableAssets + cloudWorldCount;
 
@@ -275,36 +324,80 @@ export function StudioOverviewPanel({
         </div>
       </div>
 
-      {/* Harvested Asset Provenance Summary */}
+      {/* Live Workspace Activity & Provenance Summary */}
       <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-extrabold text-white">Verified Phase 1 harvests in workspace</h3>
+            <h3 className="text-sm font-extrabold text-white">Recent Workspace Activity &amp; Harvests</h3>
             <p className="text-[11px] text-slate-400">
-              Provenance-preserved assets already extracted from existing GamePad games
+              Active drafts, cloud remixes, and harvested baseline assets in your workspace
             </p>
           </div>
           <button
             type="button"
-            onClick={() => onNavigate('imports')}
+            onClick={() => onNavigate('versions')}
             className="text-xs font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer"
           >
-            Full inventory →
+            Versions &amp; History →
           </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-white/10 text-slate-400">
-                <th className="py-2 pr-3 font-semibold">Registry Item</th>
-                <th className="py-2 pr-3 font-semibold">Source Game</th>
+                <th className="py-2 pr-3 font-semibold">Item</th>
+                <th className="py-2 pr-3 font-semibold">Source / Revision</th>
                 <th className="py-2 pr-3 font-semibold">Status</th>
-                <th className="py-2 font-semibold">Renderers</th>
+                <th className="py-2 font-semibold">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5 text-slate-200">
+              {localDrafts.slice(0, 3).map((draft) => (
+                <tr key={draft.projectId}>
+                  <td className="py-2.5 pr-3 font-bold text-white">{draft.title} (Local Draft)</td>
+                  <td className="py-2.5 pr-3 text-slate-300">
+                    {draft.slots.filter((s) => s.activeRef).length} edited slot(s)
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <EditabilityPill editability={draft.editability} />
+                  </td>
+                  <td className="py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const base = getStudioProjectById(draft.baseGameId);
+                        if (base) onOpenProject(base);
+                      }}
+                      className="text-cyan-300 hover:underline font-bold cursor-pointer"
+                    >
+                      Open Editor →
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {cloudRemixes.slice(0, 3).map((cp) => (
+                <tr key={cp.slug}>
+                  <td className="py-2.5 pr-3 font-bold text-white">{cp.title}</td>
+                  <td className="py-2.5 pr-3 font-mono text-cyan-300">
+                    {cp.slug} · v{cp.revision}
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[10px] font-bold">
+                      Cloud Remix
+                    </span>
+                  </td>
+                  <td className="py-2.5">
+                    <a
+                      href={`${cp.route}?studioProject=${encodeURIComponent(cp.slug)}`}
+                      className="text-emerald-300 hover:underline font-bold"
+                    >
+                      Play →
+                    </a>
+                  </td>
+                </tr>
+              ))}
               {STUDIO_WORLD_REGISTRY.filter((w) => w.templateKind === 'game_import')
-                .slice(0, 4)
+                .slice(0, 3)
                 .map((w) => (
                   <tr key={w.id}>
                     <td className="py-2.5 pr-3 font-bold text-white">{w.name}</td>
@@ -312,7 +405,15 @@ export function StudioOverviewPanel({
                     <td className="py-2.5 pr-3">
                       <EditabilityPill editability={w.editability} />
                     </td>
-                    <td className="py-2.5 text-slate-400">{w.renderTargets.join(' · ')}</td>
+                    <td className="py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('worlds')}
+                        className="text-cyan-300 hover:underline font-bold cursor-pointer"
+                      >
+                        World Studio →
+                      </button>
+                    </td>
                   </tr>
                 ))}
             </tbody>

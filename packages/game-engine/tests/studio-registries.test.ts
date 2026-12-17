@@ -13,6 +13,8 @@ import {
   STUDIO_WORLD_REGISTRY,
   certifyGamePackage,
   createStudioSimulation,
+  designDeterministicFxFromPrompt,
+  designDeterministicUiThemeFromPrompt,
   forkGamePackageV2,
   getStudioProjectById,
   getStudioWorldRegistryEntry,
@@ -23,6 +25,7 @@ import {
   listStudioUiThemes,
   listStudioWorldRegistry,
   patchProjectSlot,
+  proposeProjectSlotEditFromPrompt,
   resetProjectSlot,
   searchStudioRegistries,
 } from '../src';
@@ -184,5 +187,49 @@ describe('Unified Creator Studio Registries & Project Manifests', () => {
         STUDIO_FX_REGISTRY.length +
         STUDIO_UI_REGISTRY.length
     );
+  });
+
+  it('supports Phase 4 project-aware AI Director across FX, UI, Orbit Snap, Domino Spark 3D & locked slots', () => {
+    const fxPlan = designDeterministicFxFromPrompt(
+      'Fiery inferno comet trail with golden embers',
+      STUDIO_FX_REGISTRY.find((f) => f.id === 'fx-orbit-flame-comet')
+    );
+    expect(fxPlan.fx.primaryColor).toBe('#FB7185');
+    expect(fxPlan.fx.version).toBeGreaterThanOrEqual(2);
+
+    const uiPlan = designDeterministicUiThemeFromPrompt(
+      'Daylight paper accessible clean white HUD with emerald accent',
+      STUDIO_UI_REGISTRY[0]
+    );
+    expect(uiPlan.uiTheme.tokens.bgVoid).toBe('#F6F8FC');
+    expect(uiPlan.uiTheme.tokens.primary).toBe('#34D399');
+
+    const orbitProj = getStudioProjectById('game:orbit-snap')!;
+    const orbitProposal = proposeProjectSlotEditFromPrompt(
+      orbitProj,
+      'Transform Orbit Snap into a fiery volcanic cosmos with golden ember trails and warm UI theme'
+    );
+    expect(orbitProposal.appliedSlots).toContain('world.backdrop');
+    expect(orbitProposal.appliedSlots).toContain('fx.gameplay');
+    expect(orbitProposal.appliedSlots).toContain('ui.theme');
+    expect(orbitProposal.manifest.provenance.isOfficialBaseline).toBe(false);
+    expect(orbitProj.provenance.isOfficialBaseline).toBe(true);
+
+    const dominoProj = getStudioProjectById('game:domino-spark')!;
+    const dominoProposal = proposeProjectSlotEditFromPrompt(
+      dominoProj,
+      'Swap material to Frosted Ice inside Warm Music Studio lighting'
+    );
+    expect(dominoProposal.appliedSlots).toContain('world.backdrop');
+    expect(dominoProposal.appliedSlots).toContain('entity.primary');
+
+    // Locked reference_only project reports preservation notes cleanly without mutating baseline
+    const brickitProj = getStudioProjectById('game:brickit')!;
+    const brickitProposal = proposeProjectSlotEditFromPrompt(
+      brickitProj,
+      'Change world sky and physics speed'
+    );
+    expect(brickitProposal.appliedSlots).toEqual([]);
+    expect(brickitProposal.rejectedNotes.length).toBeGreaterThanOrEqual(1);
   });
 });

@@ -13,8 +13,8 @@ import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import {
   applyDomThemeOverride,
+  hydrateActiveStudioProject,
   mountStudioRemixBanner,
-  resolveActiveStudioProject,
   resolveFxColorOverride,
   resolveWorldSpecOverride,
 } from '../services/studio-slot-runtime';
@@ -1314,9 +1314,15 @@ if (urlDuel) {
   duelRoomCode = urlDuel.trim().toUpperCase().slice(0, 14) || duelRoomCode;
 }
 
-const activeStudioProject = resolveActiveStudioProject('orbit-snap');
-const studioWorldOverride = resolveWorldSpecOverride(activeStudioProject);
-const studioFxOverride = resolveFxColorOverride(activeStudioProject);
+let activeStudioProject = hydrateActiveStudioProject('orbit-snap', (hydrated) => {
+  activeStudioProject = hydrated;
+  studioWorldOverride = resolveWorldSpecOverride(hydrated);
+  studioFxOverride = resolveFxColorOverride(hydrated);
+  applyDomThemeOverride(hydrated);
+  mountStudioRemixBanner(hydrated, '/arcade/orbit-snap');
+});
+let studioWorldOverride = resolveWorldSpecOverride(activeStudioProject);
+let studioFxOverride = resolveFxColorOverride(activeStudioProject);
 if (activeStudioProject) {
   applyDomThemeOverride(activeStudioProject);
   mountStudioRemixBanner(activeStudioProject, '/arcade/orbit-snap');

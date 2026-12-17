@@ -1,15 +1,38 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   applyDeterministicWorldDirector,
+  designDeterministicFxFromPrompt,
+  designDeterministicUiThemeFromPrompt,
   FACTORY_CATALOG_PACKAGES,
+  getStudioProjectById,
   getStudioWorkspaceStats,
+  patchProjectSlot,
+  proposeProjectSlotEditFromPrompt,
+  STUDIO_FX_REGISTRY,
   STUDIO_MIGRATION_AUDIT,
   STUDIO_PROJECT_CATALOG,
+  STUDIO_UI_REGISTRY,
   type GamePackageV2,
+  type StudioFxPreset,
   type StudioProjectManifest,
+  type StudioRegistryKind,
+  type StudioUiThemeSpec,
   type StudioWorldSpec,
 } from '@crickiq/game-engine';
-import { Play, ShieldCheck, Wand2 } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  History,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  Wand2,
+} from 'lucide-react';
 import {
   PLATFORM_STUDIO_PRESETS,
   getPlatformVisualSettings,
@@ -17,6 +40,16 @@ import {
   type PlatformVisualSettings,
 } from '../../services/platform-visual-settings';
 import { getApiBaseUrl } from '../../services/storage';
+import {
+  clearAllStudioLocalDrafts,
+  deleteStudioProjectDraft,
+  getStudioWorkspacePrefs,
+  listStudioProjectDrafts,
+  loadStudioProjectDraft,
+  saveStudioProjectDraft,
+  setStudioWorkspacePrefs,
+  type StudioWorkspacePreferences,
+} from '../../services/studio-slot-runtime';
 import {
   fetchCommunityUgcLevels,
   recordCommunityUgcPlay,
@@ -242,22 +275,71 @@ export function StudioRemixTemplatesPanel({
 export interface StudioAiDirectorPanelProps {
   initialPrompt?: string;
   onApplyWorldProposal: (world: StudioWorldSpec) => void;
+  onApplyProjectProposal?: (manifest: StudioProjectManifest) => void;
+  onOpenFxTab?: () => void;
+  onOpenUiTab?: () => void;
 }
+
+type AiProposalState =
+  | {
+      kind: 'world';
+      summary: string;
+      changes: string[];
+      willPreserve: string[];
+      rejectedNotes: string[];
+      source: string;
+      worldSpec: StudioWorldSpec;
+    }
+  | {
+      kind: 'project';
+      summary: string;
+      changes: string[];
+      willPreserve: string[];
+      rejectedNotes: string[];
+      appliedSlots: string[];
+      source: string;
+      manifest: StudioProjectManifest;
+    }
+  | {
+      kind: 'fx';
+      summary: string;
+      changes: string[];
+      willPreserve: string[];
+      rejectedNotes: string[];
+      source: string;
+      fxPreset: StudioFxPreset;
+    }
+  | {
+      kind: 'ui';
+      summary: string;
+      changes: string[];
+      willPreserve: string[];
+      rejectedNotes: string[];
+      source: string;
+      uiTheme: StudioUiThemeSpec;
+    };
 
 export function StudioAiDirectorPanel({
   initialPrompt = '',
   onApplyWorldProposal,
+  onApplyProjectProposal,
+  onOpenFxTab,
+  onOpenUiTab,
 }: StudioAiDirectorPanelProps) {
-  const [target, setTarget] = useState('world:orbit-classic-cosmos');
+  const editableProjects = useMemo(
+    () =>
+      STUDIO_PROJECT_CATALOG.filter(
+        (p) => p.editability === 'adapted_editable' || p.editability === 'native_editable'
+      ),
+    []
+  );
+
+  const [target, setTarget] = useState('project:game:orbit-snap');
   const [mode, setMode] = useState<'create' | 'modify' | 'transform'>('modify');
   const [prompt, setPrompt] = useState(initialPrompt);
   const [busy, setBusy] = useState(false);
-  const [proposal, setProposal] = useState<{
-    summary: string;
-    changes: string[];
-    source: string;
-    worldSpec: StudioWorldSpec;
-  } | null>(null);
+  const [proposal, setProposal] = useState<AiProposalState | null>(null);
+  const [appliedBanner, setAppliedBanner] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const generateProposal = async () => {
@@ -268,41 +350,258 @@ export function StudioAiDirectorPanel({
     }
     setBusy(true);
     setErrorMsg(null);
+    setAppliedBanner(null);
+
     try {
-      const res = await fetch(`${getApiBaseUrl()}/api/studio/ai/world`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode, prompt: clean }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        worldSpec?: StudioWorldSpec;
-        summary?: string;
-        changes?: string[];
-        source?: string;
-      };
-      if (res.ok && data.worldSpec) {
+      if (target.startsWith('project:')) {
+        const projId = target.slice('project:'.length);
+        const baseline = getStudioProjectById(projId);
+        if (!baseline) {
+          setErrorMsg(`Project ${projId} not found.`);
+          return;
+        }
+        const activeDraft = loadStudioProjectDraft(baseline.baseGameId) ?? baseline;
+        try {
+          const res = await fetch(`${getApiBaseUrl()}/api/studio/ai/project-edit`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              projectId: baseline.projectId,
+              manifest: activeDraft,
+              prompt: clean,
+            }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            manifest?: StudioProjectManifest;
+            summary?: string;
+            willChange?: string[];
+            willPreserve?: string[];
+            appliedSlots?: string[];
+            rejectedNotes?: string[];
+            source?: string;
+          };
+          if (res.ok && data.manifest) {
+            setProposal({
+              kind: 'project',
+              summary: data.summary ?? clean,
+              changes: data.willChange ?? [],
+              willPreserve: data.willPreserve ?? ['Original baseline', 'Core gameplay physics'],
+              rejectedNotes: data.rejectedNotes ?? [],
+              appliedSlots: data.appliedSlots ?? [],
+              source: data.source ?? 'ai_director',
+              manifest: data.manifest,
+            });
+            return;
+          }
+        } catch {
+          // Local deterministic fallback below
+        }
+
+        const local = proposeProjectSlotEditFromPrompt(activeDraft, clean);
         setProposal({
-          summary: data.summary ?? clean,
-          changes: data.changes ?? ['Synthesized WorldSpec draft'],
-          source: data.source ?? 'ai_provider',
-          worldSpec: data.worldSpec,
+          kind: 'project',
+          summary: local.summary,
+          changes: local.willChange,
+          willPreserve: local.willPreserve,
+          rejectedNotes: local.rejectedNotes,
+          appliedSlots: local.appliedSlots,
+          source: 'offline_deterministic',
+          manifest: local.manifest,
         });
         return;
       }
-    } catch {
-      // Offline / local fallback below
+
+      if (target === 'fx:design') {
+        try {
+          const res = await fetch(`${getApiBaseUrl()}/api/studio/ai/fx`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: clean }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            fx?: StudioFxPreset;
+            summary?: string;
+            changes?: string[];
+            source?: string;
+          };
+          if (res.ok && data.fx) {
+            setProposal({
+              kind: 'fx',
+              summary: data.summary ?? clean,
+              changes: data.changes ?? ['Generated custom FX preset'],
+              willPreserve: ['Gameplay physics & hitboxes', 'Built-in system FX presets'],
+              rejectedNotes: [],
+              source: data.source ?? 'ai_director',
+              fxPreset: data.fx,
+            });
+            return;
+          }
+        } catch {
+          // Fallback
+        }
+        const localFx = designDeterministicFxFromPrompt(clean, STUDIO_FX_REGISTRY[4]);
+        setProposal({
+          kind: 'fx',
+          summary: localFx.summary,
+          changes: localFx.changes,
+          willPreserve: ['Gameplay physics & hitboxes', 'Built-in system FX presets'],
+          rejectedNotes: [],
+          source: 'offline_deterministic',
+          fxPreset: localFx.fx,
+        });
+        return;
+      }
+
+      if (target === 'ui:design') {
+        try {
+          const res = await fetch(`${getApiBaseUrl()}/api/studio/ai/ui-theme`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: clean }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            uiTheme?: StudioUiThemeSpec;
+            summary?: string;
+            changes?: string[];
+            source?: string;
+          };
+          if (res.ok && data.uiTheme) {
+            setProposal({
+              kind: 'ui',
+              summary: data.summary ?? clean,
+              changes: data.changes ?? ['Generated UI theme specification'],
+              willPreserve: ['Kids Zone COPPA visual isolation', 'Original platform themes'],
+              rejectedNotes: [],
+              source: data.source ?? 'ai_director',
+              uiTheme: data.uiTheme,
+            });
+            return;
+          }
+        } catch {
+          // Fallback
+        }
+        const localUi = designDeterministicUiThemeFromPrompt(clean, STUDIO_UI_REGISTRY[0]);
+        setProposal({
+          kind: 'ui',
+          summary: localUi.summary,
+          changes: localUi.changes,
+          willPreserve: ['Kids Zone COPPA visual isolation', 'Original platform themes'],
+          rejectedNotes: [],
+          source: 'offline_deterministic',
+          uiTheme: localUi.uiTheme,
+        });
+        return;
+      }
+
+      // World synthesis
+      try {
+        const res = await fetch(`${getApiBaseUrl()}/api/studio/ai/world`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode, prompt: clean }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          worldSpec?: StudioWorldSpec;
+          summary?: string;
+          changes?: string[];
+          source?: string;
+        };
+        if (res.ok && data.worldSpec) {
+          setProposal({
+            kind: 'world',
+            summary: data.summary ?? clean,
+            changes: data.changes ?? ['Synthesized WorldSpec draft'],
+            willPreserve: ['Core gameplay physics · Scoring & anti-cheat · Original game release baseline'],
+            rejectedNotes: [],
+            source: data.source ?? 'ai_provider',
+            worldSpec: data.worldSpec,
+          });
+          return;
+        }
+      } catch {
+        // Offline / local fallback below
+      }
+
+      const fallback = applyDeterministicWorldDirector({ mode, prompt: clean });
+      setProposal({
+        kind: 'world',
+        summary: fallback.summary,
+        changes: fallback.changes,
+        willPreserve: ['Core gameplay physics · Scoring & anti-cheat · Original game release baseline'],
+        rejectedNotes: [],
+        source: 'offline_deterministic',
+        worldSpec: fallback.worldSpec,
+      });
     } finally {
       setBusy(false);
     }
+  };
 
-    const fallback = applyDeterministicWorldDirector({ mode, prompt: clean });
-    setProposal({
-      summary: fallback.summary,
-      changes: fallback.changes,
-      source: 'offline_deterministic',
-      worldSpec: fallback.worldSpec,
-    });
+  const handleApplyProposal = () => {
+    if (!proposal) return;
+    if (proposal.kind === 'project') {
+      saveStudioProjectDraft(proposal.manifest);
+      setAppliedBanner(`Saved draft remix for ${proposal.manifest.title}.`);
+      onApplyProjectProposal?.(proposal.manifest);
+      return;
+    }
+    if (proposal.kind === 'world') {
+      onApplyWorldProposal(proposal.worldSpec);
+      return;
+    }
+    if (proposal.kind === 'fx') {
+      try {
+        const key = 'gamepad_studio_custom_fx_v1';
+        const raw = window.localStorage.getItem(key);
+        const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+        const nextItem = {
+          preset: proposal.fxPreset,
+          config: {
+            primaryColor: proposal.fxPreset.primaryColor,
+            secondaryColor: proposal.fxPreset.secondaryColor ?? '#FFFFFF',
+            intensity: 1,
+            speed: 1,
+            scale: 1,
+          },
+        };
+        window.localStorage.setItem(key, JSON.stringify([nextItem, ...list].slice(0, 24)));
+      } catch {
+        // ignore storage
+      }
+      onOpenFxTab?.();
+      return;
+    }
+    if (proposal.kind === 'ui') {
+      try {
+        const key = 'gamepad_studio_custom_ui_v1';
+        const raw = window.localStorage.getItem(key);
+        const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+        const t = proposal.uiTheme.tokens;
+        const nextItem = {
+          spec: proposal.uiTheme,
+          config: {
+            bgHex: String(t.bgVoid ?? '#07090F'),
+            surfaceHex: String(t.surface ?? '#101728'),
+            primaryHex: String(t.primary ?? '#2BE4FF'),
+            secondaryHex: String(t.secondary ?? '#9B83FF'),
+            glassOpacity: Number(t.surfaceOpacity ?? 0.82),
+            blurPx: Number(t.backdropBlur ?? 14),
+            neonGlow: Number(t.neonGlow ?? 0.3),
+            glowBlur: Number(t.glowBlur ?? 0.4),
+            lighting: Number(t.lighting ?? 0.9),
+            visualStyle: t.visualStyle === 'classic_club' ? 'classic_club' : 'gamepad_neon',
+          },
+        };
+        window.localStorage.setItem(key, JSON.stringify([nextItem, ...list].slice(0, 24)));
+      } catch {
+        // ignore storage
+      }
+      onOpenUiTab?.();
+    }
   };
 
   return (
@@ -316,7 +615,7 @@ export function StudioAiDirectorPanel({
             AI Director
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Draft non-destructive world, lighting, and schema proposals through validated Studio contracts before applying to World Studio or Factory V2.
+            Inspect existing Studio projects or synthesize Worlds, FX presets, and UI themes through validated Studio contracts before applying non-destructive drafts.
           </p>
         </div>
         <span className="px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-[11px] font-bold">
@@ -352,10 +651,22 @@ export function StudioAiDirectorPanel({
               onChange={(e) => setTarget(e.target.value)}
               className="w-full rounded-xl bg-[#0A101E] border border-white/15 px-3 py-2 text-xs text-white"
             >
-              <option value="world:orbit-classic-cosmos">World — Classic Cosmos (Orbit Snap)</option>
-              <option value="world:floating-islands">World — Floating Sky Islands</option>
-              <option value="factory:cat-jump">Factory V2 — Cat Jump World Slot</option>
-              <option value="new">New Standalone World Draft</option>
+              <optgroup label="Adapted Pilot &amp; Factory Projects">
+                {editableProjects.map((p) => (
+                  <option key={p.projectId} value={`project:${p.projectId}`}>
+                    Project — {p.title} ({p.editability === 'adapted_editable' ? 'Pilot Slots' : 'Factory V2'})
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Standalone Worlds">
+                <option value="world:orbit-classic-cosmos">World — Classic Cosmos (Orbit Snap)</option>
+                <option value="world:floating-islands">World — Floating Sky Islands</option>
+                <option value="world:new">New Standalone World Draft</option>
+              </optgroup>
+              <optgroup label="FX &amp; UI Systems">
+                <option value="fx:design">FX Library — Synthesize Particle / Trail Preset</option>
+                <option value="ui:design">UI Library — Synthesize HUD &amp; Lighting Theme</option>
+              </optgroup>
             </select>
           </div>
 
@@ -363,11 +674,12 @@ export function StudioAiDirectorPanel({
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={5}
-            placeholder="Make the nebula more subtle, add emerald shooting sparks, and warm up the horizon rim light. Keep core gameplay and original version intact."
+            placeholder="Transform Orbit Snap into a fiery volcanic cosmos with golden ember trails..."
             className="w-full rounded-xl bg-[#0A101E] border border-white/15 p-3 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
           />
 
           {errorMsg && <div className="text-xs text-amber-300">{errorMsg}</div>}
+          {appliedBanner && <div className="text-xs text-emerald-300 font-bold">{appliedBanner}</div>}
 
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-slate-400">Drafts never mutate official baselines</span>
@@ -388,8 +700,8 @@ export function StudioAiDirectorPanel({
             ['Create / transform worlds', 'Ready', 'bg-emerald-500/20 text-emerald-300'],
             ['Generate / remix 4×2 sprite sheets', 'Ready (Quota)', 'bg-emerald-500/20 text-emerald-300'],
             ['Compose & certify Factory V2 packages', 'Ready (MCP)', 'bg-emerald-500/20 text-emerald-300'],
-            ['Patch adapted standalone project slots', 'Phase 2/4', 'bg-amber-500/20 text-amber-200'],
-            ['Tune FX & UI theme presets via AI', 'Phase 4', 'bg-violet-500/20 text-violet-200'],
+            ['Patch adapted standalone project slots', 'Ready (Live)', 'bg-emerald-500/20 text-emerald-300'],
+            ['Tune FX & UI theme presets via AI', 'Ready (Live)', 'bg-emerald-500/20 text-emerald-300'],
           ].map(([label, badge, cls]) => (
             <div
               key={label}
@@ -400,7 +712,7 @@ export function StudioAiDirectorPanel({
             </div>
           ))}
           <p className="text-[11px] text-slate-400 pt-1">
-            AI operates strictly through validated Studio schemas and 25 scoped MCP tools—never arbitrary generated runtime code.
+            AI operates strictly through validated Studio schemas and 31 scoped creator MCP tools—never arbitrary generated runtime code.
           </p>
         </div>
       </div>
@@ -411,30 +723,45 @@ export function StudioAiDirectorPanel({
           <div>
             <h3 className="text-sm font-extrabold text-white">Proposed Change Review</h3>
             <p className="text-[11px] text-slate-400">
-              {proposal ? `${proposal.summary} (${proposal.source})` : 'Generate a proposal above to inspect explicit diffs before applying.'}
+              {proposal
+                ? `${proposal.summary} (${proposal.source})`
+                : 'Generate a proposal above to inspect explicit diffs before applying.'}
             </p>
           </div>
           {proposal && (
             <button
               type="button"
-              onClick={() => onApplyWorldProposal(proposal.worldSpec)}
+              onClick={handleApplyProposal}
               className="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold cursor-pointer"
             >
-              Open &amp; Preview in World Studio →
+              {proposal.kind === 'project'
+                ? `Apply Proposal & Open ${proposal.manifest.title} →`
+                : proposal.kind === 'fx'
+                  ? 'Save & Open in FX Library →'
+                  : proposal.kind === 'ui'
+                    ? 'Save & Open in UI Library →'
+                    : 'Open & Preview in World Studio →'}
             </button>
           )}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-xl bg-[#0B1222] border border-white/10">
-            <div className="font-bold text-cyan-300 mb-1">Will change</div>
+          <div className="p-3 rounded-xl bg-[#0B1222] border border-white/10 space-y-1">
+            <div className="font-bold text-cyan-300">Will change</div>
             <div className="text-slate-300">
               {proposal ? proposal.changes.join(' · ') : 'Awaiting proposal'}
             </div>
+            {proposal && proposal.rejectedNotes.length > 0 && (
+              <div className="text-amber-300 text-[11px] pt-1">
+                Preservation notice: {proposal.rejectedNotes.join(' ')}
+              </div>
+            )}
           </div>
-          <div className="p-3 rounded-xl bg-[#0B1222] border border-white/10">
-            <div className="font-bold text-emerald-300 mb-1">Will preserve</div>
+          <div className="p-3 rounded-xl bg-[#0B1222] border border-white/10 space-y-1">
+            <div className="font-bold text-emerald-300">Will preserve</div>
             <div className="text-slate-300">
-              Core gameplay physics · Scoring &amp; anti-cheat · Original game release baseline
+              {proposal
+                ? proposal.willPreserve.join(' · ')
+                : 'Core gameplay physics · Scoring & anti-cheat · Original game release baseline'}
             </div>
           </div>
         </div>
@@ -443,27 +770,64 @@ export function StudioAiDirectorPanel({
   );
 }
 
-export function StudioImportsMigrationPanel() {
+export interface StudioImportsMigrationPanelProps {
+  onOpenProjectById?: (projectId: string) => void;
+  onNavigateTab?: (tab: 'worlds' | 'assets' | 'effects' | 'ui') => void;
+}
+
+export function StudioImportsMigrationPanel({
+  onOpenProjectById,
+  onNavigateTab,
+}: StudioImportsMigrationPanelProps) {
   const [gameFilter, setGameFilter] = useState('all');
+  const [auditMessage, setAuditMessage] = useState<string | null>(null);
   const stats = getStudioWorkspaceStats();
 
   const rows = STUDIO_MIGRATION_AUDIT.filter(
     (r) => gameFilter === 'all' || r.pilotWave === gameFilter
   );
 
+  const runLiveAudit = () => {
+    const drafts = listStudioProjectDrafts();
+    const totalSlots = STUDIO_PROJECT_CATALOG.reduce((acc, p) => acc + p.slots.length, 0);
+    const editableSlots = STUDIO_PROJECT_CATALOG.reduce(
+      (acc, p) => acc + p.slots.filter((s) => s.editability !== 'reference_only').length,
+      0
+    );
+    setAuditMessage(
+      `Live scan verified ${STUDIO_PROJECT_CATALOG.length} projects, ${editableSlots}/${totalSlots} editable visual slots, ${stats.harvestedWorldCount} harvested worlds, and ${drafts.length} active local draft(s).`
+    );
+  };
+
   return (
     <div className="space-y-4">
-      <div>
-        <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-cyan-300">
-          Existing Game Audit &amp; Non-Destructive Rollout
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-cyan-300">
+            Existing Game Audit &amp; Non-Destructive Rollout
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
+            Imports &amp; Migration
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+            Verified repository audit tracking which assets are already extracted, which games are Phase 2 Pilots, and which standalone engines await Visual Slot Adapters.
+          </p>
         </div>
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
-          Imports &amp; Migration
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-          Verified repository audit tracking which assets are already extracted, which games are Phase 2 Pilots, and which standalone engines await Visual Slot Adapters.
-        </p>
+        <button
+          type="button"
+          onClick={runLiveAudit}
+          className="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <CheckCircle2 className="w-4 h-4" />
+          <span>Run Live Audit</span>
+        </button>
       </div>
+
+      {auditMessage && (
+        <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-200">
+          {auditMessage}
+        </div>
+      )}
 
       {/* Live Computed Migration KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -475,11 +839,13 @@ export function StudioImportsMigrationPanel() {
           <div className="text-[10px] text-emerald-300">Live in 4 Studio registries</div>
         </div>
         <div className="p-4 rounded-2xl bg-[#101728] border border-white/10">
-          <div className="text-[11px] text-slate-400 font-semibold">Native editable projects</div>
+          <div className="text-[11px] text-slate-400 font-semibold">Native &amp; Pilot projects</div>
           <div className="font-mono text-2xl font-extrabold text-white mt-1">
-            {stats.nativeEditableProjects}
+            {stats.nativeEditableProjects + stats.adaptedEditableProjects}
           </div>
-          <div className="text-[10px] text-emerald-300">Factory V2 + Studio V1</div>
+          <div className="text-[10px] text-emerald-300">
+            {stats.nativeEditableProjects} Factory/V1 · {stats.adaptedEditableProjects} Pilots
+          </div>
         </div>
         <div className="p-4 rounded-2xl bg-[#101728] border border-white/10">
           <div className="text-[11px] text-slate-400 font-semibold">Harvested game worlds</div>
@@ -503,7 +869,7 @@ export function StudioImportsMigrationPanel() {
           <div>
             <h3 className="text-sm font-extrabold text-white">Verified Migration Inventory</h3>
             <p className="text-[11px] text-slate-400">
-              Source of truth anchored in docs/studio/UNIFIED-CREATOR-STUDIO-ARCHITECTURE.md
+              Jump straight from any audit family to its Project Inspector, World Registry, or Asset Library.
             </p>
           </div>
           <select
@@ -527,9 +893,9 @@ export function StudioImportsMigrationPanel() {
               <tr className="border-b border-white/10 text-slate-400">
                 <th className="py-2 pr-3 font-semibold">Game / Family</th>
                 <th className="py-2 pr-3 font-semibold">Component Family</th>
-                <th className="py-2 pr-3 font-semibold">Examples</th>
                 <th className="py-2 pr-3 font-semibold">Current State</th>
-                <th className="py-2 font-semibold">Rollout Notes</th>
+                <th className="py-2 pr-3 font-semibold">Rollout Notes</th>
+                <th className="py-2 font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5 text-slate-200">
@@ -537,11 +903,40 @@ export function StudioImportsMigrationPanel() {
                 <tr key={row.id}>
                   <td className="py-2.5 pr-3 font-bold text-white whitespace-nowrap">{row.gameName}</td>
                   <td className="py-2.5 pr-3">{row.componentFamily}</td>
-                  <td className="py-2.5 pr-3 text-slate-400">{row.examples}</td>
                   <td className="py-2.5 pr-3">
                     <EditabilityPill editability={row.editability} />
                   </td>
-                  <td className="py-2.5 text-slate-400">{row.notes}</td>
+                  <td className="py-2.5 pr-3 text-slate-400">{row.notes}</td>
+                  <td className="py-2.5 whitespace-nowrap">
+                    <div className="flex items-center gap-1.5">
+                      {onOpenProjectById && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenProjectById(row.gameId)}
+                          className="px-2 py-1 rounded-lg bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 text-[11px] font-bold cursor-pointer"
+                        >
+                          Inspect
+                        </button>
+                      )}
+                      {onNavigateTab && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onNavigateTab(
+                              row.id.includes('world') || row.id.includes('hellfire')
+                                ? 'worlds'
+                                : row.id.includes('fx')
+                                  ? 'effects'
+                                  : 'assets'
+                            )
+                          }
+                          className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 text-[11px] font-semibold cursor-pointer"
+                        >
+                          Library →
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -552,80 +947,451 @@ export function StudioImportsMigrationPanel() {
   );
 }
 
-export function StudioVersionsPanel() {
+interface CloudProjectSummary {
+  id: string;
+  slug: string;
+  baseGameId: string;
+  title: string;
+  author: string;
+  revision: number;
+  manifest: StudioProjectManifest;
+  changesSummary: string;
+  updatedAt: number;
+}
+
+interface CloudRevisionRowDto {
+  id: string;
+  revision: number;
+  label: string;
+  author: string;
+  createdAt: number;
+  manifest: StudioProjectManifest;
+}
+
+interface CloudAssetVersionDto {
+  id: string;
+  registry: StudioRegistryKind;
+  assetId: string;
+  version: number;
+  name: string;
+  sourceGameId: string;
+  author: string;
+  payload: Record<string, unknown>;
+  createdAt: number;
+}
+
+export interface StudioVersionsPanelProps {
+  onOpenProjectById?: (projectId: string) => void;
+}
+
+export function StudioVersionsPanel({ onOpenProjectById }: StudioVersionsPanelProps) {
+  const [filter, setFilter] = useState<'all' | 'cloud' | 'local' | 'assets' | 'factory'>('all');
   const [packages, setPackages] = useState<GamePackageV2[]>([]);
+  const [cloudProjects, setCloudProjects] = useState<CloudProjectSummary[]>([]);
+  const [assetVersions, setAssetVersions] = useState<CloudAssetVersionDto[]>([]);
+  const [localDrafts, setLocalDrafts] = useState<StudioProjectManifest[]>(() =>
+    listStudioProjectDrafts()
+  );
+  const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
+  const [revisionsBySlug, setRevisionsBySlug] = useState<Record<string, CloudRevisionRowDto[]>>({});
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadAll = async () => {
+    setRefreshing(true);
+    setLocalDrafts(listStudioProjectDrafts());
+    try {
+      const [pkgData, projData, wReg, mReg, fReg, uReg] = await Promise.all([
+        fetch(`${getApiBaseUrl()}/api/studio/factory/packages`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(`${getApiBaseUrl()}/api/studio/projects`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(`${getApiBaseUrl()}/api/studio/registries/world`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(`${getApiBaseUrl()}/api/studio/registries/material`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(`${getApiBaseUrl()}/api/studio/registries/fx`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(`${getApiBaseUrl()}/api/studio/registries/ui_theme`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      if (Array.isArray(pkgData?.packages)) setPackages(pkgData.packages);
+      if (Array.isArray(projData?.cloudProjects)) setCloudProjects(projData.cloudProjects);
+
+      const mergedAssets: CloudAssetVersionDto[] = [];
+      for (const reg of [wReg, mReg, fReg, uReg]) {
+        if (Array.isArray(reg?.cloudVersions)) {
+          mergedAssets.push(...(reg.cloudVersions as CloudAssetVersionDto[]));
+        }
+      }
+      mergedAssets.sort((a, b) => b.createdAt - a.createdAt);
+      setAssetVersions(mergedAssets);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   useEffect(() => {
-    let active = true;
-    fetch(`${getApiBaseUrl()}/api/studio/factory/packages`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { packages?: GamePackageV2[] } | null) => {
-        if (active && Array.isArray(d?.packages)) setPackages(d.packages);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+    void loadAll();
   }, []);
+
+  const toggleInspectRevisions = async (slug: string) => {
+    if (expandedSlug === slug) {
+      setExpandedSlug(null);
+      return;
+    }
+    setExpandedSlug(slug);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/studio/projects/${encodeURIComponent(slug)}`);
+      const data = (await res.json().catch(() => ({}))) as { revisions?: CloudRevisionRowDto[] };
+      if (Array.isArray(data.revisions)) {
+        setRevisionsBySlug((prev) => ({ ...prev, [slug]: data.revisions! }));
+      }
+    } catch {
+      // ignore network error
+    }
+  };
+
+  const handleRollback = async (slug: string, revision: number) => {
+    setStatusMsg(null);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/studio/projects/${encodeURIComponent(slug)}/rollback`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ revision, author: 'Creator' }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        rolledBack?: boolean;
+        revision?: number;
+        error?: string;
+      };
+      if (res.ok && data.rolledBack) {
+        setStatusMsg(`Rolled back "${slug}" to v${revision} (created new snapshot v${data.revision}).`);
+        await loadAll();
+        const revRes = await fetch(`${getApiBaseUrl()}/api/studio/projects/${encodeURIComponent(slug)}`);
+        const revJson = (await revRes.json().catch(() => ({}))) as { revisions?: CloudRevisionRowDto[] };
+        if (Array.isArray(revJson.revisions)) {
+          setRevisionsBySlug((prev) => ({ ...prev, [slug]: revJson.revisions! }));
+        }
+        return;
+      }
+      setStatusMsg(data.error ?? 'Rollback failed.');
+    } catch {
+      setStatusMsg('Could not reach cloud API for rollback.');
+    }
+  };
+
+  const handleAdoptAssetVersion = (av: CloudAssetVersionDto) => {
+    let adoptedCount = 0;
+    const updatedDrafts = localDrafts.map((draft) => {
+      const matchingSlot = draft.slots.find(
+        (s) =>
+          s.editability !== 'reference_only' &&
+          (s.activeRef ?? s.defaultRef).assetId === av.assetId &&
+          (s.activeRef ?? s.defaultRef).version < av.version
+      );
+      if (!matchingSlot) return draft;
+      const res = patchProjectSlot(
+        draft,
+        matchingSlot.slotId,
+        { registry: av.registry, assetId: av.assetId, version: av.version },
+        av.payload,
+        'Creator'
+      );
+      if (res.ok) {
+        saveStudioProjectDraft(res.manifest);
+        adoptedCount += 1;
+        return res.manifest;
+      }
+      return draft;
+    });
+    setLocalDrafts(updatedDrafts);
+    setStatusMsg(
+      adoptedCount > 0
+        ? `Adopted ${av.assetId}@v${av.version} into ${adoptedCount} local draft(s).`
+        : `No local drafts pinned to an older version of ${av.assetId}. Open a Pilot Editor to assign v${av.version} directly.`
+    );
+  };
 
   const displayPackages = packages.length > 0 ? packages : [...FACTORY_CATALOG_PACKAGES];
 
   return (
     <div className="space-y-4">
-      <div>
-        <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-cyan-300">
-          Traceability &amp; Safe Rollback
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-cyan-300">
+            Traceability, Snapshots &amp; Safe Rollback
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
+            Versions &amp; History
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+            Inspect cloud remix revisions, rollback non-destructively, manage local Pilot drafts, and adopt immutable `studio_asset_versions`.
+          </p>
         </div>
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
-          Versions &amp; History
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-          Live Factory package lineage alongside World Studio&apos;s non-destructive 30-step revision stack. Phase 3 adds D1 `studio_asset_versions` immutable snapshots.
-        </p>
+        <button
+          type="button"
+          onClick={() => void loadAll()}
+          disabled={refreshing}
+          className="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-100 inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+          <span>Refresh History</span>
+        </button>
       </div>
 
-      <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-3">
-        <h3 className="text-sm font-extrabold text-white">Package Provenance &amp; Remix Lineage</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-white/10 text-slate-400">
-                <th className="py-2 pr-3 font-semibold">Project</th>
-                <th className="py-2 pr-3 font-semibold">Schema Version</th>
-                <th className="py-2 pr-3 font-semibold">Provenance / Parent</th>
-                <th className="py-2 font-semibold">Tier</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5 text-slate-200">
-              {displayPackages.map((pkg) => (
-                <tr key={pkg.slug}>
-                  <td className="py-2.5 pr-3 font-bold text-white">{pkg.spec.title}</td>
-                  <td className="py-2.5 pr-3 font-mono text-cyan-300">v{pkg.spec.schemaVersion}</td>
-                  <td className="py-2.5 pr-3 text-slate-400">
-                    {pkg.provenance.remixedFromSlug
-                      ? `Forked from ${pkg.provenance.remixedFromSlug}`
-                      : `Original (${pkg.provenance.authorDisplay})`}
-                  </td>
-                  <td className="py-2.5">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold uppercase">
-                      {pkg.tier}
-                    </span>
-                  </td>
-                </tr>
+      {/* Filter Bar */}
+      <div className="flex flex-wrap gap-1.5">
+        {(
+          [
+            ['all', `All (${cloudProjects.length + localDrafts.length + assetVersions.length + displayPackages.length})`],
+            ['cloud', `Cloud Remixes (${cloudProjects.length})`],
+            ['local', `Local Drafts (${localDrafts.length})`],
+            ['assets', `Cloud Asset Versions (${assetVersions.length})`],
+            ['factory', `Factory Lineage (${displayPackages.length})`],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setFilter(id)}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${
+              filter === id
+                ? 'bg-cyan-400/20 border-cyan-300 text-cyan-200'
+                : 'bg-[#101728] border-white/10 text-slate-400 hover:text-white'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {statusMsg && (
+        <div className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-200">
+          {statusMsg}
+        </div>
+      )}
+
+      {/* Local Drafts */}
+      {(filter === 'all' || filter === 'local') && (
+        <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-white">Local Workspace Drafts</h3>
+            <span className="text-[11px] text-slate-400">{localDrafts.length} active</span>
+          </div>
+          {localDrafts.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              No local Pilot drafts modified yet. Edit Orbit Snap, Domino Spark 3D, GridLock, or Daily Flip to create a non-destructive draft.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {localDrafts.map((draft) => {
+                const modCount = draft.slots.filter((s) => s.activeRef).length;
+                return (
+                  <div
+                    key={draft.projectId}
+                    className="p-3.5 rounded-xl bg-[#0B1222] border border-white/10 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold text-white truncate">{draft.title}</div>
+                      <div className="text-[11px] text-slate-400 truncate">
+                        {modCount} customized slot(s) · {draft.baseGameId}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {onOpenProjectById && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenProjectById(draft.baseGameId)}
+                          className="px-2.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 text-[11px] font-extrabold cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          deleteStudioProjectDraft(draft.baseGameId);
+                          setLocalDrafts(listStudioProjectDrafts());
+                          setStatusMsg(`Discarded local draft for ${draft.title}.`);
+                        }}
+                        className="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500/20 text-slate-300 hover:text-rose-200 cursor-pointer"
+                        title="Discard draft"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Cloud Remixes & Revision Rollback */}
+      {(filter === 'all' || filter === 'cloud') && (
+        <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-white">Cloud Remixes &amp; Revision History</h3>
+            <span className="text-[11px] text-slate-400">{cloudProjects.length} published</span>
+          </div>
+          {cloudProjects.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              No cloud project remixes published yet. Open any Pilot Editor and click &quot;Save &amp; Share Cloud Remix&quot;.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {cloudProjects.map((cp) => {
+                const isOpen = expandedSlug === cp.slug;
+                const revs = revisionsBySlug[cp.slug] ?? [];
+                return (
+                  <div
+                    key={cp.slug}
+                    className="rounded-xl bg-[#0B1222] border border-white/10 p-3.5 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-extrabold text-white">{cp.title}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 font-mono text-[10px] font-bold">
+                            v{cp.revision}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                          slug: <span className="font-mono text-slate-300">{cp.slug}</span> · {cp.changesSummary}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={`${cp.manifest.route}?studioProject=${encodeURIComponent(cp.slug)}`}
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-[11px] font-extrabold inline-flex items-center gap-1"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Play</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => void toggleInspectRevisions(cp.slug)}
+                          className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-100 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <History className="w-3 h-3" />
+                          <span>Revisions</span>
+                          {isOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {isOpen && (
+                      <div className="border-t border-white/10 pt-2.5 space-y-1.5">
+                        {revs.length === 0 ? (
+                          <div className="text-[11px] text-slate-400">Loading revisions...</div>
+                        ) : (
+                          revs.map((rev) => (
+                            <div
+                              key={rev.id}
+                              className="p-2.5 rounded-lg bg-[#101728] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <div>
+                                <span className="font-mono font-bold text-cyan-300">v{rev.revision}</span>{' '}
+                                <span className="text-slate-200">{rev.label}</span>{' '}
+                                <span className="text-slate-500">by {rev.author}</span>
+                              </div>
+                              {rev.revision !== cp.revision && (
+                                <button
+                                  type="button"
+                                  onClick={() => void handleRollback(cp.slug, rev.revision)}
+                                  className="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>Rollback to v{rev.revision}</span>
+                                </button>
+                              )}
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Cloud Asset Versions */}
+      {(filter === 'all' || filter === 'assets') && (
+        <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-white">Immutable Cloud Asset Versions (`studio_asset_versions`)</h3>
+            <span className="text-[11px] text-slate-400">{assetVersions.length} versioned snapshots</span>
+          </div>
+          {assetVersions.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              No custom asset versions published yet. Use &quot;Publish Cloud Version&quot; inside Asset Library, Effects, or UI Library.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {assetVersions.map((av) => (
+                <div
+                  key={av.id}
+                  className="p-3 rounded-xl bg-[#0B1222] border border-white/10 flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold text-white truncate">
+                      {av.name} <span className="font-mono text-cyan-300">@v{av.version}</span>
+                    </div>
+                    <div className="text-[10px] font-mono text-slate-400 truncate">
+                      {av.registry}:{av.assetId} · by {av.author}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleAdoptAssetVersion(av)}
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/35 text-violet-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Adopt</span>
+                  </button>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
-      <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-2">
-        <h3 className="text-sm font-extrabold text-white">Versioning Invariants</h3>
-        <ul className="text-xs text-slate-300 list-disc pl-5 space-y-1.5">
-          <li>Original game releases stay immutable baselines (`isOfficialBaseline: true`).</li>
-          <li>Studio edits fork into independent drafts or remixes via `patchProjectSlot()`.</li>
-          <li>Shared assets pin to explicit integer versions (`assetId@v1`) with frozen snapshots so upstream updates never break existing games.</li>
-        </ul>
-      </div>
+      {/* Factory Lineage */}
+      {(filter === 'all' || filter === 'factory') && (
+        <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-3">
+          <h3 className="text-sm font-extrabold text-white">Factory V2 Package Lineage</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-white/10 text-slate-400">
+                  <th className="py-2 pr-3 font-semibold">Project</th>
+                  <th className="py-2 pr-3 font-semibold">Schema Version</th>
+                  <th className="py-2 pr-3 font-semibold">Provenance / Parent</th>
+                  <th className="py-2 font-semibold">Tier</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-slate-200">
+                {displayPackages.map((pkg) => (
+                  <tr key={pkg.slug}>
+                    <td className="py-2.5 pr-3 font-bold text-white">{pkg.spec.title}</td>
+                    <td className="py-2.5 pr-3 font-mono text-cyan-300">v{pkg.spec.schemaVersion}</td>
+                    <td className="py-2.5 pr-3 text-slate-400">
+                      {pkg.provenance.remixedFromSlug
+                        ? `Forked from ${pkg.provenance.remixedFromSlug}`
+                        : `Original (${pkg.provenance.authorDisplay})`}
+                    </td>
+                    <td className="py-2.5">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold uppercase">
+                        {pkg.tier}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -634,6 +1400,9 @@ export function StudioSettingsPanel() {
   const [visualSettings, setVisualSettingsState] = useState<PlatformVisualSettings>(() =>
     getPlatformVisualSettings()
   );
+  const [prefs, setPrefs] = useState<StudioWorkspacePreferences>(() => getStudioWorkspacePrefs());
+  const [draftCount, setDraftCount] = useState(() => listStudioProjectDrafts().length);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const updateStudioField = (
     key: keyof PlatformVisualSettings['studio'],
@@ -646,6 +1415,12 @@ export function StudioSettingsPanel() {
     setVisualSettingsState(next);
   };
 
+  const updatePref = (patch: Partial<StudioWorkspacePreferences>) => {
+    const next = setStudioWorkspacePrefs(patch);
+    setPrefs(next);
+    setStatusMsg('Saved Studio workspace preference.');
+  };
+
   return (
     <div className="space-y-4">
       <div>
@@ -656,9 +1431,15 @@ export function StudioSettingsPanel() {
           Studio Settings
         </h2>
         <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-          Configure live Platform Visual Settings (`neonGlow`, `glowBlur`, `lighting`, `neonRim`) synced across Studio, 3D arenas, and global CSS custom properties.
+          Configure live Platform Visual Settings (`neonGlow`, `glowBlur`, `lighting`, `neonRim`), Studio preview preferences, and safety policies.
         </p>
       </div>
+
+      {statusMsg && (
+        <div className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-200">
+          {statusMsg}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-4">
@@ -732,25 +1513,90 @@ export function StudioSettingsPanel() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-2.5">
-          <div className="flex items-center gap-2 text-sm font-extrabold text-white">
-            <ShieldCheck className="w-4 h-4 text-emerald-300" />
-            <span>Safety &amp; Compatibility Policies</span>
-          </div>
-          {[
-            ['Preserve original game versions', 'Always on', 'bg-emerald-500/20 text-emerald-300'],
-            ['Require preview / certification before publish', 'On (8 gates)', 'bg-emerald-500/20 text-emerald-300'],
-            ['Pin shared asset versions in remixes', 'Enforced', 'bg-emerald-500/20 text-emerald-300'],
-            ['Arbitrary generated runtime code', 'Disabled', 'bg-slate-700/60 text-slate-300'],
-          ].map(([label, state, cls]) => (
-            <div
-              key={label}
-              className="p-3 rounded-xl bg-[#0B1222] border border-white/10 flex items-center justify-between gap-2 text-xs"
-            >
-              <span className="text-slate-200 font-semibold">{label}</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}`}>{state}</span>
+        <div className="space-y-4">
+          {/* Workspace Preferences */}
+          <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-3">
+            <h3 className="text-sm font-extrabold text-white">Workspace Preferences</h3>
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0B1222] border border-white/10">
+                <span className="font-semibold text-slate-200">Default Factory Preview Renderer</span>
+                <div className="flex gap-1">
+                  {(['auto', '2d', '3d'] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => updatePref({ defaultPreviewRenderer: r })}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase cursor-pointer ${
+                        prefs.defaultPreviewRenderer === r
+                          ? 'bg-cyan-400 text-slate-950'
+                          : 'bg-white/10 text-slate-300'
+                      }`}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0B1222] border border-white/10 cursor-pointer">
+                <span className="font-semibold text-slate-200">Show floating Remix bar inside launched remixes</span>
+                <input
+                  type="checkbox"
+                  checked={prefs.showRemixBanner}
+                  onChange={(e) => updatePref({ showRemixBanner: e.target.checked })}
+                  className="accent-cyan-400 w-4 h-4"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0B1222] border border-white/10 cursor-pointer">
+                <span className="font-semibold text-slate-200">Auto-save Pilot slot drafts locally</span>
+                <input
+                  type="checkbox"
+                  checked={prefs.autoSaveDrafts}
+                  onChange={(e) => updatePref({ autoSaveDrafts: e.target.checked })}
+                  className="accent-cyan-400 w-4 h-4"
+                />
+              </label>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <span className="text-[11px] text-slate-400">{draftCount} saved local draft(s)</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cleared = clearAllStudioLocalDrafts();
+                    setDraftCount(0);
+                    setStatusMsg(`Cleared ${cleared} local Studio draft(s). Official baselines remain untouched.`);
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Clear Local Drafts</span>
+                </button>
+              </div>
             </div>
-          ))}
+          </div>
+
+          {/* Policies */}
+          <div className="rounded-2xl bg-[#101728] border border-white/10 p-4 space-y-2">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-white">
+              <ShieldCheck className="w-4 h-4 text-emerald-300" />
+              <span>Safety &amp; Compatibility Policies</span>
+            </div>
+            {[
+              ['Preserve original game versions', 'Always on', 'bg-emerald-500/20 text-emerald-300'],
+              ['Require preview / certification before publish', 'On (8 gates)', 'bg-emerald-500/20 text-emerald-300'],
+              ['Pin shared asset versions in remixes', 'Enforced', 'bg-emerald-500/20 text-emerald-300'],
+              ['Arbitrary generated runtime code', 'Disabled', 'bg-slate-700/60 text-slate-300'],
+            ].map(([label, state, cls]) => (
+              <div
+                key={label}
+                className="p-2.5 rounded-xl bg-[#0B1222] border border-white/10 flex items-center justify-between gap-2 text-xs"
+              >
+                <span className="text-slate-200 font-semibold">{label}</span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}`}>{state}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

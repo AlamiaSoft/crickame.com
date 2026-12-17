@@ -6,7 +6,8 @@ import {
   type StudioEntityAsset,
   type StudioSpriteEntry,
 } from '@crickiq/game-engine';
-import { Copy, Download, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { CloudUpload, Copy, Download, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { getApiBaseUrl } from '../../services/storage';
 import { EditabilityPill } from './StudioSharedVisuals';
 import { StudioSpriteHubPanel } from './StudioSpriteHubPanel';
 
@@ -110,6 +111,7 @@ export function StudioAssetLibraryPanel({
   const [playing, setPlaying] = useState(true);
   const [frameIdx, setFrameIdx] = useState(0);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -415,6 +417,71 @@ export function StudioAssetLibraryPanel({
     saveCustomAssets(nextList);
     setSelectedId(cloned.id);
     setStatusMsg(`Saved custom remix "${cloned.name}" in Asset Library.`);
+  };
+
+  const handlePublishCloudVersion = async () => {
+    setPublishing(true);
+    setStatusMsg(null);
+    const payloadAsset: StudioEntityAsset = {
+      ...selectedAsset,
+      swatchHex: config.primaryColor,
+      secondaryHex: config.secondaryColor,
+      ...(selectedAsset.inlineSvg
+        ? {
+            inlineSvg: recolorInlineSvg(
+              selectedAsset.inlineSvg,
+              selectedAsset.swatchHex,
+              selectedAsset.secondaryHex,
+              config.primaryColor,
+              config.secondaryColor
+            ),
+          }
+        : {}),
+    };
+    try {
+      const res = await fetch(
+        `${getApiBaseUrl()}/api/studio/registries/${selectedAsset.registry}`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            assetId: selectedAsset.id,
+            name: selectedAsset.name,
+            sourceGameId: selectedAsset.sourceGameId,
+            author: 'Creator',
+            payload: payloadAsset,
+          }),
+        }
+      );
+      const data = (await res.json().catch(() => ({}))) as {
+        saved?: boolean;
+        version?: number;
+        error?: string;
+      };
+      if (res.ok && data.saved && data.version) {
+        const versioned: StudioEntityAsset = {
+          ...payloadAsset,
+          version: data.version,
+        };
+        const nextList = [
+          { asset: versioned, config: { ...config } },
+          ...customStored.filter((c) => c.asset.id !== versioned.id || c.asset.version !== data.version),
+        ];
+        setCustomStored(nextList);
+        saveCustomAssets(nextList);
+        setStatusMsg(
+          `Published ${selectedAsset.registry}:${selectedAsset.id}@v${data.version} to immutable Cloud Registry.`
+        );
+        return;
+      }
+      setStatusMsg(data.error ?? 'Saved locally (offline cloud fallback).');
+    } catch {
+      handleDuplicateVariant();
+      setStatusMsg('Saved local variant (API unavailable right now).');
+    } finally {
+      setPublishing(false);
+    }
   };
 
   const handleExportAsset = () => {
@@ -746,6 +813,15 @@ export function StudioAssetLibraryPanel({
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Duplicate Variant</span>
+              </button>
+              <button
+                type="button"
+                disabled={publishing}
+                onClick={() => void handlePublishCloudVersion()}
+                className="px-3 py-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-extrabold text-emerald-200 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              >
+                <CloudUpload className="w-3.5 h-3.5" />
+                <span>{publishing ? 'Publishing...' : 'Publish Cloud Version'}</span>
               </button>
               <button
                 type="button"

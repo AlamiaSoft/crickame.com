@@ -190,7 +190,7 @@ AI agents (via MCP) and humans (via Studio UI) call identical pure mutators and 
 | **Effects & Animation** | `?tab=effects` | `StudioEffectsLibraryPanel` (`STUDIO_FX_REGISTRY`: explicit separation of `ambient` emitters vs. `gameplay` triggered FX) |
 | **UI Library** | `?tab=ui` | `StudioUiLibraryPanel` (`STUDIO_UI_REGISTRY`: `--gp-*` themes, `PlatformVisualSettings` lighting presets, HUD/Overlay specs) |
 | **Remix & Templates** | `?tab=remix`, `builder`, `levels`, `community` | `StudioRemixTemplatesPanel` (Factory starters, Remix existing game flow, AI Game Builder launch, Arcade/Board Level Makers, Community D1 feed) |
-| **AI Director** | `?tab=ai` | `StudioAiDirectorPanel` (`POST /api/studio/ai/world` + deterministic fallback, `Will change` / `Will preserve` proposal review, capability status badges) |
-| **Imports & Migration** | `?tab=imports` | `StudioImportsMigrationPanel` (`STUDIO_MIGRATION_AUDIT` computed across all 6 rendering families) |
-| **Versions & History** | `?tab=versions` | `StudioVersionsPanel` (local World Studio revisions, D1 remix lineage, immutable versioning rules) |
-| **Studio Settings** | `?tab=settings` | `StudioSettingsPanel` (`platform-visual-settings.ts` live controls, workspace defaults, immutable safety policy switches) |
+| **AI Director** | `?tab=ai` | `StudioAiDirectorPanel` (`POST /api/studio/ai/project-edit`, `/ai/world`, `/ai/fx`, `/ai/ui-theme` + deterministic fallback, `Will change` / `Will preserve` proposal review & one-click apply, backed by 31 scoped creator MCP tools) |
+| **Imports & Migration** | `?tab=imports` | `StudioImportsMigrationPanel` (`STUDIO_MIGRATION_AUDIT` with clickable `Inspect` / `Library` actions + live audit calculation across all 52 projects) |
+| **Versions & History** | `?tab=versions` | `StudioVersionsPanel` (Local Drafts, D1 `studio_projects` + `studio_project_revisions` forward-preserving rollback, immutable `studio_asset_versions` adoption, Factory V2 lineage) |
+| **Studio Settings** | `?tab=settings` | `StudioSettingsPanel` (`platform-visual-settings.ts` live lighting controls, persisted workspace defaults, Clear Local Drafts utility, safety policy switches) |
