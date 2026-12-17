@@ -25,6 +25,9 @@ import {
 } from '@crickiq/game-engine';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore } from '../services/score-reporter';
+import { mountDomStudioSlotHost } from '../services/studio-slot-runtime';
+
+mountDomStudioSlotHost('circuit-run', '/puzzles/circuit-run');
 
 // Centralized Ear-Safe Mobile Mastered Audio & Juice Bridge
 class CircuitRunAudio {

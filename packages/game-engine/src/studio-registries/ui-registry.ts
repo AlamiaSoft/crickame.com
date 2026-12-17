@@ -1,0 +1,192 @@
+import type { StudioUiThemeSpec } from './types';
+
+export const STUDIO_UI_REGISTRY: readonly StudioUiThemeSpec[] = [
+  {
+    id: 'ui-theme-cosmic-sapphire',
+    slug: 'ui-theme-cosmic-sapphire',
+    version: 1,
+    registry: 'ui_theme',
+    category: 'theme',
+    name: 'Cosmic Sapphire Dark',
+    description: 'Canonical dark Play Platform token set (outline-free Luminous 3D surface elevation)',
+    sourceGameId: 'gamepad-platform',
+    sourceGameName: 'GamePad Design System',
+    editability: 'native_editable',
+    renderTargets: ['dom', 'canvas2d', 'three3d'],
+    tags: ['dark', 'cosmic', 'sapphire', 'tokens'],
+    swatches: ['#07090F', '#11182B', '#2BE4FF', '#9B83FF', '#FFC96B'],
+    tokens: {
+      bgVoid: '#07090F',
+      surface: '#11182B',
+      primary: '#2BE4FF',
+      secondary: '#9B83FF',
+      accentGold: '#FFC96B',
+    },
+  },
+  {
+    id: 'ui-theme-daylight-paper',
+    slug: 'ui-theme-daylight-paper',
+    version: 1,
+    registry: 'ui_theme',
+    category: 'theme',
+    name: 'Daylight Paper Light',
+    description: 'High-contrast daylight surface mode with sculpted ambient shadows & ink contrast',
+    sourceGameId: 'gamepad-platform',
+    sourceGameName: 'GamePad Design System',
+    editability: 'native_editable',
+    renderTargets: ['dom', 'canvas2d', 'three3d'],
+    tags: ['light', 'daylight', 'paper', 'accessible'],
+    swatches: ['#F6F8FC', '#FFFFFF', '#0284C7', '#6D28D9', '#D97706'],
+    tokens: {
+      bgVoid: '#F6F8FC',
+      surface: '#FFFFFF',
+      primary: '#0284C7',
+      secondary: '#6D28D9',
+      accentGold: '#D97706',
+    },
+  },
+  {
+    id: 'ui-lighting-arcade-glow',
+    slug: 'ui-lighting-arcade-glow',
+    version: 1,
+    registry: 'ui_theme',
+    category: 'lighting_preset',
+    name: 'Arcade Glow (Default Preset)',
+    description: 'Global visual setting preset: Neon Glow 30 · Glow Blur 40 · Studio Lighting 90',
+    sourceGameId: 'eight-ball-legend',
+    sourceGameName: 'Platform Visual Settings',
+    editability: 'native_editable',
+    renderTargets: ['canvas2d', 'three3d', 'dom'],
+    tags: ['preset', 'neon', 'lighting', 'global'],
+    swatches: ['#2BE4FF', '#E879F9', '#0B1224'],
+    tokens: {
+      visualStyle: 'gamepad_neon',
+      neonGlow: 0.3,
+      glowBlur: 0.4,
+      lighting: 0.9,
+      neonRim: 0.8,
+    },
+  },
+  {
+    id: 'ui-lighting-crisp-neon',
+    slug: 'ui-lighting-crisp-neon',
+    version: 1,
+    registry: 'ui_theme',
+    category: 'lighting_preset',
+    name: 'Crisp Neon Studio',
+    description: 'High clarity with tighter bloom blur (42% glow / 22% blur / 106% lighting)',
+    sourceGameId: 'eight-ball-legend',
+    sourceGameName: 'Platform Visual Settings',
+    editability: 'native_editable',
+    renderTargets: ['canvas2d', 'three3d', 'dom'],
+    tags: ['preset', 'crisp', 'lighting'],
+    swatches: ['#38BDF8', '#22D3EE', '#0F172A'],
+    tokens: {
+      visualStyle: 'gamepad_neon',
+      neonGlow: 0.42,
+      glowBlur: 0.22,
+      lighting: 1.06,
+      neonRim: 0.55,
+    },
+  },
+  {
+    id: 'ui-lighting-ultra-sharp',
+    slug: 'ui-lighting-ultra-sharp',
+    version: 1,
+    registry: 'ui_theme',
+    category: 'lighting_preset',
+    name: 'Ultra Sharp Zero-Bloom',
+    description: 'Zero neon bloom for low-glare reading and razor-sharp geometric edges',
+    sourceGameId: 'eight-ball-legend',
+    sourceGameName: 'Platform Visual Settings',
+    editability: 'native_editable',
+    renderTargets: ['canvas2d', 'three3d', 'dom'],
+    tags: ['preset', 'sharp', 'no-bloom'],
+    swatches: ['#E2E8F0', '#38BDF8', '#090D16'],
+    tokens: {
+      visualStyle: 'gamepad_neon',
+      neonGlow: 0,
+      glowBlur: 0,
+      lighting: 1.05,
+      neonRim: 0.3,
+    },
+  },
+  {
+    id: 'ui-style-classic-club',
+    slug: 'ui-style-classic-club',
+    version: 1,
+    registry: 'ui_theme',
+    category: 'theme',
+    name: 'Classic Club Emerald & Brass',
+    description: 'Warm tournament felt & brass surface option harvested from 8-Ball Legend 3D',
+    sourceGameId: 'eight-ball-legend',
+    sourceGameName: '8-Ball Legend 3D',
+    editability: 'native_editable',
+    renderTargets: ['three3d', 'canvas2d'],
+    tags: ['classic', 'club', 'emerald', 'brass'],
+    swatches: ['#065F46', '#D97706', '#1C1917'],
+    tokens: {
+      visualStyle: 'classic_club',
+      neonGlow: 0.15,
+      glowBlur: 0.2,
+      lighting: 1.0,
+      neonRim: 0.25,
+    },
+  },
+  {
+    id: 'ui-hud-arcade-focus',
+    slug: 'ui-hud-arcade-focus',
+    version: 1,
+    registry: 'ui_theme',
+    category: 'hud',
+    name: 'Arcade Focus HUD',
+    description: 'Glass pill HUD bar with Back, Score, Chain, Mute & Fullscreen controls (GP-ADR-014)',
+    sourceGameId: 'orbit-snap',
+    sourceGameName: 'Orbit Snap / Focus Shell',
+    editability: 'native_editable',
+    renderTargets: ['dom'],
+    tags: ['hud', 'glass', 'focus', 'responsive'],
+    swatches: ['#0D1322', '#2BE4FF', '#34D399'],
+    tokens: {
+      glassOpacity: 0.78,
+      blurPx: 14,
+      accentHex: '#2BE4FF',
+    },
+  },
+  {
+    id: 'ui-hud-factory-overlay',
+    slug: 'ui-hud-factory-overlay',
+    version: 1,
+    registry: 'ui_theme',
+    category: 'overlay',
+    name: 'Factory Player & Pause Overlay',
+    description: '2D/3D switcher, clean score pill, Pause & Victory modal shared by Factory V2 games',
+    sourceGameId: 'cat-jump',
+    sourceGameName: 'Cat Jump / Factory Overlay',
+    editability: 'native_editable',
+    renderTargets: ['dom'],
+    tags: ['overlay', 'pause', 'result', '2d-3d'],
+    swatches: ['#0B1224', '#FBBF24', '#2BE4FF'],
+    tokens: {
+      showRenderToggle: 'true',
+      scoreBadgeStyle: 'luminous-pill',
+    },
+  },
+];
+
+export function listStudioUiThemes(filter?: {
+  category?: string;
+  query?: string;
+}): readonly StudioUiThemeSpec[] {
+  const q = (filter?.query ?? '').trim().toLowerCase();
+  return STUDIO_UI_REGISTRY.filter((item) => {
+    if (filter?.category && filter.category !== 'all' && item.category !== filter.category) {
+      return false;
+    }
+    if (q) {
+      const hay = `${item.name} ${item.description} ${item.sourceGameName} ${item.tags.join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}

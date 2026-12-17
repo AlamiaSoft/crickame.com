@@ -27,7 +27,9 @@ import { getSiteUrl } from '../services/siteConfig';
 import { bootPlatformBrandSkin } from '../services/brand-skin';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore } from '../services/score-reporter';
+import { mountDomStudioSlotHost } from '../services/studio-slot-runtime';
 bootPlatformBrandSkin();
+mountDomStudioSlotHost('merge-rush', '/puzzles/merge-rush');
 
 // Centralized Ear-Safe Mobile Mastered Audio & Juice Bridge
 class MergeRushAudio {

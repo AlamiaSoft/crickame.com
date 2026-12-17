@@ -60,6 +60,7 @@ function withHeroSpriteEnabled(list: readonly CapabilityBinding[]): CapabilityBi
 export interface StudioFactoryRemixModalProps {
   playerName: string;
   embedded?: boolean;
+  initialBaseSlug?: string;
   initialHeroSpriteUrl?: string;
   heroSpriteSelectionNonce?: number;
   initialWorld?: StudioWorldSpec;
@@ -73,6 +74,7 @@ export interface StudioFactoryRemixModalProps {
 export function StudioFactoryRemixModal({
   playerName,
   embedded = false,
+  initialBaseSlug,
   initialHeroSpriteUrl,
   heroSpriteSelectionNonce,
   initialWorld,
@@ -136,6 +138,15 @@ export function StudioFactoryRemixModal({
       applyCustomHeroSprite(initialHeroSpriteUrl);
     }
   }, [initialHeroSpriteUrl, heroSpriteSelectionNonce]);
+
+  useEffect(() => {
+    if (initialBaseSlug && catalogPackages.some((p) => p.slug === initialBaseSlug)) {
+      if (selectedParentSlug !== initialBaseSlug) {
+        handleSelectParent(initialBaseSlug);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialBaseSlug, catalogPackages]);
 
   useEffect(() => {
     if (initialWorld) {

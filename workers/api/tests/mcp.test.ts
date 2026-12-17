@@ -30,7 +30,13 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(25);
+    expect(creatorNames).toHaveLength(31);
+    expect(creatorNames).toContain('studio_list_projects');
+    expect(creatorNames).toContain('studio_inspect_project');
+    expect(creatorNames).toContain('studio_search_registry');
+    expect(creatorNames).toContain('studio_patch_project_slot');
+    expect(creatorNames).toContain('studio_design_fx');
+    expect(creatorNames).toContain('studio_design_ui_theme');
     expect(creatorNames).toContain('studio_design_world');
     expect(creatorNames).toContain('studio_list_worlds');
     expect(creatorNames).toContain('studio_save_world');
@@ -56,7 +62,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(29);
+    expect(adminList.result.tools).toHaveLength(35);
     expect(adminList.result.tools.some((t) => t.name === 'studio_promote_to_catalog')).toBe(true);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
 
@@ -760,5 +766,107 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     expect(applied.report.certified).toBe(true);
     expect(applied.package.spec.assets.worldAssetSlug).toBe('mcp-dusk-canyon');
     expect(applied.package.spec.assets.world?.environment.biomeId).toBeTruthy();
+  });
+
+  it('supports Phase 4 project-aware Unified Studio MCP tools (list/inspect/search/patch_slot/design_fx/design_ui_theme)', async () => {
+    const projListRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 60,
+      method: 'tools/call',
+      params: { name: 'studio_list_projects', arguments: { editability: 'adapted_editable' } },
+    });
+    const projList = JSON.parse(
+      ((await projListRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { projects: Array<{ baseGameId: string }> };
+    expect(projList.projects.some((p) => p.baseGameId === 'orbit-snap')).toBe(true);
+
+    const inspectRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 61,
+      method: 'tools/call',
+      params: { name: 'studio_inspect_project', arguments: { projectId: 'game:orbit-snap' } },
+    });
+    const inspected = JSON.parse(
+      ((await inspectRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { isBaseline: boolean; project: { slots: Array<{ slotId: string }> } };
+    expect(inspected.isBaseline).toBe(true);
+    expect(inspected.project.slots.some((s) => s.slotId === 'world.backdrop')).toBe(true);
+
+    const regRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 62,
+      method: 'tools/call',
+      params: { name: 'studio_search_registry', arguments: { registry: 'world', query: 'hellfire' } },
+    });
+    const regPayload = JSON.parse(
+      ((await regRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { items: Array<{ id: string }> };
+    expect(regPayload.items.some((w) => w.id === 'hellfire-highway')).toBe(true);
+
+    const patchRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 63,
+      method: 'tools/call',
+      params: {
+        name: 'studio_patch_project_slot',
+        arguments: {
+          projectId: 'game:orbit-snap',
+          slotId: 'world.backdrop',
+          registry: 'world',
+          assetId: 'hellfire-highway',
+          saveToCloud: true,
+          slug: 'mcp-orbit-hellfire',
+          title: 'Orbit Snap Midnight Highway',
+          author: 'McpPhase4Agent',
+        },
+      },
+    });
+    const patched = JSON.parse(
+      ((await patchRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { patched: boolean; savedToCloud: boolean; remixUrl: string };
+    expect(patched.patched).toBe(true);
+    expect(patched.savedToCloud).toBe(true);
+    expect(patched.remixUrl).toBe('/arcade/orbit-snap?studioProject=mcp-orbit-hellfire');
+
+    // Locked reference_only slot fails safely via MCP
+    const blockedRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 64,
+      method: 'tools/call',
+      params: {
+        name: 'studio_patch_project_slot',
+        arguments: {
+          projectId: 'game:orbit-snap',
+          slotId: 'entity.primary',
+          registry: 'entity',
+          assetId: 'sprite-astro-fox',
+        },
+      },
+    });
+    const blockedJson = (await blockedRes.json()) as { result?: { isError?: boolean } };
+    expect(blockedJson.result?.isError).toBe(true);
+
+    const fxRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 65,
+      method: 'tools/call',
+      params: { name: 'studio_design_fx', arguments: { prompt: 'Emerald neon comet trail' } },
+    });
+    const fxPayload = JSON.parse(
+      ((await fxRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { fx: { primaryColor: string } };
+    expect(fxPayload.fx.primaryColor).toBe('#34D399');
+
+    const uiRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 66,
+      method: 'tools/call',
+      params: { name: 'studio_design_ui_theme', arguments: { prompt: 'Solar gold daylight paper HUD' } },
+    });
+    const uiPayload = JSON.parse(
+      ((await uiRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as { uiTheme: { tokens: { bgVoid: string; primary: string } } };
+    expect(uiPayload.uiTheme.tokens.bgVoid).toBe('#F6F8FC');
+    expect(uiPayload.uiTheme.tokens.primary).toBe('#F59E0B');
   });
 });

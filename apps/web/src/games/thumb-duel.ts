@@ -25,6 +25,9 @@ import {
 import { requestRewardedAd } from '../services/ad-network';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+import { mountDomStudioSlotHost } from '../services/studio-slot-runtime';
+
+mountDomStudioSlotHost('thumb-duel', '/arcade/thumb-duel');
 
 type GamePhase = 'IDLE' | 'WAITING' | 'FAKEOUT' | 'GO' | 'RESULT' | 'GAMEOVER';
 

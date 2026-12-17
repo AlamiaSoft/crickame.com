@@ -33,6 +33,7 @@ import {
   STUDIO_WORLD_GROUND_SURFACES,
   STUDIO_WORLD_LANDMARK_KINDS,
   STUDIO_WORLD_PRESETS,
+  STUDIO_WORLD_REGISTRY,
   STUDIO_WORLD_SURFACE_FINISHES,
   STUDIO_WORLD_TIME_OF_DAY_OPTIONS,
   STUDIO_WORLD_WEATHER_KINDS,
@@ -125,7 +126,8 @@ export function StudioWorldStudioPanel({
   const [historyIdx, setHistoryIdx] = useState(0);
   const currentWorld = history[historyIdx]?.world ?? seedWorld;
 
-  const [libraryFilter, setLibraryFilter] = useState<'all' | 'canonical' | 'cloud'>('all');
+  const [libraryFilter, setLibraryFilter] = useState<'all' | 'game_import' | 'canonical' | 'cloud'>('all');
+  const [libraryQuery, setLibraryQuery] = useState('');
   const [cloudWorlds, setCloudWorlds] = useState<CloudWorldItem[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | undefined>(seedWorld.id);
 
@@ -469,25 +471,27 @@ export function StudioWorldStudioPanel({
     );
   };
 
-  // Unified Library Cards (Canonical presets merged with D1 custom/community worlds)
+  // Unified Library Cards (10 Built-in presets + 8 Harvested Game Worlds + D1 custom/community worlds)
   const libraryItems = useMemo(() => {
     const seen = new Set<string>();
     const list: CloudWorldItem[] = [];
     if (libraryFilter !== 'cloud') {
-      for (const preset of STUDIO_WORLD_PRESETS) {
-        seen.add(preset.id);
+      for (const entry of STUDIO_WORLD_REGISTRY) {
+        if (libraryFilter === 'game_import' && entry.templateKind !== 'game_import') continue;
+        if (libraryFilter === 'canonical' && entry.templateKind !== 'system') continue;
+        seen.add(entry.slug);
         list.push({
-          slug: preset.id,
-          name: preset.name,
-          summary: preset.summary ?? '',
-          biomeId: preset.environment.biomeId,
-          templateKind: 'system',
-          author: 'GamePad Studio',
-          worldSpec: preset,
+          slug: entry.slug,
+          name: entry.name,
+          summary: entry.description,
+          biomeId: entry.worldSpec.environment.biomeId,
+          templateKind: entry.templateKind === 'game_import' ? 'system' : 'system',
+          author: entry.sourceGameName,
+          worldSpec: entry.worldSpec,
         });
       }
     }
-    if (libraryFilter !== 'canonical') {
+    if (libraryFilter === 'all' || libraryFilter === 'cloud') {
       for (const cw of cloudWorlds) {
         if (!seen.has(cw.slug)) {
           seen.add(cw.slug);
@@ -495,8 +499,11 @@ export function StudioWorldStudioPanel({
         }
       }
     }
-    return list;
-  }, [libraryFilter, cloudWorlds]);
+    const q = libraryQuery.trim().toLowerCase();
+    return q
+      ? list.filter((w) => `${w.name} ${w.summary} ${w.biomeId} ${w.author}`.toLowerCase().includes(q))
+      : list;
+  }, [libraryFilter, libraryQuery, cloudWorlds]);
 
   return (
     <div className="space-y-4">
@@ -580,29 +587,42 @@ export function StudioWorldStudioPanel({
         </div>
       )}
 
-      {/* World Presets & Cloud Library Strip */}
-      <div className="rounded-2xl bg-[#0D1528] border border-white/10 p-3.5 space-y-2.5">
+      {/* World Presets & Cloud Library Grid */}
+      <div className="rounded-2xl bg-[#0D1528] border border-white/10 p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-extrabold text-white">
-            Canonical 8 Biomes &amp; Reusable World Templates
+            Canonical 8 Biomes, Game Imports &amp; Reusable World Templates
           </span>
-          <div className="flex items-center gap-1">
-            {(['all', 'canonical', 'cloud'] as const).map((f) => (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <input
+              type="text"
+              value={libraryQuery}
+              onChange={(e) => setLibraryQuery(e.target.value)}
+              placeholder="Search worlds (e.g. Hellfire, Cosmos)..."
+              className="px-2.5 py-1 rounded-lg bg-slate-950 border border-white/15 text-[11px] text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
+            />
+            {(['all', 'game_import', 'canonical', 'cloud'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setLibraryFilter(f)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
                   libraryFilter === f ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-slate-300'
                 }`}
               >
-                {f === 'all' ? 'All Worlds' : f === 'canonical' ? 'Built-in Presets' : `Cloud (${cloudWorlds.length})`}
+                {f === 'all'
+                  ? `All Worlds (${STUDIO_WORLD_REGISTRY.length})`
+                  : f === 'game_import'
+                    ? 'Game Imports (8)'
+                    : f === 'canonical'
+                      ? 'Built-in Presets (10)'
+                      : `Cloud (${cloudWorlds.length})`}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 max-h-72 overflow-y-auto pr-1">
           {libraryItems.map((item) => {
             const active = selectedSlug === item.slug;
             return (
@@ -615,20 +635,23 @@ export function StudioWorldStudioPanel({
                   setAiDiff(null);
                   setStatusBanner(null);
                 }}
-                className={`shrink-0 w-44 p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
+                className={`p-2 rounded-xl border text-left cursor-pointer transition-all ${
                   active
                     ? 'bg-cyan-400/15 border-cyan-300 shadow'
                     : 'bg-slate-950/75 border-white/10 hover:border-white/25'
                 }`}
               >
                 <div
-                  className="h-8 rounded-lg mb-2 border border-white/10 flex items-center justify-end px-1.5"
+                  className="h-9 rounded-lg mb-1.5 border border-white/10 flex items-center justify-between px-1.5"
                   style={{
                     background: `linear-gradient(180deg, ${item.worldSpec.environment.skyTop}, ${item.worldSpec.environment.skyBottom})`,
                   }}
                 >
+                  <span className="px-1.5 py-0.5 rounded bg-black/45 text-[9px] font-bold text-slate-200 truncate max-w-[100px]">
+                    {item.author}
+                  </span>
                   <span
-                    className="w-3 h-3 rounded-full border border-white/40"
+                    className="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0"
                     style={{ backgroundColor: item.worldSpec.palette.primary }}
                   />
                 </div>

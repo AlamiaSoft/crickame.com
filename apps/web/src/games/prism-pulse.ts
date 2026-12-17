@@ -14,6 +14,25 @@ import {
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveWorldSpecOverride,
+} from '../services/studio-slot-runtime';
+import { renderStudioWorldSpec2D } from '../services/world-backdrop-2d';
+
+let studioWorldOverride = resolveWorldSpecOverride(null);
+if (typeof window !== 'undefined') {
+  const applyPrismStudio = (proj: ReturnType<typeof hydrateActiveStudioProject>) => {
+    studioWorldOverride = resolveWorldSpecOverride(proj);
+    if (proj) {
+      applyDomThemeOverride(proj);
+      mountStudioRemixBanner(proj, '/puzzles/prism-pulse');
+    }
+  };
+  applyPrismStudio(hydrateActiveStudioProject('prism-pulse', applyPrismStudio));
+}
 
 interface SparkParticle {
   x: number;
@@ -392,6 +411,11 @@ function renderFrame(ts: number): void {
   }
 
   ctx.clearRect(0, 0, w, h);
+
+  if (studioWorldOverride) {
+    const elapsed = ts * 0.001;
+    renderStudioWorldSpec2D(ctx, w, h, studioWorldOverride, elapsed, elapsed * 10, 0);
+  }
 
   for (const st of stars) {
     const alpha = 0.22 + 0.35 * (0.5 + 0.5 * Math.sin(ts * 0.0018 + st.phase));

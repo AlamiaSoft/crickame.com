@@ -15,6 +15,12 @@ import {
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
 import { presentSessionScoreOutcome, reportGameScore } from '../services/score-reporter';
 import { getSiteUrl } from '../services/siteConfig';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveFxColorOverride,
+} from '../services/studio-slot-runtime';
 
 // --------------------------------------------------------------------------
 // Central Audio & Juice Synthesizer Integration
@@ -524,5 +530,16 @@ btnShareResult?.addEventListener('click', async () => {
 // Initialization
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
+  const applyProject = (proj: ReturnType<typeof hydrateActiveStudioProject>) => {
+    if (!proj) return;
+    applyDomThemeOverride(proj, { isKidsZone: false });
+    mountStudioRemixBanner(proj, '/puzzles/daily-flip');
+    const fxOverride = resolveFxColorOverride(proj);
+    if (boardEl) {
+      boardEl.style.boxShadow = `0 0 28px ${fxOverride?.primary ?? 'var(--gp-primary, #2BE4FF)'}33`;
+    }
+  };
+  const activeStudioProject = hydrateActiveStudioProject('daily-flip', applyProject);
+  applyProject(activeStudioProject);
   loadPuzzle('4x4', true);
 });

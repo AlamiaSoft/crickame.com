@@ -489,4 +489,152 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     expect(remixedWorld.remixed).toBe(true);
     expect(remixedWorld.world.templateKind).toBe('user');
   });
+
+  it('persists Phase 3 studio projects, immutable revisions & rollbacks, immutable asset versions, and Phase 4 /ai/project-edit + /ai/fx + /ai/ui-theme', async () => {
+    // 1. Fetch Orbit Snap baseline
+    const baselineRes = await app.request('/api/studio/projects/game:orbit-snap');
+    expect(baselineRes.status).toBe(200);
+    const baselineData = (await baselineRes.json()) as {
+      isBaseline: boolean;
+      project: { projectId: string; baseGameId: string; slots: Array<{ slotId: string; defaultRef: unknown }> };
+    };
+    expect(baselineData.isBaseline).toBe(true);
+    expect(baselineData.project.baseGameId).toBe('orbit-snap');
+
+    // 2. Baseline overwrite attempt is rejected (403)
+    const hijackRes = await app.request('/api/studio/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        slug: 'game:orbit-snap',
+        manifest: baselineData.project,
+      }),
+    });
+    expect(hijackRes.status).toBe(403);
+
+    // 3. AI Director project edit proposal
+    const aiEditRes = await app.request('/api/studio/ai/project-edit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        projectId: 'game:orbit-snap',
+        prompt: 'Fiery volcanic cosmos with emerald ember trails and neon UI theme',
+      }),
+    });
+    expect(aiEditRes.status).toBe(200);
+    const aiEdit = (await aiEditRes.json()) as {
+      appliedSlots: string[];
+      manifest: Record<string, unknown>;
+      willChange: string[];
+    };
+    expect(aiEdit.appliedSlots).toContain('world.backdrop');
+    expect(aiEdit.appliedSlots).toContain('fx.gameplay');
+
+    // 4. Save revision v1 and v2, then rollback to v1 (creating v3 without deleting v2)
+    const saveV1Res = await app.request('/api/studio/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        slug: 'orbit-volcano-test',
+        title: 'Orbit Volcano Remix',
+        author: 'Phase3Tester',
+        changesSummary: 'Initial volcano slot remix',
+        manifest: aiEdit.manifest,
+      }),
+    });
+    expect(saveV1Res.status).toBe(201);
+    const saveV1 = (await saveV1Res.json()) as {
+      saved: boolean;
+      slug: string;
+      revision: number;
+      remixUrl: string;
+    };
+    expect(saveV1.saved).toBe(true);
+    expect(saveV1.revision).toBe(1);
+    expect(saveV1.remixUrl).toBe('/arcade/orbit-snap?studioProject=orbit-volcano-test');
+
+    const saveV2Res = await app.request('/api/studio/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        slug: 'orbit-volcano-test',
+        title: 'Orbit Volcano v2',
+        author: 'Phase3Tester',
+        changesSummary: 'Second snapshot edit',
+        manifest: { ...aiEdit.manifest, title: 'Orbit Volcano v2' },
+      }),
+    });
+    expect(saveV2Res.status).toBe(201);
+    const saveV2 = (await saveV2Res.json()) as { revision: number };
+    expect(saveV2.revision).toBe(2);
+
+    const rollbackRes = await app.request('/api/studio/projects/orbit-volcano-test/rollback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ revision: 1, author: 'Phase3Tester' }),
+    });
+    expect(rollbackRes.status).toBe(200);
+    const rollbackData = (await rollbackRes.json()) as {
+      rolledBack: boolean;
+      revision: number;
+      restoredFrom: number;
+      project: { title: string };
+    };
+    expect(rollbackData.rolledBack).toBe(true);
+    expect(rollbackData.revision).toBe(3);
+    expect(rollbackData.restoredFrom).toBe(1);
+
+    const getCloudRes = await app.request('/api/studio/projects/orbit-volcano-test');
+    expect(getCloudRes.status).toBe(200);
+    const cloudData = (await getCloudRes.json()) as {
+      revision: number;
+      revisions: Array<{ revision: number }>;
+    };
+    expect(cloudData.revision).toBe(3);
+    expect(cloudData.revisions).toHaveLength(3);
+
+    // 5. Immutable asset registry versioning
+    const pubV2 = await app.request('/api/studio/registries/fx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        assetId: 'fx-orbit-flame-comet',
+        name: 'Emerald Flame Comet',
+        sourceGameId: 'orbit-snap',
+        payload: { primaryColor: '#34D399', secondaryColor: '#A7F3D0' },
+      }),
+    });
+    expect(pubV2.status).toBe(201);
+    const v2Json = (await pubV2.json()) as { version: number };
+    expect(v2Json.version).toBe(2);
+
+    const pubV3 = await app.request('/api/studio/registries/fx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        assetId: 'fx-orbit-flame-comet',
+        name: 'Emerald Flame Comet Plus',
+        sourceGameId: 'orbit-snap',
+        payload: { primaryColor: '#10B981', secondaryColor: '#D1FAE5' },
+      }),
+    });
+    expect(pubV3.status).toBe(201);
+    const v3Json = (await pubV3.json()) as { version: number };
+    expect(v3Json.version).toBe(3);
+
+    // 6. AI FX and UI Theme routes
+    const fxRes = await app.request('/api/studio/ai/fx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Sakura blossom impact ripple' }),
+    });
+    expect(fxRes.status).toBe(200);
+
+    const uiRes = await app.request('/api/studio/ai/ui-theme', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Daylight paper HUD with cobalt cyan' }),
+    });
+    expect(uiRes.status).toBe(200);
+  });
 });

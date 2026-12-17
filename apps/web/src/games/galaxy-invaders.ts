@@ -15,6 +15,28 @@ import {
 import { getSiteUrl } from '../services/siteConfig';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore } from '../services/score-reporter';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveFxColorOverride,
+  resolveWorldSpecOverride,
+} from '../services/studio-slot-runtime';
+import { renderStudioWorldSpec2D } from '../services/world-backdrop-2d';
+
+let studioWorldOverride = resolveWorldSpecOverride(null);
+let studioFxOverride = resolveFxColorOverride(null);
+if (typeof window !== 'undefined') {
+  const applyGalaxyStudio = (proj: ReturnType<typeof hydrateActiveStudioProject>) => {
+    studioWorldOverride = resolveWorldSpecOverride(proj);
+    studioFxOverride = resolveFxColorOverride(proj);
+    if (proj) {
+      applyDomThemeOverride(proj);
+      mountStudioRemixBanner(proj, '/arcade/galaxy-invaders');
+    }
+  };
+  applyGalaxyStudio(hydrateActiveStudioProject('galaxy-invaders', applyGalaxyStudio));
+}
 
 interface Particle {
   x: number;
@@ -564,13 +586,18 @@ class GalaxyInvadersController {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-    // Deep cosmos backdrop
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
-    bgGrad.addColorStop(0, '#050817');
-    bgGrad.addColorStop(0.55, '#090F29');
-    bgGrad.addColorStop(1, '#0D1333');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, cw, ch);
+    if (studioWorldOverride) {
+      const elapsed = performance.now() * 0.001;
+      renderStudioWorldSpec2D(ctx, cw, ch, studioWorldOverride, elapsed, elapsed * 10, 0);
+    } else {
+      // Deep cosmos backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
+      bgGrad.addColorStop(0, '#050817');
+      bgGrad.addColorStop(0.55, '#090F29');
+      bgGrad.addColorStop(1, '#0D1333');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, cw, ch);
+    }
 
     // Scale into logical 960x600 coordinate space + subtle hit shake
     const shakeX = this.shakeTimer > 0 ? (Math.random() - 0.5) * 9 : 0;
@@ -778,7 +805,7 @@ class GalaxyInvadersController {
     // Particles
     for (const pt of this.particles) {
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
+      ctx.fillStyle = studioFxOverride?.primary ?? pt.color;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
       ctx.fill();

@@ -16,6 +16,9 @@ import {
 import { getSiteUrl } from '../services/siteConfig';
 import { getApiBaseUrl, getPlayerId } from '../services/storage';
 import { ensurePlayAuthorized, initWalletUI } from '../components/wallet-modal';
+import { mountDomStudioSlotHost } from '../services/studio-slot-runtime';
+
+mountDomStudioSlotHost('number-steps', '/puzzles/number-steps');
 
 const API = getApiBaseUrl();
 const player = getPlayerId();

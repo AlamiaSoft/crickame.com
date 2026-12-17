@@ -1,7 +1,7 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Orbit Snap Studio & remixed Sky Grapple onboarded via self-contained StudioWorldDriver + StudioSceneIR (zero edits to simulation-core/certifier/MCP/2D/3D renderers) — Ready for production deploy.`
-**Active Branch:** `main` (merged from `feat/eight-ball-legend-global-settings`)  
+**Current Phase:** `Unified Creator Studio Phase 5 Wave A/B/C complete (b26e145) — awaiting local review before main merge/deploy; custom composable engine roadmap paused pending OSS Foundation Evaluation.`
+**Active Branch:** `feat/unified-creator-studio-v1` (ahead of `main` @ `f507618`)  
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 
@@ -290,6 +290,10 @@
 
 ## 3. Next Session Priorities
 
+- [ ] **P0 PRIORITY TODO (Next Session) — OSS Foundation Evaluation Before Any Custom Composable Engine Build ([game-engine-evaluation-17-dec-2026.md](file:///e:/Alamia/crickame.com/docs/reviews/game-engine-evaluation-17-dec-2026.md))**:
+  - Freeze further custom engine-level implementation of the proposed Composable Studio Kernel / Capability Catalogue V3 until OSS candidates are evaluated head-to-head against our three creation benchmarks: **Prism Relay** (optical grid puzzle), **Felix's Planetary Quest / Orbital Journey** (entities, movement, collectibles, reactions), and **Mosslight: The Last Garden** (tower defense / strategy).
+  - Primary candidates to investigate: **GDevelop** (object/behavior/event model + programmatic/headless control independent of hosted services), **PlayCanvas** (MIT editor + scene model + MCP integration + local project/publishing constraints), **Phaser** (retaining GamePad runtime/shell + building only the missing AI authoring/composition layer), with **Godot** as comparison baseline.
+  - Evaluate each candidate on the 5 review criteria (existing capability coverage, documented/headless API & MCP operability, preview/test/validate/export reliability, GamePad embeddability, ongoing custom maintenance) using the **70–80% decision rule**, while preserving GamePad's product-owned differentiation (catalog, curated versioned assets, remix lineage, AI workflow, publishing/multiplayer/monetization, UGC security).
 - [ ] **P0 PRIORITY TODO (Next Session) — Build & Evaluate a Side-Scroller Platformer via Studio/MCP Tools**:
   - Use `/api/mcp` (`studio_list_capabilities` -> `studio_list_sprites` -> `studio_compose_game` -> `studio_simulate_playtest` -> `studio_analyze_difficulty` -> `studio_certify_game` -> `studio_save_factory_package`) to author a playable side-scrolling platformer end-to-end without writing custom game code.
   - Playtest the generated game live in both 2D Canvas and Three.js 3D (`/arcade/play/<slug>` and `/arcade/play/<slug>?render=3d`) on desktop and mobile (`390×844`) viewports.

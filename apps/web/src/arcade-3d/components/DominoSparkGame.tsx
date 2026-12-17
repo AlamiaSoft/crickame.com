@@ -75,6 +75,11 @@ import {
   DOMINO_CAMERA_PRESETS,
   worldToBoard,
 } from '../game/domino3DAdapter';
+import {
+  hydrateActiveStudioProject,
+  resolveArcade3DBackdropPreset,
+  resolveDominoThemeOverride,
+} from '../../services/studio-slot-runtime';
 
 interface DominoSparkGameProps {
   onBackToHub: () => void;
@@ -2627,11 +2632,20 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
     };
   }, [exitCascadeReplay, fireSpark, handleNextLevel, isRecordingRef, loadLevel, standUpKeepEdits, stopRecording, syncHud]);
 
+  const [activeStudioProject, setActiveStudioProject] = useState(() =>
+    hydrateActiveStudioProject('domino-spark', (hydrated) => {
+      setActiveStudioProject(hydrated);
+    })
+  );
+  const activeStudioRef = useRef(activeStudioProject);
+  activeStudioRef.current = activeStudioProject;
+
   const domino3DAdapter = useMemo(
     () =>
       createDomino3DAdapter({
         getSim: () => simRef.current,
-        getThemeId: () => profileRef.current.themeId,
+        getThemeId: () =>
+          resolveDominoThemeOverride(activeStudioRef.current) ?? profileRef.current.themeId,
         getSandboxTool: () => sandboxToolRef.current,
         traceBeam: traceMarbleBeam,
         findNearestEmptySlot: (bx: number, by: number, maxDist = 44) => {
@@ -2652,6 +2666,11 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
         },
       }),
     []
+  );
+
+  const studioBackdropOverride = useMemo(
+    () => resolveArcade3DBackdropPreset(activeStudioProject),
+    [activeStudioProject]
   );
 
   const handle3DWebGLUnavailable = useCallback(() => {
@@ -2986,7 +3005,7 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
             presets={DOMINO_CAMERA_PRESETS}
             activePreset={cameraPreset}
             bloom={{ strength: 0.18, radius: 0.26, threshold: 1.18 }}
-            backdropPreset="warm-music-studio"
+            backdropPreset={studioBackdropOverride ?? 'warm-music-studio'}
             onWebGLUnavailable={handle3DWebGLUnavailable}
             onPointerDown={handle3DPointerDown}
             onPointerMove={handle3DPointerMove}

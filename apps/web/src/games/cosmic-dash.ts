@@ -12,6 +12,28 @@ import {
 import { getSiteUrl } from '../services/siteConfig';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore } from '../services/score-reporter';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveFxColorOverride,
+  resolveWorldSpecOverride,
+} from '../services/studio-slot-runtime';
+import { renderStudioWorldSpec2D } from '../services/world-backdrop-2d';
+
+let studioWorldOverride = resolveWorldSpecOverride(null);
+let studioFxOverride = resolveFxColorOverride(null);
+if (typeof window !== 'undefined') {
+  const applyCosmicStudio = (proj: ReturnType<typeof hydrateActiveStudioProject>) => {
+    studioWorldOverride = resolveWorldSpecOverride(proj);
+    studioFxOverride = resolveFxColorOverride(proj);
+    if (proj) {
+      applyDomThemeOverride(proj);
+      mountStudioRemixBanner(proj, '/cosmic-dash');
+    }
+  };
+  applyCosmicStudio(hydrateActiveStudioProject('cosmic-dash', applyCosmicStudio));
+}
 
 // Central Web Audio Synthesizer (synced with global adultSound mute state)
 let audioCtx: AudioContext | null = null;
@@ -305,14 +327,19 @@ function render(dt: number) {
   const h = config.arenaHeight;
 
   // Background
-  ctx!.fillStyle = '#050814';
-  ctx!.fillRect(0, 0, w, h);
+  if (studioWorldOverride) {
+    const elapsed = performance.now() * 0.001;
+    renderStudioWorldSpec2D(ctx!, w, h, studioWorldOverride, elapsed, elapsed * 14, 0);
+  } else {
+    ctx!.fillStyle = '#050814';
+    ctx!.fillRect(0, 0, w, h);
 
-  const grad = ctx!.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w * 0.75);
-  grad.addColorStop(0, 'rgba(15, 23, 50, 0.6)');
-  grad.addColorStop(1, 'rgba(5, 8, 20, 0.95)');
-  ctx!.fillStyle = grad;
-  ctx!.fillRect(0, 0, w, h);
+    const grad = ctx!.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w * 0.75);
+    grad.addColorStop(0, 'rgba(15, 23, 50, 0.6)');
+    grad.addColorStop(1, 'rgba(5, 8, 20, 0.95)');
+    ctx!.fillStyle = grad;
+    ctx!.fillRect(0, 0, w, h);
+  }
 
   // Starfield
   for (const star of stars) {
@@ -321,7 +348,9 @@ function render(dt: number) {
       star.y = 0;
       star.x = Math.random() * w;
     }
-    ctx!.fillStyle = `rgba(224, 242, 254, ${star.brightness})`;
+    ctx!.fillStyle = studioFxOverride?.primary
+      ? studioFxOverride.primary
+      : `rgba(224, 242, 254, ${star.brightness})`;
     ctx!.beginPath();
     ctx!.arc(star.x, star.y, star.size, 0, Math.PI * 2);
     ctx!.fill();

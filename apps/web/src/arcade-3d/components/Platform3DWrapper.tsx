@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { type ScorePlayMode } from '@crickiq/game-engine';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { type ScorePlayMode, type StudioProjectManifest, type StudioWorldSpec } from '@crickiq/game-engine';
 import { bindFullscreenButton, resolveSmartBackHref } from '../../services/fullscreen';
 import {
   getPlatformVisualSettings,
@@ -7,7 +7,29 @@ import {
   type PlatformVisualSettings,
 } from '../../services/platform-visual-settings';
 import { reportGameScore, startTrackedGameRun } from '../../services/score-reporter';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveArcade3DBackdropPreset,
+  resolveFxColorOverride,
+  resolveWorldSpecOverride,
+  type StudioArcade3DBackdropId,
+} from '../../services/studio-slot-runtime';
 import { PlatformVisualSettingsModal } from './PlatformVisualSettingsModal';
+
+export interface StudioProject3DState {
+  studioProject: StudioProjectManifest | null;
+  worldSpecOverride: StudioWorldSpec | null;
+  backdropPresetOverride: StudioArcade3DBackdropId | null;
+  fxOverride: { primary: string; secondary: string; name: string } | null;
+}
+
+export const StudioProject3DContext = createContext<StudioProject3DState | null>(null);
+
+export function useStudioProject3D(): StudioProject3DState | null {
+  return useContext(StudioProject3DContext);
+}
 
 export interface Platform3DWrapperProps {
   gameId: string;
@@ -36,6 +58,33 @@ export function Platform3DWrapper({
   const [visualSettings, setVisualSettings] = useState<PlatformVisualSettings>(
     getPlatformVisualSettings
   );
+  const [studioProject, setStudioProject] = useState<StudioProjectManifest | null>(() =>
+    hydrateActiveStudioProject(gameId, (hydrated) => {
+      setStudioProject(hydrated);
+    })
+  );
+
+  const studioCtx = useMemo<StudioProject3DState>(
+    () => ({
+      studioProject,
+      worldSpecOverride: resolveWorldSpecOverride(studioProject),
+      backdropPresetOverride: resolveArcade3DBackdropPreset(studioProject),
+      fxOverride: resolveFxColorOverride(studioProject),
+    }),
+    [studioProject]
+  );
+
+  useEffect(() => {
+    if (!studioProject) return;
+    const origRoute =
+      typeof window !== 'undefined' ? window.location.pathname : `/arcade/${gameId}`;
+    const undoTheme = applyDomThemeOverride(studioProject);
+    const undoBanner = mountStudioRemixBanner(studioProject, origRoute);
+    return () => {
+      undoBanner();
+      undoTheme();
+    };
+  }, [gameId, studioProject]);
 
   useEffect(() => {
     return subscribePlatformVisualSettings((next) => {
@@ -103,50 +152,59 @@ export function Platform3DWrapper({
   }, []);
 
   return (
-    <div
-      className="relative h-dvh w-screen overflow-hidden"
-      onClick={() => {
-        if (settingsOpen) setSettingsOpen(false);
-      }}
-    >
-      {children({ onBackToHub: handleBackToHub })}
-      <button
-        id="fullscreenBtn"
-        ref={fullscreenBtnRef}
-        type="button"
-        aria-label="Enter Fullscreen"
-        title="Fullscreen (F)"
-        className="fixed top-[54px] right-2.5 z-40 flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-slate-900/90 text-slate-200 shadow-lg transition hover:border-cyan-400/70 hover:text-white cursor-pointer"
-      >
-        <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
-          fullscreen
-        </span>
-      </button>
-      <button
-        id="studioSettingsBtn"
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setSettingsOpen((prev) => !prev);
+    <StudioProject3DContext.Provider value={studioCtx}>
+      <div
+        className="relative h-dvh w-screen overflow-hidden"
+        style={
+          studioCtx.worldSpecOverride
+            ? {
+                background: `linear-gradient(180deg, ${studioCtx.worldSpecOverride.environment.skyTop} 0%, ${studioCtx.worldSpecOverride.environment.skyMid} 55%, ${studioCtx.worldSpecOverride.environment.skyBottom} 100%)`,
+              }
+            : undefined
+        }
+        onClick={() => {
+          if (settingsOpen) setSettingsOpen(false);
         }}
-        aria-label="Global Neon and 3D Studio Settings"
-        aria-expanded={settingsOpen}
-        title="Neon & 3D Studio Settings"
-        className={`fixed top-[94px] right-2.5 z-40 flex h-8 w-8 items-center justify-center rounded-lg border shadow-lg transition cursor-pointer ${
-          settingsOpen
-            ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200'
-            : 'border-white/15 bg-slate-900/90 text-slate-200 hover:border-cyan-400/70 hover:text-white'
-        }`}
       >
-        <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
-          tune
-        </span>
-      </button>
-      <PlatformVisualSettingsModal
-        open={settingsOpen}
-        settings={visualSettings}
-        onClose={() => setSettingsOpen(false)}
-      />
-    </div>
+        {children({ onBackToHub: handleBackToHub })}
+        <button
+          id="fullscreenBtn"
+          ref={fullscreenBtnRef}
+          type="button"
+          aria-label="Enter Fullscreen"
+          title="Fullscreen (F)"
+          className="fixed top-[54px] right-2.5 z-40 flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-slate-900/90 text-slate-200 shadow-lg transition hover:border-cyan-400/70 hover:text-white cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
+            fullscreen
+          </span>
+        </button>
+        <button
+          id="studioSettingsBtn"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSettingsOpen((prev) => !prev);
+          }}
+          aria-label="Global Neon and 3D Studio Settings"
+          aria-expanded={settingsOpen}
+          title="Neon & 3D Studio Settings"
+          className={`fixed top-[94px] right-2.5 z-40 flex h-8 w-8 items-center justify-center rounded-lg border shadow-lg transition cursor-pointer ${
+            settingsOpen
+              ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200'
+              : 'border-white/15 bg-slate-900/90 text-slate-200 hover:border-cyan-400/70 hover:text-white'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
+            tune
+          </span>
+        </button>
+        <PlatformVisualSettingsModal
+          open={settingsOpen}
+          settings={visualSettings}
+          onClose={() => setSettingsOpen(false)}
+        />
+      </div>
+    </StudioProject3DContext.Provider>
   );
 }

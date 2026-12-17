@@ -16,6 +16,28 @@ import {
 } from '@crickiq/game-engine';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore } from '../services/score-reporter';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveFxColorOverride,
+  resolveWorldSpecOverride,
+} from '../services/studio-slot-runtime';
+import { renderStudioWorldSpec2D } from '../services/world-backdrop-2d';
+
+let studioWorldOverride = resolveWorldSpecOverride(null);
+let studioFxOverride = resolveFxColorOverride(null);
+if (typeof window !== 'undefined') {
+  const applyBrickItStudio = (proj: ReturnType<typeof hydrateActiveStudioProject>) => {
+    studioWorldOverride = resolveWorldSpecOverride(proj);
+    studioFxOverride = resolveFxColorOverride(proj);
+    if (proj) {
+      applyDomThemeOverride(proj);
+      mountStudioRemixBanner(proj, '/arcade/brickit');
+    }
+  };
+  applyBrickItStudio(hydrateActiveStudioProject('brickit', applyBrickItStudio));
+}
 
 interface Spark {
   x: number;
@@ -406,21 +428,26 @@ class BrickItApp {
 
     ctx.clearRect(0, 0, this.viewW, this.viewH);
 
-    // Subtle neon blueprint grid backdrop
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
-    ctx.lineWidth = 1;
-    const step = 48;
-    for (let gx = step; gx < this.viewW; gx += step) {
-      ctx.beginPath();
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, this.viewH);
-      ctx.stroke();
-    }
-    for (let gy = step; gy < this.viewH; gy += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, gy);
-      ctx.lineTo(this.viewW, gy);
-      ctx.stroke();
+    if (studioWorldOverride) {
+      const elapsed = performance.now() * 0.001;
+      renderStudioWorldSpec2D(ctx, this.viewW, this.viewH, studioWorldOverride, elapsed, elapsed * 10, 0);
+    } else {
+      // Subtle neon blueprint grid backdrop
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+      ctx.lineWidth = 1;
+      const step = 48;
+      for (let gx = step; gx < this.viewW; gx += step) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, this.viewH);
+        ctx.stroke();
+      }
+      for (let gy = step; gy < this.viewH; gy += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(this.viewW, gy);
+        ctx.stroke();
+      }
     }
 
     // Draw bricks
@@ -534,7 +561,7 @@ class BrickItApp {
     // Sparks
     for (const s of this.sparks) {
       ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 2));
-      ctx.fillStyle = s.color;
+      ctx.fillStyle = studioFxOverride?.primary ?? s.color;
       ctx.fillRect(s.x * sx, s.y * sy, s.size, s.size);
     }
     ctx.globalAlpha = 1;

@@ -124,9 +124,17 @@ Configured centrally in [passes-catalog.ts](file:///e:/Alamia/crickame.com/packa
 - `POST /api/studio/factory/packages` — Creator-safe validated & 8-gate certified save (clamps non-admin tiers)
 - `POST /api/studio/factory/packages/:slug/remix` — Provenance-preserving fork (`patchCapabilities`, `behaviorRules`, `customPalette`, `backdrop`, `world`, `worldAssetSlug`, `spriteSheetUrls`) + 8-gate certification
 - `POST /api/studio/factory/promote` — Admin-only (`ADMIN_KEY`) certified promotion to official `'system'` catalog
+- **Phase 3 & 4 Unified Studio Projects, Immutable Versioning & AI Director (`0033_studio_projects_and_asset_versions.sql`):**
+  - `GET /api/studio/projects` — Lists all 52 baseline `STUDIO_PROJECT_CATALOG` manifests + saved cloud `studio_projects` (`?baseGameId=`, `?editability=`, `?renderer=`, `?q=`)
+  - `GET /api/studio/projects/:idOrSlug` — Resolves a baseline project or cloud remix + full `studio_project_revisions` timeline
+  - `POST /api/studio/projects` — Saves non-destructive cloud remix (`?studioProject=<slug>`), rejects official baseline overwrites (`403`), auto-increments revision & records immutable `studio_project_revisions`
+  - `POST /api/studio/projects/:slug/rollback` — Restores any prior revision by appending a new forward revision snapshot (preserving full history)
+  - `GET / POST /api/studio/registries/:kind` (`world | entity | material | fx | ui_theme`) — Merges built-in registries with immutable `studio_asset_versions` (`@v2`, `@v3`...)
+  - `POST /api/studio/ai/project-edit`, `POST /api/studio/ai/fx`, `POST /api/studio/ai/ui-theme` — Project-aware AI Director & FX/UI preset synthesis
 
-### Platform MCP Tools ([workers/api/src/mcp.ts](file:///e:/Alamia/crickame.com/workers/api/src/mcp.ts) — 25 `creator`, 4 `admin`)
+### Platform MCP Tools ([workers/api/src/mcp.ts](file:///e:/Alamia/crickame.com/workers/api/src/mcp.ts) — 31 `creator`, 4 `admin`, 35 total)
 - **Discovery & Design:** `platform_game_catalog`, `studio_get_design_system`, `studio_list_capabilities`, `studio_inspect_capability`, `studio_suggest_world`, `studio_design_world` (`create`/`modify`/`transform`), `studio_list_worlds`, `studio_save_world`, `studio_apply_world_to_package`
+- **Unified Studio Project & Asset Editing:** `studio_list_projects`, `studio_inspect_project`, `studio_search_registry`, `studio_patch_project_slot` (enforces `reference_only` locks & optional cloud save), `studio_design_fx`, `studio_design_ui_theme`
 - **Sprites (Unified Agent Pipeline):** `studio_list_sprites`, `studio_inspect_sprite`, `studio_generate_sprite` (supports `referenceImageDataUrl` image-to-image remix), `studio_upload_sprite` (`<= 128 KB`), `studio_list_assets`, `studio_save_asset`
 - **Composition, Simulation & Certification:** `studio_compose_game`, `studio_verify_gamespec`, `studio_simulate_playtest`, `studio_analyze_difficulty`, `studio_certify_game`
 - **Persistence & Live Promotion:** `studio_list_games`, `studio_get_game`, `studio_save_game`, `studio_remix_game`, `studio_save_factory_package`, `studio_promote_to_catalog` (`admin`), `admin_platform_health` (`admin`), `admin_studio_promote_system` (`admin`), `admin_ai_config_get` (`admin`)

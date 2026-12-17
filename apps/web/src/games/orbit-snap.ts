@@ -11,6 +11,14 @@ import { orbitStudioAudio } from './orbit-audio';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveFxColorOverride,
+  resolveWorldSpecOverride,
+} from '../services/studio-slot-runtime';
+import { renderStudioWorldSpec2D } from '../services/world-backdrop-2d';
 
 type GameModeId = 'endless' | 'daily' | 'duel';
 type PlanetArchetype = 'anchor' | 'relay' | 'nova';
@@ -855,25 +863,27 @@ function drawOrbitingFlamePointer(
   ctx.scale(scale, scale);
   ctx.globalCompositeOperation = 'lighter';
 
-  // Layer 1: Outer Solar Flare Halo (#FF5E1A)
+  // Layer 1: Outer Solar Flare Halo (#FF5E1A or Studio FX override)
+  const fxPrimary = studioFxOverride?.primary;
+  const fxSecondary = studioFxOverride?.secondary;
   const outerGrad = ctx.createRadialGradient(-8, 0, 1, -8, 0, 22);
-  outerGrad.addColorStop(0, 'rgba(255, 94, 26, 0.85)');
+  outerGrad.addColorStop(0, fxPrimary ?? 'rgba(255, 94, 26, 0.85)');
   outerGrad.addColorStop(1, 'rgba(255, 94, 26, 0)');
   ctx.fillStyle = outerGrad;
   ctx.beginPath();
   ctx.ellipse(-8, 0, 22, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Layer 2: Golden Plasma Comet Tail (#FFB81C)
-  ctx.fillStyle = 'rgba(255, 184, 28, 0.92)';
+  // Layer 2: Golden Plasma Comet Tail (#FFB81C or Studio FX override)
+  ctx.fillStyle = fxSecondary ?? 'rgba(255, 184, 28, 0.92)';
   ctx.beginPath();
   ctx.moveTo(13, 0);
   ctx.quadraticCurveTo(0, -6.5, -22, 0);
   ctx.quadraticCurveTo(0, 6.5, 13, 0);
   ctx.fill();
 
-  // Layer 3: Ion Blue Thruster Edge (#2BE4FF)
-  ctx.fillStyle = 'rgba(43, 228, 255, 0.72)';
+  // Layer 3: Ion Blue Thruster Edge (#2BE4FF or Studio FX override)
+  ctx.fillStyle = fxPrimary ?? 'rgba(43, 228, 255, 0.72)';
   ctx.beginPath();
   ctx.moveTo(9, 0);
   ctx.quadraticCurveTo(-1, -4, -14, 0);
@@ -971,51 +981,55 @@ function renderScene(): void {
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // 1. Deep Cosmic Obsidian Base
-  const bgGrad = ctx.createRadialGradient(
-    viewWidth * 0.5,
-    viewHeight * 0.45,
-    40,
-    viewWidth * 0.5,
-    viewHeight * 0.5,
-    Math.max(viewWidth, viewHeight) * 0.85,
-  );
-  bgGrad.addColorStop(0, '#11182B');
-  bgGrad.addColorStop(0.65, '#07090F');
-  bgGrad.addColorStop(1, '#05070C');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, viewWidth, viewHeight);
-
-  // 2. Multi-Hued Layered Nebula Clouds (0.08 - 0.18 vertical parallax drift)
-  for (const cloud of nebulae) {
-    const spanY = 2600;
-    const rawX = viewWidth * 0.5 + cloud.x - camX * cloud.parallax + Math.sin(cloud.phase) * 14;
-    const rawY = (((cloud.y - camY * cloud.parallax) % spanY) + spanY) % spanY - 350;
-    const nGrad = ctx.createRadialGradient(rawX, rawY, cloud.radius * 0.08, rawX, rawY, cloud.radius);
-    nGrad.addColorStop(0, cloud.huePrimary);
-    nGrad.addColorStop(0.55, cloud.hueSecondary);
-    nGrad.addColorStop(1, 'rgba(7, 9, 15, 0)');
-    ctx.globalAlpha = cloud.alpha;
-    ctx.fillStyle = nGrad;
-    ctx.beginPath();
-    ctx.arc(rawX, rawY, cloud.radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-
-  // 3. Twinkling Parallax Starfield
   const nowSec = performance.now() * 0.001;
-  for (const star of stars) {
-    const sx = (((star.x - camX * star.parallax) % (viewWidth + 240)) + (viewWidth + 240)) % (viewWidth + 240) - 120;
-    const sy = (((star.y - camY * star.parallax) % (viewHeight + 240)) + (viewHeight + 240)) % (viewHeight + 240) - 120;
-    const twinkle = 0.45 + 0.55 * Math.sin(nowSec * star.twinkleSpeed + star.phase);
-    ctx.globalAlpha = twinkle;
-    ctx.fillStyle = star.color;
-    ctx.beginPath();
-    ctx.arc(sx, sy, star.size, 0, Math.PI * 2);
-    ctx.fill();
+  if (studioWorldOverride) {
+    renderStudioWorldSpec2D(ctx, viewWidth, viewHeight, studioWorldOverride, nowSec, camX, camY);
+  } else {
+    // 1. Deep Cosmic Obsidian Base (Original Classic Cosmos preserved untouched)
+    const bgGrad = ctx.createRadialGradient(
+      viewWidth * 0.5,
+      viewHeight * 0.45,
+      40,
+      viewWidth * 0.5,
+      viewHeight * 0.5,
+      Math.max(viewWidth, viewHeight) * 0.85,
+    );
+    bgGrad.addColorStop(0, '#11182B');
+    bgGrad.addColorStop(0.65, '#07090F');
+    bgGrad.addColorStop(1, '#05070C');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+    // 2. Multi-Hued Layered Nebula Clouds (0.08 - 0.18 vertical parallax drift)
+    for (const cloud of nebulae) {
+      const spanY = 2600;
+      const rawX = viewWidth * 0.5 + cloud.x - camX * cloud.parallax + Math.sin(cloud.phase) * 14;
+      const rawY = (((cloud.y - camY * cloud.parallax) % spanY) + spanY) % spanY - 350;
+      const nGrad = ctx.createRadialGradient(rawX, rawY, cloud.radius * 0.08, rawX, rawY, cloud.radius);
+      nGrad.addColorStop(0, cloud.huePrimary);
+      nGrad.addColorStop(0.55, cloud.hueSecondary);
+      nGrad.addColorStop(1, 'rgba(7, 9, 15, 0)');
+      ctx.globalAlpha = cloud.alpha;
+      ctx.fillStyle = nGrad;
+      ctx.beginPath();
+      ctx.arc(rawX, rawY, cloud.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 3. Twinkling Parallax Starfield
+    for (const star of stars) {
+      const sx = (((star.x - camX * star.parallax) % (viewWidth + 240)) + (viewWidth + 240)) % (viewWidth + 240) - 120;
+      const sy = (((star.y - camY * star.parallax) % (viewHeight + 240)) + (viewHeight + 240)) % (viewHeight + 240) - 120;
+      const twinkle = 0.45 + 0.55 * Math.sin(nowSec * star.twinkleSpeed + star.phase);
+      ctx.globalAlpha = twinkle;
+      ctx.fillStyle = star.color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, star.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
-  ctx.globalAlpha = 1;
 
   // Camera Transform (Centered horizontally, host planet framed in lower third)
   const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
@@ -1298,6 +1312,20 @@ const params = new URLSearchParams(window.location.search);
 const urlDuel = params.get('duel');
 if (urlDuel) {
   duelRoomCode = urlDuel.trim().toUpperCase().slice(0, 14) || duelRoomCode;
+}
+
+let activeStudioProject = hydrateActiveStudioProject('orbit-snap', (hydrated) => {
+  activeStudioProject = hydrated;
+  studioWorldOverride = resolveWorldSpecOverride(hydrated);
+  studioFxOverride = resolveFxColorOverride(hydrated);
+  applyDomThemeOverride(hydrated);
+  mountStudioRemixBanner(hydrated, '/arcade/orbit-snap');
+});
+let studioWorldOverride = resolveWorldSpecOverride(activeStudioProject);
+let studioFxOverride = resolveFxColorOverride(activeStudioProject);
+if (activeStudioProject) {
+  applyDomThemeOverride(activeStudioProject);
+  mountStudioRemixBanner(activeStudioProject, '/arcade/orbit-snap');
 }
 
 initBackdropLayers();

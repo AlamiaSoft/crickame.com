@@ -1,6 +1,6 @@
 # Unified Creator Studio Architecture & Migration Strategy
 
-**Status:** Approved Architecture Baseline (pre-Phase 0); awaiting Creator Studio UI mockup HTML alignment before Phase 2 UI build.  
+**Status:** Phase 0 + Phase 1 Execution (`feat/unified-creator-studio-v1`); reconciled with Creator Studio HTML mockup (`gamepad_creator_studio_mockup.html`).  
 **Scope:** Reframe Creator Studio from a new-game factory into the central creative workspace for **all GamePad games** (~41 catalog titles + 8 Kids activities), supporting live visual inspection, non-destructive slot overrides, cross-game asset reuse, remixing, and AI-first editing.  
 **Baseline Branch / Deployed Anchor:** Built on top of `feat/world-studio-v1` (World Studio V1, `StudioWorldSpec`, 8 canonical biomes, Undo/Redo). See also [GAME-STUDIO-ARCHITECTURE-AND-MAP.md](file:///e:/Alamia/crickame.com/docs/studio/GAME-STUDIO-ARCHITECTURE-AND-MAP.md).
 
@@ -155,7 +155,7 @@ AI agents (via MCP) and humans (via Studio UI) call identical pure mutators and 
 - **Phase 2 — Pilot Visual Slot Adapters + Unified `Projects` Studio UI:** Build `Canvas2DSlotHost`, `Arcade3DSlotHost`, `DomThemeSlotHost`; wire the 4 Pilots cleanly; align the `/studio?tab=projects` workspace UI with the incoming **Creator Studio HTML mockup** (Slot Inspector, Asset Pickers, Live Preview, Undo/Redo, Reset to Original).
 - **Phase 3 — Immutable Asset Versioning & Remix Persistence:** D1 `studio_projects` + `studio_asset_versions`, REST `/api/studio/projects*` & `/api/studio/registries/:kind*`, and remix query playback (`/arcade/orbit-snap?project=<slug>`) with fallback to original `defaultRef`.
 - **Phase 4 — AI-First Project Editing (MCP + AI Director):** Add `studio_list_projects`, `studio_inspect_project`, `studio_search_registry`, `studio_patch_project_slot`, `studio_design_fx`, `studio_design_ui_theme`.
-- **Phase 5 — Progressive Catalog Migration Waves:** Wave A (`8-Ball Legend 3D`, `BrickIt`, `Galaxy Invaders`, `Cosmic Dash`, `Hellfire Rider`, `Prism Break 3D`, `Stack Snap 3D`), Wave B (Isometric 2.5D puzzles), Wave C (Legacy Arcade-Suite 2D + DOM puzzles & COPPA-safe Kids themes).
+- **Phase 5 — Progressive Catalog Migration Waves (Completed for all 40 local standalone games):** Wave A (10 3D games via `Platform3DWrapper` + `Arcade3DStage`, `8-Ball Legend`, `Hellfire Rider`, + Action 2D `BrickIt`, `Galaxy Invaders`, `Cosmic Dash`), Wave B (5 Isometric 2.5D puzzles/board `FloodIt`, `Orbitlink`, `Prism Pulse`, `SweepIt`, `Ludo Arena`), Wave C (10 Arcade-Suite 2D engines via `engineMount.ts` + 8 standalone DOM games via `mountDomStudioSlotHost`), leaving only the 3 intentional boundaries `reference_only` (`kids-zone` COPPA isolation + external `bhabi-thulla` & `rung`).
 
 ---
 
@@ -169,3 +169,28 @@ AI agents (via MCP) and humans (via Studio UI) call identical pure mutators and 
 4. **Immutable Pinning & Safe Fallback:** Updating a shared registry asset to `v2` never mutates saved remixes pinned to `v1`; missing or invalid overrides cleanly revert to `defaultRef`.
 5. **AI-Ready Contract Parity:** UI slot edits and MCP tools execute through the same deterministic `patchProjectSlot()` validator & mutator in `@crickiq/game-engine`.
 6. **Perf & Hygiene Budgets:** `apps/web/src/arcade-suite/App.tsx` remains `< 60 KiB`, new panels lazy-load, `pnpm typecheck`, Vitest, and `@crickiq/web` build pass, and Kids Zone isolation remains intact.
+
+---
+
+## F. Mockup-to-Real-Studio Reconciliation (`gamepad_creator_studio_mockup.html`)
+
+### 1. Design System & Data Reconciliation
+- **Visual Direction Tokens:** Replace prototype `Inter`, raw CSS variables, and external Unsplash image URLs with canonical `--gp-*` tokens (Cosmic Sapphire Dark + Daylight Paper Light support), `Bricolage Grotesque` / `Plus Jakarta Sans` / `DM Mono`, official Studio 3D SVG icons (`getGameIconSvg`), and live deterministic sky/palette previews.
+- **No Fake Counters or False Editability:** Every stat card, sidebar badge, and table counter derives dynamically from `STUDIO_PROJECT_CATALOG`, `STUDIO_WORLD_REGISTRY`, `STUDIO_ENTITY_REGISTRY`, `STUDIO_FX_REGISTRY`, `STUDIO_UI_REGISTRY`, and `GET /api/studio/ai/quota` (replacing prototype numbers `24 projects`, `186 assets`, and `64% Asset storage`). Standalone catalog games remain honestly classified as `reference_only` until their Phase 2 / Phase 5 runtime adapters ship.
+- **Preserve All Existing `/studio` Features & Links:** Upgrade `StudioWorkspaceShell.tsx` in place rather than creating a parallel Studio, preserving all legacy query params (`?tab=factory`, `?tab=worlds`, `?tab=sprites`, `?tab=builder`, `?tab=levels`, `?tab=community`) alongside the new 11-page workspace + Project Editor drill-down.
+
+### 2. Page Mapping
+
+| Mockup Page | Route Alias(es) | Backing Module / Registry |
+| :--- | :--- | :--- |
+| **Overview** | `?tab=overview` (default) | `StudioOverviewPanel` (computed KPIs, recent local/D1 projects, inline AI Director prompt, Quick Start, Workspace Activity) |
+| **Game Projects** | `?tab=projects`, `factory` | `StudioProjectsPanel` + `STUDIO_PROJECT_CATALOG` + live D1 Factory packages -> opens Factory V2 editor (`StudioFactoryRemixModal`) or 7-tab Project Inspector (`StudioProjectEditorPanel` shell) |
+| **World Studio** | `?tab=worlds` | `StudioWorldStudioPanel` (`STUDIO_WORLD_REGISTRY`: 10 built-in presets + 8 harvested game worlds including `orbit-classic-cosmos`, 5 Hellfire worlds, 2 Arcade-3D rigs) |
+| **Asset Library** | `?tab=assets`, `sprites` | `StudioAssetLibraryPanel` (`STUDIO_ENTITY_REGISTRY`: Sprite Sheets + embedded `StudioSpriteHubPanel`, Horde SVG sprites, 3D PBR Materials, Cue/Domino/Cosmetic skins, Ref-only objects) |
+| **Effects & Animation** | `?tab=effects` | `StudioEffectsLibraryPanel` (`STUDIO_FX_REGISTRY`: explicit separation of `ambient` emitters vs. `gameplay` triggered FX) |
+| **UI Library** | `?tab=ui` | `StudioUiLibraryPanel` (`STUDIO_UI_REGISTRY`: `--gp-*` themes, `PlatformVisualSettings` lighting presets, HUD/Overlay specs) |
+| **Remix & Templates** | `?tab=remix`, `builder`, `levels`, `community` | `StudioRemixTemplatesPanel` (Factory starters, Remix existing game flow, AI Game Builder launch, Arcade/Board Level Makers, Community D1 feed) |
+| **AI Director** | `?tab=ai` | `StudioAiDirectorPanel` (`POST /api/studio/ai/project-edit`, `/ai/world`, `/ai/fx`, `/ai/ui-theme` + deterministic fallback, `Will change` / `Will preserve` proposal review & one-click apply, backed by 31 scoped creator MCP tools) |
+| **Imports & Migration** | `?tab=imports` | `StudioImportsMigrationPanel` (`STUDIO_MIGRATION_AUDIT` with clickable `Inspect` / `Library` actions + live audit calculation across all 52 projects) |
+| **Versions & History** | `?tab=versions` | `StudioVersionsPanel` (Local Drafts, D1 `studio_projects` + `studio_project_revisions` forward-preserving rollback, immutable `studio_asset_versions` adoption, Factory V2 lineage) |
+| **Studio Settings** | `?tab=settings` | `StudioSettingsPanel` (`platform-visual-settings.ts` live lighting controls, persisted workspace defaults, Clear Local Drafts utility, safety policy switches) |

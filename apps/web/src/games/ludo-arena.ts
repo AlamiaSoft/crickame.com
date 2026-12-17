@@ -7,6 +7,25 @@ import {
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveWorldSpecOverride,
+} from '../services/studio-slot-runtime';
+import { renderStudioWorldSpec2D } from '../services/world-backdrop-2d';
+
+let studioWorldOverride = resolveWorldSpecOverride(null);
+if (typeof window !== 'undefined') {
+  const applyLudoStudio = (proj: ReturnType<typeof hydrateActiveStudioProject>) => {
+    studioWorldOverride = resolveWorldSpecOverride(proj);
+    if (proj) {
+      applyDomThemeOverride(proj);
+      mountStudioRemixBanner(proj, '/board/ludo-arena');
+    }
+  };
+  applyLudoStudio(hydrateActiveStudioProject('ludo-arena', applyLudoStudio));
+}
 
 type ModeId = 'classic4' | 'duel1v1' | 'turbo';
 type RoomTypeId = 'bots' | 'public' | 'private' | 'watch';
@@ -1329,6 +1348,11 @@ function renderLoop(): void {
   const w = iso.w;
   const h = iso.h;
   ctx.clearRect(0, 0, w, h);
+
+  if (studioWorldOverride) {
+    const elapsed = performance.now() * 0.001;
+    renderStudioWorldSpec2D(ctx, w, h, studioWorldOverride, elapsed, elapsed * 10, 0);
+  }
 
   const theme = BOARD_THEMES[state.boardThemeIdx] ?? BOARD_THEMES[0]!;
   const pad = 0.36;

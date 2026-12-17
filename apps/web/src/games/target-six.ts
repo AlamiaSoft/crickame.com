@@ -19,6 +19,9 @@ import { getSiteUrl } from '../services/siteConfig';
 import { presentSessionScoreOutcome, reportGameScore } from '../services/score-reporter';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
 import { ensurePlayAuthorized, initWalletUI } from '../components/wallet-modal';
+import { mountDomStudioSlotHost } from '../services/studio-slot-runtime';
+
+mountDomStudioSlotHost('target-six', '/puzzles/target-six');
 
 const API = getApiBaseUrl();
 const player = getPlayerId();

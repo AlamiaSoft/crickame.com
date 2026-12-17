@@ -2,17 +2,27 @@ import { Hono, type Context } from 'hono';
 import {
   FACTORY_CATALOG_PACKAGES,
   GAME_SPEC_PRESETS,
+  STUDIO_ENTITY_REGISTRY,
+  STUDIO_FX_REGISTRY,
+  STUDIO_PROJECT_CATALOG,
   STUDIO_SPRITE_LIBRARY,
+  STUDIO_UI_REGISTRY,
+  STUDIO_WORLD_REGISTRY,
   SYSTEM_ARCADE_ASSETS,
   certifyGamePackage,
+  designDeterministicFxFromPrompt,
+  designDeterministicUiThemeFromPrompt,
   forkGamePackageV2,
   generateGameSpecId,
   getActivePassesFromGrants,
   getFactoryPackageBySlug,
+  getStudioProjectById,
   getStudioWorldPresetById,
   isValidSlug,
+  listStudioProjects,
   listStudioSprites,
   listStudioWorldPresets,
+  proposeProjectSlotEditFromPrompt,
   resolveStudioAiDailyLimits,
   sanitizeStudioWorldSpec,
   slugifyName,
@@ -28,6 +38,8 @@ import {
   type GameSpecEnvironment,
   type GameSpecMechanic,
   type PlayerEntitlementGrantDTO,
+  type StudioProjectManifest,
+  type StudioRegistryKind,
   type StudioSpriteEntry,
   type StudioSpriteRole,
   type StudioWorldBackdrop,
@@ -90,12 +102,53 @@ interface AssetRow {
   updated_at: number;
 }
 
+interface CloudStudioProjectRecord {
+  id: string;
+  slug: string;
+  baseGameId: string;
+  title: string;
+  author: string;
+  kind: string;
+  visibility: 'public' | 'unlisted';
+  revision: number;
+  parentProjectId: string | null;
+  manifest: StudioProjectManifest;
+  changesSummary: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface CloudStudioRevisionRecord {
+  id: string;
+  projectId: string;
+  revision: number;
+  label: string;
+  manifest: StudioProjectManifest;
+  author: string;
+  createdAt: number;
+}
+
+interface CloudAssetVersionRecord {
+  id: string;
+  registry: StudioRegistryKind;
+  assetId: string;
+  version: number;
+  name: string;
+  sourceGameId: string;
+  author: string;
+  payload: Record<string, unknown>;
+  createdAt: number;
+}
+
 // In-memory store fallback when running tests without D1
 const memoryGames = new Map<string, ArcadeGameRecord>();
 const memoryFactoryPackages = new Map<string, GamePackageV2>();
 const memoryAssets = new Map<string, ArcadeAssetRecord>();
 const memorySprites = new Map<string, { contentType: string; bytes: Uint8Array }>();
 const memoryAiDailyUsage = new Map<string, number>();
+const memoryStudioProjects = new Map<string, CloudStudioProjectRecord>();
+const memoryStudioProjectRevisions = new Map<string, CloudStudioRevisionRecord[]>();
+const memoryStudioAssetVersions = new Map<string, CloudAssetVersionRecord[]>();
 let memorySeeded = false;
 
 function ensureMemorySeeded(): void {
@@ -137,6 +190,9 @@ export function resetMemoryStudioStore(): void {
   memoryAssets.clear();
   memorySprites.clear();
   memoryAiDailyUsage.clear();
+  memoryStudioProjects.clear();
+  memoryStudioProjectRevisions.clear();
+  memoryStudioAssetVersions.clear();
   memorySeeded = false;
   ensureMemorySeeded();
 }
@@ -2084,6 +2140,831 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
     );
   } catch (err) {
     return c.json({ error: err instanceof Error ? err.message : 'Remix failed.' }, 400);
+  }
+});
+
+// ==================== Phase 3 & 4: /api/studio/projects, /registries, /ai/project-edit ====================
+const VALID_REGISTRIES = new Set<StudioRegistryKind>([
+  'world',
+  'entity',
+  'material',
+  'fx',
+  'ui_theme',
+]);
+
+interface StudioProjectRow {
+  id: string;
+  slug: string;
+  base_game_id: string;
+  title: string;
+  author_name: string;
+  kind: string;
+  visibility: 'public' | 'unlisted';
+  revision: number;
+  parent_project_id: string | null;
+  manifest_json: string;
+  changes_summary: string;
+  created_at: number;
+  updated_at: number;
+}
+
+interface StudioRevisionRow {
+  id: string;
+  project_id: string;
+  revision: number;
+  label: string;
+  manifest_json: string;
+  author_name: string;
+  created_at: number;
+}
+
+interface StudioAssetVersionRow {
+  id: string;
+  registry: StudioRegistryKind;
+  asset_id: string;
+  version: number;
+  name: string;
+  source_game_id: string;
+  author_name: string;
+  payload_json: string;
+  created_at: number;
+}
+
+function mapCloudProjectRow(row: StudioProjectRow): CloudStudioProjectRecord {
+  return {
+    id: row.id,
+    slug: row.slug,
+    baseGameId: row.base_game_id,
+    title: row.title,
+    author: row.author_name,
+    kind: row.kind,
+    visibility: row.visibility === 'unlisted' ? 'unlisted' : 'public',
+    revision: Number(row.revision) || 1,
+    parentProjectId: row.parent_project_id,
+    manifest: JSON.parse(row.manifest_json) as StudioProjectManifest,
+    changesSummary: row.changes_summary || '',
+    createdAt: Number(row.created_at) || Date.now(),
+    updatedAt: Number(row.updated_at) || Date.now(),
+  };
+}
+
+function mapCloudRevisionRow(row: StudioRevisionRow): CloudStudioRevisionRecord {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    revision: Number(row.revision) || 1,
+    label: row.label,
+    manifest: JSON.parse(row.manifest_json) as StudioProjectManifest,
+    author: row.author_name,
+    createdAt: Number(row.created_at) || Date.now(),
+  };
+}
+
+function mapCloudAssetVersionRow(row: StudioAssetVersionRow): CloudAssetVersionRecord {
+  return {
+    id: row.id,
+    registry: row.registry,
+    assetId: row.asset_id,
+    version: Number(row.version) || 1,
+    name: row.name,
+    sourceGameId: row.source_game_id,
+    author: row.author_name,
+    payload: JSON.parse(row.payload_json) as Record<string, unknown>,
+    createdAt: Number(row.created_at) || Date.now(),
+  };
+}
+
+function sanitizeManifestForCloud(
+  raw: unknown,
+  author: string,
+  titleOverride?: string
+): StudioProjectManifest {
+  if (!raw || typeof raw !== 'object') {
+    throw new Error('manifest object is required.');
+  }
+  const obj = raw as Record<string, unknown>;
+  if (obj.schemaVersion !== 1) {
+    throw new Error('manifest.schemaVersion must be 1.');
+  }
+  if (typeof obj.baseGameId !== 'string' || !obj.baseGameId.trim()) {
+    throw new Error('manifest.baseGameId is required.');
+  }
+  if (!Array.isArray(obj.slots) || obj.slots.length === 0) {
+    throw new Error('manifest.slots must be a non-empty array.');
+  }
+
+  const baseGameId = obj.baseGameId.trim().slice(0, 48);
+  const title = (
+    titleOverride?.trim() ||
+    (typeof obj.title === 'string' && obj.title.trim()) ||
+    baseGameId
+  ).slice(0, 64);
+
+  const baseline = getStudioProjectById(baseGameId);
+  const rawProv =
+    obj.provenance && typeof obj.provenance === 'object'
+      ? (obj.provenance as Record<string, unknown>)
+      : {};
+
+  return {
+    schemaVersion: 1,
+    projectId: typeof obj.projectId === 'string' ? obj.projectId.trim().slice(0, 64) : `cloud:${baseGameId}`,
+    baseGameId,
+    kind:
+      obj.kind === 'factory_v2' || obj.kind === 'studio_v1' || obj.kind === 'adapted_native'
+        ? obj.kind
+        : baseline?.kind ?? 'adapted_native',
+    title,
+    category:
+      typeof obj.category === 'string' && obj.category.trim()
+        ? (obj.category.trim() as StudioProjectManifest['category'])
+        : baseline?.category ?? 'arcade',
+    subgenre:
+      typeof obj.subgenre === 'string' && obj.subgenre.trim()
+        ? obj.subgenre.trim().slice(0, 48)
+        : baseline?.subgenre ?? 'Studio Remix',
+    route:
+      typeof obj.route === 'string' && obj.route.trim()
+        ? obj.route.trim().slice(0, 120)
+        : baseline?.route ?? `/arcade/${baseGameId}`,
+    iconKey:
+      typeof obj.iconKey === 'string' && obj.iconKey.trim()
+        ? obj.iconKey.trim().slice(0, 48)
+        : baseline?.iconKey ?? baseGameId,
+    gradient:
+      Array.isArray(obj.gradient) && obj.gradient.length >= 2
+        ? [String(obj.gradient[0]), String(obj.gradient[1])]
+        : baseline?.gradient ?? ['#2BE4FF', '#9B83FF'],
+    rendererFamily:
+      obj.rendererFamily === 'factory_dual' ||
+      obj.rendererFamily === 'canvas2d' ||
+      obj.rendererFamily === 'three3d' ||
+      obj.rendererFamily === 'dom_svg'
+        ? obj.rendererFamily
+        : baseline?.rendererFamily ?? 'canvas2d',
+    editability:
+      obj.editability === 'native_editable' ||
+      obj.editability === 'adapted_editable' ||
+      obj.editability === 'reference_only'
+        ? obj.editability
+        : baseline?.editability ?? 'adapted_editable',
+    provenance: {
+      sourceGameId:
+        typeof rawProv.sourceGameId === 'string' && rawProv.sourceGameId.trim()
+          ? rawProv.sourceGameId.trim()
+          : baseGameId,
+      parentProjectId:
+        typeof rawProv.parentProjectId === 'string' && rawProv.parentProjectId.trim()
+          ? rawProv.parentProjectId.trim()
+          : baseline?.projectId,
+      author,
+      isOfficialBaseline: false,
+      pilotWave:
+        rawProv.pilotWave === 'mvp_pilot' ||
+        rawProv.pilotWave === 'wave_a' ||
+        rawProv.pilotWave === 'wave_b' ||
+        rawProv.pilotWave === 'wave_c' ||
+        rawProv.pilotWave === 'factory_native'
+          ? rawProv.pilotWave
+          : baseline?.provenance.pilotWave ?? 'mvp_pilot',
+    },
+    slots: obj.slots as StudioProjectManifest['slots'],
+    pinnedSnapshots:
+      obj.pinnedSnapshots && typeof obj.pinnedSnapshots === 'object'
+        ? (obj.pinnedSnapshots as Record<string, unknown>)
+        : {},
+    summary:
+      typeof obj.summary === 'string' && obj.summary.trim()
+        ? obj.summary.trim().slice(0, 220)
+        : baseline?.summary ?? `${title} Studio Remix`,
+  };
+}
+
+creatorStudioRouter.get('/projects', async (c) => {
+  const baseGameId = c.req.query('baseGameId')?.trim().toLowerCase() ?? '';
+  const editability = c.req.query('editability')?.trim().toLowerCase() ?? 'all';
+  const renderer = c.req.query('renderer')?.trim().toLowerCase() ?? 'all';
+  const category = c.req.query('category')?.trim().toLowerCase() ?? 'all';
+  const query = c.req.query('q')?.trim().toLowerCase() ?? '';
+
+  const baselines = listStudioProjects({
+    editability: editability === 'all' ? undefined : editability,
+    renderer: renderer === 'all' ? undefined : renderer,
+    category: category === 'all' ? undefined : category,
+    query: query || undefined,
+  }).filter((p) => !baseGameId || p.baseGameId.toLowerCase() === baseGameId);
+
+  let cloudList: CloudStudioProjectRecord[] = [];
+  if (c.env?.DB) {
+    try {
+      const { results } = await c.env.DB.prepare(
+        'SELECT * FROM studio_projects ORDER BY updated_at DESC LIMIT 80'
+      ).all<StudioProjectRow>();
+      cloudList = results.map((r) => mapCloudProjectRow(r));
+    } catch {
+      cloudList = [];
+    }
+  } else {
+    cloudList = Array.from(memoryStudioProjects.values()).sort(
+      (a, b) => b.updatedAt - a.updatedAt
+    );
+  }
+
+  const filteredCloud = cloudList.filter((cp) => {
+    if (baseGameId && cp.baseGameId.toLowerCase() !== baseGameId) return false;
+    if (editability !== 'all' && cp.manifest.editability !== editability) return false;
+    if (category !== 'all' && cp.manifest.category !== category) return false;
+    if (query) {
+      const hay = `${cp.title} ${cp.slug} ${cp.baseGameId} ${cp.author}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  return c.json({
+    total: baselines.length + filteredCloud.length,
+    projects: baselines,
+    cloudProjects: filteredCloud,
+  });
+});
+
+creatorStudioRouter.get('/projects/:idOrSlug', async (c) => {
+  const idOrSlug = decodeURIComponent(c.req.param('idOrSlug')).trim().toLowerCase();
+  if (!idOrSlug || idOrSlug.length > 96) {
+    return c.json({ error: 'Invalid project identifier.' }, 400);
+  }
+
+  if (c.env?.DB) {
+    try {
+      const row = await c.env.DB.prepare(
+        'SELECT * FROM studio_projects WHERE slug = ? OR id = ? LIMIT 1'
+      )
+        .bind(idOrSlug, idOrSlug)
+        .first<StudioProjectRow>();
+      if (row) {
+        const mapped = mapCloudProjectRow(row);
+        const { results } = await c.env.DB.prepare(
+          'SELECT * FROM studio_project_revisions WHERE project_id = ? ORDER BY revision DESC LIMIT 30'
+        )
+          .bind(mapped.id)
+          .all<StudioRevisionRow>();
+        return c.json({
+          project: mapped.manifest,
+          slug: mapped.slug,
+          revision: mapped.revision,
+          isBaseline: false,
+          cloudRecord: mapped,
+          revisions: results.map(mapCloudRevisionRow),
+        });
+      }
+    } catch {
+      // Fall through cleanly to catalog lookup
+    }
+  } else {
+    const cloud =
+      memoryStudioProjects.get(idOrSlug) ??
+      Array.from(memoryStudioProjects.values()).find((p) => p.id.toLowerCase() === idOrSlug);
+    if (cloud) {
+      const revs = [...(memoryStudioProjectRevisions.get(cloud.id) ?? [])].sort(
+        (a, b) => b.revision - a.revision
+      );
+      return c.json({
+        project: cloud.manifest,
+        slug: cloud.slug,
+        revision: cloud.revision,
+        isBaseline: false,
+        cloudRecord: cloud,
+        revisions: revs,
+      });
+    }
+  }
+
+  const baseline = getStudioProjectById(idOrSlug);
+  if (!baseline) {
+    return c.json({ error: 'Studio project not found.' }, 404);
+  }
+  return c.json({
+    project: baseline,
+    slug: baseline.projectId,
+    revision: 1,
+    isBaseline: true,
+    cloudRecord: null,
+    revisions: [],
+  });
+});
+
+creatorStudioRouter.post('/projects', async (c) => {
+  try {
+    const body = await readJsonBody(c, MAX_BODY_BYTES);
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 32)
+        : 'Creator';
+    const rawManifest = body.manifest ?? body.project;
+    const requestedSlug =
+      typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+
+    if (
+      requestedSlug.startsWith('game:') ||
+      requestedSlug.startsWith('factory:') ||
+      (requestedSlug && getStudioProjectById(requestedSlug)?.provenance.isOfficialBaseline)
+    ) {
+      return c.json(
+        { error: 'Official baseline projects are immutable; provide a remix slug or omit slug to fork.' },
+        403
+      );
+    }
+
+    const sanitized = sanitizeManifestForCloud(
+      rawManifest,
+      author,
+      typeof body.title === 'string' ? body.title : undefined
+    );
+    const baselineMatch = STUDIO_PROJECT_CATALOG.find(
+      (b) => b.projectId.toLowerCase() === requestedSlug
+    );
+    if (baselineMatch) {
+      return c.json({ error: 'Cannot overwrite official baseline project.' }, 403);
+    }
+
+    const slug =
+      requestedSlug && isValidSlug(requestedSlug)
+        ? requestedSlug
+        : slugifyName(`${sanitized.baseGameId}-${sanitized.title}`, 'remix');
+    if (!isValidSlug(slug)) {
+      return c.json({ error: 'Invalid remix slug.' }, 400);
+    }
+
+    const changesSummary =
+      typeof body.changesSummary === 'string'
+        ? body.changesSummary.trim().slice(0, 200)
+        : sanitized.slots
+            .filter((s) => s.activeRef)
+            .map((s) => `${s.label} -> ${s.activeRef!.assetId}`)
+            .join(' · ') || 'Studio remix snapshot';
+    const visibility = body.visibility === 'unlisted' ? 'unlisted' : 'public';
+    const now = Date.now();
+
+    if (c.env?.DB) {
+      const existing = await c.env.DB.prepare(
+        'SELECT id, revision, created_at FROM studio_projects WHERE slug = ?'
+      )
+        .bind(slug)
+        .first<{ id: string; revision: number; created_at: number }>();
+
+      const projectId = existing?.id ?? `sprj_${now.toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      const nextRevision = (Number(existing?.revision) || 0) + 1;
+      const storedManifest: StudioProjectManifest = {
+        ...sanitized,
+        projectId: slug,
+      };
+      const manifestJson = JSON.stringify(storedManifest);
+      const revId = `sprev_${projectId}_r${nextRevision}`;
+
+      await c.env.DB.batch([
+        c.env.DB.prepare(
+          `INSERT INTO studio_projects
+           (id, slug, base_game_id, title, author_name, kind, visibility, revision, parent_project_id, manifest_json, changes_summary, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(slug) DO UPDATE SET
+             title = excluded.title,
+             author_name = excluded.author_name,
+             visibility = excluded.visibility,
+             revision = excluded.revision,
+             manifest_json = excluded.manifest_json,
+             changes_summary = excluded.changes_summary,
+             updated_at = excluded.updated_at`
+        ).bind(
+          projectId,
+          slug,
+          storedManifest.baseGameId,
+          storedManifest.title,
+          author,
+          storedManifest.kind,
+          visibility,
+          nextRevision,
+          storedManifest.provenance.parentProjectId ?? null,
+          manifestJson,
+          changesSummary,
+          existing?.created_at ?? now,
+          now
+        ),
+        c.env.DB.prepare(
+          `INSERT INTO studio_project_revisions
+           (id, project_id, revision, label, manifest_json, author_name, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        ).bind(
+          revId,
+          projectId,
+          nextRevision,
+          changesSummary || `Revision v${nextRevision}`,
+          manifestJson,
+          author,
+          now
+        ),
+      ]);
+
+      return c.json(
+        {
+          saved: true,
+          id: projectId,
+          slug,
+          revision: nextRevision,
+          project: storedManifest,
+          remixUrl: `${storedManifest.route}?studioProject=${encodeURIComponent(slug)}`,
+        },
+        201
+      );
+    }
+
+    const existing = memoryStudioProjects.get(slug);
+    const projectId =
+      existing?.id ?? `sprj_${now.toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const nextRevision = (existing?.revision ?? 0) + 1;
+    const storedManifest: StudioProjectManifest = {
+      ...sanitized,
+      projectId: slug,
+    };
+
+    const record: CloudStudioProjectRecord = {
+      id: projectId,
+      slug,
+      baseGameId: storedManifest.baseGameId,
+      title: storedManifest.title,
+      author,
+      kind: storedManifest.kind,
+      visibility,
+      revision: nextRevision,
+      parentProjectId: storedManifest.provenance.parentProjectId ?? null,
+      manifest: storedManifest,
+      changesSummary,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    };
+    memoryStudioProjects.set(slug, record);
+    const revs = memoryStudioProjectRevisions.get(projectId) ?? [];
+    revs.push({
+      id: `sprev_${projectId}_r${nextRevision}`,
+      projectId,
+      revision: nextRevision,
+      label: changesSummary || `Revision v${nextRevision}`,
+      manifest: storedManifest,
+      author,
+      createdAt: now,
+    });
+    memoryStudioProjectRevisions.set(projectId, revs);
+
+    return c.json(
+      {
+        saved: true,
+        id: projectId,
+        slug,
+        revision: nextRevision,
+        project: storedManifest,
+        remixUrl: `${storedManifest.route}?studioProject=${encodeURIComponent(slug)}`,
+      },
+      201
+    );
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Project save failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.post('/projects/:slug/rollback', async (c) => {
+  const slug = decodeURIComponent(c.req.param('slug')).trim().toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid project slug.' }, 400);
+  }
+  try {
+    const body = await readJsonBody(c);
+    const targetRevision = Math.max(1, Math.floor(Number(body.revision) || 0));
+    if (!targetRevision) {
+      return c.json({ error: 'Valid target revision number is required.' }, 400);
+    }
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 32)
+        : 'Creator';
+    const now = Date.now();
+
+    if (c.env?.DB) {
+      const current = await c.env.DB.prepare(
+        'SELECT * FROM studio_projects WHERE slug = ?'
+      )
+        .bind(slug)
+        .first<StudioProjectRow>();
+      if (!current) return c.json({ error: 'Cloud project not found.' }, 404);
+
+      const targetRow = await c.env.DB.prepare(
+        'SELECT * FROM studio_project_revisions WHERE project_id = ? AND revision = ?'
+      )
+        .bind(current.id, targetRevision)
+        .first<StudioRevisionRow>();
+      if (!targetRow) return c.json({ error: `Revision v${targetRevision} not found.` }, 404);
+
+      const nextRevision = Number(current.revision) + 1;
+      const label = `Rollback to v${targetRevision}`;
+      const revId = `sprev_${current.id}_r${nextRevision}`;
+
+      await c.env.DB.batch([
+        c.env.DB.prepare(
+          'UPDATE studio_projects SET revision = ?, manifest_json = ?, changes_summary = ?, updated_at = ? WHERE id = ?'
+        ).bind(nextRevision, targetRow.manifest_json, label, now, current.id),
+        c.env.DB.prepare(
+          `INSERT INTO studio_project_revisions
+           (id, project_id, revision, label, manifest_json, author_name, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        ).bind(revId, current.id, nextRevision, label, targetRow.manifest_json, author, now),
+      ]);
+
+      return c.json({
+        rolledBack: true,
+        slug,
+        revision: nextRevision,
+        restoredFrom: targetRevision,
+        project: JSON.parse(targetRow.manifest_json) as StudioProjectManifest,
+      });
+    }
+
+    const current = memoryStudioProjects.get(slug);
+    if (!current) return c.json({ error: 'Cloud project not found.' }, 404);
+    const revs = memoryStudioProjectRevisions.get(current.id) ?? [];
+    const targetRev = revs.find((r) => r.revision === targetRevision);
+    if (!targetRev) return c.json({ error: `Revision v${targetRevision} not found.` }, 404);
+
+    const nextRevision = current.revision + 1;
+    const label = `Rollback to v${targetRevision}`;
+    const restoredManifest = JSON.parse(JSON.stringify(targetRev.manifest)) as StudioProjectManifest;
+    current.revision = nextRevision;
+    current.manifest = restoredManifest;
+    current.changesSummary = label;
+    current.updatedAt = now;
+    revs.push({
+      id: `sprev_${current.id}_r${nextRevision}`,
+      projectId: current.id,
+      revision: nextRevision,
+      label,
+      manifest: restoredManifest,
+      author,
+      createdAt: now,
+    });
+
+    return c.json({
+      rolledBack: true,
+      slug,
+      revision: nextRevision,
+      restoredFrom: targetRevision,
+      project: restoredManifest,
+    });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Rollback failed.' }, 400);
+  }
+});
+
+function listBuiltinRegistryItems(kind: StudioRegistryKind) {
+  switch (kind) {
+    case 'world':
+      return STUDIO_WORLD_REGISTRY;
+    case 'entity':
+      return STUDIO_ENTITY_REGISTRY.filter((e) => e.registry === 'entity');
+    case 'material':
+      return STUDIO_ENTITY_REGISTRY.filter((e) => e.registry === 'material');
+    case 'fx':
+      return STUDIO_FX_REGISTRY;
+    case 'ui_theme':
+      return STUDIO_UI_REGISTRY;
+  }
+}
+
+creatorStudioRouter.get('/registries/:kind', async (c) => {
+  const kind = c.req.param('kind').trim().toLowerCase() as StudioRegistryKind;
+  if (!VALID_REGISTRIES.has(kind)) {
+    return c.json({ error: 'Invalid registry kind. Use world, entity, material, fx, or ui_theme.' }, 400);
+  }
+  const q = c.req.query('q')?.trim().toLowerCase() ?? '';
+  const builtins = listBuiltinRegistryItems(kind);
+
+  let cloudVersions: CloudAssetVersionRecord[] = [];
+  if (c.env?.DB) {
+    try {
+      const { results } = await c.env.DB.prepare(
+        'SELECT * FROM studio_asset_versions WHERE registry = ? ORDER BY created_at DESC, version DESC LIMIT 100'
+      )
+        .bind(kind)
+        .all<StudioAssetVersionRow>();
+      cloudVersions = results.map(mapCloudAssetVersionRow);
+    } catch {
+      cloudVersions = [];
+    }
+  } else {
+    for (const [key, list] of memoryStudioAssetVersions.entries()) {
+      if (key.startsWith(`${kind}:`)) {
+        cloudVersions.push(...list);
+      }
+    }
+    cloudVersions.sort((a, b) => b.version - a.version || b.createdAt - a.createdAt);
+  }
+
+  const filteredBuiltins = q
+    ? builtins.filter((item) => JSON.stringify(item).toLowerCase().includes(q))
+    : builtins;
+  const filteredCloud = q
+    ? cloudVersions.filter((item) =>
+        `${item.name} ${item.assetId} ${item.sourceGameId} ${item.author}`.toLowerCase().includes(q)
+      )
+    : cloudVersions;
+
+  return c.json({
+    kind,
+    total: filteredBuiltins.length + filteredCloud.length,
+    builtinCount: filteredBuiltins.length,
+    cloudVersions: filteredCloud,
+    items: filteredBuiltins,
+  });
+});
+
+creatorStudioRouter.post('/registries/:kind', async (c) => {
+  const kind = c.req.param('kind').trim().toLowerCase() as StudioRegistryKind;
+  if (!VALID_REGISTRIES.has(kind)) {
+    return c.json({ error: 'Invalid registry kind. Use world, entity, material, fx, or ui_theme.' }, 400);
+  }
+  try {
+    const body = await readJsonBody(c, 50_000);
+    const rawAssetId = typeof body.assetId === 'string' ? body.assetId.trim().toLowerCase() : '';
+    const assetId =
+      rawAssetId && isValidSlug(rawAssetId)
+        ? rawAssetId
+        : slugifyName(rawAssetId || (typeof body.name === 'string' ? body.name : ''), 'asset');
+    if (!isValidSlug(assetId)) {
+      return c.json({ error: 'Valid assetId is required.' }, 400);
+    }
+    const name =
+      typeof body.name === 'string' && body.name.trim()
+        ? body.name.trim().slice(0, 64)
+        : assetId;
+    const sourceGameId =
+      typeof body.sourceGameId === 'string' && body.sourceGameId.trim()
+        ? body.sourceGameId.trim().slice(0, 48)
+        : 'gamepad-studio';
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 32)
+        : 'Creator';
+    const payload =
+      body.payload && typeof body.payload === 'object'
+        ? (body.payload as Record<string, unknown>)
+        : null;
+    if (!payload) {
+      return c.json({ error: 'payload object is required.' }, 400);
+    }
+
+    const now = Date.now();
+    const versionPayload = { ...payload };
+
+    if (c.env?.DB) {
+      const row = await c.env.DB.prepare(
+        'SELECT MAX(version) AS max_ver FROM studio_asset_versions WHERE registry = ? AND asset_id = ?'
+      )
+        .bind(kind, assetId)
+        .first<{ max_ver: number | null }>();
+      const baseMax = row?.max_ver ? Number(row.max_ver) : 1;
+      const nextVersion = baseMax + 1;
+      const id = `sav_${kind}_${assetId}_v${nextVersion}_${now.toString(36)}`;
+      versionPayload.version = nextVersion;
+
+      await c.env.DB.prepare(
+        `INSERT INTO studio_asset_versions
+         (id, registry, asset_id, version, name, source_game_id, author_name, payload_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          id,
+          kind,
+          assetId,
+          nextVersion,
+          name,
+          sourceGameId,
+          author,
+          JSON.stringify(versionPayload),
+          now
+        )
+        .run();
+
+      const record: CloudAssetVersionRecord = {
+        id,
+        registry: kind,
+        assetId,
+        version: nextVersion,
+        name,
+        sourceGameId,
+        author,
+        payload: versionPayload,
+        createdAt: now,
+      };
+      return c.json({ saved: true, registry: kind, assetId, version: nextVersion, record }, 201);
+    }
+
+    const memKey = `${kind}:${assetId}`;
+    const existingList = memoryStudioAssetVersions.get(memKey) ?? [];
+    const baseMax = existingList.reduce((max, r) => Math.max(max, r.version), 1);
+    const nextVersion = baseMax + 1;
+    versionPayload.version = nextVersion;
+    const record: CloudAssetVersionRecord = {
+      id: `sav_${kind}_${assetId}_v${nextVersion}_${now.toString(36)}`,
+      registry: kind,
+      assetId,
+      version: nextVersion,
+      name,
+      sourceGameId,
+      author,
+      payload: versionPayload,
+      createdAt: now,
+    };
+    memoryStudioAssetVersions.set(memKey, [record, ...existingList]);
+    return c.json({ saved: true, registry: kind, assetId, version: nextVersion, record }, 201);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Asset version publish failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.post('/ai/project-edit', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    if (prompt.length < 3 || prompt.length > 500) {
+      return c.json({ error: 'Prompt must be between 3 and 500 characters.' }, 400);
+    }
+    const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
+    let manifest =
+      body.manifest && typeof body.manifest === 'object'
+        ? (body.manifest as StudioProjectManifest)
+        : undefined;
+    if (!manifest && projectId) {
+      if (c.env?.DB) {
+        try {
+          const row = await c.env.DB.prepare(
+            'SELECT manifest_json FROM studio_projects WHERE slug = ? OR id = ? LIMIT 1'
+          )
+            .bind(projectId.toLowerCase(), projectId.toLowerCase())
+            .first<{ manifest_json: string }>();
+          if (row) {
+            manifest = JSON.parse(row.manifest_json) as StudioProjectManifest;
+          }
+        } catch {
+          // fall back below
+        }
+      }
+      if (!manifest) {
+        manifest = getStudioProjectById(projectId);
+      }
+      if (!manifest) {
+        const cloud = memoryStudioProjects.get(projectId.toLowerCase());
+        if (cloud) manifest = cloud.manifest;
+      }
+    }
+    if (!manifest) {
+      return c.json({ error: 'Target project manifest or valid projectId is required.' }, 404);
+    }
+    const author =
+      typeof body.author === 'string' && body.author.trim()
+        ? body.author.trim().slice(0, 32)
+        : 'AI Director';
+    const proposal = proposeProjectSlotEditFromPrompt(manifest, prompt, author);
+    return c.json({ source: 'ai_director', ...proposal });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Project AI proposal failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.post('/ai/fx', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    if (prompt.length < 3 || prompt.length > 400) {
+      return c.json({ error: 'Prompt must be between 3 and 400 characters.' }, 400);
+    }
+    const baseFxId = typeof body.baseFxId === 'string' ? body.baseFxId.trim() : '';
+    const baseFx = baseFxId ? STUDIO_FX_REGISTRY.find((f) => f.id === baseFxId) : undefined;
+    const result = designDeterministicFxFromPrompt(prompt, baseFx);
+    return c.json({ source: 'ai_director', ...result });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'FX design failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.post('/ai/ui-theme', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    if (prompt.length < 3 || prompt.length > 400) {
+      return c.json({ error: 'Prompt must be between 3 and 400 characters.' }, 400);
+    }
+    const baseUiId = typeof body.baseUiId === 'string' ? body.baseUiId.trim() : '';
+    const baseUi = baseUiId ? STUDIO_UI_REGISTRY.find((u) => u.id === baseUiId) : undefined;
+    const result = designDeterministicUiThemeFromPrompt(prompt, baseUi);
+    return c.json({ source: 'ai_director', ...result });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'UI theme design failed.' }, 400);
   }
 });
 

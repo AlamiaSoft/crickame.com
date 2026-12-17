@@ -14,6 +14,9 @@ import {
 import { getSiteUrl } from '../services/siteConfig';
 import { presentSessionScoreOutcome } from '../services/score-reporter';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
+import { mountDomStudioSlotHost } from '../services/studio-slot-runtime';
+
+mountDomStudioSlotHost('word-ladder', '/puzzles/word-ladder');
 
 const API = getApiBaseUrl();
 const player = getPlayerId();

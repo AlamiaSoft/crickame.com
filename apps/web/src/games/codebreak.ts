@@ -11,7 +11,9 @@ import { getSiteUrl } from '../services/siteConfig';
 import { presentSessionScoreOutcome } from '../services/score-reporter';
 import { getPlayerId, getApiBaseUrl } from '../services/storage';
 import { bootPlatformBrandSkin } from '../services/brand-skin';
+import { mountDomStudioSlotHost } from '../services/studio-slot-runtime';
 bootPlatformBrandSkin();
+mountDomStudioSlotHost('codebreak', '/puzzles/codebreak');
 
 type Config = { id: string; date: string; length: number; symbols: string[]; maxAttempts: number };
 type Guess = { value: string; exact: number; misplaced: number };

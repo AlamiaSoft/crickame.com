@@ -10,10 +10,12 @@
 <script src="/analytics.js" defer></script>
 <script type="module">
   import { bootPlatformBrandSkin } from '/src/services/brand-skin';
+  import { mountDomStudioSlotHost } from '/src/services/studio-slot-runtime';
   import { AUDIO_SETTINGS_EVENT, adultSound } from '@crickiq/game-engine';
   import { bindFullscreenButton, isFullscreenActive, onFullscreenChange } from '/src/services/fullscreen';
 
   bootPlatformBrandSkin();
+  mountDomStudioSlotHost('courtyard-craft', '/puzzles/courtyard-craft');
   window.__gpAdultSound = adultSound;
 
   const syncMuteButton = () => {
