@@ -28,6 +28,7 @@ import {
   type CertificationReport,
   type GamePackageV2,
   type StudioScenePalette,
+  type StudioWorldBackdrop,
 } from '@crickiq/game-engine';
 import { getApiBaseUrl } from '../../services/storage';
 import { AnimatedSpriteThumbnail } from './AnimatedSpriteCastPicker';
@@ -102,6 +103,9 @@ export function StudioFactoryRemixModal({
       ? { ...FACTORY_CATALOG_PACKAGES[0].spec.assets.customPalette }
       : undefined
   );
+  const [backdrop, setBackdrop] = useState<StudioWorldBackdrop | undefined>(
+    () => FACTORY_CATALOG_PACKAGES[0]?.spec.assets.backdrop
+  );
   const [activeSection, setActiveSection] = useState<'capabilities' | 'rules' | 'palette'>(
     'capabilities'
   );
@@ -160,6 +164,7 @@ export function StudioFactoryRemixModal({
     setCustomPalette(
       found.spec.assets.customPalette ? { ...found.spec.assets.customPalette } : undefined
     );
+    setBackdrop(found.spec.assets.backdrop);
     if (hasCustomHeroSprite) {
       setBindings(withHeroSpriteEnabled(nextBindings));
     } else {
@@ -188,6 +193,11 @@ export function StudioFactoryRemixModal({
     setPublishResult(null);
   };
 
+  const handleBackdropChange = (nextBackdrop: StudioWorldBackdrop | undefined) => {
+    setBackdrop(nextBackdrop);
+    setPublishResult(null);
+  };
+
   const { pkg: draftPkg, errors: draftErrors } = useMemo(
     () =>
       forkGamePackageV2(parentPkg, {
@@ -197,10 +207,11 @@ export function StudioFactoryRemixModal({
         patchCapabilities: bindings,
         behaviorRules,
         customPalette: customPalette ?? null,
+        backdrop: backdrop ?? null,
         spriteSheetUrls: { hero: heroSpriteUrl },
         now: parentPkg.provenance.updatedAt,
       }),
-    [parentPkg, title, authorDisplay, bindings, behaviorRules, customPalette, heroSpriteUrl]
+    [parentPkg, title, authorDisplay, bindings, behaviorRules, customPalette, backdrop, heroSpriteUrl]
   );
 
   const certReport: CertificationReport = useMemo(() => certifyGamePackage(draftPkg), [draftPkg]);
@@ -241,6 +252,7 @@ export function StudioFactoryRemixModal({
           patchCapabilities: bindings,
           behaviorRules,
           customPalette: customPalette ?? null,
+          backdrop: backdrop ?? null,
           spriteSheetUrls: { hero: heroSpriteUrl },
         }),
       });
@@ -392,7 +404,7 @@ export function StudioFactoryRemixModal({
                 }`}
               >
                 <Palette className="w-3.5 h-3.5" />
-                Theme &amp; Palette{customPalette ? ' • Custom' : ''}
+                World &amp; Palette{customPalette || backdrop ? ' • Custom' : ''}
               </button>
             </div>
 
@@ -514,7 +526,9 @@ export function StudioFactoryRemixModal({
               <StudioPaletteEditor
                 driverId={driverId}
                 customPalette={customPalette}
+                backdrop={backdrop}
                 onChange={handlePaletteChange}
+                onChangeBackdrop={handleBackdropChange}
               />
             )}
           </div>

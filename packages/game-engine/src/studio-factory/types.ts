@@ -386,9 +386,73 @@ export type StudioSceneNode =
       z?: number;
     };
 
+export type StudioBackdropParticleShape =
+  | 'star'
+  | 'orb'
+  | 'rain'
+  | 'snow'
+  | 'ember'
+  | 'bubble'
+  | 'leaf'
+  | 'spark';
+
+export type StudioBackdropParticleMotion = 'twinkle' | 'fall' | 'rise' | 'drift' | 'orbit';
+
+export interface StudioBackdropParticleLayer {
+  id: string;
+  shape: StudioBackdropParticleShape;
+  motion: StudioBackdropParticleMotion;
+  density: number;
+  speed: number;
+  size: number;
+  color: string;
+  parallax: number;
+}
+
+export type StudioBackdropWashKind =
+  | 'nebula'
+  | 'galaxy_swirl'
+  | 'aurora'
+  | 'light_rays'
+  | 'clouds'
+  | 'fog_band';
+
+export interface StudioBackdropWashLayer {
+  id: string;
+  kind: StudioBackdropWashKind;
+  color: string;
+  secondaryColor: string;
+  intensity: number;
+  scale: number;
+  driftSpeed: number;
+}
+
+export type StudioBackdropHorizonKind =
+  | 'none'
+  | 'planet_rings'
+  | 'city_skyline'
+  | 'mountains'
+  | 'forest'
+  | 'grid_floor';
+
+export interface StudioBackdropHorizon {
+  kind: StudioBackdropHorizonKind;
+  color: string;
+  opacity: number;
+  parallax: number;
+}
+
+export interface StudioWorldBackdrop {
+  themeLabel?: string;
+  particles: readonly StudioBackdropParticleLayer[];
+  washes: readonly StudioBackdropWashLayer[];
+  horizon?: StudioBackdropHorizon;
+}
+
 export interface StudioSceneIR {
   camera: StudioSceneCamera;
   palette: StudioScenePalette;
+  backdrop?: StudioWorldBackdrop;
   nodes: readonly StudioSceneNode[];
   hitGrid?: StudioSceneHitGrid;
   hudSubtitle?: string;
@@ -509,6 +573,7 @@ export interface GameSpecV2 {
     spriteSheetUrls: Record<string, string>;
     paletteId: string;
     customPalette?: Partial<StudioScenePalette>;
+    backdrop?: StudioWorldBackdrop;
   };
   audio: {
     profileId: string;

@@ -15,6 +15,7 @@ import type {
   StudioSimulationOptions,
   StudioSimulationSnapshot,
   StudioSlidingBar,
+  StudioWorldBackdrop,
   StudioWorldRuntimeInstance,
 } from './types';
 
@@ -159,6 +160,7 @@ export class VerticalClimbRuntime implements StudioWorldRuntimeInstance {
   private readonly rules: readonly BehaviorRuleNode[];
   private readonly plugins: readonly MechanicPlugin[];
   private readonly customPalette?: Partial<StudioScenePalette>;
+  private readonly customBackdrop?: StudioWorldBackdrop;
   private readonly state: StudioSimulationInternalState;
   private recentEvents: StudioSimulationEvent[] = [];
 
@@ -171,6 +173,7 @@ export class VerticalClimbRuntime implements StudioWorldRuntimeInstance {
       .map((ref) => getMechanicPlugin(ref.pluginId))
       .filter((p): p is MechanicPlugin => Boolean(p));
     this.customPalette = pkg.spec.assets.customPalette;
+    this.customBackdrop = pkg.spec.assets.backdrop;
 
     const groundY = this.cfg.viewportHeight - 110;
     const baseFloor: StudioSlidingBar = {
@@ -658,7 +661,7 @@ export class VerticalClimbRuntime implements StudioWorldRuntimeInstance {
       recentEvents: this.recentEvents,
       cues: [...this.state.cues],
     };
-    snap.scene = buildVerticalClimbSceneIR(snap, this.customPalette);
+    snap.scene = buildVerticalClimbSceneIR(snap, this.customPalette, this.customBackdrop);
     return snap;
   }
 

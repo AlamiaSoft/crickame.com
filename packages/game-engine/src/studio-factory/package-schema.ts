@@ -2,6 +2,7 @@ import type { GameSpecV1 } from '../creator-studio/gameSpec';
 import { validateBehaviorRules } from './behavior-rules';
 import { validateCapabilityGraph } from './capability-registry';
 import { validatePluginRefs } from './plugin-registry';
+import { sanitizeWorldBackdrop } from './scene-ir';
 import type {
   BehaviorRuleNode,
   CapabilityBinding,
@@ -11,6 +12,7 @@ import type {
   GameSpecV2,
   MechanicPluginRef,
   StudioScenePalette,
+  StudioWorldBackdrop,
 } from './types';
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
@@ -161,6 +163,7 @@ export function validateAndNormalizeGameSpecV2(raw: unknown): {
   );
 
   const customPalette = sanitizeCustomPalette(rawAssets.customPalette);
+  const backdrop = sanitizeWorldBackdrop(rawAssets.backdrop);
 
   const spec: GameSpecV2 = {
     schemaVersion: 3,
@@ -181,6 +184,7 @@ export function validateAndNormalizeGameSpecV2(raw: unknown): {
           ? rawAssets.paletteId.trim().slice(0, 48)
           : 'cosmic-sapphire',
       ...(customPalette ? { customPalette } : {}),
+      ...(backdrop ? { backdrop } : {}),
     },
     audio: {
       profileId:
@@ -354,6 +358,7 @@ export function forkGamePackageV2(
     patchCapabilities?: CapabilityBinding[];
     behaviorRules?: BehaviorRuleNode[];
     customPalette?: Partial<StudioScenePalette> | null;
+    backdrop?: StudioWorldBackdrop | null;
     spriteSheetUrls?: Record<string, string>;
     now?: number;
   }
@@ -385,6 +390,11 @@ export function forkGamePackageV2(
     delete nextAssets.customPalette;
   } else if (overrides.customPalette !== undefined) {
     nextAssets.customPalette = overrides.customPalette;
+  }
+  if (overrides.backdrop === null) {
+    delete nextAssets.backdrop;
+  } else if (overrides.backdrop !== undefined) {
+    nextAssets.backdrop = overrides.backdrop;
   }
 
   return validateAndNormalizeGamePackageV2({

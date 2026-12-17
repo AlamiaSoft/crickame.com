@@ -53,7 +53,7 @@
 | [StudioSpriteViewerModal.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioSpriteViewerModal.tsx) | Frame inspector (`0..7` cell grid, Play/Step, FPS slider, `1×/2×/4×` zoom, `cosmic/paper/checker` bg, local hot-swap); supports `embedded` mode |
 | [StudioFactoryRemixModal.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioFactoryRemixModal.tsx) | Auto-generated capability sliders, `Gameplay Rules` + `Theme & Palette` tabs, live 8-gate certifier, `Preview 2D/3D`, `.package.json` export & remix publish; supports `embedded` mode |
 | [StudioBehaviorRulesEditor.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioBehaviorRulesEditor.tsx) | Visual Level-2 `When -> Guard -> Do` rule builder with driver-aware triggers, one-click presets & live validation |
-| [StudioPaletteEditor.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioPaletteEditor.tsx) | Live Luminous 3D hex `customPalette` editor (7 color slots, mini stage preview, curated presets, reset default) |
+| [StudioPaletteEditor.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioPaletteEditor.tsx) | AI World Director (`POST /api/studio/ai/world`), Adaptive World Layers (`washes`, `particles`, `horizon`), Luminous 3D hex `customPalette` editor & live 2D+3D stage preview |
 | [StudioPackagePlayOverlay.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioPackagePlayOverlay.tsx) | Driver-aware `StudioSimulation` host (`controlProfile`, `hitGrid`, CoPilot, `2D / 3D` toggle, `reportGameScore()` sync) |
 | [studioPackageRenderer.ts](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/game/studioPackageRenderer.ts) | Universal `StudioSceneIR` Canvas 2D projector subscribed to `platform-visual-settings.ts` |
 | [StudioPackage3DCanvas.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioPackage3DCanvas.tsx) | Universal `StudioSceneIR` Three.js r187 WebGL 3D projector with `THREE.Raycaster` hitGrid + `platform-visual-settings.ts` subscription |
@@ -110,16 +110,17 @@ Configured centrally in [passes-catalog.ts](file:///e:/Alamia/crickame.com/packa
 - `GET /api/studio/ai/quota` — Caller tier, daily sprite/draft limits & remaining counts
 - `POST /api/studio/ai/sprite` — Quota-gated AI sprite sheet generation
 - `POST /api/studio/ai/generate` — Quota-gated AI `GameSpec` generation
+- `POST /api/studio/ai/world` — Natural-language AI World Director (`StudioWorldBackdrop` + `palette` synthesis & iterative refinement)
 - `GET /api/studio/factory/sprites` — Unified `STUDIO_SPRITE_LIBRARY` + cloud `actor` atlases (`?role=`, `?q=`)
 - `GET /api/studio/factory/packages` — Built-in Factory packages + D1 `schema_version = 3` published games
 - `GET /api/studio/factory/packages/:slug` — Resolve single `GamePackageV2` for `/arcade/play/:slug`
 - `POST /api/studio/factory/packages` — Creator-safe validated & 8-gate certified save (clamps non-admin tiers)
-- `POST /api/studio/factory/packages/:slug/remix` — Provenance-preserving fork (`patchCapabilities`, `behaviorRules`, `customPalette`, `spriteSheetUrls`) + 8-gate certification
+- `POST /api/studio/factory/packages/:slug/remix` — Provenance-preserving fork (`patchCapabilities`, `behaviorRules`, `customPalette`, `backdrop`, `spriteSheetUrls`) + 8-gate certification
 - `POST /api/studio/factory/promote` — Admin-only (`ADMIN_KEY`) certified promotion to official `'system'` catalog
 
-### Platform MCP Tools ([workers/api/src/mcp.ts](file:///e:/Alamia/crickame.com/workers/api/src/mcp.ts) — 21 `creator`, 4 `admin`)
-- **Discovery & Design:** `platform_game_catalog`, `studio_get_design_system`, `studio_list_capabilities`, `studio_inspect_capability`, `studio_suggest_world`
-- **Sprites (Unified Agent Pipeline):** `studio_list_sprites`, `studio_inspect_sprite`, `studio_generate_sprite`, `studio_upload_sprite` (`<= 128 KB`), `studio_list_assets`, `studio_save_asset`
+### Platform MCP Tools ([workers/api/src/mcp.ts](file:///e:/Alamia/crickame.com/workers/api/src/mcp.ts) — 22 `creator`, 4 `admin`)
+- **Discovery & Design:** `platform_game_catalog`, `studio_get_design_system`, `studio_list_capabilities`, `studio_inspect_capability`, `studio_suggest_world`, `studio_design_world`
+- **Sprites (Unified Agent Pipeline):** `studio_list_sprites`, `studio_inspect_sprite`, `studio_generate_sprite` (supports `referenceImageDataUrl` image-to-image remix), `studio_upload_sprite` (`<= 128 KB`), `studio_list_assets`, `studio_save_asset`
 - **Composition, Simulation & Certification:** `studio_compose_game`, `studio_verify_gamespec`, `studio_simulate_playtest`, `studio_analyze_difficulty`, `studio_certify_game`
 - **Persistence & Live Promotion:** `studio_list_games`, `studio_get_game`, `studio_save_game`, `studio_remix_game`, `studio_save_factory_package`, `studio_promote_to_catalog` (`admin`), `admin_platform_health` (`admin`), `admin_studio_promote_system` (`admin`), `admin_ai_config_get` (`admin`)
 - **Local Filesystem Stdio MCP:** [tools/gamepad-studio/scripts/run-mcp.mjs](file:///e:/Alamia/crickame.com/tools/gamepad-studio/scripts/run-mcp.mjs) (offline PNG matte/slice/walk + WAV SFX synthesis restricted to `SAFE_WRITE_ROOTS`).

@@ -12,6 +12,7 @@ import {
   STUDIO_CAPABILITY_REGISTRY,
   STUDIO_SPRITE_LIBRARY,
   adaptGameSpecV1ToV2,
+  buildDeterministicWorldFromPrompt,
   certifyGamePackage,
   clearMechanicPluginsForTests,
   createGamePackageV2,
@@ -30,6 +31,7 @@ import {
   registerStudioWorldDriver,
   resolveStudioAiDailyLimits,
   resolveStudioWorldDriver,
+  sanitizeWorldBackdrop,
   toGameSpecSpriteSheetConfig,
   unregisterStudioWorldDriver,
   validateBehaviorRules,
@@ -742,5 +744,44 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
       ],
     });
     expect(unsafeFork.errors.length).toBeGreaterThan(0);
+  });
+
+  it('synthesizes, refines, sanitizes, and persists universal StudioWorldBackdrop across drivers', () => {
+    const galaxy = buildDeterministicWorldFromPrompt(
+      'Deep space galaxy with dense stars, nebula clouds, and galaxy lights'
+    );
+    expect(galaxy.backdrop.particles.some((p) => p.shape === 'star')).toBe(true);
+    expect(galaxy.backdrop.washes.some((w) => w.kind === 'nebula')).toBe(true);
+    expect(galaxy.backdrop.washes.length).toBeGreaterThanOrEqual(2);
+
+    const baseStarCount = galaxy.backdrop.particles.find((p) => p.shape === 'star')!.density;
+    const moreStars = buildDeterministicWorldFromPrompt(
+      'add more stars and shooting stars',
+      galaxy.backdrop,
+      galaxy.palette
+    );
+    const nextStarCount = moreStars.backdrop.particles.find((p) => p.shape === 'star')!.density;
+    expect(nextStarCount).toBeGreaterThan(baseStarCount);
+    expect(moreStars.backdrop.particles.some((p) => p.shape === 'spark')).toBe(true);
+
+    const clamped = sanitizeWorldBackdrop({
+      particles: [
+        { shape: 'rain', motion: 'fall', density: 999, speed: 50, color: 'bad', parallax: 5 },
+      ],
+      washes: [{ kind: 'aurora', intensity: 4, color: '#34D399' }],
+    });
+    expect(clamped?.particles[0]?.density).toBe(140);
+    expect(clamped?.particles[0]?.speed).toBe(4);
+    expect(clamped?.particles[0]?.color).toBe('#7CEEFF');
+    expect(clamped?.washes[0]?.intensity).toBe(1);
+
+    const remixedOrbit = forkGamePackageV2(ORBIT_SNAP_FACTORY_PACKAGE, {
+      title: 'Nebula Galaxy Orbit',
+      backdrop: moreStars.backdrop,
+    });
+    expect(remixedOrbit.errors).toEqual([]);
+    const sim = createStudioSimulation(remixedOrbit.pkg, { seed: 'orbit-world-test' });
+    expect(sim.getSnapshot().scene?.backdrop?.particles.some((p) => p.shape === 'spark')).toBe(true);
+    expect(certifyGamePackage(remixedOrbit.pkg).score).toBe(100);
   });
 });

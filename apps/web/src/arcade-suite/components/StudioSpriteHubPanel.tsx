@@ -1,4 +1,4 @@
-import { Eye, Layers, Sparkles } from 'lucide-react';
+import { Eye, Layers, Sparkles, Wand2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   STUDIO_SPRITE_LIBRARY,
@@ -24,6 +24,7 @@ export function StudioSpriteHubPanel({ onUseInFactory }: StudioSpriteHubPanelPro
   const [selectedSprite, setSelectedSprite] = useState<StudioSpriteEntry>(
     STUDIO_SPRITE_LIBRARY[0]!
   );
+  const [remixReferenceSprite, setRemixReferenceSprite] = useState<StudioSpriteEntry | null>(null);
   const [quota, setQuota] = useState<StudioAiQuotaStatus | null>(null);
 
   useEffect(() => {
@@ -129,23 +130,35 @@ export function StudioSpriteHubPanel({ onUseInFactory }: StudioSpriteHubPanelPro
                   </div>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">{sp.description}</p>
-                <div className="mt-auto flex items-center gap-2">
+                <div className="mt-auto flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedSprite(sp);
                       setSubTab('viewer');
                     }}
-                    className="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5 text-cyan-300" />
                     Inspect
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRemixReferenceSprite(sp);
+                      setSubTab('create');
+                    }}
+                    className="py-2 px-2.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/30 text-indigo-100 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    title="Modify this sprite with AI (e.g. Astronaut Cat)"
+                  >
+                    <Wand2 className="w-3.5 h-3.5 text-indigo-300" />
+                    Remix AI
                   </button>
                   {onUseInFactory && (
                     <button
                       type="button"
                       onClick={() => onUseInFactory(sp)}
-                      className="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 py-2 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Layers className="w-3.5 h-3.5" />
                       Use in Factory
@@ -186,6 +199,13 @@ export function StudioSpriteHubPanel({ onUseInFactory }: StudioSpriteHubPanelPro
             <AnimatedSpriteCastPicker
               role="hero"
               selectedAtlasUrl={selectedSprite.atlasUrl}
+              referenceSprite={
+                remixReferenceSprite && remixReferenceSprite.role !== 'enemy'
+                  ? remixReferenceSprite
+                  : null
+              }
+              onClearReferenceSprite={() => setRemixReferenceSprite(null)}
+              onUseInFactory={onUseInFactory}
               onSelectSprite={(entry) => {
                 setSelectedSprite(entry);
                 setSprites((prev) =>
@@ -199,6 +219,13 @@ export function StudioSpriteHubPanel({ onUseInFactory }: StudioSpriteHubPanelPro
             />
             <AnimatedSpriteCastPicker
               role="enemy"
+              referenceSprite={
+                remixReferenceSprite && remixReferenceSprite.role === 'enemy'
+                  ? remixReferenceSprite
+                  : null
+              }
+              onClearReferenceSprite={() => setRemixReferenceSprite(null)}
+              onUseInFactory={onUseInFactory}
               onSelectSprite={(entry) => {
                 setSelectedSprite(entry);
                 setSprites((prev) =>

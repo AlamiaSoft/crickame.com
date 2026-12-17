@@ -1,9 +1,13 @@
 import {
+  buildDeterministicWorldFromPrompt,
   generateGameSpecId,
   getDeterministicSuggestions,
+  sanitizeWorldBackdrop,
   type GameSpecEnvironment,
   type GameSpecMechanic,
   type GameSpecV1,
+  type StudioScenePalette,
+  type StudioWorldBackdrop,
   type WizardAiSuggestions,
   type WizardBrief,
   validateAndNormalizeGameSpec,
@@ -949,4 +953,154 @@ export async function generateSpriteSheetImageWithActiveProvider(
   throw new Error(
     'Sprite image provider key (OPENAI_API_KEY or GEMINI_API_KEY) is not configured on the server.'
   );
+}
+
+const PALETTE_HEX_RE = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
+const WORLD_PALETTE_KEYS: ReadonlyArray<keyof StudioScenePalette> = [
+  'bgTop',
+  'bgBottom',
+  'surface',
+  'primary',
+  'accent',
+  'danger',
+  'text',
+];
+
+function sanitizeWorldPalettePatch(raw: unknown): Partial<StudioScenePalette> | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const src = raw as Record<string, unknown>;
+  const out: Partial<StudioScenePalette> = {};
+  let count = 0;
+  for (const key of WORLD_PALETTE_KEYS) {
+    const val = src[key];
+    if (typeof val === 'string' && PALETTE_HEX_RE.test(val.trim())) {
+      out[key] = val.trim().toUpperCase();
+      count += 1;
+    }
+  }
+  return count > 0 ? out : undefined;
+}
+
+export async function generateWorldBackdropWithActiveProvider(
+  env: Env | undefined,
+  params: {
+    prompt: string;
+    driverId?: string;
+    currentBackdrop?: StudioWorldBackdrop;
+    currentPalette?: Partial<StudioScenePalette>;
+  }
+): Promise<{
+  themeLabel: string;
+  palette: Partial<StudioScenePalette>;
+  backdrop: StudioWorldBackdrop;
+  summary: string;
+  source: 'ai' | 'offline_deterministic';
+  provider?: AiProviderId;
+  model?: string;
+}> {
+  const cleanPrompt = params.prompt.trim().slice(0, 500);
+  const baseline = buildDeterministicWorldFromPrompt(
+    cleanPrompt,
+    params.currentBackdrop,
+    params.currentPalette
+  );
+
+  const cfg = await getPublicAiConfig(env);
+  if (!env || !cfg.keyConfigured) {
+    return {
+      ...baseline,
+      source: 'offline_deterministic',
+    };
+  }
+
+  const worldSystem = `You are a World & Lighting Art Director for GAMEPAD.win (a 2D + Three.js 3D arcade platform).
+Given a creator's natural-language prompt (and optionally an existing palette & backdrop to refine), return ONLY valid JSON with NO markdown:
+{
+  "themeLabel": "Short 2-5 word world title",
+  "summary": "1 sentence describing atmosphere, lighting & mood",
+  "palette": {
+    "bgTop": "#RRGGBB",
+    "bgBottom": "#RRGGBB",
+    "surface": "#RRGGBB",
+    "primary": "#RRGGBB",
+    "accent": "#RRGGBB",
+    "danger": "#RRGGBB",
+    "text": "#FFFFFF"
+  },
+  "backdrop": {
+    "themeLabel": "Short 2-5 word title",
+    "particles": [
+      {
+        "id": "layer-id",
+        "shape": "star|orb|rain|snow|ember|bubble|leaf|spark",
+        "motion": "twinkle|fall|rise|drift|orbit",
+        "density": 5..140,
+        "speed": 0.1..4.0,
+        "size": 0.8..8.0,
+        "color": "#RRGGBB",
+        "parallax": 0.0..1.0
+      }
+    ],
+    "washes": [
+      {
+        "id": "wash-id",
+        "kind": "nebula|galaxy_swirl|aurora|light_rays|clouds|fog_band",
+        "color": "#RRGGBB",
+        "secondaryColor": "#RRGGBB",
+        "intensity": 0.05..1.0,
+        "scale": 0.4..2.2,
+        "driftSpeed": 0.0..2.0
+      }
+    ],
+    "horizon": {
+      "kind": "none|planet_rings|city_skyline|mountains|forest|grid_floor",
+      "color": "#RRGGBB",
+      "opacity": 0.05..0.9,
+      "parallax": 0.0..1.0
+    }
+  }
+}
+Keep max 3 particles layers and max 3 washes layers. Ensure high foreground contrast so gameplay objects remain readable.`;
+
+  const worldUser = [
+    params.driverId ? `Game Driver Archetype: ${params.driverId}` : '',
+    params.currentPalette ? `Current Palette: ${JSON.stringify(params.currentPalette)}` : '',
+    params.currentBackdrop ? `Current Backdrop: ${JSON.stringify(params.currentBackdrop)}` : '',
+    `Creator Request: ${cleanPrompt}`,
+    params.currentBackdrop
+      ? 'Refine or enhance the existing world per the request while preserving compatible layers the creator did not ask to remove.'
+      : 'Design a rich, cohesive world matching the creator request.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  try {
+    const raw = await callProviderWithRetry(env, cfg, worldSystem, worldUser);
+    const parsed = extractJsonObject(raw) as Record<string, unknown>;
+    const backdrop = sanitizeWorldBackdrop(parsed.backdrop);
+    const palettePatch = sanitizeWorldPalettePatch(parsed.palette);
+    if (!backdrop) {
+      return { ...baseline, source: 'offline_deterministic' };
+    }
+    return {
+      themeLabel:
+        typeof parsed.themeLabel === 'string' && parsed.themeLabel.trim()
+          ? parsed.themeLabel.trim().slice(0, 48)
+          : backdrop.themeLabel || baseline.themeLabel,
+      palette: palettePatch ?? baseline.palette,
+      backdrop,
+      summary:
+        typeof parsed.summary === 'string' && parsed.summary.trim()
+          ? parsed.summary.trim().slice(0, 140)
+          : baseline.summary,
+      source: 'ai',
+      provider: cfg.provider,
+      model: cfg.model,
+    };
+  } catch {
+    return {
+      ...baseline,
+      source: 'offline_deterministic',
+    };
+  }
 }

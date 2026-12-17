@@ -1,10 +1,18 @@
 import type {
+  StudioBackdropHorizon,
+  StudioBackdropHorizonKind,
+  StudioBackdropParticleLayer,
+  StudioBackdropParticleMotion,
+  StudioBackdropParticleShape,
+  StudioBackdropWashKind,
+  StudioBackdropWashLayer,
   StudioHeroState,
   StudioSceneIR,
   StudioSceneNode,
   StudioScenePalette,
   StudioSimulationSnapshot,
   StudioGridThemeVariant,
+  StudioWorldBackdrop,
 } from './types';
 
 export const HERO_STATE_FRAME_MAP: Record<StudioHeroState, readonly number[]> = {
@@ -19,6 +27,720 @@ export const HERO_STATE_FRAME_MAP: Record<StudioHeroState, readonly number[]> = 
   hurt: [6],
   celebrate: [7],
 };
+
+export interface StudioWorldBackdropPreset {
+  id: string;
+  name: string;
+  summary: string;
+  palette: StudioScenePalette;
+  backdrop: StudioWorldBackdrop;
+}
+
+export const STUDIO_BACKDROP_PARTICLE_SHAPES: readonly {
+  id: StudioBackdropParticleShape;
+  label: string;
+}[] = [
+  { id: 'star', label: 'Twinkling Stars' },
+  { id: 'orb', label: 'Glowing Orbs / Pollen' },
+  { id: 'rain', label: 'Neon Rain' },
+  { id: 'snow', label: 'Drifting Snow' },
+  { id: 'ember', label: 'Rising Embers' },
+  { id: 'bubble', label: 'Floating Bubbles' },
+  { id: 'leaf', label: 'Falling Leaves' },
+  { id: 'spark', label: 'Shooting Sparks' },
+] as const;
+
+export const STUDIO_BACKDROP_PARTICLE_MOTIONS: readonly {
+  id: StudioBackdropParticleMotion;
+  label: string;
+}[] = [
+  { id: 'twinkle', label: 'Twinkle' },
+  { id: 'fall', label: 'Fall Down' },
+  { id: 'rise', label: 'Rise Up' },
+  { id: 'drift', label: 'Sideways Drift' },
+  { id: 'orbit', label: 'Gentle Orbit' },
+] as const;
+
+export const STUDIO_BACKDROP_WASH_KINDS: readonly {
+  id: StudioBackdropWashKind;
+  label: string;
+}[] = [
+  { id: 'nebula', label: 'Cosmic Nebula Clouds' },
+  { id: 'galaxy_swirl', label: 'Galaxy Swirl Core' },
+  { id: 'aurora', label: 'Aurora Borealis' },
+  { id: 'light_rays', label: 'Volumetric Light Rays' },
+  { id: 'clouds', label: 'Drifting Sky Clouds' },
+  { id: 'fog_band', label: 'Horizon Glow Fog' },
+] as const;
+
+export const STUDIO_BACKDROP_HORIZON_KINDS: readonly {
+  id: StudioBackdropHorizonKind;
+  label: string;
+}[] = [
+  { id: 'none', label: 'None' },
+  { id: 'planet_rings', label: 'Distant Ringed Planet' },
+  { id: 'city_skyline', label: 'Cyber City Skyline' },
+  { id: 'mountains', label: 'Mountain Ridges' },
+  { id: 'forest', label: 'Enchanted Forest' },
+  { id: 'grid_floor', label: 'Retro Neon Grid' },
+] as const;
+
+const VALID_HEX_RE = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
+const PARTICLE_SHAPE_SET = new Set<StudioBackdropParticleShape>(
+  STUDIO_BACKDROP_PARTICLE_SHAPES.map((s) => s.id)
+);
+const PARTICLE_MOTION_SET = new Set<StudioBackdropParticleMotion>(
+  STUDIO_BACKDROP_PARTICLE_MOTIONS.map((m) => m.id)
+);
+const WASH_KIND_SET = new Set<StudioBackdropWashKind>(
+  STUDIO_BACKDROP_WASH_KINDS.map((w) => w.id)
+);
+const HORIZON_KIND_SET = new Set<StudioBackdropHorizonKind>(
+  STUDIO_BACKDROP_HORIZON_KINDS.map((h) => h.id)
+);
+
+function clampNum(v: unknown, min: number, max: number, fallback: number): number {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
+function cleanHexColor(v: unknown, fallback: string): string {
+  if (typeof v === 'string') {
+    const trimmed = v.trim();
+    if (VALID_HEX_RE.test(trimmed)) return trimmed.toUpperCase();
+  }
+  return fallback;
+}
+
+export function sanitizeWorldBackdrop(raw: unknown): StudioWorldBackdrop | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const src = raw as Record<string, unknown>;
+
+  const particles: StudioBackdropParticleLayer[] = [];
+  if (Array.isArray(src.particles)) {
+    for (let i = 0; i < Math.min(3, src.particles.length); i++) {
+      const p = src.particles[i];
+      if (!p || typeof p !== 'object') continue;
+      const obj = p as Record<string, unknown>;
+      const shape = PARTICLE_SHAPE_SET.has(obj.shape as StudioBackdropParticleShape)
+        ? (obj.shape as StudioBackdropParticleShape)
+        : 'star';
+      const motion = PARTICLE_MOTION_SET.has(obj.motion as StudioBackdropParticleMotion)
+        ? (obj.motion as StudioBackdropParticleMotion)
+        : 'twinkle';
+      particles.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim().slice(0, 32)
+            : `particles-${i + 1}`,
+        shape,
+        motion,
+        density: Math.round(clampNum(obj.density, 5, 140, 36)),
+        speed: Number(clampNum(obj.speed, 0.1, 4, 1).toFixed(2)),
+        size: Number(clampNum(obj.size, 0.8, 8, 2).toFixed(2)),
+        color: cleanHexColor(obj.color, '#7CEEFF'),
+        parallax: Number(clampNum(obj.parallax, 0, 1, 0.2).toFixed(2)),
+      });
+    }
+  }
+
+  const washes: StudioBackdropWashLayer[] = [];
+  if (Array.isArray(src.washes)) {
+    for (let i = 0; i < Math.min(3, src.washes.length); i++) {
+      const w = src.washes[i];
+      if (!w || typeof w !== 'object') continue;
+      const obj = w as Record<string, unknown>;
+      const kind = WASH_KIND_SET.has(obj.kind as StudioBackdropWashKind)
+        ? (obj.kind as StudioBackdropWashKind)
+        : 'nebula';
+      washes.push({
+        id:
+          typeof obj.id === 'string' && obj.id.trim()
+            ? obj.id.trim().slice(0, 32)
+            : `wash-${i + 1}`,
+        kind,
+        color: cleanHexColor(obj.color, '#7C3AED'),
+        secondaryColor: cleanHexColor(obj.secondaryColor, '#2BE4FF'),
+        intensity: Number(clampNum(obj.intensity, 0.05, 1, 0.55).toFixed(2)),
+        scale: Number(clampNum(obj.scale, 0.4, 2.2, 1.1).toFixed(2)),
+        driftSpeed: Number(clampNum(obj.driftSpeed, 0, 2, 0.35).toFixed(2)),
+      });
+    }
+  }
+
+  let horizon: StudioBackdropHorizon | undefined;
+  if (src.horizon && typeof src.horizon === 'object') {
+    const h = src.horizon as Record<string, unknown>;
+    const kind = HORIZON_KIND_SET.has(h.kind as StudioBackdropHorizonKind)
+      ? (h.kind as StudioBackdropHorizonKind)
+      : 'none';
+    if (kind !== 'none') {
+      horizon = {
+        kind,
+        color: cleanHexColor(h.color, '#1E293B'),
+        opacity: Number(clampNum(h.opacity, 0.05, 0.9, 0.42).toFixed(2)),
+        parallax: Number(clampNum(h.parallax, 0, 1, 0.2).toFixed(2)),
+      };
+    }
+  }
+
+  if (particles.length === 0 && washes.length === 0 && !horizon && typeof src.themeLabel !== 'string') {
+    return undefined;
+  }
+
+  return {
+    ...(typeof src.themeLabel === 'string' && src.themeLabel.trim()
+      ? { themeLabel: src.themeLabel.trim().slice(0, 48) }
+      : {}),
+    particles,
+    washes,
+    ...(horizon ? { horizon } : {}),
+  };
+}
+
+export const STUDIO_WORLD_BACKDROP_PRESETS: readonly StudioWorldBackdropPreset[] = [
+  {
+    id: 'deep-galaxy',
+    name: 'Deep Galaxy & Nebula',
+    summary: 'Dense twinkling stars, cosmic violet/cyan nebula & ringed planet',
+    palette: {
+      bgTop: '#070B1E',
+      bgBottom: '#040612',
+      surface: '#172554',
+      primary: '#2BE4FF',
+      accent: '#FACC15',
+      danger: '#FB7185',
+      text: '#FFFFFF',
+    },
+    backdrop: {
+      themeLabel: 'Deep Galaxy & Nebula',
+      particles: [
+        {
+          id: 'stars-dense',
+          shape: 'star',
+          motion: 'twinkle',
+          density: 72,
+          speed: 1.2,
+          size: 2.2,
+          color: '#E0F2FE',
+          parallax: 0.22,
+        },
+        {
+          id: 'galaxy-sparks',
+          shape: 'spark',
+          motion: 'drift',
+          density: 16,
+          speed: 1.8,
+          size: 2.4,
+          color: '#FACC15',
+          parallax: 0.35,
+        },
+      ],
+      washes: [
+        {
+          id: 'cosmic-nebula',
+          kind: 'nebula',
+          color: '#9333EA',
+          secondaryColor: '#2BE4FF',
+          intensity: 0.65,
+          scale: 1.3,
+          driftSpeed: 0.35,
+        },
+        {
+          id: 'galaxy-core',
+          kind: 'galaxy_swirl',
+          color: '#FACC15',
+          secondaryColor: '#A855F7',
+          intensity: 0.45,
+          scale: 1.15,
+          driftSpeed: 0.25,
+        },
+      ],
+      horizon: {
+        kind: 'planet_rings',
+        color: '#38BDF8',
+        opacity: 0.38,
+        parallax: 0.14,
+      },
+    },
+  },
+  {
+    id: 'aurora-starlight',
+    name: 'Aurora Starlight',
+    summary: 'Emerald-cyan northern lights with crisp sky stars',
+    palette: {
+      bgTop: '#061A2B',
+      bgBottom: '#040B14',
+      surface: '#112A3E',
+      primary: '#34D399',
+      accent: '#2BE4FF',
+      danger: '#F43F5E',
+      text: '#FFFFFF',
+    },
+    backdrop: {
+      themeLabel: 'Aurora Starlight',
+      particles: [
+        {
+          id: 'aurora-stars',
+          shape: 'star',
+          motion: 'twinkle',
+          density: 54,
+          speed: 0.9,
+          size: 1.9,
+          color: '#BAE6FD',
+          parallax: 0.18,
+        },
+      ],
+      washes: [
+        {
+          id: 'northern-lights',
+          kind: 'aurora',
+          color: '#34D399',
+          secondaryColor: '#2BE4FF',
+          intensity: 0.7,
+          scale: 1.2,
+          driftSpeed: 0.45,
+        },
+        {
+          id: 'polar-rays',
+          kind: 'light_rays',
+          color: '#A7F3D0',
+          secondaryColor: '#38BDF8',
+          intensity: 0.35,
+          scale: 1.1,
+          driftSpeed: 0.2,
+        },
+      ],
+      horizon: {
+        kind: 'mountains',
+        color: '#0F172A',
+        opacity: 0.58,
+        parallax: 0.24,
+      },
+    },
+  },
+  {
+    id: 'neon-rain',
+    name: 'Neon Rain Rooftop',
+    summary: 'Falling neon rain over a futuristic city skyline',
+    palette: {
+      bgTop: '#0C0A24',
+      bgBottom: '#050611',
+      surface: '#1E1B4B',
+      primary: '#38BDF8',
+      accent: '#E879F9',
+      danger: '#FB7185',
+      text: '#FFFFFF',
+    },
+    backdrop: {
+      themeLabel: 'Neon Rain Rooftop',
+      particles: [
+        {
+          id: 'cyber-rain',
+          shape: 'rain',
+          motion: 'fall',
+          density: 64,
+          speed: 2.6,
+          size: 2.2,
+          color: '#38BDF8',
+          parallax: 0.3,
+        },
+      ],
+      washes: [
+        {
+          id: 'neon-fog',
+          kind: 'fog_band',
+          color: '#E879F9',
+          secondaryColor: '#38BDF8',
+          intensity: 0.5,
+          scale: 1.0,
+          driftSpeed: 0.25,
+        },
+      ],
+      horizon: {
+        kind: 'city_skyline',
+        color: '#1E1B4B',
+        opacity: 0.65,
+        parallax: 0.28,
+      },
+    },
+  },
+  {
+    id: 'sunlit-forest',
+    name: 'Sunlit Enchanted Forest',
+    summary: 'Drifting golden fireflies, leaves, and warm light beams',
+    palette: {
+      bgTop: '#072227',
+      bgBottom: '#041215',
+      surface: '#0F383F',
+      primary: '#34D399',
+      accent: '#FACC15',
+      danger: '#FB7185',
+      text: '#FFFFFF',
+    },
+    backdrop: {
+      themeLabel: 'Sunlit Forest',
+      particles: [
+        {
+          id: 'pollen-orbs',
+          shape: 'orb',
+          motion: 'drift',
+          density: 32,
+          speed: 0.85,
+          size: 3.0,
+          color: '#FDE047',
+          parallax: 0.25,
+        },
+        {
+          id: 'canopy-leaves',
+          shape: 'leaf',
+          motion: 'fall',
+          density: 18,
+          speed: 1.1,
+          size: 3.2,
+          color: '#4ADE80',
+          parallax: 0.32,
+        },
+      ],
+      washes: [
+        {
+          id: 'canopy-rays',
+          kind: 'light_rays',
+          color: '#FDE047',
+          secondaryColor: '#34D399',
+          intensity: 0.55,
+          scale: 1.2,
+          driftSpeed: 0.2,
+        },
+      ],
+      horizon: {
+        kind: 'forest',
+        color: '#064E3B',
+        opacity: 0.62,
+        parallax: 0.25,
+      },
+    },
+  },
+  {
+    id: 'volcanic-cavern',
+    name: 'Volcanic Ember Cavern',
+    summary: 'Rising hot embers, magma horizon haze, and jagged peaks',
+    palette: {
+      bgTop: '#240B1A',
+      bgBottom: '#10050C',
+      surface: '#3B142B',
+      primary: '#FB923C',
+      accent: '#FDE047',
+      danger: '#EF4444',
+      text: '#FFFFFF',
+    },
+    backdrop: {
+      themeLabel: 'Volcanic Ember Cavern',
+      particles: [
+        {
+          id: 'magma-embers',
+          shape: 'ember',
+          motion: 'rise',
+          density: 52,
+          speed: 1.65,
+          size: 2.6,
+          color: '#FB923C',
+          parallax: 0.28,
+        },
+      ],
+      washes: [
+        {
+          id: 'magma-fog',
+          kind: 'fog_band',
+          color: '#EA580C',
+          secondaryColor: '#DC2626',
+          intensity: 0.62,
+          scale: 1.2,
+          driftSpeed: 0.3,
+        },
+      ],
+      horizon: {
+        kind: 'mountains',
+        color: '#2A0E1B',
+        opacity: 0.7,
+        parallax: 0.2,
+      },
+    },
+  },
+] as const;
+
+export function getDefaultBackdropForDriver(driverId: string): StudioWorldBackdrop {
+  if (driverId === 'orbital_slingshot') {
+    return {
+      themeLabel: 'Cosmic Orbit',
+      particles: [
+        {
+          id: 'orbit-stars',
+          shape: 'star',
+          motion: 'twinkle',
+          density: 42,
+          speed: 1.0,
+          size: 1.9,
+          color: '#7CEEFF',
+          parallax: 0.2,
+        },
+      ],
+      washes: [
+        {
+          id: 'orbit-nebula',
+          kind: 'nebula',
+          color: '#1D4ED8',
+          secondaryColor: '#7C3AED',
+          intensity: 0.42,
+          scale: 1.15,
+          driftSpeed: 0.25,
+        },
+      ],
+    };
+  }
+  return {
+    themeLabel: 'Luminous Cosmic',
+    particles: [
+      {
+        id: 'cosmic-stars',
+        shape: 'star',
+        motion: 'twinkle',
+        density: 24,
+        speed: 0.85,
+        size: 1.6,
+        color: '#7CEEFF',
+        parallax: 0.18,
+      },
+    ],
+    washes: [],
+  };
+}
+
+export function buildDeterministicWorldFromPrompt(
+  prompt: string,
+  currentBackdrop?: StudioWorldBackdrop,
+  currentPalette?: Partial<StudioScenePalette>
+): {
+  themeLabel: string;
+  palette: Partial<StudioScenePalette>;
+  backdrop: StudioWorldBackdrop;
+  summary: string;
+} {
+  const q = prompt.toLowerCase();
+  const isIncrementalModifier =
+    Boolean(currentBackdrop) &&
+    /(more|add|extra|dense|fewer|less|remove|no |darker|brighter|subtle|stronger|faster|slower|shift|make it)/.test(
+      q
+    );
+
+  // Pick baseline preset or mutate current world incrementally
+  let chosen = STUDIO_WORLD_BACKDROP_PRESETS[0]!;
+  if (/(rain|cyber|city|rooftop|tokyo|metro)/.test(q)) {
+    chosen = STUDIO_WORLD_BACKDROP_PRESETS[2]!;
+  } else if (/(forest|jungle|woods|meadow|leaf|leaves|nature|sunlit)/.test(q)) {
+    chosen = STUDIO_WORLD_BACKDROP_PRESETS[3]!;
+  } else if (/(volcan|lava|magma|ember|fire|inferno|cavern)/.test(q)) {
+    chosen = STUDIO_WORLD_BACKDROP_PRESETS[4]!;
+  } else if (/(aurora|northern|ice|frost|snow|arctic|winter)/.test(q)) {
+    chosen = STUDIO_WORLD_BACKDROP_PRESETS[1]!;
+  } else if (/(space|galaxy|nebula|star|cosmos|planet|orbit)/.test(q)) {
+    chosen = STUDIO_WORLD_BACKDROP_PRESETS[0]!;
+  }
+
+  let nextPalette: Partial<StudioScenePalette> = isIncrementalModifier
+    ? { ...(currentPalette ?? {}) }
+    : { ...chosen.palette };
+
+  let particles: StudioBackdropParticleLayer[] = isIncrementalModifier
+    ? currentBackdrop!.particles.map((p) => ({ ...p }))
+    : chosen.backdrop.particles.map((p) => ({ ...p }));
+
+  let washes: StudioBackdropWashLayer[] = isIncrementalModifier
+    ? currentBackdrop!.washes.map((w) => ({ ...w }))
+    : chosen.backdrop.washes.map((w) => ({ ...w }));
+
+  let horizon: StudioBackdropHorizon | undefined = isIncrementalModifier
+    ? currentBackdrop?.horizon
+      ? { ...currentBackdrop.horizon }
+      : undefined
+    : chosen.backdrop.horizon
+      ? { ...chosen.backdrop.horizon }
+      : undefined;
+
+  // Additive / refinement rules
+  if (/(more|dense|lots of|add).*star/.test(q) || q.includes('starry')) {
+    const existingStar = particles.find((p) => p.shape === 'star');
+    if (existingStar) {
+      existingStar.density = Math.min(130, existingStar.density + 35);
+      existingStar.size = Math.min(3.5, existingStar.size + 0.4);
+    } else if (particles.length < 3) {
+      particles.push({
+        id: 'stars-added',
+        shape: 'star',
+        motion: 'twinkle',
+        density: 75,
+        speed: 1.2,
+        size: 2.1,
+        color: '#E0F2FE',
+        parallax: 0.22,
+      });
+    }
+  } else if (/(fewer|less).*star/.test(q)) {
+    const existingStar = particles.find((p) => p.shape === 'star');
+    if (existingStar) existingStar.density = Math.max(12, Math.round(existingStar.density * 0.55));
+  }
+
+  if (q.includes('shooting star') || q.includes('meteor') || q.includes('spark')) {
+    if (!particles.some((p) => p.shape === 'spark') && particles.length < 3) {
+      particles.push({
+        id: 'shooting-sparks',
+        shape: 'spark',
+        motion: 'drift',
+        density: 18,
+        speed: 2.1,
+        size: 2.5,
+        color: '#FACC15',
+        parallax: 0.36,
+      });
+    }
+  }
+
+  if (q.includes('snow')) {
+    if (!particles.some((p) => p.shape === 'snow') && particles.length < 3) {
+      particles.push({
+        id: 'snowfall',
+        shape: 'snow',
+        motion: 'fall',
+        density: 56,
+        speed: 1.1,
+        size: 2.8,
+        color: '#E0F2FE',
+        parallax: 0.26,
+      });
+    }
+  }
+
+  if (q.includes('bubble') || q.includes('ocean') || q.includes('underwater')) {
+    if (!isIncrementalModifier) {
+      nextPalette = {
+        bgTop: '#041C32',
+        bgBottom: '#020B18',
+        surface: '#0B3554',
+        primary: '#38BDF8',
+        accent: '#34D399',
+        danger: '#FB7185',
+        text: '#FFFFFF',
+      };
+      particles = [
+        {
+          id: 'ocean-bubbles',
+          shape: 'bubble',
+          motion: 'rise',
+          density: 42,
+          speed: 1.2,
+          size: 3.4,
+          color: '#7CEEFF',
+          parallax: 0.25,
+        },
+      ];
+      washes = [
+        {
+          id: 'reef-rays',
+          kind: 'light_rays',
+          color: '#38BDF8',
+          secondaryColor: '#2DD4BF',
+          intensity: 0.52,
+          scale: 1.2,
+          driftSpeed: 0.25,
+        },
+      ];
+      horizon = undefined;
+    } else if (!particles.some((p) => p.shape === 'bubble') && particles.length < 3) {
+      particles.push({
+        id: 'bubbles-added',
+        shape: 'bubble',
+        motion: 'rise',
+        density: 36,
+        speed: 1.1,
+        size: 3.2,
+        color: '#7CEEFF',
+        parallax: 0.24,
+      });
+    }
+  }
+
+  if (q.includes('nebula')) {
+    const existingNeb = washes.find((w) => w.kind === 'nebula');
+    if (existingNeb) {
+      existingNeb.intensity = Math.min(0.95, existingNeb.intensity + 0.2);
+    } else if (washes.length < 3) {
+      washes.push({
+        id: 'nebula-added',
+        kind: 'nebula',
+        color: '#A855F7',
+        secondaryColor: '#2BE4FF',
+        intensity: 0.65,
+        scale: 1.25,
+        driftSpeed: 0.35,
+      });
+    }
+  }
+
+  if (q.includes('galaxy light') || q.includes('galaxy ray') || q.includes('light ray')) {
+    if (!washes.some((w) => w.kind === 'light_rays') && washes.length < 3) {
+      washes.push({
+        id: 'galaxy-rays',
+        kind: 'light_rays',
+        color: '#FACC15',
+        secondaryColor: '#A855F7',
+        intensity: 0.52,
+        scale: 1.2,
+        driftSpeed: 0.3,
+      });
+    }
+  }
+
+  if (q.includes('subtle') || q.includes('calmer')) {
+    washes = washes.map((w) => ({ ...w, intensity: Math.max(0.18, Number((w.intensity * 0.65).toFixed(2))) }));
+  }
+
+  if (q.includes('emerald') || q.includes('green')) {
+    nextPalette.primary = '#34D399';
+  } else if (q.includes('gold') || q.includes('amber')) {
+    nextPalette.accent = '#FACC15';
+  } else if (q.includes('violet') || q.includes('purple')) {
+    nextPalette.primary = '#C084FC';
+  } else if (q.includes('crimson') || q.includes('red')) {
+    nextPalette.danger = '#EF4444';
+    nextPalette.primary = '#FB7185';
+  }
+
+  if (/remove horizon|no horizon|no planet/.test(q)) {
+    horizon = undefined;
+  } else if (q.includes('planet') || q.includes('rings')) {
+    horizon = { kind: 'planet_rings', color: nextPalette.primary || '#38BDF8', opacity: 0.4, parallax: 0.14 };
+  } else if (q.includes('grid floor') || q.includes('synthwave')) {
+    horizon = { kind: 'grid_floor', color: nextPalette.primary || '#E879F9', opacity: 0.45, parallax: 0.2 };
+  }
+
+  const label = prompt.trim().slice(0, 36) || chosen.name;
+  const sanitized = sanitizeWorldBackdrop({
+    themeLabel: label,
+    particles,
+    washes,
+    horizon,
+  }) ?? chosen.backdrop;
+
+  return {
+    themeLabel: label,
+    palette: nextPalette,
+    backdrop: sanitized,
+    summary: isIncrementalModifier
+      ? `Refined world with ${sanitized.particles.length} particle layer(s) and ${sanitized.washes.length} atmosphere layer(s).`
+      : chosen.summary,
+  };
+}
 
 export interface StudioPaletteFieldMeta {
   key: keyof StudioScenePalette;
@@ -254,7 +976,8 @@ function pickHeroFrame(state: StudioHeroState, elapsedSec: number, fps = 7): num
 
 export function buildVerticalClimbSceneIR(
   snapshot: StudioSimulationSnapshot,
-  customPalette?: Partial<StudioScenePalette>
+  customPalette?: Partial<StudioScenePalette>,
+  customBackdrop?: StudioWorldBackdrop
 ): StudioSceneIR {
   const palette = resolveScenePalette(
     {
@@ -387,6 +1110,7 @@ export function buildVerticalClimbSceneIR(
       showTowerRails: true,
     },
     palette,
+    backdrop: customBackdrop ?? getDefaultBackdropForDriver('vertical_climb'),
     nodes,
     hudSubtitle: `Stage ${snapshot.stage} • Floor ${snapshot.barsCleared}/${snapshot.summitTargetBars}`,
   };
@@ -394,7 +1118,8 @@ export function buildVerticalClimbSceneIR(
 
 export function buildSideScrollerSceneIR(
   snapshot: StudioSimulationSnapshot,
-  customPalette?: Partial<StudioScenePalette>
+  customPalette?: Partial<StudioScenePalette>,
+  customBackdrop?: StudioWorldBackdrop
 ): StudioSceneIR {
   const palette = resolveScenePalette(
     {
@@ -585,6 +1310,7 @@ export function buildSideScrollerSceneIR(
       showTowerRails: false,
     },
     palette,
+    backdrop: customBackdrop ?? getDefaultBackdropForDriver('side_scroll'),
     nodes,
     hudSubtitle: `Stage ${snapshot.stage} • Lives ${snapshot.lives ?? 3} • Gems ${snapshot.collectiblesCollected ?? 0}/${snapshot.collectiblesTotal ?? 0}`,
   };
@@ -592,7 +1318,8 @@ export function buildSideScrollerSceneIR(
 
 export function buildGridPuzzleSceneIR(
   snapshot: StudioSimulationSnapshot,
-  customPalette?: Partial<StudioScenePalette>
+  customPalette?: Partial<StudioScenePalette>,
+  customBackdrop?: StudioWorldBackdrop
 ): StudioSceneIR | undefined {
   const gp = snapshot.gridPuzzle;
   if (!gp) return undefined;
@@ -763,6 +1490,7 @@ export function buildGridPuzzleSceneIR(
       showTowerRails: false,
     },
     palette,
+    backdrop: customBackdrop ?? getDefaultBackdropForDriver('grid_puzzle'),
     nodes,
     hitGrid: {
       boardX,

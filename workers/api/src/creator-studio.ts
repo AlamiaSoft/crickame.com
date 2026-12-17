@@ -25,6 +25,7 @@ import {
   type PlayerEntitlementGrantDTO,
   type StudioSpriteEntry,
   type StudioSpriteRole,
+  type StudioWorldBackdrop,
   type TemplateKind,
   type WizardBrief,
 } from '@crickiq/game-engine';
@@ -38,6 +39,7 @@ import { resolveVerifiedPlayer } from './session-auth';
 import {
   generateGameSpecWithActiveProvider,
   generateSpriteSheetImageWithActiveProvider,
+  generateWorldBackdropWithActiveProvider,
   getPublicAiConfig,
   suggestWizardOptionsWithActiveProvider,
   testProviderConnection,
@@ -406,6 +408,61 @@ creatorStudioRouter.post('/ai/generate', async (c) => {
     const message = err instanceof Error ? err.message : 'AI generation failed.';
     const status = message.includes('not configured') ? 503 : 502;
     return c.json({ error: message }, status);
+  }
+});
+
+creatorStudioRouter.post('/ai/world', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    if (prompt.length < 3 || prompt.length > 500) {
+      return c.json({ error: 'World prompt must be between 3 and 500 characters.' }, 400);
+    }
+
+    const aiCfg = await getPublicAiConfig(c.env);
+    const identity = await resolveCallerAiIdentity(c);
+    const utcDate = getTodayUtcDate();
+    const limits = resolveStudioAiDailyLimits({
+      isSignedIn: identity.isSignedIn,
+      activePasses: identity.activePasses,
+      isAdmin: identity.isAdmin,
+    });
+
+    if (aiCfg.keyConfigured) {
+      const used = await readDailyAiUsageCount(c, identity.playerId, utcDate, 'draft');
+      if (used >= limits.draftsPerDay) {
+        return c.json(
+          {
+            error: identity.isSignedIn
+              ? `Daily AI world/draft limit (${limits.draftsPerDay}/day) reached. Upgrade to Creator Pass for 30/day.`
+              : 'Sign in with Google for more AI world generations.',
+            requiresSignIn: !identity.isSignedIn,
+            requiresUpgrade: identity.isSignedIn && limits.tier === 'free',
+          },
+          identity.isSignedIn ? 429 : 401
+        );
+      }
+    }
+
+    const result = await generateWorldBackdropWithActiveProvider(c.env, {
+      prompt,
+      driverId: typeof body.driverId === 'string' ? body.driverId : undefined,
+      currentBackdrop:
+        body.currentBackdrop && typeof body.currentBackdrop === 'object'
+          ? (body.currentBackdrop as StudioWorldBackdrop)
+          : undefined,
+      currentPalette:
+        body.currentPalette && typeof body.currentPalette === 'object'
+          ? (body.currentPalette as Record<string, string>)
+          : undefined,
+    });
+    if (aiCfg.keyConfigured && result.source === 'ai') {
+      await incrementDailyAiUsage(c, identity.playerId, utcDate, 'draft');
+    }
+    return c.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'World synthesis failed.';
+    return c.json({ error: message }, 400);
   }
 });
 
@@ -1590,6 +1647,12 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
         : body.customPalette && typeof body.customPalette === 'object'
           ? (body.customPalette as Record<string, string>)
           : undefined;
+    const backdrop =
+      body.backdrop === null
+        ? null
+        : body.backdrop && typeof body.backdrop === 'object'
+          ? (body.backdrop as StudioWorldBackdrop)
+          : undefined;
     const forked = forkGamePackageV2(parentPkg, {
       title: typeof body.title === 'string' ? body.title : undefined,
       slug: typeof body.slug === 'string' ? body.slug : undefined,
@@ -1599,6 +1662,7 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
       patchCapabilities: Array.isArray(body.patchCapabilities) ? body.patchCapabilities : undefined,
       behaviorRules: Array.isArray(body.behaviorRules) ? body.behaviorRules : undefined,
       customPalette,
+      backdrop,
       spriteSheetUrls: customSheets,
     });
 

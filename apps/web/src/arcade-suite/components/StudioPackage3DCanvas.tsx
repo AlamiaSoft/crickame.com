@@ -25,6 +25,25 @@ function toWorldY(py: number, vh: number): number {
   return (vh / 2 - py) * SCALE;
 }
 
+function createRadialGlowTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function StudioPackage3DCanvas({
   snapshot,
   getSnapshot,
@@ -147,6 +166,49 @@ export function StudioPackage3DCanvas({
     // Universal SceneIR projection group (tilts cleanly for tabletop boards)
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
+
+    // Universal 3D Composable Backdrop (washes + dynamic multi-layer GPU particle points)
+    const backdropGroup = new THREE.Group();
+    scene.add(backdropGroup);
+    const glowTex = createRadialGlowTexture();
+    const washPool: Array<{ sprite: THREE.Sprite; mat: THREE.SpriteMaterial }> = [];
+    for (let i = 0; i < 3; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: glowTex,
+        color: '#7C3AED',
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.visible = false;
+      backdropGroup.add(sprite);
+      washPool.push({ sprite, mat });
+    }
+
+    const MAX_BG_PARTICLES = 180;
+    const bgPos = new Float32Array(MAX_BG_PARTICLES * 3);
+    const bgCol = new Float32Array(MAX_BG_PARTICLES * 3);
+    const bgGeo = new THREE.BufferGeometry();
+    const bgPosAttr = new THREE.BufferAttribute(bgPos, 3);
+    const bgColAttr = new THREE.BufferAttribute(bgCol, 3);
+    bgGeo.setAttribute('position', bgPosAttr);
+    bgGeo.setAttribute('color', bgColAttr);
+    const bgPointsMat = new THREE.PointsMaterial({
+      size: 0.34,
+      map: glowTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const bgPoints = new THREE.Points(bgGeo, bgPointsMat);
+    bgPoints.frustumCulled = false;
+    backdropGroup.add(bgPoints);
+    const washTmpColor = new THREE.Color();
+    const particleTmpColor = new THREE.Color();
 
     const hitPlaneGeo = new THREE.PlaneGeometry(1, 1);
     const hitPlaneMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -353,6 +415,76 @@ export function StudioPackage3DCanvas({
         const camWorldY = -ir.camera.y * SCALE;
         const baseZ = ir.camera.showTowerRails ? 22 : ir.camera.tilt3D ? 15 : 15;
 
+        // Update Universal 3D Backdrop (washes + dynamic multi-layer particles + accent rim light)
+        backdropGroup.position.set(camWorldX, camWorldY, -9);
+        const washes = ir.backdrop?.washes ?? [];
+        if (washes[0]) {
+          rimLight.color.set(washes[0].color);
+        } else {
+          rimLight.color.set(ir.palette.primary);
+        }
+        for (let i = 0; i < washPool.length; i++) {
+          const wp = washPool[i]!;
+          const wash = washes[i];
+          if (!wash) {
+            wp.sprite.visible = false;
+            continue;
+          }
+          wp.sprite.visible = true;
+          const drift = snap.elapsedSec * wash.driftSpeed * 0.4;
+          const wx = Math.sin(drift + i * 2.1) * 3.8 + (i - 1) * 4.2;
+          const wy = Math.cos(drift * 0.7 + i * 1.6) * 2.4 + (i % 2 === 0 ? 1.8 : -1.8);
+          const scaleBase = (wash.kind === 'galaxy_swirl' ? 18 : 15) * wash.scale;
+          wp.sprite.position.set(wx, wy, -i * 1.5);
+          wp.sprite.scale.set(
+            wash.kind === 'galaxy_swirl' ? scaleBase * 1.45 : scaleBase,
+            wash.kind === 'aurora' ? scaleBase * 0.55 : scaleBase,
+            1
+          );
+          washTmpColor.set(wash.color);
+          wp.mat.color.copy(washTmpColor);
+          wp.mat.opacity = Math.min(0.85, wash.intensity * (0.55 + glow * 0.45));
+        }
+
+        const pLayers = ir.backdrop?.particles ?? [];
+        let pCursor = 0;
+        const spanW = 19;
+        const spanH = 19;
+        for (let li = 0; li < pLayers.length && pCursor < MAX_BG_PARTICLES; li++) {
+          const layer = pLayers[li]!;
+          particleTmpColor.set(layer.color);
+          const layerCount = Math.min(layer.density, MAX_BG_PARTICLES - pCursor);
+          const t = snap.elapsedSec * layer.speed;
+          for (let i = 0; i < layerCount; i++) {
+            const idx3 = pCursor * 3;
+            let px = (((i * 73 + li * 131) % 100) / 100 - 0.5) * spanW - camWorldX * layer.parallax * 0.45;
+            let py = (((i * 97 + li * 193) % 100) / 100 - 0.5) * spanH - camWorldY * layer.parallax * 0.45;
+            if (layer.motion === 'fall') py -= t * 2.2;
+            else if (layer.motion === 'rise') py += t * 1.8;
+            else if (layer.motion === 'drift') px += t * 1.6;
+            else if (layer.motion === 'orbit') {
+              px += Math.cos(t + i) * 0.85;
+              py += Math.sin(t + i) * 0.85;
+            }
+            px = ((((px + spanW / 2) % spanW) + spanW) % spanW) - spanW / 2;
+            py = ((((py + spanH / 2) % spanH) + spanH) % spanH) - spanH / 2;
+            const twinkle =
+              layer.motion === 'twinkle'
+                ? 0.45 + 0.55 * Math.abs(Math.sin(t * 2 + i * 1.3))
+                : 0.9;
+            bgPos[idx3] = px;
+            bgPos[idx3 + 1] = py;
+            bgPos[idx3 + 2] = -((i % 5) * 1.1);
+            bgCol[idx3] = particleTmpColor.r * twinkle;
+            bgCol[idx3 + 1] = particleTmpColor.g * twinkle;
+            bgCol[idx3 + 2] = particleTmpColor.b * twinkle;
+            pCursor += 1;
+          }
+        }
+        bgGeo.setDrawRange(0, pCursor);
+        bgPosAttr.needsUpdate = true;
+        bgColAttr.needsUpdate = true;
+
         if (ir.camera.showTowerRails) {
           leftRail.position.y = camWorldY;
           rightRail.position.y = camWorldY;
@@ -550,6 +682,10 @@ export function StudioPackage3DCanvas({
       enemyGeo.dispose();
       heroMat.dispose();
       spriteTexRef.current?.dispose();
+      glowTex?.dispose();
+      bgGeo.dispose();
+      bgPointsMat.dispose();
+      for (const wp of washPool) wp.mat.dispose();
       for (const b of boxPool) b.mat.dispose();
       for (const c of cylPool) c.mat.dispose();
       for (const o of octaPool) o.mat.dispose();

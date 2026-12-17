@@ -20,6 +20,7 @@ import type {
   StudioSimulationInternalState,
   StudioSimulationOptions,
   StudioSimulationSnapshot,
+  StudioWorldBackdrop,
   StudioWorldRuntimeInstance,
 } from './types';
 
@@ -158,6 +159,7 @@ export class SideScrollerRuntime implements StudioWorldRuntimeInstance {
   private readonly rules: readonly BehaviorRuleNode[];
   private readonly plugins: readonly MechanicPlugin[];
   private readonly customPalette?: Partial<StudioScenePalette>;
+  private readonly customBackdrop?: StudioWorldBackdrop;
   private readonly state: StudioSimulationInternalState;
   private readonly groundY: number;
   private dashTicksLeft = 0;
@@ -176,6 +178,7 @@ export class SideScrollerRuntime implements StudioWorldRuntimeInstance {
       .map((ref) => getMechanicPlugin(ref.pluginId))
       .filter((p): p is MechanicPlugin => Boolean(p));
     this.customPalette = pkg.spec.assets.customPalette;
+    this.customBackdrop = pkg.spec.assets.backdrop;
 
     this.groundY = this.cfg.viewportHeight - this.cfg.groundHeightPx;
     const platforms: StudioPlatform[] = [];
@@ -966,7 +969,7 @@ export class SideScrollerRuntime implements StudioWorldRuntimeInstance {
       checkpoint: this.state.checkpoint ? { ...this.state.checkpoint } : null,
       goal: this.state.goal ? { ...this.state.goal } : null,
     };
-    snap.scene = buildSideScrollerSceneIR(snap, this.customPalette);
+    snap.scene = buildSideScrollerSceneIR(snap, this.customPalette, this.customBackdrop);
     return snap;
   }
 

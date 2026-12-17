@@ -338,4 +338,42 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     expect(adminQuota.tier).toBe('admin');
     expect(adminQuota.hasCreatorPass).toBe(true);
   });
+
+  it('synthesizes & refines worlds via /ai/world and persists backdrop through /factory/packages/:slug/remix', async () => {
+    const genWorldRes = await app.request('/api/studio/ai/world', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: 'Neon rain cyber city rooftop with glowing grid floor',
+        driverId: 'vertical_climb',
+      }),
+    });
+    expect(genWorldRes.status).toBe(200);
+    const worldData = (await genWorldRes.json()) as {
+      themeLabel: string;
+      palette: { primary?: string };
+      backdrop: {
+        particles: Array<{ shape: string }>;
+        horizon?: { kind: string };
+      };
+    };
+    expect(worldData.backdrop.particles.some((p) => p.shape === 'rain')).toBe(true);
+    expect(worldData.backdrop.horizon?.kind).toBe('grid_floor');
+
+    const remixWorldRes = await app.request('/api/studio/factory/packages/orbit-snap-studio/remix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Nebula Galaxy Orbit',
+        slug: 'nebula-galaxy-orbit',
+        customPalette: worldData.palette,
+        backdrop: worldData.backdrop,
+      }),
+    });
+    expect(remixWorldRes.status).toBe(201);
+    const remixed = (await remixWorldRes.json()) as {
+      package: { spec: { assets: { backdrop?: { horizon?: { kind: string } } } } };
+    };
+    expect(remixed.package.spec.assets.backdrop?.horizon?.kind).toBe('grid_floor');
+  });
 });

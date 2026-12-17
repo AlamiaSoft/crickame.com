@@ -21,12 +21,17 @@ import {
   type GameSpecEnvironment,
   type GameSpecMechanic,
   type GameSpecV2,
+  type StudioWorldBackdrop,
 } from '@crickiq/game-engine';
 import { creatorStudioRouter } from './creator-studio';
 import { getAdminAnalytics, getPwaMetrics } from './db';
 import type { Env } from './db/types';
 import { getConfiguredAdminKey, isAdminAuthorized } from './security';
-import { getPublicAiConfig, suggestWizardOptionsWithActiveProvider } from './studio-ai';
+import {
+  generateWorldBackdropWithActiveProvider,
+  getPublicAiConfig,
+  suggestWizardOptionsWithActiveProvider,
+} from './studio-ai';
 
 interface McpToolDef {
   name: string;
@@ -170,6 +175,22 @@ const MCP_TOOLS: McpToolDef[] = [
         hero: { type: 'string' },
       },
       required: ['worldId'],
+    },
+  },
+  {
+    name: 'studio_design_world',
+    description:
+      'Generates or iteratively refines a universal composable StudioWorldBackdrop (stars/particles, nebula/aurora/light washes, horizon silhouette) and hex palette from natural-language prompts.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string' },
+        driverId: { type: 'string' },
+        currentBackdrop: { type: 'object' },
+        currentPalette: { type: 'object' },
+      },
+      required: ['prompt'],
     },
   },
   {
@@ -618,6 +639,26 @@ mcpRouter.post('/', async (c) => {
               hero,
             })
           : getDeterministicSuggestions({ worldId, customWorld, mechanic });
+        break;
+      }
+
+      case 'studio_design_world': {
+        const worldPrompt = typeof args.prompt === 'string' ? args.prompt.trim() : '';
+        if (worldPrompt.length < 3) {
+          throw new Error('prompt (min 3 chars) is required.');
+        }
+        payload = await generateWorldBackdropWithActiveProvider(c.env, {
+          prompt: worldPrompt,
+          driverId: typeof args.driverId === 'string' ? args.driverId : undefined,
+          currentBackdrop:
+            args.currentBackdrop && typeof args.currentBackdrop === 'object'
+              ? (args.currentBackdrop as StudioWorldBackdrop)
+              : undefined,
+          currentPalette:
+            args.currentPalette && typeof args.currentPalette === 'object'
+              ? (args.currentPalette as Record<string, string>)
+              : undefined,
+        });
         break;
       }
 

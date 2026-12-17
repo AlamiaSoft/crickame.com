@@ -2,7 +2,7 @@ import { createRng, hashSeed, type Rng } from '../prng';
 import { evaluateBehaviorRules } from './behavior-rules';
 import { validateCapabilityGraph } from './capability-registry';
 import { getMechanicPlugin } from './plugin-registry';
-import { resolveScenePalette } from './scene-ir';
+import { getDefaultBackdropForDriver, resolveScenePalette } from './scene-ir';
 import type {
   BehaviorRuleNode,
   GamePackageV2,
@@ -17,6 +17,7 @@ import type {
   StudioSimulationInternalState,
   StudioSimulationOptions,
   StudioSimulationSnapshot,
+  StudioWorldBackdrop,
   StudioWorldDriver,
   StudioWorldRuntimeInstance,
 } from './types';
@@ -131,6 +132,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
   private readonly rules: readonly BehaviorRuleNode[];
   private readonly plugins: readonly MechanicPlugin[];
   private readonly customPalette?: Partial<StudioScenePalette>;
+  private readonly customBackdrop?: StudioWorldBackdrop;
   private readonly state: StudioSimulationInternalState;
   private readonly anchors: OrbitAnchor[] = [];
   private cometMode: 'ORBITING' | 'FLYING' = 'ORBITING';
@@ -150,6 +152,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
       .map((ref) => getMechanicPlugin(ref.pluginId))
       .filter((p): p is MechanicPlugin => Boolean(p));
     this.customPalette = pkg.spec.assets.customPalette;
+    this.customBackdrop = pkg.spec.assets.backdrop;
 
     const baseGroundY = this.cfg.viewportHeight - 140;
     const captureR = this.cfg.captureRadiusPx;
@@ -667,6 +670,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
         showTowerRails: false,
       },
       palette,
+      backdrop: this.customBackdrop ?? getDefaultBackdropForDriver('orbital_slingshot'),
       nodes,
       hudSubtitle: `Stage ${snap.stage} • Anchor ${snap.barsCleared}/${snap.summitTargetBars}`,
     };

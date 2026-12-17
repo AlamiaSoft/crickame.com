@@ -1,4 +1,9 @@
-import type { StudioHeroState, StudioSceneIR, StudioSimulationSnapshot } from '@crickiq/game-engine';
+import type {
+  StudioHeroState,
+  StudioSceneIR,
+  StudioSimulationSnapshot,
+  StudioWorldBackdrop,
+} from '@crickiq/game-engine';
 import {
   getPlatformVisualSettings,
   subscribePlatformVisualSettings,
@@ -112,6 +117,267 @@ export class StudioPackageRenderer {
     }
   }
 
+  private renderBackdrop(
+    ctx: CanvasRenderingContext2D,
+    vw: number,
+    vh: number,
+    scene: StudioSceneIR,
+    elapsedSec: number,
+    exposure: number,
+    glow: number
+  ): void {
+    const backdrop: StudioWorldBackdrop | undefined = scene.backdrop;
+    if (!backdrop) return;
+
+    // 2a. Atmosphere & Light Washes (nebula, galaxy swirl, aurora, light rays, clouds, fog)
+    for (let idx = 0; idx < backdrop.washes.length; idx++) {
+      const wash = backdrop.washes[idx]!;
+      const drift = elapsedSec * wash.driftSpeed * 0.35;
+      const alpha = Math.min(0.95, wash.intensity * (0.65 + glow * 0.35) * (0.8 + exposure * 0.25));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (wash.kind === 'nebula' || wash.kind === 'clouds') {
+        for (let blob = 0; blob < 3; blob++) {
+          const cx =
+            vw * (0.22 + blob * 0.28) + Math.sin(drift + blob * 2.1 + idx) * vw * 0.08;
+          const cy =
+            vh * (0.24 + (blob % 2) * 0.32) + Math.cos(drift * 0.8 + blob * 1.7) * vh * 0.06;
+          const r = Math.max(vw, vh) * 0.34 * wash.scale;
+          const g = ctx.createRadialGradient(cx, cy, r * 0.05, cx, cy, r);
+          g.addColorStop(0, blob % 2 === 0 ? wash.color : wash.secondaryColor);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (wash.kind === 'galaxy_swirl') {
+        const gx = vw * 0.52 + Math.sin(drift * 0.7) * vw * 0.06;
+        const gy = vh * 0.36 + Math.cos(drift * 0.6) * vh * 0.04;
+        ctx.translate(gx, gy);
+        ctx.rotate(-0.42 + drift * 0.08);
+        ctx.scale(1.65 * wash.scale, 0.55 * wash.scale);
+        const r = Math.max(vw, vh) * 0.38;
+        const g = ctx.createRadialGradient(0, 0, r * 0.04, 0, 0, r);
+        g.addColorStop(0, '#FFFFFF');
+        g.addColorStop(0.28, wash.color);
+        g.addColorStop(0.65, wash.secondaryColor);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (wash.kind === 'aurora') {
+        for (let band = 0; band < 2; band++) {
+          const baseY = vh * (0.18 + band * 0.14);
+          const g = ctx.createLinearGradient(0, baseY - 50, 0, baseY + 75);
+          g.addColorStop(0, 'rgba(0,0,0,0)');
+          g.addColorStop(0.45, band === 0 ? wash.color : wash.secondaryColor);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, baseY - 30);
+          for (let x = 0; x <= vw; x += 24) {
+            const wave = Math.sin(x * 0.015 + drift * 2 + band * 1.4) * 26 * wash.scale;
+            ctx.lineTo(x, baseY + wave);
+          }
+          ctx.lineTo(vw, baseY + 85);
+          ctx.lineTo(0, baseY + 85);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (wash.kind === 'light_rays') {
+        for (let ray = 0; ray < 3; ray++) {
+          const topX = vw * (0.18 + ray * 0.32) + Math.sin(drift + ray) * 18;
+          const beamW = 34 * wash.scale;
+          const g = ctx.createLinearGradient(topX, 0, topX + 90, vh * 0.88);
+          g.addColorStop(0, ray % 2 === 0 ? wash.color : wash.secondaryColor);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(topX - beamW * 0.4, 0);
+          ctx.lineTo(topX + beamW * 0.6, 0);
+          ctx.lineTo(topX + beamW * 2.3, vh * 0.9);
+          ctx.lineTo(topX - beamW * 0.2, vh * 0.9);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (wash.kind === 'fog_band') {
+        const g = ctx.createLinearGradient(0, vh * 0.45, 0, vh);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.65, wash.color);
+        g.addColorStop(1, wash.secondaryColor);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, vh * 0.45, vw, vh * 0.55);
+      }
+
+      ctx.restore();
+    }
+
+    // 2b. Distant Horizon Silhouette
+    const horizon = backdrop.horizon;
+    if (horizon && horizon.kind !== 'none') {
+      const hxOff = ((-scene.camera.x * horizon.parallax) % Math.max(1, vw) + vw) % vw;
+      ctx.save();
+      ctx.globalAlpha = horizon.opacity;
+
+      if (horizon.kind === 'planet_rings') {
+        const px = vw * 0.78;
+        const py = vh * 0.22;
+        const pr = Math.min(vw, vh) * 0.14;
+        const g = ctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
+        g.addColorStop(0, '#FFFFFF');
+        g.addColorStop(0.35, horizon.color);
+        g.addColorStop(1, 'rgba(15, 23, 42, 0.25)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = horizon.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(px, py, pr * 1.85, pr * 0.42, -0.32, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (horizon.kind === 'city_skyline') {
+        ctx.fillStyle = horizon.color;
+        const count = 14;
+        const bw = vw / count;
+        for (let i = 0; i < count + 2; i++) {
+          const x = ((i * bw - hxOff + vw * 2) % (vw + bw)) - bw;
+          const bh = 38 + ((i * 53) % 72);
+          ctx.fillRect(x, vh - bh, bw - 2, bh);
+        }
+      } else if (horizon.kind === 'mountains') {
+        ctx.fillStyle = horizon.color;
+        ctx.beginPath();
+        ctx.moveTo(0, vh);
+        for (let i = 0; i <= 8; i++) {
+          const mx = (vw / 8) * i;
+          const my = vh - (i % 2 === 0 ? 44 : 88 + ((i * 19) % 36));
+          ctx.lineTo(mx, my);
+        }
+        ctx.lineTo(vw, vh);
+        ctx.closePath();
+        ctx.fill();
+      } else if (horizon.kind === 'forest') {
+        ctx.fillStyle = horizon.color;
+        const count = 16;
+        const step = vw / count;
+        for (let i = 0; i <= count; i++) {
+          const cx = i * step;
+          const peak = vh - (52 + ((i * 29) % 38));
+          ctx.beginPath();
+          ctx.moveTo(cx - step * 0.75, vh);
+          ctx.lineTo(cx, peak);
+          ctx.lineTo(cx + step * 0.75, vh);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (horizon.kind === 'grid_floor') {
+        ctx.strokeStyle = horizon.color;
+        ctx.lineWidth = 1.2;
+        const hy = vh * 0.72;
+        for (let i = -5; i <= 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(vw * 0.5 + i * 24, hy);
+          ctx.lineTo(vw * 0.5 + i * 90, vh);
+          ctx.stroke();
+        }
+        for (let r = 0; r < 5; r++) {
+          const ry = hy + (r / 4) * (vh - hy);
+          ctx.beginPath();
+          ctx.moveTo(0, ry);
+          ctx.lineTo(vw, ry);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 2c. Multi-Layer Parallax Particle Systems
+    for (let li = 0; li < backdrop.particles.length; li++) {
+      const layer = backdrop.particles[li]!;
+      const count = Math.max(1, Math.min(140, layer.density));
+      const pxShift = -scene.camera.x * layer.parallax;
+      const pyShift = -scene.camera.y * layer.parallax;
+
+      ctx.save();
+      ctx.fillStyle = layer.color;
+      ctx.strokeStyle = layer.color;
+
+      for (let i = 0; i < count; i++) {
+        const seedX = (i * 73 + li * 131 + 29) % vw;
+        const seedY = (i * 97 + li * 193 + 17) % vh;
+        let x = seedX + pxShift;
+        let y = seedY + pyShift;
+        const t = elapsedSec * layer.speed;
+
+        if (layer.motion === 'fall') {
+          y += t * 54;
+          x += Math.sin(t * 1.4 + i) * (layer.shape === 'rain' ? 4 : 12);
+        } else if (layer.motion === 'rise') {
+          y -= t * 44;
+          x += Math.sin(t * 1.6 + i) * 10;
+        } else if (layer.motion === 'drift') {
+          x += t * 38;
+          y += Math.sin(t * 1.3 + i) * 8;
+        } else if (layer.motion === 'orbit') {
+          x += Math.cos(t * 0.9 + i) * 14;
+          y += Math.sin(t * 0.9 + i) * 14;
+        }
+
+        x = ((x % vw) + vw) % vw;
+        y = ((y % vh) + vh) % vh;
+
+        const twinkle =
+          layer.motion === 'twinkle'
+            ? 0.35 + 0.65 * Math.abs(Math.sin(t * 2.1 + i * 1.37))
+            : 0.55 + 0.35 * ((i % 3) / 2);
+        ctx.globalAlpha = Math.min(0.95, twinkle * (0.75 + exposure * 0.25));
+
+        const r = layer.size * (0.65 + (i % 3) * 0.25);
+        if (layer.shape === 'rain') {
+          ctx.lineWidth = Math.max(1, r * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 3, y + r * 5.2);
+          ctx.stroke();
+        } else if (layer.shape === 'spark') {
+          ctx.lineWidth = Math.max(1.2, r * 0.55);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - r * 4.5, y - r * 2.2);
+          ctx.stroke();
+        } else if (layer.shape === 'bubble') {
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 1.45, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (layer.shape === 'leaf') {
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * 1.4, r * 0.65, t * 0.8 + i, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, y, r * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          if (layer.shape === 'star' && i % 5 === 0) {
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(x - r * 1.9, y);
+            ctx.lineTo(x + r * 1.9, y);
+            ctx.moveTo(x, y - r * 1.9);
+            ctx.lineTo(x, y + r * 1.9);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   private collectEventFx(snapshot: StudioSimulationSnapshot, scene: StudioSceneIR): void {
     if (snapshot.tick === this.lastSeenTick) return;
     const pal = scene.palette;
@@ -195,17 +461,16 @@ export class StudioPackageRenderer {
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // 2. Parallax cosmic starfield
-    const pxOff = (-scene.camera.x * 0.16) % Math.max(1, vw);
-    const pyOff = (-scene.camera.y * 0.18) % 120;
-    ctx.fillStyle = `rgba(124, 238, 255, ${0.14 + exposure * 0.08})`;
-    for (let i = 0; i < 20; i++) {
-      const sx = ((i * 73 + 29 + pxOff + vw * 2) % (vw - 16)) + 8;
-      const sy = ((i * 97 + pyOff + vh * 2) % (vh - 16)) + 8;
-      ctx.beginPath();
-      ctx.arc(sx, sy, i % 3 === 0 ? 1.8 : 1.0, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // 2. Composable World Backdrop (washes, horizon silhouettes & multi-layer particles)
+    this.renderBackdrop(
+      ctx,
+      vw,
+      vh,
+      scene,
+      snapshot.elapsedSec,
+      exposure,
+      glow
+    );
 
     if (scene.camera.showTowerRails) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
