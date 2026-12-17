@@ -76,9 +76,7 @@ import {
   worldToBoard,
 } from '../game/domino3DAdapter';
 import {
-  applyDomThemeOverride,
   hydrateActiveStudioProject,
-  mountStudioRemixBanner,
   resolveArcade3DBackdropPreset,
   resolveDominoThemeOverride,
 } from '../../services/studio-slot-runtime';
@@ -2674,16 +2672,6 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
     () => resolveArcade3DBackdropPreset(activeStudioProject),
     [activeStudioProject]
   );
-
-  useEffect(() => {
-    if (!activeStudioProject) return;
-    const undoTheme = applyDomThemeOverride(activeStudioProject);
-    const undoBanner = mountStudioRemixBanner(activeStudioProject, '/puzzles/domino-spark');
-    return () => {
-      undoBanner();
-      undoTheme();
-    };
-  }, [activeStudioProject]);
 
   const handle3DWebGLUnavailable = useCallback(() => {
     setWebglFallback(true);

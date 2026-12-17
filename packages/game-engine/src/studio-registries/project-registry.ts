@@ -78,6 +78,14 @@ const WAVE_B_IDS = new Set([
   'ludo-arena',
 ]);
 
+const ACTION_2D_FX_IDS = new Set(['brickit', 'galaxy-invaders', 'cosmic-dash']);
+
+const REFERENCE_ONLY_BOUNDARY_IDS = new Set([
+  'kids-zone',
+  'bhabi-thulla',
+  'rung',
+]);
+
 function detectRendererFamily(entry: GameCatalogEntry): StudioRendererFamily {
   if (THREE_3D_GAME_IDS.has(entry.id)) return 'three3d';
   if (DOM_PUZZLE_IDS.has(entry.id)) return 'dom_svg';
@@ -221,9 +229,12 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
             ? 'arcade3d-obsidian-chamber'
             : 'space';
 
-  const pilotSlotEditability = (
+  const slotEditability = (
     slotId: 'world.backdrop' | 'entity.primary' | 'fx.gameplay' | 'ui.theme'
   ): StudioProjectManifest['editability'] => {
+    if (REFERENCE_ONLY_BOUNDARY_IDS.has(entry.id)) {
+      return 'reference_only';
+    }
     if (entry.id === 'orbit-snap') {
       return slotId === 'entity.primary' ? 'reference_only' : 'adapted_editable';
     }
@@ -240,34 +251,49 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
         ? 'adapted_editable'
         : 'reference_only';
     }
-    return 'reference_only';
+    if (entry.id === 'eight-ball-legend') {
+      return slotId === 'fx.gameplay' ? 'reference_only' : 'adapted_editable';
+    }
+    if (ACTION_2D_FX_IDS.has(entry.id)) {
+      return slotId === 'entity.primary' ? 'reference_only' : 'adapted_editable';
+    }
+    if (DOM_PUZZLE_IDS.has(entry.id)) {
+      return slotId === 'entity.primary' ? 'reference_only' : 'adapted_editable';
+    }
+    return slotId === 'world.backdrop' || slotId === 'ui.theme'
+      ? 'adapted_editable'
+      : 'reference_only';
   };
 
-  const projectEditability: StudioProjectManifest['editability'] = MVP_PILOT_IDS.has(entry.id)
-    ? 'adapted_editable'
-    : 'reference_only';
+  const projectEditability: StudioProjectManifest['editability'] = REFERENCE_ONLY_BOUNDARY_IDS.has(
+    entry.id
+  )
+    ? 'reference_only'
+    : 'adapted_editable';
 
   const slots: StudioVisualSlot[] = [
     {
       slotId: 'world.backdrop',
       label: isThree ? '3D Stage & Sky Backdrop' : 'World & Background Layer',
       acceptedRegistries: ['world'],
-      editability: pilotSlotEditability('world.backdrop'),
+      editability: slotEditability('world.backdrop'),
       defaultRef: { registry: 'world', assetId: worldAssetId, version: 1 },
       supports2D: !isThree,
       supports3D: isThree,
       description:
-        entry.id === 'orbit-snap'
-          ? 'Classic Cosmos preserved as baseline; non-destructive Studio swaps active (Pilot 1)'
-          : entry.id === 'domino-spark' || entry.id === 'gridlock'
-            ? 'Live Visual Slot Adapter active (non-destructive overlay)'
-            : 'Awaiting Visual Slot Adapter in upcoming rollout wave',
+        entry.id === 'kids-zone'
+          ? 'COPPA Kids Zone visual isolation preserved (reference_only boundary)'
+          : entry.id === 'bhabi-thulla' || entry.id === 'rung'
+            ? 'Hosted externally on cards.gamepad.win (reference_only)'
+            : entry.id === 'orbit-snap'
+              ? 'Classic Cosmos preserved as baseline; non-destructive Studio swaps active'
+              : 'Live Visual Slot Adapter active (non-destructive overlay)',
     },
     {
       slotId: 'entity.primary',
       label: isThree ? 'Stage Materials & Game Pieces' : 'Game Objects & Sprites',
       acceptedRegistries: isThree ? ['material', 'entity'] : ['entity'],
-      editability: pilotSlotEditability('entity.primary'),
+      editability: slotEditability('entity.primary'),
       defaultRef: {
         registry: isThree ? 'material' : 'entity',
         assetId:
@@ -284,14 +310,16 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
       supports3D: isThree,
       description:
         entry.id === 'domino-spark'
-          ? 'Live Domino Theme & PBR material override active (Pilot 2)'
-          : 'Standalone entity renderer preserved until adapter hook is attached',
+          ? 'Live Domino Theme & PBR material override active'
+          : entry.id === 'eight-ball-legend'
+            ? 'Live Cue Skin & Table Baize override active'
+            : 'Core entity silhouettes preserved safely while world & UI adapt',
     },
     {
       slotId: 'fx.gameplay',
       label: 'Gameplay FX & Particles',
       acceptedRegistries: ['fx'],
-      editability: pilotSlotEditability('fx.gameplay'),
+      editability: slotEditability('fx.gameplay'),
       defaultRef: {
         registry: 'fx',
         assetId:
@@ -307,15 +335,15 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
       supports2D: !isThree && !isDom,
       supports3D: isThree,
       description:
-        entry.id === 'orbit-snap' || entry.id === 'daily-flip'
-          ? 'Live FX trail / particle override active'
-          : 'Event-triggered trails, impacts & bursts',
+        slotEditability('fx.gameplay') === 'adapted_editable'
+          ? 'Live FX trail / accent token override active'
+          : 'Event-triggered trails, impacts & bursts preserved',
     },
     {
       slotId: 'ui.theme',
       label: 'HUD & Visual Treatment',
       acceptedRegistries: ['ui_theme'],
-      editability: pilotSlotEditability('ui.theme'),
+      editability: slotEditability('ui.theme'),
       defaultRef: {
         registry: 'ui_theme',
         assetId: isDom ? 'ui-theme-cosmic-sapphire' : 'ui-hud-arcade-focus',
@@ -326,7 +354,7 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
       description:
         projectEditability === 'adapted_editable'
           ? 'Live UI theme & Studio lighting override active'
-          : 'Color tokens, glass HUD bar & lighting controls',
+          : 'Protected boundary theme kept isolated',
     },
   ];
 
@@ -477,62 +505,73 @@ export const STUDIO_MIGRATION_AUDIT: readonly StudioMigrationAuditEntry[] = [
     editability: 'adapted_editable',
     rendererTargets: ['three3d', 'canvas2d'],
     pilotWave: 'wave_a',
-    notes: 'Global lighting settings & cue skins harvested; table/cue slots wire in Wave A.',
+    notes: 'Live Wave A: Cue skin, baize & Studio lighting overrides active via Platform3DWrapper.',
   },
   {
     id: 'audit-hellfire',
     gameId: 'hellfire-rider',
-    gameName: 'Hellfire Rider',
-    componentFamily: '5 Stage Worlds & Lighting',
-    examples: 'Midnight Highway, Obsidian Skyscraper, Brimstone Bridge, Cursed Catacombs, Hell Citadel',
-    editability: 'native_editable',
-    rendererTargets: ['three3d', 'canvas2d'],
+    gameName: 'Hellfire Rider & 3D Stage Suite',
+    componentFamily: '5 Stage Worlds, Arcade3DStage & Lighting',
+    examples: 'Midnight Highway, Prism Break, Stack Snap, Ramp Runner, Ricochet Heist, Solo Pocket',
+    editability: 'adapted_editable',
+    rendererTargets: ['three3d'],
     pilotWave: 'wave_a',
-    notes: 'All 5 Hellfire worlds harvested into World Registry; game override binds in Wave A.',
+    notes: 'Live Wave A: Platform3DWrapper + Arcade3DStage atmosphere/backdrop slots wired across all 10 3D arenas.',
   },
   {
     id: 'audit-tiny-horde',
     gameId: 'tiny-horde',
-    gameName: 'Tiny Horde & Arcade-Suite Skins',
-    componentFamily: 'SVG Vector Actors & Cosmetics',
-    examples: 'Amber Core Starfighter, Swarmers, Bosses, Neon Katana, Frosted Jar',
+    gameName: 'Tiny Horde & Arcade-Suite (10 Games)',
+    componentFamily: 'SVG Vector Actors, Canvas Frame & Cosmetics',
+    examples: 'Tiny Horde, Slice, Snack Drop, Stack Crush, Flip, Pocket Golf, Ricochet, Carrom, Ludo',
     editability: 'adapted_editable',
     rendererTargets: ['canvas2d'],
     pilotWave: 'wave_c',
-    notes: '7 Tiny Horde SVGs & Cosmetic skins harvested cleanly into Asset & FX Registries.',
+    notes: 'Live Wave C: engineMount.ts hosts World backdrop framing & UI lighting without touching App.tsx.',
   },
   {
     id: 'audit-brickit-shooter',
     gameId: 'brickit',
     gameName: 'BrickIt, Galaxy Invaders & Cosmic Dash',
-    componentFamily: 'Sprites & Destruction FX',
-    examples: 'Brick shatter shards, alien waves, plasma bursts, runner ship',
-    editability: 'reference_only',
+    componentFamily: 'Canvas 2D Action Backdrops & Sparks',
+    examples: 'renderStudioWorldSpec2D stage swaps + FX spark/particle accent hues',
+    editability: 'adapted_editable',
     rendererTargets: ['canvas2d'],
     pilotWave: 'wave_a',
-    notes: 'Standalone Canvas 2D loops; scheduled for Canvas2DSlotHost migration in Phase 5 Wave A.',
+    notes: 'Live Wave A: Canvas 2D loops support World, Gameplay FX & UI overrides with zero baseline regression.',
   },
   {
     id: 'audit-iso-puzzles',
-    gameId: 'gridlock',
-    gameName: 'GridLock, FloodIt, Orbitlink & SweepIt',
-    componentFamily: '2.5D Luminous Tiles, Prisms & UI',
-    examples: 'Key Cube, beveled blockers, spectral prisms, neon puzzle HUD',
-    editability: 'reference_only',
+    gameId: 'floodit',
+    gameName: 'GridLock, FloodIt, Orbitlink, Prism Pulse, SweepIt & Ludo Arena',
+    componentFamily: '2.5D Isometric Luminous Tiles & Arenas',
+    examples: 'Key Cube, spectral prisms, sweep cells, Ludo iso plinth + Studio World backdrops',
+    editability: 'adapted_editable',
     rendererTargets: ['canvas2d', 'dom'],
-    pilotWave: 'mvp_pilot',
-    notes: 'GridLock & Daily Flip lead Pilot 4 UI/Skin slot integration in Phase 2.',
+    pilotWave: 'wave_b',
+    notes: 'Live Wave B: All 5 remaining 2.5D isometric games now render custom World backdrops & UI overrides.',
   },
   {
-    id: 'audit-dom-kids-cards',
-    gameId: 'daily-flip',
-    gameName: 'DOM Puzzles, Board Classics & Kids Zone',
-    componentFamily: 'UI Treatments, Card Backs & Tokens',
-    examples: 'Merge Rush, Daily Flip, Carrom Striker, Ludo boards, Kids COPPA-safe themes',
-    editability: 'reference_only',
-    rendererTargets: ['dom', 'canvas2d'],
+    id: 'audit-dom-puzzles',
+    gameId: 'merge-rush',
+    gameName: 'Standalone DOM Puzzles (8 Games)',
+    componentFamily: 'UI Treatments, Sky Gradients & FX Tokens',
+    examples: 'Merge Rush, Target Six, Word Ladder, Circuit Run, Number Steps, CodeBreak, Courtyard Craft, Thumb Duel',
+    editability: 'adapted_editable',
+    rendererTargets: ['dom'],
     pilotWave: 'wave_c',
-    notes: 'UI theme specs ready; DomThemeSlotHost preserves strict Kids Zone visual isolation.',
+    notes: 'Live Wave C: mountDomStudioSlotHost provides non-destructive World, FX & UI tokens across all 8 DOM games.',
+  },
+  {
+    id: 'audit-kids-cards-boundary',
+    gameId: 'kids-zone',
+    gameName: 'Kids Zone & External Cards (Bhabi / Rung)',
+    componentFamily: 'COPPA-Safe Kids Hub & External Cards App',
+    examples: 'Kids Zone (/kids), Bhabi Thulla & Rung (cards.gamepad.win)',
+    editability: 'reference_only',
+    rendererTargets: ['dom'],
+    pilotWave: 'wave_c',
+    notes: 'Intentionally reference_only to preserve strict COPPA Kids visual isolation & external app boundaries.',
   },
 ];
 

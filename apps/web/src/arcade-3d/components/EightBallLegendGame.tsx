@@ -38,6 +38,11 @@ import {
   subscribePlatformVisualSettings,
   updatePlatformVisualSettings,
 } from '../../services/platform-visual-settings';
+import {
+  resolveCueSkinOverride,
+  resolvePoolBaizeOverride,
+} from '../../services/studio-slot-runtime';
+import { useStudioProject3D } from './Platform3DWrapper';
 import { CUE_SKINS, getCueSkinById, isCueUnlocked } from '../game/pool/cues';
 import {
   LETTER_BLUEPRINTS,
@@ -345,11 +350,15 @@ export function EightBallLegendGame({
   const golfRenderPrefRef = useRef<'2d' | '3d'>('2d');
   const standardRenderPrefRef = useRef<'2d' | '3d'>('3d');
   const [camera3DMode, setCamera3DMode] = useState<Camera3DMode>('overhead');
+  const studio3D = useStudioProject3D();
+  const studioCueOverride = resolveCueSkinOverride(studio3D?.studioProject ?? null);
+  const studioBaizeOverride = resolvePoolBaizeOverride(studio3D?.studioProject ?? null);
+
   const [tableVisualStyle, setTableVisualStyle] = useState<TableVisualStyle>(
     () => getPlatformVisualSettings().visualStyle
   );
   const [tableBaizeId, setTableBaizeId] = useState<TableBaizePresetId>(
-    () => loadPoolSave().tableBaizeId
+    () => studioBaizeOverride ?? loadPoolSave().tableBaizeId
   );
   const [studioSettings, setStudioSettings] = useState<StudioVisualSettings>(
     () => getPlatformVisualSettings().studio
@@ -359,7 +368,20 @@ export function EightBallLegendGame({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [spinOpen, setSpinOpen] = useState(false);
   const [muted, setMuted] = useState(() => loadPoolSave().muted);
-  const [selectedCueId, setSelectedCueId] = useState(() => loadPoolSave().selectedCueId);
+  const [selectedCueId, setSelectedCueId] = useState(
+    () => studioCueOverride ?? loadPoolSave().selectedCueId
+  );
+
+  useEffect(() => {
+    if (studioBaizeOverride) {
+      setTableBaizeId(studioBaizeOverride);
+      if (engineRef.current) engineRef.current.tableBaizeId = studioBaizeOverride;
+    }
+    if (studioCueOverride) {
+      setSelectedCueId(studioCueOverride);
+      if (engineRef.current) engineRef.current.cueSkinId = studioCueOverride;
+    }
+  }, [studioBaizeOverride, studioCueOverride]);
   const [controlScheme, setControlScheme] = useState<ControlScheme>(
     () => loadPoolSave().controlScheme
   );

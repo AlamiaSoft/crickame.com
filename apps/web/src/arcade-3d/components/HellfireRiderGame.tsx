@@ -30,6 +30,8 @@ import {
   Arcade3DStageHandle,
   CameraPresetId,
 } from './Arcade3DStage';
+import { useStudioProject3D } from './Platform3DWrapper';
+import { resolveHellfireWorldIndexOverride } from '../../services/studio-slot-runtime';
 import { createHellfire3DAdapter, HELLFIRE_3D_PRESETS } from '../game/hellfire3DAdapter';
 import { hellfireSound } from '../game/hellfireAudio';
 import {
@@ -110,6 +112,12 @@ export function HellfireRiderGame({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stage3DRef = useRef<Arcade3DStageHandle | null>(null);
   const engineRef = useRef<HellfireRiderEngine | null>(null);
+  const studio3D = useStudioProject3D();
+  const studioWorldIdx = resolveHellfireWorldIndexOverride(studio3D?.studioProject ?? null);
+  const initialWorldId =
+    studioWorldIdx !== null
+      ? HELLFIRE_WORLDS[Math.max(0, Math.min(HELLFIRE_WORLDS.length - 1, studioWorldIdx))]?.id ?? 'highway'
+      : 'highway';
 
   const [hud, setHud] = useState<HellfireHudSnapshot>({
     ...INITIAL_HUD,
@@ -157,7 +165,7 @@ export function HellfireRiderGame({
       },
       {
         initialMode,
-        initialWorld: 'highway',
+        initialWorld: initialWorldId,
         challengeTarget: initialChallengeTarget,
       }
     );
@@ -180,7 +188,7 @@ export function HellfireRiderGame({
       engine.dispose();
       engineRef.current = null;
     };
-  }, [initialChallengeTarget, initialMode]);
+  }, [initialChallengeTarget, initialMode, initialWorldId]);
 
   useEffect(() => {
     engineRef.current?.setRender2DEnabled(viewMode === '2d');

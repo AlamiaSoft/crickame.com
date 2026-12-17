@@ -14,6 +14,7 @@ import {
   subscribePlatformVisualSettings,
   type PlatformVisualSettings,
 } from '../../services/platform-visual-settings';
+import { useStudioProject3D } from './Platform3DWrapper';
 
 const REF_STUDIO_LIGHTING = 1.06;
 const REF_NEON_RIM = 0.55;
@@ -217,6 +218,11 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
     const adapterRef = useRef(adapter);
     adapterRef.current = adapter;
 
+    const studio3D = useStudioProject3D();
+    const effectiveBackdropPreset = studio3D?.backdropPresetOverride ?? backdropPreset;
+    const worldOverrideRef = useRef(studio3D?.worldSpecOverride ?? null);
+    worldOverrideRef.current = studio3D?.worldSpecOverride ?? null;
+
     const presetsRef = useRef(presets);
     presetsRef.current = presets;
 
@@ -378,8 +384,8 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
       // Optional Reusable Studio Backdrop Preset
       let backdropRig: StudioBackdropRig | null = null;
       let backdropAccentHex: string | undefined;
-      if (backdropPreset !== 'none') {
-        backdropRig = createArcadeStudioBackdrop(backdropPreset);
+      if (effectiveBackdropPreset !== 'none') {
+        backdropRig = createArcadeStudioBackdrop(effectiveBackdropPreset);
         if (backdropRig) {
           scene.add(backdropRig.group);
         }
@@ -501,6 +507,13 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
       dom.addEventListener('webglcontextrestored', handleContextRestored, false);
 
       adapterRef.current.onInit(stageCtx);
+      if (worldOverrideRef.current) {
+        const w = worldOverrideRef.current;
+        scene.background = new THREE.Color(w.environment.skyTop);
+        scene.fog = new THREE.FogExp2(w.atmosphere.fogColor || w.environment.skyBottom, 0.0055);
+        rimLight.color.set(w.lighting.rimColor);
+        backdropAccentHex = w.lighting.rimColor;
+      }
       applyVisualSettingsToStage(activeVisualSettings);
       const unsubVisualSettings = subscribePlatformVisualSettings((next) => {
         activeVisualSettings = next;
@@ -681,7 +694,7 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
         canvasRef.current = null;
         cameraRef.current = null;
       };
-    }, [fitAspect, shadowBounds, backdropPreset, Boolean(bloom)]);
+    }, [fitAspect, shadowBounds, effectiveBackdropPreset, studio3D?.worldSpecOverride?.id, Boolean(bloom)]);
 
     return (
       <div

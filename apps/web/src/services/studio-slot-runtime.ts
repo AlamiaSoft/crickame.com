@@ -372,3 +372,141 @@ export function mountStudioRemixBanner(
     bar.remove();
   };
 }
+
+export type StudioPoolBaizeOverrideId =
+  | 'gamepad_teal'
+  | 'obsidian_carbon'
+  | 'midnight_cobalt'
+  | 'neon_emerald'
+  | 'ultraviolet'
+  | 'crimson_velvet';
+
+export function resolvePoolBaizeOverride(
+  manifest: StudioProjectManifest | null
+): StudioPoolBaizeOverrideId | null {
+  if (!manifest) return null;
+  const slot = manifest.slots.find((s) => s.slotId === 'world.backdrop');
+  if (!slot?.activeRef || slot.activeRef.assetId === slot.defaultRef.assetId) {
+    return null;
+  }
+  const id = slot.activeRef.assetId.toLowerCase();
+  if (id.includes('volcano') || id.includes('bridge') || id.includes('citadel')) {
+    return 'crimson_velvet';
+  }
+  if (id.includes('meadow') || id.includes('jungle')) {
+    return 'neon_emerald';
+  }
+  if (id.includes('ocean') || id.includes('sky') || id.includes('aurora')) {
+    return 'midnight_cobalt';
+  }
+  if (id.includes('cemetery') || id.includes('space')) {
+    return 'ultraviolet';
+  }
+  return 'obsidian_carbon';
+}
+
+export function resolveCueSkinOverride(
+  manifest: StudioProjectManifest | null
+): string | null {
+  if (!manifest) return null;
+  const slot = manifest.slots.find((s) => s.slotId === 'entity.primary');
+  if (!slot?.activeRef || slot.activeRef.assetId === slot.defaultRef.assetId) {
+    return null;
+  }
+  const id = slot.activeRef.assetId.toLowerCase();
+  if (id.startsWith('cue-')) {
+    return id.slice(4).replace(/-/g, '_');
+  }
+  if (id.includes('walnut') || id.includes('wood')) return 'walnut_sovereign';
+  if (id.includes('maple')) return 'classic_maple';
+  return 'gamepad_pulse';
+}
+
+export function resolveHellfireWorldIndexOverride(
+  manifest: StudioProjectManifest | null
+): number | null {
+  if (!manifest) return null;
+  const slot = manifest.slots.find((s) => s.slotId === 'world.backdrop');
+  if (!slot?.activeRef || slot.activeRef.assetId === slot.defaultRef.assetId) {
+    return null;
+  }
+  const id = slot.activeRef.assetId.toLowerCase();
+  if (id === 'hellfire-skyscraper' || id === 'city') return 1;
+  if (id === 'hellfire-bridge' || id === 'volcano') return 2;
+  if (id === 'hellfire-cemetery' || id === 'aurora-starlight') return 3;
+  if (id === 'hellfire-citadel') return 4;
+  if (id === 'hellfire-highway' || id === 'desert') return 0;
+  return 0;
+}
+
+export function mountCanvasBackdropStyle(
+  canvas: HTMLCanvasElement,
+  worldSpec: StudioWorldSpec | null
+): () => void {
+  const parent = canvas.parentElement;
+  if (!worldSpec || !parent || typeof document === 'undefined') {
+    return () => {};
+  }
+  const prevBg = parent.style.background;
+  const prevShadow = parent.style.boxShadow;
+  parent.style.background = `linear-gradient(180deg, ${worldSpec.environment.skyTop} 0%, ${worldSpec.environment.skyMid} 55%, ${worldSpec.environment.skyBottom} 100%)`;
+  parent.style.boxShadow = `0 0 36px ${worldSpec.lighting.rimColor}33`;
+  return () => {
+    parent.style.background = prevBg;
+    parent.style.boxShadow = prevShadow;
+  };
+}
+
+export function mountDomStudioSlotHost(
+  baseGameId: string,
+  originalRoute: string,
+  options?: { isKidsZone?: boolean; backdropEl?: HTMLElement | null }
+): () => void {
+  if (options?.isKidsZone || typeof document === 'undefined') {
+    return () => {};
+  }
+  let cleanups: Array<() => void> = [];
+  const disposeAll = () => {
+    for (const fn of cleanups) fn();
+    cleanups = [];
+  };
+
+  const applyManifest = (manifest: StudioProjectManifest | null) => {
+    disposeAll();
+    if (!manifest) return;
+
+    cleanups.push(applyDomThemeOverride(manifest, { isKidsZone: false }));
+    cleanups.push(mountStudioRemixBanner(manifest, originalRoute));
+
+    const worldOverride = resolveWorldSpecOverride(manifest);
+    const fxOverride = resolveFxColorOverride(manifest);
+    const targetEl = options?.backdropEl ?? document.body;
+
+    if (worldOverride && targetEl) {
+      const prevBg = targetEl.style.background;
+      targetEl.style.background = `linear-gradient(180deg, ${worldOverride.environment.skyTop} 0%, ${worldOverride.environment.skyMid} 52%, ${worldOverride.environment.skyBottom} 100%)`;
+      cleanups.push(() => {
+        targetEl.style.background = prevBg;
+      });
+    }
+
+    if (fxOverride) {
+      const root = document.documentElement;
+      const prevP = root.style.getPropertyValue('--studio-fx-primary');
+      const prevS = root.style.getPropertyValue('--studio-fx-secondary');
+      root.style.setProperty('--studio-fx-primary', fxOverride.primary);
+      root.style.setProperty('--studio-fx-secondary', fxOverride.secondary);
+      cleanups.push(() => {
+        if (prevP) root.style.setProperty('--studio-fx-primary', prevP);
+        else root.style.removeProperty('--studio-fx-primary');
+        if (prevS) root.style.setProperty('--studio-fx-secondary', prevS);
+        else root.style.removeProperty('--studio-fx-secondary');
+      });
+    }
+  };
+
+  const sync = hydrateActiveStudioProject(baseGameId, applyManifest);
+  applyManifest(sync);
+
+  return disposeAll;
+}

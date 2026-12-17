@@ -17,6 +17,25 @@ import {
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountStudioRemixBanner,
+  resolveWorldSpecOverride,
+} from '../services/studio-slot-runtime';
+import { renderStudioWorldSpec2D } from '../services/world-backdrop-2d';
+
+let studioWorldOverride = resolveWorldSpecOverride(null);
+if (typeof window !== 'undefined') {
+  const applyOrbitlinkStudio = (proj: ReturnType<typeof hydrateActiveStudioProject>) => {
+    studioWorldOverride = resolveWorldSpecOverride(proj);
+    if (proj) {
+      applyDomThemeOverride(proj);
+      mountStudioRemixBanner(proj, '/puzzles/orbitlink');
+    }
+  };
+  applyOrbitlinkStudio(hydrateActiveStudioProject('orbitlink', applyOrbitlinkStudio));
+}
 
 interface VisualCell {
   r: number;
@@ -1027,6 +1046,10 @@ function renderLoop(): void {
   const logicalW = canvas.width / dpr;
   const logicalH = canvas.height / dpr;
   ctx.clearRect(0, 0, logicalW, logicalH);
+
+  if (studioWorldOverride) {
+    renderStudioWorldSpec2D(ctx, logicalW, logicalH, studioWorldOverride, state.time, state.time * 12, 0);
+  }
 
   ctx.save();
   if (fx.shakeTimer > 0) {

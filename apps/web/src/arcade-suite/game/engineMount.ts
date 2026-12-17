@@ -1,4 +1,11 @@
 import type { MutableRefObject, PointerEvent as ReactPointerEvent } from 'react';
+import {
+  applyDomThemeOverride,
+  hydrateActiveStudioProject,
+  mountCanvasBackdropStyle,
+  mountStudioRemixBanner,
+  resolveWorldSpecOverride,
+} from '../../services/studio-slot-runtime';
 import type { ArcadeUgcCreation } from './arcadeUgc';
 import type { CarromEngine, CarromHudSnapshot } from './carromEngine';
 import type {
@@ -86,6 +93,21 @@ interface MountableEngine {
  * mounts it onto the arena canvas, binds window resize and tab-visibility pause listeners,
  * and returns a synchronous cleanup callback for React's useEffect teardown.
  */
+const STUDIO_SUITE_ROUTE_MAP: Partial<
+  Record<GameId, { baseGameId: string; route: string }>
+> = {
+  slice: { baseGameId: 'slice-balance', route: '/arcade/slice-balance' },
+  merge: { baseGameId: 'snack-drop', route: '/arcade/snack-drop' },
+  horde: { baseGameId: 'tiny-horde', route: '/arcade/tiny-horde' },
+  stack: { baseGameId: 'stack-crush', route: '/arcade/stack-crush' },
+  flip: { baseGameId: 'flip-stick', route: '/arcade/flip-stick' },
+  golf: { baseGameId: 'pocket-golf', route: '/arcade/pocket-golf' },
+  ricochet: { baseGameId: 'ricochet-shot', route: '/arcade/ricochet-shot' },
+  carrom: { baseGameId: 'carrom-strike', route: '/board/carrom-strike' },
+  ludo: { baseGameId: 'turbo-ludo', route: '/board/turbo-ludo' },
+  classic_ludo: { baseGameId: 'classic-ludo', route: '/board/classic-ludo' },
+};
+
 export function mountArcadeEngine(params: MountArcadeEngineParams): () => void {
   const {
     canvas,
@@ -108,6 +130,23 @@ export function mountArcadeEngine(params: MountArcadeEngineParams): () => void {
 
   let cancelled = false;
   let teardown: (() => void) | null = null;
+
+  let studioCleanups: Array<() => void> = [];
+  const disposeStudioHost = () => {
+    for (const fn of studioCleanups) fn();
+    studioCleanups = [];
+  };
+  const studioMeta = STUDIO_SUITE_ROUTE_MAP[activeGame];
+  if (studioMeta) {
+    const applySuiteStudio = (proj: ReturnType<typeof hydrateActiveStudioProject>) => {
+      disposeStudioHost();
+      if (!proj || cancelled) return;
+      studioCleanups.push(applyDomThemeOverride(proj));
+      studioCleanups.push(mountStudioRemixBanner(proj, studioMeta.route));
+      studioCleanups.push(mountCanvasBackdropStyle(canvas, resolveWorldSpecOverride(proj)));
+    };
+    applySuiteStudio(hydrateActiveStudioProject(studioMeta.baseGameId, applySuiteStudio));
+  }
 
   const attachLifecycle = (engine: MountableEngine, clearRef: () => void) => {
     let resizeRaf: number | null = null;
@@ -492,6 +531,7 @@ export function mountArcadeEngine(params: MountArcadeEngineParams): () => void {
 
   return () => {
     cancelled = true;
+    disposeStudioHost();
     teardown?.();
   };
 }

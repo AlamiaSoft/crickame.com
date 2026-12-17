@@ -92,12 +92,19 @@ describe('Unified Creator Studio Registries & Project Manifests', () => {
     expect(gridlock?.editability).toBe('adapted_editable');
 
     const brickit = getStudioProjectById('game:brickit');
-    expect(brickit?.editability).toBe('reference_only');
+    expect(brickit?.editability).toBe('adapted_editable');
+
+    const kidsZone = getStudioProjectById('game:kids-zone');
+    expect(kidsZone?.editability).toBe('reference_only');
+    const bhabi = getStudioProjectById('game:bhabi-thulla');
+    expect(bhabi?.editability).toBe('reference_only');
+    const rung = getStudioProjectById('game:rung');
+    expect(rung?.editability).toBe('reference_only');
 
     const catJumpSet = new Set(FACTORY_CATALOG_PACKAGES.map((p) => p.slug));
     const expectedStandalone = GAME_CATALOG.filter((g) => !catJumpSet.has(g.id)).length;
-    expect(listStudioProjects({ editability: 'reference_only' })).toHaveLength(expectedStandalone - 4);
-    expect(listStudioProjects({ editability: 'adapted_editable' })).toHaveLength(4);
+    expect(listStudioProjects({ editability: 'reference_only' })).toHaveLength(3);
+    expect(listStudioProjects({ editability: 'adapted_editable' })).toHaveLength(expectedStandalone - 3);
     expect(STUDIO_MIGRATION_AUDIT.length).toBeGreaterThanOrEqual(8);
   });
 
@@ -112,14 +119,63 @@ describe('Unified Creator Studio Registries & Project Manifests', () => {
     });
     expect(wrongReg.ok).toBe(false);
 
-    // Non-pilot reference_only project still blocks slot patching
-    const brickitProj = getStudioProjectById('game:brickit')!;
-    const blockedRef = patchProjectSlot(brickitProj, 'world.backdrop', {
+    // Protected COPPA / External boundary games still block slot patching
+    const kidsProj = getStudioProjectById('game:kids-zone')!;
+    const blockedRef = patchProjectSlot(kidsProj, 'world.backdrop', {
       registry: 'world',
       assetId: 'ocean',
       version: 1,
     });
     expect(blockedRef.ok).toBe(false);
+
+    const bhabiProj = getStudioProjectById('game:bhabi-thulla')!;
+    const blockedBhabi = patchProjectSlot(bhabiProj, 'ui.theme', {
+      registry: 'ui_theme',
+      assetId: 'ui-theme-cosmic-sapphire',
+      version: 1,
+    });
+    expect(blockedBhabi.ok).toBe(false);
+
+    // Phase 5 Wave A/B/C adapted standalone games accept non-destructive World/FX/Cue patches
+    const brickitProj = getStudioProjectById('game:brickit')!;
+    const patchedBrickit = patchProjectSlot(
+      brickitProj,
+      'world.backdrop',
+      { registry: 'world', assetId: 'volcano', version: 1 },
+      getStudioWorldRegistryEntry('volcano')!.worldSpec,
+      'WaveATester'
+    );
+    expect(patchedBrickit.ok).toBe(true);
+
+    const eightBallProj = getStudioProjectById('game:eight-ball-legend')!;
+    const patchedPoolCue = patchProjectSlot(
+      eightBallProj,
+      'entity.primary',
+      { registry: 'entity', assetId: 'cue-walnut-sovereign', version: 1 },
+      undefined,
+      'WaveATester'
+    );
+    expect(patchedPoolCue.ok).toBe(true);
+
+    const flooditProj = getStudioProjectById('game:floodit')!;
+    const patchedFloodit = patchProjectSlot(
+      flooditProj,
+      'world.backdrop',
+      { registry: 'world', assetId: 'ocean', version: 1 },
+      getStudioWorldRegistryEntry('ocean')!.worldSpec,
+      'WaveBTester'
+    );
+    expect(patchedFloodit.ok).toBe(true);
+
+    const mergeRushProj = getStudioProjectById('game:merge-rush')!;
+    const patchedMergeRush = patchProjectSlot(
+      mergeRushProj,
+      'ui.theme',
+      { registry: 'ui_theme', assetId: 'ui-theme-daylight-paper', version: 1 },
+      undefined,
+      'WaveCTester'
+    );
+    expect(patchedMergeRush.ok).toBe(true);
 
     // Phase 2 MVP Pilot allows patching adapted_editable slots while keeping reference_only entity slot locked
     const orbitProj = getStudioProjectById('game:orbit-snap')!;
@@ -224,12 +280,12 @@ describe('Unified Creator Studio Registries & Project Manifests', () => {
     expect(dominoProposal.appliedSlots).toContain('entity.primary');
 
     // Locked reference_only project reports preservation notes cleanly without mutating baseline
-    const brickitProj = getStudioProjectById('game:brickit')!;
-    const brickitProposal = proposeProjectSlotEditFromPrompt(
-      brickitProj,
+    const kidsProj = getStudioProjectById('game:kids-zone')!;
+    const kidsProposal = proposeProjectSlotEditFromPrompt(
+      kidsProj,
       'Change world sky and physics speed'
     );
-    expect(brickitProposal.appliedSlots).toEqual([]);
-    expect(brickitProposal.rejectedNotes.length).toBeGreaterThanOrEqual(1);
+    expect(kidsProposal.appliedSlots).toEqual([]);
+    expect(kidsProposal.rejectedNotes.length).toBeGreaterThanOrEqual(1);
   });
 });
