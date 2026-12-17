@@ -221,25 +221,53 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
             ? 'arcade3d-obsidian-chamber'
             : 'space';
 
+  const pilotSlotEditability = (
+    slotId: 'world.backdrop' | 'entity.primary' | 'fx.gameplay' | 'ui.theme'
+  ): StudioProjectManifest['editability'] => {
+    if (entry.id === 'orbit-snap') {
+      return slotId === 'entity.primary' ? 'reference_only' : 'adapted_editable';
+    }
+    if (entry.id === 'domino-spark') {
+      return slotId === 'fx.gameplay' ? 'reference_only' : 'adapted_editable';
+    }
+    if (entry.id === 'daily-flip') {
+      return slotId === 'ui.theme' || slotId === 'fx.gameplay'
+        ? 'adapted_editable'
+        : 'reference_only';
+    }
+    if (entry.id === 'gridlock') {
+      return slotId === 'world.backdrop' || slotId === 'ui.theme'
+        ? 'adapted_editable'
+        : 'reference_only';
+    }
+    return 'reference_only';
+  };
+
+  const projectEditability: StudioProjectManifest['editability'] = MVP_PILOT_IDS.has(entry.id)
+    ? 'adapted_editable'
+    : 'reference_only';
+
   const slots: StudioVisualSlot[] = [
     {
       slotId: 'world.backdrop',
       label: isThree ? '3D Stage & Sky Backdrop' : 'World & Background Layer',
       acceptedRegistries: ['world'],
-      editability: 'reference_only',
+      editability: pilotSlotEditability('world.backdrop'),
       defaultRef: { registry: 'world', assetId: worldAssetId, version: 1 },
       supports2D: !isThree,
       supports3D: isThree,
       description:
         entry.id === 'orbit-snap'
-          ? 'Classic Cosmos preserved as baseline (Phase 2 Pilot 1 will enable non-destructive swaps)'
-          : 'Awaiting Visual Slot Adapter in upcoming rollout wave',
+          ? 'Classic Cosmos preserved as baseline; non-destructive Studio swaps active (Pilot 1)'
+          : entry.id === 'domino-spark' || entry.id === 'gridlock'
+            ? 'Live Visual Slot Adapter active (non-destructive overlay)'
+            : 'Awaiting Visual Slot Adapter in upcoming rollout wave',
     },
     {
       slotId: 'entity.primary',
       label: isThree ? 'Stage Materials & Game Pieces' : 'Game Objects & Sprites',
       acceptedRegistries: isThree ? ['material', 'entity'] : ['entity'],
-      editability: 'reference_only',
+      editability: pilotSlotEditability('entity.primary'),
       defaultRef: {
         registry: isThree ? 'material' : 'entity',
         assetId:
@@ -254,13 +282,16 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
       },
       supports2D: !isThree,
       supports3D: isThree,
-      description: 'Standalone entity renderer preserved until adapter hook is attached',
+      description:
+        entry.id === 'domino-spark'
+          ? 'Live Domino Theme & PBR material override active (Pilot 2)'
+          : 'Standalone entity renderer preserved until adapter hook is attached',
     },
     {
       slotId: 'fx.gameplay',
       label: 'Gameplay FX & Particles',
       acceptedRegistries: ['fx'],
-      editability: 'reference_only',
+      editability: pilotSlotEditability('fx.gameplay'),
       defaultRef: {
         registry: 'fx',
         assetId:
@@ -275,13 +306,16 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
       },
       supports2D: !isThree && !isDom,
       supports3D: isThree,
-      description: 'Event-triggered trails, impacts & bursts',
+      description:
+        entry.id === 'orbit-snap' || entry.id === 'daily-flip'
+          ? 'Live FX trail / particle override active'
+          : 'Event-triggered trails, impacts & bursts',
     },
     {
       slotId: 'ui.theme',
       label: 'HUD & Visual Treatment',
       acceptedRegistries: ['ui_theme'],
-      editability: 'reference_only',
+      editability: pilotSlotEditability('ui.theme'),
       defaultRef: {
         registry: 'ui_theme',
         assetId: isDom ? 'ui-theme-cosmic-sapphire' : 'ui-hud-arcade-focus',
@@ -289,7 +323,10 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
       },
       supports2D: true,
       supports3D: isThree,
-      description: 'Color tokens, glass HUD bar & lighting controls',
+      description:
+        projectEditability === 'adapted_editable'
+          ? 'Live UI theme & Studio lighting override active'
+          : 'Color tokens, glass HUD bar & lighting controls',
     },
   ];
 
@@ -305,7 +342,7 @@ function buildStandaloneProjectManifest(entry: GameCatalogEntry): StudioProjectM
     iconKey: entry.iconKey,
     gradient: entry.gradient,
     rendererFamily,
-    editability: 'reference_only',
+    editability: projectEditability,
     provenance: {
       sourceGameId: entry.id,
       author: 'GamePad Studio',
@@ -407,7 +444,7 @@ export const STUDIO_MIGRATION_AUDIT: readonly StudioMigrationAuditEntry[] = [
     editability: 'adapted_editable',
     rendererTargets: ['canvas2d'],
     pilotWave: 'mvp_pilot',
-    notes: 'Classic Cosmos world is harvested in World Studio; game hookup scheduled for Phase 2 Pilot 1.',
+    notes: 'Live Pilot 1: Canvas2DSlotHost preserves Classic Cosmos by default and enables non-destructive world swaps.',
   },
   {
     id: 'audit-orbit-fx',
@@ -415,10 +452,10 @@ export const STUDIO_MIGRATION_AUDIT: readonly StudioMigrationAuditEntry[] = [
     gameName: 'Orbit Snap',
     componentFamily: 'Gameplay FX & Planets',
     examples: '4-layer Flame Comet trail, Anchor/Relay/Nova planets, shockwaves',
-    editability: 'reference_only',
+    editability: 'adapted_editable',
     rendererTargets: ['canvas2d'],
     pilotWave: 'mvp_pilot',
-    notes: 'FX presets harvested for discovery; Canvas2DSlotHost lands in Phase 2 Pilot 1.',
+    notes: 'Live Pilot 1: Flame Comet trail colors adapt cleanly while celestial planet primitives stay reference-safe.',
   },
   {
     id: 'audit-arcade3d-kit',
@@ -429,7 +466,7 @@ export const STUDIO_MIGRATION_AUDIT: readonly StudioMigrationAuditEntry[] = [
     editability: 'adapted_editable',
     rendererTargets: ['three3d'],
     pilotWave: 'mvp_pilot',
-    notes: 'Material & backdrop rig factories extracted; Arcade3DSlotHost lands in Phase 2 Pilot 2.',
+    notes: 'Live Pilot 2: Arcade3DSlotHost adapts Domino theme materials & studio backdrop rigs non-destructively.',
   },
   {
     id: 'audit-pool-cues',

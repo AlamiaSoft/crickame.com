@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CAT_JUMP_PACKAGE,
   FACTORY_CATALOG_PACKAGES,
   GAME_CATALOG,
   HARVESTED_GAME_WORLDS,
@@ -10,6 +11,9 @@ import {
   STUDIO_UI_REGISTRY,
   STUDIO_WORLD_PRESETS,
   STUDIO_WORLD_REGISTRY,
+  certifyGamePackage,
+  createStudioSimulation,
+  forkGamePackageV2,
   getStudioProjectById,
   getStudioWorldRegistryEntry,
   getStudioWorkspaceStats,
@@ -71,16 +75,26 @@ describe('Unified Creator Studio Registries & Project Manifests', () => {
     const orbitStandalone = getStudioProjectById('game:orbit-snap');
     expect(orbitStandalone).toBeDefined();
     expect(orbitStandalone?.kind).toBe('adapted_native');
-    expect(orbitStandalone?.editability).toBe('reference_only');
+    expect(orbitStandalone?.editability).toBe('adapted_editable');
     expect(orbitStandalone?.provenance.pilotWave).toBe('mvp_pilot');
 
     const domino = getStudioProjectById('game:domino-spark');
     expect(domino?.rendererFamily).toBe('three3d');
+    expect(domino?.editability).toBe('adapted_editable');
     expect(domino?.provenance.pilotWave).toBe('mvp_pilot');
+
+    const dailyFlip = getStudioProjectById('game:daily-flip');
+    expect(dailyFlip?.editability).toBe('adapted_editable');
+    const gridlock = getStudioProjectById('game:gridlock');
+    expect(gridlock?.editability).toBe('adapted_editable');
+
+    const brickit = getStudioProjectById('game:brickit');
+    expect(brickit?.editability).toBe('reference_only');
 
     const catJumpSet = new Set(FACTORY_CATALOG_PACKAGES.map((p) => p.slug));
     const expectedStandalone = GAME_CATALOG.filter((g) => !catJumpSet.has(g.id)).length;
-    expect(listStudioProjects({ editability: 'reference_only' })).toHaveLength(expectedStandalone);
+    expect(listStudioProjects({ editability: 'reference_only' })).toHaveLength(expectedStandalone - 4);
+    expect(listStudioProjects({ editability: 'adapted_editable' })).toHaveLength(4);
     expect(STUDIO_MIGRATION_AUDIT.length).toBeGreaterThanOrEqual(8);
   });
 
@@ -95,13 +109,45 @@ describe('Unified Creator Studio Registries & Project Manifests', () => {
     });
     expect(wrongReg.ok).toBe(false);
 
-    const standaloneOrbit = getStudioProjectById('game:orbit-snap')!;
-    const blockedRef = patchProjectSlot(standaloneOrbit, 'world.backdrop', {
+    // Non-pilot reference_only project still blocks slot patching
+    const brickitProj = getStudioProjectById('game:brickit')!;
+    const blockedRef = patchProjectSlot(brickitProj, 'world.backdrop', {
       registry: 'world',
       assetId: 'ocean',
       version: 1,
     });
     expect(blockedRef.ok).toBe(false);
+
+    // Phase 2 MVP Pilot allows patching adapted_editable slots while keeping reference_only entity slot locked
+    const orbitProj = getStudioProjectById('game:orbit-snap')!;
+    const blockedOrbitEntity = patchProjectSlot(orbitProj, 'entity.primary', {
+      registry: 'entity',
+      assetId: 'sprite-astro-fox',
+      version: 1,
+    });
+    expect(blockedOrbitEntity.ok).toBe(false);
+
+    const patchedOrbit = patchProjectSlot(
+      orbitProj,
+      'world.backdrop',
+      { registry: 'world', assetId: 'volcano', version: 1 },
+      getStudioWorldRegistryEntry('volcano')!.worldSpec,
+      'PilotTester'
+    );
+    expect(patchedOrbit.ok).toBe(true);
+    expect(patchedOrbit.manifest.projectId).toBe('draft:orbit-snap');
+    expect(orbitProj.slots.find((s) => s.slotId === 'world.backdrop')?.activeRef).toBeUndefined();
+
+    // Cross-game reuse: apply Orbit Snap Classic Cosmos onto Cat Jump Factory V2 & verify certification
+    const forkedCat = forkGamePackageV2(CAT_JUMP_PACKAGE, {
+      title: 'Cosmos Cat Climber',
+      world: classicCosmos.worldSpec,
+      worldAssetSlug: classicCosmos.slug,
+    });
+    expect(forkedCat.errors).toEqual([]);
+    expect(certifyGamePackage(forkedCat.pkg)).toMatchObject({ certified: true, score: 100 });
+    const sim = createStudioSimulation(forkedCat.pkg, { seed: 'cosmos-cat-test' });
+    expect(sim.getSnapshot().scene?.world?.id).toBe('orbit-classic-cosmos');
 
     const patched = patchProjectSlot(
       catProj,

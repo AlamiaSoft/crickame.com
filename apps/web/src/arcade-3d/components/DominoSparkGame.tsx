@@ -75,6 +75,13 @@ import {
   DOMINO_CAMERA_PRESETS,
   worldToBoard,
 } from '../game/domino3DAdapter';
+import {
+  applyDomThemeOverride,
+  mountStudioRemixBanner,
+  resolveActiveStudioProject,
+  resolveArcade3DBackdropPreset,
+  resolveDominoThemeOverride,
+} from '../../services/studio-slot-runtime';
 
 interface DominoSparkGameProps {
   onBackToHub: () => void;
@@ -2628,10 +2635,12 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
   }, [exitCascadeReplay, fireSpark, handleNextLevel, isRecordingRef, loadLevel, standUpKeepEdits, stopRecording, syncHud]);
 
   const domino3DAdapter = useMemo(
-    () =>
-      createDomino3DAdapter({
+    () => {
+      const studioProj = resolveActiveStudioProject('domino-spark');
+      const studioTheme = resolveDominoThemeOverride(studioProj);
+      return createDomino3DAdapter({
         getSim: () => simRef.current,
-        getThemeId: () => profileRef.current.themeId,
+        getThemeId: () => studioTheme ?? profileRef.current.themeId,
         getSandboxTool: () => sandboxToolRef.current,
         traceBeam: traceMarbleBeam,
         findNearestEmptySlot: (bx: number, by: number, maxDist = 44) => {
@@ -2650,9 +2659,26 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
           }
           return best;
         },
-      }),
+      });
+    },
     []
   );
+
+  const activeStudioProject = useMemo(() => resolveActiveStudioProject('domino-spark'), []);
+  const studioBackdropOverride = useMemo(
+    () => resolveArcade3DBackdropPreset(activeStudioProject),
+    [activeStudioProject]
+  );
+
+  useEffect(() => {
+    if (!activeStudioProject) return;
+    const undoTheme = applyDomThemeOverride(activeStudioProject);
+    const undoBanner = mountStudioRemixBanner(activeStudioProject, '/puzzles/domino-spark');
+    return () => {
+      undoBanner();
+      undoTheme();
+    };
+  }, [activeStudioProject]);
 
   const handle3DWebGLUnavailable = useCallback(() => {
     setWebglFallback(true);
@@ -2986,7 +3012,7 @@ export function DominoSparkGame({ onBackToHub }: DominoSparkGameProps) {
             presets={DOMINO_CAMERA_PRESETS}
             activePreset={cameraPreset}
             bloom={{ strength: 0.18, radius: 0.26, threshold: 1.18 }}
-            backdropPreset="warm-music-studio"
+            backdropPreset={studioBackdropOverride ?? 'warm-music-studio'}
             onWebGLUnavailable={handle3DWebGLUnavailable}
             onPointerDown={handle3DPointerDown}
             onPointerMove={handle3DPointerMove}
