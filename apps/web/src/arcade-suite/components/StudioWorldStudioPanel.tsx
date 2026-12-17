@@ -33,6 +33,7 @@ import {
   STUDIO_WORLD_GROUND_SURFACES,
   STUDIO_WORLD_LANDMARK_KINDS,
   STUDIO_WORLD_PRESETS,
+  STUDIO_WORLD_REGISTRY,
   STUDIO_WORLD_SURFACE_FINISHES,
   STUDIO_WORLD_TIME_OF_DAY_OPTIONS,
   STUDIO_WORLD_WEATHER_KINDS,
@@ -125,7 +126,7 @@ export function StudioWorldStudioPanel({
   const [historyIdx, setHistoryIdx] = useState(0);
   const currentWorld = history[historyIdx]?.world ?? seedWorld;
 
-  const [libraryFilter, setLibraryFilter] = useState<'all' | 'canonical' | 'cloud'>('all');
+  const [libraryFilter, setLibraryFilter] = useState<'all' | 'game_import' | 'canonical' | 'cloud'>('all');
   const [cloudWorlds, setCloudWorlds] = useState<CloudWorldItem[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | undefined>(seedWorld.id);
 
@@ -469,25 +470,27 @@ export function StudioWorldStudioPanel({
     );
   };
 
-  // Unified Library Cards (Canonical presets merged with D1 custom/community worlds)
+  // Unified Library Cards (10 Built-in presets + 8 Harvested Game Worlds + D1 custom/community worlds)
   const libraryItems = useMemo(() => {
     const seen = new Set<string>();
     const list: CloudWorldItem[] = [];
     if (libraryFilter !== 'cloud') {
-      for (const preset of STUDIO_WORLD_PRESETS) {
-        seen.add(preset.id);
+      for (const entry of STUDIO_WORLD_REGISTRY) {
+        if (libraryFilter === 'game_import' && entry.templateKind !== 'game_import') continue;
+        if (libraryFilter === 'canonical' && entry.templateKind !== 'system') continue;
+        seen.add(entry.slug);
         list.push({
-          slug: preset.id,
-          name: preset.name,
-          summary: preset.summary ?? '',
-          biomeId: preset.environment.biomeId,
-          templateKind: 'system',
-          author: 'GamePad Studio',
-          worldSpec: preset,
+          slug: entry.slug,
+          name: entry.name,
+          summary: entry.description,
+          biomeId: entry.worldSpec.environment.biomeId,
+          templateKind: entry.templateKind === 'game_import' ? 'system' : 'system',
+          author: entry.sourceGameName,
+          worldSpec: entry.worldSpec,
         });
       }
     }
-    if (libraryFilter !== 'canonical') {
+    if (libraryFilter === 'all' || libraryFilter === 'cloud') {
       for (const cw of cloudWorlds) {
         if (!seen.has(cw.slug)) {
           seen.add(cw.slug);
@@ -584,19 +587,25 @@ export function StudioWorldStudioPanel({
       <div className="rounded-2xl bg-[#0D1528] border border-white/10 p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-extrabold text-white">
-            Canonical 8 Biomes &amp; Reusable World Templates
+            Canonical 8 Biomes, Game Imports &amp; Reusable World Templates
           </span>
-          <div className="flex items-center gap-1">
-            {(['all', 'canonical', 'cloud'] as const).map((f) => (
+          <div className="flex flex-wrap items-center gap-1">
+            {(['all', 'game_import', 'canonical', 'cloud'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setLibraryFilter(f)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
                   libraryFilter === f ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-slate-300'
                 }`}
               >
-                {f === 'all' ? 'All Worlds' : f === 'canonical' ? 'Built-in Presets' : `Cloud (${cloudWorlds.length})`}
+                {f === 'all'
+                  ? `All Worlds (${STUDIO_WORLD_REGISTRY.length})`
+                  : f === 'game_import'
+                    ? 'Game Imports (8)'
+                    : f === 'canonical'
+                      ? 'Built-in Presets (10)'
+                      : `Cloud (${cloudWorlds.length})`}
               </button>
             ))}
           </div>

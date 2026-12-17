@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import {
+  FACTORY_CATALOG_PACKAGES,
+  GAME_CATALOG,
+  HARVESTED_GAME_WORLDS,
+  STUDIO_ENTITY_REGISTRY,
+  STUDIO_FX_REGISTRY,
+  STUDIO_MIGRATION_AUDIT,
+  STUDIO_PROJECT_CATALOG,
+  STUDIO_UI_REGISTRY,
+  STUDIO_WORLD_PRESETS,
+  STUDIO_WORLD_REGISTRY,
+  getStudioProjectById,
+  getStudioWorldRegistryEntry,
+  getStudioWorkspaceStats,
+  listStudioEntities,
+  listStudioFxPresets,
+  listStudioProjects,
+  listStudioUiThemes,
+  listStudioWorldRegistry,
+  patchProjectSlot,
+  resetProjectSlot,
+  searchStudioRegistries,
+} from '../src';
+
+describe('Unified Creator Studio Registries & Project Manifests', () => {
+  it('combines all 10 built-in presets and 8 harvested game worlds in STUDIO_WORLD_REGISTRY', () => {
+    expect(STUDIO_WORLD_PRESETS).toHaveLength(10);
+    expect(HARVESTED_GAME_WORLDS).toHaveLength(8);
+    expect(STUDIO_WORLD_REGISTRY).toHaveLength(18);
+
+    const classicCosmos = getStudioWorldRegistryEntry('orbit-classic-cosmos');
+    expect(classicCosmos).toBeDefined();
+    expect(classicCosmos?.sourceGameId).toBe('orbit-snap');
+    expect(classicCosmos?.templateKind).toBe('game_import');
+    expect(classicCosmos?.worldSpec.environment.biomeId).toBe('space');
+
+    const imports = listStudioWorldRegistry({ source: 'game_import' });
+    expect(imports).toHaveLength(8);
+    expect(imports.some((w) => w.id === 'hellfire-citadel')).toBe(true);
+    expect(imports.some((w) => w.id === 'arcade3d-warm-music-studio')).toBe(true);
+  });
+
+  it('keeps Entity, Material, FX (ambient vs gameplay), and UI registries populated with accurate provenance', () => {
+    expect(STUDIO_ENTITY_REGISTRY.length).toBeGreaterThanOrEqual(20);
+    expect(listStudioEntities({ kind: 'materials' }).length).toBeGreaterThanOrEqual(8);
+    expect(listStudioEntities({ sourceGameId: 'tiny-horde' })).toHaveLength(7);
+
+    const ambientFx = listStudioFxPresets({ fxSystem: 'ambient' });
+    const gameplayFx = listStudioFxPresets({ fxSystem: 'gameplay' });
+    expect(ambientFx.length).toBeGreaterThanOrEqual(4);
+    expect(gameplayFx.length).toBeGreaterThanOrEqual(8);
+    expect(gameplayFx.some((f) => f.id === 'fx-orbit-flame-comet')).toBe(true);
+
+    expect(STUDIO_UI_REGISTRY.length).toBeGreaterThanOrEqual(8);
+    expect(listStudioUiThemes({ category: 'lighting_preset' })).toHaveLength(3);
+
+    const searchRes = searchStudioRegistries('orbit');
+    expect(searchRes.worlds.some((w) => w.id === 'orbit-classic-cosmos')).toBe(true);
+    expect(searchRes.fx.some((f) => f.sourceGameId === 'orbit-snap')).toBe(true);
+  });
+
+  it('represents every Factory V2 game and every standalone GAME_CATALOG entry honestly without false editability', () => {
+    for (const pkg of FACTORY_CATALOG_PACKAGES) {
+      const proj = getStudioProjectById(`factory:${pkg.slug}`);
+      expect(proj).toBeDefined();
+      expect(proj?.kind).toBe('factory_v2');
+      expect(proj?.editability).toBe('native_editable');
+    }
+
+    const orbitStandalone = getStudioProjectById('game:orbit-snap');
+    expect(orbitStandalone).toBeDefined();
+    expect(orbitStandalone?.kind).toBe('adapted_native');
+    expect(orbitStandalone?.editability).toBe('reference_only');
+    expect(orbitStandalone?.provenance.pilotWave).toBe('mvp_pilot');
+
+    const domino = getStudioProjectById('game:domino-spark');
+    expect(domino?.rendererFamily).toBe('three3d');
+    expect(domino?.provenance.pilotWave).toBe('mvp_pilot');
+
+    const catJumpSet = new Set(FACTORY_CATALOG_PACKAGES.map((p) => p.slug));
+    const expectedStandalone = GAME_CATALOG.filter((g) => !catJumpSet.has(g.id)).length;
+    expect(listStudioProjects({ editability: 'reference_only' })).toHaveLength(expectedStandalone);
+    expect(STUDIO_MIGRATION_AUDIT.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('enforces immutable baselines, registry checks, pinned snapshots & reset on patchProjectSlot()', () => {
+    const catProj = getStudioProjectById('factory:cat-jump')!;
+    const classicCosmos = getStudioWorldRegistryEntry('orbit-classic-cosmos')!;
+
+    const wrongReg = patchProjectSlot(catProj, 'world.backdrop', {
+      registry: 'fx',
+      assetId: 'fx-ambient-stars',
+      version: 1,
+    });
+    expect(wrongReg.ok).toBe(false);
+
+    const standaloneOrbit = getStudioProjectById('game:orbit-snap')!;
+    const blockedRef = patchProjectSlot(standaloneOrbit, 'world.backdrop', {
+      registry: 'world',
+      assetId: 'ocean',
+      version: 1,
+    });
+    expect(blockedRef.ok).toBe(false);
+
+    const patched = patchProjectSlot(
+      catProj,
+      'world.backdrop',
+      { registry: 'world', assetId: classicCosmos.id, version: 1 },
+      classicCosmos.worldSpec,
+      'TestCreator'
+    );
+    expect(patched.ok).toBe(true);
+    expect(patched.manifest.projectId).toBe('draft:cat-jump');
+    expect(patched.manifest.provenance.isOfficialBaseline).toBe(false);
+    expect(patched.manifest.provenance.parentProjectId).toBe('factory:cat-jump');
+    expect(patched.manifest.pinnedSnapshots['world:orbit-classic-cosmos@1']).toBeDefined();
+
+    // Baseline stays untouched
+    expect(catProj.provenance.isOfficialBaseline).toBe(true);
+    expect(catProj.slots[0]?.activeRef).toBeUndefined();
+
+    const reset = resetProjectSlot(patched.manifest, 'world.backdrop');
+    expect(reset.slots.find((s) => s.slotId === 'world.backdrop')?.activeRef).toBeUndefined();
+  });
+
+  it('computes accurate workspace stats matching live registries', () => {
+    const stats = getStudioWorkspaceStats();
+    expect(stats.totalProjects).toBe(STUDIO_PROJECT_CATALOG.length);
+    expect(stats.worldCount).toBe(STUDIO_WORLD_REGISTRY.length);
+    expect(stats.harvestedWorldCount).toBe(HARVESTED_GAME_WORLDS.length);
+    expect(stats.entityAndMaterialCount).toBe(STUDIO_ENTITY_REGISTRY.length);
+    expect(stats.fxCount).toBe(STUDIO_FX_REGISTRY.length);
+    expect(stats.uiComponentCount).toBe(STUDIO_UI_REGISTRY.length);
+    expect(stats.totalReusableAssets).toBe(
+      STUDIO_WORLD_REGISTRY.length +
+        STUDIO_ENTITY_REGISTRY.length +
+        STUDIO_FX_REGISTRY.length +
+        STUDIO_UI_REGISTRY.length
+    );
+  });
+});

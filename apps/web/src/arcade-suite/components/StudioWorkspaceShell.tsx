@@ -1,49 +1,84 @@
 import {
   ArrowLeft,
   Blocks,
+  Box,
+  Clock,
   Crown,
   Globe,
+  Home,
   Layers,
   Play,
+  Plus,
+  Search,
+  Settings,
   Sparkles,
   Wand2,
   Wrench,
+  X,
 } from 'lucide-react';
-import { Suspense, lazy, useEffect, useState } from 'react';
-import { getFactoryPackageBySlug, type GamePackageV2 } from '@crickiq/game-engine';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
-  fetchCommunityUgcLevels,
-  recordCommunityUgcPlay,
-  type CommunityUgcLevelDTO,
-} from '../../services/ugc-cloud';
+  getFactoryPackageBySlug,
+  getStudioProjectById,
+  getStudioWorkspaceStats,
+  type GamePackageV2,
+  type StudioProjectManifest,
+  type StudioWorldSpec,
+} from '@crickiq/game-engine';
+import type { CommunityUgcLevelDTO } from '../../services/ugc-cloud';
 import { getApiBaseUrl } from '../../services/storage';
 import type { UgcGameId } from '../game/arcadeUgc';
-import { getGameLabel } from '../game/duel';
 import type { StudioAiQuotaStatus } from './AnimatedSpriteCastPicker';
-import { StudioFactoryRemixModal } from './StudioFactoryRemixModal';
-import { StudioSpriteHubPanel } from './StudioSpriteHubPanel';
 
+const StudioOverviewPanel = lazy(() =>
+  import('./StudioOverviewPanel').then((m) => ({ default: m.StudioOverviewPanel }))
+);
+const StudioProjectsPanel = lazy(() =>
+  import('./StudioProjectsPanel').then((m) => ({ default: m.StudioProjectsPanel }))
+);
 const StudioWorldStudioPanel = lazy(() =>
   import('./StudioWorldStudioPanel').then((m) => ({ default: m.StudioWorldStudioPanel }))
 );
-
+const StudioAssetLibraryPanel = lazy(() =>
+  import('./StudioAssetLibraryPanel').then((m) => ({ default: m.StudioAssetLibraryPanel }))
+);
+const StudioEffectsLibraryPanel = lazy(() =>
+  import('./StudioEffectsUiPanels').then((m) => ({ default: m.StudioEffectsLibraryPanel }))
+);
+const StudioUiLibraryPanel = lazy(() =>
+  import('./StudioEffectsUiPanels').then((m) => ({ default: m.StudioUiLibraryPanel }))
+);
+const StudioRemixTemplatesPanel = lazy(() =>
+  import('./StudioManagePanels').then((m) => ({ default: m.StudioRemixTemplatesPanel }))
+);
+const StudioAiDirectorPanel = lazy(() =>
+  import('./StudioManagePanels').then((m) => ({ default: m.StudioAiDirectorPanel }))
+);
+const StudioImportsMigrationPanel = lazy(() =>
+  import('./StudioManagePanels').then((m) => ({ default: m.StudioImportsMigrationPanel }))
+);
+const StudioVersionsPanel = lazy(() =>
+  import('./StudioManagePanels').then((m) => ({ default: m.StudioVersionsPanel }))
+);
+const StudioSettingsPanel = lazy(() =>
+  import('./StudioManagePanels').then((m) => ({ default: m.StudioSettingsPanel }))
+);
 const StudioPackagePlayOverlay = lazy(() =>
   import('./StudioPackagePlayOverlay').then((m) => ({ default: m.StudioPackagePlayOverlay }))
 );
 
-export type StudioTabId = 'factory' | 'worlds' | 'sprites' | 'builder' | 'levels' | 'community';
-
-const STUDIO_LEVEL_GAMES: Array<{ id: UgcGameId; subtitle: string }> = [
-  { id: 'ricochet', subtitle: 'Puzzle Maker' },
-  { id: 'horde', subtitle: 'Sector Architect' },
-  { id: 'carrom', subtitle: 'Trickshot Maker' },
-  { id: 'orbit', subtitle: 'Constellation Editor' },
-  { id: 'slice', subtitle: 'Shape Studio' },
-  { id: 'classic_ludo', subtitle: 'House Rules Lab' },
-  { id: 'ludo', subtitle: 'House Rules Lab' },
-  { id: 'merge', subtitle: 'Challenge Designer' },
-  { id: 'stack', subtitle: 'Challenge Designer' },
-];
+export type StudioTabId =
+  | 'overview'
+  | 'projects'
+  | 'worlds'
+  | 'assets'
+  | 'effects'
+  | 'ui'
+  | 'remix'
+  | 'ai'
+  | 'imports'
+  | 'versions'
+  | 'settings';
 
 export interface StudioWorkspaceShellProps {
   onClose: () => void;
@@ -54,25 +89,79 @@ export interface StudioWorkspaceShellProps {
   myAiGamesCount?: number;
 }
 
-function detectInitialStudioTab(): StudioTabId {
-  if (typeof window === 'undefined') return 'factory';
-  const search = new URLSearchParams(window.location.search);
-  const tab = search.get('tab')?.trim().toLowerCase();
-  if (
-    tab === 'factory' ||
-    tab === 'worlds' ||
-    tab === 'sprites' ||
-    tab === 'builder' ||
-    tab === 'levels' ||
-    tab === 'community'
-  ) {
-    return tab;
+const PAGE_LABELS: Record<StudioTabId, string> = {
+  overview: 'Overview',
+  projects: 'Game Projects',
+  worlds: 'World Studio',
+  assets: 'Asset Library',
+  effects: 'Effects & Animation',
+  ui: 'UI Library',
+  remix: 'Remix & Templates',
+  ai: 'AI Director',
+  imports: 'Imports & Migration',
+  versions: 'Versions & History',
+  settings: 'Studio Settings',
+};
+
+function detectInitialStudioRoute(): {
+  tab: StudioTabId;
+  projectId: string | null;
+  assetSubTab: 'all' | 'sheets';
+} {
+  if (typeof window === 'undefined') {
+    return { tab: 'overview', projectId: null, assetSubTab: 'all' };
   }
-  const tool = search.get('tool')?.trim().toLowerCase();
-  if (tool === 'worlds' || search.get('worlds') === '1') return 'worlds';
-  if (tool === 'sprites' || search.get('sprites') === '1') return 'sprites';
-  if (tool === 'factory') return 'factory';
-  return 'factory';
+  const search = new URLSearchParams(window.location.search);
+  const rawTab = search.get('tab')?.trim().toLowerCase();
+  const rawTool = search.get('tool')?.trim().toLowerCase();
+  const rawProject = search.get('project')?.trim();
+  const rawFactory = search.get('factory')?.trim().toLowerCase();
+
+  if (rawProject) {
+    const matched = getStudioProjectById(rawProject);
+    if (matched) {
+      return { tab: 'projects', projectId: matched.projectId, assetSubTab: 'all' };
+    }
+  }
+
+  if (rawTab === 'worlds' || rawTool === 'worlds' || search.get('worlds') === '1') {
+    return { tab: 'worlds', projectId: null, assetSubTab: 'all' };
+  }
+  if (
+    rawTab === 'sprites' ||
+    rawTab === 'assets' ||
+    rawTool === 'sprites' ||
+    search.get('sprites') === '1'
+  ) {
+    return {
+      tab: 'assets',
+      projectId: null,
+      assetSubTab: rawTab === 'sprites' || rawTool === 'sprites' || search.get('sprites') === '1' ? 'sheets' : 'all',
+    };
+  }
+  if (rawTab === 'factory' || rawTool === 'factory') {
+    return {
+      tab: 'projects',
+      projectId: rawFactory ? `factory:${rawFactory}` : 'factory:cat-jump',
+      assetSubTab: 'all',
+    };
+  }
+  if (rawTab === 'builder' || rawTab === 'levels' || rawTab === 'community' || rawTab === 'remix') {
+    return { tab: 'remix', projectId: null, assetSubTab: 'all' };
+  }
+  if (
+    rawTab === 'overview' ||
+    rawTab === 'projects' ||
+    rawTab === 'effects' ||
+    rawTab === 'ui' ||
+    rawTab === 'ai' ||
+    rawTab === 'imports' ||
+    rawTab === 'versions' ||
+    rawTab === 'settings'
+  ) {
+    return { tab: rawTab, projectId: null, assetSubTab: 'all' };
+  }
+  return { tab: 'overview', projectId: null, assetSubTab: 'all' };
 }
 
 export function StudioWorkspaceShell({
@@ -83,13 +172,27 @@ export function StudioWorkspaceShell({
   onOpenAiBuilder,
   myAiGamesCount = 0,
 }: StudioWorkspaceShellProps) {
-  const [activeTab, setActiveTab] = useState<StudioTabId>(() => detectInitialStudioTab());
+  const initialRoute = useMemo(() => detectInitialStudioRoute(), []);
+  const stats = useMemo(() => getStudioWorkspaceStats(), []);
+
+  const [activeTab, setActiveTab] = useState<StudioTabId>(initialRoute.tab);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(initialRoute.projectId);
+  const [assetSubTab, setAssetSubTab] = useState<'all' | 'sheets'>(initialRoute.assetSubTab);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [aiInitialPrompt, setAiInitialPrompt] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newProjectTitle, setNewProjectTitle] = useState('');
+  const [newProjectMode, setNewProjectMode] = useState<'factory_v2' | 'ai_builder' | 'world' | 'level_maker'>('factory_v2');
+
   const [quota, setQuota] = useState<StudioAiQuotaStatus | null>(null);
+  const [cloudWorldCount, setCloudWorldCount] = useState(0);
+  const [cloudPackageCount, setCloudPackageCount] = useState(0);
+
   const [selectedHeroSprite, setSelectedHeroSprite] = useState<
     { url: string; name?: string; nonce: number } | undefined
   >(undefined);
   const [selectedWorldState, setSelectedWorldState] = useState<
-    { world: import('@crickiq/game-engine').StudioWorldSpec; slug?: string; nonce: number } | undefined
+    { world: StudioWorldSpec; slug?: string; nonce: number } | undefined
   >(undefined);
   const [previewState, setPreviewState] = useState<{
     pkg: GamePackageV2;
@@ -98,7 +201,8 @@ export function StudioWorkspaceShell({
     if (typeof window === 'undefined') return null;
     const search = new URLSearchParams(window.location.search);
     const factorySlug = search.get('factory')?.trim().toLowerCase();
-    if (!factorySlug) return null;
+    const hasFactoryTab = search.get('tab')?.toLowerCase() === 'factory' || search.get('tool')?.toLowerCase() === 'factory';
+    if (!factorySlug || hasFactoryTab) return null;
     const found = getFactoryPackageBySlug(factorySlug);
     if (!found) return null;
     return {
@@ -106,10 +210,6 @@ export function StudioWorkspaceShell({
       renderMode: search.get('render')?.toLowerCase() === '3d' ? '3d' : '2d',
     };
   });
-
-  const [communityLevels, setCommunityLevels] = useState<CommunityUgcLevelDTO[]>([]);
-  const [factoryPackages, setFactoryPackages] = useState<GamePackageV2[]>([]);
-  const [loadingCommunity, setLoadingCommunity] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,311 +219,487 @@ export function StudioWorkspaceShell({
         if (!cancelled && data?.sprites) setQuota(data);
       })
       .catch(() => {});
+
+    void fetch(`${getApiBaseUrl()}/api/studio/worlds`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { worlds?: Array<{ templateKind?: string }> } | null) => {
+        if (!cancelled && Array.isArray(data?.worlds)) {
+          setCloudWorldCount(data.worlds.filter((w) => w.templateKind !== 'system').length);
+        }
+      })
+      .catch(() => {});
+
+    void fetch(`${getApiBaseUrl()}/api/studio/factory/packages`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { packages?: GamePackageV2[] } | null) => {
+        if (!cancelled && Array.isArray(data?.packages)) {
+          const customCount = data.packages.filter((p) => p.tier !== 'system').length;
+          setCloudPackageCount(customCount);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       cancelled = true;
     };
   }, []);
 
-  useEffect(() => {
-    if (activeTab !== 'community') return;
-    let active = true;
-    setLoadingCommunity(true);
-    void Promise.all([
-      fetchCommunityUgcLevels().catch(() => [] as CommunityUgcLevelDTO[]),
-      fetch(`${getApiBaseUrl()}/api/studio/factory/packages`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d: { packages?: GamePackageV2[] } | null) => d?.packages ?? [])
-        .catch(() => [] as GamePackageV2[]),
-    ]).then(([levels, pkgs]) => {
-      if (!active) return;
-      setCommunityLevels(levels);
-      setFactoryPackages(pkgs);
-      setLoadingCommunity(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [activeTab]);
+  const syncUrl = (tab: StudioTabId, projectId: string | null) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tab);
+    if (projectId) url.searchParams.set('project', projectId);
+    else url.searchParams.delete('project');
+    url.searchParams.delete('tool');
+    window.history.replaceState({}, '', url.toString());
+  };
 
-  const switchTab = (next: StudioTabId) => {
+  const switchTab = (next: StudioTabId, nextProjectId: string | null = null) => {
     setActiveTab(next);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', next);
-      url.searchParams.delete('tool');
-      window.history.replaceState({}, '', url.toString());
+    if (next !== 'projects') {
+      setSelectedProjectId(null);
+      syncUrl(next, null);
+    } else {
+      setSelectedProjectId(nextProjectId);
+      syncUrl(next, nextProjectId);
     }
   };
 
-  const navItems: Array<{ id: StudioTabId; label: string; icon: typeof Layers }> = [
-    { id: 'factory', label: 'Factory V2', icon: Layers },
-    { id: 'worlds', label: 'Worlds', icon: Globe },
-    { id: 'sprites', label: 'Sprites', icon: Sparkles },
-    { id: 'builder', label: 'AI Builder', icon: Wand2 },
-    { id: 'levels', label: 'Level Makers', icon: Wrench },
-    { id: 'community', label: 'Community', icon: Globe },
+  const openProject = (proj: StudioProjectManifest | null) => {
+    if (!proj) {
+      switchTab('projects', null);
+      return;
+    }
+    switchTab('projects', proj.projectId);
+  };
+
+  const handleConfirmCreate = () => {
+    setCreateOpen(false);
+    if (newProjectMode === 'ai_builder') {
+      onOpenAiBuilder?.();
+      return;
+    }
+    if (newProjectMode === 'world') {
+      switchTab('worlds');
+      return;
+    }
+    if (newProjectMode === 'level_maker') {
+      switchTab('remix');
+      return;
+    }
+    const base = getStudioProjectById('factory:cat-jump') ?? null;
+    openProject(base);
+  };
+
+  const workspaceNav: Array<{ id: StudioTabId; label: string; icon: typeof Home; count?: number }> = [
+    { id: 'overview', label: 'Overview', icon: Home },
+    {
+      id: 'projects',
+      label: 'Game Projects',
+      icon: Layers,
+      count: stats.totalProjects + cloudPackageCount,
+    },
+    { id: 'worlds', label: 'World Studio', icon: Globe },
+    { id: 'assets', label: 'Asset Library', icon: Sparkles },
+    { id: 'effects', label: 'Effects & Animation', icon: Box },
+    { id: 'ui', label: 'UI Library', icon: Blocks },
   ];
 
+  const createNav: Array<{ id: StudioTabId; label: string; icon: typeof Wand2; badge?: string }> = [
+    { id: 'remix', label: 'Remix & Templates', icon: Wrench },
+    { id: 'ai', label: 'AI Director', icon: Wand2, badge: 'AI' },
+  ];
+
+  const manageNav: Array<{ id: StudioTabId; label: string; icon: typeof Clock }> = [
+    { id: 'imports', label: 'Imports & Migration', icon: Wrench },
+    { id: 'versions', label: 'Versions & History', icon: Clock },
+    { id: 'settings', label: 'Studio Settings', icon: Settings },
+  ];
+
+  const quotaPct = quota?.sprites.limit
+    ? Math.min(100, Math.round((quota.sprites.remaining / quota.sprites.limit) * 100))
+    : 100;
+
   return (
-    <div className="fixed inset-0 z-50 bg-[#070B16] text-white flex flex-col overflow-hidden">
-      {/* Top Studio Application Bar */}
-      <header className="w-full px-4 sm:px-6 py-3 border-b border-white/10 bg-[#0B1224]/95 flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="fixed inset-0 z-50 bg-[#07090F] text-[#EDF3FF] flex flex-col lg:flex-row overflow-hidden">
+      {/* Left Sidebar (Desktop) + Scrollable Bar (Mobile) */}
+      <aside className="lg:w-60 bg-[#0B101C] border-b lg:border-b-0 lg:border-r border-[#26334C] flex flex-col shrink-0">
+        <div className="px-4 py-3.5 flex items-center justify-between lg:justify-start gap-2.5 border-b border-[#26334C]/70">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2BE4FF] via-[#9B83FF] to-[#FFC96B] flex items-center justify-center text-slate-950 font-extrabold text-sm shadow-lg shrink-0">
+              G
+            </div>
+            <div className="min-w-0">
+              <div className="font-display text-sm font-extrabold text-white truncate">
+                GamePad Studio
+              </div>
+              <div className="text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                Creator workspace
+              </div>
+            </div>
+          </div>
           <button
             type="button"
-            onClick={onClose}
-            className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            onClick={() => setCreateOpen(true)}
+            className="lg:hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Create</span>
           </button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Blocks className="w-4 h-4 text-cyan-400 shrink-0" />
-              <h1 className="font-display text-base sm:text-lg font-extrabold truncate">
-                GAMEPAD Creator Studio
-              </h1>
-            </div>
-            <p className="text-[11px] text-slate-400 hidden sm:block">
-              Full-page AI Game Factory, Animated Sprite Hub, Level Makers &amp; Certified Publishing
-            </p>
-          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {quota && (
-            <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-200">
-              {quota.hasCreatorPass ? <Crown className="w-3.5 h-3.5 text-amber-300" /> : null}
-              <span>
-                {quota.requiresSignIn
-                  ? 'Guest · Sign in for 2 AI sprites/day'
-                  : `AI Sprites: ${quota.sprites.remaining}/${quota.sprites.limit} left today`}
-              </span>
-            </div>
-          )}
-          <a
-            href="/arcade/cat-jump"
-            className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            <span>Play Cat Jump</span>
-          </a>
-        </div>
-      </header>
-
-      {/* Body Layout: Left Sidebar (Desktop) + Scrollable Main Pane */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <nav
           aria-label="Studio Workspace Navigation"
-          className="flex lg:flex-col gap-1.5 p-2.5 lg:p-3 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0A1020] overflow-x-auto lg:w-56 shrink-0"
+          className="flex lg:flex-col gap-1 p-2.5 lg:p-3 overflow-x-auto lg:overflow-y-auto lg:flex-1"
         >
-          {navItems.map(({ id, label, icon: Icon }) => {
+          <div className="hidden lg:block px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            Workspace
+          </div>
+          {workspaceNav.map(({ id, label, icon: Icon, count }) => {
             const active = activeTab === id;
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => switchTab(id)}
-                className={`px-3.5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
+                className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2.5 whitespace-nowrap cursor-pointer transition-colors border ${
                   active
-                    ? 'bg-cyan-400 text-slate-950 shadow-md'
-                    : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                    ? 'bg-gradient-to-r from-[#253956] to-[#242444] border-[#42547A] text-white shadow-[inset_2px_0_0_#2BE4FF]'
+                    : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{label}</span>
+                <Icon className="w-4 h-4 shrink-0 text-cyan-300" />
+                <span className="truncate">{label}</span>
+                {typeof count === 'number' && (
+                  <span className="hidden lg:inline-flex ml-auto px-1.5 py-0.5 rounded-full bg-[#26344B] text-[10px] font-mono text-slate-200">
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          <div className="hidden lg:block px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            Create &amp; discover
+          </div>
+          {createNav.map(({ id, label, icon: Icon, badge }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => switchTab(id)}
+                className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2.5 whitespace-nowrap cursor-pointer transition-colors border ${
+                  active
+                    ? 'bg-gradient-to-r from-[#253956] to-[#242444] border-[#42547A] text-white shadow-[inset_2px_0_0_#2BE4FF]'
+                    : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0 text-violet-300" />
+                <span className="truncate">{label}</span>
+                {badge && (
+                  <span className="hidden lg:inline-flex ml-auto px-2 py-0.5 rounded-full bg-[#30284C] text-[10px] text-[#C7B9FF]">
+                    {badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          <div className="hidden lg:block px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            Manage
+          </div>
+          {manageNav.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => switchTab(id)}
+                className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2.5 whitespace-nowrap cursor-pointer transition-colors border ${
+                  active
+                    ? 'bg-gradient-to-r from-[#253956] to-[#242444] border-[#42547A] text-white shadow-[inset_2px_0_0_#2BE4FF]'
+                    : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0 text-slate-400" />
+                <span className="truncate">{label}</span>
               </button>
             );
           })}
         </nav>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <div className="max-w-5xl mx-auto">
-            <div className={activeTab === 'factory' ? '' : 'hidden'}>
-              <StudioFactoryRemixModal
-                embedded
-                playerName="Creator"
-                initialHeroSpriteUrl={selectedHeroSprite?.url}
-                heroSpriteSelectionNonce={selectedHeroSprite?.nonce}
-                initialWorld={selectedWorldState?.world}
-                worldSelectionNonce={selectedWorldState?.nonce}
-                onPreviewPackage={(pkg, renderMode) => setPreviewState({ pkg, renderMode })}
-                onOpenSpriteViewer={() => switchTab('sprites')}
-                onOpenWorldStudio={(world) => {
-                  if (world) {
-                    setSelectedWorldState({ world, nonce: Date.now() });
+        {/* Real AI Quota & Creator Tier Footer */}
+        <div className="hidden lg:block m-3 p-3 rounded-xl border border-[#26334C] bg-[#12192A] space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#FFC96B] to-[#9B83FF] flex items-center justify-center text-slate-950 font-extrabold text-xs shrink-0">
+              {quota?.hasCreatorPass ? <Crown className="w-3.5 h-3.5" /> : 'C'}
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold text-white truncate">
+                {quota?.hasCreatorPass ? 'Creator Pass' : quota?.requiresSignIn ? 'Guest Session' : 'Creator Tier'}
+              </div>
+              <div className="text-[10px] text-slate-400 truncate">
+                {quota
+                  ? quota.requiresSignIn
+                    ? 'Sign in for AI sprite quota'
+                    : `AI Sprites: ${quota.sprites.remaining}/${quota.sprites.limit} today`
+                  : 'Connected · Production'}
+              </div>
+            </div>
+          </div>
+          <div className="h-1.5 rounded-full bg-[#29344A] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#2BE4FF] to-[#9B83FF]"
+              style={{ width: `${quotaPct}%` }}
+            />
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+        {/* Sticky Topbar */}
+        <header className="h-16 px-4 sm:px-6 border-b border-[#26334C] bg-[#0B101C]/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Exit</span>
+            </button>
+            <div className="text-xs text-slate-400 truncate">
+              GamePad <span className="text-slate-600">/</span>{' '}
+              <b className="text-white">{PAGE_LABELS[activeTab]}</b>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="relative hidden sm:block w-56 md:w-64">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && searchQuery.trim()) {
+                    switchTab('projects', null);
                   }
-                  switchTab('worlds');
                 }}
+                placeholder="Search projects..."
+                className="w-full rounded-xl bg-[#111A2A] border border-[#26334C] pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
               />
             </div>
 
-            {activeTab === 'worlds' && (
-              <Suspense
-                fallback={
-                  <div className="py-16 text-center text-xs text-cyan-200">
-                    Loading World Studio...
-                  </div>
-                }
-              >
+            <a
+              href="/arcade/cat-jump"
+              className="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>Play Cat Jump</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="hidden lg:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#2BE4FF] to-[#9B83FF] text-slate-950 text-xs font-extrabold shadow-md cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Scrollable Workspace Content */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="max-w-7xl mx-auto">
+            <Suspense
+              fallback={
+                <div className="py-16 text-center text-xs text-cyan-200">
+                  Loading Studio workspace...
+                </div>
+              }
+            >
+              {activeTab === 'overview' && (
+                <StudioOverviewPanel
+                  cloudPackageCount={cloudPackageCount}
+                  cloudWorldCount={cloudWorldCount}
+                  onNavigate={(tab) => switchTab(tab)}
+                  onOpenProject={openProject}
+                  onOpenCreate={() => setCreateOpen(true)}
+                  onRunAiDirection={(prompt) => {
+                    setAiInitialPrompt(prompt);
+                    switchTab('ai');
+                  }}
+                />
+              )}
+
+              {activeTab === 'projects' && (
+                <StudioProjectsPanel
+                  selectedProjectId={selectedProjectId}
+                  searchQuery={searchQuery}
+                  initialHeroSpriteUrl={selectedHeroSprite?.url}
+                  heroSpriteSelectionNonce={selectedHeroSprite?.nonce}
+                  initialWorld={selectedWorldState?.world}
+                  worldSelectionNonce={selectedWorldState?.nonce}
+                  onSelectProject={openProject}
+                  onPreviewPackage={(pkg, renderMode) => setPreviewState({ pkg, renderMode })}
+                  onOpenSpriteViewer={() => {
+                    setAssetSubTab('sheets');
+                    switchTab('assets');
+                  }}
+                  onOpenWorldStudio={(world) => {
+                    if (world) {
+                      setSelectedWorldState({ world, nonce: Date.now() });
+                    }
+                    switchTab('worlds');
+                  }}
+                  onOpenCreate={() => setCreateOpen(true)}
+                  onOpenImports={() => switchTab('imports')}
+                />
+              )}
+
+              {activeTab === 'worlds' && (
                 <StudioWorldStudioPanel
                   initialWorld={selectedWorldState?.world}
                   onUseWorldInFactory={(world, slug) => {
                     setSelectedWorldState({ world, slug, nonce: Date.now() });
-                    switchTab('factory');
+                    switchTab('projects', 'factory:cat-jump');
                   }}
                 />
-              </Suspense>
-            )}
+              )}
 
-            {activeTab === 'sprites' && (
-              <StudioSpriteHubPanel
-                onUseInFactory={(entry) => {
-                  setSelectedHeroSprite({
-                    url: entry.atlasUrl,
-                    name: entry.name,
-                    nonce: Date.now(),
-                  });
-                  switchTab('factory');
-                }}
-              />
-            )}
+              {activeTab === 'assets' && (
+                <StudioAssetLibraryPanel
+                  initialSubTab={assetSubTab}
+                  onUseSpriteInFactory={(entry) => {
+                    setSelectedHeroSprite({
+                      url: entry.atlasUrl,
+                      name: entry.name,
+                      nonce: Date.now(),
+                    });
+                    switchTab('projects', 'factory:cat-jump');
+                  }}
+                  onOpenImports={() => switchTab('imports')}
+                />
+              )}
 
-            {activeTab === 'builder' && (
-              <div className="rounded-3xl bg-[#0D1528] border border-cyan-400/25 p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
-                      AI Game &amp; Cast Builder
-                    </div>
-                    <h2 className="font-display text-xl sm:text-2xl font-extrabold">
-                      Compose Classic Studio Games with Animated Sprites
-                    </h2>
-                    <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-                      Select your world, physics, and animated hero/enemy sprites (including Cat Climber or custom AI-generated sheets) in the split-pane builder.
-                    </p>
-                  </div>
-                  {onOpenAiBuilder && (
-                    <button
-                      type="button"
-                      onClick={onOpenAiBuilder}
-                      className="px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 text-sm font-extrabold inline-flex items-center gap-2 shadow-lg cursor-pointer"
-                    >
-                      <Wand2 className="w-4 h-4" />
-                      <span>
-                        Launch Split-Pane Builder {myAiGamesCount > 0 ? `(${myAiGamesCount} Saved)` : ''}
-                      </span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
+              {activeTab === 'effects' && <StudioEffectsLibraryPanel />}
 
-            {activeTab === 'levels' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <button
-                  type="button"
-                  onClick={onSelectGolfMaker}
-                  className="p-4 rounded-2xl bg-[#0D1528] hover:bg-slate-800/80 border border-emerald-400/35 text-left cursor-pointer transition-colors"
-                >
-                  <div className="text-sm font-extrabold text-white">Pocket Golf — Course Maker</div>
-                  <div className="text-xs text-slate-400 mt-1">
-                    Rails, bumpers, portals &amp; par targets
-                  </div>
-                </button>
-                {STUDIO_LEVEL_GAMES.map(({ id, subtitle }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onSelectArcadeStudio(id)}
-                    className="p-4 rounded-2xl bg-[#0D1528] hover:bg-slate-800/80 border border-white/10 hover:border-cyan-400/40 text-left cursor-pointer transition-colors"
-                  >
-                    <div className="text-sm font-extrabold text-white">{getGameLabel(id)}</div>
-                    <div className="text-xs text-slate-400 mt-1">{subtitle}</div>
-                  </button>
-                ))}
-              </div>
-            )}
+              {activeTab === 'ui' && <StudioUiLibraryPanel />}
 
-            {activeTab === 'community' && (
-              <div className="space-y-5">
-                {factoryPackages.length > 0 && (
-                  <div className="space-y-2.5">
-                    <h2 className="text-sm font-extrabold text-cyan-300 uppercase tracking-wider">
-                      Certified Factory V2 Games &amp; Remixes
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {factoryPackages.map((pkg) => (
-                        <div
-                          key={pkg.slug}
-                          className="p-4 rounded-2xl bg-[#0D1528] border border-white/10 flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-sm font-extrabold text-white truncate">
-                              {pkg.spec.title}
-                            </div>
-                            <div className="text-xs text-slate-400 mt-0.5">
-                              {pkg.tier} · By {pkg.provenance.authorDisplay}
-                            </div>
-                          </div>
-                          <a
-                            href={`/arcade/play/${pkg.slug}`}
-                            className="shrink-0 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold"
-                          >
-                            Play
-                          </a>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              {activeTab === 'remix' && (
+                <StudioRemixTemplatesPanel
+                  onOpenProject={openProject}
+                  onSelectGolfMaker={onSelectGolfMaker}
+                  onSelectArcadeStudio={onSelectArcadeStudio}
+                  onPlayCommunityLevel={onPlayCommunityLevel}
+                  onOpenAiBuilder={onOpenAiBuilder}
+                  myAiGamesCount={myAiGamesCount}
+                />
+              )}
 
-                <div className="space-y-2.5">
-                  <h2 className="text-sm font-extrabold text-slate-300 uppercase tracking-wider">
-                    Community UGC Levels
-                  </h2>
-                  {loadingCommunity ? (
-                    <div className="py-8 text-center text-xs text-slate-400">
-                      Loading verified Community Levels...
-                    </div>
-                  ) : communityLevels.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-slate-400">
-                      No public Community Levels published yet. Unlock Creator Pass to publish yours!
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {communityLevels.map((lvl) => (
-                        <div
-                          key={lvl.id}
-                          className="p-3.5 rounded-2xl bg-[#0D1528] border border-white/10 flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-sm font-bold text-white truncate">{lvl.title}</div>
-                            <div className="text-xs text-slate-400 mt-0.5">
-                              {lvl.gameId === 'golf' ? 'Pocket Golf' : getGameLabel(lvl.gameId as UgcGameId)}{' '}
-                              · By {lvl.authorName} · {lvl.playsCount} plays
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              void recordCommunityUgcPlay(lvl.id);
-                              onPlayCommunityLevel?.(lvl);
-                            }}
-                            className="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold cursor-pointer"
-                          >
-                            Play
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+              {activeTab === 'ai' && (
+                <StudioAiDirectorPanel
+                  initialPrompt={aiInitialPrompt}
+                  onApplyWorldProposal={(world) => {
+                    setSelectedWorldState({ world, nonce: Date.now() });
+                    switchTab('worlds');
+                  }}
+                />
+              )}
+
+              {activeTab === 'imports' && <StudioImportsMigrationPanel />}
+
+              {activeTab === 'versions' && <StudioVersionsPanel />}
+
+              {activeTab === 'settings' && <StudioSettingsPanel />}
+            </Suspense>
           </div>
         </main>
       </div>
+
+      {/* Create Project Modal */}
+      {createOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          onClick={() => setCreateOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-[#121B2C] border border-[#3A4966] p-5 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-extrabold text-white">
+                  Create a project or asset
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Open an existing Studio workflow or start a new Factory V2 experience.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setCreateOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <label className="block space-y-1">
+                <span className="font-semibold text-slate-300">Project title (optional)</span>
+                <input
+                  type="text"
+                  value={newProjectTitle}
+                  onChange={(e) => setNewProjectTitle(e.target.value)}
+                  placeholder="My Custom GamePad Remix"
+                  className="w-full rounded-xl bg-[#0D1524] border border-[#26334C] px-3 py-2 text-white outline-none focus:border-cyan-400"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <span className="font-semibold text-slate-300">Creation workflow</span>
+                <select
+                  value={newProjectMode}
+                  onChange={(e) =>
+                    setNewProjectMode(
+                      e.target.value as 'factory_v2' | 'ai_builder' | 'world' | 'level_maker'
+                    )
+                  }
+                  className="w-full rounded-xl bg-[#0D1524] border border-[#26334C] px-3 py-2 text-white"
+                >
+                  <option value="factory_v2">Factory V2 Composable Game (2D + Three.js)</option>
+                  <option value="world">New Environment in World Studio</option>
+                  <option value="ai_builder">Split-Pane AI Game &amp; Cast Builder</option>
+                  <option value="level_maker">Arcade / Board Level Maker</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="px-3.5 py-2 rounded-xl border border-white/15 text-xs font-bold text-slate-300 hover:text-white cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCreate}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2BE4FF] to-[#9B83FF] text-slate-950 text-xs font-extrabold cursor-pointer"
+              >
+                Continue →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {previewState && (
         <Suspense fallback={null}>
