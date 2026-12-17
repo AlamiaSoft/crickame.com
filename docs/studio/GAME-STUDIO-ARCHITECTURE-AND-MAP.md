@@ -1,6 +1,7 @@
 # GAMEPAD Game Studio & AI Game Factory — Canonical Architecture & Reference Map
 
 > **Single Source of Truth for Humans & AI Agents.** Read this map instead of scanning source files to locate Studio capabilities, sprites, routes, UI components, API routes, quota rules, and MCP tools.
+> **Next-Gen Architecture Roadmap (Approved Baseline):** See [UNIFIED-CREATOR-STUDIO-ARCHITECTURE.md](file:///e:/Alamia/crickame.com/docs/studio/UNIFIED-CREATOR-STUDIO-ARCHITECTURE.md) for the non-destructive Visual Slot Overlay architecture expanding Creator Studio to edit, harvest, and remix all existing GamePad games (`Orbit Snap`, `Domino Spark 3D`, etc.).
 
 ---
 
