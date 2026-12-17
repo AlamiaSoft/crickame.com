@@ -2,6 +2,7 @@ import { createRng, hashSeed, type Rng } from '../prng';
 import { evaluateBehaviorRules } from './behavior-rules';
 import { validateCapabilityGraph } from './capability-registry';
 import { getMechanicPlugin } from './plugin-registry';
+import { buildSideScrollerSceneIR } from './scene-ir';
 import type {
   BehaviorRuleNode,
   GamePackageV2,
@@ -13,10 +14,13 @@ import type {
   StudioHazard,
   StudioHeadlessBotResult,
   StudioPlatform,
+  StudioScenePalette,
   StudioSimulationEvent,
   StudioSimulationInput,
   StudioSimulationInternalState,
+  StudioSimulationOptions,
   StudioSimulationSnapshot,
+  StudioWorldRuntimeInstance,
 } from './types';
 
 const SIM_DT = 1 / 60;
@@ -148,11 +152,12 @@ function buildSideScrollerConfig(
   };
 }
 
-export class SideScrollerRuntime {
+export class SideScrollerRuntime implements StudioWorldRuntimeInstance {
   private readonly cfg: ResolvedSideScrollerConfig;
   private readonly rng: Rng;
   private readonly rules: readonly BehaviorRuleNode[];
   private readonly plugins: readonly MechanicPlugin[];
+  private readonly customPalette?: Partial<StudioScenePalette>;
   private readonly state: StudioSimulationInternalState;
   private readonly groundY: number;
   private dashTicksLeft = 0;
@@ -162,15 +167,7 @@ export class SideScrollerRuntime {
   private wallTouchDir: -1 | 0 | 1 = 0;
   private recentEvents: StudioSimulationEvent[] = [];
 
-  constructor(
-    pkg: GamePackageV2,
-    options?: {
-      seed?: string;
-      stage?: number;
-      viewportWidth?: number;
-      viewportHeight?: number;
-    }
-  ) {
+  constructor(pkg: GamePackageV2, options?: StudioSimulationOptions) {
     const stage = Math.max(1, Math.round(options?.stage ?? 1));
     this.cfg = buildSideScrollerConfig(pkg, stage, options?.viewportWidth, options?.viewportHeight);
     this.rng = createRng(options?.seed ?? `${pkg.slug}:side:stage-${stage}`);
@@ -178,6 +175,7 @@ export class SideScrollerRuntime {
     this.plugins = (pkg.spec.plugins ?? [])
       .map((ref) => getMechanicPlugin(ref.pluginId))
       .filter((p): p is MechanicPlugin => Boolean(p));
+    this.customPalette = pkg.spec.assets.customPalette;
 
     this.groundY = this.cfg.viewportHeight - this.cfg.groundHeightPx;
     const platforms: StudioPlatform[] = [];
@@ -928,7 +926,7 @@ export class SideScrollerRuntime {
   }
 
   public getSnapshot(): StudioSimulationSnapshot {
-    return {
+    const snap: StudioSimulationSnapshot = {
       tick: this.state.tick,
       elapsedSec: this.state.elapsedSec,
       status: this.state.status,
@@ -949,6 +947,8 @@ export class SideScrollerRuntime {
       recentEvents: this.recentEvents,
       cues: [...this.state.cues],
       worldMode: 'side_scroll',
+      driverId: 'side_scroll',
+      controlProfile: 'side_platformer',
       cameraX: this.state.cameraX ?? 0,
       stageLengthPx: this.state.stageLengthPx ?? this.cfg.stageLengthPx,
       lives: this.state.lives ?? 3,
@@ -966,6 +966,12 @@ export class SideScrollerRuntime {
       checkpoint: this.state.checkpoint ? { ...this.state.checkpoint } : null,
       goal: this.state.goal ? { ...this.state.goal } : null,
     };
+    snap.scene = buildSideScrollerSceneIR(snap, this.customPalette);
+    return snap;
+  }
+
+  public getCoPilotInput(skillTier: 'novice' | 'skilled' = 'skilled'): StudioSimulationInput {
+    return computeSideScrollerBotInput(this.getSnapshot(), skillTier);
   }
 
   public runHeadlessBot(

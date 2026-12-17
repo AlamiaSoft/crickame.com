@@ -10,7 +10,37 @@ import type {
   GamePackageV2,
   GameSpecV2,
   MechanicPluginRef,
+  StudioScenePalette,
 } from './types';
+
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
+const PALETTE_KEYS: ReadonlyArray<keyof StudioScenePalette> = [
+  'bgTop',
+  'bgBottom',
+  'surface',
+  'primary',
+  'accent',
+  'danger',
+  'text',
+];
+
+function sanitizeCustomPalette(raw: unknown): Partial<StudioScenePalette> | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const src = raw as Record<string, unknown>;
+  const out: Partial<StudioScenePalette> = {};
+  let count = 0;
+  for (const key of PALETTE_KEYS) {
+    const val = src[key];
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (HEX_COLOR_RE.test(trimmed)) {
+        out[key] = trimmed;
+        count += 1;
+      }
+    }
+  }
+  return count > 0 ? out : undefined;
+}
 
 function slugify(input: string, fallback = 'studio-game'): string {
   const cleaned = input
@@ -130,6 +160,8 @@ export function validateAndNormalizeGameSpecV2(raw: unknown): {
     Math.round(Number(rawScoring.maxScorePerSecond) || 1200)
   );
 
+  const customPalette = sanitizeCustomPalette(rawAssets.customPalette);
+
   const spec: GameSpecV2 = {
     schemaVersion: 3,
     id,
@@ -148,6 +180,7 @@ export function validateAndNormalizeGameSpecV2(raw: unknown): {
         typeof rawAssets.paletteId === 'string' && rawAssets.paletteId.trim()
           ? rawAssets.paletteId.trim().slice(0, 48)
           : 'cosmic-sapphire',
+      ...(customPalette ? { customPalette } : {}),
     },
     audio: {
       profileId:

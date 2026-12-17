@@ -258,6 +258,143 @@ export interface StudioSimulationEvent {
   payload?: Record<string, number | string | boolean>;
 }
 
+export type StudioControlProfile =
+  | 'tap_jump'
+  | 'side_platformer'
+  | 'grid_puzzle'
+  | 'one_tap_action';
+
+export interface StudioScenePalette {
+  bgTop: string;
+  bgBottom: string;
+  surface: string;
+  primary: string;
+  accent: string;
+  danger: string;
+  text?: string;
+}
+
+export interface StudioSceneCamera {
+  x: number;
+  y: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  tilt3D?: number;
+  zoom?: number;
+  showTowerRails?: boolean;
+}
+
+export interface StudioSceneHitGrid {
+  boardX: number;
+  boardY: number;
+  boardW: number;
+  boardH: number;
+  rows: number;
+  cols: number;
+  cellSize: number;
+}
+
+export type StudioSceneNode =
+  | {
+      kind: 'box';
+      id: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      color: string;
+      colorBottom?: string;
+      radius?: number;
+      glow?: number;
+      highlightTop?: boolean;
+      z?: number;
+      depth3D?: number;
+      elevation3D?: number;
+    }
+  | {
+      kind: 'circle';
+      id: string;
+      x: number;
+      y: number;
+      radius: number;
+      color: string;
+      glow?: number;
+      label?: string;
+      labelColor?: string;
+      z?: number;
+      spin3D?: number;
+      shape3D?: 'sphere' | 'cylinder' | 'octahedron';
+    }
+  | {
+      kind: 'ring';
+      id: string;
+      x: number;
+      y: number;
+      radius: number;
+      color: string;
+      lineWidth?: number;
+      glow?: number;
+      tilt3D?: number;
+      rotationZ?: number;
+      z?: number;
+    }
+  | {
+      kind: 'polyline';
+      id: string;
+      points: readonly { x: number; y: number }[];
+      color: string;
+      width: number;
+      innerColor?: string;
+      glow?: number;
+      z?: number;
+    }
+  | {
+      kind: 'polygon';
+      id: string;
+      x: number;
+      y: number;
+      points: readonly { x: number; y: number }[];
+      color: string;
+      glow?: number;
+      z?: number;
+      shape3D?: 'cone';
+    }
+  | {
+      kind: 'sprite';
+      id: string;
+      sheetRole: 'hero' | 'enemy' | 'collectible';
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      frame: number;
+      facing?: -1 | 1;
+      rotationDeg?: number;
+      opacity?: number;
+      fallbackColor?: string;
+      z?: number;
+    }
+  | {
+      kind: 'text';
+      id: string;
+      x: number;
+      y: number;
+      text: string;
+      color: string;
+      fontSize?: number;
+      align?: 'left' | 'center' | 'right';
+      z?: number;
+    };
+
+export interface StudioSceneIR {
+  camera: StudioSceneCamera;
+  palette: StudioScenePalette;
+  nodes: readonly StudioSceneNode[];
+  hitGrid?: StudioSceneHitGrid;
+  hudSubtitle?: string;
+  bannerMessage?: string | null;
+}
+
 export interface StudioSimulationSnapshot {
   tick: number;
   elapsedSec: number;
@@ -278,7 +415,10 @@ export interface StudioSimulationSnapshot {
   bars: readonly StudioSlidingBar[];
   recentEvents: readonly StudioSimulationEvent[];
   cues: readonly string[];
-  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle';
+  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle' | (string & {});
+  driverId?: string;
+  controlProfile?: StudioControlProfile;
+  scene?: StudioSceneIR;
   cameraX?: number;
   stageLengthPx?: number;
   lives?: number;
@@ -324,7 +464,7 @@ export interface StudioSimulationInternalState {
   outOfBoundsCount: number;
   minObservedReactionMs: number;
   nextBarId: number;
-  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle';
+  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle' | (string & {});
   cameraX?: number;
   stageLengthPx?: number;
   lives?: number;
@@ -368,6 +508,7 @@ export interface GameSpecV2 {
     heroSpriteId?: string;
     spriteSheetUrls: Record<string, string>;
     paletteId: string;
+    customPalette?: Partial<StudioScenePalette>;
   };
   audio: {
     profileId: string;
@@ -446,7 +587,7 @@ export interface StudioHeadlessBotResult {
   nanDetected: boolean;
   replayHash: string;
   failureReasons: string[];
-  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle';
+  worldMode?: 'vertical_climb' | 'side_scroll' | 'grid_puzzle' | (string & {});
   distanceReachedPx?: number;
   collectiblesCollected?: number;
   enemiesDefeated?: number;
@@ -454,4 +595,56 @@ export interface StudioHeadlessBotResult {
   puzzleSolved?: boolean;
   uniqueSolutionVerified?: boolean;
   movesTaken?: number;
+}
+
+export interface StudioSimulationOptions {
+  seed?: string;
+  stage?: number;
+  viewportWidth?: number;
+  viewportHeight?: number;
+}
+
+export interface StudioWorldRuntimeInstance {
+  step: (input?: StudioSimulationInput, dt?: number) => StudioSimulationSnapshot;
+  getSnapshot: () => StudioSimulationSnapshot;
+  getReplayHash: () => string;
+  runHeadlessBot: (durationSec?: number, skillTier?: 'novice' | 'skilled') => StudioHeadlessBotResult;
+  getCoPilotInput?: (skillTier?: 'novice' | 'skilled') => StudioSimulationInput | undefined;
+}
+
+export interface StudioDriverFairnessResult {
+  findings: string[];
+  metrics: Record<string, number | string | boolean>;
+  passSummary: string;
+}
+
+export interface StudioWorldDriver {
+  id: string;
+  title: string;
+  capabilityId: string;
+  controlProfile: StudioControlProfile;
+  aspectRatio: string;
+  maxWidthClass?: string;
+  maxStageHeightClass?: string;
+  supportsSpriteViewer?: boolean;
+  readyCopy: {
+    description: string;
+    ctaLabel: string;
+    lostTitle: string;
+  };
+  matches: (
+    pkg: GamePackageV2,
+    resolvedParams: Record<string, Record<string, number | boolean | string>>
+  ) => boolean;
+  createRuntime: (pkg: GamePackageV2, options?: StudioSimulationOptions) => StudioWorldRuntimeInstance;
+  evaluateFairness: (
+    pkg: GamePackageV2,
+    resolvedParams: Record<string, Record<string, number | boolean | string>>,
+    skilledRes: StudioHeadlessBotResult,
+    noviceRes: StudioHeadlessBotResult
+  ) => StudioDriverFairnessResult;
+  getDifficultyAdvice: (
+    skilledStage1: StudioHeadlessBotResult,
+    noviceStage1: StudioHeadlessBotResult
+  ) => string[];
 }

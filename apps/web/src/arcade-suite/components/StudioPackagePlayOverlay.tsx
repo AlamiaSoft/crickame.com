@@ -18,9 +18,8 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import {
   FIXED_DT,
   certifyGamePackage,
-  computeSideScrollerBotInput,
   createStudioSimulation,
-  getGridBoardRect,
+  resolveStudioWorldDriver,
   type GamePackageV2,
   type StudioGridCommand,
   type StudioSimulation,
@@ -51,18 +50,15 @@ export function StudioPackagePlayOverlay({
   onClose,
 }: StudioPackagePlayOverlayProps) {
   const isStudioPreview = mode === 'studio_preview';
-  const isGridPuzzle = useMemo(
-    () => pkg.spec.capabilities.some((c) => c.capabilityId === 'world.grid_path_board'),
-    [pkg]
-  );
-  const isSideScroller = useMemo(
-    () => pkg.spec.capabilities.some((c) => c.capabilityId === 'world.side_scroll_tilemap'),
-    [pkg]
-  );
+  const driver = useMemo(() => resolveStudioWorldDriver(pkg), [pkg]);
+  const isGridPuzzle = driver.controlProfile === 'grid_puzzle';
+  const isSideScroller = driver.controlProfile === 'side_platformer';
+
   const allowDash = useMemo(() => {
     const cap = pkg.spec.capabilities.find((c) => c.capabilityId === 'controls.platformer_moveset');
     return Boolean(cap?.params?.allowDash);
   }, [pkg]);
+
   const [renderMode, setRenderMode] = useState<'2d' | '3d'>(initialRenderMode);
   const [phase, setPhase] = useState<'ready' | 'playing' | 'won' | 'lost'>('ready');
   const [stage, setStage] = useState(1);
@@ -212,7 +208,6 @@ export function StudioPackagePlayOverlay({
     [dispatchGridCommand, phase, stage, startPlay]
   );
 
-  // Main fixed-timestep simulation loop
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
@@ -233,65 +228,31 @@ export function StudioPackagePlayOverlay({
             accumulator -= FIXED_DT;
             steps += 1;
 
-            let jumpPressed = jumpQueuedRef.current;
-            let fastDropPressed = fastDropQueuedRef.current;
-            let dashPressed = dashQueuedRef.current;
+            let stepInput = {
+              jumpPressed: jumpQueuedRef.current,
+              fastDropPressed: fastDropQueuedRef.current,
+              dashPressed: dashQueuedRef.current,
+              nudgeX:
+                leftHeldRef.current !== rightHeldRef.current
+                  ? rightHeldRef.current
+                    ? 1
+                    : -1
+                  : nudgeRef.current,
+            };
             jumpQueuedRef.current = false;
             fastDropQueuedRef.current = false;
             dashQueuedRef.current = false;
-            let stepNudge = leftHeldRef.current !== rightHeldRef.current
-              ? (rightHeldRef.current ? 1 : -1)
-              : nudgeRef.current;
 
-            let gridCmd: StudioGridCommand | undefined;
-            const currentSnap = sim.getSnapshot();
-            if (isStudioPreview && botEnabled && currentSnap.status === 'PLAYING') {
-              if (currentSnap.worldMode === 'grid_puzzle') {
-                if (currentSnap.tick % 6 === 0) {
-                  gridCmd = sim.getCoPilotGridCommand();
-                }
-              } else if (currentSnap.worldMode === 'side_scroll') {
-                const botIn = computeSideScrollerBotInput(currentSnap, 'skilled');
-                jumpPressed = Boolean(botIn.jumpPressed);
-                stepNudge = botIn.nudgeX ?? 0;
-              } else {
-                const nextBar = currentSnap.bars.find((b) => !b.landed);
-                if (currentSnap.hero.state === 'claw_hang') {
-                  jumpPressed = true;
-                } else if (nextBar && currentSnap.hero.onBarId !== null) {
-                  const leadEdge = nextBar.vx >= 0 ? nextBar.x + nextBar.width : nextBar.x;
-                  const edgeDist =
-                    nextBar.vx >= 0
-                      ? currentSnap.hero.x - currentSnap.hero.width * 0.45 - leadEdge
-                      : leadEdge - (currentSnap.hero.x + currentSnap.hero.width * 0.45);
-                  if (edgeDist >= 4 && edgeDist <= 38) {
-                    jumpPressed = true;
-                  }
-                } else if (
-                  nextBar &&
-                  currentSnap.hero.onBarId === null &&
-                  currentSnap.hero.vy > 0 &&
-                  currentSnap.hero.y + currentSnap.hero.height / 2 < nextBar.y - 4 &&
-                  currentSnap.hero.x >= nextBar.x + 12 &&
-                  currentSnap.hero.x <= nextBar.x + nextBar.width - 12
-                ) {
-                  fastDropPressed = true;
-                }
+            if (isStudioPreview && botEnabled && sim.getSnapshot().status === 'PLAYING') {
+              const copilotInput = sim.getCoPilotInput('skilled');
+              if (copilotInput) {
+                stepInput = { ...stepInput, ...copilotInput };
               }
             }
 
-            const snap = sim.step({
-              jumpPressed,
-              fastDropPressed,
-              dashPressed,
-              nudgeX: stepNudge,
-              ...(gridCmd ? { gridCommand: gridCmd } : {}),
-            });
-
+            const snap = sim.step(stepInput);
             handleSnapshotOutcomes(snap);
-            if (snap.status === 'WON' || snap.status === 'LOST') {
-              break;
-            }
+            if (snap.status === 'WON' || snap.status === 'LOST') break;
           }
           setHud(sim.getSnapshot());
         }
@@ -309,7 +270,7 @@ export function StudioPackagePlayOverlay({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [phase, botEnabled, isStudioPreview, pkg.slug, spriteViewerOpen, handleSnapshotOutcomes]);
+  }, [phase, botEnabled, isStudioPreview, spriteViewerOpen, handleSnapshotOutcomes]);
 
   const handleTapStage = useCallback(() => {
     if (isGridPuzzle) {
@@ -341,19 +302,18 @@ export function StudioPackagePlayOverlay({
 
       const canvas = canvasRef.current;
       const snap = simRef.current?.getSnapshot();
-      const gp = snap?.gridPuzzle;
-      if (!canvas || !gp) {
+      const hg = snap?.scene?.hitGrid;
+      if (!canvas || !hg) {
         if (!isDrag && phase === 'ready') startPlay(stage);
         return;
       }
       const rect = canvas.getBoundingClientRect();
       const lx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
       const ly = ((e.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
-      const board = getGridBoardRect(canvas.width, canvas.height, gp.rows, gp.cols);
-      const col = Math.floor((lx - board.boardX) / board.cellSize);
-      const row = Math.floor((ly - board.boardY) / board.cellSize);
-      if (col < 0 || col >= gp.cols || row < 0 || row >= gp.rows) return;
-      const cell = row * gp.cols + col;
+      const col = Math.floor((lx - hg.boardX) / hg.cellSize);
+      const row = Math.floor((ly - hg.boardY) / hg.cellSize);
+      if (col < 0 || col >= hg.cols || row < 0 || row >= hg.rows) return;
+      const cell = row * hg.cols + col;
       if (isDrag && cell === lastGridDragCellRef.current) return;
       lastGridDragCellRef.current = cell;
       handleGridCellInteract(cell, isDrag);
@@ -408,6 +368,7 @@ export function StudioPackagePlayOverlay({
         }
         return;
       }
+
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
         if (phase === 'ready') startPlay(stage);
@@ -425,11 +386,8 @@ export function StudioPackagePlayOverlay({
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-        leftHeldRef.current = false;
-      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-        rightHeldRef.current = false;
-      }
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') leftHeldRef.current = false;
+      else if (e.code === 'ArrowRight' || e.code === 'KeyD') rightHeldRef.current = false;
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -439,11 +397,17 @@ export function StudioPackagePlayOverlay({
     };
   }, [dispatchGridCommand, handleGridCellInteract, isGridPuzzle, phase, stage, startPlay, spriteViewerOpen]);
 
+  const maxWidthClass = driver.maxWidthClass ?? 'max-w-[460px]';
+  const stageContainerSize = isSideScroller
+    ? 'max-h-[460px] aspect-[720/420]'
+    : isGridPuzzle
+      ? 'max-h-[580px] aspect-[420/520]'
+      : 'h-full max-h-[760px] aspect-[390/720]';
+
   return (
     <div className="fixed inset-0 z-50 bg-[#070B16] text-white flex flex-col items-center justify-between overflow-hidden">
-      {/* Compact Header HUD */}
       <header
-        className={`w-full ${isSideScroller ? 'max-w-[780px]' : 'max-w-[460px]'} px-3 py-2.5 flex items-center justify-between gap-2 border-b border-white/10 bg-[#0B1224]/90 backdrop-blur-md z-10`}
+        className={`w-full ${maxWidthClass} px-3 py-2.5 flex items-center justify-between gap-2 border-b border-white/10 bg-[#0B1224]/90 backdrop-blur-md z-10`}
       >
         <div className="flex items-center gap-2 min-w-0">
           <button
@@ -462,13 +426,7 @@ export function StudioPackagePlayOverlay({
               {pkg.spec.title}
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-cyan-300 font-semibold whitespace-nowrap">
-              <span>
-                {isGridPuzzle
-                  ? `Stage ${stage} • Cells ${hud?.gridPuzzle?.path.length ?? 1}/${(hud?.gridPuzzle?.rows ?? 6) * (hud?.gridPuzzle?.cols ?? 6)} • Node ${Math.min(hud?.gridPuzzle?.nextCheckpoint ?? 1, hud?.gridPuzzle?.totalCheckpoints ?? 1)}/${hud?.gridPuzzle?.totalCheckpoints ?? 1}`
-                  : isSideScroller
-                    ? `Stage ${stage} • Lives ${hud?.lives ?? 3} • Gems ${hud?.collectiblesCollected ?? 0}/${hud?.collectiblesTotal ?? 0}`
-                    : `Stage ${stage} • Floor ${hud?.barsCleared ?? 0}/${hud?.summitTargetBars ?? 12}`}
-              </span>
+              <span>{hud?.scene?.hudSubtitle ?? `Stage ${stage}`}</span>
               {isStudioPreview && (
                 <span
                   className="inline-flex items-center gap-0.5 px-1.5 py-0 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold"
@@ -537,21 +495,8 @@ export function StudioPackagePlayOverlay({
         </div>
       </header>
 
-      {/* Main Stage */}
-      <main
-        className={`relative flex-1 w-full ${
-          isSideScroller ? 'max-w-[780px]' : 'max-w-[460px]'
-        } flex items-center justify-center overflow-hidden px-2 py-2`}
-      >
-        <div
-          className={`relative w-full ${
-            isSideScroller
-              ? 'max-h-[460px] aspect-[720/420]'
-              : isGridPuzzle
-                ? 'max-h-[580px] aspect-[420/520]'
-                : 'h-full max-h-[760px] aspect-[390/720]'
-          } rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#081022]`}
-        >
+      <main className={`relative flex-1 w-full ${maxWidthClass} flex items-center justify-center overflow-hidden px-2 py-2`}>
+        <div className={`relative w-full ${stageContainerSize} rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#081022]`}>
           {renderMode === '3d' ? (
             <Suspense
               fallback={
@@ -571,20 +516,20 @@ export function StudioPackagePlayOverlay({
           ) : (
             <canvas
               ref={canvasRef}
-              width={hud?.viewportWidth ?? (isSideScroller ? 720 : isGridPuzzle ? 420 : 390)}
-              height={hud?.viewportHeight ?? (isSideScroller ? 420 : isGridPuzzle ? 520 : 720)}
+              width={hud?.viewportWidth ?? 420}
+              height={hud?.viewportHeight ?? 520}
               onPointerDown={(e) => handle2dCanvasPointer(e, false)}
               onPointerMove={(e) => handle2dCanvasPointer(e, true)}
               className="w-full h-full block touch-none cursor-pointer"
             />
           )}
-          {isGridPuzzle && phase === 'playing' && hud?.gridPuzzle?.stuckMessage && (
+
+          {phase === 'playing' && hud?.scene?.bannerMessage && (
             <div className="pointer-events-none absolute bottom-2 left-2 right-2 rounded-xl bg-rose-950/90 border border-rose-400/40 px-3 py-1.5 text-[11px] font-semibold text-rose-100 text-center">
-              {hud.gridPuzzle.stuckMessage}
+              {hud.scene.bannerMessage}
             </div>
           )}
 
-          {/* Scrollable Responsive Ready / End Popups (never clips on short mobile screens) */}
           {phase === 'ready' && (
             <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
               <div className="w-full max-w-xs rounded-3xl bg-[#0F1933]/95 border border-cyan-400/30 p-5 text-center shadow-2xl max-h-[85dvh] overflow-y-auto">
@@ -595,11 +540,7 @@ export function StudioPackagePlayOverlay({
                 )}
                 <h1 className="font-display text-2xl font-extrabold mb-2">{pkg.spec.title}</h1>
                 <p className="text-xs text-slate-300 mb-4 leading-relaxed">
-                  {isGridPuzzle
-                    ? 'Trace one continuous path through every grid tile while linking numbered nodes (1 → 2 → 3…) without crossing barriers!'
-                    : isSideScroller
-                      ? 'Run, double-jump, wall-kick, and stomp patrol slimes to collect gems and reach the glowing Goal Portal!'
-                      : "Tap anywhere to leap onto incoming sliding bars! Land cleanly in the glowing gold center for Perfect combos — don't get clipped from the side!"}
+                  {driver.readyCopy.description}
                 </p>
                 <div className="flex flex-col gap-2">
                   <button
@@ -608,7 +549,7 @@ export function StudioPackagePlayOverlay({
                     className="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-current" />
-                    {isGridPuzzle ? 'Start Board' : isSideScroller ? 'Start Adventure' : 'Start Tower Climb'}
+                    {driver.readyCopy.ctaLabel}
                   </button>
                   {isStudioPreview && (
                     <button
@@ -633,11 +574,7 @@ export function StudioPackagePlayOverlay({
                     phase === 'won' ? 'text-amber-300' : 'text-rose-400'
                   }`}
                 >
-                  {phase === 'won'
-                    ? `Stage ${stage} Cleared!`
-                    : isSideScroller
-                      ? 'Out of Lives!'
-                      : 'Tumbled Off Tower!'}
+                  {phase === 'won' ? `Stage ${stage} Cleared!` : driver.readyCopy.lostTitle}
                 </div>
                 <div className="text-3xl font-display font-extrabold mb-1">
                   {hud?.score ?? 0}
@@ -660,7 +597,7 @@ export function StudioPackagePlayOverlay({
                       }}
                       className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 font-extrabold text-sm cursor-pointer"
                     >
-                      {isGridPuzzle ? `Next Board (Stage ${stage + 1})` : `Climb Stage ${stage + 1}`}
+                      {isGridPuzzle ? `Next Board (Stage ${stage + 1})` : `Play Stage ${stage + 1}`}
                     </button>
                   )}
                   <button
@@ -678,9 +615,8 @@ export function StudioPackagePlayOverlay({
         </div>
       </main>
 
-      {/* Bottom Touch Controls */}
       <footer
-        className={`w-full ${isSideScroller ? 'max-w-[780px]' : 'max-w-[460px]'} px-3 py-2 flex items-center justify-between gap-2 border-t border-white/10 bg-[#0B1224]/90 z-10`}
+        className={`w-full ${maxWidthClass} px-3 py-2 flex items-center justify-between gap-2 border-t border-white/10 bg-[#0B1224]/90 z-10`}
       >
         {isGridPuzzle ? (
           <>

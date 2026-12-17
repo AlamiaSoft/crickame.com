@@ -20,13 +20,18 @@ import {
   getStudioSpriteById,
   listStudioCapabilities,
   listStudioSprites,
+  listStudioWorldDrivers,
   registerMechanicPlugin,
+  registerStudioWorldDriver,
   resolveStudioAiDailyLimits,
+  resolveStudioWorldDriver,
   toGameSpecSpriteSheetConfig,
+  unregisterStudioWorldDriver,
   validateBehaviorRules,
   validateCapabilityGraph,
   type CapabilityBinding,
   type GamePackageV2,
+  type StudioWorldDriver,
 } from '../src';
 
 function buildCatTowerTestBindings(): CapabilityBinding[] {
@@ -465,5 +470,177 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
     expect(sHint.gridPuzzle?.path.length).toBeGreaterThan(1);
     const sReset = playSim.step({ gridCommand: { type: 'RESET' } });
     expect(sReset.gridPuzzle?.path.length).toBe(1);
+  });
+
+  it('emits StudioSceneIR for all archetypes, preserves valid customPalette hex overrides, and executes pluggable StudioWorldDrivers without core edits', () => {
+    expect(listStudioWorldDrivers().map((d) => d.id)).toEqual([
+      'vertical_climb',
+      'side_scroll',
+      'grid_puzzle',
+    ]);
+
+    // 1. All built-in packages emit valid StudioSceneIR snapshots + driver metadata
+    for (const pkg of FACTORY_CATALOG_PACKAGES) {
+      const snap = createStudioSimulation(pkg, { seed: `scene-ir-${pkg.slug}` }).getSnapshot();
+      expect(snap.scene).toBeDefined();
+      expect(snap.scene?.camera.viewportWidth).toBeGreaterThan(0);
+      expect(snap.scene?.nodes.length).toBeGreaterThan(0);
+      expect(snap.controlProfile).toBeDefined();
+    }
+
+    // 2. CustomPalette hex sanitization keeps valid hex colors and strips invalid input
+    const customPkg = createGamePackageV2({
+      title: 'Neon Palette Test',
+      slug: 'neon-palette-test',
+      capabilities: STAR_TRAIL_PACKAGE.spec.capabilities.map((c) => ({ ...c })),
+      assets: {
+        paletteId: 'custom-violet',
+        customPalette: {
+          bgTop: '#12052E',
+          primary: '#00FFA3',
+          danger: 'not-a-color' as string,
+        },
+      },
+    });
+    expect(customPkg.pkg.spec.assets.customPalette).toEqual({
+      bgTop: '#12052E',
+      primary: '#00FFA3',
+    });
+    const customSnap = createStudioSimulation(customPkg.pkg).getSnapshot();
+    expect(customSnap.scene?.palette.bgTop).toBe('#12052E');
+    expect(customSnap.scene?.palette.primary).toBe('#00FFA3');
+
+    // 3. Register a brand-new 4th StudioWorldDriver without editing simulation-core or certifier
+    const customDriver: StudioWorldDriver = {
+      id: 'custom_ring_orbit',
+      title: 'Custom Ring Orbit Proof',
+      capabilityId: 'world.arena_bounds',
+      controlProfile: 'one_tap_action',
+      aspectRatio: '390/720',
+      readyCopy: {
+        description: 'Tap to snap between orbit rings!',
+        ctaLabel: 'Launch Comet',
+        lostTitle: 'Drifted!',
+      },
+      matches: (pkg) => pkg.slug === 'driver-extensibility-proof',
+      createRuntime: (pkg) => {
+        let ticks = 0;
+        let score = 0;
+        const makeSnap = () => ({
+          tick: ticks,
+          elapsedSec: Number((ticks / 60).toFixed(4)),
+          status: (score >= 300 ? 'WON' : 'PLAYING') as 'PLAYING' | 'WON',
+          stage: 1,
+          score,
+          combo: 1,
+          maxCombo: 1,
+          perfectLandings: 0,
+          barsCleared: ticks,
+          summitTargetBars: 3,
+          feverActive: false,
+          shieldCount: 0,
+          viewportWidth: 390,
+          viewportHeight: 720,
+          cameraY: 0,
+          worldMode: 'custom_ring_orbit',
+          driverId: 'custom_ring_orbit',
+          controlProfile: 'one_tap_action' as const,
+          hero: {
+            x: 195,
+            y: 360,
+            vx: 0,
+            vy: 0,
+            width: 32,
+            height: 32,
+            state: 'idle' as const,
+            facing: 1 as const,
+            clawTimerMs: 0,
+            tumbleAngleDeg: 0,
+            onBarId: null,
+          },
+          bars: [],
+          recentEvents: [],
+          cues: [],
+          scene: {
+            camera: { x: 0, y: 0, viewportWidth: 390, viewportHeight: 720 },
+            palette: {
+              bgTop: '#070B1A',
+              bgBottom: '#0F172A',
+              surface: '#1E293B',
+              primary: '#2BE4FF',
+              accent: '#FACC15',
+              danger: '#FB7185',
+            },
+            nodes: [
+              {
+                kind: 'ring' as const,
+                id: 'orbit-ring-1',
+                x: 195,
+                y: 360,
+                radius: 64,
+                color: '#2BE4FF',
+              },
+            ],
+            hudSubtitle: `Orbit Score ${score}`,
+          },
+        });
+        return {
+          step: (input = {}) => {
+            ticks += 1;
+            if (input.jumpPressed) score += 100;
+            return makeSnap();
+          },
+          getSnapshot: makeSnap,
+          getReplayHash: () => `orbit-${ticks}-${score}`,
+          runHeadlessBot: () => {
+            for (let i = 0; i < 3; i++) ticks += 1;
+            score = 300;
+            return {
+              ticks,
+              elapsedSec: ticks / 60,
+              status: 'WON',
+              score,
+              barsCleared: 3,
+              maxCombo: 1,
+              perfectLandings: 0,
+              minObservedReactionMs: 300,
+              outOfBoundsCount: 0,
+              nanDetected: false,
+              replayHash: 'orbit-fixed-hash',
+              failureReasons: [],
+              worldMode: 'custom_ring_orbit',
+            };
+          },
+        };
+      },
+      evaluateFairness: (_pkg, _p, skilledRes) => ({
+        findings: skilledRes.score >= 300 ? [] : ['Orbit target score not met'],
+        metrics: { customDriverScore: skilledRes.score },
+        passSummary: 'Custom driver fairness passed.',
+      }),
+      getDifficultyAdvice: () => [],
+    };
+
+    registerStudioWorldDriver(customDriver);
+    try {
+      const extPkg = createGamePackageV2({
+        title: 'Driver Extensibility Proof',
+        slug: 'driver-extensibility-proof',
+        capabilities: [
+          { capabilityId: 'world.arena_bounds', params: { viewportWidth: 390, viewportHeight: 720 } },
+          { capabilityId: 'presentation.luminous_vertical_stage', params: { subscribeGlobalVisualSettings: true } },
+          { capabilityId: 'audio.adaptive_tempo_synth', params: { useEarSafeMasterBus: true, masterCeiling: 0.85 } },
+        ],
+        assets: { paletteId: 'orbit-test' },
+      });
+      expect(resolveStudioWorldDriver(extPkg.pkg).id).toBe('custom_ring_orbit');
+      const sim = createStudioSimulation(extPkg.pkg);
+      expect(sim.getSnapshot().scene?.nodes[0]?.kind).toBe('ring');
+      const cert = certifyGamePackage(extPkg.pkg);
+      expect(cert.certified).toBe(true);
+      expect(cert.score).toBe(100);
+    } finally {
+      unregisterStudioWorldDriver('custom_ring_orbit');
+    }
   });
 });

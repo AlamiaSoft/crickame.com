@@ -14,6 +14,7 @@ import type { CircuitRunPuzzle, CircuitRunState, Wall } from '../games/circuit-r
 import { evaluateBehaviorRules } from './behavior-rules';
 import { validateCapabilityGraph } from './capability-registry';
 import { getMechanicPlugin } from './plugin-registry';
+import { buildGridPuzzleSceneIR, getGridBoardGeometry } from './scene-ir';
 import type {
   BehaviorRuleNode,
   GamePackageV2,
@@ -22,10 +23,13 @@ import type {
   StudioGridPuzzleSnapshot,
   StudioGridThemeVariant,
   StudioHeadlessBotResult,
+  StudioScenePalette,
   StudioSimulationEvent,
   StudioSimulationInput,
   StudioSimulationInternalState,
+  StudioSimulationOptions,
   StudioSimulationSnapshot,
+  StudioWorldRuntimeInstance,
 } from './types';
 
 const SIM_DT = 1 / 60;
@@ -142,15 +146,7 @@ export function getGridBoardRect(
   cellSize: number;
   pad: number;
 } {
-  const pad = 18;
-  const maxBoardW = Math.max(180, viewportWidth - pad * 2);
-  const maxBoardH = Math.max(180, viewportHeight - 104);
-  const cellSize = Math.floor(Math.min(maxBoardW / Math.max(1, cols), maxBoardH / Math.max(1, rows)));
-  const boardW = cellSize * cols;
-  const boardH = cellSize * rows;
-  const boardX = Math.round((viewportWidth - boardW) / 2);
-  const boardY = Math.round((viewportHeight - boardH) / 2 + 6);
-  return { boardX, boardY, boardW, boardH, cellSize, pad };
+  return getGridBoardGeometry(viewportWidth, viewportHeight, rows, cols);
 }
 
 function buildNumbersFromIndices(
@@ -335,31 +331,25 @@ function generateParameterizedGridPuzzle(
   };
 }
 
-export class GridPathPuzzleRuntime {
+export class GridPathPuzzleRuntime implements StudioWorldRuntimeInstance {
   private readonly cfg: ResolvedGridPuzzleConfig;
   private readonly rules: readonly BehaviorRuleNode[];
   private readonly plugins: readonly MechanicPlugin[];
+  private readonly customPalette?: Partial<StudioScenePalette>;
   private readonly puzzle: CircuitRunPuzzle;
   private readonly uniqueSolutionVerified: boolean;
   private circuitState: CircuitRunState;
   private readonly state: StudioSimulationInternalState;
   private recentEvents: StudioSimulationEvent[] = [];
 
-  constructor(
-    pkg: GamePackageV2,
-    options?: {
-      seed?: string;
-      stage?: number;
-      viewportWidth?: number;
-      viewportHeight?: number;
-    }
-  ) {
+  constructor(pkg: GamePackageV2, options?: StudioSimulationOptions) {
     const stage = Math.max(1, Math.round(options?.stage ?? 1));
     this.cfg = buildGridConfig(pkg, options?.viewportWidth, options?.viewportHeight);
     this.rules = pkg.spec.behaviorRules ?? [];
     this.plugins = (pkg.spec.plugins ?? [])
       .map((ref) => getMechanicPlugin(ref.pluginId))
       .filter((p): p is MechanicPlugin => Boolean(p));
+    this.customPalette = pkg.spec.assets.customPalette;
 
     const seedStr = options?.seed ?? `${pkg.slug}:grid:stage-${stage}`;
     const generated = generateParameterizedGridPuzzle(this.cfg, seedStr);
@@ -620,7 +610,7 @@ export class GridPathPuzzleRuntime {
 
   public getSnapshot(): StudioSimulationSnapshot {
     const gridSnapshot = this.buildGridSnapshot();
-    return {
+    const snap: StudioSimulationSnapshot = {
       tick: this.state.tick,
       elapsedSec: this.state.elapsedSec,
       status: this.state.status,
@@ -641,8 +631,20 @@ export class GridPathPuzzleRuntime {
       recentEvents: this.recentEvents,
       cues: [...this.state.cues],
       worldMode: 'grid_puzzle',
+      driverId: 'grid_puzzle',
+      controlProfile: 'grid_puzzle',
       gridPuzzle: gridSnapshot,
     };
+    snap.scene = buildGridPuzzleSceneIR(snap, this.customPalette);
+    return snap;
+  }
+
+  public getCoPilotInput(): StudioSimulationInput | undefined {
+    if (this.state.tick % this.cfg.botStepDelayTicks !== 0) {
+      return undefined;
+    }
+    const cmd = this.getCoPilotNextCommand();
+    return cmd ? { gridCommand: cmd } : undefined;
   }
 
   public getCoPilotNextCommand(): StudioGridCommand | undefined {

@@ -10,6 +10,7 @@ import {
   getStudioSpriteById,
   listStudioCapabilities,
   listStudioSprites,
+  resolveStudioWorldDriver,
   validateAndNormalizeArcadeAsset,
   validateAndNormalizeGamePackageV2,
   validateAndNormalizeGameSpec,
@@ -759,37 +760,11 @@ mcpRouter.post('/', async (c) => {
           stage: 2,
         }).runHeadlessBot(45, 'skilled');
 
-        const recommendedAdjustments: string[] = [];
-        if (skilledStage1.worldMode === 'grid_puzzle') {
-          if (!skilledStage1.puzzleSolved) {
-            recommendedAdjustments.push(
-              'Lower botStepDelayTicks or gridSize so the solver bot completes Stage 1 within the 45s window.'
-            );
-          }
-          if (!skilledStage1.uniqueSolutionVerified) {
-            recommendedAdjustments.push(
-              'Increase waypointCount or wallCount to tighten puzzle uniqueness.'
-            );
-          }
-        } else if (skilledStage1.worldMode === 'side_scroll') {
-          if (!skilledStage1.goalReached && (skilledStage1.distanceReachedPx ?? 0) < 900) {
-            recommendedAdjustments.push(
-              'Reduce maxGapWidthPx or increase jumpVelocity so Stage 1 side-scroller gaps clear cleanly.'
-            );
-          }
-          if (skilledStage1.status === 'LOST') {
-            recommendedAdjustments.push(
-              'Lower patrolSpeed or enemyCount (or add heroLives) to smooth Stage 1 difficulty.'
-            );
-          }
-        } else {
-          if (skilledStage1.barsCleared < 3) {
-            recommendedAdjustments.push('Increase baseBarWidth or jumpVelocity so Stage 1 allows cleaner clears.');
-          }
-          if (skilledStage1.minObservedReactionMs < 240) {
-            recommendedAdjustments.push('Increase minReactionWindowMs above 240ms for fairer mobile reaction times.');
-          }
-        }
+        const driver = resolveStudioWorldDriver(normalized.pkg);
+        const recommendedAdjustments = driver.getDifficultyAdvice(
+          skilledStage1,
+          noviceStage1
+        );
         payload = {
           slug: normalized.pkg.slug,
           noviceStage1,

@@ -1,6 +1,7 @@
 import { validateCapabilityGraph } from './capability-registry';
 import { validateAndNormalizeGamePackageV2 } from './package-schema';
 import { createStudioSimulation } from './simulation-core';
+import { resolveStudioWorldDriver } from './world-driver-registry';
 import type {
   CertificationCheckResult,
   CertificationReport,
@@ -88,107 +89,18 @@ export function certifyGamePackage(
       : ['Headless simulation failed determinism or stability check.'],
   });
 
-  // 3. Fairness, Reaction Window & Playability
-  const hasSlidingBars = Boolean(p['behaviors.sliding_bar_spawner']);
-  const isSideScroller = Boolean(p['world.side_scroll_tilemap']);
-  const isGridPuzzle = Boolean(p['world.grid_path_board']);
-  const declaredReactionMs = hasSlidingBars
-    ? Number(p['behaviors.sliding_bar_spawner']?.minReactionWindowMs ?? 0)
-    : 300;
+  // 3. Fairness, Reaction Window & Playability (delegated to active StudioWorldDriver)
   const noviceSim = createStudioSimulation(pkg, { seed: `${pkg.slug}:cert:novice` });
   const noviceRes = noviceSim.runHeadlessBot(30, 'novice');
-
-  const fairnessFindings: string[] = [];
-  if (isGridPuzzle) {
-    const gridSize = Number(p['world.grid_path_board']?.gridSize ?? 6);
-    if (gridSize < 4 || gridSize > 8) {
-      fairnessFindings.push(`Configured gridSize (${gridSize}) must stay within 4..8.`);
-    }
-    if (!resA.puzzleSolved) {
-      fairnessFindings.push('Solver bot did not finish the generated grid puzzle within 60s.');
-    }
-    if (resA.score <= 0) {
-      fairnessFindings.push('Grid puzzle run scored 0 points.');
-    }
-  } else if (isSideScroller) {
-    const horizSpeed = Number(p['physics.platformer_2d']?.horizontalSpeed ?? 240);
-    const jumpVel = Number(p['physics.platformer_2d']?.jumpVelocity ?? 560);
-    const grav = Number(p['physics.platformer_2d']?.gravity ?? 1500);
-    const singleJumpReach = horizSpeed * ((2 * jumpVel) / Math.max(200, grav));
-    const maxGap = Number(p['world.side_scroll_tilemap']?.maxGapWidthPx ?? 110);
-    if (maxGap > singleJumpReach * 0.9) {
-      fairnessFindings.push(
-        `Configured maxGapWidthPx (${maxGap}px) exceeds single-jump reach (${Math.round(singleJumpReach)}px).`
-      );
-    }
-    const dist = resA.distanceReachedPx ?? 0;
-    if (!resA.goalReached && dist < 600) {
-      fairnessFindings.push(
-        `Skilled bot only traversed ${dist}px without reaching goal (expected goal completion or >= 600px).`
-      );
-    }
-    if (resA.score <= 0) {
-      fairnessFindings.push('Skilled side-scroller run scored 0 points (check collectibles/goal setup).');
-    }
-  } else {
-    if (declaredReactionMs < 220) {
-      fairnessFindings.push(
-        `Reaction window ${declaredReactionMs}ms is below 220ms human fairness threshold.`
-      );
-    }
-    if (hasSlidingBars && resA.barsCleared < 2) {
-      fairnessFindings.push(
-        `Skilled bot only cleared ${resA.barsCleared} sliding bars (expected >= 2). Check jump/gravity vs floor spacing.`
-      );
-    }
-    if (hasSlidingBars && resA.minObservedReactionMs < 200) {
-      fairnessFindings.push(
-        `Minimum observed reaction window ${resA.minObservedReactionMs}ms fell below 200ms.`
-      );
-    }
-  }
+  const worldDriver = resolveStudioWorldDriver(pkg, p);
+  const fairness = worldDriver.evaluateFairness(pkg, p, resA, noviceRes);
 
   checks.push({
     gateId: 'fairness_difficulty',
-    passed: fairnessFindings.length === 0,
+    passed: fairness.findings.length === 0,
     severity: 'blocker',
-    metrics: isGridPuzzle
-      ? {
-          worldMode: 'grid_puzzle',
-          skilledSolved: Boolean(resA.puzzleSolved),
-          uniqueSolutionVerified: Boolean(resA.uniqueSolutionVerified),
-          movesTaken: resA.movesTaken ?? 0,
-          noviceSolved: Boolean(noviceRes.puzzleSolved),
-        }
-      : isSideScroller
-        ? {
-            worldMode: 'side_scroll',
-            skilledGoalReached: Boolean(resA.goalReached),
-            skilledDistancePx: resA.distanceReachedPx ?? 0,
-            skilledCollectibles: resA.collectiblesCollected ?? 0,
-            noviceDistancePx: noviceRes.distanceReachedPx ?? 0,
-          }
-        : {
-            declaredMinReactionMs: declaredReactionMs,
-            observedMinReactionMs: resA.minObservedReactionMs,
-            skilledBarsCleared: resA.barsCleared,
-            skilledStatus: resA.status,
-            noviceBarsCleared: noviceRes.barsCleared,
-          },
-    findings:
-      fairnessFindings.length > 0
-        ? fairnessFindings
-        : isGridPuzzle
-          ? [
-              `Grid puzzle fairness passed (solved in ${resA.movesTaken ?? 0} moves, unique=${Boolean(resA.uniqueSolutionVerified)}).`,
-            ]
-          : isSideScroller
-            ? [
-                `Side-scroller fairness passed (skilled ${resA.goalReached ? 'reached goal' : `${resA.distanceReachedPx ?? 0}px`}, ${resA.collectiblesCollected ?? 0} collectibles).`,
-              ]
-            : [
-                `Fairness passed (skilled cleared ${resA.barsCleared} bars, min reaction ${resA.minObservedReactionMs}ms).`,
-              ],
+    metrics: fairness.metrics,
+    findings: fairness.findings.length > 0 ? fairness.findings : [fairness.passSummary],
   });
 
   // 4. Responsive Viewport Bounds (Portrait 390x844 + Desktop 1280x720)

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import type { StudioHeroState, StudioSimulationSnapshot } from '@crickiq/game-engine';
+import type { StudioSimulationSnapshot } from '@crickiq/game-engine';
 import {
   getPlatformVisualSettings,
   subscribePlatformVisualSettings,
@@ -15,20 +15,6 @@ export interface StudioPackage3DCanvasProps {
   onGridCellInteract?: (cell: number, isDrag: boolean) => void;
 }
 
-const STATE_FRAME_MAP: Record<StudioHeroState, number[]> = {
-  idle: [0, 1],
-  run: [0, 1],
-  jump: [2],
-  fall: [3],
-  wall_slide: [4, 5],
-  dash: [4],
-  claw_hang: [4, 5],
-  tumble: [6],
-  hurt: [6],
-  celebrate: [7],
-};
-
-// Map logical 390x720 coordinates into a crisp centered 3D corridor (~12 x 22 world units)
 const SCALE = 0.03;
 
 function toWorldX(px: number, vw: number): number {
@@ -67,7 +53,6 @@ export function StudioPackage3DCanvas({
     return unsub;
   }, []);
 
-  // Load / hot-swap 4x2 sprite atlas onto THREE.Texture
   useEffect(() => {
     const loader = new THREE.TextureLoader();
     let cancelled = false;
@@ -93,9 +78,7 @@ export function StudioPackage3DCanvas({
         prev?.dispose();
       },
       undefined,
-      () => {
-        // Keep clean fallback material color if texture fails
-      }
+      () => {}
     );
     return () => {
       cancelled = true;
@@ -108,7 +91,11 @@ export function StudioPackage3DCanvas({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
     } catch {
       setWebglError(true);
       return;
@@ -121,13 +108,13 @@ export function StudioPackage3DCanvas({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#070B1A');
-    scene.fog = new THREE.FogExp2('#070B1A', 0.018);
+    scene.fog = new THREE.FogExp2('#070B1A', 0.015);
 
     const camera = new THREE.PerspectiveCamera(
       46,
       Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight),
       0.1,
-      120
+      140
     );
     camera.position.set(0, 1.5, 22);
 
@@ -138,11 +125,11 @@ export function StudioPackage3DCanvas({
     keyLight.position.set(6, 12, 14);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight('#2BE4FF', 2.4, 30);
+    const rimLight = new THREE.PointLight('#2BE4FF', 2.4, 34);
     rimLight.position.set(-5, 3, 6);
     scene.add(rimLight);
 
-    // Tower side pillars
+    // Optional tower rails
     const railGeo = new THREE.BoxGeometry(0.28, 80, 0.7);
     const railMat = new THREE.MeshStandardMaterial({
       color: '#1E293B',
@@ -157,76 +144,19 @@ export function StudioPackage3DCanvas({
     rightRail.position.set(6.1, 10, -0.5);
     scene.add(leftRail, rightRail);
 
-    // Summit Beacon Torus Ring
-    const summitGeo = new THREE.TorusGeometry(2.1, 0.14, 14, 48);
-    const summitMat = new THREE.MeshStandardMaterial({
-      color: '#FDE047',
-      emissive: '#F59E0B',
-      emissiveIntensity: 0.9,
-      roughness: 0.2,
-      metalness: 0.6,
-    });
-    const summitRing = new THREE.Mesh(summitGeo, summitMat);
-    summitRing.rotation.x = Math.PI * 0.42;
-    scene.add(summitRing);
+    // Universal SceneIR projection group (tilts cleanly for tabletop boards)
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
 
-    // Pooled 3D bars + gold sweet-spot markers
-    const barGeo = new THREE.BoxGeometry(1, 1, 1);
-    const barMeshes: Array<{
-      body: THREE.Mesh;
-      perfect: THREE.Mesh;
-      bodyMat: THREE.MeshStandardMaterial;
-      perfMat: THREE.MeshStandardMaterial;
-    }> = [];
-    for (let i = 0; i < 12; i++) {
-      const bodyMat = new THREE.MeshStandardMaterial({
-        color: '#2563EB',
-        emissive: '#0EA5E9',
-        emissiveIntensity: 0.45,
-        roughness: 0.25,
-        metalness: 0.45,
-      });
-      const perfMat = new THREE.MeshStandardMaterial({
-        color: '#FDE047',
-        emissive: '#F59E0B',
-        emissiveIntensity: 0.8,
-        roughness: 0.2,
-      });
-      const body = new THREE.Mesh(barGeo, bodyMat);
-      const perfect = new THREE.Mesh(barGeo, perfMat);
-      body.visible = false;
-      perfect.visible = false;
-      scene.add(body, perfect);
-      barMeshes.push({ body, perfect, bodyMat, perfMat });
-    }
+    const hitPlaneGeo = new THREE.PlaneGeometry(1, 1);
+    const hitPlaneMat = new THREE.MeshBasicMaterial({ visible: false });
+    const hitPlane = new THREE.Mesh(hitPlaneGeo, hitPlaneMat);
+    worldGroup.add(hitPlane);
 
-    // Hero Sprite + Fever Shield Bubble
-    const heroMat = new THREE.SpriteMaterial({
-      color: '#FFFFFF',
-      map: spriteTexRef.current,
-      transparent: true,
-    });
-    const heroSprite = new THREE.Sprite(heroMat);
-    heroSprite.scale.set(2.15, 2.15, 1);
-    heroSpriteRef.current = heroSprite;
-    scene.add(heroSprite);
-
-    const shieldGeo = new THREE.SphereGeometry(1.15, 20, 16);
-    const shieldMat = new THREE.MeshStandardMaterial({
-      color: '#2BE4FF',
-      emissive: '#2BE4FF',
-      emissiveIntensity: 0.6,
-      transparent: true,
-      opacity: 0.28,
-      wireframe: true,
-    });
-    const shieldBubble = new THREE.Mesh(shieldGeo, shieldMat);
-    shieldBubble.visible = false;
-    scene.add(shieldBubble);
-
-    // Side-scroller pooled meshes (platforms, enemies, collectibles, spikes, goal, checkpoint)
-    const platMeshes: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
-    for (let i = 0; i < 36; i++) {
+    // Pooled Box meshes (bars, platforms, board frame, tiles, walls, polyline links)
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const boxPool: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 180; i++) {
       const mat = new THREE.MeshStandardMaterial({
         color: '#2563EB',
         emissive: '#0EA5E9',
@@ -234,163 +164,127 @@ export function StudioPackage3DCanvas({
         roughness: 0.28,
         metalness: 0.4,
       });
-      const mesh = new THREE.Mesh(barGeo, mat);
+      const mesh = new THREE.Mesh(boxGeo, mat);
       mesh.visible = false;
-      scene.add(mesh);
-      platMeshes.push({ mesh, mat });
+      worldGroup.add(mesh);
+      boxPool.push({ mesh, mat });
     }
 
-    const enemyGeo = new THREE.SphereGeometry(0.48, 16, 12);
-    const enemyMat = new THREE.MeshStandardMaterial({
-      color: '#F43F5E',
-      emissive: '#9F1239',
-      emissiveIntensity: 0.5,
-      roughness: 0.3,
-    });
-    const enemyMeshes: THREE.Mesh[] = [];
-    for (let i = 0; i < 20; i++) {
-      const m = new THREE.Mesh(enemyGeo, enemyMat);
-      m.visible = false;
-      scene.add(m);
-      enemyMeshes.push(m);
-    }
-
-    const gemGeo = new THREE.OctahedronGeometry(0.32, 0);
-    const gemMat = new THREE.MeshStandardMaterial({
-      color: '#FDE047',
-      emissive: '#F59E0B',
-      emissiveIntensity: 0.75,
-      roughness: 0.15,
-      metalness: 0.5,
-    });
-    const gemMeshes: THREE.Mesh[] = [];
-    for (let i = 0; i < 42; i++) {
-      const m = new THREE.Mesh(gemGeo, gemMat);
-      m.visible = false;
-      scene.add(m);
-      gemMeshes.push(m);
-    }
-
-    const spikeGeo = new THREE.ConeGeometry(0.28, 0.52, 6);
-    const spikeMat = new THREE.MeshStandardMaterial({
-      color: '#FB7185',
-      emissive: '#E11D48',
-      emissiveIntensity: 0.45,
-      roughness: 0.25,
-    });
-    const spikeMeshes: THREE.Mesh[] = [];
-    for (let i = 0; i < 16; i++) {
-      const m = new THREE.Mesh(spikeGeo, spikeMat);
-      m.visible = false;
-      scene.add(m);
-      spikeMeshes.push(m);
-    }
-
-    const cpMesh = new THREE.Mesh(
-      barGeo,
-      new THREE.MeshStandardMaterial({ color: '#FACC15', emissive: '#22C55E', emissiveIntensity: 0.35 })
-    );
-    cpMesh.scale.set(0.55, 1.5, 0.6);
-    cpMesh.visible = false;
-    scene.add(cpMesh);
-
-    const goalPortalMesh = new THREE.Mesh(
-      new THREE.TorusGeometry(0.85, 0.12, 12, 32),
-      new THREE.MeshStandardMaterial({ color: '#22D3EE', emissive: '#0EA5E9', emissiveIntensity: 0.9 })
-    );
-    goalPortalMesh.visible = false;
-    scene.add(goalPortalMesh);
-
-    // Grid Puzzle 3D Board Group (max 8x8 = 64 cells, walls, nodes, path links)
-    const gridGroup = new THREE.Group();
-    gridGroup.rotation.x = -0.32;
-    gridGroup.visible = false;
-    scene.add(gridGroup);
-
-    const gridHitPlaneGeo = new THREE.PlaneGeometry(1, 1);
-    const gridHitPlaneMat = new THREE.MeshBasicMaterial({ visible: false });
-    const gridHitPlane = new THREE.Mesh(gridHitPlaneGeo, gridHitPlaneMat);
-    gridGroup.add(gridHitPlane);
-
-    const gridTileMeshes: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
-    for (let i = 0; i < 64; i++) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: '#172347',
-        emissive: '#0F172A',
-        emissiveIntensity: 0.25,
-        roughness: 0.3,
-        metalness: 0.35,
-      });
-      const mesh = new THREE.Mesh(barGeo, mat);
-      mesh.visible = false;
-      gridGroup.add(mesh);
-      gridTileMeshes.push({ mesh, mat });
-    }
-
-    const gridNodeGeo = new THREE.CylinderGeometry(0.32, 0.36, 0.22, 20);
-    const gridNodeMeshes: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
-    for (let i = 0; i < 16; i++) {
+    // Pooled Cylinder/Disk meshes (checkpoint pedestals & flat circles)
+    const cylGeo = new THREE.CylinderGeometry(1, 1.08, 0.34, 22);
+    const cylPool: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 24; i++) {
       const mat = new THREE.MeshStandardMaterial({
         color: '#2BE4FF',
         emissive: '#0284C7',
-        emissiveIntensity: 0.7,
+        emissiveIntensity: 0.65,
         roughness: 0.2,
       });
-      const mesh = new THREE.Mesh(gridNodeGeo, mat);
+      const mesh = new THREE.Mesh(cylGeo, mat);
       mesh.rotation.x = Math.PI / 2;
       mesh.visible = false;
-      gridGroup.add(mesh);
-      gridNodeMeshes.push({ mesh, mat });
+      worldGroup.add(mesh);
+      cylPool.push({ mesh, mat });
     }
 
-    const gridWallMat = new THREE.MeshStandardMaterial({
-      color: '#FB7185',
-      emissive: '#E11D48',
-      emissiveIntensity: 0.85,
-      roughness: 0.25,
-    });
-    const gridWallMeshes: THREE.Mesh[] = [];
+    // Pooled Octahedron meshes (collectible gems/keys & orb collectibles)
+    const octaGeo = new THREE.OctahedronGeometry(0.95, 0);
+    const octaPool: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 48; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#FDE047',
+        emissive: '#F59E0B',
+        emissiveIntensity: 0.75,
+        roughness: 0.15,
+        metalness: 0.5,
+      });
+      const mesh = new THREE.Mesh(octaGeo, mat);
+      mesh.visible = false;
+      worldGroup.add(mesh);
+      octaPool.push({ mesh, mat });
+    }
+
+    // Pooled Torus Rings (summit beacon, goal portal, shield ring, head marker)
+    const ringGeo = new THREE.TorusGeometry(1, 0.08, 12, 40);
+    const ringPool: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 8; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#FACC15',
+        emissive: '#F59E0B',
+        emissiveIntensity: 0.85,
+        roughness: 0.2,
+        metalness: 0.55,
+      });
+      const mesh = new THREE.Mesh(ringGeo, mat);
+      mesh.visible = false;
+      worldGroup.add(mesh);
+      ringPool.push({ mesh, mat });
+    }
+
+    // Pooled Cones (crystal spikes / polygons)
+    const coneGeo = new THREE.ConeGeometry(0.35, 0.65, 6);
+    const conePool: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
     for (let i = 0; i < 20; i++) {
-      const m = new THREE.Mesh(barGeo, gridWallMat);
-      m.visible = false;
-      gridGroup.add(m);
-      gridWallMeshes.push(m);
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#FB7185',
+        emissive: '#E11D48',
+        emissiveIntensity: 0.45,
+        roughness: 0.25,
+      });
+      const mesh = new THREE.Mesh(coneGeo, mat);
+      mesh.visible = false;
+      worldGroup.add(mesh);
+      conePool.push({ mesh, mat });
     }
 
-    const gridLinkMat = new THREE.MeshStandardMaterial({
-      color: '#FACC15',
-      emissive: '#F59E0B',
-      emissiveIntensity: 0.85,
-      roughness: 0.2,
+    // Pooled Enemy Spheres
+    const enemyGeo = new THREE.SphereGeometry(0.48, 16, 12);
+    const enemyPool: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }> = [];
+    for (let i = 0; i < 24; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#F43F5E',
+        emissive: '#9F1239',
+        emissiveIntensity: 0.5,
+        roughness: 0.3,
+      });
+      const mesh = new THREE.Mesh(enemyGeo, mat);
+      mesh.visible = false;
+      worldGroup.add(mesh);
+      enemyPool.push({ mesh, mat });
+    }
+
+    // Hero Sprite
+    const heroMat = new THREE.SpriteMaterial({
+      color: '#FFFFFF',
+      map: spriteTexRef.current,
+      transparent: true,
     });
-    const gridLinkMeshes: THREE.Mesh[] = [];
-    for (let i = 0; i < 64; i++) {
-      const m = new THREE.Mesh(barGeo, gridLinkMat);
-      m.visible = false;
-      gridGroup.add(m);
-      gridLinkMeshes.push(m);
-    }
+    const heroSprite = new THREE.Sprite(heroMat);
+    heroSprite.visible = false;
+    heroSpriteRef.current = heroSprite;
+    worldGroup.add(heroSprite);
 
+    // HitGrid raycasting (supports grid boards & future interactive tabletop games)
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     let gridDragging = false;
     let lastDraggedCell = -1;
 
-    const raycastGridCell = (clientX: number, clientY: number, isDrag: boolean) => {
+    const raycastHitGrid = (clientX: number, clientY: number, isDrag: boolean) => {
       const snap = getSnapshotRef.current?.() ?? snapshotRef.current;
-      const gp = snap?.gridPuzzle;
-      if (!gp || snap?.worldMode !== 'grid_puzzle' || !gridInteractRef.current) return;
+      const hg = snap?.scene?.hitGrid;
+      if (!hg || !gridInteractRef.current) return;
       const rect = renderer.domElement.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointerNdc, camera);
-      const hits = raycaster.intersectObject(gridHitPlane, false);
+      const hits = raycaster.intersectObject(hitPlane, false);
       const uv = hits[0]?.uv;
       if (!uv) return;
-      const col = Math.min(gp.cols - 1, Math.max(0, Math.floor(uv.x * gp.cols)));
-      const row = Math.min(gp.rows - 1, Math.max(0, Math.floor((1 - uv.y) * gp.rows)));
-      const cell = row * gp.cols + col;
+      const col = Math.min(hg.cols - 1, Math.max(0, Math.floor(uv.x * hg.cols)));
+      const row = Math.min(hg.rows - 1, Math.max(0, Math.floor((1 - uv.y) * hg.rows)));
+      const cell = row * hg.cols + col;
       if (isDrag && cell === lastDraggedCell) return;
       lastDraggedCell = cell;
       gridInteractRef.current(cell, isDrag);
@@ -398,15 +292,15 @@ export function StudioPackage3DCanvas({
 
     const onCanvasPointerDown = (ev: PointerEvent) => {
       const snap = getSnapshotRef.current?.() ?? snapshotRef.current;
-      if (snap?.worldMode === 'grid_puzzle') {
+      if (snap?.scene?.hitGrid) {
         gridDragging = true;
         lastDraggedCell = -1;
-        raycastGridCell(ev.clientX, ev.clientY, false);
+        raycastHitGrid(ev.clientX, ev.clientY, false);
       }
     };
     const onCanvasPointerMove = (ev: PointerEvent) => {
       if (!gridDragging) return;
-      raycastGridCell(ev.clientX, ev.clientY, true);
+      raycastHitGrid(ev.clientX, ev.clientY, true);
     };
     const onCanvasPointerUp = () => {
       gridDragging = false;
@@ -427,6 +321,7 @@ export function StudioPackage3DCanvas({
     });
     ro.observe(host);
 
+    const bgColorTmp = new THREE.Color();
     let rafId = 0;
     const renderLoop = () => {
       const snap = getSnapshotRef.current?.() ?? snapshotRef.current;
@@ -440,353 +335,194 @@ export function StudioPackage3DCanvas({
       rimLight.intensity = 1.1 + rim * 2.2;
       railMat.emissiveIntensity = 0.2 + glow * 0.8;
 
-      if (snap) {
-        const vw = snap.viewportWidth;
-        const vh = snap.viewportHeight;
-        const isGrid = snap.worldMode === 'grid_puzzle' && Boolean(snap.gridPuzzle);
-        const isSide = snap.worldMode === 'side_scroll';
+      const ir = snap?.scene;
+      if (snap && ir) {
+        const vw = Math.max(1, ir.camera.viewportWidth);
+        const vh = Math.max(1, ir.camera.viewportHeight);
+        bgColorTmp.set(ir.palette.bgTop);
+        scene.background = bgColorTmp;
 
-        leftRail.visible = !isSide && !isGrid;
-        rightRail.visible = !isSide && !isGrid;
-        summitRing.visible = !isSide && !isGrid;
-        gridGroup.visible = isGrid;
+        worldGroup.rotation.x = ir.camera.tilt3D ?? 0;
+        leftRail.visible = Boolean(ir.camera.showTowerRails);
+        rightRail.visible = Boolean(ir.camera.showTowerRails);
 
-        if (isGrid && snap.gridPuzzle) {
-          const gp = snap.gridPuzzle;
-          for (const pool of barMeshes) {
-            pool.body.visible = false;
-            pool.perfect.visible = false;
-          }
-          for (const p of platMeshes) p.mesh.visible = false;
-          for (const m of enemyMeshes) m.visible = false;
-          for (const m of gemMeshes) m.visible = false;
-          for (const m of spikeMeshes) m.visible = false;
-          cpMesh.visible = false;
-          goalPortalMesh.visible = false;
+        const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+        const worldSpanHalfW = vw * SCALE * 0.52;
+        const fitWidthZ = worldSpanHalfW / (Math.max(0.35, camera.aspect) * halfTan);
+        const camWorldX = toWorldX(ir.camera.x + vw / 2, vw);
+        const camWorldY = -ir.camera.y * SCALE;
+        const baseZ = ir.camera.showTowerRails ? 22 : ir.camera.tilt3D ? 15 : 15;
 
-          const tileStep = 1.45;
-          const boardWorldW = gp.cols * tileStep;
-          const boardWorldH = gp.rows * tileStep;
-          gridHitPlane.scale.set(boardWorldW, boardWorldH, 1);
-          gridHitPlane.position.set(0, 0, 0.22);
-
-          const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-          const fitWidthZ = (boardWorldW * 0.62) / (Math.max(0.4, camera.aspect) * halfTan);
-          const fitHeightZ = (boardWorldH * 0.68) / halfTan;
-          camera.position.set(0, -0.4, Math.max(12, fitWidthZ, fitHeightZ));
-          camera.lookAt(0, 0, 0);
-
-          const isStar = gp.themeVariant === 'star_trail';
-          const isFrost = gp.themeVariant === 'frost_prism';
-          const isMeadow = gp.themeVariant === 'bot_meadow';
-          gridLinkMat.color.set(isStar ? '#E879F9' : isFrost ? '#67E8F9' : isMeadow ? '#34D399' : '#FFB81C');
-          gridLinkMat.emissive.set(isStar ? '#C026D3' : isFrost ? '#0284C7' : isMeadow ? '#059669' : '#D97706');
-          gridLinkMat.emissiveIntensity = 0.6 + glow * 0.7;
-
-          const visitedSet = new Set(gp.path);
-          const cellCenter = (cell: number) => {
-            const r = Math.floor(cell / gp.cols);
-            const c = cell % gp.cols;
-            return {
-              x: (c - (gp.cols - 1) / 2) * tileStep,
-              y: ((gp.rows - 1) / 2 - r) * tileStep,
-            };
-          };
-
-          const nCells = gp.rows * gp.cols;
-          for (let i = 0; i < gridTileMeshes.length; i++) {
-            const t = gridTileMeshes[i]!;
-            if (i >= nCells) {
-              t.mesh.visible = false;
-              continue;
-            }
-            const pos = cellCenter(i);
-            const visited = visitedSet.has(i);
-            t.mesh.visible = true;
-            t.mesh.scale.set(tileStep * 0.9, tileStep * 0.9, visited ? 0.36 : 0.24);
-            t.mesh.position.set(pos.x, pos.y, visited ? 0.06 : 0);
-            t.mat.color.set(
-              visited
-                ? isStar ? '#3B1E78' : isFrost ? '#164E63' : '#1E3A5F'
-                : isStar ? '#1D153F' : '#14203E'
-            );
-            t.mat.emissiveIntensity = visited ? 0.4 + glow * 0.5 : 0.2;
-          }
-
-          for (let i = 0; i < gridLinkMeshes.length; i++) {
-            const lm = gridLinkMeshes[i]!;
-            const a = gp.path[i];
-            const b = gp.path[i + 1];
-            if (a === undefined || b === undefined) {
-              lm.visible = false;
-              continue;
-            }
-            const pa = cellCenter(a);
-            const pb = cellCenter(b);
-            lm.visible = true;
-            lm.position.set((pa.x + pb.x) / 2, (pa.y + pb.y) / 2, 0.3);
-            if (Math.abs(pa.x - pb.x) > Math.abs(pa.y - pb.y)) {
-              lm.scale.set(tileStep * 1.02, 0.34, 0.22);
-            } else {
-              lm.scale.set(0.34, tileStep * 1.02, 0.22);
-            }
-          }
-
-          let nodeIdx = 0;
-          for (let i = 0; i < nCells && nodeIdx < gridNodeMeshes.length; i++) {
-            const num = gp.numbers[i] ?? 0;
-            if (num <= 0) continue;
-            const nm = gridNodeMeshes[nodeIdx++]!;
-            const pos = cellCenter(i);
-            const reached = visitedSet.has(i);
-            nm.mesh.visible = true;
-            nm.mesh.position.set(pos.x, pos.y, 0.32);
-            nm.mat.color.set(reached ? '#FDE047' : '#2BE4FF');
-            nm.mat.emissive.set(reached ? '#F59E0B' : '#0284C7');
-          }
-          for (let i = nodeIdx; i < gridNodeMeshes.length; i++) {
-            gridNodeMeshes[i]!.mesh.visible = false;
-          }
-
-          for (let i = 0; i < gridWallMeshes.length; i++) {
-            const wm = gridWallMeshes[i]!;
-            const w = gp.walls[i];
-            if (!w) {
-              wm.visible = false;
-              continue;
-            }
-            const pa = cellCenter(w[0]);
-            const pb = cellCenter(w[1]);
-            wm.visible = true;
-            wm.position.set((pa.x + pb.x) / 2, (pa.y + pb.y) / 2, 0.36);
-            if (Math.abs(pa.x - pb.x) > Math.abs(pa.y - pb.y)) {
-              wm.scale.set(0.16, tileStep * 0.94, 0.45);
-            } else {
-              wm.scale.set(tileStep * 0.94, 0.16, 0.45);
-            }
-          }
-
-          const headCell = gp.path[gp.path.length - 1] ?? 0;
-          const headPos = cellCenter(headCell);
-          heroSprite.visible = gp.showHeroToken;
-          if (gp.showHeroToken) {
-            const worldPos = new THREE.Vector3(headPos.x, headPos.y, 0.85);
-            gridGroup.localToWorld(worldPos);
-            heroSprite.position.copy(worldPos);
-            heroSprite.scale.set(1.25, 1.25, 1);
-          }
-          shieldBubble.visible = false;
-        } else if (isSide) {
-          const camCenterWorldX = toWorldX((snap.cameraX ?? 0) + vw / 2, vw);
-          const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-          const spanHalfWorldW = (vw * SCALE) * 0.52;
-          const minZForWidth = spanHalfWorldW / (Math.max(0.4, camera.aspect) * halfTan);
-          const camZ = Math.max(15, minZForWidth);
-
-          camera.position.set(camCenterWorldX, 0.6, camZ);
-          camera.lookAt(camCenterWorldX, 0, 0);
-
-          for (const pool of barMeshes) {
-            pool.body.visible = false;
-            pool.perfect.visible = false;
-          }
-
-          const plats = snap.platforms ?? [];
-          for (let i = 0; i < platMeshes.length; i++) {
-            const p = platMeshes[i]!;
-            const plat = plats[i];
-            if (!plat || plat.collapsed) {
-              p.mesh.visible = false;
-              continue;
-            }
-            p.mesh.visible = true;
-            p.mesh.scale.set(plat.width * SCALE, plat.height * SCALE, 1.8);
-            p.mesh.position.set(
-              toWorldX(plat.x + plat.width / 2, vw),
-              toWorldY(plat.y + plat.height / 2, vh),
-              0
-            );
-            if (plat.kind === 'ground') {
-              p.mat.color.set('#1E3A8A');
-              p.mat.emissive.set('#0F172A');
-              p.mat.emissiveIntensity = 0.25;
-            } else if (plat.kind === 'bouncy') {
-              p.mat.color.set('#FACC15');
-              p.mat.emissive.set('#EA580C');
-              p.mat.emissiveIntensity = 0.5 + glow * 0.6;
-            } else if (plat.kind === 'moving') {
-              p.mat.color.set('#A855F7');
-              p.mat.emissive.set('#7E22CE');
-              p.mat.emissiveIntensity = 0.45 + glow * 0.6;
-            } else {
-              p.mat.color.set('#38BDF8');
-              p.mat.emissive.set('#0284C7');
-              p.mat.emissiveIntensity = 0.45 + glow * 0.5;
-            }
-          }
-
-          const enemies = snap.enemies ?? [];
-          for (let i = 0; i < enemyMeshes.length; i++) {
-            const m = enemyMeshes[i]!;
-            const en = enemies[i];
-            if (!en || !en.alive) {
-              m.visible = false;
-              continue;
-            }
-            m.visible = true;
-            m.position.set(
-              toWorldX(en.x + en.width / 2, vw),
-              toWorldY(en.y + en.height / 2, vh),
-              0.4
-            );
-          }
-
-          const items = snap.collectibles ?? [];
-          for (let i = 0; i < gemMeshes.length; i++) {
-            const m = gemMeshes[i]!;
-            const item = items[i];
-            if (!item || item.collected) {
-              m.visible = false;
-              continue;
-            }
-            m.visible = true;
-            const scaleBoost = item.kind === 'key' ? 1.5 : 1;
-            m.scale.setScalar(scaleBoost);
-            m.position.set(
-              toWorldX(item.x, vw),
-              toWorldY(item.y + Math.sin(snap.elapsedSec * 5 + item.id) * 4, vh),
-              0.45
-            );
-            m.rotation.y = snap.elapsedSec * 3 + item.id;
-          }
-
-          const hazList = snap.hazards ?? [];
-          for (let i = 0; i < spikeMeshes.length; i++) {
-            const m = spikeMeshes[i]!;
-            const h = hazList[i];
-            if (!h) {
-              m.visible = false;
-              continue;
-            }
-            m.visible = true;
-            m.position.set(toWorldX(h.x + h.width / 2, vw), toWorldY(h.y + h.height / 2, vh), 0.2);
-          }
-
-          if (snap.checkpoint) {
-            cpMesh.visible = true;
-            cpMesh.position.set(
-              toWorldX(snap.checkpoint.x + snap.checkpoint.width / 2, vw),
-              toWorldY(snap.checkpoint.y + snap.checkpoint.height / 2, vh),
-              0.15
-            );
-            (cpMesh.material as THREE.MeshStandardMaterial).emissiveIntensity = snap.checkpoint.activated ? 0.9 : 0.25;
-          } else {
-            cpMesh.visible = false;
-          }
-
-          if (snap.goal) {
-            goalPortalMesh.visible = true;
-            goalPortalMesh.position.set(
-              toWorldX(snap.goal.x + snap.goal.width / 2, vw),
-              toWorldY(snap.goal.y + snap.goal.height / 2, vh),
-              0.2
-            );
-            goalPortalMesh.rotation.z = snap.elapsedSec * 1.8;
-          } else {
-            goalPortalMesh.visible = false;
-          }
-        } else {
-          for (const p of platMeshes) p.mesh.visible = false;
-          for (const m of enemyMeshes) m.visible = false;
-          for (const m of gemMeshes) m.visible = false;
-          for (const m of spikeMeshes) m.visible = false;
-          cpMesh.visible = false;
-          goalPortalMesh.visible = false;
-
-          const camOffsetWorldY = -snap.cameraY * SCALE;
-
-          // Dynamically fit camera distance so the entire 12.8-unit tower corridor stays unclipped on portrait & desktop
-          const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-          const minZForWidth = 6.5 / (Math.max(0.35, camera.aspect) * halfTan);
-          const camZ = Math.max(22, minZForWidth);
-
-          camera.position.set(0, camOffsetWorldY + 1.2, camZ);
-          camera.lookAt(0, camOffsetWorldY + 0.5, 0);
-
-          leftRail.position.y = camOffsetWorldY;
-          rightRail.position.y = camOffsetWorldY;
-
-          const summitPxY = vh - 110 - snap.summitTargetBars * 24 - 36;
-          summitRing.position.set(0, toWorldY(summitPxY, vh), 0);
-          summitRing.rotation.z = snap.elapsedSec * 1.4;
-          summitMat.emissiveIntensity = 0.6 + glow * 1.1;
-
-          for (let i = 0; i < barMeshes.length; i++) {
-            const pool = barMeshes[i]!;
-            const bar = snap.bars[i];
-            if (!bar) {
-              pool.body.visible = false;
-              pool.perfect.visible = false;
-              continue;
-            }
-            pool.body.visible = true;
-            const bw = bar.width * SCALE;
-            const bh = bar.height * SCALE;
-            const cx = toWorldX(bar.x + bar.width / 2, vw);
-            const cy = toWorldY(bar.y + bar.height / 2, vh);
-            pool.body.scale.set(bw, bh, 1.5);
-            pool.body.position.set(cx, cy, 0);
-
-            if (bar.floorIndex === 0) {
-              pool.bodyMat.color.set('#334155');
-              pool.bodyMat.emissive.set('#1E293B');
-              pool.bodyMat.emissiveIntensity = 0.2;
-            } else if (bar.landed) {
-              pool.bodyMat.color.set('#38BDF8');
-              pool.bodyMat.emissive.set('#2563EB');
-              pool.bodyMat.emissiveIntensity = 0.35 + glow * 0.5;
-            } else {
-              pool.bodyMat.color.set(snap.feverActive ? '#E879F9' : '#2BE4FF');
-              pool.bodyMat.emissive.set(snap.feverActive ? '#C026D3' : '#0284C7');
-              pool.bodyMat.emissiveIntensity = 0.55 + glow * 0.9;
-            }
-
-            if (bar.floorIndex > 0 && bar.perfectZoneWidth > 0) {
-              pool.perfect.visible = true;
-              pool.perfect.scale.set(bar.perfectZoneWidth * SCALE, bh * 0.24, 1.56);
-              pool.perfect.position.set(cx, cy + bh * 0.42, 0);
-            } else {
-              pool.perfect.visible = false;
-            }
-          }
+        if (ir.camera.showTowerRails) {
+          leftRail.position.y = camWorldY;
+          rightRail.position.y = camWorldY;
         }
+        camera.position.set(
+          camWorldX,
+          camWorldY + (ir.camera.tilt3D ? -0.4 : ir.camera.showTowerRails ? 1.2 : 0.6),
+          Math.max(baseZ, fitWidthZ)
+        );
+        camera.lookAt(camWorldX, camWorldY + (ir.camera.showTowerRails ? 0.5 : 0), 0);
 
-        if (!isGrid) {
-          heroSprite.visible = true;
-          heroSprite.scale.set(2.15, 2.15, 1);
-          const hx = toWorldX(snap.hero.x, vw);
-          const hy = toWorldY(snap.hero.y, vh) + 0.12;
-          heroSprite.position.set(hx, hy, 0.95);
-          heroSprite.material.rotation =
-            snap.hero.state === 'tumble' ? (-snap.hero.tumbleAngleDeg * Math.PI) / 180 : 0;
-
-          shieldBubble.visible = snap.shieldCount > 0;
-          shieldBubble.position.copy(heroSprite.position);
-          shieldBubble.rotation.y = snap.elapsedSec * 2.2;
-        }
-
-        const frames = STATE_FRAME_MAP[snap.hero.state] ?? [0];
-        const frameIdx = frames[Math.floor(snap.elapsedSec * 7) % frames.length] ?? 0;
-        const tex = spriteTexRef.current;
-        if (tex) {
-          const col = frameIdx % 4;
-          const row = Math.floor(frameIdx / 4);
-          tex.repeat.set(0.25 * snap.hero.facing, 0.5);
-          tex.offset.set(
-            snap.hero.facing > 0 ? col * 0.25 : (col + 1) * 0.25,
-            (1 - row) * 0.5
+        if (ir.hitGrid) {
+          hitPlane.visible = true;
+          hitPlane.scale.set(ir.hitGrid.boardW * SCALE, ir.hitGrid.boardH * SCALE, 1);
+          hitPlane.position.set(
+            toWorldX(ir.hitGrid.boardX + ir.hitGrid.boardW / 2, vw),
+            toWorldY(ir.hitGrid.boardY + ir.hitGrid.boardH / 2, vh),
+            0.35
           );
+        } else {
+          hitPlane.visible = false;
         }
+
+        let boxIdx = 0;
+        let cylIdx = 0;
+        let octaIdx = 0;
+        let ringIdx = 0;
+        let coneIdx = 0;
+        let enemyIdx = 0;
+        let heroVisible = false;
+
+        for (const node of ir.nodes) {
+          switch (node.kind) {
+            case 'box': {
+              const p = boxPool[boxIdx++];
+              if (!p) break;
+              p.mesh.visible = true;
+              p.mesh.scale.set(
+                Math.max(0.05, node.width * SCALE),
+                Math.max(0.05, node.height * SCALE),
+                node.depth3D ?? 1.2
+              );
+              p.mesh.position.set(
+                toWorldX(node.x + node.width / 2, vw),
+                toWorldY(node.y + node.height / 2, vh) + (node.elevation3D ?? 0) * SCALE,
+                node.z ?? 0
+              );
+              p.mat.color.set(node.color);
+              p.mat.emissive.set(node.colorBottom ?? node.color);
+              p.mat.emissiveIntensity = (node.glow ?? 0.3) * (0.4 + glow * 0.8);
+              break;
+            }
+
+            case 'polyline': {
+              for (let i = 0; i + 1 < node.points.length; i++) {
+                const p = boxPool[boxIdx++];
+                if (!p) break;
+                const a = node.points[i]!;
+                const b = node.points[i + 1]!;
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const segLen = Math.hypot(dx, dy);
+                const thickness = Math.max(0.24, node.width * SCALE);
+                p.mesh.visible = true;
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                  p.mesh.scale.set(segLen * SCALE + thickness * 0.5, thickness, 0.24);
+                } else {
+                  p.mesh.scale.set(thickness, segLen * SCALE + thickness * 0.5, 0.24);
+                }
+                p.mesh.position.set(
+                  toWorldX((a.x + b.x) / 2, vw),
+                  toWorldY((a.y + b.y) / 2, vh),
+                  node.z ?? 0.3
+                );
+                p.mat.color.set(node.color);
+                p.mat.emissive.set(node.color);
+                p.mat.emissiveIntensity = 0.55 + glow * 0.7;
+              }
+              break;
+            }
+
+            case 'circle': {
+              if (node.shape3D === 'cylinder') {
+                const c = cylPool[cylIdx++];
+                if (!c) break;
+                const rW = Math.max(0.2, node.radius * SCALE);
+                c.mesh.visible = true;
+                c.mesh.scale.set(rW, 1, rW);
+                c.mesh.position.set(toWorldX(node.x, vw), toWorldY(node.y, vh), node.z ?? 0.32);
+                c.mat.color.set(node.color);
+                c.mat.emissive.set(node.color);
+                c.mat.emissiveIntensity = (node.glow ?? 0.5) * (0.5 + glow * 0.7);
+              } else {
+                const o = octaPool[octaIdx++];
+                if (!o) break;
+                o.mesh.visible = true;
+                o.mesh.scale.setScalar(Math.max(0.22, node.radius * SCALE));
+                o.mesh.position.set(toWorldX(node.x, vw), toWorldY(node.y, vh), node.z ?? 0.45);
+                o.mesh.rotation.y = node.spin3D ?? 0;
+                o.mat.color.set(node.color);
+                o.mat.emissive.set(node.color);
+                o.mat.emissiveIntensity = (node.glow ?? 0.65) * (0.5 + glow * 0.7);
+              }
+              break;
+            }
+
+            case 'ring': {
+              const r = ringPool[ringIdx++];
+              if (!r) break;
+              r.mesh.visible = true;
+              r.mesh.scale.setScalar(Math.max(0.3, node.radius * SCALE));
+              r.mesh.position.set(toWorldX(node.x, vw), toWorldY(node.y, vh), node.z ?? 0.2);
+              r.mesh.rotation.x = node.tilt3D ?? 0;
+              r.mesh.rotation.z = node.rotationZ ?? 0;
+              r.mat.color.set(node.color);
+              r.mat.emissive.set(node.color);
+              r.mat.emissiveIntensity = (node.glow ?? 0.7) * (0.5 + glow * 0.8);
+              break;
+            }
+
+            case 'polygon': {
+              const k = conePool[coneIdx++];
+              if (!k) break;
+              const xs = node.points.map((pt) => pt.x);
+              const ys = node.points.map((pt) => pt.y);
+              const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+              const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+              k.mesh.visible = true;
+              k.mesh.position.set(toWorldX(cx, vw), toWorldY(cy, vh), node.z ?? 0.2);
+              k.mat.color.set(node.color);
+              k.mat.emissive.set(node.color);
+              break;
+            }
+
+            case 'sprite': {
+              if (node.sheetRole === 'hero') {
+                heroVisible = true;
+                heroSprite.visible = (node.opacity ?? 1) > 0.1;
+                heroSprite.position.set(toWorldX(node.x, vw), toWorldY(node.y, vh) + 0.08, node.z ?? 0.95);
+                heroSprite.scale.set(node.width * SCALE * 1.15, node.height * SCALE * 1.15, 1);
+                heroSprite.material.opacity = node.opacity ?? 1;
+                heroSprite.material.rotation = node.rotationDeg ? (-node.rotationDeg * Math.PI) / 180 : 0;
+
+                const tex = spriteTexRef.current;
+                if (tex) {
+                  const col = node.frame % 4;
+                  const row = Math.floor(node.frame / 4);
+                  const facing = node.facing ?? 1;
+                  tex.repeat.set(0.25 * facing, 0.5);
+                  tex.offset.set(facing > 0 ? col * 0.25 : (col + 1) * 0.25, (1 - row) * 0.5);
+                }
+              } else if (node.sheetRole === 'enemy') {
+                const e = enemyPool[enemyIdx++];
+                if (!e) break;
+                e.mesh.visible = true;
+                e.mesh.position.set(toWorldX(node.x, vw), toWorldY(node.y, vh), node.z ?? 0.4);
+                e.mat.color.set(node.fallbackColor ?? '#F43F5E');
+              }
+              break;
+            }
+          }
+        }
+
+        heroSprite.visible = heroVisible;
+        for (let i = boxIdx; i < boxPool.length; i++) boxPool[i]!.mesh.visible = false;
+        for (let i = cylIdx; i < cylPool.length; i++) cylPool[i]!.mesh.visible = false;
+        for (let i = octaIdx; i < octaPool.length; i++) octaPool[i]!.mesh.visible = false;
+        for (let i = ringIdx; i < ringPool.length; i++) ringPool[i]!.mesh.visible = false;
+        for (let i = coneIdx; i < conePool.length; i++) conePool[i]!.mesh.visible = false;
+        for (let i = enemyIdx; i < enemyPool.length; i++) enemyPool[i]!.mesh.visible = false;
       }
 
       renderer.render(scene, camera);
@@ -801,40 +537,25 @@ export function StudioPackage3DCanvas({
       window.removeEventListener('pointermove', onCanvasPointerMove);
       window.removeEventListener('pointerup', onCanvasPointerUp);
       ro.disconnect();
-      gridHitPlaneGeo.dispose();
-      gridHitPlaneMat.dispose();
-      gridNodeGeo.dispose();
-      gridWallMat.dispose();
-      gridLinkMat.dispose();
-      for (const t of gridTileMeshes) t.mat.dispose();
-      for (const n of gridNodeMeshes) n.mat.dispose();
       heroSpriteRef.current = null;
       railGeo.dispose();
       railMat.dispose();
-      summitGeo.dispose();
-      summitMat.dispose();
-      barGeo.dispose();
-      shieldGeo.dispose();
-      shieldMat.dispose();
+      hitPlaneGeo.dispose();
+      hitPlaneMat.dispose();
+      boxGeo.dispose();
+      cylGeo.dispose();
+      octaGeo.dispose();
+      ringGeo.dispose();
+      coneGeo.dispose();
+      enemyGeo.dispose();
       heroMat.dispose();
       spriteTexRef.current?.dispose();
-      for (const m of barMeshes) {
-        m.bodyMat.dispose();
-        m.perfMat.dispose();
-      }
-      for (const p of platMeshes) {
-        p.mat.dispose();
-      }
-      enemyGeo.dispose();
-      enemyMat.dispose();
-      gemGeo.dispose();
-      gemMat.dispose();
-      spikeGeo.dispose();
-      spikeMat.dispose();
-      cpMesh.geometry.dispose();
-      (cpMesh.material as THREE.Material).dispose();
-      goalPortalMesh.geometry.dispose();
-      (goalPortalMesh.material as THREE.Material).dispose();
+      for (const b of boxPool) b.mat.dispose();
+      for (const c of cylPool) c.mat.dispose();
+      for (const o of octaPool) o.mat.dispose();
+      for (const r of ringPool) r.mat.dispose();
+      for (const k of conePool) k.mat.dispose();
+      for (const e of enemyPool) e.mat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);
