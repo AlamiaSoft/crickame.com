@@ -71,6 +71,9 @@ export function StudioPackagePlayOverlay({
   const [heroSpriteUrl, setHeroSpriteUrl] = useState(
     pkg.spec.assets.spriteSheetUrls.hero || '/assets/sprites/cat-climber.png'
   );
+  useEffect(() => {
+    setHeroSpriteUrl(pkg.spec.assets.spriteSheetUrls.hero || '/assets/sprites/cat-climber.png');
+  }, [pkg.spec.assets.spriteSheetUrls.hero]);
   const enemySpriteUrl =
     pkg.spec.assets.spriteSheetUrls.enemy || '/assets/sprites/slime-patroller.svg';
   const collectibleSpriteUrl =

@@ -17,6 +17,9 @@ import {
   createGamePackageV2,
   createStudioSimulation,
   forkGamePackageV2,
+  getBehaviorRulePresetsForDriver,
+  getBehaviorTriggerOptionsForDriver,
+  getDefaultPaletteForDriver,
   getFactoryPackageBySlug,
   getStudioCapability,
   getStudioSpriteById,
@@ -677,5 +680,67 @@ describe('Game Factory Phase 1: Capability Registry, GamePackageV2 & Headless Si
     expect(botA.status).toBe('WON');
     expect(botA.barsCleared).toBe(10);
     expect(botA.replayHash).toBe(botB.replayHash);
+  });
+
+  it('supports visual behavior rule metadata, customPalette sanitization, and clearing/updating via forkGamePackageV2', () => {
+    for (const driverId of ['vertical_climb', 'side_scroll', 'grid_puzzle', 'orbital_slingshot']) {
+      expect(getBehaviorTriggerOptionsForDriver(driverId).length).toBeGreaterThanOrEqual(4);
+      expect(getBehaviorRulePresetsForDriver(driverId).length).toBeGreaterThanOrEqual(2);
+      expect(getDefaultPaletteForDriver(driverId).primary).toMatch(/^#[0-9a-fA-F]{6}$/);
+    }
+
+    const withCustomRules = forkGamePackageV2(CAT_JUMP_PACKAGE, {
+      title: 'Solar Cat Rules',
+      slug: 'solar-cat-rules',
+      behaviorRules: [
+        {
+          id: 'rule-jump-shield',
+          trigger: 'controls.jump_requested',
+          condition: { metric: 'combo', op: 'gte', value: 0 },
+          actions: [
+            { type: 'add_score', params: { points: 50 } },
+            { type: 'grant_shield', params: { count: 1 } },
+          ],
+        },
+      ],
+      customPalette: {
+        bgTop: '#240B1A',
+        primary: '#FB923C',
+        accent: 'not-a-hex' as unknown as string,
+      },
+    });
+    expect(withCustomRules.errors).toEqual([]);
+    expect(withCustomRules.pkg.spec.behaviorRules).toHaveLength(1);
+    expect(withCustomRules.pkg.spec.assets.customPalette).toEqual({
+      bgTop: '#240B1A',
+      primary: '#FB923C',
+    });
+
+    const cert = certifyGamePackage(withCustomRules.pkg);
+    expect(cert.certified).toBe(true);
+    expect(cert.score).toBe(100);
+
+    const sim = createStudioSimulation(withCustomRules.pkg, { seed: 'solar-cat-det' });
+    expect(sim.getSnapshot().scene?.palette.primary).toBe('#FB923C');
+    const afterJump = sim.step({ jumpPressed: true });
+    expect(afterJump.score).toBeGreaterThanOrEqual(50);
+
+    const clearedPalette = forkGamePackageV2(withCustomRules.pkg, {
+      title: 'Reset Palette',
+      customPalette: null,
+    });
+    expect(clearedPalette.pkg.spec.assets.customPalette).toBeUndefined();
+
+    const unsafeFork = forkGamePackageV2(CAT_JUMP_PACKAGE, {
+      title: 'Unsafe Rule Fork',
+      behaviorRules: [
+        {
+          id: 'xss-rule',
+          trigger: '<script>alert(1)</script>',
+          actions: [{ type: 'add_score', params: { points: 10 } }],
+        },
+      ],
+    });
+    expect(unsafeFork.errors.length).toBeGreaterThan(0);
   });
 });

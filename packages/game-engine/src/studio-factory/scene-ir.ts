@@ -20,6 +20,147 @@ export const HERO_STATE_FRAME_MAP: Record<StudioHeroState, readonly number[]> = 
   celebrate: [7],
 };
 
+export interface StudioPaletteFieldMeta {
+  key: keyof StudioScenePalette;
+  label: string;
+  role: string;
+}
+
+export interface StudioPalettePreset {
+  id: string;
+  name: string;
+  palette: StudioScenePalette;
+}
+
+export const STUDIO_PALETTE_FIELDS: readonly StudioPaletteFieldMeta[] = [
+  { key: 'bgTop', label: 'Sky Top', role: 'Upper backdrop gradient' },
+  { key: 'bgBottom', label: 'Sky Bottom', role: 'Lower backdrop horizon' },
+  { key: 'surface', label: 'Stage Surface', role: 'Bars, tiles & platforms' },
+  { key: 'primary', label: 'Primary Glow', role: 'Active beams, nodes & trail' },
+  { key: 'accent', label: 'Accent Pop', role: 'Gems, targets & perfect zones' },
+  { key: 'danger', label: 'Hazard', role: 'Spikes, novas & alerts' },
+  { key: 'text', label: 'HUD Ink', role: 'Scores & labels' },
+] as const;
+
+export const STUDIO_PALETTE_PRESETS: readonly StudioPalettePreset[] = [
+  {
+    id: 'cosmic-sapphire',
+    name: 'Cosmic Sapphire',
+    palette: {
+      bgTop: '#081022',
+      bgBottom: '#091124',
+      surface: '#1E293B',
+      primary: '#2BE4FF',
+      accent: '#FACC15',
+      danger: '#FB7185',
+      text: '#FFFFFF',
+    },
+  },
+  {
+    id: 'emerald-sky',
+    name: 'Emerald Sky',
+    palette: {
+      bgTop: '#0B1B2B',
+      bgBottom: '#060D17',
+      surface: '#132A40',
+      primary: '#34D399',
+      accent: '#FBBF24',
+      danger: '#F43F5E',
+      text: '#FFFFFF',
+    },
+  },
+  {
+    id: 'starlight-magenta',
+    name: 'Starlight Magenta',
+    palette: {
+      bgTop: '#120826',
+      bgBottom: '#070B19',
+      surface: '#161133',
+      primary: '#E879F9',
+      accent: '#FACC15',
+      danger: '#FB7185',
+      text: '#FFFFFF',
+    },
+  },
+  {
+    id: 'amber-circuit',
+    name: 'Amber Circuit',
+    palette: {
+      bgTop: '#0B1328',
+      bgBottom: '#060A15',
+      surface: '#101A36',
+      primary: '#FFB81C',
+      accent: '#FDE047',
+      danger: '#F43F5E',
+      text: '#FFFFFF',
+    },
+  },
+  {
+    id: 'frost-prism',
+    name: 'Frost Prism',
+    palette: {
+      bgTop: '#071D2E',
+      bgBottom: '#050C1A',
+      surface: '#0D263D',
+      primary: '#67E8F9',
+      accent: '#4ADE80',
+      danger: '#F472B6',
+      text: '#FFFFFF',
+    },
+  },
+  {
+    id: 'solar-inferno',
+    name: 'Solar Inferno',
+    palette: {
+      bgTop: '#240B1A',
+      bgBottom: '#11060D',
+      surface: '#3B142B',
+      primary: '#FB923C',
+      accent: '#FDE047',
+      danger: '#EF4444',
+      text: '#FFFFFF',
+    },
+  },
+] as const;
+
+export function getDefaultPaletteForDriver(driverId: string): StudioScenePalette {
+  switch (driverId) {
+    case 'side_scroll':
+      return {
+        bgTop: '#081022',
+        bgBottom: '#091124',
+        surface: '#1E3A8A',
+        primary: '#38BDF8',
+        accent: '#FACC15',
+        danger: '#FB7185',
+        text: '#FFFFFF',
+      };
+    case 'grid_puzzle':
+      return getGridThemeBasePalette('circuit_amber');
+    case 'orbital_slingshot':
+      return {
+        bgTop: '#070E24',
+        bgBottom: '#050814',
+        surface: '#122042',
+        primary: '#2BE4FF',
+        accent: '#FACC15',
+        danger: '#FB7185',
+        text: '#FFFFFF',
+      };
+    case 'vertical_climb':
+    default:
+      return {
+        bgTop: '#081022',
+        bgBottom: '#091124',
+        surface: '#1E293B',
+        primary: '#2BE4FF',
+        accent: '#FACC15',
+        danger: '#FB7185',
+        text: '#FFFFFF',
+      };
+  }
+}
+
 export function resolveScenePalette(
   base: StudioScenePalette,
   customPalette?: Partial<StudioScenePalette>

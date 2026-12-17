@@ -352,6 +352,9 @@ export function forkGamePackageV2(
     authorDisplay?: string;
     createdWith?: CreationSource;
     patchCapabilities?: CapabilityBinding[];
+    behaviorRules?: BehaviorRuleNode[];
+    customPalette?: Partial<StudioScenePalette> | null;
+    spriteSheetUrls?: Record<string, string>;
     now?: number;
   }
 ): { pkg: GamePackageV2; errors: string[]; warnings: string[] } {
@@ -369,6 +372,19 @@ export function forkGamePackageV2(
       versionRange: patch.versionRange ?? prev?.versionRange,
       params: { ...(prev?.params ?? {}), ...(patch.params ?? {}) },
     });
+  }
+
+  const nextAssets: GameSpecV2['assets'] = {
+    ...parent.spec.assets,
+    spriteSheetUrls: {
+      ...parent.spec.assets.spriteSheetUrls,
+      ...(overrides.spriteSheetUrls ?? {}),
+    },
+  };
+  if (overrides.customPalette === null) {
+    delete nextAssets.customPalette;
+  } else if (overrides.customPalette !== undefined) {
+    nextAssets.customPalette = overrides.customPalette;
   }
 
   return validateAndNormalizeGamePackageV2({
@@ -390,6 +406,9 @@ export function forkGamePackageV2(
       id: slug,
       title,
       capabilities: [...mergedCaps.values()],
+      behaviorRules:
+        overrides.behaviorRules !== undefined ? overrides.behaviorRules : parent.spec.behaviorRules,
+      assets: nextAssets,
     },
   });
 }

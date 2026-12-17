@@ -51,7 +51,9 @@
 | [StudioSpriteHubPanel.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioSpriteHubPanel.tsx) | Unified `Sprites` tab: animated Library cards, embedded Frame Inspector, and inline AI Generator |
 | [AnimatedSpriteCastPicker.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/AnimatedSpriteCastPicker.tsx) | Reusable animated sprite cards + inline `"Describe & Generate Sprite"` with live Creator Pass quota badge (used in Builder `3. Cast` & Sprite Hub) |
 | [StudioSpriteViewerModal.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioSpriteViewerModal.tsx) | Frame inspector (`0..7` cell grid, Play/Step, FPS slider, `1×/2×/4×` zoom, `cosmic/paper/checker` bg, local hot-swap); supports `embedded` mode |
-| [StudioFactoryRemixModal.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioFactoryRemixModal.tsx) | Auto-generated capability sliders, live 8-gate certifier, `Preview 2D/3D`, `.package.json` export & remix publish; supports `embedded` mode |
+| [StudioFactoryRemixModal.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioFactoryRemixModal.tsx) | Auto-generated capability sliders, `Gameplay Rules` + `Theme & Palette` tabs, live 8-gate certifier, `Preview 2D/3D`, `.package.json` export & remix publish; supports `embedded` mode |
+| [StudioBehaviorRulesEditor.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioBehaviorRulesEditor.tsx) | Visual Level-2 `When -> Guard -> Do` rule builder with driver-aware triggers, one-click presets & live validation |
+| [StudioPaletteEditor.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioPaletteEditor.tsx) | Live Luminous 3D hex `customPalette` editor (7 color slots, mini stage preview, curated presets, reset default) |
 | [StudioPackagePlayOverlay.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioPackagePlayOverlay.tsx) | Driver-aware `StudioSimulation` host (`controlProfile`, `hitGrid`, CoPilot, `2D / 3D` toggle, `reportGameScore()` sync) |
 | [studioPackageRenderer.ts](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/game/studioPackageRenderer.ts) | Universal `StudioSceneIR` Canvas 2D projector subscribed to `platform-visual-settings.ts` |
 | [StudioPackage3DCanvas.tsx](file:///e:/Alamia/crickame.com/apps/web/src/arcade-suite/components/StudioPackage3DCanvas.tsx) | Universal `StudioSceneIR` Three.js r187 WebGL 3D projector with `THREE.Raycaster` hitGrid + `platform-visual-settings.ts` subscription |
@@ -112,7 +114,7 @@ Configured centrally in [passes-catalog.ts](file:///e:/Alamia/crickame.com/packa
 - `GET /api/studio/factory/packages` — Built-in Factory packages + D1 `schema_version = 3` published games
 - `GET /api/studio/factory/packages/:slug` — Resolve single `GamePackageV2` for `/arcade/play/:slug`
 - `POST /api/studio/factory/packages` — Creator-safe validated & 8-gate certified save (clamps non-admin tiers)
-- `POST /api/studio/factory/packages/:slug/remix` — Provenance-preserving fork + 8-gate certification
+- `POST /api/studio/factory/packages/:slug/remix` — Provenance-preserving fork (`patchCapabilities`, `behaviorRules`, `customPalette`, `spriteSheetUrls`) + 8-gate certification
 - `POST /api/studio/factory/promote` — Admin-only (`ADMIN_KEY`) certified promotion to official `'system'` catalog
 
 ### Platform MCP Tools ([workers/api/src/mcp.ts](file:///e:/Alamia/crickame.com/workers/api/src/mcp.ts) — 21 `creator`, 4 `admin`)

@@ -79,7 +79,9 @@ export function StudioWorkspaceShell({
 }: StudioWorkspaceShellProps) {
   const [activeTab, setActiveTab] = useState<StudioTabId>(() => detectInitialStudioTab());
   const [quota, setQuota] = useState<StudioAiQuotaStatus | null>(null);
-  const [selectedHeroSpriteUrl, setSelectedHeroSpriteUrl] = useState<string | undefined>(undefined);
+  const [selectedHeroSprite, setSelectedHeroSprite] = useState<
+    { url: string; name?: string; nonce: number } | undefined
+  >(undefined);
   const [previewState, setPreviewState] = useState<{
     pkg: GamePackageV2;
     renderMode: '2d' | '3d';
@@ -227,20 +229,25 @@ export function StudioWorkspaceShell({
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="max-w-5xl mx-auto">
-            {activeTab === 'factory' && (
+            <div className={activeTab === 'factory' ? '' : 'hidden'}>
               <StudioFactoryRemixModal
                 embedded
                 playerName="Creator"
-                initialHeroSpriteUrl={selectedHeroSpriteUrl}
+                initialHeroSpriteUrl={selectedHeroSprite?.url}
+                heroSpriteSelectionNonce={selectedHeroSprite?.nonce}
                 onPreviewPackage={(pkg, renderMode) => setPreviewState({ pkg, renderMode })}
                 onOpenSpriteViewer={() => switchTab('sprites')}
               />
-            )}
+            </div>
 
             {activeTab === 'sprites' && (
               <StudioSpriteHubPanel
                 onUseInFactory={(entry) => {
-                  setSelectedHeroSpriteUrl(entry.atlasUrl);
+                  setSelectedHeroSprite({
+                    url: entry.atlasUrl,
+                    name: entry.name,
+                    nonce: Date.now(),
+                  });
                   switchTab('factory');
                 }}
               />

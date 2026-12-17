@@ -243,6 +243,70 @@ describe('Creator Studio V2 API (/api/studio)', () => {
       }),
     });
     expect(unsafeRemixRes.status).toBe(422);
+
+    // Persists custom behaviorRules + customPalette through remix and re-fetch
+    const styledRemixRes = await app.request('/api/studio/factory/packages/cat-jump/remix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Amber Rule Cat',
+        slug: 'amber-rule-cat',
+        behaviorRules: [
+          {
+            id: 'rule-perfect-100',
+            trigger: 'rules.perfect_landing',
+            condition: { metric: 'combo', op: 'gte', value: 2 },
+            actions: [{ type: 'add_score', params: { points: 100 } }],
+          },
+        ],
+        customPalette: {
+          primary: '#FFB81C',
+          accent: '#FDE047',
+        },
+      }),
+    });
+    expect(styledRemixRes.status).toBe(201);
+    const styledData = (await styledRemixRes.json()) as {
+      slug: string;
+      package: {
+        spec: {
+          behaviorRules: Array<{ id: string }>;
+          assets: { customPalette?: { primary?: string } };
+        };
+      };
+    };
+    expect(styledData.package.spec.behaviorRules.map((r) => r.id)).toEqual(['rule-perfect-100']);
+    expect(styledData.package.spec.assets.customPalette?.primary).toBe('#FFB81C');
+
+    const fetchedStyledRes = await app.request(`/api/studio/factory/packages/${styledData.slug}`);
+    expect(fetchedStyledRes.status).toBe(200);
+    const fetchedStyled = (await fetchedStyledRes.json()) as {
+      package: {
+        spec: {
+          behaviorRules: Array<{ id: string }>;
+          assets: { customPalette?: { primary?: string } };
+        };
+      };
+    };
+    expect(fetchedStyled.package.spec.behaviorRules.map((r) => r.id)).toEqual(['rule-perfect-100']);
+    expect(fetchedStyled.package.spec.assets.customPalette?.primary).toBe('#FFB81C');
+
+    // Rejects malicious script payload inside behaviorRules
+    const unsafeRuleRes = await app.request('/api/studio/factory/packages/cat-jump/remix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Bad Script Cat',
+        behaviorRules: [
+          {
+            id: 'evil',
+            trigger: 'javascript:alert(1)',
+            actions: [{ type: 'add_score', params: { points: 10 } }],
+          },
+        ],
+      }),
+    });
+    expect(unsafeRuleRes.status).toBe(400);
   });
 
   it('exposes unified /factory/sprites (with Cat Climber) and /ai/quota tier limits', async () => {

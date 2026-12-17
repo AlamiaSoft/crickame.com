@@ -1580,6 +1580,16 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
 
   try {
     const body = await readJsonBody(c);
+    const customSheets =
+      body.spriteSheetUrls && typeof body.spriteSheetUrls === 'object'
+        ? (body.spriteSheetUrls as Record<string, string>)
+        : undefined;
+    const customPalette =
+      body.customPalette === null
+        ? null
+        : body.customPalette && typeof body.customPalette === 'object'
+          ? (body.customPalette as Record<string, string>)
+          : undefined;
     const forked = forkGamePackageV2(parentPkg, {
       title: typeof body.title === 'string' ? body.title : undefined,
       slug: typeof body.slug === 'string' ? body.slug : undefined,
@@ -1587,31 +1597,16 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
       authorDisplay: typeof body.authorDisplay === 'string' ? body.authorDisplay : 'Remixer',
       createdWith: 'studio_ui',
       patchCapabilities: Array.isArray(body.patchCapabilities) ? body.patchCapabilities : undefined,
+      behaviorRules: Array.isArray(body.behaviorRules) ? body.behaviorRules : undefined,
+      customPalette,
+      spriteSheetUrls: customSheets,
     });
 
     if (forked.errors.length > 0) {
       return c.json({ error: forked.errors.join('; '), errors: forked.errors }, 400);
     }
 
-    const customSheets =
-      body.spriteSheetUrls && typeof body.spriteSheetUrls === 'object'
-        ? (body.spriteSheetUrls as Record<string, string>)
-        : null;
-    const candidatePkg: GamePackageV2 = customSheets
-      ? {
-          ...forked.pkg,
-          spec: {
-            ...forked.pkg.spec,
-            assets: {
-              ...forked.pkg.spec.assets,
-              spriteSheetUrls: {
-                ...forked.pkg.spec.assets.spriteSheetUrls,
-                ...customSheets,
-              },
-            },
-          },
-        }
-      : forked.pkg;
+    const candidatePkg = forked.pkg;
 
     const report = certifyGamePackage(candidatePkg);
     if (!report.certified) {
