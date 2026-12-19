@@ -2,9 +2,12 @@ import { describe, it, expect } from 'vitest';
 import {
   applyGalaxyInvadersCommand,
   buildGalaxyInvadersShareText,
+  buildWaveDefinition,
   createInitialGalaxyInvadersState,
   DEFAULT_GALAXY_INVADERS_CONFIG,
+  GALAXY_INVADERS_WAVE_TEMPLATES_COUNT,
   galaxyInvadersAdapter,
+  generateGalaxyInvadersWavePayload,
 } from '../src/games/galaxy-invaders';
 
 const CTX = {
@@ -137,5 +140,25 @@ describe('Galaxy Invaders — Pure Engine & Contract v1 Adapter', () => {
     const share = buildGalaxyInvadersShareText(res.state);
     expect(share).toContain('https://play.gamepad.win/arcade/galaxy-invaders');
     expect(share).not.toContain('workers.dev');
+  });
+
+  it('ships 12 distinct wave templates and 3 Dreadnought boss tiers', () => {
+    expect(GALAXY_INVADERS_WAVE_TEMPLATES_COUNT).toBe(12);
+    const waveTitles = new Set<string>();
+    for (let w = 1; w <= 12; w++) {
+      const payload = generateGalaxyInvadersWavePayload(w, 2026);
+      expect(payload.rows.length).toBeGreaterThan(0);
+      waveTitles.add(payload.title);
+    }
+    expect(waveTitles.size).toBe(12);
+
+    const b1 = buildWaveDefinition(5, DEFAULT_GALAXY_INVADERS_CONFIG);
+    const b2 = buildWaveDefinition(10, DEFAULT_GALAXY_INVADERS_CONFIG);
+    const b3 = buildWaveDefinition(15, DEFAULT_GALAXY_INVADERS_CONFIG);
+    expect(b1.boss?.name).toBe('Sector 5 Dreadnought');
+    expect(b2.boss?.name).toBe('Nebula Carrier Mk.II');
+    expect(b3.boss?.name).toBe('Omega Dreadnought Mk.III');
+    expect(b3.boss!.maxHp).toBeGreaterThan(b2.boss!.maxHp);
+    expect(b2.boss!.maxHp).toBeGreaterThan(b1.boss!.maxHp);
   });
 });

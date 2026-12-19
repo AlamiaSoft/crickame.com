@@ -2,18 +2,27 @@ import { describe, expect, it } from 'vitest';
 import {
   applyBrickItCommand,
   brickItAdapter,
+  BRICKIT_TOTAL_LEVELS,
   buildBrickItLevel,
   createInitialBrickItState,
   DEFAULT_BRICKIT_CONFIG,
+  generateBrickItStagePayload,
 } from '../src/games/brickit';
 
 describe('BrickIt Engine', () => {
-  it('builds 5 distinct non-empty levels with normal, bonus, and gold bricks', () => {
-    for (let lvl = 1; lvl <= 5; lvl++) {
+  it('builds 15 distinct non-empty levels with normal, bonus, and gold bricks and wraps safely', () => {
+    expect(BRICKIT_TOTAL_LEVELS).toBe(15);
+    expect(DEFAULT_BRICKIT_CONFIG.totalLevels).toBe(15);
+    for (let lvl = 1; lvl <= 15; lvl++) {
       const bricks = buildBrickItLevel(lvl);
       expect(bricks.length).toBeGreaterThan(20);
       expect(bricks.some((b) => b.kind === 'gold')).toBe(true);
     }
+    // Endless wrap-around check
+    expect(buildBrickItLevel(16)).toEqual(buildBrickItLevel(1));
+    const gen = generateBrickItStagePayload(18, 999);
+    expect(gen.rows).toHaveLength(6);
+    expect(gen.brickCount).toBeGreaterThan(20);
   });
 
   it('launches ball cleanly from paddle and bounces off walls and bricks', () => {

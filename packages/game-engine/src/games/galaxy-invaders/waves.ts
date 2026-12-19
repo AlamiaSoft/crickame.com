@@ -31,6 +31,8 @@ const INVADER_STATS: Record<InvaderKind, { hp: number; points: number; w: number
   commander: { hp: 2, points: 150, w: 42, h: 28 },
 };
 
+export const GALAXY_INVADERS_WAVE_TEMPLATES_COUNT = 12;
+
 const WAVE_TEMPLATES: Array<{ title: string; subtitle: string; rows: string[] }> = [
   {
     title: 'Sector 1 · Recon Swarm',
@@ -72,7 +74,125 @@ const WAVE_TEMPLATES: Array<{ title: string; subtitle: string; rows: string[] }>
       'rrr.T.rrr',
     ],
   },
+  {
+    title: 'Sector 5 · Crescent Spearhead',
+    subtitle: 'Hold the center bunker against diving flankers.',
+    rows: [
+      'C.SS.SS.C',
+      'D.TTTTT.D',
+      '.S.rrr.S.',
+      '..rrDrr..',
+    ],
+  },
+  {
+    title: 'Sector 6 · Iron Bastion',
+    subtitle: 'Layered tanks screen twin commander ships.',
+    rows: [
+      'T.C.C.C.T',
+      '.TTTTTTT.',
+      'DS.rrr.SD',
+      '.rrrrrrr.',
+    ],
+  },
+  {
+    title: 'Sector 7 · Comet Cascade',
+    subtitle: 'Staggered dive squadrons sweep across the flanks.',
+    rows: [
+      'D..D.D..D',
+      '.C.SSS.C.',
+      'SS.D.D.SS',
+      'rr.rrr.rr',
+    ],
+  },
+  {
+    title: 'Sector 8 · Plasma Crossfire',
+    subtitle: 'Watch for rapid alternating striker volleys.',
+    rows: [
+      'S.C.T.C.S',
+      'D.S.T.S.D',
+      '.TTT.TTT.',
+      'rr.S.S.rr',
+    ],
+  },
+  {
+    title: 'Sector 9 · Starfall Pincer',
+    subtitle: 'High-speed divers converge from both wingtips.',
+    rows: [
+      'DD.C.C.DD',
+      '.S.TTT.S.',
+      'C..SSS..C',
+      'rrr.D.rrr',
+    ],
+  },
+  {
+    title: 'Sector 10 · Siege Corridor',
+    subtitle: 'Breach the twin vertical walls of armored drones.',
+    rows: [
+      'TC.D.D.CT',
+      'TS.SSS.ST',
+      'TD.rrr.DT',
+      '.r.TTT.r.',
+    ],
+  },
+  {
+    title: 'Sector 11 · Nebula Vanguard',
+    subtitle: 'Commanders coordinate heavy dive formations.',
+    rows: [
+      'C.C.C.C.C',
+      '.DDTTTDD.',
+      'SS.SSS.SS',
+      'rrDrrrDrr',
+    ],
+  },
+  {
+    title: 'Sector 12 · Zenith Armada',
+    subtitle: 'Maximum density swarm across all orbital lanes.',
+    rows: [
+      'T.C.D.C.T',
+      'DT.SSS.TD',
+      'SS.TTT.SS',
+      'rrDrrrDrr',
+    ],
+  },
 ];
+
+const BOSS_TIERS: ReadonlyArray<{ name: string; baseHp: number; baseVx: number; escorts: string[] }> = [
+  { name: 'Sector 5 Dreadnought', baseHp: 55, baseVx: 115, escorts: ['D.C...C.D', 'S.......S'] },
+  { name: 'Nebula Carrier Mk.II', baseHp: 80, baseVx: 135, escorts: ['D.C.T.C.D', 'SS.....SS'] },
+  { name: 'Omega Dreadnought Mk.III', baseHp: 110, baseVx: 155, escorts: ['T.C.D.C.T', 'SD.....DS'] },
+];
+
+export function generateGalaxyInvadersWavePayload(wave: number, seed: number): {
+  title: string;
+  subtitle: string;
+  isBoss: boolean;
+  bossName: string | null;
+  rows: string[];
+  seed: number;
+} {
+  const isBoss = wave % DEFAULT_GALAXY_INVADERS_CONFIG.campaignWaves === 0;
+  if (isBoss) {
+    const tierIdx = Math.floor((wave - 1) / DEFAULT_GALAXY_INVADERS_CONFIG.campaignWaves) % BOSS_TIERS.length;
+    const boss = BOSS_TIERS[tierIdx]!;
+    return {
+      title: `Wave ${wave} · ${boss.name}`,
+      subtitle: 'Shatter the Dreadnought core!',
+      isBoss: true,
+      bossName: boss.name,
+      rows: [...boss.escorts],
+      seed,
+    };
+  }
+  const tpl = WAVE_TEMPLATES[(Math.max(1, wave) - 1) % WAVE_TEMPLATES.length]!;
+  return {
+    title: `Wave ${wave} · ${tpl.title.split('·')[1]?.trim() || tpl.title}`,
+    subtitle: tpl.subtitle,
+    isBoss: false,
+    bossName: null,
+    rows: [...tpl.rows],
+    seed,
+  };
+}
 
 const CHAR_TO_KIND: Record<string, InvaderKind> = {
   r: 'scout',
@@ -127,14 +247,19 @@ export function buildWaveDefinition(
   let id = startId;
 
   if (isBossWave) {
-    const bossHp = 55 + tier * 25;
+    const bossTier = BOSS_TIERS[tier % BOSS_TIERS.length]!;
+    const cycleOverflow = Math.max(0, tier - (BOSS_TIERS.length - 1));
+    const bossHp = bossTier.baseHp + cycleOverflow * 25;
     const boss: BossEntity = {
-      name: tier === 0 ? 'Sector 5 Dreadnought' : `Omega Dreadnought Mk.${tier + 1}`,
+      name:
+        tier < BOSS_TIERS.length
+          ? bossTier.name
+          : `Omega Dreadnought Mk.${tier + 1}`,
       x: config.worldWidth / 2,
       y: 112,
       width: 176,
       height: 68,
-      vx: 115 + tier * 20,
+      vx: bossTier.baseVx + cycleOverflow * 15,
       hp: bossHp,
       maxHp: bossHp,
       fireTimer: 1.0,
@@ -143,9 +268,8 @@ export function buildWaveDefinition(
       alive: true,
     };
 
-    // Flanking escort wings
-    const escortRows = ['D.C...C.D', 'S.......S'];
-    const invaders = materializeFormation(escortRows, config.worldWidth, hpBonus, id, 196);
+    // Flanking escort wings scaled by boss tier
+    const invaders = materializeFormation(bossTier.escorts, config.worldWidth, hpBonus, id, 196);
     return {
       title: `Wave ${wave} · ${boss.name}`,
       subtitle: 'Shatter the Dreadnought core to unlock Endless Mode!',

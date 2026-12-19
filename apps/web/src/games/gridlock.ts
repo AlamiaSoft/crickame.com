@@ -11,12 +11,15 @@ import {
   type GridlockIsoValidMove,
   computeGridlockIsoScore,
   getDailyGridlockIsoLevelIndex,
-  getGridlockIsoNextHint,
-  getGridlockIsoOptimalDistance,
+  getGridlockIsoBakedHint,
   getGridlockIsoValidMoves,
-  solveGridlockIsoBFS,
-  validateGridlockIsoLevel,
 } from '@crickiq/game-engine';
+import {
+  hitTestFloorCell,
+  hitTestIsoBlocks,
+  normalizeCanvasPointer,
+  sortBlocksBackToFront,
+} from './gridlock-hit-test';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
@@ -276,6 +279,7 @@ const state = {
   won: false,
   hintActive: false,
   hintMove: null as GridlockIsoMove | null,
+  hintIsUndo: false,
 };
 
 const iso = {
@@ -307,7 +311,7 @@ function renderLevelPills(): void {
   const dailyBtn = document.createElement('button');
   dailyBtn.type = 'button';
   const isDaily = state.mode === 'daily';
-  dailyBtn.className = `btn-pill h-8 px-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1 border cursor-pointer ${
+  dailyBtn.className = `btn-pill h-8 px-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1 border cursor-pointer shrink-0 ${
     isDaily
       ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border-amber-200 shadow-md shadow-amber-500/25'
       : 'bg-slate-900/80 text-amber-300 border-amber-500/30 hover:border-amber-400/60'
@@ -321,27 +325,28 @@ function renderLevelPills(): void {
   });
   container.appendChild(dailyBtn);
 
+  const select = document.createElement('select');
+  select.id = 'levelSelect';
+  select.setAttribute('aria-label', 'Select GridLock level');
+  select.className =
+    'h-8 px-2.5 rounded-xl text-[11px] font-bold bg-slate-900/90 text-slate-100 border border-slate-700/80 hover:border-cyan-400/60 focus:outline-none focus:border-cyan-400 cursor-pointer max-w-[180px]';
   GRIDLOCK_ISO_LEVELS.forEach((lvl, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    const active = state.mode === 'practice' && idx === state.levelIndex;
-    const done = state.completedLevels.has(idx);
-    btn.className = `btn-pill w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center border cursor-pointer ${
-      active
-        ? 'bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/30'
-        : done
-        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-        : 'bg-slate-900/80 text-slate-300 border-slate-700/70 hover:border-slate-500'
-    }`;
-    btn.textContent = String(lvl.id);
-    btn.title = `Level ${lvl.id}: ${lvl.name}`;
-    btn.addEventListener('click', () => {
-      sfx.playSelect();
-      loadLevel(idx, 'practice');
-      resizeCanvas();
-    });
-    container.appendChild(btn);
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    const doneMark = state.completedLevels.has(idx) ? '✓ ' : '';
+    opt.textContent = `${doneMark}${lvl.id}. ${lvl.name} (${lvl.size}×${lvl.size})`;
+    opt.selected = idx === state.levelIndex;
+    select.appendChild(opt);
   });
+  select.addEventListener('change', () => {
+    const nextIdx = Number(select.value);
+    if (Number.isFinite(nextIdx) && nextIdx >= 0 && nextIdx < GRIDLOCK_ISO_LEVELS.length) {
+      sfx.playSelect();
+      loadLevel(nextIdx, 'practice');
+      resizeCanvas();
+    }
+  });
+  container.appendChild(select);
 }
 
 function loadLevel(idx: number, mode: 'daily' | 'practice' = state.mode): void {
@@ -349,7 +354,8 @@ function loadLevel(idx: number, mode: 'daily' | 'practice' = state.mode): void {
   if (!lvl) return;
   state.levelIndex = idx;
   state.mode = mode;
-  const isValid = validateGridlockIsoLevel(lvl);
+  // Zero-solver verification: trust seed-time baked solution[]
+  const isValid = Array.isArray(lvl.solution) && lvl.solution.length > 0;
   state.gridSize = lvl.size;
   state.exit = { r: lvl.exit.r, c: lvl.exit.c };
   state.par = lvl.par;
@@ -359,6 +365,7 @@ function loadLevel(idx: number, mode: 'daily' | 'practice' = state.mode): void {
   state.runStartedAtMs = Date.now();
   state.hintActive = false;
   state.hintMove = null;
+  state.hintIsUndo = false;
   state.selectedBlockId = 'key';
   state.drag.active = false;
   state.drag.blockedTriggered = false;
@@ -419,7 +426,11 @@ function updateHUD(isValid = true): void {
   } else if (state.hintActive && state.hintMove) {
     const b = state.blocks.find((item) => item.id === state.hintMove!.blockId);
     const label = b ? b.type.charAt(0).toUpperCase() + b.type.slice(1) : 'highlighted';
-    objEl.innerHTML = `<span class="text-amber-300 font-semibold">Hint:</span> Slide <strong class="text-white">${label}</strong> block to the golden ring`;
+    if (state.hintIsUndo) {
+      objEl.innerHTML = `<span class="text-amber-300 font-semibold">Off-path — Undo:</span> Slide <strong class="text-white">${label}</strong> back to the golden ring`;
+    } else {
+      objEl.innerHTML = `<span class="text-amber-300 font-semibold">Hint:</span> Slide <strong class="text-white">${label}</strong> block to the golden ring`;
+    }
   } else {
     objEl.innerHTML = `Slide the <strong class="text-cyan-300">Key Cube</strong> onto the glowing <strong class="text-amber-300">Exit Pad</strong>`;
   }
@@ -529,7 +540,8 @@ function executeMove(blockId: string, newR: number, newC: number): boolean {
 
   const lvl = GRIDLOCK_ISO_LEVELS[state.levelIndex];
   if (!lvl) return false;
-  const distBefore = getGridlockIsoOptimalDistance(lvl, state.blocks);
+  const beforeHint = getGridlockIsoBakedHint(lvl, state.blocks, state.history);
+  const distBefore = beforeHint.onPathDistance;
 
   state.history.push({
     blockId: blk.id,
@@ -545,15 +557,24 @@ function executeMove(blockId: string, newR: number, newC: number): boolean {
   state.moves += 1;
   state.hintActive = false;
   state.hintMove = null;
+  state.hintIsUndo = false;
 
-  const distAfter = getGridlockIsoOptimalDistance(lvl, state.blocks);
+  const afterHint = getGridlockIsoBakedHint(lvl, state.blocks, state.history);
+  const distAfter = afterHint.onPathDistance;
   const isWinMove = blk.type === 'key' && blk.r === state.exit.r && blk.c === state.exit.c;
 
   if (!isWinMove) {
-    if (distAfter < distBefore) {
+    const improved =
+      distBefore !== null && distAfter !== null
+        ? distAfter < distBefore
+        : distAfter !== null && distBefore === null;
+    if (improved) {
       sfx.playOptimalMove(match.steps);
       triggerOrbitReaction('optimal', { dirSign });
       spawnBurst(newR + blk.h * 0.5, newC + blk.w * 0.5, '#34d399', 12);
+    } else if (distAfter !== null) {
+      sfx.playSlide(match.steps);
+      spawnBurst(newR + blk.h * 0.5, newC + blk.w * 0.5, '#38bdf8', 6);
     } else {
       sfx.playOffPathMove();
       triggerOrbitReaction('suboptimal', { dirSign });
@@ -579,6 +600,7 @@ function undoMove(): void {
   state.moves = Math.max(0, state.moves - 1);
   state.hintActive = false;
   state.hintMove = null;
+  state.hintIsUndo = false;
   sfx.playSlide(1);
   computeValidMoves();
   updateHUD();
@@ -729,10 +751,12 @@ function updateAndDrawParticles(): void {
       continue;
     }
     ctx.save();
-    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.globalAlpha = Math.max(0, p.alpha * 0.35);
     ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = Math.max(0, p.alpha);
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fill();
@@ -742,10 +766,7 @@ function updateAndDrawParticles(): void {
 
 function drawStar4(x: number, y: number, r: number, color: string, alpha = 1): void {
   ctx.save();
-  ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 14;
   ctx.beginPath();
   const inner = r * 0.34;
   for (let i = 0; i < 8; i++) {
@@ -757,6 +778,14 @@ function drawStar4(x: number, y: number, r: number, color: string, alpha = 1): v
     else ctx.lineTo(px, py);
   }
   ctx.closePath();
+  ctx.globalAlpha = alpha * 0.25;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1.45, 1.45);
+  ctx.translate(-x, -y);
+  ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha = alpha;
   ctx.fill();
   ctx.restore();
 }
@@ -830,14 +859,16 @@ function drawCosmicHalo(): void {
     if (sw.progress < 0) continue;
     const swScale = 1 + sw.progress * 0.45;
     const swAlpha = Math.max(0, 1 - sw.progress);
+    const lw = Math.max(2, (1 - sw.progress) * 5);
     ctx.save();
     ctx.strokeStyle = sw.color;
-    ctx.globalAlpha = swAlpha * 0.75;
-    ctx.lineWidth = Math.max(2, (1 - sw.progress) * 5);
-    ctx.shadowColor = sw.color;
-    ctx.shadowBlur = 16;
+    ctx.globalAlpha = swAlpha * 0.24;
+    ctx.lineWidth = lw * 2.8;
     ctx.beginPath();
     ctx.ellipse(0, 0, rx * swScale, ry * swScale, -0.12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = swAlpha * 0.78;
+    ctx.lineWidth = lw;
     ctx.stroke();
     ctx.restore();
   }
@@ -853,13 +884,18 @@ function drawCosmicHalo(): void {
   topGrad.addColorStop(0.7, arc1Mid);
   topGrad.addColorStop(1, 'rgba(192, 132, 252, 0.08)');
 
-  ctx.strokeStyle = topGrad;
-  ctx.lineWidth = Math.max(7, iso.tileW * (0.12 + 0.025 * flashRatio));
+  const topWidth = Math.max(7, iso.tileW * (0.12 + 0.025 * flashRatio));
   ctx.lineCap = 'round';
-  ctx.shadowColor = glowColor;
-  ctx.shadowBlur = glowBlur;
   ctx.beginPath();
   ctx.ellipse(0, -outerRy * 0.06, outerRx, outerRy, 0, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.save();
+  ctx.strokeStyle = glowColor;
+  ctx.globalAlpha = 0.22 + 0.1 * (glowBlur / 32);
+  ctx.lineWidth = topWidth * 2.05;
+  ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = topGrad;
+  ctx.lineWidth = topWidth;
   ctx.stroke();
 
   const botGrad = ctx.createLinearGradient(-outerRx, outerRy * 0.2, outerRx, 0);
@@ -868,12 +904,17 @@ function drawCosmicHalo(): void {
   botGrad.addColorStop(0.85, arc2End);
   botGrad.addColorStop(1, 'rgba(251, 191, 36, 0.1)');
 
-  ctx.strokeStyle = botGrad;
-  ctx.lineWidth = Math.max(8, iso.tileW * (0.14 + 0.03 * flashRatio));
-  ctx.shadowColor = glowColor;
-  ctx.shadowBlur = glowBlur;
+  const botWidth = Math.max(8, iso.tileW * (0.14 + 0.03 * flashRatio));
   ctx.beginPath();
   ctx.ellipse(0, outerRy * 0.04, outerRx * 1.03, outerRy * 0.98, 0, Math.PI * 0.06, Math.PI * 0.94);
+  ctx.save();
+  ctx.strokeStyle = glowColor;
+  ctx.globalAlpha = 0.24 + 0.1 * (glowBlur / 32);
+  ctx.lineWidth = botWidth * 2.0;
+  ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = botGrad;
+  ctx.lineWidth = botWidth;
   ctx.stroke();
   ctx.restore();
 
@@ -914,20 +955,26 @@ function drawCosmicHalo(): void {
       ctx.translate(sx, sy);
       ctx.rotate((s.rot || 0) + starOrbitAngle + Math.sin(state.time * 1.5 + s.phase) * 0.15);
       ctx.fillStyle = starColor;
-      ctx.shadowColor = starColor;
-      ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.moveTo(0, -s.size);
       ctx.lineTo(s.size * 0.86, s.size * 0.6);
       ctx.lineTo(-s.size * 0.86, s.size * 0.6);
       ctx.closePath();
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.scale(1.5, 1.5);
+      ctx.fill();
+      ctx.restore();
       ctx.fill();
       ctx.restore();
     } else {
       ctx.save();
       ctx.fillStyle = starColor;
-      ctx.shadowColor = starColor;
-      ctx.shadowBlur = 8;
+      ctx.globalAlpha = 0.26;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.size * pulse * 2.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.beginPath();
       ctx.arc(sx, sy, s.size * pulse, 0, Math.PI * 2);
       ctx.fill();
@@ -1090,10 +1137,11 @@ function drawIsometricBoard(): void {
 
       ctx.fillStyle = `rgba(251, 191, 36, ${0.26 + pulse * 0.2})`;
       ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+      ctx.lineWidth = 7;
+      ctx.stroke();
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 3;
-      ctx.shadowColor = '#fbbf24';
-      ctx.shadowBlur = 14;
       ctx.stroke();
     }
   }
@@ -1195,9 +1243,11 @@ function drawIsometricBlock(
     const cy = (tTop.y + tBottom.y) * 0.5;
     const pinR = iso.tileW * 0.085;
     ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, pinR * 1.65, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = '#ffffff';
-    ctx.shadowBlur = 10;
     ctx.beginPath();
     ctx.arc(cx, cy - pinR * 0.38, pinR, Math.PI * 0.82, Math.PI * 2.18, false);
     ctx.lineTo(cx, cy + pinR * 1.35);
@@ -1245,18 +1295,18 @@ function drawHintArrow(): void {
   const endPos = gridToScreen(hm.toR + hBlk.h * 0.5, hm.toC + hBlk.w * 0.5, iso.blockH * 0.55);
 
   ctx.save();
-  ctx.strokeStyle = '#fde047';
-  ctx.fillStyle = '#fde047';
-  ctx.lineWidth = 3.5;
   ctx.lineCap = 'round';
-  ctx.shadowColor = '#f59e0b';
-  ctx.shadowBlur = 14;
-
   ctx.beginPath();
   ctx.moveTo(startPos.x, startPos.y);
   ctx.lineTo(endPos.x, endPos.y);
+  ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 3.5;
   ctx.stroke();
 
+  ctx.fillStyle = '#fde047';
   const angle = Math.atan2(endPos.y - startPos.y, endPos.x - startPos.x);
   const headLen = 11;
   ctx.beginPath();
@@ -1339,12 +1389,7 @@ function renderLoop(): void {
     }
   }
 
-  const sortedBlocks = [...state.blocks].sort((a, b) => {
-    const depthA = a.visR + a.h * 0.5 + (a.visC + a.w * 0.5);
-    const depthB = b.visR + b.h * 0.5 + (b.visC + b.w * 0.5);
-    if (Math.abs(depthA - depthB) > 0.05) return depthA - depthB;
-    return a.liftZ - b.liftZ;
-  });
+  const sortedBlocks = sortBlocksBackToFront(state.blocks);
 
   for (const b of sortedBlocks) {
     drawIsometricBlock(b, false);
@@ -1353,15 +1398,17 @@ function renderLoop(): void {
   if (fx.collisionSpark) {
     const sp = gridToScreen(fx.collisionSpark.r, fx.collisionSpark.c, iso.blockH * 0.55);
     const ratio = Math.max(0, fx.collisionSpark.timer / 0.45);
+    const rad = (1 - ratio) * 24 + 6;
     ctx.save();
-    ctx.strokeStyle = '#fb7185';
     ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
-    ctx.lineWidth = 2.5;
-    ctx.shadowColor = '#f43f5e';
-    ctx.shadowBlur = 16;
     ctx.beginPath();
-    ctx.arc(sp.x, sp.y, (1 - ratio) * 24 + 6, 0, Math.PI * 2);
+    ctx.arc(sp.x, sp.y, rad, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.32)';
+    ctx.lineWidth = 7.5;
+    ctx.stroke();
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
   }
@@ -1375,23 +1422,12 @@ function renderLoop(): void {
 
 function getPointerPos(evt: PointerEvent): { x: number; y: number } {
   const rect = canvas.getBoundingClientRect();
-  return {
-    x: evt.clientX - rect.left,
-    y: evt.clientY - rect.top,
-  };
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  return normalizeCanvasPointer(evt.clientX, evt.clientY, rect, canvas.width / dpr, canvas.height / dpr);
 }
 
 function hitTestBlock(sx: number, sy: number): VisualBlock | null {
-  const sorted = [...state.blocks].sort((a, b) => b.visR + b.h + b.visC + b.w - (a.visR + a.h + a.visC + a.w));
-  for (const b of sorted) {
-    for (const zTest of [b.liftZ + iso.blockH * 0.75, b.liftZ + iso.blockH * 0.25]) {
-      const g = screenToGrid(sx, sy, zTest);
-      if (g.r >= b.visR - 0.06 && g.r <= b.visR + b.h + 0.06 && g.c >= b.visC - 0.06 && g.c <= b.visC + b.w + 0.06) {
-        return b;
-      }
-    }
-  }
-  return null;
+  return hitTestIsoBlocks(state.blocks, iso, sx, sy);
 }
 
 canvas.addEventListener('pointerdown', (e) => {
@@ -1425,12 +1461,12 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  const g = screenToGrid(pos.x, pos.y, 0);
-  const tapR = Math.floor(g.r);
-  const tapC = Math.floor(g.c);
+  const floorCell = hitTestFloorCell(iso, state.gridSize, pos.x, pos.y);
+  const tapR = floorCell ? floorCell.r : -1;
+  const tapC = floorCell ? floorCell.c : -1;
   const selBlk = state.blocks.find((b) => b.id === state.selectedBlockId);
 
-  if (selBlk) {
+  if (selBlk && floorCell) {
     if (state.validMoves.length > 0) {
       const dest = state.validMoves.find((vm) => tapR >= vm.r && tapR < vm.r + selBlk.h && tapC >= vm.c && tapC < vm.c + selBlk.w);
       if (dest) {
@@ -1438,14 +1474,12 @@ canvas.addEventListener('pointerdown', (e) => {
         return;
       }
     }
-    if (tapR >= 0 && tapR < state.gridSize && tapC >= 0 && tapC < state.gridSize) {
-      const isSidewaysDomino = (selBlk.w > 1 && tapR !== selBlk.r) || (selBlk.h > 1 && tapC !== selBlk.c);
-      triggerOrbitReaction('blocked', {
-        sparkR: Math.min(state.gridSize - 0.2, Math.max(0.2, tapR + 0.5)),
-        sparkC: Math.min(state.gridSize - 0.2, Math.max(0.2, tapC + 0.5)),
-        reason: isSidewaysDomino ? 'Axis Locked' : 'Path Blocked',
-      });
-    }
+    const isSidewaysDomino = (selBlk.w > 1 && tapR !== selBlk.r) || (selBlk.h > 1 && tapC !== selBlk.c);
+    triggerOrbitReaction('blocked', {
+      sparkR: Math.min(state.gridSize - 0.2, Math.max(0.2, tapR + 0.5)),
+      sparkC: Math.min(state.gridSize - 0.2, Math.max(0.2, tapC + 0.5)),
+      reason: isSidewaysDomino ? 'Axis Locked' : 'Path Blocked',
+    });
   }
 });
 
@@ -1601,20 +1635,19 @@ function bootGame(): void {
     if (state.hintActive) {
       state.hintActive = false;
       state.hintMove = null;
+      state.hintIsUndo = false;
       sfx.playSelect();
       updateHUD();
       return;
     }
 
     const lvl = GRIDLOCK_ISO_LEVELS[state.levelIndex];
-    const nextMove = lvl
-      ? getGridlockIsoNextHint(lvl, state.blocks) ||
-        solveGridlockIsoBFS(state.gridSize, state.exit, state.blocks, 60000).firstMove
-      : null;
-    if (nextMove) {
+    const baked = lvl ? getGridlockIsoBakedHint(lvl, state.blocks, state.history) : null;
+    if (baked && baked.move) {
       state.hintActive = true;
-      state.hintMove = nextMove;
-      state.selectedBlockId = nextMove.blockId;
+      state.hintMove = baked.move;
+      state.hintIsUndo = baked.isUndo;
+      state.selectedBlockId = baked.move.blockId;
       computeValidMoves();
       sfx.playHint();
       updateHUD();

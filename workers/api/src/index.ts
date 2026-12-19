@@ -76,6 +76,16 @@ import {
   signPlayerSessionToken,
   verifyPlayerSessionToken,
 } from './session-auth';
+import {
+  archiveStage,
+  isSeedableGameId,
+  listStagesForGame,
+  listStageSeedRuns,
+  runScheduledStageReplenishment,
+  seedStagesForGame,
+  type StageMode,
+  type StageStatus,
+} from './stage-seeding';
 import { getPlayerAuthStatus } from './db';
 import { rateLimitMiddleware } from './rate-limit';
 
@@ -105,6 +115,22 @@ app.use('/api/analytics/events', rateLimitMiddleware({ bucket: 'analytics_ingest
 app.use('/api/ugc/*', rateLimitMiddleware({ bucket: 'ugc_write', maxRequests: 30, windowMs: 60_000, methods: ['POST', 'DELETE'] }));
 app.use('/api/studio/*', rateLimitMiddleware({ bucket: 'studio_write', maxRequests: 40, windowMs: 60_000, methods: ['POST', 'DELETE'] }));
 app.use('/api/mcp', rateLimitMiddleware({ bucket: 'mcp_rpc', maxRequests: 60, windowMs: 60_000, methods: ['POST'] }));
+
+// Public read of pre-verified, solution-baked stages (zero runtime solver architecture)
+app.get('/api/games/:gameId/stages', async (c) => {
+  const gameId = c.req.param('gameId');
+  if (!isSeedableGameId(gameId)) {
+    return c.json({ error: `Unsupported stage-seeded gameId: ${gameId}` }, 400);
+  }
+  const modeParam = c.req.query('mode');
+  const mode: StageMode | undefined =
+    modeParam === 'daily' || modeParam === 'practice' ? modeParam : undefined;
+  const date = c.req.query('date') || undefined;
+  const limitRaw = Number.parseInt(c.req.query('limit') || '50', 10);
+  const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(200, limitRaw)) : 50;
+  const stages = await listStagesForGame({ gameId, mode, status: 'active', date, limit }, c.env?.DB);
+  return c.json({ gameId, mode: mode ?? 'all', stages });
+});
 
 // Multi-game platform routes (GridLock and future registered games)
 app.route('/api/games', gamesRouter);
@@ -1231,5 +1257,107 @@ app.post('/api/migration/exchange', async (c) => {
   });
 });
 
+// GET /api/admin/stages - List seeded stages and recent seed run audit logs
+app.get('/api/admin/stages', async (c) => {
+  const gameIdParam = c.req.query('gameId') || '';
+  if (gameIdParam && !isSeedableGameId(gameIdParam)) {
+    return c.json({ error: `Unsupported gameId: ${gameIdParam}` }, 400);
+  }
+  const modeParam = c.req.query('mode');
+  const mode: StageMode | undefined =
+    modeParam === 'daily' || modeParam === 'practice' ? modeParam : undefined;
+  const statusParam = c.req.query('status');
+  const status: StageStatus | 'all' =
+    statusParam === 'archived' || statusParam === 'all' ? statusParam : 'active';
+  const limitRaw = Number.parseInt(c.req.query('limit') || '50', 10);
+  const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(200, limitRaw)) : 50;
+
+  const [stages, runs] = await Promise.all([
+    listStagesForGame(
+      {
+        gameId: gameIdParam ? (gameIdParam as Parameters<typeof listStagesForGame>[0]['gameId']) : undefined,
+        mode,
+        status,
+        limit,
+      },
+      c.env?.DB,
+    ),
+    listStageSeedRuns(25, c.env?.DB),
+  ]);
+  return c.json({ stages, runs });
+});
+
+// POST /api/admin/stages/seed - Generate, verify, bake hints, and persist N stages
+app.post('/api/admin/stages/seed', async (c) => {
+  const body = await c.req.json().catch(() => ({})) as Record<string, unknown>;
+  const gameId = String(body.gameId ?? '').trim();
+  if (!isSeedableGameId(gameId)) {
+    return c.json({ error: 'Invalid or missing gameId. Allowed: orbitlink, gridlock, brickit, galaxy-invaders' }, 400);
+  }
+  const mode: StageMode = body.mode === 'daily' ? 'daily' : 'practice';
+  const count = Number(body.count ?? 5);
+  if (!Number.isFinite(count) || count < 1 || count > 30) {
+    return c.json({ error: 'count must be an integer between 1 and 30' }, 400);
+  }
+  const startDate = typeof body.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.startDate)
+    ? body.startDate
+    : undefined;
+  const seedBase = typeof body.seedBase === 'number' && Number.isFinite(body.seedBase)
+    ? Math.floor(body.seedBase)
+    : undefined;
+  const triggeredBy = typeof body.triggeredBy === 'string' && body.triggeredBy.trim()
+    ? body.triggeredBy.trim()
+    : 'admin';
+
+  const result = await seedStagesForGame(
+    {
+      gameId,
+      mode,
+      count: Math.floor(count),
+      startDate,
+      seedBase,
+      triggerType: 'manual',
+      triggeredBy,
+    },
+    c.env?.DB,
+  );
+  return c.json(result, 201);
+});
+
+// PATCH /api/admin/stages/:id/archive - Soft-archive a stage without breaking history
+app.patch('/api/admin/stages/:id/archive', async (c) => {
+  const id = c.req.param('id');
+  const archived = await archiveStage(id, c.env?.DB);
+  if (!archived) {
+    return c.json({ error: 'Stage not found' }, 404);
+  }
+  return c.json({ stage: archived });
+});
+
 export { GamepadRoomDO } from './rooms/gamepad-room';
+
+/**
+ * Daily Cloudflare Cron handler (`0 0 * * *` in workers/api/wrangler.toml).
+ * Replenishes CrickIQ daily puzzle queue and maintains a rolling 14-day buffer
+ * of verified, solution-baked Daily stages for OrbitLink and GridLock.
+ */
+export async function scheduled(
+  event: ScheduledEvent,
+  env: Env,
+  ctx?: ExecutionContext,
+): Promise<{ ok: boolean; cron: string; stageRuns: Awaited<ReturnType<typeof runScheduledStageReplenishment>> }> {
+  const run = async () => {
+    await replenishAdminQueue({ triggerType: 'cron_scheduled', triggeredBy: 'cloudflare-cron' }, env?.DB).catch(() => null);
+    const todayKey = new Date(event?.scheduledTime || Date.now()).toISOString().slice(0, 10);
+    const stageRuns = await runScheduledStageReplenishment(env?.DB, todayKey, 14);
+    return { ok: true, cron: event?.cron ?? '0 0 * * *', stageRuns };
+  };
+  const promise = run();
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(promise.then(() => undefined));
+  }
+  return promise;
+}
+
+(app as typeof app & { scheduled: typeof scheduled }).scheduled = scheduled;
 export default app;

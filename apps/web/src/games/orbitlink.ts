@@ -6,12 +6,14 @@ import {
   type CosmicSynthTrack,
   ORBITLINK_CIRCUITS,
   ORBITLINK_DIRS,
+  type OrbitlinkCircuitSpec,
   type OrbitlinkRotationStep,
   type OrbitlinkTileKind,
   computeOrbitlinkFlux,
   computeOrbitlinkScore,
-  findOrbitlinkNextHint,
   getDailyOrbitlinkCircuitIndex,
+  getOrbitlinkBakedDistance,
+  getOrbitlinkBakedHint,
   getOrbitlinkConnectors,
 } from '@crickiq/game-engine';
 import { getGameIconSvg } from '../assets/game-icons';
@@ -177,6 +179,7 @@ const utcDateKey = new Date().toISOString().slice(0, 10);
 const dailyCircuitIndex = getDailyOrbitlinkCircuitIndex(utcDateKey);
 
 const state = {
+  circuits: [...ORBITLINK_CIRCUITS] as OrbitlinkCircuitSpec[],
   levelIndex: dailyCircuitIndex,
   mode: 'daily' as 'daily' | 'practice',
   completedLevels: new Set<number>(),
@@ -184,6 +187,7 @@ const state = {
   source: { r: 0, c: 0, dir: 3 },
   relay: { r: 2, c: 2 },
   par: 4,
+  solutionRots: null as number[][] | null,
   runStartedAtMs: Date.now(),
   grid: [] as VisualCell[][],
   energized: [] as boolean[][],
@@ -240,10 +244,10 @@ function renderLevelPills(): void {
   const dailyBtn = document.createElement('button');
   dailyBtn.type = 'button';
   const isDaily = state.mode === 'daily';
-  dailyBtn.className = `btn-pill h-8 px-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1 border cursor-pointer ${
+  dailyBtn.className = `btn-pill h-7 px-2.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1 border cursor-pointer shrink-0 ${
     isDaily
-      ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border-amber-200 shadow-md shadow-amber-500/25'
-      : 'bg-slate-900/80 text-amber-300 border-amber-500/30 hover:border-amber-400/60'
+      ? 'bg-gradient-to-br from-cyan-400 to-blue-500 text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/25'
+      : 'bg-[#18224A] text-[#7CEEFF] border-[#28376B] hover:border-[#2BE4FF]/60'
   }`;
   dailyBtn.textContent = 'Daily';
   dailyBtn.title = `Today's Daily Circuit (${utcDateKey})`;
@@ -253,30 +257,35 @@ function renderLevelPills(): void {
   });
   container.appendChild(dailyBtn);
 
-  ORBITLINK_CIRCUITS.forEach((lvl, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    const active = state.mode === 'practice' && idx === state.levelIndex;
-    const done = state.completedLevels.has(idx);
-    btn.className = `btn-pill w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center border cursor-pointer ${
-      active
-        ? 'bg-gradient-to-br from-[#2BE4FF] to-[#1D6EFF] text-slate-950 border-cyan-200 shadow-md shadow-cyan-500/30'
-        : done
-        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-        : 'bg-slate-900/80 text-slate-300 border-slate-700/70 hover:border-slate-500'
-    }`;
-    btn.textContent = String(lvl.id);
-    btn.title = `Circuit ${lvl.id}: ${lvl.name}`;
-    btn.addEventListener('click', () => {
-      sfx.playRotate();
-      loadCircuit(idx, 'practice');
-    });
-    container.appendChild(btn);
+  // Compact dropdown scales cleanly to 20–100+ circuits inside HUD v2 `i` bar on mobile
+  const select = document.createElement('select');
+  select.id = 'circuitSelect';
+  select.setAttribute('aria-label', 'Select circuit');
+  select.className =
+    'btn-pill h-7 px-2 rounded-lg text-[11px] font-bold bg-[#18224A] text-[#F8FAFF] border border-[#28376B] outline-none cursor-pointer max-w-[175px]';
+  state.circuits.forEach((lvl, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    const done = state.completedLevels.has(idx) ? ' ✓' : '';
+    opt.textContent = `#${lvl.id} ${lvl.name} (${lvl.size}×${lvl.size})${done}`;
+    if (idx === state.levelIndex && state.mode === 'practice') opt.selected = true;
+    select.appendChild(opt);
   });
+  if (state.mode === 'daily') {
+    select.value = String(state.levelIndex);
+  }
+  select.addEventListener('change', () => {
+    const nextIdx = Number(select.value);
+    if (Number.isInteger(nextIdx) && nextIdx >= 0 && nextIdx < state.circuits.length) {
+      sfx.playRotate();
+      loadCircuit(nextIdx, 'practice');
+    }
+  });
+  container.appendChild(select);
 }
 
 function loadCircuit(idx: number, mode: 'daily' | 'practice' = state.mode): void {
-  const lvl = ORBITLINK_CIRCUITS[idx];
+  const lvl = state.circuits[idx];
   if (!lvl) return;
   state.levelIndex = idx;
   state.mode = mode;
@@ -284,6 +293,7 @@ function loadCircuit(idx: number, mode: 'daily' | 'practice' = state.mode): void
   state.source = { ...lvl.source };
   state.relay = { ...lvl.relay };
   state.par = lvl.par;
+  state.solutionRots = lvl.solutionRots ? lvl.solutionRots.map((r) => r.slice()) : null;
   state.moves = 0;
   state.runStartedAtMs = Date.now();
   state.history = [];
@@ -325,9 +335,10 @@ function loadCircuit(idx: number, mode: 'daily' | 'practice' = state.mode): void
     }
   }
 
-  const verified = findOrbitlinkNextHint(state.grid, state.source, state.relay, 40000);
-  if (verified && Number.isFinite(verified.distance)) {
-    state.par = verified.distance;
+  // Zero-solver O(N²) par verification from seed-time baked solutionRots
+  if (state.solutionRots) {
+    const bakedPar = getOrbitlinkBakedDistance(state.grid, state.solutionRots);
+    if (bakedPar > 0) state.par = bakedPar;
   }
 
   const winModal = document.getElementById('winModal');
@@ -341,7 +352,7 @@ function loadCircuit(idx: number, mode: 'daily' | 'practice' = state.mode): void
 }
 
 function updateHUD(): void {
-  const lvl = ORBITLINK_CIRCUITS[state.levelIndex];
+  const lvl = state.circuits[state.levelIndex];
   if (!lvl) return;
   const modeTag = state.mode === 'daily' ? 'Daily • ' : '';
   const sub = document.getElementById('levelSubtitle');
@@ -468,7 +479,9 @@ function rotateCell(r: number, c: number): void {
     return;
   }
 
-  const beforeEval = findOrbitlinkNextHint(state.grid, state.source, state.relay, 40000);
+  // Instant O(N²) pre-move evaluation (zero runtime solver!)
+  const beforeDist = state.solutionRots ? getOrbitlinkBakedDistance(state.grid, state.solutionRots) : null;
+  const beforeEnergized = state.energizedCount;
 
   state.history.push({ r, c, prevRot: cell.rot });
   cell.rot = (cell.rot + 1) % 4;
@@ -517,8 +530,12 @@ function rotateCell(r: number, c: number): void {
     return;
   }
 
-  const afterEval = findOrbitlinkNextHint(state.grid, state.source, state.relay, 40000);
-  if (afterEval && beforeEval && afterEval.distance < beforeEval.distance) {
+  const afterDist = state.solutionRots ? getOrbitlinkBakedDistance(state.grid, state.solutionRots) : null;
+  const improved =
+    beforeDist !== null && afterDist !== null
+      ? afterDist < beforeDist
+      : status.energizedCount > beforeEnergized;
+  if (improved) {
     sfx.playProgress();
     triggerOrbitFeedback('optimal', { label: 'Flux Linked +' });
     spawnBurst(r + 0.5, c + 0.5, '#34d399', 10);
@@ -552,7 +569,7 @@ function undoMove(): void {
 }
 
 function showWinModal(score: number): void {
-  const lvl = ORBITLINK_CIRCUITS[state.levelIndex];
+  const lvl = state.circuits[state.levelIndex];
   if (!lvl) return;
   const sub = document.getElementById('winSubtitle');
   if (sub) sub.textContent = `${state.mode === 'daily' ? 'Daily • ' : ''}Circuit ${lvl.id} • ${lvl.name}`;
@@ -587,7 +604,7 @@ function showWinModal(score: number): void {
 
   const nextBtn = document.getElementById('nextBtn');
   if (nextBtn) {
-    nextBtn.textContent = state.levelIndex < ORBITLINK_CIRCUITS.length - 1 ? 'Next Circuit' : 'Play Again';
+    nextBtn.textContent = state.levelIndex < state.circuits.length - 1 ? 'Next Circuit' : 'Play Again';
   }
 
   const modal = document.getElementById('winModal');
@@ -674,10 +691,12 @@ function updateAndDrawParticles(): void {
       continue;
     }
     ctx.save();
-    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.globalAlpha = Math.max(0, p.alpha * 0.28);
     ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = Math.max(0, p.alpha);
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fill();
@@ -699,8 +718,11 @@ function drawRoundRect(x: number, y: number, w: number, h: number, r: number): v
 function drawTeardropPin(cx: number, cy: number, r: number, color = '#ffffff'): void {
   ctx.save();
   ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 10;
+  ctx.globalAlpha = 0.24;
+  ctx.beginPath();
+  ctx.arc(cx, cy - r * 0.25, r * 1.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
   ctx.beginPath();
   ctx.arc(cx, cy - r * 0.35, r, Math.PI * 0.82, Math.PI * 2.18, false);
   ctx.lineTo(cx, cy + r * 1.35);
@@ -760,14 +782,17 @@ function drawPlanarOrbitalFrame(): void {
   for (const sw of fx.shockwaves) {
     if (sw.progress < 0) continue;
     const r = baseRadius * (1 + sw.progress * 0.24);
+    const baseA = Math.max(0, (1 - sw.progress) * 0.72);
+    const lw = Math.max(2, (1 - sw.progress) * 4.5);
     ctx.save();
     ctx.strokeStyle = sw.color;
-    ctx.globalAlpha = Math.max(0, (1 - sw.progress) * 0.72);
-    ctx.lineWidth = Math.max(2, (1 - sw.progress) * 4.5);
-    ctx.shadowColor = sw.color;
-    ctx.shadowBlur = 14;
+    ctx.globalAlpha = baseA * 0.28;
+    ctx.lineWidth = lw * 2.8;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = baseA;
+    ctx.lineWidth = lw;
     ctx.stroke();
     ctx.restore();
   }
@@ -783,10 +808,15 @@ function drawPlanarOrbitalFrame(): void {
     const startA = i * ((Math.PI * 2) / 3);
     const col = segColors[i] ?? '#2BE4FF';
     ctx.strokeStyle = col;
-    ctx.lineWidth = ringWidth;
     ctx.lineCap = 'round';
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 12 + flashRatio * 10;
+    // Fast double-stroke additive glow (zero Gaussian shadowBlur overhead)
+    ctx.globalAlpha = 0.24 + flashRatio * 0.16;
+    ctx.lineWidth = ringWidth * 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR, startA, startA + segSpan);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = ringWidth;
     ctx.beginPath();
     ctx.arc(0, 0, ringR, startA, startA + segSpan);
     ctx.stroke();
@@ -803,10 +833,13 @@ function drawPlanarOrbitalFrame(): void {
 
     ctx.save();
     ctx.fillStyle = col;
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 10;
     if (node.kind === 'diamond') {
       const rad = node.radius * pulse;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(nx, ny, rad * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.beginPath();
       ctx.moveTo(nx, ny - rad);
       ctx.lineTo(nx + rad, ny);
@@ -815,6 +848,11 @@ function drawPlanarOrbitalFrame(): void {
       ctx.closePath();
       ctx.fill();
     } else {
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(nx, ny, node.radius * pulse * 2.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.beginPath();
       ctx.arc(nx, ny, node.radius * pulse, 0, Math.PI * 2);
       ctx.fill();
@@ -845,10 +883,16 @@ function drawPlanarBoard(): void {
   const entryX = srcCenter.x + Math.cos(srcDir.angle) * (boardGeo.cellSize * 0.65);
   const entryY = srcCenter.y + Math.sin(srcDir.angle) * (boardGeo.cellSize * 0.65);
   ctx.strokeStyle = '#2BE4FF';
-  ctx.lineWidth = Math.max(4, boardGeo.cellSize * 0.085);
   ctx.lineCap = 'round';
-  ctx.shadowColor = '#2BE4FF';
-  ctx.shadowBlur = 12;
+  const entryW = Math.max(4, boardGeo.cellSize * 0.085);
+  ctx.globalAlpha = 0.25;
+  ctx.lineWidth = entryW * 2.6;
+  ctx.beginPath();
+  ctx.moveTo(entryX, entryY);
+  ctx.lineTo(srcCenter.x, srcCenter.y);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = entryW;
   ctx.beginPath();
   ctx.moveTo(entryX, entryY);
   ctx.lineTo(srcCenter.x, srcCenter.y);
@@ -945,22 +989,28 @@ function drawPlanarCell(cell: VisualCell): void {
     }
 
     ctx.strokeStyle = traceColor;
-    ctx.lineWidth = traceWidth;
     ctx.lineCap = 'round';
-    if (isEnergized) {
-      ctx.shadowColor = '#2BE4FF';
-      ctx.shadowBlur = 12;
-    }
 
-    for (const d of conns) {
-      const dirObj = DIR_ANGLES[((d % 4) + 4) % 4];
-      if (!dirObj) continue;
-      const ang = dirObj.angle;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(ang) * (w * 0.42), Math.sin(ang) * (h * 0.42));
-      ctx.stroke();
+    const drawConduitArms = () => {
+      for (const d of conns) {
+        const dirObj = DIR_ANGLES[((d % 4) + 4) % 4];
+        if (!dirObj) continue;
+        const ang = dirObj.angle;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ang) * (w * 0.42), Math.sin(ang) * (h * 0.42));
+        ctx.stroke();
+      }
+    };
+
+    if (isEnergized) {
+      ctx.globalAlpha = 0.24;
+      ctx.lineWidth = traceWidth * 2.5;
+      drawConduitArms();
+      ctx.globalAlpha = 1;
     }
+    ctx.lineWidth = traceWidth;
+    drawConduitArms();
 
     ctx.fillStyle = isEnergized ? '#ffffff' : '#94a3b8';
     ctx.beginPath();
@@ -973,8 +1023,6 @@ function drawPlanarCell(cell: VisualCell): void {
     ctx.translate(cx, cy);
     ctx.strokeStyle = '#B24BF3';
     ctx.lineWidth = 2;
-    ctx.shadowColor = '#B24BF3';
-    ctx.shadowBlur = 8;
     const rLock = w * 0.18;
     ctx.beginPath();
     ctx.moveTo(-rLock, -rLock);
@@ -993,12 +1041,13 @@ function drawPlanarCell(cell: VisualCell): void {
     const pulse = 0.65 + 0.35 * Math.sin(state.time * 4.5);
     ctx.save();
     ctx.strokeStyle = '#FFB81C';
-    ctx.lineWidth = 2.4;
-    ctx.globalAlpha = pulse;
-    ctx.shadowColor = '#FFB81C';
-    ctx.shadowBlur = 12;
+    ctx.globalAlpha = pulse * 0.26;
+    ctx.lineWidth = 6.5;
     ctx.beginPath();
     ctx.arc(cx, cy, w * 0.24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = pulse;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
     ctx.restore();
   }
@@ -1007,11 +1056,12 @@ function drawPlanarCell(cell: VisualCell): void {
     const pulse = 0.55 + 0.45 * Math.sin(state.time * 6.5);
     ctx.save();
     ctx.strokeStyle = '#FFB81C';
-    ctx.lineWidth = 3;
-    ctx.globalAlpha = 0.55 + pulse * 0.45;
-    ctx.shadowColor = '#FFB81C';
-    ctx.shadowBlur = 14;
+    ctx.globalAlpha = (0.55 + pulse * 0.45) * 0.28;
+    ctx.lineWidth = 7.5;
     drawRoundRect(x + 3, y + 3, w - 6, h - 6, Math.max(6, w * 0.12));
+    ctx.stroke();
+    ctx.globalAlpha = 0.55 + pulse * 0.45;
+    ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
   }
@@ -1103,8 +1153,6 @@ function renderLoop(): void {
     ctx.strokeStyle = '#fb7185';
     ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
     ctx.lineWidth = 2.4;
-    ctx.shadowColor = '#f43f5e';
-    ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.arc(pt.x, pt.y, (1 - ratio) * 24 + 6, 0, Math.PI * 2);
     ctx.fill();
@@ -1187,9 +1235,9 @@ function bootApp(): void {
 
   document.getElementById('hintBtn')?.addEventListener('click', () => {
     if (state.won) return;
-    const res = findOrbitlinkNextHint(state.grid, state.source, state.relay, 40000);
-    if (res && res.step) {
-      state.hintMove = res.step;
+    const step = getOrbitlinkBakedHint(state.grid, state.source, state.relay, state.solutionRots);
+    if (step) {
+      state.hintMove = step;
       sfx.playHint();
       updateHUD();
     } else {
@@ -1211,7 +1259,7 @@ function bootApp(): void {
   });
 
   document.getElementById('shareBtn')?.addEventListener('click', () => {
-    const lvl = ORBITLINK_CIRCUITS[state.levelIndex];
+    const lvl = state.circuits[state.levelIndex];
     if (!lvl) return;
     const stars = state.moves <= state.par ? '★★★' : state.moves <= state.par + 2 ? '★★☆' : '★☆☆';
     const text = `GAMEPAD.win Orbitlink (${lvl.name} ${lvl.size}×${lvl.size}) ${stars}\nMoves: ${state.moves}/${state.par} Par • 100% Flux Linked\nhttps://play.gamepad.win/puzzles/orbitlink`;
@@ -1235,7 +1283,7 @@ function bootApp(): void {
 
   document.getElementById('nextBtn')?.addEventListener('click', () => {
     sfx.playRotate();
-    const nextIdx = (state.levelIndex + 1) % ORBITLINK_CIRCUITS.length;
+    const nextIdx = (state.levelIndex + 1) % state.circuits.length;
     loadCircuit(nextIdx, 'practice');
   });
 
