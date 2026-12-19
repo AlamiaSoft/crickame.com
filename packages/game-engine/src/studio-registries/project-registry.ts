@@ -24,6 +24,7 @@ const THREE_3D_GAME_IDS = new Set([
   'ramp-runner',
   'ricochet-heist',
   'eight-ball-legend',
+  'orbit-cannon',
   'solo-pocket',
   'ring-out',
   'pac-quest',
@@ -56,6 +57,10 @@ const MVP_PILOT_IDS = new Set([
 
 const WAVE_A_IDS = new Set([
   'eight-ball-legend',
+  'rhythm-wrecking-ball',
+  'element-sling',
+  'ricochet-vault',
+  'orbit-cannon',
   'brickit',
   'galaxy-invaders',
   'cosmic-dash',
