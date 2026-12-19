@@ -49,4 +49,7 @@ Instead, you must strictly follow this read order:
 - Never hardcode legacy `#0B1020`, `#141B33`, CrickIQ `#c3f400`, `Space Grotesk`, or `Inter` overrides in new or upgraded Play Platform arenas. Mark bespoke outline-free stages, tiles, cards, canvases, and segmented controls with `data-luminous-stage="true"`, pair the official Studio 3D SVG icon (`getGameIconSvg`) with the title lockup, and wire centralized **`SoundEngine`** (ear-safe mobile mastering bus) + **`JuiceDirector`** (`adultSound`/`kidsSound`, `haptics`, `particles`).
 - **Hard Boundaries:** Marketing pages (`/landing`, `/privacy`, `/terms`) stay untouched by Play Platform skins; Kids Zone (`/kids`, `/piano`, `/bubbles`, `/learn`) maintains COPPA-safe visual isolation when `isolateKids: true`.
 
-
+## 8. Standardized Game HUD Reference (Web & Play Store)
+- Whenever creating or upgrading an in-game HUD, dev agents **MUST** follow `.ai/permanent/standards/03-standardized-game-hud.md` and reuse/mirror `apps/getaway/src/components/hud/StandardGameHud.tsx` (interactive visual reference in `apps/getaway/src/components/hud/HudDesignSample.tsx`, previewable at `/hud-preview` or `?hud=1`).
+- Keep 80%+ of the playfield unobstructed, support both **Landscape** and **Portrait** modes with an in-HUD **Layout Switch** button, and include only **Back** (to launch screen), **Score** (+ at most one optional secondary counter), optional **Settings**, and an optional **Tools/Items** dock.
+- Never expose dev-only HUD preview links on player-facing menus such as Card Club or Grid Masters.

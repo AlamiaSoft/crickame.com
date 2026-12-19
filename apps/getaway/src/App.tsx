@@ -7,6 +7,7 @@ import {
   Crown,
   Flame,
   Gauge,
+  Grid3x3,
   Info,
   LogOut,
   Maximize,
@@ -17,8 +18,8 @@ import {
   RotateCw,
   ShieldCheck,
   Sliders,
-  Smartphone,
-  User,
+  Spade,
+  Trophy,
   Volume2,
   VolumeX,
   WifiOff,
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 import { BenchmarkDrawer } from './components/BenchmarkDrawer';
 import { CenterTrick } from './components/CenterTrick';
+import { ClubsView } from './components/ClubsView';
 import { GameOverModal } from './components/GameOverModal';
 import { JoinRoomModal } from './components/JoinRoomModal';
 import { MainMenu } from './components/MainMenu';
@@ -37,8 +39,16 @@ import { PWAModal } from './components/PWAModal';
 import { RoomLobby } from './components/RoomLobby';
 import { RungTable, type RungTableSeat } from './components/RungTable';
 import { SetupDrawer } from './components/SetupDrawer';
+import { StatsView } from './components/StatsView';
 import { TableSeat } from './components/TableSeat';
+import { ThemesAndPassView } from './components/ThemesAndPassView';
+import { TournamentsView } from './components/TournamentsView';
 import { TurnTimerBar } from './components/TurnTimerBar';
+import {
+  GridMastersWorkspace,
+  type GridMastersTab,
+} from './components/grid/GridMastersWorkspace';
+import { HudDesignSample } from './components/hud/HudDesignSample';
 import { sharedBotEngine } from './engine/botEngine';
 import { TableMemoryManager } from './engine/botMemory';
 import { SUIT_NAME, SUIT_SYMBOL } from './engine/deck';
@@ -72,7 +82,8 @@ import {
   Suit,
 } from './engine/types';
 import { useAdaptiveTablePerspective } from './hooks/useAdaptiveTablePerspective';
-import { useMultiplayerRoom } from './hooks/useMultiplayerRoom';
+import { useCardClub } from './hooks/useCardClub';
+import { getSavedDisplayName, useMultiplayerRoom } from './hooks/useMultiplayerRoom';
 import {
   HandSettlementSummary,
   usePlayerProfile,
@@ -83,8 +94,6 @@ import {
   loadPlatformAuth,
   type PlatformAuthState,
   recordCardMatchScore,
-  signOutPlatform,
-  triggerGoogleSignIn,
 } from './services/gamepadPlatform';
 import { isDevModeEnabled } from './utils/devMode';
 
@@ -247,7 +256,20 @@ export default function App() {
     const qGame = new URLSearchParams(window.location.search).get('game')?.toLowerCase();
     return path.startsWith('/rung') || qGame === 'rung' ? 'rung' : 'getaway';
   });
+  const [appSuite, setAppSuite] = useState<'cards' | 'grids' | 'hud'>(() => {
+    if (typeof window === 'undefined') return 'cards';
+    const path = window.location.pathname.toLowerCase();
+    const params = new URLSearchParams(window.location.search);
+    if (path.startsWith('/hud') || params.has('hud')) return 'hud';
+    if (path.startsWith('/grid') || params.has('grid')) return 'grids';
+    return 'cards';
+  });
+  const [gridTab, setGridTab] = useState<GridMastersTab>('daily');
+  const [incomingGridCode, setIncomingGridCode] = useState<string | null>(null);
   const [screen, setScreen] = useState<'menu' | 'playing'>('menu');
+  const [menuTab, setMenuTab] = useState<'play' | 'clubs' | 'tournaments' | 'stats' | 'themes'>('play');
+  const [passFocused, setPassFocused] = useState(false);
+  const [clubJoinCode, setClubJoinCode] = useState('');
   const [config, setConfig] = useState<GameConfig>(createDefaultConfig);
   const [gameState, setGameState] = useState<GameState>(() =>
     createGameState(createDefaultConfig())
@@ -325,12 +347,15 @@ export default function App() {
 
   // Persistent Online Presence & Multiplayer Room Hook
   const mp = useMultiplayerRoom();
+  // Card Club state (private clubs, knockout brackets, themes, match ledger, Stripe Club Pass)
+  const cardClub = useCardClub();
   // Unified GamePad Google Auth state (shared with api.gamepad.win)
-  const [platformAuth, setPlatformAuth] = useState<PlatformAuthState>(loadPlatformAuth);
+  const [platformAuth] = useState<PlatformAuthState>(loadPlatformAuth);
   // Fullscreen controller for immersive mobile play (hides system clock/status bar)
   const { isFullscreen, enterFullscreen, toggleFullscreen } = useFullscreen();
   const [joinModalOpen, setJoinModalOpen] = useState(false);
   const [joinModalCode, setJoinModalCode] = useState('');
+  const currentPlayerName = platformAuth.nickname || getSavedDisplayName() || 'Player';
 
   // Keep server online presence synced whenever local coins or streak change
   useEffect(() => {
@@ -340,7 +365,7 @@ export default function App() {
     });
   }, [mp.syncPresence, profile.coins, profile.currentStreak]);
 
-  // Auto-open Join Room modal when landing on an invite URL (/?room=CODE)
+  // Auto-open Join Room modal (?room=CODE) or Private Club invite (?club=CODE) or Stripe return (?billing=success)
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -352,10 +377,40 @@ export default function App() {
           setJoinModalOpen(true);
         }
       }
+      const clubParam = params.get('club');
+      if (clubParam) {
+        const cleanClub = clubParam.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (cleanClub.length >= 4) {
+          setClubJoinCode(cleanClub);
+          setMenuTab('clubs');
+        }
+      }
+      const gridParam = params.get('grid');
+      if (gridParam) {
+        const cleanGrid = gridParam.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        if (cleanGrid.length >= 4) {
+          setAppSuite('grids');
+          setIncomingGridCode(cleanGrid);
+        }
+      }
+      const billingParam = params.get('billing');
+      if (billingParam === 'success') {
+        setAppSuite('cards');
+        setMenuTab('themes');
+        setPassFocused(true);
+        void cardClub.refreshBilling();
+      }
     } catch {
       // ignore URL parsing errors
     }
-  }, []);
+  }, [cardClub.refreshBilling]);
+
+  // Sync newly created multiplayer room code back to the active Club if launched from a Club
+  useEffect(() => {
+    if (mp.room && cardClub.activeClubCode) {
+      void cardClub.attachClubRoom(cardClub.activeClubCode, mp.room.code);
+    }
+  }, [mp.room?.code, cardClub.activeClubCode, cardClub.attachClubRoom]);
 
   // Automatically close Join modal once joined into a room
   useEffect(() => {
@@ -387,6 +442,28 @@ export default function App() {
       bootAmount: soloDealBootRef.current,
     });
     setSoloSettlement(summary);
+    const activeMatch = cardClub.activeTournamentMatch;
+    cardClub.recordMatchHistory({
+      gameType: 'getaway',
+      mode: activeMatch ? 'tournament' : 'solo',
+      won: summary.isWinner,
+      wasBhabi: gameState.bhabhiId === 0,
+      isKot: false,
+      placement: seat0Player.escapeOrder ?? gameState.players.length,
+      playerCount: gameState.players.length,
+      bootAmount: soloDealBootRef.current,
+      netCoins: summary.netDelta,
+      tournamentName: activeMatch?.tournamentName,
+    });
+    if (activeMatch) {
+      const advanced = gameState.bhabhiId !== 0;
+      void cardClub.reportTournamentMatch(
+        activeMatch.tournamentId,
+        activeMatch.matchId,
+        advanced
+      );
+      cardClub.setActiveTournamentMatch(null);
+    }
     void recordCardMatchScore({
       gameId: 'bhaabi',
       won: gameState.bhabhiId !== 0,
@@ -395,7 +472,7 @@ export default function App() {
       difficulty: config.difficulty,
       idempotencyKey: `bhaabi_solo_${soloDealIdRef.current}`,
     });
-  }, [mp.room, screen, activeGame, gameState, config.difficulty, settleStakedHand]);
+  }, [mp.room, screen, activeGame, gameState, config.difficulty, settleStakedHand, cardClub]);
 
   // Settle completed Solo Rung human hand strictly once per deal into shared localStorage profile
   useEffect(() => {
@@ -419,6 +496,27 @@ export default function App() {
     });
     setSoloRungSettlement(summary);
     const wonRung = rungState.winnerTeam === seat0Team;
+    const activeMatch = cardClub.activeTournamentMatch;
+    cardClub.recordMatchHistory({
+      gameType: 'rung',
+      mode: activeMatch ? 'tournament' : 'solo',
+      won: wonRung,
+      wasBhabi: false,
+      isKot: Boolean(rungState.isKot),
+      placement: wonRung ? 1 : 2,
+      playerCount: 4,
+      bootAmount: soloRungBootRef.current,
+      netCoins: summary.netDelta,
+      tournamentName: activeMatch?.tournamentName,
+    });
+    if (activeMatch) {
+      void cardClub.reportTournamentMatch(
+        activeMatch.tournamentId,
+        activeMatch.matchId,
+        wonRung
+      );
+      cardClub.setActiveTournamentMatch(null);
+    }
     void recordCardMatchScore({
       gameId: 'rung',
       won: wonRung,
@@ -427,7 +525,7 @@ export default function App() {
       difficulty: config.difficulty,
       idempotencyKey: `rung_solo_${soloRungDealIdRef.current}`,
     });
-  }, [mp.room, screen, activeGame, rungState, config.difficulty, settleRungStakedHand]);
+  }, [mp.room, screen, activeGame, rungState, config.difficulty, settleRungStakedHand, cardClub]);
 
   // Settle completed Online hand (Getaway or Rung) strictly once per deal into localStorage
   useEffect(() => {
@@ -462,6 +560,27 @@ export default function App() {
         serverStreakBonus: mySeat.streakBonus,
       });
       const wonOnlineRung = rg.winnerTeam === mySeat.team;
+      cardClub.recordMatchHistory({
+        gameType: 'rung',
+        mode: cardClub.activeClubCode ? 'club' : 'online',
+        won: wonOnlineRung,
+        wasBhabi: false,
+        isKot: Boolean(rg.isKot),
+        placement: wonOnlineRung ? 1 : 2,
+        playerCount: 4,
+        bootAmount: rg.bootAmount,
+        netCoins: summary.netDelta,
+        clubCode: cardClub.activeClubCode ?? undefined,
+      });
+      if (cardClub.activeClubCode) {
+        void cardClub.recordClubMatchResult(cardClub.activeClubCode, {
+          playerName: currentPlayerName,
+          gameType: 'rung',
+          didWin: wonOnlineRung,
+          netCoins: summary.netDelta,
+          roomCode: room.code,
+        });
+      }
       void recordCardMatchScore({
         gameId: 'rung',
         won: wonOnlineRung,
@@ -497,6 +616,31 @@ export default function App() {
       serverStreakBonus: mySeat.streakBonus,
     });
     setOnlineSettlement(summary);
+    const wasOnlineBhabi = game.bhabhiId === room.mySeatIndex;
+    const bhabiPlayerName = game.players[game.bhabhiId]?.name;
+    cardClub.recordMatchHistory({
+      gameType: 'getaway',
+      mode: cardClub.activeClubCode ? 'club' : 'online',
+      won: summary.isWinner,
+      wasBhabi: wasOnlineBhabi,
+      isKot: false,
+      placement: mySeat.escapeOrder ?? game.players.length,
+      playerCount: game.players.length,
+      bootAmount: game.bootAmount,
+      netCoins: summary.netDelta,
+      clubCode: cardClub.activeClubCode ?? undefined,
+    });
+    if (cardClub.activeClubCode) {
+      void cardClub.recordClubMatchResult(cardClub.activeClubCode, {
+        playerName: currentPlayerName,
+        gameType: 'getaway',
+        didWin: summary.isWinner,
+        wasBhabi: wasOnlineBhabi,
+        netCoins: summary.netDelta,
+        roomCode: room.code,
+        bhabiName: bhabiPlayerName,
+      });
+    }
     void recordCardMatchScore({
       gameId: 'bhaabi',
       won: game.bhabhiId !== room.mySeatIndex,
@@ -504,7 +648,7 @@ export default function App() {
       rawScore: summary.isWinner ? 1000 : 250,
       idempotencyKey: `bhaabi_mp_${room.code}_${game.dealNumber}`,
     });
-  }, [mp.room, settleOnlineHand, settleRungOnlineHand]);
+  }, [mp.room, settleOnlineHand, settleRungOnlineHand, cardClub, currentPlayerName]);
 
   const isOnline = useOnlineStatus();
   const { isInstallable, isInstalled, install: promptInstall } = usePWAInstall();
@@ -647,8 +791,12 @@ export default function App() {
     setExitConfirmOpen(false);
     setSoloInfoBarOpen(false);
     setMemoryOpen(false);
+    if (cardClub.activeTournamentMatch) {
+      cardClub.setActiveTournamentMatch(null);
+      setMenuTab('tournaments');
+    }
     setScreen('menu');
-  }, [clearAllTimers]);
+  }, [clearAllTimers, cardClub]);
 
   const handleUpdateConfig = useCallback((next: GameConfig) => {
     const cleanPace = clampPaceSeconds(next.paceSeconds ?? DEFAULT_PACE_SECONDS);
@@ -1160,166 +1308,166 @@ export default function App() {
 
   return (
     <div className="relative h-[100dvh] w-screen overflow-hidden flex flex-col bg-[#0b0705] text-stone-100 select-none">
-      {/* Header shown ONLY on the Main Screen & Room Lobby (hidden in active Game Mode) */}
+      {/* Strict 3-Zone Top Bar (Brand Switcher | Context Navigation | Unified Pass CTA) */}
       {!inFullScreenGame && (
-        <header className="relative z-30 h-12 shrink-0 flex items-center justify-between gap-3 px-3 sm:px-5 bg-[#0f1311]/95 border-b border-amber-200/15">
-          <div className="flex items-center gap-3 min-w-0">
-            <a
-              href="https://play.gamepad.win/cards"
-              title="Back to GamePad Cards Hub"
-              className="text-xs font-semibold text-stone-400 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
-            >
-              ← GamePad
-            </a>
-            <a
-              href="https://cards.gamepad.win"
-              className="font-display text-lg sm:text-xl font-bold tracking-tight text-amber-100 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
-            >
-              {activeGame === 'rung' ? 'Rung' : 'Bhabi Thulla'}
-            </a>
-            <div className="flex items-center gap-2.5 text-xs font-mono-tabular text-stone-300">
-              <span
-                title={`${profile.coins.toLocaleString('en-US')} coins`}
-                className="flex items-center gap-1 text-amber-200 font-semibold whitespace-nowrap"
-              >
-                <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                {formatCoins(profile.coins)}
-              </span>
-              <span aria-hidden="true" className="text-stone-600">
-                ·
-              </span>
-              <span
-                title={`Current win streak (Best: ${profile.bestStreak})`}
-                className="flex items-center gap-1 text-emerald-300 font-semibold whitespace-nowrap"
-              >
-                <Flame
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    profile.currentStreak > 0
-                      ? 'text-amber-400'
-                      : 'text-stone-500'
-                  }`}
-                />
-                {profile.currentStreak}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {devMode && (
-              <button
-                type="button"
-                onClick={() => setBenchmarkOpen(true)}
-                title="Bot Performance Benchmark Lab (Dev)"
-                className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-xs font-medium text-stone-200 hover:bg-stone-800/90 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              >
-                <BarChart3 className="w-4 h-4 text-sky-400" />
-                <span className="hidden sm:inline">Benchmark</span>
-              </button>
-            )}
-
+        <header className="relative z-30 h-14 shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 bg-[#0d110f]/95 border-b border-amber-200/15">
+          {/* Zone 1: Clear Segmented Brand Switcher (Card Club | Grid Masters) */}
+          <div
+            role="tablist"
+            aria-label="Game suite switcher"
+            className="flex items-center rounded-lg border border-amber-200/20 bg-[#080b0a] p-0.5 shrink-0"
+          >
             <button
               type="button"
-              onClick={() => setSetupOpen(true)}
-              title="House Rules & Table Settings"
-              className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-xs font-medium text-stone-200 hover:bg-stone-800/90 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              role="tab"
+              aria-selected={appSuite === 'cards'}
+              onClick={() => {
+                if (mp.room) {
+                  mp.leaveRoom();
+                }
+                setAppSuite('cards');
+                setPassFocused(false);
+                setMenuTab('play');
+              }}
+              className={`h-8 px-2.5 sm:px-3 rounded-md flex items-center gap-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                appSuite === 'cards'
+                  ? 'bg-amber-500/20 text-amber-100 border border-amber-400/50'
+                  : 'border border-transparent text-stone-300 hover:text-white hover:bg-stone-800/70'
+              }`}
             >
-              <Sliders className="w-4 h-4 text-amber-300" />
-              <span className="hidden sm:inline">Rules</span>
-            </button>
-
-            {platformAuth.signedIn ? (
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.confirm(`Signed in as ${platformAuth.nickname || 'Player'}. Sign out?`)) {
-                    setPlatformAuth(signOutPlatform());
-                  }
-                }}
-                title={`Signed in as ${platformAuth.nickname || 'GamePad Player'} — scores sync to GamePad`}
-                className="flex items-center gap-1.5 h-8 pl-1 pr-2.5 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-xs font-semibold text-emerald-100 hover:bg-emerald-900/60 transition-colors shrink-0"
-              >
-                {platformAuth.picture ? (
-                  <img
-                    src={platformAuth.picture}
-                    alt=""
-                    className="w-6 h-6 rounded-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className="w-6 h-6 rounded-full bg-emerald-600/80 flex items-center justify-center text-[10px] font-bold">
-                    {(platformAuth.nickname || 'P').slice(0, 1).toUpperCase()}
-                  </span>
-                )}
-                <span className="hidden sm:inline max-w-[90px] truncate">
-                  {platformAuth.nickname || 'Player'}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  void triggerGoogleSignIn((nextAuth) => {
-                    setPlatformAuth(nextAuth);
-                    const modal = document.getElementById('gp-cards-gsi-modal');
-                    if (modal) modal.remove();
-                  });
-                }}
-                title="Sign in with Google to save scores & join GamePad leaderboards"
-                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-semibold text-amber-200 transition-colors whitespace-nowrap shrink-0"
-              >
-                <User className="w-3.5 h-3.5" />
-                <span>Sign in</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen (Hide Status Bar)'}
-              aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-              className="flex items-center justify-center w-9 h-9 rounded-lg text-stone-300 hover:bg-stone-800/90 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              {isFullscreen ? (
-                <Minimize className="w-4 h-4 text-amber-300" />
-              ) : (
-                <Maximize className="w-4 h-4" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSoundOn((s) => !s)}
-              title={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
-              aria-label={
-                soundOn ? 'Mute sound effects' : 'Enable sound effects'
-              }
-              className="flex items-center justify-center w-9 h-9 rounded-lg text-stone-300 hover:bg-stone-800/90 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              {soundOn ? (
-                <Volume2 className="w-4 h-4" />
-              ) : (
-                <VolumeX className="w-4 h-4 text-stone-500" />
-              )}
-            </button>
-
-            {((isInstallable && !isInstalled) || devMode) && (
-              <button
-                type="button"
-                onClick={handleInstallAction}
-                title={devMode ? 'Install PWA & Dev Export' : 'Install Getaway App'}
-                className={`flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                  isInstallable && !isInstalled
-                    ? 'bg-amber-500 text-stone-950 hover:bg-amber-400'
-                    : 'border border-amber-300/25 text-amber-200 hover:bg-amber-500/15'
+              <Spade
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  appSuite === 'cards'
+                    ? 'text-amber-400 fill-amber-400'
+                    : 'text-stone-400'
                 }`}
-              >
-                <Smartphone className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">
-                  {isInstallable && !isInstalled ? 'Install App' : 'PWA'}
-                </span>
-              </button>
-            )}
+              />
+              <span className="font-display text-sm sm:text-base font-bold tracking-tight whitespace-nowrap">
+                Card Club
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={appSuite === 'grids'}
+              onClick={() => {
+                if (mp.room) {
+                  mp.leaveRoom();
+                }
+                setAppSuite('grids');
+                setPassFocused(false);
+              }}
+              className={`h-8 px-2.5 sm:px-3 rounded-md flex items-center gap-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                appSuite === 'grids'
+                  ? 'bg-amber-500/20 text-amber-100 border border-amber-400/50'
+                  : 'border border-transparent text-stone-300 hover:text-white hover:bg-stone-800/70'
+              }`}
+            >
+              <Grid3x3
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  appSuite === 'grids' ? 'text-amber-400' : 'text-stone-400'
+                }`}
+              />
+              <span className="font-display text-sm sm:text-base font-bold tracking-tight whitespace-nowrap">
+                Grid Masters
+              </span>
+            </button>
           </div>
+
+          {/* Zone 2: Context Primary Navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar"
+          >
+            {appSuite === 'hud' ? (
+              <span className="text-xs font-medium text-stone-400 whitespace-nowrap">
+                Standardized Web &amp; Play Store HUD Kit
+              </span>
+            ) : appSuite === 'cards' ? (
+                  [
+                    { id: 'play', label: 'Play' },
+                    { id: 'clubs', label: 'Clubs' },
+                    { id: 'tournaments', label: 'Tournaments' },
+                    { id: 'stats', label: 'Stats' },
+                    { id: 'themes', label: 'Themes' },
+                  ] as const
+                ).map((navItem) => {
+                  const active = mp.room === null && menuTab === navItem.id;
+                  return (
+                    <button
+                      key={navItem.id}
+                      type="button"
+                      onClick={() => {
+                        if (mp.room) {
+                          mp.leaveRoom();
+                        }
+                        setPassFocused(false);
+                        setMenuTab(navItem.id);
+                      }}
+                      className={`h-14 px-2.5 sm:px-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'border-amber-400 text-amber-200 font-semibold'
+                          : 'border-transparent text-stone-400 hover:text-stone-100'
+                      }`}
+                    >
+                      {navItem.label}
+                    </button>
+                  );
+                })
+              : (
+                  [
+                    { id: 'daily', label: 'Daily' },
+                    { id: 'gridlock', label: 'GridLock' },
+                    { id: 'prism', label: 'Prism Pulse' },
+                    { id: 'circuit', label: 'Circuit Run' },
+                    { id: 'create', label: 'Create' },
+                  ] as const
+                ).map((navItem) => {
+                  const active = gridTab === navItem.id;
+                  return (
+                    <button
+                      key={navItem.id}
+                      type="button"
+                      onClick={() => setGridTab(navItem.id)}
+                      className={`h-14 px-2.5 sm:px-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'border-amber-400 text-amber-200 font-semibold'
+                          : 'border-transparent text-stone-400 hover:text-stone-100'
+                      }`}
+                    >
+                      {navItem.label}
+                    </button>
+                  );
+                })}
+          </nav>
+
+          {/* Zone 3: Single Primary Action */}
+          <button
+            type="button"
+            onClick={() => {
+              if (mp.room) {
+                mp.leaveRoom();
+              }
+              setAppSuite('cards');
+              setPassFocused(true);
+              setMenuTab('themes');
+            }}
+            className={`h-9 px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+              cardClub.hasClubPass
+                ? 'border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                : 'bg-amber-500 hover:bg-amber-400 text-stone-950'
+            }`}
+          >
+            <Crown className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {cardClub.hasClubPass
+                ? 'Pass Active'
+                : appSuite === 'grids'
+                ? 'Master Pass'
+                : 'Club Pass'}
+            </span>
+          </button>
         </header>
       )}
 
@@ -1345,6 +1493,18 @@ export default function App() {
         <div className="fixed bottom-3 left-3 z-40 flex items-center gap-2 rounded-lg bg-amber-600/95 px-3 py-1.5 text-xs font-semibold text-stone-950 shadow-lg">
           <WifiOff className="w-3.5 h-3.5" />
           Offline Mode
+        </div>
+      )}
+
+      {/* Active Knockout Tournament Match Indicator */}
+      {inFullScreenGame && cardClub.activeTournamentMatch && (
+        <div className="fixed top-2 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex items-center gap-2 rounded-lg bg-[#101412]/90 border border-amber-400/45 px-3 py-1 text-[11px] font-medium text-amber-100 shadow-lg whitespace-nowrap">
+          <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span>
+            {cardClub.activeTournamentMatch.tournamentName} ·{' '}
+            {cardClub.activeTournamentMatch.roundLabel} vs{' '}
+            {cardClub.activeTournamentMatch.opponentName}
+          </span>
         </div>
       )}
 
@@ -1465,71 +1625,201 @@ export default function App() {
           />
         )
       ) : screen === 'menu' ? (
-        <MainMenu
-          activeGame={activeGame}
-          onSelectGame={setActiveGame}
-          config={config}
-          profile={profile}
-          lobby={mp.lobby}
-          devMode={devMode}
-          canInstallPWA={isInstallable && !isInstalled}
-          onClaimRefill={claimRefillBonus}
-          onUpdateConfig={handleUpdateConfig}
-          onStartGame={(cfg) => {
-            enterFullscreen();
-            savePaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS);
-            if (activeGame === 'rung') {
-              startNewRungDeal(cfg, true);
-            } else {
-              startNewDeal(cfg, true);
-            }
-          }}
-          onCreatePublicMatch={(displayName, cfg) => {
-            mp.createPublicMatch({
-              displayName,
-              gameType: activeGame,
-              rungVariant: cfg.rungVariant ?? 'single_sar',
-              maxPlayers: activeGame === 'rung' ? 4 : cfg.playerCount,
-              bootAmount: cfg.bootAmount,
-              difficulty: cfg.difficulty,
-              rules: cfg.rules,
-              speed: cfg.speed,
-              paceSeconds: clampPaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS),
-            });
-          }}
-          onWatchPublicMatch={(code, displayName) => {
-            mp.watchPublicMatch(code, displayName);
-          }}
-          onCreateRoom={async (displayName, cfg) => {
-            await mp.createRoom({
-              displayName,
-              gameType: activeGame,
-              rungVariant: cfg.rungVariant ?? 'single_sar',
-              visibility: 'private',
-              maxPlayers: activeGame === 'rung' ? 4 : cfg.playerCount,
-              bootAmount: cfg.bootAmount,
-              difficulty: cfg.difficulty,
-              rules: cfg.rules,
-              speed: cfg.speed,
-              paceSeconds: clampPaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS),
-            });
-          }}
-          onOpenJoinRoom={(code) => {
-            mp.clearError();
-            setJoinModalCode(code);
-            setJoinModalOpen(true);
-          }}
-          onDisplayNameChange={(name) => {
-            if (name.trim()) {
-              mp.syncPresence({ name: name.trim() });
-            }
-          }}
-          roomConnecting={mp.status === 'connecting'}
-          roomError={mp.error}
-          onOpenSetup={() => setSetupOpen(true)}
-          onOpenBenchmark={() => setBenchmarkOpen(true)}
-          onOpenPWA={handleInstallAction}
-        />
+        appSuite === 'hud' ? (
+          <HudDesignSample />
+        ) : appSuite === 'grids' ? (
+          <GridMastersWorkspace
+            activeTab={gridTab}
+            onSelectTab={setGridTab}
+            clientId={cardClub.clientId}
+            playerName={currentPlayerName}
+            hasClubPass={cardClub.hasClubPass}
+            incomingCode={incomingGridCode}
+            onClearIncomingCode={() => setIncomingGridCode(null)}
+            onOpenPass={() => {
+              setAppSuite('cards');
+              setPassFocused(true);
+              setMenuTab('themes');
+            }}
+          />
+        ) : menuTab === 'clubs' ? (
+          <ClubsView
+            clientId={cardClub.clientId}
+            playerName={currentPlayerName}
+            clubs={cardClub.clubs}
+            loading={cardClub.clubsLoading}
+            error={cardClub.clubError}
+            hasClubPass={cardClub.hasClubPass}
+            initialJoinCode={clubJoinCode}
+            onRefresh={() => void cardClub.refreshClubs()}
+            onCreateClub={cardClub.createClub}
+            onJoinClub={cardClub.joinClub}
+            onLaunchClubTable={async (club) => {
+              cardClub.setActiveClubCode(club.code);
+              setActiveGame(club.defaultGame);
+              if (club.theme === 'emerald' || cardClub.hasClubPass) {
+                cardClub.setTableTheme(club.theme);
+              }
+              await mp.createRoom({
+                displayName: currentPlayerName,
+                gameType: club.defaultGame,
+                rungVariant: club.rungVariant,
+                visibility: 'private',
+                maxPlayers: club.defaultGame === 'rung' ? 4 : club.defaultSeats,
+                bootAmount: clampBootAmount(club.defaultBoot, profile.coins),
+                difficulty: config.difficulty,
+                rules: config.rules,
+                speed: config.speed,
+                paceSeconds: clampPaceSeconds(config.paceSeconds ?? DEFAULT_PACE_SECONDS),
+              });
+            }}
+            onJoinLiveClubRoom={(club, roomCode) => {
+              cardClub.setActiveClubCode(club.code);
+              setActiveGame(club.defaultGame);
+              mp.clearError();
+              setJoinModalCode(roomCode);
+              setJoinModalOpen(true);
+            }}
+            onOpenPass={() => {
+              setPassFocused(true);
+              setMenuTab('themes');
+            }}
+          />
+        ) : menuTab === 'tournaments' ? (
+          <TournamentsView
+            clientId={cardClub.clientId}
+            playerName={currentPlayerName}
+            tournaments={cardClub.tournaments}
+            loading={cardClub.tournamentsLoading}
+            error={cardClub.tournamentError}
+            hasClubPass={cardClub.hasClubPass}
+            onRefresh={() => void cardClub.refreshTournaments()}
+            onCreateTournament={cardClub.createTournament}
+            onJoinTournament={cardClub.joinTournament}
+            onPlayBracketMatch={(tournament, match, roundLabel) => {
+              const opponentName =
+                match.playerA?.id === cardClub.clientId
+                  ? match.playerB?.name || 'Rival'
+                  : match.playerA?.name || 'Rival';
+              cardClub.setActiveTournamentMatch({
+                tournamentId: tournament.id,
+                tournamentName: tournament.name,
+                matchId: match.id,
+                roundLabel,
+                opponentName,
+                gameType: tournament.gameType,
+                rungVariant: tournament.rungVariant,
+                bootAmount: tournament.bootAmount,
+              });
+              const matchBoot = clampBootAmount(tournament.bootAmount, profile.coins);
+              const nextCfg: GameConfig = {
+                ...config,
+                playerCount: 4,
+                bootAmount: matchBoot,
+                rungVariant: tournament.rungVariant,
+                seatTiers: buildSeatTiers(4, config.expertisePreset),
+              };
+              enterFullscreen();
+              if (tournament.gameType === 'rung') {
+                startNewRungDeal(nextCfg, true);
+              } else {
+                startNewDeal(nextCfg, true);
+              }
+            }}
+            onOpenPass={() => {
+              setPassFocused(true);
+              setMenuTab('themes');
+            }}
+          />
+        ) : menuTab === 'stats' ? (
+          <StatsView
+            profile={profile}
+            history={cardClub.matchHistory}
+            statsSummary={cardClub.statsSummary}
+            onGoPlay={() => setMenuTab('play')}
+          />
+        ) : menuTab === 'themes' ? (
+          <ThemesAndPassView
+            tableTheme={cardClub.tableTheme}
+            cardBack={cardClub.cardBack}
+            hasClubPass={cardClub.hasClubPass}
+            billing={cardClub.billing}
+            initialFocusPass={passFocused}
+            onSelectTheme={cardClub.setTableTheme}
+            onSelectCardBack={cardClub.setCardBack}
+            onStartCheckout={cardClub.startStripeCheckout}
+            onTogglePreviewTrial={cardClub.togglePreviewTrial}
+          />
+        ) : (
+          <MainMenu
+            activeGame={activeGame}
+            onSelectGame={setActiveGame}
+            config={config}
+            profile={profile}
+            lobby={mp.lobby}
+            devMode={devMode}
+            canInstallPWA={isInstallable && !isInstalled}
+            onClaimRefill={claimRefillBonus}
+            onUpdateConfig={handleUpdateConfig}
+            onStartGame={(cfg) => {
+              cardClub.setActiveTournamentMatch(null);
+              enterFullscreen();
+              savePaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS);
+              if (activeGame === 'rung') {
+                startNewRungDeal(cfg, true);
+              } else {
+                startNewDeal(cfg, true);
+              }
+            }}
+            onCreatePublicMatch={(displayName, cfg) => {
+              cardClub.setActiveClubCode(null);
+              mp.createPublicMatch({
+                displayName,
+                gameType: activeGame,
+                rungVariant: cfg.rungVariant ?? 'single_sar',
+                maxPlayers: activeGame === 'rung' ? 4 : cfg.playerCount,
+                bootAmount: cfg.bootAmount,
+                difficulty: cfg.difficulty,
+                rules: cfg.rules,
+                speed: cfg.speed,
+                paceSeconds: clampPaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS),
+              });
+            }}
+            onWatchPublicMatch={(code, displayName) => {
+              mp.watchPublicMatch(code, displayName);
+            }}
+            onCreateRoom={async (displayName, cfg) => {
+              cardClub.setActiveClubCode(null);
+              await mp.createRoom({
+                displayName,
+                gameType: activeGame,
+                rungVariant: cfg.rungVariant ?? 'single_sar',
+                visibility: 'private',
+                maxPlayers: activeGame === 'rung' ? 4 : cfg.playerCount,
+                bootAmount: cfg.bootAmount,
+                difficulty: cfg.difficulty,
+                rules: cfg.rules,
+                speed: cfg.speed,
+                paceSeconds: clampPaceSeconds(cfg.paceSeconds ?? DEFAULT_PACE_SECONDS),
+              });
+            }}
+            onOpenJoinRoom={(code) => {
+              mp.clearError();
+              setJoinModalCode(code);
+              setJoinModalOpen(true);
+            }}
+            onDisplayNameChange={(name) => {
+              if (name.trim()) {
+                mp.syncPresence({ name: name.trim() });
+              }
+            }}
+            roomConnecting={mp.status === 'connecting'}
+            roomError={mp.error}
+            onOpenSetup={() => setSetupOpen(true)}
+            onOpenBenchmark={() => setBenchmarkOpen(true)}
+            onOpenPWA={handleInstallAction}
+          />
+        )
       ) : activeGame === 'rung' ? (
         <RungTable
           mode="solo"

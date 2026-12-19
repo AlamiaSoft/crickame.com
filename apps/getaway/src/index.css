@@ -5,6 +5,86 @@
     --font-display: 'Fraunces', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Default Table Theme: Emerald Heritage */
+    --felt-1: #166a3f;
+    --felt-2: #0e4f2d;
+    --felt-3: #093820;
+    --felt-4: #062515;
+    --rail-1: #6e3f21;
+    --rail-2: #4d2914;
+    --rail-3: #341a0b;
+    --rail-4: #583017;
+    --rail-5: #3a1d0c;
+    --rail-edge-1: #261207;
+    --rail-edge-2: #170a04;
+
+    /* Default Card Back: Royal Navy Lattice */
+    --card-back-bg: #132238;
+    --card-back-core: #0d1829;
+    --card-back-accent: #d4a24c;
+  }
+
+  /* Table Themes */
+  [data-table-theme="midnight"] {
+    --felt-1: #1c3f6e;
+    --felt-2: #132c52;
+    --felt-3: #0c1f3b;
+    --felt-4: #071326;
+    --rail-1: #3b4659;
+    --rail-2: #272f3d;
+    --rail-3: #181e29;
+    --rail-4: #313b4c;
+    --rail-5: #1f2633;
+    --rail-edge-1: #11151d;
+    --rail-edge-2: #090b10;
+  }
+
+  [data-table-theme="burgundy"] {
+    --felt-1: #6b1d2e;
+    --felt-2: #4d1321;
+    --felt-3: #350c17;
+    --felt-4: #22070e;
+    --rail-1: #6a3822;
+    --rail-2: #492313;
+    --rail-3: #2e140a;
+    --rail-4: #552c19;
+    --rail-5: #381b0e;
+    --rail-edge-1: #210e06;
+    --rail-edge-2: #120703;
+  }
+
+  [data-table-theme="obsidian"] {
+    --felt-1: #272c2a;
+    --felt-2: #1b1f1e;
+    --felt-3: #121514;
+    --felt-4: #0b0d0c;
+    --rail-1: #6b532b;
+    --rail-2: #4a371b;
+    --rail-3: #2e220f;
+    --rail-4: #5a4421;
+    --rail-5: #3b2c14;
+    --rail-edge-1: #21180a;
+    --rail-edge-2: #120d05;
+  }
+
+  /* Card Back Themes */
+  [data-card-back="crimson"] {
+    --card-back-bg: #581220;
+    --card-back-core: #3c0a14;
+    --card-back-accent: #e7c07b;
+  }
+
+  [data-card-back="obsidian_gold"] {
+    --card-back-bg: #171717;
+    --card-back-core: #0d0d0d;
+    --card-back-accent: #eab308;
+  }
+
+  [data-card-back="emerald_guild"] {
+    --card-back-bg: #0f3a27;
+    --card-back-core: #082418;
+    --card-back-accent: #d9b26f;
   }
 
   html,
@@ -33,7 +113,7 @@
 /* Casino felt radial surface with subtle woven grain */
 .casino-felt {
   background:
-    radial-gradient(ellipse 68% 62% at 50% 48%, #166a3f 0%, #0e4f2d 48%, #093820 78%, #062515 100%);
+    radial-gradient(ellipse 68% 62% at 50% 48%, var(--felt-1) 0%, var(--felt-2) 48%, var(--felt-3) 78%, var(--felt-4) 100%);
   box-shadow:
     inset 0 0 60px rgba(0, 0, 0, 0.55),
     inset 0 0 12px rgba(0, 0, 0, 0.65);
@@ -47,10 +127,10 @@
 /* Warm walnut / mahogany wood rail border */
 .wood-rail {
   background:
-    linear-gradient(145deg, #6e3f21 0%, #4d2914 28%, #341a0b 55%, #583017 82%, #3a1d0c 100%);
+    linear-gradient(145deg, var(--rail-1) 0%, var(--rail-2) 28%, var(--rail-3) 55%, var(--rail-4) 82%, var(--rail-5) 100%);
   box-shadow:
-    0 10px 0 #261207,
-    0 14px 0 #170a04,
+    0 10px 0 var(--rail-edge-1),
+    0 14px 0 var(--rail-edge-2),
     0 30px 65px rgba(0, 0, 0, 0.85),
     inset 0 2px 3px rgba(255, 214, 165, 0.28),
     inset 0 -3px 6px rgba(0, 0, 0, 0.65);

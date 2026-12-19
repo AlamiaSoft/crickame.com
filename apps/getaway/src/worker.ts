@@ -10,12 +10,17 @@
  */
 
 import { RoomManager } from './server/roomManager';
+import { ClubStore } from './server/clubStore';
+import { GridStore } from './server/gridStore';
 
 export interface Env {
   ASSETS: {
     fetch: (request: Request | string) => Promise<Response>;
   };
   GETAWAY_HUB: DurableObjectNamespace;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_PRICE_CLUB_HOST_MONTHLY?: string;
+  STRIPE_PRICE_CLUB_HOST_ANNUAL?: string;
 }
 
 const STATIC_ASSET_REGEX =
@@ -25,11 +30,15 @@ export class GetawayHubDO implements DurableObject {
   private ctx: DurableObjectState;
   private env: Env;
   private roomManager: RoomManager;
+  private clubStore: ClubStore;
+  private gridStore: GridStore;
 
   constructor(ctx: DurableObjectState, env: Env) {
     this.ctx = ctx;
     this.env = env;
     this.roomManager = new RoomManager();
+    this.clubStore = new ClubStore();
+    this.gridStore = new GridStore();
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -45,10 +54,12 @@ export class GetawayHubDO implements DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
 
+    const origin = request.headers.get('Origin') || url.origin;
     const corsHeaders: Record<string, string> = {
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
+      Vary: 'Origin',
     };
 
     if (request.method === 'OPTIONS') {
@@ -91,6 +102,211 @@ export class GetawayHubDO implements DurableObject {
         paceSeconds: typeof body.paceSeconds === 'number' ? body.paceSeconds : undefined,
       });
       return Response.json(created, { status: 201, headers: corsHeaders });
+    }
+
+    // Private Clubs API
+    if (pathname === '/api/clubs' && request.method === 'GET') {
+      const clientId = url.searchParams.get('clientId') || undefined;
+      return Response.json(
+        { clubs: this.clubStore.listClubs(clientId), serverTime: Date.now() },
+        { headers: corsHeaders }
+      );
+    }
+    if (pathname === '/api/clubs' && request.method === 'POST') {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const result = this.clubStore.createClub(body as any);
+      if ('error' in result) {
+        return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+      }
+      return Response.json({ club: result.club }, { status: 201, headers: corsHeaders });
+    }
+    if (pathname.startsWith('/api/clubs/')) {
+      const segments = pathname.slice('/api/clubs/'.length).split('/').filter(Boolean);
+      const code = segments[0] || '';
+      const sub = segments[1] || '';
+      if (!sub && request.method === 'GET') {
+        const club = this.clubStore.getClub(code);
+        if (!club) return Response.json({ error: 'CLUB_NOT_FOUND' }, { status: 404, headers: corsHeaders });
+        return Response.json({ club }, { headers: corsHeaders });
+      }
+      if (sub === 'join' && request.method === 'POST') {
+        const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        const result = this.clubStore.joinClub(code, body.clientId, body.playerName);
+        if ('error' in result) {
+          return Response.json(
+            { error: result.error },
+            { status: result.error === 'CLUB_NOT_FOUND' ? 404 : 400, headers: corsHeaders }
+          );
+        }
+        return Response.json({ club: result.club }, { headers: corsHeaders });
+      }
+      if (sub === 'room' && request.method === 'POST') {
+        const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        const club = this.clubStore.setActiveRoom(
+          code,
+          typeof body.roomCode === 'string' ? body.roomCode : null
+        );
+        if (!club) return Response.json({ error: 'CLUB_NOT_FOUND' }, { status: 404, headers: corsHeaders });
+        return Response.json({ club }, { headers: corsHeaders });
+      }
+      if (sub === 'results' && request.method === 'POST') {
+        const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        const result = this.clubStore.recordClubResult(code, body as any);
+        if ('error' in result) {
+          return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+        }
+        return Response.json({ club: result.club }, { headers: corsHeaders });
+      }
+    }
+
+    // Knockout Tournaments API
+    if (pathname === '/api/tournaments' && request.method === 'GET') {
+      return Response.json(
+        { tournaments: this.clubStore.listTournaments(), serverTime: Date.now() },
+        { headers: corsHeaders }
+      );
+    }
+    if (pathname === '/api/tournaments' && request.method === 'POST') {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const result = this.clubStore.createTournament(body as any);
+      if ('error' in result) {
+        return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+      }
+      return Response.json({ tournament: result.tournament }, { status: 201, headers: corsHeaders });
+    }
+    if (pathname.startsWith('/api/tournaments/') && request.method === 'POST') {
+      const segments = pathname.slice('/api/tournaments/'.length).split('/').filter(Boolean);
+      const id = segments[0] || '';
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      if (segments[1] === 'join') {
+        const result = this.clubStore.joinTournament(id, body.clientId, body.playerName);
+        if ('error' in result) {
+          return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+        }
+        return Response.json({ tournament: result.tournament }, { headers: corsHeaders });
+      }
+      if (segments[1] === 'matches' && segments[2] && segments[3] === 'result') {
+        const result = this.clubStore.reportTournamentMatchResult(id, segments[2], body as any);
+        if ('error' in result) {
+          return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+        }
+        return Response.json({ tournament: result.tournament }, { headers: corsHeaders });
+      }
+    }
+
+    // Billing API
+    if (pathname === '/api/billing/status' && request.method === 'GET') {
+      const clientId = url.searchParams.get('clientId') || '';
+      const stripeConfigured = Boolean((this.env.STRIPE_SECRET_KEY || '').trim());
+      return Response.json(this.clubStore.getBillingStatus(clientId, stripeConfigured), {
+        headers: corsHeaders,
+      });
+    }
+    if (pathname === '/api/billing/checkout' && request.method === 'POST') {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const result = await this.clubStore.createStripeCheckoutSession(
+        {
+          clientId: body.clientId,
+          planId: body.planId,
+          returnUrl: body.returnUrl,
+        },
+        {
+          secretKey: this.env.STRIPE_SECRET_KEY,
+          priceMonthly: this.env.STRIPE_PRICE_CLUB_HOST_MONTHLY,
+          priceAnnual: this.env.STRIPE_PRICE_CLUB_HOST_ANNUAL,
+          allowedOrigin: url.origin,
+        }
+      );
+      if ('error' in result) {
+        return Response.json(
+          { error: result.error, stripeConfigured: result.stripeConfigured, message: result.message },
+          { status: result.status, headers: corsHeaders }
+        );
+      }
+      return Response.json(
+        { ok: true, checkoutUrl: result.checkoutUrl, sessionId: result.sessionId },
+        { headers: corsHeaders }
+      );
+    }
+    if (pathname === '/api/billing/preview-trial' && request.method === 'POST') {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const result = this.clubStore.setPreviewTrial(body.clientId, body.planId, body.active !== false);
+      if ('error' in result) {
+        return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+      }
+      return Response.json({ ok: true, entitlement: result.entitlement }, { headers: corsHeaders });
+    }
+
+    // Grid Masters API
+    if (pathname === '/api/grid/puzzles' && request.method === 'GET') {
+      const game = url.searchParams.get('game') || undefined;
+      return Response.json(
+        { puzzles: this.gridStore.listCustomPuzzles(game), serverTime: Date.now() },
+        { headers: corsHeaders }
+      );
+    }
+    if (pathname === '/api/grid/puzzles' && request.method === 'POST') {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const result = this.gridStore.createCustomPuzzle(body as any);
+      if ('error' in result) {
+        return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+      }
+      return Response.json({ puzzle: result.puzzle }, { status: 201, headers: corsHeaders });
+    }
+    if (pathname.startsWith('/api/grid/puzzles/')) {
+      const segments = pathname.slice('/api/grid/puzzles/'.length).split('/').filter(Boolean);
+      const code = segments[0] || '';
+      if (!segments[1] && request.method === 'GET') {
+        const puzzle = this.gridStore.getCustomPuzzle(code);
+        if (!puzzle) return Response.json({ error: 'PUZZLE_NOT_FOUND' }, { status: 404, headers: corsHeaders });
+        return Response.json({ puzzle }, { headers: corsHeaders });
+      }
+      if (segments[1] === 'solve' && request.method === 'POST') {
+        const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        const puzzle = this.gridStore.recordCustomPuzzleSolve(code, body.moves, body.seconds);
+        if (!puzzle) return Response.json({ error: 'PUZZLE_NOT_FOUND' }, { status: 404, headers: corsHeaders });
+        return Response.json({ puzzle }, { headers: corsHeaders });
+      }
+    }
+    if (pathname === '/api/grid/daily' && request.method === 'GET') {
+      const dateUtc = url.searchParams.get('date') || undefined;
+      return Response.json(
+        { ...this.gridStore.getDailyLeaderboard(dateUtc), serverTime: Date.now() },
+        { headers: corsHeaders }
+      );
+    }
+    if (pathname === '/api/grid/daily' && request.method === 'POST') {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const result = this.gridStore.recordDailyScore(body as any);
+      if ('error' in result) {
+        return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+      }
+      return Response.json({ dateUtc: result.dateUtc, entries: result.entries }, { headers: corsHeaders });
+    }
+    if (pathname === '/api/grid/challenges' && request.method === 'POST') {
+      const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const result = this.gridStore.createChallenge(body as any);
+      if ('error' in result) {
+        return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+      }
+      return Response.json({ challenge: result.challenge }, { status: 201, headers: corsHeaders });
+    }
+    if (pathname.startsWith('/api/grid/challenges/')) {
+      const segments = pathname.slice('/api/grid/challenges/'.length).split('/').filter(Boolean);
+      const code = segments[0] || '';
+      if (!segments[1] && request.method === 'GET') {
+        const challenge = this.gridStore.getChallenge(code);
+        if (!challenge) return Response.json({ error: 'CHALLENGE_NOT_FOUND' }, { status: 404, headers: corsHeaders });
+        return Response.json({ challenge }, { headers: corsHeaders });
+      }
+      if (segments[1] === 'attempt' && request.method === 'POST') {
+        const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        const result = this.gridStore.submitChallengeAttempt(code, body as any);
+        if ('error' in result) {
+          return Response.json({ error: result.error }, { status: 400, headers: corsHeaders });
+        }
+        return Response.json({ challenge: result.challenge }, { headers: corsHeaders });
+      }
     }
 
     return new Response('Not Found', { status: 404, headers: corsHeaders });
@@ -141,25 +357,29 @@ export default {
       return new Response(
         JSON.stringify({
           ok: true,
-          game: 'getaway',
+          game: 'card-club',
           multiplayer: true,
+          stripeConfigured: Boolean((env.STRIPE_SECRET_KEY || '').trim()),
           serverTime: Date.now(),
         }),
         {
           status: 200,
           headers: {
             'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
             'Cache-Control': 'no-store',
           },
         }
       );
     }
 
-    // 2. Multiplayer REST API endpoints
+    // 2. Multiplayer, Clubs, Tournaments & Billing REST API endpoints
     if (
       pathname === '/api/public-matches' ||
-      pathname.startsWith('/api/rooms')
+      pathname.startsWith('/api/rooms') ||
+      pathname.startsWith('/api/clubs') ||
+      pathname.startsWith('/api/tournaments') ||
+      pathname.startsWith('/api/billing') ||
+      pathname.startsWith('/api/grid')
     ) {
       const id = env.GETAWAY_HUB.idFromName('global-hub');
       const stub = env.GETAWAY_HUB.get(id);

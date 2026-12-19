@@ -13,7 +13,10 @@ export interface Env {
   ADMIN_EMAIL?: string;
   SESSION_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
+  STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PRICE_CLUB_HOST_MONTHLY?: string;
+  STRIPE_PRICE_CLUB_HOST_ANNUAL?: string;
   PADDLE_WEBHOOK_SECRET?: string;
   GEMINI_API_KEY?: string;
   OPENAI_API_KEY?: string;

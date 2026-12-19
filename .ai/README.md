@@ -14,7 +14,8 @@ If you are an AI Agent entering a fresh conversation, you **must** read the foll
 7. [repository.md](file:///e:/Alamia/crickame.com/.ai/indexes/repository.md) (Mapping concepts to code directories)
 8. [01-coding-standards.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/01-coding-standards.md) (TypeScript standards, patterns, and testing discipline)
 9. [02-quality-gates-and-acceptance-criteria.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/02-quality-gates-and-acceptance-criteria.md) (The 12 completion criteria and CI gates)
-10. Only then may you inspect or modify source code.
+10. [03-standardized-game-hud.md](file:///e:/Alamia/crickame.com/.ai/permanent/standards/03-standardized-game-hud.md) (Standardized dual-orientation Web & Play Store Game HUD reference)
+11. Only then may you inspect or modify source code.
 
 ---
 
