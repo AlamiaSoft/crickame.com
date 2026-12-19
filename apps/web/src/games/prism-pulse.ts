@@ -14,6 +14,7 @@ import {
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
+import { getHudSafeInsets } from '../components/hud/responsive-stage';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 
 if (typeof window !== 'undefined') {
@@ -449,11 +450,13 @@ function renderFrame(ts: number): void {
   const tier = PRISM_PULSE_TIERS[currentTierIdx] ?? PRISM_PULSE_TIERS[1]!;
   const n = tier.size;
 
-  const railPad = Math.max(24, Math.min(42, Math.min(w, h) * 0.075));
-  const maxBoard = Math.min(w - railPad * 2, h - railPad * 2, 540);
+  const insets = getHudSafeInsets(true);
+  const safeH = Math.max(180, h - insets.safeTop - insets.safeBottom);
+  const railPad = Math.max(24, Math.min(42, Math.min(w, safeH) * 0.075));
+  const maxBoard = Math.min(w - railPad * 2, safeH - railPad * 2, 540);
   const boardSize = Math.max(180, maxBoard);
   const bx = (w - boardSize) * 0.5;
-  const by = (h - boardSize) * 0.5;
+  const by = insets.safeTop + (safeH - boardSize) * 0.5;
   const innerPad = Math.max(10, boardSize * 0.036);
   const innerSize = boardSize - innerPad * 2;
   const gap = Math.max(6, innerSize * 0.025);
@@ -913,6 +916,9 @@ function bootGame(): void {
   });
 
   window.addEventListener('resize', resizeCanvas);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => resizeCanvas()).observe(wrapper);
+  }
   resizeCanvas();
   startGame(currentTierIdx, urlDuel || null);
   requestAnimationFrame(renderFrame);

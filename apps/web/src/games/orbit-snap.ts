@@ -1334,6 +1334,9 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener(AUDIO_SETTINGS_EVENT, syncAudioUi);
 window.addEventListener('resize', resizeCanvas);
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => resizeCanvas()).observe(canvasWrapper);
+}
 
 // Parse ?duel= from query string if invited
 const params = new URLSearchParams(window.location.search);

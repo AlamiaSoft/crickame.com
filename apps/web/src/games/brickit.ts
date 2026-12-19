@@ -16,6 +16,12 @@ import {
 } from '@crickiq/game-engine';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
+import {
+  clientToLogicalPoint,
+  computeSafeStageViewport,
+  getHudSafeInsets,
+  type SafeStageViewport,
+} from '../components/hud/responsive-stage';
 import { reportGameScore } from '../services/score-reporter';
 
 if (typeof window !== 'undefined') {
@@ -91,11 +97,15 @@ class BrickItApp {
   private trail: Array<{ x: number; y: number }> = [];
   private sparks: Spark[] = [];
 
-  // Transform mapping logical 1000x620 world into actual full stage canvas
+  // Transform mapping logical 1000x620 world into actual full stage canvas (uniform scale)
   private viewW = 1000;
   private viewH = 620;
-  private scaleX = 1;
-  private scaleY = 1;
+  private stage: SafeStageViewport = computeSafeStageViewport(
+    1000,
+    620,
+    DEFAULT_BRICKIT_CONFIG.worldWidth,
+    DEFAULT_BRICKIT_CONFIG.worldHeight
+  );
 
   // DOM refs
   private hudLevel = document.getElementById('hud-level')!;
@@ -130,16 +140,9 @@ class BrickItApp {
 
   private resizeCanvas(): void {
     const rect = this.stageWrap.getBoundingClientRect();
-    const pad = window.innerHeight < 460 ? 12 : 16;
-    const availW = Math.max(240, rect.width - pad);
-    const availH = Math.max(200, rect.height - pad);
+    const cssW = Math.max(240, Math.round(rect.width || window.innerWidth));
+    const cssH = Math.max(200, Math.round(rect.height || window.innerHeight));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    // Fill 100% of available horizontal width & vertical height in stage container
-    // (capped gracefully at 2.2:1 ultra-wide so bricks remain crisp and comfortable)
-    const maxW = availH * 2.15;
-    const cssW = Math.round(Math.min(availW, maxW));
-    const cssH = Math.round(availH);
 
     this.canvas.style.width = `${cssW}px`;
     this.canvas.style.height = `${cssH}px`;
@@ -149,14 +152,19 @@ class BrickItApp {
 
     this.viewW = cssW;
     this.viewH = cssH;
-    this.scaleX = cssW / DEFAULT_BRICKIT_CONFIG.worldWidth;
-    this.scaleY = cssH / DEFAULT_BRICKIT_CONFIG.worldHeight;
+    this.stage = computeSafeStageViewport(
+      cssW,
+      cssH,
+      DEFAULT_BRICKIT_CONFIG.worldWidth,
+      DEFAULT_BRICKIT_CONFIG.worldHeight,
+      getHudSafeInsets(false)
+    );
   }
 
   private clientToWorldX(clientX: number): number {
     const rect = this.canvas.getBoundingClientRect();
-    const rel = (clientX - rect.left) / Math.max(1, rect.width);
-    return rel * DEFAULT_BRICKIT_CONFIG.worldWidth;
+    const pt = clientToLogicalPoint(clientX, 0, rect, this.stage);
+    return Math.max(0, Math.min(DEFAULT_BRICKIT_CONFIG.worldWidth, pt.x));
   }
 
   private bindEvents(): void {
@@ -443,8 +451,9 @@ class BrickItApp {
 
   private draw(): void {
     const ctx = this.ctx;
-    const sx = this.scaleX;
-    const sy = this.scaleY;
+    const s = this.stage.scale;
+    const ox = this.stage.offsetX;
+    const oy = this.stage.offsetY;
 
     ctx.clearRect(0, 0, this.viewW, this.viewH);
 
@@ -452,7 +461,7 @@ class BrickItApp {
       const elapsed = performance.now() * 0.001;
       renderStudioWorldSpec2D(ctx, this.viewW, this.viewH, studioWorldOverride, elapsed, elapsed * 10, 0);
     } else {
-      // Subtle neon blueprint grid backdrop
+      // Subtle full-bleed neon blueprint grid backdrop
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
       ctx.lineWidth = 1;
       const step = 48;
@@ -470,13 +479,24 @@ class BrickItApp {
       }
     }
 
-    // Draw bricks
+    // Subtle Cosmic Sapphire playfield frame keeping uniform world bounds legible
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 11, 30, 0.35)';
+    ctx.strokeStyle = 'rgba(43, 228, 255, 0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(ox, oy, this.stage.drawW, this.stage.drawH, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw bricks (uniform scale — zero aspect distortion)
     for (const b of this.state.bricks) {
       if (!b.alive) continue;
-      const bx = b.x * sx;
-      const by = b.y * sy;
-      const bw = b.width * sx;
-      const bh = b.height * sy;
+      const bx = ox + b.x * s;
+      const by = oy + b.y * s;
+      const bw = b.width * s;
+      const bh = b.height * s;
       const r = Math.min(7, bh * 0.3);
 
       let cTop: string;
@@ -529,19 +549,19 @@ class BrickItApp {
     for (let i = 0; i < this.trail.length; i++) {
       const pt = this.trail[i]!;
       const alpha = ((i + 1) / this.trail.length) * 0.42;
-      const rad = this.state.ball.radius * Math.min(sx, sy) * ((i + 2) / (this.trail.length + 2));
+      const rad = this.state.ball.radius * s * ((i + 2) / (this.trail.length + 2));
       ctx.beginPath();
-      ctx.arc(pt.x * sx, pt.y * sy, rad, 0, Math.PI * 2);
+      ctx.arc(ox + pt.x * s, oy + pt.y * s, rad, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(56, 242, 255, ${alpha.toFixed(3)})`;
       ctx.fill();
     }
 
     // Paddle
     const p = this.state.paddle;
-    const px = (p.x - p.width / 2) * sx;
-    const py = (p.y - p.height / 2) * sy;
-    const pw = p.width * sx;
-    const ph = Math.max(12, p.height * sy);
+    const px = ox + (p.x - p.width / 2) * s;
+    const py = oy + (p.y - p.height / 2) * s;
+    const pw = p.width * s;
+    const ph = Math.max(8, p.height * s);
     const pGrad = ctx.createLinearGradient(px, py, px, py + ph);
     pGrad.addColorStop(0, '#E0F2FE');
     pGrad.addColorStop(0.45, '#08BCEB');
@@ -561,9 +581,9 @@ class BrickItApp {
 
     // Ball
     const ball = this.state.ball;
-    const bx = ball.x * sx;
-    const by = ball.y * sy;
-    const br = Math.max(6, ball.radius * Math.min(sx, sy));
+    const bx = ox + ball.x * s;
+    const by = oy + ball.y * s;
+    const br = Math.max(5, ball.radius * s);
     const bGrad = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.3, br * 0.1, bx, by, br);
     bGrad.addColorStop(0, '#FFFFFF');
     bGrad.addColorStop(0.45, '#FDE047');
@@ -579,10 +599,10 @@ class BrickItApp {
     ctx.restore();
 
     // Sparks
-    for (const s of this.sparks) {
-      ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 2));
-      ctx.fillStyle = studioFxOverride?.primary ?? s.color;
-      ctx.fillRect(s.x * sx, s.y * sy, s.size, s.size);
+    for (const sp of this.sparks) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, sp.life * 2));
+      ctx.fillStyle = studioFxOverride?.primary ?? sp.color;
+      ctx.fillRect(ox + sp.x * s, oy + sp.y * s, sp.size * Math.max(0.7, s), sp.size * Math.max(0.7, s));
     }
     ctx.globalAlpha = 1;
 
@@ -591,7 +611,7 @@ class BrickItApp {
       ctx.fillStyle = 'rgba(248, 250, 255, 0.85)';
       ctx.font = '700 13px "DM Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('TAP OR PRESS SPACE TO LAUNCH', this.viewW / 2, py - 24);
+      ctx.fillText('TAP OR PRESS SPACE TO LAUNCH', ox + this.stage.drawW / 2, py - 24);
     }
   }
 

@@ -8,7 +8,6 @@ import {
   Flag,
   Flame,
   Heart,
-  Info,
   Layers,
   LogOut,
   Orbit,
@@ -26,6 +25,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { InfoGlyph } from '../../components/hud/StandardGameHud';
 import type { CarromHudSnapshot } from '../game/carromEngine';
 import type { ClassicLudoHudSnapshot } from '../game/classicLudoEngine';
 import { getGameLabel } from '../game/duel';
@@ -176,7 +176,7 @@ export function GameHUD({
 
   return (
     <header
-      className="relative shrink-0 z-30 w-full bg-[#080D1C]/88 backdrop-blur-md border-b border-white/[0.06] px-2.5 sm:px-4 pb-1"
+      className="relative shrink-0 z-30 w-full bg-[#070B1E]/88 backdrop-blur-md border-b border-[#28376B]/60 px-2.5 sm:px-4 pb-1"
       style={{ paddingTop: 'max(0.375rem, env(safe-area-inset-top))' }}
       onPointerDown={stopProp}
     >
@@ -188,17 +188,17 @@ export function GameHUD({
           aria-expanded={menuOpen}
           aria-label={menuOpen ? 'Hide game controls' : 'Show game controls'}
           title={menuOpen ? 'Hide controls' : 'Game info & controls'}
-          className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+          className={`flex items-center justify-center p-0 aspect-square w-8 h-8 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
             menuOpen
-              ? 'bg-amber-400 border-amber-200 text-slate-950 shadow'
-              : 'bg-slate-900/80 hover:bg-slate-800/90 border-white/15 text-slate-100'
+              ? 'bg-[#08BCEB] border-[#7CEEFF] text-[#070B1E] shadow-[0_0_18px_rgba(8,188,235,0.45)]'
+              : 'bg-[#101733]/85 hover:bg-[#18224A]/95 border-[#28376B] text-[#F8FAFF]'
           }`}
         >
-          {menuOpen ? <X className="w-4 h-4" /> : <Info className="w-4 h-4" />}
+          {menuOpen ? <X className="w-4 h-4" /> : <InfoGlyph className="w-4 h-4" />}
         </button>
 
         {/* Top-Center: Compact Score Capsule (+ single live secondary metric) */}
-        <div className="rounded-full border border-amber-300/25 bg-slate-900/82 backdrop-blur-md px-3.5 py-1 shadow-lg flex items-center gap-2.5 min-w-0">
+        <div className="rounded-full border border-[#2BE4FF]/30 bg-[#101733]/88 backdrop-blur-md px-3.5 py-1 shadow-lg flex items-center gap-2.5 min-w-0">
           {isActiveRun ? (
             <>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -287,7 +287,7 @@ export function GameHUD({
           }}
           aria-label="Game settings"
           title="Game Settings"
-          className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/15 bg-slate-900/80 hover:bg-slate-800/90 backdrop-blur-md active:scale-95 text-slate-100 transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          className="flex items-center justify-center p-0 aspect-square w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[#28376B] bg-[#101733]/85 hover:bg-[#18224A]/95 backdrop-blur-md active:scale-95 text-[#F8FAFF] transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
         >
           <Settings className="w-4 h-4" />
         </button>
@@ -300,7 +300,7 @@ export function GameHUD({
           aria-label="Game controls menu"
           className="absolute top-full left-2.5 right-2.5 sm:right-auto sm:left-4 mt-1.5 z-40"
         >
-          <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-200/20 bg-[#0e1311]/95 px-2 py-1.5 shadow-2xl backdrop-blur-md max-w-full">
+          <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#2BE4FF]/28 bg-[#101733]/95 px-2 py-1.5 shadow-2xl backdrop-blur-md max-w-full">
             <button
               type="button"
               onClick={() => {
@@ -308,7 +308,7 @@ export function GameHUD({
                 onBackToHub();
               }}
               aria-label="Back to arcade hub"
-              className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-stone-700/70 bg-slate-900/90 hover:bg-red-950/80 hover:border-red-400/50 text-[11px] font-semibold text-stone-200 hover:text-red-100 whitespace-nowrap cursor-pointer"
+              className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#28376B] bg-[#18224A]/90 hover:bg-[#FF4D5A]/20 hover:border-[#FF4D5A]/60 text-[11px] font-semibold text-[#F8FAFF] hover:text-rose-100 whitespace-nowrap cursor-pointer"
             >
               <LogOut className="w-3 h-3" />
               <span>Exit</span>
@@ -322,7 +322,7 @@ export function GameHUD({
                   onTogglePause();
                 }}
                 aria-label={gameState === 'PAUSED' ? 'Resume game' : 'Pause game'}
-                className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-stone-700/70 bg-slate-900/90 hover:bg-slate-800 text-[11px] font-semibold text-slate-200 whitespace-nowrap cursor-pointer"
+                className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#28376B] bg-[#18224A]/90 hover:bg-[#1F2D60] text-[11px] font-semibold text-[#F8FAFF] whitespace-nowrap cursor-pointer"
               >
                 {gameState === 'PAUSED' ? (
                   <>
@@ -331,7 +331,7 @@ export function GameHUD({
                   </>
                 ) : (
                   <>
-                    <Pause className="w-3 h-3 text-amber-300" />
+                    <Pause className="w-3 h-3 text-[#7CEEFF]" />
                     <span>Pause</span>
                   </>
                 )}
@@ -348,8 +348,8 @@ export function GameHUD({
                 aria-label={coPilotOpen ? 'Close Co-Pilot playtester' : 'Open Co-Pilot playtester'}
                 className={`flex items-center gap-1 h-7 px-2.5 rounded-lg border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
                   coPilotOpen
-                    ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200'
-                    : 'border-stone-700/70 bg-slate-900/90 hover:bg-slate-800 text-slate-200'
+                    ? 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
+                    : 'border-[#28376B] bg-[#18224A]/90 hover:bg-[#1F2D60] text-[#F8FAFF]'
                 }`}
               >
                 <Bot className="w-3 h-3" />
@@ -357,8 +357,8 @@ export function GameHUD({
               </button>
             )}
 
-            <span className="h-4 w-px bg-white/15 shrink-0" aria-hidden="true" />
-            <span className="px-1 text-[11px] font-mono-tabular text-stone-300 whitespace-nowrap">
+            <span className="h-4 w-px bg-[#9FB0D9]/25 shrink-0" aria-hidden="true" />
+            <span className="px-1 text-[11px] font-mono-tabular text-[#9FB0D9] whitespace-nowrap">
               {getGameLabel(activeGame)} · {modeBadge}
               {bestScore > 0 ? ` · Best ${bestScore.toLocaleString()}` : ''}
               {hud.compactStatus ? ` · ${hud.compactStatus}` : ''}
@@ -370,7 +370,7 @@ export function GameHUD({
       {/* Centered Settings Dialog (behind tiny `⚙` button) */}
       {settingsOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#070B1E]/72 backdrop-blur-sm flex items-center justify-center p-4"
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) setSettingsOpen(false);
           }}
@@ -379,18 +379,18 @@ export function GameHUD({
             role="dialog"
             aria-modal="true"
             aria-label="Game Settings"
-            className="w-full max-w-xs rounded-2xl border border-white/15 bg-slate-900/95 p-4 space-y-4 shadow-2xl text-white"
+            className="w-full max-w-xs rounded-2xl border border-[#2BE4FF]/28 bg-[#101733]/96 p-4 space-y-4 shadow-2xl text-[#F8FAFF]"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+            <div className="flex items-center justify-between border-b border-[#28376B] pb-2.5">
               <div className="flex items-center gap-2 font-display text-base font-bold">
-                <Settings className="w-4 h-4 text-amber-400" />
+                <Settings className="w-4 h-4 text-[#2BE4FF]" />
                 Settings
               </div>
               <button
                 type="button"
                 onClick={() => setSettingsOpen(false)}
                 aria-label="Close settings"
-                className="h-7 w-7 rounded-lg hover:bg-white/10 text-slate-300 flex items-center justify-center cursor-pointer"
+                className="p-0 aspect-square h-7 w-7 rounded-full border border-[#28376B] bg-[#18224A] hover:border-[#2BE4FF]/55 text-[#F8FAFF] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -398,15 +398,15 @@ export function GameHUD({
 
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-300">Sound &amp; Music</span>
+                <span className="text-[#9FB0D9]">Sound &amp; Music</span>
                 <button
                   type="button"
                   onClick={onToggleMute}
                   aria-label={muted ? 'Unmute sound' : 'Mute sound'}
                   className={`h-8 px-3 rounded-lg border font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                     muted
-                      ? 'border-stone-700 bg-stone-800 text-stone-400'
-                      : 'border-amber-400/50 bg-amber-500/15 text-amber-200'
+                      ? 'border-[#28376B] bg-[#18224A] text-[#9FB0D9]'
+                      : 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
                   }`}
                 >
                   {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
@@ -416,14 +416,14 @@ export function GameHUD({
 
               {(gameState === 'PLAYING' || gameState === 'PAUSED') && (
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-300">Match State</span>
+                  <span className="text-[#9FB0D9]">Match State</span>
                   <button
                     type="button"
                     onClick={() => {
                       onTogglePause();
                       setSettingsOpen(false);
                     }}
-                    className="h-8 px-3 rounded-lg border border-white/15 bg-white/10 hover:bg-white/15 font-semibold inline-flex items-center gap-1.5 text-slate-100 cursor-pointer"
+                    className="h-8 px-3 rounded-lg border border-[#28376B] bg-[#18224A] hover:bg-[#1F2D60] font-semibold inline-flex items-center gap-1.5 text-[#F8FAFF] cursor-pointer"
                   >
                     {gameState === 'PAUSED' ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                     {gameState === 'PAUSED' ? 'Resume' : 'Pause'}
@@ -431,7 +431,7 @@ export function GameHUD({
                 </div>
               )}
 
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[11px] font-mono-tabular text-slate-300">
+              <div className="rounded-xl border border-[#28376B] bg-[#070B1E]/55 px-3 py-2 text-[11px] font-mono-tabular text-[#9FB0D9]">
                 {getGameLabel(activeGame)} · {modeBadge}
                 {bestScore > 0 ? ` · Best ${bestScore.toLocaleString()}` : ''}
               </div>
@@ -440,7 +440,7 @@ export function GameHUD({
             <button
               type="button"
               onClick={() => setSettingsOpen(false)}
-              className="w-full h-9 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer"
+              className="w-full h-9 rounded-xl bg-gradient-to-r from-[#2BE4FF] to-[#1D6EFF] hover:brightness-110 text-[#070B1E] font-bold text-xs cursor-pointer"
             >
               Done
             </button>

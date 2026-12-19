@@ -14,6 +14,7 @@ import {
   subscribePlatformVisualSettings,
   type PlatformVisualSettings,
 } from '../../services/platform-visual-settings';
+import { computePortraitFov } from '../../components/hud/responsive-stage';
 import { useStudioProject3D } from './Platform3DWrapper';
 
 const REF_STUDIO_LIGHTING = 1.06;
@@ -578,7 +579,14 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
             presetsRef.current[0];
 
           if (preset) {
-            const aspectScale = Math.max(1, fitAspect / Math.max(0.55, camera.aspect));
+            const responsiveBaseFov = computePortraitFov(
+              preset.fov,
+              camera.aspect,
+              Math.min(fitAspect, 1.0),
+              66
+            );
+            const rawScale = Math.max(1, fitAspect / Math.max(0.58, camera.aspect));
+            const aspectScale = camera.aspect < 1 ? 1 + (rawScale - 1) * 0.65 : rawScale;
             const panY = activeFocus?.panY ?? 0;
             desiredTarget.set(preset.target[0], preset.target[1] + panY, preset.target[2]);
             desiredPos.set(
@@ -587,7 +595,7 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
               preset.position[2] * aspectScale
             );
 
-            let desiredFov = preset.fov;
+            let desiredFov = responsiveBaseFov;
 
             if (activeFocus && activeFocus.zoom > 0.01) {
               const z = Math.max(0, Math.min(1, activeFocus.zoom));
@@ -604,7 +612,11 @@ export const Arcade3DStage = forwardRef<Arcade3DStageHandle, Arcade3DStageProps>
                 ),
                 z * 0.74
               );
-              desiredFov = THREE.MathUtils.lerp(preset.fov, Math.max(28, preset.fov - 7), z);
+              desiredFov = THREE.MathUtils.lerp(
+                responsiveBaseFov,
+                Math.max(28, responsiveBaseFov - 7),
+                z
+              );
             }
 
             const damp = 1 - Math.exp(-5.6 * dt);

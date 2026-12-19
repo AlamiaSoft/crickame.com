@@ -8,6 +8,7 @@ import {
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
+import { getHudSafeInsets } from '../components/hud/responsive-stage';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 
 if (typeof window !== 'undefined') {
@@ -966,7 +967,10 @@ function resizeCanvas(): void {
   canvas.height = Math.floor(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const minDim = Math.min(w, h * 1.04);
+  const insets = getHudSafeInsets(true);
+  const safeW = Math.max(240, w - insets.safeLeft - insets.safeRight);
+  const safeH = Math.max(200, h - insets.safeTop - insets.safeBottom);
+  const minDim = Math.min(safeW, safeH * 1.04);
   const scaleFactor = minDim / (state.gridSize * 1.38 + 1.8);
   iso.tileW = Math.max(30, Math.min(76, scaleFactor * 1.38));
   iso.tileH = iso.tileW * 0.72;
@@ -974,8 +978,8 @@ function resizeCanvas(): void {
   iso.revealedH = iso.tileW * 0.055;
   iso.boardBaseH = iso.tileW * 0.14;
 
-  iso.originX = w * 0.5;
-  iso.originY = h * 0.5 - state.gridSize * iso.tileH * 0.45;
+  iso.originX = insets.safeLeft + safeW * 0.5;
+  iso.originY = insets.safeTop + safeH * 0.5 - state.gridSize * iso.tileH * 0.45;
 }
 
 function gridToScreen(r: number, c: number, z = 0): { x: number; y: number } {
@@ -1819,6 +1823,10 @@ function bootGame(): void {
   });
 
   window.addEventListener('resize', resizeCanvas);
+  const canvasWrapper = document.getElementById('canvasWrapper');
+  if (canvasWrapper && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => resizeCanvas()).observe(canvasWrapper);
+  }
 
   initAmbientStars();
   updateInputModeUI();

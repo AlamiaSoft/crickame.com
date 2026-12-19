@@ -25,9 +25,9 @@ Every playable game HUD across Web and Google Play Store builds must prioritize 
 ### Layer A — Always-Visible Top Micro-HUD
 | Zone | Element | Required | Behavior & Rules |
 | :--- | :--- | :--- | :--- |
-| **Top-Left** | Tiny Circular **`i`** Button | **Yes** | `32×32px` (`sm: 36×36px`) translucent circle (`Info` icon when collapsed, amber `X` when expanded). Expands Layer B. |
-| **Top-Center** | Compact Score Capsule | **Yes** | Translucent dark pill with amber star icon, micro `SCORE` label, and bold tabular numerals (`font-mono-tabular`). May include at most **one** compact secondary metric (`Moves`, `Time`, or `Lives`) separated by a hairline divider. |
-| **Top-Right** | Tiny Circular **`⚙`** Button | **Optional** | `32×32px` (`sm: 36×36px`) translucent circle. Opens the centered Layer C Settings dialog (and auto-closes Layer B). When omitted, an invisible spacer preserves Score centering. |
+| **Top-Left** | Tiny Circular **`i`** Button | **Yes** | `34×34px` (`aspect-ratio: 1/1`, `padding: 0`) crisp translucent circle using a bare dot+stem `i` glyph (no outer `<circle>` ring inside the bordered button; Luminous Cyan fill when expanded). Expands Layer B. |
+| **Top-Center** | Compact Score Capsule | **Yes** | Translucent Cosmic Sapphire pill (`#101733/88`, `border-[#2BE4FF]/30`) with star icon (`#FFC21C`), micro `SCORE` label, and bold tabular numerals (`font-mono-tabular`). May include at most **one** compact secondary metric (`Moves`, `Time`, or `Lives`) separated by a hairline divider. |
+| **Top-Right** | Tiny Circular **`⚙`** Button | **Optional** | `34×34px` (`aspect-ratio: 1/1`, `padding: 0`) translucent circle. Opens the centered Layer C Settings dialog (and auto-closes Layer B). When omitted, an invisible spacer preserves Score centering. |
 
 ### Layer B — Expandable `i` Control Bar (Collapsed by Default)
 Positioned directly below the `i` button (`top-12 left-3`/`left-4`, `max-w-[calc(100%-24px)]`, horizontally scrollable single row):
@@ -51,11 +51,13 @@ Centered modal overlay over a dimmed backdrop (never navigates away from live st
 
 ---
 
-## 3. Visual & Ergonomic Guidelines
+## 3. Visual, Brand & Responsive Stage Guidelines
 
-- **Surface Treatment:** Translucent dark slate glass (`bg-slate-900/75–80 backdrop-blur-md border-white/15`) legible over dark and bright worlds.
-- **Accent & Contrast:** Warm amber-gold (`amber-400` / `amber-300`) for active toggles, primary score highlight, and item counts; `font-mono-tabular` for all numeric counters.
-- **Touch Targets:** Clean tappable controls (`32–36px` micro circles in corners, `28–32px` pill chips inside the expanded bar, `56–60px` tool buttons) with `active:scale-95` feedback and visible `focus-visible` amber rings.
+- **Play Platform Palette (`apps/web` — Cosmic Sapphire / Luminous 3D):** Match `docs/design/VISUAL-DIRECTION.md` `--gp-*` tokens: `#070B1E` deep ground, `#101733` glass surfaces (`backdrop-blur-md`), `#18224A` recessed chips/controls, `#28376B` crisp borders, `#08BCEB`–`#2BE4FF` luminous cyan interactive accents (`#7CEEFF` text highlights), `#F8FAFF` primary ink, `#9FB0D9` muted labels, and `#FFC21C` score star. Support **Daylight Paper Light** (`#F4F2EC` / `#FFFFFF` / `#ECE9E0` / `#D5CFC0` / `#2563EB`) when `themeTokens.isLight` is true.
+- **Scoped Card Club Exception (`apps/getaway`):** Card Club's dark emerald felt + warm amber palette applies **only** inside `apps/getaway` and must never leak into `apps/web` Play Platform HUDs.
+- **Exact `1:1` Circular Micro-Buttons:** Corner `i` and `⚙` buttons must enforce `padding: 0; aspect-ratio: 1 / 1; box-sizing: border-box;` (with `appearance: none` in standalone DOM stylesheets) and use a bare dot+stem `i` glyph (`InfoGlyph` / `INFO_SVG`) with no redundant outer `<circle>` ring.
+- **Uniform Responsive Stage Scaling & Portrait FOV:** Use `apps/web/src/components/hud/responsive-stage.ts` (`computeSafeStageViewport`, `clientToLogicalPoint`, `getHudSafeInsets`) so 2D/isometric canvases render full-bleed backgrounds while transforming gameplay sprites, boards, and pointer input with a **single uniform `scale`** strictly inside the HUD-safe rect (zero non-uniform `scaleX !== scaleY` stretching). 3D arenas use `computePortraitFov` in `Arcade3DStage.tsx` so narrow portrait viewports preserve horizontal framing without side-edge cropping.
+- **Touch Targets:** Clean tappable controls (`34px` micro circles in corners, `28–32px` pill chips inside the expanded bar, `56–60px` tool buttons) with `active:scale-95` feedback and visible `focus-visible` cyan rings.
 - **Hard Boundaries:** Marketing pages (`/landing`, `/privacy`, `/terms`) and COPPA-isolated Kids Zone (`/kids`, `/piano`, `/bubbles`, `/learn`) keep their dedicated shells.
 
 ---

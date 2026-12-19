@@ -35,7 +35,7 @@ export interface DomStandardHudOptions {
 const STYLE_ID = 'gp-hud-v2-styles';
 const ROOT_ID = 'gp-hud-v2-root';
 
-const INFO_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
+const INFO_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.2" r="1.25" fill="currentColor" stroke="none"/><path d="M12 11v6"/></svg>`;
 const CLOSE_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 const GEAR_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`;
 const EXIT_SVG = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`;
@@ -71,28 +71,75 @@ function ensureStyles(): void {
     }
     .gp-hud-v2-circle {
       pointer-events: auto;
-      width: 34px;
-      height: 34px;
-      border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 23, 42, 0.78);
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 34px !important;
+      max-width: 34px !important;
+      min-height: 34px !important;
+      max-height: 34px !important;
+      aspect-ratio: 1 / 1;
+      padding: 0 !important;
+      margin: 0;
+      box-sizing: border-box;
+      line-height: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      border-radius: 9999px !important;
+      border: 1px solid rgba(40, 55, 107, 0.92);
+      background: rgba(16, 23, 51, 0.86);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      color: #f1f5f9;
+      color: #F8FAFF;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 22px rgba(4, 8, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       cursor: pointer;
-      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
-      flex-shrink: 0;
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      flex: 0 0 34px;
+    }
+    .gp-hud-v2-circle:hover {
+      background: rgba(24, 34, 74, 0.96);
+      border-color: rgba(43, 228, 255, 0.55);
     }
     .gp-hud-v2-circle:active { transform: scale(0.94); }
     .gp-hud-v2-circle[aria-expanded="true"] {
-      background: #fbbf24;
-      border-color: #fde68a;
-      color: #0f172a;
+      background: linear-gradient(135deg, #2BE4FF 0%, #08BCEB 100%);
+      border-color: #7CEEFF;
+      color: #070B1E;
+      box-shadow: 0 0 18px rgba(8, 188, 235, 0.45);
     }
+    .gp-hud-v2-close {
+      pointer-events: auto;
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      max-width: 28px !important;
+      min-height: 28px !important;
+      max-height: 28px !important;
+      aspect-ratio: 1 / 1;
+      padding: 0 !important;
+      margin: 0;
+      box-sizing: border-box;
+      line-height: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      border-radius: 9999px !important;
+      border: 1px solid rgba(40, 55, 107, 0.92);
+      background: rgba(24, 34, 74, 0.88);
+      color: #F8FAFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+      flex: 0 0 28px;
+    }
+    .gp-hud-v2-close:hover {
+      background: rgba(34, 48, 102, 0.96);
+      border-color: rgba(43, 228, 255, 0.55);
+    }
+    .gp-hud-v2-close:active { transform: scale(0.94); }
     .gp-hud-v2-score {
       pointer-events: auto;
       display: inline-flex;
@@ -100,12 +147,12 @@ function ensureStyles(): void {
       gap: 10px;
       padding: 5px 14px;
       border-radius: 9999px;
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(43, 228, 255, 0.30);
+      background: rgba(16, 23, 51, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      color: #f8fafc;
+      box-shadow: 0 8px 24px rgba(4, 8, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: #F8FAFF;
     }
     .gp-hud-v2-metric {
       display: inline-flex;
@@ -118,20 +165,20 @@ function ensureStyles(): void {
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #94a3b8;
+      color: #9FB0D9;
     }
     .gp-hud-v2-val {
       font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
       font-variant-numeric: tabular-nums;
       font-size: 14px;
       font-weight: 800;
-      color: #ffffff;
+      color: #F8FAFF;
     }
-    .gp-hud-v2-val.is-accent { color: #fde68a; }
+    .gp-hud-v2-val.is-accent { color: #7CEEFF; }
     .gp-hud-v2-divider {
       width: 1px;
       height: 14px;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(159, 176, 217, 0.24);
     }
     .gp-hud-v2-bar {
       position: fixed;
@@ -147,11 +194,11 @@ function ensureStyles(): void {
       gap: 6px;
       padding: 6px 8px;
       border-radius: 12px;
-      border: 1px solid rgba(253, 230, 138, 0.22);
-      background: rgba(14, 19, 17, 0.94);
+      border: 1px solid rgba(43, 228, 255, 0.28);
+      background: rgba(16, 23, 51, 0.95);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 16px 40px rgba(4, 8, 24, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       z-index: 47;
       overflow: hidden;
     }
@@ -169,25 +216,28 @@ function ensureStyles(): void {
       height: 28px;
       padding: 0 10px;
       border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(15, 23, 42, 0.92);
-      color: #e2e8f0;
+      border: 1px solid rgba(40, 55, 107, 0.95);
+      background: rgba(24, 34, 74, 0.92);
+      color: #F8FAFF;
       font-size: 11px;
       font-weight: 700;
       text-decoration: none;
       white-space: nowrap;
       cursor: pointer;
     }
-    .gp-hud-v2-chip:hover { background: rgba(30, 41, 59, 0.96); }
+    .gp-hud-v2-chip:hover {
+      background: rgba(34, 48, 102, 0.96);
+      border-color: rgba(43, 228, 255, 0.45);
+    }
     .gp-hud-v2-chip.is-exit:hover {
-      background: rgba(127, 29, 29, 0.85);
-      border-color: rgba(248, 113, 113, 0.55);
-      color: #fee2e2;
+      background: rgba(255, 77, 90, 0.22);
+      border-color: rgba(255, 77, 90, 0.62);
+      color: #FFE4E6;
     }
     .gp-hud-v2-chip.is-layout {
-      border-color: rgba(251, 191, 36, 0.4);
-      background: rgba(245, 158, 11, 0.14);
-      color: #fde68a;
+      border-color: rgba(8, 188, 235, 0.55);
+      background: rgba(8, 188, 235, 0.18);
+      color: #7CEEFF;
     }
     .gp-hud-v2-bar button, .gp-hud-v2-bar select {
       min-height: 28px;
@@ -198,7 +248,7 @@ function ensureStyles(): void {
     .gp-hud-v2-status {
       font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
       font-size: 11px;
-      color: #cbd5e1;
+      color: #9FB0D9;
       padding: 0 4px;
       white-space: normal;
       word-break: break-word;
@@ -214,11 +264,11 @@ function ensureStyles(): void {
       gap: 6px;
       padding: 6px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(40, 55, 107, 0.92);
+      background: rgba(16, 23, 51, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 12px 30px rgba(4, 8, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       z-index: 46;
       max-width: calc(100vw - 24px);
     }
@@ -234,7 +284,7 @@ function ensureStyles(): void {
       inset: 0;
       z-index: 55;
       pointer-events: auto;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(7, 11, 30, 0.72);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: flex;
@@ -247,10 +297,10 @@ function ensureStyles(): void {
       width: 100%;
       max-width: 320px;
       border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 23, 42, 0.96);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      color: #f8fafc;
+      border: 1px solid rgba(43, 228, 255, 0.28);
+      background: rgba(16, 23, 51, 0.97);
+      box-shadow: 0 24px 60px rgba(4, 8, 24, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: #F8FAFF;
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -260,7 +310,7 @@ function ensureStyles(): void {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(40, 55, 107, 0.8);
       padding-bottom: 10px;
       font-weight: 800;
       font-size: 15px;
@@ -280,24 +330,47 @@ function ensureStyles(): void {
       height: 36px;
       border-radius: 11px;
       border: none;
-      background: #fbbf24;
-      color: #0f172a;
+      background: linear-gradient(135deg, #2BE4FF 0%, #1D6EFF 100%);
+      color: #070B1E;
       font-weight: 800;
       font-size: 12px;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(8, 188, 235, 0.35);
     }
     .gp-hud-v2-spacer {
       width: 34px;
       height: 34px;
-      flex-shrink: 0;
+      flex: 0 0 34px;
     }
-    body[data-hud-orientation="portrait"] .gp-hud-v2-stage-constrained {
-      max-width: 430px !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
+    @media (min-aspect-ratio: 1/1) {
+      body[data-hud-orientation="portrait"] .gp-hud-v2-stage-constrained {
+        width: min(100vw, 56.25dvh, 460px) !important;
+        max-width: 460px !important;
+        height: 100dvh !important;
+        margin: 0 auto !important;
+        border-left: 1px solid rgba(40, 55, 107, 0.55);
+        border-right: 1px solid rgba(40, 55, 107, 0.55);
+      }
+      body[data-hud-orientation="landscape"] .gp-hud-v2-stage-constrained {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100dvh !important;
+      }
     }
-    body[data-hud-orientation="landscape"] .gp-hud-v2-stage-constrained {
-      max-width: 100% !important;
+    @media (max-aspect-ratio: 1/1) {
+      body[data-hud-orientation="portrait"] .gp-hud-v2-stage-constrained {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100dvh !important;
+      }
+      body[data-hud-orientation="landscape"] .gp-hud-v2-stage-constrained {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: min(100dvh, 62vw) !important;
+        margin: auto 0 !important;
+        border-top: 1px solid rgba(40, 55, 107, 0.55);
+        border-bottom: 1px solid rgba(40, 55, 107, 0.55);
+      }
     }
     main {
       padding-top: 0 !important;
@@ -306,8 +379,15 @@ function ensureStyles(): void {
       overflow-x: hidden;
       max-width: 100vw;
     }
-    body[data-hud-v2="active"] #canvasWrapper,
     body[data-hud-v2="active"] main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body[data-hud-v2="active"] #canvasWrapper {
       height: 100dvh;
     }
   `;
@@ -444,7 +524,16 @@ export function mountDomStandardHud(opts: DomStandardHudOptions): () => void {
       orientation = orientation === 'portrait' ? 'landscape' : 'portrait';
       document.body.setAttribute('data-hud-orientation', orientation);
       syncLayoutBtn();
+      if (document.fullscreenElement) {
+        (screen.orientation as { lock?: (o: string) => Promise<void> })
+          ?.lock?.(orientation)
+          .catch(() => {});
+      }
+      window.dispatchEvent(
+        new CustomEvent('gp:hud-orientation-change', { detail: { orientation } })
+      );
       window.dispatchEvent(new Event('resize'));
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     });
     menuBar.appendChild(layoutBtn);
   }
@@ -495,9 +584,7 @@ export function mountDomStandardHud(opts: DomStandardHudOptions): () => void {
   dTitle.textContent = 'Settings';
   const dClose = document.createElement('button');
   dClose.type = 'button';
-  dClose.className = 'gp-hud-v2-circle';
-  dClose.style.width = '28px';
-  dClose.style.height = '28px';
+  dClose.className = 'gp-hud-v2-close';
   dClose.setAttribute('aria-label', 'Close settings');
   dClose.innerHTML = CLOSE_SVG;
   dHdr.append(dTitle, dClose);

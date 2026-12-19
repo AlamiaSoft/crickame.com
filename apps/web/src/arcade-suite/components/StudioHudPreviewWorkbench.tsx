@@ -161,7 +161,7 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
             {themeConfig ? ` · ${themeConfig.name}` : ''}
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Collapsed <strong className="text-amber-300">i</strong> bar (Exit, Layout Switch, Restart, Fullscreen, Mode/Status), compact Score capsule, tiny <strong className="text-amber-300">⚙</strong> Settings dialog, and optional Tools dock.
+            Collapsed <strong className="text-cyan-300">i</strong> bar (Exit, Layout Switch, Restart, Fullscreen, Mode/Status), compact Score capsule, tiny <strong className="text-cyan-300">⚙</strong> Settings dialog, and optional Tools dock.
           </p>
         </div>
 
@@ -418,14 +418,18 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
               settingsContent={
                 <div className="space-y-3 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className={isLight ? 'text-slate-700' : 'text-stone-300'}>Sound Effects</span>
+                    <span className={isLight ? 'text-[#575E73]' : 'text-[#9FB0D9]'}>Sound Effects</span>
                     <button
                       type="button"
                       onClick={() => setSoundEnabled((v) => !v)}
                       className={`h-8 px-3 rounded-lg border font-semibold flex items-center gap-1.5 cursor-pointer ${
                         soundEnabled
-                          ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
-                          : 'border-stone-700 bg-stone-800 text-stone-400'
+                          ? isLight
+                            ? 'border-[#2563EB] bg-[#2563EB]/12 text-[#1D4ED8]'
+                            : 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
+                          : isLight
+                          ? 'border-[#D5CFC0] bg-[#ECE9E0] text-[#575E73]'
+                          : 'border-[#28376B] bg-[#18224A] text-[#9FB0D9]'
                       }`}
                     >
                       {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -434,7 +438,7 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className={`block ${isLight ? 'text-slate-500' : 'text-stone-400'}`}>Music Track</span>
+                    <span className={`block ${isLight ? 'text-[#575E73]' : 'text-[#9FB0D9]'}`}>Music Track</span>
                     <div className="grid grid-cols-3 gap-1.5">
                       {(
                         [
@@ -449,8 +453,12 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
                           onClick={() => setMusicTrack(t.id)}
                           className={`h-8 rounded-lg border font-semibold cursor-pointer ${
                             musicTrack === t.id
-                              ? 'border-amber-400 bg-amber-500/20 text-amber-300'
-                              : 'border-stone-700 bg-stone-800 text-stone-400'
+                              ? isLight
+                                ? 'border-[#2563EB] bg-[#2563EB]/12 text-[#1D4ED8]'
+                                : 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
+                              : isLight
+                              ? 'border-[#D5CFC0] bg-[#ECE9E0] text-[#575E73]'
+                              : 'border-[#28376B] bg-[#18224A] text-[#9FB0D9]'
                           }`}
                         >
                           {t.label}
@@ -460,14 +468,18 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className={isLight ? 'text-slate-700' : 'text-stone-300'}>Vibration / Haptics</span>
+                    <span className={isLight ? 'text-[#575E73]' : 'text-[#9FB0D9]'}>Vibration / Haptics</span>
                     <button
                       type="button"
                       onClick={() => setHapticsEnabled((v) => !v)}
                       className={`h-8 px-3 rounded-lg border font-semibold cursor-pointer ${
                         hapticsEnabled
-                          ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
-                          : 'border-stone-700 bg-stone-800 text-stone-400'
+                          ? isLight
+                            ? 'border-[#2563EB] bg-[#2563EB]/12 text-[#1D4ED8]'
+                            : 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
+                          : isLight
+                          ? 'border-[#D5CFC0] bg-[#ECE9E0] text-[#575E73]'
+                          : 'border-[#28376B] bg-[#18224A] text-[#9FB0D9]'
                       }`}
                     >
                       {hapticsEnabled ? 'On' : 'Off'}
@@ -475,7 +487,7 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className={`block ${isLight ? 'text-slate-500' : 'text-stone-400'}`}>Neon Glow</span>
+                    <span className={`block ${isLight ? 'text-[#575E73]' : 'text-[#9FB0D9]'}`}>Neon Glow</span>
                     <div className="grid grid-cols-3 gap-1.5">
                       {(['subtle', 'arcade', 'vivid'] as const).map((g) => (
                         <button
@@ -484,8 +496,12 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
                           onClick={() => setGlowPreset(g)}
                           className={`h-8 rounded-lg border capitalize font-semibold cursor-pointer ${
                             glowPreset === g
-                              ? 'border-amber-400 bg-amber-500/20 text-amber-300'
-                              : 'border-stone-700 bg-stone-800 text-stone-400'
+                              ? isLight
+                                ? 'border-[#2563EB] bg-[#2563EB]/12 text-[#1D4ED8]'
+                                : 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
+                              : isLight
+                              ? 'border-[#D5CFC0] bg-[#ECE9E0] text-[#575E73]'
+                              : 'border-[#28376B] bg-[#18224A] text-[#9FB0D9]'
                           }`}
                         >
                           {g}
@@ -495,7 +511,7 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className={`block ${isLight ? 'text-slate-500' : 'text-stone-400'}`}>Difficulty</span>
+                    <span className={`block ${isLight ? 'text-[#575E73]' : 'text-[#9FB0D9]'}`}>Difficulty</span>
                     <div className="grid grid-cols-3 gap-1.5">
                       {(['casual', 'normal', 'pro'] as const).map((lvl) => (
                         <button
@@ -504,8 +520,12 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
                           onClick={() => setDifficulty(lvl)}
                           className={`h-8 rounded-lg border capitalize font-semibold cursor-pointer ${
                             difficulty === lvl
-                              ? 'border-amber-400 bg-amber-500/20 text-amber-300'
-                              : 'border-stone-700 bg-stone-800 text-stone-400'
+                              ? isLight
+                                ? 'border-[#2563EB] bg-[#2563EB]/12 text-[#1D4ED8]'
+                                : 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
+                              : isLight
+                              ? 'border-[#D5CFC0] bg-[#ECE9E0] text-[#575E73]'
+                              : 'border-[#28376B] bg-[#18224A] text-[#9FB0D9]'
                           }`}
                         >
                           {lvl}
@@ -517,7 +537,11 @@ export const StudioHudPreviewWorkbench: React.FC<StudioHudPreviewWorkbenchProps>
                   <button
                     type="button"
                     onClick={() => setSettingsOpen(false)}
-                    className="w-full h-9 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer"
+                    className={`w-full h-9 rounded-xl font-bold text-xs cursor-pointer ${
+                      isLight
+                        ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
+                        : 'bg-gradient-to-r from-[#2BE4FF] to-[#1D6EFF] hover:brightness-110 text-[#070B1E]'
+                    }`}
                   >
                     Resume Game
                   </button>

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Info,
   LogOut,
   Maximize,
   Minimize,
@@ -12,6 +11,23 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+
+/** Crisp bare `i` glyph without an outer circle ring (prevents double-border inside circular HUD buttons). */
+export const InfoGlyph: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="7.2" r="1.25" fill="currentColor" stroke="none" />
+    <path d="M12 11v6" />
+  </svg>
+);
 import type {
   GameOrientationPolicy,
   HudOrientation,
@@ -136,25 +152,25 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
 
   const glassStyle: React.CSSProperties | undefined = themeTokens?.surfaceHex
     ? {
-        backgroundColor: isLight ? `${themeTokens.surfaceHex}e6` : `${themeTokens.surfaceHex}cc`,
-        borderColor: isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.16)',
+        backgroundColor: isLight ? `${themeTokens.surfaceHex}eb` : `${themeTokens.surfaceHex}e0`,
+        borderColor: isLight ? 'rgba(213, 207, 192, 0.9)' : 'rgba(40, 55, 107, 0.92)',
       }
     : undefined;
 
   const scoreCapsuleStyle: React.CSSProperties | undefined = themeTokens?.surfaceHex
     ? {
-        backgroundColor: isLight ? `${themeTokens.surfaceHex}ec` : `${themeTokens.surfaceHex}d4`,
-        borderColor: accentHex ? `${accentHex}55` : 'rgba(251, 191, 36, 0.28)',
+        backgroundColor: isLight ? `${themeTokens.surfaceHex}ee` : `${themeTokens.surfaceHex}e2`,
+        borderColor: accentHex ? `${accentHex}55` : isLight ? 'rgba(213, 207, 192, 0.95)' : 'rgba(43, 228, 255, 0.3)',
       }
     : undefined;
 
-  const iconTextClass = isLight ? 'text-slate-900' : 'text-stone-100';
-  const mutedLabelClass = isLight ? 'text-slate-500' : 'text-stone-400';
+  const iconTextClass = isLight ? 'text-[#14161F]' : 'text-[#F8FAFF]';
+  const mutedLabelClass = isLight ? 'text-[#575E73]' : 'text-[#9FB0D9]';
 
   return (
     <div
       className={`relative w-full h-full overflow-hidden rounded-2xl border shadow-2xl select-none ${
-        isLight ? 'border-slate-300/80 bg-slate-100' : 'border-stone-700/80 bg-[#0b1316]'
+        isLight ? 'border-[#D5CFC0] bg-[#F4F2EC]' : 'border-[#28376B] bg-[#070B1E]'
       }`}
       style={themeTokens?.bgHex ? { backgroundColor: themeTokens.bgHex } : undefined}
     >
@@ -182,15 +198,17 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
           aria-label={menuOpen ? 'Hide game controls' : 'Show game controls'}
           title={menuOpen ? 'Hide controls' : 'Game info & controls'}
           style={menuOpen ? (accentHex ? { backgroundColor: accentHex, borderColor: accentHex } : undefined) : glassStyle}
-          className={`pointer-events-auto flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md shadow-lg transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+          className={`pointer-events-auto flex items-center justify-center p-0 aspect-square w-8 h-8 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md shadow-lg transition-all active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
             menuOpen
-              ? 'bg-amber-400 border-amber-200 text-slate-950'
+              ? isLight
+                ? 'bg-[#2563EB] border-[#1E40AF] text-white'
+                : 'bg-[#08BCEB] border-[#7CEEFF] text-[#070B1E] shadow-[0_0_18px_rgba(8,188,235,0.45)]'
               : isLight
-              ? 'bg-white/85 hover:bg-white border-slate-300/80 text-slate-900'
-              : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/15 text-stone-100'
+              ? 'bg-white/90 hover:bg-white border-[#D5CFC0] text-[#14161F]'
+              : 'bg-[#101733]/85 hover:bg-[#18224A]/95 border-[#28376B] text-[#F8FAFF]'
           }`}
         >
-          {menuOpen ? <X className="w-4 h-4" /> : <Info className="w-4 h-4" />}
+          {menuOpen ? <X className="w-4 h-4" /> : <InfoGlyph className="w-4 h-4" />}
         </button>
 
         {/* Top-Center: Compact Score Capsule (+ optional single secondary metric) */}
@@ -198,13 +216,13 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
           style={scoreCapsuleStyle}
           className={`pointer-events-auto rounded-full border backdrop-blur-md px-3.5 py-1 shadow-lg flex items-center gap-2.5 ${
             isLight
-              ? 'border-amber-500/35 bg-white/88'
-              : 'border-amber-300/25 bg-slate-900/78'
+              ? 'border-[#D5CFC0] bg-white/92'
+              : 'border-[#2BE4FF]/30 bg-[#101733]/88'
           }`}
         >
           <div className="flex items-center gap-1.5">
             <Star
-              className="w-3.5 h-3.5 shrink-0 fill-current text-amber-400"
+              className="w-3.5 h-3.5 shrink-0 fill-current text-[#FFC21C]"
               style={accentHex ? { color: accentHex } : undefined}
             />
             <div className="flex items-baseline gap-1.5 leading-none">
@@ -220,7 +238,7 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
           {secondaryMetric && (
             <>
               <span
-                className={`h-3.5 w-px shrink-0 ${isLight ? 'bg-slate-300' : 'bg-white/15'}`}
+                className={`h-3.5 w-px shrink-0 ${isLight ? 'bg-[#D5CFC0]' : 'bg-[#9FB0D9]/25'}`}
                 aria-hidden="true"
               />
               <div className="flex items-baseline gap-1 leading-none">
@@ -229,7 +247,7 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
                 </span>
                 <span
                   className={`font-mono-tabular text-xs sm:text-sm font-bold ${
-                    isLight ? 'text-amber-700' : 'text-amber-200'
+                    isLight ? 'text-[#2563EB]' : 'text-[#7CEEFF]'
                   }`}
                   style={secondaryHex ? { color: secondaryHex } : undefined}
                 >
@@ -252,10 +270,10 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
               aria-label="Game settings"
               title="Game Settings"
               style={glassStyle}
-              className={`pointer-events-auto flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md active:scale-95 shadow-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              className={`pointer-events-auto flex items-center justify-center p-0 aspect-square w-8 h-8 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md active:scale-95 shadow-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                 isLight
-                  ? 'bg-white/85 hover:bg-white border-slate-300/80 text-slate-900'
-                  : 'bg-slate-900/75 hover:bg-slate-800/90 border-white/15 text-stone-100'
+                  ? 'bg-white/90 hover:bg-white border-[#D5CFC0] text-[#14161F]'
+                  : 'bg-[#101733]/85 hover:bg-[#18224A]/95 border-[#28376B] text-[#F8FAFF]'
               }`}
             >
               <Settings className="w-4 h-4" />
@@ -279,8 +297,8 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
               isPortrait ? 'flex-wrap' : 'flex-nowrap overflow-x-auto [scrollbar-width:none]'
             } ${
               isLight
-                ? 'border-slate-300/90 bg-white/94'
-                : 'border-amber-200/20 bg-[#0e1311]/94'
+                ? 'border-[#D5CFC0] bg-white/96'
+                : 'border-[#2BE4FF]/28 bg-[#101733]/95'
             }`}
           >
             {/* Back / Exit to Launch Screen */}
@@ -294,8 +312,8 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
               title="Exit to Launch Screen"
               className={`flex items-center gap-1 h-7 px-2.5 rounded-lg border text-[11px] font-semibold active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isLight
-                  ? 'border-slate-300 bg-slate-100 hover:bg-rose-50 hover:border-rose-300 text-slate-800 hover:text-rose-700'
-                  : 'border-stone-700/70 bg-slate-900/90 hover:bg-red-950/80 hover:border-red-400/50 text-stone-200 hover:text-red-100'
+                  ? 'border-[#D5CFC0] bg-[#ECE9E0] hover:bg-rose-50 hover:border-rose-300 text-[#14161F] hover:text-rose-700'
+                  : 'border-[#28376B] bg-[#18224A]/90 hover:bg-[#FF4D5A]/20 hover:border-[#FF4D5A]/60 text-[#F8FAFF] hover:text-rose-100'
               }`}
             >
               <LogOut className="w-3 h-3" />
@@ -309,13 +327,17 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
                 onClick={onToggleOrientation}
                 aria-label={`Switch to ${isPortrait ? 'landscape' : 'portrait'} layout`}
                 title={`Switch to ${isPortrait ? 'Landscape' : 'Portrait'}`}
-                className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-amber-400/35 bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-semibold text-amber-300 active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className={`flex items-center gap-1 h-7 px-2.5 rounded-lg border text-[11px] font-semibold active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isLight
+                    ? 'border-[#2563EB]/45 bg-[#2563EB]/12 hover:bg-[#2563EB]/20 text-[#1D4ED8]'
+                    : 'border-[#08BCEB]/55 bg-[#08BCEB]/18 hover:bg-[#08BCEB]/28 text-[#7CEEFF]'
+                }`}
                 style={
                   accentHex
                     ? {
                         borderColor: `${accentHex}66`,
                         backgroundColor: `${accentHex}22`,
-                        color: isLight ? '#0f172a' : accentHex,
+                        color: isLight ? '#14161F' : accentHex,
                       }
                     : undefined
                 }
@@ -337,11 +359,11 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
                 title="Restart"
                 className={`flex items-center gap-1 h-7 px-2.5 rounded-lg border text-[11px] font-semibold active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isLight
-                    ? 'border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800'
-                    : 'border-stone-700/70 bg-slate-900/90 hover:bg-slate-800 text-stone-200'
+                    ? 'border-[#D5CFC0] bg-[#ECE9E0] hover:bg-slate-200 text-[#14161F]'
+                    : 'border-[#28376B] bg-[#18224A]/90 hover:bg-[#1F2D60] text-[#F8FAFF]'
                 }`}
               >
-                <RotateCcw className="w-3 h-3 text-cyan-400" />
+                <RotateCcw className={`w-3 h-3 ${isLight ? 'text-[#2563EB]' : 'text-[#2BE4FF]'}`} />
                 <span>Restart</span>
               </button>
             )}
@@ -353,12 +375,14 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
                 onClick={onToggleFullscreen}
                 aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                 title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-                className={`flex items-center justify-center w-7 h-7 rounded-lg border transition-colors active:scale-95 shrink-0 cursor-pointer ${
+                className={`flex items-center justify-center p-0 aspect-square w-7 h-7 rounded-lg border transition-colors active:scale-95 shrink-0 cursor-pointer ${
                   isFullscreen
-                    ? 'border-amber-300/50 bg-amber-500/20 text-amber-300'
+                    ? isLight
+                      ? 'border-[#2563EB]/50 bg-[#2563EB]/15 text-[#1D4ED8]'
+                      : 'border-[#08BCEB]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
                     : isLight
-                    ? 'border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700'
-                    : 'border-stone-700/70 bg-slate-900/90 hover:bg-slate-800 text-stone-200'
+                    ? 'border-[#D5CFC0] bg-[#ECE9E0] hover:bg-slate-200 text-[#14161F]'
+                    : 'border-[#28376B] bg-[#18224A]/90 hover:bg-[#1F2D60] text-[#F8FAFF]'
                 }`}
               >
                 {isFullscreen ? (
@@ -380,11 +404,11 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
                   className={`flex items-center gap-1 h-7 px-2.5 rounded-lg border text-[11px] font-semibold active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     action.active
                       ? isLight
-                        ? 'border-cyan-500/50 bg-cyan-500/15 text-cyan-800'
-                        : 'border-cyan-400/45 bg-cyan-500/18 text-cyan-200'
+                        ? 'border-[#2563EB]/50 bg-[#2563EB]/15 text-[#1D4ED8]'
+                        : 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
                       : isLight
-                      ? 'border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700'
-                      : 'border-stone-700/70 bg-slate-900/90 hover:bg-slate-800 text-stone-300'
+                      ? 'border-[#D5CFC0] bg-[#ECE9E0] hover:bg-slate-200 text-[#575E73]'
+                      : 'border-[#28376B] bg-[#18224A]/90 hover:bg-[#1F2D60] text-[#F8FAFF]'
                   }`}
                 >
                   {ActionIcon && <ActionIcon className="w-3 h-3" />}
@@ -397,12 +421,12 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
             {statusSummary && (
               <>
                 <span
-                  className={`h-4 w-px shrink-0 ${isLight ? 'bg-slate-300' : 'bg-white/15'}`}
+                  className={`h-4 w-px shrink-0 ${isLight ? 'bg-[#D5CFC0]' : 'bg-[#9FB0D9]/25'}`}
                   aria-hidden="true"
                 />
                 <span
                   className={`px-1 text-[11px] font-mono-tabular whitespace-nowrap shrink-0 ${
-                    isLight ? 'text-slate-600' : 'text-stone-300'
+                    isLight ? 'text-[#575E73]' : 'text-[#9FB0D9]'
                   }`}
                 >
                   {statusSummary}
@@ -428,7 +452,7 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
             style={glassStyle}
             className={`pointer-events-auto rounded-2xl border backdrop-blur-md p-1.5 shadow-2xl flex ${
               useRightRail ? 'flex-col gap-2' : 'flex-row items-center gap-2 sm:gap-2.5'
-            } ${isLight ? 'border-slate-300/80 bg-white/85' : 'border-white/15 bg-slate-900/80'}`}
+            } ${isLight ? 'border-[#D5CFC0] bg-white/90' : 'border-[#28376B] bg-[#101733]/88'}`}
           >
             {tools.map((tool) => {
               const Icon = tool.icon;
@@ -436,12 +460,12 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
                 tool.disabled || (typeof tool.count === 'number' && tool.count <= 0);
               const accentClass =
                 tool.accent === 'amber'
-                  ? 'border-amber-400/45 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                  ? 'border-[#FFC21C]/45 bg-[#FFC21C]/15 text-[#FFE074] hover:bg-[#FFC21C]/25'
                   : tool.accent === 'cyan'
-                  ? 'border-cyan-400/45 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25'
+                  ? 'border-[#2BE4FF]/45 bg-[#08BCEB]/15 text-[#7CEEFF] hover:bg-[#08BCEB]/25'
                   : isLight
-                  ? 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200'
-                  : 'border-white/15 bg-slate-800/80 text-stone-100 hover:bg-slate-700/85';
+                  ? 'border-[#D5CFC0] bg-[#ECE9E0] text-[#14161F] hover:bg-slate-200'
+                  : 'border-[#28376B] bg-[#18224A]/90 text-[#F8FAFF] hover:bg-[#1F2D60]';
 
               return (
                 <button
@@ -458,7 +482,11 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
                     {tool.label}
                   </span>
                   {typeof tool.count === 'number' && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-400 text-slate-950 font-mono-tabular text-[11px] font-bold flex items-center justify-center shadow">
+                    <span
+                      className={`absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full font-mono-tabular text-[11px] font-bold flex items-center justify-center shadow ${
+                        isLight ? 'bg-[#2563EB] text-white' : 'bg-[#2BE4FF] text-[#070B1E]'
+                      }`}
+                    >
                       {tool.count}
                     </span>
                   )}
@@ -472,7 +500,7 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
       {/* ── OPTIONAL BUILT-IN SETTINGS DIALOG (behind tiny `⚙` button) ─────── */}
       {settingsOpen && settingsContent && (
         <div
-          className="absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="absolute inset-0 z-40 bg-[#070B1E]/72 backdrop-blur-sm flex items-center justify-center p-4"
           onPointerDown={(e) => {
             if (e.target === e.currentTarget && onCloseSettings) {
               onCloseSettings();
@@ -485,18 +513,18 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
             aria-label={settingsTitle}
             className={`w-full max-w-xs rounded-2xl border p-4 space-y-4 shadow-2xl ${
               isLight
-                ? 'border-slate-300 bg-white/95 text-slate-900'
-                : 'border-white/15 bg-slate-900/95 text-white'
+                ? 'border-[#D5CFC0] bg-white/96 text-[#14161F]'
+                : 'border-[#2BE4FF]/28 bg-[#101733]/96 text-[#F8FAFF]'
             }`}
           >
             <div
               className={`flex items-center justify-between border-b pb-2.5 ${
-                isLight ? 'border-slate-200' : 'border-white/10'
+                isLight ? 'border-[#D5CFC0]' : 'border-[#28376B]'
               }`}
             >
               <div className="flex items-center gap-2 font-display text-base font-bold">
                 <Settings
-                  className="w-4 h-4 text-amber-400"
+                  className={`w-4 h-4 ${isLight ? 'text-[#2563EB]' : 'text-[#2BE4FF]'}`}
                   style={accentHex ? { color: accentHex } : undefined}
                 />
                 {settingsTitle}
@@ -506,8 +534,10 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
                   type="button"
                   onClick={onCloseSettings}
                   aria-label="Close settings"
-                  className={`h-7 w-7 rounded-lg flex items-center justify-center cursor-pointer ${
-                    isLight ? 'hover:bg-slate-200 text-slate-600' : 'hover:bg-white/10 text-stone-300'
+                  className={`p-0 aspect-square h-7 w-7 rounded-full border flex items-center justify-center cursor-pointer ${
+                    isLight
+                      ? 'border-[#D5CFC0] bg-[#ECE9E0] hover:bg-slate-200 text-[#14161F]'
+                      : 'border-[#28376B] bg-[#18224A] hover:border-[#2BE4FF]/55 text-[#F8FAFF]'
                   }`}
                 >
                   <X className="w-4 h-4" />

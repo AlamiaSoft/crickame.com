@@ -178,10 +178,10 @@ export function Platform3DWrapper({
           aria-label="Global Neon and 3D Studio Settings"
           aria-expanded={settingsOpen}
           title="Neon & 3D Settings (F = Fullscreen)"
-          className={`fixed bottom-3 right-3 z-40 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md shadow-lg transition cursor-pointer ${
+          className={`fixed bottom-3 right-3 z-40 flex p-0 aspect-square h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md shadow-lg transition cursor-pointer ${
             settingsOpen
-              ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200'
-              : 'border-white/15 bg-slate-900/72 text-slate-200 hover:border-cyan-400/70 hover:text-white'
+              ? 'border-[#7CEEFF] bg-[#08BCEB]/25 text-[#7CEEFF]'
+              : 'border-[#28376B] bg-[#101733]/85 text-[#F8FAFF] hover:border-[#2BE4FF]/60 hover:text-white'
           }`}
         >
           <span className="material-symbols-outlined text-[17px] leading-none" aria-hidden="true">
