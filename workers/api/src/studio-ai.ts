@@ -1,8 +1,10 @@
 import {
   applyDeterministicWorldDirector,
   buildDeterministicWorldFromPrompt,
+  compileVisualAssetPrompt,
   generateGameSpecId,
   getDeterministicSuggestions,
+  getVisualIdentityByGameId,
   sanitizeStudioWorldSpec,
   sanitizeWorldBackdrop,
   worldBackdropToWorldSpec,
@@ -14,6 +16,7 @@ import {
   type StudioWorldBackdrop,
   type StudioWorldDirectorMode,
   type StudioWorldSpec,
+  type VisualAssetRecipeKind,
   type WizardAiSuggestions,
   type WizardBrief,
   validateAndNormalizeGameSpec,
@@ -772,6 +775,9 @@ export async function generateSpriteSheetImageWithActiveProvider(
     style?: string;
     frameCount?: number;
     referenceImageDataUrl?: string;
+    gameId?: string;
+    recipe?: VisualAssetRecipeKind;
+    expressions?: readonly string[];
   }
 ): Promise<{
   dataUrl: string;
@@ -780,6 +786,16 @@ export async function generateSpriteSheetImageWithActiveProvider(
 }> {
   const frameCount = Math.max(2, Math.min(6, Math.round(params.frameCount ?? 4)));
   const cleanPrompt = params.prompt.trim().slice(0, 300);
+  const identity = params.gameId ? getVisualIdentityByGameId(params.gameId) : undefined;
+  const compiledIdentityPrompt = identity
+    ? compileVisualAssetPrompt({
+        identity,
+        recipe: params.recipe ?? 'expression_strip',
+        subject: cleanPrompt,
+        frameCount,
+        expressions: params.expressions,
+      }).positivePrompt
+    : null;
   const styleLabel =
     params.style === 'cosmic3d'
       ? 'outline-free isometric 3D luminous jewel game sprite in GAMEPAD.win Cosmic Obsidian palette (Electric Cyan #2BE4FF, Royal Cobalt #1D6EFF, Cosmic Violet #B24BF3, Solar Amber #FFB81C), crisp top-left specular bevels, zero black comic outlines'
@@ -805,7 +821,11 @@ export async function generateSpriteSheetImageWithActiveProvider(
     }
   }
 
-  const sheetPrompt = refB64
+  const sheetPrompt = compiledIdentityPrompt
+    ? refB64
+      ? `Using the exact character appearance from the attached reference image: ${compiledIdentityPrompt}`
+      : compiledIdentityPrompt
+    : refB64
     ? [
         `Using the exact character appearance from the attached reference image, generate a horizontal 2D game sprite sheet strip of ${frameCount} distinct animation frames left-to-right (idle and walking cycle): ${cleanPrompt}.`,
         `Style: ${styleLabel}, consistent proportions and colors across every frame, facing right, generous clear spacing between frames, no overlapping characters, no text.`,

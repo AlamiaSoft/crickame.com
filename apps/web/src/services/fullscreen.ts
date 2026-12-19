@@ -322,6 +322,8 @@ export function resolveSmartBackHref(pathname?: string): string {
       '/circuit-run',
       '/courtyard-craft',
       '/domino-spark',
+      '/orbitlink',
+      '/critterlink',
     ].includes(raw)
   ) {
     return '/puzzles';

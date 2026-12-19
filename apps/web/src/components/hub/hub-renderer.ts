@@ -44,6 +44,7 @@ const ICON_KEY_MAP: Record<string, GameIconId> = {
   'snack-drop': 'snack-drop',
   'orbit-snap': 'orbit-snap',
   'orbitlink': 'orbitlink',
+  'critterlink': 'critterlink',
   'prism-pulse': 'prism-pulse',
   'domino-spark': 'domino-spark',
   'thumb-duel': 'thumb-duel',

@@ -1,5 +1,6 @@
 import { Hono, type Context } from 'hono';
 import {
+  ASSET_BACKEND_OPTIONS,
   FACTORY_CATALOG_PACKAGES,
   GAME_SPEC_PRESETS,
   STUDIO_ENTITY_REGISTRY,
@@ -7,9 +8,12 @@ import {
   STUDIO_PROJECT_CATALOG,
   STUDIO_SPRITE_LIBRARY,
   STUDIO_UI_REGISTRY,
+  STUDIO_VISUAL_IDENTITIES,
   STUDIO_WORLD_REGISTRY,
   SYSTEM_ARCADE_ASSETS,
+  VISUAL_ASSET_RECIPES,
   certifyGamePackage,
+  compileVisualAssetPrompt,
   designDeterministicFxFromPrompt,
   designDeterministicUiThemeFromPrompt,
   forkGamePackageV2,
@@ -18,6 +22,7 @@ import {
   getFactoryPackageBySlug,
   getStudioProjectById,
   getStudioWorldPresetById,
+  getVisualIdentityByGameId,
   isValidSlug,
   listStudioProjects,
   listStudioSprites,
@@ -37,6 +42,7 @@ import {
   type GamePackageV2,
   type GameSpecEnvironment,
   type GameSpecMechanic,
+  type GameVisualIdentitySpec,
   type PlayerEntitlementGrantDTO,
   type StudioProjectManifest,
   type StudioRegistryKind,
@@ -46,6 +52,7 @@ import {
   type StudioWorldDirectorMode,
   type StudioWorldSpec,
   type TemplateKind,
+  type VisualAssetRecipeKind,
   type WizardBrief,
   type WorldAssetPayload,
 } from '@crickiq/game-engine';
@@ -67,8 +74,8 @@ import {
 } from './studio-ai';
 
 const MAX_BODY_BYTES = 65536;
-const MAX_SPRITE_BINARY_BYTES = 128 * 1024;
-const MAX_SPRITE_JSON_BYTES = 220 * 1024;
+const MAX_SPRITE_BINARY_BYTES = 320 * 1024;
+const MAX_SPRITE_JSON_BYTES = 480 * 1024;
 
 interface GameRow {
   id: string;
@@ -374,6 +381,59 @@ function kindOrder(k: TemplateKind): number {
 }
 
 export const creatorStudioRouter = new Hono<{ Bindings: Env }>();
+
+// ==================== Visual Identity & Prompt Recipe Endpoints ====================
+creatorStudioRouter.get('/visual-identities', (c) => {
+  return c.json({
+    identities: STUDIO_VISUAL_IDENTITIES,
+    recipes: VISUAL_ASSET_RECIPES,
+    backends: ASSET_BACKEND_OPTIONS,
+  });
+});
+
+creatorStudioRouter.post('/visual-identities/compile-prompt', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const gameId = typeof body.gameId === 'string' ? body.gameId.trim().toLowerCase() : '';
+    const recipeRaw = typeof body.recipe === 'string' ? body.recipe.trim() : 'expression_strip';
+    const validRecipes = VISUAL_ASSET_RECIPES.map((r) => r.kind);
+    const recipe: VisualAssetRecipeKind = validRecipes.includes(recipeRaw as VisualAssetRecipeKind)
+      ? (recipeRaw as VisualAssetRecipeKind)
+      : 'expression_strip';
+    const subject = typeof body.subject === 'string' ? body.subject.trim() : '';
+    if (!subject) {
+      return c.json({ error: 'subject is required' }, 400);
+    }
+
+    const customIdentity =
+      body.identity && typeof body.identity === 'object'
+        ? (body.identity as GameVisualIdentitySpec)
+        : null;
+    const identity =
+      (gameId ? getVisualIdentityByGameId(gameId) : undefined) ??
+      (customIdentity && customIdentity.title && customIdentity.palette ? customIdentity : undefined);
+
+    if (!identity) {
+      return c.json({ error: `Unknown visual identity gameId "${gameId}"` }, 404);
+    }
+
+    const compiled = compileVisualAssetPrompt({
+      identity,
+      recipe,
+      subject,
+      frameCount: typeof body.frameCount === 'number' ? body.frameCount : undefined,
+      expressions: Array.isArray(body.expressions)
+        ? body.expressions.filter((e): e is string => typeof e === 'string')
+        : undefined,
+      chromaKeyBg: typeof body.chromaKeyBg === 'boolean' ? body.chromaKeyBg : undefined,
+      extraNotes: typeof body.extraNotes === 'string' ? body.extraNotes : undefined,
+    });
+    return c.json(compiled);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Prompt compilation failed.';
+    return c.json({ error: message }, 400);
+  }
+});
 
 // ==================== AI Builder Endpoints ====================
 creatorStudioRouter.get('/ai/config', async (c) => {
