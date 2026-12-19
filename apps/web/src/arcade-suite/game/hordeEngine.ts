@@ -1860,4 +1860,29 @@ export class TinyHordeEngine {
       ctx.stroke();
     }
   }
+
+  /** Lightweight read-only snapshot used strictly by the dev/admin Co-Pilot playtester. */
+  public getBotSnapshot(): {
+    state: GameState;
+    viewWidth: number;
+    viewHeight: number;
+    playerX: number;
+    playerY: number;
+    hp: number;
+    maxHp: number;
+    enemies: Array<{ x: number; y: number; radius: number }>;
+    gems: Array<{ x: number; y: number; value: number }>;
+  } {
+    return {
+      state: this.state,
+      viewWidth: this.viewWidth,
+      viewHeight: this.viewHeight,
+      playerX: this.px,
+      playerY: this.py,
+      hp: this.pHp,
+      maxHp: this.pMaxHp,
+      enemies: this.enemies.slice(0, 12).map((e) => ({ x: e.x, y: e.y, radius: e.radius })),
+      gems: this.gems.slice(0, 16).map((g) => ({ x: g.x, y: g.y, value: g.value })),
+    };
+  }
 }

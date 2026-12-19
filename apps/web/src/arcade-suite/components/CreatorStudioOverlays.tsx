@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { getFactoryPackageBySlug, type GamePackageV2 } from '@crickiq/game-engine';
 import { getApiBaseUrl } from '../../services/storage';
 import { fetchGameBySlug, recordGamePlay } from '../game/arcadeLibraryClient';
+import { isCoPilotAuthorized, setRuntimeAdminSessionToken } from '../game/coPilotAccess';
 import { createBuiltinArcadeCoPilotAdapter, type CoPilotTelemetry } from '../game/coPilotTester';
 import type { ArcadeEngineRefs } from '../game/engineMount';
 import type { GameId, GameState } from '../game/types';
@@ -145,6 +146,10 @@ export function useCreatorStudioState() {
   );
   const [adminAiOpen, setAdminAiOpen] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRuntimeAdminSessionToken(adminToken);
+  }, [adminToken]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -370,7 +375,9 @@ export function useBuiltinCoPilotSession(params: {
     status:
       params.gameState === 'PLAYING'
         ? 'PLAYING'
-        : params.gameState === 'PAUSED' || params.gameState === 'LEVEL_UP'
+        : params.gameState === 'LEVEL_UP'
+        ? 'LEVEL_UP'
+        : params.gameState === 'PAUSED'
         ? 'PAUSED'
         : 'LOST',
   };
@@ -389,5 +396,5 @@ export function useBuiltinCoPilotSession(params: {
     [params.activeGame, params.engineRefs, params.runNonce]
   );
 
-  return useCoPilotSession(adapter, params.enabled);
+  return useCoPilotSession(adapter, params.enabled && isCoPilotAuthorized());
 }

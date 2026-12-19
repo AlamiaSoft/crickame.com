@@ -54,3 +54,9 @@ Instead, you must strictly follow this read order:
 - The interactive HUD v2 Workbench lives inside Creator Studio at `/studio?tab=ui&view=hud` (`StudioHudPreviewWorkbench.tsx`), never on player-facing menus such as Card Club or Grid Masters.
 - Keep 88–92%+ of the playfield unobstructed: show only a tiny circular **`i`** button (top-left, collapsed by default), a compact **Score** capsule (+ at most one secondary counter, top-center), an optional tiny circular **`⚙`** Settings button (top-right, opening a centered `role="dialog"`), and an optional **Tools/Items** dock.
 - Place **Exit/Back**, **Landscape↔Portrait Layout Switch**, **Restart**, **Fullscreen**, and mode/status chips inside the expandable **`i`** control bar (Bhaabi pattern, wrapping cleanly in Portrait, auto-collapsing on outside tap or `Escape`), and honor each game's `orientationPolicy` (`portrait` | `landscape` | `adaptive`).
+
+## 9. Zero Runtime Solvers & Seed-Time Baked Hints
+- Heavy search solvers (BFS, A\*, DFS backtracking, GF(2)) **MUST NEVER** execute inside browser render loops, pointer handlers, move handlers, or level-load paths (see `docs/product/GAME-LEVELS-AND-SOLVERS-AUDIT.md`).
+- Run solvers strictly at offline generation / build time (pre-baked static files like `levels-data.ts`), during admin seeding (`POST /api/admin/stages/seed`), inside Cloudflare Cron (`scheduled()` in `workers/api/src/index.ts`), or in Vitest validation suites.
+- Bake solutions/hints into every puzzle stage (`solutionRots` for OrbitLink; `solution[]` + Undo recovery for GridLock Iso) so runtime hints execute in O(N²) or O(solution.length × entities) with zero UI stalls.
+- Avoid per-frame `ctx.shadowBlur` storms in Canvas 2D games; use fast double-stroke/halo additive glow passes instead.

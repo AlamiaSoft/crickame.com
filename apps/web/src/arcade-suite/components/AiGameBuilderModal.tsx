@@ -107,6 +107,7 @@ import {
   type StudioDraftState,
   synthesizeStudioDraftSpec,
 } from '../game/liveDraftSynthesizer';
+import { useCoPilotAuthorized } from '../game/coPilotAccess';
 import { createGameSpecCoPilotAdapter } from '../game/coPilotTester';
 import {
   getDeterministicSuggestions,
@@ -266,6 +267,7 @@ export function AiGameBuilderModal({
   // Audio & Co-Pilot controls on Right Stage
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
   const [auditioningMusic, setAuditioningMusic] = useState(false);
+  const canUseCoPilot = useCoPilotAuthorized();
   const [coPilotOpen, setCoPilotOpen] = useState(false);
 
   // Live Canvas Runtime
@@ -275,7 +277,7 @@ export function AiGameBuilderModal({
     () => createGameSpecCoPilotAdapter(() => runtimeRef.current, spec.title),
     [spec.id, spec.title]
   );
-  const coPilotSession = useCoPilotSession(coPilotAdapter, coPilotOpen);
+  const coPilotSession = useCoPilotSession(coPilotAdapter, coPilotOpen && canUseCoPilot);
   const [previewHud, setPreviewHud] = useState<GameSpecHudSnapshot>({
     score: 0,
     lives: startingSpec.player.lives,
@@ -2723,6 +2725,7 @@ export function AiGameBuilderModal({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
+                {canUseCoPilot && (
                 <button
                   type="button"
                   onClick={() => setCoPilotOpen((v) => !v)}
@@ -2736,6 +2739,7 @@ export function AiGameBuilderModal({
                   <Bot className="w-3.5 h-3.5 text-cyan-400" />
                   <span className="hidden sm:inline">Co-Pilot</span>
                 </button>
+                )}
 
                 <button
                   type="button"
@@ -2911,7 +2915,7 @@ export function AiGameBuilderModal({
               )}
             </div>
 
-            {coPilotOpen && (
+            {canUseCoPilot && coPilotOpen && (
               <CoPilotTesterBar
                 session={coPilotSession}
                 gameTitle={spec.title}
@@ -2942,7 +2946,7 @@ export function AiGameBuilderModal({
                   aria-label={`${spec.title} live preview playfield`}
                 />
 
-                {coPilotOpen && <CoPilotCursorOverlay session={coPilotSession} />}
+                {canUseCoPilot && coPilotOpen && <CoPilotCursorOverlay session={coPilotSession} />}
 
                 {/* Non-Blocking AI Polish Banner (Canvas Stays Visible) */}
                 {busyMode !== null && (

@@ -1,7 +1,8 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Unified Creator Studio Phase 5 Wave A/B/C complete (b26e145) — awaiting local review before main merge/deploy; custom composable engine roadmap paused pending OSS Foundation Evaluation.`
-**Active Branch:** `feat/unified-creator-studio-v1` (ahead of `main` @ `f507618`)  
+**Current Phase:** `Zero-Runtime-Solver, 40-Stage BrickIt/OrbitLink Upgrades & Dev/Admin-Only Co-Pilot Gating (+ TinyHorde Reward Auto-Collection) implemented on feat/arcade-wave-3-games.`
+**Active Branch:** `feat/arcade-wave-3-games` (ahead of `main` @ `98e443f`)  
+**Completed Follow-Up:** Audited all bots/Co-Pilot adapters (`docs/product/COPILOT-BOT-AUDIT.md`), strictly gated Co-Pilot/Bot UI & hooks to dev/admin-only (`coPilotAccess.ts`), fixed TinyHorde `LEVEL_UP` reward auto-collection + smart XP/kiting AI, and fixed Ludo/Carrom Co-Pilot input routing.
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 

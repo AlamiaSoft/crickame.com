@@ -4,6 +4,7 @@ import {
   solveGridlockIsoBFS,
   validateGridlockIsoLevel,
   getGridlockIsoValidMoves,
+  getGridlockIsoBakedHint,
   getGridlockIsoOptimalDistance,
   getGridlockIsoNextHint,
   getDailyGridlockIsoLevelIndex,
@@ -11,10 +12,11 @@ import {
 } from '../src/games/gridlock-iso';
 
 describe('GridLock Isometric 3D Engine', () => {
-  it('validates all 5 verified levels as mathematically solvable with matching BFS distances', () => {
-    expect(GRIDLOCK_ISO_LEVELS).toHaveLength(5);
+  it('validates all 20 verified levels as mathematically solvable with matching BFS distances', () => {
+    expect(GRIDLOCK_ISO_LEVELS).toHaveLength(20);
     for (const lvl of GRIDLOCK_ISO_LEVELS) {
       expect(validateGridlockIsoLevel(lvl)).toBe(true);
+      expect(lvl.solution.length).toBe(lvl.par);
       const solved = solveGridlockIsoBFS(lvl.size, lvl.exit, lvl.blocks, 60000);
       expect(solved.distance).toBe(lvl.par);
       expect(solved.firstMove).not.toBeNull();
@@ -38,8 +40,40 @@ describe('GridLock Isometric 3D Engine', () => {
     }
   });
 
-  it('tracks optimal distance and next hint accurately during play', () => {
-    const lvl1 = GRIDLOCK_ISO_LEVELS[0];
+  it('provides zero-solver baked hints on-path and undo recovery when off-path', () => {
+    const lvl1 = GRIDLOCK_ISO_LEVELS[0]!;
+    const onPath = getGridlockIsoBakedHint(lvl1, lvl1.blocks, []);
+    expect(onPath.isUndo).toBe(false);
+    expect(onPath.onPathDistance).toBe(lvl1.par);
+    expect(onPath.move).toEqual(lvl1.solution[0]);
+
+    // Simulate an off-path move (move 'b3'? or move key from (0,0) if valid — find any legal move != solution[0])
+    const offBlocks = lvl1.blocks.map((b) => ({ ...b }));
+    const sol0 = lvl1.solution[0]!;
+    let movedEntry: { blockId: string; fromR: number; fromC: number; toR: number; toC: number } | null = null;
+    for (const b of offBlocks) {
+      const moves = getGridlockIsoValidMoves(lvl1.size, offBlocks, b);
+      const alt = moves.find((m) => !(b.id === sol0.blockId && m.r === sol0.toR && m.c === sol0.toC));
+      if (alt) {
+        movedEntry = { blockId: b.id, fromR: b.r, fromC: b.c, toR: alt.r, toC: alt.c };
+        b.r = alt.r;
+        b.c = alt.c;
+        break;
+      }
+    }
+    expect(movedEntry).not.toBeNull();
+    const offPathHint = getGridlockIsoBakedHint(lvl1, offBlocks, [movedEntry!]);
+    expect(offPathHint.isUndo).toBe(true);
+    expect(offPathHint.onPathDistance).toBeNull();
+    expect(offPathHint.move).toEqual({
+      blockId: movedEntry!.blockId,
+      toR: movedEntry!.fromR,
+      toC: movedEntry!.fromC,
+    });
+  });
+
+  it('retains offline optimal distance and hint helpers for test validation', () => {
+    const lvl1 = GRIDLOCK_ISO_LEVELS[0]!;
     expect(getGridlockIsoOptimalDistance(lvl1, lvl1.blocks)).toBe(lvl1.par);
     const hint = getGridlockIsoNextHint(lvl1, lvl1.blocks);
     expect(hint).not.toBeNull();

@@ -55,6 +55,10 @@ export type GameIconId =
   | 'pac-quest'
   | 'aqua-arcade'
   | 'eight-ball-legend'
+  | 'rhythm-wrecking-ball'
+  | 'element-sling'
+  | 'ricochet-vault'
+  | 'orbit-cannon'
   | 'cat-jump';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
@@ -436,6 +440,38 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #0D9488, #3B82F6)',
     motifId: 'iso-cubes',
     hrefMatchers: ['/arcade/eight-ball-legend', '/eight-ball-legend', '/8-ball-legend'],
+  },
+  {
+    id: 'rhythm-wrecking-ball',
+    title: 'Rhythm Wrecking Ball',
+    subtitle: 'Beat-Synced Conveyor Demolition',
+    cardGradient: 'linear-gradient(135deg, #EC4899, #08BCEB)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/rhythm-wrecking-ball', '/rhythm-wrecking-ball'],
+  },
+  {
+    id: 'element-sling',
+    title: 'Element Sling',
+    subtitle: 'Fire, Ice & Magnet Chain Demolition',
+    cardGradient: 'linear-gradient(135deg, #F97316, #38BDF8)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/element-sling', '/element-sling'],
+  },
+  {
+    id: 'ricochet-vault',
+    title: 'Ricochet Vault',
+    subtitle: 'Bank-Shot 1×→8× Growth Knockdown',
+    cardGradient: 'linear-gradient(135deg, #2BE4FF, #8B5CF6)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/ricochet-vault', '/ricochet-vault'],
+  },
+  {
+    id: 'orbit-cannon',
+    title: 'Orbit Cannon 3D',
+    subtitle: '360° 3D Tower Blaster & Laser',
+    cardGradient: 'linear-gradient(135deg, #3B82F6, #F59E0B)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/orbit-cannon', '/orbit-cannon'],
   },
   {
     id: 'cat-jump',
@@ -1224,6 +1260,10 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'pac-quest': return buildPacQuestIconSvg();
     case 'aqua-arcade': return buildAquaArcadeIconSvg();
     case 'eight-ball-legend': return buildEightBallLegendIconSvg();
+    case 'rhythm-wrecking-ball': return buildRhythmWreckingBallIconSvg();
+    case 'element-sling': return buildElementSlingIconSvg();
+    case 'ricochet-vault': return buildRicochetVaultIconSvg();
+    case 'orbit-cannon': return buildOrbitCannonIconSvg();
     case 'cat-jump': return buildCatJumpIconSvg();
   }
 }
@@ -1728,6 +1768,77 @@ function buildEightBallLegendIconSvg(): string {
   <text x="64" y="68" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="12" fill="#0F172A">8</text>
   ${star4(95, 29, 7, '#22D3EE')}
   ${star4(30, 36, 6, '#F59E0B')}
+</svg>`;
+}
+
+function buildRhythmWreckingBallIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('rwb')}
+    <radialGradient id="rwbBall" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FDE047"/><stop offset="48%" stop-color="#EC4899"/><stop offset="100%" stop-color="#701A75"/></radialGradient>
+    <linearGradient id="rwbArc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2BE4FF"/><stop offset="100%" stop-color="#1D6EFF"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#rwbBg)"/>
+  <path d="M26 78 A40 40 0 0 1 102 78" fill="none" stroke="url(#rwbArc)" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+  <rect x="61" y="24" width="6" height="32" rx="3" fill="#CBD5E1"/>
+  <circle cx="64" cy="70" r="24" fill="url(#rwbBall)" filter="url(#rwbB)"/>
+  <ellipse cx="55" cy="59" rx="8" ry="4.5" transform="rotate(-26 55 59)" fill="#FFFFFF" opacity="0.58"/>
+  <path d="M56 71l6-10 4 8 6-6-5 12h-11z" fill="#FFE074"/>
+  ${star4(95, 31, 6, '#2BE4FF')}
+  ${star4(30, 38, 5, '#FDE047')}
+</svg>`;
+}
+
+function buildElementSlingIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('es')}
+    <radialGradient id="esFire" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#B91C1C"/></radialGradient>
+    <radialGradient id="esIce" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="55%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/></radialGradient>
+    <radialGradient id="esMag" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#F5D0FE"/><stop offset="55%" stop-color="#A855F7"/><stop offset="100%" stop-color="#581C87"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#esBg)"/>
+  <circle cx="42" cy="76" r="17" fill="url(#esIce)" filter="url(#esB)"/>
+  <circle cx="86" cy="76" r="17" fill="url(#esMag)" filter="url(#esB)"/>
+  <circle cx="64" cy="48" r="22" fill="url(#esFire)" filter="url(#esB)"/>
+  <ellipse cx="56" cy="39" rx="7" ry="4" transform="rotate(-24 56 39)" fill="#FFFFFF" opacity="0.62"/>
+  <ellipse cx="36" cy="69" rx="5" ry="3" transform="rotate(-20 36 69)" fill="#FFFFFF" opacity="0.58"/>
+  <ellipse cx="80" cy="69" rx="5" ry="3" transform="rotate(-20 80 69)" fill="#FFFFFF" opacity="0.55"/>
+  ${star4(94, 31, 6, '#7CEEFF')}
+  ${star4(32, 33, 5, '#FFE074')}
+</svg>`;
+}
+
+function buildRicochetVaultIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('rv')}
+    <radialGradient id="rvCore" cx="36%" cy="32%" r="70%"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="46%" stop-color="#2BE4FF"/><stop offset="100%" stop-color="#4338CA"/></radialGradient>
+    <linearGradient id="rvTrail" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B24BF3"/><stop offset="100%" stop-color="#2BE4FF"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#rvBg)"/>
+  <rect x="28" y="30" width="72" height="72" rx="16" fill="none" stroke="url(#rvTrail)" stroke-width="5" opacity="0.72"/>
+  <polyline points="34,88 54,36 92,58 66,92" fill="none" stroke="#FFE074" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  <circle cx="54" cy="36" r="6" fill="#B24BF3"/>
+  <circle cx="92" cy="58" r="10" fill="#38BDF8"/>
+  <circle cx="66" cy="84" r="16" fill="url(#rvCore)" filter="url(#rvB)"/>
+  <ellipse cx="60" cy="77" rx="5.5" ry="3.2" transform="rotate(-24 60 77)" fill="#FFFFFF" opacity="0.65"/>
+  ${star4(94, 30, 6, '#FFE074')}
+</svg>`;
+}
+
+function buildOrbitCannonIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('oc')}
+    <linearGradient id="ocTower" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <radialGradient id="ocOrb" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="45%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#ocBg)"/>
+  <ellipse cx="64" cy="86" rx="34" ry="11" fill="none" stroke="#2BE4FF" stroke-width="4.5" opacity="0.88"/>
+  <rect x="46" y="34" width="36" height="50" rx="8" fill="url(#ocTower)" filter="url(#ocB)"/>
+  <rect x="46" y="51" width="36" height="8" fill="#2BE4FF" opacity="0.88"/>
+  <rect x="46" y="66" width="36" height="7" fill="#F59E0B" opacity="0.9"/>
+  <line x1="20" y1="54" x2="64" y2="54" stroke="#7CEEFF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="64" cy="54" r="10" fill="url(#ocOrb)"/>
+  ${star4(96, 32, 6, '#FFE074')}
+  ${star4(28, 36, 5, '#2BE4FF')}
 </svg>`;
 }
 

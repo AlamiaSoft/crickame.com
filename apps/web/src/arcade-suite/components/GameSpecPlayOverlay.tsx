@@ -21,6 +21,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildShortGameShareUrl } from '../game/arcadeLibraryClient';
 import { soundEngine } from '../game/audio';
+import { useCoPilotAuthorized } from '../game/coPilotAccess';
 import { createGameSpecCoPilotAdapter } from '../game/coPilotTester';
 import {
   encodeGameSpecForUrl,
@@ -54,13 +55,14 @@ export function GameSpecPlayOverlay({
   const runtimeRef = useRef<GameSpecRuntime | null>(null);
   const [copied, setCopied] = useState(false);
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
+  const canUseCoPilot = useCoPilotAuthorized();
   const [coPilotOpen, setCoPilotOpen] = useState(false);
 
   const coPilotAdapter = useMemo(
     () => createGameSpecCoPilotAdapter(() => runtimeRef.current, spec.title),
     [spec.id, spec.title]
   );
-  const coPilotSession = useCoPilotSession(coPilotAdapter, coPilotOpen);
+  const coPilotSession = useCoPilotSession(coPilotAdapter, coPilotOpen && canUseCoPilot);
 
   const handleToggleMute = () => {
     const next = !muted;
@@ -242,6 +244,7 @@ export function GameSpecPlayOverlay({
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0">
+            {canUseCoPilot && (
             <button
               type="button"
               onClick={() => setCoPilotOpen((v) => !v)}
@@ -255,6 +258,7 @@ export function GameSpecPlayOverlay({
             >
               <Bot className="w-5 h-5" />
             </button>
+            )}
             <button
               type="button"
               onClick={handleToggleMute}
@@ -296,7 +300,7 @@ export function GameSpecPlayOverlay({
         )}
       </header>
 
-      {coPilotOpen && (
+      {canUseCoPilot && coPilotOpen && (
         <CoPilotTesterBar
           session={coPilotSession}
           gameTitle={spec.title}
@@ -320,7 +324,7 @@ export function GameSpecPlayOverlay({
           aria-label={`${spec.title} playfield`}
         />
 
-        {coPilotOpen && <CoPilotCursorOverlay session={coPilotSession} />}
+        {canUseCoPilot && coPilotOpen && <CoPilotCursorOverlay session={coPilotSession} />}
 
         {hud.status === 'PLAYING' && !hud.hasInteracted && (
           <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center px-4">

@@ -1,4 +1,6 @@
-export type BrickKind = 'normal' | 'bonus' | 'gold';
+export type BrickKind = 'normal' | 'bonus' | 'gold' | 'nova' | 'prism' | 'beam' | 'pad';
+
+export type BrickShape = 'rect' | 'diamond' | 'circle' | 'wide';
 
 export interface BrickItBrick {
   id: number;
@@ -9,6 +11,7 @@ export interface BrickItBrick {
   width: number;
   height: number;
   kind: BrickKind;
+  shape: BrickShape;
   hp: number;
   maxHp: number;
   alive: boolean;
@@ -32,6 +35,19 @@ export interface BrickItPaddle {
   height: number;
 }
 
+export interface BrickItWingPads {
+  charges: number;
+  maxCharges: number;
+  width: number;
+  offsetX: number;
+}
+
+export interface BrickItBeamFlash {
+  y: number;
+  color: string;
+  ttl: number;
+}
+
 export interface BrickItConfig {
   worldWidth: number;
   worldHeight: number;
@@ -43,16 +59,32 @@ export interface BrickItConfig {
 export type BrickItPhase = 'READY' | 'PLAYING' | 'LEVEL_CLEAR' | 'GAME_OVER' | 'VICTORY';
 
 export interface BrickItHitEvent {
-  type: 'brick' | 'brick_break' | 'paddle' | 'wall' | 'life_lost' | 'level_clear' | 'victory' | 'game_over';
+  type:
+    | 'brick'
+    | 'brick_break'
+    | 'paddle'
+    | 'wall'
+    | 'life_lost'
+    | 'level_clear'
+    | 'victory'
+    | 'game_over'
+    | 'magic_nova'
+    | 'magic_prism'
+    | 'magic_beam'
+    | 'wing_pad_unlock'
+    | 'wing_pad_bounce';
   x?: number;
   y?: number;
   points?: number;
   combo?: number;
+  chainCount?: number;
+  rowY?: number;
 }
 
 export interface BrickItState {
   phase: BrickItPhase;
   level: number;
+  stageName: string;
   score: number;
   lives: number;
   combo: number;
@@ -62,6 +94,10 @@ export interface BrickItState {
   elapsedSeconds: number;
   paddle: BrickItPaddle;
   ball: BrickItBall;
+  extraBalls: BrickItBall[];
+  pierceTimer: number;
+  wingPads: BrickItWingPads;
+  melodyIndex: number;
   bricks: BrickItBrick[];
   lastEvents: BrickItHitEvent[];
 }
@@ -72,4 +108,5 @@ export type BrickItCommand =
   | { type: 'MOVE_PADDLE'; dir: -1 | 0 | 1; dt: number }
   | { type: 'TICK'; dt: number }
   | { type: 'NEXT_LEVEL' }
+  | { type: 'SET_LEVEL'; level: number }
   | { type: 'RESTART' };

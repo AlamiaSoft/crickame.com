@@ -30,6 +30,7 @@ import {
 } from '@crickiq/game-engine';
 import { InfoGlyph } from '../../components/hud/StandardGameHud';
 import { reportGameScore } from '../../services/score-reporter';
+import { useCoPilotAuthorized } from '../game/coPilotAccess';
 import { StudioPackageAudio } from '../game/studioPackageAudio';
 import { StudioPackageRenderer } from '../game/studioPackageRenderer';
 import { StudioSpriteViewerModal } from './StudioSpriteViewerModal';
@@ -54,6 +55,7 @@ export function StudioPackagePlayOverlay({
   onClose,
 }: StudioPackagePlayOverlayProps) {
   const isStudioPreview = mode === 'studio_preview';
+  const canUseBot = isStudioPreview && useCoPilotAuthorized();
   const driver = useMemo(() => resolveStudioWorldDriver(pkg), [pkg]);
   const isGridPuzzle = driver.controlProfile === 'grid_puzzle';
   const isSideScroller = driver.controlProfile === 'side_platformer';
@@ -253,7 +255,7 @@ export function StudioPackagePlayOverlay({
             fastDropQueuedRef.current = false;
             dashQueuedRef.current = false;
 
-            if (isStudioPreview && botEnabled && sim.getSnapshot().status === 'PLAYING') {
+            if (canUseBot && botEnabled && sim.getSnapshot().status === 'PLAYING') {
               const copilotInput = sim.getCoPilotInput('skilled');
               if (copilotInput) {
                 stepInput = { ...stepInput, ...copilotInput };
@@ -280,7 +282,7 @@ export function StudioPackagePlayOverlay({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [phase, botEnabled, isStudioPreview, spriteViewerOpen, handleSnapshotOutcomes]);
+  }, [phase, botEnabled, canUseBot, spriteViewerOpen, handleSnapshotOutcomes]);
 
   const handleTapStage = useCallback(() => {
     if (isGridPuzzle) {
@@ -529,6 +531,7 @@ export function StudioPackagePlayOverlay({
                   <Eye className="w-3 h-3" />
                   <span>Sprites</span>
                 </button>
+                {canUseBot && (
                 <button
                   type="button"
                   onClick={() => setBotEnabled((b) => !b)}
@@ -542,6 +545,7 @@ export function StudioPackagePlayOverlay({
                   <Bot className="w-3 h-3" />
                   <span>Bot</span>
                 </button>
+                )}
                 <span
                   className="inline-flex items-center gap-0.5 px-2 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold whitespace-nowrap"
                   title="Automated Studio Certification"
