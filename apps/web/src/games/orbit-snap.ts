@@ -10,7 +10,35 @@ import {
 import { orbitStudioAudio } from './orbit-audio';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'orbit-snap',
+      backHref: '/arcade',
+      primaryMetric: { label: 'Score', selector: '#scoreVal' },
+      secondaryMetric: { label: 'Best', selector: '#bestVal' },
+      menuSelectors: [
+        '.mode-btn[data-mode="endless"]',
+        '.mode-btn[data-mode="daily"]',
+        '.mode-btn[data-mode="duel"]',
+        '#restartBtn',
+        '#fullscreenBtn',
+        '#copyDuelBtn',
+        '#joinDuelBtn',
+      ],
+      settingsSelectors: ['#trackBtn', '#muteBtn'],
+      statusSelector: '#modeBadge',
+      stageSelector: '#canvasWrapper',
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 import {
   applyDomThemeOverride,
   hydrateActiveStudioProject,

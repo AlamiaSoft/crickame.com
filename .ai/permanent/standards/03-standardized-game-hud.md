@@ -1,8 +1,8 @@
 # Standardized Dual-Orientation Game HUD Specification (v2)
 
 **Status:** Canonical Platform Reference (Web & Google Play Store)  
-**Reusable Component:** `apps/getaway/src/components/hud/StandardGameHud.tsx`  
-**Interactive Visual Sample:** `apps/getaway/src/components/hud/HudDesignSample.tsx` (dev-only preview via `/hud-preview` or `?hud=1`; never linked from player-facing menus)
+**Reusable Components:** `apps/web/src/components/hud/StandardGameHud.tsx` (React), `apps/web/src/components/hud/dom-standard-hud.ts` (Standalone DOM/Canvas), and `apps/getaway/src/components/hud/StandardGameHud.tsx` (Card Club mirror)  
+**Interactive Workbench:** `apps/web/src/arcade-suite/components/StudioHudPreviewWorkbench.tsx` (inside Creator Studio at `/studio?tab=ui&view=hud` or `/studio?tool=hud`)
 
 ---
 
@@ -91,4 +91,4 @@ import {
 </StandardGameHud>
 ```
 
-Dev agents implementing new games should import or mirror `StandardGameHud.tsx` directly and inspect `HudDesignSample.tsx` (`/hud-preview` or `?hud=1`) for the canonical collapsed `i` control bar, Settings dialog, Launch Screen return flow, and tool state transitions.
+Dev agents implementing new games should import or mirror `StandardGameHud.tsx` (or `mountDomStandardHud` for standalone DOM/Canvas arenas) and preview themes & layouts live in Creator Studio at `/studio?tab=ui&view=hud` (`StudioHudPreviewWorkbench.tsx`).

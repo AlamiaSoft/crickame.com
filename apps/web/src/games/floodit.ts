@@ -7,7 +7,27 @@ import {
 } from '@crickiq/game-engine';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'floodit',
+      backHref: '/puzzles',
+      primaryMetric: { label: 'Moves', selector: '#movesDisplay' },
+      menuSelectors: ['#replaySameBtn', '#newBoardBtn', '#fullscreenBtn', '#tierPills'],
+      settingsSelectors: ['#trackSelect', '#musicBtn', '#muteBtn', '#patternBtn'],
+      toolSelectors: ['#undoBtn', '#hintBtn'],
+      statusSelector: '#statusBadge',
+      stageSelector: '#canvasWrapper',
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 import {
   applyDomThemeOverride,
   hydrateActiveStudioProject,

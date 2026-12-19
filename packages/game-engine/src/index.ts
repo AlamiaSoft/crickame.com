@@ -3,6 +3,7 @@ export * from './scoring';
 export * from './scoring-sot';
 export * from './passes-catalog';
 export * from './game-catalog';
+export * from './hud-contract';
 export * from './streak';
 export * from './share-grid';
 export * from './competition';

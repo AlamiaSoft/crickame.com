@@ -7,7 +7,27 @@ import {
 } from '@crickiq/game-engine';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'sweepit',
+      backHref: '/puzzles',
+      primaryMetric: { label: 'Time', selector: '#timerDisplay' },
+      menuSelectors: ['#resetBtn', '#fullscreenBtn', '#difficultyPills'],
+      settingsSelectors: ['#trackSelect', '#muteBtn'],
+      toolSelectors: ['#modeToggleBtn', '#hintBtn'],
+      statusSelector: '#modeSubtitle',
+      stageSelector: '#canvasWrapper',
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 import {
   applyDomThemeOverride,
   hydrateActiveStudioProject,

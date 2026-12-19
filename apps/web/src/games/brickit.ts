@@ -15,7 +15,27 @@ import {
   type BrickItState,
 } from '@crickiq/game-engine';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 import { reportGameScore } from '../services/score-reporter';
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'brickit',
+      backHref: '/arcade',
+      primaryMetric: { label: 'Score', selector: '#hud-score' },
+      secondaryMetric: { label: 'Lives', selector: '#hud-lives' },
+      menuSelectors: ['#btn-pause', '#btn-restart', '#btn-fullscreen'],
+      settingsSelectors: ['#btn-sound'],
+      statusSelector: '#hud-level',
+      stageSelector: '#stage-wrap',
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 import {
   applyDomThemeOverride,
   hydrateActiveStudioProject,

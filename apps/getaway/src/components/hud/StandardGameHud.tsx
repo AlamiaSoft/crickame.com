@@ -191,16 +191,20 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
         </div>
       </div>
 
-      {/* ── COLLAPSIBLE `i` CONTROL BAR (Hidden by default; zero Score overlap) ── */}
+      {/* ── COLLAPSIBLE `i` CONTROL BAR (Wraps cleanly in Portrait — zero scrollbar) ── */}
       {menuOpen && (
         <div
           role="toolbar"
           aria-label="Game controls menu"
           className={`absolute top-12 z-30 max-w-[calc(100%-24px)] ${
-            isPortrait ? 'left-3' : 'left-4'
+            isPortrait ? 'left-3 right-3' : 'left-4'
           }`}
         >
-          <div className="flex items-center gap-1.5 rounded-xl border border-amber-200/20 bg-[#0e1311]/94 px-2 py-1.5 shadow-2xl backdrop-blur-md overflow-x-auto">
+          <div
+            className={`flex items-center gap-1.5 rounded-xl border border-amber-200/20 bg-[#0e1311]/94 px-2 py-1.5 shadow-2xl backdrop-blur-md ${
+              isPortrait ? 'flex-wrap' : 'flex-nowrap overflow-x-auto [scrollbar-width:none]'
+            }`}
+          >
             {/* Back / Exit to Launch Screen */}
             <button
               type="button"

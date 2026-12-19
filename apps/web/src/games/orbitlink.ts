@@ -16,7 +16,28 @@ import {
 } from '@crickiq/game-engine';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'orbitlink',
+      backHref: '/puzzles',
+      primaryMetric: { label: 'Moves', selector: '#movesDisplay' },
+      secondaryMetric: { label: 'Par', selector: '#parDisplay' },
+      menuSelectors: ['#resetBtn', '#fullscreenBtn', '#levelPills'],
+      settingsSelectors: ['#trackSelect', '#muteBtn'],
+      toolSelectors: ['#undoBtn', '#hintBtn'],
+      statusSelector: '#levelSubtitle',
+      stageSelector: '#canvasWrapper',
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 import {
   applyDomThemeOverride,
   hydrateActiveStudioProject,
