@@ -8,10 +8,15 @@ import {
   AUDIO_SETTINGS_EVENT,
   adultSound,
   applyBrickItCommand,
+  BRICKIT_TOTAL_LEVELS,
   createInitialBrickItState,
   DEFAULT_BRICKIT_CONFIG,
+  getBrickItStageMeta,
+  getWingPadCenters,
   haptics,
   juice,
+  type BrickItBall,
+  type BrickItBeamFlash,
   type BrickItState,
 } from '@crickiq/game-engine';
 import { bindFullscreenButton } from '../services/fullscreen';
@@ -31,7 +36,7 @@ if (typeof window !== 'undefined') {
       backHref: '/arcade',
       primaryMetric: { label: 'Score', selector: '#hud-score' },
       secondaryMetric: { label: 'Lives', selector: '#hud-lives' },
-      menuSelectors: ['#btn-pause', '#btn-restart', '#btn-fullscreen'],
+      menuSelectors: ['#brickit-stage-select', '#btn-pause', '#btn-restart', '#btn-fullscreen'],
       settingsSelectors: ['#btn-sound'],
       statusSelector: '#hud-level',
       stageSelector: '#stage-wrap',
@@ -75,6 +80,26 @@ interface Spark {
   size: number;
 }
 
+interface ShockRing {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  color: string;
+  alpha: number;
+}
+
+interface FloatingCallout {
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+  ttl: number;
+  maxTtl: number;
+}
+
+const MELODY_SEQUENCE = [0, 2, 4, 5, 4, 2, 3, 5, 7, 5, 4, 2, 0, 2, 3, 5] as const;
+
 const ROW_PALETTE: ReadonlyArray<[string, string, string]> = [
   ['#38F2FF', '#06B6D4', '#0E7490'], // Cyan
   ['#60A5FA', '#2563EB', '#1E3A8A'], // Sapphire
@@ -96,6 +121,9 @@ class BrickItApp {
   private keys = { left: false, right: false };
   private trail: Array<{ x: number; y: number }> = [];
   private sparks: Spark[] = [];
+  private rings: ShockRing[] = [];
+  private beams: BrickItBeamFlash[] = [];
+  private callouts: FloatingCallout[] = [];
 
   // Transform mapping logical 1000x620 world into actual full stage canvas (uniform scale)
   private viewW = 1000;
@@ -124,6 +152,7 @@ class BrickItApp {
   private overlayCtaLabel = document.getElementById('overlay-cta-label')!;
   private soundIcon = document.getElementById('sound-icon')!;
   private pauseIcon = document.getElementById('pause-icon')!;
+  private stageSelect = document.getElementById('brickit-stage-select') as HTMLSelectElement | null;
 
   constructor() {
     this.canvas = document.getElementById('brickit-canvas') as HTMLCanvasElement;
@@ -131,11 +160,25 @@ class BrickItApp {
     this.stageWrap = document.getElementById('stage-wrap')!;
     this.state = createInitialBrickItState(DEFAULT_BRICKIT_CONFIG, 1);
 
+    this.populateStageSelector();
     this.resizeCanvas();
     this.bindEvents();
     this.syncHud();
     this.updateSoundIcon();
     this.rafId = requestAnimationFrame((ts) => this.loop(ts));
+  }
+
+  private populateStageSelector(): void {
+    if (!this.stageSelect) return;
+    this.stageSelect.innerHTML = '';
+    for (let i = 1; i <= BRICKIT_TOTAL_LEVELS; i++) {
+      const meta = getBrickItStageMeta(i);
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = `${i}. ${meta.name}`;
+      if (i === this.state.level) opt.selected = true;
+      this.stageSelect.appendChild(opt);
+    }
   }
 
   private resizeCanvas(): void {
@@ -231,9 +274,20 @@ class BrickItApp {
     document.getElementById('btn-restart')?.addEventListener('click', () => {
       this.paused = false;
       this.pauseIcon.textContent = 'pause';
-      this.trail = [];
-      this.sparks = [];
+      this.clearVisualFx();
       this.state = applyBrickItCommand(this.state, { type: 'RESTART' });
+      this.hideOverlay();
+      this.syncHud();
+      adultSound.playUiTap();
+    });
+
+    this.stageSelect?.addEventListener('change', () => {
+      const lvl = Number(this.stageSelect?.value);
+      if (!Number.isFinite(lvl) || lvl < 1 || lvl > BRICKIT_TOTAL_LEVELS) return;
+      this.paused = false;
+      this.pauseIcon.textContent = 'pause';
+      this.clearVisualFx();
+      this.state = applyBrickItCommand(this.state, { type: 'SET_LEVEL', level: Math.floor(lvl) });
       this.hideOverlay();
       this.syncHud();
       adultSound.playUiTap();
@@ -284,6 +338,18 @@ class BrickItApp {
     this.overlay.hidden = true;
   }
 
+  private clearVisualFx(): void {
+    this.trail = [];
+    this.sparks = [];
+    this.rings = [];
+    this.beams = [];
+    this.callouts = [];
+  }
+
+  private pushCallout(wx: number, wy: number, text: string, color: string): void {
+    this.callouts.push({ x: wx, y: wy, text, color, ttl: 1.05, maxTtl: 1.05 });
+  }
+
   private handleOverlayAction(): void {
     adultSound.playUiTap();
     if (this.paused) {
@@ -294,7 +360,7 @@ class BrickItApp {
     }
 
     if (this.state.phase === 'LEVEL_CLEAR') {
-      this.trail = [];
+      this.clearVisualFx();
       this.state = applyBrickItCommand(this.state, { type: 'NEXT_LEVEL' });
       this.hideOverlay();
       this.syncHud();
@@ -302,8 +368,7 @@ class BrickItApp {
     }
 
     if (this.state.phase === 'GAME_OVER' || this.state.phase === 'VICTORY') {
-      this.trail = [];
-      this.sparks = [];
+      this.clearVisualFx();
       this.state = applyBrickItCommand(this.state, { type: 'RESTART' });
       this.hideOverlay();
       this.syncHud();
@@ -340,16 +405,61 @@ class BrickItApp {
       } else if (ev.type === 'wall') {
         adultSound.playStep(0);
       } else if (ev.type === 'brick') {
-        adultSound.playStep((ev.combo ?? 1) % 8);
+        const note = MELODY_SEQUENCE[this.state.melodyIndex % MELODY_SEQUENCE.length] ?? 0;
+        adultSound.playStep(note);
         haptics.step();
         if (ev.x !== undefined && ev.y !== undefined) {
           this.spawnSparks(ev.x, ev.y, '#FFC21C', 6);
         }
       } else if (ev.type === 'brick_break') {
-        adultSound.playMatch();
+        const note = MELODY_SEQUENCE[(this.state.melodyIndex + 1) % MELODY_SEQUENCE.length] ?? 2;
+        adultSound.playStep(note);
         haptics.checkpoint();
         if (ev.x !== undefined && ev.y !== undefined) {
-          this.spawnSparks(ev.x, ev.y, '#38F2FF', 12);
+          this.spawnSparks(ev.x, ev.y, '#38F2FF', 10);
+        }
+      } else if (ev.type === 'magic_nova') {
+        const len = Math.max(4, Math.min(8, ev.chainCount ?? 5));
+        adultSound.playMelodyPhrase([0, 2, 4, 5, 7, 8, 10, 11].slice(0, len), 0.05);
+        haptics.checkpoint();
+        juice.shake(this.canvas, 0.35);
+        if (ev.x !== undefined && ev.y !== undefined) {
+          this.rings.push({ x: ev.x, y: ev.y, radius: 18, maxRadius: 175, color: '#F97316', alpha: 0.95 });
+          this.spawnSparks(ev.x, ev.y, '#FDE047', 20);
+          this.pushCallout(ev.x, ev.y - 12, 'NOVA PIERCE!', '#FDE047');
+        }
+      } else if (ev.type === 'magic_prism') {
+        const len = Math.max(4, Math.min(6, ev.chainCount ?? 4));
+        adultSound.playMelodyPhrase([2, 4, 7, 8, 10, 12].slice(0, len), 0.055);
+        haptics.checkpoint();
+        if (ev.x !== undefined && ev.y !== undefined) {
+          this.rings.push({ x: ev.x, y: ev.y, radius: 14, maxRadius: 110, color: '#C084FC', alpha: 0.95 });
+          this.spawnSparks(ev.x, ev.y, '#E879F9', 16);
+          this.pushCallout(ev.x, ev.y - 12, 'PRISM SPLIT!', '#E879F9');
+        }
+      } else if (ev.type === 'magic_beam') {
+        const len = Math.max(4, Math.min(8, ev.chainCount ?? 5));
+        adultSound.playMelodyPhrase([0, 3, 5, 7, 8, 10, 12, 14].slice(0, len), 0.045);
+        haptics.checkpoint();
+        if (ev.rowY !== undefined) {
+          this.beams.push({ y: ev.rowY, color: '#2BE4FF', ttl: 0.36 });
+          this.pushCallout(DEFAULT_BRICKIT_CONFIG.worldWidth * 0.5, ev.rowY - 14, 'BEAM CLEAR!', '#2BE4FF');
+        }
+        if (ev.x !== undefined && ev.y !== undefined) {
+          this.spawnSparks(ev.x, ev.y, '#38F2FF', 16);
+        }
+      } else if (ev.type === 'wing_pad_unlock') {
+        adultSound.playMelodyPhrase([0, 2, 4, 7], 0.05);
+        haptics.checkpoint();
+        if (ev.x !== undefined && ev.y !== undefined) {
+          this.pushCallout(ev.x, ev.y - 12, 'WING PADS (6)', '#34D399');
+          this.spawnSparks(ev.x, ev.y, '#34D399', 14);
+        }
+      } else if (ev.type === 'wing_pad_bounce') {
+        adultSound.playStep(7);
+        haptics.step();
+        if (ev.x !== undefined && ev.y !== undefined) {
+          this.spawnSparks(ev.x, ev.y, '#34D399', 8);
         }
       } else if (ev.type === 'life_lost') {
         adultSound.playMismatch();
@@ -360,23 +470,24 @@ class BrickItApp {
         adultSound.playVictory();
         haptics.victory();
         juice.celebrate(this.stageWrap);
+        const nextMeta = getBrickItStageMeta(this.state.level + 1);
         this.showOverlay(
           'STAGE CLEARED!',
-          `Stage ${this.state.level} Shattered`,
-          `+${ev.points ?? 0} bonus points & +1 shield repaired. Ready for Stage ${this.state.level + 1}?`,
+          `${this.state.stageName} Shattered`,
+          `+${ev.points ?? 0} bonus & +1 shield repaired. Next: ${nextMeta.name}!`,
           `NEXT: STAGE ${this.state.level + 1}`,
-          true
+          true,
         );
       } else if (ev.type === 'victory') {
         adultSound.playVictory();
         haptics.victory();
         juice.celebrate(this.stageWrap);
         this.showOverlay(
-          'ALL 5 STAGES CLEARED!',
+          `ALL ${DEFAULT_BRICKIT_CONFIG.totalLevels} STAGES CLEARED!`,
           'BrickIt Champion!',
-          'Every neon citadel shattered with precision paddle mastery.',
+          'Every pixel-art neon citadel shattered with precision paddle mastery.',
           'PLAY AGAIN',
-          true
+          true,
         );
         void reportGameScore({
           gameId: 'brickit',
@@ -391,9 +502,9 @@ class BrickItApp {
         this.showOverlay(
           'RUN COMPLETE',
           'Out of Lives',
-          'Great run! Launch again to beat your high score and conquer all 5 stages.',
+          `Great run on Stage ${this.state.level} (${this.state.stageName})! Try again to conquer all ${DEFAULT_BRICKIT_CONFIG.totalLevels} stages.`,
           'TRY AGAIN',
-          true
+          true,
         );
         if (this.state.score > 0) {
           void reportGameScore({
@@ -414,6 +525,9 @@ class BrickItApp {
     this.hudScore.textContent = String(this.state.score);
     this.hudLives.textContent = String(this.state.lives);
     this.hudCombo.textContent = `×${Math.max(1, this.state.combo)}`;
+    if (this.stageSelect && this.stageSelect.value !== String(this.state.level)) {
+      this.stageSelect.value = String(this.state.level);
+    }
   }
 
   private loop(ts: number): void {
@@ -435,7 +549,7 @@ class BrickItApp {
       }
     }
 
-    // Update sparks
+    // Update sparks, shockwave rings, beams, and floating callouts
     for (let i = this.sparks.length - 1; i >= 0; i--) {
       const s = this.sparks[i]!;
       s.x += s.vx * dt;
@@ -443,6 +557,23 @@ class BrickItApp {
       s.vy += 320 * dt;
       s.life -= dt;
       if (s.life <= 0) this.sparks.splice(i, 1);
+    }
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const rg = this.rings[i]!;
+      rg.radius += (rg.maxRadius - rg.radius) * Math.min(1, dt * 10);
+      rg.alpha -= dt * 2.2;
+      if (rg.alpha <= 0) this.rings.splice(i, 1);
+    }
+    for (let i = this.beams.length - 1; i >= 0; i--) {
+      const bm = this.beams[i]!;
+      bm.ttl -= dt;
+      if (bm.ttl <= 0) this.beams.splice(i, 1);
+    }
+    for (let i = this.callouts.length - 1; i >= 0; i--) {
+      const co = this.callouts[i]!;
+      co.y -= 42 * dt;
+      co.ttl -= dt;
+      if (co.ttl <= 0) this.callouts.splice(i, 1);
     }
 
     this.draw();
@@ -490,13 +621,16 @@ class BrickItApp {
     ctx.stroke();
     ctx.restore();
 
-    // Draw bricks (uniform scale — zero aspect distortion)
+    const nowSec = performance.now() * 0.001;
+    // Draw bricks (mixed shapes: rect, wide, circle, diamond + magic emblems)
     for (const b of this.state.bricks) {
       if (!b.alive) continue;
       const bx = ox + b.x * s;
       const by = oy + b.y * s;
       const bw = b.width * s;
       const bh = b.height * s;
+      const bcx = bx + bw / 2;
+      const bcy = by + bh / 2;
       const r = Math.min(7, bh * 0.3);
 
       let cTop: string;
@@ -506,6 +640,22 @@ class BrickItApp {
         cTop = '#FEF08A';
         cMid = '#FFC21C';
         cBot = '#B45309';
+      } else if (b.kind === 'nova') {
+        cTop = '#FED7AA';
+        cMid = '#F97316';
+        cBot = '#9A3412';
+      } else if (b.kind === 'prism') {
+        cTop = '#F5D0FE';
+        cMid = '#A855F7';
+        cBot = '#581C87';
+      } else if (b.kind === 'beam') {
+        cTop = '#CFFAFE';
+        cMid = '#06B6D4';
+        cBot = '#155E75';
+      } else if (b.kind === 'pad') {
+        cTop = '#D1FAE5';
+        cMid = '#10B981';
+        cBot = '#065F46';
       } else if (b.kind === 'bonus') {
         cTop = '#F5D0FE';
         cMid = '#C026D3';
@@ -522,16 +672,39 @@ class BrickItApp {
 
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(bx, by, bw, bh, r);
+      if (b.shape === 'circle') {
+        const cr = Math.min(bw, bh) * 0.5;
+        ctx.arc(bcx, bcy, cr, 0, Math.PI * 2);
+      } else if (b.shape === 'diamond') {
+        ctx.moveTo(bcx, by - 2);
+        ctx.lineTo(bx + bw + 2, bcy);
+        ctx.lineTo(bcx, by + bh + 2);
+        ctx.lineTo(bx - 2, bcy);
+        ctx.closePath();
+      } else {
+        ctx.roundRect(bx, by, bw, bh, b.shape === 'wide' ? Math.min(10, bh * 0.42) : r);
+      }
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Top glossy rim highlight
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,0.52)';
+      ctx.lineWidth = b.kind === 'nova' || b.kind === 'prism' || b.kind === 'beam' || b.kind === 'pad' ? 1.8 : 1;
       ctx.stroke();
 
-      // Damage indicator for multi-HP armored bricks
+      // Magic brick pulsing emblems
+      if (b.kind === 'nova' || b.kind === 'prism' || b.kind === 'beam' || b.kind === 'pad') {
+        const pulse = 0.72 + 0.28 * Math.sin(nowSec * 6 + b.id);
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `800 ${Math.max(9, Math.round(bh * 0.52))}px "DM Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const glyph = b.kind === 'nova' ? '✦' : b.kind === 'prism' ? '◈' : b.kind === 'beam' ? '═' : '⇄';
+        ctx.fillText(glyph, bcx, bcy + 0.5);
+        ctx.globalAlpha = 1;
+      }
+
+      // Damage crack for multi-HP armored bricks
       if (b.maxHp > 1 && b.hp < b.maxHp) {
         ctx.fillStyle = 'rgba(7, 11, 30, 0.35)';
         ctx.fill();
@@ -545,58 +718,145 @@ class BrickItApp {
       ctx.restore();
     }
 
+    // Horizontal laser beam flashes
+    for (const bm of this.beams) {
+      const ratio = Math.max(0, bm.ttl / 0.36);
+      const by = oy + bm.y * s;
+      ctx.save();
+      ctx.globalAlpha = ratio * 0.38;
+      ctx.fillStyle = bm.color;
+      ctx.fillRect(ox, by - 16 * ratio, this.stage.drawW, 32 * ratio);
+      ctx.globalAlpha = ratio * 0.95;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(ox, by - 3 * ratio, this.stage.drawW, 6 * ratio);
+      ctx.restore();
+    }
+
+    // Radial Nova / Prism shockwave rings
+    for (const rg of this.rings) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, rg.alpha * 0.35);
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(ox + rg.x * s, oy + rg.y * s, rg.radius * s, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = Math.max(0, rg.alpha);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Ball comet trail
+    const pierceActive = this.state.pierceTimer > 0;
     for (let i = 0; i < this.trail.length; i++) {
       const pt = this.trail[i]!;
-      const alpha = ((i + 1) / this.trail.length) * 0.42;
+      const alpha = ((i + 1) / this.trail.length) * (pierceActive ? 0.58 : 0.42);
       const rad = this.state.ball.radius * s * ((i + 2) / (this.trail.length + 2));
       ctx.beginPath();
       ctx.arc(ox + pt.x * s, oy + pt.y * s, rad, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(56, 242, 255, ${alpha.toFixed(3)})`;
+      ctx.fillStyle = pierceActive
+        ? `rgba(251, 146, 60, ${alpha.toFixed(3)})`
+        : `rgba(56, 242, 255, ${alpha.toFixed(3)})`;
       ctx.fill();
     }
 
-    // Paddle
+    // Flanking Wing Pads (when active charges > 0)
     const p = this.state.paddle;
-    const px = ox + (p.x - p.width / 2) * s;
     const py = oy + (p.y - p.height / 2) * s;
-    const pw = p.width * s;
     const ph = Math.max(8, p.height * s);
+    if (this.state.wingPads.charges > 0) {
+      const wp = getWingPadCenters(p, this.state.wingPads, DEFAULT_BRICKIT_CONFIG.worldWidth);
+      const wpw = this.state.wingPads.width * s;
+      const wph = Math.max(7, ph * 0.78);
+      const wpy = oy + wp.y * s - wph / 2;
+      for (const wxCenter of [wp.leftX, wp.rightX]) {
+        const wpx = ox + wxCenter * s - wpw / 2;
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#34D399';
+        ctx.beginPath();
+        ctx.roundRect(wpx - 3, wpy - 3, wpw + 6, wph + 6, wph);
+        ctx.fill();
+        ctx.globalAlpha = 0.96;
+        const wGrad = ctx.createLinearGradient(wpx, wpy, wpx, wpy + wph);
+        wGrad.addColorStop(0, '#A7F3D0');
+        wGrad.addColorStop(1, '#059669');
+        ctx.fillStyle = wGrad;
+        ctx.beginPath();
+        ctx.roundRect(wpx, wpy, wpw, wph, wph / 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Charge pips below main paddle
+      const pipCount = this.state.wingPads.maxCharges;
+      const pipGap = 8;
+      const pipStartX = ox + p.x * s - ((pipCount - 1) * pipGap) / 2;
+      const pipY = py + ph + 10;
+      for (let i = 0; i < pipCount; i++) {
+        ctx.fillStyle = i < this.state.wingPads.charges ? '#34D399' : 'rgba(148,163,184,0.28)';
+        ctx.beginPath();
+        ctx.arc(pipStartX + i * pipGap, pipY, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Main Paddle (fast additive halo — zero shadowBlur)
+    const px = ox + (p.x - p.width / 2) * s;
+    const pw = p.width * s;
     const pGrad = ctx.createLinearGradient(px, py, px, py + ph);
     pGrad.addColorStop(0, '#E0F2FE');
     pGrad.addColorStop(0.45, '#08BCEB');
     pGrad.addColorStop(1, '#1D4ED8');
 
     ctx.save();
-    ctx.shadowColor = 'rgba(8, 188, 235, 0.55)';
-    ctx.shadowBlur = 16;
+    ctx.globalAlpha = 0.24;
+    ctx.fillStyle = '#08BCEB';
+    ctx.beginPath();
+    ctx.roundRect(px - 4, py - 4, pw + 8, ph + 8, (ph + 8) / 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.roundRect(px, py, pw, ph, ph / 2);
     ctx.fillStyle = pGrad;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.78)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.restore();
 
-    // Ball
-    const ball = this.state.ball;
-    const bx = ox + ball.x * s;
-    const by = oy + ball.y * s;
-    const br = Math.max(5, ball.radius * s);
-    const bGrad = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.3, br * 0.1, bx, by, br);
-    bGrad.addColorStop(0, '#FFFFFF');
-    bGrad.addColorStop(0.45, '#FDE047');
-    bGrad.addColorStop(1, '#F97316');
-
-    ctx.save();
-    ctx.shadowColor = 'rgba(255, 194, 28, 0.75)';
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.arc(bx, by, br, 0, Math.PI * 2);
-    ctx.fillStyle = bGrad;
-    ctx.fill();
-    ctx.restore();
+    // Draw primary ball + extra twin balls (fast additive halo — zero shadowBlur)
+    const drawBall = (ball: BrickItBall, isExtra: boolean) => {
+      const bx = ox + ball.x * s;
+      const by = oy + ball.y * s;
+      const br = Math.max(5, ball.radius * s);
+      const haloColor = pierceActive ? 'rgba(251, 146, 60, 0.36)' : isExtra ? 'rgba(217, 70, 239, 0.35)' : 'rgba(255, 194, 28, 0.32)';
+      ctx.save();
+      ctx.fillStyle = haloColor;
+      ctx.beginPath();
+      ctx.arc(bx, by, br * 1.75, 0, Math.PI * 2);
+      ctx.fill();
+      const bGrad = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.3, br * 0.1, bx, by, br);
+      if (isExtra) {
+        bGrad.addColorStop(0, '#FFFFFF');
+        bGrad.addColorStop(0.45, '#F0ABFC');
+        bGrad.addColorStop(1, '#A21CAF');
+      } else {
+        bGrad.addColorStop(0, '#FFFFFF');
+        bGrad.addColorStop(0.45, pierceActive ? '#FB923C' : '#FDE047');
+        bGrad.addColorStop(1, pierceActive ? '#DC2626' : '#F97316');
+      }
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = bGrad;
+      ctx.fill();
+      ctx.restore();
+    };
+    drawBall(this.state.ball, false);
+    for (const eb of this.state.extraBalls) drawBall(eb, true);
 
     // Sparks
     for (const sp of this.sparks) {
@@ -605,6 +865,20 @@ class BrickItApp {
       ctx.fillRect(ox + sp.x * s, oy + sp.y * s, sp.size * Math.max(0.7, s), sp.size * Math.max(0.7, s));
     }
     ctx.globalAlpha = 1;
+
+    // Floating magic/reward callouts
+    for (const co of this.callouts) {
+      const ratio = Math.max(0, co.ttl / co.maxTtl);
+      ctx.save();
+      ctx.globalAlpha = ratio;
+      ctx.font = '800 15px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.85)';
+      ctx.fillText(co.text, ox + co.x * s, oy + co.y * s + 1.5);
+      ctx.fillStyle = co.color;
+      ctx.fillText(co.text, ox + co.x * s, oy + co.y * s);
+      ctx.restore();
+    }
 
     // Ready prompt cue
     if (this.state.phase === 'READY' && !this.overlayVisible && !this.paused) {

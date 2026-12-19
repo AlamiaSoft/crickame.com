@@ -11,21 +11,26 @@ import {
 } from '../src/games/orbitlink';
 
 describe('Orbitlink Planar 2.5D Circuit Engine', () => {
-  it('ships 20 verified circuits solved instantaneously via baked solutionRots (zero runtime solver)', () => {
-    expect(ORBITLINK_CIRCUITS).toHaveLength(20);
+  it('ships 40 verified progressive circuits (circuits 5..40 start completely unconnected) solved via baked solutionRots', () => {
+    expect(ORBITLINK_CIRCUITS).toHaveLength(40);
     const t0 = performance.now();
 
-    for (const circuit of ORBITLINK_CIRCUITS) {
+    for (let i = 0; i < ORBITLINK_CIRCUITS.length; i++) {
+      const circuit = ORBITLINK_CIRCUITS[i]!;
       expect(circuit.solutionRots).toBeDefined();
       const grid = circuit.tiles.map((row) => row.map((cell) => ({ ...cell })));
       const initial = computeOrbitlinkFlux(grid, circuit.source, circuit.relay);
       expect(initial.isSolved).toBe(false);
+      // Mid and master circuits (id >= 5) must start with ZERO pre-connected flux
+      if (circuit.id >= 5) {
+        expect(initial.energizedCount).toBe(0);
+      }
 
       const bakedStartDist = getOrbitlinkBakedDistance(grid, circuit.solutionRots!);
       expect(bakedStartDist).toBeGreaterThan(0);
 
       let steps = 0;
-      const maxSteps = 60;
+      const maxSteps = 90;
       while (!computeOrbitlinkFlux(grid, circuit.source, circuit.relay).isSolved && steps < maxSteps) {
         const step = getOrbitlinkBakedHint(grid, circuit.source, circuit.relay, circuit.solutionRots);
         expect(step).not.toBeNull();
@@ -42,7 +47,7 @@ describe('Orbitlink Planar 2.5D Circuit Engine', () => {
     }
 
     const elapsedMs = performance.now() - t0;
-    expect(elapsedMs).toBeLessThan(150);
+    expect(elapsedMs).toBeLessThan(200);
   });
 
   it('deterministically generates verified 3x3, 4x4, and 5x5 circuits with baked solutions', () => {

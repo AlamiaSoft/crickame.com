@@ -373,6 +373,34 @@ export class SoundEngine {
     } catch {}
   }
 
+  /**
+   * Schedules a synced pentatonic melody phrase (up to 12 notes) directly into
+   * the ear-safe mobile mastering bus. Ideal for chain-reaction brick clears,
+   * OrbitLink conduit surges, and victory ignition sequences.
+   */
+  public playMelodyPhrase(steps: readonly number[], spacingSec: number = 0.065): void {
+    if (this.muted || !Array.isArray(steps) || steps.length === 0) return;
+    if (!this.allowCue('melodyPhrase', 65)) return;
+    const engine = this.initCtx();
+    if (!engine) return;
+    try {
+      const count = Math.min(12, steps.length);
+      const stepDt = Math.max(0.032, Math.min(0.24, spacingSec));
+      const scaleLen = this.PENTATONIC_FREQS.length;
+      for (let i = 0; i < count; i++) {
+        const raw = Math.max(0, Math.floor(steps[i] ?? 0));
+        const octave = Math.floor(raw / scaleLen);
+        const noteIdx = raw % scaleLen;
+        const baseFreq = (this.PENTATONIC_FREQS[noteIdx] ?? 261.63) * Math.min(2, Math.pow(2, octave));
+        const offset = i * stepDt;
+        const decay = 0.18 + (i === count - 1 ? 0.12 : 0);
+        const peak = 0.3 - i * 0.008;
+        this.triggerWarmTone(engine.ctx, engine.out, baseFreq, offset, decay, Math.max(0.16, peak), 'triangle');
+        this.triggerWarmTone(engine.ctx, engine.out, baseFreq * 2, offset, decay * 0.65, Math.max(0.06, peak * 0.36), 'sine');
+      }
+    } catch {}
+  }
+
   /** Smooth tactile tile slide / grid move whoosh. */
   public playTileSlide(): void {
     if (!this.allowCue('slide', 35)) return;

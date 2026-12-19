@@ -528,7 +528,7 @@ export async function listStageSeedRuns(limit = 25, db?: D1Database): Promise<St
 
 /**
  * Daily Cloudflare Cron handler (`0 0 * * *`): maintains a rolling 14-day buffer
- * of verified, solution-baked Daily stages for `orbitlink` and `gridlock`.
+ * of verified, solution-baked Daily stages for `orbitlink`, `gridlock`, and `brickit`.
  * Strictly idempotent — re-running on the same day skips all existing dates.
  */
 export async function runScheduledStageReplenishment(
@@ -537,7 +537,7 @@ export async function runScheduledStageReplenishment(
   bufferDays = 14,
 ): Promise<StageSeedResult[]> {
   const results: StageSeedResult[] = [];
-  for (const gameId of ['orbitlink', 'gridlock'] as const) {
+  for (const gameId of ['orbitlink', 'gridlock', 'brickit'] as const) {
     results.push(
       await seedStagesForGame(
         {

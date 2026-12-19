@@ -115,9 +115,10 @@ describe('Automated & Scheduled Stage Seeding Pipeline', () => {
 
     const first = await scheduled(fakeEvent, TEST_ENV);
     expect(first.ok).toBe(true);
-    expect(first.stageRuns).toHaveLength(2);
+    expect(first.stageRuns).toHaveLength(3);
     expect(first.stageRuns[0]!.insertedCount).toBe(14);
     expect(first.stageRuns[1]!.insertedCount).toBe(14);
+    expect(first.stageRuns[2]!.insertedCount).toBe(14);
 
     // Re-running on the same day must insert 0 and skip all 14 dates
     const second = await scheduled(fakeEvent, TEST_ENV);
@@ -126,5 +127,7 @@ describe('Automated & Scheduled Stage Seeding Pipeline', () => {
     expect(second.stageRuns[0]!.skippedCount).toBe(14);
     expect(second.stageRuns[1]!.insertedCount).toBe(0);
     expect(second.stageRuns[1]!.skippedCount).toBe(14);
+    expect(second.stageRuns[2]!.insertedCount).toBe(0);
+    expect(second.stageRuns[2]!.skippedCount).toBe(14);
   });
 });

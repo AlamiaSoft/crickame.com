@@ -23,8 +23,8 @@ Heavy search algorithms (BFS, A\*, DFS backtracking, GF(2) solvers) **MUST NEVER
 1. **OrbitLink (`packages/game-engine/src/games/orbitlink/index.ts`, `apps/web/src/games/orbitlink.ts`)**
    - **Root cause of lag/freezes:** `rotateCell()` called synchronous `findOrbitlinkNextHint(..., 40000)` **twice per tap** with deep grid clones, plus ~30–40 `ctx.shadowBlur` passes per frame.
    - **Fix:** Every circuit now ships with baked `solutionRots: number[][]`. Runtime hints and optimal-distance feedback use O(N²) `getOrbitlinkBakedHint()` / `getOrbitlinkBakedDistance()` (< 0.05ms even on 5×5 boards). Per-frame `ctx.shadowBlur` replaced with double-stroke additive glow passes.
-   - **Built-in expansion:** `4 → 20` verified circuits (`id: 1..4` handcrafted + `id: 5..20` deterministically generated `3×3`, `4×4`, `5×5`).
-   - **UI:** Replaced 20 wrapping buttons with compact `Daily` + `<select id="circuitSelect">` inside HUD v2 `i` bar.
+   - **Built-in expansion:** `4 → 40` verified progressive circuits (`id: 1..4` `3×3` warmup; `id: 5..20` `4×4` with `0` pre-connected start flux; `id: 21..40` `5×5` master with `0` pre-connected start flux), reactive 4-biome nebula backdrops, live flowing photon pulses, multi-tile chain surges with synced ascending melodies (`playMelodyPhrase`), and Relay Ignition Supernova win sequence.
+   - **UI:** Replaced wrapping buttons with compact `Daily` + `<select id="circuitSelect">` inside HUD v2 `i` bar.
 
 2. **GridLock Isometric 3D (`packages/game-engine/src/games/gridlock-iso/*`, `apps/web/src/games/gridlock.ts`, `apps/web/src/games/gridlock-hit-test.ts`)**
    - **Root cause of lag:** `loadLevel`, `executeMove` (twice), and `#hintBtn` ran synchronous `solveGridlockIsoBFS(..., 60000)` inside the browser.
@@ -34,8 +34,9 @@ Heavy search algorithms (BFS, A\*, DFS backtracking, GF(2) solvers) **MUST NEVER
    - **Built-in expansion:** `5 → 20` verified levels (`id: 1..5` handcrafted + `id: 6..20` pre-generated into `levels-data.ts` for **0ms module import** across `4×4`, `5×5`, and `6×6`).
    - **UI:** Replaced 20 level pills with compact `Daily` + `<select id="levelSelect">`.
 
-3. **BrickIt (`packages/game-engine/src/games/brickit/levels.ts`)**
-   - Expanded `LEVEL_PATTERNS` from `5 → 15` distinct handcrafted stages (`BRICKIT_TOTAL_LEVELS = 15`), added safe modulo wrap-around for endless loops, and exported `generateBrickItStagePayload()` for D1 seeding.
+3. **BrickIt (`packages/game-engine/src/games/brickit/*`, `apps/web/src/games/brickit.ts`)**
+   - Expanded from `5 → 40` progressive pixel-art bitmap stages (`BRICKIT_TOTAL_LEVELS = 40`): Stages `1–3` light onboarding (`18–24` bricks), `4–15` handcrafted icons (*Neon Heart*, *Pixel Invader*, *Cat Face*, *Cyber Rocket*, etc.), and `16–40` deterministic symmetric procedural pixel-art stages.
+   - Added mixed collision shapes (`rect`, `wide`, `circle` bumper orbs, `diamond` crystals), physics-aligned Magic bricks (`nova` shockwave + 3.5s Pierce Overdrive, `prism` cluster redirect + Twin Ball split, `beam` row laser clear) with **synced pentatonic chain melodies**, and temporary flanking **Wing Pads** (`6` catches via `pad` brick or every `6×` combo).
 
 4. **Galaxy Invaders (`packages/game-engine/src/games/galaxy-invaders/waves.ts`)**
    - Kept `campaignWaves = 5`, expanded `WAVE_TEMPLATES` from `4 → 12` distinct formations, added 3 escalating Dreadnought boss tiers (`Sector 5 Dreadnought`, `Nebula Carrier Mk.II`, `Omega Dreadnought Mk.III`), and exported `generateGalaxyInvadersWavePayload()` for D1 seeding.
@@ -64,9 +65,9 @@ Heavy search algorithms (BFS, A\*, DFS backtracking, GF(2) solvers) **MUST NEVER
 
 | Category | Game ID(s) | Stage / Content Source | Count | Runtime Solver? | Status |
 | --- | --- | --- | --- | --- | --- |
-| Puzzles (Upgraded) | `orbitlink` | Built-in + D1 `game_stages` | 20 circuits + 14-day Daily buffer | **NO** (baked `solutionRots`) | Done |
+| Puzzles (Upgraded) | `orbitlink` | Built-in + D1 `game_stages` | 40 circuits + 14-day Daily buffer | **NO** (baked `solutionRots`) | Done |
 | Puzzles (Upgraded) | `gridlock` | Built-in (`levels-data.ts`) + D1 `game_stages` | 20 levels + 14-day Daily buffer | **NO** (baked `solution[]` + Undo) | Done |
-| Arcade (Upgraded) | `brickit` | Built-in + D1 `game_stages` | 15 stages + procedural overflow | NO | Done |
+| Arcade (Upgraded) | `brickit` | Built-in + D1 `game_stages` | 40 pixel-art stages + 14-day Daily buffer | NO | Done |
 | Arcade (Upgraded) | `galaxy-invaders` | Built-in + D1 `game_stages` | 12 wave templates + 3 boss tiers | NO | Done |
 | Puzzles (Procedural / Daily) | `merge-rush`, `daily-flip`, `target-six`, `word-ladder`, `circuit-run`, `number-steps`, `floodit`, `prism-pulse`, `sweepit`, `codebreak` | Deterministic PRNG / Daily generators / curated dicts | Infinite / 100s+ | NO | Clean |
 | Arcade (3D / Handcrafted + Endless) | `ramp-runner` | Handcrafted + Daily/Endless | 6 handcrafted + Daily/Endless | NO | Acceptable (candidate for future expansion) |

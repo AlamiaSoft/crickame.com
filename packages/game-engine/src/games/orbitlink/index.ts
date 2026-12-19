@@ -204,12 +204,16 @@ export function generateVerifiedOrbitlinkCircuit(opts: {
   size: 3 | 4 | 5;
   seed: number;
   lockedCount?: number;
+  scrambleRatio?: number;
+  forceUnconnectedSource?: boolean;
 }): OrbitlinkCircuitSpec {
   const { id, size } = opts;
   const rng = mulberry32(opts.seed ^ Math.imul(id, 2654435761));
   const circuitNames = [
     'Pulse Bridge',
     'Violet Switchboard',
+    'Spark Relay',
+    'Starlight Node',
     'Amber Relay Matrix',
     'Harmonic Core Grid',
     'Photon Conduit',
@@ -228,7 +232,36 @@ export function generateVerifiedOrbitlinkCircuit(opts: {
     'Solstice Loop',
     'Hyperion Matrix',
     'Omega Flux Core',
+    'Celestial Web',
+    'Aurora Gate',
+    'Vortex Lattice',
+    'Pulsar Spine',
+    'Comet Backbone',
+    'Eclipse Switch',
+    'Strata Matrix',
+    'Kestrel Circuit',
+    'Orion Mainframe',
+    'Helios Ring',
+    'Lumen Bridge',
+    'Corona Grid',
+    'Radiant Core',
+    'Solaris Nexus',
+    'Aegis Matrix',
+    'Beacon Array',
+    'Supernova Hub',
+    'Crown Relay',
   ];
+
+  const scrambleRatio =
+    typeof opts.scrambleRatio === 'number'
+      ? Math.max(0.45, Math.min(1.0, opts.scrambleRatio))
+      : size === 3
+        ? 0.62
+        : size === 4
+          ? 0.82
+          : 0.92;
+  const forceUnconnectedSource =
+    typeof opts.forceUnconnectedSource === 'boolean' ? opts.forceUnconnectedSource : size >= 4;
 
   const lockedTarget =
     typeof opts.lockedCount === 'number'
@@ -402,11 +435,11 @@ export function generateVerifiedOrbitlinkCircuit(opts: {
     // Also include a locked visual tile on 3x3 only when we want variety (perimeter is already all active)
     void lockedPlaced;
 
-    // Scramble a deterministic subset of rotatable tiles away from solutionRots
+    // Scramble a deterministic progressive fraction of rotatable tiles away from solutionRots
     const tiles: OrbitlinkTile[][] = solvedTiles.map((row) => row.map((t) => ({ ...t })));
     const targetScrambleCount = Math.min(
       rotatableCoords.length,
-      size === 3 ? 4 + Math.floor(rng() * 3) : size === 4 ? 6 + Math.floor(rng() * 4) : 8 + Math.floor(rng() * 5),
+      Math.max(4, Math.round(rotatableCoords.length * scrambleRatio)),
     );
     for (let i = rotatableCoords.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
@@ -415,18 +448,56 @@ export function generateVerifiedOrbitlinkCircuit(opts: {
       rotatableCoords[j] = tmp;
     }
 
+    const scrambledKeys = new Set<string>();
     let scrambled = 0;
+
+    // Force source tile unconnected on mid/master circuits so players genuinely build flow from 0
+    if (forceUnconnectedSource) {
+      const srcCell = tiles[source.r]?.[source.c];
+      const srcSol = solutionRots[source.r]?.[source.c] ?? 0;
+      if (srcCell && !srcCell.locked && srcCell.kind !== 'locked') {
+        const disconnectingRots: number[] = [];
+        for (let rTry = 0; rTry < 4; rTry++) {
+          if (rTry === srcSol) continue;
+          if (!hasOrbitlinkConnector({ ...srcCell, rot: rTry }, source.dir)) {
+            disconnectingRots.push(rTry);
+          }
+        }
+        if (disconnectingRots.length > 0) {
+          srcCell.rot = disconnectingRots[Math.floor(rng() * disconnectingRots.length)]!;
+          scrambledKeys.add(`${source.r},${source.c}`);
+          scrambled++;
+        }
+      }
+    }
+
     for (const item of rotatableCoords) {
       if (scrambled >= targetScrambleCount) break;
+      const key = `${item.r},${item.c}`;
+      if (scrambledKeys.has(key)) continue;
       const cell = tiles[item.r]![item.c]!;
       const maxSym = item.kind === 'straight' ? 2 : 4;
       const offset = maxSym === 2 ? 1 : 1 + Math.floor(rng() * 3);
       cell.rot = (cell.rot + offset) % 4;
+      scrambledKeys.add(key);
       scrambled++;
     }
 
-    // Ensure starting board is genuinely unsolved
-    if (computeOrbitlinkFlux(tiles, source, relay).isSolved) {
+    // Ensure starting board is genuinely unsolved (and 0 energized if forceUnconnectedSource)
+    if (forceUnconnectedSource) {
+      const srcCell = tiles[source.r]?.[source.c];
+      if (srcCell && hasOrbitlinkConnector(srcCell, source.dir)) {
+        for (let rTry = 0; rTry < 4; rTry++) {
+          if (!hasOrbitlinkConnector({ ...srcCell, rot: rTry }, source.dir)) {
+            srcCell.rot = rTry;
+            break;
+          }
+        }
+      }
+      if (computeOrbitlinkFlux(tiles, source, relay).energizedCount > 0) {
+        continue;
+      }
+    } else if (computeOrbitlinkFlux(tiles, source, relay).isSolved) {
       const first = rotatableCoords[0]!;
       tiles[first.r]![first.c]!.rot = (tiles[first.r]![first.c]!.rot + 1) % 4;
     }
@@ -704,40 +775,73 @@ const HANDCRAFTED_ORBITLINK_CIRCUITS: OrbitlinkCircuitSpec[] = [
   },
 ];
 
-// Verify handcrafted solutionRots are exact solved states before building the 20-circuit pack
+// Verify handcrafted solutionRots and build the 40-circuit progressive pack:
+// - Circuits 1..4  : 3×3 Warmup (0–1 energized at start, par 4–7)
+// - Circuits 5..20 : 4×4 Mid Sectors (source forced unconnected -> 0 energized, scramble 0.72 -> 0.88)
+// - Circuits 21..40: 5×5 Master Sectors (source forced unconnected -> 0 energized, scramble 0.86 -> 0.96)
 function buildOrbitlinkCircuitPack(): readonly OrbitlinkCircuitSpec[] {
-  const verifiedHandcrafted = HANDCRAFTED_ORBITLINK_CIRCUITS.map((c) => {
-    if (c.solutionRots) {
+  const byId = new Map<number, OrbitlinkCircuitSpec>();
+  for (const c of HANDCRAFTED_ORBITLINK_CIRCUITS) {
+    byId.set(c.id, c);
+  }
+
+  const circuits: OrbitlinkCircuitSpec[] = [];
+
+  for (let id = 1; id <= 40; id++) {
+    if (id <= 2) {
+      const c = byId.get(id)!;
       const testGrid = c.tiles.map((row, r) =>
         row.map((t, col) => ({ ...t, rot: c.solutionRots![r]![col]! })),
       );
-      if (computeOrbitlinkFlux(testGrid, c.source, c.relay).isSolved) {
-        return { ...c, par: getOrbitlinkBakedDistance(c.tiles, c.solutionRots) };
+      if (c.solutionRots && computeOrbitlinkFlux(testGrid, c.source, c.relay).isSolved) {
+        circuits.push({ ...c, par: getOrbitlinkBakedDistance(c.tiles, c.solutionRots) });
+        continue;
       }
     }
-    // Fallback: deterministically generate a verified replacement for this id
-    return generateVerifiedOrbitlinkCircuit({
-      id: c.id,
-      name: c.name,
-      size: c.size === 3 ? 3 : 4,
-      seed: 20261219 + c.id * 97,
-      lockedCount: c.size === 3 ? 1 : 2,
-    });
-  });
 
-  const generated: OrbitlinkCircuitSpec[] = [];
-  for (let id = 5; id <= 20; id++) {
-    const size: 3 | 4 | 5 = id <= 8 ? 3 : id <= 15 ? 4 : 5;
-    generated.push(
+    if (id <= 4) {
+      circuits.push(
+        generateVerifiedOrbitlinkCircuit({
+          id,
+          size: 3,
+          seed: 2026121900 + id * 137,
+          lockedCount: id === 3 ? 0 : 1,
+          scrambleRatio: 0.56 + (id - 3) * 0.08,
+          forceUnconnectedSource: id === 4,
+        }),
+      );
+      continue;
+    }
+
+    if (id <= 20) {
+      const progress = (id - 5) / 15;
+      circuits.push(
+        generateVerifiedOrbitlinkCircuit({
+          id,
+          size: 4,
+          seed: 2026122100 + id * 179,
+          lockedCount: id <= 8 ? 0 : id <= 14 ? 1 : 2,
+          scrambleRatio: 0.72 + progress * 0.16,
+          forceUnconnectedSource: true,
+        }),
+      );
+      continue;
+    }
+
+    const progress = (id - 21) / 19;
+    circuits.push(
       generateVerifiedOrbitlinkCircuit({
         id,
-        size,
-        seed: 2026121900 + id * 131,
-        lockedCount: size === 3 ? 0 : size === 4 ? (id % 3) : 1 + (id % 3),
+        size: 5,
+        seed: 2026122300 + id * 211,
+        lockedCount: id <= 26 ? 1 : id <= 33 ? 2 : 3,
+        scrambleRatio: 0.86 + progress * 0.1,
+        forceUnconnectedSource: true,
       }),
     );
   }
-  return [...verifiedHandcrafted, ...generated];
+
+  return circuits;
 }
 
 export const ORBITLINK_CIRCUITS: readonly OrbitlinkCircuitSpec[] = buildOrbitlinkCircuitPack();

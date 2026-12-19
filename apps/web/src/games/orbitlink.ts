@@ -212,8 +212,114 @@ const state = {
   feedbackTimer: null as ReturnType<typeof setTimeout> | null,
   particles: [] as Particle[],
   ambientNodes: [] as AmbientNode[],
+  bgStars: [] as { x: number; y: number; r: number; speed: number; phase: number; color: string }[],
+  floatingToast: null as { text: string; color: string; ttl: number; maxTtl: number } | null,
   time: 0,
 };
+
+interface SectorBiome {
+  name: string;
+  bgInner: string;
+  bgOuter: string;
+  nebulaA: string;
+  nebulaB: string;
+  accent: string;
+}
+
+const SECTOR_BIOMES: readonly SectorBiome[] = [
+  {
+    name: 'Sapphire Nebula',
+    bgInner: '#0e1d3d',
+    bgOuter: '#050814',
+    nebulaA: 'rgba(43, 228, 255, ',
+    nebulaB: 'rgba(29, 110, 255, ',
+    accent: '#2BE4FF',
+  },
+  {
+    name: 'Violet Pulsar',
+    bgInner: '#1e1038',
+    bgOuter: '#060412',
+    nebulaA: 'rgba(178, 75, 243, ',
+    nebulaB: 'rgba(99, 102, 241, ',
+    accent: '#C084FC',
+  },
+  {
+    name: 'Emerald Aurora',
+    bgInner: '#0a2529',
+    bgOuter: '#040a10',
+    nebulaA: 'rgba(52, 211, 153, ',
+    nebulaB: 'rgba(43, 228, 255, ',
+    accent: '#34D399',
+  },
+  {
+    name: 'Solar Gold Core',
+    bgInner: '#291a0d',
+    bgOuter: '#09060d',
+    nebulaA: 'rgba(255, 184, 28, ',
+    nebulaB: 'rgba(244, 63, 94, ',
+    accent: '#FFB81C',
+  },
+];
+
+function getCurrentBiome(): SectorBiome {
+  const idx = Math.floor(Math.max(0, state.levelIndex) / 10) % SECTOR_BIOMES.length;
+  return SECTOR_BIOMES[idx]!;
+}
+
+function initBgStars(): void {
+  const palette = ['#e0f2fe', '#7ceeff', '#c4b5fd', '#fde68a', '#ffffff'];
+  state.bgStars = Array.from({ length: 42 }, (_, i) => ({
+    x: ((i * 73 + 17) % 100) / 100,
+    y: ((i * 41 + 29) % 100) / 100,
+    r: 0.9 + (i % 4) * 0.55,
+    speed: 0.004 + (i % 5) * 0.0022,
+    phase: i * 0.7,
+    color: palette[i % palette.length]!,
+  }));
+}
+
+function drawReactiveBiomeBackdrop(w: number, h: number): void {
+  const biome = getCurrentBiome();
+  const fluxRatio =
+    state.totalConduits > 0 ? Math.min(1, state.energizedCount / state.totalConduits) : 0;
+  const bloom = state.won ? 1.35 : 0.45 + fluxRatio * 0.75;
+
+  const baseGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.08, w * 0.5, h * 0.45, Math.max(w, h) * 0.78);
+  baseGrad.addColorStop(0, biome.bgInner);
+  baseGrad.addColorStop(1, biome.bgOuter);
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Two soft drifting nebula washes that brighten dynamically as flux rises
+  const driftA = Math.sin(state.time * 0.25) * w * 0.06;
+  const driftB = Math.cos(state.time * 0.22) * h * 0.05;
+  const radA = Math.max(w, h) * (0.34 + fluxRatio * 0.14);
+  const nebA = ctx.createRadialGradient(w * 0.28 + driftA, h * 0.34 + driftB, 10, w * 0.28 + driftA, h * 0.34 + driftB, radA);
+  nebA.addColorStop(0, `${biome.nebulaA}${(0.16 * bloom).toFixed(3)})`);
+  nebA.addColorStop(1, `${biome.nebulaA}0)`);
+  ctx.fillStyle = nebA;
+  ctx.fillRect(0, 0, w, h);
+
+  const radB = Math.max(w, h) * (0.32 + fluxRatio * 0.12);
+  const nebB = ctx.createRadialGradient(w * 0.74 - driftA, h * 0.66 - driftB, 10, w * 0.74 - driftA, h * 0.66 - driftB, radB);
+  nebB.addColorStop(0, `${biome.nebulaB}${(0.15 * bloom).toFixed(3)})`);
+  nebB.addColorStop(1, `${biome.nebulaB}0)`);
+  ctx.fillStyle = nebB;
+  ctx.fillRect(0, 0, w, h);
+
+  // Parallax twinkling starfield (zero shadowBlur)
+  for (const st of state.bgStars) {
+    const sy = ((st.y + state.time * st.speed) % 1) * h;
+    const sx = st.x * w;
+    const twinkle = 0.42 + 0.58 * Math.sin(state.time * (1.8 + st.r) + st.phase);
+    ctx.globalAlpha = twinkle * (0.45 + fluxRatio * 0.45);
+    ctx.fillStyle = st.color;
+    ctx.beginPath();
+    ctx.arc(sx, sy, st.r * (state.won ? 1.35 : 1), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
 
 const boardGeo = {
   originX: 0,
@@ -482,6 +588,7 @@ function rotateCell(r: number, c: number): void {
   // Instant O(N²) pre-move evaluation (zero runtime solver!)
   const beforeDist = state.solutionRots ? getOrbitlinkBakedDistance(state.grid, state.solutionRots) : null;
   const beforeEnergized = state.energizedCount;
+  const prevEnergizedGrid = state.energized.map((row) => row.slice());
 
   state.history.push({ r, c, prevRot: cell.rot });
   cell.rot = (cell.rot + 1) % 4;
@@ -494,14 +601,35 @@ function rotateCell(r: number, c: number): void {
   state.energizedCount = status.energizedCount;
   state.totalConduits = status.totalConduits;
 
+  // Staggered ripple pulse on newly energized tiles
+  const newlyLit: Array<{ r: number; c: number }> = [];
+  for (let rr = 0; rr < state.gridSize; rr++) {
+    for (let cc = 0; cc < state.gridSize; cc++) {
+      if (status.energized[rr]?.[cc] && !prevEnergizedGrid[rr]?.[cc]) {
+        newlyLit.push({ r: rr, c: cc });
+        const target = state.grid[rr]?.[cc];
+        if (target) target.pulse = Math.min(1.0, 0.72 + Math.hypot(rr - r, cc - c) * 0.08);
+      }
+    }
+  }
+  const deltaEnergized = status.energizedCount - beforeEnergized;
+
   if (status.isSolved) {
     state.won = true;
     state.completedLevels.add(state.levelIndex);
     renderLevelPills();
     sfx.playWin();
+    if (!sfx.muted && !adultSound.isMuted()) {
+      adultSound.playMelodyPhrase([0, 2, 4, 5, 7, 8], 0.065);
+    }
     triggerOrbitFeedback('win');
-    spawnBurst(state.relay.r + 0.5, state.relay.c + 0.5, '#2BE4FF', 24);
-    spawnBurst(state.relay.r + 0.5, state.relay.c + 0.5, '#FFB81C', 20);
+    state.orbitFX.shockwaves.push({ progress: 0, color: '#2BE4FF' });
+    state.orbitFX.shockwaves.push({ progress: -0.18, color: '#FFB81C' });
+    state.orbitFX.shockwaves.push({ progress: -0.36, color: '#FFFFFF' });
+    state.floatingToast = { text: 'RELAY IGNITED!', color: '#FFB81C', ttl: 1.5, maxTtl: 1.5 };
+    spawnBurst(state.relay.r + 0.5, state.relay.c + 0.5, '#2BE4FF', 22);
+    spawnBurst(state.relay.r + 0.5, state.relay.c + 0.5, '#FFB81C', 24);
+    spawnBurst(state.source.r + 0.5, state.source.c + 0.5, '#67E8F9', 14);
     updateHUD();
 
     const elapsedSeconds = Math.max(1, Math.round((Date.now() - state.runStartedAtMs) / 1000));
@@ -516,7 +644,7 @@ function rotateCell(r: number, c: number): void {
       mountEl: document.getElementById('winScoreReport'),
     });
 
-    setTimeout(() => showWinModal(score), 1450);
+    setTimeout(() => showWinModal(score), 750);
     return;
   }
 
@@ -526,6 +654,24 @@ function rotateCell(r: number, c: number): void {
     triggerOrbitFeedback('suboptimal', {
       label: `${remaining} Conduit${remaining > 1 ? 's' : ''} Unlit`,
     });
+    updateHUD();
+    return;
+  }
+
+  // Multi-Tile Chain Surge celebration + synced ascending melody!
+  if (deltaEnergized >= 3) {
+    const chordSteps = [0, 2, 3, 5, 7, 8].slice(0, Math.min(6, deltaEnergized));
+    if (!sfx.muted && !adultSound.isMuted()) {
+      adultSound.playMelodyPhrase(chordSteps, 0.055);
+    } else {
+      sfx.playProgress();
+    }
+    state.orbitFX.shockwaves.push({ progress: 0, color: '#2BE4FF' });
+    state.floatingToast = { text: `+${deltaEnergized} SURGE!`, color: '#2BE4FF', ttl: 1.05, maxTtl: 1.05 };
+    triggerOrbitFeedback('optimal', { label: `Chain Surge +${deltaEnergized}!` });
+    for (const pt of newlyLit.slice(0, 6)) {
+      spawnBurst(pt.r + 0.5, pt.c + 0.5, '#2BE4FF', 5);
+    }
     updateHUD();
     return;
   }
@@ -1017,6 +1163,30 @@ function drawPlanarCell(cell: VisualCell): void {
     ctx.arc(0, 0, Math.max(3.5, w * 0.085), 0, Math.PI * 2);
     ctx.fill();
 
+    // Live flowing photon pulses traveling along energized conduits
+    if (isEnergized) {
+      const flowSpeed = state.won ? 2.4 : 1.45;
+      const beadT = ((state.time * flowSpeed + (r + c) * 0.35) % 1 + 1) % 1;
+      for (const d of conns) {
+        const dirObj = DIR_ANGLES[((d % 4) + 4) % 4];
+        if (!dirObj) continue;
+        const dist = beadT * (w * 0.42);
+        const px = Math.cos(dirObj.angle) * dist;
+        const py = Math.sin(dirObj.angle) * dist;
+        ctx.globalAlpha = 0.36;
+        ctx.fillStyle = state.won ? '#FFB81C' : '#2BE4FF';
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(3.2, w * 0.068), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.96;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(1.8, w * 0.032), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     ctx.restore();
   } else {
     ctx.save();
@@ -1038,17 +1208,35 @@ function drawPlanarCell(cell: VisualCell): void {
   }
 
   if (isRelay) {
-    const pulse = 0.65 + 0.35 * Math.sin(state.time * 4.5);
+    const fluxRatio = state.totalConduits > 0 ? state.energizedCount / state.totalConduits : 0;
+    const nearWin = fluxRatio >= 0.82 && !state.won;
+    const pulseRate = state.won ? 10 : nearWin ? 8.5 : 4.5;
+    const pulse = 0.65 + 0.35 * Math.sin(state.time * pulseRate);
     ctx.save();
     ctx.strokeStyle = '#FFB81C';
-    ctx.globalAlpha = pulse * 0.26;
-    ctx.lineWidth = 6.5;
+    ctx.globalAlpha = pulse * (nearWin ? 0.42 : 0.26);
+    ctx.lineWidth = nearWin ? 8.5 : 6.5;
     ctx.beginPath();
-    ctx.arc(cx, cy, w * 0.24, 0, Math.PI * 2);
+    ctx.arc(cx, cy, w * (nearWin ? 0.27 : 0.24), 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = pulse;
     ctx.lineWidth = 2.4;
     ctx.stroke();
+
+    // Near-win tension: subtle golden sparks converging onto the Relay
+    if (nearWin) {
+      for (let i = 0; i < 4; i++) {
+        const ang = state.time * 3.2 + i * (Math.PI * 0.5);
+        const inward = (1 - ((state.time * 1.4 + i * 0.25) % 1)) * (w * 0.42);
+        const sx = cx + Math.cos(ang) * (w * 0.14 + inward);
+        const sy = cy + Math.sin(ang) * (w * 0.14 + inward);
+        ctx.globalAlpha = 0.78;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(2, w * 0.036), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.restore();
   }
 
@@ -1124,6 +1312,8 @@ function renderLoop(): void {
 
   if (studioWorldOverride) {
     renderStudioWorldSpec2D(ctx, logicalW, logicalH, studioWorldOverride, state.time, state.time * 12, 0);
+  } else {
+    drawReactiveBiomeBackdrop(logicalW, logicalH);
   }
 
   ctx.save();
@@ -1161,6 +1351,29 @@ function renderLoop(): void {
   }
 
   updateAndDrawParticles();
+
+  if (state.floatingToast) {
+    state.floatingToast.ttl -= dt;
+    if (state.floatingToast.ttl <= 0) {
+      state.floatingToast = null;
+    } else {
+      const progress = 1 - state.floatingToast.ttl / state.floatingToast.maxTtl;
+      const alpha = progress < 0.15 ? progress / 0.15 : Math.max(0, 1 - (progress - 0.15) / 0.85);
+      const tx = boardGeo.originX + boardGeo.boardPx * 0.5;
+      const ty = boardGeo.originY + boardGeo.boardPx * 0.24 - progress * 34;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = '800 22px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.82)';
+      ctx.fillText(state.floatingToast.text, tx, ty + 2);
+      ctx.fillStyle = state.floatingToast.color;
+      ctx.fillText(state.floatingToast.text, tx, ty);
+      ctx.restore();
+    }
+  }
+
   ctx.restore();
 
   requestAnimationFrame(renderLoop);
@@ -1302,6 +1515,7 @@ function bootApp(): void {
   }
 
   initAmbientNodes();
+  initBgStars();
   loadCircuit(dailyCircuitIndex, 'daily');
   requestAnimationFrame(renderLoop);
 }
