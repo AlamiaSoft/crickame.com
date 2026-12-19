@@ -24,10 +24,37 @@ export type CoPilotIntent =
 
 export interface CoPilotTelemetry {
   score: number;
-  status: 'PLAYING' | 'PAUSED' | 'WON' | 'LOST';
+  status: 'PLAYING' | 'PAUSED' | 'LEVEL_UP' | 'WON' | 'LOST';
   lives?: number;
   stageLabel?: string;
   buffCount?: number;
+}
+
+const HORDE_UPGRADE_PRIORITY: readonly string[] = [
+  'twin_barrel',
+  'overclock',
+  'chain_arc',
+  'orbit_blades',
+  'pierce',
+  'nova_pulse',
+  'thrusters',
+  'vitality',
+];
+
+/**
+ * Picks the highest-value TinyHorde level-up reward option for the dev/admin Co-Pilot.
+ * Prioritizes `vitality` (Hull Repair) when HP is low (<= 45%).
+ */
+export function pickBestHordeUpgradeId(
+  optionIds: readonly string[],
+  lowHp: boolean,
+): string | null {
+  if (optionIds.length === 0) return null;
+  if (lowHp && optionIds.includes('vitality')) return 'vitality';
+  for (const preferred of HORDE_UPGRADE_PRIORITY) {
+    if (optionIds.includes(preferred)) return preferred;
+  }
+  return optionIds[0] ?? null;
 }
 
 export interface CoPilotDecision {
@@ -435,6 +462,7 @@ export function createBuiltinArcadeCoPilotAdapter(params: {
   const entry = getEngineRegistryEntry(activeGame);
 
   let timer = 0;
+  let upgradePickTimer = 0;
   let cycleIndex = 0;
   let hordePointerDown = false;
   let dragPhase: {
@@ -482,11 +510,59 @@ export function createBuiltinArcadeCoPilotAdapter(params: {
     reset: () => {
       releaseAll();
       timer = 0;
+      upgradePickTimer = 0;
       cycleIndex = 0;
       onReset();
     },
     step: (dtSec: number): CoPilotDecision => {
       const telemetry = getTelemetry();
+
+      // TinyHorde Level-Up reward dialog: automatically pick the best upgrade card!
+      if (activeGame === 'horde' && telemetry.status === 'LEVEL_UP') {
+        releaseAll();
+        upgradePickTimer += dtSec;
+        if (upgradePickTimer >= 0.42) {
+          upgradePickTimer = 0;
+          const snap = refs.horde.current?.getBotSnapshot?.();
+          const lowHp = Boolean(snap && snap.maxHp > 0 && snap.hp / snap.maxHp <= 0.45);
+          if (typeof document !== 'undefined') {
+            const buttons = Array.from(
+              document.querySelectorAll<HTMLButtonElement>('[data-horde-upgrade-option]'),
+            );
+            if (buttons.length > 0) {
+              const ids = buttons.map((b) => b.dataset.hordeUpgradeOption || '').filter(Boolean);
+              const bestId = pickBestHordeUpgradeId(ids, lowHp);
+              const chosen =
+                buttons.find((b) => b.dataset.hordeUpgradeOption === bestId) ?? buttons[0]!;
+              const label = bestId || 'upgrade';
+              chosen.click();
+              return {
+                actionLabel: `Picked reward: ${label}`,
+                intent: 'collect',
+                acted: true,
+                cursorNorm: { x: 0.5, y: 0.52 },
+              };
+            }
+          }
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', bubbles: true }));
+          }
+          return {
+            actionLabel: 'Picked reward #1',
+            intent: 'collect',
+            acted: true,
+            cursorNorm: { x: 0.5, y: 0.52 },
+          };
+        }
+        return {
+          actionLabel: 'Selecting reward...',
+          intent: 'collect',
+          acted: false,
+          cursorNorm: { x: 0.5, y: 0.52 },
+        };
+      }
+      upgradePickTimer = 0;
+
       if (telemetry.status !== 'PLAYING') {
         releaseAll();
         return {
@@ -527,10 +603,63 @@ export function createBuiltinArcadeCoPilotAdapter(params: {
         };
       }
 
-      // 2. DRAG JOYSTICK (Tiny Horde — continuous figure-8 kiting)
+      // 2. DRAG JOYSTICK (Tiny Horde — smart XP gem attraction + enemy kiting potential field)
       if (entry.inputModel === 'drag_joystick') {
-        const nx = 0.5 + Math.cos(timer * 1.35) * 0.22;
-        const ny = 0.56 + Math.sin(timer * 2.7) * 0.16;
+        const snap = refs.horde.current?.getBotSnapshot?.();
+        let dirX = Math.cos(timer * 1.35);
+        let dirY = Math.sin(timer * 2.7) * 0.72;
+        let label = 'Kiting horde wave';
+        let intent: CoPilotIntent = 'dodge';
+
+        if (snap && (snap.gems.length > 0 || snap.enemies.length > 0)) {
+          let steerX = 0;
+          let steerY = 0;
+
+          // Pull toward nearest XP gem
+          let nearestGem: { x: number; y: number; dist: number } | null = null;
+          for (const g of snap.gems) {
+            const dx = g.x - snap.playerX;
+            const dy = g.y - snap.playerY;
+            const d = Math.hypot(dx, dy);
+            if (!nearestGem || d < nearestGem.dist) {
+              nearestGem = { x: g.x, y: g.y, dist: d };
+            }
+          }
+          if (nearestGem && nearestGem.dist > 4) {
+            steerX += ((nearestGem.x - snap.playerX) / nearestGem.dist) * 1.1;
+            steerY += ((nearestGem.y - snap.playerY) / nearestGem.dist) * 1.1;
+            label = 'Collecting XP gem';
+            intent = 'collect';
+          }
+
+          // Strongly repel from nearby enemies within 135px
+          let evading = false;
+          for (const e of snap.enemies) {
+            const dx = snap.playerX - e.x;
+            const dy = snap.playerY - e.y;
+            const d = Math.hypot(dx, dy);
+            const dangerR = 135 + e.radius;
+            if (d < dangerR && d > 0.1) {
+              const weight = ((dangerR - d) / dangerR) * 2.8;
+              steerX += (dx / d) * weight;
+              steerY += (dy / d) * weight;
+              evading = true;
+            }
+          }
+          if (evading) {
+            label = 'Evading horde';
+            intent = 'dodge';
+          }
+
+          const mag = Math.hypot(steerX, steerY);
+          if (mag > 0.08) {
+            dirX = steerX / mag;
+            dirY = steerY / mag;
+          }
+        }
+
+        const nx = Math.max(0.16, Math.min(0.84, 0.5 + dirX * 0.22));
+        const ny = Math.max(0.2, Math.min(0.86, 0.56 + dirY * 0.18));
         const pt = toClient(nx, ny);
         if (pt) {
           if (!hordePointerDown) {
@@ -541,18 +670,37 @@ export function createBuiltinArcadeCoPilotAdapter(params: {
           refs.horde.current?.handlePointerMove(9001, pt.cx, pt.cy);
         }
         return {
-          actionLabel: 'Kiting horde wave',
-          intent: 'dodge',
+          actionLabel: label,
+          intent,
           acted: true,
           dragFromNorm: { x: 0.5, y: 0.56 },
           cursorNorm: { x: nx, y: ny },
         };
       }
 
-      // 3. BOARD TAP (Turbo Ludo & Classic Ludo — tap die & token zones)
+      // 3. BOARD TAP (Turbo Ludo & Classic Ludo — invoke direct roll/move actions reliably)
       if (entry.inputModel === 'board_tap') {
         if (timer >= 0.85) {
           timer = 0;
+          cycleIndex += 1;
+          if (activeGame === 'ludo') {
+            refs.ludo.current?.triggerAction();
+            return {
+              actionLabel: 'Rolling / moving token',
+              intent: 'tap',
+              acted: true,
+              cursorNorm: { x: 0.5, y: 0.86 },
+            };
+          }
+          if (activeGame === 'classic_ludo') {
+            refs.classic_ludo.current?.handleSpaceAction();
+            return {
+              actionLabel: 'Rolling / advancing piece',
+              intent: 'tap',
+              acted: true,
+              cursorNorm: { x: 0.5, y: 0.86 },
+            };
+          }
           const tapPoints = [
             { x: 0.5, y: 0.88, label: 'Rolling die' },
             { x: 0.28, y: 0.72, label: 'Selecting token' },
@@ -560,12 +708,6 @@ export function createBuiltinArcadeCoPilotAdapter(params: {
             { x: 0.72, y: 0.72, label: 'Checking move' },
           ];
           const pick = tapPoints[cycleIndex % tapPoints.length]!;
-          cycleIndex += 1;
-          const pt = toClient(pick.x, pick.y);
-          if (pt) {
-            if (activeGame === 'ludo') refs.ludo.current?.handlePointerDown(pt.cx, pt.cy);
-            if (activeGame === 'classic_ludo') refs.classic_ludo.current?.handlePointerDown(pt.cx, pt.cy);
-          }
           return {
             actionLabel: pick.label,
             intent: 'tap',
@@ -638,7 +780,7 @@ export function createBuiltinArcadeCoPilotAdapter(params: {
           activeGame === 'merge'
             ? { x: 0.24 + ((cycleIndex * 0.19) % 0.52), y: 0.2 }
             : activeGame === 'carrom'
-            ? { x: 0.5, y: 0.76 }
+            ? { x: 0.5, y: 0.52 }
             : { x: 0.5, y: 0.62 };
         const toNorm =
           activeGame === 'merge'

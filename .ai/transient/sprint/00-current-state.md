@@ -1,8 +1,8 @@
 # Current Sprint State: Sprint 14 — Growth, Anti-Cheat Integrity & Multiplayer Scale
 
-**Current Phase:** `Zero-Runtime-Solver Architecture, Seed-Time Hints, GridLock Mobile Hit-Test Fix, Stage Expansions & Scheduled D1 Seeding Pipeline implemented on feat/arcade-wave-3-games; ready for queued Bot/Co-Pilot follow-up.`
+**Current Phase:** `Zero-Runtime-Solver, 40-Stage BrickIt/OrbitLink Upgrades & Dev/Admin-Only Co-Pilot Gating (+ TinyHorde Reward Auto-Collection) implemented on feat/arcade-wave-3-games.`
 **Active Branch:** `feat/arcade-wave-3-games` (ahead of `main` @ `98e443f`)  
-**Queued Priority Follow-Up:** Audit playability of all games under Bots/Co-Pilot, **strictly gate Bots/Co-Pilot to dev/admin-only** (players must not hand games to bots), and fix **TinyHorde** bot failing to click/collect reward choices inside the level-up dialog.
+**Completed Follow-Up:** Audited all bots/Co-Pilot adapters (`docs/product/COPILOT-BOT-AUDIT.md`), strictly gated Co-Pilot/Bot UI & hooks to dev/admin-only (`coPilotAccess.ts`), fixed TinyHorde `LEVEL_UP` reward auto-collection + smart XP/kiting AI, and fixed Ludo/Carrom Co-Pilot input routing.
 **Standard:** `responsive-pwa-engineering` (v1.1.0), `docs/design/VISUAL-DIRECTION.md`, & AGENTS.md Bootstrap Protocols  
 **Rule Compliance:** Full compliance with minimal-API central session store, visual direction SSOT (Rule 7), source preservation invariant, zero invented data invariant. Sprint 14 execution DAG tracked in [03-sprint-14-growth-dag.md](file:///e:/Alamia/crickame.com/.ai/transient/backlog/03-sprint-14-growth-dag.md).
 

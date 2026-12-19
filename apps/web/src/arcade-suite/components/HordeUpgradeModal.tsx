@@ -9,6 +9,7 @@ interface HordeUpgradeModalProps {
 export function HordeUpgradeModal({ level, options, onPick }: HordeUpgradeModalProps) {
   return (
     <div
+      data-horde-upgrade-modal="true"
       className="fixed inset-0 z-30 flex items-end sm:items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
       onPointerDown={(e) => e.stopPropagation()}
     >
@@ -29,6 +30,8 @@ export function HordeUpgradeModal({ level, options, onPick }: HordeUpgradeModalP
             <button
               key={opt.id}
               type="button"
+              data-horde-upgrade-option={opt.id}
+              data-horde-upgrade-index={idx}
               onClick={() => onPick(opt.id)}
               className="w-full min-h-[64px] p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 border border-white/10 hover:border-white/20 active:scale-[0.99] text-left flex items-center justify-between gap-4 transition-all cursor-pointer"
             >

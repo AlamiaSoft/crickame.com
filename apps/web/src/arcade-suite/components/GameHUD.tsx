@@ -26,6 +26,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { InfoGlyph } from '../../components/hud/StandardGameHud';
+import { useCoPilotAuthorized } from '../game/coPilotAccess';
 import type { CarromHudSnapshot } from '../game/carromEngine';
 import type { ClassicLudoHudSnapshot } from '../game/classicLudoEngine';
 import { getGameLabel } from '../game/duel';
@@ -122,6 +123,7 @@ export function GameHUD({
   onTogglePause,
   onBackToHub,
 }: GameHUDProps) {
+  const canUseCoPilot = useCoPilotAuthorized();
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -338,7 +340,7 @@ export function GameHUD({
               </button>
             )}
 
-            {onToggleCoPilot && isActiveRun && (
+            {canUseCoPilot && onToggleCoPilot && isActiveRun && (
               <button
                 type="button"
                 onClick={() => {

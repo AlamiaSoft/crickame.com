@@ -1,5 +1,6 @@
 import { AlertTriangle, Bot, Hand, Pause, Play, RotateCcw, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCoPilotAuthorized } from '../game/coPilotAccess';
 import type { CoPilotAdapter, CoPilotDecision } from '../game/coPilotTester';
 
 export interface CoPilotSessionState {
@@ -33,6 +34,8 @@ export function useCoPilotSession(
   adapter: CoPilotAdapter | null,
   open: boolean
 ): CoPilotSessionState {
+  const authorized = useCoPilotAuthorized();
+  const effectiveOpen = open && authorized;
   const adapterRef = useRef<CoPilotAdapter | null>(adapter);
   adapterRef.current = adapter;
 
@@ -64,12 +67,12 @@ export function useCoPilotSession(
     adapterRef.current?.setTimeScale?.(1);
   }, []);
 
-  // Stop & release cleanly if tester panel is closed or game switches
+  // Stop & release cleanly if tester panel is closed, unauthorized, or game switches
   useEffect(() => {
-    if (!open) {
+    if (!effectiveOpen) {
       stopCleanly();
     }
-  }, [open, stopCleanly]);
+  }, [effectiveOpen, stopCleanly]);
 
   useEffect(() => {
     return () => {
@@ -87,7 +90,7 @@ export function useCoPilotSession(
   }, [running]);
 
   useEffect(() => {
-    if (!open || !running) return;
+    if (!effectiveOpen || !running) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement) {
         const tag = e.target.tagName;
@@ -110,7 +113,7 @@ export function useCoPilotSession(
 
   // Main live Co-Pilot driver loop (fixed ~15Hz decision tick for smooth visual readability)
   useEffect(() => {
-    if (!open || !running) return;
+    if (!effectiveOpen || !running) return;
     const currentAdapter = adapterRef.current;
     if (!currentAdapter) return;
 
@@ -187,7 +190,7 @@ export function useCoPilotSession(
       adapterRef.current?.releaseInputs?.();
       adapterRef.current?.setTimeScale?.(1);
     };
-  }, [open, running, speedMult]);
+  }, [effectiveOpen, running, speedMult]);
 
   const start = useCallback(() => {
     const ad = adapterRef.current;
@@ -244,7 +247,7 @@ export function useCoPilotSession(
   }, []);
 
   return {
-    active: open,
+    active: effectiveOpen,
     running,
     speedMult,
     supportsSpeedToggle: Boolean(adapter?.supportsSpeedToggle),
@@ -268,7 +271,8 @@ export function useCoPilotSession(
  * inside any game canvas container so creators watch every Co-Pilot decision live.
  */
 export function CoPilotCursorOverlay({ session }: { session: CoPilotSessionState }) {
-  if (!session.active || !session.running) return null;
+  const authorized = useCoPilotAuthorized();
+  if (!authorized || !session.active || !session.running) return null;
   const cursor = session.decision.cursorNorm;
   const dragFrom = session.decision.dragFromNorm;
   const isAssist = session.humanAssistSec > 0;
@@ -340,7 +344,8 @@ interface CoPilotTesterBarProps {
  * (Studio preview, Fullscreen AI Game, or Built-In Classic Arcade arena).
  */
 export function CoPilotTesterBar({ session, gameTitle, onClose }: CoPilotTesterBarProps) {
-  if (!session.active) return null;
+  const authorized = useCoPilotAuthorized();
+  if (!authorized || !session.active) return null;
 
   const statusText =
     !session.running
