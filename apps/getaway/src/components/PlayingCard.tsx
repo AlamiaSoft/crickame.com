@@ -289,7 +289,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(
             xmlns="http://www.w3.org/2000/svg"
           >
             <rect width="140" height="196" rx="10" fill="#f8f5ee" />
-            <rect x="7" y="7" width="126" height="182" rx="6" fill="#132238" />
+            <rect x="7" y="7" width="126" height="182" rx="6" fill="var(--card-back-bg, #132238)" />
             <rect
               x="12"
               y="12"
@@ -297,7 +297,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(
               height="172"
               rx="4"
               fill="none"
-              stroke="#d4a24c"
+              stroke="var(--card-back-accent, #d4a24c)"
               strokeWidth="1.5"
               strokeOpacity="0.85"
             />
@@ -311,11 +311,11 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(
                 <path
                   d="M8 0 L16 8 L8 16 L0 8 Z"
                   fill="none"
-                  stroke="#d4a24c"
+                  stroke="var(--card-back-accent, #d4a24c)"
                   strokeWidth="0.7"
                   strokeOpacity="0.32"
                 />
-                <circle cx="8" cy="8" r="1.3" fill="#d4a24c" fillOpacity="0.4" />
+                <circle cx="8" cy="8" r="1.3" fill="var(--card-back-accent, #d4a24c)" fillOpacity="0.4" />
               </pattern>
             </defs>
             <rect
@@ -332,16 +332,16 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(
               cy="98"
               rx="22"
               ry="32"
-              fill="#0d1829"
-              stroke="#d4a24c"
+              fill="var(--card-back-core, #0d1829)"
+              stroke="var(--card-back-accent, #d4a24c)"
               strokeWidth="1.6"
             />
             <path
               d="M70 76 L80 98 L70 120 L60 98 Z"
-              fill="#d4a24c"
+              fill="var(--card-back-accent, #d4a24c)"
               fillOpacity="0.85"
             />
-            <circle cx="70" cy="98" r="4.5" fill="#132238" />
+            <circle cx="70" cy="98" r="4.5" fill="var(--card-back-bg, #132238)" />
           </svg>
         </div>
       );

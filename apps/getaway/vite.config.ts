@@ -11,9 +11,12 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@grid-engine': path.resolve(__dirname, '../../packages/game-engine/src/games'),
     },
   },
   server: {
-    port: 3001,
+    port: 3000,
+    host: '0.0.0.0',
+    allowedHosts: true,
   },
 });
