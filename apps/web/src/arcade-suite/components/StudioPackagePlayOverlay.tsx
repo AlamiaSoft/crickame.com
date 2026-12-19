@@ -7,8 +7,11 @@ import {
   CheckCircle2,
   Eye,
   Lightbulb,
+  LogOut,
   Play,
   RotateCcw,
+  Settings,
+  Star,
   Undo2,
   Volume2,
   VolumeX,
@@ -25,6 +28,7 @@ import {
   type StudioSimulation,
   type StudioSimulationSnapshot,
 } from '@crickiq/game-engine';
+import { InfoGlyph } from '../../components/hud/StandardGameHud';
 import { reportGameScore } from '../../services/score-reporter';
 import { StudioPackageAudio } from '../game/studioPackageAudio';
 import { StudioPackageRenderer } from '../game/studioPackageRenderer';
@@ -65,6 +69,8 @@ export function StudioPackagePlayOverlay({
   const [stage, setStage] = useState(1);
   const [botEnabled, setBotEnabled] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [spriteViewerOpen, setSpriteViewerOpen] = useState(
     isStudioPreview && initialSpritesOpen
   );
@@ -407,104 +413,155 @@ export function StudioPackagePlayOverlay({
 
   const maxWidthClass = driver.maxWidthClass ?? 'max-w-[460px]';
   const stageContainerSize = isSideScroller
-    ? 'max-h-[460px] aspect-[720/420]'
+    ? 'max-w-full max-h-full w-auto h-full aspect-[720/420]'
     : isGridPuzzle
-      ? 'max-h-[580px] aspect-[420/520]'
-      : 'h-full max-h-[760px] aspect-[390/720]';
+      ? 'max-w-full max-h-full w-auto h-full aspect-[420/520]'
+      : 'max-w-full max-h-full w-auto h-full aspect-[390/720]';
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#070B16] text-white flex flex-col items-center justify-between overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#070B1E] text-[#F8FAFF] flex flex-col items-center justify-between overflow-hidden">
       <header
-        className={`w-full ${maxWidthClass} px-3 py-2.5 flex items-center justify-between gap-2 border-b border-white/10 bg-[#0B1224]/90 backdrop-blur-md z-10`}
+        className={`relative w-full ${maxWidthClass} px-3 pt-2.5 pb-1.5 z-30 shrink-0`}
       >
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          {/* Top-Left: Tiny circular `i` toggle (HUD v2) */}
+          <button
+            type="button"
+            onClick={() => setHudMenuOpen((open) => !open)}
+            aria-expanded={hudMenuOpen}
+            aria-label={hudMenuOpen ? 'Hide game controls' : 'Show game controls'}
+            title={hudMenuOpen ? 'Hide controls' : 'Game info & controls'}
+            className={`flex items-center justify-center p-0 aspect-square w-8 h-8 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md shadow-lg transition active:scale-95 shrink-0 cursor-pointer ${
+              hudMenuOpen
+                ? 'bg-[#08BCEB] border-[#7CEEFF] text-[#070B1E] shadow-[0_0_18px_rgba(8,188,235,0.45)]'
+                : 'bg-[#101733]/85 hover:bg-[#18224A]/95 border-[#28376B] text-[#F8FAFF]'
+            }`}
+          >
+            {hudMenuOpen ? <X className="w-4 h-4" /> : <InfoGlyph className="w-4 h-4" />}
+          </button>
+
+          {/* Top-Center: Compact Score + Streak/Stage Capsule */}
+          <div className="rounded-full border border-[#2BE4FF]/30 bg-[#101733]/88 backdrop-blur-md px-3.5 py-1 shadow-lg flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 leading-none">
+              <Star className="w-3.5 h-3.5 text-[#FFC21C] fill-[#FFC21C] shrink-0" />
+              <span className="font-mono-tabular text-sm sm:text-base font-extrabold text-[#F8FAFF]">
+                {(hud?.score ?? 0).toLocaleString()}
+              </span>
+            </div>
+            <span className="h-3.5 w-px bg-[#9FB0D9]/25 shrink-0" aria-hidden="true" />
+            <span className="font-mono-tabular text-[11px] font-bold text-[#7CEEFF] whitespace-nowrap leading-none">
+              {hud && hud.combo > 0 ? `×${hud.combo}` : `S${stage}`}
+            </span>
+          </div>
+
+          {/* Top-Right: Tiny circular Settings gear */}
           <button
             type="button"
             onClick={() => {
-              audioRef.current?.stopMusic();
-              onClose();
+              setHudMenuOpen(false);
+              setSettingsOpen(true);
             }}
-            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/15 cursor-pointer"
-            aria-label="Exit game"
+            aria-label="Game settings"
+            title="Game Settings"
+            className="flex items-center justify-center p-0 aspect-square w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[#28376B] bg-[#101733]/85 hover:bg-[#18224A]/95 backdrop-blur-md active:scale-95 text-[#F8FAFF] shadow-lg transition shrink-0 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <Settings className="w-4 h-4" />
           </button>
-          <div className="min-w-0">
-            <div className="font-display font-extrabold text-sm whitespace-nowrap">
-              {pkg.spec.title}
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-cyan-300 font-semibold whitespace-nowrap">
-              <span>{hud?.scene?.hudSubtitle ?? `Stage ${stage}`}</span>
-              {isStudioPreview && (
+        </div>
+
+        {/* Collapsible `i` Control Bar */}
+        {hudMenuOpen && (
+          <div
+            role="toolbar"
+            aria-label="Game controls menu"
+            className="mt-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#2BE4FF]/28 bg-[#101733]/95 px-2 py-1.5 shadow-2xl backdrop-blur-md max-w-full"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setHudMenuOpen(false);
+                audioRef.current?.stopMusic();
+                onClose();
+              }}
+              aria-label="Exit game"
+              className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#28376B] bg-[#18224A]/90 hover:bg-[#FF4D5A]/20 hover:border-[#FF4D5A]/60 text-[11px] font-semibold text-[#F8FAFF] hover:text-rose-100 whitespace-nowrap cursor-pointer"
+            >
+              <LogOut className="w-3 h-3" />
+              <span>Exit</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRenderMode((r) => (r === '2d' ? '3d' : '2d'))}
+              className={`h-7 px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer ${
+                renderMode === '3d'
+                  ? 'bg-[#08BCEB]/20 text-[#7CEEFF] border-[#2BE4FF]/55'
+                  : 'bg-[#18224A]/90 text-[#F8FAFF] border-[#28376B]'
+              }`}
+              title="Switch between 2D Luminous and 3D WebGL stage"
+            >
+              <Box className="w-3 h-3" />
+              <span>{renderMode.toUpperCase()}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setHudMenuOpen(false);
+                startPlay(stage);
+              }}
+              className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#28376B] bg-[#18224A]/90 hover:bg-[#1F2D60] text-[11px] font-semibold text-[#F8FAFF] whitespace-nowrap cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3 text-[#2BE4FF]" />
+              <span>Restart</span>
+            </button>
+
+            {isStudioPreview && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHudMenuOpen(false);
+                    setSpriteViewerOpen(true);
+                  }}
+                  className="h-7 px-2.5 rounded-lg bg-[#08BCEB]/18 hover:bg-[#08BCEB]/28 border border-[#08BCEB]/55 text-[#7CEEFF] text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                >
+                  <Eye className="w-3 h-3" />
+                  <span>Sprites</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBotEnabled((b) => !b)}
+                  className={`h-7 px-2 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer ${
+                    botEnabled
+                      ? 'bg-[#08BCEB] text-[#070B1E] border-[#7CEEFF]'
+                      : 'bg-[#18224A]/90 text-[#F8FAFF] border-[#28376B]'
+                  }`}
+                  title="Toggle CoPilot Bot Playtester"
+                >
+                  <Bot className="w-3 h-3" />
+                  <span>Bot</span>
+                </button>
                 <span
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold"
+                  className="inline-flex items-center gap-0.5 px-2 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold whitespace-nowrap"
                   title="Automated Studio Certification"
                 >
                   <CheckCircle2 className="w-2.5 h-2.5" />
                   {certReport.score}%
                 </span>
-              )}
-            </div>
-          </div>
-        </div>
+              </>
+            )}
 
-        <div className="flex items-center gap-1.5">
-          <div className="px-2.5 py-1 rounded-xl bg-white/10 text-right">
-            <div className="text-xs font-extrabold leading-tight">{hud?.score ?? 0}</div>
-            <div className="text-[10px] text-amber-300 font-bold leading-tight">
-              {hud && hud.combo > 0 ? `×${hud.combo} STREAK` : 'READY'}
-            </div>
+            <span className="h-4 w-px bg-[#9FB0D9]/25 shrink-0" aria-hidden="true" />
+            <span className="px-1 text-[11px] font-mono-tabular text-[#9FB0D9] whitespace-nowrap">
+              {pkg.spec.title} · {hud?.scene?.hudSubtitle ?? `Stage ${stage}`}
+            </span>
           </div>
-          {isStudioPreview && (
-            <>
-              <button
-                type="button"
-                onClick={() => setSpriteViewerOpen(true)}
-                className="px-2.5 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/35 text-cyan-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                Sprites
-              </button>
-              <button
-                type="button"
-                onClick={() => setBotEnabled((b) => !b)}
-                className={`p-1.5 rounded-xl border text-xs cursor-pointer ${
-                  botEnabled
-                    ? 'bg-amber-400 text-slate-950 border-amber-300'
-                    : 'bg-white/10 text-slate-200 border-white/10'
-                }`}
-                title="Toggle CoPilot Bot Playtester"
-              >
-                <Bot className="w-4 h-4" />
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            onClick={() => setRenderMode((r) => (r === '2d' ? '3d' : '2d'))}
-            className={`px-2 py-1.5 rounded-xl border text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer ${
-              renderMode === '3d'
-                ? 'bg-indigo-500/80 text-white border-indigo-400'
-                : 'bg-white/10 text-slate-200 border-white/10'
-            }`}
-            title="Switch between 2D Luminous and 3D WebGL stage"
-          >
-            <Box className="w-3.5 h-3.5" />
-            {renderMode.toUpperCase()}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMuted((m) => !m)}
-            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/15 cursor-pointer"
-            aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-          >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
-        </div>
+        )}
       </header>
 
-      <main className={`relative flex-1 w-full ${maxWidthClass} flex items-center justify-center overflow-hidden px-2 py-2`}>
-        <div className={`relative w-full ${stageContainerSize} rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#081022]`}>
+      <main className={`relative flex-1 min-h-0 w-full ${maxWidthClass} flex items-center justify-center overflow-hidden px-2 py-2`}>
+        <div className={`relative ${stageContainerSize} rounded-3xl overflow-hidden border border-[#28376B] shadow-2xl bg-[#081022]`}>
           {renderMode === '3d' ? (
             <Suspense
               fallback={
@@ -737,6 +794,76 @@ export function StudioPackagePlayOverlay({
           </>
         )}
       </footer>
+
+      {settingsOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#070B1E]/72 backdrop-blur-sm flex items-center justify-center p-4"
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget) setSettingsOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Game Settings"
+            className="w-full max-w-xs rounded-2xl border border-[#2BE4FF]/28 bg-[#101733]/96 p-4 space-y-4 shadow-2xl text-[#F8FAFF]"
+          >
+            <div className="flex items-center justify-between border-b border-[#28376B] pb-2.5">
+              <div className="flex items-center gap-2 font-display text-base font-bold">
+                <Settings className="w-4 h-4 text-[#2BE4FF]" />
+                Settings
+              </div>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                aria-label="Close settings"
+                className="p-0 aspect-square h-7 w-7 rounded-full border border-[#28376B] bg-[#18224A] hover:border-[#2BE4FF]/55 text-[#F8FAFF] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[#9FB0D9]">Sound &amp; Music</span>
+                <button
+                  type="button"
+                  onClick={() => setMuted((m) => !m)}
+                  aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+                  className={`h-8 px-3 rounded-lg border font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                    muted
+                      ? 'border-[#28376B] bg-[#18224A] text-[#9FB0D9]'
+                      : 'border-[#2BE4FF]/55 bg-[#08BCEB]/20 text-[#7CEEFF]'
+                  }`}
+                >
+                  {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                  {muted ? 'Muted' : 'On'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-[#9FB0D9]">Renderer</span>
+                <button
+                  type="button"
+                  onClick={() => setRenderMode((r) => (r === '2d' ? '3d' : '2d'))}
+                  className="h-8 px-3 rounded-lg border border-[#08BCEB]/55 bg-[#08BCEB]/18 font-semibold inline-flex items-center gap-1.5 text-[#7CEEFF] cursor-pointer"
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  {renderMode === '3d' ? '3D WebGL' : '2D Luminous'}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(false)}
+              className="w-full h-9 rounded-xl bg-gradient-to-r from-[#2BE4FF] to-[#1D6EFF] hover:brightness-110 text-[#070B1E] font-bold text-xs cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
 
       {isStudioPreview && spriteViewerOpen && (
         <StudioSpriteViewerModal

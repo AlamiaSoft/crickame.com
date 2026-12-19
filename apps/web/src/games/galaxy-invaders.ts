@@ -14,7 +14,34 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
+import {
+  clientToLogicalPoint,
+  computeSafeStageViewport,
+  getHudSafeInsets,
+  type SafeStageViewport,
+} from '../components/hud/responsive-stage';
 import { reportGameScore } from '../services/score-reporter';
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'galaxy-invaders',
+      backHref: '/arcade',
+      primaryMetric: { label: 'Score', selector: '#hud-score' },
+      secondaryMetric: { label: 'Lives', selector: '#hud-lives' },
+      menuSelectors: ['#btn-pause', '#btn-restart', '#btn-fullscreen'],
+      settingsSelectors: ['#btn-sound'],
+      toolSelectors: ['#btn-burst'],
+      statusSelector: '#hud-wave',
+      stageSelector: '#gi-stage-wrap',
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 import {
   applyDomThemeOverride,
   hydrateActiveStudioProject,
@@ -115,6 +142,13 @@ class GalaxyInvadersController {
   private shakeTimer = 0;
   private lastTs = 0;
   private animTime = 0;
+  private dpr = 1;
+  private stage: SafeStageViewport = computeSafeStageViewport(
+    960,
+    600,
+    DEFAULT_GALAXY_INVADERS_CONFIG.worldWidth,
+    DEFAULT_GALAXY_INVADERS_CONFIG.worldHeight
+  );
 
   constructor() {
     this.state = createInitialGalaxyInvadersState(this.config, 1);
@@ -148,7 +182,8 @@ class GalaxyInvadersController {
     const mapClientX = (clientX: number): number => {
       const rect = this.canvas.getBoundingClientRect();
       if (!rect.width) return this.config.worldWidth / 2;
-      return ((clientX - rect.left) / rect.width) * this.config.worldWidth;
+      const pt = clientToLogicalPoint(clientX, 0, rect, this.stage);
+      return Math.max(0, Math.min(this.config.worldWidth, pt.x));
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
@@ -271,31 +306,22 @@ class GalaxyInvadersController {
 
   private resizeStage(): void {
     const rect = this.stageWrap.getBoundingClientRect();
-    const pad = 16;
-    const availW = Math.max(260, rect.width - pad);
-    const availH = Math.max(200, rect.height - pad);
-    const isPortrait = availH > availW * 1.1;
-
-    let cssW = availW;
-    let cssH: number;
-    if (isPortrait) {
-      // Generous tall arcade arena on portrait phones (matches BrickIt portrait feel)
-      cssH = Math.min(availH - 12, availW * 1.45);
-      cssW = availW;
-    } else {
-      const aspect = this.config.worldWidth / this.config.worldHeight;
-      cssH = cssW / aspect;
-      if (cssH > availH) {
-        cssH = availH;
-        cssW = cssH * aspect;
-      }
-    }
-
+    const cssW = Math.max(260, Math.round(rect.width || window.innerWidth));
+    const cssH = Math.max(200, Math.round(rect.height || window.innerHeight));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.style.width = `${Math.round(cssW)}px`;
-    this.canvas.style.height = `${Math.round(cssH)}px`;
+
+    this.dpr = dpr;
+    this.canvas.style.width = `${cssW}px`;
+    this.canvas.style.height = `${cssH}px`;
     this.canvas.width = Math.round(cssW * dpr);
     this.canvas.height = Math.round(cssH * dpr);
+    this.stage = computeSafeStageViewport(
+      cssW,
+      cssH,
+      this.config.worldWidth,
+      this.config.worldHeight,
+      getHudSafeInsets(false)
+    );
   }
 
   private togglePause(): void {
@@ -580,8 +606,10 @@ class GalaxyInvadersController {
     const ctx = this.ctx;
     const cw = this.canvas.width;
     const ch = this.canvas.height;
-    const sx = cw / this.config.worldWidth;
-    const sy = ch / this.config.worldHeight;
+    const dpr = this.dpr;
+    const s = this.stage.scale * dpr;
+    const ox = this.stage.offsetX * dpr;
+    const oy = this.stage.offsetY * dpr;
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -590,7 +618,7 @@ class GalaxyInvadersController {
       const elapsed = performance.now() * 0.001;
       renderStudioWorldSpec2D(ctx, cw, ch, studioWorldOverride, elapsed, elapsed * 10, 0);
     } else {
-      // Deep cosmos backdrop
+      // Deep cosmos backdrop (full-bleed)
       const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
       bgGrad.addColorStop(0, '#050817');
       bgGrad.addColorStop(0.55, '#090F29');
@@ -599,10 +627,22 @@ class GalaxyInvadersController {
       ctx.fillRect(0, 0, cw, ch);
     }
 
-    // Scale into logical 960x600 coordinate space + subtle hit shake
+    // Subtle luminous playfield frame inside HUD-safe rect
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 11, 30, 0.28)';
+    ctx.strokeStyle = 'rgba(43, 228, 255, 0.16)';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.beginPath();
+    ctx.roundRect(ox, oy, this.stage.drawW * dpr, this.stage.drawH * dpr, 14 * dpr);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Uniform scale into logical 960x600 coordinate space + subtle hit shake
     const shakeX = this.shakeTimer > 0 ? (Math.random() - 0.5) * 9 : 0;
     const shakeY = this.shakeTimer > 0 ? (Math.random() - 0.5) * 9 : 0;
-    ctx.scale(sx, sy);
+    ctx.translate(ox, oy);
+    ctx.scale(s, s);
     ctx.translate(shakeX, shakeY);
 
     // Parallax stars

@@ -107,25 +107,31 @@ function detectInitialStudioRoute(): {
   tab: StudioTabId;
   projectId: string | null;
   assetSubTab: 'all' | 'sheets';
+  uiSubView: 'themes' | 'hud';
 } {
   if (typeof window === 'undefined') {
-    return { tab: 'overview', projectId: null, assetSubTab: 'all' };
+    return { tab: 'overview', projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
   }
   const search = new URLSearchParams(window.location.search);
   const rawTab = search.get('tab')?.trim().toLowerCase();
   const rawTool = search.get('tool')?.trim().toLowerCase();
+  const rawView = search.get('view')?.trim().toLowerCase();
   const rawProject = search.get('project')?.trim();
   const rawFactory = search.get('factory')?.trim().toLowerCase();
 
   if (rawProject) {
     const matched = getStudioProjectById(rawProject);
     if (matched) {
-      return { tab: 'projects', projectId: matched.projectId, assetSubTab: 'all' };
+      return { tab: 'projects', projectId: matched.projectId, assetSubTab: 'all', uiSubView: 'themes' };
     }
   }
 
+  if (rawTab === 'hud' || rawTool === 'hud' || (rawTab === 'ui' && rawView === 'hud')) {
+    return { tab: 'ui', projectId: null, assetSubTab: 'all', uiSubView: 'hud' };
+  }
+
   if (rawTab === 'worlds' || rawTool === 'worlds' || search.get('worlds') === '1') {
-    return { tab: 'worlds', projectId: null, assetSubTab: 'all' };
+    return { tab: 'worlds', projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
   }
   if (
     rawTab === 'sprites' ||
@@ -137,6 +143,7 @@ function detectInitialStudioRoute(): {
       tab: 'assets',
       projectId: null,
       assetSubTab: rawTab === 'sprites' || rawTool === 'sprites' || search.get('sprites') === '1' ? 'sheets' : 'all',
+      uiSubView: 'themes',
     };
   }
   if (rawTab === 'factory' || rawTool === 'factory') {
@@ -144,10 +151,11 @@ function detectInitialStudioRoute(): {
       tab: 'projects',
       projectId: rawFactory ? `factory:${rawFactory}` : 'factory:cat-jump',
       assetSubTab: 'all',
+      uiSubView: 'themes',
     };
   }
   if (rawTab === 'builder' || rawTab === 'levels' || rawTab === 'community' || rawTab === 'remix') {
-    return { tab: 'remix', projectId: null, assetSubTab: 'all' };
+    return { tab: 'remix', projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
   }
   if (
     rawTab === 'overview' ||
@@ -159,9 +167,9 @@ function detectInitialStudioRoute(): {
     rawTab === 'versions' ||
     rawTab === 'settings'
   ) {
-    return { tab: rawTab, projectId: null, assetSubTab: 'all' };
+    return { tab: rawTab, projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
   }
-  return { tab: 'overview', projectId: null, assetSubTab: 'all' };
+  return { tab: 'overview', projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
 }
 
 export function StudioWorkspaceShell({
@@ -588,7 +596,7 @@ export function StudioWorkspaceShell({
 
               {activeTab === 'effects' && <StudioEffectsLibraryPanel />}
 
-              {activeTab === 'ui' && <StudioUiLibraryPanel />}
+              {activeTab === 'ui' && <StudioUiLibraryPanel initialView={initialRoute.uiSubView} />}
 
               {activeTab === 'remix' && (
                 <StudioRemixTemplatesPanel

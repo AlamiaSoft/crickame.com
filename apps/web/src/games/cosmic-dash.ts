@@ -11,7 +11,23 @@ import {
 } from '@crickiq/game-engine';
 import { getSiteUrl } from '../services/siteConfig';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 import { reportGameScore } from '../services/score-reporter';
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'cosmic-dash',
+      backHref: '/arcade',
+      menuSelectors: ['#btn-open-directives', '#btn-share-run', '#btn-fullscreen-toggle'],
+      settingsSelectors: ['#btn-audio-toggle'],
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 import {
   applyDomThemeOverride,
   hydrateActiveStudioProject,

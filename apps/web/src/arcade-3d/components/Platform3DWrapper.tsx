@@ -167,18 +167,7 @@ export function Platform3DWrapper({
         }}
       >
         {children({ onBackToHub: handleBackToHub })}
-        <button
-          id="fullscreenBtn"
-          ref={fullscreenBtnRef}
-          type="button"
-          aria-label="Enter Fullscreen"
-          title="Fullscreen (F)"
-          className="fixed top-[54px] right-2.5 z-40 flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-slate-900/90 text-slate-200 shadow-lg transition hover:border-cyan-400/70 hover:text-white cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
-            fullscreen
-          </span>
-        </button>
+        {/* Single tiny circular Neon & 3D Tune button (bottom-right prevents collision with game top-right Settings gear) */}
         <button
           id="studioSettingsBtn"
           type="button"
@@ -188,17 +177,26 @@ export function Platform3DWrapper({
           }}
           aria-label="Global Neon and 3D Studio Settings"
           aria-expanded={settingsOpen}
-          title="Neon & 3D Studio Settings"
-          className={`fixed top-[94px] right-2.5 z-40 flex h-8 w-8 items-center justify-center rounded-lg border shadow-lg transition cursor-pointer ${
+          title="Neon & 3D Settings (F = Fullscreen)"
+          className={`fixed bottom-3 right-3 z-40 flex p-0 aspect-square h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md shadow-lg transition cursor-pointer ${
             settingsOpen
-              ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200'
-              : 'border-white/15 bg-slate-900/90 text-slate-200 hover:border-cyan-400/70 hover:text-white'
+              ? 'border-[#7CEEFF] bg-[#08BCEB]/25 text-[#7CEEFF]'
+              : 'border-[#28376B] bg-[#101733]/85 text-[#F8FAFF] hover:border-[#2BE4FF]/60 hover:text-white'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
+          <span className="material-symbols-outlined text-[17px] leading-none" aria-hidden="true">
             tune
           </span>
         </button>
+        {/* Hidden keyboard-bound fullscreen anchor retained for F-key toggle compatibility */}
+        <button
+          id="fullscreenBtn"
+          ref={fullscreenBtnRef}
+          type="button"
+          aria-label="Enter Fullscreen"
+          tabIndex={-1}
+          className="sr-only"
+        />
         <PlatformVisualSettingsModal
           open={settingsOpen}
           settings={visualSettings}

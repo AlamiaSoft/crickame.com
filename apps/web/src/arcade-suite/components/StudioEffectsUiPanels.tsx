@@ -15,6 +15,7 @@ import {
 } from '../../services/platform-visual-settings';
 import { getApiBaseUrl } from '../../services/storage';
 import { EditabilityPill } from './StudioSharedVisuals';
+import { StudioHudPreviewWorkbench } from './StudioHudPreviewWorkbench';
 
 const CUSTOM_FX_KEY = 'gamepad_studio_custom_fx_v1';
 const CUSTOM_UI_KEY = 'gamepad_studio_custom_ui_v1';
@@ -701,8 +702,31 @@ function defaultUiConfig(spec: StudioUiThemeSpec): UiThemeConfig {
   };
 }
 
-export function StudioUiLibraryPanel() {
+export function StudioUiLibraryPanel({
+  initialView = 'themes',
+}: {
+  initialView?: 'themes' | 'hud';
+} = {}) {
+  const [subView, setSubView] = useState<'themes' | 'hud'>(initialView);
   const [category, setCategory] = useState('all');
+
+  useEffect(() => {
+    setSubView(initialView);
+  }, [initialView]);
+
+  const switchSubView = (next: 'themes' | 'hud') => {
+    setSubView(next);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', 'ui');
+      if (next === 'hud') {
+        url.searchParams.set('view', 'hud');
+      } else {
+        url.searchParams.delete('view');
+      }
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
   const [query, setQuery] = useState('');
   const [customUi, setCustomUi] = useState<StoredCustomUi[]>(() => readStored<StoredCustomUi>(CUSTOM_UI_KEY));
 
@@ -795,18 +819,83 @@ export function StudioUiLibraryPanel() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-cyan-300">
-          Interactive Interface &amp; Lighting Workbench
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-cyan-300">
+            Interactive Interface &amp; Lighting Workbench
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
+            UI Library
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+            Preview HUD glass surfaces, pause overlays, and `--gp-*` visual treatments live, or test the canonical Dual-Orientation HUD v2 Workbench.
+          </p>
         </div>
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
-          UI Library
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-          Preview HUD glass surfaces, pause overlays, and `--gp-*` visual treatments live, customize colors &amp; neon lighting, apply globally, or save custom themes.
-        </p>
+
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-white/15 bg-[#0D1528] shrink-0">
+          <button
+            type="button"
+            onClick={() => switchSubView('themes')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              subView === 'themes'
+                ? 'bg-cyan-400 text-slate-950'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Themes &amp; Tokens
+          </button>
+          <button
+            type="button"
+            onClick={() => switchSubView('hud')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              subView === 'hud'
+                ? 'bg-cyan-400 text-slate-950'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            HUD v2 Workbench
+          </button>
+        </div>
       </div>
 
+      {subView === 'hud' ? (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap shrink-0">
+              Preview Theme:
+            </span>
+            {allItems.slice(0, 10).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSelectedId(item.id)}
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  item.id === selectedUi.id
+                    ? 'border-cyan-400 bg-cyan-500/15 text-cyan-200'
+                    : 'border-white/10 bg-[#0D1528] text-slate-300 hover:border-white/25'
+                }`}
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full border border-white/20 shrink-0"
+                  style={{ backgroundColor: item.swatches[2] ?? '#2BE4FF' }}
+                />
+                <span>{item.name}</span>
+              </button>
+            ))}
+          </div>
+
+          <StudioHudPreviewWorkbench
+            themeConfig={{
+              name: selectedUi.name,
+              bgHex: config.bgHex,
+              surfaceHex: config.surfaceHex,
+              primaryHex: config.primaryHex,
+              secondaryHex: config.secondaryHex,
+              neonGlow: config.neonGlow,
+            }}
+          />
+        </div>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left 7 Cols: UI Presets */}
         <div className="lg:col-span-7 space-y-3">
@@ -1139,6 +1228,7 @@ export function StudioUiLibraryPanel() {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

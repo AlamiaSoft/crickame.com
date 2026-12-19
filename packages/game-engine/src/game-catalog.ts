@@ -8,6 +8,7 @@
  */
 
 import { PLATFORM_SCORING_CONFIG } from './scoring-sot';
+import type { GameOrientationPolicy } from './hud-contract';
 
 export type GameCategory = 'puzzles' | 'arcade' | 'board' | 'cards' | 'kids';
 export type PuzzleSubcategory = 'logic' | 'math' | 'words';
@@ -58,6 +59,8 @@ export interface GameCatalogEntry {
   comingSoon?: boolean;
   /** Kids activity age minimum (for /kids) */
   minAge?: number;
+  /** Natural default HUD orientation policy (HUD v2) */
+  orientationPolicy?: GameOrientationPolicy;
 }
 
 export const CARDS_APP_ORIGIN = 'https://cards.gamepad.win';
@@ -1125,6 +1128,73 @@ export function getHomeAllGames(): GameCatalogEntry[] {
 
 export function getDuelGames(): GameCatalogEntry[] {
   return GAME_CATALOG.filter((g) => g.duelEligible && !g.comingSoon);
+}
+
+export const GAME_ORIENTATION_POLICIES: Readonly<Record<string, GameOrientationPolicy>> = {
+  // Portrait-first (9:16 preferred)
+  'orbit-snap': 'portrait',
+  'cat-jump': 'portrait',
+  'brickit': 'portrait',
+  'galaxy-invaders': 'portrait',
+  'cosmic-dash': 'portrait',
+  'stack-snap': 'portrait',
+  'stack-crush': 'portrait',
+  'merge-rush': 'portrait',
+  'word-ladder': 'portrait',
+  'target-six': 'portrait',
+  'codebreak': 'portrait',
+  'number-steps': 'portrait',
+  'daily-flip': 'portrait',
+  'snack-drop': 'portrait',
+  'flip-stick': 'portrait',
+  'slice-balance': 'portrait',
+  'thumb-duel': 'portrait',
+  // Landscape-first (16:9 preferred)
+  'bhabi-thulla': 'landscape',
+  'rung': 'landscape',
+  'eight-ball-legend': 'landscape',
+  'solo-pocket': 'landscape',
+  'hellfire-rider': 'landscape',
+  'ramp-runner': 'landscape',
+  'ricochet-heist': 'landscape',
+  'domino-spark': 'landscape',
+  'carrom-strike': 'landscape',
+  'pocket-golf': 'landscape',
+  'ricochet-shot': 'landscape',
+  'ring-out': 'landscape',
+  'pac-quest': 'landscape',
+  // Adaptive (dual 16:9 / 9:16)
+  'gridlock': 'adaptive',
+  'floodit': 'adaptive',
+  'orbitlink': 'adaptive',
+  'prism-pulse': 'adaptive',
+  'sweepit': 'adaptive',
+  'circuit-run': 'adaptive',
+  'minefield': 'adaptive',
+  'ludo-arena': 'adaptive',
+  'classic-ludo': 'adaptive',
+  'turbo-ludo': 'adaptive',
+  'aqua-arcade': 'adaptive',
+  'prism-break': 'adaptive',
+  'tiny-horde': 'adaptive',
+  'courtyard-craft': 'adaptive',
+  'kids-zone': 'adaptive',
+  'flip': 'adaptive',
+  'pictures': 'adaptive',
+  'letters': 'adaptive',
+  'rhymes': 'adaptive',
+  'circuit': 'adaptive',
+  'numbers': 'adaptive',
+  'piano': 'adaptive',
+  'bubbles': 'adaptive',
+};
+
+export function getGameOrientationPolicy(gameId: string): GameOrientationPolicy {
+  const entry = getGameById(gameId);
+  if (entry?.orientationPolicy) return entry.orientationPolicy;
+  const norm = gameId.trim().toLowerCase();
+  if (entry && GAME_ORIENTATION_POLICIES[entry.id]) return GAME_ORIENTATION_POLICIES[entry.id]!;
+  return GAME_ORIENTATION_POLICIES[norm] ?? 'adaptive';
 }
 
 export function getLeaderboardGames(group: 'puzzle' | 'arcade'): GameCatalogEntry[] {

@@ -48,7 +48,6 @@ import {
   GridMastersWorkspace,
   type GridMastersTab,
 } from './components/grid/GridMastersWorkspace';
-import { HudDesignSample } from './components/hud/HudDesignSample';
 import { sharedBotEngine } from './engine/botEngine';
 import { TableMemoryManager } from './engine/botMemory';
 import { SUIT_NAME, SUIT_SYMBOL } from './engine/deck';
@@ -256,11 +255,10 @@ export default function App() {
     const qGame = new URLSearchParams(window.location.search).get('game')?.toLowerCase();
     return path.startsWith('/rung') || qGame === 'rung' ? 'rung' : 'getaway';
   });
-  const [appSuite, setAppSuite] = useState<'cards' | 'grids' | 'hud'>(() => {
+  const [appSuite, setAppSuite] = useState<'cards' | 'grids'>(() => {
     if (typeof window === 'undefined') return 'cards';
     const path = window.location.pathname.toLowerCase();
     const params = new URLSearchParams(window.location.search);
-    if (path.startsWith('/hud') || params.has('hud')) return 'hud';
     if (path.startsWith('/grid') || params.has('grid')) return 'grids';
     return 'cards';
   });
@@ -1380,11 +1378,7 @@ export default function App() {
             aria-label="Primary navigation"
             className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar"
           >
-            {appSuite === 'hud' ? (
-              <span className="text-xs font-medium text-stone-400 whitespace-nowrap">
-                Standardized Web &amp; Play Store HUD Kit
-              </span>
-            ) : appSuite === 'cards' ? (
+            {appSuite === 'cards' ? (
                   [
                     { id: 'play', label: 'Play' },
                     { id: 'clubs', label: 'Clubs' },
@@ -1625,9 +1619,7 @@ export default function App() {
           />
         )
       ) : screen === 'menu' ? (
-        appSuite === 'hud' ? (
-          <HudDesignSample />
-        ) : appSuite === 'grids' ? (
+        appSuite === 'grids' ? (
           <GridMastersWorkspace
             activeTab={gridTab}
             onSelectTab={setGridTab}

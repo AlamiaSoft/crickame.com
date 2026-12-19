@@ -7,7 +7,28 @@ import {
 } from '@crickiq/game-engine';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
+import { getHudSafeInsets } from '../components/hud/responsive-stage';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'floodit',
+      backHref: '/puzzles',
+      primaryMetric: { label: 'Moves', selector: '#movesDisplay' },
+      menuSelectors: ['#replaySameBtn', '#newBoardBtn', '#fullscreenBtn', '#tierPills'],
+      settingsSelectors: ['#trackSelect', '#musicBtn', '#muteBtn', '#patternBtn'],
+      toolSelectors: ['#undoBtn', '#hintBtn'],
+      statusSelector: '#statusBadge',
+      stageSelector: '#canvasWrapper',
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 import {
   applyDomThemeOverride,
   hydrateActiveStudioProject,
@@ -1119,14 +1140,18 @@ function resizeCanvas(): void {
   canvas.height = Math.floor(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const minDim = Math.min(w, h);
+  const insets = getHudSafeInsets(true);
+  const safeBottom = Math.max(insets.safeBottom, 92);
+  const safeW = Math.max(220, w - insets.safeLeft - insets.safeRight);
+  const safeH = Math.max(180, h - insets.safeTop - safeBottom);
+  const minDim = Math.min(safeW, safeH);
   const N = state.gridSize;
   boardGeo.gap = Math.max(3, Math.min(7, minDim * 0.011));
-  const maxBoard = minDim * 0.74;
+  const maxBoard = minDim * 0.9;
   boardGeo.cellSize = Math.max(18, Math.min(62, (maxBoard - boardGeo.gap * (N - 1)) / N));
   boardGeo.boardPx = boardGeo.cellSize * N + boardGeo.gap * (N - 1);
-  boardGeo.originX = (w - boardGeo.boardPx) * 0.5;
-  boardGeo.originY = (h - boardGeo.boardPx) * 0.5 + 3;
+  boardGeo.originX = insets.safeLeft + (safeW - boardGeo.boardPx) * 0.5;
+  boardGeo.originY = insets.safeTop + (safeH - boardGeo.boardPx) * 0.5;
 }
 
 function cellCenter(r: number, c: number): { x: number; y: number } {
@@ -1674,6 +1699,10 @@ function bootApp(): void {
   });
 
   window.addEventListener('resize', resizeCanvas);
+  const canvasWrapper = document.getElementById('canvasWrapper');
+  if (canvasWrapper && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => resizeCanvas()).observe(canvasWrapper);
+  }
 
   startTier(3, true);
   requestAnimationFrame(renderLoop);

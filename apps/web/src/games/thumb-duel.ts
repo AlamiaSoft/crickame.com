@@ -26,8 +26,26 @@ import { requestRewardedAd } from '../services/ad-network';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import { mountDomStudioSlotHost } from '../services/studio-slot-runtime';
+import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 
 mountDomStudioSlotHost('thumb-duel', '/arcade/thumb-duel');
+
+if (typeof window !== 'undefined') {
+  const mountHud = () =>
+    mountDomStandardHud({
+      gameId: 'thumb-duel',
+      backHref: '/arcade',
+      primaryMetric: { label: 'Best', selector: '#best-ms' },
+      secondaryMetric: { label: 'Lives', selector: '#lives-val' },
+      menuSelectors: ['#btn-restart', '#btn-fullscreen'],
+      settingsSelectors: ['#btn-sound'],
+    });
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mountHud, 0));
+  } else {
+    setTimeout(mountHud, 0);
+  }
+}
 
 type GamePhase = 'IDLE' | 'WAITING' | 'FAKEOUT' | 'GO' | 'RESULT' | 'GAMEOVER';
 
