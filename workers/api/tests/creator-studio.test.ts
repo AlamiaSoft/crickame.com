@@ -150,7 +150,7 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     expect(authAdmin.status).toBe(200);
   });
 
-  it('stores and serves compressed sprite atlases, enforces 128 KB limit, and fails closed 503 on unconfigured AI sprite key', async () => {
+  it('stores and serves compressed sprite atlases, enforces 320 KB limit, and fails closed 503 on unconfigured AI sprite key', async () => {
     const sampleBytes = 'UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
     const uploadRes = await app.request('/api/studio/sprites', {
       method: 'POST',
@@ -172,7 +172,7 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     expect(fetchRes.headers.get('Content-Type')).toBe('image/webp');
     expect(fetchRes.headers.get('Cache-Control')).toContain('immutable');
 
-    const oversizedB64 = 'A'.repeat(180 * 1024);
+    const oversizedB64 = 'A'.repeat(450 * 1024);
     const tooLargeRes = await app.request('/api/studio/sprites', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

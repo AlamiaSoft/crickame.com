@@ -78,6 +78,7 @@ const WAVE_A_IDS = new Set([
 const WAVE_B_IDS = new Set([
   'floodit',
   'orbitlink',
+  'critterlink',
   'prism-pulse',
   'sweepit',
   'ludo-arena',

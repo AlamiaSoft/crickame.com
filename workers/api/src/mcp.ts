@@ -1,12 +1,16 @@
 import { Hono, type Context } from 'hono';
 import {
+  ASSET_BACKEND_OPTIONS,
   COSMIC_DESIGN_SYSTEM_TOKENS,
   GAME_CATALOG,
   STUDIO_ENTITY_REGISTRY,
   STUDIO_FX_REGISTRY,
   STUDIO_UI_REGISTRY,
+  STUDIO_VISUAL_IDENTITIES,
   STUDIO_WORLD_REGISTRY,
+  VISUAL_ASSET_RECIPES,
   certifyGamePackage,
+  compileVisualAssetPrompt,
   createGamePackageV2,
   createStudioSimulation,
   designDeterministicFxFromPrompt,
@@ -15,6 +19,7 @@ import {
   getDeterministicSuggestions,
   getStudioCapability,
   getStudioSpriteById,
+  getVisualIdentityByGameId,
   listStudioCapabilities,
   listStudioSprites,
   patchProjectSlot,
@@ -35,6 +40,7 @@ import {
   type StudioRegistryKind,
   type StudioWorldBackdrop,
   type StudioWorldDirectorMode,
+  type VisualAssetRecipeKind,
 } from '@crickiq/game-engine';
 import { creatorStudioRouter } from './creator-studio';
 import { getAdminAnalytics, getPwaMetrics } from './db';
@@ -493,6 +499,35 @@ const MCP_TOOLS: McpToolDef[] = [
         baseUiId: { type: 'string' },
       },
       required: ['prompt'],
+    },
+  },
+  {
+    name: 'studio_list_visual_identities',
+    description:
+      'Lists Game Visual Studio Art Bibles (per-game visual identities like Critterlink, OrbitLink, BrickIt, Cat Jump), asset prompt recipes, and local GPU / cloud generation backends.',
+    scope: 'creator',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'studio_compile_asset_prompt',
+    description:
+      'Compiles a style-consistent positive/negative asset prompt + GTX 1080 Ti (11 GB Pascal FP16) ComfyUI workflow settings for any game Visual Identity and asset recipe.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        gameId: { type: 'string', description: 'e.g. critterlink, orbitlink, brickit, cat-jump' },
+        recipe: {
+          type: 'string',
+          description:
+            'concept_board | character_reference | expression_strip | pose_strip | environment_tile | world_backdrop | fx_strip | ui_badge',
+        },
+        subject: { type: 'string' },
+        frameCount: { type: 'number' },
+        expressions: { type: 'array', items: { type: 'string' } },
+        extraNotes: { type: 'string' },
+      },
+      required: ['gameId', 'recipe', 'subject'],
     },
   },
   // --- Admin-Scoped Tools (omitted from unauthenticated tools/list; enforced -32001 on call) ---
@@ -1361,6 +1396,38 @@ mcpRouter.post('/', async (c) => {
           keyConfigured: cfg.keyConfigured,
           allowedHosts: cfg.allowedHosts,
         };
+        break;
+      }
+
+      case 'studio_list_visual_identities': {
+        payload = {
+          identities: STUDIO_VISUAL_IDENTITIES,
+          recipes: VISUAL_ASSET_RECIPES,
+          backends: ASSET_BACKEND_OPTIONS,
+        };
+        break;
+      }
+
+      case 'studio_compile_asset_prompt': {
+        const gameId = String(args.gameId ?? '').trim().toLowerCase();
+        const identity = getVisualIdentityByGameId(gameId);
+        if (!identity) {
+          throw new Error(`Unknown visual identity "${gameId}".`);
+        }
+        const subject = String(args.subject ?? '').trim();
+        if (!subject) {
+          throw new Error('subject is required.');
+        }
+        payload = compileVisualAssetPrompt({
+          identity,
+          recipe: String(args.recipe ?? 'expression_strip') as VisualAssetRecipeKind,
+          subject,
+          frameCount: typeof args.frameCount === 'number' ? args.frameCount : undefined,
+          expressions: Array.isArray(args.expressions)
+            ? args.expressions.filter((e): e is string => typeof e === 'string')
+            : undefined,
+          extraNotes: typeof args.extraNotes === 'string' ? args.extraNotes : undefined,
+        });
         break;
       }
 

@@ -10,6 +10,7 @@ import { CloudUpload, Copy, Download, Pause, Play, RotateCcw, Sparkles } from 'l
 import { getApiBaseUrl } from '../../services/storage';
 import { EditabilityPill } from './StudioSharedVisuals';
 import { StudioSpriteHubPanel } from './StudioSpriteHubPanel';
+import { VisualIdentityComposer } from './VisualIdentityComposer';
 
 const CUSTOM_ASSETS_KEY = 'gamepad_studio_custom_entities_v1';
 
@@ -553,6 +554,9 @@ export function StudioAssetLibraryPanel({
           </button>
         </div>
       </div>
+
+      {/* Game Visual Identity & Prompt Recipe Composer */}
+      <VisualIdentityComposer />
 
       {/* Subtabs */}
       <div className="flex gap-1 border-b border-white/10 overflow-x-auto">

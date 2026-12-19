@@ -30,7 +30,9 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(31);
+    expect(creatorNames).toHaveLength(33);
+    expect(creatorNames).toContain('studio_list_visual_identities');
+    expect(creatorNames).toContain('studio_compile_asset_prompt');
     expect(creatorNames).toContain('studio_list_projects');
     expect(creatorNames).toContain('studio_inspect_project');
     expect(creatorNames).toContain('studio_search_registry');
@@ -62,7 +64,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(35);
+    expect(adminList.result.tools).toHaveLength(37);
     expect(adminList.result.tools.some((t) => t.name === 'studio_promote_to_catalog')).toBe(true);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
 

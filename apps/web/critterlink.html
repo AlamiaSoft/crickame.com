@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#EBF7EE" />
+  <title>Critterlink — Cozy Woodland Puzzle | GAMEPAD.win</title>
+  <meta name="description" content="Rotate mossy woodland stepping-stone tiles to guide stranded forest friends back together across 40 handcrafted floating islands on GAMEPAD.win." />
+  <link rel="canonical" href="https://play.gamepad.win/puzzles/critterlink" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=DM+Mono:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="/src/index.css" />
+  <link rel="stylesheet" href="/src/juice.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #FFF7E8 0%, #EBF7EE 55%, #D7EFE0 100%);
+      color: #2F4838;
+    }
+    .cl-display {
+      font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .cl-mono {
+      font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .cl-card {
+      background: rgba(255, 251, 242, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(124, 179, 122, 0.35);
+      box-shadow: 0 20px 44px -10px rgba(47, 72, 56, 0.25), 0 2px 0 rgba(255, 255, 255, 0.85) inset;
+      color: #2F4838;
+    }
+    .cl-btn {
+      transition: transform 0.14s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cl-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .cl-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .cl-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    #islandSelect {
+      height: 32px;
+      min-width: 138px;
+      max-width: min(210px, 60vw);
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(124, 179, 122, 0.48);
+      background: rgba(255, 251, 242, 0.95);
+      color: #2F4838;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+    .cl-toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 48;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      background: linear-gradient(135deg, #FFD166, #FF9E64);
+      color: #3D2614;
+      border: 1.5px solid #FFF7E8;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    }
+    .cl-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    /* Warm woodland accent overrides for HUD v2 while preserving circular i/gear geometry */
+    .gp-hud-v2-score {
+      background: rgba(255, 251, 242, 0.9) !important;
+      border-color: rgba(124, 179, 122, 0.45) !important;
+      color: #2F4838 !important;
+      box-shadow: 0 8px 22px rgba(47, 72, 56, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    }
+    .gp-hud-v2-score .gp-hud-v2-label {
+      color: #5C7A66 !important;
+    }
+    .gp-hud-v2-score .gp-hud-v2-val {
+      color: #2F4838 !important;
+    }
+    .gp-hud-v2-score .gp-hud-v2-val.is-accent {
+      color: #B47A0E !important;
+    }
+    .gp-hud-v2-score .gp-hud-v2-divider {
+      background: rgba(124, 179, 122, 0.35) !important;
+    }
+    .gp-hud-v2-circle {
+      background: rgba(255, 251, 242, 0.92) !important;
+      border-color: rgba(124, 179, 122, 0.5) !important;
+      color: #2F4838 !important;
+      box-shadow: 0 8px 18px rgba(47, 72, 56, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    .gp-hud-v2-circle[aria-expanded="true"] {
+      background: linear-gradient(135deg, #FF9E64 0%, #FF7E67 100%) !important;
+      border-color: #FFF7E8 !important;
+      color: #FFFDF8 !important;
+      box-shadow: 0 6px 18px rgba(255, 126, 103, 0.42) !important;
+    }
+    .gp-hud-v2-dock {
+      background: rgba(255, 251, 242, 0.9) !important;
+      border-color: rgba(124, 179, 122, 0.42) !important;
+      box-shadow: 0 10px 24px rgba(47, 72, 56, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    }
+    .gp-hud-v2-bar {
+      background: rgba(255, 251, 242, 0.96) !important;
+      border-color: rgba(124, 179, 122, 0.45) !important;
+      color: #2F4838 !important;
+      box-shadow: 0 12px 30px rgba(47, 72, 56, 0.2) !important;
+    }
+    .gp-hud-v2-bar .gp-hud-v2-chip {
+      background: rgba(235, 247, 238, 0.95) !important;
+      border-color: rgba(124, 179, 122, 0.45) !important;
+      color: #2F4838 !important;
+    }
+    .gp-hud-v2-bar .gp-hud-v2-status {
+      color: #4D6B58 !important;
+    }
+    .gp-hud-v2-dialog {
+      background: rgba(255, 251, 242, 0.98) !important;
+      border-color: rgba(124, 179, 122, 0.5) !important;
+      color: #2F4838 !important;
+    }
+  </style>
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="h-dvh w-screen overflow-hidden relative">
+
+  <!-- Hidden/Reparented Legacy Controls for HUD v2 -->
+  <div id="clLegacyControls" class="hidden">
+    <div id="gameBrandIcon"></div>
+    <span id="movesDisplay">0</span>
+    <span id="parDisplay">4</span>
+    <span id="levelSubtitle">Island 1 • Acorn Crossing</span>
+    <select id="islandSelect" aria-label="Choose Woodland Island"></select>
+    <button id="dailyBtn" type="button" class="cl-btn px-3 h-8 rounded-full bg-[#FFEFC9] hover:bg-[#FFE3A3] border border-[#E6B84C] text-xs font-extrabold text-[#5A3E0A] cursor-pointer whitespace-nowrap">
+      Daily
+    </button>
+    <button id="sanctuaryBtn" type="button" class="cl-btn px-3 h-8 rounded-full bg-[#EBF7EE] hover:bg-[#D5EFE0] border border-[#7CB37A] text-xs font-extrabold text-[#2F4838] cursor-pointer whitespace-nowrap">
+      Sanctuary <span id="sanctuaryCount" class="cl-mono">0/6</span>
+    </button>
+    <button id="resetBtn" type="button" class="cl-btn px-3 h-8 rounded-full bg-[#FFF7E8] hover:bg-[#F6E8CC] border border-[#D4B98E] text-xs font-bold text-[#4A3B28] cursor-pointer whitespace-nowrap">
+      Reset
+    </button>
+    <button id="fullscreenBtn" type="button" aria-label="Toggle Fullscreen" class="cl-btn px-3 h-8 rounded-full bg-[#FFF7E8] hover:bg-[#F6E8CC] border border-[#D4B98E] text-xs font-bold text-[#4A3B28] cursor-pointer whitespace-nowrap">
+      Fullscreen
+    </button>
+
+    <!-- Bottom Tools Dock -->
+    <button id="undoBtn" type="button" disabled class="cl-btn px-4 py-2 rounded-full bg-[#EBF7EE] hover:bg-[#D5EFE0] border border-[#7CB37A]/70 text-xs sm:text-sm font-extrabold text-[#2F4838] flex items-center gap-1.5 cursor-pointer">
+      <svg class="w-4 h-4 text-[#52B788]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+      </svg>
+      Undo
+    </button>
+    <button id="hintBtn" type="button" class="cl-btn px-4 py-2 rounded-full bg-gradient-to-r from-[#FFD166] to-[#FFB347] hover:brightness-105 border border-[#FFF7E8] text-xs sm:text-sm font-extrabold text-[#3D2614] flex items-center gap-1.5 shadow-sm cursor-pointer">
+      <svg class="w-4 h-4 text-[#9A5B00]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+      </svg>
+      Hint
+    </button>
+
+    <!-- Settings Dialog Controls -->
+    <select id="trackSelect" aria-label="Soundtrack" class="px-3 py-2 rounded-xl bg-[#EBF7EE] border border-[#7CB37A]/60 text-xs font-bold text-[#2F4838] outline-none cursor-pointer w-full"></select>
+    <button id="muteBtn" type="button" class="cl-btn px-4 py-2 rounded-xl bg-[#EBF7EE] hover:bg-[#D5EFE0] border border-[#7CB37A]/60 text-xs font-bold text-[#2F4838] flex items-center justify-center gap-2 cursor-pointer w-full">
+      <span id="muteLabel">Sound On</span>
+    </button>
+  </div>
+
+  <!-- Surge / Mood Feedback Toast -->
+  <div id="bloomToast" class="cl-toast" aria-live="polite"></div>
+
+  <!-- Full-Bleed Woodland Diorama Stage -->
+  <main class="w-full h-full flex items-center justify-center overflow-hidden relative">
+    <div id="canvasWrapper" data-luminous-stage="true" class="w-full h-full">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+  </main>
+
+  <!-- REUNION VICTORY MODAL -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2F4838]/45 backdrop-blur-sm p-4">
+    <div class="cl-card rounded-3xl max-w-sm w-full p-6 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFEFC9] border border-[#E6B84C]/60 text-[11px] font-extrabold uppercase tracking-wider text-[#6E4909] mb-2">
+        Reunion Complete
+      </div>
+      <div class="flex items-center justify-center gap-3 my-2">
+        <canvas id="winWaitingCanvas" width="96" height="96" class="w-16 h-16 rounded-2xl bg-[#EBF7EE] border border-[#7CB37A]/35"></canvas>
+        <span class="text-2xl text-[#FF7E67] font-black">&hearts;</span>
+        <canvas id="winFriendCanvas" width="96" height="96" class="w-16 h-16 rounded-2xl bg-[#FFEFC9] border border-[#E6B84C]/35"></canvas>
+      </div>
+      <h2 id="winTitle" class="cl-display text-2xl font-extrabold text-[#2F4838] m-0">
+        Friends Reunited!
+      </h2>
+      <p id="winSubtitle" class="text-xs sm:text-sm font-semibold text-[#5C7A66] mt-1 mb-0">
+        Island 1 &bull; Acorn Crossing
+      </p>
+      <div id="winStars" class="flex items-center justify-center gap-1.5 my-3"></div>
+      <div id="winNewBadge" class="hidden mb-3 px-3 py-1.5 rounded-2xl bg-[#D8F3E5] border border-[#52B788]/50 text-xs font-extrabold text-[#1E563B]"></div>
+      <div class="grid grid-cols-3 gap-2 bg-[#EBF7EE] rounded-2xl p-3 border border-[#7CB37A]/30 mb-4">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold text-[#5C7A66]">Moves</div>
+          <div id="winMoves" class="cl-mono text-lg font-extrabold text-[#2F4838]">4</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold text-[#8B6215]">Par</div>
+          <div id="winPar" class="cl-mono text-lg font-extrabold text-[#B47A0E]">4</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold text-[#2D6A4F]">Score</div>
+          <div id="winScore" class="cl-mono text-lg font-extrabold text-[#2D6A4F]">1000</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="nextIslandBtn" type="button" class="cl-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#52B788] to-[#3B9A6E] text-white font-extrabold text-sm shadow-md cursor-pointer border-0">
+          Next Island &rarr;
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="replayBtn" type="button" class="cl-btn py-2 rounded-2xl bg-[#FFF7E8] hover:bg-[#F6E8CC] border border-[#D4B98E] text-xs font-extrabold text-[#4A3B28] cursor-pointer">
+            Play Again
+          </button>
+          <button id="shareBtn" type="button" class="cl-btn py-2 rounded-2xl bg-[#FFEFC9] hover:bg-[#FFE3A3] border border-[#E6B84C] text-xs font-extrabold text-[#5A3E0A] cursor-pointer">
+            Share
+          </button>
+        </div>
+        <button id="openSanctuaryFromWinBtn" type="button" class="cl-btn py-2 rounded-2xl bg-transparent hover:bg-[#EBF7EE] border border-[#7CB37A]/35 text-xs font-bold text-[#2F4838] cursor-pointer">
+          Visit Critter Sanctuary
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRITTER SANCTUARY MODAL -->
+  <div id="sanctuaryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2F4838]/45 backdrop-blur-sm p-4">
+    <div class="cl-card rounded-3xl max-w-md w-full p-5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#52B788]">Woodland Collection</div>
+          <h2 class="cl-display text-xl font-extrabold text-[#2F4838] m-0">Critter Sanctuary</h2>
+          <p id="sanctuarySubtitle" class="text-xs text-[#5C7A66] m-0 mt-0.5">Reunite friends across islands to welcome them home.</p>
+        </div>
+        <button id="closeSanctuaryBtn" type="button" aria-label="Close Sanctuary" class="cl-btn w-8 h-8 rounded-full bg-[#EBF7EE] border border-[#7CB37A]/40 text-[#2F4838] font-extrabold cursor-pointer">
+          &times;
+        </button>
+      </div>
+      <div id="sanctuaryGrid" class="grid grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/games/critterlink.ts"></script>
+</body>
+</html>
