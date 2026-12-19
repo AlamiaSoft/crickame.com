@@ -43,8 +43,12 @@ export const HudDesignSample: React.FC = () => {
   // Settings modal inside the HUD frame
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [musicTrack, setMusicTrack] = useState<'off' | 'ambient' | 'synth'>('ambient');
   const [hapticsEnabled, setHapticsEnabled] = useState(true);
+  const [glowPreset, setGlowPreset] = useState<'subtle' | 'arcade' | 'vivid'>('arcade');
   const [difficulty, setDifficulty] = useState<'casual' | 'normal' | 'pro'>('normal');
+  const [gameMode, setGameMode] = useState<'daily' | 'endless'>('daily');
+  const [simFullscreen, setSimFullscreen] = useState(false);
 
   useEffect(() => {
     if (viewMode !== 'playing' || settingsOpen || secondaryMode !== 'timer') return;
@@ -127,7 +131,8 @@ export const HudDesignSample: React.FC = () => {
     setToolCounts({ hint: 3, bomb: 2, boost: 1 });
     setViewMode('playing');
     setSettingsOpen(false);
-    setLastAction('Demo reset — test any HUD control');
+    setSimFullscreen(false);
+    setLastAction('Demo reset — tap the tiny `i` button or `⚙` icon to test HUD v2');
   };
 
   return (
@@ -137,10 +142,10 @@ export const HudDesignSample: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-stone-800 pb-4">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-stone-100 tracking-tight">
-              Standardized Game HUD Preview
+              Standardized Game HUD v2 Preview
             </h1>
             <p className="text-xs sm:text-sm text-stone-400 mt-1">
-              Interactive review sample for Web &amp; Play Store games. Only the essentials: Back, Score, Layout Switch, optional Settings, and Tools dock.
+              Collapsed <span className="text-amber-300 font-semibold">i</span> button bar (Exit, Layout Switch, Restart, Fullscreen, Mode/Status), compact Score capsule, tiny <span className="text-amber-300 font-semibold">⚙</span> Settings dialog, and optional Tools dock.
             </p>
           </div>
 
@@ -324,7 +329,7 @@ export const HudDesignSample: React.FC = () => {
                     Sample Game
                   </h2>
                   <p className="text-xs sm:text-sm text-stone-400 max-w-xs mx-auto">
-                    You tapped the HUD Back button. Players return here cleanly to start a new run or switch games.
+                    You tapped <strong className="text-amber-300">i → Exit</strong> inside the collapsed control bar. Players return here cleanly to start a new run or switch games.
                   </p>
                 </div>
 
@@ -357,7 +362,7 @@ export const HudDesignSample: React.FC = () => {
                 </button>
               </div>
             ) : (
-              /* Active Standardized HUD Stage */
+              /* Active Standardized HUD v2 Stage */
               <StandardGameHud
                 orientation={orientation}
                 onToggleOrientation={() => {
@@ -371,7 +376,38 @@ export const HudDesignSample: React.FC = () => {
                   setSettingsOpen(false);
                   setViewMode('launch');
                 }}
+                onRestart={handleResetDemo}
+                isFullscreen={simFullscreen}
+                onToggleFullscreen={() => {
+                  setSimFullscreen((prev) => {
+                    const next = !prev;
+                    setLastAction(next ? 'Fullscreen enabled (simulated)' : 'Fullscreen exited (simulated)');
+                    return next;
+                  });
+                }}
+                statusSummary={`Lv 1 · ${gameMode === 'daily' ? 'Daily' : 'Endless'}`}
+                menuActions={[
+                  {
+                    id: 'mode-daily',
+                    label: 'Daily',
+                    active: gameMode === 'daily',
+                    onClick: () => {
+                      setGameMode('daily');
+                      setLastAction('Switched mode to Daily');
+                    },
+                  },
+                  {
+                    id: 'mode-endless',
+                    label: 'Endless',
+                    active: gameMode === 'endless',
+                    onClick: () => {
+                      setGameMode('endless');
+                      setLastAction('Switched mode to Endless');
+                    },
+                  },
+                ]}
                 showSettings={showSettingsBtn}
+                settingsOpen={settingsOpen}
                 onOpenSettings={() => setSettingsOpen(true)}
                 tools={activeTools}
                 landscapeDockPosition={landscapeDock}
@@ -454,6 +490,32 @@ export const HudDesignSample: React.FC = () => {
                             </button>
                           </div>
 
+                          <div className="space-y-1.5">
+                            <span className="text-stone-400 block">Music Track</span>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {(
+                                [
+                                  { id: 'off', label: 'Off' },
+                                  { id: 'ambient', label: 'Ambient' },
+                                  { id: 'synth', label: 'Synth' },
+                                ] as const
+                              ).map((t) => (
+                                <button
+                                  key={t.id}
+                                  type="button"
+                                  onClick={() => setMusicTrack(t.id)}
+                                  className={`h-8 rounded-lg border font-semibold ${
+                                    musicTrack === t.id
+                                      ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                                      : 'border-stone-700 bg-stone-800 text-stone-400'
+                                  }`}
+                                >
+                                  {t.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
                           <div className="flex items-center justify-between">
                             <span className="text-stone-300">Vibration / Haptics</span>
                             <button
@@ -467,6 +529,26 @@ export const HudDesignSample: React.FC = () => {
                             >
                               {hapticsEnabled ? 'On' : 'Off'}
                             </button>
+                          </div>
+
+                          <div className="space-y-1.5 pt-1">
+                            <span className="text-stone-400 block">Neon Glow</span>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {(['subtle', 'arcade', 'vivid'] as const).map((g) => (
+                                <button
+                                  key={g}
+                                  type="button"
+                                  onClick={() => setGlowPreset(g)}
+                                  className={`h-8 rounded-lg border capitalize font-semibold ${
+                                    glowPreset === g
+                                      ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                                      : 'border-stone-700 bg-stone-800 text-stone-400'
+                                  }`}
+                                >
+                                  {g}
+                                </button>
+                              ))}
+                            </div>
                           </div>
 
                           <div className="space-y-1.5 pt-1">
