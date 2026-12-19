@@ -18,6 +18,11 @@ import type {
 } from './types';
 import { STUDIO_UI_REGISTRY } from './ui-registry';
 import { STUDIO_WORLD_REGISTRY } from './world-registry';
+import {
+  generateVerifiedCritterlinkStage,
+  type CritterlinkStageSpec,
+  type CritterlinkTransitionKind,
+} from '../games/critterlink';
 
 const COLOR_MOODS: Array<{
   keywords: readonly string[];
@@ -480,5 +485,138 @@ export function proposeProjectSlotEditFromPrompt(
     worldSpec: proposedWorld,
     fxPreset: proposedFx,
     uiTheme: proposedUi,
+  };
+}
+
+/**
+ * AI / Game Director deterministic story-to-journey compiler.
+ * Turns natural-language prompts (e.g. "Hazel the mother hen crossing a 2-zone
+ * river ferry and wooden bridges to reach her baby chicks") into a verified,
+ * multi-zone `CritterlinkStageSpec` with zero runtime solvers.
+ */
+export function designDeterministicJourneyFromPrompt(
+  prompt: string,
+  seed = 20261219,
+): {
+  stage: CritterlinkStageSpec;
+  summary: string;
+  interpreted: {
+    travelerId: string;
+    destinationId: string;
+    biomeId: string;
+    zoneCount: 1 | 2 | 3;
+    gridSize: 3 | 4 | 5;
+    includeBrook: boolean;
+    transitionKind: CritterlinkTransitionKind;
+    waypointCount: number;
+  };
+} {
+  const clean = (prompt || '').trim() || 'Hazel the mother hen crossing a river ferry to reach her baby chicks';
+  const lower = clean.toLowerCase();
+
+  let travelerId = 'hazel-hen';
+  if (lower.includes('fox') || lower.includes('pip')) travelerId = 'pip-fox';
+  else if (lower.includes('owl') || lower.includes('bramble')) travelerId = 'bramble-owl';
+  else if (lower.includes('bunny') || lower.includes('rabbit') || lower.includes('clover')) travelerId = 'clover-bunny';
+  else if (lower.includes('hedgehog') || lower.includes('barnaby')) travelerId = 'barnaby-hedgehog';
+  else if (lower.includes('hen') || lower.includes('chicken') || lower.includes('hazel')) travelerId = 'hazel-hen';
+
+  let destinationId = travelerId === 'hazel-hen' ? 'chicks-nest' : 'bramble-owl';
+  if (lower.includes('chick') || lower.includes('nest')) destinationId = 'chicks-nest';
+  else if (lower.includes('owl') && travelerId !== 'bramble-owl') destinationId = 'bramble-owl';
+  else if (lower.includes('fox') && travelerId !== 'pip-fox') destinationId = 'pip-fox';
+  else if ((lower.includes('bunny') || lower.includes('rabbit')) && travelerId !== 'clover-bunny') destinationId = 'clover-bunny';
+  else if (lower.includes('hedgehog') && travelerId !== 'barnaby-hedgehog') destinationId = 'barnaby-hedgehog';
+
+  let biomeId = 'sunlit-meadow';
+  if (lower.includes('lantern') || lower.includes('golden') || lower.includes('autumn') || lower.includes('night')) {
+    biomeId = 'golden-lantern-grove';
+  } else if (lower.includes('blossom') || lower.includes('sakura') || lower.includes('petal') || lower.includes('river')) {
+    biomeId = 'blossom-canopy';
+  } else if (lower.includes('mushroom') || lower.includes('hollow') || lower.includes('brook') || lower.includes('stream')) {
+    biomeId = 'mushroom-hollow';
+  }
+
+  let zoneCount: 1 | 2 | 3 = 1;
+  if (lower.includes('3 zone') || lower.includes('three zone') || lower.includes('3-zone') || lower.includes('epic') || lower.includes('grand')) {
+    zoneCount = 3;
+  } else if (
+    lower.includes('2 zone') ||
+    lower.includes('two zone') ||
+    lower.includes('2-zone') ||
+    lower.includes('multi') ||
+    lower.includes('ferry') ||
+    lower.includes('boat') ||
+    lower.includes('river')
+  ) {
+    zoneCount = 2;
+  }
+
+  const gridSize: 3 | 4 | 5 =
+    lower.includes('5x5') || lower.includes('5×5') || lower.includes('hard') || lower.includes('large')
+      ? 5
+      : lower.includes('3x3') || lower.includes('3×3') || lower.includes('easy') || lower.includes('simple')
+        ? 3
+        : 4;
+
+  const includeBrook =
+    lower.includes('brook') ||
+    lower.includes('bridge') ||
+    lower.includes('water') ||
+    lower.includes('stream') ||
+    lower.includes('river') ||
+    zoneCount >= 2;
+
+  const transitionKind: CritterlinkTransitionKind =
+    lower.includes('boat') || lower.includes('ferry') || lower.includes('river') ? 'ferry' : 'bridge';
+
+  const waypointCount =
+    lower.includes('no waypoint')
+      ? 0
+      : lower.includes('2 waypoint') || lower.includes('two chick') || lower.includes('two lantern')
+        ? 2
+        : lower.includes('chick') || lower.includes('lantern') || lower.includes('berry') || lower.includes('waypoint')
+          ? 1
+          : 0;
+
+  const title = clean
+    .replace(/[.!?]+$/, '')
+    .split(/\s+/)
+    .slice(0, 5)
+    .join(' ')
+    .replace(/^[a-z]/, (ch) => ch.toUpperCase());
+
+  const act: 1 | 2 | 3 | 4 = zoneCount === 3 ? 4 : zoneCount === 2 ? 3 : includeBrook || waypointCount > 0 ? 2 : 1;
+
+  const stage = generateVerifiedCritterlinkStage({
+    id: Math.abs(seed % 9000) + 100,
+    slug: slugifyId(title, 'custom-story').slice(0, 32),
+    title,
+    storyIntro: clean.length > 120 ? `${clean.slice(0, 117)}...` : clean,
+    act,
+    biomeId,
+    travelerId,
+    destinationId,
+    zoneCount,
+    gridSize,
+    includeBrook,
+    waypointCount,
+    transitionKind,
+    seed,
+  });
+
+  return {
+    stage,
+    summary: `Designed "${stage.title}" (${stage.zones.length} zone${stage.zones.length > 1 ? 's' : ''}, ${gridSize}×${gridSize}, Par ${stage.totalPar}, ${transitionKind} transition).`,
+    interpreted: {
+      travelerId,
+      destinationId,
+      biomeId,
+      zoneCount,
+      gridSize,
+      includeBrook,
+      transitionKind,
+      waypointCount,
+    },
   };
 }

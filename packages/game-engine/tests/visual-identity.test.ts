@@ -1,19 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CRITTERLINK_BOAT_URL,
   CRITTERLINK_CRITTERS,
   CRITTERLINK_ISLANDS,
+  CRITTERLINK_STAGES,
   CRITTERLINK_WORLDS,
   STUDIO_VISUAL_IDENTITIES,
   VISUAL_ASSET_RECIPES,
   compileVisualAssetPrompt,
   computeCritterMood,
   critterMoodToFrameIndex,
+  designDeterministicJourneyFromPrompt,
+  evaluateCritterlinkZone,
+  findZoneWalkPath,
   getCritterPairForIsland,
   getCritterlinkBakedDistance,
   getCritterlinkBakedHint,
   getCritterlinkIslandName,
   getCritterlinkWorldForIndex,
+  getTileRotationsNeeded,
   getVisualIdentityByGameId,
+  getZoneBakedHint,
+  verifyCritterlinkStage,
 } from '../src';
 
 describe('Game Visual Studio — Visual Identity & Prompt Compiler', () => {
@@ -27,7 +35,7 @@ describe('Game Visual Studio — Visual Identity & Prompt Compiler', () => {
 
     const critterBible = getVisualIdentityByGameId('critterlink');
     expect(critterBible).toBeDefined();
-    expect(critterBible!.approvedAssets.length).toBe(4);
+    expect(critterBible!.approvedAssets.length).toBe(8);
     for (const ref of critterBible!.approvedAssets) {
       expect(ref.url.startsWith('/assets/critterlink/')).toBe(true);
     }
@@ -102,5 +110,69 @@ describe('Critterlink Standalone Engine & Emotional State', () => {
     expect(critterMoodToFrameIndex('hopeful')).toBe(1);
     expect(critterMoodToFrameIndex('excited')).toBe(2);
     expect(critterMoodToFrameIndex('celebrating')).toBe(3);
+  });
+
+  it('provides 6 distinct critter sheets, boat prop, and 40 verified multi-zone campaign stages', () => {
+    expect(CRITTERLINK_BOAT_URL).toBe('/assets/critterlink/wooden-ferry-boat.jpg');
+    expect(new Set(CRITTERLINK_CRITTERS.map((c) => c.sheetUrl)).size).toBe(6);
+    expect(CRITTERLINK_STAGES.length).toBe(40);
+
+    // Stage 1 stars Hazel the Mother Hen -> Baby Chicks in Nest
+    expect(CRITTERLINK_STAGES[0]!.travelerId).toBe('hazel-hen');
+    expect(CRITTERLINK_STAGES[0]!.destinationId).toBe('chicks-nest');
+    expect(CRITTERLINK_STAGES[0]!.zones.length).toBe(1);
+
+    // Act 2 introduces brook bridges & waypoints
+    const act2 = CRITTERLINK_STAGES[9]!;
+    expect(act2.act).toBe(2);
+    expect(act2.zones[0]!.terrain.flat()).toContain('brook');
+    expect(act2.zones[0]!.waypoints.length).toBeGreaterThanOrEqual(1);
+
+    // Act 3 introduces 2-zone river ferry journeys
+    const act3 = CRITTERLINK_STAGES[16]!;
+    expect(act3.act).toBe(3);
+    expect(act3.zones.length).toBe(2);
+    expect(act3.zones[0]!.transitionToNext?.kind).toBe('ferry');
+
+    // Act 4 grand journeys reach 3 zones
+    expect(CRITTERLINK_STAGES[35]!.zones.length).toBe(3);
+
+    // Straight-tile symmetry invariant for hints
+    expect(getTileRotationsNeeded('straight', 0, 2)).toBe(0);
+    expect(getTileRotationsNeeded('straight', 1, 3)).toBe(0);
+    expect(getTileRotationsNeeded('straight', 0, 1)).toBe(1);
+
+    for (const stage of CRITTERLINK_STAGES) {
+      const check = verifyCritterlinkStage(stage);
+      expect(check.valid, `Stage ${stage.id}: ${check.errors.join(', ')}`).toBe(true);
+      expect(check.totalPar).toBeGreaterThan(0);
+
+      for (const zone of stage.zones) {
+        const startEval = evaluateCritterlinkZone(zone, zone.tiles);
+        expect(startEval.isSolved).toBe(false);
+        const hint = getZoneBakedHint(zone, zone.tiles);
+        expect(hint).not.toBeNull();
+        expect([1, 2, 3]).toContain(hint!.rotationsNeeded);
+
+        const solvedGrid = zone.tiles.map((row, r) =>
+          row.map((tile, c) => ({ ...tile, rot: zone.solutionRots[r]![c]! })),
+        );
+        const walk = findZoneWalkPath(zone, solvedGrid);
+        expect(walk.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('AI / Game Director compiles natural-language story prompts into verified multi-zone stages', () => {
+    const res = designDeterministicJourneyFromPrompt(
+      'Hazel the mother hen crossing a 2-zone river ferry and wooden bridges to reach her baby chicks',
+      4242,
+    );
+    expect(res.interpreted.travelerId).toBe('hazel-hen');
+    expect(res.interpreted.destinationId).toBe('chicks-nest');
+    expect(res.interpreted.zoneCount).toBe(2);
+    expect(res.interpreted.transitionKind).toBe('ferry');
+    expect(res.interpreted.includeBrook).toBe(true);
+    expect(verifyCritterlinkStage(res.stage).valid).toBe(true);
   });
 });

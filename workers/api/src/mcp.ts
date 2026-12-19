@@ -14,8 +14,10 @@ import {
   createGamePackageV2,
   createStudioSimulation,
   designDeterministicFxFromPrompt,
+  designDeterministicJourneyFromPrompt,
   designDeterministicUiThemeFromPrompt,
   forkGamePackageV2,
+  generateVerifiedCritterlinkStage,
   getDeterministicSuggestions,
   getStudioCapability,
   getStudioSpriteById,
@@ -30,9 +32,11 @@ import {
   validateAndNormalizeGamePackageV2,
   validateAndNormalizeGameSpec,
   verifyAndRepairGameSpec,
+  verifyCritterlinkStage,
   type CapabilityBinding,
   type CapabilityCategory,
   type CapabilityRenderAdapter,
+  type CritterlinkTransitionKind,
   type GameSpecEnvironment,
   type GameSpecMechanic,
   type GameSpecV2,
@@ -51,6 +55,7 @@ import {
   getPublicAiConfig,
   suggestWizardOptionsWithActiveProvider,
 } from './studio-ai';
+import { saveVerifiedJourneyStory } from './ugc';
 
 interface McpToolDef {
   name: string;
@@ -528,6 +533,58 @@ const MCP_TOOLS: McpToolDef[] = [
         extraNotes: { type: 'string' },
       },
       required: ['gameId', 'recipe', 'subject'],
+    },
+  },
+  {
+    name: 'studio_design_journey_stage',
+    description:
+      'AI / Game Director tool: creates a verified multi-zone Critterlink journey stage (1–3 zones with meadow paths, brook wooden bridges, waypoints, and riverboat ferry crossings) from either a natural-language `prompt` or structured options.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string', description: 'Optional natural-language story prompt' },
+        title: { type: 'string' },
+        storyIntro: { type: 'string' },
+        act: { type: 'number' },
+        biomeId: { type: 'string' },
+        travelerId: { type: 'string' },
+        destinationId: { type: 'string' },
+        zoneCount: { type: 'number' },
+        gridSize: { type: 'number' },
+        includeBrook: { type: 'boolean' },
+        waypointCount: { type: 'number' },
+        transitionKind: { type: 'string', description: 'ferry | bridge' },
+        seed: { type: 'number' },
+      },
+    },
+  },
+  {
+    name: 'studio_verify_journey_stage',
+    description:
+      'Validates any declarative CritterlinkStageSpec (verifies schema, baked solutionRots solvability across every zone, walk path connectivity, and par > 0).',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        stage: { type: 'object' },
+      },
+      required: ['stage'],
+    },
+  },
+  {
+    name: 'studio_publish_journey_story',
+    description:
+      'Verifies and saves a Critterlink multi-zone journey story to the UGC store, returning a shareable playable URL (`/puzzles/critterlink?story=<id>`).',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        stage: { type: 'object' },
+        authorName: { type: 'string' },
+        isPublic: { type: 'boolean' },
+      },
+      required: ['stage'],
     },
   },
   // --- Admin-Scoped Tools (omitted from unauthenticated tools/list; enforced -32001 on call) ---
@@ -1428,6 +1485,68 @@ mcpRouter.post('/', async (c) => {
             : undefined,
           extraNotes: typeof args.extraNotes === 'string' ? args.extraNotes : undefined,
         });
+        break;
+      }
+
+      case 'studio_design_journey_stage': {
+        const seed = typeof args.seed === 'number' ? Math.abs(Math.floor(args.seed)) : 20261219;
+        if (typeof args.prompt === 'string' && args.prompt.trim().length > 0 && !args.title) {
+          payload = designDeterministicJourneyFromPrompt(args.prompt, seed);
+        } else {
+          const zc = args.zoneCount === 3 ? 3 : args.zoneCount === 2 ? 2 : 1;
+          const gs = args.gridSize === 5 ? 5 : args.gridSize === 3 ? 3 : 4;
+          const act: 1 | 2 | 3 | 4 =
+            args.act === 4 ? 4 : args.act === 3 ? 3 : args.act === 2 ? 2 : args.act === 1 ? 1 : zc === 3 ? 4 : zc === 2 ? 3 : 1;
+          const trans: CritterlinkTransitionKind = args.transitionKind === 'bridge' ? 'bridge' : 'ferry';
+          const stage = generateVerifiedCritterlinkStage({
+            id: (seed % 9000) + 100,
+            title: String(args.title || 'Woodland Story').slice(0, 48),
+            storyIntro: String(args.storyIntro || args.prompt || 'Connect the woodland path to reunite your friends!').slice(0, 140),
+            act,
+            biomeId: String(args.biomeId || 'sunlit-meadow'),
+            travelerId: String(args.travelerId || 'hazel-hen'),
+            destinationId: String(args.destinationId || 'chicks-nest'),
+            zoneCount: zc,
+            gridSize: gs,
+            includeBrook: typeof args.includeBrook === 'boolean' ? args.includeBrook : act >= 2,
+            waypointCount: typeof args.waypointCount === 'number' ? Math.max(0, Math.min(2, Math.floor(args.waypointCount))) : act >= 2 ? 1 : 0,
+            transitionKind: trans,
+            seed,
+          });
+          payload = {
+            stage,
+            verification: verifyCritterlinkStage(stage),
+          };
+        }
+        break;
+      }
+
+      case 'studio_verify_journey_stage': {
+        payload = verifyCritterlinkStage(args.stage);
+        break;
+      }
+
+      case 'studio_publish_journey_story': {
+        const rawStage = args.stage as Record<string, unknown>;
+        const verification = verifyCritterlinkStage(rawStage);
+        if (!verification.valid) {
+          throw new Error(`Journey stage failed verification: ${verification.errors.join('; ')}`);
+        }
+        const saved = await saveVerifiedJourneyStory({
+          playerId: 'mcp_director',
+          authorName: typeof args.authorName === 'string' ? args.authorName : 'AI Director',
+          title: typeof rawStage?.title === 'string' ? rawStage.title : 'Woodland Journey',
+          payload: rawStage,
+          isPublic: typeof args.isPublic === 'boolean' ? args.isPublic : true,
+          db: c.env?.DB,
+        });
+        payload = {
+          id: saved.id,
+          title: saved.title,
+          verified: saved.verified,
+          totalPar: saved.verifiedMetric,
+          playUrl: `/puzzles/critterlink?story=${encodeURIComponent(saved.id)}`,
+        };
         break;
       }
 

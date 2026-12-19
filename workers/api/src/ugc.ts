@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { D1Database } from '@cloudflare/workers-types';
-import { hasPlatformPerk } from '@crickiq/game-engine';
+import { hasPlatformPerk, verifyCritterlinkStage } from '@crickiq/game-engine';
 import type { Env } from './db';
 import { resolveVerifiedPlayer } from './session-auth';
 import { getActivePlayerPasses } from './wallet';
@@ -18,6 +18,7 @@ const ALLOWED_UGC_GAME_IDS = new Set([
   'ludo',
   'merge',
   'stack',
+  'critterlink',
 ]);
 
 export interface CloudUgcLevelDTO {
@@ -214,11 +215,23 @@ ugcRouter.post('/levels', async (c) => {
       ? rawId
       : `ugc_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
   const authorName = String(body.authorName || 'Creator').trim().slice(0, 24) || 'Creator';
-  const verified = Boolean(body.verified);
-  const verifiedMetric =
+  let verified = Boolean(body.verified);
+  let verifiedMetric =
     typeof body.verifiedMetric === 'number' && Number.isFinite(body.verifiedMetric)
       ? body.verifiedMetric
       : null;
+
+  if (rawGameId === 'critterlink') {
+    const check = verifyCritterlinkStage(body.payload);
+    if (!check.valid) {
+      return c.json(
+        { error: 'INVALID_JOURNEY_STORY', details: check.errors },
+        400,
+      );
+    }
+    verified = true;
+    verifiedMetric = check.totalPar;
+  }
   const now = new Date().toISOString();
 
   const existingLevels = await listPlayerCloudUgcLevels(playerId, db);
@@ -289,6 +302,92 @@ ugcRouter.post('/levels', async (c) => {
 
   return c.json({ ok: true, level: dto });
 });
+
+// GET /api/ugc/levels/:id - Fetch a single public (or owned) Creator Studio level/story
+ugcRouter.get('/levels/:id', async (c) => {
+  const levelId = c.req.param('id');
+  const db = c.env?.DB;
+  if (db) {
+    try {
+      const row = await db
+        .prepare(
+          `SELECT id, player_id, game_id, title, author_name, payload_json, verified, verified_metric,
+                  is_public, plays_count, likes_count, created_at, updated_at
+           FROM ugc_levels WHERE id = ? AND is_public = 1 LIMIT 1`
+        )
+        .bind(levelId)
+        .first<any>();
+      if (!row) return c.json({ error: 'Story not found.' }, 404);
+      return c.json({ level: rowToDto(row) });
+    } catch (err) {
+      console.error('[UGC] Failed to read level by id:', err);
+    }
+  }
+  const existing = memoryUgcLevels.get(levelId);
+  if (!existing || !existing.isPublic) {
+    return c.json({ error: 'Story not found.' }, 404);
+  }
+  return c.json({ level: existing });
+});
+
+export async function saveVerifiedJourneyStory(opts: {
+  playerId: string;
+  authorName: string;
+  title: string;
+  payload: Record<string, unknown>;
+  isPublic?: boolean;
+  db?: D1Database;
+}): Promise<CloudUgcLevelDTO> {
+  const check = verifyCritterlinkStage(opts.payload);
+  if (!check.valid) {
+    throw new Error(`Invalid journey story: ${check.errors.join('; ')}`);
+  }
+  const now = new Date().toISOString();
+  const id = `ugc_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+  const dto: CloudUgcLevelDTO = {
+    id,
+    playerId: opts.playerId,
+    gameId: 'critterlink',
+    title: opts.title.trim().slice(0, 40) || 'Woodland Journey',
+    authorName: opts.authorName.trim().slice(0, 24) || 'AI Director',
+    payload: opts.payload,
+    verified: true,
+    verifiedMetric: check.totalPar,
+    isPublic: opts.isPublic ?? true,
+    playsCount: 0,
+    likesCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
+  if (opts.db) {
+    await opts.db
+      .prepare(
+        `INSERT INTO ugc_levels (
+           id, player_id, game_id, title, author_name, payload_json, verified, verified_metric,
+           is_public, plays_count, likes_count, created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        dto.id,
+        dto.playerId,
+        dto.gameId,
+        dto.title,
+        dto.authorName,
+        JSON.stringify(dto.payload),
+        1,
+        dto.verifiedMetric,
+        dto.isPublic ? 1 : 0,
+        0,
+        0,
+        dto.createdAt,
+        dto.updatedAt,
+      )
+      .run();
+  } else {
+    memoryUgcLevels.set(dto.id, dto);
+  }
+  return dto;
+}
 
 // DELETE /api/ugc/levels/:id - Delete an owned cloud-synced level
 ugcRouter.delete('/levels/:id', async (c) => {

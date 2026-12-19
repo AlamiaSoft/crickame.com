@@ -14,9 +14,10 @@ import {
   generateGalaxyInvadersWavePayload,
   generateVerifiedGridlockIsoLevel,
   generateVerifiedOrbitlinkCircuit,
+  generateVerifiedCritterlinkStage,
 } from '@crickiq/game-engine';
 
-export const SEEDABLE_GAME_IDS = ['orbitlink', 'gridlock', 'brickit', 'galaxy-invaders'] as const;
+export const SEEDABLE_GAME_IDS = ['orbitlink', 'gridlock', 'brickit', 'galaxy-invaders', 'critterlink'] as const;
 export type SeedableGameId = (typeof SEEDABLE_GAME_IDS)[number];
 export type StageMode = 'practice' | 'daily';
 export type StageStatus = 'active' | 'archived';
@@ -107,6 +108,54 @@ function generateSingleStage(
 ): StoredGameStage {
   const nowIso = new Date().toISOString();
   const id = `stg_${gameId}_${mode}_${stageNumber}`;
+
+  if (gameId === 'critterlink') {
+    const act: 1 | 2 | 3 | 4 =
+      stageNumber <= 8 ? 1 : stageNumber <= 16 ? 2 : stageNumber <= 28 ? 3 : 4;
+    const zoneCount: 1 | 2 | 3 = act <= 2 ? 1 : act === 3 ? 2 : 3;
+    const gridSize: 3 | 4 | 5 = act === 1 ? 3 : act === 4 ? 5 : 4;
+    const biomeId =
+      act === 1
+        ? 'sunlit-meadow'
+        : act === 2
+          ? 'mushroom-hollow'
+          : act === 3
+            ? 'blossom-canopy'
+            : 'golden-lantern-grove';
+    const stage = generateVerifiedCritterlinkStage({
+      id: stageNumber,
+      title: scheduledDate ? `Daily Journey ${scheduledDate}` : `Seeded Woodland Journey #${stageNumber}`,
+      storyIntro: scheduledDate
+        ? `Daily woodland adventure for ${scheduledDate}! Connect every path to reunite your friends.`
+        : `Guide your woodland friend across ${zoneCount} zone${zoneCount > 1 ? 's' : ''} of stepping stones!`,
+      act,
+      biomeId,
+      travelerId: stageNumber % 2 === 1 ? 'hazel-hen' : 'pip-fox',
+      destinationId: stageNumber % 2 === 1 ? 'chicks-nest' : 'bramble-owl',
+      zoneCount,
+      gridSize,
+      includeBrook: act >= 2,
+      waypointCount: act >= 2 ? 1 : 0,
+      transitionKind: act >= 3 ? 'ferry' : 'bridge',
+      seed,
+    });
+    return {
+      id,
+      gameId,
+      mode,
+      stageNumber,
+      scheduledDate,
+      difficulty: act <= 1 ? 'easy' : act === 2 ? 'normal' : act === 3 ? 'hard' : 'master',
+      par: stage.totalPar,
+      payload: stage,
+      solution: stage.zones.map((z) => z.solutionRots),
+      seed,
+      status: 'active',
+      source,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+  }
 
   if (gameId === 'orbitlink') {
     const size: 3 | 4 | 5 =

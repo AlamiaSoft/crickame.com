@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#EBF7EE" />
-  <title>Critterlink — Cozy Woodland Puzzle | GAMEPAD.win</title>
-  <meta name="description" content="Rotate mossy woodland stepping-stone tiles to guide stranded forest friends back together across 40 handcrafted floating islands on GAMEPAD.win." />
+  <title>Critterlink — Cozy Woodland Journey Puzzle | GAMEPAD.win</title>
+  <meta name="description" content="Build sunlit cobblestone paths, wooden brook bridges, and riverboat journeys to reunite woodland friends across 40 handcrafted multi-zone islands on GAMEPAD.win." />
   <link rel="canonical" href="https://play.gamepad.win/puzzles/critterlink" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=DM+Mono:wght@500;700&display=swap" />
   <link rel="stylesheet" href="/src/index.css" />
@@ -23,7 +23,7 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #FFF7E8 0%, #EBF7EE 55%, #D7EFE0 100%);
+      background: linear-gradient(180deg, #FFF7E8 0%, #E5F5EB 55%, #CDEADC 100%);
       color: #2F4838;
     }
     .cl-display {
@@ -46,11 +46,11 @@
       cursor: pointer;
     }
     .cl-card {
-      background: rgba(255, 251, 242, 0.94);
+      background: rgba(255, 251, 242, 0.96);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(124, 179, 122, 0.35);
-      box-shadow: 0 20px 44px -10px rgba(47, 72, 56, 0.25), 0 2px 0 rgba(255, 255, 255, 0.85) inset;
+      border: 1.5px solid rgba(124, 179, 122, 0.4);
+      box-shadow: 0 22px 48px -10px rgba(47, 72, 56, 0.28), 0 2px 0 rgba(255, 255, 255, 0.85) inset;
       color: #2F4838;
     }
     .cl-btn {
@@ -68,8 +68,8 @@
     }
     #islandSelect {
       height: 32px;
-      min-width: 138px;
-      max-width: min(210px, 60vw);
+      min-width: 148px;
+      max-width: min(230px, 64vw);
       padding: 0 10px;
       border-radius: 9999px;
       border: 1px solid rgba(124, 179, 122, 0.48);
@@ -80,9 +80,33 @@
       cursor: pointer;
       outline: none;
     }
+    .cl-story-banner {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      z-index: 44;
+      max-width: min(500px, calc(100vw - 24px));
+      padding: 8px 18px;
+      border-radius: 9999px;
+      background: rgba(255, 251, 242, 0.94);
+      border: 1.5px solid rgba(230, 184, 76, 0.6);
+      box-shadow: 0 10px 26px rgba(47, 72, 56, 0.18);
+      color: #3B3022;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .cl-story-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
     .cl-toast {
       position: fixed;
-      top: 70px;
+      top: 98px;
       left: 50%;
       transform: translateX(-50%) translateY(-8px);
       z-index: 48;
@@ -105,10 +129,10 @@
     }
     /* Warm woodland accent overrides for HUD v2 while preserving circular i/gear geometry */
     .gp-hud-v2-score {
-      background: rgba(255, 251, 242, 0.9) !important;
-      border-color: rgba(124, 179, 122, 0.45) !important;
+      background: rgba(255, 251, 242, 0.92) !important;
+      border-color: rgba(124, 179, 122, 0.5) !important;
       color: #2F4838 !important;
-      box-shadow: 0 8px 22px rgba(47, 72, 56, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+      box-shadow: 0 8px 22px rgba(47, 72, 56, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
     }
     .gp-hud-v2-score .gp-hud-v2-label {
       color: #5C7A66 !important;
@@ -120,11 +144,11 @@
       color: #B47A0E !important;
     }
     .gp-hud-v2-score .gp-hud-v2-divider {
-      background: rgba(124, 179, 122, 0.35) !important;
+      background: rgba(124, 179, 122, 0.38) !important;
     }
     .gp-hud-v2-circle {
-      background: rgba(255, 251, 242, 0.92) !important;
-      border-color: rgba(124, 179, 122, 0.5) !important;
+      background: rgba(255, 251, 242, 0.94) !important;
+      border-color: rgba(124, 179, 122, 0.52) !important;
       color: #2F4838 !important;
       box-shadow: 0 8px 18px rgba(47, 72, 56, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
     }
@@ -135,18 +159,18 @@
       box-shadow: 0 6px 18px rgba(255, 126, 103, 0.42) !important;
     }
     .gp-hud-v2-dock {
-      background: rgba(255, 251, 242, 0.9) !important;
-      border-color: rgba(124, 179, 122, 0.42) !important;
+      background: rgba(255, 251, 242, 0.92) !important;
+      border-color: rgba(124, 179, 122, 0.45) !important;
       box-shadow: 0 10px 24px rgba(47, 72, 56, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
     }
     .gp-hud-v2-bar {
       background: rgba(255, 251, 242, 0.96) !important;
-      border-color: rgba(124, 179, 122, 0.45) !important;
+      border-color: rgba(124, 179, 122, 0.48) !important;
       color: #2F4838 !important;
       box-shadow: 0 12px 30px rgba(47, 72, 56, 0.2) !important;
     }
     .gp-hud-v2-bar .gp-hud-v2-chip {
-      background: rgba(235, 247, 238, 0.95) !important;
+      background: rgba(235, 247, 238, 0.96) !important;
       border-color: rgba(124, 179, 122, 0.45) !important;
       color: #2F4838 !important;
     }
@@ -163,13 +187,13 @@
 </head>
 <body class="h-dvh w-screen overflow-hidden relative">
 
-  <!-- Hidden/Reparented Legacy Controls for HUD v2 -->
+  <!-- Hidden/Reparented Controls for HUD v2 -->
   <div id="clLegacyControls" class="hidden">
     <div id="gameBrandIcon"></div>
     <span id="movesDisplay">0</span>
-    <span id="parDisplay">4</span>
+    <span id="storyProgressDisplay">Z1/1</span>
     <span id="levelSubtitle">Island 1 • Acorn Crossing</span>
-    <select id="islandSelect" aria-label="Choose Woodland Island"></select>
+    <select id="islandSelect" aria-label="Choose Woodland Journey"></select>
     <button id="dailyBtn" type="button" class="cl-btn px-3 h-8 rounded-full bg-[#FFEFC9] hover:bg-[#FFE3A3] border border-[#E6B84C] text-xs font-extrabold text-[#5A3E0A] cursor-pointer whitespace-nowrap">
       Daily
     </button>
@@ -184,13 +208,19 @@
     </button>
 
     <!-- Bottom Tools Dock -->
-    <button id="undoBtn" type="button" disabled class="cl-btn px-4 py-2 rounded-full bg-[#EBF7EE] hover:bg-[#D5EFE0] border border-[#7CB37A]/70 text-xs sm:text-sm font-extrabold text-[#2F4838] flex items-center gap-1.5 cursor-pointer">
+    <button id="undoBtn" type="button" disabled class="cl-btn px-3.5 py-2 rounded-full bg-[#EBF7EE] hover:bg-[#D5EFE0] border border-[#7CB37A]/70 text-xs sm:text-sm font-extrabold text-[#2F4838] flex items-center gap-1.5 cursor-pointer">
       <svg class="w-4 h-4 text-[#52B788]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
       </svg>
       Undo
     </button>
-    <button id="hintBtn" type="button" class="cl-btn px-4 py-2 rounded-full bg-gradient-to-r from-[#FFD166] to-[#FFB347] hover:brightness-105 border border-[#FFF7E8] text-xs sm:text-sm font-extrabold text-[#3D2614] flex items-center gap-1.5 shadow-sm cursor-pointer">
+    <button id="mapPeekBtn" type="button" class="cl-btn px-3.5 py-2 rounded-full bg-[#E5F4F8] hover:bg-[#CEEAF2] border border-[#56BDD8]/70 text-xs sm:text-sm font-extrabold text-[#1F5669] flex items-center gap-1.5 cursor-pointer">
+      <svg class="w-4 h-4 text-[#2B8EAD]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+      </svg>
+      <span id="mapPeekLabel">Map</span>
+    </button>
+    <button id="hintBtn" type="button" class="cl-btn px-3.5 py-2 rounded-full bg-gradient-to-r from-[#FFD166] to-[#FFB347] hover:brightness-105 border border-[#FFF7E8] text-xs sm:text-sm font-extrabold text-[#3D2614] flex items-center gap-1.5 shadow-sm cursor-pointer">
       <svg class="w-4 h-4 text-[#9A5B00]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
       </svg>
@@ -198,16 +228,24 @@
     </button>
 
     <!-- Settings Dialog Controls -->
-    <select id="trackSelect" aria-label="Soundtrack" class="px-3 py-2 rounded-xl bg-[#EBF7EE] border border-[#7CB37A]/60 text-xs font-bold text-[#2F4838] outline-none cursor-pointer w-full"></select>
     <button id="muteBtn" type="button" class="cl-btn px-4 py-2 rounded-xl bg-[#EBF7EE] hover:bg-[#D5EFE0] border border-[#7CB37A]/60 text-xs font-bold text-[#2F4838] flex items-center justify-center gap-2 cursor-pointer w-full">
-      <span id="muteLabel">Sound On</span>
+      <span id="muteLabel">Woodland Audio: On</span>
     </button>
+    <button id="replayFlyoverBtn" type="button" class="cl-btn px-4 py-2 rounded-xl bg-[#FFEFC9] hover:bg-[#FFE3A3] border border-[#E6B84C]/60 text-xs font-bold text-[#5A3E0A] flex items-center justify-center gap-2 cursor-pointer w-full">
+      Replay Story Flyover
+    </button>
+    <a href="/studio?tab=assets" class="cl-btn px-4 py-2 rounded-xl bg-[#E5F4F8] hover:bg-[#CEEAF2] border border-[#56BDD8]/60 text-xs font-bold text-[#1F5669] flex items-center justify-center gap-2 no-underline w-full">
+      Create Your Own Story &rarr;
+    </a>
   </div>
 
-  <!-- Surge / Mood Feedback Toast -->
+  <!-- Cozy Story Flyover Banner -->
+  <div id="storyBanner" class="cl-story-banner" aria-live="polite"></div>
+
+  <!-- Surge / Milestone Feedback Toast -->
   <div id="bloomToast" class="cl-toast" aria-live="polite"></div>
 
-  <!-- Full-Bleed Woodland Diorama Stage -->
+  <!-- Full-Bleed Multi-Zone Woodland Diorama Stage -->
   <main class="w-full h-full flex items-center justify-center overflow-hidden relative">
     <div id="canvasWrapper" data-luminous-stage="true" class="w-full h-full">
       <canvas id="gameCanvas"></canvas>
@@ -249,7 +287,7 @@
       </div>
       <div class="flex flex-col gap-2">
         <button id="nextIslandBtn" type="button" class="cl-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#52B788] to-[#3B9A6E] text-white font-extrabold text-sm shadow-md cursor-pointer border-0">
-          Next Island &rarr;
+          Next Journey &rarr;
         </button>
         <div class="grid grid-cols-2 gap-2">
           <button id="replayBtn" type="button" class="cl-btn py-2 rounded-2xl bg-[#FFF7E8] hover:bg-[#F6E8CC] border border-[#D4B98E] text-xs font-extrabold text-[#4A3B28] cursor-pointer">
