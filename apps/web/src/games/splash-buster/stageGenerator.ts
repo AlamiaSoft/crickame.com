@@ -2,6 +2,7 @@ import type {
   BlockKind,
   BlockPlacement,
   BlockShape,
+  ObstacleKind,
   SplashLevelDef,
   SplashTheme,
   TableDynamicKind,
@@ -30,15 +31,25 @@ export const TABLE_META: Record<
   hex_pavilion: { name: 'Hex Pavilion Table', dynamicKind: 'static', unlockStage: 21, halfX: 2.85 },
   harbor_bench: { name: 'Harbor Bench', dynamicKind: 'static', unlockStage: 31, halfX: 3.1 },
   twin_pier: { name: 'Twin Pier Split', dynamicKind: 'static', unlockStage: 41, halfX: 3.1 },
+  elevator_lift: { name: 'Vertical Lift Deck', dynamicKind: 'elevator', unlockStage: 45, halfX: 2.9 },
   turntable_lazy: { name: 'Turntable Deck', dynamicKind: 'turntable', unlockStage: 51, halfX: 2.8 },
   seesaw_plank: { name: 'Seesaw Plank', dynamicKind: 'seesaw', unlockStage: 71, halfX: 3.1 },
-  slider_barge: { name: 'Slider Barge', dynamicKind: 'slider', unlockStage: 96, halfX: 2.9 },
+  slider_barge: { name: 'Slider Barge', dynamicKind: 'slider', unlockStage: 91, halfX: 2.9 },
   crystal_banquet: { name: 'Crystal Banquet', dynamicKind: 'static', unlockStage: 111, halfX: 3.2 },
   royal_pedestal: { name: 'Royal Pedestal', dynamicKind: 'static', unlockStage: 131, halfX: 3.3 },
 };
 
+export const OBSTACLE_META: Record<ObstacleKind, { name: string; unlockStage: number }> = {
+  none: { name: 'Clear Lane', unlockStage: 1 },
+  fan_blocker: { name: 'Spinning Fan Blocker', unlockStage: 56 },
+  pendulum_guard: { name: 'Pendulum Guard', unlockStage: 76 },
+  crosswind_turbine: { name: 'Crosswind Turbine', unlockStage: 96 },
+  gate_lifter: { name: 'Rising Blast Gate', unlockStage: 116 },
+};
+
 const ALL_THEMES: SplashTheme[] = Object.keys(BIOME_META) as SplashTheme[];
 const ALL_TABLES: TableStyle[] = Object.keys(TABLE_META) as TableStyle[];
+const ALL_OBSTACLES: ObstacleKind[] = Object.keys(OBSTACLE_META) as ObstacleKind[];
 
 function hashSeed(str: string): number {
   let h = 2166136261 >>> 0;
@@ -90,85 +101,136 @@ export function getUnlockedTables(stageId: number): TableStyle[] {
   return ALL_TABLES.filter((t) => stageId >= TABLE_META[t].unlockStage);
 }
 
+export function getUnlockedObstacles(stageId: number): ObstacleKind[] {
+  return ALL_OBSTACLES.filter((o) => stageId >= OBSTACLE_META[o].unlockStage);
+}
+
 const ARCH_NAMES = [
   'Duck Pagoda',
   'Domino Vault',
-  'Twin Tower',
-  'Crystal Arch',
+  'Twin Spires',
+  'Tall Skyscraper',
   'Bumper Keep',
-  'Terrace Citadel',
+  'Dense Monolith',
   'Split Bridge',
+  'Cube Fortress',
+  'Crystal Arch',
   'Bounty Stack',
 ];
 
 const CENTER_Z = -7.6;
 
 /**
- * Curated compact Stages 1–6 (light balsa/glass -> wood/ice intro) with lush 14–18 block density.
+ * Curated Stages 1–3 showcasing dense rectangular wall, tall vertical spire & 3D square cube fortress.
  */
 const CURATED_INTRO: SplashLevelDef[] = [
   {
     id: 1,
     chapter: 1,
-    name: 'Balsa Courtyard',
-    subtitle: 'Featherlight balsa & glass pillars full of ducks',
+    name: 'Balsa Wall',
+    subtitle: 'Clear every block off the table with your Cricket Ball!',
     theme: 'sunlit_courtyard',
     biomeName: BIOME_META.sunlit_courtyard.name,
     tableStyle: 'oak_table',
     tableName: TABLE_META.oak_table.name,
     dynamicKind: 'static',
-    ammo: 5,
+    obstacleKind: 'none',
+    ammo: 8,
+    ironAmmo: 0,
     bombAmmo: 1,
     threeStarAmmoLeft: 3,
-    hint: 'Aim low at the balsa or glass legs to topple the whole compact tower!',
+    hint: 'Aim low at corner balsa or glass blocks — clear 100% of the table to win!',
     blocks: [
-      { kind: 'glass', x: -1.9, y: 0, z: CENTER_Z, w: 0.45, h: 1.5, d: 0.85 },
-      { kind: 'balsa', x: -0.65, y: 0, z: CENTER_Z, w: 0.45, h: 1.5, d: 0.85 },
-      { kind: 'balsa', x: 0.65, y: 0, z: CENTER_Z, w: 0.45, h: 1.5, d: 0.85 },
-      { kind: 'glass', x: 1.9, y: 0, z: CENTER_Z, w: 0.45, h: 1.5, d: 0.85 },
-      { kind: 'fruit', x: -1.28, y: 0, z: CENTER_Z, w: 0.72, h: 0.72, d: 0.72 },
-      { kind: 'fruit', x: 1.28, y: 0, z: CENTER_Z, w: 0.72, h: 0.72, d: 0.72 },
-      { kind: 'balsa', x: -1.28, y: 1.5, z: CENTER_Z, w: 1.95, h: 0.3, d: 0.9 },
-      { kind: 'balsa', x: 1.28, y: 1.5, z: CENTER_Z, w: 1.95, h: 0.3, d: 0.9 },
-      { kind: 'duck', x: -1.4, y: 1.8, z: CENTER_Z, w: 0.82, h: 0.82, d: 0.82 },
-      { kind: 'duck', x: 1.4, y: 1.8, z: CENTER_Z, w: 0.82, h: 0.82, d: 0.82 },
-      { kind: 'glass', x: -0.65, y: 1.8, z: CENTER_Z, w: 0.4, h: 1.35, d: 0.8 },
-      { kind: 'glass', x: 0.65, y: 1.8, z: CENTER_Z, w: 0.4, h: 1.35, d: 0.8 },
-      { kind: 'balsa', x: 0, y: 3.15, z: CENTER_Z, w: 2.0, h: 0.3, d: 0.85 },
-      { kind: 'jar_target', x: 0, y: 3.45, z: CENTER_Z, w: 0.75, h: 0.9, d: 0.75 },
+      // Dense 4×3 compact rectangular wall + 2 ducks + 1 jar target = 15 objects
+      { kind: 'balsa', x: -1.425, y: 0, z: CENTER_Z, w: 0.9, h: 0.78, d: 0.85 },
+      { kind: 'glass', x: -0.475, y: 0, z: CENTER_Z, w: 0.9, h: 0.78, d: 0.85 },
+      { kind: 'glass', x: 0.475, y: 0, z: CENTER_Z, w: 0.9, h: 0.78, d: 0.85 },
+      { kind: 'balsa', x: 1.425, y: 0, z: CENTER_Z, w: 0.9, h: 0.78, d: 0.85 },
+      { kind: 'fruit', x: -1.425, y: 0.78, z: CENTER_Z, w: 0.9, h: 0.78, d: 0.85 },
+      { kind: 'balsa', x: -0.475, y: 0.78, z: CENTER_Z, w: 0.9, h: 0.78, d: 0.85 },
+      { kind: 'balsa', x: 0.475, y: 0.78, z: CENTER_Z, w: 0.9, h: 0.78, d: 0.85 },
+      { kind: 'fruit', x: 1.425, y: 0.78, z: CENTER_Z, w: 0.9, h: 0.78, d: 0.85 },
+      { kind: 'glass', x: -1.425, y: 1.56, z: CENTER_Z, w: 0.9, h: 0.74, d: 0.85 },
+      { kind: 'balsa', x: -0.475, y: 1.56, z: CENTER_Z, w: 0.9, h: 0.74, d: 0.85 },
+      { kind: 'balsa', x: 0.475, y: 1.56, z: CENTER_Z, w: 0.9, h: 0.74, d: 0.85 },
+      { kind: 'glass', x: 1.425, y: 1.56, z: CENTER_Z, w: 0.9, h: 0.74, d: 0.85 },
+      { kind: 'duck', x: -1.0, y: 2.3, z: CENTER_Z, w: 0.76, h: 0.76, d: 0.76 },
+      { kind: 'jar_target', x: 0, y: 2.3, z: CENTER_Z, w: 0.72, h: 0.88, d: 0.72 },
+      { kind: 'duck', x: 1.0, y: 2.3, z: CENTER_Z, w: 0.76, h: 0.76, d: 0.76 },
     ],
   },
   {
     id: 2,
     chapter: 1,
-    name: 'Splash Shelf Stack',
-    subtitle: 'Chain fruit crates & glass bays for a 1-shot sweep',
+    name: 'Tall Spire Stack',
+    subtitle: '4-tier vertical skyscraper with a TNT core',
     theme: 'sunlit_courtyard',
     biomeName: BIOME_META.sunlit_courtyard.name,
     tableStyle: 'oak_table',
     tableName: TABLE_META.oak_table.name,
     dynamicKind: 'static',
-    ammo: 5,
+    obstacleKind: 'none',
+    ammo: 8,
+    ironAmmo: 0,
     bombAmmo: 1,
     threeStarAmmoLeft: 3,
-    hint: 'Strike the central TNT crate to shatter every shelf at once!',
+    hint: 'Topple the lower glass legs or strike the central TNT to bring the tall spire down!',
     blocks: [
-      { kind: 'balsa', x: -2.0, y: 0, z: CENTER_Z, w: 0.42, h: 1.45, d: 0.85 },
-      { kind: 'glass', x: -0.9, y: 0, z: CENTER_Z, w: 0.42, h: 1.45, d: 0.85 },
-      { kind: 'tnt', x: 0, y: 0, z: CENTER_Z, w: 0.85, h: 1.05, d: 0.85 },
-      { kind: 'glass', x: 0.9, y: 0, z: CENTER_Z, w: 0.42, h: 1.45, d: 0.85 },
-      { kind: 'balsa', x: 2.0, y: 0, z: CENTER_Z, w: 0.42, h: 1.45, d: 0.85 },
-      { kind: 'glass', x: -1.45, y: 1.45, z: CENTER_Z, w: 1.7, h: 0.28, d: 0.9 },
-      { kind: 'glass', x: 1.45, y: 1.45, z: CENTER_Z, w: 1.7, h: 0.28, d: 0.9 },
-      { kind: 'jar_target', x: -1.5, y: 1.73, z: CENTER_Z, w: 0.72, h: 0.88, d: 0.72 },
-      { kind: 'jar_target', x: 1.5, y: 1.73, z: CENTER_Z, w: 0.72, h: 0.88, d: 0.72 },
-      { kind: 'balsa', x: -0.75, y: 1.73, z: CENTER_Z, w: 0.36, h: 1.2, d: 0.8 },
-      { kind: 'balsa', x: 0.75, y: 1.73, z: CENTER_Z, w: 0.36, h: 1.2, d: 0.8 },
-      { kind: 'fruit', x: 0, y: 1.73, z: CENTER_Z, w: 0.75, h: 0.75, d: 0.75 },
-      { kind: 'balsa', x: 0, y: 2.93, z: CENTER_Z, w: 2.1, h: 0.28, d: 0.85 },
-      { kind: 'duck', x: -0.45, y: 3.21, z: CENTER_Z, w: 0.78, h: 0.78, d: 0.78 },
-      { kind: 'duck', x: 0.45, y: 3.21, z: CENTER_Z, w: 0.78, h: 0.78, d: 0.78 },
+      { kind: 'balsa', x: -1.3, y: 0, z: CENTER_Z, w: 0.44, h: 1.25, d: 0.9 },
+      { kind: 'tnt', x: 0, y: 0, z: CENTER_Z, w: 0.82, h: 1.02, d: 0.82 },
+      { kind: 'balsa', x: 1.3, y: 0, z: CENTER_Z, w: 0.44, h: 1.25, d: 0.9 },
+      { kind: 'glass', x: 0, y: 1.25, z: CENTER_Z, w: 3.1, h: 0.28, d: 0.92 },
+      { kind: 'glass', x: -1.05, y: 1.53, z: CENTER_Z, w: 0.42, h: 1.15, d: 0.86 },
+      { kind: 'fruit', x: 0, y: 1.53, z: CENTER_Z, w: 0.76, h: 0.76, d: 0.76 },
+      { kind: 'glass', x: 1.05, y: 1.53, z: CENTER_Z, w: 0.42, h: 1.15, d: 0.86 },
+      { kind: 'balsa', x: 0, y: 2.68, z: CENTER_Z, w: 2.6, h: 0.28, d: 0.88 },
+      { kind: 'balsa', x: -0.78, y: 2.96, z: CENTER_Z, w: 0.4, h: 1.05, d: 0.82 },
+      { kind: 'duck', x: 0, y: 2.96, z: CENTER_Z, w: 0.72, h: 0.72, d: 0.72 },
+      { kind: 'balsa', x: 0.78, y: 2.96, z: CENTER_Z, w: 0.4, h: 1.05, d: 0.82 },
+      { kind: 'glass', x: 0, y: 4.01, z: CENTER_Z, w: 2.0, h: 0.26, d: 0.82 },
+      { kind: 'jar_target', x: -0.46, y: 4.27, z: CENTER_Z, w: 0.68, h: 0.84, d: 0.68 },
+      { kind: 'duck', x: 0.46, y: 4.27, z: CENTER_Z, w: 0.72, h: 0.72, d: 0.72 },
     ],
+  },
+  {
+    id: 3,
+    chapter: 1,
+    name: 'Cube Matrix',
+    subtitle: 'Dense 3×3×2 square block fortress — knock every cube off!',
+    theme: 'sunlit_courtyard',
+    biomeName: BIOME_META.sunlit_courtyard.name,
+    tableStyle: 'oak_table',
+    tableName: TABLE_META.oak_table.name,
+    dynamicKind: 'static',
+    obstacleKind: 'none',
+    ammo: 9,
+    ironAmmo: 0,
+    bombAmmo: 1,
+    threeStarAmmoLeft: 3,
+    hint: 'Bounce shots cleanly into the cube seams to scatter both front and rear rows!',
+    blocks: (() => {
+      const out: BlockPlacement[] = [];
+      const matOrder: BlockKind[] = ['balsa', 'glass', 'fruit'];
+      for (let row = 0; row < 2; row++) {
+        const z = CENTER_Z + (row === 0 ? 0.5 : -0.5);
+        for (let y = 0; y < 3; y++) {
+          for (let x = -1; x <= 1; x++) {
+            const isCrownDuck = row === 0 && y === 2 && x === 0;
+            const isRearJar = row === 1 && y === 2 && x === 0;
+            out.push({
+              kind: isCrownDuck ? 'duck' : isRearJar ? 'jar_target' : matOrder[(x + 1 + y + row) % 3]!,
+              x: x * 0.86,
+              y: y * 0.82,
+              z,
+              w: 0.8,
+              h: 0.8,
+              d: 0.8,
+            });
+          }
+        }
+      }
+      return out;
+    })(),
   },
 ];
 
@@ -231,8 +293,99 @@ function buildTowerBlueprint(
     return blocks;
   }
 
+  if (archIndex === 3) {
+    // Tall Skyscraper (4–5 vertical tiers up to y ~ 5.2)
+    let y = 0;
+    const tiers = stageId >= 40 ? 5 : 4;
+    for (let t = 0; t < tiers; t++) {
+      const span = Math.max(0.75, 1.45 - t * 0.16);
+      const colH = t === 0 ? 1.18 : 0.98;
+      blocks.push({ kind: t === 0 ? pickSupport() : pickBeam(), shape: pickPillarShape(), x: -span, y, z: CENTER_Z, w: 0.42, h: colH, d: 0.88 });
+      blocks.push({ kind: t === 0 ? pickSupport() : pickBeam(), shape: pickPillarShape(), x: span, y, z: CENTER_Z, w: 0.42, h: colH, d: 0.88 });
+      if (t === 0) {
+        blocks.push({ kind: 'tnt', x: 0, y, z: CENTER_Z, w: 0.78, h: 0.96, d: 0.78 });
+      } else if (t === tiers - 1) {
+        blocks.push({ kind: 'duck', x: 0, y, z: CENTER_Z, w: 0.72, h: 0.72, d: 0.72 });
+      } else {
+        blocks.push({ kind: t % 2 === 1 ? 'jar_target' : 'fruit', x: 0, y, z: CENTER_Z, w: 0.7, h: 0.78, d: 0.7 });
+      }
+      y += colH;
+      blocks.push({ kind: pickBeam(), x: 0, y, z: CENTER_Z, w: span * 2 + 0.56, h: 0.24, d: 0.88 });
+      y += 0.24;
+    }
+    blocks.push({ kind: 'duck', x: 0, y, z: CENTER_Z, w: 0.74, h: 0.74, d: 0.74 });
+    return blocks;
+  }
+
+  if (archIndex === 5) {
+    // Dense Rectangular Monolith Wall (4×4 or 5×3 packed block wall)
+    const cols = tableHalfX >= 3.0 ? 5 : 4;
+    const rows = stageId >= 30 ? 4 : 3;
+    const bw = 0.82;
+    const bh = 0.74;
+    const gapX = 0.05;
+    const totalW = cols * bw + (cols - 1) * gapX;
+    const startX = -totalW * 0.5 + bw * 0.5;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const isCenterTnt = r === 1 && c === Math.floor(cols / 2) && rng() < 0.7;
+        const isTopTarget = r === rows - 1 && (c === 1 || c === cols - 2);
+        blocks.push({
+          kind: isCenterTnt
+            ? 'tnt'
+            : isTopTarget
+              ? (c % 2 === 0 ? 'duck' : 'jar_target')
+              : r === 0
+                ? pickSupport()
+                : r === 1
+                  ? pickBeam()
+                  : pick(rng, materials),
+          x: startX + c * (bw + gapX),
+          y: r * bh,
+          z: CENTER_Z,
+          w: bw,
+          h: bh,
+          d: 0.84,
+        });
+      }
+    }
+    return blocks;
+  }
+
+  if (archIndex === 7) {
+    // Dense 3D Square Cube Fortress (3×3×2 or 4×3×2 cube grid)
+    const cols = tableHalfX >= 3.1 && stageId >= 45 ? 4 : 3;
+    const rows = 3;
+    const size = 0.78;
+    const gap = 0.06;
+    const totalW = cols * size + (cols - 1) * gap;
+    const startX = -totalW * 0.5 + size * 0.5;
+    for (let depth = 0; depth < 2; depth++) {
+      const z = CENTER_Z + (depth === 0 ? 0.48 : -0.48);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const isTarget = r === rows - 1 && c === Math.floor(cols / 2);
+          blocks.push({
+            kind: isTarget
+              ? (depth === 0 ? 'duck' : 'jar_target')
+              : depth === 0 && r === 0 && c === 0 && materials.includes('brick')
+                ? pickShield()
+                : pick(rng, r === 0 ? lightMats : materials),
+            x: startX + c * (size + gap),
+            y: r * size,
+            z,
+            w: size,
+            h: size,
+            d: size,
+          });
+        }
+      }
+    }
+    return blocks;
+  }
+
   if (archIndex === 6) {
-    // Twin-Pier / Dual Compact Towers with Central Gap
+    // Twin-Pier / Dual Tall Spires with Central Gap
     const centers = [-1.95, 1.95];
     for (const cx of centers) {
       blocks.push({ kind: pickSupport(), shape: pickPillarShape(), x: cx - 0.68, y: 0, z: CENTER_Z, w: 0.44, h: 1.45, d: 0.85 });
@@ -377,7 +530,7 @@ export function generateSplashStage(stageNumber: number): SplashLevelDef {
   const unlockedMats = getUnlockedMaterials(id);
   const unlockedShapes = getUnlockedShapes(id);
 
-  // Cycle newly unlocked theme/table immediately on milestone stages
+  // Cycle newly unlocked theme/table/obstacle immediately on milestone stages
   let theme: SplashTheme = pick(rng, unlockedThemes);
   let tableStyle: TableStyle = pick(rng, unlockedTables);
   for (const t of unlockedThemes) {
@@ -386,6 +539,31 @@ export function generateSplashStage(stageNumber: number): SplashLevelDef {
   for (const tbl of unlockedTables) {
     if (TABLE_META[tbl].unlockStage === id) tableStyle = tbl;
   }
+
+  const unlockedObstacles = getUnlockedObstacles(id);
+  let obstacleKind: ObstacleKind = 'none';
+  for (const obs of unlockedObstacles) {
+    if (obs !== 'none' && OBSTACLE_META[obs].unlockStage === id) {
+      obstacleKind = obs;
+    }
+  }
+  if (obstacleKind === 'none' && unlockedObstacles.length > 1 && rng() < 0.55) {
+    const activePool = unlockedObstacles.filter((o) => o !== 'none');
+    obstacleKind = pick(rng, activePool);
+  }
+
+  const windForceX =
+    obstacleKind === 'crosswind_turbine'
+      ? (rng() < 0.5 ? -1 : 1) * (3.2 + Math.round(rng() * 18) / 10)
+      : 0;
+  const obstacleSpeed =
+    obstacleKind === 'fan_blocker'
+      ? 1.15 + rng() * 0.55
+      : obstacleKind === 'pendulum_guard'
+        ? 1.25 + rng() * 0.5
+        : obstacleKind === 'gate_lifter'
+          ? 1.05 + rng() * 0.45
+          : 2.4;
 
   const archIndex = tableStyle === 'twin_pier' ? 6 : Math.floor(rng() * ARCH_NAMES.length);
   const tableInfo = TABLE_META[tableStyle];
@@ -401,15 +579,20 @@ export function generateSplashStage(stageNumber: number): SplashLevelDef {
   );
 
   const chapter = Math.ceil(id / 10);
-  const ammo = id <= 15 ? 5 : id <= 60 ? 6 : 7;
+  const ammo = Math.max(
+    7,
+    Math.min(12, Math.ceil(blocks.length / 2.2) + (obstacleKind !== 'none' ? 1 : 0))
+  );
+  const ironAmmo = id < 16 ? 0 : id <= 55 ? 1 : 2;
   const bombAmmo = id <= 25 ? 1 : id <= 90 ? 2 : 3;
   const matLabel = unlockedMats.slice(-2).map((m) => m[0]!.toUpperCase() + m.slice(1)).join(' & ');
+  const obsSuffix = obstacleKind !== 'none' ? ` · ${OBSTACLE_META[obstacleKind].name}` : '';
 
   return {
     id,
     chapter,
     name: `${ARCH_NAMES[archIndex]} #${id}`,
-    subtitle: `${biomeInfo.name} · ${matLabel}`,
+    subtitle: `${biomeInfo.name} · ${matLabel}${obsSuffix}`,
     theme,
     biomeName: biomeInfo.name,
     tableStyle,
@@ -420,18 +603,34 @@ export function generateSplashStage(stageNumber: number): SplashLevelDef {
         ? 0.28 + rng() * 0.22
         : tableInfo.dynamicKind === 'slider'
           ? 0.55 + rng() * 0.35
-          : 0.45,
+          : tableInfo.dynamicKind === 'elevator'
+            ? 0.9 + rng() * 0.35
+            : 0.45,
+    obstacleKind,
+    obstacleSpeed,
+    windForceX,
     ammo,
+    ironAmmo,
     bombAmmo,
-    threeStarAmmoLeft: Math.max(2, ammo - 3),
+    threeStarAmmoLeft: Math.max(2, Math.floor(ammo * 0.35)),
     hint:
-      tableInfo.dynamicKind === 'turntable'
-        ? 'Time your shot on the spinning deck — hit fragile supports at their base!'
-        : tableInfo.dynamicKind === 'seesaw'
-          ? 'Unbalance one side of the seesaw to slide targets off the edge!'
-          : tableInfo.dynamicKind === 'slider'
-            ? 'Lead your aim slightly ahead of the sliding barge!'
-            : 'Target weak lower corners or TNT to topple heavier materials.',
+      obstacleKind === 'fan_blocker'
+        ? 'Time your Cricket Ball cleanly between the spinning fan blades!'
+        : obstacleKind === 'pendulum_guard'
+          ? 'Wait for the swinging shield to clear the lane — clear every block!'
+          : obstacleKind === 'crosswind_turbine'
+            ? `Compensate for the ${windForceX > 0 ? 'rightward' : 'leftward'} crosswind drift!`
+            : obstacleKind === 'gate_lifter'
+              ? 'Fire over or wait for the rising blast gate to drop!'
+              : tableInfo.dynamicKind === 'elevator'
+                ? 'Track the rising hydraulic lift deck and knock every block off!'
+                : tableInfo.dynamicKind === 'turntable'
+                  ? 'Time your shot on the spinning deck — clear the whole table!'
+                  : tableInfo.dynamicKind === 'seesaw'
+                    ? 'Unbalance one side of the seesaw to slide the stack off!'
+                    : tableInfo.dynamicKind === 'slider'
+                      ? 'Lead your aim slightly ahead of the sliding barge!'
+                      : 'Aim at weak lower corners or TNT — clear 100% of the table!',
     blocks,
   };
 }

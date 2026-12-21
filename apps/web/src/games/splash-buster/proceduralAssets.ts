@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { BlockKind, BlockShape, SplashTheme, TableStyle } from './types';
+import type { BlockKind, BlockShape, ObstacleKind, SplashTheme, TableStyle } from './types';
 
 export interface SplashMaterialLibrary {
   balsa: THREE.MeshStandardMaterial;
@@ -22,6 +22,7 @@ export interface SplashMaterialLibrary {
   cannonIron: THREE.MeshStandardMaterial;
   cannonBrass: THREE.MeshStandardMaterial;
   cannonOak: THREE.MeshStandardMaterial;
+  cricketBall: THREE.MeshStandardMaterial;
   ironBall: THREE.MeshStandardMaterial;
   bombBall: THREE.MeshStandardMaterial;
   bombGlow: THREE.MeshStandardMaterial;
@@ -607,10 +608,47 @@ export function createMaterialLibrary(
     roughness: 0.75,
     metalness: 0.06,
   });
+  const cricketTex = createCanvasTexture(
+    256,
+    (ctx, s) => {
+      // Polished deep crimson leather cricket ball with crisp double-stitched white seam
+      const grad = ctx.createLinearGradient(0, 0, 0, s);
+      grad.addColorStop(0, '#7f1d1d');
+      grad.addColorStop(0.32, '#b91c1c');
+      grad.addColorStop(0.5, '#991b1b');
+      grad.addColorStop(0.68, '#b91c1c');
+      grad.addColorStop(1, '#7f1d1d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, s, s);
+      // Subtle leather grain speckle
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      for (let i = 0; i < 160; i++) {
+        ctx.fillRect((i * 73) % s, (i * 41) % s, 2, 2);
+      }
+      // Raised central seam band
+      const mid = s * 0.5;
+      ctx.fillStyle = '#5c1111';
+      ctx.fillRect(0, mid - 16, s, 32);
+      // Crisp double-row white stitching on both sides of equator
+      ctx.fillStyle = '#f8fafc';
+      for (let x = 2; x < s; x += 14) {
+        ctx.fillRect(x, mid - 11, 8, 4);
+        ctx.fillRect(x + 4, mid + 7, 8, 4);
+        ctx.fillRect(x + 2, mid - 2, 6, 4);
+      }
+    },
+    maxAniso
+  );
+
   const ironBall = new THREE.MeshStandardMaterial({
     color: 0x334155,
     roughness: 0.25,
     metalness: 0.92,
+  });
+  const cricketBall = new THREE.MeshStandardMaterial({
+    map: cricketTex,
+    roughness: 0.3,
+    metalness: 0.08,
   });
   const bombBall = new THREE.MeshStandardMaterial({
     color: 0x1e1b4b,
@@ -645,11 +683,12 @@ export function createMaterialLibrary(
     cannonIron,
     cannonBrass,
     cannonOak,
+    cricketBall,
     ironBall,
     bombBall,
     bombGlow,
   ];
-  const allTextures = [woodTex, stoneTex, tntTex, fruitTex, balsaTex, brickTex, steelTex];
+  const allTextures = [woodTex, stoneTex, tntTex, fruitTex, balsaTex, brickTex, steelTex, cricketTex];
 
   return {
     balsa,
@@ -672,6 +711,7 @@ export function createMaterialLibrary(
     cannonIron,
     cannonBrass,
     cannonOak,
+    cricketBall,
     ironBall,
     bombBall,
     bombGlow,
@@ -1275,6 +1315,39 @@ export function createPuzzleTable(
     const skate = new THREE.Mesh(track(new THREE.BoxGeometry(w - 1.4, 0.36, d - 1.2)), accentMat);
     skate.position.y = -topThick - 0.22;
     group.add(skate);
+    return {
+      group,
+      physics: { shape: 'box', halfX: w * 0.5, halfZ: d * 0.5, radius: w * 0.5, topThickness: topThick, centerZ },
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
+  if (style === 'elevator_lift') {
+    const w = 6.4;
+    const d = 4.2;
+    const topThick = 0.38;
+    const deckTex = track(makePlatformTopTexture('#cbd5e1', maxAniso));
+    const topMat = track(new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.38, metalness: 0.24 }));
+    const hazardMat = track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.34, metalness: 0.42 }));
+    const steelMat = track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.85 }));
+    const deck = new THREE.Mesh(track(new THREE.BoxGeometry(w, topThick, d)), topMat);
+    deck.position.y = -topThick * 0.5;
+    deck.receiveShadow = true;
+    deck.castShadow = true;
+    group.add(deck);
+    const trim = new THREE.Mesh(track(new THREE.BoxGeometry(w + 0.16, 0.16, d + 0.16)), hazardMat);
+    trim.position.y = -topThick + 0.05;
+    group.add(trim);
+    // Central telescoping hydraulic piston + side stabilizer columns
+    const piston = new THREE.Mesh(track(new THREE.CylinderGeometry(0.55, 0.72, 3.6, 16)), steelMat);
+    piston.position.y = -topThick - 1.8;
+    piston.castShadow = true;
+    group.add(piston);
+    for (const sx of [-1, 1]) {
+      const collar = new THREE.Mesh(track(new THREE.CylinderGeometry(0.24, 0.24, 3.4, 12)), hazardMat);
+      collar.position.set(sx * 2.2, -topThick - 1.7, 0);
+      group.add(collar);
+    }
     return {
       group,
       physics: { shape: 'box', halfX: w * 0.5, halfZ: d * 0.5, radius: w * 0.5, topThickness: topThick, centerZ },
@@ -1906,5 +1979,248 @@ export function createArenaEnvironment(
     dispose: () => {
       disposables.forEach((d) => d.dispose());
     },
+  };
+}
+
+export interface BuiltObstacleRig {
+  kind: ObstacleKind;
+  group: THREE.Group;
+  rotorGroup?: THREE.Group;
+  pivotGroup?: THREE.Group;
+  gateMesh?: THREE.Object3D;
+  windRibbons?: THREE.Mesh[];
+  hubPos: THREE.Vector3;
+  bladeCount: number;
+  bladeLength: number;
+  bladeWidth: number;
+  bladeDepth: number;
+  shieldSize?: { w: number; h: number; d: number; armLength: number };
+  gateSize?: { w: number; h: number; d: number };
+  dispose: () => void;
+}
+
+/**
+ * Creates a physical shot-blocking obstacle or crosswind turbine in front of the puzzle table.
+ */
+export function createStageObstacle(
+  kind: ObstacleKind,
+  windForceX = 0
+): BuiltObstacleRig | null {
+  if (kind === 'none') return null;
+
+  const group = new THREE.Group();
+  const disposables: Array<{ dispose: () => void }> = [];
+  const track = <T extends { dispose: () => void }>(item: T): T => {
+    disposables.push(item);
+    return item;
+  };
+
+  const steelMat = track(
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.85 })
+  );
+  const crimsonMat = track(
+    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.2, roughness: 0.35, metalness: 0.4 })
+  );
+  const brassMat = track(
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.26, metalness: 0.82 })
+  );
+
+  if (kind === 'fan_blocker') {
+    const hubPos = new THREE.Vector3(0, 2.05, -4.3);
+    const bladeCount = 3;
+    const bladeLength = 2.15;
+    const bladeWidth = 0.44;
+    const bladeDepth = 0.42; // generous depth so fast cricket balls never tunnel
+
+    // Sturdy base stand & rear pylon down to deck (-2.4)
+    const pylon = new THREE.Mesh(track(new THREE.CylinderGeometry(0.18, 0.26, 4.45, 12)), steelMat);
+    pylon.position.set(0, -0.18, hubPos.z - 0.36);
+    pylon.castShadow = true;
+    group.add(pylon);
+
+    const base = new THREE.Mesh(track(new THREE.BoxGeometry(1.5, 0.28, 1.1)), brassMat);
+    base.position.set(0, -2.26, hubPos.z - 0.36);
+    group.add(base);
+
+    const rotorGroup = new THREE.Group();
+    rotorGroup.position.copy(hubPos);
+    group.add(rotorGroup);
+
+    const hub = new THREE.Mesh(track(new THREE.CylinderGeometry(0.42, 0.42, 0.56, 18)), brassMat);
+    hub.rotation.x = Math.PI * 0.5;
+    hub.castShadow = true;
+    rotorGroup.add(hub);
+
+    const bladeGeo = track(new THREE.BoxGeometry(bladeLength, bladeWidth, bladeDepth));
+    const tipGeo = track(new THREE.BoxGeometry(0.32, bladeWidth + 0.06, bladeDepth + 0.04));
+    for (let i = 0; i < bladeCount; i++) {
+      const a = (i * Math.PI * 2) / bladeCount;
+      const arm = new THREE.Group();
+      arm.rotation.z = a;
+      const blade = new THREE.Mesh(bladeGeo, crimsonMat);
+      blade.position.x = bladeLength * 0.5;
+      blade.castShadow = true;
+      arm.add(blade);
+      const tip = new THREE.Mesh(tipGeo, brassMat);
+      tip.position.x = bladeLength - 0.14;
+      arm.add(tip);
+      rotorGroup.add(arm);
+    }
+
+    return {
+      kind,
+      group,
+      rotorGroup,
+      hubPos,
+      bladeCount,
+      bladeLength,
+      bladeWidth,
+      bladeDepth,
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
+  if (kind === 'pendulum_guard') {
+    const hubPos = new THREE.Vector3(0, 5.4, -4.0);
+    const armLength = 3.55;
+    const shieldSize = { w: 1.55, h: 1.18, d: 0.45, armLength };
+
+    // Overhead dark-iron portal arch frame
+    const beam = new THREE.Mesh(track(new THREE.BoxGeometry(8.6, 0.34, 0.44)), steelMat);
+    beam.position.set(0, hubPos.y + 0.12, hubPos.z);
+    beam.castShadow = true;
+    group.add(beam);
+
+    for (const sx of [-1, 1]) {
+      const leg = new THREE.Mesh(track(new THREE.BoxGeometry(0.34, 8.0, 0.44)), steelMat);
+      leg.position.set(sx * 4.2, hubPos.y - 3.88, hubPos.z);
+      leg.castShadow = true;
+      group.add(leg);
+    }
+
+    const pivotGroup = new THREE.Group();
+    pivotGroup.position.copy(hubPos);
+    group.add(pivotGroup);
+
+    const rod = new THREE.Mesh(track(new THREE.CylinderGeometry(0.08, 0.08, armLength, 10)), brassMat);
+    rod.position.y = -armLength * 0.5;
+    pivotGroup.add(rod);
+
+    const shield = new THREE.Mesh(
+      track(new THREE.BoxGeometry(shieldSize.w, shieldSize.h, shieldSize.d)),
+      crimsonMat
+    );
+    shield.position.y = -armLength;
+    shield.castShadow = true;
+    pivotGroup.add(shield);
+
+    const stripe = new THREE.Mesh(
+      track(new THREE.BoxGeometry(shieldSize.w + 0.06, 0.24, shieldSize.d + 0.06)),
+      brassMat
+    );
+    stripe.position.y = -armLength;
+    pivotGroup.add(stripe);
+
+    return {
+      kind,
+      group,
+      pivotGroup,
+      hubPos,
+      bladeCount: 0,
+      bladeLength: 0,
+      bladeWidth: 0,
+      bladeDepth: 0,
+      shieldSize,
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
+  if (kind === 'gate_lifter') {
+    const hubPos = new THREE.Vector3(0, 0.9, -4.3);
+    const gateSize = { w: 3.4, h: 1.55, d: 0.46 };
+
+    for (const sx of [-1, 1]) {
+      const rail = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 6.2, 0.34)), steelMat);
+      rail.position.set(sx * (gateSize.w * 0.5 + 0.16), 0.7, hubPos.z);
+      rail.castShadow = true;
+      group.add(rail);
+    }
+
+    const gateMesh = new THREE.Group();
+    gateMesh.position.copy(hubPos);
+    const plate = new THREE.Mesh(
+      track(new THREE.BoxGeometry(gateSize.w, gateSize.h, gateSize.d)),
+      steelMat
+    );
+    plate.castShadow = true;
+    gateMesh.add(plate);
+    const band = new THREE.Mesh(
+      track(new THREE.BoxGeometry(gateSize.w + 0.06, 0.28, gateSize.d + 0.06)),
+      brassMat
+    );
+    band.position.y = gateSize.h * 0.28;
+    gateMesh.add(band);
+    group.add(gateMesh);
+
+    return {
+      kind,
+      group,
+      gateMesh,
+      hubPos,
+      bladeCount: 0,
+      bladeLength: 0,
+      bladeWidth: 0,
+      bladeDepth: 0,
+      gateSize,
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
+  // crosswind_turbine
+  const side = windForceX >= 0 ? -1 : 1;
+  const hubPos = new THREE.Vector3(side * 5.2, 2.0, -4.3);
+  const stand = new THREE.Mesh(track(new THREE.CylinderGeometry(0.2, 0.32, 4.4, 12)), steelMat);
+  stand.position.set(hubPos.x, -0.2, hubPos.z);
+  group.add(stand);
+
+  const housing = new THREE.Mesh(track(new THREE.CylinderGeometry(0.65, 0.55, 0.9, 16)), brassMat);
+  housing.rotation.z = Math.PI * 0.5;
+  housing.position.copy(hubPos);
+  group.add(housing);
+
+  const rotorGroup = new THREE.Group();
+  rotorGroup.position.set(hubPos.x - side * 0.5, hubPos.y, hubPos.z);
+  group.add(rotorGroup);
+  const fanMat = track(new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.35 }));
+  const bladeGeo = track(new THREE.BoxGeometry(0.14, 1.85, 0.34));
+  for (let i = 0; i < 4; i++) {
+    const b = new THREE.Mesh(bladeGeo, fanMat);
+    b.rotation.x = (i * Math.PI) / 2;
+    rotorGroup.add(b);
+  }
+
+  const windRibbons: THREE.Mesh[] = [];
+  const ribbonMat = track(
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+  );
+  const ribbonGeo = track(new THREE.PlaneGeometry(1.9, 0.14));
+  for (let i = 0; i < 6; i++) {
+    const m = new THREE.Mesh(ribbonGeo, ribbonMat);
+    m.position.set(-4 + i * 1.6, 1.0 + (i % 3) * 0.85, -3.5 - (i % 2) * 1.2);
+    group.add(m);
+    windRibbons.push(m);
+  }
+
+  return {
+    kind,
+    group,
+    rotorGroup,
+    windRibbons,
+    hubPos,
+    bladeCount: 0,
+    bladeLength: 0,
+    bladeWidth: 0,
+    bladeDepth: 0,
+    dispose: () => disposables.forEach((d) => d.dispose()),
   };
 }

@@ -142,7 +142,7 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
             <div className="flex items-center gap-2 text-xs font-bold text-slate-50">
               <Target className="h-4 w-4 text-amber-400" aria-hidden="true" />
               <span>
-                Targets{' '}
+                Cleared{' '}
                 <span className="font-mono-num text-amber-300">
                   {hud.targetsTotal - hud.targetsRemaining}/{hud.targetsTotal}
                 </span>
@@ -153,6 +153,18 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
               <span className="font-mono-num text-sky-300">
                 Balls {hud.ammoRemaining}
               </span>
+              {hud.obstacleName && (
+                <>
+                  <span aria-hidden="true" className="text-slate-600">
+                    ·
+                  </span>
+                  <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
+                    {hud.obstacleKind === 'crosswind_turbine'
+                      ? `Wind ${hud.windForceX > 0 ? '→' : '←'}`
+                      : hud.obstacleName}
+                  </span>
+                </>
+              )}
             </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-300">
               <span>
@@ -269,19 +281,34 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
                 </button>
               </div>
 
-              {/* Ammo Toggle */}
+              {/* 3-Tier Ammo Toggle: Cricket Ball (Default), Heavy Iron, Splash Bomb */}
               <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1">
                 <button
                   type="button"
-                  onClick={() => onSelectAmmo('iron')}
+                  onClick={() => onSelectAmmo('cricket')}
                   className={`flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition-colors whitespace-nowrap ${
-                    hud.selectedAmmo === 'iron'
-                      ? 'bg-sky-400 text-slate-950'
-                      : 'text-slate-300 hover:text-slate-50'
+                    hud.selectedAmmo === 'cricket'
+                      ? 'bg-red-600 text-white'
+                      : 'text-red-300 hover:text-red-200'
                   }`}
                 >
                   <CircleDot className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Iron</span>
+                  <span>Cricket</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={hud.ironAmmoRemaining <= 0}
+                  onClick={() => onSelectAmmo('iron')}
+                  className={`flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition-colors whitespace-nowrap ${
+                    hud.ironAmmoRemaining <= 0
+                      ? 'text-slate-600'
+                      : hud.selectedAmmo === 'iron'
+                        ? 'bg-sky-400 text-slate-950'
+                        : 'text-sky-300 hover:text-sky-200'
+                  }`}
+                >
+                  <CircleDot className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Heavy ({hud.ironAmmoRemaining})</span>
                 </button>
                 <button
                   type="button"
@@ -329,10 +356,12 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
                       ? 'bg-slate-800 text-slate-500'
                       : hud.selectedAmmo === 'bomb'
                         ? 'bg-orange-500 text-slate-950 hover:bg-orange-400'
-                        : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                        : hud.selectedAmmo === 'iron'
+                          ? 'bg-sky-400 text-slate-950 hover:bg-sky-300'
+                          : 'bg-red-600 text-white hover:bg-red-500'
                   }`}
                 >
-                  <Flame className="h-4 w-4 fill-slate-950" aria-hidden="true" />
+                  <Flame className="h-4 w-4 fill-current" aria-hidden="true" />
                   <span>FIRE</span>
                 </button>
               </div>

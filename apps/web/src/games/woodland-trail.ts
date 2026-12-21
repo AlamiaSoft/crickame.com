@@ -2,13 +2,10 @@ import {
   adultSound,
   AUDIO_SETTINGS_EVENT,
   WOODLAND_CLIFF_TEX_URL,
-  WOODLAND_GOAL_FRIENDS,
   WOODLAND_TRAIL_BOAT_URL,
   WOODLAND_TRAIL_CHAPTERS,
-  WOODLAND_TRAIL_ENEMY_ASSETS,
   WOODLAND_TRAIL_HEROES,
   WOODLAND_TRAIL_STAGES,
-  WOODLAND_TRAIL_WORLDS,
   createInitialSideScrollerState,
   getDailyWoodlandTrailStageIndex,
   getEnemyPoseAtTime,
@@ -22,6 +19,7 @@ import {
   type SideScrollerCollectibleKind,
   type SideScrollerDifficultyMode,
   type SideScrollerEnemy,
+  type SideScrollerEnemyPose,
   type SideScrollerEvent,
   type SideScrollerHeroProfile,
   type SideScrollerPhysicsInput,
@@ -377,65 +375,133 @@ const lightCtx = lightCanvas.getContext('2d')!;
 const sheetCache = new Map<string, SlicedSheet>();
 const propCache = new Map<string, HTMLCanvasElement | null>();
 const backdropCache = new Map<string, HTMLImageElement>();
+const loadingUrls = new Set<string>();
 let boatCanvas: HTMLCanvasElement | null = null;
 let cliffPattern: CanvasPattern | null = null;
+let scaledBgCanvas: HTMLCanvasElement | null = null;
+let scaledBgKey = '';
+let cachedSkyGrad: CanvasGradient | null = null;
+let cachedTopBlendGrad: CanvasGradient | null = null;
+let cachedWaterGrad: CanvasGradient | null = null;
+let cachedGradKey = '';
+
+function rebuildScaledBackdrop(): void {
+  const bg = backdropCache.get(stage.backdropUrl);
+  if (!bg || !bg.complete || bg.naturalWidth <= 0) {
+    scaledBgCanvas = null;
+    scaledBgKey = '';
+    return;
+  }
+  const sc = Math.max(cssW / bg.naturalWidth, cssH / bg.naturalHeight) * 1.12;
+  const dw = Math.ceil(bg.naturalWidth * sc);
+  const dh = Math.ceil(bg.naturalHeight * sc);
+  const key = `${stage.backdropUrl}|${dw}x${dh}`;
+  if (key === scaledBgKey && scaledBgCanvas) return;
+  if (!scaledBgCanvas) scaledBgCanvas = document.createElement('canvas');
+  scaledBgCanvas.width = Math.max(1, dw);
+  scaledBgCanvas.height = Math.max(1, dh);
+  const sctx = scaledBgCanvas.getContext('2d');
+  if (sctx) {
+    sctx.imageSmoothingEnabled = true;
+    sctx.imageSmoothingQuality = 'medium';
+    sctx.drawImage(bg, 0, 0, dw, dh);
+  }
+  scaledBgKey = key;
+}
+
+function invalidateGradients(): void {
+  cachedGradKey = '';
+}
+
+function ensureStageAssetsLoaded(s: SideScrollerStageSpec, h: SideScrollerHeroProfile): void {
+  // 1. Active stage backdrop only (never preload all 8 worlds simultaneously!)
+  if (!backdropCache.has(s.backdropUrl)) {
+    const im = new Image();
+    im.onload = () => {
+      if (stage.backdropUrl === s.backdropUrl) rebuildScaledBackdrop();
+    };
+    im.src = s.backdropUrl;
+    backdropCache.set(s.backdropUrl, im);
+  } else {
+    rebuildScaledBackdrop();
+  }
+
+  // 2. Shared cliff tile (once)
+  if (!loadingUrls.has(WOODLAND_CLIFF_TEX_URL)) {
+    loadingUrls.add(WOODLAND_CLIFF_TEX_URL);
+    const cliff = new Image();
+    cliff.onload = () => {
+      const w = cliff.naturalWidth || 256;
+      const h2 = cliff.naturalHeight || 256;
+      const tile = document.createElement('canvas');
+      tile.width = w * 2; tile.height = h2 * 2;
+      const tc = tile.getContext('2d');
+      if (tc) {
+        tc.drawImage(cliff, 0, 0, w, h2);
+        tc.save(); tc.translate(w * 2, 0); tc.scale(-1, 1); tc.drawImage(cliff, 0, 0, w, h2); tc.restore();
+        tc.save(); tc.translate(0, h2 * 2); tc.scale(1, -1); tc.drawImage(cliff, 0, 0, w, h2); tc.restore();
+        tc.save(); tc.translate(w * 2, h2 * 2); tc.scale(-1, -1); tc.drawImage(cliff, 0, 0, w, h2); tc.restore();
+        cliffPattern = ctx.createPattern(tile, 'repeat');
+      } else {
+        cliffPattern = ctx.createPattern(cliff, 'repeat');
+      }
+    };
+    cliff.src = WOODLAND_CLIFF_TEX_URL;
+  }
+
+  // 3. Ferry boat prop only when stage actually has a ferry
+  if (s.platforms.some((p) => p.kind === 'ferry') && !loadingUrls.has(WOODLAND_TRAIL_BOAT_URL)) {
+    loadingUrls.add(WOODLAND_TRAIL_BOAT_URL);
+    const boat = new Image();
+    boat.onload = () => {
+      window.requestAnimationFrame(() => { boatCanvas = keySingleProp(boat, 'magenta'); });
+    };
+    boat.src = WOODLAND_TRAIL_BOAT_URL;
+  }
+
+  // 4. Active hero sheets only (deferred to next animation frame to avoid decode burst stalls)
+  const queueSheet = (url: string) => {
+    if (sheetCache.has(url)) return;
+    sheetCache.set(url, { frames: [], ready: false });
+    const im = new Image();
+    im.onload = () => {
+      window.requestAnimationFrame(() => { sheetCache.set(url, sliceSheet(im)); });
+    };
+    im.src = url;
+  };
+  queueSheet(h.sheetUrl);
+  queueSheet(h.walkSheetUrl);
+
+  // 5. Active goal friend only
+  const goalFriend = getWoodlandGoalFriendById(s.goalCritterId);
+  if (goalFriend.isSheet4) {
+    queueSheet(goalFriend.imageUrl);
+  } else if (!loadingUrls.has(goalFriend.imageUrl)) {
+    loadingUrls.add(goalFriend.imageUrl);
+    const im = new Image();
+    im.onload = () => {
+      window.requestAnimationFrame(() => propCache.set(goalFriend.imageUrl, keySingleProp(im, 'white')));
+    };
+    im.src = goalFriend.imageUrl;
+  }
+
+  // 6. Optional collectible sprite sheets only when present on this stage
+  if (s.collectibles.some((c) => c.kind === 'chick')) {
+    queueSheet(getWoodlandCritterById('chicks-nest').sheetUrl);
+  }
+  const duckUrl = '/assets/woodland-trail/friend-ducklings.jpg';
+  if (s.collectibles.some((c) => c.kind === 'duckling') && !loadingUrls.has(duckUrl)) {
+    loadingUrls.add(duckUrl);
+    const im = new Image();
+    im.onload = () => {
+      window.requestAnimationFrame(() => propCache.set(duckUrl, keySingleProp(im, 'white')));
+    };
+    im.src = duckUrl;
+  }
+}
 
 function preloadAssets(): void {
-  for (const w of WOODLAND_TRAIL_WORLDS) {
-    if (backdropCache.has(w.backdropUrl)) continue;
-    const im = new Image(); im.src = w.backdropUrl; backdropCache.set(w.backdropUrl, im);
-  }
-  const boat = new Image();
-  boat.onload = () => { boatCanvas = keySingleProp(boat, 'magenta'); };
-  boat.src = WOODLAND_TRAIL_BOAT_URL;
-
-  const cliff = new Image();
-  cliff.onload = () => {
-    const w = cliff.naturalWidth || 256;
-    const h = cliff.naturalHeight || 256;
-    const tile = document.createElement('canvas');
-    tile.width = w * 2; tile.height = h * 2;
-    const tc = tile.getContext('2d');
-    if (tc) {
-      tc.drawImage(cliff, 0, 0, w, h);
-      tc.save(); tc.translate(w * 2, 0); tc.scale(-1, 1); tc.drawImage(cliff, 0, 0, w, h); tc.restore();
-      tc.save(); tc.translate(0, h * 2); tc.scale(1, -1); tc.drawImage(cliff, 0, 0, w, h); tc.restore();
-      tc.save(); tc.translate(w * 2, h * 2); tc.scale(-1, -1); tc.drawImage(cliff, 0, 0, w, h); tc.restore();
-      cliffPattern = ctx.createPattern(tile, 'repeat');
-    } else {
-      cliffPattern = ctx.createPattern(cliff, 'repeat');
-    }
-  };
-  cliff.src = WOODLAND_CLIFF_TEX_URL;
-
-  // All 4-frame hero sheets + Critterlink goal sheets
-  const sheetUrls = new Set<string>();
-  for (const h of WOODLAND_TRAIL_HEROES) {
-    sheetUrls.add(h.sheetUrl);
-    sheetUrls.add(h.walkSheetUrl);
-  }
-  for (const f of WOODLAND_GOAL_FRIENDS) {
-    if (f.isSheet4) sheetUrls.add(f.imageUrl);
-    else {
-      const im = new Image();
-      im.onload = () => propCache.set(f.imageUrl, keySingleProp(im, 'white'));
-      im.src = f.imageUrl;
-    }
-  }
-  for (const u of sheetUrls) {
-    if (sheetCache.has(u)) continue;
-    sheetCache.set(u, { frames: [], ready: false });
-    const im = new Image();
-    im.onload = () => sheetCache.set(u, sliceSheet(im));
-    im.src = u;
-  }
-
-  // Local GTX 1080 Ti enemy sprites (white flood-fill key!)
-  for (const e of Object.values(WOODLAND_TRAIL_ENEMY_ASSETS)) {
-    const im = new Image();
-    im.onload = () => propCache.set(e.url, keySingleProp(im, 'white'));
-    im.src = e.url;
-  }
+  ensureStageAssetsLoaded(stage, hero);
 }
 
 let stageIdx = 0;
@@ -473,10 +539,25 @@ let touchPref: 'off' | 'on' = 'off';
 let dismissedPortrait = false;
 let activeMapChapter: 1 | 2 | 3 | 4 = 1;
 let coachState = { visible: false, moved: false, jumped: false, timer: 0 };
-const activePointers = new Map<
-  number,
-  { zone: 'move' | 'action'; startX: number; startY: number; curX: number; curY: number; swiped: boolean }
->();
+interface ActivePointerState {
+  startX: number;
+  startY: number;
+  anchorX: number;
+  jumpBaseY: number;
+  curX: number;
+  curY: number;
+  lastX: number;
+  lastY: number;
+  lastMs: number;
+  downMs: number;
+  movedDist: number;
+  jumpArmed: boolean;
+  hasJumped: boolean;
+  dashFired: boolean;
+  isSecondFinger: boolean;
+}
+
+const activePointers = new Map<number, ActivePointerState>();
 
 const keys = { left: false, right: false, jumpHeld: false, jumpQueued: false, abilityQueued: false };
 
@@ -490,7 +571,9 @@ function showBeat(text: string, durationSec = 3.2): void {
 }
 
 function burst(x: number, y: number, colors: string[], count = 10): void {
+  const MAX_PARTICLES = 80;
   for (let i = 0; i < count; i++) {
+    if (particles.length >= MAX_PARTICLES) break;
     const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
     const spd = 65 + Math.random() * 145;
     particles.push({
@@ -532,15 +615,15 @@ function renderGestureCoach(): void {
           <path d="M4 11h20M8 7l-4 4 4 4M20 7l4 4-4 4" stroke="#52B788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <circle class="wt-finger-slide" cx="14" cy="11" r="4.5" fill="#E07A3C"/>
         </svg>
-        <span>Slide Left</span>
+        <span>Slide ↔ Move</span>
       </span>
       <span style="opacity:.3">|</span>
       <span class="wt-coach-item">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <circle class="wt-tap-ring" cx="14" cy="14" r="9" stroke="#F59E0B" stroke-width="2"/>
-          <circle cx="14" cy="14" r="4.5" fill="#F59E0B"/>
+        <svg width="24" height="26" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+          <path d="M12 20V5M7 10l5-5 5 5" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="19" r="3.5" fill="#F59E0B"/>
         </svg>
-        <span>Tap Right · ${abCue}</span>
+        <span>Flick ↑ Jump (1 Finger)</span>
       </span>
     `;
   } else {
@@ -587,7 +670,8 @@ function resizeCanvas(): void {
   const rect = wrapper.getBoundingClientRect();
   cssW = Math.max(200, Math.floor(rect.width));
   cssH = Math.max(200, Math.floor(rect.height));
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 1.75);
   canvas.width = Math.floor(cssW * dpr);
   canvas.height = Math.floor(cssH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -597,8 +681,10 @@ function resizeCanvas(): void {
   } else {
     viewScale = Math.max(0.55, Math.min(1.42, cssH / stage.worldHeight));
   }
-  lightCanvas.width = Math.max(160, Math.round(cssW / 4));
-  lightCanvas.height = Math.max(90, Math.round(cssH / 4));
+  lightCanvas.width = Math.max(120, Math.round(cssW / 4));
+  lightCanvas.height = Math.max(72, Math.round(cssH / 4));
+  invalidateGradients();
+  rebuildScaledBackdrop();
   syncTouchVisibility();
   updateOrientationPrompt();
 }
@@ -711,6 +797,8 @@ function loadStage(idx: number, nextMode: 'practice' | 'daily' = 'practice', her
   document.getElementById('chapterMapModal')?.classList.remove('flex');
 
   resizeCanvas();
+  ensureStageAssetsLoaded(stage, hero);
+  invalidateGradients();
   startIntroCameraFlyover();
   showGestureCoach();
 
@@ -970,8 +1058,7 @@ function drawCollectibleIcon(kind: SideScrollerCollectibleKind, x: number, y: nu
 // Enemy Renderer (With Bubble/Ripple Telegraphs & Exact Facing!)
 // ---------------------------------------------------------------------------
 
-function drawEnemy(enemy: SideScrollerEnemy): void {
-  const pose = getEnemyPoseAtTime(enemy, sim.time);
+function drawEnemy(enemy: SideScrollerEnemy, pose: SideScrollerEnemyPose): void {
   if (pose.state === 'submerged') return;
 
   if (pose.state === 'telegraph') {
@@ -1051,13 +1138,11 @@ function drawEnemy(enemy: SideScrollerEnemy): void {
       ctx.restore();
     }
 
-    // Coral-orange dome shell with warm rim highlight
-    const sg = ctx.createRadialGradient(-6, -8, 4, 0, 2, 22);
-    sg.addColorStop(0, '#FFA37D');
-    sg.addColorStop(0.55, '#F25F3A');
-    sg.addColorStop(1, '#B83216');
-    ctx.fillStyle = sg;
+    // Coral-orange dome shell with crisp two-tone highlight (zero per-frame gradient churn)
+    ctx.fillStyle = '#F25F3A';
     ctx.beginPath(); ctx.ellipse(0, 2, 20, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFA37D';
+    ctx.beginPath(); ctx.ellipse(-5, -4, 10, 5.5, -0.25, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#FFE4C9';
     ctx.beginPath(); ctx.ellipse(0, 9, 13, 6, 0, 0, Math.PI); ctx.fill();
 
@@ -1096,13 +1181,11 @@ function drawEnemy(enemy: SideScrollerEnemy): void {
     ctx.beginPath(); ctx.moveTo(11, -6 - bob); ctx.quadraticCurveTo(18, -17 - bob + ant, 23, -14 - bob + ant); ctx.stroke();
     ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(23, -14 - bob + ant, 2.5, 0, Math.PI * 2); ctx.fill();
 
-    // Shiny plum carapace
-    const bg = ctx.createRadialGradient(-4, -8 - bob, 3, 0, 0 - bob, 22);
-    bg.addColorStop(0, '#A78BFA');
-    bg.addColorStop(0.5, '#6D3FA8');
-    bg.addColorStop(1, '#3B1D66');
-    ctx.fillStyle = bg;
+    // Shiny plum carapace (flat two-tone + specular ellipse — zero per-frame gradient churn)
+    ctx.fillStyle = '#6D3FA8';
     ctx.beginPath(); ctx.ellipse(-1, 0 - bob, 19, 14.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#A78BFA';
+    ctx.beginPath(); ctx.ellipse(-4, -5 - bob, 10.5, 5.8, -0.2, 0, Math.PI * 2); ctx.fill();
     // Cute golden dorsal thorn studs
     ctx.fillStyle = '#FCD34D';
     for (const [sx, sy] of [[-12, -8], [-4, -12], [4, -11]] as const) {
@@ -1137,12 +1220,10 @@ function drawEnemy(enemy: SideScrollerEnemy): void {
       ctx.fillStyle = '#FACC15';
       ctx.beginPath(); ctx.ellipse(side * (16 - legKick * 4), 24 + legKick * 12, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     }
-    const fg = ctx.createRadialGradient(-5, -6, 3, 0, 2, 20);
-    fg.addColorStop(0, '#6EE7B7');
-    fg.addColorStop(0.55, '#16A34A');
-    fg.addColorStop(1, '#14532D');
-    ctx.fillStyle = fg;
+    ctx.fillStyle = '#16A34A';
     ctx.beginPath(); ctx.ellipse(0, 2, 17, 15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6EE7B7';
+    ctx.beginPath(); ctx.ellipse(-4, -4, 9.5, 6, -0.25, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#FEF3C7';
     ctx.beginPath(); ctx.ellipse(0, 7, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
     for (const ex of [-9, 9]) {
@@ -1183,12 +1264,10 @@ function drawEnemy(enemy: SideScrollerEnemy): void {
     for (const ex of [-9, 9]) {
       ctx.beginPath(); ctx.moveTo(ex - 5, -9); ctx.lineTo(ex + (ex > 0 ? 3 : -3), -21); ctx.lineTo(ex + 5, -9); ctx.closePath(); ctx.fill();
     }
-    const dg = ctx.createRadialGradient(-4, -5, 3, 0, 0, 16);
-    dg.addColorStop(0, '#D6BCFA');
-    dg.addColorStop(0.6, '#805AD5');
-    dg.addColorStop(1, '#44337A');
-    ctx.fillStyle = dg;
+    ctx.fillStyle = '#805AD5';
     ctx.beginPath(); ctx.ellipse(0, 1, 13.5, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#D6BCFA';
+    ctx.beginPath(); ctx.ellipse(-3.5, -4.5, 7, 4.5, -0.25, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#FAF5FF';
     ctx.beginPath(); ctx.ellipse(0, 5, 8.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
     const exOff = pose.facing * 2;
@@ -1282,11 +1361,27 @@ function render(): void {
   const worldVisW = cssW / viewScale;
   const worldVisH = cssH / viewScale;
 
+  // Ensure cached per-stage/viewport gradients (zero per-frame allocations!)
+  const gradKey = `${cssW}x${cssH}|${stage.id}|${stage.timeOfDay}|${biome.id}`;
+  if (gradKey !== cachedGradKey) {
+    cachedSkyGrad = ctx.createLinearGradient(0, 0, 0, cssH);
+    cachedSkyGrad.addColorStop(0, tp.skyTop);
+    cachedSkyGrad.addColorStop(1, tp.skyBottom);
+
+    cachedTopBlendGrad = ctx.createLinearGradient(0, 0, 0, cssH * 0.3);
+    cachedTopBlendGrad.addColorStop(0, tp.tint);
+    cachedTopBlendGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+    const waterY = stage.waterLevelY;
+    const waterBottom = Math.max(stage.worldHeight + 160, waterY + 280);
+    cachedWaterGrad = ctx.createLinearGradient(0, waterY, 0, waterBottom);
+    cachedWaterGrad.addColorStop(0, biome.waterTop);
+    cachedWaterGrad.addColorStop(1, biome.waterDeep);
+    cachedGradKey = gradKey;
+  }
+
   // Sky Gradient tinted by time-of-day
-  const sky = ctx.createLinearGradient(0, 0, 0, cssH);
-  sky.addColorStop(0, tp.skyTop);
-  sky.addColorStop(1, tp.skyBottom);
-  ctx.fillStyle = sky;
+  ctx.fillStyle = cachedSkyGrad!;
   ctx.fillRect(0, 0, cssW, cssH);
 
   // Twinkling stars + glowing crescent moon on twilight/night stages
@@ -1302,34 +1397,22 @@ function render(): void {
     ctx.globalAlpha = 1;
   }
 
-  // Layer 0: Crisp 1440x810 painted WebP biome backdrop (normalized pan, zero repeat seam)
-  const bg = backdropCache.get(stage.backdropUrl);
-  if (bg && bg.complete && bg.naturalWidth > 0) {
-    const sc = Math.max(cssW / bg.naturalWidth, cssH / bg.naturalHeight) * 1.12;
-    const dw = bg.naturalWidth * sc;
-    const dh = bg.naturalHeight * sc;
-    const maxShiftX = Math.max(0, dw - cssW);
-    const maxShiftY = Math.max(0, dh - cssH);
+  // Layer 0: Pre-scaled 1:1 offscreen painted WebP biome backdrop (zero per-frame resample!)
+  if (scaledBgCanvas) {
+    const maxShiftX = Math.max(0, scaledBgCanvas.width - cssW);
+    const maxShiftY = Math.max(0, scaledBgCanvas.height - cssH);
     const normX = stage.worldWidth > worldVisW
       ? Math.max(0, Math.min(1, camX / (stage.worldWidth - worldVisW)))
       : 0.5;
     const normY = stage.worldHeight > worldVisH
       ? Math.max(0, Math.min(1, camY / (stage.worldHeight - worldVisH)))
       : 0.5;
-    const px = -normX * maxShiftX;
-    const py = -normY * maxShiftY;
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.globalAlpha = 1.0;
-    ctx.drawImage(bg, px, py, dw, dh);
-    ctx.restore();
+    const px = Math.round(-normX * maxShiftX);
+    const py = Math.round(-normY * maxShiftY);
+    ctx.drawImage(scaledBgCanvas, px, py);
 
     // Top-edge sky atmospheric blend ONLY (keeps painted foliage/waterfalls vivid & sharp!)
-    const topBlend = ctx.createLinearGradient(0, 0, 0, cssH * 0.3);
-    topBlend.addColorStop(0, tp.tint);
-    topBlend.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = topBlend;
+    ctx.fillStyle = cachedTopBlendGrad!;
     ctx.fillRect(0, 0, cssW, cssH * 0.3);
 
     // Subtle warm diagonal sunbeams on dawn & golden hour stages
@@ -1379,10 +1462,7 @@ function render(): void {
     const waterBottom = Math.max(stage.worldHeight + 160, waterY + 280);
     const wxStart = camX - 60;
     const wxEnd = camX + worldVisW + 60;
-    const wg = ctx.createLinearGradient(0, waterY, 0, waterBottom);
-    wg.addColorStop(0, biome.waterTop);
-    wg.addColorStop(1, biome.waterDeep);
-    ctx.fillStyle = wg;
+    ctx.fillStyle = cachedWaterGrad!;
     ctx.fillRect(wxStart, waterY, wxEnd - wxStart, waterBottom - waterY);
     ctx.strokeStyle = 'rgba(255,255,255,0.48)';
     ctx.lineWidth = 3;
@@ -1397,9 +1477,15 @@ function render(): void {
     }
   }
 
-  // Enemy bubble/ripple telegraphs tucked right at the water surface (behind cliffs)
+  // Compute & viewport-cull enemy poses ONCE per frame
+  const fgEnemies: Array<{ en: SideScrollerEnemy; pose: SideScrollerEnemyPose }> = [];
   for (const en of stage.enemies) {
-    if (getEnemyPoseAtTime(en, sim.time).state === 'telegraph') drawEnemy(en);
+    const pose = getEnemyPoseAtTime(en, sim.time);
+    if (pose.state === 'submerged') continue;
+    if (pose.x + pose.w < camX - 110 || pose.x > camX + worldVisW + 110) continue;
+    if (pose.y + pose.h < camY - 110 || pose.y > camY + worldVisH + 110) continue;
+    if (pose.state === 'telegraph') drawEnemy(en, pose);
+    else fgEnemies.push({ en, pose });
   }
 
   // Modular Foreground Platforms
@@ -1414,26 +1500,29 @@ function render(): void {
 
     if (p.kind === 'ground') {
       const drawH = p.oneWay ? Math.min(b.h, 48) : b.h + 120;
-      const roundBot = p.oneWay ? 14 : 0;
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(px, b.y + 10, b.w, drawH, [14, 14, roundBot, roundBot]);
-      ctx.clip();
-      ctx.fillStyle = biome.islandSide;
-      ctx.fillRect(px, b.y + 10, b.w, drawH);
-      if (cliffPattern) {
-        ctx.globalAlpha = 0.62;
-        ctx.fillStyle = cliffPattern;
+      if (p.oneWay) {
+        ctx.fillStyle = biome.islandSide;
+        ctx.beginPath(); ctx.roundRect(px, b.y + 10, b.w, drawH, 14); ctx.fill();
+        if (cliffPattern) {
+          ctx.save();
+          ctx.globalAlpha = 0.56;
+          ctx.fillStyle = cliffPattern;
+          ctx.beginPath(); ctx.roundRect(px, b.y + 10, b.w, drawH, 14); ctx.fill();
+          ctx.restore();
+        }
+      } else {
+        ctx.fillStyle = biome.islandSide;
         ctx.fillRect(px, b.y + 10, b.w, drawH);
-        ctx.globalAlpha = 1;
+        if (cliffPattern) {
+          ctx.globalAlpha = 0.58;
+          ctx.fillStyle = cliffPattern;
+          ctx.fillRect(px, b.y + 10, b.w, drawH);
+          ctx.globalAlpha = 1;
+        }
+        // Lightweight flat top-underhang shade (zero per-platform clip/gradient churn)
+        ctx.fillStyle = 'rgba(42, 26, 14, 0.28)';
+        ctx.fillRect(px, b.y + 14, b.w, 24);
       }
-      const cg = ctx.createLinearGradient(0, b.y + 10, 0, b.y + Math.min(drawH, 220));
-      cg.addColorStop(0, 'rgba(54, 34, 18, 0.36)');
-      cg.addColorStop(0.32, 'rgba(72, 48, 30, 0.14)');
-      cg.addColorStop(1, 'rgba(42, 26, 14, 0.44)');
-      ctx.fillStyle = cg;
-      ctx.fillRect(px, b.y + 10, b.w, drawH);
-      ctx.restore();
       // Mossy grass overhang cap
       ctx.fillStyle = biome.islandSide;
       ctx.beginPath(); ctx.roundRect(px - 4, b.y + 6, b.w + 8, 22, 11); ctx.fill();
@@ -1542,9 +1631,9 @@ function render(): void {
     drawCollectibleIcon(col.kind, col.x, cy);
   }
 
-  // Enemies (River Crabs, Bramble Beetles, Splash Frogs, Dusk Bats — skip telegraph already drawn behind cliffs)
-  for (const en of stage.enemies) {
-    if (getEnemyPoseAtTime(en, sim.time).state !== 'telegraph') drawEnemy(en);
+  // Enemies (already viewport-culled above!)
+  for (const item of fgEnemies) {
+    drawEnemy(item.en, item.pose);
   }
 
   // Waiting Goal Friend + pulsing Target Beacon during intro flyover!
@@ -1658,13 +1747,14 @@ function render(): void {
   }
   ctx.restore();
 
-  // Translucent floating thumb-ring feedback ONLY while dragging on canvas
+  // Translucent floating single-finger thumb joystick ring (moves amber when lifted to Jump/Glide!)
   for (const ptr of activePointers.values()) {
+    const lifted = ptr.curY < ptr.jumpBaseY - 14;
     ctx.save();
-    ctx.strokeStyle = ptr.zone === 'move' ? 'rgba(82, 183, 136, 0.72)' : 'rgba(245, 158, 11, 0.75)';
-    ctx.fillStyle = ptr.zone === 'move' ? 'rgba(255, 251, 242, 0.22)' : 'rgba(255, 209, 102, 0.22)';
+    ctx.strokeStyle = lifted || ptr.isSecondFinger ? 'rgba(245, 158, 11, 0.78)' : 'rgba(82, 183, 136, 0.72)';
+    ctx.fillStyle = lifted || ptr.isSecondFinger ? 'rgba(255, 209, 102, 0.22)' : 'rgba(255, 251, 242, 0.2)';
     ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(ptr.startX, ptr.startY, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ptr.anchorX, ptr.jumpBaseY, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(ptr.curX, ptr.curY, 13, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
@@ -1754,7 +1844,10 @@ function tick(nowMs: number): void {
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i]!;
     p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.alpha -= p.decay * dt;
-    if (p.alpha <= 0) particles.splice(i, 1);
+    if (p.alpha <= 0) {
+      particles[i] = particles[particles.length - 1]!;
+      particles.pop();
+    }
   }
 
   render();
@@ -1910,18 +2003,25 @@ function init(): void {
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) keys.jumpHeld = false;
   });
 
-  // Direct multi-touch canvas gestures (zero permanent buttons cluttering playfield!)
-  const syncMovePointers = () => {
+  // Unified Single-Finger Move + Jump + Glide/Double-Jump Gestures (plus optional 2nd-finger jump!)
+  let tapJumpTimer = 0;
+  const syncPointers = () => {
     let wantL = false;
     let wantR = false;
+    let wantJumpHeld = false;
     for (const p of activePointers.values()) {
-      if (p.zone !== 'move') continue;
-      const dx = p.curX - p.startX;
-      if (dx < -12) wantL = true;
-      if (dx > 12) wantR = true;
+      if (p.isSecondFinger) {
+        wantJumpHeld = true;
+        continue;
+      }
+      const dx = p.curX - p.anchorX;
+      if (dx < -10) wantL = true;
+      if (dx > 10) wantR = true;
+      if (p.curY < p.jumpBaseY - 14) wantJumpHeld = true;
     }
     keys.left = wantL;
     keys.right = wantR;
+    if (tapJumpTimer === 0) keys.jumpHeld = wantJumpHeld;
   };
   canvas.addEventListener('pointerdown', (e) => {
     skipIntroCamera();
@@ -1929,9 +2029,26 @@ function init(): void {
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const zone = x < rect.width * 0.48 ? 'move' : 'action';
-    activePointers.set(e.pointerId, { zone, startX: x, startY: y, curX: x, curY: y, swiped: false });
-    if (zone === 'action') {
+    const now = performance.now();
+    const isSecond = activePointers.size >= 1;
+    activePointers.set(e.pointerId, {
+      startX: x,
+      startY: y,
+      anchorX: x,
+      jumpBaseY: y,
+      curX: x,
+      curY: y,
+      lastX: x,
+      lastY: y,
+      lastMs: now,
+      downMs: now,
+      movedDist: 0,
+      jumpArmed: true,
+      hasJumped: false,
+      dashFired: false,
+      isSecondFinger: isSecond,
+    });
+    if (isSecond) {
       markCoachAction('jump');
       keys.jumpQueued = true;
       keys.jumpHeld = true;
@@ -1941,26 +2058,64 @@ function init(): void {
     const ptr = activePointers.get(e.pointerId);
     if (!ptr) return;
     const rect = canvas.getBoundingClientRect();
-    ptr.curX = e.clientX - rect.left;
-    ptr.curY = e.clientY - rect.top;
-    if (ptr.zone === 'move') {
-      if (Math.abs(ptr.curX - ptr.startX) > 12) markCoachAction('move');
-      syncMovePointers();
-    } else if (!ptr.swiped && Math.abs(ptr.curX - ptr.startX) > 38) {
-      ptr.swiped = true;
-      keys.abilityQueued = true;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const now = performance.now();
+    const dtMs = Math.max(4, now - ptr.lastMs);
+    const vx = ((x - ptr.lastX) / dtMs) * 1000;
+    const vy = ((y - ptr.lastY) / dtMs) * 1000;
+    ptr.movedDist += Math.hypot(x - ptr.lastX, y - ptr.lastY);
+    ptr.curX = x;
+    ptr.curY = y;
+    ptr.lastX = x;
+    ptr.lastY = y;
+    ptr.lastMs = now;
+
+    if (!ptr.isSecondFinger) {
+      // Soft-following horizontal anchor so reversing direction is instant!
+      const dx = ptr.curX - ptr.anchorX;
+      if (Math.abs(dx) > 10) markCoachAction('move');
+      if (Math.abs(dx) > 56) ptr.anchorX = ptr.curX - Math.sign(dx) * 56;
+
+      // Single-finger upward drag OR flick jumps / double-jumps / glides WITHOUT losing horizontal run!
+      const dyUp = ptr.curY - ptr.jumpBaseY;
+      if (ptr.jumpArmed && (dyUp < -26 || vy < -280)) {
+        ptr.jumpArmed = false;
+        ptr.hasJumped = true;
+        markCoachAction('jump');
+        keys.jumpQueued = true;
+        keys.jumpHeld = true;
+      } else if (dyUp >= -10) {
+        // Lowering thumb back down re-arms jumping so player can leap repeatedly without lifting!
+        ptr.jumpArmed = true;
+        if (ptr.curY > ptr.jumpBaseY) ptr.jumpBaseY = ptr.curY;
+      }
+
+      // Optional crisp horizontal flick triggers Dash on dash heroes
+      if (hero.ability === 'dash' && !ptr.dashFired && Math.abs(vx) > 780) {
+        ptr.dashFired = true;
+        keys.abilityQueued = true;
+      }
     }
+    syncPointers();
   });
   const endCanvasPtr = (e: PointerEvent) => {
     const ptr = activePointers.get(e.pointerId);
     if (!ptr) return;
     activePointers.delete(e.pointerId);
-    if (ptr.zone === 'move') {
-      syncMovePointers();
-    } else {
-      const stillAction = Array.from(activePointers.values()).some((p) => p.zone === 'action');
-      if (!stillAction) keys.jumpHeld = false;
+    const heldMs = performance.now() - ptr.downMs;
+    // Quick single tap anywhere triggers an instant hop!
+    if (!ptr.isSecondFinger && !ptr.hasJumped && heldMs < 220 && ptr.movedDist < 16) {
+      markCoachAction('jump');
+      keys.jumpQueued = true;
+      keys.jumpHeld = true;
+      if (tapJumpTimer) window.clearTimeout(tapJumpTimer);
+      tapJumpTimer = window.setTimeout(() => {
+        tapJumpTimer = 0;
+        syncPointers();
+      }, 140);
     }
+    syncPointers();
   };
   canvas.addEventListener('pointerup', endCanvasPtr);
   canvas.addEventListener('pointercancel', endCanvasPtr);

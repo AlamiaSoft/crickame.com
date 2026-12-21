@@ -1,10 +1,12 @@
 import {
   BIOME_META,
+  OBSTACLE_META,
   TABLE_META,
   TOTAL_SPLASH_STAGES,
   generateSplashStage,
   getSplashStage,
   getUnlockedMaterials,
+  getUnlockedObstacles,
   getUnlockedShapes,
   getUnlockedTables,
   getUnlockedThemes,
@@ -13,11 +15,13 @@ import type { SplashLevelDef } from './types';
 
 export {
   BIOME_META,
+  OBSTACLE_META,
   TABLE_META,
   TOTAL_SPLASH_STAGES,
   generateSplashStage,
   getSplashStage,
   getUnlockedMaterials,
+  getUnlockedObstacles,
   getUnlockedShapes,
   getUnlockedTables,
   getUnlockedThemes,

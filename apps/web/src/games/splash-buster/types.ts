@@ -24,10 +24,18 @@ export type TableStyle =
   | 'turntable_lazy'
   | 'seesaw_plank'
   | 'slider_barge'
+  | 'elevator_lift'
   | 'crystal_banquet'
   | 'royal_pedestal';
 
-export type TableDynamicKind = 'static' | 'turntable' | 'seesaw' | 'slider';
+export type TableDynamicKind = 'static' | 'turntable' | 'seesaw' | 'slider' | 'elevator';
+
+export type ObstacleKind =
+  | 'none'
+  | 'fan_blocker'
+  | 'pendulum_guard'
+  | 'crosswind_turbine'
+  | 'gate_lifter';
 
 export type BlockShape = 'box' | 'cylinder' | 'sphere' | 'wedge';
 
@@ -47,7 +55,7 @@ export type BlockKind =
   | 'duck'
   | 'jar_target';
 
-export type AmmoKind = 'iron' | 'bomb';
+export type AmmoKind = 'cricket' | 'iron' | 'bomb';
 
 export type CameraPreset = 'aim' | 'side' | 'overview';
 
@@ -74,7 +82,11 @@ export interface SplashLevelDef {
   tableName: string;
   dynamicKind?: TableDynamicKind;
   dynamicSpeed?: number;
+  obstacleKind?: ObstacleKind;
+  obstacleSpeed?: number;
+  windForceX?: number;
   ammo: number;
+  ironAmmo: number;
   bombAmmo: number;
   threeStarAmmoLeft: number;
   hint: string;
@@ -105,6 +117,9 @@ export interface SplashHudSnapshot {
   tableStyle: TableStyle;
   tableName: string;
   dynamicKind: TableDynamicKind;
+  obstacleKind: ObstacleKind;
+  obstacleName: string | null;
+  windForceX: number;
   materialTags: string[];
   aimMode: SplashAimMode;
   score: number;
@@ -112,6 +127,7 @@ export interface SplashHudSnapshot {
   targetsRemaining: number;
   ammoRemaining: number;
   ammoMax: number;
+  ironAmmoRemaining: number;
   bombAmmoRemaining: number;
   selectedAmmo: AmmoKind;
   yawDeg: number;
