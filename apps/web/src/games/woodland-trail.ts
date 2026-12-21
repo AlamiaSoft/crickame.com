@@ -468,9 +468,14 @@ let shakeMag = 0;
 let lastFrameMs = performance.now(), accumulator = 0;
 let beatTimer = 0, winTimer: number | null = null;
 let runStartedAtMs = Date.now();
-let touchPref: 'auto' | 'on' | 'off' = 'auto';
+let touchPref: 'off' | 'on' = 'off';
 let dismissedPortrait = false;
 let activeMapChapter: 1 | 2 | 3 | 4 = 1;
+let coachState = { visible: false, moved: false, jumped: false, timer: 0 };
+const activePointers = new Map<
+  number,
+  { zone: 'move' | 'action'; startX: number; startY: number; curX: number; curY: number; swiped: boolean }
+>();
 
 const keys = { left: false, right: false, jumpHeld: false, jumpQueued: false, abilityQueued: false };
 
@@ -498,17 +503,70 @@ function burst(x: number, y: number, colors: string[], count = 10): void {
 function syncTouchVisibility(): void {
   const el = document.getElementById('touchControls');
   if (!el) return;
-  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0 || cssW < 860;
-  const show = touchPref === 'on' || (touchPref === 'auto' && isTouch);
-  el.classList.toggle('show', show);
+  el.classList.toggle('show', touchPref === 'on');
   const lbl = document.getElementById('touchToggleLabel');
-  if (lbl) lbl.textContent = `Touch Controls: ${touchPref[0]!.toUpperCase()}${touchPref.slice(1)}`;
+  if (lbl) lbl.textContent = touchPref === 'on' ? 'On-Screen Buttons: On' : 'On-Screen Buttons: Off (Gestures)';
   const abBtn = document.getElementById('touchAbility');
   if (abBtn) {
     abBtn.textContent = hero.ability === 'dash' ? 'Dash' : hero.ability === 'double_jump' ? '2× Jump' : 'Glide';
   }
-  const abTool = document.getElementById('abilityToolBtn');
-  if (abTool) abTool.textContent = hero.abilityLabel;
+}
+
+function renderGestureCoach(): void {
+  const el = document.getElementById('gestureCoach');
+  if (!el) return;
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0 || cssW < 760;
+  const abCue =
+    hero.ability === 'double_jump'
+      ? '2× Tap: Double Leap'
+      : hero.ability === 'dash'
+        ? isTouch
+          ? 'Swipe R: Dash'
+          : '[Shift] Dash'
+        : 'Hold: Glide';
+  if (isTouch) {
+    el.innerHTML = `
+      <span class="wt-coach-item">
+        <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+          <path d="M4 11h20M8 7l-4 4 4 4M20 7l4 4-4 4" stroke="#52B788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle class="wt-finger-slide" cx="14" cy="11" r="4.5" fill="#E07A3C"/>
+        </svg>
+        <span>Slide Left</span>
+      </span>
+      <span style="opacity:.3">|</span>
+      <span class="wt-coach-item">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle class="wt-tap-ring" cx="14" cy="14" r="9" stroke="#F59E0B" stroke-width="2"/>
+          <circle cx="14" cy="14" r="4.5" fill="#F59E0B"/>
+        </svg>
+        <span>Tap Right · ${abCue}</span>
+      </span>
+    `;
+  } else {
+    el.innerHTML = `
+      <span class="wt-coach-item"><span class="wt-keycap">←</span><span class="wt-keycap delay">→</span><span>Move</span></span>
+      <span style="opacity:.3">|</span>
+      <span class="wt-coach-item"><span class="wt-keycap">Space</span><span>Jump</span></span>
+      <span style="opacity:.3">|</span>
+      <span class="wt-coach-item"><span>${abCue}</span></span>
+    `;
+  }
+  el.classList.toggle('is-hidden', !coachState.visible || introCam.active);
+}
+
+function showGestureCoach(): void {
+  coachState = { visible: true, moved: false, jumped: false, timer: 8.5 };
+  renderGestureCoach();
+}
+
+function markCoachAction(kind: 'move' | 'jump'): void {
+  if (!coachState.visible) return;
+  if (kind === 'move') coachState.moved = true;
+  if (kind === 'jump') coachState.jumped = true;
+  if (coachState.moved && coachState.jumped) {
+    coachState.visible = false;
+    renderGestureCoach();
+  }
 }
 
 function updateOrientationPrompt(): void {
@@ -588,6 +646,7 @@ function syncIntroPill(): void {
   } else {
     pill.classList.add('hidden');
   }
+  renderGestureCoach();
 }
 
 function startIntroCameraFlyover(): void {
@@ -652,6 +711,7 @@ function loadStage(idx: number, nextMode: 'practice' | 'daily' = 'practice', her
 
   resizeCanvas();
   startIntroCameraFlyover();
+  showGestureCoach();
 
   syncSelects();
   updateHud();
@@ -911,13 +971,9 @@ function drawCollectibleIcon(kind: SideScrollerCollectibleKind, x: number, y: nu
 
 function drawEnemy(enemy: SideScrollerEnemy): void {
   const pose = getEnemyPoseAtTime(enemy, sim.time);
-  const asset = WOODLAND_TRAIL_ENEMY_ASSETS[enemy.kind];
-  const img = propCache.get(asset.url);
-
   if (pose.state === 'submerged') return;
 
   if (pose.state === 'telegraph') {
-    // Only rendered in the water-layer pass behind cliffs (offset into open river!)
     const wy = enemy.waterY ?? pose.y;
     const tx = enemy.kind === 'river_climber' ? (enemy.bankX ?? pose.x) - 18 : pose.x + pose.w * 0.5;
     const pulse = (Math.sin(animTime * 11) + 1) * 0.5;
@@ -940,19 +996,207 @@ function drawEnemy(enemy: SideScrollerEnemy): void {
 
   const cx = pose.x + pose.w * 0.5;
   const cy = pose.y + pose.h * 0.5;
+  const t = pose.animPhase;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(pose.tiltRad);
-  const flipX = pose.facing * asset.nativeFacing;
-  const hopBob = pose.state === 'patrol' ? Math.abs(Math.sin(pose.animPhase)) * 3.5 : 0;
-  const wingStretch = enemy.kind === 'canopy_swooper' ? 1 + Math.sin(pose.animPhase) * 0.14 : 1;
-  ctx.scale(flipX * wingStretch, 1 / Math.sqrt(wingStretch));
-  if (img) {
-    ctx.drawImage(img, -pose.w * 0.68, -pose.h * 0.68 - hopBob, pose.w * 1.36, pose.h * 1.36);
+
+  if (enemy.kind === 'river_climber') {
+    // 60 FPS Articulated Snappy River Crab (scrambling legs, snapping pincers, directional eyes!)
+    const climbing = pose.state === 'climbing' || pose.state === 'descending';
+    const lookX = climbing ? 0 : pose.facing * 2.2;
+    const lookY = pose.state === 'climbing' ? -2.2 : pose.state === 'descending' ? 2.2 : 0;
+
+    // 6 animated jointed legs
+    ctx.strokeStyle = '#C23A1C';
+    ctx.lineWidth = 4.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let side = -1; side <= 1; side += 2) {
+      for (let i = 0; i < 3; i++) {
+        const stride = Math.sin(t * (climbing ? 1.5 : 1.15) + i * 1.7 + (side > 0 ? Math.PI : 0)) * (climbing ? 7 : 6);
+        const hipX = side * (12 + i * 2);
+        const hipY = 4 + i * 2.5;
+        const kneeX = side * (22 + i * 3);
+        const kneeY = hipY - 3 + stride * 0.5;
+        const footX = side * (27 + i * 2) + (climbing ? 0 : stride * 0.65);
+        const footY = climbing ? hipY + stride : 19 + Math.max(0, -stride * 0.7);
+        ctx.beginPath();
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(kneeX, kneeY);
+        ctx.lineTo(footX, footY);
+        ctx.stroke();
+      }
+    }
+
+    // 2 raised snapping pincer arms
+    const snap = 0.22 + Math.abs(Math.sin(t * 0.85)) * 0.42;
+    for (let side = -1; side <= 1; side += 2) {
+      ctx.save();
+      ctx.translate(side * 16, -6);
+      ctx.rotate(side * (-0.42 + Math.sin(t * 0.85 + side) * 0.14));
+      ctx.strokeStyle = '#D94826';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(side * 9, -11); ctx.stroke();
+      ctx.translate(side * 10, -13);
+      ctx.fillStyle = '#FF6B4A';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, side > 0 ? -Math.PI * 0.15 + snap : Math.PI * 0.3, side > 0 ? Math.PI * 0.7 : Math.PI * 1.15 - snap);
+      ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FF936F';
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, side > 0 ? -Math.PI * 0.9 : -Math.PI * 0.1 - snap, side > 0 ? -Math.PI * 0.1 - snap : Math.PI * 0.2);
+      ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // Coral-orange dome shell with warm rim highlight
+    const sg = ctx.createRadialGradient(-6, -8, 4, 0, 2, 22);
+    sg.addColorStop(0, '#FFA37D');
+    sg.addColorStop(0.55, '#F25F3A');
+    sg.addColorStop(1, '#B83216');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.ellipse(0, 2, 20, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFE4C9';
+    ctx.beginPath(); ctx.ellipse(0, 9, 13, 6, 0, 0, Math.PI); ctx.fill();
+
+    // Expressive eye-stalks tracking movement/climb direction
+    for (const ex of [-8, 8]) {
+      ctx.strokeStyle = '#D94826'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(ex, -8); ctx.lineTo(ex, -17); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(ex, -18, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E1B24';
+      ctx.beginPath(); ctx.arc(ex + lookX, -18 + lookY, 2.7, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (enemy.kind === 'path_patroller') {
+    // 60 FPS Articulated Side-Profile Bramble Beetle (strictly faces pose.facing!)
+    ctx.scale(pose.facing, 1);
+    const bob = Math.abs(Math.sin(t)) * 2.4;
+
+    // 4 alternating stomping legs
+    ctx.strokeStyle = '#2B154A';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const lx = -12 + i * 8;
+      const swing = Math.sin(t * 1.35 + (i % 2 === 0 ? 0 : Math.PI)) * 6.5;
+      const lift = Math.max(0, Math.cos(t * 1.35 + (i % 2 === 0 ? 0 : Math.PI))) * 4.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, 7 - bob);
+      ctx.lineTo(lx + swing * 0.5, 14 - bob * 0.5);
+      ctx.lineTo(lx + swing, 19 - lift);
+      ctx.stroke();
+    }
+
+    // Bobbing twin antennae
+    const ant = Math.sin(t * 1.8) * 3;
+    ctx.strokeStyle = '#4C2885'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(11, -6 - bob); ctx.quadraticCurveTo(18, -17 - bob + ant, 23, -14 - bob + ant); ctx.stroke();
+    ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(23, -14 - bob + ant, 2.5, 0, Math.PI * 2); ctx.fill();
+
+    // Shiny plum carapace
+    const bg = ctx.createRadialGradient(-4, -8 - bob, 3, 0, 0 - bob, 22);
+    bg.addColorStop(0, '#A78BFA');
+    bg.addColorStop(0.5, '#6D3FA8');
+    bg.addColorStop(1, '#3B1D66');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.ellipse(-1, 0 - bob, 19, 14.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Cute golden dorsal thorn studs
+    ctx.fillStyle = '#FCD34D';
+    for (const [sx, sy] of [[-12, -8], [-4, -12], [4, -11]] as const) {
+      ctx.beginPath();
+      ctx.moveTo(sx - 3, sy - bob + 3);
+      ctx.lineTo(sx, sy - bob - 5);
+      ctx.lineTo(sx + 3, sy - bob + 3);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.ellipse(-7, -5 - bob, 7, 3.2, -0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(11, -2 - bob, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1E1B24';
+    ctx.beginPath(); ctx.arc(12.8, -1.8 - bob, 2.7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#3B1D66'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(7, -6.5 - bob); ctx.lineTo(15, -4.2 - bob); ctx.stroke();
+  } else if (enemy.kind === 'water_leaper') {
+    // 60 FPS Articulated Splash River Frog (kicking webbed legs across arc!)
+    const u = t;
+    const stretch = u < 0.35 ? 1.18 : u > 0.72 ? 1.12 : 0.96;
+    const legKick = u < 0.45 ? 1 : 0.25;
+    ctx.scale(1 / Math.sqrt(stretch), stretch);
+
+    ctx.strokeStyle = '#15803D'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * 10, 6);
+      ctx.quadraticCurveTo(side * (20 - legKick * 6), 14 + legKick * 8, side * (16 - legKick * 4), 22 + legKick * 12);
+      ctx.stroke();
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath(); ctx.ellipse(side * (16 - legKick * 4), 24 + legKick * 12, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    const fg = ctx.createRadialGradient(-5, -6, 3, 0, 2, 20);
+    fg.addColorStop(0, '#6EE7B7');
+    fg.addColorStop(0.55, '#16A34A');
+    fg.addColorStop(1, '#14532D');
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.ellipse(0, 2, 17, 15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FEF3C7';
+    ctx.beginPath(); ctx.ellipse(0, 7, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
+    for (const ex of [-9, 9]) {
+      ctx.fillStyle = '#16A34A'; ctx.beginPath(); ctx.arc(ex, -11, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ex, -11.5, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E1B24'; ctx.beginPath(); ctx.arc(ex, -11.5, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
   } else {
-    ctx.fillStyle = enemy.kind === 'river_climber' ? '#E76F51' : enemy.kind === 'water_leaper' ? '#2A9D8F' : '#7E57C2';
-    ctx.beginPath(); ctx.arc(0, -hopBob, pose.w * 0.48, 0, Math.PI * 2); ctx.fill();
+    // 60 FPS Articulated Dusk Bat (large flapping scalloped wings!)
+    const flap = Math.sin(t * 1.15) * 0.82;
+    const bob = Math.sin(t * 1.15 + Math.PI * 0.5) * 4;
+    ctx.translate(0, bob);
+
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(side * 10, -2);
+      ctx.scale(side, 1);
+      ctx.rotate(-0.18 + flap);
+      ctx.fillStyle = '#6B46C1';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(14, -18, 28, -8);
+      ctx.quadraticCurveTo(22, 2, 18, 10);
+      ctx.quadraticCurveTo(12, 3, 9, 11);
+      ctx.quadraticCurveTo(4, 5, 0, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#B794F4';
+      ctx.beginPath();
+      ctx.moveTo(3, 1);
+      ctx.quadraticCurveTo(12, -10, 22, -5);
+      ctx.quadraticCurveTo(14, 1, 9, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#7C3AED';
+    for (const ex of [-9, 9]) {
+      ctx.beginPath(); ctx.moveTo(ex - 5, -9); ctx.lineTo(ex + (ex > 0 ? 3 : -3), -21); ctx.lineTo(ex + 5, -9); ctx.closePath(); ctx.fill();
+    }
+    const dg = ctx.createRadialGradient(-4, -5, 3, 0, 0, 16);
+    dg.addColorStop(0, '#D6BCFA');
+    dg.addColorStop(0.6, '#805AD5');
+    dg.addColorStop(1, '#44337A');
+    ctx.fillStyle = dg;
+    ctx.beginPath(); ctx.ellipse(0, 1, 13.5, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FAF5FF';
+    ctx.beginPath(); ctx.ellipse(0, 5, 8.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    const exOff = pose.facing * 2;
+    for (const ex of [-5.2, 5.2]) {
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ex + exOff * 0.5, -2, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E1B24'; ctx.beginPath(); ctx.arc(ex + exOff, -2, 1.9, 0, Math.PI * 2); ctx.fill();
+    }
   }
+
   ctx.restore();
 }
 
@@ -1299,28 +1543,29 @@ function render(): void {
   }
   ctx.restore();
 
-  // Hero Sprite (Verified nativeFacing * sim.facing, gestures & invuln blink!)
+  // Hero Sprite — ALWAYS preserves side-profile facing sim.facing (even when idle!)
   const blinkHidden = sim.invulnTimer > 0 && Math.floor(animTime * 16) % 2 === 0;
   if (!blinkHidden) {
     const running = sim.grounded && Math.abs(sim.vx) > 25;
     const walkSheet = sheetCache.get(hero.walkSheetUrl);
     let heroFrame: HTMLCanvasElement | undefined;
-    if (sim.gesture !== 'none' && !hero.usesWalkAsExpressions) {
-      const exprIdx = sim.gesture === 'startled' ? 0 : sim.gesture === 'cheer' ? 3 : 2;
-      heroFrame = sheetCache.get(hero.sheetUrl)?.frames[exprIdx];
-    } else if (running && walkSheet?.ready) {
-      heroFrame = walkSheet.frames[Math.floor(sim.walkPhase) % 4];
-    } else if (hero.usesWalkAsExpressions && walkSheet?.ready) {
-      heroFrame = walkSheet.frames[!sim.grounded ? 2 : 0];
+    if (sim.won && !hero.usesWalkAsExpressions) {
+      heroFrame = sheetCache.get(hero.sheetUrl)?.frames[3];
+    } else if ((sim.gesture === 'startled' || sim.gesture === 'cheer') && !hero.usesWalkAsExpressions) {
+      heroFrame = sheetCache.get(hero.sheetUrl)?.frames[sim.gesture === 'startled' ? 0 : 3];
+    } else if (walkSheet?.ready) {
+      if (running) heroFrame = walkSheet.frames[Math.floor(sim.walkPhase) % 4];
+      else if (!sim.grounded) heroFrame = walkSheet.frames[2];
+      else heroFrame = walkSheet.frames[0]; // Clean standing side-profile facing sim.facing!
     } else {
-      const exprIdx = sim.won ? 3 : !sim.grounded ? 2 : 1;
-      heroFrame = sheetCache.get(hero.sheetUrl)?.frames[exprIdx];
+      heroFrame = sheetCache.get(hero.sheetUrl)?.frames[1];
     }
+    const idleBreath = sim.grounded && !running && !sim.won ? 1 + Math.sin(animTime * 3.4) * 0.025 : 1;
     const hx = sim.x + sim.w * 0.5;
     const hy = sim.y + sim.h;
     ctx.save();
     ctx.translate(hx, hy);
-    ctx.scale((1 / Math.sqrt(Math.max(0.7, sim.squash))) * (sim.facing * hero.nativeFacing), sim.squash);
+    ctx.scale((1 / Math.sqrt(Math.max(0.7, sim.squash * idleBreath))) * (sim.facing * hero.nativeFacing), sim.squash * idleBreath);
     if (sim.fluttering) ctx.rotate(Math.sin(animTime * 22) * 0.12);
     if (heroFrame) ctx.drawImage(heroFrame, -38, -70, 76, 76);
     ctx.restore();
@@ -1378,6 +1623,17 @@ function render(): void {
     }
   }
   ctx.restore();
+
+  // Translucent floating thumb-ring feedback ONLY while dragging on canvas
+  for (const ptr of activePointers.values()) {
+    ctx.save();
+    ctx.strokeStyle = ptr.zone === 'move' ? 'rgba(82, 183, 136, 0.72)' : 'rgba(245, 158, 11, 0.75)';
+    ctx.fillStyle = ptr.zone === 'move' ? 'rgba(255, 251, 242, 0.22)' : 'rgba(255, 209, 102, 0.22)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(ptr.startX, ptr.startY, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ptr.curX, ptr.curY, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1391,6 +1647,13 @@ function tick(nowMs: number): void {
   accumulator += dt;
 
   if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+  if (coachState.visible && !introCam.active) {
+    coachState.timer -= dt;
+    if (coachState.timer <= 0) {
+      coachState.visible = false;
+      renderGestureCoach();
+    }
+  }
 
   if (introCam.active) {
     introCam.elapsed += dt;
@@ -1512,13 +1775,17 @@ function init(): void {
     secondaryMetric: { label: 'Items', selector: '#itemsDisplay' },
     statusSelector: '#stageSubtitle',
     hideLegacySelectors: ['#wtLegacyControls'],
-    menuSelectors: ['#openMapBtn', '#previewCamBtn', '#stageSelect', '#heroSelect', '#dailyBtn', '#resetBtn', '#fullscreenBtn'],
+    menuSelectors: ['#openMapBtn', '#previewCamBtn', '#showCoachBtn', '#stageSelect', '#heroSelect', '#dailyBtn', '#resetBtn', '#fullscreenBtn'],
     settingsSelectors: ['#difficultyBtn', '#muteBtn', '#touchToggleBtn', 'a[href="/puzzles/critterlink"]'],
-    toolSelectors: ['#restartToolBtn', '#abilityToolBtn'],
+    toolSelectors: [],
   });
 
   document.getElementById('openMapBtn')?.addEventListener('click', openChapterMap);
   document.getElementById('previewCamBtn')?.addEventListener('click', startIntroCameraFlyover);
+  document.getElementById('showCoachBtn')?.addEventListener('click', () => {
+    skipIntroCamera();
+    showGestureCoach();
+  });
   document.getElementById('introPreviewPill')?.addEventListener('click', skipIntroCamera);
   canvas.addEventListener('pointerdown', skipIntroCamera);
   document.getElementById('winMapBtn')?.addEventListener('click', openChapterMap);
@@ -1561,7 +1828,7 @@ function init(): void {
   window.addEventListener(AUDIO_SETTINGS_EVENT, () => { audio.sync(); syncMuteLabel(); });
 
   document.getElementById('touchToggleBtn')?.addEventListener('click', () => {
-    touchPref = touchPref === 'auto' ? 'on' : touchPref === 'on' ? 'off' : 'auto';
+    touchPref = touchPref === 'off' ? 'on' : 'off';
     syncTouchVisibility();
   });
 
@@ -1581,10 +1848,11 @@ function init(): void {
   // Keyboard bindings
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
-    if (['ArrowLeft', 'KeyA'].includes(e.code)) { skipIntroCamera(); keys.left = true; audio.unlock(); }
-    if (['ArrowRight', 'KeyD'].includes(e.code)) { skipIntroCamera(); keys.right = true; audio.unlock(); }
+    if (['ArrowLeft', 'KeyA'].includes(e.code)) { skipIntroCamera(); markCoachAction('move'); keys.left = true; audio.unlock(); }
+    if (['ArrowRight', 'KeyD'].includes(e.code)) { skipIntroCamera(); markCoachAction('move'); keys.right = true; audio.unlock(); }
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
       skipIntroCamera();
+      markCoachAction('jump');
       if (!keys.jumpHeld) keys.jumpQueued = true;
       keys.jumpHeld = true;
       audio.unlock();
@@ -1604,7 +1872,62 @@ function init(): void {
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) keys.jumpHeld = false;
   });
 
-  // Multi-touch controls
+  // Direct multi-touch canvas gestures (zero permanent buttons cluttering playfield!)
+  const syncMovePointers = () => {
+    let wantL = false;
+    let wantR = false;
+    for (const p of activePointers.values()) {
+      if (p.zone !== 'move') continue;
+      const dx = p.curX - p.startX;
+      if (dx < -12) wantL = true;
+      if (dx > 12) wantR = true;
+    }
+    keys.left = wantL;
+    keys.right = wantR;
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    skipIntroCamera();
+    audio.unlock();
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const zone = x < rect.width * 0.48 ? 'move' : 'action';
+    activePointers.set(e.pointerId, { zone, startX: x, startY: y, curX: x, curY: y, swiped: false });
+    if (zone === 'action') {
+      markCoachAction('jump');
+      keys.jumpQueued = true;
+      keys.jumpHeld = true;
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const ptr = activePointers.get(e.pointerId);
+    if (!ptr) return;
+    const rect = canvas.getBoundingClientRect();
+    ptr.curX = e.clientX - rect.left;
+    ptr.curY = e.clientY - rect.top;
+    if (ptr.zone === 'move') {
+      if (Math.abs(ptr.curX - ptr.startX) > 12) markCoachAction('move');
+      syncMovePointers();
+    } else if (!ptr.swiped && Math.abs(ptr.curX - ptr.startX) > 38) {
+      ptr.swiped = true;
+      keys.abilityQueued = true;
+    }
+  });
+  const endCanvasPtr = (e: PointerEvent) => {
+    const ptr = activePointers.get(e.pointerId);
+    if (!ptr) return;
+    activePointers.delete(e.pointerId);
+    if (ptr.zone === 'move') {
+      syncMovePointers();
+    } else {
+      const stillAction = Array.from(activePointers.values()).some((p) => p.zone === 'action');
+      if (!stillAction) keys.jumpHeld = false;
+    }
+  };
+  canvas.addEventListener('pointerup', endCanvasPtr);
+  canvas.addEventListener('pointercancel', endCanvasPtr);
+
+  // Optional classic touch controls (off by default — toggle inside Settings)
   const bindHold = (id: string, onDown: () => void, onUp: () => void) => {
     const btn = document.getElementById(id);
     if (!btn) return;
