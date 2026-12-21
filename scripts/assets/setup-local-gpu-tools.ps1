@@ -79,8 +79,11 @@ if (-not $CheckOnly -and $ComfyArchivePath -and (Test-Path $ComfyArchivePath)) {
   if ($7z) {
     Write-Host "[ACTION] Extracting $ComfyArchivePath -> $InstallRoot ..." -ForegroundColor Cyan
     & $7z.Source x $ComfyArchivePath "-o$InstallRoot" -y
+  } elseif (Get-Command tar -ErrorAction SilentlyContinue) {
+    Write-Host "[ACTION] Extracting $ComfyArchivePath -> $InstallRoot using built-in bsdtar ..." -ForegroundColor Cyan
+    tar -xf $ComfyArchivePath -C $InstallRoot
   } else {
-    Write-Host "[WARN] 7-Zip not found. Install 7-Zip or extract $ComfyArchivePath into $InstallRoot manually." -ForegroundColor Yellow
+    Write-Host "[WARN] Neither 7-Zip nor bsdtar found. Extract $ComfyArchivePath into $InstallRoot manually." -ForegroundColor Yellow
   }
 }
 
@@ -128,12 +131,12 @@ Write-Host @"
   "mcpServers": {
     "spiffy-asset-studio": {
       "command": "python",
-      "args": ["$mcpServerPath"],
+      "args": ["$mcpServerPath", "--profile", "slim"],
       "env": {
-        "COMFYUI_URL": "http://127.0.0.1:8188"
+        "GAME_ASSET_STUDIO_URL": "http://127.0.0.1:8190"
       }
     }
   }
 }
 "@
-Write-Host "Note: On GTX 1080 Ti (Pascal sm_61), prefer SD 1.5 FP16 (DreamShaper 8, batch_size=1) over heavy BF16/FP8 Qwen-Image/Wan 2.2 workflows." -ForegroundColor Gray
+Write-Host "Note: Spiffy MCP talks to Spiffy backend (127.0.0.1:8190); our native scripts/assets/generate-local-gpu.mjs talks directly to ComfyUI legacy cu126 (127.0.0.1:8188)." -ForegroundColor Gray
