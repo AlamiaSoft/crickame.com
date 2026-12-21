@@ -52,14 +52,17 @@ export type CritterlinkDir = 0 | 1 | 2 | 3; // 0:N, 1:E, 2:S, 3:W
 export type CritterlinkTerrainKind = 'meadow' | 'brook';
 export type CritterlinkTransitionKind = 'bridge' | 'ferry';
 export type CritterlinkWaypointKind = 'chick' | 'lantern' | 'berry';
+export type CritterlinkJourneyAxis = 'horizontal' | 'vertical';
 
 export const CRITTERLINK_BOAT_URL = '/assets/critterlink/wooden-ferry-boat.jpg';
+export const MAX_CRITTERLINK_ZONES = 16;
 
 export interface CritterProfile {
   id: string;
   name: string;
   species: string;
   sheetUrl: string;
+  walkSheetUrl?: string;
   accentHex: string;
   bgTintHex: string;
   trait: string;
@@ -82,6 +85,7 @@ export interface CritterlinkWorldBiome {
   waterTop: string;
   waterDeep: string;
   pollenColor: string;
+  backdropUrl: string;
 }
 
 export interface CritterlinkEdgePort {
@@ -121,6 +125,9 @@ export interface CritterlinkStageSpec {
   storyIntro: string;
   act: 1 | 2 | 3 | 4;
   biomeId: string;
+  journeyAxis?: CritterlinkJourneyAxis;
+  backdropUrl?: string;
+  flyoverCaptions?: [string, string, string];
   travelerId: string;
   destinationId: string;
   zones: CritterlinkZoneSpec[];
@@ -157,6 +164,7 @@ export const CRITTERLINK_CRITTERS: readonly CritterProfile[] = [
     name: 'Hazel',
     species: 'Mother Hen',
     sheetUrl: '/assets/critterlink/critter-hen-expressions.jpg',
+    walkSheetUrl: '/assets/critterlink/critter-hen-walk.jpg',
     accentHex: '#E86F5A',
     bgTintHex: '#FFE9E1',
     trait: 'Crosses every brook and river to tuck her chicks in safe',
@@ -177,6 +185,7 @@ export const CRITTERLINK_CRITTERS: readonly CritterProfile[] = [
     name: 'Pip',
     species: 'Woodland Fox',
     sheetUrl: '/assets/critterlink/critter-fox-expressions.jpg',
+    walkSheetUrl: '/assets/critterlink/critter-fox-walk.jpg',
     accentHex: '#FF7E67',
     bgTintHex: '#FFE5DE',
     trait: 'Loves warm scarves & sunlit cobblestone bridges',
@@ -231,14 +240,15 @@ export const CRITTERLINK_WORLDS: readonly CritterlinkWorldBiome[] = [
     waterTop: '#67C6D9',
     waterDeep: '#3E96B0',
     pollenColor: '#FFD166',
+    backdropUrl: '/assets/critterlink/woodland-diorama-backdrop.jpg',
   },
   {
     id: 'mushroom-hollow',
     name: 'Brook & Bridges',
-    rangeLabel: 'Act 2 • Islands 9–16',
+    rangeLabel: 'Act 2 • Hollows',
     skyTop: '#F1F7F4',
     skyBottom: '#CBE6DC',
-    overlayTint: 'rgba(182, 224, 212, 0.18)',
+    overlayTint: 'rgba(182, 224, 212, 0.14)',
     islandTop: '#78B987',
     islandConnectedTop: '#92CF94',
     islandSide: '#634E43',
@@ -248,14 +258,15 @@ export const CRITTERLINK_WORLDS: readonly CritterlinkWorldBiome[] = [
     waterTop: '#56BDD8',
     waterDeep: '#3489AA',
     pollenColor: '#FFE599',
+    backdropUrl: '/assets/critterlink/brook-hollow-backdrop.jpg',
   },
   {
     id: 'blossom-canopy',
     name: 'Whispering River',
-    rangeLabel: 'Act 3 • Islands 17–28',
+    rangeLabel: 'Act 3 • Blossoms',
     skyTop: '#FFF2F4',
     skyBottom: '#DDF0E8',
-    overlayTint: 'rgba(255, 210, 222, 0.16)',
+    overlayTint: 'rgba(255, 210, 222, 0.14)',
     islandTop: '#82BE80',
     islandConnectedTop: '#9ED68B',
     islandSide: '#785648',
@@ -265,14 +276,15 @@ export const CRITTERLINK_WORLDS: readonly CritterlinkWorldBiome[] = [
     waterTop: '#5BC2D9',
     waterDeep: '#358FAD',
     pollenColor: '#FFB3C1',
+    backdropUrl: '/assets/critterlink/blossom-river-backdrop.jpg',
   },
   {
     id: 'golden-lantern-grove',
     name: 'Lantern Expedition',
-    rangeLabel: 'Act 4 • Islands 29–40',
+    rangeLabel: 'Act 4 • Lanterns',
     skyTop: '#FFF4DA',
     skyBottom: '#EBD9B5',
-    overlayTint: 'rgba(255, 212, 118, 0.18)',
+    overlayTint: 'rgba(255, 212, 118, 0.15)',
     islandTop: '#8DBD6E',
     islandConnectedTop: '#AAD27B',
     islandSide: '#6A4E33',
@@ -282,6 +294,7 @@ export const CRITTERLINK_WORLDS: readonly CritterlinkWorldBiome[] = [
     waterTop: '#4FB4CA',
     waterDeep: '#2C7E98',
     pollenColor: '#FFE066',
+    backdropUrl: '/assets/critterlink/golden-lantern-backdrop.jpg',
   },
 ];
 
@@ -667,14 +680,16 @@ function dirBetween(a: { r: number; c: number }, b: { r: number; c: number }): C
 
 /**
  * Generates a deterministic, guaranteed-solvable woodland zone where every solution tile
- * lies along a clean connected route from `entry` (West edge `c=0, dir=3`) through
- * optional waypoints to `exit` (East edge `c=size-1, dir=1`).
+ * lies along a clean connected route from `entry` through optional waypoints to `exit`:
+ * - `axis === 'horizontal'` (default): West edge `c=0, dir=3` -> East edge `c=size-1, dir=1`
+ * - `axis === 'vertical'`: South edge `r=size-1, dir=2` -> North edge `r=0, dir=0`
  */
 export function generateVerifiedCritterlinkZone(opts: {
   id: string;
   title: string;
   size: 3 | 4 | 5;
   seed: number;
+  axis?: CritterlinkJourneyAxis;
   includeBrook?: boolean;
   waypointCount?: number;
   waypointKind?: CritterlinkWaypointKind;
@@ -682,48 +697,87 @@ export function generateVerifiedCritterlinkZone(opts: {
 }): CritterlinkZoneSpec {
   const N = opts.size;
   const rng = mulberry32(opts.seed >>> 0);
+  const axis: CritterlinkJourneyAxis = opts.axis ?? 'horizontal';
 
-  const entryRow = Math.floor(rng() * N);
-  const exitRow = N >= 3 ? (entryRow + 1 + Math.floor(rng() * (N - 1))) % N : 0;
-  const entry: CritterlinkEdgePort = { r: entryRow, c: 0, dir: 3 };
-  const exit: CritterlinkEdgePort = { r: exitRow, c: N - 1, dir: 1 };
-
-  // Construct a clean snake/zigzag non-self-intersecting path across columns 0..N-1
+  let entry: CritterlinkEdgePort;
+  let exit: CritterlinkEdgePort;
   const path: Array<{ r: number; c: number }> = [];
   const used = new Set<string>();
   const key = (r: number, c: number) => `${r},${c}`;
 
-  let curR = entryRow;
-  let curC = 0;
-  path.push({ r: curR, c: curC });
-  used.add(key(curR, curC));
+  if (axis === 'vertical') {
+    const entryCol = Math.floor(rng() * N);
+    const exitCol = N >= 3 ? (entryCol + 1 + Math.floor(rng() * (N - 1))) % N : 0;
+    entry = { r: N - 1, c: entryCol, dir: 2 };
+    exit = { r: 0, c: exitCol, dir: 0 };
 
-  while (curC < N - 1) {
-    // Optionally make vertical detours inside columns for richer puzzles
-    const wantDetour = N >= 3 && rng() < 0.72;
-    if (wantDetour) {
-      const targetR = Math.floor(rng() * N);
-      const stepR = targetR > curR ? 1 : -1;
-      while (curR !== targetR) {
-        const nextR = curR + stepR;
-        if (used.has(key(nextR, curC))) break;
-        curR = nextR;
+    let curR = N - 1;
+    let curC = entryCol;
+    path.push({ r: curR, c: curC });
+    used.add(key(curR, curC));
+
+    while (curR > 0) {
+      const wantDetour = N >= 3 && rng() < 0.72;
+      if (wantDetour) {
+        const targetC = Math.floor(rng() * N);
+        const stepC = targetC > curC ? 1 : -1;
+        while (curC !== targetC) {
+          const nextC = curC + stepC;
+          if (used.has(key(curR, nextC))) break;
+          curC = nextC;
+          path.push({ r: curR, c: curC });
+          used.add(key(curR, curC));
+        }
+      }
+      curR -= 1;
+      path.push({ r: curR, c: curC });
+      used.add(key(curR, curC));
+    }
+
+    if (curC !== exitCol) {
+      const stepC = exitCol > curC ? 1 : -1;
+      while (curC !== exitCol) {
+        curC += stepC;
         path.push({ r: curR, c: curC });
         used.add(key(curR, curC));
       }
     }
-    curC += 1;
+  } else {
+    const entryRow = Math.floor(rng() * N);
+    const exitRow = N >= 3 ? (entryRow + 1 + Math.floor(rng() * (N - 1))) % N : 0;
+    entry = { r: entryRow, c: 0, dir: 3 };
+    exit = { r: exitRow, c: N - 1, dir: 1 };
+
+    let curR = entryRow;
+    let curC = 0;
     path.push({ r: curR, c: curC });
     used.add(key(curR, curC));
-  }
 
-  // Walk vertically inside the final column to hit exitRow exactly
-  if (curR !== exitRow) {
-    const stepR = exitRow > curR ? 1 : -1;
-    while (curR !== exitRow) {
-      curR += stepR;
+    while (curC < N - 1) {
+      const wantDetour = N >= 3 && rng() < 0.72;
+      if (wantDetour) {
+        const targetR = Math.floor(rng() * N);
+        const stepR = targetR > curR ? 1 : -1;
+        while (curR !== targetR) {
+          const nextR = curR + stepR;
+          if (used.has(key(nextR, curC))) break;
+          curR = nextR;
+          path.push({ r: curR, c: curC });
+          used.add(key(curR, curC));
+        }
+      }
+      curC += 1;
       path.push({ r: curR, c: curC });
       used.add(key(curR, curC));
+    }
+
+    if (curR !== exitRow) {
+      const stepR = exitRow > curR ? 1 : -1;
+      while (curR !== exitRow) {
+        curR += stepR;
+        path.push({ r: curR, c: curC });
+        used.add(key(curR, curC));
+      }
     }
   }
 
@@ -746,14 +800,21 @@ export function generateVerifiedCritterlinkZone(opts: {
   }
   addConn(exit.r, exit.c, exit.dir);
 
-  // Terrain grid (optional vertical brook column for wooden plank bridge tiles)
+  // Terrain grid (vertical brook column for horizontal journeys; horizontal brook row for vertical climbs)
   const terrain: CritterlinkTerrainKind[][] = Array.from({ length: N }, () =>
     Array<CritterlinkTerrainKind>(N).fill('meadow'),
   );
   if (opts.includeBrook && N >= 3) {
-    const brookCol = Math.max(1, Math.min(N - 2, Math.floor(N / 2)));
-    for (let r = 0; r < N; r++) {
-      terrain[r]![brookCol] = 'brook';
+    if (axis === 'vertical') {
+      const brookRow = Math.max(1, Math.min(N - 2, Math.floor(N / 2)));
+      for (let c = 0; c < N; c++) {
+        terrain[brookRow]![c] = 'brook';
+      }
+    } else {
+      const brookCol = Math.max(1, Math.min(N - 2, Math.floor(N / 2)));
+      for (let r = 0; r < N; r++) {
+        terrain[r]![brookCol] = 'brook';
+      }
     }
   }
 
@@ -861,22 +922,35 @@ export function generateVerifiedCritterlinkStage(opts: {
   storyIntro: string;
   act: 1 | 2 | 3 | 4;
   biomeId: string;
+  journeyAxis?: CritterlinkJourneyAxis;
+  backdropUrl?: string;
+  flyoverCaptions?: [string, string, string];
   travelerId: string;
   destinationId: string;
-  zoneCount: 1 | 2 | 3;
+  zoneCount: number;
   gridSize: 3 | 4 | 5;
   includeBrook?: boolean;
   waypointCount?: number;
   transitionKind?: CritterlinkTransitionKind;
   seed: number;
 }): CritterlinkStageSpec {
-  const zoneTitles = [
-    ['Meadow Bank', 'River Crossing', 'Nest Clearing'],
-    ['Mossy Trail', 'Lantern Pier', 'Hollow Sanctuary'],
-    ['Clover Bend', 'Ferry Landing', 'Canopy Terrace'],
+  const journeyAxis: CritterlinkJourneyAxis = opts.journeyAxis ?? 'horizontal';
+  const safeZoneCount = Math.max(1, Math.min(12, Math.round(opts.zoneCount || 1)));
+  const zoneNamePool = [
+    'Meadow Bank',
+    'Brook Ford',
+    'Lantern Pier',
+    'Mossy Terrace',
+    'Willow Ferry',
+    'Blossom Isle',
+    'Toadstool Ridge',
+    'Acorn Bluff',
+    'Firefly Crossing',
+    'Clover Dock',
+    'Sunbeam Glade',
+    'Nest Clearing',
   ];
-  const titleSet = zoneTitles[opts.seed % zoneTitles.length]!;
-  const transKind: CritterlinkTransitionKind = opts.transitionKind ?? 'ferry';
+  const baseTrans: CritterlinkTransitionKind = opts.transitionKind ?? 'ferry';
   const wpKind: CritterlinkWaypointKind =
     opts.travelerId === 'hazel-hen' || opts.destinationId === 'chicks-nest'
       ? 'chick'
@@ -885,27 +959,69 @@ export function generateVerifiedCritterlinkStage(opts: {
         : 'berry';
 
   const zones: CritterlinkZoneSpec[] = [];
-  for (let zi = 0; zi < opts.zoneCount; zi++) {
-    const hasNext = zi < opts.zoneCount - 1;
-    const zSize: 3 | 4 | 5 = opts.gridSize;
+  for (let zi = 0; zi < safeZoneCount; zi++) {
+    const hasNext = zi < safeZoneCount - 1;
+    const zTitle =
+      safeZoneCount === 1
+        ? zoneNamePool[opts.seed % zoneNamePool.length]!
+        : zi === 0
+          ? journeyAxis === 'vertical' ? 'Lower Meadow' : 'Meadow Bank'
+          : zi === safeZoneCount - 1
+            ? journeyAxis === 'vertical' ? 'Summit Nest' : 'Nest Clearing'
+            : zoneNamePool[(zi + (opts.seed % 5)) % (zoneNamePool.length - 1)]!;
+    // Alternate ferry and bridge across long multi-zone journeys for rich variety
+    const zTrans: CritterlinkTransitionKind =
+      safeZoneCount >= 3
+        ? (zi % 2 === 0 ? baseTrans : baseTrans === 'ferry' ? 'bridge' : 'ferry')
+        : baseTrans;
+    const zSize: 3 | 4 | 5 =
+      safeZoneCount >= 6 && opts.gridSize === 5 ? 4 : opts.gridSize;
     zones.push(
       generateVerifiedCritterlinkZone({
         id: `z${zi + 1}`,
-        title: titleSet[zi] ?? `Zone ${zi + 1}`,
+        title: zTitle,
         size: zSize,
+        axis: journeyAxis,
         seed: (opts.seed + Math.imul(zi + 1, 7919) + Math.imul(opts.id, 104729)) >>> 0,
-        includeBrook: opts.includeBrook ?? (opts.act >= 2 && (zi === 0 || opts.zoneCount > 1)),
-        waypointCount: opts.waypointCount ?? (opts.act === 1 ? 0 : zi === opts.zoneCount - 1 ? 1 : 0),
+        includeBrook: opts.includeBrook ?? (opts.act >= 2 && (zi % 2 === 0 || safeZoneCount > 1)),
+        waypointCount:
+          opts.waypointCount !== undefined
+            ? opts.waypointCount
+            : opts.act === 1
+              ? 0
+              : zi === safeZoneCount - 1 || (safeZoneCount >= 4 && zi % 3 === 1)
+                ? 1
+                : 0,
         waypointKind: wpKind,
         transitionToNext: hasNext
           ? {
-              kind: transKind,
-              label: transKind === 'ferry' ? 'Whispering River Ferry' : 'Garden Timber Bridge',
+              kind: zTrans,
+              label:
+                journeyAxis === 'vertical'
+                  ? (zTrans === 'ferry' ? 'Mountain Stream Ferry' : 'Cliffside Timber Steps')
+                  : (zTrans === 'ferry' ? 'Whispering River Ferry' : 'Garden Timber Bridge'),
             }
           : undefined,
       }),
     );
   }
+
+  const biome = getCritterlinkWorldById(opts.biomeId);
+  const traveler = getCritterById(opts.travelerId);
+  const dest = getCritterById(opts.destinationId);
+  const flyoverCaptions: [string, string, string] = opts.flyoverCaptions ?? [
+    dest.id === 'chicks-nest'
+      ? `Peep! ${dest.name} are waiting ${journeyAxis === 'vertical' ? 'at the summit!' : 'over here!'}`
+      : `${dest.name} is waiting ${journeyAxis === 'vertical' ? 'high above!' : 'on the far island!'}`,
+    journeyAxis === 'vertical'
+      ? `Climb ${safeZoneCount} upward terrace${safeZoneCount > 1 ? 's' : ''} & cross the streams!`
+      : safeZoneCount > 1
+        ? `Bridge ${safeZoneCount} islands & sail the ${baseTrans === 'ferry' ? 'riverboat' : 'bridges'}!`
+        : opts.includeBrook
+          ? `Turn mossy paths & wooden brook bridges!`
+          : `Reconnect the broken cobblestone path!`,
+    `Tap tiles to turn paths & guide ${traveler.name} ${journeyAxis === 'vertical' ? 'up!' : 'home!'}`,
+  ];
 
   const totalPar = zones.reduce((acc, z) => acc + z.par, 0);
   return {
@@ -915,6 +1031,9 @@ export function generateVerifiedCritterlinkStage(opts: {
     storyIntro: opts.storyIntro,
     act: opts.act,
     biomeId: opts.biomeId,
+    journeyAxis,
+    backdropUrl: opts.backdropUrl ?? biome.backdropUrl,
+    flyoverCaptions,
     travelerId: opts.travelerId,
     destinationId: opts.destinationId,
     zones,
@@ -933,8 +1052,13 @@ export function verifyCritterlinkStage(stage: unknown): CritterlinkStageVerifica
   }
   const s = stage as Partial<CritterlinkStageSpec>;
   if (!s.title || typeof s.title !== 'string') errors.push('Stage title is required');
-  if (!Array.isArray(s.zones) || s.zones.length < 1 || s.zones.length > 3) {
-    return { valid: false, errors: [...errors, 'Stage must contain 1 to 3 zones'], totalPar: 0, zoneCount: 0 };
+  if (!Array.isArray(s.zones) || s.zones.length < 1 || s.zones.length > MAX_CRITTERLINK_ZONES) {
+    return {
+      valid: false,
+      errors: [...errors, `Stage must contain 1 to ${MAX_CRITTERLINK_ZONES} zones`],
+      totalPar: 0,
+      zoneCount: 0,
+    };
   }
 
   let totalPar = 0;
@@ -1013,27 +1137,51 @@ export const CRITTERLINK_STAGES: readonly CritterlinkStageSpec[] = Array.from({ 
   const id = idx + 1;
   const title = getCritterlinkIslandName(id);
   const act: 1 | 2 | 3 | 4 = id <= 8 ? 1 : id <= 16 ? 2 : id <= 28 ? 3 : 4;
-  const biomeId = getCritterlinkWorldForIndex(idx).id;
-  const cast = id === 1 ? CAST_ROTATION[0]! : CAST_ROTATION[idx % CAST_ROTATION.length]!;
+  // Rotate all 4 biome backdrops stage-to-stage so every level feels visually fresh!
+  const biome = CRITTERLINK_WORLDS[idx % CRITTERLINK_WORLDS.length]!;
+  const cast =
+    id === 1 || id === 3 || id === 40
+      ? CAST_ROTATION[0]!
+      : CAST_ROTATION[idx % CAST_ROTATION.length]!;
 
-  const zoneCount: 1 | 2 | 3 = act <= 2 ? 1 : act === 3 ? 2 : id <= 32 ? 2 : 3;
+  // Rich multi-zone ramp: 2-zone river ferry right at Stage 3, vertical climb at Stage 4, up to 12 zones!
+  let zoneCount = 1;
+  if (id === 1 || id === 2) zoneCount = 1;
+  else if (id === 3 || id === 4) zoneCount = 2;
+  else if (id <= 6) zoneCount = id % 2 === 0 ? 1 : 2;
+  else if (id <= 12) zoneCount = 2;
+  else if (id <= 16) zoneCount = 3;
+  else if (id <= 22) zoneCount = id % 2 === 0 ? 4 : 3;
+  else if (id <= 28) zoneCount = id % 3 === 0 ? 6 : 5;
+  else if (id <= 32) zoneCount = 6;
+  else if (id <= 35) zoneCount = 7;
+  else if (id <= 37) zoneCount = 8;
+  else if (id <= 39) zoneCount = id === 38 ? 9 : 10;
+  else zoneCount = 12;
+
+  const journeyAxis: CritterlinkJourneyAxis =
+    id === 4 || (id >= 8 && id < 40 && id % 5 === 0) ? 'vertical' : 'horizontal';
+
   const gridSize: 3 | 4 | 5 =
-    id <= 4
+    id <= 3
       ? 3
-      : id <= 16
-        ? 4
-        : id <= 20
-          ? 3
-          : id <= 36
-            ? 4
-            : 5;
-  const includeBrook = act >= 2;
-  const waypointCount = act === 1 ? 0 : act === 2 ? (id <= 12 ? 1 : 2) : id % 2 === 0 ? 1 : 0;
-  const transitionKind: CritterlinkTransitionKind = act >= 3 && id % 4 !== 0 ? 'ferry' : 'bridge';
+      : zoneCount >= 7
+        ? 3
+        : id <= 16
+          ? 4
+          : id <= 24
+            ? 3
+            : 4;
+  const includeBrook = id >= 2;
+  const waypointCount =
+    id === 1 ? 0 : id === 2 ? 1 : zoneCount >= 6 ? 1 : id % 2 === 0 ? 1 : 0;
+  const transitionKind: CritterlinkTransitionKind = id === 3 || id % 3 !== 0 ? 'ferry' : 'bridge';
 
   const storyIntro =
-    act >= 3
-      ? `${cast.story(title)} Board the ${transitionKind === 'ferry' ? 'wooden riverboat' : 'garden bridge'} across ${zoneCount} zones!`
+    zoneCount > 1
+      ? journeyAxis === 'vertical'
+        ? `${cast.story(title)} Climb upward across ${zoneCount} sunlit terraces!`
+        : `${cast.story(title)} Board the ${transitionKind === 'ferry' ? 'wooden riverboat' : 'garden bridge'} across ${zoneCount} zones!`
       : cast.story(title);
 
   return generateVerifiedCritterlinkStage({
@@ -1042,7 +1190,9 @@ export const CRITTERLINK_STAGES: readonly CritterlinkStageSpec[] = Array.from({ 
     title,
     storyIntro,
     act,
-    biomeId,
+    biomeId: biome.id,
+    journeyAxis,
+    backdropUrl: biome.backdropUrl,
     travelerId: cast.travelerId,
     destinationId: cast.destinationId,
     zoneCount,

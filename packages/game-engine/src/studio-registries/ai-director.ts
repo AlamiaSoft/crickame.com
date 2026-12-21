@@ -20,6 +20,7 @@ import { STUDIO_UI_REGISTRY } from './ui-registry';
 import { STUDIO_WORLD_REGISTRY } from './world-registry';
 import {
   generateVerifiedCritterlinkStage,
+  type CritterlinkJourneyAxis,
   type CritterlinkStageSpec,
   type CritterlinkTransitionKind,
 } from '../games/critterlink';
@@ -504,10 +505,11 @@ export function designDeterministicJourneyFromPrompt(
     travelerId: string;
     destinationId: string;
     biomeId: string;
-    zoneCount: 1 | 2 | 3;
+    zoneCount: number;
     gridSize: 3 | 4 | 5;
     includeBrook: boolean;
     transitionKind: CritterlinkTransitionKind;
+    journeyAxis: CritterlinkJourneyAxis;
     waypointCount: number;
   };
 } {
@@ -537,13 +539,18 @@ export function designDeterministicJourneyFromPrompt(
     biomeId = 'mushroom-hollow';
   }
 
-  let zoneCount: 1 | 2 | 3 = 1;
-  if (lower.includes('3 zone') || lower.includes('three zone') || lower.includes('3-zone') || lower.includes('epic') || lower.includes('grand')) {
+  let zoneCount = 1;
+  const zoneNumMatch = lower.match(/\b(\d{1,2})\s*-?\s*zones?\b/);
+  if (zoneNumMatch) {
+    zoneCount = Math.max(1, Math.min(12, Number(zoneNumMatch[1]) || 1));
+  } else if (lower.includes('twelve') || lower.includes('epic') || lower.includes('grand')) {
+    zoneCount = 12;
+  } else if (lower.includes('six')) {
+    zoneCount = 6;
+  } else if (lower.includes('three') || lower.includes('3-zone')) {
     zoneCount = 3;
   } else if (
-    lower.includes('2 zone') ||
-    lower.includes('two zone') ||
-    lower.includes('2-zone') ||
+    lower.includes('two') ||
     lower.includes('multi') ||
     lower.includes('ferry') ||
     lower.includes('boat') ||
@@ -570,6 +577,19 @@ export function designDeterministicJourneyFromPrompt(
   const transitionKind: CritterlinkTransitionKind =
     lower.includes('boat') || lower.includes('ferry') || lower.includes('river') ? 'ferry' : 'bridge';
 
+  const journeyAxis: CritterlinkJourneyAxis =
+    lower.includes('vertical') ||
+    lower.includes('climb') ||
+    lower.includes('upward') ||
+    lower.includes('mountain') ||
+    lower.includes('cliff') ||
+    lower.includes('tower') ||
+    lower.includes('portrait') ||
+    lower.includes('ascend') ||
+    lower.includes('waterfall')
+      ? 'vertical'
+      : 'horizontal';
+
   const waypointCount =
     lower.includes('no waypoint')
       ? 0
@@ -586,7 +606,7 @@ export function designDeterministicJourneyFromPrompt(
     .join(' ')
     .replace(/^[a-z]/, (ch) => ch.toUpperCase());
 
-  const act: 1 | 2 | 3 | 4 = zoneCount === 3 ? 4 : zoneCount === 2 ? 3 : includeBrook || waypointCount > 0 ? 2 : 1;
+  const act: 1 | 2 | 3 | 4 = zoneCount >= 6 ? 4 : zoneCount >= 2 ? 3 : includeBrook || waypointCount > 0 ? 2 : 1;
 
   const stage = generateVerifiedCritterlinkStage({
     id: Math.abs(seed % 9000) + 100,
@@ -595,6 +615,7 @@ export function designDeterministicJourneyFromPrompt(
     storyIntro: clean.length > 120 ? `${clean.slice(0, 117)}...` : clean,
     act,
     biomeId,
+    journeyAxis,
     travelerId,
     destinationId,
     zoneCount,
@@ -607,7 +628,7 @@ export function designDeterministicJourneyFromPrompt(
 
   return {
     stage,
-    summary: `Designed "${stage.title}" (${stage.zones.length} zone${stage.zones.length > 1 ? 's' : ''}, ${gridSize}×${gridSize}, Par ${stage.totalPar}, ${transitionKind} transition).`,
+    summary: `Designed "${stage.title}" (${stage.zones.length} zone${stage.zones.length > 1 ? 's' : ''}, ${journeyAxis}, ${gridSize}×${gridSize}, Par ${stage.totalPar}, ${transitionKind} transition).`,
     interpreted: {
       travelerId,
       destinationId,
@@ -616,6 +637,7 @@ export function designDeterministicJourneyFromPrompt(
       gridSize,
       includeBrook,
       transitionKind,
+      journeyAxis,
       waypointCount,
     },
   };

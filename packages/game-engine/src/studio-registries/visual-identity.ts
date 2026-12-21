@@ -23,6 +23,7 @@ export type VisualAssetRecipeKind =
   | 'character_reference'
   | 'expression_strip'
   | 'pose_strip'
+  | 'walk_directional_sheet'
   | 'environment_tile'
   | 'world_backdrop'
   | 'fx_strip'
@@ -151,6 +152,15 @@ export const VISUAL_ASSET_RECIPES: ReadonlyArray<{
     description: 'Horizontal 4-frame idle/walk/jump/celebrate movement cycle.',
     defaultSize: { width: 1280, height: 512 },
     defaultGrid: { cols: 4, rows: 1 },
+    needsChromaKey: true,
+  },
+  {
+    kind: 'walk_directional_sheet',
+    label: '3-Direction Walk Sheet (Side / Up / Down)',
+    description:
+      'Single 3×4 chroma-key sheet (Row 1: Side-Right mirrored for Left, Row 2: Up/Away, Row 3: Down/Toward) for multi-directional top-down/3/4 journeys in 1 generation call.',
+    defaultSize: { width: 1280, height: 960 },
+    defaultGrid: { cols: 4, rows: 3 },
     needsChromaKey: true,
   },
   {
@@ -343,6 +353,53 @@ export const STUDIO_VISUAL_IDENTITIES: readonly GameVisualIdentitySpec[] = [
         cols: 1,
         rows: 1,
       },
+      {
+        id: 'critter-backdrop-brook',
+        label: 'Mushroom Hollow & Brook Backdrop',
+        recipe: 'world_backdrop',
+        url: '/assets/critterlink/brook-hollow-backdrop.jpg',
+        backend: 'nano_banana_agent',
+        cols: 1,
+        rows: 1,
+      },
+      {
+        id: 'critter-backdrop-blossom',
+        label: 'Blossom Canopy & River Backdrop',
+        recipe: 'world_backdrop',
+        url: '/assets/critterlink/blossom-river-backdrop.jpg',
+        backend: 'nano_banana_agent',
+        cols: 1,
+        rows: 1,
+      },
+      {
+        id: 'critter-backdrop-lantern',
+        label: 'Golden Lantern Grove Backdrop',
+        recipe: 'world_backdrop',
+        url: '/assets/critterlink/golden-lantern-backdrop.jpg',
+        backend: 'nano_banana_agent',
+        cols: 1,
+        rows: 1,
+      },
+      {
+        id: 'critter-hen-walk',
+        label: 'Hazel the Mother Hen (4-frame walk cycle)',
+        recipe: 'pose_strip',
+        url: '/assets/critterlink/critter-hen-walk.jpg',
+        backend: 'nano_banana_agent',
+        cols: 4,
+        rows: 1,
+        expressions: ['stride_l', 'passing', 'stride_r', 'trot_bounce'],
+      },
+      {
+        id: 'critter-fox-walk',
+        label: 'Pip the Woodland Fox (4-frame walk cycle)',
+        recipe: 'pose_strip',
+        url: '/assets/critterlink/critter-fox-walk.jpg',
+        backend: 'nano_banana_agent',
+        cols: 4,
+        rows: 1,
+        expressions: ['stride_l', 'passing', 'stride_r', 'trot_bounce'],
+      },
     ],
   },
   {
@@ -475,9 +532,13 @@ export function compileVisualAssetPrompt(opts: CompilePromptOptions): CompiledAs
     VISUAL_ASSET_RECIPES.find((r) => r.kind === opts.recipe) ?? VISUAL_ASSET_RECIPES[2]!;
   const id = opts.identity;
   const frameCount =
-    opts.recipe === 'expression_strip' || opts.recipe === 'pose_strip' || opts.recipe === 'fx_strip'
+    opts.recipe === 'expression_strip' ||
+    opts.recipe === 'pose_strip' ||
+    opts.recipe === 'fx_strip' ||
+    opts.recipe === 'walk_directional_sheet'
       ? Math.max(2, Math.min(6, Math.round(opts.frameCount ?? recipeDef.defaultGrid.cols)))
       : 1;
+  const frameRows = opts.recipe === 'walk_directional_sheet' ? recipeDef.defaultGrid.rows : 1;
   const needsChroma = opts.chromaKeyBg ?? recipeDef.needsChromaKey;
   const cleanSubject = (opts.subject || 'main game asset').trim().slice(0, 260);
   const exprList =
@@ -498,6 +559,10 @@ export function compileVisualAssetPrompt(opts: CompilePromptOptions): CompiledAs
   } else if (opts.recipe === 'pose_strip') {
     layoutParts.push(
       `Horizontal game sprite animation strip of ${frameCount} distinct side-by-side poses left-to-right (idle, walk, jump, celebrate) with generous spacing between every frame.`,
+    );
+  } else if (opts.recipe === 'walk_directional_sheet') {
+    layoutParts.push(
+      '3-row by 4-column directional walk-cycle sprite sheet on one canvas with wide uniform blank spacing between every row and column: Row 1 (top) side three-quarter profile facing RIGHT (mirrored in-engine for Left) — contact left, passing, contact right, trot bounce; Row 2 (middle) walking UP/AWAY facing away from camera — 4 stride frames; Row 3 (bottom) walking DOWN/TOWARD camera — 4 stride frames. Identical character height, proportions, and accessory colors across all 12 frames.',
     );
   } else if (opts.recipe === 'character_reference') {
     layoutParts.push(
@@ -575,7 +640,7 @@ export function compileVisualAssetPrompt(opts: CompilePromptOptions): CompiledAs
     positivePrompt: positiveParts.join(' '),
     negativePrompt: Array.from(new Set(negativeParts)).join(', '),
     recommendedSize: { ...recipeDef.defaultSize },
-    frameGrid: { cols: frameCount, rows: 1 },
+    frameGrid: { cols: frameCount, rows: frameRows },
     chromaBackgroundHex: needsChroma ? '#FF00FF' : null,
     comfySettings,
   };

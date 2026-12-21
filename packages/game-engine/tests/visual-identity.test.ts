@@ -35,7 +35,7 @@ describe('Game Visual Studio — Visual Identity & Prompt Compiler', () => {
 
     const critterBible = getVisualIdentityByGameId('critterlink');
     expect(critterBible).toBeDefined();
-    expect(critterBible!.approvedAssets.length).toBe(8);
+    expect(critterBible!.approvedAssets.length).toBe(13);
     for (const ref of critterBible!.approvedAssets) {
       expect(ref.url.startsWith('/assets/critterlink/')).toBe(true);
     }
@@ -72,6 +72,19 @@ describe('Game Visual Studio — Visual Identity & Prompt Compiler', () => {
 
     expect(compiled.chromaBackgroundHex).toBeNull();
     expect(compiled.positivePrompt).toContain('central 60% calm');
+  });
+
+  it('compiles walk_directional_sheet as a 4x3 chroma-key multi-directional sheet', () => {
+    const bible = getVisualIdentityByGameId('critterlink')!;
+    const compiled = compileVisualAssetPrompt({
+      identity: bible,
+      recipe: 'walk_directional_sheet',
+      subject: 'Hazel the Mother Hen',
+    });
+
+    expect(compiled.chromaBackgroundHex).toBe('#FF00FF');
+    expect(compiled.frameGrid).toEqual({ cols: 4, rows: 3 });
+    expect(compiled.positivePrompt).toContain('3-row by 4-column');
   });
 });
 
@@ -117,25 +130,31 @@ describe('Critterlink Standalone Engine & Emotional State', () => {
     expect(new Set(CRITTERLINK_CRITTERS.map((c) => c.sheetUrl)).size).toBe(6);
     expect(CRITTERLINK_STAGES.length).toBe(40);
 
-    // Stage 1 stars Hazel the Mother Hen -> Baby Chicks in Nest
+    // Distinct backdrop URLs across all 4 biomes
+    expect(new Set(CRITTERLINK_WORLDS.map((w) => w.backdropUrl)).size).toBe(4);
+
+    // Stage 1 stars Hazel the Mother Hen -> Baby Chicks in Nest (onboarding stage)
     expect(CRITTERLINK_STAGES[0]!.travelerId).toBe('hazel-hen');
     expect(CRITTERLINK_STAGES[0]!.destinationId).toBe('chicks-nest');
     expect(CRITTERLINK_STAGES[0]!.zones.length).toBe(1);
+    expect(CRITTERLINK_STAGES[0]!.flyoverCaptions?.length).toBe(3);
 
-    // Act 2 introduces brook bridges & waypoints
-    const act2 = CRITTERLINK_STAGES[9]!;
-    expect(act2.act).toBe(2);
-    expect(act2.zones[0]!.terrain.flat()).toContain('brook');
-    expect(act2.zones[0]!.waypoints.length).toBeGreaterThanOrEqual(1);
+    // Stage 2 introduces brook wooden bridges & waypoints on a distinct backdrop
+    expect(CRITTERLINK_STAGES[1]!.zones[0]!.terrain.flat()).toContain('brook');
+    expect(CRITTERLINK_STAGES[1]!.zones[0]!.waypoints.length).toBeGreaterThanOrEqual(1);
+    expect(CRITTERLINK_STAGES[1]!.backdropUrl).not.toBe(CRITTERLINK_STAGES[0]!.backdropUrl);
 
-    // Act 3 introduces 2-zone river ferry journeys
-    const act3 = CRITTERLINK_STAGES[16]!;
-    expect(act3.act).toBe(3);
-    expect(act3.zones.length).toBe(2);
-    expect(act3.zones[0]!.transitionToNext?.kind).toBe('ferry');
+    // Stage 3 introduces 2-zone river ferry journeys early!
+    const stage3 = CRITTERLINK_STAGES[2]!;
+    expect(stage3.zones.length).toBe(2);
+    expect(stage3.zones[0]!.transitionToNext?.kind).toBe('ferry');
+    expect(stage3.backdropUrl).not.toBe(CRITTERLINK_STAGES[1]!.backdropUrl);
 
-    // Act 4 grand journeys reach 3 zones
-    expect(CRITTERLINK_STAGES[35]!.zones.length).toBe(3);
+    // Grand multi-zone journeys reach 6, 7, 9, and 12 zones!
+    expect(CRITTERLINK_STAGES[39]!.zones.length).toBe(12);
+    expect(JSON.stringify(CRITTERLINK_STAGES[39]!).length).toBeLessThan(64 * 1024);
+    expect(CRITTERLINK_STAGES.some((s) => s.zones.length === 6)).toBe(true);
+    expect(CRITTERLINK_STAGES.some((s) => s.zones.length === 7)).toBe(true);
 
     // Straight-tile symmetry invariant for hints
     expect(getTileRotationsNeeded('straight', 0, 2)).toBe(0);
@@ -174,5 +193,26 @@ describe('Critterlink Standalone Engine & Emotional State', () => {
     expect(res.interpreted.transitionKind).toBe('ferry');
     expect(res.interpreted.includeBrook).toBe(true);
     expect(verifyCritterlinkStage(res.stage).valid).toBe(true);
+
+    const epic = designDeterministicJourneyFromPrompt('Pip fox 6 zones river ferry to Bramble owl', 8888);
+    expect(epic.interpreted.zoneCount).toBe(6);
+    expect(epic.stage.zones.length).toBe(6);
+    expect(verifyCritterlinkStage(epic.stage).valid).toBe(true);
+
+    // Vertical climb journey support (Stage 4 + AI Director vertical detection)
+    const verticalStages = CRITTERLINK_STAGES.filter((s) => s.journeyAxis === 'vertical');
+    expect(verticalStages.length).toBeGreaterThanOrEqual(5);
+    expect(CRITTERLINK_STAGES[3]!.journeyAxis).toBe('vertical');
+    expect(CRITTERLINK_STAGES[3]!.zones.length).toBe(2);
+    for (const vs of verticalStages) {
+      expect(verifyCritterlinkStage(vs).valid).toBe(true);
+      expect(vs.zones[0]!.entry.dir).toBe(2);
+      expect(vs.zones[0]!.exit.dir).toBe(0);
+    }
+
+    const vertPrompt = designDeterministicJourneyFromPrompt('Vertical mountain climb 2-zone journey for Pip fox', 5555);
+    expect(vertPrompt.interpreted.journeyAxis).toBe('vertical');
+    expect(vertPrompt.stage.journeyAxis).toBe('vertical');
+    expect(verifyCritterlinkStage(vertPrompt.stage).valid).toBe(true);
   });
 });

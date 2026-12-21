@@ -5,6 +5,7 @@ import {
   designDeterministicJourneyFromPrompt,
   generateVerifiedCritterlinkStage,
   verifyCritterlinkStage,
+  type CritterlinkJourneyAxis,
   type CritterlinkStageSpec,
   type CritterlinkTransitionKind,
 } from '@crickiq/game-engine';
@@ -21,11 +22,12 @@ export function JourneyStoryBuilder() {
   const [travelerId, setTravelerId] = useState('hazel-hen');
   const [destinationId, setDestinationId] = useState('chicks-nest');
   const [biomeId, setBiomeId] = useState('blossom-canopy');
-  const [zoneCount, setZoneCount] = useState<1 | 2 | 3>(2);
+  const [zoneCount, setZoneCount] = useState<number>(2);
   const [gridSize, setGridSize] = useState<3 | 4 | 5>(4);
   const [includeBrook, setIncludeBrook] = useState(true);
   const [waypointCount, setWaypointCount] = useState<number>(1);
   const [transitionKind, setTransitionKind] = useState<CritterlinkTransitionKind>('ferry');
+  const [journeyAxis, setJourneyAxis] = useState<CritterlinkJourneyAxis>('horizontal');
   const [seed, setSeed] = useState<number>(20261219);
   const [directorNote, setDirectorNote] = useState<string>('');
   const [publishState, setPublishState] = useState<{ status: 'idle' | 'saving' | 'ok' | 'err'; msg?: string; playUrl?: string }>({
@@ -34,7 +36,7 @@ export function JourneyStoryBuilder() {
 
   const stage: CritterlinkStageSpec = useMemo(() => {
     const act: 1 | 2 | 3 | 4 =
-      zoneCount === 3 ? 4 : zoneCount === 2 ? 3 : includeBrook || waypointCount > 0 ? 2 : 1;
+      zoneCount >= 6 ? 4 : zoneCount >= 2 ? 3 : includeBrook || waypointCount > 0 ? 2 : 1;
     return generateVerifiedCritterlinkStage({
       id: 900 + (Math.abs(seed) % 99),
       slug: 'studio-story',
@@ -42,6 +44,7 @@ export function JourneyStoryBuilder() {
       storyIntro: prompt.trim() || `Guide your friend across ${zoneCount} zones!`,
       act,
       biomeId,
+      journeyAxis,
       travelerId,
       destinationId,
       zoneCount,
@@ -51,7 +54,7 @@ export function JourneyStoryBuilder() {
       transitionKind,
       seed,
     });
-  }, [title, prompt, biomeId, travelerId, destinationId, zoneCount, gridSize, includeBrook, waypointCount, transitionKind, seed]);
+  }, [title, prompt, biomeId, journeyAxis, travelerId, destinationId, zoneCount, gridSize, includeBrook, waypointCount, transitionKind, seed]);
 
   const verification = useMemo(() => verifyCritterlinkStage(stage), [stage]);
 
@@ -67,6 +70,7 @@ export function JourneyStoryBuilder() {
     setIncludeBrook(res.interpreted.includeBrook);
     setWaypointCount(res.interpreted.waypointCount);
     setTransitionKind(res.interpreted.transitionKind);
+    setJourneyAxis(res.interpreted.journeyAxis);
     setSeed(nextSeed);
     setDirectorNote(res.summary);
     setPublishState({ status: 'idle' });
@@ -232,12 +236,12 @@ export function JourneyStoryBuilder() {
           <div className="flex gap-1">
             <select
               value={zoneCount}
-              onChange={(e) => setZoneCount(Number(e.target.value) as 1 | 2 | 3)}
+              onChange={(e) => setZoneCount(Number(e.target.value))}
               className="flex-1 px-1.5 py-1.5 rounded-lg bg-slate-950/70 border border-white/15 text-xs font-semibold text-white"
             >
-              <option value={1}>1Z</option>
-              <option value={2}>2Z</option>
-              <option value={3}>3Z</option>
+              {[1, 2, 3, 4, 6, 7, 9, 12].map((n) => (
+                <option key={n} value={n}>{n}Z</option>
+              ))}
             </select>
             <select
               value={gridSize}
@@ -287,6 +291,17 @@ export function JourneyStoryBuilder() {
               <option value={2}>2</option>
             </select>
           </label>
+          <label className="inline-flex items-center gap-1.5">
+            Flow:
+            <select
+              value={journeyAxis}
+              onChange={(e) => setJourneyAxis(e.target.value as CritterlinkJourneyAxis)}
+              className="px-2 py-1 rounded-md bg-slate-950/70 border border-white/15 text-xs text-white"
+            >
+              <option value="horizontal">Horizontal (Landscape)</option>
+              <option value="vertical">Vertical (Portrait)</option>
+            </select>
+          </label>
           <button
             type="button"
             onClick={() => setSeed(Math.floor(Math.random() * 900000) + 1000)}
@@ -302,18 +317,24 @@ export function JourneyStoryBuilder() {
           <span className="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200">
             {hero.name}
           </span>
-          {stage.zones.map((z, i) => (
-            <span key={z.id} className="inline-flex items-center gap-1.5">
-              <span className="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-100">
-                {z.title} ({z.size}×{z.size} &bull; Par {z.par})
-              </span>
-              {i < stage.zones.length - 1 && (
-                <span className="text-cyan-300 font-extrabold">
-                  {z.transitionToNext?.kind === 'ferry' ? '≈ Boat ≈>' : '═ Bridge ═>'}
+          {stage.zones.length <= 4 ? (
+            stage.zones.map((z, i) => (
+              <span key={z.id} className="inline-flex items-center gap-1.5">
+                <span className="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-100">
+                  {z.title} ({z.size}×{z.size} &bull; Par {z.par})
                 </span>
-              )}
+                {i < stage.zones.length - 1 && (
+                  <span className="text-cyan-300 font-extrabold">
+                    {z.transitionToNext?.kind === 'ferry' ? '≈ Boat ≈>' : '═ Bridge ═>'}
+                  </span>
+                )}
+              </span>
+            ))
+          ) : (
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-100">
+              {stage.zones.length} Zones ({stage.zones[0]!.size}×{stage.zones[0]!.size}) &bull; Ferries &amp; Bridges &bull; Par {stage.totalPar}
             </span>
-          ))}
+          )}
           <span className="px-2 py-1 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-200">
             &rarr; {dest.name}
           </span>

@@ -36,6 +36,7 @@ import {
   type CapabilityBinding,
   type CapabilityCategory,
   type CapabilityRenderAdapter,
+  type CritterlinkJourneyAxis,
   type CritterlinkTransitionKind,
   type GameSpecEnvironment,
   type GameSpecMechanic,
@@ -555,6 +556,7 @@ const MCP_TOOLS: McpToolDef[] = [
         includeBrook: { type: 'boolean' },
         waypointCount: { type: 'number' },
         transitionKind: { type: 'string', description: 'ferry | bridge' },
+        journeyAxis: { type: 'string', description: 'horizontal | vertical' },
         seed: { type: 'number' },
       },
     },
@@ -1493,17 +1495,22 @@ mcpRouter.post('/', async (c) => {
         if (typeof args.prompt === 'string' && args.prompt.trim().length > 0 && !args.title) {
           payload = designDeterministicJourneyFromPrompt(args.prompt, seed);
         } else {
-          const zc = args.zoneCount === 3 ? 3 : args.zoneCount === 2 ? 2 : 1;
+          const zc =
+          typeof args.zoneCount === 'number' && Number.isFinite(args.zoneCount)
+            ? Math.max(1, Math.min(12, Math.round(args.zoneCount)))
+            : 1;
           const gs = args.gridSize === 5 ? 5 : args.gridSize === 3 ? 3 : 4;
           const act: 1 | 2 | 3 | 4 =
             args.act === 4 ? 4 : args.act === 3 ? 3 : args.act === 2 ? 2 : args.act === 1 ? 1 : zc === 3 ? 4 : zc === 2 ? 3 : 1;
           const trans: CritterlinkTransitionKind = args.transitionKind === 'bridge' ? 'bridge' : 'ferry';
+          const axis: CritterlinkJourneyAxis = args.journeyAxis === 'vertical' ? 'vertical' : 'horizontal';
           const stage = generateVerifiedCritterlinkStage({
             id: (seed % 9000) + 100,
             title: String(args.title || 'Woodland Story').slice(0, 48),
             storyIntro: String(args.storyIntro || args.prompt || 'Connect the woodland path to reunite your friends!').slice(0, 140),
             act,
             biomeId: String(args.biomeId || 'sunlit-meadow'),
+            journeyAxis: axis,
             travelerId: String(args.travelerId || 'hazel-hen'),
             destinationId: String(args.destinationId || 'chicks-nest'),
             zoneCount: zc,
