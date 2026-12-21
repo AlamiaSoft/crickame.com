@@ -73,6 +73,19 @@ describe('Game Visual Studio — Visual Identity & Prompt Compiler', () => {
     expect(compiled.chromaBackgroundHex).toBeNull();
     expect(compiled.positivePrompt).toContain('central 60% calm');
   });
+
+  it('compiles walk_directional_sheet as a 4x3 chroma-key multi-directional sheet', () => {
+    const bible = getVisualIdentityByGameId('critterlink')!;
+    const compiled = compileVisualAssetPrompt({
+      identity: bible,
+      recipe: 'walk_directional_sheet',
+      subject: 'Hazel the Mother Hen',
+    });
+
+    expect(compiled.chromaBackgroundHex).toBe('#FF00FF');
+    expect(compiled.frameGrid).toEqual({ cols: 4, rows: 3 });
+    expect(compiled.positivePrompt).toContain('3-row by 4-column');
+  });
 });
 
 describe('Critterlink Standalone Engine & Emotional State', () => {

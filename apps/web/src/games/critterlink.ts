@@ -1408,7 +1408,8 @@ function rotateTile(zoneIdx: number, r: number, c: number): void {
     if (zoneIdx === state.stage.zones.length - 1) state.destMood = 'excited';
 
     const gridPath = findZoneWalkPath(zone, state.zoneGrids[zoneIdx]!);
-    const entryPos = edgePortWorldPos(zl, zone.entry, 62);
+    const entryDist = zoneIdx > 0 ? 22 : 62;
+    const entryPos = edgePortWorldPos(zl, zone.entry, entryDist);
     const exitPos = edgePortWorldPos(zl, zone.exit, zoneIdx < state.stage.zones.length - 1 ? 48 : 34);
     state.walkPath = [
       entryPos,
@@ -1756,6 +1757,7 @@ function drawRiverChannel2D(
   showIdleBoat: boolean,
   exitRowY: number,
   entryRowY: number,
+  mooredAtEnd: boolean,
 ): void {
   const topY = y - 22;
   const fullH = h + 44;
@@ -1807,7 +1809,9 @@ function drawRiverChannel2D(
     ctx.fill();
   }
   if (showIdleBoat) {
-    drawBoat2D(x + 62, exitRowY + Math.sin(animTime * 2.6) * 4, 86, false);
+    const bx = mooredAtEnd ? x + w - 62 : x + 62;
+    const by = mooredAtEnd ? entryRowY : exitRowY;
+    drawBoat2D(bx, by + Math.sin(animTime * 2.6) * 4, 86, false);
   }
 }
 
@@ -1841,6 +1845,7 @@ function drawRiverChannel2DVertical(
   showIdleBoat: boolean,
   exitColX: number,
   entryColX: number,
+  mooredAtEnd: boolean,
 ): void {
   const leftX = x - 22;
   const fullW = w + 44;
@@ -1892,7 +1897,9 @@ function drawRiverChannel2DVertical(
     ctx.fill();
   }
   if (showIdleBoat) {
-    drawBoat2D(exitColX, y + h - 56 + Math.sin(animTime * 2.6) * 4, 86, false);
+    const bx = mooredAtEnd ? entryColX : exitColX;
+    const by = mooredAtEnd ? y + 56 : y + h - 56;
+    drawBoat2D(bx, by + Math.sin(animTime * 2.6) * 4, 86, false);
   }
 }
 
@@ -1978,16 +1985,17 @@ function render2DWorld(): void {
     const zl = state.zoneLayouts[zi]!;
     const kind = z.transitionToNext?.kind ?? 'ferry';
     const sailingHere = state.phase === 'sailing_ferry' && state.activeZoneIdx === zi;
+    const mooredAtEnd = zi < state.activeZoneIdx;
     if (zl.axis === 'vertical' && zl.channelAfterH > 0) {
       const step = zl.tile + zl.gap;
       const exitColX = zl.x + z.exit.c * step + zl.tile * 0.5;
       const entryColX = zl.x + nextZ.entry.c * step + zl.tile * 0.5;
-      drawRiverChannel2DVertical(zl.x, zl.y - zl.channelAfterH, zl.sizePx, zl.channelAfterH, kind, kind === 'ferry' && !sailingHere, exitColX, entryColX);
+      drawRiverChannel2DVertical(zl.x, zl.y - zl.channelAfterH, zl.sizePx, zl.channelAfterH, kind, kind === 'ferry' && !sailingHere, exitColX, entryColX, mooredAtEnd);
     } else {
       const step = zl.tile + zl.gap;
       const exitRowY = zl.y + z.exit.r * step + zl.tile * 0.5;
       const entryRowY = zl.y + nextZ.entry.r * step + zl.tile * 0.5;
-      drawRiverChannel2D(zl.x + zl.sizePx, zl.y, zl.channelAfterW, zl.sizePx, kind, kind === 'ferry' && !sailingHere, exitRowY, entryRowY);
+      drawRiverChannel2D(zl.x + zl.sizePx, zl.y, zl.channelAfterW, zl.sizePx, kind, kind === 'ferry' && !sailingHere, exitRowY, entryRowY, mooredAtEnd);
     }
   }
 
@@ -2269,14 +2277,22 @@ function tick(nowMs: number): void {
     const sample = sampleWalkSpline(state.walkSpline, state.walkDist);
     state.travelerPos = { x: sample.x, y: sample.y };
 
-    // Real 4-frame stride cycle + gentle bounce + lean + smooth facing
+    // Real 4-frame stride cycle + gentle bounce + lean + look-ahead facing (never walks backwards!)
     state.walkFrameIdx = Math.floor(state.walkDist / 26) % 4;
     const stride = Math.abs(Math.sin(state.walkDist * 0.145));
     state.travelerHopY = stride * 11;
     const targetSq = 0.95 + stride * 0.1;
     state.travelerSquash += (targetSq - state.travelerSquash) * Math.min(1, dt * 18);
     state.travelerTilt = Math.sin(state.walkDist * 0.145) * 0.08;
-    if (Math.abs(sample.dx) > 0.12) state.travelerFlipX = sample.dx < 0 ? -1 : 1;
+    const aheadNear = sampleWalkSpline(state.walkSpline, Math.min(state.walkSpline.totalLen, state.walkDist + 20));
+    const dxNear = aheadNear.x - sample.x;
+    if (Math.abs(dxNear) > 1.5) {
+      state.travelerFlipX = dxNear < 0 ? -1 : 1;
+    } else {
+      const aheadFar = sampleWalkSpline(state.walkSpline, Math.min(state.walkSpline.totalLen, state.walkDist + 84));
+      const dxFar = aheadFar.x - sample.x;
+      if (Math.abs(dxFar) > 4) state.travelerFlipX = dxFar < 0 ? -1 : 1;
+    }
 
     // Gentle zoom-in camera follow tracking traveler
     const baseZoom = computeZoneCameraTarget(state.activeZoneIdx).zoom;
@@ -2304,7 +2320,7 @@ function tick(nowMs: number): void {
         const curZl = state.zoneLayouts[state.activeZoneIdx]!;
         const nextZl = state.zoneLayouts[nextIdx]!;
         state.sailKind = curZ.transitionToNext?.kind ?? 'ferry';
-        state.sailStart = edgePortWorldPos(curZl, curZ.exit, 48);
+        state.sailStart = edgePortWorldPos(curZl, curZ.exit, 52);
         state.sailEnd = edgePortWorldPos(nextZl, nextZ.entry, 62);
         state.sailProgress = 0;
         state.phase = 'sailing_ferry';
@@ -2321,6 +2337,8 @@ function tick(nowMs: number): void {
   } else if (state.phase === 'sailing_ferry') {
     state.sailProgress = Math.min(1, state.sailProgress + dt / 1.5);
     const ease = smoothstep(state.sailProgress);
+    const sdx = state.sailEnd.x - state.sailStart.x;
+    if (Math.abs(sdx) > 2) state.travelerFlipX = sdx < 0 ? -1 : 1;
     state.travelerPos = {
       x: state.sailStart.x + (state.sailEnd.x - state.sailStart.x) * ease,
       y: state.sailStart.y + (state.sailEnd.y - state.sailStart.y) * ease,
@@ -2335,6 +2353,11 @@ function tick(nowMs: number): void {
     );
     if (state.sailProgress >= 1) {
       state.activeZoneIdx += 1;
+      const nextZ = state.stage.zones[state.activeZoneIdx]!;
+      const nextZl = state.zoneLayouts[state.activeZoneIdx]!;
+      // Step cleanly off the ferry onto the solid wooden arrival pier (never stand on water!)
+      state.travelerPos = edgePortWorldPos(nextZl, nextZ.entry, 22);
+      state.travelerFlipX = 1;
       state.phase = 'playing';
       updateCloudBalloon(null);
       const tgt = computeZoneCameraTarget(state.activeZoneIdx);

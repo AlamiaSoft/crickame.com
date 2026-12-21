@@ -89,6 +89,8 @@ interface ZoneGroupRef {
   tiles: TileMeshRef[][];
   channelRoot: THREE.Group | null;
   idleBoat: THREE.Group | null;
+  boatDepartPos: THREE.Vector3 | null;
+  boatArrivePos: THREE.Vector3 | null;
   waterMeshes: THREE.Mesh[];
 }
 
@@ -538,6 +540,8 @@ export class Critterlink3DView {
       // River Channel or Arched Timber Bridge connecting to the next zone (horizontal OR vertical!)
       let channelRoot: THREE.Group | null = null;
       let idleBoat: THREE.Group | null = null;
+      let boatDepartPos: THREE.Vector3 | null = null;
+      let boatArrivePos: THREE.Vector3 | null = null;
       const waterMeshes: THREE.Mesh[] = [];
       if (zi < stage.zones.length - 1 && (zl.channelAfterW > 0 || zl.channelAfterH > 0)) {
         const kind = z.transitionToNext?.kind ?? 'ferry';
@@ -569,15 +573,17 @@ export class Critterlink3DView {
             bridgeDeck.position.set((exitPierX + entryPierX) * 0.5, 0.02, chZ);
             channelRoot.add(bridgeDeck);
           } else {
-            const southPier = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.42), dockMat);
-            southPier.position.set(exitPierX, -0.02, originZ - 0.16);
+            const southPier = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.48), dockMat);
+            southPier.position.set(exitPierX, -0.02, originZ - 0.18);
             channelRoot.add(southPier);
-            const northPier = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.42), dockMat);
-            northPier.position.set(entryPierX, -0.02, originZ - chH + 0.16);
+            const northPier = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.14, 0.56), dockMat);
+            northPier.position.set(entryPierX, -0.02, originZ - chH + 0.24);
             channelRoot.add(northPier);
 
+            boatDepartPos = new THREE.Vector3(exitPierX, -0.06, originZ - 0.68);
+            boatArrivePos = new THREE.Vector3(entryPierX, -0.06, originZ - chH + 0.68);
             idleBoat = this.buildBoatMesh();
-            idleBoat.position.set(exitPierX, -0.06, originZ - 0.68);
+            idleBoat.position.copy(boatDepartPos);
             channelRoot.add(idleBoat);
           }
         } else {
@@ -602,19 +608,21 @@ export class Critterlink3DView {
             bridgeDeck.position.set(chX, 0.02, chZ);
             channelRoot.add(bridgeDeck);
           } else {
-            // Departure & Arrival wooden ferry piers aligned cleanly with exit/entry rows!
+            // Departure & generous Arrival wooden ferry piers aligned cleanly with exit/entry rows!
             const nextZ = stage.zones[zi + 1]!;
             const exitPierZ = originZ + z.exit.r * step + tileUnit * 0.5;
             const entryPierZ = originZ + nextZ.entry.r * step + tileUnit * 0.5;
-            const leftPier = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.52), dockMat);
-            leftPier.position.set(originX + zoneW + 0.16, -0.02, exitPierZ);
+            const leftPier = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.58), dockMat);
+            leftPier.position.set(originX + zoneW + 0.18, -0.02, exitPierZ);
             channelRoot.add(leftPier);
-            const rightPier = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.52), dockMat);
-            rightPier.position.set(originX + zoneW + chW - 0.16, -0.02, entryPierZ);
+            const rightPier = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.64), dockMat);
+            rightPier.position.set(originX + zoneW + chW - 0.24, -0.02, entryPierZ);
             channelRoot.add(rightPier);
 
+            boatDepartPos = new THREE.Vector3(originX + zoneW + 0.72, -0.06, exitPierZ);
+            boatArrivePos = new THREE.Vector3(originX + zoneW + chW - 0.72, -0.06, entryPierZ);
             idleBoat = this.buildBoatMesh();
-            idleBoat.position.set(originX + zoneW + 0.72, -0.06, exitPierZ);
+            idleBoat.position.copy(boatDepartPos);
             channelRoot.add(idleBoat);
           }
         }
@@ -625,6 +633,8 @@ export class Critterlink3DView {
         tiles: tileRefs,
         channelRoot,
         idleBoat,
+        boatDepartPos,
+        boatArrivePos,
         waterMeshes,
       });
     }
@@ -724,7 +734,15 @@ export class Critterlink3DView {
         const sailingHere = frame.phase === 'sailing_ferry' && frame.activeZoneIdx === zi;
         zRef.idleBoat.visible = !sailingHere;
         if (!sailingHere) {
-          zRef.idleBoat.position.y = -0.04 + Math.sin(frame.time * 2.5 + zi) * 0.04;
+          const anchor =
+            zi < frame.activeZoneIdx && zRef.boatArrivePos ? zRef.boatArrivePos : zRef.boatDepartPos;
+          if (anchor) {
+            zRef.idleBoat.position.set(
+              anchor.x,
+              anchor.y + Math.sin(frame.time * 2.5 + zi) * 0.04,
+              anchor.z,
+            );
+          }
         }
       }
 
