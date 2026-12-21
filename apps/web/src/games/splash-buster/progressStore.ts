@@ -1,4 +1,4 @@
-import { SPLASH_LEVELS } from './levelDefs';
+import { TOTAL_SPLASH_STAGES } from './levelDefs';
 import type { SplashAimMode, SplashProgress } from './types';
 
 const STORAGE_KEY = 'splash_buster_progress_v1';
@@ -20,7 +20,7 @@ export function loadSplashProgress(): SplashProgress {
     return {
       version: 1,
       unlockedLevel: Math.min(
-        SPLASH_LEVELS.length,
+        TOTAL_SPLASH_STAGES,
         Math.max(1, Number(parsed.unlockedLevel ?? 1))
       ),
       aimMode: parsed.aimMode === 'slingshot' ? 'slingshot' : 'tap',
@@ -59,7 +59,7 @@ export function recordSplashLevelClear(
 ): SplashProgress {
   const existing = progress.records[levelId] ?? { stars: 0, bestScore: 0 };
   const nextUnlocked = Math.min(
-    SPLASH_LEVELS.length,
+    TOTAL_SPLASH_STAGES,
     Math.max(progress.unlockedLevel, levelId + 1)
   );
   const next: SplashProgress = {

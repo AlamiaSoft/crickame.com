@@ -1,6 +1,10 @@
 import '../arcade-pack/arcade-pack.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { resolveSmartBackHref } from '../../services/fullscreen';
+import {
+  maybeShowBetweenRunInterstitial,
+  requestRewardedAd,
+} from '../../services/ad-network';
 import { reportGameScore, startTrackedGameRun } from '../../services/score-reporter';
 import { AudioPanel } from '../arcade-pack/AudioPanel';
 import { soundEngine, type AudioSettings } from '../arcade-pack/soundEngine';
@@ -136,9 +140,10 @@ export function TurretGameApp({ gameId, world }: TurretGameAppProps) {
     [gameId]
   );
 
-  const handleNextStage = useCallback(() => {
+  const handleNextStage = useCallback(async () => {
+    await maybeShowBetweenRunInterstitial(gameId, hud.stageId);
     handleStartStage(Math.min(world.stages.length, hud.stageId + 1));
-  }, [handleStartStage, hud.stageId, world.stages.length]);
+  }, [gameId, handleStartStage, hud.stageId, world.stages.length]);
 
   const handleBuyUpgrade = useCallback(
     (key: keyof WorkshopLevels) => {
@@ -178,13 +183,21 @@ export function TurretGameApp({ gameId, world }: TurretGameAppProps) {
           soundEngine.toggleMute();
           setAudio({ ...soundEngine.settings });
         }}
-        onWatchRevive={() => engineRef.current?.completeRevive()}
+        onWatchRevive={() => {
+          void requestRewardedAd('rewarded_revive', `${world.title} Second Wind`, '+3 Shields / Overtime', 3).then((res) => {
+            if (res.completed) engineRef.current?.completeRevive();
+            else engineRef.current?.declineRevive();
+          });
+        }}
         onDeclineRevive={() => engineRef.current?.declineRevive()}
         onWatchDoubleCoins={() => {
           if (lastEarnedCoinsRef.current <= 0 || hud.doubleCoinsClaimed) return;
           const bonus = lastEarnedCoinsRef.current;
-          engineRef.current?.markDoubleCoinsClaimed();
-          setProfile((prev) => addBonusCoins(world.id, prev, bonus));
+          void requestRewardedAd('rewarded_boost', `${world.title} 2x Coins`, `+${bonus} Bonus Coins`, 3).then((res) => {
+            if (!res.completed) return;
+            engineRef.current?.markDoubleCoinsClaimed();
+            setProfile((prev) => addBonusCoins(world.id, prev, bonus));
+          });
         }}
         onBackToHub={handleBackToHub}
       />

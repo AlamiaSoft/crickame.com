@@ -9,6 +9,12 @@
  * - Supports `?ads_debug=1` for live multi-viewport placement auditing.
  */
 
+import { getGameIconDataUri } from '../../assets/game-icons';
+import {
+  hasAdFreeEntitlement,
+  pickNextCampaign,
+  requestInterstitialAd,
+} from '../../services/ad-network';
 import {
   buildAdsterraBannerSrcdoc,
   ensureAdNetworkLoaded,
@@ -119,9 +125,66 @@ export class GamepadAdSlot extends BaseElement {
     const allowedLive = isAdAllowedOnRoute(cfg) && !isLocal;
 
     if (!allowedLive && !debug) {
-      this.hidden = true;
-      this.innerHTML = '';
-      this.mountedKey = null;
+      if (hasAdFreeEntitlement()) {
+        this.hidden = true;
+        this.innerHTML = '';
+        this.mountedKey = null;
+        return;
+      }
+
+      const houseKey = `house:${this.placement}:${this.format}`;
+      if (this.mountedKey === houseKey) return;
+      this.mountedKey = houseKey;
+      this.hidden = false;
+
+      const campaign = pickNextCampaign('banner_hub');
+      const iconUri = getGameIconDataUri(campaign.iconId);
+      const [g1, g2] = campaign.gradient;
+      const isRect = this.format === 'rectangle';
+
+      this.innerHTML = isRect
+        ? `
+        <aside aria-label="GamePad.win featured game" class="gp-ad-shell w-full flex flex-col items-center justify-center my-2">
+          <span class="text-[9px] font-mono uppercase tracking-[0.16em] text-slate-500 mb-1">Featured on GamePad.win</span>
+          <div class="w-[300px] min-h-[250px] rounded-2xl overflow-hidden flex flex-col justify-between p-4 shadow-xl border border-white/15"
+               style="background: linear-gradient(135deg, ${g1}, ${g2}); color:#F8FAFF;">
+            <div class="flex items-center gap-3">
+              <img src="${iconUri}" alt="${campaign.title}" class="w-14 h-14 object-contain drop-shadow-md rounded-xl bg-black/20 p-1 shrink-0" />
+              <div class="min-w-0">
+                <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">${campaign.badge}</span>
+                <div class="font-bold text-base leading-tight">${campaign.title}</div>
+              </div>
+            </div>
+            <p class="text-xs text-white/90 leading-snug my-2">${campaign.body}</p>
+            <div class="flex items-center gap-2">
+              <a href="${campaign.ctaUrl}" class="flex-1 h-9 rounded-xl bg-white text-slate-950 font-extrabold text-xs flex items-center justify-center text-decoration-none hover:brightness-95">${campaign.ctaLabel}</a>
+              ${campaign.playableId ? `<button type="button" data-gp-try-demo="1" class="h-9 px-3 rounded-xl bg-black/30 border border-white/30 text-white font-bold text-xs cursor-pointer hover:bg-black/45">Try 3s</button>` : ''}
+            </div>
+          </div>
+        </aside>`
+        : `
+        <aside aria-label="GamePad.win featured game" class="gp-ad-shell w-full flex flex-col items-center justify-center my-2">
+          <span class="text-[9px] font-mono uppercase tracking-[0.16em] text-slate-500 mb-1">Featured on GamePad.win</span>
+          <div class="w-full max-w-[728px] min-h-[72px] sm:min-h-[88px] rounded-2xl overflow-hidden flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5 shadow-xl border border-white/15"
+               style="background: linear-gradient(135deg, ${g1}, ${g2}); color:#F8FAFF;">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${iconUri}" alt="${campaign.title}" class="w-11 h-11 sm:w-14 sm:h-14 object-contain drop-shadow-md rounded-xl bg-black/20 p-1 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">${campaign.badge}</div>
+                <div class="font-bold text-sm sm:text-base leading-tight truncate">${campaign.title}</div>
+                <div class="hidden sm:block text-xs text-white/85 truncate">${campaign.body}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${campaign.playableId ? `<button type="button" data-gp-try-demo="1" class="h-9 px-3 rounded-xl bg-black/30 border border-white/30 text-white font-bold text-xs cursor-pointer hover:bg-black/45 whitespace-nowrap">Try 3s</button>` : ''}
+              <a href="${campaign.ctaUrl}" class="h-9 px-4 rounded-xl bg-white text-slate-950 font-extrabold text-xs flex items-center justify-center text-decoration-none hover:brightness-95 whitespace-nowrap">${campaign.ctaLabel}</a>
+            </div>
+          </div>
+        </aside>`;
+
+      this.querySelector('[data-gp-try-demo="1"]')?.addEventListener('click', () => {
+        void requestInterstitialAd('banner_hub');
+      });
       return;
     }
 

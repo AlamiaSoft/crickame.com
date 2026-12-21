@@ -1,10 +1,14 @@
 import * as THREE from 'three';
-import type { BlockKind, SplashTheme } from './types';
+import type { BlockKind, BlockShape, SplashTheme, TableStyle } from './types';
 
 export interface SplashMaterialLibrary {
+  balsa: THREE.MeshStandardMaterial;
   wood: THREE.MeshStandardMaterial;
   woodTrim: THREE.MeshStandardMaterial;
+  brick: THREE.MeshStandardMaterial;
+  rubber: THREE.MeshStandardMaterial;
   stone: THREE.MeshStandardMaterial;
+  steel: THREE.MeshStandardMaterial;
   glass: THREE.MeshPhysicalMaterial;
   ice: THREE.MeshPhysicalMaterial;
   fruitCrate: THREE.MeshStandardMaterial;
@@ -35,6 +39,11 @@ export interface CannonRig {
 
 export interface ThemePalette {
   skyColor: number;
+  skyTopHex: string;
+  skyMidHex: string;
+  skyHorizonHex: string;
+  celestialHex: string;
+  stars: boolean;
   fogColor: number;
   hemiSky: number;
   hemiGround: number;
@@ -43,12 +52,19 @@ export interface ThemePalette {
   pedestalTopColor: string;
   pedestalSideColor: number;
   islandColor: number;
+  leafColor: number;
+  rockColor: number;
 }
 
 export const THEME_PALETTES: Record<SplashTheme, ThemePalette> = {
   sunlit_courtyard: {
-    skyColor: 0x7dd3fc,
-    fogColor: 0xbae6fd,
+    skyColor: 0x67c3f8,
+    skyTopHex: '#1d7be3',
+    skyMidHex: '#63c2ff',
+    skyHorizonHex: '#e7f5ff',
+    celestialHex: '#fff5c2',
+    stars: false,
+    fogColor: 0xcbeeff,
     hemiSky: 0xe0f2fe,
     hemiGround: 0xd9b382,
     sunColor: 0xfff5dc,
@@ -56,9 +72,16 @@ export const THEME_PALETTES: Record<SplashTheme, ThemePalette> = {
     pedestalTopColor: '#e7d5b8',
     pedestalSideColor: 0x947e63,
     islandColor: 0x52a357,
+    leafColor: 0x3b8c47,
+    rockColor: 0x78716c,
   },
   tropical_pier: {
     skyColor: 0x38bdf8,
+    skyTopHex: '#0284c7',
+    skyMidHex: '#2dd4bf',
+    skyHorizonHex: '#fef3c7',
+    celestialHex: '#fde68a',
+    stars: false,
     fogColor: 0x99f6e4,
     hemiSky: 0xccfbf1,
     hemiGround: 0xc2935e,
@@ -67,9 +90,16 @@ export const THEME_PALETTES: Record<SplashTheme, ThemePalette> = {
     pedestalTopColor: '#c9935b',
     pedestalSideColor: 0x6b4423,
     islandColor: 0xe2c785,
+    leafColor: 0x16a34a,
+    rockColor: 0x878073,
   },
   alpine_glacier: {
     skyColor: 0x93c5fd,
+    skyTopHex: '#1e3a8a',
+    skyMidHex: '#60a5fa',
+    skyHorizonHex: '#eef6ff',
+    celestialHex: '#f8fafc',
+    stars: false,
     fogColor: 0xdbeafe,
     hemiSky: 0xf0f9ff,
     hemiGround: 0x64748b,
@@ -77,7 +107,99 @@ export const THEME_PALETTES: Record<SplashTheme, ThemePalette> = {
     waterColor: 0x1d4ed8,
     pedestalTopColor: '#cbd5e1',
     pedestalSideColor: 0x475569,
-    islandColor: 0xdbeafe,
+    islandColor: 0xe2e8f0,
+    leafColor: 0x1e6058,
+    rockColor: 0x94a3b8,
+  },
+  sunset_rooftop: {
+    skyColor: 0xf97316,
+    skyTopHex: '#4c1d95',
+    skyMidHex: '#ea580c',
+    skyHorizonHex: '#fde68a',
+    celestialHex: '#fef08a',
+    stars: false,
+    fogColor: 0xfdba74,
+    hemiSky: 0xfed7aa,
+    hemiGround: 0x7c2d12,
+    sunColor: 0xffedd5,
+    waterColor: 0xc2410c,
+    pedestalTopColor: '#d97757',
+    pedestalSideColor: 0x7c2d12,
+    islandColor: 0xb45309,
+    leafColor: 0xd97706,
+    rockColor: 0x57534e,
+  },
+  bamboo_garden: {
+    skyColor: 0x6ee7b7,
+    skyTopHex: '#065f46',
+    skyMidHex: '#34d399',
+    skyHorizonHex: '#ecfdf5',
+    celestialHex: '#fef9c3',
+    stars: false,
+    fogColor: 0xa7f3d0,
+    hemiSky: 0xd1fae5,
+    hemiGround: 0x365314,
+    sunColor: 0xfefce8,
+    waterColor: 0x059669,
+    pedestalTopColor: '#a3b18a',
+    pedestalSideColor: 0x3a5a40,
+    islandColor: 0x588157,
+    leafColor: 0x15803d,
+    rockColor: 0x526356,
+  },
+  volcanic_caldera: {
+    skyColor: 0x7f1d1d,
+    skyTopHex: '#1c1917',
+    skyMidHex: '#7f1d1d',
+    skyHorizonHex: '#ea580c',
+    celestialHex: '#fb923c',
+    stars: false,
+    fogColor: 0x451a03,
+    hemiSky: 0xfca5a5,
+    hemiGround: 0x1c1917,
+    sunColor: 0xfdba74,
+    waterColor: 0xdc2626,
+    pedestalTopColor: '#57534e',
+    pedestalSideColor: 0x292524,
+    islandColor: 0x1c1917,
+    leafColor: 0x7c2d12,
+    rockColor: 0x292524,
+  },
+  neon_skydock: {
+    skyColor: 0x1e1b4b,
+    skyTopHex: '#090724',
+    skyMidHex: '#312e81',
+    skyHorizonHex: '#0891b2',
+    celestialHex: '#67e8f9',
+    stars: true,
+    fogColor: 0x1e1b4b,
+    hemiSky: 0x67e8f9,
+    hemiGround: 0x4c1d95,
+    sunColor: 0xe0f2fe,
+    waterColor: 0x0e7490,
+    pedestalTopColor: '#334155',
+    pedestalSideColor: 0x0f172a,
+    islandColor: 0x1e293b,
+    leafColor: 0x06b6d4,
+    rockColor: 0x334155,
+  },
+  starlight_oasis: {
+    skyColor: 0x0f172a,
+    skyTopHex: '#020617',
+    skyMidHex: '#1e293b',
+    skyHorizonHex: '#4338ca',
+    celestialHex: '#fde68a',
+    stars: true,
+    fogColor: 0x1e1b4b,
+    hemiSky: 0xc7d2fe,
+    hemiGround: 0x78350f,
+    sunColor: 0xe0e7ff,
+    waterColor: 0x1d4ed8,
+    pedestalTopColor: '#d6a76c',
+    pedestalSideColor: 0x78350f,
+    islandColor: 0xc2935e,
+    leafColor: 0x0f766e,
+    rockColor: 0x78350f,
   },
 };
 
@@ -304,6 +426,74 @@ export function createMaterialLibrary(
   const tntTex = makeTntTexture(maxAniso);
   const fruitTex = makeFruitCrateTexture(maxAniso);
 
+  const balsaTex = createCanvasTexture(
+    128,
+    (ctx, s) => {
+      ctx.fillStyle = '#f2d39c';
+      ctx.fillRect(0, 0, s, s);
+      ctx.strokeStyle = 'rgba(161, 98, 7, 0.25)';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, (i * s) / 8);
+        ctx.lineTo(s, (i * s) / 8);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(146, 64, 14, 0.45)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, s - 4, s - 4);
+    },
+    maxAniso
+  );
+  const brickTex = createCanvasTexture(
+    256,
+    (ctx, s) => {
+      ctx.fillStyle = '#b45339';
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#d6cfc4';
+      const rows = 4;
+      const rh = s / rows;
+      for (let r = 0; r < rows; r++) {
+        ctx.fillRect(0, r * rh, s, 6);
+        const offset = (r % 2) * (s / 4);
+        for (let c = 0; c < 2; c++) {
+          ctx.fillRect((c * s) / 2 + offset, r * rh, 6, rh);
+        }
+      }
+      for (let r = 0; r < rows; r++) {
+        ctx.fillStyle = r % 2 === 0 ? 'rgba(255,220,190,0.08)' : 'rgba(60,15,5,0.12)';
+        ctx.fillRect(0, r * rh + 6, s, rh - 8);
+      }
+    },
+    maxAniso
+  );
+  const steelTex = createCanvasTexture(
+    128,
+    (ctx, s) => {
+      ctx.fillStyle = '#3b4758';
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 24; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.08)';
+        ctx.fillRect(0, (i * s) / 24, s, 3);
+      }
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(3, 3, s - 6, s - 6);
+      ctx.fillStyle = '#94a3b8';
+      for (const [rx, ry] of [[14, 14], [s - 14, 14], [14, s - 14], [s - 14, s - 14]]) {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    maxAniso
+  );
+
+  const balsa = new THREE.MeshStandardMaterial({
+    map: balsaTex,
+    roughness: 0.85,
+    metalness: 0.02,
+  });
   const wood = new THREE.MeshStandardMaterial({
     map: woodTex,
     roughness: 0.72,
@@ -314,10 +504,27 @@ export function createMaterialLibrary(
     roughness: 0.78,
     metalness: 0.05,
   });
+  const brick = new THREE.MeshStandardMaterial({
+    map: brickTex,
+    roughness: 0.86,
+    metalness: 0.04,
+  });
+  const rubber = new THREE.MeshStandardMaterial({
+    color: 0xec4899,
+    emissive: 0x9d174d,
+    emissiveIntensity: 0.25,
+    roughness: 0.34,
+    metalness: 0.12,
+  });
   const stone = new THREE.MeshStandardMaterial({
     map: stoneTex,
     roughness: 0.88,
     metalness: 0.06,
+  });
+  const steel = new THREE.MeshStandardMaterial({
+    map: steelTex,
+    roughness: 0.32,
+    metalness: 0.88,
   });
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0x7dd3fc,
@@ -418,9 +625,13 @@ export function createMaterialLibrary(
   });
 
   const allMaterials = [
+    balsa,
     wood,
     woodTrim,
+    brick,
+    rubber,
     stone,
+    steel,
     glass,
     ice,
     fruitCrate,
@@ -438,12 +649,16 @@ export function createMaterialLibrary(
     bombBall,
     bombGlow,
   ];
-  const allTextures = [woodTex, stoneTex, tntTex, fruitTex];
+  const allTextures = [woodTex, stoneTex, tntTex, fruitTex, balsaTex, brickTex, steelTex];
 
   return {
+    balsa,
     wood,
     woodTrim,
+    brick,
+    rubber,
     stone,
+    steel,
     glass,
     ice,
     fruitCrate,
@@ -751,14 +966,60 @@ function createTntBarrelMesh(
 }
 
 /**
- * Factory creating a 3D physics block visual mesh matching exact (w, h, d) bounds.
+ * Adds subtle visible fracture lines onto a multi-HP block mesh after partial damage.
+ */
+export function markBlockCracked(mesh: THREE.Object3D): void {
+  if (mesh.userData.cracked) return;
+  mesh.userData.cracked = true;
+  mesh.traverse((child) => {
+    if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
+      if (!child.userData.origColor) {
+        child.userData.origColor = child.material.color.getHex();
+      }
+      child.material = child.material.clone();
+      child.material.color.multiplyScalar(0.76);
+      child.material.emissive.setHex(0x1f0a05);
+      child.material.emissiveIntensity = 0.25;
+      child.userData.clonedMat = true;
+    }
+  });
+}
+
+function buildShapeGeometry(shape: BlockShape, w: number, h: number, d: number): THREE.BufferGeometry {
+  if (shape === 'cylinder') {
+    const r = Math.min(w, d) * 0.5;
+    return new THREE.CylinderGeometry(r, r, h, 18);
+  }
+  if (shape === 'sphere') {
+    const r = Math.min(w, h, d) * 0.5;
+    return new THREE.SphereGeometry(r, 18, 14);
+  }
+  if (shape === 'wedge') {
+    const tri = new THREE.Shape();
+    tri.moveTo(-w * 0.5, -h * 0.5);
+    tri.lineTo(w * 0.5, -h * 0.5);
+    tri.lineTo(0, h * 0.5);
+    tri.closePath();
+    const geo = new THREE.ExtrudeGeometry(tri, {
+      depth: d,
+      bevelEnabled: false,
+    });
+    geo.translate(0, 0, -d * 0.5);
+    return geo;
+  }
+  return new THREE.BoxGeometry(w, h, d);
+}
+
+/**
+ * Factory creating a 3D physics block visual mesh matching exact (w, h, d) bounds & shape.
  */
 export function createBlockMesh(
   kind: BlockKind,
   w: number,
   h: number,
   d: number,
-  mats: SplashMaterialLibrary
+  mats: SplashMaterialLibrary,
+  shape: BlockShape = 'box'
 ): THREE.Object3D {
   switch (kind) {
     case 'duck':
@@ -769,41 +1030,75 @@ export function createBlockMesh(
       return createTntBarrelMesh(w, h, d, mats);
     case 'fruit': {
       const group = new THREE.Group();
-      const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.fruitCrate);
+      const box = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.fruitCrate);
       box.castShadow = true;
       box.receiveShadow = true;
       group.add(box);
-      // Corner framing rails for crisp 3D depth
-      const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 0.04, 0.09, d + 0.04),
-        mats.woodTrim
-      );
-      rail.position.y = h * 0.45;
-      group.add(rail);
+      if (shape === 'box') {
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.04, 0.09, d + 0.04),
+          mats.woodTrim
+        );
+        rail.position.y = h * 0.45;
+        group.add(rail);
+      }
       return group;
     }
+    case 'balsa': {
+      const mesh = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.balsa);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+    case 'brick': {
+      const mesh = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.brick);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+    case 'rubber': {
+      const group = new THREE.Group();
+      const mesh = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.rubber);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      if (shape === 'box') {
+        const stripe = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.04, h * 0.24, d + 0.04),
+          mats.cannonBrass
+        );
+        group.add(stripe);
+      }
+      return group;
+    }
+    case 'steel': {
+      const mesh = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.steel);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
     case 'glass': {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.glass);
+      const mesh = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.glass);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.renderOrder = 2;
       return mesh;
     }
     case 'ice': {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.ice);
+      const mesh = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.ice);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       return mesh;
     }
     case 'stone': {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.stone);
+      const mesh = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.stone);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       return mesh;
     }
     case 'wood':
     default: {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.wood);
+      const mesh = new THREE.Mesh(buildShapeGeometry(shape, w, h, d), mats.wood);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       return mesh;
@@ -818,6 +1113,7 @@ export interface TablePhysicsSpec {
   radius: number;
   topThickness: number;
   centerZ: number;
+  subBoxes?: Array<{ offsetX: number; offsetZ: number; halfX: number; halfZ: number }>;
 }
 
 export interface BuiltPuzzleTable {
@@ -827,12 +1123,11 @@ export interface BuiltPuzzleTable {
 }
 
 /**
- * Builds one of 5 progressively unlocked composite 3D Puzzle Tables.
- * Tabletop upper surface is always flush at Y = 0.0, legs rest cleanly on the
- * sunlit arena deck at Y = -2.4, centered at (0, 0, -7.6).
+ * Builds one of 10 compact, progressively unlocked composite 3D Puzzle Tables.
+ * Tabletop upper surface is always flush at Y = 0.0, centered at (0, 0, -7.6).
  */
 export function createPuzzleTable(
-  style: import('./types').TableStyle,
+  style: TableStyle,
   isSoftwareGl: boolean,
   maxAniso: number
 ): BuiltPuzzleTable {
@@ -846,9 +1141,149 @@ export function createPuzzleTable(
     return item;
   };
 
+  if (style === 'hex_pavilion') {
+    const radius = 3.65;
+    const topThick = 0.38;
+    const hexTex = track(makePlatformTopTexture('#dfd6c5', maxAniso));
+    const topMat = track(new THREE.MeshStandardMaterial({ map: hexTex, roughness: 0.45, metalness: 0.08 }));
+    const trimMat = track(new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4, metalness: 0.3 }));
+    const topMesh = new THREE.Mesh(track(new THREE.CylinderGeometry(radius, radius * 0.96, topThick, 6)), topMat);
+    topMesh.position.y = -topThick * 0.5;
+    topMesh.receiveShadow = true;
+    topMesh.castShadow = true;
+    group.add(topMesh);
+    const band = new THREE.Mesh(track(new THREE.CylinderGeometry(radius + 0.08, radius + 0.04, 0.14, 6)), trimMat);
+    band.position.y = -topThick + 0.02;
+    group.add(band);
+    const pillar = new THREE.Mesh(track(new THREE.CylinderGeometry(1.1, 1.45, 2.02, 6)), trimMat);
+    pillar.position.y = -1.4;
+    pillar.castShadow = true;
+    group.add(pillar);
+    return {
+      group,
+      physics: { shape: 'cylinder', halfX: radius * 0.88, halfZ: radius * 0.88, radius: radius * 0.94, topThickness: topThick, centerZ },
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
+  if (style === 'twin_pier') {
+    const pierW = 2.9;
+    const gap = 1.4;
+    const d = 4.3;
+    const topThick = 0.4;
+    const oakTex = track(makePlatformTopTexture('#c48950', maxAniso));
+    const topMat = track(new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.68, metalness: 0.04 }));
+    const darkMat = track(new THREE.MeshStandardMaterial({ color: 0x5c3618, roughness: 0.84 }));
+    const offsetX = pierW * 0.5 + gap * 0.5;
+    for (const sx of [-1, 1]) {
+      const deck = new THREE.Mesh(track(new THREE.BoxGeometry(pierW, topThick, d)), topMat);
+      deck.position.set(sx * offsetX, -topThick * 0.5, 0);
+      deck.receiveShadow = true;
+      deck.castShadow = true;
+      group.add(deck);
+      for (const sz of [-1, 1]) {
+        const leg = new THREE.Mesh(track(new THREE.BoxGeometry(0.45, 2.02, 0.45)), darkMat);
+        leg.position.set(sx * offsetX, -1.39, sz * (d * 0.5 - 0.5));
+        group.add(leg);
+      }
+    }
+    return {
+      group,
+      physics: {
+        shape: 'box',
+        halfX: pierW + gap * 0.5,
+        halfZ: d * 0.5,
+        radius: pierW + gap * 0.5,
+        topThickness: topThick,
+        centerZ,
+        subBoxes: [
+          { offsetX: -offsetX, offsetZ: 0, halfX: pierW * 0.5, halfZ: d * 0.5 },
+          { offsetX: offsetX, offsetZ: 0, halfX: pierW * 0.5, halfZ: d * 0.5 },
+        ],
+      },
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
+  if (style === 'turntable_lazy') {
+    const radius = 3.55;
+    const topThick = 0.36;
+    const topTex = track(makePlatformTopTexture('#e2e8f0', maxAniso));
+    const topMat = track(new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.34, metalness: 0.15 }));
+    const brassMat = track(new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.24, metalness: 0.9 }));
+    const disk = new THREE.Mesh(track(new THREE.CylinderGeometry(radius, radius, topThick, 32)), topMat);
+    disk.position.y = -topThick * 0.5;
+    disk.receiveShadow = true;
+    disk.castShadow = true;
+    group.add(disk);
+    const rim = new THREE.Mesh(track(new THREE.TorusGeometry(radius, 0.09, 10, 36)), brassMat);
+    rim.rotation.x = Math.PI * 0.5;
+    rim.position.y = -topThick * 0.5;
+    group.add(rim);
+    // Rotation marker spoke so player reads spinning motion immediately
+    const spoke = new THREE.Mesh(track(new THREE.BoxGeometry(radius * 1.9, 0.06, 0.2)), brassMat);
+    spoke.position.y = 0.01;
+    group.add(spoke);
+    const base = new THREE.Mesh(track(new THREE.CylinderGeometry(0.9, 1.3, 2.02, 16)), brassMat);
+    base.position.y = -1.39;
+    group.add(base);
+    return {
+      group,
+      physics: { shape: 'cylinder', halfX: radius, halfZ: radius, radius, topThickness: topThick, centerZ },
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
+  if (style === 'seesaw_plank') {
+    const w = 7.4;
+    const d = 4.0;
+    const topThick = 0.36;
+    const plankTex = track(makePlatformTopTexture('#d69a5c', maxAniso));
+    const topMat = track(new THREE.MeshStandardMaterial({ map: plankTex, roughness: 0.62, metalness: 0.06 }));
+    const ironMat = track(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.85 }));
+    const deck = new THREE.Mesh(track(new THREE.BoxGeometry(w, topThick, d)), topMat);
+    deck.position.y = -topThick * 0.5;
+    deck.receiveShadow = true;
+    deck.castShadow = true;
+    group.add(deck);
+    const fulcrum = new THREE.Mesh(track(new THREE.CylinderGeometry(0.42, 0.42, d + 0.35, 16)), ironMat);
+    fulcrum.rotation.x = Math.PI * 0.5;
+    fulcrum.position.y = -topThick - 0.38;
+    group.add(fulcrum);
+    return {
+      group,
+      physics: { shape: 'box', halfX: w * 0.5, halfZ: d * 0.5, radius: w * 0.5, topThickness: topThick, centerZ },
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
+  if (style === 'slider_barge') {
+    const w = 6.6;
+    const d = 4.2;
+    const topThick = 0.38;
+    const steelTex = track(makePlatformTopTexture('#64748b', maxAniso));
+    const topMat = track(new THREE.MeshStandardMaterial({ map: steelTex, roughness: 0.44, metalness: 0.35 }));
+    const accentMat = track(new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0e7490, emissiveIntensity: 0.45, roughness: 0.25 }));
+    const deck = new THREE.Mesh(track(new THREE.BoxGeometry(w, topThick, d)), topMat);
+    deck.position.y = -topThick * 0.5;
+    deck.receiveShadow = true;
+    deck.castShadow = true;
+    group.add(deck);
+    const rail = new THREE.Mesh(track(new THREE.BoxGeometry(w + 0.14, 0.14, d + 0.14)), accentMat);
+    rail.position.y = -topThick + 0.04;
+    group.add(rail);
+    const skate = new THREE.Mesh(track(new THREE.BoxGeometry(w - 1.4, 0.36, d - 1.2)), accentMat);
+    skate.position.y = -topThick - 0.22;
+    group.add(skate);
+    return {
+      group,
+      physics: { shape: 'box', halfX: w * 0.5, halfZ: d * 0.5, radius: w * 0.5, topThickness: topThick, centerZ },
+      dispose: () => disposables.forEach((d) => d.dispose()),
+    };
+  }
+
   if (style === 'bistro_round') {
-    // 2. Round Marble Bistro Table on turned iron pedestal + 4 claw legs
-    const radius = 4.65;
+    const radius = 3.45;
     const topThick = 0.36;
 
     const marbleTex = track(makePlatformTopTexture('#f3ede0', maxAniso));
@@ -935,9 +1370,9 @@ export function createPuzzleTable(
   }
 
   if (style === 'harbor_bench') {
-    // 3. Heavy Nautical Harbor Timber Workbench with brass corner brackets & lower plank shelf
-    const w = 9.8;
-    const d = 6.2;
+    // 3. Compact Nautical Harbor Timber Workbench with brass corner brackets & lower plank shelf
+    const w = 7.0;
+    const d = 4.2;
     const topThick = 0.42;
 
     const topTex = track(makePlatformTopTexture('#b97b42', maxAniso));
@@ -1013,9 +1448,9 @@ export function createPuzzleTable(
   }
 
   if (style === 'crystal_banquet') {
-    // 4. Frosted Crystal Banqueting Table on sculpted glacier trestle legs
-    const w = 9.8;
-    const d = 6.2;
+    // 4. Compact Frosted Crystal Banqueting Table on sculpted glacier trestle legs
+    const w = 7.2;
+    const d = 4.4;
     const topThick = 0.4;
 
     const crystalMat = track(
@@ -1092,9 +1527,9 @@ export function createPuzzleTable(
   }
 
   if (style === 'royal_pedestal') {
-    // 5. Royal Marble Coliseum Pedestal Table with fluted pillars & gilded molding
-    const w = 10.6;
-    const d = 6.8;
+    // 5. Compact Royal Marble Coliseum Pedestal Table with fluted pillars & gilded molding
+    const w = 7.4;
+    const d = 4.6;
     const topThick = 0.44;
 
     const marbleTex = track(makePlatformTopTexture('#f5efe6', maxAniso));
@@ -1178,9 +1613,9 @@ export function createPuzzleTable(
     };
   }
 
-  // Default 1: Classic Oak Craft Table (4 timber legs, apron frame, cross stretchers)
-  const w = 9.4;
-  const d = 5.8;
+  // Default 1: Compact Classic Oak Craft Table (4 timber legs, apron frame, cross stretchers)
+  const w = 6.8;
+  const d = 4.4;
   const topThick = 0.38;
 
   const oakTex = track(makePlatformTopTexture('#d9a870', maxAniso));
@@ -1262,6 +1697,59 @@ export function createArenaEnvironment(
   const group = new THREE.Group();
   const disposables: Array<{ dispose: () => void }> = [];
 
+  // 0. Rich Procedural Sky Dome (vivid gradient + celestial sun/moon + twinkling stars)
+  const skyTex = createCanvasTexture(
+    512,
+    (ctx, s) => {
+      const grad = ctx.createLinearGradient(0, 0, 0, s);
+      grad.addColorStop(0, palette.skyTopHex);
+      grad.addColorStop(0.45, palette.skyMidHex);
+      grad.addColorStop(0.68, palette.skyHorizonHex);
+      grad.addColorStop(1, palette.skyHorizonHex);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, s, s);
+      if (palette.stars) {
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        for (let i = 0; i < 140; i++) {
+          const sx = (i * 197 + 23) % s;
+          const sy = (i * 89 + 11) % Math.floor(s * 0.48);
+          ctx.globalAlpha = 0.35 + (i % 5) * 0.14;
+          ctx.beginPath();
+          ctx.arc(sx, sy, (i % 3 === 0 ? 1.8 : 1.0), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        // Soft painterly horizon clouds
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        for (let i = 0; i < 9; i++) {
+          const cx = ((i * 73) % s);
+          const cy = s * (0.42 + (i % 3) * 0.05);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 46 + (i % 3) * 18, 12 + (i % 2) * 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // Subtle sun/moon disc glow
+      const gx = s * 0.52;
+      const gy = s * 0.42;
+      const glow = ctx.createRadialGradient(gx, gy, 8, gx, gy, 72);
+      glow.addColorStop(0, palette.celestialHex);
+      glow.addColorStop(0.35, palette.celestialHex + '88');
+      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 72, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    1
+  );
+  const skyGeo = new THREE.SphereGeometry(125, 24, 16);
+  const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false });
+  const skyDome = new THREE.Mesh(skyGeo, skyMat);
+  group.add(skyDome);
+  disposables.push(skyTex, skyGeo, skyMat);
+
   // 1. Extended sunlit water ocean plane out to horizon fog
   const waterGeo = new THREE.PlaneGeometry(240, 240);
   const waterMat = new THREE.MeshStandardMaterial({
@@ -1331,18 +1819,12 @@ export function createArenaEnvironment(
     color: 0x78492a,
     roughness: 0.85,
   });
-  const leafColor =
-    theme === 'alpine_glacier'
-      ? 0x1e6058
-      : theme === 'tropical_pier'
-        ? 0x22c55e
-        : 0x3b8c47;
   const leafMat = new THREE.MeshStandardMaterial({
-    color: leafColor,
+    color: palette.leafColor,
     roughness: 0.72,
   });
   const rockMat = new THREE.MeshStandardMaterial({
-    color: theme === 'alpine_glacier' ? 0x94a3b8 : 0x78716c,
+    color: palette.rockColor,
     roughness: 0.9,
   });
 

@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Bomb,
   Camera,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   CircleDot,
   Crosshair,
@@ -22,7 +24,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import type { AudioSettings } from '../arcade-pack/soundEngine';
-import { SPLASH_LEVELS } from './levelDefs';
+import { BIOME_META, TOTAL_SPLASH_STAGES, getSplashStage } from './levelDefs';
 import type {
   AmmoKind,
   CameraPreset,
@@ -82,10 +84,15 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
   const [selectedLevelId, setSelectedLevelId] = useState<number>(
     progress.unlockedLevel
   );
+  const [chapterPage, setChapterPage] = useState<number>(
+    Math.ceil(progress.unlockedLevel / 10)
+  );
+  const [jumpInput, setJumpInput] = useState<string>('');
   const [dockCollapsed, setDockCollapsed] = useState(false);
 
   useEffect(() => {
     setSelectedLevelId(progress.unlockedLevel);
+    setChapterPage(Math.ceil(progress.unlockedLevel / 10));
   }, [progress.unlockedLevel]);
 
   const isSelect = hud.phase === 'LEVEL_SELECT';
@@ -94,14 +101,36 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
   const isVictory = hud.phase === 'VICTORY';
   const isOutOfAmmo = hud.phase === 'OUT_OF_AMMO';
 
-  const selectedLevel =
-    SPLASH_LEVELS.find((l) => l.id === selectedLevelId) ?? SPLASH_LEVELS[0];
+  const totalChapters = Math.ceil(TOTAL_SPLASH_STAGES / 10);
+  const chapterStages = useMemo(() => {
+    const start = (chapterPage - 1) * 10 + 1;
+    return Array.from({ length: 10 }, (_, idx) => getSplashStage(start + idx)).filter(
+      (s) => s.id <= TOTAL_SPLASH_STAGES
+    );
+  }, [chapterPage]);
 
-  const totalStars = SPLASH_LEVELS.reduce(
-    (sum, l) => sum + (progress.records[l.id]?.stars ?? 0),
-    0
+  const selectedLevel = useMemo(
+    () => getSplashStage(selectedLevelId),
+    [selectedLevelId]
   );
-  const maxTotalStars = SPLASH_LEVELS.length * 3;
+
+  const selectedMaterials = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          selectedLevel.blocks
+            .map((b) => b.kind)
+            .filter((k) => k !== 'duck' && k !== 'jar_target' && k !== 'tnt')
+        )
+      ),
+    [selectedLevel]
+  );
+
+  const totalStars = useMemo(
+    () => Object.values(progress.records).reduce((sum, r) => sum + (r?.stars ?? 0), 0),
+    [progress.records]
+  );
+  const maxTotalStars = TOTAL_SPLASH_STAGES * 3;
   const activeAimMode = progress.aimMode;
 
   return (
@@ -358,43 +387,98 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
             </div>
 
             <div className="mt-3.5 rounded-2xl border border-slate-700/90 bg-slate-950/[0.92] p-4 shadow-2xl">
-              {/* 8-Level Grid showing progressively unlocked tables */}
-              <div className="grid grid-cols-4 gap-2">
-                {SPLASH_LEVELS.map((lvl) => {
+              {/* Chapter Navigator (1,200 chapters · 12,000 stages) */}
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={chapterPage <= 1}
+                    onClick={() => setChapterPage((p) => Math.max(1, p - 1))}
+                    aria-label="Previous chapter"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 disabled:opacity-35"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="font-mono-num text-xs font-bold text-amber-300">
+                    Ch. {chapterPage}/{totalChapters}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={chapterPage >= totalChapters}
+                    onClick={() => setChapterPage((p) => Math.min(totalChapters, p + 1))}
+                    aria-label="Next chapter"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 disabled:opacity-35"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const parsed = Number.parseInt(jumpInput, 10);
+                    if (!Number.isNaN(parsed)) {
+                      const clamped = Math.max(1, Math.min(TOTAL_SPLASH_STAGES, parsed));
+                      setSelectedLevelId(clamped);
+                      setChapterPage(Math.ceil(clamped / 10));
+                      setJumpInput('');
+                    }
+                  }}
+                  className="flex items-center gap-1.5"
+                >
+                  <input
+                    type="number"
+                    min={1}
+                    max={TOTAL_SPLASH_STAGES}
+                    value={jumpInput}
+                    onChange={(e) => setJumpInput(e.target.value)}
+                    placeholder={`1–${TOTAL_SPLASH_STAGES}`}
+                    aria-label="Jump to stage number"
+                    className="h-8 w-24 rounded-lg border border-slate-700 bg-slate-900 px-2 font-mono-num text-xs text-slate-100 placeholder:text-slate-500"
+                  />
+                  <button
+                    type="submit"
+                    className="h-8 rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-[11px] font-bold text-slate-200 hover:bg-slate-700"
+                  >
+                    Go
+                  </button>
+                </form>
+              </div>
+
+              {/* 10-Stage Chapter Grid */}
+              <div className="grid grid-cols-5 gap-2">
+                {chapterStages.map((lvl) => {
                   const unlocked = lvl.id <= progress.unlockedLevel;
                   const rec = progress.records[lvl.id];
                   const stars = rec?.stars ?? 0;
                   const isSelected = lvl.id === selectedLevel.id;
+                  const isDyn = (lvl.dynamicKind ?? 'static') !== 'static';
 
                   return (
                     <button
                       key={lvl.id}
                       type="button"
-                      disabled={!unlocked}
                       onClick={() => setSelectedLevelId(lvl.id)}
-                      className={`flex min-h-[70px] flex-col items-center justify-between rounded-xl border px-1.5 py-2 transition-colors ${
-                        !unlocked
-                          ? 'border-slate-800 bg-slate-900/50 text-slate-600'
-                          : isSelected
-                            ? 'border-amber-400 bg-amber-400/20 text-slate-50'
-                            : 'border-slate-700/80 bg-slate-900 text-slate-200 hover:border-slate-500'
+                      className={`flex min-h-[66px] flex-col items-center justify-between rounded-xl border px-1 py-1.5 transition-colors ${
+                        isSelected
+                          ? 'border-amber-400 bg-amber-400/20 text-slate-50'
+                          : unlocked
+                            ? 'border-slate-700/80 bg-slate-900 text-slate-200 hover:border-slate-500'
+                            : 'border-slate-800 bg-slate-900/60 text-slate-500 hover:border-slate-700'
                       }`}
                     >
-                      <span className="font-mono-num text-sm font-extrabold">
-                        {unlocked ? (
-                          lvl.id
-                        ) : (
-                          <Lock className="h-3.5 w-3.5 text-slate-600" />
-                        )}
+                      <span className="flex items-center gap-0.5 font-mono-num text-xs font-extrabold">
+                        {!unlocked && <Lock className="h-2.5 w-2.5 text-slate-500" />}
+                        {lvl.id}
                       </span>
                       <span className="max-w-full truncate text-[9px] font-semibold text-slate-400">
-                        {lvl.tableName.replace(' Table', '').replace(' Bench', '')}
+                        {isDyn ? lvl.dynamicKind : lvl.tableName.replace(' Table', '').replace('Compact ', '')}
                       </span>
                       <div className="flex items-center gap-0.5">
                         {[1, 2, 3].map((n) => (
                           <Star
                             key={n}
-                            className={`h-3 w-3 ${
+                            className={`h-2.5 w-2.5 ${
                               n <= stars
                                 ? 'fill-amber-400 text-amber-400'
                                 : 'text-slate-700'
@@ -408,18 +492,29 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
                 })}
               </div>
 
-              {/* Selected Stage Briefing + Configurable Aim Mode + Play CTA */}
+              {/* Selected Stage Briefing + Biome/Materials + Configurable Aim Mode + Play CTA */}
               <div className="mt-3.5 flex flex-col gap-3 border-t border-slate-800 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-                    Level {selectedLevel.id} · Table: {selectedLevel.tableName}
+                    Stage {selectedLevel.id} · {selectedLevel.biomeName ?? BIOME_META[selectedLevel.theme].name} · {selectedLevel.tableName}
+                    {selectedLevel.dynamicKind && selectedLevel.dynamicKind !== 'static' ? ` (${selectedLevel.dynamicKind})` : ''}
                   </div>
                   <div className="font-display text-lg font-bold text-slate-50">
                     {selectedLevel.name}
                   </div>
-                  <p className="text-xs text-slate-300">
-                    {selectedLevel.subtitle}
-                  </p>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {selectedMaterials.map((m) => (
+                      <span
+                        key={m}
+                        className="rounded-md border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-300"
+                      >
+                        {m}
+                      </span>
+                    ))}
+                    <span className="rounded-md border border-sky-500/40 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
+                      {selectedLevel.blocks.length} pcs
+                    </span>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -564,7 +659,7 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
                   className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-sky-400 px-5 py-3 font-display text-sm font-extrabold text-slate-950 transition-colors hover:bg-sky-300 whitespace-nowrap"
                 >
                   <Gift className="h-4 w-4" aria-hidden="true" />
-                  <span>Bonus · +2 Balls & Splash Bomb</span>
+                  <span>Play 3s GamePad Mini-Ad · +2 Balls & Splash Bomb</span>
                 </button>
               )}
 

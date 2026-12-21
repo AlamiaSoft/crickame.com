@@ -1,6 +1,10 @@
 import './arcade-pack/arcade-pack.css';
 import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import {
+  maybeShowBetweenRunInterstitial,
+  requestRewardedAd,
+} from '../services/ad-network';
 import { resolveSmartBackHref } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import { AudioPanel } from './arcade-pack/AudioPanel';
@@ -100,7 +104,9 @@ function MelaShotApp() {
     setProfile(updated);
     runStartRef.current = Date.now();
     void startTrackedGameRun('melashot', 'arcade');
-    engineRef.current?.startBoard(board.id);
+    void maybeShowBetweenRunInterstitial('melashot', board.id).then(() => {
+      engineRef.current?.startBoard(board.id);
+    });
   }, []);
 
   const handleFreeRefill = useCallback(() => {
@@ -130,7 +136,11 @@ function MelaShotApp() {
         onSelectBoardPreview={(id) => engineRef.current?.previewBoard(id)}
         onPayAndStartBoard={handlePayAndStartBoard}
         onFreeRefill={handleFreeRefill}
-        onWatchExtraPellets={() => engineRef.current?.grantExtraPellets(4)}
+        onWatchExtraPellets={() => {
+          void requestRewardedAd('rewarded_boost', 'MelaShot Bonus Pellets', '+4 Extra Pellets', 3).then((res) => {
+            if (res.completed) engineRef.current?.grantExtraPellets(4);
+          });
+        }}
         onPauseToggle={() => engineRef.current?.togglePause()}
         onReturnStall={() => engineRef.current?.returnToStall()}
         onOpenAudio={() => {

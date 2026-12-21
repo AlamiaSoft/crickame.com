@@ -31,6 +31,7 @@ import {
 } from '@crickiq/game-engine';
 import { getGameIconSvg } from '../assets/game-icons';
 import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
+import { maybeShowBetweenRunInterstitial } from '../services/ad-network';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 
@@ -1839,7 +1840,11 @@ function init(): void {
     window.setTimeout(() => { keys.jumpHeld = false; }, 380);
   });
   document.getElementById('replayBtn')?.addEventListener('click', () => loadStage(stageIdx, mode, hero.id));
-  document.getElementById('nextStageBtn')?.addEventListener('click', () => loadStage((stageIdx + 1) % WOODLAND_TRAIL_STAGES.length, 'practice'));
+  document.getElementById('nextStageBtn')?.addEventListener('click', () => {
+    void maybeShowBetweenRunInterstitial('woodland-trail', stage.id).then(() => {
+      loadStage((stageIdx + 1) % WOODLAND_TRAIL_STAGES.length, 'practice');
+    });
+  });
 
   document.getElementById('difficultyBtn')?.addEventListener('click', () => {
     difficultyMode = difficultyMode === 'cozy' ? 'classic' : 'cozy';

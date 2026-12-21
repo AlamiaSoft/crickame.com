@@ -1,249 +1,32 @@
+import {
+  BIOME_META,
+  TABLE_META,
+  TOTAL_SPLASH_STAGES,
+  generateSplashStage,
+  getSplashStage,
+  getUnlockedMaterials,
+  getUnlockedShapes,
+  getUnlockedTables,
+  getUnlockedThemes,
+} from './stageGenerator';
 import type { SplashLevelDef } from './types';
 
+export {
+  BIOME_META,
+  TABLE_META,
+  TOTAL_SPLASH_STAGES,
+  generateSplashStage,
+  getSplashStage,
+  getUnlockedMaterials,
+  getUnlockedShapes,
+  getUnlockedTables,
+  getUnlockedThemes,
+};
+
 /**
- * Handcrafted 3D physics puzzle stages for Splash Buster.
- * Coordinate convention:
- * - Each progressively unlocked 3D Table's top surface sits at Y = 0.0 (centered at X = 0, Z = -7.6).
- * - Cannon sits on its firing pier at (0, 0.0, 7.2) firing toward -Z.
- * - Each BlockPlacement specifies `y` as its BOTTOM resting height above tabletop (0 = flush on table).
+ * First 30 materialized stages for lightweight previews & backward compatibility.
+ * All 12,000 stages are generated deterministically on-demand via `getSplashStage(id)`.
  */
-export const SPLASH_LEVELS: SplashLevelDef[] = [
-  {
-    id: 1,
-    name: 'Duck Tower',
-    subtitle: 'Glass pillars support the golden ducks',
-    theme: 'sunlit_courtyard',
-    tableStyle: 'oak_table',
-    tableName: 'Oak Craft Table',
-    ammo: 5,
-    bombAmmo: 1,
-    threeStarAmmoLeft: 3,
-    hint: 'Tap directly on the aqua glass pillars to collapse both Rubber Ducks off the Oak Table!',
-    blocks: [
-      { kind: 'glass', x: -1.6, y: 0, z: -7.6, w: 0.55, h: 2.0, d: 0.9 },
-      { kind: 'glass', x: 1.6, y: 0, z: -7.6, w: 0.55, h: 2.0, d: 0.9 },
-      { kind: 'fruit', x: 0, y: 0, z: -7.6, w: 1.1, h: 1.1, d: 1.1 },
-      { kind: 'wood', x: 0, y: 2.0, z: -7.6, w: 4.1, h: 0.45, d: 1.1 },
-      { kind: 'duck', x: -1.35, y: 2.45, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-      { kind: 'wood', x: -0.4, y: 2.45, z: -7.6, w: 0.45, h: 1.65, d: 0.85 },
-      { kind: 'wood', x: 1.3, y: 2.45, z: -7.6, w: 0.45, h: 1.65, d: 0.85 },
-      { kind: 'wood', x: 0.45, y: 4.1, z: -7.6, w: 2.5, h: 0.4, d: 0.95 },
-      { kind: 'duck', x: 0.45, y: 4.5, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-    ],
-  },
-  {
-    id: 2,
-    name: 'Crystal Conservatory',
-    subtitle: 'Fragile glass shelves & glowing splash jars',
-    theme: 'sunlit_courtyard',
-    tableStyle: 'oak_table',
-    tableName: 'Oak Craft Table',
-    ammo: 5,
-    bombAmmo: 1,
-    threeStarAmmoLeft: 3,
-    hint: 'Tap the center fruit crate or glass beams to shatter all 3 Crystal Jars!',
-    blocks: [
-      { kind: 'glass', x: -2.4, y: 0, z: -7.6, w: 0.45, h: 1.8, d: 0.9 },
-      { kind: 'glass', x: -0.9, y: 0, z: -7.6, w: 0.45, h: 1.8, d: 0.9 },
-      { kind: 'glass', x: -1.65, y: 1.8, z: -7.6, w: 2.1, h: 0.36, d: 0.95 },
-      { kind: 'jar_target', x: -1.65, y: 2.16, z: -7.6, w: 0.85, h: 1.05, d: 0.85 },
-
-      { kind: 'fruit', x: 0, y: 0, z: -7.6, w: 1.05, h: 1.05, d: 1.05 },
-      { kind: 'jar_target', x: 0, y: 1.05, z: -7.6, w: 0.85, h: 1.05, d: 0.85 },
-
-      { kind: 'glass', x: 0.9, y: 0, z: -7.6, w: 0.45, h: 1.8, d: 0.9 },
-      { kind: 'glass', x: 2.4, y: 0, z: -7.6, w: 0.45, h: 1.8, d: 0.9 },
-      { kind: 'glass', x: 1.65, y: 1.8, z: -7.6, w: 2.1, h: 0.36, d: 0.95 },
-      { kind: 'jar_target', x: 1.65, y: 2.16, z: -7.6, w: 0.85, h: 1.05, d: 0.85 },
-
-      { kind: 'wood', x: 0, y: 3.25, z: -7.6, w: 4.2, h: 0.38, d: 0.85 },
-      { kind: 'duck', x: 0, y: 3.63, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-    ],
-  },
-  {
-    id: 3,
-    name: 'Domino Bistro',
-    subtitle: 'Trigger the wooden domino chain into TNT',
-    theme: 'sunlit_courtyard',
-    tableStyle: 'bistro_round',
-    tableName: 'Round Bistro Table',
-    ammo: 5,
-    bombAmmo: 1,
-    threeStarAmmoLeft: 3,
-    hint: 'Tap the leftmost domino slab or directly snipe the red TNT barrel on the Round Bistro Table!',
-    blocks: [
-      { kind: 'wood', x: -2.9, y: 0, z: -7.6, w: 0.38, h: 2.5, d: 1.15 },
-      { kind: 'wood', x: -1.75, y: 0, z: -7.6, w: 0.38, h: 2.5, d: 1.15 },
-      { kind: 'wood', x: -0.6, y: 0, z: -7.6, w: 0.38, h: 2.5, d: 1.15 },
-      { kind: 'wood', x: 0.55, y: 0, z: -7.6, w: 0.38, h: 2.5, d: 1.15 },
-
-      { kind: 'tnt', x: 1.65, y: 0, z: -7.6, w: 0.95, h: 1.2, d: 0.95 },
-
-      { kind: 'stone', x: 2.8, y: 0, z: -7.6, w: 1.2, h: 1.2, d: 1.2 },
-      { kind: 'duck', x: 2.8, y: 1.2, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-
-      { kind: 'glass', x: 1.65, y: 1.2, z: -7.6, w: 1.05, h: 0.32, d: 1.05 },
-      { kind: 'jar_target', x: 1.65, y: 1.52, z: -7.6, w: 0.85, h: 1.05, d: 0.85 },
-
-      { kind: 'fruit', x: -2.2, y: 0, z: -6.0, w: 1.0, h: 1.0, d: 1.0 },
-      { kind: 'duck', x: -2.2, y: 1.0, z: -6.0, w: 0.92, h: 0.92, d: 0.92 },
-    ],
-  },
-  {
-    id: 4,
-    name: 'Barrel Blast Pier',
-    subtitle: 'Twin dock towers linked by an explosive bridge',
-    theme: 'tropical_pier',
-    tableStyle: 'harbor_bench',
-    tableName: 'Harbor Timber Bench',
-    ammo: 5,
-    bombAmmo: 1,
-    threeStarAmmoLeft: 3,
-    hint: 'Tap the central TNT barrel to blast both Harbor Bench towers apart at once!',
-    blocks: [
-      { kind: 'wood', x: -2.3, y: 0, z: -7.6, w: 0.5, h: 1.8, d: 0.9 },
-      { kind: 'wood', x: -1.1, y: 0, z: -7.6, w: 0.5, h: 1.8, d: 0.9 },
-      { kind: 'wood', x: -1.7, y: 1.8, z: -7.6, w: 1.9, h: 0.38, d: 1.0 },
-      { kind: 'fruit', x: -1.7, y: 2.18, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-      { kind: 'duck', x: -1.7, y: 3.13, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-
-      { kind: 'wood', x: 1.1, y: 0, z: -7.6, w: 0.5, h: 1.8, d: 0.9 },
-      { kind: 'wood', x: 2.3, y: 0, z: -7.6, w: 0.5, h: 1.8, d: 0.9 },
-      { kind: 'wood', x: 1.7, y: 1.8, z: -7.6, w: 1.9, h: 0.38, d: 1.0 },
-      { kind: 'fruit', x: 1.7, y: 2.18, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-      { kind: 'duck', x: 1.7, y: 3.13, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-
-      { kind: 'fruit', x: 0, y: 0, z: -7.6, w: 1.0, h: 1.0, d: 1.0 },
-      { kind: 'tnt', x: 0, y: 1.0, z: -7.6, w: 0.95, h: 1.2, d: 0.95 },
-      { kind: 'jar_target', x: 0, y: 2.2, z: -7.6, w: 0.85, h: 1.05, d: 0.85 },
-    ],
-  },
-  {
-    id: 5,
-    name: 'Stone Bulwark',
-    subtitle: 'Arc over the heavy masonry wall to hit the vault',
-    theme: 'tropical_pier',
-    tableStyle: 'harbor_bench',
-    tableName: 'Harbor Timber Bench',
-    ammo: 6,
-    bombAmmo: 2,
-    threeStarAmmoLeft: 3,
-    hint: 'Tap the upper glass roof or switch to Splash Bomb to crack the stone bulwark!',
-    blocks: [
-      { kind: 'stone', x: -1.4, y: 0, z: -6.0, w: 1.35, h: 1.3, d: 0.8 },
-      { kind: 'stone', x: 0, y: 0, z: -6.0, w: 1.35, h: 1.3, d: 0.8 },
-      { kind: 'stone', x: 1.4, y: 0, z: -6.0, w: 1.35, h: 1.3, d: 0.8 },
-      { kind: 'stone', x: -0.7, y: 1.3, z: -6.0, w: 1.35, h: 1.15, d: 0.78 },
-      { kind: 'stone', x: 0.7, y: 1.3, z: -6.0, w: 1.35, h: 1.15, d: 0.78 },
-
-      { kind: 'tnt', x: 0, y: 0, z: -8.1, w: 0.95, h: 1.2, d: 0.95 },
-      { kind: 'duck', x: -1.5, y: 0, z: -8.2, w: 0.95, h: 0.95, d: 0.95 },
-      { kind: 'duck', x: 1.5, y: 0, z: -8.2, w: 0.95, h: 0.95, d: 0.95 },
-
-      { kind: 'glass', x: -2.1, y: 0, z: -8.2, w: 0.42, h: 2.1, d: 0.9 },
-      { kind: 'glass', x: 2.1, y: 0, z: -8.2, w: 0.42, h: 2.1, d: 0.9 },
-      { kind: 'glass', x: 0, y: 2.1, z: -8.2, w: 4.8, h: 0.36, d: 1.0 },
-      { kind: 'jar_target', x: 0, y: 2.46, z: -8.2, w: 0.85, h: 1.05, d: 0.85 },
-    ],
-  },
-  {
-    id: 6,
-    name: 'Glacier Arch',
-    subtitle: 'Shatter slippery ice supports beneath heavy stone',
-    theme: 'alpine_glacier',
-    tableStyle: 'crystal_banquet',
-    tableName: 'Crystal Banquet Table',
-    ammo: 6,
-    bombAmmo: 1,
-    threeStarAmmoLeft: 3,
-    hint: 'Tap the bottom ice columns on the Crystal Banquet Table so the stone beams crush the jars!',
-    blocks: [
-      { kind: 'ice', x: -2.2, y: 0, z: -7.6, w: 0.65, h: 1.7, d: 0.95 },
-      { kind: 'ice', x: -0.6, y: 0, z: -7.6, w: 0.65, h: 1.7, d: 0.95 },
-      { kind: 'ice', x: 0.6, y: 0, z: -7.6, w: 0.65, h: 1.7, d: 0.95 },
-      { kind: 'ice', x: 2.2, y: 0, z: -7.6, w: 0.65, h: 1.7, d: 0.95 },
-
-      { kind: 'jar_target', x: -1.4, y: 0, z: -7.6, w: 0.85, h: 1.05, d: 0.85 },
-      { kind: 'jar_target', x: 1.4, y: 0, z: -7.6, w: 0.85, h: 1.05, d: 0.85 },
-
-      { kind: 'stone', x: -1.4, y: 1.7, z: -7.6, w: 2.4, h: 0.55, d: 1.05 },
-      { kind: 'stone', x: 1.4, y: 1.7, z: -7.6, w: 2.4, h: 0.55, d: 1.05 },
-
-      { kind: 'ice', x: -0.9, y: 2.25, z: -7.6, w: 0.55, h: 1.4, d: 0.85 },
-      { kind: 'ice', x: 0.9, y: 2.25, z: -7.6, w: 0.55, h: 1.4, d: 0.85 },
-      { kind: 'wood', x: 0, y: 3.65, z: -7.6, w: 2.5, h: 0.38, d: 0.9 },
-      { kind: 'duck', x: -0.6, y: 4.03, z: -7.6, w: 0.92, h: 0.92, d: 0.92 },
-      { kind: 'duck', x: 0.6, y: 4.03, z: -7.6, w: 0.92, h: 0.92, d: 0.92 },
-    ],
-  },
-  {
-    id: 7,
-    name: 'Frost Vault Chain',
-    subtitle: 'Dual TNT chambers & suspended fruit bridges',
-    theme: 'alpine_glacier',
-    tableStyle: 'crystal_banquet',
-    tableName: 'Crystal Banquet Table',
-    ammo: 6,
-    bombAmmo: 2,
-    threeStarAmmoLeft: 3,
-    hint: 'Tap either side TNT chamber to trigger a cross-table frost explosion!',
-    blocks: [
-      { kind: 'ice', x: -2.6, y: 0, z: -7.6, w: 0.5, h: 1.7, d: 0.95 },
-      { kind: 'tnt', x: -1.75, y: 0, z: -7.6, w: 0.95, h: 1.2, d: 0.95 },
-      { kind: 'ice', x: -0.9, y: 0, z: -7.6, w: 0.5, h: 1.7, d: 0.95 },
-      { kind: 'wood', x: -1.75, y: 1.7, z: -7.6, w: 2.35, h: 0.38, d: 1.0 },
-      { kind: 'duck', x: -1.75, y: 2.08, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-
-      { kind: 'ice', x: 0.9, y: 0, z: -7.6, w: 0.5, h: 1.7, d: 0.95 },
-      { kind: 'tnt', x: 1.75, y: 0, z: -7.6, w: 0.95, h: 1.2, d: 0.95 },
-      { kind: 'ice', x: 2.6, y: 0, z: -7.6, w: 0.5, h: 1.7, d: 0.95 },
-      { kind: 'wood', x: 1.75, y: 1.7, z: -7.6, w: 2.35, h: 0.38, d: 1.0 },
-      { kind: 'duck', x: 1.75, y: 2.08, z: -7.6, w: 0.95, h: 0.95, d: 0.95 },
-
-      { kind: 'fruit', x: 0, y: 0, z: -7.6, w: 1.0, h: 1.0, d: 1.0 },
-      { kind: 'glass', x: 0, y: 1.0, z: -7.6, w: 1.0, h: 1.2, d: 1.0 },
-      { kind: 'jar_target', x: 0, y: 2.2, z: -7.6, w: 0.85, h: 1.05, d: 0.85 },
-
-      { kind: 'stone', x: 0, y: 0, z: -9.1, w: 1.2, h: 1.2, d: 1.2 },
-      { kind: 'jar_target', x: 0, y: 1.2, z: -9.1, w: 0.85, h: 1.05, d: 0.85 },
-    ],
-  },
-  {
-    id: 8,
-    name: 'Grand Splash Coliseum',
-    subtitle: 'Ultimate 3D demolition atop the Royal Pedestal Table',
-    theme: 'sunlit_courtyard',
-    tableStyle: 'royal_pedestal',
-    tableName: 'Royal Marble Table',
-    ammo: 7,
-    bombAmmo: 2,
-    threeStarAmmoLeft: 3,
-    hint: 'Snipe the center TNT core or use a Splash Bomb on the Royal Marble Table to clear all 5 targets!',
-    blocks: [
-      { kind: 'glass', x: -3.0, y: 0, z: -7.5, w: 0.5, h: 1.9, d: 0.9 },
-      { kind: 'wood', x: -1.8, y: 0, z: -7.5, w: 0.5, h: 1.9, d: 0.9 },
-      { kind: 'wood', x: -2.4, y: 1.9, z: -7.5, w: 1.85, h: 0.38, d: 1.0 },
-      { kind: 'duck', x: -2.4, y: 2.28, z: -7.5, w: 0.92, h: 0.92, d: 0.92 },
-
-      { kind: 'wood', x: 1.8, y: 0, z: -7.5, w: 0.5, h: 1.9, d: 0.9 },
-      { kind: 'glass', x: 3.0, y: 0, z: -7.5, w: 0.5, h: 1.9, d: 0.9 },
-      { kind: 'wood', x: 2.4, y: 1.9, z: -7.5, w: 1.85, h: 0.38, d: 1.0 },
-      { kind: 'duck', x: 2.4, y: 2.28, z: -7.5, w: 0.92, h: 0.92, d: 0.92 },
-
-      { kind: 'tnt', x: 0, y: 0, z: -7.6, w: 0.98, h: 1.25, d: 0.98 },
-      { kind: 'fruit', x: -0.95, y: 0, z: -6.3, w: 0.95, h: 0.95, d: 0.95 },
-      { kind: 'fruit', x: 0.95, y: 0, z: -6.3, w: 0.95, h: 0.95, d: 0.95 },
-      { kind: 'jar_target', x: -0.95, y: 0.95, z: -6.3, w: 0.82, h: 1.02, d: 0.82 },
-      { kind: 'jar_target', x: 0.95, y: 0.95, z: -6.3, w: 0.82, h: 1.02, d: 0.82 },
-
-      { kind: 'stone', x: -1.1, y: 0, z: -8.9, w: 0.85, h: 1.9, d: 0.9 },
-      { kind: 'stone', x: 1.1, y: 0, z: -8.9, w: 0.85, h: 1.9, d: 0.9 },
-      { kind: 'tnt', x: 0, y: 0, z: -8.9, w: 0.95, h: 1.2, d: 0.95 },
-      { kind: 'wood', x: 0, y: 1.9, z: -8.9, w: 3.2, h: 0.42, d: 1.05 },
-      { kind: 'glass', x: -0.8, y: 2.32, z: -8.9, w: 0.45, h: 1.5, d: 0.85 },
-      { kind: 'glass', x: 0.8, y: 2.32, z: -8.9, w: 0.45, h: 1.5, d: 0.85 },
-      { kind: 'wood', x: 0, y: 3.82, z: -8.9, w: 2.3, h: 0.38, d: 0.95 },
-      { kind: 'duck', x: 0, y: 4.2, z: -8.9, w: 1.05, h: 1.05, d: 1.05 },
-    ],
-  },
-];
+export const SPLASH_LEVELS: SplashLevelDef[] = Array.from({ length: 30 }, (_, i) =>
+  generateSplashStage(i + 1)
+);

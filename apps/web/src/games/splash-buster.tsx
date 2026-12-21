@@ -1,11 +1,15 @@
 import './arcade-pack/arcade-pack.css';
 import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import {
+  maybeShowBetweenRunInterstitial,
+  requestRewardedAd,
+} from '../services/ad-network';
 import { resolveSmartBackHref } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import { AudioPanel } from './arcade-pack/AudioPanel';
 import { soundEngine, type AudioSettings } from './arcade-pack/soundEngine';
-import { SPLASH_LEVELS } from './splash-buster/levelDefs';
+import { BIOME_META, SPLASH_LEVELS, TOTAL_SPLASH_STAGES } from './splash-buster/levelDefs';
 import {
   loadSplashProgress,
   recordSplashLevelClear,
@@ -18,12 +22,16 @@ import type { SplashAimMode, SplashHudSnapshot, SplashProgress } from './splash-
 const INITIAL_SPLASH_HUD: SplashHudSnapshot = {
   phase: 'LEVEL_SELECT',
   levelId: SPLASH_LEVELS[0].id,
+  totalStages: TOTAL_SPLASH_STAGES,
   levelName: SPLASH_LEVELS[0].name,
   levelSubtitle: SPLASH_LEVELS[0].subtitle,
   levelHint: SPLASH_LEVELS[0].hint,
   theme: SPLASH_LEVELS[0].theme,
+  biomeName: SPLASH_LEVELS[0].biomeName ?? BIOME_META[SPLASH_LEVELS[0].theme].name,
   tableStyle: SPLASH_LEVELS[0].tableStyle,
   tableName: SPLASH_LEVELS[0].tableName,
+  dynamicKind: SPLASH_LEVELS[0].dynamicKind ?? 'static',
+  materialTags: ['balsa', 'glass', 'fruit'],
   aimMode: 'tap',
   score: 0,
   targetsTotal: 2,
@@ -79,6 +87,14 @@ function SplashBusterApp() {
     );
     engineRef.current = engine;
     const unbindLife = soundEngine.bindLifecyclePause();
+    // Optional ?stage=N deep link for direct jumping/QA
+    const stageParam = Number.parseInt(
+      new URLSearchParams(window.location.search).get('stage') ?? '',
+      10
+    );
+    if (!Number.isNaN(stageParam) && stageParam >= 1 && stageParam <= TOTAL_SPLASH_STAGES) {
+      engine.startLevel(stageParam);
+    }
     return () => {
       unbindLife();
       engine.destroy();
@@ -116,7 +132,11 @@ function SplashBusterApp() {
         progress={progress}
         audio={audio}
         onStartLevel={handleStartLevel}
-        onNextLevel={() => handleStartLevel(hud.levelId + 1)}
+        onNextLevel={() => {
+          void maybeShowBetweenRunInterstitial('splash-buster', hud.levelId).then(() => {
+            handleStartLevel(Math.min(TOTAL_SPLASH_STAGES, hud.levelId + 1));
+          });
+        }}
         onRestartLevel={() => engineRef.current?.restartLevel()}
         onPauseToggle={() => engineRef.current?.togglePause()}
         onReturnLevelSelect={() => engineRef.current?.returnToLevelSelect()}
@@ -124,7 +144,16 @@ function SplashBusterApp() {
         onSelectAmmo={(kind) => engineRef.current?.setSelectedAmmo(kind)}
         onSetAimMode={handleSetAimMode}
         onCycleCamera={() => engineRef.current?.cycleCameraPreset()}
-        onWatchExtraAmmo={() => engineRef.current?.grantExtraAmmo(2)}
+        onWatchExtraAmmo={() => {
+          void requestRewardedAd(
+            'rewarded_revive',
+            'Splash Buster Bonus Ammo',
+            '+2 Cannonballs & 1 Splash Bomb',
+            3
+          ).then((res) => {
+            if (res.completed) engineRef.current?.grantExtraAmmo(2);
+          });
+        }}
         onOpenAudio={() => {
           soundEngine.unlock();
           setAudioOpen(true);

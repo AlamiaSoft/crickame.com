@@ -2,7 +2,7 @@ import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { soundEngine } from '../arcade-pack/soundEngine';
-import { SPLASH_LEVELS } from './levelDefs';
+import { BIOME_META, SPLASH_LEVELS, TOTAL_SPLASH_STAGES, getSplashStage } from './levelDefs';
 import {
   THEME_PALETTES,
   createArenaEnvironment,
@@ -10,6 +10,7 @@ import {
   createCannonRig,
   createMaterialLibrary,
   createPuzzleTable,
+  markBlockCracked,
   type BuiltPuzzleTable,
   type CannonRig,
   type SplashMaterialLibrary,
@@ -18,6 +19,7 @@ import { splashAudio } from './splashAudio';
 import type {
   AmmoKind,
   BlockKind,
+  BlockShape,
   CameraPreset,
   SplashAimMode,
   SplashHudSnapshot,
@@ -157,7 +159,17 @@ export class SplashBusterEngine {
   private world!: CANNON.World;
   private matDefault!: CANNON.Material;
   private matIce!: CANNON.Material;
+  private matRubber!: CANNON.Material;
+  private matSteel!: CANNON.Material;
   private matBall!: CANNON.Material;
+  private tableBodies: CANNON.Body[] = [];
+  private dynamicTableBody: CANNON.Body | null = null;
+  private dynamicTime = 0;
+  private lastSliderX = 0;
+  private lastTurntableYaw = 0;
+  private seesawAngle = 0;
+  private shotFiredInLevel = false;
+  private resizeObserver: ResizeObserver | null = null;
 
   // Gameplay state
   private phase: SplashPhase = 'LEVEL_SELECT';
@@ -395,14 +407,13 @@ export class SplashBusterEngine {
   }
 
   public startLevel(levelId: number) {
-    const def =
-      SPLASH_LEVELS.find((l) => l.id === levelId) ?? SPLASH_LEVELS[0];
+    const def = getSplashStage(levelId);
     splashAudio.unlock();
     soundEngine.unlock();
     soundEngine.startMusic();
     this.phase = 'PLAYING';
     this.buildLevel(def, false);
-    this.bannerText = `Level ${def.id} · ${def.tableName}`;
+    this.bannerText = `Stage ${def.id} · ${def.tableName}`;
     this.bannerTimer = 2.3;
     this.emitHud(true);
   }
@@ -604,6 +615,7 @@ export class SplashBusterEngine {
       }
     });
 
+    this.shotFiredInLevel = true;
     this.world.addBody(body);
     this.projectiles.push(proj);
 
@@ -640,6 +652,8 @@ export class SplashBusterEngine {
 
     this.matDefault = new CANNON.Material('default');
     this.matIce = new CANNON.Material('ice');
+    this.matRubber = new CANNON.Material('rubber');
+    this.matSteel = new CANNON.Material('steel');
     this.matBall = new CANNON.Material('ball');
 
     this.world.addContactMaterial(
@@ -650,14 +664,32 @@ export class SplashBusterEngine {
     );
     this.world.addContactMaterial(
       new CANNON.ContactMaterial(this.matIce, this.matDefault, {
-        friction: 0.06,
-        restitution: 0.1,
+        friction: 0.04,
+        restitution: 0.08,
       })
     );
     this.world.addContactMaterial(
       new CANNON.ContactMaterial(this.matIce, this.matIce, {
-        friction: 0.04,
-        restitution: 0.1,
+        friction: 0.03,
+        restitution: 0.08,
+      })
+    );
+    this.world.addContactMaterial(
+      new CANNON.ContactMaterial(this.matRubber, this.matDefault, {
+        friction: 0.55,
+        restitution: 0.85,
+      })
+    );
+    this.world.addContactMaterial(
+      new CANNON.ContactMaterial(this.matBall, this.matRubber, {
+        friction: 0.25,
+        restitution: 0.94,
+      })
+    );
+    this.world.addContactMaterial(
+      new CANNON.ContactMaterial(this.matBall, this.matSteel, {
+        friction: 0.35,
+        restitution: 0.28,
       })
     );
     this.world.addContactMaterial(
@@ -673,21 +705,44 @@ export class SplashBusterEngine {
       })
     );
 
-    // Static Tabletop Physics Body matching the exact visual 3D table shape (top flush at Y = 0)
+    // Tabletop physics bodies (static, twin_pier subBoxes, or kinematic dynamic deck)
+    this.tableBodies = [];
+    this.dynamicTableBody = null;
+    this.dynamicTime = 0;
+    this.lastSliderX = 0;
+    this.lastTurntableYaw = 0;
+    this.seesawAngle = 0;
+    this.shotFiredInLevel = false;
     const tp = this.activeTable.physics;
-    const tableShape =
-      tp.shape === 'cylinder'
-        ? new CANNON.Cylinder(tp.radius, tp.radius, tp.topThickness, 20)
-        : new CANNON.Box(
-            new CANNON.Vec3(tp.halfX, tp.topThickness * 0.5, tp.halfZ)
-          );
-    const tableBody = new CANNON.Body({
-      type: CANNON.Body.STATIC,
-      material: this.matDefault,
-      shape: tableShape,
-      position: new CANNON.Vec3(0, -tp.topThickness * 0.5, tp.centerZ),
-    });
-    this.world.addBody(tableBody);
+    const isDynamic = (def.dynamicKind ?? 'static') !== 'static';
+    if (tp.subBoxes && tp.subBoxes.length > 0) {
+      for (const sb of tp.subBoxes) {
+        const b = new CANNON.Body({
+          type: CANNON.Body.STATIC,
+          material: this.matDefault,
+          shape: new CANNON.Box(new CANNON.Vec3(sb.halfX, tp.topThickness * 0.5, sb.halfZ)),
+          position: new CANNON.Vec3(sb.offsetX, -tp.topThickness * 0.5, tp.centerZ + sb.offsetZ),
+        });
+        this.world.addBody(b);
+        this.tableBodies.push(b);
+      }
+    } else {
+      const tableShape =
+        tp.shape === 'cylinder'
+          ? new CANNON.Cylinder(tp.radius, tp.radius, tp.topThickness, 20)
+          : new CANNON.Box(
+              new CANNON.Vec3(tp.halfX, tp.topThickness * 0.5, tp.halfZ)
+            );
+      const tableBody = new CANNON.Body({
+        type: isDynamic ? CANNON.Body.KINEMATIC : CANNON.Body.STATIC,
+        material: this.matDefault,
+        shape: tableShape,
+        position: new CANNON.Vec3(0, -tp.topThickness * 0.5, tp.centerZ),
+      });
+      this.world.addBody(tableBody);
+      this.tableBodies.push(tableBody);
+      if (isDynamic) this.dynamicTableBody = tableBody;
+    }
 
     // Lower Courtyard Floor Deck below the table (top at Y = -2.4) so tumbled pieces bounce off floor
     const floorBody = new CANNON.Body({
@@ -704,22 +759,37 @@ export class SplashBusterEngine {
       const isTarget = bp.kind === 'duck' || bp.kind === 'jar_target';
       if (isTarget) targetCount++;
 
-      const mesh = createBlockMesh(bp.kind, bp.w, bp.h, bp.d, this.mats);
+      const shapeKind: BlockShape = bp.shape ?? 'box';
+      const mesh = createBlockMesh(bp.kind, bp.w, bp.h, bp.d, this.mats, shapeKind);
       const centerY = bp.y + bp.h * 0.5;
       mesh.position.set(bp.x, centerY, bp.z);
       if (bp.rotY) mesh.rotation.y = bp.rotY;
       this.scene.add(mesh);
 
+      const physShape =
+        shapeKind === 'cylinder'
+          ? new CANNON.Cylinder(Math.min(bp.w, bp.d) * 0.5, Math.min(bp.w, bp.d) * 0.5, bp.h, 12)
+          : shapeKind === 'sphere'
+            ? new CANNON.Sphere(Math.min(bp.w, bp.h, bp.d) * 0.5)
+            : new CANNON.Box(new CANNON.Vec3(bp.w * 0.5, bp.h * 0.5, bp.d * 0.5));
+
+      const blockMat =
+        bp.kind === 'ice'
+          ? this.matIce
+          : bp.kind === 'rubber'
+            ? this.matRubber
+            : bp.kind === 'steel'
+              ? this.matSteel
+              : this.matDefault;
+
       const mass = this.getBlockMass(bp.kind, bp.w * bp.h * bp.d);
       const body = new CANNON.Body({
         mass,
-        material: bp.kind === 'ice' ? this.matIce : this.matDefault,
-        shape: new CANNON.Box(
-          new CANNON.Vec3(bp.w * 0.5, bp.h * 0.5, bp.d * 0.5)
-        ),
+        material: blockMat,
+        shape: physShape,
         position: new CANNON.Vec3(bp.x, centerY, bp.z),
         linearDamping: 0.05,
-        angularDamping: 0.1,
+        angularDamping: shapeKind === 'sphere' ? 0.04 : 0.1,
         sleepSpeedLimit: 0.18,
         sleepTimeLimit: 0.45,
       });
@@ -742,11 +812,12 @@ export class SplashBusterEngine {
         queuedDestroy: false,
       };
 
-      // Queue impacts safely — NEVER call world.removeBody inside collide event!
+      // Queue impacts safely — compute contact lever arm for weak-point toppling torque!
       body.addEventListener('collide', (e: { contact: CANNON.ContactEquation; body: CANNON.Body }) => {
         if (block.destroyed || block.queuedDestroy || this.phase !== 'PLAYING') return;
         const impact = Math.abs(e.contact.getImpactVelocityAlongNormal());
-        this.handleBlockImpact(block, impact, e.body);
+        const rel = e.contact.bi === body ? e.contact.ri : e.contact.rj;
+        this.handleBlockImpact(block, impact, e.body, rel);
       });
 
       this.world.addBody(body);
@@ -780,95 +851,153 @@ export class SplashBusterEngine {
   }
 
   private getBlockMass(kind: BlockKind, volume: number): number {
-    const vol = Math.max(0.4, volume);
+    const vol = Math.max(0.32, volume);
     switch (kind) {
+      case 'balsa':
+        return vol * 0.45;
+      case 'steel':
+        return vol * 6.0;
       case 'stone':
-        return vol * 3.4;
+        return vol * 3.8;
+      case 'brick':
+        return vol * 2.1;
+      case 'rubber':
+        return vol * 1.4;
       case 'wood':
-        return vol * 1.05;
+        return vol * 1.2;
       case 'fruit':
         return vol * 0.85;
       case 'ice':
-        return vol * 1.15;
+        return vol * 1.05;
       case 'glass':
         return vol * 0.65;
       case 'tnt':
         return 1.2;
       case 'duck':
-        return 0.7;
+        return 0.68;
       case 'jar_target':
-        return 0.75;
+        return 0.72;
     }
   }
 
   private getBlockHp(kind: BlockKind): number {
     switch (kind) {
+      case 'balsa':
+        return 1.6;
       case 'glass':
-        return 2.2;
+        return 2.0;
       case 'jar_target':
-        return 2.3;
+        return 2.2;
       case 'tnt':
-        return 2.4;
+        return 2.2;
       case 'duck':
-        return 3.1;
+        return 2.8;
       case 'fruit':
-        return 3.2;
+        return 2.8;
       case 'ice':
-        return 3.4;
+        return 3.0;
       case 'wood':
-        return 9.0;
+        return 8.5;
+      case 'brick':
+        return 12.5;
       case 'stone':
-        return 17.5;
+        return 22.0;
+      case 'rubber':
+        return 28.0;
+      case 'steel':
+        return 65.0;
     }
   }
 
   private handleBlockImpact(
     block: DynamicBlock,
     impact: number,
-    otherBody: CANNON.Body
+    otherBody: CANNON.Body,
+    relContact?: CANNON.Vec3
   ) {
-    if (impact < 1.6) return;
+    if (impact < 1.5) return;
 
     const hitByCannonball = otherBody.material === this.matBall;
+
+    // Weak-point structural leverage: hitting pillar ends/edges deals 1.45x fracture + topple torque
+    const leverY = relContact ? Math.abs(relContact.y) / Math.max(0.25, block.h * 0.5) : 0;
+    const leverX = relContact ? Math.abs(relContact.x) / Math.max(0.25, block.w * 0.5) : 0;
+    const isWeakPoint = Math.max(leverX, leverY) >= 0.48;
+    const leverageMult = isWeakPoint ? 1.45 : 1.0;
+
+    if (hitByCannonball && relContact && isWeakPoint && block.kind !== 'rubber') {
+      _cannonImpulse.set(
+        otherBody.velocity.x * 0.28,
+        Math.max(0.6, otherBody.velocity.y * 0.2),
+        otherBody.velocity.z * 0.28
+      );
+      block.body.applyImpulse(_cannonImpulse, relContact);
+    }
+
+    if (block.kind === 'rubber' && hitByCannonball) {
+      this.bannerText = 'RICOCHET!';
+      this.bannerTimer = 0.85;
+      splashAudio.playWoodKnock(0.65);
+      return;
+    }
 
     if (block.kind === 'tnt' && (hitByCannonball || impact >= 2.2)) {
       this.queueBlockDestroy(block, true);
       return;
     }
 
-    // Direct cannonball hits punch right through fragile glass/ice/fruit/targets!
+    // Direct cannonball hits punch straight through ultra-light & fragile pieces
     if (
       hitByCannonball &&
-      (block.kind === 'glass' ||
+      (block.kind === 'balsa' ||
+        block.kind === 'glass' ||
         block.kind === 'jar_target' ||
         block.kind === 'fruit' ||
         block.kind === 'ice' ||
         block.kind === 'duck')
     ) {
       this.queueBlockDestroy(block, false);
-      // Let cannonball plow through fragile items instead of dead-stopping
       const proj = this.projectiles.find((p) => p.body === otherBody);
       if (proj) {
         otherBody.velocity.set(
-          proj.prevVel.x * 0.78,
-          proj.prevVel.y * 0.78,
-          proj.prevVel.z * 0.78
+          proj.prevVel.x * 0.8,
+          proj.prevVel.y * 0.8,
+          proj.prevVel.z * 0.8
         );
       }
       return;
     }
 
-    if (impact >= block.hp * 0.38) {
-      block.hp -= impact * (hitByCannonball ? 0.95 : 0.65);
+    if (block.kind === 'steel' && hitByCannonball && !isWeakPoint) {
+      this.spawnDebrisBurst(
+        _v1.set(block.body.position.x, block.body.position.y, block.body.position.z),
+        6,
+        0xfde047,
+        0.09,
+        5.5
+      );
+      this.bannerText = 'ARMORED · Aim at weak supports!';
+      this.bannerTimer = 1.1;
+      splashAudio.playStoneThud(0.95);
+      return;
+    }
+
+    if (impact >= block.hp * 0.34) {
+      block.hp -= impact * leverageMult * (hitByCannonball ? 1.0 : 0.65);
+      if (hitByCannonball && isWeakPoint && block.hp > 0 && (block.kind === 'brick' || block.kind === 'stone' || block.kind === 'wood')) {
+        markBlockCracked(block.mesh);
+        this.bannerText = 'WEAK POINT!';
+        this.bannerTimer = 0.85;
+      }
     }
 
     if (block.hp <= 0) {
       this.queueBlockDestroy(block, false);
-    } else if (impact > 3.0) {
+    } else if (impact > 2.8) {
       const intensity = Math.min(1, impact / 12);
-      if (block.kind === 'wood' || block.kind === 'fruit') {
+      if (block.kind === 'wood' || block.kind === 'fruit' || block.kind === 'balsa') {
         splashAudio.playWoodKnock(intensity);
-      } else if (block.kind === 'stone') {
+      } else if (block.kind === 'stone' || block.kind === 'brick' || block.kind === 'steel') {
         splashAudio.playStoneThud(intensity);
       } else if (block.kind === 'ice') {
         splashAudio.playIceCrack();
@@ -909,10 +1038,30 @@ export class SplashBusterEngine {
     const chainBonus = Math.min(4, this.chainCount) * 25;
 
     switch (block.kind) {
+      case 'balsa':
+        this.score += 90 + chainBonus;
+        this.spawnDebrisBurst(pos, 12, 0xf2d39c, 0.14, 6.6);
+        splashAudio.playWoodKnock(0.5);
+        break;
       case 'glass':
         this.score += 120 + chainBonus;
         this.spawnDebrisBurst(pos, 15, 0x7dd3fc, 0.16, 6.2);
         splashAudio.playGlassShatter();
+        break;
+      case 'brick':
+        this.score += 160 + chainBonus;
+        this.spawnDebrisBurst(pos, 14, 0xb45339, 0.19, 5.2);
+        splashAudio.playStoneThud(0.8);
+        break;
+      case 'rubber':
+        this.score += 150 + chainBonus;
+        this.spawnDebrisBurst(pos, 12, 0xec4899, 0.17, 7.2);
+        splashAudio.playWoodKnock(0.65);
+        break;
+      case 'steel':
+        this.score += 240 + chainBonus;
+        this.spawnDebrisBurst(pos, 16, 0x64748b, 0.2, 5.8);
+        splashAudio.playStoneThud(1.0);
         break;
       case 'ice':
         this.score += 140 + chainBonus;
@@ -1328,6 +1477,93 @@ export class SplashBusterEngine {
     if (this.phase === 'PLAYING') {
       this.timeSinceLastShot += dt;
 
+      // Dynamic kinematic tables (turntable / seesaw / slider) — carry resting blocks cleanly with zero spawn shear!
+      const dynKind = this.level.dynamicKind ?? 'static';
+      if (this.dynamicTableBody && this.activeTable && dynKind !== 'static') {
+        this.dynamicTime += dt;
+        const spd = this.level.dynamicSpeed ?? 0.35;
+        const tp = this.activeTable.physics;
+
+        if (dynKind === 'slider') {
+          const nextX = Math.sin(this.dynamicTime * spd) * 1.15;
+          const dx = nextX - this.lastSliderX;
+          this.lastSliderX = nextX;
+          this.dynamicTableBody.position.x = nextX;
+          this.dynamicTableBody.velocity.set(0, 0, 0);
+          this.activeTable.group.position.x = nextX;
+          // Rigidly carry all intact blocks riding on the sliding barge (no shear at spawn!)
+          for (const b of this.blocks) {
+            if (b.destroyed) continue;
+            if (!this.shotFiredInLevel || b.body.position.y >= -0.05) {
+              b.body.position.x += dx;
+            }
+          }
+        } else if (dynKind === 'turntable') {
+          const nextYaw = this.dynamicTime * spd;
+          const dYaw = nextYaw - this.lastTurntableYaw;
+          this.lastTurntableYaw = nextYaw;
+          this.dynamicTableBody.quaternion.setFromEuler(0, nextYaw, 0);
+          this.dynamicTableBody.angularVelocity.set(0, 0, 0);
+          this.activeTable.group.rotation.y = nextYaw;
+          const cosA = Math.cos(dYaw);
+          const sinA = Math.sin(dYaw);
+          for (const b of this.blocks) {
+            if (b.destroyed) continue;
+            if (!this.shotFiredInLevel || b.body.position.y >= -0.05) {
+              const rx = b.body.position.x;
+              const rz = b.body.position.z - tp.centerZ;
+              b.body.position.x = rx * cosA + rz * sinA;
+              b.body.position.z = tp.centerZ + (-rx * sinA + rz * cosA);
+              _quat.setFromAxisAngle(_upVec, dYaw);
+              const q = new THREE.Quaternion(
+                b.body.quaternion.x,
+                b.body.quaternion.y,
+                b.body.quaternion.z,
+                b.body.quaternion.w
+              );
+              q.premultiply(_quat);
+              b.body.quaternion.set(q.x, q.y, q.z, q.w);
+            }
+          }
+        } else if (dynKind === 'seesaw') {
+          let torque = 0;
+          if (this.shotFiredInLevel) {
+            for (const b of this.blocks) {
+              if (!b.destroyed && b.body.position.y > -0.2) {
+                torque += b.body.position.x * b.body.mass;
+              }
+            }
+          }
+          const targetAngle = this.shotFiredInLevel
+            ? THREE.MathUtils.clamp(
+                -torque * 0.008 + Math.sin(this.dynamicTime * 0.8) * 0.035,
+                -0.12,
+                0.12
+              )
+            : Math.sin(this.dynamicTime * 0.65) * 0.04;
+          const prevAngle = this.seesawAngle;
+          this.seesawAngle = THREE.MathUtils.damp(this.seesawAngle, targetAngle, 2.8, dt);
+          const dAng = this.seesawAngle - prevAngle;
+          this.dynamicTableBody.quaternion.setFromEuler(0, 0, this.seesawAngle);
+          this.dynamicTableBody.angularVelocity.set(0, 0, 0);
+          this.activeTable.group.rotation.z = this.seesawAngle;
+          if (!this.shotFiredInLevel && Math.abs(dAng) > 1e-6) {
+            const cosA = Math.cos(dAng);
+            const sinA = Math.sin(dAng);
+            for (const b of this.blocks) {
+              if (b.destroyed) continue;
+              const rx = b.body.position.x;
+              const ry = b.body.position.y;
+              b.body.position.x = rx * cosA - ry * sinA;
+              b.body.position.y = rx * sinA + ry * cosA;
+              const qRot = new CANNON.Quaternion();
+              qRot.setFromEuler(0, 0, dAng);
+              b.body.quaternion = qRot.mult(b.body.quaternion);
+            }
+          }
+        }
+      }
+
       // Save pre-step projectile velocities for smooth plow-through on fragile glass/jars
       for (const p of this.projectiles) {
         p.prevVel.set(p.body.velocity.x, p.body.velocity.y, p.body.velocity.z);
@@ -1576,12 +1812,22 @@ export class SplashBusterEngine {
     this.onHudUpdate({
       phase: this.phase,
       levelId: this.level.id,
+      totalStages: TOTAL_SPLASH_STAGES,
       levelName: this.level.name,
       levelSubtitle: this.level.subtitle,
       levelHint: this.level.hint,
       theme: this.level.theme,
+      biomeName: this.level.biomeName ?? BIOME_META[this.level.theme].name,
       tableStyle: this.level.tableStyle,
       tableName: this.level.tableName,
+      dynamicKind: this.level.dynamicKind ?? 'static',
+      materialTags: Array.from(
+        new Set(
+          this.level.blocks
+            .map((b) => b.kind)
+            .filter((k) => k !== 'duck' && k !== 'jar_target' && k !== 'tnt')
+        )
+      ),
       aimMode: this.aimMode,
       score: this.score,
       targetsTotal: this.targetsTotal,
@@ -1598,7 +1844,7 @@ export class SplashBusterEngine {
       shotInFlight: this.projectiles.length > 0,
       chainCount: this.chainCount,
       earnedStars: this.earnedStars,
-      hasNextLevel: this.level.id < SPLASH_LEVELS.length,
+      hasNextLevel: this.level.id < TOTAL_SPLASH_STAGES,
       extraAmmoUsed: this.extraAmmoUsed,
       bannerText: this.bannerText,
     });
@@ -1735,12 +1981,19 @@ export class SplashBusterEngine {
     dom.addEventListener('pointercancel', this.handlePointerUp);
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('resize', this.handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.handleResize());
+      this.resizeObserver.observe(this.container);
+    }
   }
 
   public destroy() {
     this.destroyed = true;
     cancelAnimationFrame(this.frameId);
     clearTimeout(this.frameId);
+
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
 
     const dom = this.renderer.domElement;
     dom.removeEventListener('pointerdown', this.handlePointerDown);
