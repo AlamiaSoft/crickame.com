@@ -57,6 +57,10 @@ describe('Game Visual Studio — Visual Identity & Prompt Compiler', () => {
     expect(compiled.negativePrompt).toContain('overlapping frames');
     expect(compiled.frameGrid).toEqual({ cols: 4, rows: 1 });
     expect(compiled.comfySettings.targetGpu).toContain('GTX 1080 Ti');
+    expect(compiled.comfySettings.comfyBuild).toContain('cu126');
+    expect(compiled.comfySettings.modelFamily).toBe('sd15');
+    expect(compiled.comfySettings.batchSize).toBe(1);
+    expect(compiled.comfySettings.recommendedCheckpoint).toContain('dreamshaper_8');
     expect(compiled.comfySettings.precision).toBe('fp16');
     expect(compiled.comfySettings.avoidFlags).toContain('--fp8');
     expect(compiled.comfySettings.avoidFlags).toContain('--bf16');
@@ -85,6 +89,21 @@ describe('Game Visual Studio — Visual Identity & Prompt Compiler', () => {
     expect(compiled.chromaBackgroundHex).toBe('#FF00FF');
     expect(compiled.frameGrid).toEqual({ cols: 4, rows: 3 });
     expect(compiled.positivePrompt).toContain('3-row by 4-column');
+  });
+
+  it('compiles tileset_modular_platformer as a 4x2 SD 1.5 chroma-key autotile pack', () => {
+    const bible = getVisualIdentityByGameId('critterlink')!;
+    const compiled = compileVisualAssetPrompt({
+      identity: bible,
+      recipe: 'tileset_modular_platformer',
+      subject: 'Sunlit Meadow Cliffs & Bridges',
+    });
+
+    expect(compiled.chromaBackgroundHex).toBe('#FF00FF');
+    expect(compiled.frameGrid).toEqual({ cols: 4, rows: 2 });
+    expect(compiled.comfySettings.width).toBe(768);
+    expect(compiled.comfySettings.height).toBe(512);
+    expect(compiled.positivePrompt).toContain('4-column by 2-row');
   });
 });
 

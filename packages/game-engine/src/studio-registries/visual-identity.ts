@@ -24,6 +24,7 @@ export type VisualAssetRecipeKind =
   | 'expression_strip'
   | 'pose_strip'
   | 'walk_directional_sheet'
+  | 'tileset_modular_platformer'
   | 'environment_tile'
   | 'world_backdrop'
   | 'fx_strip'
@@ -89,12 +90,16 @@ export interface CompilePromptOptions {
 export interface LocalGpuComfySettings {
   targetGpu: string;
   architecture: string;
+  comfyBuild: string;
+  modelFamily: 'sd15' | 'sdxl';
+  batchSize: number;
   vramBudgetGb: number;
   precision: 'fp16';
   avoidFlags: readonly string[];
   recommendedCheckpoint: string;
   width: number;
   height: number;
+  upscaleNote: string;
   sampler: string;
   scheduler: string;
   steps: number;
@@ -161,6 +166,15 @@ export const VISUAL_ASSET_RECIPES: ReadonlyArray<{
       'Single 3×4 chroma-key sheet (Row 1: Side-Right mirrored for Left, Row 2: Up/Away, Row 3: Down/Toward) for multi-directional top-down/3/4 journeys in 1 generation call.',
     defaultSize: { width: 1280, height: 960 },
     defaultGrid: { cols: 4, rows: 3 },
+    needsChromaKey: true,
+  },
+  {
+    kind: 'tileset_modular_platformer',
+    label: 'Modular Platformer Tileset (Autotile Pack)',
+    description:
+      'Orthographic modular terrain & bridge tiles (mossy grass cap, cliff body, left/mid/right edges, timber planks, spring toadstool, pier) for side-scroller stages.',
+    defaultSize: { width: 768, height: 512 },
+    defaultGrid: { cols: 4, rows: 2 },
     needsChromaKey: true,
   },
   {
@@ -535,10 +549,14 @@ export function compileVisualAssetPrompt(opts: CompilePromptOptions): CompiledAs
     opts.recipe === 'expression_strip' ||
     opts.recipe === 'pose_strip' ||
     opts.recipe === 'fx_strip' ||
-    opts.recipe === 'walk_directional_sheet'
+    opts.recipe === 'walk_directional_sheet' ||
+    opts.recipe === 'tileset_modular_platformer'
       ? Math.max(2, Math.min(6, Math.round(opts.frameCount ?? recipeDef.defaultGrid.cols)))
       : 1;
-  const frameRows = opts.recipe === 'walk_directional_sheet' ? recipeDef.defaultGrid.rows : 1;
+  const frameRows =
+    opts.recipe === 'walk_directional_sheet' || opts.recipe === 'tileset_modular_platformer'
+      ? recipeDef.defaultGrid.rows
+      : 1;
   const needsChroma = opts.chromaKeyBg ?? recipeDef.needsChromaKey;
   const cleanSubject = (opts.subject || 'main game asset').trim().slice(0, 260);
   const exprList =
@@ -563,6 +581,10 @@ export function compileVisualAssetPrompt(opts: CompilePromptOptions): CompiledAs
   } else if (opts.recipe === 'walk_directional_sheet') {
     layoutParts.push(
       '3-row by 4-column directional walk-cycle sprite sheet on one canvas with wide uniform blank spacing between every row and column: Row 1 (top) side three-quarter profile facing RIGHT (mirrored in-engine for Left) — contact left, passing, contact right, trot bounce; Row 2 (middle) walking UP/AWAY facing away from camera — 4 stride frames; Row 3 (bottom) walking DOWN/TOWARD camera — 4 stride frames. Identical character height, proportions, and accessory colors across all 12 frames.',
+    );
+  } else if (opts.recipe === 'tileset_modular_platformer') {
+    layoutParts.push(
+      'Orthographic 2D side-scroller modular platformer tileset arranged in a clean 4-column by 2-row grid with wide blank spacing between every tile (zero perspective tilt): Row 1 left-to-right — mossy grass top-left corner cap, mossy grass top-middle tile, mossy grass top-right corner cap, solid cliff earth fill block; Row 2 left-to-right — carved wooden plank bridge segment, bouncy red-spotted toadstool spring pad, calm teal water surface strip, wooden riverboat ferry dock pier. Cohesive stylized matte toy shading across all 8 tiles.',
     );
   } else if (opts.recipe === 'character_reference') {
     layoutParts.push(
@@ -597,7 +619,7 @@ export function compileVisualAssetPrompt(opts: CompilePromptOptions): CompiledAs
     `Materials: ${id.materials}.`,
     `Lighting: ${id.lighting}.`,
     `Camera & scale: ${id.cameraAndScale}.`,
-    opts.recipe === 'world_backdrop'
+    opts.recipe === 'world_backdrop' || opts.recipe === 'tileset_modular_platformer'
       ? `Environment: ${id.environmentLanguage}.`
       : `Design language: ${id.characterLanguage}.`,
     opts.extraNotes?.trim() ? `Extra direction: ${opts.extraNotes.trim().slice(0, 200)}.` : '',
@@ -616,16 +638,33 @@ export function compileVisualAssetPrompt(opts: CompilePromptOptions): CompiledAs
   ];
 
   // Tuned specifically for NVIDIA GeForce GTX 1080 Ti (11 GB Pascal sm_61):
-  // FP16 only — no BF16/FP8 Tensor Core flags!
+  // Legacy CUDA 12.6 portable ComfyUI + SD 1.5 FP16 + batch_size=1 — no BF16/FP8 flags!
+  const sd15Size =
+    opts.recipe === 'walk_directional_sheet'
+      ? { width: 768, height: 576 }
+      : opts.recipe === 'tileset_modular_platformer' ||
+          opts.recipe === 'world_backdrop' ||
+          opts.recipe === 'concept_board' ||
+          opts.recipe === 'expression_strip' ||
+          opts.recipe === 'pose_strip' ||
+          opts.recipe === 'fx_strip'
+        ? { width: 768, height: 512 }
+        : { width: 512, height: 512 };
+
   const comfySettings: LocalGpuComfySettings = {
     targetGpu: 'NVIDIA GeForce GTX 1080 Ti (11 GB)',
     architecture: 'Pascal (sm_61)',
+    comfyBuild: 'ComfyUI_windows_portable_nvidia_cu126 (Legacy CUDA 12.6 for Pascal sm_61)',
+    modelFamily: 'sd15',
+    batchSize: 1,
     vramBudgetGb: 11,
     precision: 'fp16',
     avoidFlags: ['--fp8', '--bf16', '--nvfp4'],
-    recommendedCheckpoint: 'sd_xl_base_1.0.safetensors (or DreamShaperXL_Turbo_v2_1.safetensors)',
-    width: recipeDef.defaultSize.width,
-    height: recipeDef.defaultSize.height,
+    recommendedCheckpoint:
+      'dreamshaper_8.safetensors (SD 1.5 primary; revAnimated_v122 for characters; DreamShaperXL_Turbo experimental)',
+    width: sd15Size.width,
+    height: sd15Size.height,
+    upscaleNote: 'Generate at SD 1.5 native size with batch_size=1, then 2x upscale & compress < 150 KB',
     sampler: 'dpmpp_2m_sde',
     scheduler: 'karras',
     steps: 24,

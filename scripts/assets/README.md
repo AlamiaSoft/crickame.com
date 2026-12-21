@@ -60,3 +60,35 @@ Renders a 2×-DPR multi-scale visual QA contact sheet (`112px` hero dark, `66px`
 ```bash
 node scripts/assets/preview-game-icons.mjs --out /tmp/game_icons_qa.png
 ```
+
+## Local GPU (GTX 1080 Ti · Legacy `cu126` · SD 1.5) & Spiffy Asset Studio
+
+> **Pascal `sm_61` Compatibility Note:** On NVIDIA GTX 10-series GPUs (such as the GTX 1080 Ti 11 GB), use the **ComfyUI Windows Portable NVIDIA Legacy `cu126` build** rather than modern CUDA 12.8+ wheels, and start with **SD 1.5 FP16 checkpoints (`dreamshaper_8.safetensors`, `batch_size = 1`)**. Delegate heavy autotile packing, BiRefNet RGBA cutouts, normal-map lighting, and sprite-sheet slicing to **Spiffy Asset Studio** (`https://github.com/JaySpiffy/GameAssetStudio`, MCP server `studio_mcp/server.py`).
+
+### `setup-local-gpu-tools.ps1`
+
+Diagnoses GPU/ComfyUI/Spiffy readiness, optionally extracts a downloaded `cu126` archive, downloads `DreamShaper 8`, clones Spiffy Asset Studio, and prints the Antigravity MCP snippet:
+
+```powershell
+.\scripts\assets\setup-local-gpu-tools.ps1 -CheckOnly
+.\scripts\assets\setup-local-gpu-tools.ps1 -InstallRoot E:\AI-Tools -CloneSpiffy
+```
+
+### `generate-local-gpu.mjs`
+
+Zero-dependency Node 20+ CLI bridge from GamePad Visual Identity Art Bibles (`critterlink`, `orbitlink`, `brickit`, `cat-jump`) to local ComfyUI (`http://127.0.0.1:8188`):
+
+```bash
+node scripts/assets/generate-local-gpu.mjs --check
+node scripts/assets/generate-local-gpu.mjs --game critterlink --recipe tileset_modular_platformer --subject "Mossy Woodland Cliffs" --dry-run
+node scripts/assets/generate-local-gpu.mjs --game critterlink --recipe environment_tile --subject "Red-spotted toadstool spring pad" --out tmp/toadstool.png
+```
+
+### `import-spiffy-pack.mjs`
+
+Imports PNG/JPG exports from Spiffy Asset Studio or ComfyUI, resizes and compresses them strictly under the `150 KB` CI asset budget (`apps/web/tests/perf-budget.test.ts`), and emits ready-to-paste `ApprovedAssetRef` JSON:
+
+```bash
+node scripts/assets/import-spiffy-pack.mjs --game critterlink --input tmp/toadstool.png --name toadstool-spring --recipe environment_tile
+node scripts/assets/import-spiffy-pack.mjs --game woodland-trail --input-dir E:\AI-Tools\exports\woodland --manifest-out tmp/woodland-manifest.json
+```
