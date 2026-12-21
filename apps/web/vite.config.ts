@@ -329,6 +329,7 @@ export default defineConfig({
         floodit: resolve(__dirname, 'floodit.html'),
         orbitlink: resolve(__dirname, 'orbitlink.html'),
         critterlink: resolve(__dirname, 'critterlink.html'),
+        woodlandTrail: resolve(__dirname, 'woodland-trail.html'),
         prismPulse: resolve(__dirname, 'prism-pulse.html'),
         ludoArena: resolve(__dirname, 'ludo-arena.html'),
         orbitSnap: resolve(__dirname, 'orbit-snap.html'),

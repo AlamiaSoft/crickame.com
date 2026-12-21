@@ -18,6 +18,7 @@ import {
   designDeterministicUiThemeFromPrompt,
   forkGamePackageV2,
   generateVerifiedCritterlinkStage,
+  generateVerifiedWoodlandTrailStage,
   getDeterministicSuggestions,
   getStudioCapability,
   getStudioSpriteById,
@@ -33,6 +34,7 @@ import {
   validateAndNormalizeGameSpec,
   verifyAndRepairGameSpec,
   verifyCritterlinkStage,
+  verifySideScrollerStage,
   type CapabilityBinding,
   type CapabilityCategory,
   type CapabilityRenderAdapter,
@@ -586,6 +588,42 @@ const MCP_TOOLS: McpToolDef[] = [
         stage: { type: 'object' },
         authorName: { type: 'string' },
         isPublic: { type: 'boolean' },
+      },
+      required: ['stage'],
+    },
+  },
+  {
+    name: 'studio_design_platformer_stage',
+    description:
+      'Creates 1–20 verified declarative SideScrollerStageSpec levels (mossy cliffs, timber bridges, spring toadstools, moving platforms, and riverboat ferries) for Woodland Trail and reusable side-scrollers.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        storyIntro: { type: 'string' },
+        biomeId: { type: 'string' },
+        heroId: { type: 'string' },
+        goalCritterId: { type: 'string' },
+        segments: { type: 'number', description: 'Number of trail segments (4–10)' },
+        includeFerry: { type: 'boolean' },
+        includeSprings: { type: 'boolean' },
+        includeMoving: { type: 'boolean' },
+        includeCrumble: { type: 'boolean' },
+        count: { type: 'number', description: 'Optional batch size (1–20, default 1)' },
+        seed: { type: 'number' },
+      },
+    },
+  },
+  {
+    name: 'studio_verify_platformer_stage',
+    description:
+      'Validates any declarative SideScrollerStageSpec (verifies spawn/goal, jump/spring/ferry reachability gaps, and parTimeSec > 0).',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        stage: { type: 'object' },
       },
       required: ['stage'],
     },
@@ -1554,6 +1592,50 @@ mcpRouter.post('/', async (c) => {
 
       case 'studio_verify_journey_stage': {
         payload = verifyCritterlinkStage(args.stage);
+        break;
+      }
+
+      case 'studio_design_platformer_stage': {
+        const seed = typeof args.seed === 'number' ? Math.abs(Math.floor(args.seed)) : 20261221;
+        const batchCount =
+          typeof args.count === 'number' && Number.isFinite(args.count)
+            ? Math.max(1, Math.min(20, Math.round(args.count)))
+            : 1;
+        const buildOne = (idx: number) => {
+          const itemSeed = seed + idx * 4999;
+          const baseTitle = String(args.title || 'Woodland Trail').slice(0, 42);
+          const stage = generateVerifiedWoodlandTrailStage({
+            id: ((itemSeed + idx) % 9000) + 100,
+            title: batchCount > 1 ? `${baseTitle} #${idx + 1}`.slice(0, 48) : baseTitle,
+            storyIntro: String(args.storyIntro || 'Hop across mossy cliffs & wooden riverboats!').slice(0, 140),
+            biomeId: String(args.biomeId || 'sunlit-meadow'),
+            heroId: String(args.heroId || 'hazel-hen'),
+            goalCritterId: String(args.goalCritterId || 'chicks-nest'),
+            segments: typeof args.segments === 'number' ? Math.max(4, Math.min(10, Math.round(args.segments))) : 6,
+            includeFerry: typeof args.includeFerry === 'boolean' ? args.includeFerry : true,
+            includeSprings: typeof args.includeSprings === 'boolean' ? args.includeSprings : true,
+            includeMoving: typeof args.includeMoving === 'boolean' ? args.includeMoving : idx % 2 === 1,
+            includeCrumble: typeof args.includeCrumble === 'boolean' ? args.includeCrumble : false,
+            seed: itemSeed,
+          });
+          return { stage, verification: verifySideScrollerStage(stage) };
+        };
+        if (batchCount === 1) {
+          payload = buildOne(0);
+        } else {
+          const items = Array.from({ length: batchCount }, (_, i) => buildOne(i));
+          payload = {
+            count: batchCount,
+            stages: items.map((x) => x.stage),
+            verifications: items.map((x) => x.verification),
+            allValid: items.every((x) => x.verification.valid),
+          };
+        }
+        break;
+      }
+
+      case 'studio_verify_platformer_stage': {
+        payload = verifySideScrollerStage(args.stage);
         break;
       }
 

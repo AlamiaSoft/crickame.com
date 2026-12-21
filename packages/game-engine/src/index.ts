@@ -45,6 +45,7 @@ export * from './games/thumb-duel';
 export * from './games/gridlock-iso';
 export * from './games/orbitlink';
 export * from './games/critterlink';
+export * from './games/woodland-trail';
 export * from './games/prism-pulse';
 export {
   WORD_LADDER_MANIFEST,

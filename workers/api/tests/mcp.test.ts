@@ -30,8 +30,10 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
       result: { tools: Array<{ name: string }> };
     };
     const creatorNames = creatorList.result.tools.map((t) => t.name);
-    expect(creatorNames).toHaveLength(36);
+    expect(creatorNames).toHaveLength(38);
     expect(creatorNames).toContain('studio_design_journey_stage');
+    expect(creatorNames).toContain('studio_design_platformer_stage');
+    expect(creatorNames).toContain('studio_verify_platformer_stage');
     expect(creatorNames).toContain('studio_verify_journey_stage');
     expect(creatorNames).toContain('studio_publish_journey_story');
     expect(creatorNames).toContain('studio_list_visual_identities');
@@ -67,7 +69,7 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     const adminList = (await adminListRes.json()) as {
       result: { tools: Array<{ name: string }> };
     };
-    expect(adminList.result.tools).toHaveLength(40);
+    expect(adminList.result.tools).toHaveLength(42);
     expect(adminList.result.tools.some((t) => t.name === 'studio_promote_to_catalog')).toBe(true);
     expect(adminList.result.tools.some((t) => t.name === 'admin_platform_health')).toBe(true);
 
@@ -902,6 +904,36 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     for (const st of batchPayload.stages) {
       expect(st.zones).toHaveLength(4);
       expect(st.journeyAxis).toBe('vertical');
+    }
+
+    // Batch generation of N verified Woodland Trail side-scroller stages
+    const platRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 68,
+      method: 'tools/call',
+      params: {
+        name: 'studio_design_platformer_stage',
+        arguments: {
+          count: 3,
+          biomeId: 'blossom-canopy',
+          includeFerry: true,
+          title: 'Petal Run',
+        },
+      },
+    });
+    const platPayload = JSON.parse(
+      ((await platRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as {
+      count: number;
+      allValid: boolean;
+      stages: Array<{ biomeId: string; platforms: Array<{ kind: string }> }>;
+    };
+    expect(platPayload.count).toBe(3);
+    expect(platPayload.allValid).toBe(true);
+    expect(platPayload.stages).toHaveLength(3);
+    for (const ps of platPayload.stages) {
+      expect(ps.biomeId).toBe('blossom-canopy');
+      expect(ps.platforms.some((p) => p.kind === 'ferry')).toBe(true);
     }
   });
 });

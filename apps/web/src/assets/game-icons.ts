@@ -43,6 +43,7 @@ export type GameIconId =
   | 'thumb-duel'
   | 'orbitlink'
   | 'critterlink'
+  | 'woodland-trail'
   | 'prism-pulse'
   | 'ludo-arena'
   | 'hellfire-rider'
@@ -345,6 +346,14 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #7CB37A, #FFD166)',
     motifId: 'orbital-rings',
     hrefMatchers: ['/puzzles/critterlink', '/critterlink'],
+  },
+  {
+    id: 'woodland-trail',
+    title: 'Woodland Trail',
+    subtitle: 'Cozy Side-Scroller Platformer',
+    cardGradient: 'linear-gradient(135deg, #6BBF7B, #FF9E64)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/woodland-trail', '/woodland-trail'],
   },
   {
     id: 'prism-pulse',
@@ -1257,6 +1266,7 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'thumb-duel': return buildThumbDuelIconSvg();
     case 'orbitlink': return buildOrbitlinkIconSvg();
     case 'critterlink': return buildCritterlinkIconSvg();
+    case 'woodland-trail': return buildWoodlandTrailIconSvg();
     case 'prism-pulse': return buildPrismPulseIconSvg();
     case 'ludo-arena': return buildLudoArenaIconSvg();
     case 'hellfire-rider': return buildHellfireRiderIconSvg();
@@ -1529,6 +1539,35 @@ function buildCritterlinkIconSvg(): string {
   <polygon points="87.5,58 92.5,58 90,62" fill="#F59E0B"/>
   <path d="M64 38 C64 34 58 31 58 36 C58 39 64 43 64 43 C64 43 70 39 70 36 C70 31 64 34 64 38Z" fill="#FF7E67"/>
   ${star4(64, 24, 5.5, '#FFD166')}
+</svg>`;
+}
+
+function buildWoodlandTrailIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>
+    <radialGradient id="wtSky" cx="42%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FFF7E8"/>
+      <stop offset="58%" stop-color="#DDF2DF"/>
+      <stop offset="100%" stop-color="#7CB37A"/>
+    </radialGradient>
+    <linearGradient id="wtSun" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE680"/>
+      <stop offset="100%" stop-color="#FF9E64"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#wtSky)"/>
+  <circle cx="88" cy="36" r="13" fill="url(#wtSun)"/>
+  <rect x="20" y="72" width="46" height="32" rx="10" fill="#7D583C"/>
+  <rect x="18" y="66" width="50" height="14" rx="7" fill="#7EC476"/>
+  <rect x="74" y="58" width="38" height="46" rx="10" fill="#6F4E35"/>
+  <rect x="72" y="52" width="42" height="14" rx="7" fill="#96D881"/>
+  <rect x="34" y="54" width="16" height="16" rx="6" fill="#FFF3DC"/>
+  <ellipse cx="42" cy="52" rx="18" ry="12" fill="#E86F5A"/>
+  <circle cx="34" cy="49" r="3" fill="#FFF7E8"/>
+  <circle cx="46" cy="45" r="3.4" fill="#FFF7E8"/>
+  <circle cx="52" cy="52" r="2.2" fill="#FFF7E8"/>
+  <path d="M52 44 Q72 20 92 46" fill="none" stroke="#FFD166" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>
+  ${star4(92, 42, 6, '#FFD166')}
 </svg>`;
 }
 

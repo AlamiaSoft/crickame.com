@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#EBF7EE" />
+  <title>Woodland Trail — Cozy Side-Scroller Platformer | GAMEPAD.win</title>
+  <meta name="description" content="Run, flutter-glide, bounce off toadstools, and ride wooden riverboats across sunlit woodland stages on GAMEPAD.win." />
+  <link rel="canonical" href="https://play.gamepad.win/arcade/woodland-trail" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=DM+Mono:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="/src/index.css" />
+  <link rel="stylesheet" href="/src/juice.css" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #FFF7E8 0%, #E5F5EB 60%, #CDEADC 100%);
+      color: #2F4838;
+    }
+    .wt-display { font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .wt-mono { font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace; }
+    #canvasWrapper {
+      position: relative; width: 100%; height: 100%; min-height: 240px;
+      touch-action: none; overflow: hidden;
+    }
+    #gameCanvas { display: block; width: 100%; height: 100%; }
+    .wt-card {
+      background: rgba(255, 251, 242, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(124, 179, 122, 0.42);
+      box-shadow: 0 22px 48px -10px rgba(47, 72, 56, 0.28), 0 2px 0 rgba(255, 255, 255, 0.85) inset;
+      color: #2F4838;
+    }
+    .wt-btn { transition: transform 0.14s ease, filter 0.15s ease; }
+    .wt-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .wt-btn:active:not(:disabled) { transform: scale(0.95); }
+    #stageSelect, #heroSelect {
+      height: 32px; max-width: min(220px, 60vw); padding: 0 10px;
+      border-radius: 9999px; border: 1px solid rgba(124, 179, 122, 0.48);
+      background: rgba(255, 251, 242, 0.95); color: #2F4838;
+      font-size: 12px; font-weight: 700; cursor: pointer; outline: none;
+    }
+    .wt-cloud-balloon {
+      position: fixed; left: 50%; top: 68px; z-index: 44;
+      max-width: min(320px, calc(100vw - 28px));
+      padding: 8px 16px; border-radius: 9999px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF9EE 100%);
+      border: 2px solid rgba(230, 184, 76, 0.65);
+      box-shadow: 0 10px 24px rgba(47, 72, 56, 0.18);
+      color: #2F4838; font-size: clamp(11px, 2.8vw, 13px); font-weight: 800;
+      text-align: center; pointer-events: none;
+      opacity: 0; transform: translate(-50%, -8px) scale(0.92);
+      transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .wt-cloud-balloon.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+    /* Responsive Touch Controls (shown on touch devices & compact screens) */
+    .wt-touch-layer {
+      position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 43; display: none; justify-content: space-between; align-items: flex-end;
+      padding: 0 max(16px, env(safe-area-inset-left)); pointer-events: none;
+    }
+    .wt-touch-layer.show { display: flex; }
+    .wt-pad-group { display: flex; gap: 10px; pointer-events: auto; }
+    .wt-pad-btn {
+      width: 58px; height: 58px; border-radius: 9999px;
+      background: rgba(255, 251, 242, 0.82);
+      border: 2px solid rgba(124, 179, 122, 0.6);
+      box-shadow: 0 8px 18px rgba(47, 72, 56, 0.22);
+      color: #2F4838; font-size: 22px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+      touch-action: none; cursor: pointer;
+    }
+    .wt-pad-btn.is-action {
+      background: linear-gradient(135deg, #FFD166 0%, #FF9E64 100%);
+      border-color: #FFF7E8; color: #3D2614; font-size: 13px;
+    }
+    .wt-pad-btn.is-dash {
+      width: 50px; height: 50px;
+      background: linear-gradient(135deg, #A78BFA 0%, #7C65E8 100%);
+      border-color: #FFF7E8; color: #FFFFFF; font-size: 12px;
+    }
+    .wt-pad-btn:active, .wt-pad-btn.pressed { transform: scale(0.92); filter: brightness(0.95); }
+
+    @keyframes wtPhoneTilt {
+      0%, 15%, 100% { transform: rotate(0deg); }
+      45%, 70% { transform: rotate(-90deg); }
+    }
+    .wt-rotate-icon { animation: wtPhoneTilt 2.4s ease-in-out infinite; }
+
+    /* Warm woodland overrides for HUD v2 */
+    .gp-hud-v2-score {
+      background: rgba(255, 251, 242, 0.92) !important;
+      border-color: rgba(124, 179, 122, 0.5) !important;
+      color: #2F4838 !important;
+      box-shadow: 0 8px 22px rgba(47, 72, 56, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    }
+    .gp-hud-v2-score .gp-hud-v2-label { color: #5C7A66 !important; }
+    .gp-hud-v2-score .gp-hud-v2-val { color: #2F4838 !important; }
+    .gp-hud-v2-score .gp-hud-v2-val.is-accent { color: #B47A0E !important; }
+    .gp-hud-v2-score .gp-hud-v2-divider { background: rgba(124, 179, 122, 0.38) !important; }
+    .gp-hud-v2-circle {
+      background: rgba(255, 251, 242, 0.94) !important;
+      border-color: rgba(124, 179, 122, 0.52) !important;
+      color: #2F4838 !important;
+      box-shadow: 0 8px 18px rgba(47, 72, 56, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    .gp-hud-v2-circle[aria-expanded="true"] {
+      background: linear-gradient(135deg, #FF9E64 0%, #FF7E67 100%) !important;
+      border-color: #FFF7E8 !important; color: #FFFDF8 !important;
+    }
+    .gp-hud-v2-bar {
+      background: rgba(255, 251, 242, 0.96) !important;
+      border-color: rgba(124, 179, 122, 0.48) !important;
+      color: #2F4838 !important;
+      box-shadow: 0 12px 30px rgba(47, 72, 56, 0.2) !important;
+    }
+    .gp-hud-v2-bar .gp-hud-v2-chip {
+      background: rgba(235, 247, 238, 0.96) !important;
+      border-color: rgba(124, 179, 122, 0.45) !important;
+      color: #2F4838 !important;
+    }
+    .gp-hud-v2-bar .gp-hud-v2-status { color: #4D6B58 !important; }
+    .gp-hud-v2-dialog {
+      background: rgba(255, 251, 242, 0.98) !important;
+      border-color: rgba(124, 179, 122, 0.5) !important;
+      color: #2F4838 !important;
+    }
+    .gp-hud-v2-dock {
+      background: rgba(255, 251, 242, 0.92) !important;
+      border-color: rgba(124, 179, 122, 0.45) !important;
+      box-shadow: 0 10px 24px rgba(47, 72, 56, 0.16) !important;
+    }
+  </style>
+  <script src="/analytics.js" defer></script>
+</head>
+<body class="h-dvh w-screen overflow-hidden relative">
+
+  <!-- Hidden/Reparented Controls for HUD v2 -->
+  <div id="wtLegacyControls" class="hidden">
+    <div id="gameBrandIcon"></div>
+    <span id="scoreDisplay">0</span>
+    <span id="itemsDisplay">0/0</span>
+    <span id="stageSubtitle">1. Acorn Meadow Run</span>
+    <select id="stageSelect" aria-label="Choose Woodland Trail Stage"></select>
+    <select id="heroSelect" aria-label="Choose Woodland Hero"></select>
+    <button id="dailyBtn" type="button" class="wt-btn px-3 h-8 rounded-full bg-[#FFEFC9] border border-[#E6B84C] text-xs font-extrabold text-[#5A3E0A] cursor-pointer whitespace-nowrap">Daily</button>
+    <button id="resetBtn" type="button" class="wt-btn px-3 h-8 rounded-full bg-[#FFF7E8] border border-[#D4B98E] text-xs font-bold text-[#4A3B28] cursor-pointer whitespace-nowrap">Reset</button>
+    <button id="fullscreenBtn" type="button" class="wt-btn px-3 h-8 rounded-full bg-[#FFF7E8] border border-[#D4B98E] text-xs font-bold text-[#4A3B28] cursor-pointer whitespace-nowrap">Fullscreen</button>
+
+    <button id="restartToolBtn" type="button" class="wt-btn px-3 py-1.5 rounded-full bg-[#EBF7EE] border border-[#7CB37A]/70 text-xs font-extrabold text-[#2F4838] cursor-pointer">Restart</button>
+    <button id="abilityToolBtn" type="button" class="wt-btn px-3 py-1.5 rounded-full bg-[#EDE6FF] border border-[#9E84E8]/60 text-xs font-extrabold text-[#402B78] cursor-pointer">Flutter</button>
+
+    <button id="muteBtn" type="button" class="wt-btn px-4 py-2 rounded-xl bg-[#EBF7EE] border border-[#7CB37A]/60 text-xs font-bold text-[#2F4838] w-full cursor-pointer">
+      <span id="muteLabel">Woodland Audio: On</span>
+    </button>
+    <button id="touchToggleBtn" type="button" class="wt-btn px-4 py-2 rounded-xl bg-[#FFEFC9] border border-[#E6B84C]/60 text-xs font-bold text-[#5A3E0A] w-full cursor-pointer">
+      <span id="touchToggleLabel">Touch Controls: Auto</span>
+    </button>
+    <a href="/puzzles/critterlink" class="wt-btn px-4 py-2 rounded-xl bg-[#E5F4F8] border border-[#56BDD8]/60 text-xs font-bold text-[#1F5669] no-underline flex items-center justify-center w-full">
+      Play Critterlink Puzzle &rarr;
+    </a>
+  </div>
+
+  <!-- Story Beat Cloud Balloon -->
+  <div id="cloudBalloon" class="wt-cloud-balloon" aria-live="polite"></div>
+
+  <!-- Full-Bleed Side-Scroller Canvas Stage -->
+  <main class="w-full h-full overflow-hidden relative">
+    <div id="canvasWrapper" data-luminous-stage="true" class="w-full h-full">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+  </main>
+
+  <!-- Touch Controls Overlay -->
+  <div id="touchControls" class="wt-touch-layer" aria-label="Touch gameplay controls">
+    <div class="wt-pad-group">
+      <button id="touchLeft" type="button" class="wt-pad-btn" aria-label="Move Left">&#9664;</button>
+      <button id="touchRight" type="button" class="wt-pad-btn" aria-label="Move Right">&#9654;</button>
+    </div>
+    <div class="wt-pad-group items-end">
+      <button id="touchAbility" type="button" class="wt-pad-btn is-dash" aria-label="Hero Ability">Dash</button>
+      <button id="touchJump" type="button" class="wt-pad-btn is-action" aria-label="Jump">Jump</button>
+    </div>
+  </div>
+
+  <!-- Rotate-to-Landscape Prompt (mobile portrait only) -->
+  <div id="orientationPrompt" class="fixed inset-0 z-[72] hidden items-center justify-center bg-[#2F4838]/60 backdrop-blur-md p-4">
+    <div class="wt-card rounded-3xl max-w-xs w-full p-5 text-center">
+      <div class="w-14 h-14 mx-auto mb-2.5 rounded-2xl bg-[#EBF7EE] border border-[#7CB37A]/45 flex items-center justify-center text-[#2F4838]">
+        <svg class="w-8 h-8 wt-rotate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="2" width="10" height="20" rx="2" ry="2" />
+          <line x1="12" y1="18" x2="12.01" y2="18" />
+        </svg>
+      </div>
+      <h2 class="wt-display text-xl font-extrabold text-[#2F4838] m-0">Rotate to Landscape</h2>
+      <p class="text-xs font-semibold text-[#5C7A66] mt-1.5 mb-4 leading-relaxed">
+        Woodland Trail plays best in wide landscape view so you can spot toadstools, bridges, and riverboats ahead!
+      </p>
+      <div class="flex flex-col gap-2">
+        <button id="enterLandscapeBtn" type="button" class="wt-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#52B788] to-[#3B9A6E] text-white font-extrabold text-sm shadow-md cursor-pointer border-0">
+          Switch to Landscape View
+        </button>
+        <button id="continuePortraitBtn" type="button" class="wt-btn w-full py-2 rounded-2xl bg-transparent border border-[#7CB37A]/35 text-xs font-bold text-[#2F4838] cursor-pointer">
+          Continue in Portrait anyway
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage Complete Reunion Modal -->
+  <div id="winModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-[#2F4838]/45 backdrop-blur-sm p-3 sm:p-4">
+    <div class="wt-card rounded-3xl max-w-sm w-full max-h-[88dvh] overflow-y-auto p-4 sm:p-6 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFEFC9] border border-[#E6B84C]/60 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#6E4909] mb-1.5">
+        Trail Complete
+      </div>
+      <div class="flex items-center justify-center gap-3 my-2">
+        <canvas id="winHeroCanvas" width="96" height="96" class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#EBF7EE] border border-[#7CB37A]/35"></canvas>
+        <span class="text-2xl text-[#FF7E67] font-black">&hearts;</span>
+        <canvas id="winGoalCanvas" width="96" height="96" class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#FFEFC9] border border-[#E6B84C]/35"></canvas>
+      </div>
+      <h2 id="winTitle" class="wt-display text-xl sm:text-2xl font-extrabold text-[#2F4838] m-0">Trail Cleared!</h2>
+      <p id="winSubtitle" class="text-xs sm:text-sm font-semibold text-[#5C7A66] mt-1 mb-2"></p>
+      <div class="grid grid-cols-3 gap-2 bg-[#EBF7EE] rounded-2xl p-2.5 sm:p-3 border border-[#7CB37A]/30 mb-3">
+        <div>
+          <div class="text-[10px] uppercase font-bold text-[#5C7A66]">Time</div>
+          <div id="winTime" class="wt-mono text-base sm:text-lg font-extrabold text-[#2F4838]">0.0s</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase font-bold text-[#8B6215]">Items</div>
+          <div id="winItems" class="wt-mono text-base sm:text-lg font-extrabold text-[#B47A0E]">0/0</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase font-bold text-[#2D6A4F]">Score</div>
+          <div id="winScore" class="wt-mono text-base sm:text-lg font-extrabold text-[#2D6A4F]">0</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="nextStageBtn" type="button" class="wt-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#52B788] to-[#3B9A6E] text-white font-extrabold text-sm shadow-md cursor-pointer border-0">
+          Next Trail &rarr;
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="replayBtn" type="button" class="wt-btn py-2 rounded-2xl bg-[#FFF7E8] border border-[#D4B98E] text-xs font-extrabold text-[#4A3B28] cursor-pointer">
+            Play Again
+          </button>
+          <a href="/arcade" class="wt-btn py-2 rounded-2xl bg-[#FFEFC9] border border-[#E6B84C] text-xs font-extrabold text-[#5A3E0A] no-underline flex items-center justify-center">
+            Arcade Hub
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/games/woodland-trail.ts"></script>
+</body>
+</html>

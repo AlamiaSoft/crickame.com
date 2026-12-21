@@ -34,6 +34,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/puzzles/floodit')).toBe('floodit.html');
     expect(resolveHtmlFileForPath('/puzzles/orbitlink')).toBe('orbitlink.html');
     expect(resolveHtmlFileForPath('/puzzles/critterlink')).toBe('critterlink.html');
+    expect(resolveHtmlFileForPath('/arcade/woodland-trail')).toBe('woodland-trail.html');
     expect(resolveHtmlFileForPath('/puzzles/prism-pulse')).toBe('prism-pulse.html');
     expect(resolveHtmlFileForPath('/board/ludo-arena')).toBe('ludo-arena.html');
     expect(resolveHtmlFileForPath('/arcade/orbit-snap')).toBe('orbit-snap.html');
@@ -80,6 +81,7 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/floodit')).toBe('floodit.html');
     expect(resolveHtmlFileForPath('/orbitlink')).toBe('orbitlink.html');
     expect(resolveHtmlFileForPath('/critterlink')).toBe('critterlink.html');
+    expect(resolveHtmlFileForPath('/woodland-trail')).toBe('woodland-trail.html');
     expect(resolveHtmlFileForPath('/prism-pulse')).toBe('prism-pulse.html');
     expect(resolveHtmlFileForPath('/ludo-arena')).toBe('ludo-arena.html');
     expect(resolveHtmlFileForPath('/orbit-snap')).toBe('orbit-snap.html');
