@@ -299,12 +299,20 @@ export interface SideScrollerVerification {
 // ---------------------------------------------------------------------------
 
 export const WOODLAND_TRAIL_WORLDS: readonly CritterlinkWorldBiome[] = [
-  ...CRITTERLINK_WORLDS,
+  ...CRITTERLINK_WORLDS.map((w) => {
+    const webpMap: Record<string, string> = {
+      'sunlit-meadow': '/assets/woodland-trail/sunlit-meadow-bg.webp',
+      'mushroom-hollow': '/assets/woodland-trail/mushroom-hollow-bg.webp',
+      'blossom-canopy': '/assets/woodland-trail/blossom-canopy-bg.webp',
+      'golden-lantern-grove': '/assets/woodland-trail/golden-lantern-bg.webp',
+    };
+    return webpMap[w.id] ? { ...w, backdropUrl: webpMap[w.id]! } : w;
+  }),
   {
     id: 'emerald-waterfall',
     name: 'Emerald Waterfall',
     rangeLabel: 'Ch. 2 · Falls',
-    backdropUrl: '/assets/woodland-trail/emerald-waterfall-bg.jpg',
+    backdropUrl: '/assets/woodland-trail/emerald-waterfall-bg.webp',
     skyTop: '#CBECE6',
     skyBottom: '#E9F8F3',
     overlayTint: 'rgba(220, 248, 242, 0.16)',
@@ -322,7 +330,7 @@ export const WOODLAND_TRAIL_WORLDS: readonly CritterlinkWorldBiome[] = [
     id: 'ancient-banyan',
     name: 'Ancient Banyan Canopy',
     rangeLabel: 'Ch. 1 · Climbs',
-    backdropUrl: '/assets/woodland-trail/ancient-banyan-canopy-bg.jpg',
+    backdropUrl: '/assets/woodland-trail/ancient-banyan-canopy-bg.webp',
     skyTop: '#D4EAD1',
     skyBottom: '#EFF9E6',
     overlayTint: 'rgba(235, 250, 226, 0.14)',
@@ -340,7 +348,7 @@ export const WOODLAND_TRAIL_WORLDS: readonly CritterlinkWorldBiome[] = [
     id: 'autumn-maple-gorge',
     name: 'Autumn Maple Gorge',
     rangeLabel: 'Ch. 3 · Gorge',
-    backdropUrl: '/assets/woodland-trail/autumn-maple-gorge-bg.jpg',
+    backdropUrl: '/assets/woodland-trail/autumn-maple-gorge-bg.webp',
     skyTop: '#FDE2BE',
     skyBottom: '#FCEFD9',
     overlayTint: 'rgba(255, 232, 198, 0.16)',
@@ -358,7 +366,7 @@ export const WOODLAND_TRAIL_WORLDS: readonly CritterlinkWorldBiome[] = [
     id: 'starlit-firefly-glade',
     name: 'Starlit Firefly Glade',
     rangeLabel: 'Ch. 4 · Night',
-    backdropUrl: '/assets/woodland-trail/starlit-firefly-glade-bg.jpg',
+    backdropUrl: '/assets/woodland-trail/starlit-firefly-glade-bg.webp',
     skyTop: '#16204A',
     skyBottom: '#2B3A6B',
     overlayTint: 'rgba(18, 28, 66, 0.22)',

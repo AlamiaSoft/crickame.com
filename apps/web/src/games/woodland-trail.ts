@@ -359,8 +359,8 @@ const TIME_PALETTES: Record<SideScrollerTimeOfDay, TimePalette> = {
   dawn: { skyTop: '#FFDDB8', skyBottom: '#EBF8EE', tint: 'rgba(255,222,184,0.16)', darkAlpha: 0, ambientKind: 'mote', icon: '🌅', label: 'Dawn' },
   day: { skyTop: '#C9ECFF', skyBottom: '#EFFAF2', tint: 'rgba(255,252,240,0.10)', darkAlpha: 0, ambientKind: 'mote', icon: '☀️', label: 'Day' },
   golden_hour: { skyTop: '#F9C98E', skyBottom: '#FCEAD2', tint: 'rgba(255,196,120,0.20)', darkAlpha: 0.08, ambientKind: 'leaf', icon: '🌇', label: 'Golden' },
-  twilight: { skyTop: '#2D3166', skyBottom: '#7E5E8A', tint: 'rgba(54,48,108,0.28)', darkAlpha: 0.34, ambientKind: 'firefly', icon: '🌆', label: 'Twilight' },
-  night: { skyTop: '#0E1538', skyBottom: '#233163', tint: 'rgba(14,22,56,0.34)', darkAlpha: 0.56, ambientKind: 'firefly', icon: '🌙', label: 'Night' },
+  twilight: { skyTop: '#2D3166', skyBottom: '#7E5E8A', tint: 'rgba(54,48,108,0.22)', darkAlpha: 0.28, ambientKind: 'firefly', icon: '🌆', label: 'Twilight' },
+  night: { skyTop: '#0E1538', skyBottom: '#233163', tint: 'rgba(14,22,56,0.24)', darkAlpha: 0.48, ambientKind: 'firefly', icon: '🌙', label: 'Night' },
 };
 
 // ---------------------------------------------------------------------------
@@ -1301,22 +1301,47 @@ function render(): void {
     ctx.globalAlpha = 1;
   }
 
-  // Layer 0: Far painted 16:9 biome backdrop (gentle 2D parallax!)
+  // Layer 0: Crisp 1440x810 painted WebP biome backdrop (full opacity, zero milky wash!)
   const bg = backdropCache.get(stage.backdropUrl);
   if (bg && bg.complete && bg.naturalWidth > 0) {
-    const sc = Math.max(cssW / bg.naturalWidth, cssH / bg.naturalHeight) * 1.15;
+    const sc = Math.max(cssW / bg.naturalWidth, cssH / bg.naturalHeight) * 1.06;
     const dw = bg.naturalWidth * sc, dh = bg.naturalHeight * sc;
-    const px = -((camX * 0.14) % Math.max(120, dw * 0.45));
+    const px = -((camX * 0.12) % Math.max(120, dw * 0.45));
     const maxShiftY = Math.max(0, dh - cssH);
     const normY = stage.worldHeight > worldVisH ? camY / (stage.worldHeight - worldVisH) : 0.5;
     const py = -normY * maxShiftY;
     ctx.save();
-    ctx.globalAlpha = stage.timeOfDay === 'night' ? 0.68 : 0.88;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = 1.0;
     ctx.drawImage(bg, px, py, dw, dh);
     if (px + dw < cssW) ctx.drawImage(bg, px + dw - 2, py, dw, dh);
     ctx.restore();
-    ctx.fillStyle = tp.tint;
-    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Top-edge sky atmospheric blend ONLY (keeps painted foliage/waterfalls vivid & sharp!)
+    const topBlend = ctx.createLinearGradient(0, 0, 0, cssH * 0.3);
+    topBlend.addColorStop(0, tp.tint);
+    topBlend.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = topBlend;
+    ctx.fillRect(0, 0, cssW, cssH * 0.3);
+
+    // Subtle warm diagonal sunbeams on dawn & golden hour stages
+    if (stage.timeOfDay === 'dawn' || stage.timeOfDay === 'golden_hour') {
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = '#FFE8A3';
+      for (let i = 0; i < 3; i++) {
+        const bx = cssW * (0.12 + i * 0.3) - ((camX * 0.06) % 160);
+        ctx.beginPath();
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx + 110, 0);
+        ctx.lineTo(bx - 130, cssH);
+        ctx.lineTo(bx - 210, cssH);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   // Layer 1: Rolling distant hills (for horizontal trails)
@@ -1410,6 +1435,8 @@ function render(): void {
       ctx.fillStyle = biome.islandConnectedTop;
       ctx.beginPath(); ctx.roundRect(px + 2, b.y - 2, b.w - 4, 9, 5); ctx.fill();
     } else if (p.kind === 'bridge' || p.kind === 'moving') {
+      ctx.fillStyle = 'rgba(20, 32, 24, 0.24)';
+      ctx.beginPath(); ctx.roundRect(px + 2, b.y + 10, b.w - 4, b.h - 2, 8); ctx.fill();
       ctx.fillStyle = '#6D4316';
       ctx.beginPath(); ctx.roundRect(px, b.y + 6, b.w, b.h - 2, 8); ctx.fill();
       ctx.fillStyle = p.kind === 'moving' ? '#D69A52' : '#BA854F';
