@@ -4,6 +4,7 @@ import {
   CRITTERLINK_BOAT_URL,
   CRITTERLINK_CRITTERS,
   CRITTERLINK_STAGES,
+  CRITTERLINK_WORLDS,
   computeCritterMood,
   computeCritterlinkScore,
   critterMoodToFrameIndex,
@@ -29,10 +30,12 @@ import { getHudSafeInsets } from '../components/hud/responsive-stage';
 import { bindFullscreenButton } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import { getApiBaseUrl } from '../services/storage';
+import { Critterlink3DView, type CellState3D, type ZoneLayout3D } from './critterlink-3d';
 
 const SANCTUARY_STORAGE_KEY = 'gamepad_critterlink_sanctuary_v2';
 const CUSTOM_STORY_STORAGE_KEY = 'gamepad_critterlink_custom_story_v1';
-const BACKDROP_URL = '/assets/critterlink/woodland-diorama-backdrop.jpg';
+const VIEW_MODE_STORAGE_KEY = 'gamepad_critterlink_view_v3';
+const ONBOARDING_STORAGE_KEY = 'gamepad_critterlink_first_tap_v3';
 
 interface VisualCell {
   r: number;
@@ -43,7 +46,6 @@ interface VisualCell {
   visAngle: number;
   locked: boolean;
   elev: number;
-  bloom: number; // 0..1 smooth transition when lit
 }
 
 interface HistoryStep {
@@ -65,7 +67,13 @@ interface Particle {
   decay: number;
   rot: number;
   vrot: number;
-  shape: 'petal' | 'heart' | 'spark' | 'ripple';
+  shape: 'petal' | 'heart' | 'spark' | 'drop';
+}
+
+interface Footprint {
+  x: number;
+  y: number;
+  alpha: number;
 }
 
 interface PollenMote {
@@ -75,6 +83,14 @@ interface PollenMote {
   sx: number;
   sy: number;
   phase: number;
+}
+
+interface Butterfly {
+  x: number;
+  y: number;
+  vx: number;
+  phase: number;
+  color: string;
 }
 
 interface SlicedSheet {
@@ -87,21 +103,20 @@ interface SingleSprite {
   ready: boolean;
 }
 
-interface ZoneLayout {
-  x: number;
-  y: number;
-  sizePx: number;
-  tile: number;
-  gap: number;
-  channelAfterW: number;
-}
-
 interface SanctuarySave {
   rescuedIds: string[];
   clearedStages: number[];
 }
 
-type JourneyPhase = 'flyover' | 'playing' | 'walking_zone' | 'sailing_ferry' | 'reunion';
+type JourneyPhase =
+  | 'flyover'
+  | 'playing'
+  | 'cheer_before_walk'
+  | 'walking_zone'
+  | 'sailing_ferry'
+  | 'reunion';
+
+type ViewMode = '2d' | '3d';
 
 function loadSanctuary(): SanctuarySave {
   try {
@@ -123,12 +138,38 @@ function saveSanctuary(data: SanctuarySave): void {
   try {
     window.localStorage.setItem(SANCTUARY_STORAGE_KEY, JSON.stringify(data));
   } catch {
-    // Ignore storage errors
+    // Ignore storage quota
+  }
+}
+
+function loadInitialViewMode(): ViewMode {
+  try {
+    const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    if (saved === '2d' || saved === '3d') return saved;
+  } catch {
+    // Ignore
+  }
+  return '3d';
+}
+
+function hasCompletedFirstTap(): boolean {
+  try {
+    return window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markFirstTapDone(): void {
+  try {
+    window.localStorage.setItem(ONBOARDING_STORAGE_KEY, '1');
+  } catch {
+    // Ignore
   }
 }
 
 // ---------------------------------------------------------------------------
-// Chroma-key + Magenta Despill (JPEG-safe, zero pink halo)
+// Chroma-Key + Magenta Despill (JPEG-safe, zero pink halo)
 // ---------------------------------------------------------------------------
 
 function keyMagentaAndDespill(data: Uint8ClampedArray, width: number, height: number): void {
@@ -265,7 +306,7 @@ function keySingleProp(img: HTMLImageElement): SingleSprite {
 }
 
 // ---------------------------------------------------------------------------
-// Cozy Woodland Marimba & Kalimba Audio Engine (no space synth!)
+// Cozy Woodland Marimba & Kalimba Audio Engine
 // ---------------------------------------------------------------------------
 
 class WoodlandAudio {
@@ -273,7 +314,6 @@ class WoodlandAudio {
   private ambienceTimer: number | null = null;
   private noteIdx = 0;
   private muted = adultSound.isMuted();
-
   private readonly pentatonic = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
 
   isMuted(): boolean {
@@ -303,7 +343,7 @@ class WoodlandAudio {
       }
       if (!this.muted) this.startAmbience();
     } catch {
-      // Ignore audio block
+      // Ignore
     }
   }
 
@@ -334,11 +374,11 @@ class WoodlandAudio {
       if (this.muted || document.hidden || !this.ctx || this.ctx.state !== 'running') return;
       const freq = this.pentatonic[pattern[this.noteIdx % pattern.length]!] ?? 329.63;
       this.noteIdx++;
-      this.playTone(freq, 0.55, 0.018, 0, 'sine');
+      this.playTone(freq, 0.55, 0.016, 0, 'sine');
       if (this.noteIdx % 4 === 0) {
-        this.playTone(freq * 0.5, 0.85, 0.014, 0.04, 'triangle');
+        this.playTone(freq * 0.5, 0.85, 0.012, 0.04, 'triangle');
       }
-    }, 920);
+    }, 950);
   }
 
   stopAmbience(): void {
@@ -351,8 +391,8 @@ class WoodlandAudio {
   playTileTurn(isBridge: boolean): void {
     this.unlock();
     if (isBridge) {
-      this.playTone(230, 0.09, 0.055, 0, 'triangle');
-      this.playTone(345, 0.07, 0.035, 0.018, 'sine');
+      this.playTone(230, 0.1, 0.055, 0, 'triangle');
+      this.playTone(390, 0.07, 0.03, 0.02, 'sine');
     } else {
       this.playTone(340, 0.065, 0.05, 0, 'triangle');
       this.playTone(510, 0.055, 0.03, 0.015, 'sine');
@@ -367,9 +407,14 @@ class WoodlandAudio {
     });
   }
 
+  playCheer(): void {
+    this.playTone(440, 0.12, 0.05, 0, 'triangle');
+    this.playTone(587.33, 0.18, 0.05, 0.07, 'sine');
+  }
+
   playFootstep(stepIdx: number): void {
     const f = this.pentatonic[stepIdx % 5] ?? 329.63;
-    this.playTone(f * 1.15, 0.09, 0.045, 0, 'triangle');
+    this.playTone(f * 1.15, 0.1, 0.048, 0, 'triangle');
   }
 
   playFerryBell(): void {
@@ -394,7 +439,7 @@ class WoodlandAudio {
 const audio = new WoodlandAudio();
 
 // ---------------------------------------------------------------------------
-// Asset Cache
+// Assets & Per-Stage Biome Backdrops Cache
 // ---------------------------------------------------------------------------
 
 const canvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
@@ -402,21 +447,23 @@ const ctx = canvas.getContext('2d')!;
 const wrapper = document.getElementById('canvasWrapper') as HTMLElement;
 
 const sheetCache = new Map<string, SlicedSheet>();
+const backdropCache = new Map<string, HTMLImageElement>();
 let boatSprite: SingleSprite = { canvas: null, ready: false };
-let backdropImg: HTMLImageElement | null = null;
-let backdropReady = false;
+let view3D: Critterlink3DView | null = null;
 
 function preloadAssets(): void {
-  const bg = new Image();
-  bg.onload = () => {
-    backdropImg = bg;
-    backdropReady = true;
-  };
-  bg.src = BACKDROP_URL;
+  // Preload all 4 distinct biome backdrop images
+  for (const w of CRITTERLINK_WORLDS) {
+    if (backdropCache.has(w.backdropUrl)) continue;
+    const img = new Image();
+    img.src = w.backdropUrl;
+    backdropCache.set(w.backdropUrl, img);
+  }
 
   const boat = new Image();
   boat.onload = () => {
     boatSprite = keySingleProp(boat);
+    if (view3D && boatSprite.canvas) view3D.setBoatCanvas(boatSprite.canvas);
   };
   boat.src = CRITTERLINK_BOAT_URL;
 
@@ -429,13 +476,25 @@ function preloadAssets(): void {
   }
 }
 
+function getActiveBackdropImg(): HTMLImageElement | null {
+  const url = state.stage.backdropUrl ?? state.biome.backdropUrl;
+  let img = backdropCache.get(url);
+  if (!img) {
+    img = new Image();
+    img.src = url;
+    backdropCache.set(url, img);
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
 // ---------------------------------------------------------------------------
-// Game State
+// State
 // ---------------------------------------------------------------------------
 
 interface State {
+  viewMode: ViewMode;
   stage: CritterlinkStageSpec;
-  stageIndex: number; // -1 for custom story
+  stageIndex: number;
   isCustomStory: boolean;
   mode: 'practice' | 'daily';
   biome: CritterlinkWorldBiome;
@@ -455,14 +514,19 @@ interface State {
   won: boolean;
   phaseTimer: number;
   mapPeek: boolean;
+  showOnboardingGesture: boolean;
   hint: { zoneIdx: number; r: number; c: number; need: 1 | 2 | 3 } | null;
   hover: { zoneIdx: number; r: number; c: number } | null;
   travelerMood: CritterMood;
   destMood: CritterMood;
-  // Walking / Ferry world-space animation state
+  // Living Walk / Hop / Squash / Sail state
   walkPath: Array<{ x: number; y: number }>;
   walkStepIdx: number;
   travelerPos: { x: number; y: number };
+  travelerHopY: number;
+  travelerSquash: number;
+  travelerTilt: number;
+  travelerFlipX: number;
   sailStart: { x: number; y: number };
   sailEnd: { x: number; y: number };
   sailProgress: number;
@@ -474,17 +538,21 @@ interface State {
   targetCamX: number;
   targetCamY: number;
   targetCamZoom: number;
-  zoneLayouts: ZoneLayout[];
+  panOffsetX: number;
+  zoneLayouts: ZoneLayout3D[];
   worldBounds: { minX: number; maxX: number; minY: number; maxY: number };
   runStartedAtMs: number;
   sanctuary: SanctuarySave;
   particles: Particle[];
+  footprints: Footprint[];
   pollen: PollenMote[];
+  butterflies: Butterfly[];
   celebrateRing: number;
 }
 
 const initialStage = CRITTERLINK_STAGES[0]!;
 const state: State = {
+  viewMode: loadInitialViewMode(),
   stage: initialStage,
   stageIndex: 0,
   isCustomStory: false,
@@ -506,6 +574,7 @@ const state: State = {
   won: false,
   phaseTimer: 0,
   mapPeek: false,
+  showOnboardingGesture: !hasCompletedFirstTap(),
   hint: null,
   hover: null,
   travelerMood: 'stranded',
@@ -513,6 +582,10 @@ const state: State = {
   walkPath: [],
   walkStepIdx: 0,
   travelerPos: { x: 0, y: 0 },
+  travelerHopY: 0,
+  travelerSquash: 1,
+  travelerTilt: 0,
+  travelerFlipX: 1,
   sailStart: { x: 0, y: 0 },
   sailEnd: { x: 0, y: 0 },
   sailProgress: 0,
@@ -523,12 +596,15 @@ const state: State = {
   targetCamX: 0,
   targetCamY: 0,
   targetCamZoom: 1,
+  panOffsetX: 0,
   zoneLayouts: [],
   worldBounds: { minX: 0, maxX: 600, minY: 0, maxY: 400 },
   runStartedAtMs: Date.now(),
   sanctuary: loadSanctuary(),
   particles: [],
+  footprints: [],
   pollen: [],
+  butterflies: [],
   celebrateRing: 0,
 };
 
@@ -539,8 +615,12 @@ let lastFrameMs = performance.now();
 let toastTimer = 0;
 let winModalTimer: number | null = null;
 let reopeningFromSanctuary = false;
+let draggingMap = false;
+let dragStartX = 0;
+let dragStartPan = 0;
+let dragMoved = false;
 
-function initPollen(): void {
+function initAmbience(): void {
   state.pollen = Array.from({ length: 30 }, (_, i) => ({
     x: ((i * 97) % 1000) / 1000,
     y: ((i * 53) % 1000) / 1000,
@@ -549,6 +629,11 @@ function initPollen(): void {
     sy: -0.005 - (i % 3) * 0.0025,
     phase: i * 1.19,
   }));
+  state.butterflies = [
+    { x: 0.14, y: 0.34, vx: 0.018, phase: 0, color: '#FFD166' },
+    { x: 0.82, y: 0.62, vx: -0.014, phase: 2.1, color: '#FFB3C1' },
+    { x: 0.45, y: 0.22, vx: 0.012, phase: 4.3, color: '#FFF7E8' },
+  ];
 }
 
 function showToast(text: string): void {
@@ -560,22 +645,56 @@ function showToast(text: string): void {
   toastTimer = window.setTimeout(() => el.classList.remove('show'), 1450);
 }
 
-function setStoryBanner(text: string | null): void {
-  const el = document.getElementById('storyBanner');
+function updateCloudBalloon(text: string | null, wx?: number, wy?: number, liftY = 128): void {
+  const el = document.getElementById('cloudBalloon');
   if (!el) return;
   if (!text) {
     el.classList.remove('show');
     return;
   }
-  el.textContent = text;
+  if (el.textContent !== text) el.textContent = text;
+  if (typeof wx === 'number' && typeof wy === 'number') {
+    const pt = worldToScreen(wx, wy, liftY);
+    const clampedX = Math.max(150, Math.min(cssW - 150, pt.sx));
+    const clampedY = Math.max(115, Math.min(cssH - 120, pt.sy));
+    el.style.left = `${clampedX}px`;
+    el.style.top = `${clampedY}px`;
+  } else {
+    el.style.left = `${cssW * 0.5}px`;
+    el.style.top = `${Math.max(118, cssH * 0.22)}px`;
+  }
+  el.classList.add('show');
+}
+
+function updateGestureOverlay(): void {
+  const el = document.getElementById('gestureOverlay');
+  if (!el) return;
+  const shouldShow =
+    state.showOnboardingGesture &&
+    state.phase === 'playing' &&
+    !state.won &&
+    !state.mapPeek &&
+    state.moves === 0 &&
+    state.activeZoneIdx === 0;
+
+  if (!shouldShow) {
+    el.classList.remove('show');
+    return;
+  }
+  const z0 = state.stage.zones[0]!;
+  const zl0 = state.zoneLayouts[0]!;
+  const pt = tileCenterWorld(zl0, z0.entry.r, z0.entry.c);
+  const scr = worldToScreen(pt.x, pt.y, 12);
+  el.style.left = `${scr.sx}px`;
+  el.style.top = `${scr.sy}px`;
   el.classList.add('show');
 }
 
 // ---------------------------------------------------------------------------
-// World-Space Layout & Camera Helpers
+// World Layout, Projection & Camera Math
 // ---------------------------------------------------------------------------
 
-function edgePortWorldPos(zl: ZoneLayout, port: { r: number; c: number; dir: CritterlinkDir }, distOut: number): { x: number; y: number } {
+function edgePortWorldPos(zl: ZoneLayout3D, port: { r: number; c: number; dir: CritterlinkDir }, distOut: number): { x: number; y: number } {
   const step = zl.tile + zl.gap;
   const cx = zl.x + port.c * step + zl.tile * 0.5;
   const cy = zl.y + port.r * step + zl.tile * 0.5;
@@ -586,7 +705,7 @@ function edgePortWorldPos(zl: ZoneLayout, port: { r: number; c: number; dir: Cri
   return { x: cx - off, y: cy };
 }
 
-function tileCenterWorld(zl: ZoneLayout, r: number, c: number): { x: number; y: number } {
+function tileCenterWorld(zl: ZoneLayout3D, r: number, c: number): { x: number; y: number } {
   const step = zl.tile + zl.gap;
   return {
     x: zl.x + c * step + zl.tile * 0.5,
@@ -594,11 +713,21 @@ function tileCenterWorld(zl: ZoneLayout, r: number, c: number): { x: number; y: 
   };
 }
 
+function worldToScreen(wx: number, wy: number, liftY = 0): { sx: number; sy: number } {
+  if (state.viewMode === '3d' && view3D) {
+    return view3D.projectToScreen(wx, wy, liftY);
+  }
+  return {
+    sx: (wx - state.camX) * state.camZoom + cssW * 0.5,
+    sy: (wy - liftY * 0.5 - state.camY) * state.camZoom + cssH * 0.5,
+  };
+}
+
 function recomputeWorldLayout(): void {
   const baseTile = 92;
   const baseGap = 10;
   const channelW = 190;
-  const layouts: ZoneLayout[] = [];
+  const layouts: ZoneLayout3D[] = [];
   let cursorX = 0;
 
   const maxH = Math.max(...state.stage.zones.map((z) => z.size * baseTile + (z.size - 1) * baseGap));
@@ -632,12 +761,12 @@ function computeZoneCameraTarget(zoneIdx: number): { x: number; y: number; zoom:
   const availW = Math.max(200, cssW - insets.safeLeft - insets.safeRight);
   const availH = Math.max(200, cssH - insets.safeTop - insets.safeBottom);
   const padX = cssW < 560 ? 116 : 210;
-  const padY = cssW < 560 ? 96 : 84;
-  const zoom = Math.min(availW / (zl.sizePx + padX), availH / (zl.sizePx + padY), 1.15);
+  const padY = cssW < 560 ? 104 : 96;
+  const zoom = Math.min(availW / (zl.sizePx + padX), availH / (zl.sizePx + padY), 1.18);
   return {
     x: zl.x + zl.sizePx * 0.5,
-    y: zl.y + zl.sizePx * 0.5 + (insets.safeBottom - insets.safeTop) * 0.08 / Math.max(0.3, zoom),
-    zoom: Math.max(0.35, zoom),
+    y: zl.y + zl.sizePx * 0.5 + ((insets.safeBottom - insets.safeTop) * 0.08) / Math.max(0.3, zoom),
+    zoom: Math.max(0.36, zoom),
   };
 }
 
@@ -647,12 +776,19 @@ function computeOverviewCameraTarget(): { x: number; y: number; zoom: number } {
   const h = Math.max(200, b.maxY - b.minY);
   const insets = getHudSafeInsets(true);
   const availW = Math.max(200, cssW - insets.safeLeft - insets.safeRight - 24);
-  const availH = Math.max(200, cssH - insets.safeTop - insets.safeBottom - 36);
-  const zoom = Math.min(availW / w, availH / h, 1.05);
+  const availH = Math.max(200, cssH - insets.safeTop - insets.safeBottom - 46);
+  // Keep very long 6–12 zone expeditions readable with drag-to-pan!
+  const minReadableZoom = state.stage.zones.length >= 5 ? 0.34 : 0.2;
+  const fitZoom = Math.min(availW / w, availH / h, 1.02);
+  const zoom = Math.max(minReadableZoom, fitZoom);
+  const baseCenter = (b.minX + b.maxX) * 0.5;
+  const halfSpan = Math.max(0, (b.maxX - b.minX) * 0.5 - availW / (2 * zoom));
+  const clampedOffset = Math.max(-halfSpan, Math.min(halfSpan, state.panOffsetX));
+  state.panOffsetX = clampedOffset;
   return {
-    x: (b.minX + b.maxX) * 0.5,
+    x: baseCenter + clampedOffset,
     y: (b.minY + b.maxY) * 0.5,
-    zoom: Math.max(0.18, zoom),
+    zoom,
   };
 }
 
@@ -665,6 +801,50 @@ function snapCameraTo(target: { x: number; y: number; zoom: number }): void {
   state.targetCamZoom = target.zoom;
 }
 
+function ensure3DView(): Critterlink3DView | null {
+  if (view3D) return view3D;
+  try {
+    view3D = new Critterlink3DView(wrapper);
+    view3D.setSize(cssW, cssH);
+    if (boatSprite.canvas) view3D.setBoatCanvas(boatSprite.canvas);
+    return view3D;
+  } catch {
+    state.viewMode = '2d';
+    updateViewModeBtn();
+    return null;
+  }
+}
+
+function syncViewModeDisplay(): void {
+  const want3D = state.viewMode === '3d';
+  if (want3D) {
+    const v3 = ensure3DView();
+    if (v3) {
+      v3.setVisible(true);
+      v3.buildStage(state.stage, state.zoneLayouts, state.biome);
+    }
+  } else if (view3D) {
+    view3D.setVisible(false);
+  }
+  updateViewModeBtn();
+}
+
+function updateViewModeBtn(): void {
+  const lbl = document.getElementById('viewModeLabel');
+  if (lbl) lbl.textContent = state.viewMode === '3d' ? '3D' : '2D';
+}
+
+function toggleViewMode(): void {
+  state.viewMode = state.viewMode === '3d' ? '2d' : '3d';
+  try {
+    window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, state.viewMode);
+  } catch {
+    // Ignore
+  }
+  syncViewModeDisplay();
+  showToast(state.viewMode === '3d' ? '3D Diorama View' : '2D Storybook View');
+}
+
 function resizeCanvas(): void {
   const rect = wrapper.getBoundingClientRect();
   cssW = Math.max(200, Math.floor(rect.width));
@@ -673,8 +853,9 @@ function resizeCanvas(): void {
   canvas.width = Math.floor(cssW * dpr);
   canvas.height = Math.floor(cssH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (view3D) view3D.setSize(cssW, cssH);
 
-  if (state.zoneLayouts.length > 0) {
+  if (state.zoneLayouts.length > 0 && state.phase !== 'flyover') {
     const tgt = state.mapPeek ? computeOverviewCameraTarget() : computeZoneCameraTarget(state.activeZoneIdx);
     state.targetCamX = tgt.x;
     state.targetCamY = tgt.y;
@@ -710,10 +891,49 @@ function evaluateZoneAndMoods(zoneIdx: number): { deltaLit: number; isSolved: bo
         ? 'hopeful'
         : 'stranded';
 
-  return {
-    deltaLit: ev.litCount - prev,
-    isSolved: ev.isSolved,
-  };
+  return { deltaLit: ev.litCount - prev, isSolved: ev.isSolved };
+}
+
+function renderZoneScrubber(): void {
+  const el = document.getElementById('zoneScrubber');
+  if (!el) return;
+  const count = state.stage.zones.length;
+  if (count <= 2) {
+    el.classList.remove('show');
+    return;
+  }
+  el.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `cl-zone-dot ${state.zoneSolved[i] ? 'done' : i === state.activeZoneIdx ? 'active' : ''}`;
+    btn.textContent = String(i + 1);
+    btn.title = `Jump camera to Zone ${i + 1}: ${state.stage.zones[i]!.title}`;
+    btn.addEventListener('click', () => {
+      if (state.phase === 'flyover') finishFlyover();
+      const tgt = computeZoneCameraTarget(i);
+      state.targetCamX = tgt.x;
+      state.targetCamY = tgt.y;
+      state.targetCamZoom = tgt.zoom;
+      state.mapPeek = false;
+      updateHUD();
+    });
+    el.appendChild(btn);
+  }
+  el.classList.add('show');
+}
+
+function startCinematicFlyover(): void {
+  state.phase = 'flyover';
+  state.phaseTimer = 0;
+  state.mapPeek = false;
+  const lastIdx = state.stage.zones.length - 1;
+  const lastZone = state.stage.zones[lastIdx]!;
+  const lastZl = state.zoneLayouts[lastIdx]!;
+  const destPt = edgePortWorldPos(lastZl, lastZone.exit, 72);
+  // Start Beat 1 zoomed tightly onto the Destination!
+  const focusZoom = computeZoneCameraTarget(lastIdx).zoom * 1.28;
+  snapCameraTo({ x: destPt.x - 45, y: destPt.y, zoom: focusZoom });
 }
 
 function loadStage(
@@ -745,7 +965,6 @@ function loadStage(
         visAngle: tile.rot * (Math.PI / 2),
         locked: tile.locked,
         elev: 0,
-        bloom: 0,
       })),
     ),
   );
@@ -759,15 +978,23 @@ function loadStage(
   state.won = false;
   state.hint = null;
   state.mapPeek = false;
+  state.panOffsetX = 0;
   state.particles = [];
+  state.footprints = [];
   state.celebrateRing = 0;
   state.walkPath = [];
   state.walkStepIdx = 0;
+  state.travelerHopY = 0;
+  state.travelerSquash = 1;
+  state.travelerTilt = 0;
+  state.travelerFlipX = 1;
   state.sailProgress = 0;
   state.runStartedAtMs = Date.now();
+  state.showOnboardingGesture = stage.id === 1 || !hasCompletedFirstTap();
 
   recomputeWorldLayout();
   resizeCanvas();
+  syncViewModeDisplay();
 
   const z0 = stage.zones[0]!;
   const zl0 = state.zoneLayouts[0]!;
@@ -775,28 +1002,26 @@ function loadStage(
   state.zoneLitCount = 0;
   evaluateZoneAndMoods(0);
 
-  // Trigger opening camera flyover on multi-zone journeys or Stage 1 intro!
-  const shouldFlyover = stage.zones.length > 1 || stage.id === 1 || isCustom;
-  if (shouldFlyover) {
-    state.phase = 'flyover';
-    state.phaseTimer = 0;
-    snapCameraTo(computeOverviewCameraTarget());
-    setStoryBanner(stage.storyIntro);
-  } else {
-    state.phase = 'playing';
-    snapCameraTo(computeZoneCameraTarget(0));
-    setStoryBanner(null);
-  }
+  // Trigger dramatic 3-beat cinematic flyover on every stage!
+  startCinematicFlyover();
 
   document.getElementById('winModal')?.classList.add('hidden');
   document.getElementById('winModal')?.classList.remove('flex');
   document.getElementById('sanctuaryModal')?.classList.add('hidden');
   document.getElementById('sanctuaryModal')?.classList.remove('flex');
 
-  if (!isCustom) {
-    void startTrackedGameRun('critterlink', mode);
-  }
+  if (!isCustom) void startTrackedGameRun('critterlink', mode);
+  renderZoneScrubber();
   updateHUD();
+}
+
+function finishFlyover(): void {
+  state.phase = 'playing';
+  updateCloudBalloon(null);
+  const tgt = computeZoneCameraTarget(state.activeZoneIdx);
+  state.targetCamX = tgt.x;
+  state.targetCamY = tgt.y;
+  state.targetCamZoom = tgt.zoom;
 }
 
 function updateHUD(): void {
@@ -805,9 +1030,7 @@ function updateHUD(): void {
   const zTotal = s.zones.length;
   const modePrefix = state.isCustomStory ? 'Story • ' : state.mode === 'daily' ? 'Daily • ' : '';
   const zTitle = s.zones[state.activeZoneIdx]?.title ?? s.title;
-  if (sub) {
-    sub.textContent = `${modePrefix}${s.title} • ${zTitle} (Act ${s.act})`;
-  }
+  if (sub) sub.textContent = `${modePrefix}${s.title} • ${zTitle} (Act ${s.act})`;
 
   const mv = document.getElementById('movesDisplay');
   if (mv) mv.textContent = String(state.moves);
@@ -819,9 +1042,7 @@ function updateHUD(): void {
   }
 
   const undoBtn = document.getElementById('undoBtn') as HTMLButtonElement | null;
-  if (undoBtn) {
-    undoBtn.disabled = state.history.length === 0 || state.phase !== 'playing' || state.won;
-  }
+  if (undoBtn) undoBtn.disabled = state.history.length === 0 || state.phase !== 'playing' || state.won;
 
   const mapLabel = document.getElementById('mapPeekLabel');
   if (mapLabel) mapLabel.textContent = state.mapPeek ? 'Focus' : 'Map';
@@ -833,6 +1054,7 @@ function updateHUD(): void {
 
   const sc = document.getElementById('sanctuaryCount');
   if (sc) sc.textContent = `${state.sanctuary.rescuedIds.length}/${CRITTERLINK_CRITTERS.length}`;
+  renderZoneScrubber();
 }
 
 function populateIslandSelect(): void {
@@ -845,14 +1067,14 @@ function populateIslandSelect(): void {
     const zTag = st.zones.length > 1 ? ` · ${st.zones.length}Z` : '';
     const opt = document.createElement('option');
     opt.value = String(i);
-    opt.textContent = `${st.id}. ${st.title} (A${st.act}${zTag})${cleared}`;
+    opt.textContent = `${st.id}. ${st.title}${zTag}${cleared}`;
     if (i === state.stageIndex) opt.selected = true;
     sel.appendChild(opt);
   }
 }
 
 // ---------------------------------------------------------------------------
-// Particles
+// Particles & Actions
 // ---------------------------------------------------------------------------
 
 function spawnWorldBurst(x: number, y: number, colors: string[], count: number, hearts = false): void {
@@ -875,10 +1097,6 @@ function spawnWorldBurst(x: number, y: number, colors: string[], count: number, 
   }
 }
 
-// ---------------------------------------------------------------------------
-// Player Actions
-// ---------------------------------------------------------------------------
-
 function rotateTile(zoneIdx: number, r: number, c: number): void {
   if (state.phase === 'flyover') {
     finishFlyover();
@@ -889,6 +1107,12 @@ function rotateTile(zoneIdx: number, r: number, c: number): void {
   const zone = state.stage.zones[zoneIdx];
   const cell = state.zoneGrids[zoneIdx]?.[r]?.[c];
   if (!zone || !cell || cell.locked || cell.kind === 'locked') return;
+
+  // Hide onboarding gesture permanently after player's first interactive turn
+  if (state.showOnboardingGesture) {
+    state.showOnboardingGesture = false;
+    markFirstTapDone();
+  }
 
   const isBridge = zone.terrain[r]?.[c] === 'brook';
   audio.playTileTurn(isBridge);
@@ -901,13 +1125,17 @@ function rotateTile(zoneIdx: number, r: number, c: number): void {
     prevAngle: cell.targetAngle,
   });
 
-  // Monotonic clockwise accumulation — rapid double-taps NEVER spin backward!
   cell.rot = (cell.rot + 1) % 4;
   cell.targetAngle += Math.PI / 2;
   cell.elev = 1;
   state.moves += 1;
 
-  // Update hint badge live until tile reaches solved orientation
+  const zl = state.zoneLayouts[zoneIdx]!;
+  const center = tileCenterWorld(zl, r, c);
+  if (isBridge) {
+    spawnWorldBurst(center.x, center.y, ['#E0F7FF', '#FFFFFF', '#67C6D9'], 6, false);
+  }
+
   if (state.hint && state.hint.zoneIdx === zoneIdx && state.hint.r === r && state.hint.c === c) {
     const solRot = zone.solutionRots[r]?.[c] ?? cell.rot;
     const need = getTileRotationsNeeded(cell.kind, cell.rot, solRot);
@@ -916,8 +1144,6 @@ function rotateTile(zoneIdx: number, r: number, c: number): void {
   }
 
   const { deltaLit, isSolved } = evaluateZoneAndMoods(zoneIdx);
-  const zl = state.zoneLayouts[zoneIdx]!;
-  const center = tileCenterWorld(zl, r, c);
 
   if (isSolved) {
     state.zoneSolved[zoneIdx] = true;
@@ -926,21 +1152,24 @@ function rotateTile(zoneIdx: number, r: number, c: number): void {
     state.travelerMood = 'excited';
     if (zoneIdx === state.stage.zones.length - 1) state.destMood = 'excited';
 
-    // Run single O(N²) BFS once on solve so traveler physically walks the path!
     const gridPath = findZoneWalkPath(zone, state.zoneGrids[zoneIdx]!);
     const entryPos = edgePortWorldPos(zl, zone.entry, 62);
-    const exitPos = edgePortWorldPos(zl, zone.exit, zoneIdx < state.stage.zones.length - 1 ? 48 : 54);
+    const exitPos = edgePortWorldPos(zl, zone.exit, zoneIdx < state.stage.zones.length - 1 ? 48 : 34);
     state.walkPath = [
       entryPos,
       ...gridPath.map((pt) => tileCenterWorld(zl, pt.r, pt.c)),
       exitPos,
     ];
     state.walkStepIdx = 0;
-    state.phase = 'walking_zone';
+    state.phase = 'cheer_before_walk';
     state.phaseTimer = 0;
-    audio.playBloom(5);
+    audio.playCheer();
     spawnWorldBurst(center.x, center.y, ['#FFD166', '#FFF7E8', '#96D881', '#FF9E64'], 16, false);
-    showToast(zoneIdx < state.stage.zones.length - 1 ? 'PATH OPEN! ONWARD →' : 'ALL CONNECTED! ♥');
+    updateCloudBalloon(
+      zoneIdx < state.stage.zones.length - 1 ? 'Path open! Here I go!' : 'I see you! Coming home!',
+      state.travelerPos.x,
+      state.travelerPos.y,
+    );
     updateHUD();
     return;
   }
@@ -953,28 +1182,21 @@ function rotateTile(zoneIdx: number, r: number, c: number): void {
   updateHUD();
 }
 
-function finishFlyover(): void {
-  state.phase = 'playing';
-  setStoryBanner(null);
-  const tgt = computeZoneCameraTarget(state.activeZoneIdx);
-  state.targetCamX = tgt.x;
-  state.targetCamY = tgt.y;
-  state.targetCamZoom = tgt.zoom;
-}
-
 function completeStageReunion(): void {
   state.won = true;
   state.phase = 'reunion';
   state.travelerMood = 'celebrating';
   state.destMood = 'celebrating';
+  state.travelerHopY = 0;
+  state.travelerTilt = 0;
   state.celebrateRing = 1;
   audio.playReunion();
 
   const lastZl = state.zoneLayouts[state.zoneLayouts.length - 1]!;
   const lastZone = state.stage.zones[state.stage.zones.length - 1]!;
-  const destPt = edgePortWorldPos(lastZl, lastZone.exit, 68);
+  const destPt = edgePortWorldPos(lastZl, lastZone.exit, 72);
   spawnWorldBurst(destPt.x, destPt.y, ['#FFD166', '#FF7E67', '#96D881', '#FFF7E8'], 32, true);
-  showToast('FRIENDS REUNITED! ♥');
+  updateCloudBalloon('Reunited! ♥', destPt.x, destPt.y, 134);
 
   const elapsedSeconds = Math.max(1, Math.round((Date.now() - state.runStartedAtMs) / 1000));
   const score = computeCritterlinkScore(state.moves, state.stage.totalPar, elapsedSeconds);
@@ -1005,7 +1227,7 @@ function completeStageReunion(): void {
   }
 
   updateHUD();
-  winModalTimer = window.setTimeout(() => showWinModal(score, newlyRescued), 850);
+  winModalTimer = window.setTimeout(() => showWinModal(score, newlyRescued), 950);
 }
 
 function undoMove(): void {
@@ -1039,12 +1261,7 @@ function showHint(): void {
     return;
   }
   audio.playHint();
-  state.hint = {
-    zoneIdx: state.activeZoneIdx,
-    r: h.r,
-    c: h.c,
-    need: h.rotationsNeeded,
-  };
+  state.hint = { zoneIdx: state.activeZoneIdx, r: h.r, c: h.c, need: h.rotationsNeeded };
   const cell = grid[h.r]?.[h.c];
   if (cell) cell.elev = 0.9;
   const center = tileCenterWorld(state.zoneLayouts[state.activeZoneIdx]!, h.r, h.c);
@@ -1057,6 +1274,12 @@ function toggleMapPeek(): void {
     return;
   }
   state.mapPeek = !state.mapPeek;
+  if (state.mapPeek) {
+    // Center overview nicely around active zone if stage is huge
+    const zl = state.zoneLayouts[state.activeZoneIdx]!;
+    const baseCenter = (state.worldBounds.minX + state.worldBounds.maxX) * 0.5;
+    state.panOffsetX = zl.x + zl.sizePx * 0.5 - baseCenter;
+  }
   const tgt = state.mapPeek ? computeOverviewCameraTarget() : computeZoneCameraTarget(state.activeZoneIdx);
   state.targetCamX = tgt.x;
   state.targetCamY = tgt.y;
@@ -1082,6 +1305,7 @@ function drawCritterPreview(el: HTMLCanvasElement | null, critter: CritterProfil
 }
 
 function showWinModal(score: number, newlyRescued: string[]): void {
+  updateCloudBalloon(null);
   const modal = document.getElementById('winModal');
   if (!modal) return;
   modal.classList.remove('hidden');
@@ -1140,7 +1364,6 @@ function openSanctuaryModal(fromWin = false): void {
         ? 'bg-[#FFFDF8] border-[#7CB37A]/50 shadow-sm'
         : 'bg-[#EEF3EE]/80 border-[#B8CBB9]/50 opacity-75'
     }`;
-
     const cv = document.createElement('canvas');
     cv.width = 96;
     cv.height = 96;
@@ -1148,7 +1371,6 @@ function openSanctuaryModal(fromWin = false): void {
     cv.style.background = unlocked ? critter.bgTintHex : '#E2EAE2';
     drawCritterPreview(cv, critter, unlocked ? 3 : 0);
     if (!unlocked) cv.style.filter = 'grayscale(0.9) opacity(0.55)';
-
     const name = document.createElement('div');
     name.className = 'cl-display text-sm font-extrabold text-[#2F4838]';
     name.textContent = unlocked ? critter.name : '???';
@@ -1176,7 +1398,7 @@ function closeSanctuaryModal(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Tactile Woodland Rendering (Clipped Cobblestones, Brook Bridges & Ferry!)
+// 2D Backdrop + Diorama Renderer
 // ---------------------------------------------------------------------------
 
 function roundedRect(x: number, y: number, w: number, h: number, r: number): void {
@@ -1190,7 +1412,7 @@ function roundedRect(x: number, y: number, w: number, h: number, r: number): voi
   ctx.closePath();
 }
 
-function drawBackdrop(): void {
+function drawBackdropAndAmbience(): void {
   const b = state.biome;
   const grad = ctx.createLinearGradient(0, 0, 0, cssH);
   grad.addColorStop(0, b.skyTop);
@@ -1198,20 +1420,22 @@ function drawBackdrop(): void {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, cssW, cssH);
 
-  if (backdropReady && backdropImg) {
-    const iw = backdropImg.naturalWidth || 1;
-    const ih = backdropImg.naturalHeight || 1;
+  const bg = getActiveBackdropImg();
+  if (bg) {
+    const iw = bg.naturalWidth || 1;
+    const ih = bg.naturalHeight || 1;
     const scale = Math.max(cssW / iw, cssH / ih);
     const dw = iw * scale;
     const dh = ih * scale;
     ctx.save();
-    ctx.globalAlpha = 0.85;
-    ctx.drawImage(backdropImg, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
+    ctx.globalAlpha = 0.88;
+    ctx.drawImage(bg, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
     ctx.restore();
     ctx.fillStyle = b.overlayTint;
     ctx.fillRect(0, 0, cssW, cssH);
   }
 
+  // Drifting golden pollen motes
   for (const m of state.pollen) {
     const px = (((m.x + animTime * m.sx) % 1) + 1) % 1 * cssW;
     const py = (((m.y + animTime * m.sy) % 1) + 1) % 1 * cssH;
@@ -1222,38 +1446,35 @@ function drawBackdrop(): void {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+
+  // Gently fluttering ambient butterflies
+  for (const bf of state.butterflies) {
+    const bx = (((bf.x + animTime * bf.vx) % 1) + 1) % 1 * cssW;
+    const by = (bf.y + Math.sin(animTime * 1.4 + bf.phase) * 0.035) * cssH;
+    const wing = Math.abs(Math.sin(animTime * 11 + bf.phase)) * 5.5 + 1.5;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.fillStyle = bf.color;
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.ellipse(-wing * 0.6, 0, wing, 3.2, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(wing * 0.6, 0, wing, 3.2, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
-function drawRiverChannel(x: number, y: number, w: number, h: number, kind: 'ferry' | 'bridge', showIdleBoat: boolean): void {
+function drawRiverChannel2D(x: number, y: number, w: number, h: number, kind: 'ferry' | 'bridge', showIdleBoat: boolean): void {
   const topY = y - 22;
   const fullH = h + 44;
-
   if (kind === 'bridge') {
-    // Cozy garden timber bridge across a lush mossy stream ravine
     ctx.fillStyle = state.biome.waterDeep;
     roundedRect(x + w * 0.25, topY, w * 0.5, fullH, 24);
     ctx.fill();
     ctx.fillStyle = state.biome.waterTop;
     roundedRect(x + w * 0.25 + 4, topY + 3, w * 0.5 - 8, fullH - 10, 20);
     ctx.fill();
-
-    // Animated water ripples
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 6; i++) {
-      const ry = topY + ((i * 64 + animTime * 26) % (fullH - 20)) + 10;
-      ctx.beginPath();
-      ctx.moveTo(x + w * 0.36, ry);
-      ctx.lineTo(x + w * 0.64, ry);
-      ctx.stroke();
-    }
-
-    // Timber arch bridge linking Zone A exit → Zone B entry
     const by = y + h * 0.5 - 24;
-    ctx.fillStyle = 'rgba(47, 72, 56, 0.22)';
-    roundedRect(x - 10, by + 10, w + 20, 48, 8);
-    ctx.fill();
     ctx.fillStyle = '#7D512C';
     roundedRect(x - 10, by, w + 20, 48, 8);
     ctx.fill();
@@ -1264,12 +1485,9 @@ function drawRiverChannel(x: number, y: number, w: number, h: number, kind: 'fer
     }
     return;
   }
-
-  // Wide Whispering River Channel for the Wooden Ferry!
   ctx.fillStyle = state.biome.waterDeep;
   roundedRect(x + 16, topY + 4, w - 32, fullH, 28);
   ctx.fill();
-
   const wGrad = ctx.createLinearGradient(x + 16, 0, x + w - 16, 0);
   wGrad.addColorStop(0, '#59BED6');
   wGrad.addColorStop(0.5, '#72D2E6');
@@ -1277,8 +1495,6 @@ function drawRiverChannel(x: number, y: number, w: number, h: number, kind: 'fer
   ctx.fillStyle = wGrad;
   roundedRect(x + 16, topY, w - 32, fullH - 8, 28);
   ctx.fill();
-
-  // Gentle scrolling wave crests
   ctx.strokeStyle = 'rgba(255,255,255,0.48)';
   ctx.lineWidth = 2.6;
   ctx.lineCap = 'round';
@@ -1290,8 +1506,6 @@ function drawRiverChannel(x: number, y: number, w: number, h: number, kind: 'fer
     ctx.quadraticCurveTo(wx + 22, wy - 6, wx + 44, wy);
     ctx.stroke();
   }
-
-  // Left & Right wooden ferry piers
   const pierY = y + h * 0.5 - 22;
   for (const px of [x - 8, x + w - 34]) {
     ctx.fillStyle = '#6D482A';
@@ -1300,21 +1514,15 @@ function drawRiverChannel(x: number, y: number, w: number, h: number, kind: 'fer
     ctx.fillStyle = '#B88450';
     roundedRect(px, pierY, 42, 44, 6);
     ctx.fill();
-    ctx.fillStyle = '#D5A771';
-    for (let sx = px + 4; sx < px + 36; sx += 11) {
-      ctx.fillRect(sx, pierY + 3, 7, 38);
-    }
   }
-
   if (showIdleBoat) {
-    const bob = Math.sin(animTime * 2.6) * 4;
-    drawBoat(x + 62, pierY + 22 + bob, 86, false);
+    drawBoat2D(x + 62, pierY + 22 + Math.sin(animTime * 2.6) * 4, 86, false);
   }
 }
 
-function drawBoat(x: number, y: number, w: number, hasWake: boolean): void {
+function drawBoat2D(x: number, y: number, w: number, hasWake: boolean): void {
   if (hasWake) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(x - w * 0.42, y + 6);
@@ -1329,302 +1537,26 @@ function drawBoat(x: number, y: number, w: number, hasWake: boolean): void {
   ctx.fill();
   if (boatSprite.ready && boatSprite.canvas) {
     const ratio = boatSprite.canvas.height / Math.max(1, boatSprite.canvas.width);
-    const dw = w;
-    const dh = w * ratio;
-    ctx.drawImage(boatSprite.canvas, x - dw * 0.5, y - dh * 0.52, dw, dh);
-  } else {
-    ctx.fillStyle = '#9C6644';
-    roundedRect(x - w * 0.42, y - 16, w * 0.84, 30, 12);
-    ctx.fill();
+    ctx.drawImage(boatSprite.canvas, x - w * 0.5, y - (w * ratio) * 0.52, w, w * ratio);
   }
 }
 
-function drawEntryOrExitDock(zl: ZoneLayout, port: { r: number; c: number; dir: CritterlinkDir }, isEntry: boolean): void {
-  const step = zl.tile + zl.gap;
-  const cx = zl.x + port.c * step + zl.tile * 0.5;
-  const cy = zl.y + port.r * step + zl.tile * 0.5;
-  const dockLen = 28;
-  const dockW = 36;
-
-  ctx.save();
-  ctx.translate(cx, cy);
-  if (port.dir === 0) ctx.rotate(-Math.PI / 2);
-  else if (port.dir === 2) ctx.rotate(Math.PI / 2);
-  else if (port.dir === 3) ctx.rotate(Math.PI);
-
-  const sx = zl.tile * 0.5 - 3;
-  // Soft shadow
-  ctx.fillStyle = 'rgba(47, 72, 56, 0.2)';
-  roundedRect(sx, -dockW * 0.5 + 6, dockLen, dockW, 6);
-  ctx.fill();
-  // Wood base
-  ctx.fillStyle = isEntry ? '#6D482A' : '#8A5F1A';
-  roundedRect(sx, -dockW * 0.5 + 3, dockLen, dockW, 6);
-  ctx.fill();
-  // Warm plank top
-  ctx.fillStyle = isEntry ? '#C99B63' : '#F2C14E';
-  roundedRect(sx, -dockW * 0.5, dockLen, dockW, 6);
-  ctx.fill();
-  // Plank seams
-  ctx.fillStyle = isEntry ? '#8B6235' : '#C98A1A';
-  ctx.fillRect(sx + 8, -dockW * 0.5 + 3, 2, dockW - 6);
-  ctx.fillRect(sx + 18, -dockW * 0.5 + 3, 2, dockW - 6);
-  ctx.restore();
-}
-
-function drawMushroomObstacle(cx: number, cy: number, tile: number): void {
-  ctx.fillStyle = 'rgba(47, 72, 56, 0.2)';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + tile * 0.2, tile * 0.28, tile * 0.1, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#FFF3DC';
-  roundedRect(cx - tile * 0.11, cy - tile * 0.01, tile * 0.22, tile * 0.22, tile * 0.08);
-  ctx.fill();
-
-  ctx.fillStyle = '#E86F5A';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy - tile * 0.01, tile * 0.27, tile * 0.19, 0, Math.PI, Math.PI * 2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#F79D8A';
-  ctx.beginPath();
-  ctx.ellipse(cx - tile * 0.06, cy - tile * 0.07, tile * 0.11, tile * 0.06, -0.25, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#FFF7E8';
-  for (const [dx, dy, dr] of [
-    [-0.12, -0.06, 0.036],
-    [0.05, -0.12, 0.038],
-    [0.14, -0.05, 0.028],
-  ] as const) {
-    ctx.beginPath();
-    ctx.arc(cx + tile * dx, cy + tile * dy, tile * dr, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function drawCobblestoneOrBridgePath(
-  cell: VisualCell,
-  cx: number,
-  cy: number,
-  tile: number,
-  lit: boolean,
-  isBrook: boolean,
+function drawCritter2D(
+  critter: CritterProfile,
+  x: number,
+  y: number,
+  size: number,
+  mood: CritterMood,
+  withPerch: boolean,
+  perchColor: string,
+  perchEdge: string,
+  hopY = 0,
+  squash = 1,
+  tilt = 0,
+  flipX = 1,
 ): void {
-  const dirs = getCritterlinkConnectors(cell.kind, 0);
-  if (dirs.length === 0) return;
-
-  const half = tile * 0.5;
-  const baseW = Math.max(18, tile * 0.38);
-
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(cell.visAngle);
-
-  if (isBrook) {
-    // Rotating Cedar Plank Bridge over sparkling brook!
-    ctx.strokeStyle = lit ? '#6D4316' : '#4E3926';
-    ctx.lineWidth = baseW + 5;
-    ctx.lineCap = 'butt';
-    for (const d of dirs) {
-      const ang = (d - 1) * (Math.PI / 2);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(ang) * (half + 2), Math.sin(ang) * (half + 2));
-      ctx.stroke();
-    }
-    ctx.strokeStyle = lit ? '#F2C14E' : '#B58453';
-    ctx.lineWidth = baseW;
-    for (const d of dirs) {
-      const ang = (d - 1) * (Math.PI / 2);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(ang) * (half + 2), Math.sin(ang) * (half + 2));
-      ctx.stroke();
-    }
-    // Cross plank lines
-    ctx.strokeStyle = lit ? '#A46A1A' : '#714F30';
-    ctx.lineWidth = 2;
-    for (const d of dirs) {
-      const ang = (d - 1) * (Math.PI / 2);
-      const nx = -Math.sin(ang);
-      const ny = Math.cos(ang);
-      for (const dist of [half * 0.34, half * 0.62, half * 0.88]) {
-        const px = Math.cos(ang) * dist;
-        const py = Math.sin(ang) * dist;
-        ctx.beginPath();
-        ctx.moveTo(px - nx * (baseW * 0.44), py - ny * (baseW * 0.44));
-        ctx.lineTo(px + nx * (baseW * 0.44), py + ny * (baseW * 0.44));
-        ctx.stroke();
-      }
-    }
-    // Center wood hub
-    ctx.fillStyle = lit ? '#FFE49E' : '#CC9E6B';
-    ctx.beginPath();
-    ctx.arc(0, 0, baseW * 0.42, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    // Warm Woodland Cobblestone Pathway!
-    if (lit) {
-      ctx.strokeStyle = state.biome.pathGlow;
-      ctx.globalAlpha = 0.55;
-      ctx.lineWidth = baseW + 10;
-      ctx.lineCap = 'round';
-      for (const d of dirs) {
-        const ang = (d - 1) * (Math.PI / 2);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(ang) * (half + 4), Math.sin(ang) * (half + 4));
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // Earthy dirt curb
-    ctx.strokeStyle = lit ? '#9C6D24' : '#756656';
-    ctx.lineWidth = baseW + 4;
-    ctx.lineCap = 'round';
-    for (const d of dirs) {
-      const ang = (d - 1) * (Math.PI / 2);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(ang) * (half + 4), Math.sin(ang) * (half + 4));
-      ctx.stroke();
-    }
-
-    // Packed sand / golden road bed
-    ctx.strokeStyle = lit ? state.biome.pathLit : state.biome.pathDry;
-    ctx.lineWidth = baseW;
-    ctx.lineCap = 'round';
-    for (const d of dirs) {
-      const ang = (d - 1) * (Math.PI / 2);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(ang) * (half + 4), Math.sin(ang) * (half + 4));
-      ctx.stroke();
-    }
-
-    // Rounded stepping flagstones along every arm
-    const stoneColor = lit ? '#FFF5D1' : '#DFD4C8';
-    const stoneShade = lit ? '#E2B449' : '#B3A494';
-    for (const d of dirs) {
-      const ang = (d - 1) * (Math.PI / 2);
-      for (const dist of [half * 0.42, half * 0.8]) {
-        const sx = Math.cos(ang) * dist;
-        const sy = Math.sin(ang) * dist;
-        ctx.fillStyle = stoneShade;
-        ctx.beginPath();
-        ctx.ellipse(sx, sy + 1.5, baseW * 0.34, baseW * 0.25, ang, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = stoneColor;
-        ctx.beginPath();
-        ctx.ellipse(sx, sy, baseW * 0.32, baseW * 0.22, ang, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Subtle blooming flower beside lit path
-      if (lit) {
-        const nx = -Math.sin(ang);
-        const ny = Math.cos(ang);
-        const fx = Math.cos(ang) * half * 0.56 + nx * (baseW * 0.62);
-        const fy = Math.sin(ang) * half * 0.56 + ny * (baseW * 0.62);
-        ctx.fillStyle = '#FF9E64';
-        ctx.beginPath();
-        ctx.arc(fx, fy, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#FFF7D6';
-        ctx.beginPath();
-        ctx.arc(fx, fy, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Center hub stepping stone
-    ctx.fillStyle = stoneShade;
-    ctx.beginPath();
-    ctx.arc(0, 1.5, baseW * 0.35, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = stoneColor;
-    ctx.beginPath();
-    ctx.arc(0, 0, baseW * 0.33, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
-function drawWaypointBadge(cx: number, cy: number, kind: 'chick' | 'lantern' | 'berry', lit: boolean): void {
-  const bob = Math.sin(animTime * 4.5 + cx * 0.05) * (lit ? 3.5 : 1.5);
-  const by = cy - 16 + bob;
-  ctx.save();
-  ctx.fillStyle = lit ? '#FFD166' : '#FFFDF8';
-  ctx.strokeStyle = lit ? '#B47A0E' : '#8A9A8C';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, by, 13, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  if (kind === 'chick') {
-    ctx.fillStyle = '#FFD166';
-    ctx.beginPath();
-    ctx.arc(cx, by + 1, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#3D2B22';
-    ctx.beginPath();
-    ctx.arc(cx - 2.4, by, 1.3, 0, Math.PI * 2);
-    ctx.arc(cx + 2.4, by, 1.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#E86F5A';
-    ctx.beginPath();
-    ctx.moveTo(cx - 2, by + 2.5);
-    ctx.lineTo(cx + 2, by + 2.5);
-    ctx.lineTo(cx, by + 5);
-    ctx.closePath();
-    ctx.fill();
-  } else if (kind === 'lantern') {
-    ctx.fillStyle = lit ? '#FFF7B0' : '#D5CFC3';
-    roundedRect(cx - 4.5, by - 5.5, 9, 11, 3);
-    ctx.fill();
-    ctx.strokeStyle = '#6B4F28';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = '#FF5C77';
-    ctx.beginPath();
-    ctx.arc(cx, by + 1.5, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#52B788';
-    ctx.beginPath();
-    ctx.ellipse(cx + 2, by - 5, 4, 2, -0.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawSpeechBubble(x: number, y: number, mood: CritterMood): void {
-  const glyph = mood === 'celebrating' ? '♥' : mood === 'excited' ? '!' : mood === 'hopeful' ? '♪' : '?';
-  const color = mood === 'celebrating' ? '#FF5C77' : mood === 'excited' ? '#D97706' : mood === 'hopeful' ? '#2D8A62' : '#5E7065';
-  const bob = Math.sin(animTime * 3.8) * 2.5;
-  ctx.save();
-  ctx.fillStyle = '#FFFDF8';
-  ctx.strokeStyle = 'rgba(124, 179, 122, 0.65)';
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.arc(x, y + bob, 13, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = color;
-  ctx.font = '800 14px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(glyph, x, y + bob + 0.5);
-  ctx.restore();
-}
-
-function drawCritter(critter: CritterProfile, x: number, y: number, size: number, mood: CritterMood, withPerch: boolean, perchColor: string, perchEdge: string): void {
   if (withPerch) {
-    ctx.fillStyle = 'rgba(47, 72, 56, 0.22)';
+    ctx.fillStyle = 'rgba(47, 72, 56, 0.2)';
     ctx.beginPath();
     ctx.ellipse(x, y + size * 0.34, size * 0.46, size * 0.14, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1636,85 +1568,69 @@ function drawCritter(critter: CritterProfile, x: number, y: number, size: number
     ctx.beginPath();
     ctx.ellipse(x, y + size * 0.23, size * 0.44, size * 0.14, 0, 0, Math.PI * 2);
     ctx.fill();
-  }
-
-  const sheet = sheetCache.get(critter.sheetUrl);
-  const frame = sheet?.ready ? sheet.frames[critterMoodToFrameIndex(mood)] : null;
-  const bounce =
-    mood === 'celebrating'
-      ? Math.abs(Math.sin(animTime * 9)) * -14
-      : state.phase === 'walking_zone'
-        ? Math.abs(Math.sin(animTime * 14)) * -10
-        : mood === 'excited'
-          ? Math.abs(Math.sin(animTime * 6)) * -6
-          : Math.sin(animTime * 2.5) * 2;
-  const breath = 1 + Math.sin(animTime * 3.1) * 0.032;
-  ctx.save();
-  ctx.translate(x, y + size * 0.24 + bounce);
-  ctx.scale(1 / Math.sqrt(breath), breath);
-  if (frame) {
-    ctx.drawImage(frame, -size * 0.52, -size * 0.94, size * 1.04, size * 1.04);
-  } else {
-    ctx.fillStyle = critter.accentHex;
+  } else if (hopY > 0) {
+    const shScale = Math.max(0.45, 1 - hopY / 70);
+    ctx.fillStyle = 'rgba(47, 72, 56, 0.24)';
     ctx.beginPath();
-    ctx.arc(0, -size * 0.32, size * 0.28, 0, Math.PI * 2);
+    ctx.ellipse(x, y + size * 0.24, size * 0.28 * shScale, size * 0.09 * shScale, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  const frame = sheetCache.get(critter.sheetUrl)?.frames[critterMoodToFrameIndex(mood)];
+  const idleBounce = mood === 'celebrating' ? Math.abs(Math.sin(animTime * 9)) * -14 : 0;
+  ctx.save();
+  ctx.translate(x, y + size * 0.24 - hopY + idleBounce);
+  ctx.rotate(tilt);
+  ctx.scale((1 / Math.sqrt(Math.max(0.65, squash))) * flipX, squash);
+  if (frame) {
+    ctx.drawImage(frame, -size * 0.52, -size * 0.94, size * 1.04, size * 1.04);
+  }
   ctx.restore();
-  drawSpeechBubble(x + size * 0.3, y - size * 0.56 + bounce, mood);
 }
 
-function drawHeart(x: number, y: number, r: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x, y + r * 0.35);
-  ctx.bezierCurveTo(x - r, y - r * 0.4, x - r * 0.55, y - r, x, y - r * 0.35);
-  ctx.bezierCurveTo(x + r * 0.55, y - r, x + r, y - r * 0.4, x, y + r * 0.35);
-  ctx.closePath();
-}
-
-function renderWorld(): void {
+function render2DWorld(): void {
   ctx.save();
   ctx.translate(cssW * 0.5, cssH * 0.5);
   ctx.scale(state.camZoom, state.camZoom);
   ctx.translate(-state.camX, -state.camY);
 
-  // 1. Scenic Rivers & Bridges between zones
+  // Rivers & Bridges between zones
   for (let zi = 0; zi < state.stage.zones.length - 1; zi++) {
     const z = state.stage.zones[zi]!;
     const zl = state.zoneLayouts[zi]!;
     const kind = z.transitionToNext?.kind ?? 'ferry';
-    const boatSailingHere = state.phase === 'sailing_ferry' && state.activeZoneIdx === zi;
-    drawRiverChannel(zl.x + zl.sizePx, zl.y, zl.channelAfterW, zl.sizePx, kind, kind === 'ferry' && !boatSailingHere);
+    const sailingHere = state.phase === 'sailing_ferry' && state.activeZoneIdx === zi;
+    drawRiverChannel2D(zl.x + zl.sizePx, zl.y, zl.channelAfterW, zl.sizePx, kind, kind === 'ferry' && !sailingHere);
   }
 
-  // 2. All Zones & Individual 3D Floating Island Tiles
+  // Zones & Floating Island Tiles
   for (let zi = 0; zi < state.stage.zones.length; zi++) {
+    if (!state.mapPeek && Math.abs(zi - state.activeZoneIdx) > 2) continue;
     const z = state.stage.zones[zi]!;
     const zl = state.zoneLayouts[zi]!;
     const grid = state.zoneGrids[zi]!;
     const litMap = state.zoneLit[zi]!;
-    const isActive = zi === state.activeZoneIdx;
     const step = zl.tile + zl.gap;
     const radius = 16;
 
-    // Explicit Entry / Exit wooden footbridges
-    drawEntryOrExitDock(zl, z.entry, true);
-    drawEntryOrExitDock(zl, z.exit, false);
-
-    // Subtle zone title plaque above island cluster
-    ctx.save();
-    ctx.fillStyle = isActive ? 'rgba(255, 251, 242, 0.92)' : 'rgba(255, 251, 242, 0.65)';
-    ctx.strokeStyle = isActive ? 'rgba(124, 179, 122, 0.55)' : 'rgba(124, 179, 122, 0.3)';
-    ctx.lineWidth = 1.5;
-    roundedRect(zl.x + zl.sizePx * 0.5 - 78, zl.y - 38, 156, 26, 13);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#2F4838';
-    ctx.font = '800 12px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(z.title, zl.x + zl.sizePx * 0.5, zl.y - 25);
-    ctx.restore();
+    // Docks
+    for (const [port, isExit] of [[z.entry, false], [z.exit, true]] as const) {
+      const cx = zl.x + port.c * step + zl.tile * 0.5;
+      const cy = zl.y + port.r * step + zl.tile * 0.5;
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (port.dir === 0) ctx.rotate(-Math.PI / 2);
+      else if (port.dir === 2) ctx.rotate(Math.PI / 2);
+      else if (port.dir === 3) ctx.rotate(Math.PI);
+      const sx = zl.tile * 0.5 - 3;
+      ctx.fillStyle = isExit ? '#C98A1A' : '#6D482A';
+      roundedRect(sx, -18 + 3, 28, 36, 6);
+      ctx.fill();
+      ctx.fillStyle = isExit ? '#F2C14E' : '#C99B63';
+      roundedRect(sx, -18, 28, 36, 6);
+      ctx.fill();
+      ctx.restore();
+    }
 
     for (let r = 0; r < z.size; r++) {
       for (let c = 0; c < z.size; c++) {
@@ -1724,85 +1640,92 @@ function renderWorld(): void {
         const isBrook = z.terrain[r]?.[c] === 'brook';
         const lit = litMap[r]?.[c] ?? false;
         const isHint = state.hint?.zoneIdx === zi && state.hint.r === r && state.hint.c === c;
-        const isHover = state.hover?.zoneIdx === zi && state.hover.r === r && state.hover.c === c && !cell.locked && isActive && state.phase === 'playing';
+        const isHover = state.hover?.zoneIdx === zi && state.hover.r === r && state.hover.c === c && !cell.locked && zi === state.activeZoneIdx && state.phase === 'playing';
 
-        // Soft drop shadow floating above woodland sky
         roundedRect(tx, ty + 14, zl.tile, zl.tile, radius);
         ctx.fillStyle = 'rgba(47, 72, 56, 0.22)';
         ctx.fill();
-
-        // Earthy 3D cliff underside (or deep water base for brook)
         roundedRect(tx, ty + 8, zl.tile, zl.tile, radius);
         ctx.fillStyle = isBrook ? state.biome.waterDeep : state.biome.islandSide;
         ctx.fill();
-
-        // Tile top face
         roundedRect(tx, ty, zl.tile, zl.tile, radius);
-        ctx.fillStyle = isBrook
-          ? state.biome.waterTop
-          : lit
-            ? state.biome.islandConnectedTop
-            : state.biome.islandTop;
+        ctx.fillStyle = isBrook ? state.biome.waterTop : lit ? state.biome.islandConnectedTop : state.biome.islandTop;
         ctx.fill();
 
-        // STRICT CLIP inside tile rounded rect — zero path bleed!
         ctx.save();
         roundedRect(tx, ty, zl.tile, zl.tile, radius);
         ctx.clip();
 
-        if (isBrook) {
-          // Animated water shimmer inside brook tile
-          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-          ctx.lineWidth = 2.4;
-          ctx.lineCap = 'round';
-          for (let wi = 0; wi < 3; wi++) {
-            const wy = ty + ((wi * 32 + animTime * 22 + c * 11) % (zl.tile + 12)) - 6;
+        if (cell.kind === 'locked') {
+          if (!isBrook) {
+            const cx = tx + zl.tile * 0.5;
+            const cy = ty + zl.tile * 0.54;
+            ctx.fillStyle = '#FFF3DC';
+            roundedRect(cx - 10, cy - 2, 20, 20, 7);
+            ctx.fill();
+            ctx.fillStyle = '#E86F5A';
             ctx.beginPath();
-            ctx.moveTo(tx + 10, wy);
-            ctx.quadraticCurveTo(tx + zl.tile * 0.5, wy - 4, tx + zl.tile - 10, wy);
-            ctx.stroke();
+            ctx.ellipse(cx, cy - 2, 24, 17, 0, Math.PI, Math.PI * 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#FFF7E8';
+            for (const [dx, dy, dr] of [[-10, -7, 3.5], [4, -12, 3.8], [13, -6, 2.8]] as const) {
+              ctx.beginPath();
+              ctx.arc(cx + dx, cy + dy, dr, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
         } else {
-          // Soft mossy top rim tint
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-          ctx.fillRect(tx, ty, zl.tile, 10);
-        }
-
-        if (cell.kind === 'locked') {
-          if (!isBrook) drawMushroomObstacle(tx + zl.tile * 0.5, ty + zl.tile * 0.5, zl.tile);
-        } else {
-          drawCobblestoneOrBridgePath(cell, tx + zl.tile * 0.5, ty + zl.tile * 0.5, zl.tile, lit, isBrook);
+          const dirs = getCritterlinkConnectors(cell.kind, 0);
+          const half = zl.tile * 0.5;
+          const baseW = zl.tile * 0.38;
+          ctx.save();
+          ctx.translate(tx + half, ty + half);
+          ctx.rotate(cell.visAngle);
+          ctx.strokeStyle = isBrook ? (lit ? '#6D4316' : '#4E3926') : lit ? '#9C6D24' : '#756656';
+          ctx.lineWidth = baseW + 4;
+          ctx.lineCap = isBrook ? 'butt' : 'round';
+          for (const d of dirs) {
+            const ang = (d - 1) * (Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ang) * (half + 4), Math.sin(ang) * (half + 4));
+            ctx.stroke();
+          }
+          ctx.strokeStyle = isBrook ? (lit ? '#F2C14E' : '#B58453') : lit ? state.biome.pathLit : state.biome.pathDry;
+          ctx.lineWidth = baseW;
+          for (const d of dirs) {
+            const ang = (d - 1) * (Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ang) * (half + 4), Math.sin(ang) * (half + 4));
+            ctx.stroke();
+          }
+          ctx.fillStyle = lit ? '#FFF5D1' : '#DFD4C8';
+          ctx.beginPath();
+          ctx.arc(0, 0, baseW * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
         ctx.restore();
 
-        // Crisp bevel / hover / hint border
         roundedRect(tx, ty, zl.tile, zl.tile, radius);
-        ctx.strokeStyle = isHint
-          ? '#F59E0B'
-          : isHover
-            ? '#FF9E64'
-            : lit
-              ? '#FFE58A'
-              : isBrook
-                ? 'rgba(255,255,255,0.4)'
-                : 'rgba(255,255,255,0.28)';
+        ctx.strokeStyle = isHint ? '#F59E0B' : isHover ? '#FF9E64' : lit ? '#FFE58A' : 'rgba(255,255,255,0.28)';
         ctx.lineWidth = isHint ? 4 : isHover ? 3 : 1.5;
         ctx.stroke();
 
-        // Waypoint badge (lost chick / trail lantern / golden berry)
         const wp = z.waypoints.find((w) => w.r === r && w.c === c);
-        if (wp) drawWaypointBadge(tx + zl.tile * 0.5, ty + zl.tile * 0.5, wp.kind, lit);
-
-        // Persistent Hint pulse + exact rotations-needed badge (`↻1` / `↻2` / `↻3`)
-        if (isHint && state.hint) {
-          const pulse = 0.5 + 0.5 * Math.sin(animTime * 7);
-          ctx.save();
-          ctx.strokeStyle = '#FFD166';
-          ctx.globalAlpha = 0.45 + 0.55 * pulse;
-          ctx.lineWidth = 4;
-          roundedRect(tx - 4, ty - 4, zl.tile + 8, zl.tile + 8, radius + 4);
+        if (wp) {
+          ctx.fillStyle = lit ? '#FFD166' : '#FFFDF8';
+          ctx.strokeStyle = lit ? '#B47A0E' : '#8A9A8C';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(tx + zl.tile * 0.5, ty + zl.tile * 0.34 + Math.sin(animTime * 4) * 2.5, 11, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
-          ctx.globalAlpha = 1;
+        }
+
+        if (isHint && state.hint) {
           ctx.fillStyle = '#F59E0B';
           ctx.strokeStyle = '#FFFDF8';
           ctx.lineWidth = 2;
@@ -1815,78 +1738,78 @@ function renderWorld(): void {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(`↻${state.hint.need}`, tx + zl.tile - 10, ty + 10.5);
-          ctx.restore();
         }
       }
     }
   }
 
-  // 3. Destination Nest / Friend on the exact exit edge of the final zone
-  const lastIdx = state.stage.zones.length - 1;
-  const lastZone = state.stage.zones[lastIdx]!;
-  const lastZl = state.zoneLayouts[lastIdx]!;
-  const destPt = edgePortWorldPos(lastZl, lastZone.exit, 72);
-  drawCritter(state.destination, destPt.x, destPt.y, 92, state.destMood, true, '#FFE394', '#C98A23');
+  // Footprint glow trail during walking
+  for (const fp of state.footprints) {
+    ctx.fillStyle = '#FFF3B0';
+    ctx.globalAlpha = fp.alpha * 0.72;
+    ctx.beginPath();
+    ctx.arc(fp.x, fp.y + 12, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 
-  // 4. Active Sailing Ferry Boat (with traveler riding inside!)
+  // Destination & Traveler
+  const lastIdx = state.stage.zones.length - 1;
+  const lastZl = state.zoneLayouts[lastIdx]!;
+  const lastZone = state.stage.zones[lastIdx]!;
+  const destPt = edgePortWorldPos(lastZl, lastZone.exit, 72);
+  drawCritter2D(state.destination, destPt.x, destPt.y, 92, state.destMood, true, '#FFE394', '#C98A23');
+
   if (state.phase === 'sailing_ferry' && state.sailKind === 'ferry') {
     const bob = Math.sin(animTime * 6) * 4;
-    drawBoat(state.travelerPos.x, state.travelerPos.y + 12 + bob, 98, true);
-    drawCritter(state.traveler, state.travelerPos.x, state.travelerPos.y - 16 + bob, 78, 'excited', false, '#A9DFBF', '#529A6E');
+    drawBoat2D(state.travelerPos.x, state.travelerPos.y + 12 + bob, 98, true);
+    drawCritter2D(state.traveler, state.travelerPos.x, state.travelerPos.y - 16 + bob, 78, 'excited', false, '#A9DFBF', '#529A6E');
   } else {
-    // Traveler waiting at entry dock OR hopping along solved path OR celebrating at goal!
-    const drawPerch = state.phase !== 'walking_zone' && state.phase !== 'sailing_ferry';
-    drawCritter(state.traveler, state.travelerPos.x, state.travelerPos.y, 88, state.travelerMood, drawPerch, '#A9DFBF', '#529A6E');
+    const drawPerch = state.phase === 'flyover' || state.phase === 'playing' || state.phase === 'cheer_before_walk';
+    drawCritter2D(
+      state.traveler,
+      state.travelerPos.x,
+      state.travelerPos.y,
+      88,
+      state.travelerMood,
+      drawPerch,
+      '#A9DFBF',
+      '#529A6E',
+      state.travelerHopY,
+      state.travelerSquash,
+      state.travelerTilt,
+      state.travelerFlipX,
+    );
   }
 
-  // 5. Expanding celebration ring
-  if (state.celebrateRing > 0) {
-    const prog = 1 - state.celebrateRing;
-    ctx.save();
-    ctx.strokeStyle = '#FFD166';
-    ctx.globalAlpha = state.celebrateRing * 0.8;
-    ctx.lineWidth = 8 * state.celebrateRing + 2;
-    ctx.beginPath();
-    ctx.arc(destPt.x, destPt.y, 32 + prog * 180, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // 6. World-space petals, hearts & sparkles
   for (const p of state.particles) {
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
     ctx.globalAlpha = Math.max(0, p.alpha);
     ctx.fillStyle = p.color;
-    if (p.shape === 'heart') {
-      drawHeart(0, 0, p.size);
-      ctx.fill();
-    } else if (p.shape === 'petal') {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.arc(0, 0, p.size * 0.48, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size, p.size * (p.shape === 'petal' ? 0.55 : 0.9), 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
-
   ctx.restore();
 }
 
 // ---------------------------------------------------------------------------
-// Tick / Journey State Machine
+// Tick — 3-Beat Cinematic Camera Flyover + Living Hop/Walk/Sail State Machine
 // ---------------------------------------------------------------------------
+
+function smoothstep(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+}
 
 function tick(nowMs: number): void {
   const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
   lastFrameMs = nowMs;
   animTime += dt;
 
-  // Smooth clockwise cell angles
   for (const grid of state.zoneGrids) {
     for (const row of grid) {
       for (const cell of row) {
@@ -1896,14 +1819,62 @@ function tick(nowMs: number): void {
     }
   }
 
-  // State machine phases
+  const lastIdx = state.stage.zones.length - 1;
+  const lastZone = state.stage.zones[lastIdx]!;
+  const lastZl = state.zoneLayouts[lastIdx]!;
+  const destPt = edgePortWorldPos(lastZl, lastZone.exit, 72);
+  const z0 = state.stage.zones[0]!;
+  const zl0 = state.zoneLayouts[0]!;
+  const startPt = edgePortWorldPos(zl0, z0.entry, 62);
+  const captions = state.stage.flyoverCaptions ?? [
+    `${state.destination.name} is waiting!`,
+    state.stage.storyIntro,
+    `Tap tiles to guide ${state.traveler.name} home!`,
+  ];
+
   if (state.phase === 'flyover') {
     state.phaseTimer += dt;
-    if (state.phaseTimer >= 1.9) {
+    const z1Focus = computeZoneCameraTarget(0);
+    const destZoom = z1Focus.zoom * 1.28;
+    const midOverview = computeOverviewCameraTarget();
+
+    if (state.phaseTimer < 1.2) {
+      // Beat 1: Tight hero shot on Destination with Cloud Balloon!
+      state.targetCamX = destPt.x - 32;
+      state.targetCamY = destPt.y;
+      state.targetCamZoom = destZoom;
+      updateCloudBalloon(captions[0], destPt.x, destPt.y, 136);
+    } else if (state.phaseTimer < 2.55) {
+      // Beat 2: Smooth dramatic sweep across river/ferry/zones back toward Zone 1!
+      const p = smoothstep((state.phaseTimer - 1.2) / 1.35);
+      state.targetCamX = destPt.x * (1 - p) + startPt.x * p;
+      state.targetCamY = destPt.y * (1 - p) + startPt.y * p;
+      const midZoom = state.stage.zones.length >= 3 ? Math.max(0.45, midOverview.zoom * 1.05) : z1Focus.zoom * 0.96;
+      state.targetCamZoom = midZoom;
+      updateCloudBalloon(captions[1], undefined, undefined);
+    } else if (state.phaseTimer < 3.75) {
+      // Beat 3: Settle snugly onto Zone 1 & Traveler!
+      state.targetCamX = z1Focus.x;
+      state.targetCamY = z1Focus.y;
+      state.targetCamZoom = z1Focus.zoom;
+      updateCloudBalloon(captions[2], startPt.x, startPt.y, 136);
+    } else {
       finishFlyover();
     }
+  } else if (state.phase === 'cheer_before_walk') {
+    state.phaseTimer += dt;
+    const hop = Math.sin(Math.min(1, state.phaseTimer / 0.38) * Math.PI);
+    state.travelerHopY = hop * 34;
+    state.travelerSquash = 1 + hop * 0.14;
+    if (state.phaseTimer >= 0.42) {
+      state.phase = 'walking_zone';
+      state.phaseTimer = 0;
+      state.travelerHopY = 0;
+      state.travelerSquash = 1;
+      updateCloudBalloon(null);
+    }
   } else if (state.phase === 'walking_zone') {
-    const stepDur = 0.23;
+    const stepDur = 0.36; // Crisp readable parabolic hop per tile!
     state.phaseTimer += dt;
     const totalSegs = Math.max(1, state.walkPath.length - 1);
     const exact = Math.min(totalSegs, state.phaseTimer / stepDur);
@@ -1911,19 +1882,34 @@ function tick(nowMs: number): void {
     const frac = exact - idx;
     const a = state.walkPath[idx]!;
     const b = state.walkPath[idx + 1] ?? a;
-    state.travelerPos = {
-      x: a.x + (b.x - a.x) * frac,
-      y: a.y + (b.y - a.y) * frac,
-    };
+    const dx = b.x - a.x;
+
+    state.travelerPos = { x: a.x + dx * frac, y: a.y + (b.y - a.y) * frac };
+    // Parabolic hop arc + landing squash-and-stretch + waddle tilt + direction flip!
+    state.travelerHopY = Math.sin(frac * Math.PI) * 28;
+    const landing = frac < 0.14 ? 0.86 : frac > 0.86 ? 0.88 : 1.09;
+    state.travelerSquash += (landing - state.travelerSquash) * Math.min(1, dt * 18);
+    state.travelerTilt = Math.sin(animTime * 16) * 0.13;
+    if (Math.abs(dx) > 1) state.travelerFlipX = dx < 0 ? -1 : 1;
+
+    // Gentle zoom-in camera follow tracking traveler
+    const baseZoom = computeZoneCameraTarget(state.activeZoneIdx).zoom;
     state.targetCamX = state.travelerPos.x;
     state.targetCamY = state.travelerPos.y;
+    state.targetCamZoom = baseZoom * 1.18;
+
     if (idx > state.walkStepIdx) {
       state.walkStepIdx = idx;
       audio.playFootstep(idx);
-      spawnWorldBurst(state.travelerPos.x, state.travelerPos.y + 16, ['#FFF7E8', '#96D881'], 3, false);
+      state.footprints.push({ x: a.x, y: a.y, alpha: 1 });
+      spawnWorldBurst(a.x, a.y + 12, ['#FFF7E8', '#FFD166'], 4, false);
     }
 
     if (exact >= totalSegs) {
+      state.travelerHopY = 0;
+      state.travelerSquash = 1;
+      state.travelerTilt = 0;
+      state.travelerFlipX = 1;
       const nextIdx = state.activeZoneIdx + 1;
       if (nextIdx < state.stage.zones.length) {
         const curZ = state.stage.zones[state.activeZoneIdx]!;
@@ -1936,25 +1922,34 @@ function tick(nowMs: number): void {
         state.sailProgress = 0;
         state.phase = 'sailing_ferry';
         audio.playFerryBell();
-        showToast(state.sailKind === 'ferry' ? 'All aboard the ferry!' : 'Crossing the bridge!');
+        updateCloudBalloon(
+          state.sailKind === 'ferry' ? 'All aboard the riverboat!' : 'Across the bridge!',
+          state.travelerPos.x,
+          state.travelerPos.y,
+        );
       } else {
         completeStageReunion();
       }
     }
   } else if (state.phase === 'sailing_ferry') {
-    state.sailProgress = Math.min(1, state.sailProgress + dt / 1.45);
-    const ease = state.sailProgress < 0.5
-      ? 2 * state.sailProgress * state.sailProgress
-      : 1 - Math.pow(-2 * state.sailProgress + 2, 2) / 2;
+    state.sailProgress = Math.min(1, state.sailProgress + dt / 1.5);
+    const ease = smoothstep(state.sailProgress);
     state.travelerPos = {
       x: state.sailStart.x + (state.sailEnd.x - state.sailStart.x) * ease,
       y: state.sailStart.y + (state.sailEnd.y - state.sailStart.y) * ease,
     };
     state.targetCamX = state.travelerPos.x;
     state.targetCamY = state.travelerPos.y;
+    updateCloudBalloon(
+      state.sailKind === 'ferry' ? 'Sailing to the next island!' : 'Crossing to the next island!',
+      state.travelerPos.x,
+      state.travelerPos.y,
+      142,
+    );
     if (state.sailProgress >= 1) {
       state.activeZoneIdx += 1;
       state.phase = 'playing';
+      updateCloudBalloon(null);
       const tgt = computeZoneCameraTarget(state.activeZoneIdx);
       state.targetCamX = tgt.x;
       state.targetCamY = tgt.y;
@@ -1965,12 +1960,17 @@ function tick(nowMs: number): void {
   }
 
   // Smooth damped camera tracking
-  const camLerp = Math.min(1, dt * 6.5);
-  state.camX += (state.targetCamX - state.camX) * camLerp;
-  state.camY += (state.targetCamY - state.camY) * camLerp;
-  state.camZoom += (state.targetCamZoom - state.camZoom) * camLerp;
+  const camRate = state.phase === 'flyover' ? 4.4 : 6.2;
+  const lerp = Math.min(1, dt * camRate);
+  state.camX += (state.targetCamX - state.camX) * lerp;
+  state.camY += (state.targetCamY - state.camY) * lerp;
+  state.camZoom += (state.targetCamZoom - state.camZoom) * lerp;
 
   if (state.celebrateRing > 0) state.celebrateRing = Math.max(0, state.celebrateRing - dt * 1.15);
+  for (let i = state.footprints.length - 1; i >= 0; i--) {
+    state.footprints[i]!.alpha -= dt * 0.45;
+    if (state.footprints[i]!.alpha <= 0) state.footprints.splice(i, 1);
+  }
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i]!;
     p.x += p.vx * dt;
@@ -1981,27 +1981,72 @@ function tick(nowMs: number): void {
     if (p.alpha <= 0) state.particles.splice(i, 1);
   }
 
-  drawBackdrop();
-  renderWorld();
+  drawBackdropAndAmbience();
+
+  if (state.viewMode === '3d' && view3D) {
+    const cells3D: CellState3D[][][] = state.zoneGrids.map((g, zi) =>
+      g.map((row, r) =>
+        row.map((cell, c) => ({
+          r,
+          c,
+          kind: cell.kind,
+          visAngle: cell.visAngle,
+          elev: cell.elev,
+          lit: state.zoneLit[zi]?.[r]?.[c] ?? false,
+          isHint: state.hint?.zoneIdx === zi && state.hint.r === r && state.hint.c === c,
+          isHover: state.hover?.zoneIdx === zi && state.hover.r === r && state.hover.c === c && !cell.locked && zi === state.activeZoneIdx && state.phase === 'playing',
+        })),
+      ),
+    );
+    const tFrame = sheetCache.get(state.traveler.sheetUrl)?.frames[critterMoodToFrameIndex(state.travelerMood)] ?? null;
+    const dFrame = sheetCache.get(state.destination.sheetUrl)?.frames[critterMoodToFrameIndex(state.destMood)] ?? null;
+    view3D.render(
+      {
+        time: animTime,
+        camX: state.camX,
+        camY: state.camY,
+        camZoom: state.camZoom,
+        activeZoneIdx: state.activeZoneIdx,
+        mapPeek: state.mapPeek,
+        phase: state.phase,
+        sailKind: state.sailKind,
+        travelerPos: state.travelerPos,
+        travelerHopY: state.travelerHopY,
+        travelerSquash: state.travelerSquash,
+        travelerTilt: state.travelerTilt,
+        travelerFlipX: state.travelerFlipX,
+        travelerMood: state.travelerMood,
+        destPos: destPt,
+        destMood: state.destMood,
+        hintNeed: state.hint?.need ?? 0,
+        cells: cells3D,
+      },
+      state.biome,
+      state.traveler,
+      tFrame,
+      state.destination,
+      dFrame,
+      state.zoneLayouts,
+    );
+  } else {
+    render2DWorld();
+  }
+
+  updateGestureOverlay();
   requestAnimationFrame(tick);
 }
 
 // ---------------------------------------------------------------------------
-// Input Hit-Testing (World Space)
+// Input (2D + 3D Hit Testing + Drag-to-Pan in Map Overview)
 // ---------------------------------------------------------------------------
 
-function screenToWorld(clientX: number, clientY: number): { wx: number; wy: number } {
+function hitTest(clientX: number, clientY: number): { zoneIdx: number; r: number; c: number } | null {
+  if (state.viewMode === '3d' && view3D) {
+    return view3D.hitTest(clientX, clientY);
+  }
   const rect = canvas.getBoundingClientRect();
-  const sx = clientX - rect.left;
-  const sy = clientY - rect.top;
-  return {
-    wx: (sx - cssW * 0.5) / state.camZoom + state.camX,
-    wy: (sy - cssH * 0.5) / state.camZoom + state.camY,
-  };
-}
-
-function hitTestTile(clientX: number, clientY: number): { zoneIdx: number; r: number; c: number } | null {
-  const { wx, wy } = screenToWorld(clientX, clientY);
+  const wx = (clientX - rect.left - cssW * 0.5) / state.camZoom + state.camX;
+  const wy = (clientY - rect.top - cssH * 0.5) / state.camZoom + state.camY;
   const zi = state.activeZoneIdx;
   const z = state.stage.zones[zi];
   const zl = state.zoneLayouts[zi];
@@ -2015,27 +2060,44 @@ function hitTestTile(clientX: number, clientY: number): { zoneIdx: number; r: nu
 }
 
 function bindEvents(): void {
-  canvas.addEventListener('pointermove', (e) => {
-    state.hover = hitTestTile(e.clientX, e.clientY);
-  });
-  canvas.addEventListener('pointerleave', () => {
-    state.hover = null;
-  });
-  canvas.addEventListener('pointerdown', (e) => {
+  wrapper.addEventListener('pointerdown', (e) => {
     audio.unlock();
     if (state.phase === 'flyover') {
       finishFlyover();
       return;
     }
     if (state.mapPeek) {
-      toggleMapPeek();
+      draggingMap = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+      dragStartPan = state.panOffsetX;
       return;
     }
-    const hit = hitTestTile(e.clientX, e.clientY);
+    const hit = hitTest(e.clientX, e.clientY);
     if (hit) rotateTile(hit.zoneIdx, hit.r, hit.c);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (draggingMap && state.mapPeek) {
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 5) dragMoved = true;
+      state.panOffsetX = dragStartPan - dx / Math.max(0.2, state.camZoom);
+      const tgt = computeOverviewCameraTarget();
+      state.targetCamX = tgt.x;
+      state.targetCamY = tgt.y;
+      state.targetCamZoom = tgt.zoom;
+      return;
+    }
+    state.hover = hitTest(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointerup', () => {
+    if (draggingMap) {
+      draggingMap = false;
+      if (!dragMoved && state.mapPeek) toggleMapPeek();
+    }
   });
 
   document.getElementById('undoBtn')?.addEventListener('click', undoMove);
+  document.getElementById('viewModeBtn')?.addEventListener('click', toggleViewMode);
   document.getElementById('hintBtn')?.addEventListener('click', showHint);
   document.getElementById('mapPeekBtn')?.addEventListener('click', toggleMapPeek);
   document.getElementById('resetBtn')?.addEventListener('click', () => loadStage(state.stage, state.stageIndex, state.mode, state.isCustomStory));
@@ -2050,14 +2112,8 @@ function bindEvents(): void {
     }
   });
   document.getElementById('replayFlyoverBtn')?.addEventListener('click', () => {
-    state.phase = 'flyover';
-    state.phaseTimer = 0;
     state.mapPeek = false;
-    setStoryBanner(state.stage.storyIntro);
-    const ov = computeOverviewCameraTarget();
-    state.targetCamX = ov.x;
-    state.targetCamY = ov.y;
-    state.targetCamZoom = ov.zoom;
+    startCinematicFlyover();
   });
 
   document.getElementById('sanctuaryBtn')?.addEventListener('click', () => openSanctuaryModal(false));
@@ -2124,7 +2180,7 @@ async function tryLoadExternalStory(params: URLSearchParams): Promise<boolean> {
         }
       }
     } catch {
-      // Fallback to campaign
+      // Fallback
     }
   }
   const storyId = params.get('story');
@@ -2139,7 +2195,7 @@ async function tryLoadExternalStory(params: URLSearchParams): Promise<boolean> {
         }
       }
     } catch {
-      // Fallback to campaign
+      // Fallback
     }
   }
   return false;
@@ -2150,7 +2206,7 @@ function bootstrap(): void {
   if (iconEl) iconEl.innerHTML = getGameIconSvg('critterlink');
 
   preloadAssets();
-  initPollen();
+  initAmbience();
   populateIslandSelect();
   bindEvents();
 
@@ -2162,12 +2218,15 @@ function bootstrap(): void {
     hideLegacySelectors: ['#clLegacyControls'],
     menuSelectors: ['#dailyBtn', '#islandSelect', '#sanctuaryBtn', '#resetBtn', '#fullscreenBtn'],
     settingsSelectors: ['#muteBtn', '#replayFlyoverBtn'],
-    toolSelectors: ['#undoBtn', '#mapPeekBtn', '#hintBtn'],
+    toolSelectors: ['#undoBtn', '#viewModeBtn', '#mapPeekBtn', '#hintBtn'],
     statusSelector: '#levelSubtitle',
     stageSelector: '#canvasWrapper',
   });
 
   const params = new URLSearchParams(window.location.search);
+  const vParam = params.get('view');
+  if (vParam === '2d' || vParam === '3d') state.viewMode = vParam;
+
   void tryLoadExternalStory(params).then((loadedCustom) => {
     if (loadedCustom) return;
     if (params.get('mode') === 'daily') {

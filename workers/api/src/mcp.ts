@@ -1493,7 +1493,10 @@ mcpRouter.post('/', async (c) => {
         if (typeof args.prompt === 'string' && args.prompt.trim().length > 0 && !args.title) {
           payload = designDeterministicJourneyFromPrompt(args.prompt, seed);
         } else {
-          const zc = args.zoneCount === 3 ? 3 : args.zoneCount === 2 ? 2 : 1;
+          const zc =
+          typeof args.zoneCount === 'number' && Number.isFinite(args.zoneCount)
+            ? Math.max(1, Math.min(12, Math.round(args.zoneCount)))
+            : 1;
           const gs = args.gridSize === 5 ? 5 : args.gridSize === 3 ? 3 : 4;
           const act: 1 | 2 | 3 | 4 =
             args.act === 4 ? 4 : args.act === 3 ? 3 : args.act === 2 ? 2 : args.act === 1 ? 1 : zc === 3 ? 4 : zc === 2 ? 3 : 1;

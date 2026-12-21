@@ -112,7 +112,7 @@ function generateSingleStage(
   if (gameId === 'critterlink') {
     const act: 1 | 2 | 3 | 4 =
       stageNumber <= 8 ? 1 : stageNumber <= 16 ? 2 : stageNumber <= 28 ? 3 : 4;
-    const zoneCount: 1 | 2 | 3 = act <= 2 ? 1 : act === 3 ? 2 : 3;
+    const zoneCount = act === 1 ? 1 : act === 2 ? 2 : act === 3 ? 4 : 6;
     const gridSize: 3 | 4 | 5 = act === 1 ? 3 : act === 4 ? 5 : 4;
     const biomeId =
       act === 1

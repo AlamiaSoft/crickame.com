@@ -504,7 +504,7 @@ export function designDeterministicJourneyFromPrompt(
     travelerId: string;
     destinationId: string;
     biomeId: string;
-    zoneCount: 1 | 2 | 3;
+    zoneCount: number;
     gridSize: 3 | 4 | 5;
     includeBrook: boolean;
     transitionKind: CritterlinkTransitionKind;
@@ -537,13 +537,18 @@ export function designDeterministicJourneyFromPrompt(
     biomeId = 'mushroom-hollow';
   }
 
-  let zoneCount: 1 | 2 | 3 = 1;
-  if (lower.includes('3 zone') || lower.includes('three zone') || lower.includes('3-zone') || lower.includes('epic') || lower.includes('grand')) {
+  let zoneCount = 1;
+  const zoneNumMatch = lower.match(/\b(\d{1,2})\s*-?\s*zones?\b/);
+  if (zoneNumMatch) {
+    zoneCount = Math.max(1, Math.min(12, Number(zoneNumMatch[1]) || 1));
+  } else if (lower.includes('twelve') || lower.includes('epic') || lower.includes('grand')) {
+    zoneCount = 12;
+  } else if (lower.includes('six')) {
+    zoneCount = 6;
+  } else if (lower.includes('three') || lower.includes('3-zone')) {
     zoneCount = 3;
   } else if (
-    lower.includes('2 zone') ||
-    lower.includes('two zone') ||
-    lower.includes('2-zone') ||
+    lower.includes('two') ||
     lower.includes('multi') ||
     lower.includes('ferry') ||
     lower.includes('boat') ||
@@ -586,7 +591,7 @@ export function designDeterministicJourneyFromPrompt(
     .join(' ')
     .replace(/^[a-z]/, (ch) => ch.toUpperCase());
 
-  const act: 1 | 2 | 3 | 4 = zoneCount === 3 ? 4 : zoneCount === 2 ? 3 : includeBrook || waypointCount > 0 ? 2 : 1;
+  const act: 1 | 2 | 3 | 4 = zoneCount >= 6 ? 4 : zoneCount >= 2 ? 3 : includeBrook || waypointCount > 0 ? 2 : 1;
 
   const stage = generateVerifiedCritterlinkStage({
     id: Math.abs(seed % 9000) + 100,
