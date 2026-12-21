@@ -39,13 +39,23 @@ describe('Reusable Platformer Engine & Woodland Trail v2 Campaign', () => {
     for (const s of WOODLAND_TRAIL_STAGES) {
       const check = verifySideScrollerStage(s);
       expect(check.valid, `Stage ${s.id} (${s.title}): ${check.errors.join('; ')}`).toBe(true);
+      expect(check.reachableGoal, `Stage ${s.id} (${s.title}) goal must be BFS-reachable from spawn`).toBe(true);
+      expect(check.reachablePlatformCount).toBeGreaterThanOrEqual(4);
       expect(check.collectibleCount).toBeGreaterThanOrEqual(5);
       if (s.scrollAxis === 'horizontal') {
         expect(s.worldWidth, `Stage ${s.id} should be a longer trail`).toBeGreaterThanOrEqual(3000);
       } else {
-        expect(s.worldHeight, `Vertical Stage ${s.id} should climb tall`).toBeGreaterThanOrEqual(1700);
+        expect(s.worldHeight, `Vertical Stage ${s.id} should climb tall`).toBeGreaterThanOrEqual(1400);
+        expect(s.goal.y, `Vertical Stage ${s.id} must have sky headroom`).toBeGreaterThanOrEqual(150);
       }
     }
+
+    // Explicitly double-check Stage 15 (Mochi Waterfall Climb) end-to-end reachability
+    const stage15 = WOODLAND_TRAIL_STAGES.find((s) => s.id === 15)!;
+    expect(stage15.scrollAxis).toBe('vertical');
+    const check15 = verifySideScrollerStage(stage15);
+    expect(check15.valid).toBe(true);
+    expect(check15.reachableGoal).toBe(true);
 
     // Hero-specific collectible themes & verified walk sheets
     for (const h of WOODLAND_TRAIL_HEROES) {
@@ -175,6 +185,22 @@ describe('Reusable Platformer Engine & Woodland Trail v2 Campaign', () => {
       seed: 9999,
     });
     expect(verifySideScrollerStage(climb).valid).toBe(true);
+    expect(verifySideScrollerStage(climb).reachableGoal).toBe(true);
     expect(climb.scrollAxis).toBe('vertical');
+
+    // Negative regression test: verifier MUST reject unplayable vertical stages!
+    const brokenVertical: SideScrollerStageSpec = {
+      ...climb,
+      platforms: [
+        { id: 'base', kind: 'ground', x: 100, y: 1200, w: 400, h: 100 },
+        { id: 'too_high', kind: 'bridge', x: 100, y: 880, w: 300, h: 28, oneWay: true },
+      ],
+      checkpoints: [],
+      spawn: { x: 200, y: 1140 },
+      goal: { x: 200, y: 808, w: 60, h: 60 },
+    };
+    const brokenCheck = verifySideScrollerStage(brokenVertical);
+    expect(brokenCheck.valid).toBe(false);
+    expect(brokenCheck.reachableGoal).toBe(false);
   });
 });

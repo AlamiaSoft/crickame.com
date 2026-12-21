@@ -290,6 +290,8 @@ export interface SideScrollerVerification {
   thornCount: number;
   maxGapPx: number;
   maxStepRisePx: number;
+  reachableGoal: boolean;
+  reachablePlatformCount: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -1294,51 +1296,146 @@ export function computeWoodlandTrailScore(
 
 export function verifySideScrollerStage(stage: unknown): SideScrollerVerification {
   const errors: string[] = [];
+  const emptyFail = (msg: string): SideScrollerVerification => ({
+    valid: false,
+    errors: [...errors, msg],
+    collectibleCount: 0,
+    platformCount: 0,
+    enemyCount: 0,
+    thornCount: 0,
+    maxGapPx: 0,
+    maxStepRisePx: 0,
+    reachableGoal: false,
+    reachablePlatformCount: 0,
+  });
+
   if (!stage || typeof stage !== 'object') {
-    return { valid: false, errors: ['Stage payload must be an object'], collectibleCount: 0, platformCount: 0, enemyCount: 0, thornCount: 0, maxGapPx: 0, maxStepRisePx: 0 };
+    return emptyFail('Stage payload must be an object');
   }
   const s = stage as Partial<SideScrollerStageSpec>;
   if (!s.title || typeof s.title !== 'string') errors.push('Stage title is required');
   if (!Array.isArray(s.platforms) || s.platforms.length < 2) {
-    return { valid: false, errors: [...errors, 'Stage needs at least 2 platforms'], collectibleCount: 0, platformCount: 0, enemyCount: 0, thornCount: 0, maxGapPx: 0, maxStepRisePx: 0 };
+    return emptyFail('Stage needs at least 2 platforms');
   }
-  if (!s.spawn || !s.goal) errors.push('spawn and goal are required');
+  if (!s.spawn || !s.goal) return emptyFail('spawn and goal are required');
   if (!s.parTimeSec || s.parTimeSec <= 0) errors.push('parTimeSec must be > 0');
+  if ((s.worldWidth ?? 0) < 600) errors.push('worldWidth must be >= 600');
+  if ((s.worldHeight ?? 0) < 500) errors.push('worldHeight must be >= 500');
+  if (s.goal.y < 80) errors.push(`goal.y (${Math.round(s.goal.y)}) is too close to top of world (< 80px)`);
+  if (s.spawn.y < 40) errors.push(`spawn.y (${Math.round(s.spawn.y)}) is too close to top of world (< 40px)`);
 
-  const axis = s.scrollAxis ?? 'horizontal';
+  // Conservative baseline hero kinematics (guarantees ALL 8 heroes can clear every stage even without double-jump!)
+  const BASE_JUMP_V = 555;
+  const BASE_GRAVITY = 1320;
+  const BASE_VX = 255;
+  const HERO_W = 38;
+
+  const nonSprings = s.platforms.filter((p) => p.kind !== 'spring');
+  const springs = s.platforms.filter((p) => p.kind === 'spring');
+
+  const sweepX = (p: SideScrollerPlatform) =>
+    (p.kind === 'moving' || p.kind === 'ferry') && p.moveAxis !== 'y' ? (p.moveRange ?? 0) : 0;
+  const sweepY = (p: SideScrollerPlatform) =>
+    (p.kind === 'moving' || p.kind === 'ferry') && p.moveAxis === 'y' ? (p.moveRange ?? 0) : 0;
+
+  const findSupport = (x: number, y: number, w: number, h: number): SideScrollerPlatform | undefined => {
+    const cx = x + w * 0.5;
+    const bottom = y + h;
+    let best: SideScrollerPlatform | undefined;
+    let bestDist = Infinity;
+    for (const p of nonSprings) {
+      const left = p.x - sweepX(p) - 16;
+      const right = p.x + p.w + sweepX(p) + 16;
+      if (cx < left || cx > right) continue;
+      const d = p.y - bottom;
+      if (d >= -28 && d <= 140 && Math.abs(d) < bestDist) {
+        bestDist = Math.abs(d);
+        best = p;
+      }
+    }
+    return best;
+  };
+
+  const spawnPlat = findSupport(s.spawn.x, s.spawn.y, HERO_W, 48);
+  const goalPlat = findSupport(s.goal.x, s.goal.y, s.goal.w, s.goal.h);
+  if (!spawnPlat) errors.push('No supporting platform found directly beneath spawn');
+  if (!goalPlat) errors.push('No supporting platform found directly beneath goal');
+
+  // Build directed kinematic jump graph A -> B
+  const adj = new Map<string, string[]>();
   let maxGapPx = 0;
   let maxStepRisePx = 0;
 
-  if (axis === 'vertical') {
-    // Check bottom-to-top vertical climb reachability
-    const climbing = s.platforms.filter((p) => p.kind !== 'spring').sort((a, b) => b.y - a.y);
-    for (let i = 0; i < climbing.length - 1; i++) {
-      const cur = climbing[i]!;
-      const next = climbing[i + 1]!;
-      const rise = cur.y - next.y;
-      if (rise > maxStepRisePx) maxStepRisePx = rise;
-      const hasSpring = s.platforms.some(
-        (sp) => sp.kind === 'spring' && Math.abs(sp.y - (cur.y - 24)) < 48 && sp.x + sp.w > cur.x - 10 && sp.x < cur.x + cur.w + 10,
-      );
-      const isLift = cur.kind === 'moving' && cur.moveAxis === 'y';
-      const limit = hasSpring || isLift ? 305 : 175;
-      if (rise > limit) {
-        errors.push(`Vertical rise ${Math.round(rise)}px between ${cur.id} and ${next.id} exceeds climb limit (${limit}px)`);
+  for (const a of nonSprings) {
+    const edges: string[] = [];
+    const hasSpringOnA = springs.some(
+      (sp) =>
+        sp.x + sp.w > a.x - 4 &&
+        sp.x < a.x + a.w + 4 &&
+        Math.abs(sp.y + sp.h - a.y) <= 30,
+    );
+    const jumpV = hasSpringOnA ? BASE_JUMP_V * 1.44 : BASE_JUMP_V;
+    const maxSafeRise = ((jumpV * jumpV) / (2 * BASE_GRAVITY)) * 0.9;
+    const aTopY = a.y - sweepY(a);
+    const aLeft = a.x - sweepX(a);
+    const aRight = a.x + a.w + sweepX(a);
+
+    for (const b of nonSprings) {
+      if (a.id === b.id) continue;
+      const bTopY = b.y + sweepY(b) * 0.25;
+      const dy = aTopY - bTopY; // positive = jumping UP to b
+      if (dy > maxSafeRise) continue;
+
+      // Reject jumping straight up through a solid non-oneWay ceiling wider than platform A
+      if (dy > 0 && !b.oneWay && b.kind === 'ground' && aLeft >= b.x - 4 && aRight <= b.x + b.w + 4) {
+        continue;
+      }
+
+      const bLeft = b.x - sweepX(b);
+      const bRight = b.x + b.w + sweepX(b);
+      const gapX = Math.max(0, bLeft - aRight, aLeft - bRight);
+
+      // Compute exact conservative airtime at landing elevation bTopY
+      const disc = Math.max(0, jumpV * jumpV - 2 * BASE_GRAVITY * Math.max(0, dy));
+      let tLand = (jumpV + Math.sqrt(disc)) / BASE_GRAVITY;
+      if (dy < 0) {
+        tLand += Math.min(0.8, Math.sqrt((2 * Math.abs(dy)) / BASE_GRAVITY));
+      }
+      const maxReachX = BASE_VX * tLand * 0.8 + HERO_W * 0.4;
+      if (gapX <= maxReachX) {
+        edges.push(b.id);
+        if (gapX > maxGapPx) maxGapPx = gapX;
+        if (dy > maxStepRisePx) maxStepRisePx = dy;
       }
     }
-  } else {
-    const sorted = [...s.platforms].sort((a, b) => a.x - b.x);
-    for (let i = 0; i < sorted.length - 1; i++) {
-      const cur = sorted[i]!;
-      const next = sorted[i + 1]!;
-      const curRight = cur.x + cur.w + (cur.kind === 'moving' || cur.kind === 'ferry' ? (cur.moveRange ?? 0) : 0);
-      const nextLeft = next.x - (next.kind === 'moving' || next.kind === 'ferry' ? (next.moveRange ?? 0) : 0);
-      const gap = Math.max(0, nextLeft - curRight);
-      if (gap > maxGapPx) maxGapPx = gap;
-      const limit = cur.kind === 'spring' || cur.kind === 'ferry' ? 420 : 280;
-      if (gap > limit) {
-        errors.push(`Gap of ${Math.round(gap)}px between ${cur.id} and ${next.id} exceeds safe jump limit (${limit}px)`);
+    adj.set(a.id, edges);
+  }
+
+  // BFS reachability from spawnPlat
+  const visited = new Set<string>();
+  if (spawnPlat) {
+    const queue: string[] = [spawnPlat.id];
+    visited.add(spawnPlat.id);
+    while (queue.length > 0) {
+      const id = queue.shift()!;
+      for (const nextId of adj.get(id) ?? []) {
+        if (!visited.has(nextId)) {
+          visited.add(nextId);
+          queue.push(nextId);
+        }
       }
+    }
+  }
+
+  const reachableGoal = Boolean(goalPlat && visited.has(goalPlat.id));
+  if (spawnPlat && goalPlat && !reachableGoal) {
+    errors.push(`Goal platform ${goalPlat.id} is NOT reachable from spawn platform ${spawnPlat.id} (stage is unplayable)`);
+  }
+
+  for (const cp of s.checkpoints ?? []) {
+    const cpPlat = findSupport(cp.x - 16, cp.y - 48, 32, 48);
+    if (cpPlat && !visited.has(cpPlat.id)) {
+      errors.push(`Checkpoint ${cp.id} on ${cpPlat.id} is unreachable from spawn`);
     }
   }
 
@@ -1361,6 +1458,8 @@ export function verifySideScrollerStage(stage: unknown): SideScrollerVerificatio
     thornCount,
     maxGapPx,
     maxStepRisePx,
+    reachableGoal,
+    reachablePlatformCount: visited.size,
   };
 }
 
@@ -1419,32 +1518,24 @@ export function generateVerifiedWoodlandTrailStage(opts: GenerateWoodlandTrailOp
 
   // -------------------------------------------------------------------------
   // VERTICAL CLIMB STAGE GENERATOR (Koko Monkey / Willow Squirrel / Mochi!)
+  // Builds upward from y = 0, then shifts so summitY === 280 (zero clipping,
+  // 100% pass-through oneWay climb tiers, guaranteed BFS reachability!)
   // -------------------------------------------------------------------------
   if (scrollAxis === 'vertical') {
     const worldWidth = 1040;
     const tiers = Math.max(11, Math.min(18, Math.round(opts.segments ?? 13)));
-    const stepBase = 122;
-    const worldHeight = Math.max(1800, 420 + tiers * stepBase);
-    const waterLevelY = worldHeight - 54;
-    let curY = worldHeight - 150;
+    let curY = 0;
 
     // Wide base meadow island
-    platforms.push({
+    const basePlat: SideScrollerPlatform = {
       id: 'p_v_base',
       kind: 'ground',
       x: 120,
       y: curY,
       w: 800,
       h: 220,
-    });
-    hazards.push({
-      id: 'hz_v_water',
-      kind: 'water',
-      x: -200,
-      y: waterLevelY,
-      w: worldWidth + 400,
-      h: 160,
-    });
+    };
+    platforms.push(basePlat);
     storyBeats.push({
       id: 'beat_start',
       triggerX: 0,
@@ -1460,36 +1551,53 @@ export function generateVerifiedWoodlandTrailStage(opts: GenerateWoodlandTrailOp
       points: 60,
     });
 
-    const cp1Tier = Math.floor(tiers * 0.36);
-    const cp2Tier = Math.floor(tiers * 0.7);
-    let side: -1 | 1 = -1;
+    const cp1Tier = Math.floor(tiers * 0.35);
+    const cp2Tier = Math.floor(tiers * 0.68);
+    let prevPlat: SideScrollerPlatform = basePlat;
+    let prevHadSpring = false;
+    let dir: -1 | 1 = -1;
 
     for (let i = 0; i < tiers; i++) {
-      const hasSpring = Boolean(opts.includeSprings && i % 4 === 2);
-      const isMoving = Boolean(opts.includeMoving && i % 5 === 3);
-      const isCrumble = Boolean(opts.includeCrumble && i % 5 === 4);
-      const rise = hasSpring ? 160 : Math.round(108 + rng() * 32);
+      // Rise uses lower tier's spring state (never exceeding baseline single-jump peak!)
+      const rise = prevHadSpring ? Math.round(142 + rng() * 24) : Math.round(80 + rng() * 18);
       curY -= rise;
-      const pw = isMoving ? 150 : Math.round(210 + rng() * 140);
-      side = i % 2 === 0 ? -1 : 1;
-      const centerX = side < 0 ? 140 + Math.round(rng() * 170) : worldWidth - pw - 140 - Math.round(rng() * 170);
-      const clampedX = Math.max(85, Math.min(worldWidth - pw - 85, centerX));
 
-      platforms.push({
+      const isMoving = Boolean(opts.includeMoving && i > 0 && i % 5 === 3);
+      const isCrumble = Boolean(opts.includeCrumble && !isMoving && i % 5 === 4);
+      const pw = isMoving ? 175 : Math.round(230 + rng() * 110);
+
+      // Compute horizontally reachable X overlapping or within <= 90px of previous tier!
+      dir = i % 2 === 0 ? -1 : 1;
+      const desiredShift = 155 + Math.round(rng() * 75);
+      const rawX =
+        dir < 0
+          ? prevPlat.x + prevPlat.w * 0.4 - desiredShift - pw * 0.35
+          : prevPlat.x + prevPlat.w * 0.6 + desiredShift - pw * 0.65;
+      const maxGapAllowed = 86;
+      const minReachX = prevPlat.x - pw - maxGapAllowed;
+      const maxReachX = prevPlat.x + prevPlat.w + maxGapAllowed;
+      const boundedX = Math.max(minReachX, Math.min(maxReachX, rawX));
+      const clampedX = Math.max(85, Math.min(worldWidth - pw - 85, boundedX));
+
+      // ALL climb tiers are pass-through oneWay so heroes never bonk heads underneath!
+      const tierPlat: SideScrollerPlatform = {
         id: `p_v_${i}`,
         kind: isMoving ? 'moving' : isCrumble ? 'crumble' : i % 3 === 0 ? 'ground' : 'bridge',
         x: clampedX,
         y: curY,
         w: pw,
-        h: i % 3 === 0 ? 52 : 28,
-        oneWay: i % 3 !== 0,
+        h: i % 3 === 0 ? 48 : 28,
+        oneWay: true,
         moveAxis: isMoving ? 'x' : undefined,
-        moveRange: isMoving ? 85 : undefined,
-        moveSpeed: isMoving ? 0.95 : undefined,
+        moveRange: isMoving ? 70 : undefined,
+        moveSpeed: isMoving ? 0.92 : undefined,
         movePhase: i * 1.3,
-      });
+      };
+      platforms.push(tierPlat);
 
-      if (hasSpring) {
+      // Place optional spring ON THIS tier to launch up to tier i+1!
+      const putSpringHere = Boolean(opts.includeSprings && i < tiers - 1 && i % 4 === 2 && !isMoving && !isCrumble);
+      if (putSpringHere) {
         platforms.push({
           id: `p_v_spring_${i}`,
           kind: 'spring',
@@ -1505,19 +1613,19 @@ export function generateVerifiedWoodlandTrailStage(opts: GenerateWoodlandTrailOp
         id: `c_v_${i}`,
         kind: i % 4 === 3 ? theme.rescueIcon : i % 2 === 0 ? theme.primaryIcon : theme.treatIcon,
         x: clampedX + pw * 0.5,
-        y: curY - (hasSpring ? 112 : 44),
+        y: curY - (putSpringHere ? 108 : 44),
         points: i % 4 === 3 ? 150 : i % 2 === 0 ? 60 : 100,
       });
 
       if (i === cp1Tier || i === cp2Tier) {
         checkpoints.push({
           id: `cp_v_${i}`,
-          x: clampedX + pw * 0.35,
+          x: clampedX + pw * 0.3,
           y: curY,
         });
       }
 
-      if (opts.includeEnemies && i % 4 === 1 && pw >= 210) {
+      if (opts.includeEnemies && i % 4 === 1 && pw >= 220 && !putSpringHere) {
         enemies.push({
           id: `en_v_beetle_${i}`,
           kind: 'path_patroller',
@@ -1527,7 +1635,7 @@ export function generateVerifiedWoodlandTrailStage(opts: GenerateWoodlandTrailOp
           h: 40,
           patrolMinX: clampedX + 20,
           patrolMaxX: clampedX + pw - 62,
-          speed: 62 + chapter * 8,
+          speed: 58 + chapter * 7,
           phase: i * 0.9,
         });
       }
@@ -1536,34 +1644,63 @@ export function generateVerifiedWoodlandTrailStage(opts: GenerateWoodlandTrailOp
           id: `en_v_bat_${i}`,
           kind: 'canopy_swooper',
           x: worldWidth * 0.5 - 24,
-          y: curY - 48,
+          y: curY - 52,
           w: 48,
           h: 44,
           amplitudeX: 165,
-          amplitudeY: 26,
-          speed: 1.05 + chapter * 0.08,
+          amplitudeY: 24,
+          speed: 1.0 + chapter * 0.08,
           phase: i * 1.1,
         });
       }
+
+      prevPlat = tierPlat;
+      prevHadSpring = putSpringHere;
     }
 
-    // Summit Goal Sanctuary
-    const summitY = curY - 126;
+    // Summit Goal Sanctuary — ALWAYS pass-through oneWay & guaranteed reachable from last tier!
+    const summitRise = prevHadSpring ? 146 : 86;
+    const summitY = curY - summitRise;
+    const summitW = 460;
+    const summitX = Math.max(90, Math.min(worldWidth - summitW - 90, Math.round(prevPlat.x + prevPlat.w * 0.5 - summitW * 0.5)));
     platforms.push({
       id: 'p_v_summit',
       kind: 'ground',
-      x: 260,
+      x: summitX,
       y: summitY,
-      w: 520,
-      h: 72,
+      w: summitW,
+      h: 64,
+      oneWay: true,
     });
-    const goal = { x: 484, y: summitY - 76, w: 72, h: 72 };
+    const goal = { x: summitX + summitW * 0.5 - 36, y: summitY - 76, w: 72, h: 72 };
     storyBeats.push({
       id: 'beat_summit',
       triggerX: 0,
-      triggerY: summitY + 240,
+      triggerY: summitY + 260,
       text: `${goalFriend.name} waits at the summit!`,
       durationSec: 3.0,
+    });
+
+    // Shift entire vertical world downward so summitY === 280 ALWAYS (generous sky headroom!)
+    const offsetY = 280 - summitY;
+    for (const p of platforms) p.y += offsetY;
+    for (const e of enemies) e.y += offsetY;
+    for (const cp of checkpoints) cp.y += offsetY;
+    for (const col of collectibles) col.y += offsetY;
+    for (const b of storyBeats) {
+      if (b.triggerY !== undefined) b.triggerY += offsetY;
+    }
+    goal.y += offsetY;
+    const baseY = basePlat.y;
+    const worldHeight = baseY + 180;
+    const waterLevelY = baseY + 96;
+    hazards.push({
+      id: 'hz_v_water',
+      kind: 'water',
+      x: -200,
+      y: waterLevelY,
+      w: worldWidth + 400,
+      h: 160,
     });
 
     return {
@@ -1581,7 +1718,7 @@ export function generateVerifiedWoodlandTrailStage(opts: GenerateWoodlandTrailOp
       worldWidth,
       worldHeight,
       waterLevelY,
-      spawn: { x: 495, y: worldHeight - 208 },
+      spawn: { x: 495, y: baseY - 56 },
       goal,
       parTimeSec: Math.max(26, Math.round(tiers * 3.8)),
       platforms,

@@ -182,6 +182,7 @@
     <select id="stageSelect" aria-label="Choose Woodland Trail Stage"></select>
     <select id="heroSelect" aria-label="Choose Woodland Hero"></select>
     <button id="openMapBtn" type="button" class="wt-btn px-3 h-8 rounded-full bg-[#EBF7EE] border border-[#52B788] text-xs font-extrabold text-[#1E563B] cursor-pointer whitespace-nowrap">Chapters (40)</button>
+    <button id="previewCamBtn" type="button" class="wt-btn px-3 h-8 rounded-full bg-[#EDE6FF] border border-[#9E84E8] text-xs font-extrabold text-[#402B78] cursor-pointer whitespace-nowrap">Preview Target</button>
     <button id="dailyBtn" type="button" class="wt-btn px-3 h-8 rounded-full bg-[#FFEFC9] border border-[#E6B84C] text-xs font-extrabold text-[#5A3E0A] cursor-pointer whitespace-nowrap">Daily</button>
     <button id="resetBtn" type="button" class="wt-btn px-3 h-8 rounded-full bg-[#FFF7E8] border border-[#D4B98E] text-xs font-bold text-[#4A3B28] cursor-pointer whitespace-nowrap">Reset</button>
     <button id="fullscreenBtn" type="button" class="wt-btn px-3 h-8 rounded-full bg-[#FFF7E8] border border-[#D4B98E] text-xs font-bold text-[#4A3B28] cursor-pointer whitespace-nowrap">Fullscreen</button>
@@ -210,6 +211,9 @@
 
   <!-- Story Beat Cloud Balloon -->
   <div id="cloudBalloon" class="wt-cloud-balloon" aria-live="polite"></div>
+
+  <!-- Stage-Start Camera Flyover Hint Pill -->
+  <button id="introPreviewPill" type="button" class="hidden fixed left-1/2 bottom-[84px] sm:bottom-[72px] -translate-x-1/2 z-[46] px-4 py-1.5 rounded-full bg-[#2F4838]/90 text-[#FFFDF8] text-xs font-extrabold shadow-lg border border-[#FFD166]/65 cursor-pointer whitespace-nowrap"></button>
 
   <!-- Full-Bleed Platformer Canvas Stage -->
   <main class="w-full h-full overflow-hidden relative">

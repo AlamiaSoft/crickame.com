@@ -453,6 +453,18 @@ const ambientMotes: AmbientMote[] = Array.from({ length: 30 }, (_, i) => ({
   phase: i * 0.73,
 }));
 let cssW = 1280, cssH = 720, viewScale = 1, camX = 0, camY = 0, animTime = 0;
+let introCam = {
+  active: false,
+  elapsed: 0,
+  holdSec: 0.72,
+  panSec: 1.65,
+  startX: 0,
+  startY: 0,
+  endX: 0,
+  endY: 0,
+};
+let shakeTimer = 0;
+let shakeMag = 0;
 let lastFrameMs = performance.now(), accumulator = 0;
 let beatTimer = 0, winTimer: number | null = null;
 let runStartedAtMs = Date.now();
@@ -566,6 +578,59 @@ function updateHud(): void {
   updateHeartsHud();
 }
 
+function syncIntroPill(): void {
+  const pill = document.getElementById('introPreviewPill');
+  if (!pill) return;
+  if (introCam.active) {
+    const goalFriend = getWoodlandGoalFriendById(stage.goalCritterId);
+    pill.textContent = `★ Target: ${goalFriend.name} · Move or tap to skip`;
+    pill.classList.remove('hidden');
+  } else {
+    pill.classList.add('hidden');
+  }
+}
+
+function startIntroCameraFlyover(): void {
+  const worldVisW = cssW / viewScale;
+  const worldVisH = cssH / viewScale;
+  const goalCamX = Math.max(
+    0,
+    Math.min(Math.max(0, stage.worldWidth - worldVisW), stage.goal.x + stage.goal.w * 0.5 - worldVisW * 0.5),
+  );
+  const goalCamY = Math.max(
+    0,
+    Math.min(Math.max(0, stage.worldHeight - worldVisH), stage.goal.y + stage.goal.h * 0.5 - worldVisH * 0.45),
+  );
+  const spawnCamX =
+    stage.scrollAxis === 'vertical'
+      ? Math.max(0, Math.min(Math.max(0, stage.worldWidth - worldVisW), sim.x + sim.w * 0.5 - worldVisW * 0.5))
+      : Math.max(0, Math.min(Math.max(0, stage.worldWidth - worldVisW), sim.x - worldVisW * 0.42));
+  const spawnCamY =
+    stage.scrollAxis === 'vertical'
+      ? Math.max(0, Math.min(Math.max(0, stage.worldHeight - worldVisH), sim.y - worldVisH * 0.62))
+      : Math.max(0, Math.min(Math.max(0, stage.worldHeight - worldVisH), stage.worldHeight - worldVisH));
+
+  introCam = {
+    active: true,
+    elapsed: 0,
+    holdSec: 0.72,
+    panSec: stage.scrollAxis === 'vertical' ? 1.65 : 1.85,
+    startX: goalCamX,
+    startY: goalCamY,
+    endX: spawnCamX,
+    endY: spawnCamY,
+  };
+  camX = goalCamX;
+  camY = goalCamY;
+  syncIntroPill();
+}
+
+function skipIntroCamera(): void {
+  if (!introCam.active) return;
+  introCam.active = false;
+  syncIntroPill();
+}
+
 function loadStage(idx: number, nextMode: 'practice' | 'daily' = 'practice', heroOverride?: string): void {
   if (winTimer !== null) { window.clearTimeout(winTimer); winTimer = null; }
   stageIdx = Math.max(0, Math.min(WOODLAND_TRAIL_STAGES.length - 1, idx));
@@ -575,6 +640,7 @@ function loadStage(idx: number, nextMode: 'practice' | 'daily' = 'practice', her
   sim = createInitialSideScrollerState(stage, hero.id, difficultyMode);
   activeMapChapter = stage.chapter;
   particles = [];
+  shakeTimer = 0;
   runStartedAtMs = Date.now();
   keys.jumpQueued = false;
   keys.abilityQueued = false;
@@ -585,10 +651,7 @@ function loadStage(idx: number, nextMode: 'practice' | 'daily' = 'practice', her
   document.getElementById('chapterMapModal')?.classList.remove('flex');
 
   resizeCanvas();
-  const worldVisW = cssW / viewScale;
-  const worldVisH = cssH / viewScale;
-  camX = Math.max(0, Math.min(Math.max(0, stage.worldWidth - worldVisW), sim.x - worldVisW * 0.45));
-  camY = Math.max(0, Math.min(Math.max(0, stage.worldHeight - worldVisH), sim.y - worldVisH * 0.62));
+  startIntroCameraFlyover();
 
   syncSelects();
   updateHud();
@@ -626,11 +689,13 @@ function handleEvents(events: SideScrollerEvent[]): void {
       showBeat('Careful — critter nearby!', 1.8);
     } else if (ev.type === 'damage') {
       audio.playDamage();
+      shakeTimer = 0.24; shakeMag = 6.5;
       burst(ev.x, ev.y, ['#E85D75', '#FFD166', '#FFFFFF'], 12);
       updateHeartsHud();
       showBeat('Ouch! Mind the thorns & critters.', 1.9);
     } else if (ev.type === 'respawn') {
       audio.playRespawn();
+      shakeTimer = 0.22; shakeMag = 5.5;
       burst(ev.x, ev.y, ['#67C6D9', '#FFFFFF'], 12);
       updateHeartsHud();
     } else if (ev.type === 'goal_reached') {
@@ -1025,10 +1090,12 @@ function render(): void {
     ctx.fill();
   }
 
-  // World Space (Layer 2)
+  // World Space (Layer 2) with subtle damped impact shake
+  const shX = shakeTimer > 0 ? Math.sin(animTime * 90) * shakeMag * (shakeTimer / 0.24) : 0;
+  const shY = shakeTimer > 0 ? Math.cos(animTime * 110) * shakeMag * 0.65 * (shakeTimer / 0.24) : 0;
   ctx.save();
   ctx.scale(viewScale, viewScale);
-  ctx.translate(-camX, -camY);
+  ctx.translate(-camX + shX, -camY + shY);
 
   // Continuous sparkling river/stream tucked behind foreground cliffs
   if (stage.hazards.some((h) => h.kind === 'water')) {
@@ -1070,24 +1137,26 @@ function render(): void {
     const px = b.x + shakeX;
 
     if (p.kind === 'ground') {
+      const drawH = p.oneWay ? Math.min(b.h, 48) : b.h + 120;
+      const roundBot = p.oneWay ? 14 : 0;
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(px, b.y + 10, b.w, b.h + 120, [14, 14, b.h < 90 ? 14 : 0, b.h < 90 ? 14 : 0]);
+      ctx.roundRect(px, b.y + 10, b.w, drawH, [14, 14, roundBot, roundBot]);
       ctx.clip();
       ctx.fillStyle = biome.islandSide;
-      ctx.fillRect(px, b.y + 10, b.w, b.h + 120);
+      ctx.fillRect(px, b.y + 10, b.w, drawH);
       if (cliffPattern) {
         ctx.globalAlpha = 0.62;
         ctx.fillStyle = cliffPattern;
-        ctx.fillRect(px, b.y + 10, b.w, b.h + 120);
+        ctx.fillRect(px, b.y + 10, b.w, drawH);
         ctx.globalAlpha = 1;
       }
-      const cg = ctx.createLinearGradient(0, b.y + 10, 0, b.y + Math.min(b.h, 240));
+      const cg = ctx.createLinearGradient(0, b.y + 10, 0, b.y + Math.min(drawH, 220));
       cg.addColorStop(0, 'rgba(54, 34, 18, 0.36)');
       cg.addColorStop(0.32, 'rgba(72, 48, 30, 0.14)');
       cg.addColorStop(1, 'rgba(42, 26, 14, 0.44)');
       ctx.fillStyle = cg;
-      ctx.fillRect(px, b.y + 10, b.w, b.h + 120);
+      ctx.fillRect(px, b.y + 10, b.w, drawH);
       ctx.restore();
       // Mossy grass overhang cap
       ctx.fillStyle = biome.islandSide;
@@ -1200,11 +1269,27 @@ function render(): void {
     if (getEnemyPoseAtTime(en, sim.time).state !== 'telegraph') drawEnemy(en);
   }
 
-  // Waiting Goal Friend
+  // Waiting Goal Friend + pulsing Target Beacon during intro flyover!
   const goalFriend = getWoodlandGoalFriendById(stage.goalCritterId);
   const gBounce = Math.abs(Math.sin(animTime * (sim.won ? 10 : 4))) * (sim.won ? 14 : 4);
+  const gcx = stage.goal.x + stage.goal.w * 0.5;
+  const gcy = stage.goal.y + stage.goal.h * 0.5;
+  if (introCam.active) {
+    const pulse = (Math.sin(animTime * 6) + 1) * 0.5;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 209, 102, ${0.55 + pulse * 0.4})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(gcx, gcy, 54 + pulse * 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(47, 72, 56, 0.88)';
+    ctx.beginPath(); ctx.roundRect(gcx - 56, stage.goal.y - 46, 112, 26, 13); ctx.fill();
+    ctx.fillStyle = '#FFD166';
+    ctx.font = 'bold 12px Plus Jakarta Sans, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`★ ${goalFriend.name}`, gcx, stage.goal.y - 33);
+    ctx.restore();
+  }
   ctx.save();
-  ctx.translate(stage.goal.x + stage.goal.w * 0.5, stage.goal.y + stage.goal.h * 0.5 - gBounce);
+  ctx.translate(gcx, gcy - gBounce);
   if (goalFriend.isSheet4) {
     const gf = sheetCache.get(goalFriend.imageUrl)?.frames[sim.won ? goalFriend.cheerFrame : goalFriend.idleFrame];
     if (gf) ctx.drawImage(gf, -44, -44, 88, 88);
@@ -1305,47 +1390,68 @@ function tick(nowMs: number): void {
   animTime += dt;
   accumulator += dt;
 
-  const fixedStep = 1 / 60;
-  let sub = 0;
-  while (accumulator >= fixedStep && sub < 4) {
-    const input: SideScrollerPhysicsInput = {
-      left: keys.left,
-      right: keys.right,
-      jumpHeld: keys.jumpHeld,
-      jumpJustPressed: keys.jumpQueued,
-      abilityJustPressed: keys.abilityQueued,
-    };
-    keys.jumpQueued = false;
-    keys.abilityQueued = false;
-    const evs = stepSideScrollerPhysics(sim, stage, input, fixedStep);
-    if (evs.length > 0) handleEvents(evs);
-    accumulator -= fixedStep;
-    sub++;
-  }
+  if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
 
-  for (const beat of stage.storyBeats) {
-    const hitBeat =
-      stage.scrollAxis === 'vertical'
-        ? beat.triggerY !== undefined && sim.y <= beat.triggerY
-        : sim.x >= beat.triggerX;
-    if (hitBeat && sim.lastBeatId !== beat.id && beat.id !== 'beat_start') {
-      sim.lastBeatId = beat.id;
-      showBeat(beat.text, beat.durationSec ?? 3.0);
+  if (introCam.active) {
+    introCam.elapsed += dt;
+    if (introCam.elapsed <= introCam.holdSec) {
+      camX = introCam.startX;
+      camY = introCam.startY;
+    } else {
+      const t = Math.min(1, (introCam.elapsed - introCam.holdSec) / Math.max(0.01, introCam.panSec));
+      // Smooth cubic ease-in-out glide from Target Goal -> Player Spawn
+      const ease = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+      camX = introCam.startX + (introCam.endX - introCam.startX) * ease;
+      camY = introCam.startY + (introCam.endY - introCam.startY) * ease;
+      if (t >= 1) {
+        introCam.active = false;
+        syncIntroPill();
+      }
     }
-  }
-
-  const worldVisW = cssW / viewScale;
-  const worldVisH = cssH / viewScale;
-  if (stage.scrollAxis === 'vertical') {
-    const targetX = Math.max(0, Math.min(Math.max(0, stage.worldWidth - worldVisW), sim.x + sim.w * 0.5 - worldVisW * 0.5));
-    const targetY = Math.max(0, Math.min(Math.max(0, stage.worldHeight - worldVisH), sim.y - worldVisH * 0.62));
-    camX += (targetX - camX) * Math.min(1, dt * 6.0);
-    camY += (targetY - camY) * Math.min(1, dt * 6.5);
+    accumulator = 0;
   } else {
-    const targetX = Math.max(0, Math.min(Math.max(0, stage.worldWidth - worldVisW), sim.x + sim.facing * 95 - worldVisW * 0.42));
-    const targetY = Math.max(0, Math.min(Math.max(0, stage.worldHeight - worldVisH), stage.worldHeight - worldVisH));
-    camX += (targetX - camX) * Math.min(1, dt * 6.5);
-    camY += (targetY - camY) * Math.min(1, dt * 6.0);
+    const fixedStep = 1 / 60;
+    let sub = 0;
+    while (accumulator >= fixedStep && sub < 4) {
+      const input: SideScrollerPhysicsInput = {
+        left: keys.left,
+        right: keys.right,
+        jumpHeld: keys.jumpHeld,
+        jumpJustPressed: keys.jumpQueued,
+        abilityJustPressed: keys.abilityQueued,
+      };
+      keys.jumpQueued = false;
+      keys.abilityQueued = false;
+      const evs = stepSideScrollerPhysics(sim, stage, input, fixedStep);
+      if (evs.length > 0) handleEvents(evs);
+      accumulator -= fixedStep;
+      sub++;
+    }
+
+    for (const beat of stage.storyBeats) {
+      const hitBeat =
+        stage.scrollAxis === 'vertical'
+          ? beat.triggerY !== undefined && sim.y <= beat.triggerY
+          : sim.x >= beat.triggerX;
+      if (hitBeat && sim.lastBeatId !== beat.id && beat.id !== 'beat_start') {
+        sim.lastBeatId = beat.id;
+        showBeat(beat.text, beat.durationSec ?? 3.0);
+      }
+    }
+
+    const worldVisW = cssW / viewScale;
+    const worldVisH = cssH / viewScale;
+    if (stage.scrollAxis === 'vertical') {
+      const targetX = Math.max(0, Math.min(Math.max(0, stage.worldWidth - worldVisW), sim.x + sim.w * 0.5 - worldVisW * 0.5));
+      const targetY = Math.max(0, Math.min(Math.max(0, stage.worldHeight - worldVisH), sim.y - worldVisH * 0.62));
+      camX += (targetX - camX) * Math.min(1, dt * 6.0);
+      camY += (targetY - camY) * Math.min(1, dt * 6.5);
+    } else {
+      const targetX = Math.max(0, Math.min(Math.max(0, stage.worldWidth - worldVisW), sim.x + sim.facing * 95 - worldVisW * 0.42));
+      const targetY = Math.max(0, Math.min(Math.max(0, stage.worldHeight - worldVisH), stage.worldHeight - worldVisH));
+      camX += (targetX - camX) * Math.min(1, dt * 6.5);
+      camY += (targetY - camY) * Math.min(1, dt * 6.0);
+    }
   }
 
   for (let i = particles.length - 1; i >= 0; i--) {
@@ -1406,12 +1512,15 @@ function init(): void {
     secondaryMetric: { label: 'Items', selector: '#itemsDisplay' },
     statusSelector: '#stageSubtitle',
     hideLegacySelectors: ['#wtLegacyControls'],
-    menuSelectors: ['#openMapBtn', '#stageSelect', '#heroSelect', '#dailyBtn', '#resetBtn', '#fullscreenBtn'],
+    menuSelectors: ['#openMapBtn', '#previewCamBtn', '#stageSelect', '#heroSelect', '#dailyBtn', '#resetBtn', '#fullscreenBtn'],
     settingsSelectors: ['#difficultyBtn', '#muteBtn', '#touchToggleBtn', 'a[href="/puzzles/critterlink"]'],
     toolSelectors: ['#restartToolBtn', '#abilityToolBtn'],
   });
 
   document.getElementById('openMapBtn')?.addEventListener('click', openChapterMap);
+  document.getElementById('previewCamBtn')?.addEventListener('click', startIntroCameraFlyover);
+  document.getElementById('introPreviewPill')?.addEventListener('click', skipIntroCamera);
+  canvas.addEventListener('pointerdown', skipIntroCamera);
   document.getElementById('winMapBtn')?.addEventListener('click', openChapterMap);
   document.getElementById('closeMapBtn')?.addEventListener('click', () => {
     document.getElementById('chapterMapModal')?.classList.add('hidden');
@@ -1472,15 +1581,17 @@ function init(): void {
   // Keyboard bindings
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
-    if (['ArrowLeft', 'KeyA'].includes(e.code)) { keys.left = true; audio.unlock(); }
-    if (['ArrowRight', 'KeyD'].includes(e.code)) { keys.right = true; audio.unlock(); }
+    if (['ArrowLeft', 'KeyA'].includes(e.code)) { skipIntroCamera(); keys.left = true; audio.unlock(); }
+    if (['ArrowRight', 'KeyD'].includes(e.code)) { skipIntroCamera(); keys.right = true; audio.unlock(); }
     if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
+      skipIntroCamera();
       if (!keys.jumpHeld) keys.jumpQueued = true;
       keys.jumpHeld = true;
       audio.unlock();
       e.preventDefault();
     }
-    if (['ShiftLeft', 'ShiftRight', 'KeyE', 'KeyX'].includes(e.code)) { keys.abilityQueued = true; audio.unlock(); }
+    if (['ShiftLeft', 'ShiftRight', 'KeyE', 'KeyX'].includes(e.code)) { skipIntroCamera(); keys.abilityQueued = true; audio.unlock(); }
+    if (e.code === 'KeyC') startIntroCameraFlyover();
     if (e.code === 'KeyR') loadStage(stageIdx, mode, hero.id);
     if (e.code === 'Escape') {
       document.getElementById('chapterMapModal')?.classList.add('hidden');
@@ -1497,7 +1608,7 @@ function init(): void {
   const bindHold = (id: string, onDown: () => void, onUp: () => void) => {
     const btn = document.getElementById(id);
     if (!btn) return;
-    const down = (ev: Event) => { ev.preventDefault(); audio.unlock(); btn.classList.add('pressed'); onDown(); };
+    const down = (ev: Event) => { ev.preventDefault(); skipIntroCamera(); audio.unlock(); btn.classList.add('pressed'); onDown(); };
     const up = (ev: Event) => { ev.preventDefault(); btn.classList.remove('pressed'); onUp(); };
     btn.addEventListener('pointerdown', down);
     btn.addEventListener('pointerup', up);
