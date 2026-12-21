@@ -1292,13 +1292,27 @@ app.post('/api/admin/stages/seed', async (c) => {
   const body = await c.req.json().catch(() => ({})) as Record<string, unknown>;
   const gameId = String(body.gameId ?? '').trim();
   if (!isSeedableGameId(gameId)) {
-    return c.json({ error: 'Invalid or missing gameId. Allowed: orbitlink, gridlock, brickit, galaxy-invaders' }, 400);
+    return c.json({ error: 'Invalid or missing gameId. Allowed: orbitlink, gridlock, brickit, galaxy-invaders, critterlink' }, 400);
   }
   const mode: StageMode = body.mode === 'daily' ? 'daily' : 'practice';
   const count = Number(body.count ?? 5);
   if (!Number.isFinite(count) || count < 1 || count > 30) {
     return c.json({ error: 'count must be an integer between 1 and 30' }, 400);
   }
+  let zoneCount: number | undefined;
+  if (body.zoneCount !== undefined && body.zoneCount !== null) {
+    const zc = Number(body.zoneCount);
+    if (!Number.isInteger(zc) || zc < 1 || zc > 16) {
+      return c.json({ error: 'zoneCount must be an integer between 1 and 16' }, 400);
+    }
+    zoneCount = zc;
+  }
+  const journeyAxis: 'horizontal' | 'vertical' | undefined =
+    body.journeyAxis === 'vertical'
+      ? 'vertical'
+      : body.journeyAxis === 'horizontal'
+        ? 'horizontal'
+        : undefined;
   const startDate = typeof body.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.startDate)
     ? body.startDate
     : undefined;
@@ -1316,6 +1330,8 @@ app.post('/api/admin/stages/seed', async (c) => {
       count: Math.floor(count),
       startDate,
       seedBase,
+      zoneCount,
+      journeyAxis,
       triggerType: 'manual',
       triggeredBy,
     },

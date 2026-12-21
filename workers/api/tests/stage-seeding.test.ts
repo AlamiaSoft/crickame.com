@@ -130,4 +130,35 @@ describe('Automated & Scheduled Stage Seeding Pipeline', () => {
     expect(second.stageRuns[2]!.insertedCount).toBe(0);
     expect(second.stageRuns[2]!.skippedCount).toBe(14);
   });
+
+  it('seeds N critterlink stages with explicit zoneCount and journeyAxis overrides', async () => {
+    const res = await app.request(
+      '/api/admin/stages/seed',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY },
+        body: JSON.stringify({
+          gameId: 'critterlink',
+          mode: 'practice',
+          count: 3,
+          zoneCount: 5,
+          journeyAxis: 'vertical',
+          triggeredBy: 'vitest',
+        }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(201);
+    const data = (await res.json()) as {
+      insertedCount: number;
+      stages: Array<{ payload: { zones: unknown[]; journeyAxis: string }; solution: unknown[] }>;
+    };
+    expect(data.insertedCount).toBe(3);
+    expect(data.stages).toHaveLength(3);
+    for (const st of data.stages) {
+      expect(st.payload.zones).toHaveLength(5);
+      expect(st.payload.journeyAxis).toBe('vertical');
+      expect(st.solution).toHaveLength(5);
+    }
+  });
 });

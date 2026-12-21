@@ -873,5 +873,35 @@ describe('Security-First GAMEPAD Platform MCP (/api/mcp)', () => {
     ) as { uiTheme: { tokens: { bgVoid: string; primary: string } } };
     expect(uiPayload.uiTheme.tokens.bgVoid).toBe('#F6F8FC');
     expect(uiPayload.uiTheme.tokens.primary).toBe('#F59E0B');
+
+    // Batch generation of N verified multi-zone vertical Critterlink stages in one MCP call
+    const batchRes = await callMcpRpc({
+      jsonrpc: '2.0',
+      id: 67,
+      method: 'tools/call',
+      params: {
+        name: 'studio_design_journey_stage',
+        arguments: {
+          count: 3,
+          zoneCount: 4,
+          journeyAxis: 'vertical',
+          title: 'Summit Trail',
+        },
+      },
+    });
+    const batchPayload = JSON.parse(
+      ((await batchRes.json()) as { result: { content: Array<{ text: string }> } }).result.content[0]!.text
+    ) as {
+      count: number;
+      allValid: boolean;
+      stages: Array<{ zones: unknown[]; journeyAxis: string }>;
+    };
+    expect(batchPayload.count).toBe(3);
+    expect(batchPayload.allValid).toBe(true);
+    expect(batchPayload.stages).toHaveLength(3);
+    for (const st of batchPayload.stages) {
+      expect(st.zones).toHaveLength(4);
+      expect(st.journeyAxis).toBe('vertical');
+    }
   });
 });

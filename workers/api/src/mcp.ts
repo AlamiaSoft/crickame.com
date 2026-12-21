@@ -557,6 +557,7 @@ const MCP_TOOLS: McpToolDef[] = [
         waypointCount: { type: 'number' },
         transitionKind: { type: 'string', description: 'ferry | bridge' },
         journeyAxis: { type: 'string', description: 'horizontal | vertical' },
+        count: { type: 'number', description: 'Optional batch size (1–20, default 1) to generate N verified stages in one call' },
         seed: { type: 'number' },
       },
     },
@@ -1492,21 +1493,32 @@ mcpRouter.post('/', async (c) => {
 
       case 'studio_design_journey_stage': {
         const seed = typeof args.seed === 'number' ? Math.abs(Math.floor(args.seed)) : 20261219;
-        if (typeof args.prompt === 'string' && args.prompt.trim().length > 0 && !args.title) {
-          payload = designDeterministicJourneyFromPrompt(args.prompt, seed);
-        } else {
-          const zc =
-          typeof args.zoneCount === 'number' && Number.isFinite(args.zoneCount)
-            ? Math.max(1, Math.min(12, Math.round(args.zoneCount)))
+        const batchCount =
+          typeof args.count === 'number' && Number.isFinite(args.count)
+            ? Math.max(1, Math.min(20, Math.round(args.count)))
             : 1;
+        const buildOne = (idx: number) => {
+          const itemSeed = seed + idx * 7919;
+          if (typeof args.prompt === 'string' && args.prompt.trim().length > 0 && !args.title) {
+            const designed = designDeterministicJourneyFromPrompt(args.prompt, itemSeed);
+            return {
+              ...designed,
+              verification: verifyCritterlinkStage(designed.stage),
+            };
+          }
+          const zc =
+            typeof args.zoneCount === 'number' && Number.isFinite(args.zoneCount)
+              ? Math.max(1, Math.min(12, Math.round(args.zoneCount)))
+              : 1;
           const gs = args.gridSize === 5 ? 5 : args.gridSize === 3 ? 3 : 4;
           const act: 1 | 2 | 3 | 4 =
             args.act === 4 ? 4 : args.act === 3 ? 3 : args.act === 2 ? 2 : args.act === 1 ? 1 : zc === 3 ? 4 : zc === 2 ? 3 : 1;
           const trans: CritterlinkTransitionKind = args.transitionKind === 'bridge' ? 'bridge' : 'ferry';
           const axis: CritterlinkJourneyAxis = args.journeyAxis === 'vertical' ? 'vertical' : 'horizontal';
+          const baseTitle = String(args.title || 'Woodland Story').slice(0, 42);
           const stage = generateVerifiedCritterlinkStage({
-            id: (seed % 9000) + 100,
-            title: String(args.title || 'Woodland Story').slice(0, 48),
+            id: ((itemSeed + idx) % 9000) + 100,
+            title: batchCount > 1 ? `${baseTitle} #${idx + 1}`.slice(0, 48) : baseTitle,
             storyIntro: String(args.storyIntro || args.prompt || 'Connect the woodland path to reunite your friends!').slice(0, 140),
             act,
             biomeId: String(args.biomeId || 'sunlit-meadow'),
@@ -1518,11 +1530,23 @@ mcpRouter.post('/', async (c) => {
             includeBrook: typeof args.includeBrook === 'boolean' ? args.includeBrook : act >= 2,
             waypointCount: typeof args.waypointCount === 'number' ? Math.max(0, Math.min(2, Math.floor(args.waypointCount))) : act >= 2 ? 1 : 0,
             transitionKind: trans,
-            seed,
+            seed: itemSeed,
           });
-          payload = {
+          return {
             stage,
             verification: verifyCritterlinkStage(stage),
+          };
+        };
+
+        if (batchCount === 1) {
+          payload = buildOne(0);
+        } else {
+          const items = Array.from({ length: batchCount }, (_, i) => buildOne(i));
+          payload = {
+            count: batchCount,
+            stages: items.map((x) => x.stage),
+            verifications: items.map((x) => x.verification),
+            allValid: items.every((x) => x.verification.valid),
           };
         }
         break;

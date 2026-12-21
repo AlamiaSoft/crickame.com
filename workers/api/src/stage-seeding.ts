@@ -10,11 +10,13 @@
  */
 
 import {
+  MAX_CRITTERLINK_ZONES,
   generateBrickItStagePayload,
   generateGalaxyInvadersWavePayload,
   generateVerifiedGridlockIsoLevel,
   generateVerifiedOrbitlinkCircuit,
   generateVerifiedCritterlinkStage,
+  type CritterlinkJourneyAxis,
 } from '@crickiq/game-engine';
 
 export const SEEDABLE_GAME_IDS = ['orbitlink', 'gridlock', 'brickit', 'galaxy-invaders', 'critterlink'] as const;
@@ -105,6 +107,7 @@ function generateSingleStage(
   seed: number,
   scheduledDate: string | null,
   source: string,
+  options?: { zoneCount?: number; journeyAxis?: CritterlinkJourneyAxis },
 ): StoredGameStage {
   const nowIso = new Date().toISOString();
   const id = `stg_${gameId}_${mode}_${stageNumber}`;
@@ -112,7 +115,17 @@ function generateSingleStage(
   if (gameId === 'critterlink') {
     const act: 1 | 2 | 3 | 4 =
       stageNumber <= 8 ? 1 : stageNumber <= 16 ? 2 : stageNumber <= 28 ? 3 : 4;
-    const zoneCount = act === 1 ? 1 : act === 2 ? 2 : act === 3 ? 4 : 6;
+    const zoneCount =
+      typeof options?.zoneCount === 'number' && Number.isFinite(options.zoneCount)
+        ? Math.max(1, Math.min(MAX_CRITTERLINK_ZONES, Math.round(options.zoneCount)))
+        : act === 1
+          ? 1
+          : act === 2
+            ? 2
+            : act === 3
+              ? 4
+              : 6;
+    const journeyAxis: CritterlinkJourneyAxis = options?.journeyAxis ?? 'horizontal';
     const gridSize: 3 | 4 | 5 = act === 1 ? 3 : act === 4 ? 5 : 4;
     const biomeId =
       act === 1
@@ -130,6 +143,7 @@ function generateSingleStage(
         : `Guide your woodland friend across ${zoneCount} zone${zoneCount > 1 ? 's' : ''} of stepping stones!`,
       act,
       biomeId,
+      journeyAxis,
       travelerId: stageNumber % 2 === 1 ? 'hazel-hen' : 'pip-fox',
       destinationId: stageNumber % 2 === 1 ? 'chicks-nest' : 'bramble-owl',
       zoneCount,
@@ -302,6 +316,8 @@ export async function seedStagesForGame(
     count: number;
     startDate?: string;
     seedBase?: number;
+    zoneCount?: number;
+    journeyAxis?: CritterlinkJourneyAxis;
     triggerType?: 'manual' | 'cron' | 'bootstrap';
     triggeredBy?: string;
   },
@@ -364,6 +380,7 @@ export async function seedStagesForGame(
         seed,
         dateKey,
         triggerType === 'cron' ? 'cron_seed' : 'admin_seed',
+        { zoneCount: opts.zoneCount, journeyAxis: opts.journeyAxis },
       );
       toInsert.push(stage);
       existingStageNumbers.add(stageNumber);
@@ -385,6 +402,7 @@ export async function seedStagesForGame(
         seed,
         null,
         triggerType === 'cron' ? 'cron_seed' : 'admin_seed',
+        { zoneCount: opts.zoneCount, journeyAxis: opts.journeyAxis },
       );
       toInsert.push(stage);
       existingStageNumbers.add(stageNumber);
