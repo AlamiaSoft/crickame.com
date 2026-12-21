@@ -20,6 +20,7 @@ import { STUDIO_UI_REGISTRY } from './ui-registry';
 import { STUDIO_WORLD_REGISTRY } from './world-registry';
 import {
   generateVerifiedCritterlinkStage,
+  type CritterlinkJourneyAxis,
   type CritterlinkStageSpec,
   type CritterlinkTransitionKind,
 } from '../games/critterlink';
@@ -508,6 +509,7 @@ export function designDeterministicJourneyFromPrompt(
     gridSize: 3 | 4 | 5;
     includeBrook: boolean;
     transitionKind: CritterlinkTransitionKind;
+    journeyAxis: CritterlinkJourneyAxis;
     waypointCount: number;
   };
 } {
@@ -575,6 +577,19 @@ export function designDeterministicJourneyFromPrompt(
   const transitionKind: CritterlinkTransitionKind =
     lower.includes('boat') || lower.includes('ferry') || lower.includes('river') ? 'ferry' : 'bridge';
 
+  const journeyAxis: CritterlinkJourneyAxis =
+    lower.includes('vertical') ||
+    lower.includes('climb') ||
+    lower.includes('upward') ||
+    lower.includes('mountain') ||
+    lower.includes('cliff') ||
+    lower.includes('tower') ||
+    lower.includes('portrait') ||
+    lower.includes('ascend') ||
+    lower.includes('waterfall')
+      ? 'vertical'
+      : 'horizontal';
+
   const waypointCount =
     lower.includes('no waypoint')
       ? 0
@@ -600,6 +615,7 @@ export function designDeterministicJourneyFromPrompt(
     storyIntro: clean.length > 120 ? `${clean.slice(0, 117)}...` : clean,
     act,
     biomeId,
+    journeyAxis,
     travelerId,
     destinationId,
     zoneCount,
@@ -612,7 +628,7 @@ export function designDeterministicJourneyFromPrompt(
 
   return {
     stage,
-    summary: `Designed "${stage.title}" (${stage.zones.length} zone${stage.zones.length > 1 ? 's' : ''}, ${gridSize}×${gridSize}, Par ${stage.totalPar}, ${transitionKind} transition).`,
+    summary: `Designed "${stage.title}" (${stage.zones.length} zone${stage.zones.length > 1 ? 's' : ''}, ${journeyAxis}, ${gridSize}×${gridSize}, Par ${stage.totalPar}, ${transitionKind} transition).`,
     interpreted: {
       travelerId,
       destinationId,
@@ -621,6 +637,7 @@ export function designDeterministicJourneyFromPrompt(
       gridSize,
       includeBrook,
       transitionKind,
+      journeyAxis,
       waypointCount,
     },
   };

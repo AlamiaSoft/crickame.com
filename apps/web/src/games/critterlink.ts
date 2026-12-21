@@ -253,10 +253,29 @@ function sliceExpressionSheet(img: HTMLImageElement): SlicedSheet {
   keyMagentaAndDespill(imgData.data, w, h);
   wctx.putImageData(imgData, 0, 0);
 
-  const colW = Math.floor(w / 4);
+  // Find the 3 true empty vertical valleys near 25%, 50%, 75% so raised wings/tails never bleed into neighbor columns
+  const splits = [0, 0, 0, 0, w];
+  for (let k = 1; k <= 3; k++) {
+    const center = Math.round((w * k) / 4);
+    const searchRad = Math.round(w * 0.06);
+    let bestX = center;
+    let bestCount = Number.MAX_SAFE_INTEGER;
+    for (let x = Math.max(8, center - searchRad); x <= Math.min(w - 8, center + searchRad); x++) {
+      let opaque = 0;
+      for (let y = 0; y < h; y += 2) {
+        if ((imgData.data[(y * w + x) * 4 + 3] ?? 0) >= 24) opaque++;
+      }
+      if (opaque < bestCount || (opaque === bestCount && Math.abs(x - center) < Math.abs(bestX - center))) {
+        bestCount = opaque;
+        bestX = x;
+      }
+    }
+    splits[k] = bestX;
+  }
+
   const boxes = Array.from({ length: 4 }, (_, c) => {
-    const sx = c * colW;
-    const sw = c === 3 ? w - sx : colW;
+    const sx = splits[c]!;
+    const sw = Math.max(1, splits[c + 1]! - sx);
     return tightenBox(imgData.data, w, sx, 0, sw, h, 24);
   });
 
@@ -448,8 +467,46 @@ const wrapper = document.getElementById('canvasWrapper') as HTMLElement;
 
 const sheetCache = new Map<string, SlicedSheet>();
 const backdropCache = new Map<string, HTMLImageElement>();
+const featheredBackdropCache = new Map<string, HTMLCanvasElement>();
 let boatSprite: SingleSprite = { canvas: null, ready: false };
 let view3D: Critterlink3DView | null = null;
+
+function getFeatheredPortraitBackdrop(url: string, bg: HTMLImageElement, mode: 'bottom' | 'top'): HTMLCanvasElement {
+  const key = `${url}:${mode}`;
+  const cached = featheredBackdropCache.get(key);
+  if (cached) return cached;
+  const iw = bg.naturalWidth || 1;
+  const ih = bg.naturalHeight || 1;
+  const off = document.createElement('canvas');
+  off.width = iw;
+  off.height = mode === 'top' ? Math.round(ih * 0.45) : ih;
+  const octx = off.getContext('2d');
+  if (octx) {
+    if (mode === 'top') {
+      octx.drawImage(bg, 0, 0, iw, off.height, 0, 0, iw, off.height);
+      octx.globalCompositeOperation = 'destination-in';
+      const mg = octx.createLinearGradient(0, 0, 0, off.height);
+      mg.addColorStop(0, 'rgba(255,255,255,0.45)');
+      mg.addColorStop(0.55, 'rgba(255,255,255,0.18)');
+      mg.addColorStop(1, 'rgba(255,255,255,0)');
+      octx.fillStyle = mg;
+      octx.fillRect(0, 0, iw, off.height);
+    } else {
+      octx.drawImage(bg, 0, 0, iw, ih);
+      octx.globalCompositeOperation = 'destination-in';
+      const mg = octx.createLinearGradient(0, 0, 0, ih);
+      mg.addColorStop(0, 'rgba(255,255,255,0)');
+      mg.addColorStop(0.28, 'rgba(255,255,255,0.65)');
+      mg.addColorStop(0.52, 'rgba(255,255,255,1)');
+      mg.addColorStop(1, 'rgba(255,255,255,1)');
+      octx.fillStyle = mg;
+      octx.fillRect(0, 0, iw, ih);
+    }
+    octx.globalCompositeOperation = 'source-over';
+  }
+  featheredBackdropCache.set(key, off);
+  return off;
+}
 
 function preloadAssets(): void {
   // Preload all 4 distinct biome backdrop images
@@ -467,7 +524,11 @@ function preloadAssets(): void {
   };
   boat.src = CRITTERLINK_BOAT_URL;
 
-  for (const url of Array.from(new Set(CRITTERLINK_CRITTERS.map((c) => c.sheetUrl)))) {
+  for (const url of Array.from(
+    new Set(
+      CRITTERLINK_CRITTERS.flatMap((c) => (c.walkSheetUrl ? [c.sheetUrl, c.walkSheetUrl] : [c.sheetUrl])),
+    ),
+  )) {
     if (sheetCache.has(url)) continue;
     sheetCache.set(url, { frames: [], ready: false });
     const img = new Image();
@@ -521,6 +582,10 @@ interface State {
   destMood: CritterMood;
   // Living Walk / Hop / Squash / Sail state
   walkPath: Array<{ x: number; y: number }>;
+  walkSpline: { pts: Array<{ x: number; y: number }>; cumLen: number[]; totalLen: number };
+  walkDist: number;
+  walkFrameIdx: number;
+  lastFootstepDist: number;
   walkStepIdx: number;
   travelerPos: { x: number; y: number };
   travelerHopY: number;
@@ -535,10 +600,12 @@ interface State {
   camX: number;
   camY: number;
   camZoom: number;
+  baseZoneZoom: number;
   targetCamX: number;
   targetCamY: number;
   targetCamZoom: number;
   panOffsetX: number;
+  panOffsetY: number;
   zoneLayouts: ZoneLayout3D[];
   worldBounds: { minX: number; maxX: number; minY: number; maxY: number };
   runStartedAtMs: number;
@@ -580,6 +647,10 @@ const state: State = {
   travelerMood: 'stranded',
   destMood: 'stranded',
   walkPath: [],
+  walkSpline: { pts: [], cumLen: [], totalLen: 0 },
+  walkDist: 0,
+  walkFrameIdx: 0,
+  lastFootstepDist: 0,
   walkStepIdx: 0,
   travelerPos: { x: 0, y: 0 },
   travelerHopY: 0,
@@ -593,10 +664,12 @@ const state: State = {
   camX: 0,
   camY: 0,
   camZoom: 1,
+  baseZoneZoom: 1,
   targetCamX: 0,
   targetCamY: 0,
   targetCamZoom: 1,
   panOffsetX: 0,
+  panOffsetY: 0,
   zoneLayouts: [],
   worldBounds: { minX: 0, maxX: 600, minY: 0, maxY: 400 },
   runStartedAtMs: Date.now(),
@@ -617,8 +690,14 @@ let winModalTimer: number | null = null;
 let reopeningFromSanctuary = false;
 let draggingMap = false;
 let dragStartX = 0;
-let dragStartPan = 0;
+let dragStartY = 0;
+let dragStartPanX = 0;
+let dragStartPanY = 0;
 let dragMoved = false;
+const dismissedOrientationForAxis: { horizontal: boolean; vertical: boolean } = {
+  horizontal: false,
+  vertical: false,
+};
 
 function initAmbience(): void {
   state.pollen = Array.from({ length: 30 }, (_, i) => ({
@@ -653,15 +732,16 @@ function updateCloudBalloon(text: string | null, wx?: number, wy?: number, liftY
     return;
   }
   if (el.textContent !== text) el.textContent = text;
+  const edgePad = Math.min(142, Math.max(84, cssW * 0.36));
   if (typeof wx === 'number' && typeof wy === 'number') {
     const pt = worldToScreen(wx, wy, liftY);
-    const clampedX = Math.max(150, Math.min(cssW - 150, pt.sx));
-    const clampedY = Math.max(115, Math.min(cssH - 120, pt.sy));
+    const clampedX = Math.max(edgePad, Math.min(cssW - edgePad, pt.sx));
+    const clampedY = Math.max(102, Math.min(cssH - 96, pt.sy));
     el.style.left = `${clampedX}px`;
     el.style.top = `${clampedY}px`;
   } else {
     el.style.left = `${cssW * 0.5}px`;
-    el.style.top = `${Math.max(118, cssH * 0.22)}px`;
+    el.style.top = `${Math.max(106, cssH * 0.22)}px`;
   }
   el.classList.add('show');
 }
@@ -669,11 +749,14 @@ function updateCloudBalloon(text: string | null, wx?: number, wy?: number, liftY
 function updateGestureOverlay(): void {
   const el = document.getElementById('gestureOverlay');
   if (!el) return;
+  const promptEl = document.getElementById('orientationPrompt');
+  const promptVisible = Boolean(promptEl && !promptEl.classList.contains('hidden'));
   const shouldShow =
     state.showOnboardingGesture &&
     state.phase === 'playing' &&
     !state.won &&
     !state.mapPeek &&
+    !promptVisible &&
     state.moves === 0 &&
     state.activeZoneIdx === 0;
 
@@ -685,9 +768,129 @@ function updateGestureOverlay(): void {
   const zl0 = state.zoneLayouts[0]!;
   const pt = tileCenterWorld(zl0, z0.entry.r, z0.entry.c);
   const scr = worldToScreen(pt.x, pt.y, 12);
-  el.style.left = `${scr.sx}px`;
-  el.style.top = `${scr.sy}px`;
+  const pEdge = worldToScreen(pt.x + zl0.tile, pt.y, 12);
+  const tileScreenPx = Math.max(28, Math.hypot(pEdge.sx - scr.sx, pEdge.sy - scr.sy));
+  const gScale = Math.max(0.56, Math.min(1.0, tileScreenPx / 92));
+  el.style.setProperty('--gesture-scale', gScale.toFixed(3));
+  const clampedX = Math.max(72, Math.min(cssW - 72, scr.sx));
+  const clampedY = Math.max(92, Math.min(cssH - 108, scr.sy));
+  el.style.left = `${clampedX}px`;
+  el.style.top = `${clampedY}px`;
   el.classList.add('show');
+}
+
+function updateOrientationPrompt(): void {
+  const prompt = document.getElementById('orientationPrompt');
+  if (!prompt) return;
+  const axis = state.stage.journeyAxis ?? 'horizontal';
+  const required: 'landscape' | 'portrait' = axis === 'vertical' ? 'portrait' : 'landscape';
+  const isMobile = Math.min(cssW, cssH) < 560;
+  const needRotate =
+    isMobile &&
+    !dismissedOrientationForAxis[axis] &&
+    ((required === 'landscape' && cssH > cssW * 1.05) ||
+      (required === 'portrait' && cssW > cssH * 1.1));
+
+  if (!needRotate) {
+    prompt.classList.add('hidden');
+    prompt.classList.remove('flex');
+    return;
+  }
+
+  const titleEl = document.getElementById('orientationTitle');
+  const descEl = document.getElementById('orientationDesc');
+  const enterBtn = document.getElementById('enterPreferredOrientBtn');
+  const switchBtn = document.getElementById('switchAxisStageBtn');
+  const contBtn = document.getElementById('continueAnywayBtn');
+
+  if (required === 'landscape') {
+    if (titleEl) titleEl.textContent = 'Rotate to Landscape';
+    if (descEl) descEl.textContent = 'This journey flows horizontally across islands and river ferries. Rotate for the best diorama view!';
+    if (enterBtn) enterBtn.textContent = 'Switch to Landscape View';
+    if (switchBtn) switchBtn.textContent = 'Try a Vertical Climb (Stage 4)';
+    if (contBtn) contBtn.textContent = 'Continue in Portrait anyway';
+  } else {
+    if (titleEl) titleEl.textContent = 'Rotate to Portrait';
+    if (descEl) descEl.textContent = 'This journey climbs vertically up sunlit woodland terraces. Rotate upright for the best climbing view!';
+    if (enterBtn) enterBtn.textContent = 'Switch to Portrait View';
+    if (switchBtn) switchBtn.textContent = 'Try a Horizontal Journey';
+    if (contBtn) contBtn.textContent = 'Continue in Landscape anyway';
+  }
+
+  prompt.classList.remove('hidden');
+  prompt.classList.add('flex');
+}
+
+// ---------------------------------------------------------------------------
+// Smooth Curved Walk Spline (Quadratic Bezier Corner Rounding)
+// ---------------------------------------------------------------------------
+
+function buildSmoothWalkSpline(
+  rawPts: Array<{ x: number; y: number }>,
+  cornerRadius = 34,
+): { pts: Array<{ x: number; y: number }>; cumLen: number[]; totalLen: number } {
+  if (rawPts.length <= 1) {
+    return { pts: rawPts.slice(), cumLen: [0], totalLen: 0 };
+  }
+  const out: Array<{ x: number; y: number }> = [rawPts[0]!];
+  for (let i = 1; i < rawPts.length - 1; i++) {
+    const prev = rawPts[i - 1]!;
+    const curr = rawPts[i]!;
+    const next = rawPts[i + 1]!;
+    const d1x = curr.x - prev.x;
+    const d1y = curr.y - prev.y;
+    const l1 = Math.hypot(d1x, d1y);
+    const d2x = next.x - curr.x;
+    const d2y = next.y - curr.y;
+    const l2 = Math.hypot(d2x, d2y);
+    if (l1 < 2 || l2 < 2) {
+      out.push(curr);
+      continue;
+    }
+    const r = Math.min(cornerRadius, l1 * 0.45, l2 * 0.45);
+    const pStart = { x: curr.x - (d1x / l1) * r, y: curr.y - (d1y / l1) * r };
+    const pEnd = { x: curr.x + (d2x / l2) * r, y: curr.y + (d2y / l2) * r };
+    const segs = 6;
+    for (let s = 0; s <= segs; s++) {
+      const t = s / segs;
+      const omt = 1 - t;
+      out.push({
+        x: omt * omt * pStart.x + 2 * omt * t * curr.x + t * t * pEnd.x,
+        y: omt * omt * pStart.y + 2 * omt * t * curr.y + t * t * pEnd.y,
+      });
+    }
+  }
+  out.push(rawPts[rawPts.length - 1]!);
+
+  const cumLen: number[] = [0];
+  let total = 0;
+  for (let i = 1; i < out.length; i++) {
+    const a = out[i - 1]!;
+    const b = out[i]!;
+    total += Math.hypot(b.x - a.x, b.y - a.y);
+    cumLen.push(total);
+  }
+  return { pts: out, cumLen, totalLen: total };
+}
+
+function sampleWalkSpline(
+  spline: { pts: Array<{ x: number; y: number }>; cumLen: number[]; totalLen: number },
+  dist: number,
+): { x: number; y: number; dx: number; dy: number } {
+  const { pts, cumLen, totalLen } = spline;
+  if (pts.length === 0) return { x: 0, y: 0, dx: 1, dy: 0 };
+  if (pts.length === 1 || totalLen <= 0.001) return { x: pts[0]!.x, y: pts[0]!.y, dx: 1, dy: 0 };
+  const d = Math.max(0, Math.min(totalLen, dist));
+  let hi = 1;
+  while (hi < cumLen.length - 1 && cumLen[hi]! < d) hi++;
+  const lo = hi - 1;
+  const segLen = Math.max(0.0001, cumLen[hi]! - cumLen[lo]!);
+  const f = (d - cumLen[lo]!) / segLen;
+  const a = pts[lo]!;
+  const b = pts[hi]!;
+  const dx = (b.x - a.x) / segLen;
+  const dy = (b.y - a.y) / segLen;
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, dx, dy };
 }
 
 // ---------------------------------------------------------------------------
@@ -726,15 +929,51 @@ function worldToScreen(wx: number, wy: number, liftY = 0): { sx: number; sy: num
 function recomputeWorldLayout(): void {
   const baseTile = 92;
   const baseGap = 10;
-  const channelW = 190;
+  const channelSize = 190;
+  const axis = state.stage.journeyAxis ?? 'horizontal';
   const layouts: ZoneLayout3D[] = [];
-  let cursorX = 0;
 
+  if (axis === 'vertical') {
+    const maxW = Math.max(...state.stage.zones.map((z) => z.size * baseTile + (z.size - 1) * baseGap));
+    let cursorY = 0;
+    for (let i = 0; i < state.stage.zones.length; i++) {
+      const z = state.stage.zones[i]!;
+      const sizePx = z.size * baseTile + (z.size - 1) * baseGap;
+      const chH = i < state.stage.zones.length - 1 ? channelSize : 0;
+      layouts.push({
+        x: (maxW - sizePx) * 0.5,
+        y: cursorY,
+        sizePx,
+        tile: baseTile,
+        gap: baseGap,
+        channelAfterW: 0,
+        channelAfterH: chH,
+        axis: 'vertical',
+      });
+      if (i < state.stage.zones.length - 1) {
+        const nextZ = state.stage.zones[i + 1]!;
+        const nextSizePx = nextZ.size * baseTile + (nextZ.size - 1) * baseGap;
+        cursorY -= nextSizePx + chH;
+      }
+    }
+    const minY = Math.min(...layouts.map((l) => l.y));
+    const maxY = Math.max(...layouts.map((l) => l.y + l.sizePx));
+    state.zoneLayouts = layouts;
+    state.worldBounds = {
+      minX: -62,
+      maxX: maxW + 62,
+      minY: minY - 128,
+      maxY: maxY + 128,
+    };
+    return;
+  }
+
+  let cursorX = 0;
   const maxH = Math.max(...state.stage.zones.map((z) => z.size * baseTile + (z.size - 1) * baseGap));
   for (let i = 0; i < state.stage.zones.length; i++) {
     const z = state.stage.zones[i]!;
     const sizePx = z.size * baseTile + (z.size - 1) * baseGap;
-    const chW = i < state.stage.zones.length - 1 ? channelW : 0;
+    const chW = i < state.stage.zones.length - 1 ? channelSize : 0;
     layouts.push({
       x: cursorX,
       y: (maxH - sizePx) * 0.5,
@@ -742,14 +981,16 @@ function recomputeWorldLayout(): void {
       tile: baseTile,
       gap: baseGap,
       channelAfterW: chW,
+      channelAfterH: 0,
+      axis: 'horizontal',
     });
     cursorX += sizePx + chW;
   }
 
   state.zoneLayouts = layouts;
   state.worldBounds = {
-    minX: -125,
-    maxX: cursorX + 125,
+    minX: -128,
+    maxX: cursorX + 128,
     minY: -54,
     maxY: maxH + 62,
   };
@@ -757,16 +998,17 @@ function recomputeWorldLayout(): void {
 
 function computeZoneCameraTarget(zoneIdx: number): { x: number; y: number; zoom: number } {
   const zl = state.zoneLayouts[zoneIdx] ?? state.zoneLayouts[0]!;
+  const isVert = (state.stage.journeyAxis ?? 'horizontal') === 'vertical';
   const insets = getHudSafeInsets(true);
   const availW = Math.max(200, cssW - insets.safeLeft - insets.safeRight);
   const availH = Math.max(200, cssH - insets.safeTop - insets.safeBottom);
-  const padX = cssW < 560 ? 116 : 210;
-  const padY = cssW < 560 ? 104 : 96;
+  const padX = isVert ? (cssW < 560 ? 64 : 110) : (cssW < 560 ? 185 : 225);
+  const padY = isVert ? (cssH < 520 ? 150 : 210) : (cssH < 520 ? 84 : 108);
   const zoom = Math.min(availW / (zl.sizePx + padX), availH / (zl.sizePx + padY), 1.18);
   return {
     x: zl.x + zl.sizePx * 0.5,
     y: zl.y + zl.sizePx * 0.5 + ((insets.safeBottom - insets.safeTop) * 0.08) / Math.max(0.3, zoom),
-    zoom: Math.max(0.36, zoom),
+    zoom: Math.max(0.34, zoom),
   };
 }
 
@@ -774,22 +1016,25 @@ function computeOverviewCameraTarget(): { x: number; y: number; zoom: number } {
   const b = state.worldBounds;
   const w = Math.max(240, b.maxX - b.minX);
   const h = Math.max(200, b.maxY - b.minY);
+  const isVert = (state.stage.journeyAxis ?? 'horizontal') === 'vertical';
   const insets = getHudSafeInsets(true);
   const availW = Math.max(200, cssW - insets.safeLeft - insets.safeRight - 24);
   const availH = Math.max(200, cssH - insets.safeTop - insets.safeBottom - 46);
-  // Keep very long 6–12 zone expeditions readable with drag-to-pan!
   const minReadableZoom = state.stage.zones.length >= 5 ? 0.34 : 0.2;
   const fitZoom = Math.min(availW / w, availH / h, 1.02);
   const zoom = Math.max(minReadableZoom, fitZoom);
-  const baseCenter = (b.minX + b.maxX) * 0.5;
-  const halfSpan = Math.max(0, (b.maxX - b.minX) * 0.5 - availW / (2 * zoom));
-  const clampedOffset = Math.max(-halfSpan, Math.min(halfSpan, state.panOffsetX));
-  state.panOffsetX = clampedOffset;
-  return {
-    x: baseCenter + clampedOffset,
-    y: (b.minY + b.maxY) * 0.5,
-    zoom,
-  };
+  const baseCenterX = (b.minX + b.maxX) * 0.5;
+  const baseCenterY = (b.minY + b.maxY) * 0.5;
+  if (isVert) {
+    const halfSpanY = Math.max(0, h * 0.5 - availH / (2 * zoom));
+    const clampedY = Math.max(-halfSpanY, Math.min(halfSpanY, state.panOffsetY));
+    state.panOffsetY = clampedY;
+    return { x: baseCenterX, y: baseCenterY + clampedY, zoom };
+  }
+  const halfSpanX = Math.max(0, w * 0.5 - availW / (2 * zoom));
+  const clampedX = Math.max(-halfSpanX, Math.min(halfSpanX, state.panOffsetX));
+  state.panOffsetX = clampedX;
+  return { x: baseCenterX + clampedX, y: baseCenterY, zoom };
 }
 
 function snapCameraTo(target: { x: number; y: number; zoom: number }): void {
@@ -855,12 +1100,16 @@ function resizeCanvas(): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (view3D) view3D.setSize(cssW, cssH);
 
-  if (state.zoneLayouts.length > 0 && state.phase !== 'flyover') {
-    const tgt = state.mapPeek ? computeOverviewCameraTarget() : computeZoneCameraTarget(state.activeZoneIdx);
-    state.targetCamX = tgt.x;
-    state.targetCamY = tgt.y;
-    state.targetCamZoom = tgt.zoom;
+  if (state.zoneLayouts.length > 0) {
+    state.baseZoneZoom = computeZoneCameraTarget(state.activeZoneIdx).zoom;
+    if (state.phase !== 'flyover') {
+      const tgt = state.mapPeek ? computeOverviewCameraTarget() : computeZoneCameraTarget(state.activeZoneIdx);
+      state.targetCamX = tgt.x;
+      state.targetCamY = tgt.y;
+      state.targetCamZoom = tgt.zoom;
+    }
   }
+  updateOrientationPrompt();
 }
 
 // ---------------------------------------------------------------------------
@@ -979,10 +1228,15 @@ function loadStage(
   state.hint = null;
   state.mapPeek = false;
   state.panOffsetX = 0;
+  state.panOffsetY = 0;
   state.particles = [];
   state.footprints = [];
   state.celebrateRing = 0;
   state.walkPath = [];
+  state.walkSpline = { pts: [], cumLen: [], totalLen: 0 };
+  state.walkDist = 0;
+  state.walkFrameIdx = 0;
+  state.lastFootstepDist = 0;
   state.walkStepIdx = 0;
   state.travelerHopY = 0;
   state.travelerSquash = 1;
@@ -1065,9 +1319,10 @@ function populateIslandSelect(): void {
     const st = CRITTERLINK_STAGES[i]!;
     const cleared = state.sanctuary.clearedStages.includes(st.id) ? ' ✓' : '';
     const zTag = st.zones.length > 1 ? ` · ${st.zones.length}Z` : '';
+    const axisTag = st.journeyAxis === 'vertical' ? ' ↕' : '';
     const opt = document.createElement('option');
     opt.value = String(i);
-    opt.textContent = `${st.id}. ${st.title}${zTag}${cleared}`;
+    opt.textContent = `${st.id}. ${st.title}${zTag}${axisTag}${cleared}`;
     if (i === state.stageIndex) opt.selected = true;
     sel.appendChild(opt);
   }
@@ -1160,6 +1415,10 @@ function rotateTile(zoneIdx: number, r: number, c: number): void {
       ...gridPath.map((pt) => tileCenterWorld(zl, pt.r, pt.c)),
       exitPos,
     ];
+    state.walkSpline = buildSmoothWalkSpline(state.walkPath, 34);
+    state.walkDist = 0;
+    state.walkFrameIdx = 0;
+    state.lastFootstepDist = 0;
     state.walkStepIdx = 0;
     state.phase = 'cheer_before_walk';
     state.phaseTimer = 0;
@@ -1277,8 +1536,13 @@ function toggleMapPeek(): void {
   if (state.mapPeek) {
     // Center overview nicely around active zone if stage is huge
     const zl = state.zoneLayouts[state.activeZoneIdx]!;
-    const baseCenter = (state.worldBounds.minX + state.worldBounds.maxX) * 0.5;
-    state.panOffsetX = zl.x + zl.sizePx * 0.5 - baseCenter;
+    if ((state.stage.journeyAxis ?? 'horizontal') === 'vertical') {
+      const baseCenterY = (state.worldBounds.minY + state.worldBounds.maxY) * 0.5;
+      state.panOffsetY = zl.y + zl.sizePx * 0.5 - baseCenterY;
+    } else {
+      const baseCenterX = (state.worldBounds.minX + state.worldBounds.maxX) * 0.5;
+      state.panOffsetX = zl.x + zl.sizePx * 0.5 - baseCenterX;
+    }
   }
   const tgt = state.mapPeek ? computeOverviewCameraTarget() : computeZoneCameraTarget(state.activeZoneIdx);
   state.targetCamX = tgt.x;
@@ -1424,15 +1688,34 @@ function drawBackdropAndAmbience(): void {
   if (bg) {
     const iw = bg.naturalWidth || 1;
     const ih = bg.naturalHeight || 1;
-    const scale = Math.max(cssW / iw, cssH / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    ctx.save();
-    ctx.globalAlpha = 0.88;
-    ctx.drawImage(bg, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
-    ctx.restore();
-    ctx.fillStyle = b.overlayTint;
-    ctx.fillRect(0, 0, cssW, cssH);
+    if (cssH > cssW) {
+      // Portrait mobile: alpha-feathered offscreen strips melt invisibly into the full-screen sky gradient!
+      const bgUrl = state.stage.backdropUrl ?? state.biome.backdropUrl;
+      const scale = (cssW / iw) * 1.14;
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const drawX = (cssW - dw) * 0.5;
+      const drawY = cssH - dh;
+      const topStrip = getFeatheredPortraitBackdrop(bgUrl, bg, 'top');
+      const bottomStrip = getFeatheredPortraitBackdrop(bgUrl, bg, 'bottom');
+      ctx.save();
+      ctx.drawImage(topStrip, drawX, 0, dw, topStrip.height * scale);
+      ctx.globalAlpha = 0.94;
+      ctx.drawImage(bottomStrip, drawX, drawY, dw, dh);
+      ctx.restore();
+      ctx.fillStyle = b.overlayTint;
+      ctx.fillRect(0, 0, cssW, cssH);
+    } else {
+      const scale = Math.max(cssW / iw, cssH / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      ctx.save();
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(bg, (cssW - dw) * 0.5, (cssH - dh) * 0.5, dw, dh);
+      ctx.restore();
+      ctx.fillStyle = b.overlayTint;
+      ctx.fillRect(0, 0, cssW, cssH);
+    }
   }
 
   // Drifting golden pollen motes
@@ -1464,7 +1747,16 @@ function drawBackdropAndAmbience(): void {
   }
 }
 
-function drawRiverChannel2D(x: number, y: number, w: number, h: number, kind: 'ferry' | 'bridge', showIdleBoat: boolean): void {
+function drawRiverChannel2D(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  kind: 'ferry' | 'bridge',
+  showIdleBoat: boolean,
+  exitRowY: number,
+  entryRowY: number,
+): void {
   const topY = y - 22;
   const fullH = h + 44;
   if (kind === 'bridge') {
@@ -1474,7 +1766,7 @@ function drawRiverChannel2D(x: number, y: number, w: number, h: number, kind: 'f
     ctx.fillStyle = state.biome.waterTop;
     roundedRect(x + w * 0.25 + 4, topY + 3, w * 0.5 - 8, fullH - 10, 20);
     ctx.fill();
-    const by = y + h * 0.5 - 24;
+    const by = (exitRowY + entryRowY) * 0.5 - 24;
     ctx.fillStyle = '#7D512C';
     roundedRect(x - 10, by, w + 20, 48, 8);
     ctx.fill();
@@ -1506,17 +1798,16 @@ function drawRiverChannel2D(x: number, y: number, w: number, h: number, kind: 'f
     ctx.quadraticCurveTo(wx + 22, wy - 6, wx + 44, wy);
     ctx.stroke();
   }
-  const pierY = y + h * 0.5 - 22;
-  for (const px of [x - 8, x + w - 34]) {
+  for (const [px, py] of [[x - 8, exitRowY - 22], [x + w - 34, entryRowY - 22]] as const) {
     ctx.fillStyle = '#6D482A';
-    roundedRect(px, pierY + 7, 42, 44, 6);
+    roundedRect(px, py + 7, 42, 44, 6);
     ctx.fill();
     ctx.fillStyle = '#B88450';
-    roundedRect(px, pierY, 42, 44, 6);
+    roundedRect(px, py, 42, 44, 6);
     ctx.fill();
   }
   if (showIdleBoat) {
-    drawBoat2D(x + 62, pierY + 22 + Math.sin(animTime * 2.6) * 4, 86, false);
+    drawBoat2D(x + 62, exitRowY + Math.sin(animTime * 2.6) * 4, 86, false);
   }
 }
 
@@ -1541,6 +1832,70 @@ function drawBoat2D(x: number, y: number, w: number, hasWake: boolean): void {
   }
 }
 
+function drawRiverChannel2DVertical(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  kind: 'ferry' | 'bridge',
+  showIdleBoat: boolean,
+  exitColX: number,
+  entryColX: number,
+): void {
+  const leftX = x - 22;
+  const fullW = w + 44;
+  if (kind === 'bridge') {
+    ctx.fillStyle = state.biome.waterDeep;
+    roundedRect(leftX, y + h * 0.25, fullW, h * 0.5, 24);
+    ctx.fill();
+    ctx.fillStyle = state.biome.waterTop;
+    roundedRect(leftX + 3, y + h * 0.25 + 4, fullW - 10, h * 0.5 - 8, 20);
+    ctx.fill();
+    const bx = (exitColX + entryColX) * 0.5 - 24;
+    ctx.fillStyle = '#7D512C';
+    roundedRect(bx, y - 10, 48, h + 20, 8);
+    ctx.fill();
+    ctx.fillStyle = '#BA854F';
+    for (let py = y - 2; py < y + h + 8; py += 18) {
+      roundedRect(bx + 4, py, 40, 13, 3);
+      ctx.fill();
+    }
+    return;
+  }
+  ctx.fillStyle = state.biome.waterDeep;
+  roundedRect(leftX, y + 16, fullW, h - 32, 28);
+  ctx.fill();
+  const wGrad = ctx.createLinearGradient(0, y + 16, 0, y + h - 16);
+  wGrad.addColorStop(0, '#59BED6');
+  wGrad.addColorStop(0.5, '#72D2E6');
+  wGrad.addColorStop(1, '#52B4CE');
+  ctx.fillStyle = wGrad;
+  roundedRect(leftX, y + 16, fullW - 6, h - 32, 28);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 8; i++) {
+    const wx = leftX + ((i * 64 + animTime * 34) % (fullW - 44)) + 16;
+    const wy = y + 36 + (i % 2) * 34;
+    ctx.beginPath();
+    ctx.moveTo(wx, wy);
+    ctx.quadraticCurveTo(wx + 22, wy - 6, wx + 44, wy);
+    ctx.stroke();
+  }
+  for (const [px, py] of [[exitColX - 22, y + h - 34], [entryColX - 22, y - 8]] as const) {
+    ctx.fillStyle = '#6D482A';
+    roundedRect(px, py + 6, 44, 42, 6);
+    ctx.fill();
+    ctx.fillStyle = '#B88450';
+    roundedRect(px, py, 44, 42, 6);
+    ctx.fill();
+  }
+  if (showIdleBoat) {
+    drawBoat2D(exitColX, y + h - 56 + Math.sin(animTime * 2.6) * 4, 86, false);
+  }
+}
+
 function drawCritter2D(
   critter: CritterProfile,
   x: number,
@@ -1554,6 +1909,7 @@ function drawCritter2D(
   squash = 1,
   tilt = 0,
   flipX = 1,
+  overrideFrame: HTMLCanvasElement | null = null,
 ): void {
   if (withPerch) {
     ctx.fillStyle = 'rgba(47, 72, 56, 0.2)';
@@ -1576,7 +1932,7 @@ function drawCritter2D(
     ctx.fill();
   }
 
-  const frame = sheetCache.get(critter.sheetUrl)?.frames[critterMoodToFrameIndex(mood)];
+  const frame = overrideFrame ?? sheetCache.get(critter.sheetUrl)?.frames[critterMoodToFrameIndex(mood)];
   const idleBounce = mood === 'celebrating' ? Math.abs(Math.sin(animTime * 9)) * -14 : 0;
   ctx.save();
   ctx.translate(x, y + size * 0.24 - hopY + idleBounce);
@@ -1588,19 +1944,51 @@ function drawCritter2D(
   ctx.restore();
 }
 
+function getTravelerActiveFrame(): { canvas: HTMLCanvasElement | null; key: string } {
+  if (state.phase === 'walking_zone') {
+    const walkSheet = state.traveler.walkSheetUrl ? sheetCache.get(state.traveler.walkSheetUrl) : undefined;
+    if (walkSheet?.ready && walkSheet.frames.length >= 4) {
+      const idx = state.walkFrameIdx % 4;
+      return { canvas: walkSheet.frames[idx] ?? null, key: `${state.traveler.id}:walk:${idx}` };
+    }
+    const hopFrames: Array<0 | 1 | 2 | 3> = [1, 2, 1, 2];
+    const exprIdx = hopFrames[state.walkFrameIdx % 4]!;
+    return {
+      canvas: sheetCache.get(state.traveler.sheetUrl)?.frames[exprIdx] ?? null,
+      key: `${state.traveler.id}:hop:${exprIdx}`,
+    };
+  }
+  const moodIdx = critterMoodToFrameIndex(state.travelerMood);
+  return {
+    canvas: sheetCache.get(state.traveler.sheetUrl)?.frames[moodIdx] ?? null,
+    key: `${state.traveler.id}:${state.travelerMood}`,
+  };
+}
+
 function render2DWorld(): void {
   ctx.save();
   ctx.translate(cssW * 0.5, cssH * 0.5);
   ctx.scale(state.camZoom, state.camZoom);
   ctx.translate(-state.camX, -state.camY);
 
-  // Rivers & Bridges between zones
+  // Rivers & Bridges between zones (horizontal or vertical!)
   for (let zi = 0; zi < state.stage.zones.length - 1; zi++) {
     const z = state.stage.zones[zi]!;
+    const nextZ = state.stage.zones[zi + 1]!;
     const zl = state.zoneLayouts[zi]!;
     const kind = z.transitionToNext?.kind ?? 'ferry';
     const sailingHere = state.phase === 'sailing_ferry' && state.activeZoneIdx === zi;
-    drawRiverChannel2D(zl.x + zl.sizePx, zl.y, zl.channelAfterW, zl.sizePx, kind, kind === 'ferry' && !sailingHere);
+    if (zl.axis === 'vertical' && zl.channelAfterH > 0) {
+      const step = zl.tile + zl.gap;
+      const exitColX = zl.x + z.exit.c * step + zl.tile * 0.5;
+      const entryColX = zl.x + nextZ.entry.c * step + zl.tile * 0.5;
+      drawRiverChannel2DVertical(zl.x, zl.y - zl.channelAfterH, zl.sizePx, zl.channelAfterH, kind, kind === 'ferry' && !sailingHere, exitColX, entryColX);
+    } else {
+      const step = zl.tile + zl.gap;
+      const exitRowY = zl.y + z.exit.r * step + zl.tile * 0.5;
+      const entryRowY = zl.y + nextZ.entry.r * step + zl.tile * 0.5;
+      drawRiverChannel2D(zl.x + zl.sizePx, zl.y, zl.channelAfterW, zl.sizePx, kind, kind === 'ferry' && !sailingHere, exitRowY, entryRowY);
+    }
   }
 
   // Zones & Floating Island Tiles
@@ -1762,10 +2150,11 @@ function render2DWorld(): void {
 
   if (state.phase === 'sailing_ferry' && state.sailKind === 'ferry') {
     const bob = Math.sin(animTime * 6) * 4;
-    drawBoat2D(state.travelerPos.x, state.travelerPos.y + 12 + bob, 98, true);
-    drawCritter2D(state.traveler, state.travelerPos.x, state.travelerPos.y - 16 + bob, 78, 'excited', false, '#A9DFBF', '#529A6E');
+    drawBoat2D(state.travelerPos.x, state.travelerPos.y + 8 + bob, 106, true);
+    drawCritter2D(state.traveler, state.travelerPos.x, state.travelerPos.y - 4 + bob, 72, 'excited', false, '#A9DFBF', '#529A6E');
   } else {
     const drawPerch = state.phase === 'flyover' || state.phase === 'playing' || state.phase === 'cheer_before_walk';
+    const activeT = getTravelerActiveFrame();
     drawCritter2D(
       state.traveler,
       state.travelerPos.x,
@@ -1779,6 +2168,7 @@ function render2DWorld(): void {
       state.travelerSquash,
       state.travelerTilt,
       state.travelerFlipX,
+      activeT.canvas,
     );
   }
 
@@ -1874,38 +2264,35 @@ function tick(nowMs: number): void {
       updateCloudBalloon(null);
     }
   } else if (state.phase === 'walking_zone') {
-    const stepDur = 0.36; // Crisp readable parabolic hop per tile!
-    state.phaseTimer += dt;
-    const totalSegs = Math.max(1, state.walkPath.length - 1);
-    const exact = Math.min(totalSegs, state.phaseTimer / stepDur);
-    const idx = Math.min(totalSegs - 1, Math.floor(exact));
-    const frac = exact - idx;
-    const a = state.walkPath[idx]!;
-    const b = state.walkPath[idx + 1] ?? a;
-    const dx = b.x - a.x;
+    const walkSpeed = 215; // Crisp lively scenic speed in world-px/sec
+    state.walkDist += dt * walkSpeed;
+    const sample = sampleWalkSpline(state.walkSpline, state.walkDist);
+    state.travelerPos = { x: sample.x, y: sample.y };
 
-    state.travelerPos = { x: a.x + dx * frac, y: a.y + (b.y - a.y) * frac };
-    // Parabolic hop arc + landing squash-and-stretch + waddle tilt + direction flip!
-    state.travelerHopY = Math.sin(frac * Math.PI) * 28;
-    const landing = frac < 0.14 ? 0.86 : frac > 0.86 ? 0.88 : 1.09;
-    state.travelerSquash += (landing - state.travelerSquash) * Math.min(1, dt * 18);
-    state.travelerTilt = Math.sin(animTime * 16) * 0.13;
-    if (Math.abs(dx) > 1) state.travelerFlipX = dx < 0 ? -1 : 1;
+    // Real 4-frame stride cycle + gentle bounce + lean + smooth facing
+    state.walkFrameIdx = Math.floor(state.walkDist / 26) % 4;
+    const stride = Math.abs(Math.sin(state.walkDist * 0.145));
+    state.travelerHopY = stride * 11;
+    const targetSq = 0.95 + stride * 0.1;
+    state.travelerSquash += (targetSq - state.travelerSquash) * Math.min(1, dt * 18);
+    state.travelerTilt = Math.sin(state.walkDist * 0.145) * 0.08;
+    if (Math.abs(sample.dx) > 0.12) state.travelerFlipX = sample.dx < 0 ? -1 : 1;
 
     // Gentle zoom-in camera follow tracking traveler
     const baseZoom = computeZoneCameraTarget(state.activeZoneIdx).zoom;
     state.targetCamX = state.travelerPos.x;
     state.targetCamY = state.travelerPos.y;
-    state.targetCamZoom = baseZoom * 1.18;
+    state.targetCamZoom = baseZoom * 1.16;
 
-    if (idx > state.walkStepIdx) {
-      state.walkStepIdx = idx;
-      audio.playFootstep(idx);
-      state.footprints.push({ x: a.x, y: a.y, alpha: 1 });
-      spawnWorldBurst(a.x, a.y + 12, ['#FFF7E8', '#FFD166'], 4, false);
+    if (state.walkDist - state.lastFootstepDist >= 68) {
+      state.lastFootstepDist = state.walkDist;
+      state.walkStepIdx += 1;
+      audio.playFootstep(state.walkStepIdx);
+      state.footprints.push({ x: sample.x, y: sample.y, alpha: 1 });
+      spawnWorldBurst(sample.x, sample.y + 12, ['#FFF7E8', '#FFD166'], 3, false);
     }
 
-    if (exact >= totalSegs) {
+    if (state.walkDist >= state.walkSpline.totalLen) {
       state.travelerHopY = 0;
       state.travelerSquash = 1;
       state.travelerTilt = 0;
@@ -1998,7 +2385,7 @@ function tick(nowMs: number): void {
         })),
       ),
     );
-    const tFrame = sheetCache.get(state.traveler.sheetUrl)?.frames[critterMoodToFrameIndex(state.travelerMood)] ?? null;
+    const activeT = getTravelerActiveFrame();
     const dFrame = sheetCache.get(state.destination.sheetUrl)?.frames[critterMoodToFrameIndex(state.destMood)] ?? null;
     view3D.render(
       {
@@ -2006,6 +2393,9 @@ function tick(nowMs: number): void {
         camX: state.camX,
         camY: state.camY,
         camZoom: state.camZoom,
+        baseZoneZoom: state.baseZoneZoom,
+        journeyAxis: state.stage.journeyAxis ?? 'horizontal',
+        worldBounds: state.worldBounds,
         activeZoneIdx: state.activeZoneIdx,
         mapPeek: state.mapPeek,
         phase: state.phase,
@@ -2016,6 +2406,7 @@ function tick(nowMs: number): void {
         travelerTilt: state.travelerTilt,
         travelerFlipX: state.travelerFlipX,
         travelerMood: state.travelerMood,
+        travelerFrameKey: activeT.key,
         destPos: destPt,
         destMood: state.destMood,
         hintNeed: state.hint?.need ?? 0,
@@ -2023,7 +2414,7 @@ function tick(nowMs: number): void {
       },
       state.biome,
       state.traveler,
-      tFrame,
+      activeT.canvas,
       state.destination,
       dFrame,
       state.zoneLayouts,
@@ -2070,7 +2461,9 @@ function bindEvents(): void {
       draggingMap = true;
       dragMoved = false;
       dragStartX = e.clientX;
-      dragStartPan = state.panOffsetX;
+      dragStartY = e.clientY;
+      dragStartPanX = state.panOffsetX;
+      dragStartPanY = state.panOffsetY;
       return;
     }
     const hit = hitTest(e.clientX, e.clientY);
@@ -2079,8 +2472,13 @@ function bindEvents(): void {
   window.addEventListener('pointermove', (e) => {
     if (draggingMap && state.mapPeek) {
       const dx = e.clientX - dragStartX;
-      if (Math.abs(dx) > 5) dragMoved = true;
-      state.panOffsetX = dragStartPan - dx / Math.max(0.2, state.camZoom);
+      const dy = e.clientY - dragStartY;
+      if (Math.hypot(dx, dy) > 5) dragMoved = true;
+      if ((state.stage.journeyAxis ?? 'horizontal') === 'vertical') {
+        state.panOffsetY = dragStartPanY - dy / Math.max(0.2, state.camZoom);
+      } else {
+        state.panOffsetX = dragStartPanX - dx / Math.max(0.2, state.camZoom);
+      }
       const tgt = computeOverviewCameraTarget();
       state.targetCamX = tgt.x;
       state.targetCamY = tgt.y;
@@ -2162,6 +2560,34 @@ function bindEvents(): void {
   window.addEventListener(AUDIO_SETTINGS_EVENT, () => {
     audio.syncWithPlatform();
     syncMuteLabel();
+  });
+
+  document.getElementById('enterPreferredOrientBtn')?.addEventListener('click', () => {
+    const axis = state.stage.journeyAxis ?? 'horizontal';
+    const required: 'landscape' | 'portrait' = axis === 'vertical' ? 'portrait' : 'landscape';
+    dismissedOrientationForAxis[axis] = true;
+    document.body.setAttribute('data-hud-orientation', required);
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      void el.requestFullscreen()
+        .then(() => {
+          const so = screen.orientation as { lock?: (o: string) => Promise<void> };
+          return so?.lock?.(required).catch(() => {});
+        })
+        .catch(() => {});
+    }
+    updateOrientationPrompt();
+    resizeCanvas();
+  });
+  document.getElementById('switchAxisStageBtn')?.addEventListener('click', () => {
+    const curAxis = state.stage.journeyAxis ?? 'horizontal';
+    const targetIdx = curAxis === 'horizontal' ? 3 : 0; // Stage 4 = Vertical Climb, Stage 1 = Horizontal
+    loadStage(CRITTERLINK_STAGES[targetIdx]!, targetIdx, 'practice', false);
+  });
+  document.getElementById('continueAnywayBtn')?.addEventListener('click', () => {
+    const axis = state.stage.journeyAxis ?? 'horizontal';
+    dismissedOrientationForAxis[axis] = true;
+    updateOrientationPrompt();
   });
 
   window.addEventListener('resize', resizeCanvas);

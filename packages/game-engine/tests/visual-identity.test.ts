@@ -35,7 +35,7 @@ describe('Game Visual Studio — Visual Identity & Prompt Compiler', () => {
 
     const critterBible = getVisualIdentityByGameId('critterlink');
     expect(critterBible).toBeDefined();
-    expect(critterBible!.approvedAssets.length).toBe(11);
+    expect(critterBible!.approvedAssets.length).toBe(13);
     for (const ref of critterBible!.approvedAssets) {
       expect(ref.url.startsWith('/assets/critterlink/')).toBe(true);
     }
@@ -185,5 +185,21 @@ describe('Critterlink Standalone Engine & Emotional State', () => {
     expect(epic.interpreted.zoneCount).toBe(6);
     expect(epic.stage.zones.length).toBe(6);
     expect(verifyCritterlinkStage(epic.stage).valid).toBe(true);
+
+    // Vertical climb journey support (Stage 4 + AI Director vertical detection)
+    const verticalStages = CRITTERLINK_STAGES.filter((s) => s.journeyAxis === 'vertical');
+    expect(verticalStages.length).toBeGreaterThanOrEqual(5);
+    expect(CRITTERLINK_STAGES[3]!.journeyAxis).toBe('vertical');
+    expect(CRITTERLINK_STAGES[3]!.zones.length).toBe(2);
+    for (const vs of verticalStages) {
+      expect(verifyCritterlinkStage(vs).valid).toBe(true);
+      expect(vs.zones[0]!.entry.dir).toBe(2);
+      expect(vs.zones[0]!.exit.dir).toBe(0);
+    }
+
+    const vertPrompt = designDeterministicJourneyFromPrompt('Vertical mountain climb 2-zone journey for Pip fox', 5555);
+    expect(vertPrompt.interpreted.journeyAxis).toBe('vertical');
+    expect(vertPrompt.stage.journeyAxis).toBe('vertical');
+    expect(verifyCritterlinkStage(vertPrompt.stage).valid).toBe(true);
   });
 });

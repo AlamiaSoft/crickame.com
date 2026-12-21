@@ -36,6 +36,7 @@ import {
   type CapabilityBinding,
   type CapabilityCategory,
   type CapabilityRenderAdapter,
+  type CritterlinkJourneyAxis,
   type CritterlinkTransitionKind,
   type GameSpecEnvironment,
   type GameSpecMechanic,
@@ -555,6 +556,7 @@ const MCP_TOOLS: McpToolDef[] = [
         includeBrook: { type: 'boolean' },
         waypointCount: { type: 'number' },
         transitionKind: { type: 'string', description: 'ferry | bridge' },
+        journeyAxis: { type: 'string', description: 'horizontal | vertical' },
         seed: { type: 'number' },
       },
     },
@@ -1501,12 +1503,14 @@ mcpRouter.post('/', async (c) => {
           const act: 1 | 2 | 3 | 4 =
             args.act === 4 ? 4 : args.act === 3 ? 3 : args.act === 2 ? 2 : args.act === 1 ? 1 : zc === 3 ? 4 : zc === 2 ? 3 : 1;
           const trans: CritterlinkTransitionKind = args.transitionKind === 'bridge' ? 'bridge' : 'ferry';
+          const axis: CritterlinkJourneyAxis = args.journeyAxis === 'vertical' ? 'vertical' : 'horizontal';
           const stage = generateVerifiedCritterlinkStage({
             id: (seed % 9000) + 100,
             title: String(args.title || 'Woodland Story').slice(0, 48),
             storyIntro: String(args.storyIntro || args.prompt || 'Connect the woodland path to reunite your friends!').slice(0, 140),
             act,
             biomeId: String(args.biomeId || 'sunlit-meadow'),
+            journeyAxis: axis,
             travelerId: String(args.travelerId || 'hazel-hen'),
             destinationId: String(args.destinationId || 'chicks-nest'),
             zoneCount: zc,

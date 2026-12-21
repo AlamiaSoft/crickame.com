@@ -26,6 +26,8 @@ export interface ZoneLayout3D {
   tile: number;
   gap: number;
   channelAfterW: number;
+  channelAfterH: number;
+  axis: 'horizontal' | 'vertical';
 }
 
 export interface CellState3D {
@@ -44,6 +46,9 @@ export interface RenderFrame3D {
   camX: number;
   camY: number;
   camZoom: number;
+  baseZoneZoom: number;
+  journeyAxis: 'horizontal' | 'vertical';
+  worldBounds: { minX: number; maxX: number; minY: number; maxY: number };
   activeZoneIdx: number;
   mapPeek: boolean;
   phase: 'flyover' | 'cheer_before_walk' | 'walking_zone' | 'sailing_ferry' | 'reunion' | 'playing';
@@ -54,6 +59,7 @@ export interface RenderFrame3D {
   travelerTilt: number;
   travelerFlipX: number;
   travelerMood: CritterMood;
+  travelerFrameKey?: string;
   destPos: { x: number; y: number };
   destMood: CritterMood;
   hintNeed: number;
@@ -173,15 +179,17 @@ export class Critterlink3DView {
     this.scene.add(this.destShadow);
 
     this.travelerSprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.08 }),
+      new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.08, depthWrite: false }),
     );
     this.travelerSprite.center.set(0.5, 0.08);
+    this.travelerSprite.renderOrder = 4;
     this.scene.add(this.travelerSprite);
 
     this.destSprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.08 }),
+      new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.08, depthWrite: false }),
     );
     this.destSprite.center.set(0.5, 0.08);
+    this.destSprite.renderOrder = 4;
     this.scene.add(this.destSprite);
 
     this.activeBoatGroup = this.buildBoatMesh();
@@ -223,13 +231,14 @@ export class Critterlink3DView {
     boxGroup.visible = !this.boatTexture;
     g.add(boxGroup);
 
-    // Crisp hand-crafted miniature wooden riverboat sprite (hides boxy fallback once loaded)
+    // Crisp hand-crafted miniature wooden riverboat sprite placed BEHIND passenger
     const sprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.08 }),
+      new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.08, depthWrite: false }),
     );
     sprite.name = 'boatSprite';
-    sprite.scale.set(1.68, 1.16, 1);
-    sprite.position.set(0, 0.34, 0.06);
+    sprite.scale.set(1.76, 1.22, 1);
+    sprite.position.set(0, 0.3, -0.1);
+    sprite.renderOrder = 2;
     sprite.visible = Boolean(this.boatTexture);
     if (this.boatTexture) {
       sprite.material.map = this.boatTexture;
@@ -526,50 +535,88 @@ export class Critterlink3DView {
         tileRefs.push(rowRefs);
       }
 
-      // River Channel or Arched Timber Bridge connecting to the next zone
+      // River Channel or Arched Timber Bridge connecting to the next zone (horizontal OR vertical!)
       let channelRoot: THREE.Group | null = null;
       let idleBoat: THREE.Group | null = null;
       const waterMeshes: THREE.Mesh[] = [];
-      if (zi < stage.zones.length - 1 && zl.channelAfterW > 0) {
-        const chW = zl.channelAfterW * WORLD_SCALE;
-        const chX = originX + zoneW + chW * 0.5;
-        const chZ = originZ + zoneW * 0.5;
+      if (zi < stage.zones.length - 1 && (zl.channelAfterW > 0 || zl.channelAfterH > 0)) {
         const kind = z.transitionToNext?.kind ?? 'ferry';
-
         channelRoot = new THREE.Group();
         zRoot.add(channelRoot);
 
-        const riverW = kind === 'ferry' ? chW * 0.84 : chW * 0.52;
-        const riverMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(riverW, 0.18, zoneW + 0.8),
-          waterTopMat,
-        );
-        riverMesh.position.set(chX, -0.14, chZ);
-        channelRoot.add(riverMesh);
-        waterMeshes.push(riverMesh);
-
-        if (kind === 'bridge') {
-          const bridgeDeck = new THREE.Mesh(
-            new THREE.BoxGeometry(chW + 0.18, 0.12, 0.54),
-            dockMat,
+        if (zl.axis === 'vertical' && zl.channelAfterH > 0) {
+          const chH = zl.channelAfterH * WORLD_SCALE;
+          const chX = originX + zoneW * 0.5;
+          const chZ = originZ - chH * 0.5;
+          const riverDepth = kind === 'ferry' ? chH * 0.84 : chH * 0.54;
+          const riverMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(zoneW + 0.8, 0.18, riverDepth),
+            waterTopMat,
           );
-          bridgeDeck.position.set(chX, 0.02, chZ);
-          channelRoot.add(bridgeDeck);
-        } else {
-          // Departure & Arrival wooden ferry piers aligned cleanly with exit/entry rows!
-          const nextZ = stage.zones[zi + 1]!;
-          const exitPierZ = originZ + z.exit.r * step + tileUnit * 0.5;
-          const entryPierZ = originZ + nextZ.entry.r * step + tileUnit * 0.5;
-          const leftPier = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.52), dockMat);
-          leftPier.position.set(originX + zoneW + 0.16, -0.02, exitPierZ);
-          channelRoot.add(leftPier);
-          const rightPier = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.52), dockMat);
-          rightPier.position.set(originX + zoneW + chW - 0.16, -0.02, entryPierZ);
-          channelRoot.add(rightPier);
+          riverMesh.position.set(chX, -0.14, chZ);
+          channelRoot.add(riverMesh);
+          waterMeshes.push(riverMesh);
 
-          idleBoat = this.buildBoatMesh();
-          idleBoat.position.set(originX + zoneW + 0.72, -0.06, exitPierZ);
-          channelRoot.add(idleBoat);
+          const nextZ = stage.zones[zi + 1]!;
+          const exitPierX = originX + z.exit.c * step + tileUnit * 0.5;
+          const entryPierX = originX + nextZ.entry.c * step + tileUnit * 0.5;
+
+          if (kind === 'bridge') {
+            const bridgeDeck = new THREE.Mesh(
+              new THREE.BoxGeometry(0.56, 0.12, chH + 0.18),
+              dockMat,
+            );
+            bridgeDeck.position.set((exitPierX + entryPierX) * 0.5, 0.02, chZ);
+            channelRoot.add(bridgeDeck);
+          } else {
+            const southPier = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.42), dockMat);
+            southPier.position.set(exitPierX, -0.02, originZ - 0.16);
+            channelRoot.add(southPier);
+            const northPier = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.42), dockMat);
+            northPier.position.set(entryPierX, -0.02, originZ - chH + 0.16);
+            channelRoot.add(northPier);
+
+            idleBoat = this.buildBoatMesh();
+            idleBoat.position.set(exitPierX, -0.06, originZ - 0.68);
+            channelRoot.add(idleBoat);
+          }
+        } else {
+          const chW = zl.channelAfterW * WORLD_SCALE;
+          const chX = originX + zoneW + chW * 0.5;
+          const chZ = originZ + zoneW * 0.5;
+
+          const riverW = kind === 'ferry' ? chW * 0.84 : chW * 0.52;
+          const riverMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(riverW, 0.18, zoneW + 0.8),
+            waterTopMat,
+          );
+          riverMesh.position.set(chX, -0.14, chZ);
+          channelRoot.add(riverMesh);
+          waterMeshes.push(riverMesh);
+
+          if (kind === 'bridge') {
+            const bridgeDeck = new THREE.Mesh(
+              new THREE.BoxGeometry(chW + 0.18, 0.12, 0.54),
+              dockMat,
+            );
+            bridgeDeck.position.set(chX, 0.02, chZ);
+            channelRoot.add(bridgeDeck);
+          } else {
+            // Departure & Arrival wooden ferry piers aligned cleanly with exit/entry rows!
+            const nextZ = stage.zones[zi + 1]!;
+            const exitPierZ = originZ + z.exit.r * step + tileUnit * 0.5;
+            const entryPierZ = originZ + nextZ.entry.r * step + tileUnit * 0.5;
+            const leftPier = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.52), dockMat);
+            leftPier.position.set(originX + zoneW + 0.16, -0.02, exitPierZ);
+            channelRoot.add(leftPier);
+            const rightPier = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.52), dockMat);
+            rightPier.position.set(originX + zoneW + chW - 0.16, -0.02, entryPierZ);
+            channelRoot.add(rightPier);
+
+            idleBoat = this.buildBoatMesh();
+            idleBoat.position.set(originX + zoneW + 0.72, -0.06, exitPierZ);
+            channelRoot.add(idleBoat);
+          }
         }
       }
 
@@ -632,11 +679,30 @@ export class Critterlink3DView {
   ): void {
     if (this.disposed) return;
 
-    // 1. Perspective 3/4 Miniature Diorama Camera tracking shared camX/camY/camZoom
+    // 1. Aspect-aware 3/4 Miniature Diorama Camera (fits active zone OR full map overview cleanly!)
     const tx = frame.camX * WORLD_SCALE;
     const tz = frame.camY * WORLD_SCALE;
-    const dist = Math.max(4.4, Math.min(48, 10.6 / Math.max(0.18, frame.camZoom)));
+    const activeZl = layouts[frame.activeZoneIdx] ?? layouts[0];
+    const isVert = frame.journeyAxis === 'vertical';
     const pitch = 0.84; // ~48 deg miniature diorama look-down angle
+    const tanV = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
+    const tanH = tanV * Math.max(0.36, this.camera.aspect);
+
+    let dist: number;
+    if (frame.mapPeek) {
+      const wb = frame.worldBounds;
+      const wSpan = (Math.max(300, wb.maxX - wb.minX) + (isVert ? 120 : 180)) * WORLD_SCALE;
+      const hSpan = (Math.max(300, wb.maxY - wb.minY) + (isVert ? 240 : 140)) * WORLD_SCALE;
+      dist = Math.max(6.8, (wSpan * 0.56) / tanH, (hSpan * 0.56 * Math.sin(pitch)) / tanV);
+    } else {
+      const spanW = ((activeZl?.sizePx ?? 360) + (isVert ? 180 : 255)) * WORLD_SCALE;
+      const spanH = ((activeZl?.sizePx ?? 360) + (isVert ? 330 : 190)) * WORLD_SCALE;
+      const reqDistW = (spanW * 0.54) / tanH;
+      const reqDistH = (spanH * 0.54 * Math.sin(pitch)) / tanV;
+      const fitDist = Math.max(6.4, reqDistW, reqDistH);
+      const relZoom = Math.max(0.28, frame.camZoom / Math.max(0.22, frame.baseZoneZoom));
+      dist = Math.max(4.6, Math.min(58, fitDist / relZoom));
+    }
     const swayX = Math.sin(frame.time * 0.45) * (frame.phase === 'playing' ? 0.08 : 0.02);
 
     this.camera.position.set(
@@ -716,8 +782,8 @@ export class Critterlink3DView {
       this.hintRingMesh.visible = false;
     }
 
-    // 3. Update Traveler & Destination upright billboard sprites
-    const tKey = `${traveler.id}:${frame.travelerMood}`;
+    // 3. Update Traveler & Destination upright billboard sprites (supports walk-cycle frames!)
+    const tKey = frame.travelerFrameKey ?? `${traveler.id}:${frame.travelerMood}`;
     if (travelerFrame && tKey !== this.lastTravelerKey) {
       const tex = this.getOrCreateFrameTexture(tKey, travelerFrame);
       if (tex) {
@@ -739,19 +805,21 @@ export class Critterlink3DView {
     const txPos = frame.travelerPos.x * WORLD_SCALE;
     const tzPos = frame.travelerPos.y * WORLD_SCALE;
     const hopY = frame.travelerHopY * WORLD_SCALE * 1.4;
-    const baseSize = 1.24;
+    const sailingBoat = frame.phase === 'sailing_ferry' && frame.sailKind === 'ferry';
+    const baseSize = sailingBoat ? 0.96 : 1.24;
     const scaleX = baseSize * (1 / Math.sqrt(Math.max(0.6, frame.travelerSquash))) * frame.travelerFlipX;
     const scaleY = baseSize * frame.travelerSquash;
 
-    const sailingBoat = frame.phase === 'sailing_ferry' && frame.sailKind === 'ferry';
     this.activeBoatGroup.visible = sailingBoat;
     if (sailingBoat) {
       const bob = Math.sin(frame.time * 6) * 0.05;
       this.activeBoatGroup.position.set(txPos, -0.02 + bob, tzPos);
-      this.travelerSprite.position.set(txPos, 0.24 + bob, tzPos);
+      this.travelerSprite.position.set(txPos, 0.08 + bob, tzPos + 0.04);
+      this.travelerSprite.renderOrder = 5;
       this.travelerShadow.visible = false;
     } else {
       this.travelerSprite.position.set(txPos, 0.06 + hopY, tzPos);
+      this.travelerSprite.renderOrder = 4;
       this.travelerShadow.visible = true;
       this.travelerShadow.position.set(txPos, 0.035, tzPos);
       const sFade = Math.max(0.5, 1 - hopY * 0.45);
@@ -769,11 +837,10 @@ export class Critterlink3DView {
           ? Math.abs(Math.sin(frame.time * 6)) * 0.1
           : 0;
     this.destSprite.position.set(dxPos, 0.06 + destBounce, dzPos);
+    this.destSprite.renderOrder = 4;
     this.destSprite.scale.set(1.28, 1.28, 1);
     this.destShadow.position.set(dxPos, 0.035, dzPos);
 
-    // Silence unused param warning
-    void layouts;
     this.renderer.render(this.scene, this.camera);
   }
 

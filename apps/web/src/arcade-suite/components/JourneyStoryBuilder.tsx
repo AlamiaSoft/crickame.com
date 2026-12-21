@@ -5,6 +5,7 @@ import {
   designDeterministicJourneyFromPrompt,
   generateVerifiedCritterlinkStage,
   verifyCritterlinkStage,
+  type CritterlinkJourneyAxis,
   type CritterlinkStageSpec,
   type CritterlinkTransitionKind,
 } from '@crickiq/game-engine';
@@ -26,6 +27,7 @@ export function JourneyStoryBuilder() {
   const [includeBrook, setIncludeBrook] = useState(true);
   const [waypointCount, setWaypointCount] = useState<number>(1);
   const [transitionKind, setTransitionKind] = useState<CritterlinkTransitionKind>('ferry');
+  const [journeyAxis, setJourneyAxis] = useState<CritterlinkJourneyAxis>('horizontal');
   const [seed, setSeed] = useState<number>(20261219);
   const [directorNote, setDirectorNote] = useState<string>('');
   const [publishState, setPublishState] = useState<{ status: 'idle' | 'saving' | 'ok' | 'err'; msg?: string; playUrl?: string }>({
@@ -42,6 +44,7 @@ export function JourneyStoryBuilder() {
       storyIntro: prompt.trim() || `Guide your friend across ${zoneCount} zones!`,
       act,
       biomeId,
+      journeyAxis,
       travelerId,
       destinationId,
       zoneCount,
@@ -51,7 +54,7 @@ export function JourneyStoryBuilder() {
       transitionKind,
       seed,
     });
-  }, [title, prompt, biomeId, travelerId, destinationId, zoneCount, gridSize, includeBrook, waypointCount, transitionKind, seed]);
+  }, [title, prompt, biomeId, journeyAxis, travelerId, destinationId, zoneCount, gridSize, includeBrook, waypointCount, transitionKind, seed]);
 
   const verification = useMemo(() => verifyCritterlinkStage(stage), [stage]);
 
@@ -67,6 +70,7 @@ export function JourneyStoryBuilder() {
     setIncludeBrook(res.interpreted.includeBrook);
     setWaypointCount(res.interpreted.waypointCount);
     setTransitionKind(res.interpreted.transitionKind);
+    setJourneyAxis(res.interpreted.journeyAxis);
     setSeed(nextSeed);
     setDirectorNote(res.summary);
     setPublishState({ status: 'idle' });
@@ -285,6 +289,17 @@ export function JourneyStoryBuilder() {
               <option value={0}>0</option>
               <option value={1}>1</option>
               <option value={2}>2</option>
+            </select>
+          </label>
+          <label className="inline-flex items-center gap-1.5">
+            Flow:
+            <select
+              value={journeyAxis}
+              onChange={(e) => setJourneyAxis(e.target.value as CritterlinkJourneyAxis)}
+              className="px-2 py-1 rounded-md bg-slate-950/70 border border-white/15 text-xs text-white"
+            >
+              <option value="horizontal">Horizontal (Landscape)</option>
+              <option value="vertical">Vertical (Portrait)</option>
             </select>
           </label>
           <button
