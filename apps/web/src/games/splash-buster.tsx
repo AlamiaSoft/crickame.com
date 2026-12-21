@@ -1,0 +1,157 @@
+import './arcade-pack/arcade-pack.css';
+import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { resolveSmartBackHref } from '../services/fullscreen';
+import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
+import { AudioPanel } from './arcade-pack/AudioPanel';
+import { soundEngine, type AudioSettings } from './arcade-pack/soundEngine';
+import { SPLASH_LEVELS } from './splash-buster/levelDefs';
+import {
+  loadSplashProgress,
+  recordSplashLevelClear,
+  updateSplashAimMode,
+} from './splash-buster/progressStore';
+import { SplashBusterHud } from './splash-buster/SplashBusterHud';
+import { SplashBusterEngine, type SplashVictoryPayload } from './splash-buster/splashEngine';
+import type { SplashAimMode, SplashHudSnapshot, SplashProgress } from './splash-buster/types';
+
+const INITIAL_SPLASH_HUD: SplashHudSnapshot = {
+  phase: 'LEVEL_SELECT',
+  levelId: SPLASH_LEVELS[0].id,
+  levelName: SPLASH_LEVELS[0].name,
+  levelSubtitle: SPLASH_LEVELS[0].subtitle,
+  levelHint: SPLASH_LEVELS[0].hint,
+  theme: SPLASH_LEVELS[0].theme,
+  tableStyle: SPLASH_LEVELS[0].tableStyle,
+  tableName: SPLASH_LEVELS[0].tableName,
+  aimMode: 'tap',
+  score: 0,
+  targetsTotal: 2,
+  targetsRemaining: 2,
+  ammoRemaining: SPLASH_LEVELS[0].ammo,
+  ammoMax: SPLASH_LEVELS[0].ammo,
+  bombAmmoRemaining: SPLASH_LEVELS[0].bombAmmo,
+  selectedAmmo: 'iron',
+  yawDeg: 0,
+  pitchDeg: 15,
+  powerPct: 80,
+  cameraPreset: 'aim',
+  isAiming: false,
+  shotInFlight: false,
+  chainCount: 0,
+  earnedStars: 0,
+  hasNextLevel: true,
+  extraAmmoUsed: false,
+  bannerText: null,
+};
+
+function SplashBusterApp() {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const engineRef = useRef<SplashBusterEngine | null>(null);
+  const runStartRef = useRef<number>(Date.now());
+
+  const [hud, setHud] = useState<SplashHudSnapshot>(INITIAL_SPLASH_HUD);
+  const [progress, setProgress] = useState<SplashProgress>(() => loadSplashProgress());
+  const [audio, setAudio] = useState<AudioSettings>(() => ({ ...soundEngine.settings }));
+  const [audioOpen, setAudioOpen] = useState(false);
+
+  const handleVictory = useCallback((payload: SplashVictoryPayload) => {
+    setProgress((prev) => recordSplashLevelClear(prev, payload.levelId, payload.stars, payload.score));
+    const dur = Math.max(1, Math.round((Date.now() - runStartRef.current) / 1000));
+    void reportGameScore({
+      gameId: 'splash-buster',
+      rawScore: payload.score,
+      won: true,
+      mode: 'arcade',
+      durationSeconds: dur,
+      showToastFallback: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return;
+    const engine = new SplashBusterEngine(
+      mount,
+      progress.aimMode,
+      (snap) => setHud(snap),
+      handleVictory
+    );
+    engineRef.current = engine;
+    const unbindLife = soundEngine.bindLifecyclePause();
+    return () => {
+      unbindLife();
+      engine.destroy();
+      engineRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handleVictory]);
+
+  const handleStartLevel = useCallback((levelId: number) => {
+    soundEngine.unlock();
+    runStartRef.current = Date.now();
+    void startTrackedGameRun('splash-buster', 'arcade');
+    engineRef.current?.startLevel(levelId);
+  }, []);
+
+  const handleSetAimMode = useCallback((mode: SplashAimMode) => {
+    setProgress((prev) => updateSplashAimMode(prev, mode));
+    engineRef.current?.setAimMode(mode);
+  }, []);
+
+  const handleBackToHub = useCallback(() => {
+    window.location.href = resolveSmartBackHref('/arcade');
+  }, []);
+
+  return (
+    <main className="relative h-dvh w-screen overflow-hidden bg-[#0b1120]">
+      <div
+        ref={mountRef}
+        className="h-full w-full"
+        aria-label="Splash Buster 3D physics cannon puzzle arena"
+      />
+
+      <SplashBusterHud
+        hud={hud}
+        progress={progress}
+        audio={audio}
+        onStartLevel={handleStartLevel}
+        onNextLevel={() => handleStartLevel(hud.levelId + 1)}
+        onRestartLevel={() => engineRef.current?.restartLevel()}
+        onPauseToggle={() => engineRef.current?.togglePause()}
+        onReturnLevelSelect={() => engineRef.current?.returnToLevelSelect()}
+        onFire={() => engineRef.current?.fireCannon()}
+        onSelectAmmo={(kind) => engineRef.current?.setSelectedAmmo(kind)}
+        onSetAimMode={handleSetAimMode}
+        onCycleCamera={() => engineRef.current?.cycleCameraPreset()}
+        onWatchExtraAmmo={() => engineRef.current?.grantExtraAmmo(2)}
+        onOpenAudio={() => {
+          soundEngine.unlock();
+          setAudioOpen(true);
+        }}
+        onToggleMute={() => {
+          soundEngine.unlock();
+          soundEngine.toggleMute();
+          setAudio({ ...soundEngine.settings });
+        }}
+        onBackToHub={handleBackToHub}
+      />
+
+      {audioOpen && (
+        <AudioPanel
+          onClose={() => setAudioOpen(false)}
+          onSettingsChange={(next) => setAudio(next)}
+        />
+      )}
+    </main>
+  );
+}
+
+const root = document.getElementById('root');
+if (root) {
+  createRoot(root).render(
+    <StrictMode>
+      <SplashBusterApp />
+    </StrictMode>
+  );
+}

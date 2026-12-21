@@ -61,7 +61,11 @@ export type GameIconId =
   | 'element-sling'
   | 'ricochet-vault'
   | 'orbit-cannon'
-  | 'cat-jump';
+  | 'cat-jump'
+  | 'melashot'
+  | 'splash-buster'
+  | 'skyburst'
+  | 'orbital-defense';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -498,6 +502,38 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #F59E0B, #06B6D4)',
     motifId: 'arcade-ribbons',
     hrefMatchers: ['/arcade/cat-jump', '/cat-jump'],
+  },
+  {
+    id: 'melashot',
+    title: 'MelaShot',
+    subtitle: 'Carnival Balloon Shooting Gallery',
+    cardGradient: 'linear-gradient(135deg, #F97316, #9D174D)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/melashot', '/melashot'],
+  },
+  {
+    id: 'splash-buster',
+    title: 'Splash Buster 3D',
+    subtitle: '3D Cannon & Rubber Ducks',
+    cardGradient: 'linear-gradient(135deg, #0EA5E9, #1D4ED8)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/splash-buster', '/splash-buster'],
+  },
+  {
+    id: 'skyburst',
+    title: 'Skyburst',
+    subtitle: 'Alpine Watchtower Turret',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #B45309)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/skyburst', '/skyburst'],
+  },
+  {
+    id: 'orbital-defense',
+    title: 'Orbital Defense',
+    subtitle: 'Starfall Planetary Turret',
+    cardGradient: 'linear-gradient(135deg, #38BDF8, #4338CA)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/orbital-defense', '/orbital-defense'],
   },
 ] as const;
 
@@ -1285,6 +1321,10 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'ricochet-vault': return buildRicochetVaultIconSvg();
     case 'orbit-cannon': return buildOrbitCannonIconSvg();
     case 'cat-jump': return buildCatJumpIconSvg();
+    case 'melashot': return buildMelaShotIconSvg();
+    case 'splash-buster': return buildSplashBusterIconSvg();
+    case 'skyburst': return buildSkyburstIconSvg();
+    case 'orbital-defense': return buildOrbitalDefenseIconSvg();
   }
 }
 
@@ -1948,6 +1988,82 @@ function buildCatJumpIconSvg(): string {
   <circle cx="72" cy="47" r="1" fill="#FFFFFF"/>
   ${star4(95, 29, 7, '#FDE047')}
   ${star4(29, 36, 6, '#22D3EE')}
+</svg>`;
+}
+
+function buildMelaShotIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ms')}
+    <radialGradient id="msBal1" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FFE4E6"/><stop offset="45%" stop-color="#FB7185"/><stop offset="100%" stop-color="#BE123C"/></radialGradient>
+    <radialGradient id="msBal2" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="48%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#B45309"/></radialGradient>
+    <radialGradient id="msBal3" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="48%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#msBg)"/>
+  <ellipse cx="43" cy="54" rx="15" ry="18" fill="url(#msBal3)" filter="url(#msB)"/>
+  <ellipse cx="85" cy="56" rx="14" ry="17" fill="url(#msBal2)" filter="url(#msB)"/>
+  <ellipse cx="64" cy="48" rx="18" ry="22" fill="url(#msBal1)" filter="url(#msB)"/>
+  <ellipse cx="57" cy="39" rx="5.5" ry="3.2" transform="rotate(-24 57 39)" fill="#FFFFFF" opacity="0.68"/>
+  <circle cx="64" cy="68" r="19" fill="none" stroke="#FDE047" stroke-width="4" opacity="0.92"/>
+  <circle cx="64" cy="68" r="6" fill="#FDE047"/>
+  <line x1="64" y1="43" x2="64" y2="55" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="64" y1="81" x2="64" y2="93" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="39" y1="68" x2="51" y2="68" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="77" y1="68" x2="89" y2="68" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+  ${star4(95, 30, 6, '#FFE074')}
+</svg>`;
+}
+
+function buildSplashBusterIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('sb3')}
+    <radialGradient id="sb3Duck" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="50%" stop-color="#FACC15"/><stop offset="100%" stop-color="#D97706"/></radialGradient>
+    <radialGradient id="sb3Ball" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="48%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1E3A8A"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#sb3Bg)"/>
+  <ellipse cx="64" cy="86" rx="38" ry="12" fill="#0EA5E9" opacity="0.45"/>
+  <rect x="28" y="64" width="32" height="24" rx="6" fill="#B45309"/>
+  <circle cx="72" cy="54" r="19" fill="url(#sb3Duck)" filter="url(#sb3B)"/>
+  <circle cx="80" cy="40" r="12" fill="url(#sb3Duck)"/>
+  <polygon points="90,39 101,42 90,46" fill="#F97316"/>
+  <circle cx="83" cy="38" r="2.2" fill="#0F172A"/>
+  <circle cx="40" cy="48" r="14" fill="url(#sb3Ball)" filter="url(#sb3B)"/>
+  <ellipse cx="35" cy="42" rx="4.5" ry="2.6" transform="rotate(-24 35 42)" fill="#FFFFFF" opacity="0.72"/>
+  ${star4(94, 26, 6, '#7CEEFF')}
+  ${star4(26, 32, 5, '#FFE074')}
+</svg>`;
+}
+
+function buildSkyburstIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('sk')}
+    <radialGradient id="skBlast" cx="42%" cy="36%" r="68%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="35%" stop-color="#FDE047"/><stop offset="72%" stop-color="#F97316"/><stop offset="100%" stop-color="#B91C1C"/></radialGradient>
+    <linearGradient id="skGun" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#1E293B"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#skBg)"/>
+  <circle cx="76" cy="42" r="22" fill="url(#skBlast)" filter="url(#skB)"/>
+  <path d="M24 88 L104 88 L94 74 L34 74 Z" fill="#1E293B"/>
+  <rect x="44" y="60" width="22" height="22" rx="8" fill="url(#skGun)"/>
+  <line x1="56" y1="68" x2="76" y2="42" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+  <line x1="62" y1="70" x2="82" y2="48" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+  ${star4(36, 40, 6, '#FFE074')}
+  ${star4(96, 62, 5, '#7CEEFF')}
+</svg>`;
+}
+
+function buildOrbitalDefenseIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('od')}
+    <radialGradient id="odCore" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="48%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#312E81"/></radialGradient>
+    <linearGradient id="odRing" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#odBg)"/>
+  <ellipse cx="64" cy="62" rx="40" ry="13" transform="rotate(-18 64 62)" fill="none" stroke="url(#odRing)" stroke-width="5" opacity="0.9"/>
+  <circle cx="64" cy="62" r="22" fill="url(#odCore)" filter="url(#odB)"/>
+  <ellipse cx="56" cy="54" rx="6" ry="3.5" transform="rotate(-24 56 54)" fill="#FFFFFF" opacity="0.65"/>
+  <line x1="64" y1="86" x2="64" y2="96" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="64" y1="84" x2="88" y2="38" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+  ${star4(89, 36, 7, '#FFE074')}
+  ${star4(32, 34, 5, '#7CEEFF')}
 </svg>`;
 }
 

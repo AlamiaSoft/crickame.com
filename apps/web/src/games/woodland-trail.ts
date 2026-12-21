@@ -1301,21 +1301,27 @@ function render(): void {
     ctx.globalAlpha = 1;
   }
 
-  // Layer 0: Crisp 1440x810 painted WebP biome backdrop (full opacity, zero milky wash!)
+  // Layer 0: Crisp 1440x810 painted WebP biome backdrop (normalized pan, zero repeat seam)
   const bg = backdropCache.get(stage.backdropUrl);
   if (bg && bg.complete && bg.naturalWidth > 0) {
-    const sc = Math.max(cssW / bg.naturalWidth, cssH / bg.naturalHeight) * 1.06;
-    const dw = bg.naturalWidth * sc, dh = bg.naturalHeight * sc;
-    const px = -((camX * 0.12) % Math.max(120, dw * 0.45));
+    const sc = Math.max(cssW / bg.naturalWidth, cssH / bg.naturalHeight) * 1.12;
+    const dw = bg.naturalWidth * sc;
+    const dh = bg.naturalHeight * sc;
+    const maxShiftX = Math.max(0, dw - cssW);
     const maxShiftY = Math.max(0, dh - cssH);
-    const normY = stage.worldHeight > worldVisH ? camY / (stage.worldHeight - worldVisH) : 0.5;
+    const normX = stage.worldWidth > worldVisW
+      ? Math.max(0, Math.min(1, camX / (stage.worldWidth - worldVisW)))
+      : 0.5;
+    const normY = stage.worldHeight > worldVisH
+      ? Math.max(0, Math.min(1, camY / (stage.worldHeight - worldVisH)))
+      : 0.5;
+    const px = -normX * maxShiftX;
     const py = -normY * maxShiftY;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = 1.0;
     ctx.drawImage(bg, px, py, dw, dh);
-    if (px + dw < cssW) ctx.drawImage(bg, px + dw - 2, py, dw, dh);
     ctx.restore();
 
     // Top-edge sky atmospheric blend ONLY (keeps painted foliage/waterfalls vivid & sharp!)

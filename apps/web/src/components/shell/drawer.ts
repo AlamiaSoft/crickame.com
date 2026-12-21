@@ -242,6 +242,41 @@ export class GamepadDrawer extends BaseElement {
           <div>
             <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3">Arcade Action</span>
             <div class="mt-1 space-y-1">
+              <a href="/arcade/woodland-trail" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-emerald-400">forest</span>
+                  <span>Woodland Trail</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/melashot" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-orange-400">adjust</span>
+                  <span>MelaShot</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/splash-buster" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-sky-400">view_in_ar</span>
+                  <span>Splash Buster 3D</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold uppercase">3D</span>
+              </a>
+              <a href="/arcade/skyburst" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-amber-400">flight</span>
+                  <span>Skyburst</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">120</span>
+              </a>
+              <a href="/arcade/orbital-defense" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-indigo-400">radar</span>
+                  <span>Orbital Defense</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold uppercase">120</span>
+              </a>
               <a href="/arcade/galaxy-invaders" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[18px] text-purple-400">sports_esports</span>

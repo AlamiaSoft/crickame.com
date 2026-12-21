@@ -14,5 +14,18 @@
     "jsx": "react-jsx"
   },
   "include": ["src"],
-  "exclude": ["src/arcade-suite", "src/arcade-3d"]
+  "exclude": [
+    "src/arcade-suite",
+    "src/arcade-3d",
+    "src/games/arcade-pack",
+    "src/games/turret-core",
+    "src/games/melashot",
+    "src/games/splash-buster",
+    "src/games/skyburst",
+    "src/games/orbital-defense",
+    "src/games/melashot.tsx",
+    "src/games/splash-buster.tsx",
+    "src/games/skyburst.tsx",
+    "src/games/orbital-defense.tsx"
+  ]
 }

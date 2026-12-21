@@ -42,6 +42,11 @@ const CATEGORY_BADGES: Record<GameCategory, { label: string; color: string }> = 
 };
 
 const NEWEST_IDS = new Set([
+  'woodland-trail',
+  'melashot',
+  'splash-buster',
+  'skyburst',
+  'orbital-defense',
   'classic-ludo',
   'carrom-strike',
   'turbo-ludo',
