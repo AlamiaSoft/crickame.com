@@ -1313,6 +1313,22 @@ app.post('/api/admin/stages/seed', async (c) => {
       : body.journeyAxis === 'horizontal'
         ? 'horizontal'
         : undefined;
+  const scrollAxis: 'horizontal' | 'vertical' | 'mixed' | undefined =
+    body.scrollAxis === 'vertical' || body.scrollAxis === 'mixed' || body.scrollAxis === 'horizontal'
+      ? body.scrollAxis
+      : undefined;
+  const timeOfDay: 'dawn' | 'day' | 'golden_hour' | 'twilight' | 'night' | undefined =
+    body.timeOfDay === 'dawn' ||
+    body.timeOfDay === 'day' ||
+    body.timeOfDay === 'golden_hour' ||
+    body.timeOfDay === 'twilight' ||
+    body.timeOfDay === 'night'
+      ? body.timeOfDay
+      : undefined;
+  const chapter: 1 | 2 | 3 | 4 | undefined =
+    typeof body.chapter === 'number' && Number.isFinite(body.chapter) && body.chapter >= 1 && body.chapter <= 4
+      ? (Math.round(body.chapter) as 1 | 2 | 3 | 4)
+      : undefined;
   const startDate = typeof body.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.startDate)
     ? body.startDate
     : undefined;
@@ -1332,6 +1348,9 @@ app.post('/api/admin/stages/seed', async (c) => {
       seedBase,
       zoneCount,
       journeyAxis,
+      scrollAxis,
+      timeOfDay,
+      chapter,
       triggerType: 'manual',
       triggeredBy,
     },

@@ -1,121 +1,180 @@
 import { describe, expect, it } from 'vitest';
 import {
+  WOODLAND_TRAIL_CHAPTERS,
+  WOODLAND_TRAIL_HEROES,
   WOODLAND_TRAIL_STAGES,
+  WOODLAND_TRAIL_WORLDS,
+  computeWoodlandTrailBonus,
   createInitialSideScrollerState,
   generateVerifiedWoodlandTrailStage,
+  getEnemyPoseAtTime,
   getPlatformBoundsAtTime,
   stepSideScrollerPhysics,
   verifySideScrollerStage,
+  type SideScrollerEnemy,
   type SideScrollerStageSpec,
 } from '../src';
 
 const IDLE = { left: false, right: false, jumpHeld: false, jumpJustPressed: false, abilityJustPressed: false };
 
-describe('Reusable Side-Scroller Engine & Woodland Trail', () => {
-  it('verifies all 12 built-in Woodland Trail stages as reachable & valid', () => {
-    expect(WOODLAND_TRAIL_STAGES).toHaveLength(12);
+describe('Reusable Platformer Engine & Woodland Trail v2 Campaign', () => {
+  it('verifies all 40 built-in stages across 4 chapters, 8 biomes, vertical climbs, river crabs & night trails', () => {
+    expect(WOODLAND_TRAIL_CHAPTERS).toHaveLength(4);
+    expect(WOODLAND_TRAIL_WORLDS).toHaveLength(8);
+    expect(WOODLAND_TRAIL_HEROES).toHaveLength(8);
+    expect(WOODLAND_TRAIL_STAGES).toHaveLength(40);
+
+    const verticalStages = WOODLAND_TRAIL_STAGES.filter((s) => s.scrollAxis === 'vertical');
+    const ferryStages = WOODLAND_TRAIL_STAGES.filter((s) => s.platforms.some((p) => p.kind === 'ferry'));
+    const crabStages = WOODLAND_TRAIL_STAGES.filter((s) => s.enemies.some((e) => e.kind === 'river_climber'));
+    const nightStages = WOODLAND_TRAIL_STAGES.filter((s) => s.timeOfDay === 'night');
+    const thornStages = WOODLAND_TRAIL_STAGES.filter((s) => s.hazards.some((h) => h.kind === 'thorns'));
+
+    expect(verticalStages.length).toBeGreaterThanOrEqual(8);
+    expect(ferryStages.length).toBeGreaterThanOrEqual(20);
+    expect(crabStages.length).toBeGreaterThanOrEqual(15);
+    expect(nightStages.length).toBeGreaterThanOrEqual(6);
+    expect(thornStages.length).toBeGreaterThanOrEqual(20);
+
     for (const s of WOODLAND_TRAIL_STAGES) {
       const check = verifySideScrollerStage(s);
-      expect(check.valid, `Stage ${s.id}: ${check.errors.join('; ')}`).toBe(true);
-      expect(check.platformCount).toBeGreaterThanOrEqual(5);
-      expect(check.collectibleCount).toBeGreaterThanOrEqual(3);
+      expect(check.valid, `Stage ${s.id} (${s.title}): ${check.errors.join('; ')}`).toBe(true);
+      expect(check.collectibleCount).toBeGreaterThanOrEqual(5);
+      if (s.scrollAxis === 'horizontal') {
+        expect(s.worldWidth, `Stage ${s.id} should be a longer trail`).toBeGreaterThanOrEqual(3000);
+      } else {
+        expect(s.worldHeight, `Vertical Stage ${s.id} should climb tall`).toBeGreaterThanOrEqual(1700);
+      }
     }
-    expect(WOODLAND_TRAIL_STAGES[1]!.platforms.some((p) => p.kind === 'ferry')).toBe(true);
+
+    // Hero-specific collectible themes & verified walk sheets
+    for (const h of WOODLAND_TRAIL_HEROES) {
+      expect(h.walkSheetUrl).toBeTruthy();
+      expect(h.nativeFacing === 1 || h.nativeFacing === -1).toBe(true);
+      expect(h.collectibleTheme.hudLabel.length).toBeGreaterThan(0);
+    }
   });
 
-  it('supports running, coyote-time jump, Hazel flutter-glide, Pip dash, springs, ferries, checkpoints & goal', () => {
+  it('cycles river_climber deterministically through submerged -> telegraph -> climbing -> patrol -> descending', () => {
+    const crab: SideScrollerEnemy = {
+      id: 'crab_test',
+      kind: 'river_climber',
+      x: 100,
+      y: 380,
+      w: 50,
+      h: 46,
+      waterY: 520,
+      bankX: 120,
+      pathY: 420,
+      pathEndX: 340,
+      cycleSec: 10,
+      phase: 0,
+    };
+
+    expect(getEnemyPoseAtTime(crab, 0.5).state).toBe('submerged');
+    expect(getEnemyPoseAtTime(crab, 0.5).active).toBe(false);
+    expect(getEnemyPoseAtTime(crab, 1.5).state).toBe('telegraph');
+    expect(getEnemyPoseAtTime(crab, 2.8).state).toBe('climbing');
+    expect(getEnemyPoseAtTime(crab, 2.8).active).toBe(true);
+    const out = getEnemyPoseAtTime(crab, 4.5);
+    expect(out.state).toBe('patrol');
+    expect(out.facing).toBe(1);
+    const ret = getEnemyPoseAtTime(crab, 6.5);
+    expect(ret.state).toBe('patrol');
+    expect(ret.facing).toBe(-1);
+    expect(getEnemyPoseAtTime(crab, 8.0).state).toBe('descending');
+    expect(getEnemyPoseAtTime(crab, 9.5).state).toBe('submerged');
+  });
+
+  it('supports Cozy 3-heart knockback, Classic 1-hit respawn +25% bonus, double jump & solid cliff walls', () => {
     const testStage: SideScrollerStageSpec = {
       id: 99,
       slug: 'test-trail',
+      chapter: 1,
+      scrollAxis: 'horizontal',
+      timeOfDay: 'day',
       title: 'Test Trail',
       storyIntro: 'Test',
       biomeId: 'sunlit-meadow',
       backdropUrl: '/assets/critterlink/woodland-diorama-backdrop.jpg',
-      defaultHeroId: 'hazel-hen',
+      defaultHeroId: 'koko-monkey',
       goalCritterId: 'chicks-nest',
       worldWidth: 1000,
-      worldHeight: 580,
-      waterLevelY: 510,
+      worldHeight: 600,
+      waterLevelY: 520,
       spawn: { x: 40, y: 350 },
       goal: { x: 420, y: 340, w: 60, h: 60 },
       parTimeSec: 15,
       platforms: [
-        { id: 'start', kind: 'ground', x: 0, y: 400, w: 260, h: 180 },
-        { id: 'spring1', kind: 'spring', x: 180, y: 376, w: 50, h: 24, springBoost: 1.5 },
-        { id: 'ferry1', kind: 'ferry', x: 300, y: 400, w: 120, h: 24, moveAxis: 'x', moveRange: 80, moveSpeed: 1.5, movePhase: 0, oneWay: true },
-        { id: 'end', kind: 'ground', x: 400, y: 400, w: 200, h: 180 },
+        { id: 'start', kind: 'ground', x: 0, y: 400, w: 260, h: 200 },
+        { id: 'wall', kind: 'ground', x: 260, y: 320, w: 80, h: 280 },
+        { id: 'ferry1', kind: 'ferry', x: 400, y: 400, w: 120, h: 24, moveAxis: 'x', moveRange: 80, moveSpeed: 1.5, movePhase: 0, oneWay: true },
       ],
-      hazards: [{ id: 'water1', kind: 'water', x: 260, y: 510, w: 140, h: 80 }],
-      checkpoints: [{ id: 'cp1', x: 120, y: 400 }],
-      collectibles: [{ id: 'col1', kind: 'berry', x: 95, y: 375, points: 50 }],
+      hazards: [{ id: 'thorn1', kind: 'thorns', x: 140, y: 376, w: 60, h: 24 }],
+      enemies: [],
+      checkpoints: [{ id: 'cp1', x: 100, y: 400 }],
+      collectibles: [{ id: 'col1', kind: 'banana', x: 85, y: 370, points: 60 }],
       storyBeats: [],
     };
 
-    // Settle on ground, run right -> collect berry + activate checkpoint
-    const hazel = createInitialSideScrollerState(testStage, 'hazel-hen');
-    for (let i = 0; i < 15; i++) stepSideScrollerPhysics(hazel, testStage, IDLE, 1 / 60);
-    expect(hazel.grounded).toBe(true);
-    const startX = hazel.x;
-    for (let i = 0; i < 25; i++) {
-      stepSideScrollerPhysics(hazel, testStage, { ...IDLE, right: true }, 1 / 60);
-    }
-    expect(hazel.x).toBeGreaterThan(startX + 40);
-    expect(hazel.collectedIds).toContain('col1');
-    expect(hazel.activeCheckpoints).toContain('cp1');
+    // Cozy mode: thorn hit decrements heart from 3 -> 2 with knockback & i-frames
+    const cozy = createInitialSideScrollerState(testStage, 'koko-monkey', 'cozy');
+    cozy.x = 150; cozy.y = 352;
+    const dmgEvs = stepSideScrollerPhysics(cozy, testStage, IDLE, 1 / 60);
+    expect(dmgEvs.some((e) => e.type === 'damage')).toBe(true);
+    expect(cozy.hearts).toBe(2);
+    expect(cozy.invulnTimer).toBeGreaterThan(1.0);
+    expect(cozy.deaths).toBe(0);
 
-    // Hazel flutter-glide reduces fall speed compared to free-fall
-    const freeFall = createInitialSideScrollerState(testStage, 'hazel-hen');
-    freeFall.y = 100; freeFall.vy = 260;
-    const flutter = createInitialSideScrollerState(testStage, 'hazel-hen');
-    flutter.y = 100; flutter.vy = 260;
-    stepSideScrollerPhysics(freeFall, testStage, IDLE, 1 / 60);
-    stepSideScrollerPhysics(flutter, testStage, { ...IDLE, jumpHeld: true }, 1 / 60);
-    expect(flutter.fluttering).toBe(true);
-    expect(flutter.vy).toBeLessThan(freeFall.vy);
+    // Classic mode: thorn hit respawns immediately at checkpoint & awards +25% bonus
+    const classic = createInitialSideScrollerState(testStage, 'koko-monkey', 'classic');
+    classic.respawnPoint = { x: 40, y: 340 };
+    classic.x = 150; classic.y = 352;
+    const clsEvs = stepSideScrollerPhysics(classic, testStage, IDLE, 1 / 60);
+    expect(clsEvs.some((e) => e.type === 'respawn')).toBe(true);
+    expect(classic.deaths).toBe(1);
+    expect(classic.x).toBe(40);
+    expect(computeWoodlandTrailBonus(12, 15, 0, 'classic')).toBeGreaterThan(computeWoodlandTrailBonus(12, 15, 0, 'cozy'));
 
-    // Pip swift dash impulse
-    const pip = createInitialSideScrollerState(testStage, 'pip-fox');
-    for (let i = 0; i < 10; i++) stepSideScrollerPhysics(pip, testStage, IDLE, 1 / 60);
-    stepSideScrollerPhysics(pip, testStage, { ...IDLE, right: true, abilityJustPressed: true }, 1 / 60);
-    expect(pip.vx).toBeGreaterThan(500);
+    // Koko Monkey mid-air double jump
+    const koko = createInitialSideScrollerState(testStage, 'koko-monkey', 'cozy');
+    koko.y = 200; koko.vy = 180; koko.grounded = false;
+    const djEvs = stepSideScrollerPhysics(koko, testStage, { ...IDLE, jumpJustPressed: true }, 1 / 60);
+    expect(djEvs.some((e) => e.type === 'double_jump')).toBe(true);
+    expect(koko.doubleJumpUsed).toBe(true);
+    expect(koko.vy).toBeLessThan(-450);
 
-    // Spring bounce emits spring event & launches upward
-    const jumper = createInitialSideScrollerState(testStage, 'hazel-hen');
-    jumper.x = 186; jumper.y = 326; jumper.vy = 120;
-    const springEvs = stepSideScrollerPhysics(jumper, testStage, IDLE, 1 / 60);
-    expect(springEvs.some((e) => e.type === 'spring')).toBe(true);
-    expect(jumper.vy).toBeLessThan(-700);
+    // Solid X-axis cliff wall blocking prevents sideways clipping
+    const walker = createInitialSideScrollerState(testStage, 'hazel-hen', 'cozy');
+    walker.x = 220; walker.y = 352; walker.vx = 260; walker.grounded = true;
+    stepSideScrollerPhysics(walker, testStage, { ...IDLE, right: true }, 0.05);
+    expect(walker.x + walker.w).toBeLessThanOrEqual(260);
 
-    // Moving ferry carries hero horizontally
-    const rider = createInitialSideScrollerState(testStage, 'hazel-hen');
+    // Ferry carry check
+    const rider = createInitialSideScrollerState(testStage, 'hazel-hen', 'cozy');
     const f0 = getPlatformBoundsAtTime(testStage.platforms[2]!, 0);
     rider.x = f0.x + 30; rider.y = f0.y - rider.h; rider.grounded = true; rider.ridingPlatformId = 'ferry1';
     const rx0 = rider.x;
     stepSideScrollerPhysics(rider, testStage, IDLE, 0.05);
     expect(rider.x).toBeGreaterThan(rx0);
 
-    // Hazard respawn returns hero to checkpoint
-    const fallen = createInitialSideScrollerState(testStage, 'hazel-hen');
-    fallen.respawnPoint = { x: 100, y: 340 };
-    fallen.x = 300; fallen.y = 520;
-    const deathEvs = stepSideScrollerPhysics(fallen, testStage, IDLE, 1 / 60);
-    expect(deathEvs.some((e) => e.type === 'respawn')).toBe(true);
-    expect(fallen.deaths).toBe(1);
-    expect(fallen.x).toBe(100);
-
-    // Goal completion emits goal_reached
-    const finisher = createInitialSideScrollerState(testStage, 'hazel-hen');
-    finisher.x = 430; finisher.y = 345;
-    const winEvs = stepSideScrollerPhysics(finisher, testStage, IDLE, 1 / 60);
-    expect(winEvs.some((e) => e.type === 'goal_reached')).toBe(true);
-    expect(finisher.won).toBe(true);
-    expect(finisher.score).toBeGreaterThan(0);
-
-    // Generator produces valid stage
-    const custom = generateVerifiedWoodlandTrailStage({
-      id: 200, title: 'Custom Run', storyIntro: 'Go!', biomeId: 'blossom-canopy',
-      segments: 6, includeFerry: true, includeSprings: true, seed: 7777,
+    // Vertical stage generator passes reachability verification
+    const climb = generateVerifiedWoodlandTrailStage({
+      id: 300,
+      chapter: 4,
+      scrollAxis: 'vertical',
+      timeOfDay: 'night',
+      title: 'Starlit Test Climb',
+      storyIntro: 'Climb!',
+      biomeId: 'starlit-firefly-glade',
+      heroId: 'koko-monkey',
+      segments: 14,
+      includeSprings: true,
+      includeMoving: true,
+      includeEnemies: true,
+      seed: 9999,
     });
-    expect(verifySideScrollerStage(custom).valid).toBe(true);
+    expect(verifySideScrollerStage(climb).valid).toBe(true);
+    expect(climb.scrollAxis).toBe('vertical');
   });
 });

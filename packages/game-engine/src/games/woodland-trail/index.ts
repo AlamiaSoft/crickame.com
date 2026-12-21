@@ -1,13 +1,13 @@
 /**
- * Reusable 2D Side-Scroller Platformer Engine & `Woodland Trail` Campaign
+ * Reusable 2D Platformer Engine (Horizontal, Vertical & Mixed) & `Woodland Trail` v2 Campaign
  *
  * ZERO-RUNTIME-SOLVER ARCHITECTURE:
  * - Every stage is declarative (`SideScrollerStageSpec`) with deterministic
- *   author/seed-time jump-reachability verification (`verifySideScrollerStage`).
+ *   author/seed-time reachability verification (`verifySideScrollerStage`).
  * - Fixed-timestep physics (`stepSideScrollerPhysics`) emits language-independent
  *   Story-Engine-ready events (`collect`, `checkpoint`, `spring`, `ferry_board`,
- *   `goal_reached`, `respawn`) so any Woodland Trail episode can later plug
- *   straight inside the Interactive Story Engine with zero rework.
+ *   `double_jump`, `damage`, `enemy_alert`, `goal_reached`, `respawn`) so any
+ *   Woodland Trail episode plugs cleanly into the Interactive Story Engine later.
  */
 
 import {
@@ -15,12 +15,32 @@ import {
   CRITTERLINK_CRITTERS,
   CRITTERLINK_WORLDS,
   getCritterById,
-  getCritterlinkWorldById,
   type CritterProfile,
   type CritterlinkWorldBiome,
 } from '../critterlink';
 
 export const WOODLAND_CLIFF_TEX_URL = '/assets/woodland-trail/cliff-earth-tex.jpg';
+export const WOODLAND_TRAIL_BOAT_URL = CRITTERLINK_BOAT_URL;
+
+export type SideScrollerScrollAxis = 'horizontal' | 'vertical' | 'mixed';
+export type SideScrollerTimeOfDay = 'dawn' | 'day' | 'golden_hour' | 'twilight' | 'night';
+export type SideScrollerDifficultyMode = 'cozy' | 'classic';
+export type SideScrollerHeroAbility = 'flutter' | 'dash' | 'double_jump';
+export type SideScrollerEnemyKind = 'river_climber' | 'path_patroller' | 'water_leaper' | 'canopy_swooper';
+
+export type SideScrollerCollectibleKind =
+  | 'berry'
+  | 'acorn'
+  | 'chick'
+  | 'carrot'
+  | 'apple'
+  | 'corn'
+  | 'shell'
+  | 'banana'
+  | 'bamboo'
+  | 'pinecone'
+  | 'firefly_jar'
+  | 'duckling';
 
 export type SideScrollerPlatformKind =
   | 'ground'
@@ -30,8 +50,6 @@ export type SideScrollerPlatformKind =
   | 'spring'
   | 'crumble';
 
-export type SideScrollerHeroAbility = 'flutter' | 'dash';
-
 export interface SideScrollerPlatform {
   id: string;
   kind: SideScrollerPlatformKind;
@@ -39,16 +57,11 @@ export interface SideScrollerPlatform {
   y: number;
   w: number;
   h: number;
-  /** Moving / ferry oscillation axis */
   moveAxis?: 'x' | 'y';
-  /** Peak-to-center oscillation amplitude in world px */
   moveRange?: number;
-  /** Angular oscillation speed in rad/s */
   moveSpeed?: number;
   movePhase?: number;
-  /** Optional spring bounce multiplier (default 1.48) */
   springBoost?: number;
-  /** One-way pass-through from below (e.g., wooden plank bridges) */
   oneWay?: boolean;
 }
 
@@ -61,6 +74,46 @@ export interface SideScrollerHazard {
   h: number;
 }
 
+export interface SideScrollerEnemy {
+  id: string;
+  kind: SideScrollerEnemyKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  patrolMinX?: number;
+  patrolMaxX?: number;
+  speed?: number;
+  phase?: number;
+  /** `river_climber`: water surface Y where crab emerges/dives */
+  waterY?: number;
+  /** `river_climber`: riverbank edge X for vertical climb */
+  bankX?: number;
+  /** `river_climber`: top surface Y of path being patrolled */
+  pathY?: number;
+  /** `river_climber`: farthest X along the path before turning back */
+  pathEndX?: number;
+  /** Cycle length in seconds for deterministic timing patterns */
+  cycleSec?: number;
+  /** `water_leaper`: peak jump height above waterY in world px */
+  leapHeight?: number;
+  /** `canopy_swooper`: flight oscillation radii */
+  amplitudeX?: number;
+  amplitudeY?: number;
+}
+
+export interface SideScrollerEnemyPose {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  facing: 1 | -1;
+  state: 'submerged' | 'telegraph' | 'climbing' | 'patrol' | 'descending' | 'leaping' | 'swooping';
+  active: boolean;
+  animPhase: number;
+  tiltRad: number;
+}
+
 export interface SideScrollerCheckpoint {
   id: string;
   x: number;
@@ -69,7 +122,7 @@ export interface SideScrollerCheckpoint {
 
 export interface SideScrollerCollectible {
   id: string;
-  kind: 'berry' | 'acorn' | 'chick';
+  kind: SideScrollerCollectibleKind;
   x: number;
   y: number;
   points: number;
@@ -78,13 +131,28 @@ export interface SideScrollerCollectible {
 export interface SideScrollerStoryBeat {
   id: string;
   triggerX: number;
+  triggerY?: number;
   text: string;
   durationSec?: number;
+}
+
+export interface WoodlandTrailChapter {
+  id: 1 | 2 | 3 | 4;
+  title: string;
+  subtitle: string;
+  biomeId: string;
+  secondaryBiomeId: string;
+  stageRange: readonly [number, number];
+  defaultTimeOfDay: SideScrollerTimeOfDay;
+  badgeColor: string;
 }
 
 export interface SideScrollerStageSpec {
   id: number;
   slug: string;
+  chapter: 1 | 2 | 3 | 4;
+  scrollAxis: SideScrollerScrollAxis;
+  timeOfDay: SideScrollerTimeOfDay;
   title: string;
   storyIntro: string;
   biomeId: string;
@@ -99,9 +167,20 @@ export interface SideScrollerStageSpec {
   parTimeSec: number;
   platforms: SideScrollerPlatform[];
   hazards: SideScrollerHazard[];
+  enemies: SideScrollerEnemy[];
   checkpoints: SideScrollerCheckpoint[];
   collectibles: SideScrollerCollectible[];
   storyBeats: SideScrollerStoryBeat[];
+}
+
+export interface HeroCollectibleTheme {
+  hudLabel: string;
+  primaryName: string;
+  primaryIcon: SideScrollerCollectibleKind;
+  treatName: string;
+  treatIcon: SideScrollerCollectibleKind;
+  rescueName: string;
+  rescueIcon: SideScrollerCollectibleKind;
 }
 
 export interface SideScrollerHeroProfile {
@@ -109,7 +188,13 @@ export interface SideScrollerHeroProfile {
   name: string;
   species: string;
   sheetUrl: string;
-  walkSheetUrl?: string;
+  walkSheetUrl: string;
+  /** Direction the source artwork naturally faces (+1 right, -1 left) */
+  nativeFacing: 1 | -1;
+  /** True when hero sheet is a 4-frame single-pose strip rather than expressions */
+  usesWalkAsExpressions?: boolean;
+  /** True for vertical-climbing specialists (double jump!) */
+  climberSpecialty?: boolean;
   accentHex: string;
   ability: SideScrollerHeroAbility;
   abilityLabel: string;
@@ -118,6 +203,17 @@ export interface SideScrollerHeroProfile {
   gravity: number;
   flutterFallSpeed: number;
   dashSpeed: number;
+  collectibleTheme: HeroCollectibleTheme;
+}
+
+export interface WoodlandGoalFriend {
+  id: string;
+  name: string;
+  imageUrl: string;
+  isSheet4: boolean;
+  idleFrame: number;
+  cheerFrame: number;
+  nativeFacing: 1 | -1;
 }
 
 export interface SideScrollerPhysicsInput {
@@ -133,6 +229,9 @@ export type SideScrollerEventType =
   | 'checkpoint'
   | 'spring'
   | 'ferry_board'
+  | 'double_jump'
+  | 'damage'
+  | 'enemy_alert'
   | 'goal_reached'
   | 'respawn';
 
@@ -146,6 +245,7 @@ export interface SideScrollerEvent {
 
 export interface SideScrollerRuntimeState {
   heroId: string;
+  difficultyMode: SideScrollerDifficultyMode;
   time: number;
   x: number;
   y: number;
@@ -161,6 +261,13 @@ export interface SideScrollerRuntimeState {
   dashTimer: number;
   dashCooldown: number;
   fluttering: boolean;
+  doubleJumpUsed: boolean;
+  hearts: number;
+  maxHearts: number;
+  invulnTimer: number;
+  gesture: 'none' | 'cheer' | 'startled' | 'happy' | 'alert';
+  gestureTimer: number;
+  nearbyEnemyAlert: boolean;
   squash: number;
   walkPhase: number;
   respawnPoint: { x: number; y: number };
@@ -179,10 +286,138 @@ export interface SideScrollerVerification {
   errors: string[];
   collectibleCount: number;
   platformCount: number;
+  enemyCount: number;
+  thornCount: number;
   maxGapPx: number;
+  maxStepRisePx: number;
 }
 
-export const WOODLAND_TRAIL_BOAT_URL = CRITTERLINK_BOAT_URL;
+// ---------------------------------------------------------------------------
+// 8 High-Fidelity Biomes (4 Critterlink + 4 Local GTX 1080 Ti Painted Worlds)
+// ---------------------------------------------------------------------------
+
+export const WOODLAND_TRAIL_WORLDS: readonly CritterlinkWorldBiome[] = [
+  ...CRITTERLINK_WORLDS,
+  {
+    id: 'emerald-waterfall',
+    name: 'Emerald Waterfall',
+    rangeLabel: 'Ch. 2 · Falls',
+    backdropUrl: '/assets/woodland-trail/emerald-waterfall-bg.jpg',
+    skyTop: '#CBECE6',
+    skyBottom: '#E9F8F3',
+    overlayTint: 'rgba(220, 248, 242, 0.16)',
+    islandTop: '#56B87A',
+    islandConnectedTop: '#95E38E',
+    islandSide: '#397C56',
+    pathDry: '#D9CBB0',
+    pathLit: '#95E38E',
+    pathGlow: 'rgba(86, 184, 122, 0.55)',
+    waterTop: '#36B8C9',
+    waterDeep: '#197D96',
+    pollenColor: '#D6F8FF',
+  },
+  {
+    id: 'ancient-banyan',
+    name: 'Ancient Banyan Canopy',
+    rangeLabel: 'Ch. 1 · Climbs',
+    backdropUrl: '/assets/woodland-trail/ancient-banyan-canopy-bg.jpg',
+    skyTop: '#D4EAD1',
+    skyBottom: '#EFF9E6',
+    overlayTint: 'rgba(235, 250, 226, 0.14)',
+    islandTop: '#64B268',
+    islandConnectedTop: '#A4DE7A',
+    islandSide: '#407144',
+    pathDry: '#D9C6A3',
+    pathLit: '#A4DE7A',
+    pathGlow: 'rgba(124, 179, 66, 0.55)',
+    waterTop: '#58B8B0',
+    waterDeep: '#2C7B7A',
+    pollenColor: '#FFF7C2',
+  },
+  {
+    id: 'autumn-maple-gorge',
+    name: 'Autumn Maple Gorge',
+    rangeLabel: 'Ch. 3 · Gorge',
+    backdropUrl: '/assets/woodland-trail/autumn-maple-gorge-bg.jpg',
+    skyTop: '#FDE2BE',
+    skyBottom: '#FCEFD9',
+    overlayTint: 'rgba(255, 232, 198, 0.16)',
+    islandTop: '#D98A4E',
+    islandConnectedTop: '#F2BC6B',
+    islandSide: '#8C4D2A',
+    pathDry: '#DFC5A0',
+    pathLit: '#F2BC6B',
+    pathGlow: 'rgba(224, 122, 60, 0.55)',
+    waterTop: '#4A99B8',
+    waterDeep: '#296280',
+    pollenColor: '#FFE0B2',
+  },
+  {
+    id: 'starlit-firefly-glade',
+    name: 'Starlit Firefly Glade',
+    rangeLabel: 'Ch. 4 · Night',
+    backdropUrl: '/assets/woodland-trail/starlit-firefly-glade-bg.jpg',
+    skyTop: '#16204A',
+    skyBottom: '#2B3A6B',
+    overlayTint: 'rgba(18, 28, 66, 0.22)',
+    islandTop: '#4D8E7A',
+    islandConnectedTop: '#8BD1AE',
+    islandSide: '#2C564B',
+    pathDry: '#8B9EB0',
+    pathLit: '#FFD166',
+    pathGlow: 'rgba(255, 209, 102, 0.65)',
+    waterTop: '#2E6E9E',
+    waterDeep: '#183C5C',
+    pollenColor: '#FEF08A',
+  },
+];
+
+export const WOODLAND_TRAIL_CHAPTERS: readonly WoodlandTrailChapter[] = [
+  {
+    id: 1,
+    title: 'Sunlit Acorn Meadow',
+    subtitle: 'Long meadows, thorns, first riverboat & canopy climbs',
+    biomeId: 'sunlit-meadow',
+    secondaryBiomeId: 'ancient-banyan',
+    stageRange: [1, 10],
+    defaultTimeOfDay: 'day',
+    badgeColor: '#52B788',
+  },
+  {
+    id: 2,
+    title: 'Whispering Brook & Falls',
+    subtitle: 'Wide ferry rivers, snapping river crabs & waterfall climbs',
+    biomeId: 'mushroom-hollow',
+    secondaryBiomeId: 'emerald-waterfall',
+    stageRange: [11, 20],
+    defaultTimeOfDay: 'golden_hour',
+    badgeColor: '#2AB7CA',
+  },
+  {
+    id: 3,
+    title: 'Blossom & Maple Gorge',
+    subtitle: 'Crumbling ledges, dusk bats, beetles & high autumn peaks',
+    biomeId: 'blossom-canopy',
+    secondaryBiomeId: 'autumn-maple-gorge',
+    stageRange: [21, 30],
+    defaultTimeOfDay: 'golden_hour',
+    badgeColor: '#E07A3C',
+  },
+  {
+    id: 4,
+    title: 'Starlit Lantern Sanctuary',
+    subtitle: 'Dynamic lantern glow, fireflies & grand nocturnal ascents',
+    biomeId: 'golden-lantern-grove',
+    secondaryBiomeId: 'starlit-firefly-glade',
+    stageRange: [31, 40],
+    defaultTimeOfDay: 'night',
+    badgeColor: '#7C65E8',
+  },
+];
+
+// ---------------------------------------------------------------------------
+// 8 Playable Heroes (All with Verified nativeFacing: 1 & Walk Sheets!)
+// ---------------------------------------------------------------------------
 
 export const WOODLAND_TRAIL_HEROES: readonly SideScrollerHeroProfile[] = [
   {
@@ -190,59 +425,222 @@ export const WOODLAND_TRAIL_HEROES: readonly SideScrollerHeroProfile[] = [
     name: 'Hazel',
     species: 'Mother Hen',
     sheetUrl: getCritterById('hazel-hen').sheetUrl,
-    walkSheetUrl: getCritterById('hazel-hen').walkSheetUrl,
+    walkSheetUrl: getCritterById('hazel-hen').walkSheetUrl!,
+    nativeFacing: 1,
     accentHex: '#E86F5A',
     ability: 'flutter',
     abilityLabel: 'Flutter Glide',
-    moveSpeed: 265,
-    jumpSpeed: 565,
+    moveSpeed: 270,
+    jumpSpeed: 575,
     gravity: 1320,
     flutterFallSpeed: 118,
-    dashSpeed: 510,
+    dashSpeed: 520,
+    collectibleTheme: {
+      hudLabel: 'Grain',
+      primaryName: 'Golden Grain',
+      primaryIcon: 'corn',
+      treatName: 'Sweet Berry',
+      treatIcon: 'berry',
+      rescueName: 'Lost Chick',
+      rescueIcon: 'chick',
+    },
   },
   {
     id: 'pip-fox',
     name: 'Pip',
     species: 'Woodland Fox',
     sheetUrl: getCritterById('pip-fox').sheetUrl,
-    walkSheetUrl: getCritterById('pip-fox').walkSheetUrl,
+    walkSheetUrl: getCritterById('pip-fox').walkSheetUrl!,
+    nativeFacing: 1,
     accentHex: '#FF7E67',
     ability: 'dash',
     abilityLabel: 'Swift Dash',
-    moveSpeed: 300,
-    jumpSpeed: 550,
+    moveSpeed: 305,
+    jumpSpeed: 560,
     gravity: 1340,
     flutterFallSpeed: 210,
-    dashSpeed: 640,
+    dashSpeed: 650,
+    collectibleTheme: {
+      hudLabel: 'Berries',
+      primaryName: 'Wild Berry',
+      primaryIcon: 'berry',
+      treatName: 'Oak Acorn',
+      treatIcon: 'acorn',
+      rescueName: 'Firefly Jar',
+      rescueIcon: 'firefly_jar',
+    },
   },
   {
     id: 'clover-bunny',
     name: 'Clover',
     species: 'Meadow Bunny',
     sheetUrl: getCritterById('clover-bunny').sheetUrl,
+    walkSheetUrl: '/assets/woodland-trail/clover-bunny-walk.jpg',
+    nativeFacing: 1,
     accentHex: '#F48FB1',
     ability: 'flutter',
     abilityLabel: 'High Hop',
-    moveSpeed: 275,
-    jumpSpeed: 635,
-    gravity: 1300,
-    flutterFallSpeed: 165,
-    dashSpeed: 520,
+    moveSpeed: 280,
+    jumpSpeed: 645,
+    gravity: 1290,
+    flutterFallSpeed: 160,
+    dashSpeed: 530,
+    collectibleTheme: {
+      hudLabel: 'Carrots',
+      primaryName: 'Crisp Carrot',
+      primaryIcon: 'carrot',
+      treatName: 'Wild Berry',
+      treatIcon: 'berry',
+      rescueName: 'Orchard Apple',
+      rescueIcon: 'apple',
+    },
   },
   {
     id: 'barnaby-hedgehog',
     name: 'Barnaby',
     species: 'Hedgehog',
     sheetUrl: getCritterById('barnaby-hedgehog').sheetUrl,
+    walkSheetUrl: '/assets/woodland-trail/barnaby-hedgehog-walk.jpg',
+    nativeFacing: 1,
     accentHex: '#52B788',
     ability: 'dash',
     abilityLabel: 'Acorn Roll',
-    moveSpeed: 255,
-    jumpSpeed: 545,
+    moveSpeed: 260,
+    jumpSpeed: 555,
     gravity: 1320,
     flutterFallSpeed: 220,
-    dashSpeed: 615,
+    dashSpeed: 625,
+    collectibleTheme: {
+      hudLabel: 'Apples',
+      primaryName: 'Orchard Apple',
+      primaryIcon: 'apple',
+      treatName: 'Oak Acorn',
+      treatIcon: 'acorn',
+      rescueName: 'Wild Berry',
+      rescueIcon: 'berry',
+    },
   },
+  {
+    id: 'milo-otter',
+    name: 'Milo',
+    species: 'River Otter',
+    sheetUrl: '/assets/woodland-trail/milo-otter-expressions.jpg',
+    walkSheetUrl: '/assets/woodland-trail/milo-otter-walk.jpg',
+    nativeFacing: 1,
+    accentHex: '#38BDF8',
+    ability: 'dash',
+    abilityLabel: 'River Skip',
+    moveSpeed: 295,
+    jumpSpeed: 570,
+    gravity: 1310,
+    flutterFallSpeed: 190,
+    dashSpeed: 660,
+    collectibleTheme: {
+      hudLabel: 'Shells',
+      primaryName: 'River Shell',
+      primaryIcon: 'shell',
+      treatName: 'Wild Berry',
+      treatIcon: 'berry',
+      rescueName: 'Baby Duckling',
+      rescueIcon: 'duckling',
+    },
+  },
+  {
+    id: 'willow-squirrel',
+    name: 'Willow',
+    species: 'Climbing Squirrel',
+    sheetUrl: '/assets/woodland-trail/willow-squirrel-walk.jpg',
+    walkSheetUrl: '/assets/woodland-trail/willow-squirrel-walk.jpg',
+    nativeFacing: 1,
+    usesWalkAsExpressions: true,
+    climberSpecialty: true,
+    accentHex: '#E07A3C',
+    ability: 'double_jump',
+    abilityLabel: 'Double Leap',
+    moveSpeed: 290,
+    jumpSpeed: 585,
+    gravity: 1290,
+    flutterFallSpeed: 180,
+    dashSpeed: 560,
+    collectibleTheme: {
+      hudLabel: 'Acorns',
+      primaryName: 'Oak Acorn',
+      primaryIcon: 'acorn',
+      treatName: 'Pinecone',
+      treatIcon: 'pinecone',
+      rescueName: 'Orchard Apple',
+      rescueIcon: 'apple',
+    },
+  },
+  {
+    id: 'koko-monkey',
+    name: 'Koko',
+    species: 'Canopy Monkey',
+    sheetUrl: '/assets/woodland-trail/koko-monkey-expressions.jpg',
+    walkSheetUrl: '/assets/woodland-trail/koko-monkey-walk.jpg',
+    nativeFacing: 1,
+    climberSpecialty: true,
+    accentHex: '#14B8A6',
+    ability: 'double_jump',
+    abilityLabel: 'Vine Jump',
+    moveSpeed: 296,
+    jumpSpeed: 610,
+    gravity: 1280,
+    flutterFallSpeed: 175,
+    dashSpeed: 590,
+    collectibleTheme: {
+      hudLabel: 'Bananas',
+      primaryName: 'Golden Banana',
+      primaryIcon: 'banana',
+      treatName: 'Pinecone',
+      treatIcon: 'pinecone',
+      rescueName: 'Wild Berry',
+      rescueIcon: 'berry',
+    },
+  },
+  {
+    id: 'mochi-panda',
+    name: 'Mochi',
+    species: 'Red Panda',
+    sheetUrl: '/assets/woodland-trail/mochi-panda-expressions.jpg',
+    walkSheetUrl: '/assets/woodland-trail/mochi-panda-walk.jpg',
+    nativeFacing: 1,
+    climberSpecialty: true,
+    accentHex: '#D95D39',
+    ability: 'double_jump',
+    abilityLabel: 'Cloud Hop',
+    moveSpeed: 278,
+    jumpSpeed: 595,
+    gravity: 1290,
+    flutterFallSpeed: 170,
+    dashSpeed: 565,
+    collectibleTheme: {
+      hudLabel: 'Bamboo',
+      primaryName: 'Bamboo Shoot',
+      primaryIcon: 'bamboo',
+      treatName: 'Orchard Apple',
+      treatIcon: 'apple',
+      rescueName: 'Firefly Jar',
+      rescueIcon: 'firefly_jar',
+    },
+  },
+];
+
+export const WOODLAND_TRAIL_ENEMY_ASSETS = {
+  river_climber: { url: '/assets/woodland-trail/enemy-river-crab.jpg', nativeFacing: 1 as const, label: 'Snappy River Crab' },
+  path_patroller: { url: '/assets/woodland-trail/enemy-bramble-beetle.jpg', nativeFacing: -1 as const, label: 'Bramble Beetle' },
+  water_leaper: { url: '/assets/woodland-trail/enemy-splash-frog.jpg', nativeFacing: 1 as const, label: 'Splash River Frog' },
+  canopy_swooper: { url: '/assets/woodland-trail/enemy-dusk-bat.jpg', nativeFacing: 1 as const, label: 'Dusk Bat' },
+} as const;
+
+export const WOODLAND_GOAL_FRIENDS: readonly WoodlandGoalFriend[] = [
+  { id: 'chicks-nest', name: 'Chicks Nest', imageUrl: getCritterById('chicks-nest').sheetUrl, isSheet4: true, idleFrame: 2, cheerFrame: 3, nativeFacing: 1 },
+  { id: 'bramble-owl', name: 'Bramble', imageUrl: getCritterById('bramble-owl').sheetUrl, isSheet4: true, idleFrame: 2, cheerFrame: 3, nativeFacing: 1 },
+  { id: 'pip-fox', name: 'Pip', imageUrl: getCritterById('pip-fox').sheetUrl, isSheet4: true, idleFrame: 2, cheerFrame: 3, nativeFacing: 1 },
+  { id: 'clover-bunny', name: 'Clover', imageUrl: getCritterById('clover-bunny').sheetUrl, isSheet4: true, idleFrame: 2, cheerFrame: 3, nativeFacing: 1 },
+  { id: 'barnaby-hedgehog', name: 'Barnaby', imageUrl: getCritterById('barnaby-hedgehog').sheetUrl, isSheet4: true, idleFrame: 2, cheerFrame: 3, nativeFacing: 1 },
+  { id: 'baby-fawn', name: 'Baby Fawn', imageUrl: '/assets/woodland-trail/friend-baby-fawn.jpg', isSheet4: false, idleFrame: 0, cheerFrame: 0, nativeFacing: -1 },
+  { id: 'duckling-raft', name: 'Ducklings', imageUrl: '/assets/woodland-trail/friend-ducklings.jpg', isSheet4: false, idleFrame: 0, cheerFrame: 0, nativeFacing: 1 },
 ];
 
 export function getWoodlandHeroById(id: string): SideScrollerHeroProfile {
@@ -253,9 +651,21 @@ export function getWoodlandCritterById(id: string): CritterProfile {
   return getCritterById(id);
 }
 
-export function getWoodlandWorldById(id: string): CritterlinkWorldBiome {
-  return getCritterlinkWorldById(id);
+export function getWoodlandGoalFriendById(id: string): WoodlandGoalFriend {
+  return WOODLAND_GOAL_FRIENDS.find((f) => f.id === id) ?? WOODLAND_GOAL_FRIENDS[0]!;
 }
+
+export function getWoodlandWorldById(id: string): CritterlinkWorldBiome {
+  return WOODLAND_TRAIL_WORLDS.find((w) => w.id === id) ?? WOODLAND_TRAIL_WORLDS[0]!;
+}
+
+export function getWoodlandChapterById(chapter: number): WoodlandTrailChapter {
+  return WOODLAND_TRAIL_CHAPTERS.find((c) => c.id === chapter) ?? WOODLAND_TRAIL_CHAPTERS[0]!;
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic Platforms & Enemies (Zero Runtime Solvers)
+// ---------------------------------------------------------------------------
 
 export function getPlatformBoundsAtTime(
   p: SideScrollerPlatform,
@@ -263,20 +673,215 @@ export function getPlatformBoundsAtTime(
 ): { x: number; y: number; w: number; h: number } {
   const amp = p.moveRange ?? 0;
   if ((p.kind === 'moving' || p.kind === 'ferry') && amp > 0) {
-    const offset = Math.sin(time * (p.moveSpeed ?? 1.2) + (p.movePhase ?? 0)) * amp;
+    const offset = Math.sin(time * (p.moveSpeed ?? 1.0) + (p.movePhase ?? 0)) * amp;
     if (p.moveAxis === 'y') return { x: p.x, y: p.y + offset, w: p.w, h: p.h };
     return { x: p.x + offset, y: p.y, w: p.w, h: p.h };
   }
   return { x: p.x, y: p.y, w: p.w, h: p.h };
 }
 
+/**
+ * Pure deterministic enemy pose evaluator.
+ * Supports:
+ * - `river_climber`: submerged -> telegraph bubbles -> climbing bank -> patrolling path -> descending back into river
+ * - `path_patroller`: steady patrol with brief turn pauses
+ * - `water_leaper`: submerged -> ripple telegraph -> parabolic splash jump -> submerged
+ * - `canopy_swooper`: figure-8 / sine flight across wide rivers and vertical shafts
+ */
+export function getEnemyPoseAtTime(enemy: SideScrollerEnemy, time: number): SideScrollerEnemyPose {
+  const phaseOffset = enemy.phase ?? 0;
+
+  if (enemy.kind === 'river_climber') {
+    const cycle = Math.max(4, enemy.cycleSec ?? 9.2);
+    const u = (((time + phaseOffset) % cycle) + cycle) % cycle / cycle;
+    const waterY = enemy.waterY ?? enemy.y + 90;
+    const bankX = enemy.bankX ?? enemy.x;
+    const pathY = (enemy.pathY ?? enemy.y) - enemy.h;
+    const pathEndX = enemy.pathEndX ?? bankX + 240;
+    const dirSign: 1 | -1 = pathEndX >= bankX ? 1 : -1;
+
+    if (u < 0.22) {
+      const telegraph = u >= 0.12;
+      return {
+        x: bankX - enemy.w * 0.5,
+        y: waterY + 26,
+        w: enemy.w,
+        h: enemy.h,
+        facing: dirSign,
+        state: telegraph ? 'telegraph' : 'submerged',
+        active: false,
+        animPhase: time * 4,
+        tiltRad: 0,
+      };
+    }
+    if (u < 0.36) {
+      const t = (u - 0.22) / 0.14;
+      const ease = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const y = waterY - enemy.h * 0.4 + (pathY - (waterY - enemy.h * 0.4)) * ease;
+      return {
+        x: bankX - enemy.w * 0.5,
+        y,
+        w: enemy.w,
+        h: enemy.h,
+        facing: dirSign,
+        state: 'climbing',
+        active: true,
+        animPhase: time * 10,
+        tiltRad: dirSign * -0.45,
+      };
+    }
+    if (u < 0.74) {
+      const t = (u - 0.36) / 0.38;
+      const tri = t < 0.5 ? t * 2 : (1 - t) * 2;
+      const facing: 1 | -1 = t < 0.5 ? dirSign : (dirSign === 1 ? -1 : 1);
+      const x = bankX + (pathEndX - bankX) * tri - enemy.w * 0.5;
+      return {
+        x,
+        y: pathY,
+        w: enemy.w,
+        h: enemy.h,
+        facing,
+        state: 'patrol',
+        active: true,
+        animPhase: time * 9,
+        tiltRad: Math.sin(time * 12) * 0.06,
+      };
+    }
+    if (u < 0.88) {
+      const t = (u - 0.74) / 0.14;
+      const y = pathY + (waterY + 12 - pathY) * t;
+      return {
+        x: bankX - enemy.w * 0.5,
+        y,
+        w: enemy.w,
+        h: enemy.h,
+        facing: dirSign === 1 ? -1 : 1,
+        state: 'descending',
+        active: true,
+        animPhase: time * 10,
+        tiltRad: dirSign * 0.45,
+      };
+    }
+    return {
+      x: bankX - enemy.w * 0.5,
+      y: waterY + 26,
+      w: enemy.w,
+      h: enemy.h,
+      facing: dirSign,
+      state: 'submerged',
+      active: false,
+      animPhase: time * 3,
+      tiltRad: 0,
+    };
+  }
+
+  if (enemy.kind === 'water_leaper') {
+    const cycle = Math.max(2.6, enemy.cycleSec ?? 3.8);
+    const u = (((time + phaseOffset) % cycle) + cycle) % cycle / cycle;
+    const waterY = enemy.waterY ?? enemy.y + 40;
+    const leapH = enemy.leapHeight ?? 155;
+    if (u < 0.42) {
+      return {
+        x: enemy.x,
+        y: waterY + 18,
+        w: enemy.w,
+        h: enemy.h,
+        facing: 1,
+        state: u >= 0.26 ? 'telegraph' : 'submerged',
+        active: false,
+        animPhase: time * 5,
+        tiltRad: 0,
+      };
+    }
+    if (u < 0.84) {
+      const t = (u - 0.42) / 0.42;
+      const arc = Math.sin(t * Math.PI);
+      const y = waterY - enemy.h * 0.6 - arc * leapH;
+      return {
+        x: enemy.x,
+        y,
+        w: enemy.w,
+        h: enemy.h,
+        facing: 1,
+        state: 'leaping',
+        active: true,
+        animPhase: t,
+        tiltRad: (t - 0.5) * 0.35,
+      };
+    }
+    return {
+      x: enemy.x,
+      y: waterY + 18,
+      w: enemy.w,
+      h: enemy.h,
+      facing: 1,
+      state: 'submerged',
+      active: false,
+      animPhase: time * 3,
+      tiltRad: 0,
+    };
+  }
+
+  if (enemy.kind === 'canopy_swooper') {
+    const spd = enemy.speed ?? 1.2;
+    const ax = enemy.amplitudeX ?? 110;
+    const ay = enemy.amplitudeY ?? 36;
+    const theta = time * spd + phaseOffset;
+    const x = enemy.x + Math.sin(theta) * ax;
+    const y = enemy.y + Math.sin(theta * 2) * ay;
+    const vx = Math.cos(theta) * ax * spd;
+    return {
+      x,
+      y,
+      w: enemy.w,
+      h: enemy.h,
+      facing: vx >= 0 ? 1 : -1,
+      state: 'swooping',
+      active: true,
+      animPhase: time * 11,
+      tiltRad: Math.sin(theta * 2) * 0.14,
+    };
+  }
+
+  // Default: `path_patroller` (Bramble Beetle)
+  const minX = enemy.patrolMinX ?? enemy.x - 90;
+  const maxX = enemy.patrolMaxX ?? enemy.x + 90;
+  const span = Math.max(10, maxX - minX);
+  const spd = Math.max(20, enemy.speed ?? 68);
+  const period = (span * 2) / spd;
+  const raw = (((time + phaseOffset) % period) + period) % period;
+  const goingRight = raw < period * 0.5;
+  const localT = goingRight ? raw / (period * 0.5) : (raw - period * 0.5) / (period * 0.5);
+  // Subtle turn pause easing near edges
+  const eased = Math.max(0, Math.min(1, (localT - 0.04) / 0.92));
+  const x = goingRight ? minX + span * eased : maxX - span * eased;
+  return {
+    x,
+    y: enemy.y,
+    w: enemy.w,
+    h: enemy.h,
+    facing: goingRight ? 1 : -1,
+    state: 'patrol',
+    active: true,
+    animPhase: time * 8,
+    tiltRad: Math.sin(time * 10) * 0.05,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Physics & State Machine
+// ---------------------------------------------------------------------------
+
 export function createInitialSideScrollerState(
   stage: SideScrollerStageSpec,
   heroId?: string,
+  difficultyMode: SideScrollerDifficultyMode = 'cozy',
 ): SideScrollerRuntimeState {
   const safeHeroId = heroId ? getWoodlandHeroById(heroId).id : getWoodlandHeroById(stage.defaultHeroId).id;
+  const maxHearts = difficultyMode === 'classic' ? 1 : 3;
   return {
     heroId: safeHeroId,
+    difficultyMode,
     time: 0,
     x: stage.spawn.x,
     y: stage.spawn.y,
@@ -292,6 +897,13 @@ export function createInitialSideScrollerState(
     dashTimer: 0,
     dashCooldown: 0,
     fluttering: false,
+    doubleJumpUsed: false,
+    hearts: maxHearts,
+    maxHearts,
+    invulnTimer: 0,
+    gesture: 'none',
+    gestureTimer: 0,
+    nearbyEnemyAlert: false,
     squash: 1,
     walkPhase: 0,
     respawnPoint: { x: stage.spawn.x, y: stage.spawn.y },
@@ -320,9 +932,7 @@ function aabbOverlap(
 }
 
 /**
- * Pure fixed-timestep 2D side-scroller physics step.
- * Coordinates moving platforms, wooden ferry carry, crumble stones, spring toadstools,
- * coyote time, jump buffering, flutter-glide / dash abilities, checkpoints & collectibles.
+ * Pure fixed-timestep 2D platformer physics step (horizontal, vertical & mixed).
  */
 export function stepSideScrollerPhysics(
   state: SideScrollerRuntimeState,
@@ -337,6 +947,12 @@ export function stepSideScrollerPhysics(
   const hero = getWoodlandHeroById(state.heroId);
   const prevTime = state.time;
   state.time += dt;
+
+  if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+  if (state.gestureTimer > 0) {
+    state.gestureTimer = Math.max(0, state.gestureTimer - dt);
+    if (state.gestureTimer <= 0 && !state.won) state.gesture = 'none';
+  }
 
   // 1. Update crumble stone timers
   for (const p of stage.platforms) {
@@ -386,20 +1002,36 @@ export function stepSideScrollerPhysics(
     state.squash = 0.84;
   } else if (state.dashTimer <= 0) {
     const targetVx = moveDir * hero.moveSpeed;
-    const accel = state.grounded ? 2200 : 1450;
+    const accel = state.grounded ? 2350 : 1500;
     if (state.vx < targetVx) state.vx = Math.min(targetVx, state.vx + accel * dt);
     else if (state.vx > targetVx) state.vx = Math.max(targetVx, state.vx - accel * dt);
   }
 
-  // 5. Jump (with coyote time + jump buffer) & Flutter Glide
+  // 5. Jump (with coyote time + jump buffer) & Double Jump (climbing heroes!) & Flutter Glide
+  let jumpedThisTick = false;
   if (state.jumpBufferTimer > 0 && state.coyoteTimer > 0) {
     state.vy = -hero.jumpSpeed;
     state.grounded = false;
     state.ridingPlatformId = null;
     state.coyoteTimer = 0;
     state.jumpBufferTimer = 0;
+    state.doubleJumpUsed = false;
     state.squash = 1.18;
+    jumpedThisTick = true;
+  } else if (
+    !jumpedThisTick &&
+    !state.grounded &&
+    hero.ability === 'double_jump' &&
+    !state.doubleJumpUsed &&
+    (input.jumpJustPressed || input.abilityJustPressed)
+  ) {
+    state.vy = -hero.jumpSpeed * 0.94;
+    state.doubleJumpUsed = true;
+    state.jumpBufferTimer = 0;
+    state.squash = 1.2;
+    events.push({ type: 'double_jump', x: state.x + state.w * 0.5, y: state.y + state.h });
   }
+
   if (!input.jumpHeld && state.vy < -hero.jumpSpeed * 0.45) {
     state.vy *= 0.86;
   }
@@ -420,8 +1052,24 @@ export function stepSideScrollerPhysics(
     if (state.vy > maxFall) state.vy = maxFall;
   }
 
-  // 6. Integrate X & clamp to world bounds
-  state.x = Math.max(12, Math.min(stage.worldWidth - state.w - 12, state.x + state.vx * dt));
+  // 6. Integrate X with solid cliff side-wall blocking (+6px toe-step forgiveness)
+  const nextX = Math.max(12, Math.min(stage.worldWidth - state.w - 12, state.x + state.vx * dt));
+  state.x = nextX;
+  for (const p of stage.platforms) {
+    if (p.kind !== 'ground' || p.oneWay) continue;
+    const b = getPlatformBoundsAtTime(p, state.time);
+    // Ignore when feet are nearly level with top surface (toe forgiveness)
+    if (state.y + state.h <= b.y + 8) continue;
+    if (aabbOverlap(state.x, state.y + 4, state.w, state.h - 8, b.x, b.y, b.w, b.h)) {
+      if (state.vx > 0) {
+        state.x = b.x - state.w;
+        state.vx = 0;
+      } else if (state.vx < 0) {
+        state.x = b.x + b.w;
+        state.vx = 0;
+      }
+    }
+  }
 
   // 7. Integrate Y & resolve platform collisions
   const prevBottom = state.y + state.h;
@@ -435,18 +1083,20 @@ export function stepSideScrollerPhysics(
     const b = getPlatformBoundsAtTime(p, state.time);
     const curBottom = state.y + state.h;
     const horizOverlap = state.x + state.w > b.x + 3 && state.x < b.x + b.w - 3;
-
     if (!horizOverlap) continue;
 
-    // Landing on top surface (supports one-way bridges, ferries, moving rafts, springs, ground)
-    if (state.vy >= 0 && prevBottom <= b.y + 16 && curBottom >= b.y) {
+    // Landing on top surface
+    if (state.vy >= 0 && prevBottom <= b.y + 18 && curBottom >= b.y) {
       state.y = b.y - state.h;
+      state.doubleJumpUsed = false;
 
       if (p.kind === 'spring') {
         const boost = p.springBoost ?? 1.48;
         state.vy = -hero.jumpSpeed * boost;
         state.grounded = false;
         state.squash = 1.28;
+        state.gesture = 'cheer';
+        state.gestureTimer = 0.42;
         events.push({ type: 'spring', id: p.id, x: state.x + state.w * 0.5, y: b.y });
       } else {
         state.vy = 0;
@@ -458,16 +1108,14 @@ export function stepSideScrollerPhysics(
           state.boardedFerries.push(p.id);
           events.push({ type: 'ferry_board', id: p.id, x: state.x + state.w * 0.5, y: b.y });
         }
-        if (p.kind === 'crumble' && !state.crumbleTimers[p.id]) {
-          state.crumbleTimers[p.id] = { state: 'shaking', timer: 0.65 };
-        } else if (p.kind === 'crumble' && state.crumbleTimers[p.id]?.state === 'solid') {
+        if (p.kind === 'crumble' && (!state.crumbleTimers[p.id] || state.crumbleTimers[p.id]?.state === 'solid')) {
           state.crumbleTimers[p.id] = { state: 'shaking', timer: 0.65 };
         }
       }
       continue;
     }
 
-    // Solid side/head block only for thick non-one-way ground cliffs
+    // Solid head bonk only for thick non-one-way ground cliffs
     if (!p.oneWay && p.kind === 'ground' && aabbOverlap(state.x, state.y, state.w, state.h, b.x, b.y, b.w, b.h)) {
       if (state.vy < 0 && state.y > b.y) {
         state.y = b.y + b.h;
@@ -479,15 +1127,17 @@ export function stepSideScrollerPhysics(
   // Smooth squash recovery & walk cycle phase
   state.squash += (1 - state.squash) * Math.min(1, dt * 14);
   if (state.grounded && Math.abs(state.vx) > 20) {
-    state.walkPhase += Math.abs(state.vx) * dt * 0.045;
+    state.walkPhase += Math.abs(state.vx) * dt * 0.048;
   }
 
   // 8. Collectibles
   for (const col of stage.collectibles) {
     if (state.collectedIds.includes(col.id)) continue;
-    if (aabbOverlap(state.x - 4, state.y - 4, state.w + 8, state.h + 8, col.x - 18, col.y - 18, 36, 36)) {
+    if (aabbOverlap(state.x - 4, state.y - 4, state.w + 8, state.h + 8, col.x - 19, col.y - 19, 38, 38)) {
       state.collectedIds.push(col.id);
       state.score += col.points;
+      state.gesture = 'happy';
+      state.gestureTimer = 0.42;
       events.push({ type: 'collect', id: col.id, x: col.x, y: col.y, points: col.points });
     }
   }
@@ -495,25 +1145,31 @@ export function stepSideScrollerPhysics(
   // 9. Lantern Checkpoints
   for (const cp of stage.checkpoints) {
     if (state.activeCheckpoints.includes(cp.id)) continue;
-    if (aabbOverlap(state.x, state.y, state.w, state.h, cp.x - 24, cp.y - 54, 48, 60)) {
+    if (aabbOverlap(state.x, state.y, state.w, state.h, cp.x - 26, cp.y - 58, 52, 66)) {
       state.activeCheckpoints.push(cp.id);
       state.respawnPoint = { x: cp.x - state.w * 0.5, y: cp.y - state.h - 4 };
+      state.hearts = state.maxHearts;
+      state.gesture = 'cheer';
+      state.gestureTimer = 0.55;
       events.push({ type: 'checkpoint', id: cp.id, x: cp.x, y: cp.y });
     }
   }
 
-  // 10. Hazards & Fall-out respawn
-  let hitHazard = state.y > stage.worldHeight + 120;
-  if (!hitHazard) {
+  // 10. Water / Fall-Out Hazards (always splash respawn)
+  let fellInWater = state.y > stage.worldHeight + 120;
+  if (!fellInWater) {
     for (const hz of stage.hazards) {
-      if (aabbOverlap(state.x + 4, state.y + 4, state.w - 8, state.h - 6, hz.x, hz.y, hz.w, hz.h)) {
-        hitHazard = true;
+      if (hz.kind !== 'water') continue;
+      if (aabbOverlap(state.x + 5, state.y + 6, state.w - 10, state.h - 8, hz.x, hz.y, hz.w, hz.h)) {
+        fellInWater = true;
         break;
       }
     }
   }
-  if (hitHazard) {
+  if (fellInWater) {
     state.deaths += 1;
+    state.hearts = state.maxHearts;
+    state.invulnTimer = 1.0;
     state.x = state.respawnPoint.x;
     state.y = state.respawnPoint.y;
     state.vx = 0;
@@ -521,24 +1177,105 @@ export function stepSideScrollerPhysics(
     state.grounded = false;
     state.ridingPlatformId = null;
     state.dashTimer = 0;
+    state.doubleJumpUsed = false;
+    state.gesture = 'startled';
+    state.gestureTimer = 0.6;
     events.push({ type: 'respawn', x: state.x + state.w * 0.5, y: state.y + state.h * 0.5 });
     return events;
   }
 
-  // 11. Goal Reunion check
+  // 11. Active Enemy Proximity Alert & Contact (Thorns + Enemies)
+  let alertNow = false;
+  let hurtBy: { id?: string; x: number; y: number } | null = null;
+  for (const enemy of stage.enemies) {
+    const pose = getEnemyPoseAtTime(enemy, state.time);
+    if (!pose.active) {
+      if (pose.state === 'telegraph') {
+        const dx = Math.abs(state.x + state.w * 0.5 - (pose.x + pose.w * 0.5));
+        const dy = Math.abs(state.y + state.h * 0.5 - (pose.y + pose.h * 0.5));
+        if (dx < 210 && dy < 140) alertNow = true;
+      }
+      continue;
+    }
+    const dx = Math.abs(state.x + state.w * 0.5 - (pose.x + pose.w * 0.5));
+    const dy = Math.abs(state.y + state.h * 0.5 - (pose.y + pose.h * 0.5));
+    if (dx < 175 && dy < 95) alertNow = true;
+
+    if (
+      state.invulnTimer <= 0 &&
+      aabbOverlap(state.x + 6, state.y + 6, state.w - 12, state.h - 10, pose.x + 6, pose.y + 6, pose.w - 12, pose.h - 10)
+    ) {
+      hurtBy = { id: enemy.id, x: pose.x + pose.w * 0.5, y: pose.y + pose.h * 0.5 };
+    }
+  }
+  if (!hurtBy && state.invulnTimer <= 0) {
+    for (const hz of stage.hazards) {
+      if (hz.kind !== 'thorns') continue;
+      if (aabbOverlap(state.x + 6, state.y + 6, state.w - 12, state.h - 8, hz.x + 5, hz.y + 6, hz.w - 10, hz.h - 6)) {
+        hurtBy = { id: hz.id, x: hz.x + hz.w * 0.5, y: hz.y };
+        break;
+      }
+    }
+  }
+
+  if (alertNow && !state.nearbyEnemyAlert) {
+    events.push({ type: 'enemy_alert', x: state.x + state.w * 0.5, y: state.y });
+  }
+  state.nearbyEnemyAlert = alertNow;
+
+  if (hurtBy) {
+    if (state.difficultyMode === 'cozy' && state.hearts > 1) {
+      state.hearts -= 1;
+      state.invulnTimer = 1.45;
+      const knockDir = state.x + state.w * 0.5 >= hurtBy.x ? 1 : -1;
+      state.vx = knockDir * 220;
+      state.vy = -330;
+      state.grounded = false;
+      state.ridingPlatformId = null;
+      state.gesture = 'startled';
+      state.gestureTimer = 0.6;
+      events.push({ type: 'damage', id: hurtBy.id, x: state.x + state.w * 0.5, y: state.y + state.h * 0.5 });
+    } else {
+      state.deaths += 1;
+      state.hearts = state.maxHearts;
+      state.invulnTimer = 1.1;
+      state.x = state.respawnPoint.x;
+      state.y = state.respawnPoint.y;
+      state.vx = 0;
+      state.vy = 0;
+      state.grounded = false;
+      state.ridingPlatformId = null;
+      state.dashTimer = 0;
+      state.doubleJumpUsed = false;
+      state.gesture = 'startled';
+      state.gestureTimer = 0.6;
+      events.push({ type: 'respawn', id: hurtBy.id, x: state.x + state.w * 0.5, y: state.y + state.h * 0.5 });
+      return events;
+    }
+  }
+
+  // 12. Goal Reunion check
   if (aabbOverlap(state.x, state.y, state.w, state.h, stage.goal.x, stage.goal.y, stage.goal.w, stage.goal.h)) {
     state.won = true;
-    state.score += computeWoodlandTrailBonus(state.time, stage.parTimeSec, state.deaths);
+    state.gesture = 'cheer';
+    state.gestureTimer = 99;
+    state.score += computeWoodlandTrailBonus(state.time, stage.parTimeSec, state.deaths, state.difficultyMode);
     events.push({ type: 'goal_reached', x: stage.goal.x + stage.goal.w * 0.5, y: stage.goal.y });
   }
 
   return events;
 }
 
-export function computeWoodlandTrailBonus(timeSec: number, parTimeSec: number, deaths: number): number {
+export function computeWoodlandTrailBonus(
+  timeSec: number,
+  parTimeSec: number,
+  deaths: number,
+  difficultyMode: SideScrollerDifficultyMode = 'cozy',
+): number {
   const speedBonus = Math.max(0, Math.round((parTimeSec * 1.6 - timeSec) * 12));
   const cleanBonus = Math.max(0, 300 - deaths * 75);
-  return 500 + speedBonus + cleanBonus;
+  const raw = 500 + speedBonus + cleanBonus;
+  return difficultyMode === 'classic' ? Math.round(raw * 1.25) : raw;
 }
 
 export function computeWoodlandTrailScore(
@@ -546,53 +1283,89 @@ export function computeWoodlandTrailScore(
   timeSec: number,
   parTimeSec: number,
   deaths: number,
+  difficultyMode: SideScrollerDifficultyMode = 'cozy',
 ): number {
-  return Math.max(100, collectedPoints + computeWoodlandTrailBonus(timeSec, parTimeSec, deaths));
+  return Math.max(100, collectedPoints + computeWoodlandTrailBonus(timeSec, parTimeSec, deaths, difficultyMode));
 }
 
-/**
- * Validates any declarative SideScrollerStageSpec at author/seed time (zero runtime solver).
- */
+// ---------------------------------------------------------------------------
+// Author/Seed-Time Reachability Verifier (Zero Runtime Solver)
+// ---------------------------------------------------------------------------
+
 export function verifySideScrollerStage(stage: unknown): SideScrollerVerification {
   const errors: string[] = [];
   if (!stage || typeof stage !== 'object') {
-    return { valid: false, errors: ['Stage payload must be an object'], collectibleCount: 0, platformCount: 0, maxGapPx: 0 };
+    return { valid: false, errors: ['Stage payload must be an object'], collectibleCount: 0, platformCount: 0, enemyCount: 0, thornCount: 0, maxGapPx: 0, maxStepRisePx: 0 };
   }
   const s = stage as Partial<SideScrollerStageSpec>;
   if (!s.title || typeof s.title !== 'string') errors.push('Stage title is required');
   if (!Array.isArray(s.platforms) || s.platforms.length < 2) {
-    return { valid: false, errors: [...errors, 'Stage needs at least 2 platforms'], collectibleCount: 0, platformCount: 0, maxGapPx: 0 };
+    return { valid: false, errors: [...errors, 'Stage needs at least 2 platforms'], collectibleCount: 0, platformCount: 0, enemyCount: 0, thornCount: 0, maxGapPx: 0, maxStepRisePx: 0 };
   }
   if (!s.spawn || !s.goal) errors.push('spawn and goal are required');
   if (!s.parTimeSec || s.parTimeSec <= 0) errors.push('parTimeSec must be > 0');
 
-  const sorted = [...s.platforms].sort((a, b) => a.x - b.x);
+  const axis = s.scrollAxis ?? 'horizontal';
   let maxGapPx = 0;
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const cur = sorted[i]!;
-    const next = sorted[i + 1]!;
-    const curRight = cur.x + cur.w + (cur.kind === 'moving' || cur.kind === 'ferry' ? (cur.moveRange ?? 0) : 0);
-    const nextLeft = next.x - (next.kind === 'moving' || next.kind === 'ferry' ? (next.moveRange ?? 0) : 0);
-    const gap = Math.max(0, nextLeft - curRight);
-    if (gap > maxGapPx) maxGapPx = gap;
-    // Allow wider gap when jumping off a spring toadstool or riding a ferry
-    const limit = cur.kind === 'spring' || cur.kind === 'ferry' ? 420 : 280;
-    if (gap > limit) {
-      errors.push(`Gap of ${Math.round(gap)}px between ${cur.id} and ${next.id} exceeds safe jump limit (${limit}px)`);
+  let maxStepRisePx = 0;
+
+  if (axis === 'vertical') {
+    // Check bottom-to-top vertical climb reachability
+    const climbing = s.platforms.filter((p) => p.kind !== 'spring').sort((a, b) => b.y - a.y);
+    for (let i = 0; i < climbing.length - 1; i++) {
+      const cur = climbing[i]!;
+      const next = climbing[i + 1]!;
+      const rise = cur.y - next.y;
+      if (rise > maxStepRisePx) maxStepRisePx = rise;
+      const hasSpring = s.platforms.some(
+        (sp) => sp.kind === 'spring' && Math.abs(sp.y - (cur.y - 24)) < 48 && sp.x + sp.w > cur.x - 10 && sp.x < cur.x + cur.w + 10,
+      );
+      const isLift = cur.kind === 'moving' && cur.moveAxis === 'y';
+      const limit = hasSpring || isLift ? 305 : 175;
+      if (rise > limit) {
+        errors.push(`Vertical rise ${Math.round(rise)}px between ${cur.id} and ${next.id} exceeds climb limit (${limit}px)`);
+      }
+    }
+  } else {
+    const sorted = [...s.platforms].sort((a, b) => a.x - b.x);
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const cur = sorted[i]!;
+      const next = sorted[i + 1]!;
+      const curRight = cur.x + cur.w + (cur.kind === 'moving' || cur.kind === 'ferry' ? (cur.moveRange ?? 0) : 0);
+      const nextLeft = next.x - (next.kind === 'moving' || next.kind === 'ferry' ? (next.moveRange ?? 0) : 0);
+      const gap = Math.max(0, nextLeft - curRight);
+      if (gap > maxGapPx) maxGapPx = gap;
+      const limit = cur.kind === 'spring' || cur.kind === 'ferry' ? 420 : 280;
+      if (gap > limit) {
+        errors.push(`Gap of ${Math.round(gap)}px between ${cur.id} and ${next.id} exceeds safe jump limit (${limit}px)`);
+      }
     }
   }
+
+  const enemies = Array.isArray(s.enemies) ? s.enemies : [];
+  for (const e of enemies) {
+    if (!e.id || e.w <= 0 || e.h <= 0) errors.push(`Invalid enemy ${e.id ?? 'unknown'}`);
+    if ((e.kind === 'river_climber' || e.kind === 'water_leaper') && (e.cycleSec ?? 4) <= 0) {
+      errors.push(`Enemy ${e.id} cycleSec must be > 0`);
+    }
+  }
+
+  const thornCount = Array.isArray(s.hazards) ? s.hazards.filter((h) => h.kind === 'thorns').length : 0;
 
   return {
     valid: errors.length === 0,
     errors,
     collectibleCount: Array.isArray(s.collectibles) ? s.collectibles.length : 0,
     platformCount: s.platforms.length,
+    enemyCount: enemies.length,
+    thornCount,
     maxGapPx,
+    maxStepRisePx,
   };
 }
 
 // ---------------------------------------------------------------------------
-// Deterministic Verified Woodland Trail Stage Generator (12+ Stages)
+// Deterministic Verified Generator (Long Meadows, Wide Ferries, Vertical Climbs)
 // ---------------------------------------------------------------------------
 
 function mulberry32(seed: number): () => number {
@@ -605,9 +1378,12 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-export function generateVerifiedWoodlandTrailStage(opts: {
+export interface GenerateWoodlandTrailOptions {
   id: number;
   slug?: string;
+  chapter?: 1 | 2 | 3 | 4;
+  scrollAxis?: SideScrollerScrollAxis;
+  timeOfDay?: SideScrollerTimeOfDay;
   title: string;
   storyIntro: string;
   biomeId: string;
@@ -618,33 +1394,222 @@ export function generateVerifiedWoodlandTrailStage(opts: {
   includeSprings?: boolean;
   includeMoving?: boolean;
   includeCrumble?: boolean;
+  includeThorns?: boolean;
+  includeEnemies?: boolean;
+  wideRiver?: boolean;
   seed: number;
-}): SideScrollerStageSpec {
+}
+
+export function generateVerifiedWoodlandTrailStage(opts: GenerateWoodlandTrailOptions): SideScrollerStageSpec {
   const rng = mulberry32(opts.seed >>> 0);
-  const biome = getCritterlinkWorldById(opts.biomeId);
+  const biome = getWoodlandWorldById(opts.biomeId);
   const hero = getWoodlandHeroById(opts.heroId ?? 'hazel-hen');
-  const goalCritter = getCritterById(opts.goalCritterId ?? 'chicks-nest');
-  const worldHeight = 580;
-  const waterLevelY = 508;
-  const segments = Math.max(4, Math.min(10, Math.round(opts.segments ?? 6)));
+  const goalFriend = getWoodlandGoalFriendById(opts.goalCritterId ?? 'chicks-nest');
+  const chapter: 1 | 2 | 3 | 4 = opts.chapter ?? (opts.id <= 10 ? 1 : opts.id <= 20 ? 2 : opts.id <= 30 ? 3 : 4);
+  const scrollAxis: SideScrollerScrollAxis = opts.scrollAxis ?? 'horizontal';
+  const timeOfDay: SideScrollerTimeOfDay = opts.timeOfDay ?? getWoodlandChapterById(chapter).defaultTimeOfDay;
+  const theme = hero.collectibleTheme;
 
   const platforms: SideScrollerPlatform[] = [];
   const hazards: SideScrollerHazard[] = [];
+  const enemies: SideScrollerEnemy[] = [];
   const checkpoints: SideScrollerCheckpoint[] = [];
   const collectibles: SideScrollerCollectible[] = [];
   const storyBeats: SideScrollerStoryBeat[] = [];
 
-  let cursorX = 0;
-  let currentY = 420;
+  // -------------------------------------------------------------------------
+  // VERTICAL CLIMB STAGE GENERATOR (Koko Monkey / Willow Squirrel / Mochi!)
+  // -------------------------------------------------------------------------
+  if (scrollAxis === 'vertical') {
+    const worldWidth = 1040;
+    const tiers = Math.max(11, Math.min(18, Math.round(opts.segments ?? 13)));
+    const stepBase = 122;
+    const worldHeight = Math.max(1800, 420 + tiers * stepBase);
+    const waterLevelY = worldHeight - 54;
+    let curY = worldHeight - 150;
 
-  // Starting meadow island
+    // Wide base meadow island
+    platforms.push({
+      id: 'p_v_base',
+      kind: 'ground',
+      x: 120,
+      y: curY,
+      w: 800,
+      h: 220,
+    });
+    hazards.push({
+      id: 'hz_v_water',
+      kind: 'water',
+      x: -200,
+      y: waterLevelY,
+      w: worldWidth + 400,
+      h: 160,
+    });
+    storyBeats.push({
+      id: 'beat_start',
+      triggerX: 0,
+      triggerY: curY,
+      text: opts.storyIntro,
+      durationSec: 4.0,
+    });
+    collectibles.push({
+      id: 'c_v_start',
+      kind: theme.primaryIcon,
+      x: 520,
+      y: curY - 46,
+      points: 60,
+    });
+
+    const cp1Tier = Math.floor(tiers * 0.36);
+    const cp2Tier = Math.floor(tiers * 0.7);
+    let side: -1 | 1 = -1;
+
+    for (let i = 0; i < tiers; i++) {
+      const hasSpring = Boolean(opts.includeSprings && i % 4 === 2);
+      const isMoving = Boolean(opts.includeMoving && i % 5 === 3);
+      const isCrumble = Boolean(opts.includeCrumble && i % 5 === 4);
+      const rise = hasSpring ? 160 : Math.round(108 + rng() * 32);
+      curY -= rise;
+      const pw = isMoving ? 150 : Math.round(210 + rng() * 140);
+      side = i % 2 === 0 ? -1 : 1;
+      const centerX = side < 0 ? 140 + Math.round(rng() * 170) : worldWidth - pw - 140 - Math.round(rng() * 170);
+      const clampedX = Math.max(85, Math.min(worldWidth - pw - 85, centerX));
+
+      platforms.push({
+        id: `p_v_${i}`,
+        kind: isMoving ? 'moving' : isCrumble ? 'crumble' : i % 3 === 0 ? 'ground' : 'bridge',
+        x: clampedX,
+        y: curY,
+        w: pw,
+        h: i % 3 === 0 ? 52 : 28,
+        oneWay: i % 3 !== 0,
+        moveAxis: isMoving ? 'x' : undefined,
+        moveRange: isMoving ? 85 : undefined,
+        moveSpeed: isMoving ? 0.95 : undefined,
+        movePhase: i * 1.3,
+      });
+
+      if (hasSpring) {
+        platforms.push({
+          id: `p_v_spring_${i}`,
+          kind: 'spring',
+          x: clampedX + pw * 0.5 - 26,
+          y: curY - 24,
+          w: 52,
+          h: 24,
+          springBoost: 1.48,
+        });
+      }
+
+      collectibles.push({
+        id: `c_v_${i}`,
+        kind: i % 4 === 3 ? theme.rescueIcon : i % 2 === 0 ? theme.primaryIcon : theme.treatIcon,
+        x: clampedX + pw * 0.5,
+        y: curY - (hasSpring ? 112 : 44),
+        points: i % 4 === 3 ? 150 : i % 2 === 0 ? 60 : 100,
+      });
+
+      if (i === cp1Tier || i === cp2Tier) {
+        checkpoints.push({
+          id: `cp_v_${i}`,
+          x: clampedX + pw * 0.35,
+          y: curY,
+        });
+      }
+
+      if (opts.includeEnemies && i % 4 === 1 && pw >= 210) {
+        enemies.push({
+          id: `en_v_beetle_${i}`,
+          kind: 'path_patroller',
+          x: clampedX + pw * 0.5 - 21,
+          y: curY - 40,
+          w: 42,
+          h: 40,
+          patrolMinX: clampedX + 20,
+          patrolMaxX: clampedX + pw - 62,
+          speed: 62 + chapter * 8,
+          phase: i * 0.9,
+        });
+      }
+      if (opts.includeEnemies && i % 5 === 3 && i >= 3) {
+        enemies.push({
+          id: `en_v_bat_${i}`,
+          kind: 'canopy_swooper',
+          x: worldWidth * 0.5 - 24,
+          y: curY - 48,
+          w: 48,
+          h: 44,
+          amplitudeX: 165,
+          amplitudeY: 26,
+          speed: 1.05 + chapter * 0.08,
+          phase: i * 1.1,
+        });
+      }
+    }
+
+    // Summit Goal Sanctuary
+    const summitY = curY - 126;
+    platforms.push({
+      id: 'p_v_summit',
+      kind: 'ground',
+      x: 260,
+      y: summitY,
+      w: 520,
+      h: 72,
+    });
+    const goal = { x: 484, y: summitY - 76, w: 72, h: 72 };
+    storyBeats.push({
+      id: 'beat_summit',
+      triggerX: 0,
+      triggerY: summitY + 240,
+      text: `${goalFriend.name} waits at the summit!`,
+      durationSec: 3.0,
+    });
+
+    return {
+      id: opts.id,
+      slug: opts.slug ?? `woodland-trail-${opts.id}`,
+      chapter,
+      scrollAxis: 'vertical',
+      timeOfDay,
+      title: opts.title,
+      storyIntro: opts.storyIntro,
+      biomeId: biome.id,
+      backdropUrl: biome.backdropUrl,
+      defaultHeroId: hero.id,
+      goalCritterId: goalFriend.id,
+      worldWidth,
+      worldHeight,
+      waterLevelY,
+      spawn: { x: 495, y: worldHeight - 208 },
+      goal,
+      parTimeSec: Math.max(26, Math.round(tiers * 3.8)),
+      platforms,
+      hazards,
+      enemies,
+      checkpoints,
+      collectibles,
+      storyBeats,
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // HORIZONTAL / MIXED STAGE GENERATOR (Long Meadows + Thorns + Wide Ferries)
+  // -------------------------------------------------------------------------
+  const worldHeight = 600;
+  const waterLevelY = 520;
+  const segments = Math.max(7, Math.min(13, Math.round(opts.segments ?? 9)));
+  let cursorX = 0;
+  let currentY = 424;
+
+  // Generous starting meadow
   platforms.push({
     id: 'p_start',
     kind: 'ground',
     x: cursorX,
     y: currentY,
-    w: 320,
-    h: 220,
+    w: 440,
+    h: 240,
   });
   storyBeats.push({
     id: 'beat_start',
@@ -652,22 +1617,25 @@ export function generateVerifiedWoodlandTrailStage(opts: {
     text: opts.storyIntro,
     durationSec: 4.0,
   });
-  collectibles.push({
-    id: 'c_start_1',
-    kind: 'berry',
-    x: 215,
-    y: currentY - 38,
-    points: 50,
-  });
-  cursorX += 320;
+  collectibles.push(
+    { id: 'c_start_1', kind: theme.primaryIcon, x: 220, y: currentY - 40, points: 60 },
+    { id: 'c_start_2', kind: theme.primaryIcon, x: 310, y: currentY - 40, points: 60 },
+  );
+  cursorX += 440;
 
-  const ferrySegIdx = opts.includeFerry ? Math.max(1, Math.floor(segments * 0.5)) : -1;
-  const checkpointSegIdx = Math.max(2, Math.floor(segments * 0.55));
+  const ferrySegIdx = opts.includeFerry ? Math.max(2, Math.floor(segments * 0.48)) : -1;
+  const cp1Idx = Math.max(2, Math.floor(segments * 0.32));
+  const cp2Idx = Math.max(cp1Idx + 2, Math.floor(segments * 0.68));
+  let crabPlaced = false;
 
   for (let i = 0; i < segments; i++) {
-    // Riverboat ferry crossing segment
+    // WIDE RIVERBOAT FERRY CROSSING (with leaping frogs & dusk bats!)
     if (i === ferrySegIdx) {
-      const riverW = 340;
+      const riverW = opts.wideRiver ? 760 + Math.min(280, chapter * 65) : 580 + Math.min(180, chapter * 45);
+      const ferryW = 148;
+      const moveRange = Math.round((riverW - ferryW - 44) * 0.5);
+      const ferrySpeed = Math.max(0.46, 0.58 - chapter * 0.02);
+
       hazards.push({
         id: `hz_river_${i}`,
         kind: 'water',
@@ -679,52 +1647,112 @@ export function generateVerifiedWoodlandTrailStage(opts: {
       platforms.push({
         id: `p_ferry_${i}`,
         kind: 'ferry',
-        x: cursorX + 108,
-        y: waterLevelY - 18,
-        w: 122,
+        x: cursorX + Math.round((riverW - ferryW) * 0.5),
+        y: waterLevelY - 20,
+        w: ferryW,
         h: 26,
         moveAxis: 'x',
-        moveRange: 88,
-        moveSpeed: 1.05,
+        moveRange,
+        moveSpeed: ferrySpeed,
         movePhase: -Math.PI * 0.5,
         oneWay: true,
       });
-      collectibles.push({
-        id: `c_ferry_chick_${i}`,
-        kind: 'chick',
-        x: cursorX + riverW * 0.5,
-        y: waterLevelY - 82,
-        points: 150,
-      });
+
+      // Collectible trail guiding player across the wide river
+      const colSteps = Math.max(4, Math.floor(riverW / 160));
+      for (let c = 1; c <= colSteps; c++) {
+        collectibles.push({
+          id: `c_ferry_${i}_${c}`,
+          kind: c === Math.ceil(colSteps * 0.5) ? theme.rescueIcon : theme.treatIcon,
+          x: cursorX + (riverW * c) / (colSteps + 1),
+          y: waterLevelY - (c % 2 === 0 ? 112 : 78),
+          points: c === Math.ceil(colSteps * 0.5) ? 150 : 100,
+        });
+      }
+
+      if (opts.includeEnemies) {
+        const frogCount = opts.wideRiver ? 2 : 1;
+        for (let f = 0; f < frogCount; f++) {
+          const fx = cursorX + Math.round((riverW * (f + 1)) / (frogCount + 1)) - 22;
+          enemies.push({
+            id: `en_frog_${i}_${f}`,
+            kind: 'water_leaper',
+            x: fx,
+            y: waterLevelY - 12,
+            w: 44,
+            h: 44,
+            waterY: waterLevelY,
+            leapHeight: 142 + (f % 2) * 26,
+            cycleSec: 4.1 + f * 0.8,
+            phase: f * 1.9,
+          });
+        }
+        if (chapter >= 2) {
+          enemies.push({
+            id: `en_bat_river_${i}`,
+            kind: 'canopy_swooper',
+            x: cursorX + riverW * 0.5 - 24,
+            y: waterLevelY - 195,
+            w: 48,
+            h: 44,
+            amplitudeX: Math.min(220, riverW * 0.28),
+            amplitudeY: 28,
+            speed: 0.95 + chapter * 0.08,
+            phase: 0.5,
+          });
+        }
+      }
+
       storyBeats.push({
         id: `beat_ferry_${i}`,
-        triggerX: cursorX - 60,
-        text: 'Hop onto the wooden riverboat!',
-        durationSec: 3.0,
+        triggerX: Math.max(80, cursorX - 90),
+        text: opts.includeEnemies
+          ? 'All aboard! Watch for leaping frogs over the river.'
+          : 'All aboard the wide wooden riverboat!',
+        durationSec: 3.4,
       });
+
       cursorX += riverW;
-      currentY = 420;
+      currentY = 424;
+      const bankW = 460;
       platforms.push({
-        id: `p_land_after_ferry_${i}`,
+        id: `p_bank_after_ferry_${i}`,
         kind: 'ground',
         x: cursorX,
         y: currentY,
-        w: 240,
-        h: 220,
+        w: bankW,
+        h: 240,
       });
-      if (i + 1 >= checkpointSegIdx) {
-        checkpoints.push({
-          id: `cp_${i}`,
-          x: cursorX + 90,
-          y: currentY,
+      checkpoints.push({
+        id: `cp_ferry_${i}`,
+        x: cursorX + 110,
+        y: currentY,
+      });
+
+      // Signature river-climbing crab emerging straight out of the wide river onto this bank!
+      if (opts.includeEnemies && !crabPlaced) {
+        crabPlaced = true;
+        enemies.push({
+          id: `en_crab_ferry_${i}`,
+          kind: 'river_climber',
+          x: cursorX + 140,
+          y: currentY - 46,
+          w: 50,
+          h: 46,
+          waterY: waterLevelY,
+          bankX: cursorX + 26,
+          pathY: currentY,
+          pathEndX: cursorX + bankW - 80,
+          cycleSec: 9.2,
+          phase: 1.5,
         });
       }
-      cursorX += 240;
+      cursorX += bankW;
       continue;
     }
 
     // Gap over sparkling brook
-    const gap = Math.round(92 + rng() * 58);
+    const gap = Math.round(92 + rng() * 54);
     hazards.push({
       id: `hz_gap_${i}`,
       kind: 'water',
@@ -735,21 +1763,20 @@ export function generateVerifiedWoodlandTrailStage(opts: {
     });
     collectibles.push({
       id: `c_arc_${i}`,
-      kind: i % 3 === 1 ? 'acorn' : 'berry',
+      kind: i % 3 === 1 ? theme.treatIcon : theme.primaryIcon,
       x: cursorX + gap * 0.5,
       y: currentY - 96,
-      points: i % 3 === 1 ? 100 : 50,
+      points: i % 3 === 1 ? 100 : 60,
     });
     cursorX += gap;
 
-    // Platform height step (guaranteed jumpable)
-    const stepDelta = Math.round((rng() - 0.52) * 86);
-    currentY = Math.max(270, Math.min(440, currentY + stepDelta));
+    // Platform elevation step (always safely jumpable)
+    const stepDelta = Math.round((rng() - 0.52) * 78);
+    currentY = Math.max(296, Math.min(436, currentY + stepDelta));
 
-    const segW = Math.round(180 + rng() * 110);
-    const useSpring = Boolean(opts.includeSprings && i % 3 === 0);
-    const useMoving = Boolean(opts.includeMoving && i % 4 === 2);
-    const useCrumble = Boolean(opts.includeCrumble && i % 4 === 3);
+    const isLongMeadow = i % 3 === 0 || (i === 1 && opts.includeThorns);
+    const useMoving = !isLongMeadow && Boolean(opts.includeMoving && i % 4 === 2);
+    const useCrumble = !isLongMeadow && !useMoving && Boolean(opts.includeCrumble && i % 4 === 3);
 
     if (useMoving) {
       platforms.push({
@@ -757,77 +1784,151 @@ export function generateVerifiedWoodlandTrailStage(opts: {
         kind: 'moving',
         x: cursorX,
         y: currentY,
-        w: 130,
+        w: 142,
         h: 26,
         moveAxis: 'y',
         moveRange: 44,
-        moveSpeed: 1.5,
+        moveSpeed: 1.35,
         movePhase: i * 1.1,
         oneWay: true,
       });
-      cursorX += 155;
+      collectibles.push({
+        id: `c_move_${i}`,
+        kind: theme.treatIcon,
+        x: cursorX + 71,
+        y: currentY - 64,
+        points: 100,
+      });
+      cursorX += 162;
     } else if (useCrumble) {
       platforms.push({
         id: `p_crumble_${i}`,
         kind: 'crumble',
         x: cursorX,
         y: currentY,
-        w: 145,
+        w: 155,
         h: 32,
         oneWay: true,
       });
       collectibles.push({
         id: `c_crumble_${i}`,
-        kind: 'acorn',
-        x: cursorX + 72,
-        y: currentY - 46,
+        kind: theme.treatIcon,
+        x: cursorX + 78,
+        y: currentY - 48,
         points: 100,
       });
-      cursorX += 145;
+      cursorX += 155;
     } else {
+      const segW = isLongMeadow ? Math.round(540 + rng() * 260) : Math.round(250 + rng() * 140);
+      const isBridge = !isLongMeadow && i % 2 === 1;
       platforms.push({
         id: `p_ground_${i}`,
-        kind: i % 2 === 1 ? 'bridge' : 'ground',
+        kind: isBridge ? 'bridge' : 'ground',
         x: cursorX,
         y: currentY,
         w: segW,
-        h: i % 2 === 1 ? 30 : worldHeight - currentY + 80,
-        oneWay: i % 2 === 1,
+        h: isBridge ? 30 : worldHeight - currentY + 120,
+        oneWay: isBridge,
       });
-      if (useSpring) {
+
+      // Long ground meadow: thorns + patrolling beetle + river-climbing crab!
+      if (isLongMeadow) {
+        if (opts.includeThorns) {
+          const thornCount = segW >= 680 ? 2 : 1;
+          for (let t = 0; t < thornCount; t++) {
+            const tx = cursorX + Math.round((segW * (t + 1)) / (thornCount + 1)) - 34;
+            hazards.push({
+              id: `hz_thorns_${i}_${t}`,
+              kind: 'thorns',
+              x: tx,
+              y: currentY - 24,
+              w: 68,
+              h: 24,
+            });
+            collectibles.push({
+              id: `c_thorn_arc_${i}_${t}`,
+              kind: theme.primaryIcon,
+              x: tx + 34,
+              y: currentY - 96,
+              points: 60,
+            });
+          }
+        }
+        if (opts.includeEnemies && (!crabPlaced || i === segments - 2)) {
+          crabPlaced = true;
+          enemies.push({
+            id: `en_crab_${i}`,
+            kind: 'river_climber',
+            x: cursorX + 100,
+            y: currentY - 46,
+            w: 50,
+            h: 46,
+            waterY: waterLevelY,
+            bankX: cursorX + 26,
+            pathY: currentY,
+            pathEndX: cursorX + Math.min(segW - 72, 290),
+            cycleSec: 9.0,
+            phase: i * 1.4,
+          });
+          storyBeats.push({
+            id: `beat_crab_${i}`,
+            triggerX: Math.max(80, cursorX - 100),
+            text: 'Watch the bubbles! Wait when the River Crab climbs up.',
+            durationSec: 3.4,
+          });
+        } else if (opts.includeEnemies) {
+          enemies.push({
+            id: `en_beetle_${i}`,
+            kind: 'path_patroller',
+            x: cursorX + segW * 0.5,
+            y: currentY - 40,
+            w: 44,
+            h: 40,
+            patrolMinX: cursorX + 46,
+            patrolMaxX: cursorX + segW - 92,
+            speed: 65 + chapter * 9,
+            phase: i * 0.7,
+          });
+        }
+        collectibles.push(
+          { id: `c_long_a_${i}`, kind: theme.primaryIcon, x: cursorX + 115, y: currentY - 42, points: 60 },
+          { id: `c_long_b_${i}`, kind: theme.rescueIcon, x: cursorX + segW - 115, y: currentY - 46, points: 150 },
+        );
+      } else if (opts.includeSprings && i % 3 === 1) {
         platforms.push({
           id: `p_spring_${i}`,
           kind: 'spring',
-          x: cursorX + segW - 62,
+          x: cursorX + segW - 64,
           y: currentY - 24,
           w: 52,
           h: 24,
           springBoost: 1.48,
         });
-        // High bonus chick reward above spring toadstool
         collectibles.push({
-          id: `c_spring_chick_${i}`,
-          kind: 'chick',
-          x: cursorX + segW - 36,
+          id: `c_spring_${i}`,
+          kind: theme.rescueIcon,
+          x: cursorX + segW - 38,
           y: currentY - 190,
           points: 150,
         });
       } else {
         collectibles.push({
           id: `c_plat_${i}`,
-          kind: 'berry',
+          kind: theme.primaryIcon,
           x: cursorX + segW * 0.5,
-          y: currentY - 40,
-          points: 50,
+          y: currentY - 42,
+          points: 60,
         });
       }
-      if (i === checkpointSegIdx && checkpoints.length === 0) {
+
+      if ((i === cp1Idx || i === cp2Idx) && checkpoints.length < 3) {
         checkpoints.push({
           id: `cp_${i}`,
-          x: cursorX + segW * 0.45,
+          x: cursorX + Math.min(120, segW * 0.4),
           y: currentY,
         });
       }
+
       cursorX += segW;
     }
   }
@@ -843,8 +1944,8 @@ export function generateVerifiedWoodlandTrailStage(opts: {
     h: 140,
   });
   cursorX += finalGap;
-  currentY = 400;
-  const goalW = 320;
+  currentY = 408;
+  const goalW = 360;
   platforms.push({
     id: 'p_goal',
     kind: 'ground',
@@ -854,67 +1955,112 @@ export function generateVerifiedWoodlandTrailStage(opts: {
     h: 240,
   });
   const worldWidth = cursorX + goalW;
-  const goal = {
-    x: cursorX + 165,
-    y: currentY - 68,
-    w: 72,
-    h: 68,
-  };
+  const goal = { x: cursorX + 185, y: currentY - 72, w: 72, h: 72 };
   storyBeats.push({
     id: 'beat_goal',
     triggerX: cursorX - 90,
-    text: `${goalCritter.name} is right ahead!`,
+    text: `${goalFriend.name} is right ahead!`,
     durationSec: 3.0,
   });
 
-  const parTimeSec = Math.max(16, Math.round(worldWidth / 150));
-
   return {
     id: opts.id,
-    slug: opts.slug ?? `trail-${opts.id}`,
+    slug: opts.slug ?? `woodland-trail-${opts.id}`,
+    chapter,
+    scrollAxis,
+    timeOfDay,
     title: opts.title,
     storyIntro: opts.storyIntro,
     biomeId: biome.id,
     backdropUrl: biome.backdropUrl,
     defaultHeroId: hero.id,
-    goalCritterId: goalCritter.id,
+    goalCritterId: goalFriend.id,
     worldWidth,
     worldHeight,
     waterLevelY,
-    spawn: { x: 88, y: 420 - 54 },
+    spawn: { x: 90, y: 424 - 54 },
     goal,
-    parTimeSec,
+    parTimeSec: Math.max(24, Math.round(worldWidth / 155)),
     platforms,
     hazards,
+    enemies,
     checkpoints,
     collectibles,
     storyBeats,
   };
 }
 
-const TRAIL_STAGE_META: ReadonlyArray<{
+// ---------------------------------------------------------------------------
+// 40 Pre-Verified Campaign Stages Across 4 Chapters
+// ---------------------------------------------------------------------------
+
+interface StageMetaSeed {
+  chapter: 1 | 2 | 3 | 4;
   title: string;
   storyIntro: string;
+  biomeId: string;
   heroId: string;
   goalCritterId: string;
+  scrollAxis: SideScrollerScrollAxis;
+  timeOfDay: SideScrollerTimeOfDay;
   segments: number;
   includeFerry: boolean;
+  wideRiver: boolean;
   includeSprings: boolean;
   includeMoving: boolean;
   includeCrumble: boolean;
-}> = [
-  { title: 'Acorn Meadow Run', storyIntro: 'Hop across mossy stones to reach the chicks!', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', segments: 4, includeFerry: false, includeSprings: true, includeMoving: false, includeCrumble: false },
-  { title: 'Whispering Ferry Crossing', storyIntro: 'Ride the riverboat across the shimmering brook!', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', segments: 5, includeFerry: true, includeSprings: true, includeMoving: false, includeCrumble: false },
-  { title: 'Foxfoot Hollow', storyIntro: 'Pip dashes over timber bridges to visit Bramble!', heroId: 'pip-fox', goalCritterId: 'bramble-owl', segments: 5, includeFerry: false, includeSprings: true, includeMoving: true, includeCrumble: false },
-  { title: 'Blossom Canopy Bounce', storyIntro: 'Bounce high off spotted toadstools beneath pink petals!', heroId: 'clover-bunny', goalCritterId: 'barnaby-hedgehog', segments: 6, includeFerry: true, includeSprings: true, includeMoving: false, includeCrumble: false },
-  { title: 'Golden Lantern Trail', storyIntro: 'Follow glowing lanterns along shifting canyon decks!', heroId: 'hazel-hen', goalCritterId: 'pip-fox', segments: 6, includeFerry: true, includeSprings: true, includeMoving: true, includeCrumble: false },
-  { title: 'Mossy Brook Express', storyIntro: 'Watch your step on crumbling moss stones!', heroId: 'pip-fox', goalCritterId: 'clover-bunny', segments: 6, includeFerry: true, includeSprings: true, includeMoving: false, includeCrumble: true },
-  { title: 'Toadstool Heights', storyIntro: 'Chain toadstool bounces through the canopy!', heroId: 'clover-bunny', goalCritterId: 'chicks-nest', segments: 7, includeFerry: false, includeSprings: true, includeMoving: true, includeCrumble: true },
-  { title: 'Sunset River Journey', storyIntro: 'Cross the golden riverboat to reunite Barnaby & Pip!', heroId: 'barnaby-hedgehog', goalCritterId: 'pip-fox', segments: 7, includeFerry: true, includeSprings: true, includeMoving: true, includeCrumble: true },
-  { title: 'Sakura Rapids', storyIntro: 'Dash across blossom bridges before they dip!', heroId: 'pip-fox', goalCritterId: 'bramble-owl', segments: 8, includeFerry: true, includeSprings: true, includeMoving: true, includeCrumble: true },
-  { title: 'Lantern Loft Ascent', storyIntro: 'Soar on moving ledges toward the lantern nest!', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', segments: 8, includeFerry: true, includeSprings: true, includeMoving: true, includeCrumble: false },
-  { title: 'Bramblewood Sprint', storyIntro: 'Speedrun through shifting bridges & brook ferries!', heroId: 'pip-fox', goalCritterId: 'barnaby-hedgehog', segments: 9, includeFerry: true, includeSprings: true, includeMoving: true, includeCrumble: true },
-  { title: 'Grand Sanctuary Trail', storyIntro: 'The full woodland expedition home to the nest!', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', segments: 10, includeFerry: true, includeSprings: true, includeMoving: true, includeCrumble: true },
+  includeThorns: boolean;
+  includeEnemies: boolean;
+}
+
+const TRAIL_STAGE_META: readonly StageMetaSeed[] = [
+  // CHAPTER 1 — Sunlit Acorn Meadow (1–10)
+  { chapter: 1, title: 'Acorn Meadow Trail', storyIntro: 'Follow the golden grain along the sunlit meadow to the chicks!', biomeId: 'sunlit-meadow', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'dawn', segments: 7, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: false, includeCrumble: false, includeThorns: true, includeEnemies: false },
+  { chapter: 1, title: 'Bramble Patch Run', storyIntro: 'Hop cleanly over prickly bramble bushes along the long trail!', biomeId: 'sunlit-meadow', heroId: 'clover-bunny', goalCritterId: 'baby-fawn', scrollAxis: 'horizontal', timeOfDay: 'day', segments: 7, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: false, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 1, title: 'Whispering Ferry Crossing', storyIntro: 'Board the wide wooden riverboat across the shimmering brook!', biomeId: 'sunlit-meadow', heroId: 'hazel-hen', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'day', segments: 8, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: false, includeCrumble: false, includeThorns: true, includeEnemies: false },
+  { chapter: 1, title: 'Crab Creek Banks', storyIntro: 'Watch the river bubbles — wait for Snappy Crab to pass!', biomeId: 'sunlit-meadow', heroId: 'barnaby-hedgehog', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'day', segments: 8, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: false, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 1, title: 'Willow Banyan Ascent', storyIntro: 'Vertical Climb! Use Willow’s Double Leap to scale the giant banyan!', biomeId: 'ancient-banyan', heroId: 'willow-squirrel', goalCritterId: 'bramble-owl', scrollAxis: 'vertical', timeOfDay: 'day', segments: 11, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: false, includeCrumble: false, includeThorns: false, includeEnemies: false },
+  { chapter: 1, title: 'Foxfoot Longpath', storyIntro: 'Pip dashes between thorns and patrolling Bramble Beetles!', biomeId: 'sunlit-meadow', heroId: 'pip-fox', goalCritterId: 'clover-bunny', scrollAxis: 'horizontal', timeOfDay: 'day', segments: 8, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 1, title: 'Clover Carrot Mile', storyIntro: 'High hops over sunlit meadows packed with crisp carrots!', biomeId: 'sunlit-meadow', heroId: 'clover-bunny', goalCritterId: 'baby-fawn', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 8, includeFerry: true, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 1, title: 'Barnaby Apple Orchard', storyIntro: 'Roll through the orchard avoiding thorn hedges and river crabs!', biomeId: 'sunlit-meadow', heroId: 'barnaby-hedgehog', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'day', segments: 9, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 1, title: 'Meadow River Rapids', storyIntro: 'Milo’s wide ferry journey past leaping Splash Frogs!', biomeId: 'sunlit-meadow', heroId: 'milo-otter', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 9, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: false, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 1, title: 'Koko Canopy Spire', storyIntro: 'Vertical Climb! Koko’s Vine Jump climbs toward the treetop sun!', biomeId: 'ancient-banyan', heroId: 'koko-monkey', goalCritterId: 'bramble-owl', scrollAxis: 'vertical', timeOfDay: 'golden_hour', segments: 12, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: false, includeThorns: false, includeEnemies: true },
+
+  // CHAPTER 2 — Whispering Brook & Falls (11–20)
+  { chapter: 2, title: 'Emerald Mist Entry', storyIntro: 'Enter the misty falls where river shells glitter along the shore!', biomeId: 'emerald-waterfall', heroId: 'milo-otter', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'dawn', segments: 8, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: false, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 2, title: 'Snapping Shore Crossing', storyIntro: 'Wide ferry + climbing River Crabs guarding the misty banks!', biomeId: 'emerald-waterfall', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'day', segments: 9, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 2, title: 'Mushroom Hollow March', storyIntro: 'Long damp paths through Bramble Beetles and moss springs!', biomeId: 'mushroom-hollow', heroId: 'barnaby-hedgehog', goalCritterId: 'baby-fawn', scrollAxis: 'horizontal', timeOfDay: 'day', segments: 9, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 2, title: 'Frog Leap Lagoon', storyIntro: 'Steady your footing on the boat as Splash Frogs arc overhead!', biomeId: 'emerald-waterfall', heroId: 'milo-otter', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'day', segments: 9, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 2, title: 'Mochi Waterfall Climb', storyIntro: 'Vertical Climb! Mochi Red Panda hops up the roaring cascade!', biomeId: 'emerald-waterfall', heroId: 'mochi-panda', goalCritterId: 'bramble-owl', scrollAxis: 'vertical', timeOfDay: 'day', segments: 13, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: false, includeEnemies: true },
+  { chapter: 2, title: 'Toadstool Bend', storyIntro: 'Chain toadstool bounces above deep mossy canyon pools!', biomeId: 'mushroom-hollow', heroId: 'clover-bunny', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 9, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 2, title: 'Pebbleback Long Trail', storyIntro: 'A sweeping two-river expedition across Mushroom Hollow!', biomeId: 'mushroom-hollow', heroId: 'pip-fox', goalCritterId: 'barnaby-hedgehog', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 2, title: 'Otter Slide Rapids', storyIntro: 'Swift dashes past Dusk Bats hovering over the wide ferry!', biomeId: 'emerald-waterfall', heroId: 'milo-otter', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 2, title: 'Spotted Cap Canyon', storyIntro: 'Patrol beetles and crumbling stepping stones along the ridge!', biomeId: 'mushroom-hollow', heroId: 'hazel-hen', goalCritterId: 'baby-fawn', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 2, title: 'Twin Falls Summit', storyIntro: 'Vertical Climb! Koko leaps between misty waterfall terraces!', biomeId: 'emerald-waterfall', heroId: 'koko-monkey', goalCritterId: 'bramble-owl', scrollAxis: 'vertical', timeOfDay: 'golden_hour', segments: 14, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: false, includeEnemies: true },
+
+  // CHAPTER 3 — Blossom & Maple Gorge (21–30)
+  { chapter: 3, title: 'Sakura Breeze Trail', storyIntro: 'Pink petals drift across crumbling bridges and golden trails!', biomeId: 'blossom-canopy', heroId: 'clover-bunny', goalCritterId: 'baby-fawn', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 9, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 3, title: 'Amber Valley Longpath', storyIntro: 'Long autumn meadows glowing with crimson maple leaves!', biomeId: 'autumn-maple-gorge', heroId: 'willow-squirrel', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: false, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 3, title: 'Dusk Wing Gorge', storyIntro: 'Purple Dusk Bats swoop across the golden riverboat crossing!', biomeId: 'autumn-maple-gorge', heroId: 'pip-fox', goalCritterId: 'bramble-owl', scrollAxis: 'horizontal', timeOfDay: 'twilight', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 3, title: 'Petal Rapids Express', storyIntro: 'Cross the wide blossom river while frogs leap the bow!', biomeId: 'blossom-canopy', heroId: 'milo-otter', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 3, title: 'Willow Maple Ascent', storyIntro: 'Vertical Climb! Willow races golden leaves up the autumn gorge!', biomeId: 'autumn-maple-gorge', heroId: 'willow-squirrel', goalCritterId: 'bramble-owl', scrollAxis: 'vertical', timeOfDay: 'golden_hour', segments: 15, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: false, includeEnemies: true },
+  { chapter: 3, title: 'Crimson Thorn Mile', storyIntro: 'Careful timing through thorns, beetles, and climbing crabs!', biomeId: 'autumn-maple-gorge', heroId: 'barnaby-hedgehog', goalCritterId: 'baby-fawn', scrollAxis: 'horizontal', timeOfDay: 'twilight', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 3, title: 'Blossom Twilight Walk', storyIntro: 'Lanterns begin to glow as twilight settles over the petals!', biomeId: 'blossom-canopy', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'twilight', segments: 11, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 3, title: 'Red Panda Ridge', storyIntro: 'Mochi bounds cleanly across shifting autumn decks!', biomeId: 'autumn-maple-gorge', heroId: 'mochi-panda', goalCritterId: 'pip-fox', scrollAxis: 'horizontal', timeOfDay: 'golden_hour', segments: 11, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 3, title: 'Sunset Arch Crossing', storyIntro: 'Wide glowing river beneath crimson hills and swooping bats!', biomeId: 'autumn-maple-gorge', heroId: 'pip-fox', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'twilight', segments: 11, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 3, title: 'Koko Blossom Peak', storyIntro: 'Vertical Climb! High vine leaps above the glowing gorge!', biomeId: 'autumn-maple-gorge', heroId: 'koko-monkey', goalCritterId: 'bramble-owl', scrollAxis: 'vertical', timeOfDay: 'twilight', segments: 16, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: false, includeEnemies: true },
+
+  // CHAPTER 4 — Starlit Lantern Sanctuary (31–40)
+  { chapter: 4, title: 'Lantern Dusk Walk', storyIntro: 'Light each lantern checkpoint to illuminate the woodland path!', biomeId: 'golden-lantern-grove', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'twilight', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: false, includeThorns: true, includeEnemies: true },
+  { chapter: 4, title: 'Starlit Firefly Trail', storyIntro: 'Fireflies dance across the night! Follow your warm lantern aura.', biomeId: 'starlit-firefly-glade', heroId: 'pip-fox', goalCritterId: 'baby-fawn', scrollAxis: 'horizontal', timeOfDay: 'night', segments: 10, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 4, title: 'Moonlit Ferry Passage', storyIntro: 'Ride the lantern-lit riverboat through the starry mist!', biomeId: 'starlit-firefly-glade', heroId: 'milo-otter', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'night', segments: 11, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 4, title: 'Midnight Crab Shore', storyIntro: 'Listen for river splashes as crabs climb into the lantern light!', biomeId: 'starlit-firefly-glade', heroId: 'barnaby-hedgehog', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'night', segments: 11, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 4, title: 'Mochi Starlit Ascent', storyIntro: 'Vertical Climb! Ascend through pulsing fireflies under the moon!', biomeId: 'starlit-firefly-glade', heroId: 'mochi-panda', goalCritterId: 'bramble-owl', scrollAxis: 'vertical', timeOfDay: 'night', segments: 16, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: false, includeEnemies: true },
+  { chapter: 4, title: 'Golden Grove Gauntlet', storyIntro: 'Every obstacle shines beneath the hanging sanctuary lanterns!', biomeId: 'golden-lantern-grove', heroId: 'clover-bunny', goalCritterId: 'baby-fawn', scrollAxis: 'horizontal', timeOfDay: 'twilight', segments: 11, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 4, title: 'Indigo Meadow Run', storyIntro: 'Swift hops past thorns, beetles, and nocturnal bats!', biomeId: 'starlit-firefly-glade', heroId: 'willow-squirrel', goalCritterId: 'pip-fox', scrollAxis: 'horizontal', timeOfDay: 'night', segments: 12, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 4, title: 'Lantern River Odyssey', storyIntro: 'The longest moonlit boat crossing across the glowing valley!', biomeId: 'golden-lantern-grove', heroId: 'milo-otter', goalCritterId: 'duckling-raft', scrollAxis: 'horizontal', timeOfDay: 'night', segments: 12, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 4, title: 'Sanctuary Eve Marathon', storyIntro: 'A sweeping night expedition uniting meadows, thorns & ferries!', biomeId: 'starlit-firefly-glade', heroId: 'hazel-hen', goalCritterId: 'chicks-nest', scrollAxis: 'horizontal', timeOfDay: 'night', segments: 12, includeFerry: true, wideRiver: true, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: true, includeEnemies: true },
+  { chapter: 4, title: 'Grand Starlit Climb', storyIntro: 'Final Vertical Climb! Koko reaches the Grand Sanctuary summit!', biomeId: 'starlit-firefly-glade', heroId: 'koko-monkey', goalCritterId: 'bramble-owl', scrollAxis: 'vertical', timeOfDay: 'night', segments: 17, includeFerry: false, wideRiver: false, includeSprings: true, includeMoving: true, includeCrumble: true, includeThorns: false, includeEnemies: true },
 ];
 
 export const WOODLAND_TRAIL_STAGES: readonly SideScrollerStageSpec[] = TRAIL_STAGE_META.map(
@@ -922,16 +2068,22 @@ export const WOODLAND_TRAIL_STAGES: readonly SideScrollerStageSpec[] = TRAIL_STA
     generateVerifiedWoodlandTrailStage({
       id: idx + 1,
       slug: `woodland-trail-${idx + 1}`,
+      chapter: meta.chapter,
+      scrollAxis: meta.scrollAxis,
+      timeOfDay: meta.timeOfDay,
       title: meta.title,
       storyIntro: meta.storyIntro,
-      biomeId: CRITTERLINK_WORLDS[idx % CRITTERLINK_WORLDS.length]!.id,
+      biomeId: meta.biomeId,
       heroId: meta.heroId,
       goalCritterId: meta.goalCritterId,
       segments: meta.segments,
       includeFerry: meta.includeFerry,
+      wideRiver: meta.wideRiver,
       includeSprings: meta.includeSprings,
       includeMoving: meta.includeMoving,
       includeCrumble: meta.includeCrumble,
+      includeThorns: meta.includeThorns,
+      includeEnemies: meta.includeEnemies,
       seed: 20261221 + (idx + 1) * 4999,
     }),
 );
@@ -944,4 +2096,4 @@ export function getDailyWoodlandTrailStageIndex(utcDateKey: string): number {
   return h % WOODLAND_TRAIL_STAGES.length;
 }
 
-export { CRITTERLINK_CRITTERS as WOODLAND_TRAIL_CRITTERS, CRITTERLINK_WORLDS as WOODLAND_TRAIL_WORLDS };
+export { CRITTERLINK_CRITTERS as WOODLAND_TRAIL_CRITTERS };

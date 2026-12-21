@@ -161,4 +161,35 @@ describe('Automated & Scheduled Stage Seeding Pipeline', () => {
       expect(st.solution).toHaveLength(5);
     }
   });
+
+  it('seeds woodland-trail vertical & night stages via admin seed endpoint', async () => {
+    const res = await app.request(
+      '/api/admin/stages/seed',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY },
+        body: JSON.stringify({
+          gameId: 'woodland-trail',
+          mode: 'practice',
+          count: 2,
+          scrollAxis: 'vertical',
+          timeOfDay: 'night',
+          chapter: 4,
+          triggeredBy: 'vitest',
+        }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(201);
+    const data = (await res.json()) as {
+      insertedCount: number;
+      stages: Array<{ payload: { scrollAxis: string; timeOfDay: string; chapter: number } }>;
+    };
+    expect(data.insertedCount).toBe(2);
+    for (const st of data.stages) {
+      expect(st.payload.scrollAxis).toBe('vertical');
+      expect(st.payload.timeOfDay).toBe('night');
+      expect(st.payload.chapter).toBe(4);
+    }
+  });
 });

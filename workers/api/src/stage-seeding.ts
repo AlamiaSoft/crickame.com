@@ -16,10 +16,13 @@ import {
   generateVerifiedGridlockIsoLevel,
   generateVerifiedOrbitlinkCircuit,
   generateVerifiedCritterlinkStage,
+  generateVerifiedWoodlandTrailStage,
   type CritterlinkJourneyAxis,
+  type SideScrollerScrollAxis,
+  type SideScrollerTimeOfDay,
 } from '@crickiq/game-engine';
 
-export const SEEDABLE_GAME_IDS = ['orbitlink', 'gridlock', 'brickit', 'galaxy-invaders', 'critterlink'] as const;
+export const SEEDABLE_GAME_IDS = ['orbitlink', 'gridlock', 'brickit', 'galaxy-invaders', 'critterlink', 'woodland-trail'] as const;
 export type SeedableGameId = (typeof SEEDABLE_GAME_IDS)[number];
 export type StageMode = 'practice' | 'daily';
 export type StageStatus = 'active' | 'archived';
@@ -107,10 +110,78 @@ function generateSingleStage(
   seed: number,
   scheduledDate: string | null,
   source: string,
-  options?: { zoneCount?: number; journeyAxis?: CritterlinkJourneyAxis },
+  options?: {
+    zoneCount?: number;
+    journeyAxis?: CritterlinkJourneyAxis;
+    scrollAxis?: SideScrollerScrollAxis;
+    timeOfDay?: SideScrollerTimeOfDay;
+    chapter?: 1 | 2 | 3 | 4;
+  },
 ): StoredGameStage {
   const nowIso = new Date().toISOString();
   const id = `stg_${gameId}_${mode}_${stageNumber}`;
+
+  if (gameId === 'woodland-trail') {
+    const ch: 1 | 2 | 3 | 4 = options?.chapter ?? (stageNumber <= 10 ? 1 : stageNumber <= 20 ? 2 : stageNumber <= 30 ? 3 : 4);
+    const axis: SideScrollerScrollAxis = options?.scrollAxis ?? (stageNumber % 5 === 0 ? 'vertical' : 'horizontal');
+    const tod: SideScrollerTimeOfDay = options?.timeOfDay ?? (ch === 4 ? 'night' : ch === 3 ? 'golden_hour' : 'day');
+    const biomeId =
+      axis === 'vertical'
+        ? ch === 1
+          ? 'ancient-banyan'
+          : ch === 2
+            ? 'emerald-waterfall'
+            : ch === 3
+              ? 'autumn-maple-gorge'
+              : 'starlit-firefly-glade'
+        : ch === 1
+          ? 'sunlit-meadow'
+          : ch === 2
+            ? 'emerald-waterfall'
+            : ch === 3
+              ? 'autumn-maple-gorge'
+              : 'starlit-firefly-glade';
+    const stage = generateVerifiedWoodlandTrailStage({
+      id: stageNumber,
+      chapter: ch,
+      scrollAxis: axis,
+      timeOfDay: tod,
+      title: scheduledDate ? `Daily Trail ${scheduledDate}` : `Seeded Woodland Trail #${stageNumber}`,
+      storyIntro: scheduledDate
+        ? `Daily woodland adventure for ${scheduledDate}!`
+        : axis === 'vertical'
+          ? 'Climb high through the woodland canopy!'
+          : 'Cross meadows, thorns, river crabs, and wide wooden ferries!',
+      biomeId,
+      heroId: axis === 'vertical' ? (stageNumber % 2 === 0 ? 'koko-monkey' : 'willow-squirrel') : 'hazel-hen',
+      goalCritterId: axis === 'vertical' ? 'bramble-owl' : 'chicks-nest',
+      segments: axis === 'vertical' ? 12 + ch : 8 + Math.min(4, ch),
+      includeFerry: axis !== 'vertical',
+      wideRiver: axis !== 'vertical',
+      includeSprings: true,
+      includeMoving: ch >= 2 || axis === 'vertical',
+      includeCrumble: ch >= 3,
+      includeThorns: axis !== 'vertical',
+      includeEnemies: true,
+      seed,
+    });
+    return {
+      id,
+      gameId,
+      mode,
+      stageNumber,
+      scheduledDate,
+      difficulty: ch === 1 ? 'easy' : ch === 2 ? 'normal' : ch === 3 ? 'hard' : 'master',
+      par: stage.parTimeSec,
+      payload: stage,
+      solution: null,
+      seed,
+      status: 'active',
+      source,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+  }
 
   if (gameId === 'critterlink') {
     const act: 1 | 2 | 3 | 4 =
@@ -318,6 +389,9 @@ export async function seedStagesForGame(
     seedBase?: number;
     zoneCount?: number;
     journeyAxis?: CritterlinkJourneyAxis;
+    scrollAxis?: SideScrollerScrollAxis;
+    timeOfDay?: SideScrollerTimeOfDay;
+    chapter?: 1 | 2 | 3 | 4;
     triggerType?: 'manual' | 'cron' | 'bootstrap';
     triggeredBy?: string;
   },
@@ -380,7 +454,13 @@ export async function seedStagesForGame(
         seed,
         dateKey,
         triggerType === 'cron' ? 'cron_seed' : 'admin_seed',
-        { zoneCount: opts.zoneCount, journeyAxis: opts.journeyAxis },
+        {
+          zoneCount: opts.zoneCount,
+          journeyAxis: opts.journeyAxis,
+          scrollAxis: opts.scrollAxis,
+          timeOfDay: opts.timeOfDay,
+          chapter: opts.chapter,
+        },
       );
       toInsert.push(stage);
       existingStageNumbers.add(stageNumber);
@@ -402,7 +482,13 @@ export async function seedStagesForGame(
         seed,
         null,
         triggerType === 'cron' ? 'cron_seed' : 'admin_seed',
-        { zoneCount: opts.zoneCount, journeyAxis: opts.journeyAxis },
+        {
+          zoneCount: opts.zoneCount,
+          journeyAxis: opts.journeyAxis,
+          scrollAxis: opts.scrollAxis,
+          timeOfDay: opts.timeOfDay,
+          chapter: opts.chapter,
+        },
       );
       toInsert.push(stage);
       existingStageNumbers.add(stageNumber);

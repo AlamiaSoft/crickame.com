@@ -595,7 +595,7 @@ const MCP_TOOLS: McpToolDef[] = [
   {
     name: 'studio_design_platformer_stage',
     description:
-      'Creates 1–20 verified declarative SideScrollerStageSpec levels (mossy cliffs, timber bridges, spring toadstools, moving platforms, and riverboat ferries) for Woodland Trail and reusable side-scrollers.',
+      'Creates 1–20 verified declarative SideScrollerStageSpec levels (horizontal long meadows with thorns/wide ferries/river-climbing crabs OR vertical climbing ascents with monkeys/squirrels/red pandas, plus dynamic time-of-day lighting).',
     scope: 'creator',
     inputSchema: {
       type: 'object',
@@ -605,11 +605,17 @@ const MCP_TOOLS: McpToolDef[] = [
         biomeId: { type: 'string' },
         heroId: { type: 'string' },
         goalCritterId: { type: 'string' },
-        segments: { type: 'number', description: 'Number of trail segments (4–10)' },
+        chapter: { type: 'number', description: 'Campaign chapter 1–4' },
+        scrollAxis: { type: 'string', description: 'horizontal | vertical | mixed' },
+        timeOfDay: { type: 'string', description: 'dawn | day | golden_hour | twilight | night' },
+        segments: { type: 'number', description: 'Number of trail segments (7–13 horizontal, 11–18 vertical)' },
         includeFerry: { type: 'boolean' },
+        wideRiver: { type: 'boolean' },
         includeSprings: { type: 'boolean' },
         includeMoving: { type: 'boolean' },
         includeCrumble: { type: 'boolean' },
+        includeThorns: { type: 'boolean' },
+        includeEnemies: { type: 'boolean' },
         count: { type: 'number', description: 'Optional batch size (1–20, default 1)' },
         seed: { type: 'number' },
       },
@@ -1604,18 +1610,43 @@ mcpRouter.post('/', async (c) => {
         const buildOne = (idx: number) => {
           const itemSeed = seed + idx * 4999;
           const baseTitle = String(args.title || 'Woodland Trail').slice(0, 42);
+          const scrollAxis =
+            args.scrollAxis === 'vertical' || args.scrollAxis === 'mixed' ? args.scrollAxis : 'horizontal';
+          const timeOfDay =
+            args.timeOfDay === 'dawn' ||
+            args.timeOfDay === 'day' ||
+            args.timeOfDay === 'golden_hour' ||
+            args.timeOfDay === 'twilight' ||
+            args.timeOfDay === 'night'
+              ? args.timeOfDay
+              : undefined;
+          const chapter =
+            typeof args.chapter === 'number' && args.chapter >= 1 && args.chapter <= 4
+              ? (Math.round(args.chapter) as 1 | 2 | 3 | 4)
+              : undefined;
           const stage = generateVerifiedWoodlandTrailStage({
             id: ((itemSeed + idx) % 9000) + 100,
+            chapter,
+            scrollAxis,
+            timeOfDay,
             title: batchCount > 1 ? `${baseTitle} #${idx + 1}`.slice(0, 48) : baseTitle,
             storyIntro: String(args.storyIntro || 'Hop across mossy cliffs & wooden riverboats!').slice(0, 140),
-            biomeId: String(args.biomeId || 'sunlit-meadow'),
-            heroId: String(args.heroId || 'hazel-hen'),
-            goalCritterId: String(args.goalCritterId || 'chicks-nest'),
-            segments: typeof args.segments === 'number' ? Math.max(4, Math.min(10, Math.round(args.segments))) : 6,
-            includeFerry: typeof args.includeFerry === 'boolean' ? args.includeFerry : true,
+            biomeId: String(args.biomeId || (scrollAxis === 'vertical' ? 'ancient-banyan' : 'sunlit-meadow')),
+            heroId: String(args.heroId || (scrollAxis === 'vertical' ? 'koko-monkey' : 'hazel-hen')),
+            goalCritterId: String(args.goalCritterId || (scrollAxis === 'vertical' ? 'bramble-owl' : 'chicks-nest')),
+            segments:
+              typeof args.segments === 'number'
+                ? Math.max(scrollAxis === 'vertical' ? 11 : 7, Math.min(scrollAxis === 'vertical' ? 18 : 13, Math.round(args.segments)))
+                : scrollAxis === 'vertical'
+                  ? 13
+                  : 8,
+            includeFerry: typeof args.includeFerry === 'boolean' ? args.includeFerry : scrollAxis !== 'vertical',
+            wideRiver: typeof args.wideRiver === 'boolean' ? args.wideRiver : true,
             includeSprings: typeof args.includeSprings === 'boolean' ? args.includeSprings : true,
             includeMoving: typeof args.includeMoving === 'boolean' ? args.includeMoving : idx % 2 === 1,
             includeCrumble: typeof args.includeCrumble === 'boolean' ? args.includeCrumble : false,
+            includeThorns: typeof args.includeThorns === 'boolean' ? args.includeThorns : scrollAxis !== 'vertical',
+            includeEnemies: typeof args.includeEnemies === 'boolean' ? args.includeEnemies : true,
             seed: itemSeed,
           });
           return { stage, verification: verifySideScrollerStage(stage) };
