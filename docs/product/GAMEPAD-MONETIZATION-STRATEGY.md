@@ -63,14 +63,14 @@ Reward Engine supports configurable reward types with separate face value, fulfi
 3. **Game-specific benefits:** one or more months Ad-Free for the game associated with the pass; premium content, cosmetics, themes and modes.
 4. **Creator benefits:** GamePad Studio/Creator Studio AI credits, asset-generation credits, templates, publishing credits and creator subscriptions.
 5. **Creator marketplace benefits:** promotion/placement subject to inventory and published terms.
-6. **Vouchers:** food, grocery, shopping, retail and entertainment.
-7. **Digital subscriptions / Alamia ecosystem:** limited subscriptions or usage credits for other Alamia products, issued as explicit product entitlements with expiry, usage limits and internal transfer pricing.
+6. **GamePad branded merchandise:** T-shirts, hoodies, caps, mugs, tumblers, bottles, notebooks, diaries, pens, mousepads, stickers and keychains. Offer standard and limited-edition game-specific collections. Redemption value is the amount deducted from the user's reward entitlement; separately record procurement, branding, packaging, shipping, handling, returns and taxes as actual fulfillment cost. Display stock, sizes, delivery regions, shipping charges, estimated delivery and return/replacement terms before redemption.\n7. **Vouchers:** food, grocery, shopping, retail and entertainment.
+8. **Digital subscriptions / Alamia ecosystem:** limited subscriptions or usage credits for other Alamia products, issued as explicit product entitlements with expiry, usage limits and internal transfer pricing.
 
 ### Wallet and entitlement accounting
 - Separate pending, verified, reversed, cash-eligible and non-cash entitlements.
 - Non-cash face value never becomes cash-eligible balance.
 - Rs 10,000 is a proposed cash withdrawal threshold, not a forfeiture rule. Verified balances remain recorded under published terms and applicable law.
-- Telecom, subscriptions and creator credits have separate fulfillment and cost records.
+- Telecom, merchandise, subscriptions and creator credits have separate fulfillment and cost records. Merchandise redemptions create a fulfillment obligation; reward face value is not the merchandise's cost of goods.
 - Record source campaign, game, pass period, referral, reward type, face value, economic cost, state, expiry, fulfillment and reversal.
 - Cash liabilities are recorded when earned/vested under approved terms. The threshold changes payout timing, not expense/liability recognition.
 - Do not assume expiry, breakage or unclaimed balances become profit.
@@ -88,7 +88,7 @@ Reward Engine supports configurable reward types with separate face value, fulfi
 
 Revenue streams: Play Store and web ads (separately); game-specific Ad-Free sales; game-specific monthly Earn Passes (web, subject to approvals); creator marketplace fees; creator subscriptions/tools; sponsorships and contracted partner-funded rewards. Cross-product revenue counts only where GamePad actually receives revenue; eliminate internal Alamia transfers in consolidated group reporting.
 
-Track: reward face-value accrual and fulfillment cost by type; cash liabilities; telecom/voucher costs; foregone ad contribution; Studio AI/inference/storage costs; cross-product transfer cost; payment/payout fees; refunds/chargebacks/fraud; hosting/CDN/database/third-party services; marketing; creator share; support/moderation; payroll/contractors; legal/compliance; taxes.
+Track: reward face-value accrual and fulfillment cost by type; cash liabilities; telecom/voucher costs; merchandise procurement, branding, packaging, shipping, returns and taxes; foregone ad contribution; Studio AI/inference/storage costs; cross-product transfer cost; payment/payout fees; refunds/chargebacks/fraud; hosting/CDN/database/third-party services; marketing; creator share; support/moderation; payroll/contractors; legal/compliance; taxes.
 
 Report gross revenue, direct costs, contribution, operating expenses, operating profit/loss, cash requirement, reward liabilities and maximum exposure separately. Do not call delayed withdrawals or unredeemed rewards profit.
 
@@ -128,7 +128,7 @@ See [GamePad Reward Economics Simulator](./GAMEPAD-REWARD-ECONOMICS-SIMULATOR.ht
 | Maximum reward face value of 2× pass price per pass period | Locked |
 | Variable maximum referrals by tier | Adopted direction; tier values configurable |
 | Rs 10,000 cash withdrawal threshold | Proposed rule; legal/payment review required |
-| Telecom, game benefits, vouchers, creator credits, Alamia entitlements | Adopted reward categories |
+| Telecom, game benefits, vouchers, creator credits, Alamia entitlements and GamePad branded merchandise | Adopted reward categories |
 | Game-specific Ad-Free months | Adopted direction |
 | Creator Studio credits and subscriptions | Adopted direction |
 | Creator marketplace and platform fee | Strategic direction; fee/settlement unapproved |
