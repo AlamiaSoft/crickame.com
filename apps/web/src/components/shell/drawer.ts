@@ -277,6 +277,41 @@ export class GamepadDrawer extends BaseElement {
                 </div>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold uppercase">120</span>
               </a>
+              <a href="/arcade/ricochet-sniper" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-rose-400">my_location</span>
+                  <span>Ricochet Sniper</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/tower-toppler" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-cyan-400">view_in_ar</span>
+                  <span>Tower Toppler 3D</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">3D</span>
+              </a>
+              <a href="/arcade/orbit-blaster" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-sky-400">radio_button_checked</span>
+                  <span>Orbit Blaster</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/magnet-slingshot" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-blue-400">bolt</span>
+                  <span>Magnet Slingshot</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold uppercase">Daily</span>
+              </a>
+              <a href="/arcade/dual-thumb-crossfire" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-fuchsia-400">graphic_eq</span>
+                  <span>Dual-Thumb Crossfire</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 font-bold uppercase">New</span>
+              </a>
               <a href="/arcade/galaxy-invaders" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[18px] text-purple-400">sports_esports</span>

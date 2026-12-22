@@ -1,0 +1,4887 @@
+[
+  {
+    "stage": 1,
+    "name": "Sector 1 · Orbit 1",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 7,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.06,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.86,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.1
+      }
+    ]
+  },
+  {
+    "stage": 2,
+    "name": "Sector 1 · Orbit 2",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 7,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.25,
+        "direction": 1,
+        "pattern": "steady",
+        "reverseInterval": 3.63,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      }
+    ]
+  },
+  {
+    "stage": 3,
+    "name": "Sector 1 · Orbit 3",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 8,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.21,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.79,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.1
+      }
+    ]
+  },
+  {
+    "stage": 4,
+    "name": "Sector 1 · Orbit 4",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 8,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.12,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.03,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.45,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.04,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.1
+      }
+    ]
+  },
+  {
+    "stage": 5,
+    "name": "Sector 1 · Orbit 5",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 9,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.18,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.92,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.1
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.4,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.74,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.1
+      }
+    ]
+  },
+  {
+    "stage": 6,
+    "name": "Sector 1 · Orbit 6",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 9,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.06,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.91,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.44,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.62,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      }
+    ]
+  },
+  {
+    "stage": 7,
+    "name": "Sector 1 · Orbit 7",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 10,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.11,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.9,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.59,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.21,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      }
+    ]
+  },
+  {
+    "stage": 8,
+    "name": "Sector 1 · Orbit 8",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 10,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.29,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.33,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.61,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.37,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      }
+    ]
+  },
+  {
+    "stage": 9,
+    "name": "Sector 1 · Orbit 9",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 11,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.22,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.89,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.51,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.65,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.65
+      }
+    ]
+  },
+  {
+    "stage": 10,
+    "name": "BOSS: Aegis Prime",
+    "isBossStage": true,
+    "bossName": "Aegis Prime",
+    "coreHp": 14,
+    "turretSpeed": 1.18,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 1.14,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.96,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.36,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.74,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 1.91,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.76,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 11,
+    "name": "Sector 2 · Orbit 11",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 11,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.21,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.12,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.13
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.75,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.6,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.69
+      }
+    ]
+  },
+  {
+    "stage": 12,
+    "name": "Sector 2 · Orbit 12",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 12,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.48,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.71,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.13
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.56,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.86,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.69
+      }
+    ]
+  },
+  {
+    "stage": 13,
+    "name": "Sector 2 · Orbit 13",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 12,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.48,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.59,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.69
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.73,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.58,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.13
+      }
+    ]
+  },
+  {
+    "stage": 14,
+    "name": "Sector 2 · Orbit 14",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 13,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.28,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.62,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.69
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.52,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.88,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.69
+      }
+    ]
+  },
+  {
+    "stage": 15,
+    "name": "Sector 2 · Orbit 15",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 13,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.49,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.78,
+        "color": "#38BDF8",
+        "arcCount": 4,
+        "arcSpanRad": 0.84
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.59,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.27,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.13
+      }
+    ]
+  },
+  {
+    "stage": 16,
+    "name": "Sector 2 · Orbit 16",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 14,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.34,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.35,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 0.84
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.63,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.77,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.69
+      }
+    ]
+  },
+  {
+    "stage": 17,
+    "name": "Sector 2 · Orbit 17",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 14,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.46,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.26,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 0.84
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.72,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.91,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.69
+      }
+    ]
+  },
+  {
+    "stage": 18,
+    "name": "Sector 2 · Orbit 18",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 15,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.5,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.61,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.13
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.55,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.55,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.69
+      }
+    ]
+  },
+  {
+    "stage": 19,
+    "name": "Sector 2 · Orbit 19",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 15,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.2,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.73,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.13
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.54,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.67,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.13
+      }
+    ]
+  },
+  {
+    "stage": 20,
+    "name": "BOSS: Chronos Gyro",
+    "isBossStage": true,
+    "bossName": "Chronos Gyro",
+    "coreHp": 16,
+    "turretSpeed": 1.26,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 1.25,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.83,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.71,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.33,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 1.95,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.08,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 21,
+    "name": "Sector 3 · Orbit 21",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 16,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.42,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.8,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.15
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.64,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.99,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.15
+      }
+    ]
+  },
+  {
+    "stage": 22,
+    "name": "Sector 3 · Orbit 22",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 16,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.56,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.69,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 0.86
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.92,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.36,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      }
+    ]
+  },
+  {
+    "stage": 23,
+    "name": "Sector 3 · Orbit 23",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 17,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.41,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.65,
+        "color": "#F59E0B",
+        "arcCount": 4,
+        "arcSpanRad": 0.86
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.9,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.99,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      }
+    ]
+  },
+  {
+    "stage": 24,
+    "name": "Sector 3 · Orbit 24",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 17,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.63,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.45,
+        "color": "#2DD4BF",
+        "arcCount": 4,
+        "arcSpanRad": 0.86
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.72,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.83,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      }
+    ]
+  },
+  {
+    "stage": 25,
+    "name": "Sector 3 · Orbit 25",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.58,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.02,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.15
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.86,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.21,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.15
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.2,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.62,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      }
+    ]
+  },
+  {
+    "stage": 26,
+    "name": "Sector 3 · Orbit 26",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.53,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.12,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 0.86
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.71,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.35,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 1.92,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.83,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      }
+    ]
+  },
+  {
+    "stage": 27,
+    "name": "Sector 3 · Orbit 27",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.33,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.13,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.15
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.75,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.87,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.15
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.18,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.51,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      }
+    ]
+  },
+  {
+    "stage": 28,
+    "name": "Sector 3 · Orbit 28",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.59,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.06,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.15
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.9,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.86,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 1.96,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 4,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      }
+    ]
+  },
+  {
+    "stage": 29,
+    "name": "Sector 3 · Orbit 29",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.64,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.92,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.15
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.9,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.28,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 1.97,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.39,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.73
+      }
+    ]
+  },
+  {
+    "stage": 30,
+    "name": "BOSS: Vortex Citadel",
+    "isBossStage": true,
+    "bossName": "Vortex Citadel",
+    "coreHp": 18,
+    "turretSpeed": 1.34,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 1.36,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.51,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.74,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.96,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.18,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.71,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 31,
+    "name": "Sector 4 · Orbit 31",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.73,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.62,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.89,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.56,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.14,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.45,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      }
+    ]
+  },
+  {
+    "stage": 32,
+    "name": "Sector 4 · Orbit 32",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.6,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.09,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.83,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.76,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.06,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.32,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      }
+    ]
+  },
+  {
+    "stage": 33,
+    "name": "Sector 4 · Orbit 33",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.79,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.63,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.87,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.16,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.04,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.3,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      }
+    ]
+  },
+  {
+    "stage": 34,
+    "name": "Sector 4 · Orbit 34",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.6,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.94,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.72,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.23,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.42,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      }
+    ]
+  },
+  {
+    "stage": 35,
+    "name": "Sector 4 · Orbit 35",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.59,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.76,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.01,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.11,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.25,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.11,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      }
+    ]
+  },
+  {
+    "stage": 36,
+    "name": "Sector 4 · Orbit 36",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.66,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.4,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.97,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.48,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.28,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.86,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      }
+    ]
+  },
+  {
+    "stage": 37,
+    "name": "Sector 4 · Orbit 37",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.5,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.62,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.85,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 4,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.22,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.74,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      }
+    ]
+  },
+  {
+    "stage": 38,
+    "name": "Sector 4 · Orbit 38",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.74,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.49,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.89,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.99,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.12,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.64,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      }
+    ]
+  },
+  {
+    "stage": 39,
+    "name": "Sector 4 · Orbit 39",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.51,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.38,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.18
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.95,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.85,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.33,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.41,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.77
+      }
+    ]
+  },
+  {
+    "stage": 40,
+    "name": "BOSS: Eclipse Warden",
+    "isBossStage": true,
+    "bossName": "Eclipse Warden",
+    "coreHp": 20,
+    "turretSpeed": 1.42,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 1.64,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.74,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.79,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.74,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.27,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.32,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 41,
+    "name": "Sector 5 · Orbit 41",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.9,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.61,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.94,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.8,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.36,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.62,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      }
+    ]
+  },
+  {
+    "stage": 42,
+    "name": "Sector 5 · Orbit 42",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.65,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.76,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.9,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.53,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.2,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.59,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      }
+    ]
+  },
+  {
+    "stage": 43,
+    "name": "Sector 5 · Orbit 43",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.83,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.5,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.19,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.79,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.42,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.32,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      }
+    ]
+  },
+  {
+    "stage": 44,
+    "name": "Sector 5 · Orbit 44",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.89,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.29,
+        "color": "#2DD4BF",
+        "arcCount": 4,
+        "arcSpanRad": 0.9
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.18,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.4,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.37,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.67,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      }
+    ]
+  },
+  {
+    "stage": 45,
+    "name": "Sector 5 · Orbit 45",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.81,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.74,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.93,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.92,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.49,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.48,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      }
+    ]
+  },
+  {
+    "stage": 46,
+    "name": "Sector 5 · Orbit 46",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.75,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.68,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.99,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.69,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.21,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.09,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      }
+    ]
+  },
+  {
+    "stage": 47,
+    "name": "Sector 5 · Orbit 47",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.85,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.73,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.17,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.07,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.32,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.13,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      }
+    ]
+  },
+  {
+    "stage": 48,
+    "name": "Sector 5 · Orbit 48",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.8,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.41,
+        "color": "#F59E0B",
+        "arcCount": 4,
+        "arcSpanRad": 0.9
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.99,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.66,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.43,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.94,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      }
+    ]
+  },
+  {
+    "stage": 49,
+    "name": "Sector 5 · Orbit 49",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.84,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.27,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 1.92,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.73,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.32,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.97,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.81
+      }
+    ]
+  },
+  {
+    "stage": 50,
+    "name": "BOSS: Hyperion Core",
+    "isBossStage": true,
+    "bossName": "Hyperion Core",
+    "coreHp": 22,
+    "turretSpeed": 1.5,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 1.76,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.57,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.12,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.61,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.22,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.8,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 51,
+    "name": "Sector 6 · Orbit 51",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.03,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.47,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.32,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.9,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.62,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.23,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      }
+    ]
+  },
+  {
+    "stage": 52,
+    "name": "Sector 6 · Orbit 52",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.77,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.34,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 0.92
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.31,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.44,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.57,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.89,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      }
+    ]
+  },
+  {
+    "stage": 53,
+    "name": "Sector 6 · Orbit 53",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.02,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.88,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.11,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.92,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.62,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.23,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      }
+    ]
+  },
+  {
+    "stage": 54,
+    "name": "Sector 6 · Orbit 54",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.8,
+        "color": "#2DD4BF",
+        "arcCount": 4,
+        "arcSpanRad": 0.92
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.12,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.2,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.43,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.83,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      }
+    ]
+  },
+  {
+    "stage": 55,
+    "name": "Sector 6 · Orbit 55",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.8,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.6,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.21,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.38,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.59,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.98,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      }
+    ]
+  },
+  {
+    "stage": 56,
+    "name": "Sector 6 · Orbit 56",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.02,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.21,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.33,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.89,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.38,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.07,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      }
+    ]
+  },
+  {
+    "stage": 57,
+    "name": "Sector 6 · Orbit 57",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.06,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.98,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.34,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.87,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.55,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.99,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      }
+    ]
+  },
+  {
+    "stage": 58,
+    "name": "Sector 6 · Orbit 58",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.98,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.77,
+        "color": "#F59E0B",
+        "arcCount": 4,
+        "arcSpanRad": 0.92
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.24,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.16,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.31,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.94,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      }
+    ]
+  },
+  {
+    "stage": 59,
+    "name": "Sector 6 · Orbit 59",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.87,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.64,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.23
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.11,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.8,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.36,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.49,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.85
+      }
+    ]
+  },
+  {
+    "stage": 60,
+    "name": "BOSS: Nova Leviathan",
+    "isBossStage": true,
+    "bossName": "Nova Leviathan",
+    "coreHp": 24,
+    "turretSpeed": 1.58,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 1.88,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.96,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.04,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.76,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.61,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.06,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 61,
+    "name": "Sector 7 · Orbit 61",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.08,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.61,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 0.94
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.42,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.44,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.58,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.95,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.26
+      }
+    ]
+  },
+  {
+    "stage": 62,
+    "name": "Sector 7 · Orbit 62",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.96,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 0.94
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.28,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.56,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.65,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.69,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      }
+    ]
+  },
+  {
+    "stage": 63,
+    "name": "Sector 7 · Orbit 63",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.92,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.81,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.26
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.19,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.66,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.26
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.59,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.73,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      }
+    ]
+  },
+  {
+    "stage": 64,
+    "name": "Sector 7 · Orbit 64",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.13,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.21,
+        "color": "#2DD4BF",
+        "arcCount": 4,
+        "arcSpanRad": 0.94
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.44,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.91,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.68,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.7,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      }
+    ]
+  },
+  {
+    "stage": 65,
+    "name": "Sector 7 · Orbit 65",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.14,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.64,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.26
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.42,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.31,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.6,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.88,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      }
+    ]
+  },
+  {
+    "stage": 66,
+    "name": "Sector 7 · Orbit 66",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.9,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.13,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 0.94
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.32,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.18,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.67,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.87,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      }
+    ]
+  },
+  {
+    "stage": 67,
+    "name": "Sector 7 · Orbit 67",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 1.94,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.35,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 0.94
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.37,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.14,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.26
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.49,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.51,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      }
+    ]
+  },
+  {
+    "stage": 68,
+    "name": "Sector 7 · Orbit 68",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.2,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.65,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.26
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.46,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.88,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.46,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.3,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      }
+    ]
+  },
+  {
+    "stage": 69,
+    "name": "Sector 7 · Orbit 69",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.16,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.05,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.26
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.45,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.92,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.6,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.76,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.88
+      }
+    ]
+  },
+  {
+    "stage": 70,
+    "name": "BOSS: Singularity Crown",
+    "isBossStage": true,
+    "bossName": "Singularity Crown",
+    "coreHp": 26,
+    "turretSpeed": 1.66,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 2.19,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.32,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.42,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.92,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.5,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.09,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 71,
+    "name": "Sector 8 · Orbit 71",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.22,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.89,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 0.96
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.39,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.64,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.91,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.29,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      }
+    ]
+  },
+  {
+    "stage": 72,
+    "name": "Sector 8 · Orbit 72",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.15,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.31,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.52,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.33,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.71,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.48,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      }
+    ]
+  },
+  {
+    "stage": 73,
+    "name": "Sector 8 · Orbit 73",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.29,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.94,
+        "color": "#F59E0B",
+        "arcCount": 4,
+        "arcSpanRad": 0.96
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.52,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.3,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.73,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.1,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      }
+    ]
+  },
+  {
+    "stage": 74,
+    "name": "Sector 8 · Orbit 74",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.05,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.48,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.34,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.17,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.62,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.96,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      }
+    ]
+  },
+  {
+    "stage": 75,
+    "name": "Sector 8 · Orbit 75",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.11,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.35,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.56,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.07,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.59,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.95,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      }
+    ]
+  },
+  {
+    "stage": 76,
+    "name": "Sector 8 · Orbit 76",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.25,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.57,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 0.96
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.47,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.11,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.64,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.66,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      }
+    ]
+  },
+  {
+    "stage": 77,
+    "name": "Sector 8 · Orbit 77",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.3,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.96,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 0.96
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.37,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.21,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.68,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.48,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      }
+    ]
+  },
+  {
+    "stage": 78,
+    "name": "Sector 8 · Orbit 78",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.2,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.76,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.49,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.57,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.73,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.93,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      }
+    ]
+  },
+  {
+    "stage": 79,
+    "name": "Sector 8 · Orbit 79",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.32,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.84,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.58,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.79,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.28
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.64,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.92,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 1.92
+      }
+    ]
+  },
+  {
+    "stage": 80,
+    "name": "BOSS: Helios Bastion",
+    "isBossStage": true,
+    "bossName": "Helios Bastion",
+    "coreHp": 28,
+    "turretSpeed": 1.74,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 2.31,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.9,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.55,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.4,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.71,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.71,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 81,
+    "name": "Sector 9 · Orbit 81",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.39,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.27,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.46,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.62,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.91,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.1,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 82,
+    "name": "Sector 9 · Orbit 82",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.47,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.71,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.63,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.22,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.97,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.17,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      }
+    ]
+  },
+  {
+    "stage": 83,
+    "name": "Sector 9 · Orbit 83",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.42,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.14,
+        "color": "#F59E0B",
+        "arcCount": 4,
+        "arcSpanRad": 0.98
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.69,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.36,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.93,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.92,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      }
+    ]
+  },
+  {
+    "stage": 84,
+    "name": "Sector 9 · Orbit 84",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.45,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.9,
+        "color": "#2DD4BF",
+        "arcCount": 4,
+        "arcSpanRad": 0.98
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.73,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.57,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.92,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.31,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      }
+    ]
+  },
+  {
+    "stage": 85,
+    "name": "Sector 9 · Orbit 85",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.19,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.99,
+        "color": "#38BDF8",
+        "arcCount": 4,
+        "arcSpanRad": 0.98
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.74,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.34,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.8,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.86,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      }
+    ]
+  },
+  {
+    "stage": 86,
+    "name": "Sector 9 · Orbit 86",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.27,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.68,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.51,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.71,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.02,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.8,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 87,
+    "name": "Sector 9 · Orbit 87",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.27,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.39,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.49,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.63,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.88,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.85,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 88,
+    "name": "Sector 9 · Orbit 88",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.39,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.99,
+        "color": "#F59E0B",
+        "arcCount": 4,
+        "arcSpanRad": 0.98
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.72,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.87,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.74,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.27,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 89,
+    "name": "Sector 9 · Orbit 89",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.29,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.93,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.49,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.77,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.85,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.62,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      }
+    ]
+  },
+  {
+    "stage": 90,
+    "name": "BOSS: Obsidian Halo",
+    "isBossStage": true,
+    "bossName": "Obsidian Halo",
+    "coreHp": 30,
+    "turretSpeed": 1.82,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 2.39,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.8,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.58,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.8,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.84,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.85,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 91,
+    "name": "Sector 10 · Orbit 91",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.63,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.14,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.61,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.93,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.18,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.3,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      }
+    ]
+  },
+  {
+    "stage": 92,
+    "name": "Sector 10 · Orbit 92",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.31,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.95,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 1
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.87,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.66,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.13,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.03,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 2
+      }
+    ]
+  },
+  {
+    "stage": 93,
+    "name": "Sector 10 · Orbit 93",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.48,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.26,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.6,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.4,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.14,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.66,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      }
+    ]
+  },
+  {
+    "stage": 94,
+    "name": "Sector 10 · Orbit 94",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.48,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.88,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.63,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.43,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.02,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.62,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      }
+    ]
+  },
+  {
+    "stage": 95,
+    "name": "Sector 10 · Orbit 95",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.35,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.07,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.76,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.9,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.97,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.7,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 2
+      }
+    ]
+  },
+  {
+    "stage": 96,
+    "name": "Sector 10 · Orbit 96",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.32,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.26,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 1
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.82,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.67,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.98,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.76,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2
+      }
+    ]
+  },
+  {
+    "stage": 97,
+    "name": "Sector 10 · Orbit 97",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.36,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.95,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.7,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.62,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.06,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.39,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      }
+    ]
+  },
+  {
+    "stage": 98,
+    "name": "Sector 10 · Orbit 98",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.45,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.57,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.66,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.91,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 2.87,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.07,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 2
+      }
+    ]
+  },
+  {
+    "stage": 99,
+    "name": "Sector 10 · Orbit 99",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.5,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.32,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.76,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.65,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 2
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.1,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.52,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.34
+      }
+    ]
+  },
+  {
+    "stage": 100,
+    "name": "BOSS: Omega Reactor",
+    "isBossStage": true,
+    "bossName": "Omega Reactor",
+    "coreHp": 32,
+    "turretSpeed": 1.9,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 2.62,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.91,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.6,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.59,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.02,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.91,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 101,
+    "name": "Sector 11 · Orbit 101",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.52,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.64,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.86,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.38,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.04,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.68,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 102,
+    "name": "Sector 11 · Orbit 102",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.77,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.62,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 1.02
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.79,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.07,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.63,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      }
+    ]
+  },
+  {
+    "stage": 103,
+    "name": "Sector 11 · Orbit 103",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.56,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.33,
+        "color": "#F59E0B",
+        "arcCount": 4,
+        "arcSpanRad": 1.02
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.87,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.42,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.06,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.95,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      }
+    ]
+  },
+  {
+    "stage": 104,
+    "name": "Sector 11 · Orbit 104",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.53,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.09,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.79,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.81,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.3,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.81,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      }
+    ]
+  },
+  {
+    "stage": 105,
+    "name": "Sector 11 · Orbit 105",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.59,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.7,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.06,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.31,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.31,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      }
+    ]
+  },
+  {
+    "stage": 106,
+    "name": "Sector 11 · Orbit 106",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.65,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.76,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 1.02
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.95,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.48,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.22,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.7,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 107,
+    "name": "Sector 11 · Orbit 107",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.55,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 2.93,
+        "color": "#F43F5E",
+        "arcCount": 4,
+        "arcSpanRad": 1.02
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.92,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.71,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.05,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.81,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      }
+    ]
+  },
+  {
+    "stage": 108,
+    "name": "Sector 11 · Orbit 108",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.5,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.95,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.01,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.68,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.08,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 2.65,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 109,
+    "name": "Sector 11 · Orbit 109",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.48,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.42,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.05,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.6,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.21,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.05,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 110,
+    "name": "BOSS: Polaris Dreadnought",
+    "isBossStage": true,
+    "bossName": "Polaris Dreadnought",
+    "coreHp": 34,
+    "turretSpeed": 1.98,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 2.47,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.83,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.91,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.78,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.1,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.58,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  },
+  {
+    "stage": 111,
+    "name": "Sector 12 · Orbit 111",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.72,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.64,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 1.02
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.07,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.32,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.21,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.7,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 112,
+    "name": "Sector 12 · Orbit 112",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.89,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.74,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.91,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.36,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.18,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.03,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 113,
+    "name": "Sector 12 · Orbit 113",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.87,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.38,
+        "color": "#F59E0B",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.06,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.38,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.36,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.07,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 114,
+    "name": "Sector 12 · Orbit 114",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.91,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.84,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.02,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.45,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.5,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 115,
+    "name": "Sector 12 · Orbit 115",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.61,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.42,
+        "color": "#38BDF8",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 2.99,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.24,
+        "color": "#A855F7",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.41,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 2.7,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 116,
+    "name": "Sector 12 · Orbit 116",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.68,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.02,
+        "color": "#A855F7",
+        "arcCount": 4,
+        "arcSpanRad": 1.02
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.01,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.94,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.47,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.46,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 117,
+    "name": "Sector 12 · Orbit 117",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.75,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.39,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.06,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.84,
+        "color": "#F59E0B",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.29,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.29,
+        "color": "#2DD4BF",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 118,
+    "name": "Sector 12 · Orbit 118",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.72,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.81,
+        "color": "#F59E0B",
+        "arcCount": 4,
+        "arcSpanRad": 1.02
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.14,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.09,
+        "color": "#2DD4BF",
+        "arcCount": 3,
+        "arcSpanRad": 1.36
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.2,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.87,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 119,
+    "name": "Sector 12 · Orbit 119",
+    "isBossStage": false,
+    "bossName": null,
+    "coreHp": 18,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 13,
+        "baseSpeed": 2.7,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.52,
+        "color": "#2DD4BF",
+        "arcCount": 4,
+        "arcSpanRad": 1.02
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.15,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.74,
+        "color": "#38BDF8",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.44,
+        "direction": -1,
+        "pattern": "steady",
+        "reverseInterval": 3.89,
+        "color": "#A855F7",
+        "arcCount": 2,
+        "arcSpanRad": 2.04
+      }
+    ]
+  },
+  {
+    "stage": 120,
+    "name": "BOSS: Infinity Sentinel",
+    "isBossStage": true,
+    "bossName": "Infinity Sentinel",
+    "coreHp": 36,
+    "turretSpeed": 2.03,
+    "rings": [
+      {
+        "radiusFactor": 0.42,
+        "thickness": 15,
+        "baseSpeed": 2.79,
+        "direction": 1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.11,
+        "color": "#F43F5E",
+        "arcCount": 3,
+        "arcSpanRad": 1.31
+      },
+      {
+        "radiusFactor": 0.59,
+        "thickness": 13,
+        "baseSpeed": 3.07,
+        "direction": -1,
+        "pattern": "reverse_trap",
+        "reverseInterval": 3.54,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      },
+      {
+        "radiusFactor": 0.76,
+        "thickness": 13,
+        "baseSpeed": 3.17,
+        "direction": 1,
+        "pattern": "stutter",
+        "reverseInterval": 3.13,
+        "color": "#F43F5E",
+        "arcCount": 2,
+        "arcSpanRad": 1.96
+      }
+    ]
+  }
+]

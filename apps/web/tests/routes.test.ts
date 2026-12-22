@@ -39,6 +39,11 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/arcade/splash-buster')).toBe('splash-buster.html');
     expect(resolveHtmlFileForPath('/arcade/skyburst')).toBe('skyburst.html');
     expect(resolveHtmlFileForPath('/arcade/orbital-defense')).toBe('orbital-defense.html');
+    expect(resolveHtmlFileForPath('/arcade/ricochet-sniper')).toBe('ricochet-sniper.html');
+    expect(resolveHtmlFileForPath('/arcade/tower-toppler')).toBe('tower-toppler.html');
+    expect(resolveHtmlFileForPath('/arcade/orbit-blaster')).toBe('orbit-blaster.html');
+    expect(resolveHtmlFileForPath('/arcade/magnet-slingshot')).toBe('magnet-slingshot.html');
+    expect(resolveHtmlFileForPath('/arcade/dual-thumb-crossfire')).toBe('dual-thumb-crossfire.html');
     expect(resolveHtmlFileForPath('/puzzles/prism-pulse')).toBe('prism-pulse.html');
     expect(resolveHtmlFileForPath('/board/ludo-arena')).toBe('ludo-arena.html');
     expect(resolveHtmlFileForPath('/arcade/orbit-snap')).toBe('orbit-snap.html');
@@ -90,6 +95,12 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(resolveHtmlFileForPath('/splash-buster')).toBe('splash-buster.html');
     expect(resolveHtmlFileForPath('/skyburst')).toBe('skyburst.html');
     expect(resolveHtmlFileForPath('/orbital-defense')).toBe('orbital-defense.html');
+    expect(resolveHtmlFileForPath('/ricochet-sniper')).toBe('ricochet-sniper.html');
+    expect(resolveHtmlFileForPath('/tower-toppler')).toBe('tower-toppler.html');
+    expect(resolveHtmlFileForPath('/orbit-blaster')).toBe('orbit-blaster.html');
+    expect(resolveHtmlFileForPath('/magnet-slingshot')).toBe('magnet-slingshot.html');
+    expect(resolveHtmlFileForPath('/dual-thumb-crossfire')).toBe('dual-thumb-crossfire.html');
+    expect(resolveHtmlFileForPath('/crossfire')).toBe('dual-thumb-crossfire.html');
     expect(resolveHtmlFileForPath('/prism-pulse')).toBe('prism-pulse.html');
     expect(resolveHtmlFileForPath('/ludo-arena')).toBe('ludo-arena.html');
     expect(resolveHtmlFileForPath('/orbit-snap')).toBe('orbit-snap.html');

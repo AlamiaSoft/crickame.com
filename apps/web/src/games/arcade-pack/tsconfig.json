@@ -22,9 +22,19 @@
     "../splash-buster",
     "../skyburst",
     "../orbital-defense",
+    "../ricochet-sniper",
+    "../tower-toppler",
+    "../orbit-blaster",
+    "../magnet-slingshot",
+    "../dual-thumb-crossfire",
     "../melashot.tsx",
     "../splash-buster.tsx",
     "../skyburst.tsx",
-    "../orbital-defense.tsx"
+    "../orbital-defense.tsx",
+    "../ricochet-sniper.tsx",
+    "../tower-toppler.tsx",
+    "../orbit-blaster.tsx",
+    "../magnet-slingshot.tsx",
+    "../dual-thumb-crossfire.tsx"
   ]
 }

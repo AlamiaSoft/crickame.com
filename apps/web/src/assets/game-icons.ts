@@ -65,7 +65,12 @@ export type GameIconId =
   | 'melashot'
   | 'splash-buster'
   | 'skyburst'
-  | 'orbital-defense';
+  | 'orbital-defense'
+  | 'ricochet-sniper'
+  | 'tower-toppler'
+  | 'orbit-blaster'
+  | 'magnet-slingshot'
+  | 'dual-thumb-crossfire';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -534,6 +539,46 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #38BDF8, #4338CA)',
     motifId: 'orbital-rings',
     hrefMatchers: ['/arcade/orbital-defense', '/orbital-defense'],
+  },
+  {
+    id: 'ricochet-sniper',
+    title: 'Ricochet Sniper',
+    subtitle: 'Laser Bank-Shot Puzzle',
+    cardGradient: 'linear-gradient(135deg, #F43F5E, #881337)',
+    motifId: 'circuit-traces',
+    hrefMatchers: ['/arcade/ricochet-sniper', '/ricochet-sniper'],
+  },
+  {
+    id: 'tower-toppler',
+    title: 'Tower Toppler 3D',
+    subtitle: 'Rotating Stack Demolition',
+    cardGradient: 'linear-gradient(135deg, #06B6D4, #0F766E)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/tower-toppler', '/tower-toppler'],
+  },
+  {
+    id: 'orbit-blaster',
+    title: 'Orbit Blaster',
+    subtitle: 'Spinning Core Shooter',
+    cardGradient: 'linear-gradient(135deg, #38BDF8, #1E3A8A)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/orbit-blaster', '/orbit-blaster'],
+  },
+  {
+    id: 'magnet-slingshot',
+    title: 'Magnet Slingshot',
+    subtitle: 'Polarity Curve & Daily',
+    cardGradient: 'linear-gradient(135deg, #3B82F6, #EC4899)',
+    motifId: 'hex-gems',
+    hrefMatchers: ['/arcade/magnet-slingshot', '/magnet-slingshot'],
+  },
+  {
+    id: 'dual-thumb-crossfire',
+    title: 'Dual-Thumb Crossfire',
+    subtitle: 'Twin-Turret Rhythm Arcade',
+    cardGradient: 'linear-gradient(135deg, #D946EF, #06B6D4)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/dual-thumb-crossfire', '/dual-thumb-crossfire', '/crossfire'],
   },
 ] as const;
 
@@ -1325,6 +1370,11 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'splash-buster': return buildSplashBusterIconSvg();
     case 'skyburst': return buildSkyburstIconSvg();
     case 'orbital-defense': return buildOrbitalDefenseIconSvg();
+    case 'ricochet-sniper': return buildRicochetSniperIconSvg();
+    case 'tower-toppler': return buildTowerTopplerIconSvg();
+    case 'orbit-blaster': return buildOrbitBlasterIconSvg();
+    case 'magnet-slingshot': return buildMagnetSlingshotIconSvg();
+    case 'dual-thumb-crossfire': return buildCrossfireIconSvg();
   }
 }
 
@@ -2064,6 +2114,91 @@ function buildOrbitalDefenseIconSvg(): string {
   <line x1="64" y1="84" x2="88" y2="38" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
   ${star4(89, 36, 7, '#FFE074')}
   ${star4(32, 34, 5, '#7CEEFF')}
+</svg>`;
+}
+
+function buildRicochetSniperIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('rsn')}
+    <linearGradient id="rsnBeam" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FB7185"/><stop offset="50%" stop-color="#FDE047"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+    <linearGradient id="rsnMir" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#rsnBg)"/>
+  <polyline points="26,86 62,38 96,68" fill="none" stroke="url(#rsnBeam)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#rsnB)"/>
+  <rect x="44" y="29" width="36" height="9" rx="4.5" transform="rotate(-12 62 34)" fill="url(#rsnMir)"/>
+  <circle cx="96" cy="68" r="14" fill="#F43F5E" opacity="0.28"/>
+  <circle cx="96" cy="68" r="9.5" fill="#F43F5E"/>
+  <circle cx="96" cy="68" r="4" fill="#FFFFFF"/>
+  <circle cx="26" cy="86" r="6" fill="#FDE047"/>
+  ${star4(62, 38, 6, '#FFE074')}
+</svg>`;
+}
+
+function buildTowerTopplerIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ttp')}
+    <linearGradient id="ttpB1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#67E8F9"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+    <linearGradient id="ttpB2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="ttpB3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#BE123C"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#ttpBg)"/>
+  <ellipse cx="64" cy="90" rx="34" ry="9" fill="#0EA5E9" opacity="0.4"/>
+  <rect x="44" y="68" width="40" height="17" rx="4" fill="url(#ttpB1)" filter="url(#ttpB)"/>
+  <rect x="46" y="49" width="36" height="16" rx="4" fill="url(#ttpB2)" filter="url(#ttpB)"/>
+  <rect x="50" y="31" width="28" height="15" rx="4" fill="url(#ttpB3)" filter="url(#ttpB)"/>
+  <line x1="22" y1="68" x2="106" y2="68" stroke="#F43F5E" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.9"/>
+  <circle cx="30" cy="48" r="10" fill="#E2E8F0" filter="url(#ttpB)"/>
+  ${star4(94, 34, 6, '#7CEEFF')}
+</svg>`;
+}
+
+function buildOrbitBlasterIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('obl')}
+    <radialGradient id="oblCore" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="48%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1E3A8A"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#oblBg)"/>
+  <path d="M32 54 A34 34 0 0 1 82 28" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M94 74 A34 34 0 0 1 46 88" fill="none" stroke="#F43F5E" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="64" cy="58" r="19" fill="url(#oblCore)" filter="url(#oblB)"/>
+  <polygon points="64,78 58,96 70,96" fill="#FDE047"/>
+  <circle cx="64" cy="83" r="4" fill="#FFFFFF"/>
+  ${star4(96, 36, 6, '#FFE074')}
+  ${star4(30, 82, 5, '#7CEEFF')}
+</svg>`;
+}
+
+function buildMagnetSlingshotIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('mgs')}
+    <linearGradient id="mgsN" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#BE123C"/></linearGradient>
+    <linearGradient id="mgsS" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#mgsBg)"/>
+  <path d="M36 42 V64 A28 28 0 0 0 64 92" fill="none" stroke="url(#mgsN)" stroke-width="14" stroke-linecap="butt"/>
+  <path d="M92 42 V64 A28 28 0 0 1 64 92" fill="none" stroke="url(#mgsS)" stroke-width="14" stroke-linecap="butt"/>
+  <rect x="29" y="34" width="14" height="11" rx="2.5" fill="#F8FAFC"/>
+  <rect x="85" y="34" width="14" height="11" rx="2.5" fill="#F8FAFC"/>
+  <path d="M64 28 Q78 46 64 62 Q50 46 64 28" fill="none" stroke="#FDE047" stroke-width="3" stroke-dasharray="4 4"/>
+  <circle cx="64" cy="54" r="9" fill="#38BDF8" filter="url(#mgsB)"/>
+  ${star4(64, 28, 6, '#FFE074')}
+</svg>`;
+}
+
+function buildCrossfireIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('dcf')}
+    <linearGradient id="dcfL" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+    <linearGradient id="dcfR" x1="100%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#A21CAF"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#dcfBg)"/>
+  <line x1="28" y1="86" x2="72" y2="42" stroke="url(#dcfL)" stroke-width="8" stroke-linecap="round" filter="url(#dcfB)"/>
+  <line x1="100" y1="86" x2="56" y2="42" stroke="url(#dcfR)" stroke-width="8" stroke-linecap="round" filter="url(#dcfB)"/>
+  <circle cx="64" cy="50" r="16" fill="#FDE047" opacity="0.28"/>
+  <circle cx="64" cy="50" r="9" fill="#FFFFFF" filter="url(#dcfB)"/>
+  <circle cx="28" cy="86" r="10" fill="url(#dcfL)"/>
+  <circle cx="100" cy="86" r="10" fill="url(#dcfR)"/>
+  ${star4(64, 28, 6, '#FDE047')}
 </svg>`;
 }
 

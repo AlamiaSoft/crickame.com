@@ -23,9 +23,19 @@
     "src/games/splash-buster",
     "src/games/skyburst",
     "src/games/orbital-defense",
+    "src/games/ricochet-sniper",
+    "src/games/tower-toppler",
+    "src/games/orbit-blaster",
+    "src/games/magnet-slingshot",
+    "src/games/dual-thumb-crossfire",
     "src/games/melashot.tsx",
     "src/games/splash-buster.tsx",
     "src/games/skyburst.tsx",
-    "src/games/orbital-defense.tsx"
+    "src/games/orbital-defense.tsx",
+    "src/games/ricochet-sniper.tsx",
+    "src/games/tower-toppler.tsx",
+    "src/games/orbit-blaster.tsx",
+    "src/games/magnet-slingshot.tsx",
+    "src/games/dual-thumb-crossfire.tsx"
   ]
 }

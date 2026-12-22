@@ -42,6 +42,11 @@ const CATEGORY_BADGES: Record<GameCategory, { label: string; color: string }> = 
 };
 
 const NEWEST_IDS = new Set([
+  'ricochet-sniper',
+  'tower-toppler',
+  'orbit-blaster',
+  'magnet-slingshot',
+  'dual-thumb-crossfire',
   'woodland-trail',
   'melashot',
   'splash-buster',
