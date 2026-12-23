@@ -7,6 +7,7 @@ import {
 } from '../../services/ad-network';
 import { reportGameScore, startTrackedGameRun } from '../../services/score-reporter';
 import { AudioPanel } from '../arcade-pack/AudioPanel';
+import { createInactiveBonusSnapshot } from '../arcade-pack/bonusMode';
 import { soundEngine, type AudioSettings } from '../arcade-pack/soundEngine';
 import {
   addBonusCoins,
@@ -55,6 +56,7 @@ function makeInitialHud(world: WorldPack): TurretHudSnapshot {
     shotsHit: 0,
     chainBlasts: 0,
     targetsDown: 0,
+    bonusMode: createInactiveBonusSnapshot(),
     reviveAvailable: true,
     failReason: null,
     stageBanner: null,

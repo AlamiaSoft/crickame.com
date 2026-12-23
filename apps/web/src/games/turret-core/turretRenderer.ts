@@ -1,3 +1,4 @@
+import { drawBonusModeCanvasFx } from '../arcade-pack/bonusMode';
 import type {
   ActiveBoss,
   BeamEffect,
@@ -39,6 +40,10 @@ export interface TurretRenderData {
   maxAmmo: number;
   ammoReloadProgress: number;
   feverActive: boolean;
+  bonusActive: boolean;
+  bonusCelebrationPulse: number;
+  bonusOriginX: number;
+  bonusOriginY: number;
   activeWeapon: WeaponBuff;
   towerFlash: number;
   shakeX: number;
@@ -88,6 +93,10 @@ export function renderTurretFrame(
     maxAmmo,
     ammoReloadProgress,
     feverActive,
+    bonusActive,
+    bonusCelebrationPulse,
+    bonusOriginX,
+    bonusOriginY,
     activeWeapon,
     towerFlash,
     shakeX,
@@ -217,6 +226,15 @@ export function renderTurretFrame(
       uiScale
     );
   }
+
+  // 9b. Reusable Bonus Mode celebration shockwave & subtle gold-emerald edge rim glow
+  drawBonusModeCanvasFx(ctx, width, height, {
+    active: bonusActive,
+    celebrationPulse: bonusCelebrationPulse,
+    time,
+    originX: bonusOriginX || width * 0.5,
+    originY: bonusOriginY || height * 0.35,
+  });
 
   // 10. Floating Combat Callouts
   for (const lbl of callouts) {

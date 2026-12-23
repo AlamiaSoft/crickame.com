@@ -27,6 +27,11 @@ import {
   Zap,
 } from 'lucide-react';
 import type { AudioSettings } from '../arcade-pack/soundEngine';
+import {
+  BonusModeTopToast,
+  BonusQuotaPill,
+  BonusStageClearBadge,
+} from '../arcade-pack/BonusModeUi';
 import type {
   FormationKind,
   PlayerProfile,
@@ -226,8 +231,14 @@ export const TurretHud: React.FC<TurretHudProps> = ({
       {/* ACTIVE PLAY ULTRA-SLIM SPLIT TOP BAR (Leaves Sky Open) */}
       {(isPlaying || isPaused || isReviveOffer) && (
         <header className="pointer-events-auto flex items-start justify-between gap-2 px-3 pt-2.5 sm:px-5 sm:pt-3.5">
-          {/* Top-Left: Shields + Quota / Boss HP */}
-          <div className="flex min-w-0 max-w-[54%] flex-col gap-1.5 rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 py-2">
+          {/* Top-Left: Shields + Quota / Boss HP / Bonus Mode */}
+          <div
+            className={`flex min-w-0 max-w-[58%] flex-col gap-1.5 rounded-xl border bg-slate-950/75 px-3 py-2 transition-shadow duration-300 ${
+              !hud.isBossStage && hud.bonusMode.active
+                ? 'border-amber-400/75 shadow-[0_0_18px_rgba(251,191,36,0.28)]'
+                : 'border-slate-700/70'
+            }`}
+          >
             <div className="flex items-center gap-1.5">
               <div
                 className="flex items-center gap-0.5"
@@ -277,31 +288,14 @@ export const TurretHud: React.FC<TurretHudProps> = ({
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
-                <Target
-                  className={`h-3.5 w-3.5 shrink-0 ${
-                    isOrbital ? 'text-sky-400' : 'text-orange-400'
-                  }`}
-                  aria-hidden="true"
-                />
-                <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-900 sm:w-28">
-                  <div
-                    className={`h-full transition-[width] duration-150 ${
-                      hud.targetsDown >= hud.quotaTargets && hud.quotaTargets > 0
-                        ? 'bg-emerald-400'
-                        : isOrbital
-                          ? 'bg-sky-400'
-                          : 'bg-orange-400'
-                    }`}
-                    style={{ width: `${Math.round(hud.stageProgress * 100)}%` }}
-                  />
-                </div>
-                <span className="font-mono-num text-[11px] font-bold text-slate-200">
-                  {hud.quotaTargets > 0
-                    ? `${hud.targetsDown}/${hud.quotaTargets}`
-                    : `${Math.round(hud.stageProgress * 100)}%`}
-                </span>
-              </div>
+              <BonusQuotaPill
+                targetsDown={hud.targetsDown}
+                quotaTargets={hud.quotaTargets}
+                stageProgress={hud.stageProgress}
+                bonus={hud.bonusMode}
+                accentClass={isOrbital ? 'bg-sky-400' : 'bg-orange-400'}
+                iconColorClass={isOrbital ? 'text-sky-400' : 'text-orange-400'}
+              />
             )}
           </div>
 
@@ -345,8 +339,11 @@ export const TurretHud: React.FC<TurretHudProps> = ({
         </header>
       )}
 
+      {/* NON-BLOCKING TOP-EDGE BONUS MODE TOAST */}
+      {isPlaying && <BonusModeTopToast bonus={hud.bonusMode} />}
+
       {/* TRANSIENT STAGE ANNOUNCEMENT BANNER */}
-      {isPlaying && hud.stageBanner && (
+      {isPlaying && hud.stageBanner && !hud.bonusMode.toastRemainingSec && (
         <div className="pointer-events-none flex flex-col items-center px-4 pt-1 text-center">
           <div className="font-display text-2xl font-extrabold tracking-tight text-slate-50 drop-shadow-[0_4px_16px_rgba(2,6,23,0.95)] sm:text-3xl">
             {hud.stageBanner}
@@ -895,6 +892,8 @@ export const TurretHud: React.FC<TurretHudProps> = ({
                 </div>
               </div>
             </div>
+
+            <BonusStageClearBadge bonus={hud.bonusMode} />
 
             {/* Actions */}
             <div className="mt-5 flex flex-col gap-2.5">

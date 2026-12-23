@@ -1078,6 +1078,51 @@ class SoundEngine {
     });
   }
 
+  public playBonusModeStart() {
+    if (this.settings.muted || !this.sfxCtx || !this.sfxMaster) return;
+    this.duckMusicBriefly(420);
+    const t = this.sfxCtx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+    notes.forEach((freq, idx) => {
+      if (!this.sfxCtx || !this.sfxMaster) return;
+      const start = t + idx * 0.055;
+      const osc = this.sfxCtx.createOscillator();
+      const overtone = this.sfxCtx.createOscillator();
+      const g = this.sfxCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.14, start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, start + (idx === notes.length - 1 ? 0.5 : 0.28));
+      osc.connect(g);
+      overtone.connect(g);
+      g.connect(this.sfxMaster);
+      osc.start(start);
+      overtone.start(start);
+      osc.stop(start + 0.54);
+      overtone.stop(start + 0.54);
+    });
+  }
+
+  public playBonusKillTick(bonusKills: number) {
+    if (this.settings.muted || !this.sfxCtx || !this.sfxMaster) return;
+    const t = this.sfxCtx.currentTime;
+    const osc = this.sfxCtx.createOscillator();
+    const g = this.sfxCtx.createGain();
+    osc.type = 'sine';
+    const freq = 880 + Math.min(Math.max(0, bonusKills), 10) * 55;
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.18, t + 0.09);
+    g.gain.setValueAtTime(0.09, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    osc.connect(g);
+    g.connect(this.sfxMaster);
+    osc.start(t);
+    osc.stop(t + 0.12);
+  }
+
   public bindLifecyclePause() {
     if (typeof document === 'undefined') return () => {};
     const onVisibility = () => {

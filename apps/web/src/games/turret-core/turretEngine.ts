@@ -1,3 +1,4 @@
+import { BonusModeTracker } from '../arcade-pack/bonusMode';
 import { clamp, lerp } from '../arcade-pack/math';
 import { soundEngine } from '../arcade-pack/soundEngine';
 import { computeTurretStatsFromWorkshop } from './profileStore';
@@ -104,6 +105,9 @@ export class ModularTurretEngine {
   private shotsHit = 0;
   private chainBlasts = 0;
   private targetsDown = 0;
+  private bonusTracker = new BonusModeTracker();
+  private bonusOriginX = 0;
+  private bonusOriginY = 0;
   private reviveUsed = false;
   private failReason: 'shields' | 'quota' | null = null;
 
@@ -227,6 +231,12 @@ export class ModularTurretEngine {
     this.shotsHit = 0;
     this.chainBlasts = 0;
     this.targetsDown = 0;
+    this.bonusTracker.reset(
+      stage.isBossStage ? 0 : (stage.quotaTargets ?? 0),
+      stage.durationSec
+    );
+    this.bonusOriginX = 0;
+    this.bonusOriginY = 0;
     this.reviveUsed = false;
     this.failReason = null;
     this.doubleCoinsClaimed = false;
@@ -1180,6 +1190,10 @@ export class ModularTurretEngine {
 
   private destroyTarget(t: TurretTarget, sx: number, sy: number, fromChain: boolean) {
     this.targetsDown += 1;
+    const bonusEvent = this.bonusTracker.recordProgress(
+      this.targetsDown,
+      this.stageElapsed
+    );
     const depthBonus = t.depth < 0.76 ? 1.35 : 1.0;
     const base =
       t.behavior === 'golden'
@@ -1195,7 +1209,7 @@ export class ModularTurretEngine {
                 : 110;
 
     const mult = Math.min(8, 1 + Math.floor(this.streak / 3)) * (this.feverActive ? 2 : 1);
-    const pts = Math.round(base * depthBonus * mult);
+    const pts = Math.round(base * depthBonus * mult * bonusEvent.scoreMultiplier);
     this.score += pts;
 
     const particleKind = this.world.rules.particleKind;
@@ -1208,11 +1222,40 @@ export class ModularTurretEngine {
 
     this.spawnParticles(sx, sy, particleCol, t.behavior === 'golden' ? 16 : 9, 135, particleKind);
 
+    if (bonusEvent.justActivated) {
+      this.bonusOriginX = sx;
+      this.bonusOriginY = sy;
+      soundEngine.playBonusModeStart();
+      this.spawnParticles(sx, sy, '#FDE047', 18, 200, 'spark');
+      this.spawnParticles(sx, sy, '#34D399', 10, 170, 'spark');
+      const turret = getTurretAnchor(this.width, this.height);
+      this.spawnParticles(turret.x, turret.y - 26, '#FBBF24', 10, 165, 'spark');
+      this.addShake(3.5);
+      this.addCallout(sx, sy - 24, 'QUOTA MET! BONUS MODE!', '#FDE047', 1.22);
+    } else if (bonusEvent.isBonusHit) {
+      soundEngine.playBonusKillTick(bonusEvent.bonusKills);
+      this.spawnParticles(sx, sy, '#FDE047', 4, 115, 'spark');
+    }
+
     if (t.behavior === 'golden') {
       this.addFever(32 * this.feverGainMult);
-      this.addCallout(sx, sy - 14, `GOLDEN +${pts}`, '#FDE047', 1.2);
+      this.addCallout(
+        sx,
+        sy - 14,
+        bonusEvent.isBonusHit ? `BONUS GOLDEN +${pts}` : `GOLDEN +${pts}`,
+        '#FDE047',
+        1.2
+      );
     } else if (fromChain) {
-      this.addCallout(sx, sy - 10, `CHAIN +${pts}`, '#FDBA74', 1.0);
+      this.addCallout(
+        sx,
+        sy - 10,
+        bonusEvent.isBonusHit ? `BONUS CHAIN +${pts}` : `CHAIN +${pts}`,
+        bonusEvent.isBonusHit ? '#FDE047' : '#FDBA74',
+        1.0
+      );
+    } else if (bonusEvent.isBonusHit) {
+      this.addCallout(sx, sy - 10, `BONUS +${pts}`, '#FDE047', 0.98);
     } else if (depthBonus > 1.2) {
       this.addCallout(sx, sy - 10, `LONG SHOT +${pts}`, '#7DD3FC', 0.95);
     } else {
@@ -1555,6 +1598,11 @@ export class ModularTurretEngine {
     }
 
     this.stageElapsed += dt;
+    this.bonusTracker.tick(
+      rawDt,
+      this.stageElapsed,
+      this.nextBeatIdx >= this.currentStage.beats.length
+    );
     this.turretAngle = lerp(this.turretAngle, this.targetTurretAngle, Math.min(1, rawDt * 22));
     this.parallaxX = lerp(this.parallaxX, this.targetParallaxX, Math.min(1, rawDt * 4));
     this.recoilLeft = Math.max(0, this.recoilLeft - rawDt * 6.5);
@@ -1941,7 +1989,12 @@ export class ModularTurretEngine {
     else if (stars === 2) rank = 'A';
     else if (accuracy < 0.38) rank = 'C';
 
-    const coins = this.currentStage.baseCoins + stars * 25 + this.chainBlasts * 15;
+    const bonusSnap = this.bonusTracker.snapshot();
+    const coins =
+      this.currentStage.baseCoins +
+      stars * 25 +
+      this.chainBlasts * 15 +
+      bonusSnap.bonusCoins;
     this.earnedStars = stars;
     this.earnedRank = rank;
     this.earnedCoins = coins;
@@ -2080,6 +2133,7 @@ export class ModularTurretEngine {
       shotsHit: this.shotsHit,
       chainBlasts: this.chainBlasts,
       targetsDown: this.targetsDown,
+      bonusMode: this.bonusTracker.snapshot(),
       reviveAvailable: !this.reviveUsed,
       failReason: this.failReason,
       stageBanner: this.stageBanner,
@@ -2093,6 +2147,7 @@ export class ModularTurretEngine {
   }
 
   private render() {
+    const bonusSnap = this.bonusTracker.snapshot();
     this.ctx.save();
     this.ctx.scale(this.dpr, this.dpr);
     renderTurretFrame(this.ctx, this.width, this.height, {
@@ -2120,6 +2175,10 @@ export class ModularTurretEngine {
       maxAmmo: this.maxAmmo,
       ammoReloadProgress: this.ammoReloadProgress,
       feverActive: this.feverActive,
+      bonusActive: bonusSnap.active,
+      bonusCelebrationPulse: bonusSnap.celebrationPulse,
+      bonusOriginX: this.bonusOriginX,
+      bonusOriginY: this.bonusOriginY,
       activeWeapon: this.activeWeapon,
       towerFlash: this.towerFlash,
       shakeX: this.shakeX,

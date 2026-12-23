@@ -1,3 +1,5 @@
+import type { BonusModeSnapshot } from '../arcade-pack/bonusMode';
+
 export type TurretWorldId = string;
 
 export type TurretPhase =
@@ -425,6 +427,7 @@ export interface TurretHudSnapshot {
   shotsHit: number;
   chainBlasts: number;
   targetsDown: number;
+  bonusMode: BonusModeSnapshot;
   reviveAvailable: boolean;
   failReason: 'shields' | 'quota' | null;
   stageBanner: string | null;
