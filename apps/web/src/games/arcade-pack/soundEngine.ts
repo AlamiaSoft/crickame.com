@@ -309,6 +309,68 @@ class SoundEngine {
     osc.stop(t + 0.04);
   }
 
+  public playWhistlePause(chainStep = 0) {
+    if (this.settings.muted || !this.sfxCtx || !this.sfxMaster) return;
+    const t = this.sfxCtx.currentTime;
+    const pentatonic = [0, 2, 4, 7, 9, 12, 14];
+    const semi = pentatonic[Math.min(chainStep, pentatonic.length - 1)];
+    const base = 740 * Math.pow(2, semi / 12);
+
+    const osc = this.sfxCtx.createOscillator();
+    const g = this.sfxCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(base * 0.88, t);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.06, t + 0.14);
+
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.16, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+    osc.connect(g);
+    g.connect(this.sfxMaster);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  }
+
+  public playWhistleFlick(chainStep = 0) {
+    if (this.settings.muted || !this.sfxCtx || !this.sfxMaster) return;
+    const t = this.sfxCtx.currentTime;
+    const pentatonic = [0, 2, 4, 7, 9, 12, 14, 16];
+    const semi = pentatonic[Math.min(chainStep, pentatonic.length - 1)];
+    const base = 880 * Math.pow(2, semi / 12);
+
+    const osc = this.sfxCtx.createOscillator();
+    const harmonic = this.sfxCtx.createOscillator();
+    const g = this.sfxCtx.createGain();
+    const hg = this.sfxCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(base * 0.82, t);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.24, t + 0.11);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.08, t + 0.24);
+
+    harmonic.type = 'triangle';
+    harmonic.frequency.setValueAtTime(base * 1.64, t);
+    harmonic.frequency.exponentialRampToValueAtTime(base * 2.48, t + 0.11);
+
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+
+    hg.gain.setValueAtTime(0.001, t);
+    hg.gain.linearRampToValueAtTime(0.06, t + 0.025);
+    hg.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+
+    osc.connect(g);
+    harmonic.connect(hg);
+    g.connect(this.sfxMaster);
+    hg.connect(this.sfxMaster);
+
+    osc.start(t);
+    harmonic.start(t);
+    osc.stop(t + 0.27);
+    harmonic.stop(t + 0.21);
+  }
+
   public playDash(powerRatio: number) {
     if (this.settings.muted || !this.sfxCtx || !this.sfxMaster) return;
     const t = this.sfxCtx.currentTime;

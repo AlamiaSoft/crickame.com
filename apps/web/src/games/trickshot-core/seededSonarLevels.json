@@ -1,0 +1,6245 @@
+[
+  {
+    "id": 1,
+    "gameId": "sonar",
+    "name": "First Echo 1",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.604
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.403,
+        "y1": 0.05,
+        "x2": 0.403,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.651,
+        "y1": 0.44,
+        "x2": 0.651,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.543,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.543,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "gameId": "sonar",
+    "name": "Blind Corridor 2",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.423
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 3",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.348
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 4",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.441
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "gameId": "sonar",
+    "name": "Midnight Ping 5",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.617
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.41,
+        "y1": 0.05,
+        "x2": 0.41,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.658,
+        "y1": 0.44,
+        "x2": 0.658,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.55,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.55,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "gameId": "sonar",
+    "name": "Radar Ghost 6",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.488
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 7",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.397
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "gameId": "sonar",
+    "name": "Silent Mirror 8",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.489
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "gameId": "sonar",
+    "name": "Dark Vault 9",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.461
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.395,
+        "y1": 0.05,
+        "x2": 0.395,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.663,
+        "y1": 0.44,
+        "x2": 0.663,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.535,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.535,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 10",
+    "chapterLabel": "Stealth Zone 1",
+    "shooter": {
+      "x": 0.102,
+      "y": 0.395
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "gameId": "sonar",
+    "name": "Deep Pulse 11",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.572
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "gameId": "sonar",
+    "name": "Blackout Ace 12",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.394
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "gameId": "sonar",
+    "name": "First Echo 13",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.099,
+      "y": 0.47
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.388,
+        "y1": 0.05,
+        "x2": 0.388,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.692,
+        "y1": 0.44,
+        "x2": 0.692,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.528,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.528,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "gameId": "sonar",
+    "name": "Blind Corridor 14",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.419
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 15",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.099,
+      "y": 0.501
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 16",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.428
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "gameId": "sonar",
+    "name": "Midnight Ping 17",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.486
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.396,
+        "y1": 0.05,
+        "x2": 0.396,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.689,
+        "y1": 0.44,
+        "x2": 0.689,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.536,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.536,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "gameId": "sonar",
+    "name": "Radar Ghost 18",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.598
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 19",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.635
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "gameId": "sonar",
+    "name": "Silent Mirror 20",
+    "chapterLabel": "Stealth Zone 2",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.62
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "gameId": "sonar",
+    "name": "Dark Vault 21",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.591
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.688,
+        "y1": 0.44,
+        "x2": 0.688,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.52,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.134
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 22",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.508
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.141
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "gameId": "sonar",
+    "name": "Deep Pulse 23",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.354
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.148
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "gameId": "sonar",
+    "name": "Blackout Ace 24",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.585
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.155
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "gameId": "sonar",
+    "name": "First Echo 25",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.5
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.406,
+        "y1": 0.05,
+        "x2": 0.406,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.683,
+        "y1": 0.44,
+        "x2": 0.683,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.546,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.546,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.161
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "gameId": "sonar",
+    "name": "Blind Corridor 26",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.547
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.168
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 27",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.572
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.175
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 28",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.098,
+      "y": 0.484
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.182
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "gameId": "sonar",
+    "name": "Midnight Ping 29",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.097,
+      "y": 0.601
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.4,
+        "y1": 0.05,
+        "x2": 0.4,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.667,
+        "y1": 0.44,
+        "x2": 0.667,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.54,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.188
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "gameId": "sonar",
+    "name": "Radar Ghost 30",
+    "chapterLabel": "Stealth Zone 3",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.499
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.195
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 31",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.53
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.202
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "gameId": "sonar",
+    "name": "Silent Mirror 32",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.573
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.208,
+        "movePhase": 1.831
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.208
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "gameId": "sonar",
+    "name": "Dark Vault 33",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.618
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.388,
+        "y1": 0.05,
+        "x2": 0.388,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.659,
+        "y1": 0.44,
+        "x2": 0.659,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.528,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.528,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.215
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 34",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.438
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.222
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "gameId": "sonar",
+    "name": "Deep Pulse 35",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.098,
+      "y": 0.353
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.229
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "gameId": "sonar",
+    "name": "Blackout Ace 36",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.544
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.235,
+        "movePhase": 0.479
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.235
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "gameId": "sonar",
+    "name": "First Echo 37",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.374
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.406,
+        "y1": 0.05,
+        "x2": 0.406,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.641,
+        "y1": 0.44,
+        "x2": 0.641,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.546,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.546,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.242
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "gameId": "sonar",
+    "name": "Blind Corridor 38",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.392
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.249
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 39",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.096,
+      "y": 0.609
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.255
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 40",
+    "chapterLabel": "Stealth Zone 4",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.389
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.262,
+        "movePhase": 0.884
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.262
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "gameId": "sonar",
+    "name": "Midnight Ping 41",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.097,
+      "y": 0.592
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.377,
+        "y1": 0.05,
+        "x2": 0.377,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.67,
+        "y1": 0.44,
+        "x2": 0.67,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.517,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.517,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.269
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "gameId": "sonar",
+    "name": "Radar Ghost 42",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.47
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.276
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 43",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.385
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.282
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "gameId": "sonar",
+    "name": "Silent Mirror 44",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.455
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.289,
+        "movePhase": 0.616
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.289
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "gameId": "sonar",
+    "name": "Dark Vault 45",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.639
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.391,
+        "y1": 0.05,
+        "x2": 0.391,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.665,
+        "y1": 0.44,
+        "x2": 0.665,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.531,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.531,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.296
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 46",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.63
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.303
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "gameId": "sonar",
+    "name": "Deep Pulse 47",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.418
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.309
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "gameId": "sonar",
+    "name": "Blackout Ace 48",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.466
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.316,
+        "movePhase": 6.272
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.316
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "gameId": "sonar",
+    "name": "First Echo 49",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.098,
+      "y": 0.457
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.414,
+        "y1": 0.05,
+        "x2": 0.414,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.44,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.554,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.554,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.323
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "gameId": "sonar",
+    "name": "Blind Corridor 50",
+    "chapterLabel": "Stealth Zone 5",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.633
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.329
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 51",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.598
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.336
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 52",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.618
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.343,
+        "movePhase": 2.798
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.343
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "gameId": "sonar",
+    "name": "Midnight Ping 53",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.505
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.385,
+        "y1": 0.05,
+        "x2": 0.385,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.671,
+        "y1": 0.44,
+        "x2": 0.671,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.525,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.525,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.35
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "gameId": "sonar",
+    "name": "Radar Ghost 54",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.531
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.356
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 55",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.329
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.363
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "gameId": "sonar",
+    "name": "Silent Mirror 56",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.475
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.37,
+        "movePhase": 2.373
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.37
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "gameId": "sonar",
+    "name": "Dark Vault 57",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.092,
+      "y": 0.477
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.377,
+        "y1": 0.05,
+        "x2": 0.377,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.694,
+        "y1": 0.44,
+        "x2": 0.694,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.517,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.517,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.376
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 58",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.34
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.383
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "gameId": "sonar",
+    "name": "Deep Pulse 59",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.139,
+      "y": 0.551
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.39
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "gameId": "sonar",
+    "name": "Blackout Ace 60",
+    "chapterLabel": "Stealth Zone 6",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.402
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 3,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.397,
+        "movePhase": 2.858
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.397
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "gameId": "sonar",
+    "name": "First Echo 61",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.605
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.666,
+        "y1": 0.44,
+        "x2": 0.666,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.52,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.403
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "gameId": "sonar",
+    "name": "Blind Corridor 62",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.505
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.41
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 63",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.544
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.417
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 64",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.093,
+      "y": 0.608
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.424,
+        "movePhase": 1.288
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.424
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "gameId": "sonar",
+    "name": "Midnight Ping 65",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.096,
+      "y": 0.506
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.39,
+        "y1": 0.05,
+        "x2": 0.39,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.688,
+        "y1": 0.44,
+        "x2": 0.688,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.53,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.53,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.43
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "gameId": "sonar",
+    "name": "Radar Ghost 66",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.128,
+      "y": 0.633
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.437
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 67",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.601
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.444
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "gameId": "sonar",
+    "name": "Silent Mirror 68",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.455
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.45,
+        "movePhase": 4.57
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.45
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "gameId": "sonar",
+    "name": "Dark Vault 69",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.508
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.382,
+        "y1": 0.05,
+        "x2": 0.382,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.651,
+        "y1": 0.44,
+        "x2": 0.651,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.522,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.522,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.457
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 70",
+    "chapterLabel": "Stealth Zone 7",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.396
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.464
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "gameId": "sonar",
+    "name": "Deep Pulse 71",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.543
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.471
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "gameId": "sonar",
+    "name": "Blackout Ace 72",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.343
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.477,
+        "movePhase": 2.372
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.477
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "gameId": "sonar",
+    "name": "First Echo 73",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.598
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.394,
+        "y1": 0.05,
+        "x2": 0.394,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.689,
+        "y1": 0.44,
+        "x2": 0.689,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.534,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.534,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.484
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "gameId": "sonar",
+    "name": "Blind Corridor 74",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.441
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.491
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 75",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.62
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.497
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 76",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.329
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.504,
+        "movePhase": 3.183
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.504
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "gameId": "sonar",
+    "name": "Midnight Ping 77",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.584
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.44,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.56,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.56,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.511
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "gameId": "sonar",
+    "name": "Radar Ghost 78",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.479
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.518
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 79",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.59
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.524
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "gameId": "sonar",
+    "name": "Silent Mirror 80",
+    "chapterLabel": "Stealth Zone 8",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.613
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.531,
+        "movePhase": 6.092
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.531
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "gameId": "sonar",
+    "name": "Dark Vault 81",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.387
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.392,
+        "y1": 0.05,
+        "x2": 0.392,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.67,
+        "y1": 0.44,
+        "x2": 0.67,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.532,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.532,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.538
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 82",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.12,
+      "y": 0.613
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.545
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "gameId": "sonar",
+    "name": "Deep Pulse 83",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.099,
+      "y": 0.545
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.551
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "gameId": "sonar",
+    "name": "Blackout Ace 84",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.492
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.558,
+        "movePhase": 1.174
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.558
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "gameId": "sonar",
+    "name": "First Echo 85",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.464
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.4,
+        "y1": 0.05,
+        "x2": 0.4,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.679,
+        "y1": 0.44,
+        "x2": 0.679,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.54,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.565
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "gameId": "sonar",
+    "name": "Blind Corridor 86",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.326
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.571
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 87",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.41
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.578
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 88",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.575
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.585,
+        "movePhase": 3.433
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.585
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "gameId": "sonar",
+    "name": "Midnight Ping 89",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.128,
+      "y": 0.527
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.362,
+        "y1": 0.05,
+        "x2": 0.362,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.684,
+        "y1": 0.44,
+        "x2": 0.684,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.502,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.502,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.592
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "gameId": "sonar",
+    "name": "Radar Ghost 90",
+    "chapterLabel": "Stealth Zone 9",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.503
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.598
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 91",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.092,
+      "y": 0.355
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.605
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "gameId": "sonar",
+    "name": "Silent Mirror 92",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.617
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.612,
+        "movePhase": 5.336
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.612
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "gameId": "sonar",
+    "name": "Dark Vault 93",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.474
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.384,
+        "y1": 0.05,
+        "x2": 0.384,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.687,
+        "y1": 0.44,
+        "x2": 0.687,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.524,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.524,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.618
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 94",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.403
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.625
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "gameId": "sonar",
+    "name": "Deep Pulse 95",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.321
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.632
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "gameId": "sonar",
+    "name": "Blackout Ace 96",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.096,
+      "y": 0.538
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.639,
+        "movePhase": 2.963
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.639
+      }
+    ]
+  },
+  {
+    "id": 97,
+    "gameId": "sonar",
+    "name": "First Echo 97",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.568
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.376,
+        "y1": 0.05,
+        "x2": 0.376,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.665,
+        "y1": 0.44,
+        "x2": 0.665,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.516,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.516,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.645
+      }
+    ]
+  },
+  {
+    "id": 98,
+    "gameId": "sonar",
+    "name": "Blind Corridor 98",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.502
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.652
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 99",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.64
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.659
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 100",
+    "chapterLabel": "Stealth Zone 10",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.565
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.666,
+        "movePhase": 2.958
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.666
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "gameId": "sonar",
+    "name": "Midnight Ping 101",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.456
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.372,
+        "y1": 0.05,
+        "x2": 0.372,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.683,
+        "y1": 0.44,
+        "x2": 0.683,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.512,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.512,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.672
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "gameId": "sonar",
+    "name": "Radar Ghost 102",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.529
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.679
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 103",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.422
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.686
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "gameId": "sonar",
+    "name": "Silent Mirror 104",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.408
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.692,
+        "movePhase": 6.228
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.692
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "gameId": "sonar",
+    "name": "Dark Vault 105",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.099,
+      "y": 0.365
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.37,
+        "y1": 0.05,
+        "x2": 0.37,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.678,
+        "y1": 0.44,
+        "x2": 0.678,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.51,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.51,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.699
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 106",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.511
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.706
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "gameId": "sonar",
+    "name": "Deep Pulse 107",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.139,
+      "y": 0.368
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.713
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "gameId": "sonar",
+    "name": "Blackout Ace 108",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.626
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.719,
+        "movePhase": 4.18
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.719
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "gameId": "sonar",
+    "name": "First Echo 109",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.541
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.398,
+        "y1": 0.05,
+        "x2": 0.398,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.661,
+        "y1": 0.44,
+        "x2": 0.661,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.538,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.538,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.726
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "gameId": "sonar",
+    "name": "Blind Corridor 110",
+    "chapterLabel": "Stealth Zone 11",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.48
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.733
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "gameId": "sonar",
+    "name": "Abyssal Bank 111",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.454
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.739
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "gameId": "sonar",
+    "name": "Stealth Chamber 112",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.102,
+      "y": 0.429
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.746,
+        "movePhase": 2.693
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.746
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "gameId": "sonar",
+    "name": "Midnight Ping 113",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.097,
+      "y": 0.589
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.414,
+        "y1": 0.05,
+        "x2": 0.414,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.44,
+        "x2": 0.7,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.554,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.554,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.753
+      }
+    ]
+  },
+  {
+    "id": 114,
+    "gameId": "sonar",
+    "name": "Radar Ghost 114",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.44
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.76
+      }
+    ]
+  },
+  {
+    "id": 115,
+    "gameId": "sonar",
+    "name": "Echo Labyrinth 115",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.128,
+      "y": 0.548
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.766
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "gameId": "sonar",
+    "name": "Silent Mirror 116",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.548
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.773,
+        "movePhase": 3.694
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.773
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "gameId": "sonar",
+    "name": "Dark Vault 117",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.538
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.369,
+        "y1": 0.05,
+        "x2": 0.369,
+        "y2": 0.56,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.684,
+        "y1": 0.44,
+        "x2": 0.684,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.509,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.509,
+        "y": 0.78,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.72,
+        "radius": 0.031,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.78
+      }
+    ]
+  },
+  {
+    "id": 118,
+    "gameId": "sonar",
+    "name": "Phantom Bounce 118",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.327
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.94,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.08,
+        "x2": 0.84,
+        "y2": 0.24,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.66,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.029,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.787
+      }
+    ]
+  },
+  {
+    "id": 119,
+    "gameId": "sonar",
+    "name": "Deep Pulse 119",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.561
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.32,
+        "x2": 0.68,
+        "y2": 0.32,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.38,
+        "y1": 0.68,
+        "x2": 0.68,
+        "y2": 0.68,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.84,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.793
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "gameId": "sonar",
+    "name": "Blackout Ace 120",
+    "chapterLabel": "Stealth Zone 12",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.436
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "sonarPings": 2,
+    "hint": "Tap Ping (Space / Right-Click) to sweep the dark arena with Sonar! Wall bounces also emit mid-flight echo rings!",
+    "walls": [
+      {
+        "x1": 0.34,
+        "y1": 0.22,
+        "x2": 0.48,
+        "y2": 0.52,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.8,
+        "x2": 0.72,
+        "y2": 0.48,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.5,
+        "y1": 0.12,
+        "x2": 0.5,
+        "y2": 0.36,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.1,
+        "moveSpeed": 1.8,
+        "movePhase": 1.865
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.8,
+        "y": 0.78,
+        "radius": 0.03,
+        "patrolDy": 0.06,
+        "patrolSpeed": 1.8
+      }
+    ]
+  }
+]

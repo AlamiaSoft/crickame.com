@@ -1,0 +1,6238 @@
+[
+  {
+    "id": 1,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 1",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.346
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.473,
+        "y1": 0.328,
+        "x2": 0.473,
+        "y2": 0.715,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.613,
+        "y": 0.248,
+        "radius": 0.031
+      },
+      {
+        "x": 0.813,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.603,
+        "y": 0.795,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 2",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.357
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 3",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.394
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.372,
+        "y1": 0.06,
+        "x2": 0.372,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.673,
+        "y1": 0.56,
+        "x2": 0.673,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.512,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.833,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.532,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "gameId": "boomerang",
+    "name": "Twin Curve 4",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.404
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "gameId": "boomerang",
+    "name": "Shield Curve 5",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.382
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.03,
+        "movePhase": 5.974
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "gameId": "boomerang",
+    "name": "Return Whip 6",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.493
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.452,
+        "y1": 0.322,
+        "x2": 0.452,
+        "y2": 0.743,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.592,
+        "y": 0.242,
+        "radius": 0.031
+      },
+      {
+        "x": 0.792,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.582,
+        "y": 0.823,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 7",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.548
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 8",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.145,
+      "y": 0.507
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.403,
+        "y1": 0.06,
+        "x2": 0.403,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.663,
+        "y1": 0.56,
+        "x2": 0.663,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.543,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.823,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.563,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 9",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.517
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "gameId": "boomerang",
+    "name": "Sling Return 10",
+    "chapterLabel": "Arc Sector 1",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.535
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.068,
+        "movePhase": 5.397
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "gameId": "boomerang",
+    "name": "Apex Curve 11",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.392
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.458,
+        "y1": 0.317,
+        "x2": 0.458,
+        "y2": 0.738,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.598,
+        "y": 0.237,
+        "radius": 0.031
+      },
+      {
+        "x": 0.798,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.588,
+        "y": 0.818,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "gameId": "boomerang",
+    "name": "Master Loop 12",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.345
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 13",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.532
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.365,
+        "y1": 0.06,
+        "x2": 0.365,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.698,
+        "y1": 0.56,
+        "x2": 0.698,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.505,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.858,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.525,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 14",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.489
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 15",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.147,
+      "y": 0.34
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.106,
+        "movePhase": 5.51
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "gameId": "boomerang",
+    "name": "Twin Curve 16",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.145,
+      "y": 0.485
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.462,
+        "y1": 0.328,
+        "x2": 0.462,
+        "y2": 0.726,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.602,
+        "y": 0.248,
+        "radius": 0.031
+      },
+      {
+        "x": 0.802,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.592,
+        "y": 0.806,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "gameId": "boomerang",
+    "name": "Shield Curve 17",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.395
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "gameId": "boomerang",
+    "name": "Return Whip 18",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.141,
+      "y": 0.508
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.386,
+        "y1": 0.06,
+        "x2": 0.386,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.676,
+        "y1": 0.56,
+        "x2": 0.676,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.526,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.836,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.546,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 19",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.343
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 20",
+    "chapterLabel": "Arc Sector 2",
+    "shooter": {
+      "x": 0.148,
+      "y": 0.35
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.144,
+        "movePhase": 5.315
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 21",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.536
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.433,
+        "y1": 0.311,
+        "x2": 0.433,
+        "y2": 0.744,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.573,
+        "y": 0.231,
+        "radius": 0.031
+      },
+      {
+        "x": 0.773,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.563,
+        "y": 0.824,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "gameId": "boomerang",
+    "name": "Sling Return 22",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.448
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.808,
+        "y": 0.4,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.259
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "gameId": "boomerang",
+    "name": "Apex Curve 23",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.443
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.369,
+        "y1": 0.06,
+        "x2": 0.369,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.705,
+        "y1": 0.56,
+        "x2": 0.705,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.509,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.865,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.529,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "gameId": "boomerang",
+    "name": "Master Loop 24",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.544
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.755,
+        "y": 0.593,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.274
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 25",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.579
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.182,
+        "movePhase": 2.264
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 26",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.39
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.453,
+        "y1": 0.295,
+        "x2": 0.453,
+        "y2": 0.75,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.593,
+        "y": 0.215,
+        "radius": 0.031
+      },
+      {
+        "x": 0.793,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.583,
+        "y": 0.83,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.81,
+        "y": 0.506,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.289
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 27",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.48
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "gameId": "boomerang",
+    "name": "Twin Curve 28",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.143,
+      "y": 0.378
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.389,
+        "y1": 0.06,
+        "x2": 0.389,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.688,
+        "y1": 0.56,
+        "x2": 0.688,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.529,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.848,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.549,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.853,
+        "y": 0.358,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.304
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "gameId": "boomerang",
+    "name": "Shield Curve 29",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.562
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "gameId": "boomerang",
+    "name": "Return Whip 30",
+    "chapterLabel": "Arc Sector 3",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.37
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.219,
+        "movePhase": 0.856
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.792,
+        "y": 0.406,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.319
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 31",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.146,
+      "y": 0.504
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.291,
+        "x2": 0.42,
+        "y2": 0.755,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.56,
+        "y": 0.211,
+        "radius": 0.031
+      },
+      {
+        "x": 0.76,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.55,
+        "y": 0.835,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 32",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.143,
+      "y": 0.437
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.848,
+        "y": 0.465,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.334
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 33",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.147,
+      "y": 0.519
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.408,
+        "y1": 0.06,
+        "x2": 0.408,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.678,
+        "y1": 0.56,
+        "x2": 0.678,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.548,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.838,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.568,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "gameId": "boomerang",
+    "name": "Sling Return 34",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.467
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.778,
+        "y": 0.594,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.35
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "gameId": "boomerang",
+    "name": "Apex Curve 35",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.148,
+      "y": 0.471
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.257,
+        "movePhase": 4.758
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "gameId": "boomerang",
+    "name": "Master Loop 36",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.146,
+      "y": 0.53
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.49,
+        "y1": 0.31,
+        "x2": 0.49,
+        "y2": 0.709,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.63,
+        "y": 0.23,
+        "radius": 0.031
+      },
+      {
+        "x": 0.83,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.62,
+        "y": 0.789,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.793,
+        "y": 0.578,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.365
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 37",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.492
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 38",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.348
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.408,
+        "y1": 0.06,
+        "x2": 0.408,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.685,
+        "y1": 0.56,
+        "x2": 0.685,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.548,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.845,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.568,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.757,
+        "y": 0.645,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.38
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 39",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.414
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "gameId": "boomerang",
+    "name": "Twin Curve 40",
+    "chapterLabel": "Arc Sector 4",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.487
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.295,
+        "movePhase": 0.163
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.787,
+        "y": 0.353,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.395
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "gameId": "boomerang",
+    "name": "Shield Curve 41",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.523
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.474,
+        "y1": 0.312,
+        "x2": 0.474,
+        "y2": 0.688,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.614,
+        "y": 0.232,
+        "radius": 0.031
+      },
+      {
+        "x": 0.814,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.604,
+        "y": 0.768,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "gameId": "boomerang",
+    "name": "Return Whip 42",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.149,
+      "y": 0.407
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.783,
+        "y": 0.621,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.41
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 43",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.39
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.384,
+        "y1": 0.06,
+        "x2": 0.384,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.676,
+        "y1": 0.56,
+        "x2": 0.676,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.524,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.836,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.544,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 44",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.43
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.782,
+        "y": 0.487,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.425
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 45",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.482
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.333,
+        "movePhase": 2.753
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "gameId": "boomerang",
+    "name": "Sling Return 46",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.491
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.47,
+        "y1": 0.31,
+        "x2": 0.47,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.61,
+        "y": 0.23,
+        "radius": 0.031
+      },
+      {
+        "x": 0.81,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.6,
+        "y": 0.82,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.781,
+        "y": 0.476,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.44
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "gameId": "boomerang",
+    "name": "Apex Curve 47",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.149,
+      "y": 0.466
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "gameId": "boomerang",
+    "name": "Master Loop 48",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.379
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.398,
+        "y1": 0.06,
+        "x2": 0.398,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.679,
+        "y1": 0.56,
+        "x2": 0.679,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.538,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.839,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.558,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.838,
+        "y": 0.392,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.455
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 49",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.4
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 50",
+    "chapterLabel": "Arc Sector 5",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.374
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.371,
+        "movePhase": 3.591
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.817,
+        "y": 0.51,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.471
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 51",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.143,
+      "y": 0.429
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.457,
+        "y1": 0.32,
+        "x2": 0.457,
+        "y2": 0.696,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.597,
+        "y": 0.24,
+        "radius": 0.031
+      },
+      {
+        "x": 0.797,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.587,
+        "y": 0.776,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "gameId": "boomerang",
+    "name": "Twin Curve 52",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.373
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.788,
+        "y": 0.644,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.486
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "gameId": "boomerang",
+    "name": "Shield Curve 53",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.43
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.364,
+        "y1": 0.06,
+        "x2": 0.364,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.675,
+        "y1": 0.56,
+        "x2": 0.675,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.504,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.835,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.524,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "gameId": "boomerang",
+    "name": "Return Whip 54",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.409
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.782,
+        "y": 0.485,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.501
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 55",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.146,
+      "y": 0.354
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.408,
+        "movePhase": 3.58
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 56",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.522
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.447,
+        "y1": 0.285,
+        "x2": 0.447,
+        "y2": 0.697,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.587,
+        "y": 0.205,
+        "radius": 0.031
+      },
+      {
+        "x": 0.787,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.577,
+        "y": 0.777,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.796,
+        "y": 0.649,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.516
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 57",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.143,
+      "y": 0.422
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "gameId": "boomerang",
+    "name": "Sling Return 58",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.398
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.375,
+        "y1": 0.06,
+        "x2": 0.375,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.662,
+        "y1": 0.56,
+        "x2": 0.662,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.515,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.822,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.535,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.78,
+        "y": 0.438,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.531
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "gameId": "boomerang",
+    "name": "Apex Curve 59",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.505
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "gameId": "boomerang",
+    "name": "Master Loop 60",
+    "chapterLabel": "Arc Sector 6",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.394
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.446,
+        "movePhase": 4.629
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.843,
+        "y": 0.58,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.546
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 61",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.529
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.492,
+        "y1": 0.27,
+        "x2": 0.492,
+        "y2": 0.694,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.632,
+        "y": 0.19,
+        "radius": 0.031
+      },
+      {
+        "x": 0.832,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.622,
+        "y": 0.774,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 62",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.145,
+      "y": 0.516
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.812,
+        "y": 0.355,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.561
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 63",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.349
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.405,
+        "y1": 0.06,
+        "x2": 0.405,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.683,
+        "y1": 0.56,
+        "x2": 0.683,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.545,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.843,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.565,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "gameId": "boomerang",
+    "name": "Twin Curve 64",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.488
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.794,
+        "y": 0.39,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.576
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "gameId": "boomerang",
+    "name": "Shield Curve 65",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.518
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.484,
+        "movePhase": 1.018
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "gameId": "boomerang",
+    "name": "Return Whip 66",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.145,
+      "y": 0.556
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.474,
+        "y1": 0.276,
+        "x2": 0.474,
+        "y2": 0.681,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.614,
+        "y": 0.196,
+        "radius": 0.031
+      },
+      {
+        "x": 0.814,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.604,
+        "y": 0.761,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.771,
+        "y": 0.605,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.592
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 67",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.408
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 68",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.548
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.363,
+        "y1": 0.06,
+        "x2": 0.363,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.694,
+        "y1": 0.56,
+        "x2": 0.694,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.503,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.854,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.523,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.747,
+        "y": 0.507,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.607
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 69",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.549
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "gameId": "boomerang",
+    "name": "Sling Return 70",
+    "chapterLabel": "Arc Sector 7",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.537
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.522,
+        "movePhase": 3.325
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.79,
+        "y": 0.592,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.622
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "gameId": "boomerang",
+    "name": "Apex Curve 71",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.543
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.496,
+        "y1": 0.297,
+        "x2": 0.496,
+        "y2": 0.709,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.636,
+        "y": 0.217,
+        "radius": 0.031
+      },
+      {
+        "x": 0.836,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.626,
+        "y": 0.789,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "gameId": "boomerang",
+    "name": "Master Loop 72",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.149,
+      "y": 0.571
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.531,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.637
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 73",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.52
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.377,
+        "y1": 0.06,
+        "x2": 0.377,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.691,
+        "y1": 0.56,
+        "x2": 0.691,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.517,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.851,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.537,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 74",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.57
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.748,
+        "y": 0.493,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.652
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 75",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.139,
+      "y": 0.356
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.56,
+        "movePhase": 3.454
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "gameId": "boomerang",
+    "name": "Twin Curve 76",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.517
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.443,
+        "y1": 0.327,
+        "x2": 0.443,
+        "y2": 0.745,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.583,
+        "y": 0.247,
+        "radius": 0.031
+      },
+      {
+        "x": 0.783,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.573,
+        "y": 0.825,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.802,
+        "y": 0.603,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.667
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "gameId": "boomerang",
+    "name": "Shield Curve 77",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.387
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "gameId": "boomerang",
+    "name": "Return Whip 78",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.363
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.387,
+        "y1": 0.06,
+        "x2": 0.387,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.699,
+        "y1": 0.56,
+        "x2": 0.699,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.527,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.859,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.547,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.742,
+        "y": 0.649,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.682
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 79",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.146,
+      "y": 0.533
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 80",
+    "chapterLabel": "Arc Sector 8",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.431
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.597,
+        "movePhase": 4.071
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.801,
+        "y": 0.611,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.697
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 81",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.143,
+      "y": 0.341
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.427,
+        "y1": 0.332,
+        "x2": 0.427,
+        "y2": 0.708,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.567,
+        "y": 0.252,
+        "radius": 0.031
+      },
+      {
+        "x": 0.767,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.557,
+        "y": 0.788,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "gameId": "boomerang",
+    "name": "Sling Return 82",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.148,
+      "y": 0.484
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.817,
+        "y": 0.485,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.713
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "gameId": "boomerang",
+    "name": "Apex Curve 83",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.15,
+      "y": 0.544
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.374,
+        "y1": 0.06,
+        "x2": 0.374,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.683,
+        "y1": 0.56,
+        "x2": 0.683,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.514,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.843,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.534,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "gameId": "boomerang",
+    "name": "Master Loop 84",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.15,
+      "y": 0.384
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.845,
+        "y": 0.593,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.728
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 85",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.406
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.635,
+        "movePhase": 2.865
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 86",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.474
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.471,
+        "y1": 0.282,
+        "x2": 0.471,
+        "y2": 0.72,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.611,
+        "y": 0.202,
+        "radius": 0.031
+      },
+      {
+        "x": 0.811,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.601,
+        "y": 0.8,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.74,
+        "y": 0.62,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.743
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 87",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.149,
+      "y": 0.437
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "gameId": "boomerang",
+    "name": "Twin Curve 88",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.437
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.407,
+        "y1": 0.06,
+        "x2": 0.407,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.696,
+        "y1": 0.56,
+        "x2": 0.696,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.547,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.856,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.567,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.817,
+        "y": 0.431,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.758
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "gameId": "boomerang",
+    "name": "Shield Curve 89",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.146,
+      "y": 0.533
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "gameId": "boomerang",
+    "name": "Return Whip 90",
+    "chapterLabel": "Arc Sector 9",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.461
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.673,
+        "movePhase": 2.152
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.804,
+        "y": 0.455,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.773
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 91",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.496
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.319,
+        "x2": 0.46,
+        "y2": 0.732,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.6,
+        "y": 0.239,
+        "radius": 0.031
+      },
+      {
+        "x": 0.8,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.59,
+        "y": 0.812,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 92",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.513
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.797,
+        "y": 0.538,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.788
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 93",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.552
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.364,
+        "y1": 0.06,
+        "x2": 0.364,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.686,
+        "y1": 0.56,
+        "x2": 0.686,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.504,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.846,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.524,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "gameId": "boomerang",
+    "name": "Sling Return 94",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.537
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.809,
+        "y": 0.63,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.803
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "gameId": "boomerang",
+    "name": "Apex Curve 95",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.368
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.711,
+        "movePhase": 4.081
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "gameId": "boomerang",
+    "name": "Master Loop 96",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.147,
+      "y": 0.424
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.477,
+        "y1": 0.288,
+        "x2": 0.477,
+        "y2": 0.747,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.617,
+        "y": 0.208,
+        "radius": 0.031
+      },
+      {
+        "x": 0.817,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.607,
+        "y": 0.827,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.797,
+        "y": 0.421,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.818
+      }
+    ]
+  },
+  {
+    "id": 97,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 97",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.141,
+      "y": 0.443
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 98,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 98",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.146,
+      "y": 0.511
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.405,
+        "y1": 0.06,
+        "x2": 0.405,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.669,
+        "y1": 0.56,
+        "x2": 0.669,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.545,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.829,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.565,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.762,
+        "y": 0.392,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.834
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 99",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.128,
+      "y": 0.563
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "gameId": "boomerang",
+    "name": "Twin Curve 100",
+    "chapterLabel": "Arc Sector 10",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.346
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.749,
+        "movePhase": 0.456
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.778,
+        "y": 0.408,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.849
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "gameId": "boomerang",
+    "name": "Shield Curve 101",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.141,
+      "y": 0.424
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.483,
+        "y1": 0.266,
+        "x2": 0.483,
+        "y2": 0.718,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.623,
+        "y": 0.186,
+        "radius": 0.031
+      },
+      {
+        "x": 0.823,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.613,
+        "y": 0.798,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "gameId": "boomerang",
+    "name": "Return Whip 102",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.349
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.847,
+        "y": 0.393,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.864
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 103",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.435
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.394,
+        "y1": 0.06,
+        "x2": 0.394,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.672,
+        "y1": 0.56,
+        "x2": 0.672,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.534,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.832,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.554,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 104",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.345
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.742,
+        "y": 0.587,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.879
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 105",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.56
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.787,
+        "movePhase": 0.103
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "gameId": "boomerang",
+    "name": "Sling Return 106",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.458
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.489,
+        "y1": 0.271,
+        "x2": 0.489,
+        "y2": 0.731,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.629,
+        "y": 0.191,
+        "radius": 0.031
+      },
+      {
+        "x": 0.829,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.619,
+        "y": 0.811,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.782,
+        "y": 0.57,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.894
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "gameId": "boomerang",
+    "name": "Apex Curve 107",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.148,
+      "y": 0.505
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "gameId": "boomerang",
+    "name": "Master Loop 108",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.494
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.378,
+        "y1": 0.06,
+        "x2": 0.378,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.679,
+        "y1": 0.56,
+        "x2": 0.679,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.518,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.839,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.538,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.828,
+        "y": 0.588,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.909
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "gameId": "boomerang",
+    "name": "Crescent Hook 109",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.469
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "gameId": "boomerang",
+    "name": "Backstab Arc 110",
+    "chapterLabel": "Arc Sector 11",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.417
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.824,
+        "movePhase": 5.246
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.803,
+        "y": 0.437,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.924
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "gameId": "boomerang",
+    "name": "Kitchen Sweep 111",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.343
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.466,
+        "y1": 0.27,
+        "x2": 0.466,
+        "y2": 0.694,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.606,
+        "y": 0.19,
+        "radius": 0.031
+      },
+      {
+        "x": 0.806,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.596,
+        "y": 0.774,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "gameId": "boomerang",
+    "name": "Twin Curve 112",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.49
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      },
+      {
+        "x": 0.821,
+        "y": 0.53,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.939
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "gameId": "boomerang",
+    "name": "Shield Curve 113",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.148,
+      "y": 0.447
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.387,
+        "y1": 0.06,
+        "x2": 0.387,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.699,
+        "y1": 0.56,
+        "x2": 0.699,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.527,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.859,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.547,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 114,
+    "gameId": "boomerang",
+    "name": "Return Whip 114",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.536
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      },
+      {
+        "x": 0.808,
+        "y": 0.534,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.955
+      }
+    ]
+  },
+  {
+    "id": 115,
+    "gameId": "boomerang",
+    "name": "Slalom Loop 115",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.486
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.862,
+        "movePhase": 2.412
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "gameId": "boomerang",
+    "name": "Mirror Hook 116",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.141,
+      "y": 0.357
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.261,
+        "x2": 0.45,
+        "y2": 0.75,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.59,
+        "y": 0.181,
+        "radius": 0.031
+      },
+      {
+        "x": 0.79,
+        "y": 0.5,
+        "radius": 0.031
+      },
+      {
+        "x": 0.58,
+        "y": 0.83,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.746,
+        "y": 0.482,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.97
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "gameId": "boomerang",
+    "name": "Orbit Arc 117",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.148,
+      "y": 0.574
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.44,
+        "y2": 0.78,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.36,
+        "x2": 0.68,
+        "y2": 0.36,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.2,
+        "radius": 0.031
+      },
+      {
+        "x": 0.82,
+        "y": 0.46,
+        "radius": 0.03
+      },
+      {
+        "x": 0.57,
+        "y": 0.6,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 118,
+    "gameId": "boomerang",
+    "name": "Sling Return 118",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.578
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.364,
+        "y1": 0.06,
+        "x2": 0.364,
+        "y2": 0.44,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.69,
+        "y1": 0.56,
+        "x2": 0.69,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.504,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.85,
+        "y": 0.36,
+        "radius": 0.03
+      },
+      {
+        "x": 0.524,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.26,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.858,
+        "y": 0.398,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.985
+      }
+    ]
+  },
+  {
+    "id": 119,
+    "gameId": "boomerang",
+    "name": "Apex Curve 119",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.406
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.48,
+        "x2": 0.66,
+        "y2": 0.32,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.42,
+        "y1": 0.68,
+        "x2": 0.64,
+        "y2": 0.74,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.44,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.3,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.82,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "gameId": "boomerang",
+    "name": "Master Loop 120",
+    "chapterLabel": "Arc Sector 12",
+    "shooter": {
+      "x": 0.144,
+      "y": 0.49
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Aim further for a wider loop & flip Curve Left/Right! Golden Return hits shatter Armored (ARM) targets — catch it for +1 throw!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.34,
+        "x2": 0.46,
+        "y2": 0.66,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.9,
+        "movePhase": 0.507
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.22,
+        "x2": 0.7,
+        "y2": 0.48,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.62,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.03
+      },
+      {
+        "x": 0.62,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.792,
+        "y": 0.575,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 2
+      }
+    ]
+  }
+]

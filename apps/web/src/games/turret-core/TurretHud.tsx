@@ -770,7 +770,7 @@ export const TurretHud: React.FC<TurretHudProps> = ({
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="w-full max-w-sm rounded-2xl border border-sky-500/40 bg-[#121C30] p-6 text-center shadow-2xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-500/15">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-500/[0.15]">
               <HeartHandshake
                 className="h-6 w-6 text-sky-400"
                 aria-hidden="true"
@@ -902,7 +902,7 @@ export const TurretHud: React.FC<TurretHudProps> = ({
                 <button
                   type="button"
                   onClick={onWatchDoubleCoins}
-                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-400/15 px-4 py-2.5 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-400/25 whitespace-nowrap"
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-400/[0.15] px-4 py-2.5 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-400/25 whitespace-nowrap"
                 >
                   <Gift className="h-4 w-4" aria-hidden="true" />
                   <span>Claim 2x Bonus Coins (+{hud.earnedCoins})</span>

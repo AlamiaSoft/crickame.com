@@ -303,7 +303,7 @@ export const TowerTopplerHud: React.FC<TowerTopplerHudProps> = ({
                       onClick={() => onPreviewLevel(lvl.id)}
                       className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-1 py-1 transition-all ${
                         selected
-                          ? 'border-cyan-400 bg-cyan-500/22'
+                          ? 'border-cyan-400 bg-cyan-500/[0.22]'
                           : 'border-slate-700/80 bg-slate-900 hover:border-slate-500'
                       }`}
                     >

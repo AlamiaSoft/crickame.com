@@ -70,7 +70,15 @@ export type GameIconId =
   | 'tower-toppler'
   | 'orbit-blaster'
   | 'magnet-slingshot'
-  | 'dual-thumb-crossfire';
+  | 'dual-thumb-crossfire'
+  | 'whistle-arrow'
+  | 'prism-splitter'
+  | 'portal-bankshot'
+  | 'boomerang-shot'
+  | 'blade-boomerang'
+  | 'pinball-escalator'
+  | 'sonar-sniper'
+  | 'milo-boomerang-run';
 
 export type GameIconStyle = 'studio-3d-svg' | 'material-flat';
 
@@ -579,6 +587,70 @@ export const ALL_GAME_ICON_META: readonly GameIconMeta[] = [
     cardGradient: 'linear-gradient(135deg, #D946EF, #06B6D4)',
     motifId: 'arcade-ribbons',
     hrefMatchers: ['/arcade/dual-thumb-crossfire', '/dual-thumb-crossfire', '/crossfire'],
+  },
+  {
+    id: 'whistle-arrow',
+    title: 'Whistle Arrow',
+    subtitle: 'Mid-Flight Bend & Overdrive',
+    cardGradient: 'linear-gradient(135deg, #F43F5E, #F59E0B)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/whistle-arrow', '/whistle-arrow'],
+  },
+  {
+    id: 'prism-splitter',
+    title: 'Prism Splitter',
+    subtitle: 'RGB Crystal Laser Split',
+    cardGradient: 'linear-gradient(135deg, #8B5CF6, #06B6D4)',
+    motifId: 'hex-gems',
+    hrefMatchers: ['/arcade/prism-splitter', '/prism-splitter'],
+  },
+  {
+    id: 'portal-bankshot',
+    title: 'Portal Bankshot',
+    subtitle: 'Live Wormhole Portal Gun',
+    cardGradient: 'linear-gradient(135deg, #06B6D4, #F97316)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/portal-bankshot', '/portal-bankshot'],
+  },
+  {
+    id: 'boomerang-shot',
+    title: 'Boomerang Shot',
+    subtitle: 'Curved Return-Sweep Shot',
+    cardGradient: 'linear-gradient(135deg, #F59E0B, #B45309)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/boomerang-shot', '/boomerang-shot'],
+  },
+  {
+    id: 'blade-boomerang',
+    title: 'Blade Boomerang',
+    subtitle: 'Split & Shred Barricades',
+    cardGradient: 'linear-gradient(135deg, #FB7185, #475569)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/blade-boomerang', '/blade-boomerang'],
+  },
+  {
+    id: 'pinball-escalator',
+    title: 'Pinball Escalator',
+    subtitle: 'Bumper Power Charge Shot',
+    cardGradient: 'linear-gradient(135deg, #EC4899, #F59E0B)',
+    motifId: 'iso-cubes',
+    hrefMatchers: ['/arcade/pinball-escalator', '/pinball-escalator'],
+  },
+  {
+    id: 'sonar-sniper',
+    title: 'Sonar Sniper',
+    subtitle: 'Stealth Radar Ping Shot',
+    cardGradient: 'linear-gradient(135deg, #10B981, #0F172A)',
+    motifId: 'orbital-rings',
+    hrefMatchers: ['/arcade/sonar-sniper', '/sonar-sniper'],
+  },
+  {
+    id: 'milo-boomerang-run',
+    title: "Milo's Boomerang Run",
+    subtitle: '2.5D Pogo & Zip Platformer',
+    cardGradient: 'linear-gradient(135deg, #FBBF24, #0EA5E9)',
+    motifId: 'arcade-ribbons',
+    hrefMatchers: ['/arcade/milo-boomerang-run', '/milo-boomerang-run'],
   },
 ] as const;
 
@@ -1375,6 +1447,14 @@ export function getGameIconSvg(id: GameIconId): string {
     case 'orbit-blaster': return buildOrbitBlasterIconSvg();
     case 'magnet-slingshot': return buildMagnetSlingshotIconSvg();
     case 'dual-thumb-crossfire': return buildCrossfireIconSvg();
+    case 'whistle-arrow': return buildWhistleArrowIconSvg();
+    case 'prism-splitter': return buildPrismSplitterIconSvg();
+    case 'portal-bankshot': return buildPortalBankshotIconSvg();
+    case 'boomerang-shot': return buildBoomerangShotIconSvg();
+    case 'blade-boomerang': return buildBladeBoomerangIconSvg();
+    case 'pinball-escalator': return buildPinballEscalatorIconSvg();
+    case 'sonar-sniper': return buildSonarSniperIconSvg();
+    case 'milo-boomerang-run': return buildMiloBoomerangRunIconSvg();
   }
 }
 
@@ -2199,6 +2279,122 @@ function buildCrossfireIconSvg(): string {
   <circle cx="28" cy="86" r="10" fill="url(#dcfL)"/>
   <circle cx="100" cy="86" r="10" fill="url(#dcfR)"/>
   ${star4(64, 28, 6, '#FDE047')}
+</svg>`;
+}
+
+function buildWhistleArrowIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('wa')}
+    <linearGradient id="waArc" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FB7185"/><stop offset="55%" stop-color="#FDE047"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#waBg)"/>
+  <path d="M24 88 Q44 36 66 56 T96 34" fill="none" stroke="url(#waArc)" stroke-width="6" stroke-linecap="round" filter="url(#waB)"/>
+  <polygon points="103,28 84,32 95,46" fill="#FDE047"/>
+  <circle cx="66" cy="56" r="9" fill="#FB7185" opacity="0.4"/>
+  <circle cx="66" cy="56" r="4.5" fill="#FFFFFF"/>
+  ${star4(36, 40, 6, '#FFE074')}
+  ${star4(94, 78, 5, '#FB7185')}
+</svg>`;
+}
+
+function buildPrismSplitterIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('ps')}
+    <linearGradient id="psTri" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E0E7FF"/><stop offset="50%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#06B6D4"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#psBg)"/>
+  <line x1="20" y1="68" x2="54" y2="62" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <line x1="74" y1="58" x2="106" y2="38" stroke="#FB7185" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="74" y1="62" x2="108" y2="62" stroke="#FDE047" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="74" y1="66" x2="106" y2="86" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round"/>
+  <polygon points="64,34 86,82 42,82" fill="url(#psTri)" filter="url(#psB)"/>
+  ${star4(64, 28, 5, '#FFE074')}
+</svg>`;
+}
+
+function buildPortalBankshotIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('pb')}
+    <linearGradient id="pbA" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#67E8F9"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+    <linearGradient id="pbB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#pbBg)"/>
+  <ellipse cx="42" cy="64" rx="12" ry="26" fill="none" stroke="url(#pbA)" stroke-width="7" filter="url(#pbB)"/>
+  <ellipse cx="86" cy="64" rx="12" ry="26" fill="none" stroke="url(#pbB)" stroke-width="7" filter="url(#pbB)"/>
+  <line x1="16" y1="64" x2="42" y2="64" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+  <line x1="86" y1="64" x2="112" y2="64" stroke="#FDBA74" stroke-width="4" stroke-linecap="round"/>
+  ${star4(64, 34, 6, '#FFFFFF')}
+</svg>`;
+}
+
+function buildBoomerangShotIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('bms')}
+    <linearGradient id="bmsG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#bmsBg)"/>
+  <path d="M36 44 Q64 26 92 44" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="5 5" opacity="0.8"/>
+  <path d="M36 86 Q64 100 92 86" fill="none" stroke="#FDE047" stroke-width="3" stroke-dasharray="5 5" opacity="0.8"/>
+  <path d="M40 36 L86 64 L40 92 L54 64 Z" fill="url(#bmsG)" filter="url(#bmsB)"/>
+  ${star4(92, 34, 6, '#FFE074')}
+</svg>`;
+}
+
+function buildBladeBoomerangIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('blb')}
+    <linearGradient id="blbS" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#blbBg)"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#FB7185" stroke-width="4" stroke-dasharray="10 8" opacity="0.85"/>
+  <path d="M64 28 L76 54 L100 64 L76 74 L64 100 L52 74 L28 64 L52 54 Z" fill="url(#blbS)" filter="url(#blbB)"/>
+  <circle cx="64" cy="64" r="8" fill="#F43F5E"/>
+  ${star4(94, 34, 5, '#FFE074')}
+</svg>`;
+}
+
+function buildPinballEscalatorIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('pbe')}
+    <radialGradient id="pbeB1" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FBCFE8"/><stop offset="50%" stop-color="#EC4899"/><stop offset="100%" stop-color="#831843"/></radialGradient>
+    <radialGradient id="pbeB2" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#92400E"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#pbeBg)"/>
+  <circle cx="44" cy="52" r="15" fill="url(#pbeB1)" filter="url(#pbeB)"/>
+  <circle cx="84" cy="56" r="15" fill="url(#pbeB2)" filter="url(#pbeB)"/>
+  <circle cx="64" cy="84" r="14" fill="#38BDF8" filter="url(#pbeB)"/>
+  <polyline points="26,86 44,52 84,56 64,84" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+  ${star4(64, 30, 6, '#FDE047')}
+</svg>`;
+}
+
+function buildSonarSniperIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('sns')}
+    <radialGradient id="snsGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#34D399" stop-opacity="0.7"/><stop offset="100%" stop-color="#064E3B" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#snsBg)"/>
+  <circle cx="64" cy="64" r="38" fill="url(#snsGlow)"/>
+  <circle cx="64" cy="64" r="32" fill="none" stroke="#34D399" stroke-width="3" opacity="0.85"/>
+  <circle cx="64" cy="64" r="19" fill="none" stroke="#34D399" stroke-width="2.5" opacity="0.65"/>
+  <line x1="64" y1="64" x2="90" y2="42" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="81" cy="50" r="6" fill="#FDE047" filter="url(#snsB)"/>
+  <circle cx="64" cy="64" r="4" fill="#FFFFFF"/>
+</svg>`;
+}
+
+function buildMiloBoomerangRunIconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 8 116 112" width="128" height="128">
+  <defs>${studioDefs('mbr')}
+    <linearGradient id="mbrPlat" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22C55E"/><stop offset="100%" stop-color="#15803D"/></linearGradient>
+    <linearGradient id="mbrRang" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="66" r="53" fill="url(#mbrBg)"/>
+  <rect x="26" y="76" width="76" height="15" rx="7" fill="url(#mbrPlat)" filter="url(#mbrB)"/>
+  <path d="M40 42 Q64 26 92 48 L74 56 Q60 44 46 54 Z" fill="url(#mbrRang)" filter="url(#mbrB)"/>
+  <circle cx="48" cy="62" r="12" fill="#F97316"/>
+  <circle cx="52" cy="59" r="2.2" fill="#0F172A"/>
+  ${star4(92, 34, 6, '#7CEEFF')}
 </svg>`;
 }
 

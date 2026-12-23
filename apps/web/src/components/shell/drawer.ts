@@ -312,6 +312,62 @@ export class GamepadDrawer extends BaseElement {
                 </div>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 font-bold uppercase">New</span>
               </a>
+              <a href="/arcade/whistle-arrow" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-rose-400">navigation</span>
+                  <span>Whistle Arrow</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/prism-splitter" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-violet-400">change_history</span>
+                  <span>Prism Splitter</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/portal-bankshot" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-cyan-400">donut_large</span>
+                  <span>Portal Bankshot</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/boomerang-shot" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-amber-400">u_turn_right</span>
+                  <span>Boomerang Shot</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/blade-boomerang" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-rose-300">content_cut</span>
+                  <span>Blade Boomerang</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/pinball-escalator" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-pink-400">bubble_chart</span>
+                  <span>Pinball Escalator</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/sonar-sniper" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-emerald-400">radar</span>
+                  <span>Sonar Sniper</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold uppercase">New</span>
+              </a>
+              <a href="/arcade/milo-boomerang-run" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-amber-300">directions_run</span>
+                  <span>Milo's Boomerang Run</span>
+                </div>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">2.5D</span>
+              </a>
               <a href="/arcade/galaxy-invaders" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">
                   <span class="material-symbols-outlined text-[18px] text-purple-400">sports_esports</span>

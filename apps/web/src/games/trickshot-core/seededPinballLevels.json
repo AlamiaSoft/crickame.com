@@ -1,0 +1,8867 @@
+[
+  {
+    "id": 1,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 1",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.516
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.394,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.405,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.578,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "gameId": "pinball",
+    "name": "Neon Triangle 2",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.411
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 3",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.387
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 4",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.603
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 5",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.496
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.398,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.423,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.567,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "gameId": "pinball",
+    "name": "Overdrive Table 6",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.575
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 7",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.456
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "gameId": "pinball",
+    "name": "Pinball Surge 8",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.5
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 9",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.344
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.402,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.394,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.581,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 10",
+    "chapterLabel": "Arcade Table 1",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.443
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 11",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.47
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 12",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.531
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 13",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.093,
+      "y": 0.61
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.389,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.423,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.573,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "gameId": "pinball",
+    "name": "Neon Triangle 14",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.582
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 15",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.388
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 16",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.522
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 17",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.547
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.439,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.427,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.593,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "gameId": "pinball",
+    "name": "Overdrive Table 18",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.511
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 19",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.49
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "gameId": "pinball",
+    "name": "Pinball Surge 20",
+    "chapterLabel": "Arcade Table 2",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.431
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 21",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.372
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.417,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.439,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.605,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 22",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.092,
+      "y": 0.5
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 23",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.607
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.266,
+        "movePhase": 5.088
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 24",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.092,
+      "y": 0.341
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 25",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.413
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.417,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.402,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.574,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "gameId": "pinball",
+    "name": "Neon Triangle 26",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.426
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 27",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.412
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.297,
+        "movePhase": 0.176
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 28",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.544
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 29",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.441
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.383,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.431,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.581,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 2
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "gameId": "pinball",
+    "name": "Overdrive Table 30",
+    "chapterLabel": "Arcade Table 3",
+    "shooter": {
+      "x": 0.092,
+      "y": 0.388
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 31",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.591
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.327,
+        "movePhase": 5.009
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "gameId": "pinball",
+    "name": "Pinball Surge 32",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.441
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.769,
+        "y": 0.406,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.308
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 33",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.391
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.381,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.416,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.605,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 34",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.503
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.869,
+        "y": 0.505,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.322
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 35",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.438
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.357,
+        "movePhase": 1.094
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 36",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.446
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.816,
+        "y": 0.496,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.335
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 37",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.128,
+      "y": 0.372
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.381,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.397,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.569,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "gameId": "pinball",
+    "name": "Neon Triangle 38",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.093,
+      "y": 0.574
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.789,
+        "y": 0.483,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.349
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 39",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.49
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.387,
+        "movePhase": 1.477
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 40",
+    "chapterLabel": "Arcade Table 4",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.554
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.785,
+        "y": 0.481,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.362
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 41",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.485
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.426,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.428,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.578,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "gameId": "pinball",
+    "name": "Overdrive Table 42",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.589
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.844,
+        "y": 0.354,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.376
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 43",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.458
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.418,
+        "movePhase": 5.536
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "gameId": "pinball",
+    "name": "Pinball Surge 44",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.096,
+      "y": 0.395
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.801,
+        "y": 0.452,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.389
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 45",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.093,
+      "y": 0.465
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.381,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.387,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.617,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 46",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.472
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.848,
+        "y": 0.414,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.403
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 47",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.125,
+      "y": 0.358
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.448,
+        "movePhase": 3.405
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 48",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.418
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.785,
+        "y": 0.384,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.416
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 49",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.553
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.412,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.437,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.599,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "gameId": "pinball",
+    "name": "Neon Triangle 50",
+    "chapterLabel": "Arcade Table 5",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.574
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.764,
+        "y": 0.397,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.429
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 51",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.532
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.478,
+        "movePhase": 2.274
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 52",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.582
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.868,
+        "y": 0.422,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.443
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 53",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.096,
+      "y": 0.573
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.394,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.39,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.575,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "gameId": "pinball",
+    "name": "Overdrive Table 54",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.47
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.768,
+        "y": 0.485,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.456
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 55",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.431
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.508,
+        "movePhase": 1.687
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "gameId": "pinball",
+    "name": "Pinball Surge 56",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.511
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.879,
+        "y": 0.304,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.47
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 57",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.597
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.382,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.4,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.603,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 58",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.378
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.837,
+        "y": 0.39,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.483
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 59",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.532
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.539,
+        "movePhase": 1.18
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 60",
+    "chapterLabel": "Arcade Table 6",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.576
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.783,
+        "y": 0.37,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.497
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 61",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.099,
+      "y": 0.447
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.421,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.429,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.612,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "gameId": "pinball",
+    "name": "Neon Triangle 62",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.104,
+      "y": 0.547
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.871,
+        "y": 0.305,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.51
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 63",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.48
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.569,
+        "movePhase": 5.005
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 64",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.568
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.861,
+        "y": 0.531,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.524
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 65",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.604
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.436,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.395,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.614,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "gameId": "pinball",
+    "name": "Overdrive Table 66",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.102,
+      "y": 0.377
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.863,
+        "y": 0.358,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.537
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 67",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.097,
+      "y": 0.341
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.599,
+        "movePhase": 1.462
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "gameId": "pinball",
+    "name": "Pinball Surge 68",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.104,
+      "y": 0.615
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.807,
+        "y": 0.416,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.55
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 69",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.426
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.407,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.429,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.602,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 70",
+    "chapterLabel": "Arcade Table 7",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.591
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.873,
+        "y": 0.45,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.564
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 71",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.09,
+      "y": 0.405
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.629,
+        "movePhase": 5.96
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 72",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.539
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.828,
+        "y": 0.406,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.577
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 73",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.579
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.415,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.426,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.572,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "gameId": "pinball",
+    "name": "Neon Triangle 74",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.125,
+      "y": 0.594
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.763,
+        "y": 0.517,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.591
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 75",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.452
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.66,
+        "movePhase": 5.749
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 76",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.451
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.794,
+        "y": 0.385,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.604
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 77",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.425
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.397,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.423,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.585,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "gameId": "pinball",
+    "name": "Overdrive Table 78",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.37
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.807,
+        "y": 0.463,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.618
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 79",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.558
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.69,
+        "movePhase": 5.711
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "gameId": "pinball",
+    "name": "Pinball Surge 80",
+    "chapterLabel": "Arcade Table 8",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.583
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.856,
+        "y": 0.352,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.631
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 81",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.491
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.413,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.434,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.568,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 82",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.394
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.861,
+        "y": 0.425,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.645
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 83",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.546
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.72,
+        "movePhase": 5.32
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 84",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.488
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.845,
+        "y": 0.341,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.658
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 85",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.098,
+      "y": 0.413
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.391,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.38,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.584,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "gameId": "pinball",
+    "name": "Neon Triangle 86",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.617
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.85,
+        "y": 0.531,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.671
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 87",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.543
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.75,
+        "movePhase": 2.407
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 88",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.342
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.829,
+        "y": 0.507,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.685
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 89",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.09,
+      "y": 0.449
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.418,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.388,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.618,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "gameId": "pinball",
+    "name": "Overdrive Table 90",
+    "chapterLabel": "Arcade Table 9",
+    "shooter": {
+      "x": 0.092,
+      "y": 0.447
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.826,
+        "y": 0.461,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.698
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 91",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.608
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.781,
+        "movePhase": 0.103
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "gameId": "pinball",
+    "name": "Pinball Surge 92",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.578
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.817,
+        "y": 0.474,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.712
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 93",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.585
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.411,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.427,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.566,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 94",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.409
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.87,
+        "y": 0.491,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.725
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 95",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.42
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.811,
+        "movePhase": 3.767
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 96",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.617
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.849,
+        "y": 0.445,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.739
+      }
+    ]
+  },
+  {
+    "id": 97,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 97",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.609
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.384,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.385,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.578,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 98,
+    "gameId": "pinball",
+    "name": "Neon Triangle 98",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.477
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.792,
+        "y": 0.475,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.752
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 99",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.501
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.841,
+        "movePhase": 4.941
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 100",
+    "chapterLabel": "Arcade Table 10",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.506
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.847,
+        "y": 0.349,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.766
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 101",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.093,
+      "y": 0.414
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.409,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.433,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.563,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "gameId": "pinball",
+    "name": "Overdrive Table 102",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.354
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.768,
+        "y": 0.485,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.779
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 103",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.607
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.871,
+        "movePhase": 1.183
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "gameId": "pinball",
+    "name": "Pinball Surge 104",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.391
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.844,
+        "y": 0.383,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.792
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 105",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.481
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.406,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.43,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.562,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 106",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.413
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.767,
+        "y": 0.468,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.806
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 107",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.546
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.902,
+        "movePhase": 6.187
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 108",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.504
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.855,
+        "y": 0.344,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.819
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "gameId": "pinball",
+    "name": "Bumper Ignition 109",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.612
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.397,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.388,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.606,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "gameId": "pinball",
+    "name": "Neon Triangle 110",
+    "chapterLabel": "Arcade Table 11",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.482
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.818,
+        "y": 0.534,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.833
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "gameId": "pinball",
+    "name": "Slingshot Alley 111",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.396
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.932,
+        "movePhase": 5.707
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "gameId": "pinball",
+    "name": "Hyper Ricochet 112",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.449
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.832,
+        "y": 0.413,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.846
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "gameId": "pinball",
+    "name": "Turbo Diamond 113",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.411
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.395,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.383,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.59,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 114,
+    "gameId": "pinball",
+    "name": "Overdrive Table 114",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.54
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.802,
+        "y": 0.465,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.86
+      }
+    ]
+  },
+  {
+    "id": 115,
+    "gameId": "pinball",
+    "name": "Flipper Frenzy 115",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.361
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.962,
+        "movePhase": 3.271
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "gameId": "pinball",
+    "name": "Pinball Surge 116",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.097,
+      "y": 0.56
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.805,
+        "y": 0.483,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.873
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "gameId": "pinball",
+    "name": "Supersonic Bank 117",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.096,
+      "y": 0.488
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.88,
+        "y2": 0.28,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.86,
+        "x2": 0.88,
+        "y2": 0.72,
+        "kind": "mirror"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.389,
+        "y": 0.32,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.387,
+        "y": 0.68,
+        "radius": 0.046,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.572,
+        "y": 0.5,
+        "radius": 0.05,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.54,
+        "y": 0.18,
+        "radius": 0.03
+      },
+      {
+        "x": 0.54,
+        "y": 0.82,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.5,
+        "radius": 0.033,
+        "requiredPower": 3
+      }
+    ]
+  },
+  {
+    "id": 118,
+    "gameId": "pinball",
+    "name": "Arcade Chaos 118",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.392
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.45,
+        "y1": 0.42,
+        "x2": 0.45,
+        "y2": 0.58,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.34,
+        "y": 0.5,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#A855F7"
+      },
+      {
+        "x": 0.56,
+        "y": 0.26,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.56,
+        "y": 0.74,
+        "radius": 0.044,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.74,
+        "y": 0.5,
+        "radius": 0.045,
+        "boostMult": 1.22,
+        "color": "#FACC15"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.46,
+        "y": 0.18,
+        "radius": 0.029
+      },
+      {
+        "x": 0.86,
+        "y": 0.26,
+        "radius": 0.031,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.74,
+        "radius": 0.031,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.873,
+        "y": 0.381,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.887
+      }
+    ]
+  },
+  {
+    "id": 119,
+    "gameId": "pinball",
+    "name": "Multiplier Vault 119",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.12,
+      "y": 0.431
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.38,
+        "x2": 0.52,
+        "y2": 0.62,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.992,
+        "movePhase": 4.927
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.42,
+        "y": 0.24,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#38BDF8"
+      },
+      {
+        "x": 0.42,
+        "y": 0.76,
+        "radius": 0.045,
+        "boostMult": 1.18,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.64,
+        "y": 0.36,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.64,
+        "y": 0.64,
+        "radius": 0.045,
+        "boostMult": 1.2,
+        "color": "#34D399"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.84,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.84,
+        "y": 0.5,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.84,
+        "y": 0.78,
+        "radius": 0.03
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "gameId": "pinball",
+    "name": "Mach-4 Comet 120",
+    "chapterLabel": "Arcade Table 12",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.419
+    },
+    "maxShots": 3,
+    "maxBounces": 9,
+    "hint": "Slam Pinball Bumpers to escalate speed & Power (×2 / ×3)! High-Power shots shatter armored P2/P3 targets in a supersonic chain!",
+    "walls": [
+      {
+        "x1": 0.42,
+        "y1": 0.05,
+        "x2": 0.42,
+        "y2": 0.34,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.62,
+        "y1": 0.66,
+        "x2": 0.62,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "bumpers": [
+      {
+        "x": 0.32,
+        "y": 0.28,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#FACC15"
+      },
+      {
+        "x": 0.52,
+        "y": 0.68,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#F43F5E"
+      },
+      {
+        "x": 0.72,
+        "y": 0.32,
+        "radius": 0.048,
+        "boostMult": 1.2,
+        "color": "#38BDF8"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.32,
+        "y": 0.76,
+        "radius": 0.029
+      },
+      {
+        "x": 0.54,
+        "y": 0.22,
+        "radius": 0.03,
+        "requiredPower": 2
+      },
+      {
+        "x": 0.86,
+        "y": 0.68,
+        "radius": 0.032,
+        "requiredPower": 3
+      },
+      {
+        "x": 0.83,
+        "y": 0.346,
+        "radius": 0.028,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.9
+      }
+    ]
+  }
+]

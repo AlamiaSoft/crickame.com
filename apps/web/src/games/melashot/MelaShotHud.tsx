@@ -142,7 +142,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
             <div className="pointer-events-auto flex items-center gap-2">
               <div className="hidden items-center gap-3 rounded-xl border border-amber-500/30 bg-[#16101E]/[0.88] px-3.5 py-2 shadow-lg sm:flex">
                 <div className="text-right">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200/65">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200/[0.65]">
                     Score
                   </div>
                   <div className="font-mono-num text-sm font-extrabold text-white">
@@ -151,7 +151,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
                 </div>
                 <div className="h-6 w-px bg-amber-500/20" />
                 <div className="text-right">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200/65">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200/[0.65]">
                     Tokens
                   </div>
                   <div className="font-mono-num text-sm font-extrabold text-amber-300">
@@ -528,7 +528,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
       {/* ROUND CLEAR (FULL BOARD JACKPOT) MODAL */}
       {hud.phase === 'ROUND_CLEAR' && (
         <div
-          className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-black/[0.65] p-4 backdrop-blur-sm"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="w-full max-w-md rounded-2xl border border-amber-400/[0.55] bg-[#171121]/95 p-5 shadow-2xl">
@@ -545,7 +545,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
 
             <div className="my-4 grid grid-cols-3 gap-2 rounded-xl border border-amber-500/25 bg-[#211730] p-3 text-center">
               <div>
-                <div className="text-[10px] font-bold uppercase text-amber-200/65">
+                <div className="text-[10px] font-bold uppercase text-amber-200/[0.65]">
                   Tokens Won
                 </div>
                 <div className="font-mono-num text-lg font-extrabold text-emerald-400">
@@ -553,7 +553,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-[10px] font-bold uppercase text-amber-200/65">
+                <div className="text-[10px] font-bold uppercase text-amber-200/[0.65]">
                   Score
                 </div>
                 <div className="font-mono-num text-lg font-extrabold text-white">
@@ -561,7 +561,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-[10px] font-bold uppercase text-amber-200/65">
+                <div className="text-[10px] font-bold uppercase text-amber-200/[0.65]">
                   Accuracy
                 </div>
                 <div className="font-mono-num text-lg font-extrabold text-amber-300">
@@ -635,7 +635,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
       {/* OUT OF PELLETS MODAL */}
       {hud.phase === 'OUT_OF_PELLETS' && (
         <div
-          className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-black/[0.65] p-4 backdrop-blur-sm"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="w-full max-w-md rounded-2xl border border-amber-500/40 bg-[#171121]/95 p-5 shadow-2xl">
@@ -654,7 +654,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
 
             <div className="my-4 flex items-center justify-between rounded-xl border border-amber-500/25 bg-[#211730] px-4 py-3">
               <div>
-                <div className="text-[10px] font-bold uppercase text-amber-200/65">
+                <div className="text-[10px] font-bold uppercase text-amber-200/[0.65]">
                   Score
                 </div>
                 <div className="font-mono-num text-base font-extrabold text-white">
@@ -662,7 +662,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-bold uppercase text-amber-200/65">
+                <div className="text-[10px] font-bold uppercase text-amber-200/[0.65]">
                   Bonus Tokens
                 </div>
                 <div className="font-mono-num text-base font-extrabold text-amber-300">
@@ -720,7 +720,7 @@ export const MelaShotHud: React.FC<MelaShotHudProps> = ({
       {/* PAUSED MODAL */}
       {hud.phase === 'PAUSED' && (
         <div
-          className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-black/[0.65] p-4 backdrop-blur-sm"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="w-full max-w-xs rounded-2xl border border-amber-500/40 bg-[#171121]/95 p-5 shadow-2xl">

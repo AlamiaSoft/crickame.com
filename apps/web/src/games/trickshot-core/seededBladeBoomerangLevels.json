@@ -1,0 +1,7517 @@
+[
+  {
+    "id": 1,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 1",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.587
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.483,
+        "y1": 0.14,
+        "x2": 0.483,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.483,
+        "y1": 0.56,
+        "x2": 0.483,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.703,
+        "y1": 0.36,
+        "x2": 0.703,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.603,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.603,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 2",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.497
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 3",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.518
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 4",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.452
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.123,
+        "movePhase": 4.446
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 5",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.435
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.479,
+        "y1": 0.14,
+        "x2": 0.479,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.479,
+        "y1": 0.56,
+        "x2": 0.479,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.699,
+        "y1": 0.36,
+        "x2": 0.699,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.599,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.599,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 6",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.414
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 7",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.526
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 8",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.43
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.153,
+        "movePhase": 3.638
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 9",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.139,
+      "y": 0.565
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.453,
+        "y1": 0.14,
+        "x2": 0.453,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.453,
+        "y1": 0.56,
+        "x2": 0.453,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.673,
+        "y1": 0.36,
+        "x2": 0.673,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.573,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.573,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 10",
+    "chapterLabel": "Sawmill Sector 1",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.575
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": false
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 11",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.492
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 12",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.39
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.183,
+        "movePhase": 1.226
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 13",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.578
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.483,
+        "y1": 0.14,
+        "x2": 0.483,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.483,
+        "y1": 0.56,
+        "x2": 0.483,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.703,
+        "y1": 0.36,
+        "x2": 0.703,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.603,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.603,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 14",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.51
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 15",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.366
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 16",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.509
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.213,
+        "movePhase": 2.188
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 17",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.12,
+      "y": 0.494
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.468,
+        "y1": 0.14,
+        "x2": 0.468,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.468,
+        "y1": 0.56,
+        "x2": 0.468,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.688,
+        "y1": 0.36,
+        "x2": 0.688,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.588,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.588,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 18",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.404
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": false
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 19",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.444
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 20",
+    "chapterLabel": "Sawmill Sector 2",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.376
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.244,
+        "movePhase": 1.995
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 21",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.557
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.448,
+        "y1": 0.14,
+        "x2": 0.448,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.448,
+        "y1": 0.56,
+        "x2": 0.448,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.668,
+        "y1": 0.36,
+        "x2": 0.668,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.568,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.568,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 22",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.527
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 23",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.562
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 24",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.52
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.274,
+        "movePhase": 0.388
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 25",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.563
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.48,
+        "y1": 0.14,
+        "x2": 0.48,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.48,
+        "y1": 0.56,
+        "x2": 0.48,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.7,
+        "y1": 0.36,
+        "x2": 0.7,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.6,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.6,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 26",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.445
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 27",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.446
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 28",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.383
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.304,
+        "movePhase": 3.859
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 29",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.507
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.451,
+        "y1": 0.14,
+        "x2": 0.451,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.451,
+        "y1": 0.56,
+        "x2": 0.451,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.671,
+        "y1": 0.36,
+        "x2": 0.671,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.571,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.571,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 30",
+    "chapterLabel": "Sawmill Sector 3",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.472
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 31",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.42
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 32",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.461
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.334,
+        "movePhase": 1.234
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.762,
+        "y": 0.363,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.308
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 33",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.513
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.456,
+        "y1": 0.14,
+        "x2": 0.456,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.456,
+        "y1": 0.56,
+        "x2": 0.456,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.676,
+        "y1": 0.36,
+        "x2": 0.676,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.576,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.576,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 34",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.503
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.842,
+        "y": 0.49,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.322
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 35",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.564
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 36",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.588
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.365,
+        "movePhase": 1.908
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.843,
+        "y": 0.387,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.335
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 37",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.523
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.498,
+        "y1": 0.14,
+        "x2": 0.498,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.498,
+        "y1": 0.56,
+        "x2": 0.498,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.718,
+        "y1": 0.36,
+        "x2": 0.718,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.618,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.618,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 38",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.57
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.787,
+        "y": 0.502,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.349
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 39",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.139,
+      "y": 0.456
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 40",
+    "chapterLabel": "Sawmill Sector 4",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.517
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.395,
+        "movePhase": 4.385
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.79,
+        "y": 0.417,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.362
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 41",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.128,
+      "y": 0.388
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.451,
+        "y1": 0.14,
+        "x2": 0.451,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.451,
+        "y1": 0.56,
+        "x2": 0.451,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.671,
+        "y1": 0.36,
+        "x2": 0.671,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.571,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.571,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 42",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.538
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.838,
+        "y": 0.409,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.376
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 43",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.581
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 44",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.452
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.425,
+        "movePhase": 3.169
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.835,
+        "y": 0.363,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.389
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 45",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.39
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.488,
+        "y1": 0.14,
+        "x2": 0.488,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.488,
+        "y1": 0.56,
+        "x2": 0.488,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.708,
+        "y1": 0.36,
+        "x2": 0.708,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.608,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.608,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 46",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.511
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.784,
+        "y": 0.514,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.403
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 47",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.41
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 48",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.421
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.455,
+        "movePhase": 3.076
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.833,
+        "y": 0.424,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.416
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 49",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.468
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.472,
+        "y1": 0.14,
+        "x2": 0.472,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.472,
+        "y1": 0.56,
+        "x2": 0.472,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.692,
+        "y1": 0.36,
+        "x2": 0.692,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.592,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.592,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 50",
+    "chapterLabel": "Sawmill Sector 5",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.468
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.793,
+        "y": 0.486,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.429
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 51",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.545
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 52",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.505
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.486,
+        "movePhase": 1.636
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.818,
+        "y": 0.451,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.443
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 53",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.499
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.441,
+        "y1": 0.14,
+        "x2": 0.441,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.441,
+        "y1": 0.56,
+        "x2": 0.441,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.661,
+        "y1": 0.36,
+        "x2": 0.661,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.561,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.561,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 54",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.568
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.831,
+        "y": 0.462,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.456
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 55",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.473
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 56",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.453
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.516,
+        "movePhase": 5.742
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.84,
+        "y": 0.467,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.47
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 57",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.395
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.488,
+        "y1": 0.14,
+        "x2": 0.488,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.488,
+        "y1": 0.56,
+        "x2": 0.488,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.708,
+        "y1": 0.36,
+        "x2": 0.708,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.608,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.608,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 58",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.411
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.805,
+        "y": 0.443,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.483
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 59",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.399
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 60",
+    "chapterLabel": "Sawmill Sector 6",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.523
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.546,
+        "movePhase": 0.155
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.817,
+        "y": 0.506,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.497
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 61",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.485
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.456,
+        "y1": 0.14,
+        "x2": 0.456,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.456,
+        "y1": 0.56,
+        "x2": 0.456,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.676,
+        "y1": 0.36,
+        "x2": 0.676,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.576,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.576,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 62",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.488
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.848,
+        "y": 0.534,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.51
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 63",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.365
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 64",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.481
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.576,
+        "movePhase": 2.633
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.839,
+        "y": 0.444,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.524
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 65",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.402
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.452,
+        "y1": 0.14,
+        "x2": 0.452,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.452,
+        "y1": 0.56,
+        "x2": 0.452,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.672,
+        "y1": 0.36,
+        "x2": 0.672,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.572,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.572,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 66",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.396
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.772,
+        "y": 0.468,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.537
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 67",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.578
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 68",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.444
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.607,
+        "movePhase": 0.926
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.807,
+        "y": 0.448,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.55
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 69",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.526
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.49,
+        "y1": 0.14,
+        "x2": 0.49,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.49,
+        "y1": 0.56,
+        "x2": 0.49,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.71,
+        "y1": 0.36,
+        "x2": 0.71,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.61,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.61,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 70",
+    "chapterLabel": "Sawmill Sector 7",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.463
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.388,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.564
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 71",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.489
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 72",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.45
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.637,
+        "movePhase": 0.67
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.762,
+        "y": 0.364,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.577
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 73",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.102,
+      "y": 0.583
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.456,
+        "y1": 0.14,
+        "x2": 0.456,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.456,
+        "y1": 0.56,
+        "x2": 0.456,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.676,
+        "y1": 0.36,
+        "x2": 0.676,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.576,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.576,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 74",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.568
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.85,
+        "y": 0.527,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.591
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 75",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.559
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 76",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.398
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.667,
+        "movePhase": 2.859
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.816,
+        "y": 0.56,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.604
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 77",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.441
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.49,
+        "y1": 0.14,
+        "x2": 0.49,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.49,
+        "y1": 0.56,
+        "x2": 0.49,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.71,
+        "y1": 0.36,
+        "x2": 0.71,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.61,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.61,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 78",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.419
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.802,
+        "y": 0.54,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.618
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 79",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.487
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 80",
+    "chapterLabel": "Sawmill Sector 8",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.558
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.697,
+        "movePhase": 4.76
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.855,
+        "y": 0.575,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.631
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 81",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.465
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.447,
+        "y1": 0.14,
+        "x2": 0.447,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.447,
+        "y1": 0.56,
+        "x2": 0.447,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.667,
+        "y1": 0.36,
+        "x2": 0.667,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.567,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.567,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 82",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.101,
+      "y": 0.584
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.774,
+        "y": 0.438,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.645
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 83",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.39
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 84",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.535
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.728,
+        "movePhase": 2.244
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.823,
+        "y": 0.394,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.658
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 85",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.527
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.499,
+        "y1": 0.14,
+        "x2": 0.499,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.499,
+        "y1": 0.56,
+        "x2": 0.499,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.719,
+        "y1": 0.36,
+        "x2": 0.719,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.619,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.619,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 86",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.104,
+      "y": 0.485
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.828,
+        "y": 0.476,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.671
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 87",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.125,
+      "y": 0.599
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 88",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.474
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.758,
+        "movePhase": 2.526
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.776,
+        "y": 0.469,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.685
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 89",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.436
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.482,
+        "y1": 0.14,
+        "x2": 0.482,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.482,
+        "y1": 0.56,
+        "x2": 0.482,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.702,
+        "y1": 0.36,
+        "x2": 0.702,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.602,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.602,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 90",
+    "chapterLabel": "Sawmill Sector 9",
+    "shooter": {
+      "x": 0.104,
+      "y": 0.47
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.845,
+        "y": 0.443,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.698
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 91",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.598
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 92",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.373
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.788,
+        "movePhase": 2.698
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.779,
+        "y": 0.407,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.712
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 93",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.531
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.49,
+        "y1": 0.14,
+        "x2": 0.49,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.49,
+        "y1": 0.56,
+        "x2": 0.49,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.71,
+        "y1": 0.36,
+        "x2": 0.71,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.61,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.61,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 94",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.44
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.843,
+        "y": 0.491,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.725
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 95",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.576
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 96",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.563
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.818,
+        "movePhase": 4.331
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.806,
+        "y": 0.414,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.739
+      }
+    ]
+  },
+  {
+    "id": 97,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 97",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.125,
+      "y": 0.368
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.497,
+        "y1": 0.14,
+        "x2": 0.497,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.497,
+        "y1": 0.56,
+        "x2": 0.497,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.717,
+        "y1": 0.36,
+        "x2": 0.717,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.617,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.617,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 98,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 98",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.558
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.811,
+        "y": 0.586,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.752
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 99",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.463
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 100",
+    "chapterLabel": "Sawmill Sector 10",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.374
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.849,
+        "movePhase": 0.964
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.797,
+        "y": 0.599,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.766
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 101",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.104,
+      "y": 0.448
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.456,
+        "y1": 0.14,
+        "x2": 0.456,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.456,
+        "y1": 0.56,
+        "x2": 0.456,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.676,
+        "y1": 0.36,
+        "x2": 0.676,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.576,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.576,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 102",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.125,
+      "y": 0.54
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.773,
+        "y": 0.516,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.779
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 103",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.367
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 104",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.378
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.879,
+        "movePhase": 3.752
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.836,
+        "y": 0.526,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.792
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 105",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.516
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.449,
+        "y1": 0.14,
+        "x2": 0.449,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.449,
+        "y1": 0.56,
+        "x2": 0.449,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.669,
+        "y1": 0.36,
+        "x2": 0.669,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.569,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.569,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 106",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.104,
+      "y": 0.425
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.837,
+        "y": 0.553,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.806
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 107",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.122,
+      "y": 0.566
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 108",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.578
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.909,
+        "movePhase": 3.281
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.829,
+        "y": 0.361,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.819
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "gameId": "bladeboomerang",
+    "name": "First Slice 109",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.397
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.487,
+        "y1": 0.14,
+        "x2": 0.487,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.487,
+        "y1": 0.56,
+        "x2": 0.487,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.707,
+        "y1": 0.36,
+        "x2": 0.707,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.607,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.607,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "gameId": "bladeboomerang",
+    "name": "Timber Split 110",
+    "chapterLabel": "Sawmill Sector 11",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.518
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.48,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.833
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "gameId": "bladeboomerang",
+    "name": "Twin Razor Arc 111",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.47
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "gameId": "bladeboomerang",
+    "name": "Sawmill Vault 112",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.582
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.939,
+        "movePhase": 4.306
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.8,
+        "y": 0.554,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.846
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "gameId": "bladeboomerang",
+    "name": "Splinter Sweep 113",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.57
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.451,
+        "y1": 0.14,
+        "x2": 0.451,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.451,
+        "y1": 0.56,
+        "x2": 0.451,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.671,
+        "y1": 0.36,
+        "x2": 0.671,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.571,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.571,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 114,
+    "gameId": "bladeboomerang",
+    "name": "Cross-Blade Alley 114",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.517
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.767,
+        "y": 0.425,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.86
+      }
+    ]
+  },
+  {
+    "id": 115,
+    "gameId": "bladeboomerang",
+    "name": "Crimson Curve 115",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.423
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "gameId": "bladeboomerang",
+    "name": "Plank Breaker 116",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.514
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 1.97,
+        "movePhase": 2.331
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.843,
+        "y": 0.587,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.873
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "gameId": "bladeboomerang",
+    "name": "Mirror Edge 117",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.376
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.479,
+        "y1": 0.14,
+        "x2": 0.479,
+        "y2": 0.44,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.479,
+        "y1": 0.56,
+        "x2": 0.479,
+        "y2": 0.86,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.699,
+        "y1": 0.36,
+        "x2": 0.699,
+        "y2": 0.64,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.599,
+        "y": 0.26,
+        "radius": 0.031
+      },
+      {
+        "x": 0.599,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.85,
+        "y": 0.5,
+        "radius": 0.032,
+        "armored": true
+      }
+    ]
+  },
+  {
+    "id": 118,
+    "gameId": "bladeboomerang",
+    "name": "Double Cleave 118",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.501
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.26,
+        "x2": 0.38,
+        "y2": 0.74,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.08,
+        "x2": 0.58,
+        "y2": 0.4,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.58,
+        "y1": 0.6,
+        "x2": 0.58,
+        "y2": 0.92,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.24,
+        "radius": 0.03
+      },
+      {
+        "x": 0.48,
+        "y": 0.76,
+        "radius": 0.03
+      },
+      {
+        "x": 0.78,
+        "y": 0.26,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.851,
+        "y": 0.534,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.887
+      }
+    ]
+  },
+  {
+    "id": 119,
+    "gameId": "bladeboomerang",
+    "name": "Shredder Loop 119",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.517
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": 1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.12,
+        "x2": 0.64,
+        "y2": 0.24,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.46,
+        "y1": 0.88,
+        "x2": 0.64,
+        "y2": 0.76,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.34,
+        "x2": 0.66,
+        "y2": 0.66,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.42,
+        "radius": 0.03
+      },
+      {
+        "x": 0.52,
+        "y": 0.58,
+        "radius": 0.03
+      },
+      {
+        "x": 0.82,
+        "y": 0.34,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.66,
+        "radius": 0.031
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "gameId": "bladeboomerang",
+    "name": "Apex Sawblade 120",
+    "chapterLabel": "Sawmill Sector 12",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.526
+    },
+    "maxShots": 3,
+    "maxBounces": 5,
+    "defaultCurveDir": -1,
+    "hint": "Shred straight through Wooden Barricades & tap mid-flight (or Space / Split) to fan into Twin Razor Blades!",
+    "walls": [
+      {
+        "x1": 0.36,
+        "y1": 0.12,
+        "x2": 0.36,
+        "y2": 0.54,
+        "kind": "wood"
+      },
+      {
+        "x1": 0.56,
+        "y1": 0.36,
+        "x2": 0.56,
+        "y2": 0.64,
+        "kind": "moving",
+        "moveDx": 0,
+        "moveDy": 0.14,
+        "moveSpeed": 2,
+        "movePhase": 5.258
+      },
+      {
+        "x1": 0.74,
+        "y1": 0.46,
+        "x2": 0.74,
+        "y2": 0.88,
+        "kind": "wood"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.48,
+        "y": 0.22,
+        "radius": 0.03
+      },
+      {
+        "x": 0.84,
+        "y": 0.28,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.74,
+        "radius": 0.031
+      },
+      {
+        "x": 0.38,
+        "y": 0.78,
+        "radius": 0.029
+      },
+      {
+        "x": 0.8,
+        "y": 0.599,
+        "radius": 0.028,
+        "patrolDy": 0.08,
+        "patrolSpeed": 1.9
+      }
+    ]
+  }
+]

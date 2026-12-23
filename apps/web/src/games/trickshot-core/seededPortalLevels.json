@@ -1,0 +1,8366 @@
+[
+  {
+    "id": 1,
+    "gameId": "portal",
+    "name": "Wormhole Drop 1",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.102,
+      "y": 0.516
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.522,
+        "y1": 0.04,
+        "x2": 0.522,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.802,
+        "y": 0.47,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.63,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.342,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.382,
+        "ay": 0.319,
+        "aAngleDeg": 180,
+        "bx": 0.622,
+        "by": 0.47,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "gameId": "portal",
+    "name": "Rift Bank 2",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.351
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.339,
+        "ay": 0.273,
+        "aAngleDeg": 180,
+        "bx": 0.73,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "gameId": "portal",
+    "name": "Shield Bypass 3",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.337
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "gameId": "portal",
+    "name": "Rail Gate 4",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.607
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.711,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.282,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "gameId": "portal",
+    "name": "Slipstream Vault 5",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.095,
+      "y": 0.663
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.498,
+        "y1": 0.04,
+        "x2": 0.498,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.778,
+        "y": 0.462,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.878,
+        "y": 0.622,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.318,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.358,
+        "ay": 0.339,
+        "aAngleDeg": 180,
+        "bx": 0.598,
+        "by": 0.462,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "gameId": "portal",
+    "name": "Twin Singularity 6",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.561
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.283,
+        "ay": 0.251,
+        "aAngleDeg": 180,
+        "bx": 0.696,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "gameId": "portal",
+    "name": "Overcharge Shot 7",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.475
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "gameId": "portal",
+    "name": "Phase Corridor 8",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.575
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.693,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.222,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "gameId": "portal",
+    "name": "Quantum Chimney 9",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.12,
+      "y": 0.341
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.535,
+        "y1": 0.04,
+        "x2": 0.535,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.815,
+        "y": 0.341,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.501,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.355,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.395,
+        "ay": 0.364,
+        "aAngleDeg": 180,
+        "bx": 0.635,
+        "by": 0.341,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "gameId": "portal",
+    "name": "Warp Ricochet 10",
+    "chapterLabel": "Warp Sector 1",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.659
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.346,
+        "ay": 0.316,
+        "aAngleDeg": 180,
+        "bx": 0.703,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "gameId": "portal",
+    "name": "Folded Space 11",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.093,
+      "y": 0.573
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "gameId": "portal",
+    "name": "Event Horizon 12",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.528
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.717,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.225,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "gameId": "portal",
+    "name": "Wormhole Drop 13",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.14,
+      "y": 0.419
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.04,
+        "x2": 0.52,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.8,
+        "y": 0.615,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.455,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.34,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.38,
+        "ay": 0.36,
+        "aAngleDeg": 180,
+        "bx": 0.62,
+        "by": 0.615,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "gameId": "portal",
+    "name": "Rift Bank 14",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.399
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.33,
+        "ay": 0.273,
+        "aAngleDeg": 180,
+        "bx": 0.714,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "gameId": "portal",
+    "name": "Shield Bypass 15",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.5
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "gameId": "portal",
+    "name": "Rail Gate 16",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.647
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.709,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.228,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "gameId": "portal",
+    "name": "Slipstream Vault 17",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.531
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.49,
+        "y1": 0.04,
+        "x2": 0.49,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.77,
+        "y": 0.342,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.87,
+        "y": 0.502,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.31,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.35,
+        "ay": 0.257,
+        "aAngleDeg": 180,
+        "bx": 0.59,
+        "by": 0.342,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "gameId": "portal",
+    "name": "Twin Singularity 18",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.653
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.329,
+        "ay": 0.3,
+        "aAngleDeg": 180,
+        "bx": 0.704,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "gameId": "portal",
+    "name": "Overcharge Shot 19",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.093,
+      "y": 0.649
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "gameId": "portal",
+    "name": "Phase Corridor 20",
+    "chapterLabel": "Warp Sector 2",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.63
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.737,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.269,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "gameId": "portal",
+    "name": "Quantum Chimney 21",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.125,
+      "y": 0.436
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.508,
+        "y1": 0.04,
+        "x2": 0.508,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.788,
+        "y": 0.571,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.888,
+        "y": 0.411,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.328,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.368,
+        "ay": 0.243,
+        "aAngleDeg": 180,
+        "bx": 0.608,
+        "by": 0.571,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "gameId": "portal",
+    "name": "Warp Ricochet 22",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.409
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.326,
+        "ay": 0.332,
+        "aAngleDeg": 180,
+        "bx": 0.744,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.159
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "gameId": "portal",
+    "name": "Folded Space 23",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.392
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "gameId": "portal",
+    "name": "Event Horizon 24",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.09,
+      "y": 0.558
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.742,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.276,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "gameId": "portal",
+    "name": "Wormhole Drop 25",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.548
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.513,
+        "y1": 0.04,
+        "x2": 0.513,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.793,
+        "y": 0.42,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.893,
+        "y": 0.58,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.333,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.373,
+        "ay": 0.266,
+        "aAngleDeg": 180,
+        "bx": 0.613,
+        "by": 0.42,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "gameId": "portal",
+    "name": "Rift Bank 26",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.528
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.327,
+        "ay": 0.272,
+        "aAngleDeg": 180,
+        "bx": 0.76,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.189
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "gameId": "portal",
+    "name": "Shield Bypass 27",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.102,
+      "y": 0.554
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "gameId": "portal",
+    "name": "Rail Gate 28",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.35
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.734,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.23,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "gameId": "portal",
+    "name": "Slipstream Vault 29",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.513
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.519,
+        "y1": 0.04,
+        "x2": 0.519,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.799,
+        "y": 0.69,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.899,
+        "y": 0.53,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.339,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.379,
+        "ay": 0.282,
+        "aAngleDeg": 180,
+        "bx": 0.619,
+        "by": 0.69,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "gameId": "portal",
+    "name": "Twin Singularity 30",
+    "chapterLabel": "Warp Sector 3",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.544
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.358,
+        "ay": 0.262,
+        "aAngleDeg": 180,
+        "bx": 0.711,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.219
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "gameId": "portal",
+    "name": "Overcharge Shot 31",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.653
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "gameId": "portal",
+    "name": "Phase Corridor 32",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.519
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.695,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.263,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "gameId": "portal",
+    "name": "Quantum Chimney 33",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.477
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.478,
+        "y1": 0.04,
+        "x2": 0.478,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.758,
+        "y": 0.321,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.858,
+        "y": 0.481,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.298,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.338,
+        "ay": 0.321,
+        "aAngleDeg": 180,
+        "bx": 0.578,
+        "by": 0.321,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.342
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "gameId": "portal",
+    "name": "Warp Ricochet 34",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.413
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.321,
+        "ay": 0.275,
+        "aAngleDeg": 180,
+        "bx": 0.683,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.25
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "gameId": "portal",
+    "name": "Folded Space 35",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.38
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "gameId": "portal",
+    "name": "Event Horizon 36",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.651
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.701,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.295,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "gameId": "portal",
+    "name": "Wormhole Drop 37",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.336
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.524,
+        "y1": 0.04,
+        "x2": 0.524,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.804,
+        "y": 0.294,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.454,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.344,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.384,
+        "ay": 0.264,
+        "aAngleDeg": 180,
+        "bx": 0.624,
+        "by": 0.294,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.372
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "gameId": "portal",
+    "name": "Rift Bank 38",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.449
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.328,
+        "ay": 0.309,
+        "aAngleDeg": 180,
+        "bx": 0.701,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.28
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "gameId": "portal",
+    "name": "Shield Bypass 39",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.098,
+      "y": 0.587
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "gameId": "portal",
+    "name": "Rail Gate 40",
+    "chapterLabel": "Warp Sector 4",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.616
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.705,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.24,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "gameId": "portal",
+    "name": "Slipstream Vault 41",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.386
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.53,
+        "y1": 0.04,
+        "x2": 0.53,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.81,
+        "y": 0.429,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.589,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.35,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.39,
+        "ay": 0.244,
+        "aAngleDeg": 180,
+        "bx": 0.63,
+        "by": 0.429,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.403
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "gameId": "portal",
+    "name": "Twin Singularity 42",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.612
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.284,
+        "ay": 0.239,
+        "aAngleDeg": 180,
+        "bx": 0.768,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.31
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "gameId": "portal",
+    "name": "Overcharge Shot 43",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.619
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "gameId": "portal",
+    "name": "Phase Corridor 44",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.635
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.709,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.221,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.561
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "gameId": "portal",
+    "name": "Quantum Chimney 45",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.531
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.467,
+        "y1": 0.04,
+        "x2": 0.467,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.747,
+        "y": 0.425,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.847,
+        "y": 0.585,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.287,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.327,
+        "ay": 0.279,
+        "aAngleDeg": 180,
+        "bx": 0.567,
+        "by": 0.425,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.433
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "gameId": "portal",
+    "name": "Warp Ricochet 46",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.561
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.287,
+        "ay": 0.308,
+        "aAngleDeg": 180,
+        "bx": 0.725,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.34
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "gameId": "portal",
+    "name": "Folded Space 47",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.098,
+      "y": 0.584
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "gameId": "portal",
+    "name": "Event Horizon 48",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.538
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.704,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.269,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.595
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "gameId": "portal",
+    "name": "Wormhole Drop 49",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.452
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.478,
+        "y1": 0.04,
+        "x2": 0.478,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.758,
+        "y": 0.522,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.858,
+        "y": 0.362,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.298,
+        "y": 0.78,
+        "radius": 0.028
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.338,
+        "ay": 0.312,
+        "aAngleDeg": 180,
+        "bx": 0.578,
+        "by": 0.522,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.463
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "gameId": "portal",
+    "name": "Rift Bank 50",
+    "chapterLabel": "Warp Sector 5",
+    "shooter": {
+      "x": 0.129,
+      "y": 0.345
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.35,
+        "ay": 0.303,
+        "aAngleDeg": 180,
+        "bx": 0.735,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.371
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "gameId": "portal",
+    "name": "Shield Bypass 51",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.354
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.318,
+        "y": 0.519,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.478
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "gameId": "portal",
+    "name": "Rail Gate 52",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.507
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.311,
+        "y": 0.331,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.486
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.73,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.265,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.629
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "gameId": "portal",
+    "name": "Slipstream Vault 53",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.466
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.503,
+        "y1": 0.04,
+        "x2": 0.503,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.783,
+        "y": 0.41,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.883,
+        "y": 0.57,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.323,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.359,
+        "y": 0.343,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.493
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.363,
+        "ay": 0.323,
+        "aAngleDeg": 180,
+        "bx": 0.603,
+        "by": 0.41,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.493
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "gameId": "portal",
+    "name": "Twin Singularity 54",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.124,
+      "y": 0.609
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.328,
+        "y": 0.561,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.501
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.3,
+        "ay": 0.248,
+        "aAngleDeg": 180,
+        "bx": 0.702,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.401
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "gameId": "portal",
+    "name": "Overcharge Shot 55",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.098,
+      "y": 0.427
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.251,
+        "y": 0.608,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.508
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "gameId": "portal",
+    "name": "Phase Corridor 56",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.379
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.35,
+        "y": 0.418,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.516
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.694,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.23,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.662
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "gameId": "portal",
+    "name": "Quantum Chimney 57",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.654
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.489,
+        "y1": 0.04,
+        "x2": 0.489,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.769,
+        "y": 0.495,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.869,
+        "y": 0.655,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.309,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.306,
+        "y": 0.506,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.524
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.349,
+        "ay": 0.279,
+        "aAngleDeg": 180,
+        "bx": 0.589,
+        "by": 0.495,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.524
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "gameId": "portal",
+    "name": "Warp Ricochet 58",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.665
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.26,
+        "y": 0.452,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.531
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.296,
+        "ay": 0.27,
+        "aAngleDeg": 180,
+        "bx": 0.732,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.431
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "gameId": "portal",
+    "name": "Folded Space 59",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.525
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.318,
+        "y": 0.554,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.539
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "gameId": "portal",
+    "name": "Event Horizon 60",
+    "chapterLabel": "Warp Sector 6",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.443
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.356,
+        "y": 0.53,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.546
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.726,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.263,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.696
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "gameId": "portal",
+    "name": "Wormhole Drop 61",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.446
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.507,
+        "y1": 0.04,
+        "x2": 0.507,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.787,
+        "y": 0.62,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.887,
+        "y": 0.46,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.327,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.31,
+        "y": 0.67,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.554
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.367,
+        "ay": 0.307,
+        "aAngleDeg": 180,
+        "bx": 0.607,
+        "by": 0.62,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.554
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "gameId": "portal",
+    "name": "Rift Bank 62",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.138,
+      "y": 0.661
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.278,
+        "y": 0.611,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.561
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.35,
+        "ay": 0.276,
+        "aAngleDeg": 180,
+        "bx": 0.769,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.461
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "gameId": "portal",
+    "name": "Shield Bypass 63",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.496
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.248,
+        "y": 0.589,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.569
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "gameId": "portal",
+    "name": "Rail Gate 64",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.103,
+      "y": 0.641
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.262,
+        "y": 0.462,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.576
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.74,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.261,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.729
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "gameId": "portal",
+    "name": "Slipstream Vault 65",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.444
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.524,
+        "y1": 0.04,
+        "x2": 0.524,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.804,
+        "y": 0.513,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.353,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.344,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.359,
+        "y": 0.456,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.584
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.384,
+        "ay": 0.394,
+        "aAngleDeg": 180,
+        "bx": 0.624,
+        "by": 0.513,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.584
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "gameId": "portal",
+    "name": "Twin Singularity 66",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.571
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.249,
+        "y": 0.685,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.592
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.36,
+        "ay": 0.305,
+        "aAngleDeg": 180,
+        "bx": 0.722,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.492
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "gameId": "portal",
+    "name": "Overcharge Shot 67",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.489
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.246,
+        "y": 0.31,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.599
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "gameId": "portal",
+    "name": "Phase Corridor 68",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.648
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.25,
+        "y": 0.663,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.607
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.761,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.282,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.763
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "gameId": "portal",
+    "name": "Quantum Chimney 69",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.118,
+      "y": 0.456
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.518,
+        "y1": 0.04,
+        "x2": 0.518,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.798,
+        "y": 0.59,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.898,
+        "y": 0.43,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.338,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.333,
+        "y": 0.424,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.614
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.378,
+        "ay": 0.335,
+        "aAngleDeg": 180,
+        "bx": 0.618,
+        "by": 0.59,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.614
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "gameId": "portal",
+    "name": "Warp Ricochet 70",
+    "chapterLabel": "Warp Sector 7",
+    "shooter": {
+      "x": 0.119,
+      "y": 0.587
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.327,
+        "y": 0.577,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.622
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.292,
+        "ay": 0.305,
+        "aAngleDeg": 180,
+        "bx": 0.716,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.522
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "gameId": "portal",
+    "name": "Folded Space 71",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.557
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.351,
+        "y": 0.369,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.629
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "gameId": "portal",
+    "name": "Event Horizon 72",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.106,
+      "y": 0.372
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.291,
+        "y": 0.586,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.637
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.781,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.238,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.797
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "gameId": "portal",
+    "name": "Wormhole Drop 73",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.12,
+      "y": 0.565
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.503,
+        "y1": 0.04,
+        "x2": 0.503,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.783,
+        "y": 0.678,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.883,
+        "y": 0.518,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.323,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.325,
+        "y": 0.532,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.645
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.363,
+        "ay": 0.379,
+        "aAngleDeg": 180,
+        "bx": 0.603,
+        "by": 0.678,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.645
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "gameId": "portal",
+    "name": "Rift Bank 74",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.093,
+      "y": 0.636
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.251,
+        "y": 0.605,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.652
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.312,
+        "ay": 0.221,
+        "aAngleDeg": 180,
+        "bx": 0.688,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.552
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "gameId": "portal",
+    "name": "Shield Bypass 75",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.105,
+      "y": 0.642
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.289,
+        "y": 0.612,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.66
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "gameId": "portal",
+    "name": "Rail Gate 76",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.347
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.274,
+        "y": 0.307,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.667
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.716,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.255,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.83
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "gameId": "portal",
+    "name": "Slipstream Vault 77",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.117,
+      "y": 0.599
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.49,
+        "y1": 0.04,
+        "x2": 0.49,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.77,
+        "y": 0.53,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.87,
+        "y": 0.37,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.31,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.305,
+        "y": 0.542,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.675
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.35,
+        "ay": 0.26,
+        "aAngleDeg": 180,
+        "bx": 0.59,
+        "by": 0.53,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.675
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "gameId": "portal",
+    "name": "Twin Singularity 78",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.096,
+      "y": 0.531
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.31,
+        "y": 0.675,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.682
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.355,
+        "ay": 0.286,
+        "aAngleDeg": 180,
+        "bx": 0.759,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.582
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "gameId": "portal",
+    "name": "Overcharge Shot 79",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.53
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.278,
+        "y": 0.662,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.69
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "gameId": "portal",
+    "name": "Phase Corridor 80",
+    "chapterLabel": "Warp Sector 8",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.602
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.302,
+        "y": 0.307,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.697
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.697,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.295,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.864
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "gameId": "portal",
+    "name": "Quantum Chimney 81",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.107,
+      "y": 0.338
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.497,
+        "y1": 0.04,
+        "x2": 0.497,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.777,
+        "y": 0.35,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.877,
+        "y": 0.51,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.317,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.34,
+        "y": 0.373,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.705
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.357,
+        "ay": 0.295,
+        "aAngleDeg": 180,
+        "bx": 0.597,
+        "by": 0.35,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.705
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "gameId": "portal",
+    "name": "Warp Ricochet 82",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.435
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.275,
+        "y": 0.547,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.713
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.3,
+        "ay": 0.316,
+        "aAngleDeg": 180,
+        "bx": 0.696,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.613
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "gameId": "portal",
+    "name": "Folded Space 83",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.102,
+      "y": 0.459
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.277,
+        "y": 0.426,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.72
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "gameId": "portal",
+    "name": "Event Horizon 84",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.13,
+      "y": 0.361
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.297,
+        "y": 0.443,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.728
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.756,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.277,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.897
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "gameId": "portal",
+    "name": "Wormhole Drop 85",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.102,
+      "y": 0.565
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.52,
+        "y1": 0.04,
+        "x2": 0.52,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.8,
+        "y": 0.686,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.526,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.34,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.342,
+        "y": 0.505,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.735
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.38,
+        "ay": 0.332,
+        "aAngleDeg": 180,
+        "bx": 0.62,
+        "by": 0.686,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.735
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "gameId": "portal",
+    "name": "Rift Bank 86",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.134,
+      "y": 0.667
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.251,
+        "y": 0.423,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.743
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.345,
+        "ay": 0.272,
+        "aAngleDeg": 180,
+        "bx": 0.719,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.643
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "gameId": "portal",
+    "name": "Shield Bypass 87",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.12,
+      "y": 0.444
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.334,
+        "y": 0.378,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.75
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "gameId": "portal",
+    "name": "Rail Gate 88",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.399
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.261,
+        "y": 0.698,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.758
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.771,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.288,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.931
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "gameId": "portal",
+    "name": "Slipstream Vault 89",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.584
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.524,
+        "y1": 0.04,
+        "x2": 0.524,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.804,
+        "y": 0.268,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.428,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.344,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.336,
+        "y": 0.483,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.766
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.384,
+        "ay": 0.294,
+        "aAngleDeg": 180,
+        "bx": 0.624,
+        "by": 0.268,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.766
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "gameId": "portal",
+    "name": "Twin Singularity 90",
+    "chapterLabel": "Warp Sector 9",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.53
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.342,
+        "y": 0.381,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.773
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.339,
+        "ay": 0.315,
+        "aAngleDeg": 180,
+        "bx": 0.741,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.673
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "gameId": "portal",
+    "name": "Overcharge Shot 91",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.11,
+      "y": 0.476
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.244,
+        "y": 0.694,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.781
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "gameId": "portal",
+    "name": "Phase Corridor 92",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.565
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.27,
+        "y": 0.688,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.788
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.728,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.23,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.965
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "gameId": "portal",
+    "name": "Quantum Chimney 93",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.114,
+      "y": 0.629
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.487,
+        "y1": 0.04,
+        "x2": 0.487,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.767,
+        "y": 0.626,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.867,
+        "y": 0.466,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.307,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.296,
+        "y": 0.574,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.796
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.347,
+        "ay": 0.29,
+        "aAngleDeg": 180,
+        "bx": 0.587,
+        "by": 0.626,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.796
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "gameId": "portal",
+    "name": "Warp Ricochet 94",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.094,
+      "y": 0.375
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.285,
+        "y": 0.641,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.803
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.321,
+        "ay": 0.253,
+        "aAngleDeg": 180,
+        "bx": 0.708,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.703
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "gameId": "portal",
+    "name": "Folded Space 95",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.137,
+      "y": 0.384
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.329,
+        "y": 0.383,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.811
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "gameId": "portal",
+    "name": "Event Horizon 96",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.091,
+      "y": 0.411
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.33,
+        "y": 0.408,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.818
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.768,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.287,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 1.998
+      }
+    ]
+  },
+  {
+    "id": 97,
+    "gameId": "portal",
+    "name": "Wormhole Drop 97",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.509
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.523,
+        "y1": 0.04,
+        "x2": 0.523,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.803,
+        "y": 0.345,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.505,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.343,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.257,
+        "y": 0.357,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.826
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.383,
+        "ay": 0.308,
+        "aAngleDeg": 180,
+        "bx": 0.623,
+        "by": 0.345,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.826
+      }
+    ]
+  },
+  {
+    "id": 98,
+    "gameId": "portal",
+    "name": "Rift Bank 98",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.121,
+      "y": 0.539
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.313,
+        "y": 0.56,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.834
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.294,
+        "ay": 0.304,
+        "aAngleDeg": 180,
+        "bx": 0.745,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.734
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "gameId": "portal",
+    "name": "Shield Bypass 99",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.104,
+      "y": 0.574
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.283,
+        "y": 0.605,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.841
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "gameId": "portal",
+    "name": "Rail Gate 100",
+    "chapterLabel": "Warp Sector 10",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.494
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.3,
+        "y": 0.469,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.849
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.741,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.235,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 2.032
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "gameId": "portal",
+    "name": "Slipstream Vault 101",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.111,
+      "y": 0.666
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.523,
+        "y1": 0.04,
+        "x2": 0.523,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.803,
+        "y": 0.453,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.9,
+        "y": 0.613,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.343,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.292,
+        "y": 0.557,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.856
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.383,
+        "ay": 0.329,
+        "aAngleDeg": 180,
+        "bx": 0.623,
+        "by": 0.453,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.856
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "gameId": "portal",
+    "name": "Twin Singularity 102",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.098,
+      "y": 0.547
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.312,
+        "y": 0.605,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.864
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.282,
+        "ay": 0.234,
+        "aAngleDeg": 180,
+        "bx": 0.704,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.764
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "gameId": "portal",
+    "name": "Overcharge Shot 103",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.127,
+      "y": 0.551
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.308,
+        "y": 0.461,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.871
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "gameId": "portal",
+    "name": "Phase Corridor 104",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.116,
+      "y": 0.388
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.245,
+        "y": 0.424,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.879
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.708,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.244,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 2.066
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "gameId": "portal",
+    "name": "Quantum Chimney 105",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.132,
+      "y": 0.526
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.497,
+        "y1": 0.04,
+        "x2": 0.497,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.777,
+        "y": 0.342,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.877,
+        "y": 0.502,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.317,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.325,
+        "y": 0.336,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.887
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.357,
+        "ay": 0.337,
+        "aAngleDeg": 180,
+        "bx": 0.597,
+        "by": 0.342,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.887
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "gameId": "portal",
+    "name": "Warp Ricochet 106",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.331
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.246,
+        "y": 0.358,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.894
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.352,
+        "ay": 0.288,
+        "aAngleDeg": 180,
+        "bx": 0.711,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.794
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "gameId": "portal",
+    "name": "Folded Space 107",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.623
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.263,
+        "y": 0.427,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.902
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "gameId": "portal",
+    "name": "Event Horizon 108",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.108,
+      "y": 0.469
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.269,
+        "y": 0.361,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.909
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.784,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.262,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 2.099
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "gameId": "portal",
+    "name": "Wormhole Drop 109",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.126,
+      "y": 0.477
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.484,
+        "y1": 0.04,
+        "x2": 0.484,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.764,
+        "y": 0.488,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.864,
+        "y": 0.648,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.304,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.36,
+        "y": 0.574,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.917
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.344,
+        "ay": 0.301,
+        "aAngleDeg": 180,
+        "bx": 0.584,
+        "by": 0.488,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.917
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "gameId": "portal",
+    "name": "Rift Bank 110",
+    "chapterLabel": "Warp Sector 11",
+    "shooter": {
+      "x": 0.133,
+      "y": 0.583
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.359,
+        "y": 0.477,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.924
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.284,
+        "ay": 0.239,
+        "aAngleDeg": 180,
+        "bx": 0.769,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.824
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "gameId": "portal",
+    "name": "Shield Bypass 111",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.135,
+      "y": 0.549
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.337,
+        "y": 0.31,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.932
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "gameId": "portal",
+    "name": "Rail Gate 112",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.136,
+      "y": 0.338
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.356,
+        "y": 0.677,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.939
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.732,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.261,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 2.133
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "gameId": "portal",
+    "name": "Slipstream Vault 113",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.123,
+      "y": 0.586
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.479,
+        "y1": 0.04,
+        "x2": 0.479,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.759,
+        "y": 0.642,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.859,
+        "y": 0.482,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.299,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.325,
+        "y": 0.41,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.947
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.339,
+        "ay": 0.271,
+        "aAngleDeg": 180,
+        "bx": 0.579,
+        "by": 0.642,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.947
+      }
+    ]
+  },
+  {
+    "id": 114,
+    "gameId": "portal",
+    "name": "Twin Singularity 114",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.1,
+      "y": 0.44
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.324,
+        "y": 0.54,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.955
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.336,
+        "ay": 0.275,
+        "aAngleDeg": 180,
+        "bx": 0.689,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.855
+      }
+    ]
+  },
+  {
+    "id": 115,
+    "gameId": "portal",
+    "name": "Overcharge Shot 115",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.131,
+      "y": 0.541
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.32,
+        "y": 0.478,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.962
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "gameId": "portal",
+    "name": "Phase Corridor 116",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.104,
+      "y": 0.47
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.35,
+        "y": 0.474,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.97
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.709,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.264,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 2.166
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "gameId": "portal",
+    "name": "Quantum Chimney 117",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.115,
+      "y": 0.597
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.46,
+        "y1": 0.04,
+        "x2": 0.46,
+        "y2": 0.96,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.74,
+        "y": 0.582,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.84,
+        "y": 0.422,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.28,
+        "y": 0.78,
+        "radius": 0.028
+      },
+      {
+        "x": 0.267,
+        "y": 0.437,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.977
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.275,
+        "aAngleDeg": 180,
+        "bx": 0.56,
+        "by": 0.582,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.14,
+        "moveBSpeed": 1.977
+      }
+    ]
+  },
+  {
+    "id": 118,
+    "gameId": "portal",
+    "name": "Warp Ricochet 118",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.112,
+      "y": 0.455
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.92,
+        "y2": 0.46,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.44,
+        "y1": 0.46,
+        "x2": 0.44,
+        "y2": 0.94,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.68,
+        "y": 0.78,
+        "radius": 0.031,
+        "armored": true
+      },
+      {
+        "x": 0.82,
+        "y": 0.78,
+        "radius": 0.029,
+        "armored": true
+      },
+      {
+        "x": 0.66,
+        "y": 0.24,
+        "radius": 0.029
+      },
+      {
+        "x": 0.291,
+        "y": 0.7,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.985
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.327,
+        "ay": 0.298,
+        "aAngleDeg": 180,
+        "bx": 0.719,
+        "by": 0.56,
+        "bAngleDeg": 90,
+        "radius": 0.045,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDx": 0.1,
+        "moveBSpeed": 1.885
+      }
+    ]
+  },
+  {
+    "id": 119,
+    "gameId": "portal",
+    "name": "Folded Space 119",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.109,
+      "y": 0.559
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.38,
+        "y1": 0.05,
+        "x2": 0.38,
+        "y2": 0.62,
+        "kind": "steel"
+      },
+      {
+        "x1": 0.66,
+        "y1": 0.38,
+        "x2": 0.66,
+        "y2": 0.95,
+        "kind": "steel"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.52,
+        "y": 0.5,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.36,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.86,
+        "y": 0.2,
+        "radius": 0.028
+      },
+      {
+        "x": 0.334,
+        "y": 0.304,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 1.992
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.24,
+        "ay": 0.24,
+        "aAngleDeg": 180,
+        "bx": 0.52,
+        "by": 0.22,
+        "bAngleDeg": 90,
+        "radius": 0.042,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE"
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "ax": 0.52,
+        "ay": 0.8,
+        "aAngleDeg": -90,
+        "bx": 0.78,
+        "by": 0.72,
+        "bAngleDeg": -90,
+        "radius": 0.042,
+        "colorA": "#A855F7",
+        "colorB": "#10B981"
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "gameId": "portal",
+    "name": "Event Horizon 120",
+    "chapterLabel": "Warp Sector 12",
+    "shooter": {
+      "x": 0.113,
+      "y": 0.33
+    },
+    "maxShots": 3,
+    "maxBounces": 6,
+    "hint": "Fire through a Wormhole Gate to teleport & Overcharge your shot so it shatters Armored Targets!",
+    "walls": [
+      {
+        "x1": 0.5,
+        "y1": 0.22,
+        "x2": 0.5,
+        "y2": 0.78,
+        "kind": "mirror"
+      },
+      {
+        "x1": 0.72,
+        "y1": 0.14,
+        "x2": 0.9,
+        "y2": 0.3,
+        "kind": "mirror"
+      }
+    ],
+    "targets": [
+      {
+        "x": 0.82,
+        "y": 0.44,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.78,
+        "y": 0.74,
+        "radius": 0.03,
+        "armored": true
+      },
+      {
+        "x": 0.32,
+        "y": 0.22,
+        "radius": 0.028
+      },
+      {
+        "x": 0.331,
+        "y": 0.324,
+        "radius": 0.027,
+        "patrolDy": 0.07,
+        "patrolSpeed": 2
+      }
+    ],
+    "portals": [
+      {
+        "id": "A",
+        "label": "A",
+        "ax": 0.32,
+        "ay": 0.788,
+        "aAngleDeg": 180,
+        "bx": 0.64,
+        "by": 0.276,
+        "bAngleDeg": 0,
+        "radius": 0.044,
+        "colorA": "#F97316",
+        "colorB": "#22D3EE",
+        "moveBDy": 0.12,
+        "moveBSpeed": 2.2
+      }
+    ]
+  }
+]

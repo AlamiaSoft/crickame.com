@@ -27,6 +27,8 @@
     "../orbit-blaster",
     "../magnet-slingshot",
     "../dual-thumb-crossfire",
+    "../trickshot-core",
+    "../milo-boomerang-run",
     "../melashot.tsx",
     "../splash-buster.tsx",
     "../skyburst.tsx",
@@ -35,6 +37,14 @@
     "../tower-toppler.tsx",
     "../orbit-blaster.tsx",
     "../magnet-slingshot.tsx",
-    "../dual-thumb-crossfire.tsx"
+    "../dual-thumb-crossfire.tsx",
+    "../whistle-arrow.tsx",
+    "../prism-splitter.tsx",
+    "../portal-bankshot.tsx",
+    "../boomerang-shot.tsx",
+    "../blade-boomerang.tsx",
+    "../pinball-escalator.tsx",
+    "../sonar-sniper.tsx",
+    "../milo-boomerang-run.tsx"
   ]
 }

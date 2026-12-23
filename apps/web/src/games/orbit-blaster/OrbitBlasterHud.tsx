@@ -285,7 +285,7 @@ export const OrbitBlasterHud: React.FC<OrbitBlasterHudProps> = ({
                     setSelectedStage(bossStage);
                     onStartStage(bossStage);
                   }}
-                  className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-rose-400/[0.55] bg-rose-500/18 px-4 py-2.5 text-xs font-extrabold text-rose-200 hover:bg-rose-500/28"
+                  className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-rose-400/[0.55] bg-rose-500/[0.18] px-4 py-2.5 text-xs font-extrabold text-rose-200 hover:bg-rose-500/[0.28]"
                 >
                   <Skull className="h-4 w-4" aria-hidden="true" />
                   <span>Boss Stage {(page + 1) * 10}</span>

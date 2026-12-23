@@ -540,7 +540,7 @@ export const SplashBusterHud: React.FC<SplashBusterHudProps> = ({
                         {m}
                       </span>
                     ))}
-                    <span className="rounded-md border border-sky-500/40 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
+                    <span className="rounded-md border border-sky-500/40 bg-sky-500/[0.15] px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
                       {selectedLevel.blocks.length} pcs
                     </span>
                   </div>

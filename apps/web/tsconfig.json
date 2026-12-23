@@ -28,6 +28,8 @@
     "src/games/orbit-blaster",
     "src/games/magnet-slingshot",
     "src/games/dual-thumb-crossfire",
+    "src/games/trickshot-core",
+    "src/games/milo-boomerang-run",
     "src/games/melashot.tsx",
     "src/games/splash-buster.tsx",
     "src/games/skyburst.tsx",
@@ -36,6 +38,14 @@
     "src/games/tower-toppler.tsx",
     "src/games/orbit-blaster.tsx",
     "src/games/magnet-slingshot.tsx",
-    "src/games/dual-thumb-crossfire.tsx"
+    "src/games/dual-thumb-crossfire.tsx",
+    "src/games/whistle-arrow.tsx",
+    "src/games/prism-splitter.tsx",
+    "src/games/portal-bankshot.tsx",
+    "src/games/boomerang-shot.tsx",
+    "src/games/blade-boomerang.tsx",
+    "src/games/pinball-escalator.tsx",
+    "src/games/sonar-sniper.tsx",
+    "src/games/milo-boomerang-run.tsx"
   ]
 }
