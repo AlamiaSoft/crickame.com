@@ -16,6 +16,8 @@ export type BoomerangFlightState =
   | 'HOVERING'
   | 'RETURNING';
 
+export type PlatformerThrowMode = 'arc' | 'orbit' | 'lob';
+
 export interface PlatformRectDef {
   x: number;
   y: number;
@@ -106,6 +108,7 @@ export interface PlatformerHudSnapshot {
   catchStreak: number;
   bestCatchStreak: number;
   boomerangState: BoomerangFlightState;
+  throwMode: PlatformerThrowMode;
   hoverRatio: number;
   zipReady: boolean;
   earnedStars: number;

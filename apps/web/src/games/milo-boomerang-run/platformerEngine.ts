@@ -25,6 +25,7 @@ import type {
   PlatformerHudSnapshot,
   PlatformerLevelDef,
   PlatformerPhase,
+  PlatformerThrowMode,
 } from './platformerTypes';
 
 interface LiveMovingPlatform {
@@ -69,10 +70,22 @@ interface LiveCollectible {
 
 interface LiveBoomerang {
   state: BoomerangFlightState;
+  mode: PlatformerThrowMode;
   x: number;
   y: number;
   vx: number;
   vy: number;
+  originX: number;
+  originY: number;
+  curveSign: 1 | -1;
+  flightTime: number;
+  apexTime: number;
+  baseSpeed: number;
+  turnRate: number;
+  orbitAngle: number;
+  orbitRadiusX: number;
+  orbitRadiusY: number;
+  orbitRevsDone: number;
   distTraveled: number;
   maxRange: number;
   hoverTimer: number;
@@ -116,10 +129,11 @@ const GRAVITY = 1480;
 const MOVE_SPEED = 325;
 const JUMP_VEL = -565;
 const POGO_VEL = -655;
-const HOVER_DURATION = 2.35;
-const BOOMERANG_SPEED = 690;
-const BOOMERANG_RETURN_SPEED = 780;
-const BOOMERANG_RANGE = 390;
+const HOVER_DURATION = 2.45;
+const BOOMERANG_SPEED = 780;
+const BOOMERANG_RETURN_SPEED = 880;
+const BOOMERANG_RANGE = 590;
+const LOB_GRAVITY = 760;
 
 export class RangPlatformerEngine {
   private canvas: HTMLCanvasElement;
@@ -158,12 +172,25 @@ export class RangPlatformerEngine {
   private boostTimer = 0;
 
   // Boomerang state
+  private throwMode: PlatformerThrowMode = 'arc';
   private rang: LiveBoomerang = {
     state: 'READY',
+    mode: 'arc',
     x: 0,
     y: 0,
     vx: 0,
     vy: 0,
+    originX: 0,
+    originY: 0,
+    curveSign: 1,
+    flightTime: 0,
+    apexTime: 0.72,
+    baseSpeed: BOOMERANG_SPEED,
+    turnRate: 4.1,
+    orbitAngle: 0,
+    orbitRadiusX: 210,
+    orbitRadiusY: 145,
+    orbitRevsDone: 0,
     distTraveled: 0,
     maxRange: BOOMERANG_RANGE,
     hoverTimer: 0,
@@ -298,11 +325,33 @@ export class RangPlatformerEngine {
     this.touchState[action] = active;
   }
 
+  public setThrowMode(mode: PlatformerThrowMode): void {
+    if (this.throwMode === mode) return;
+    this.throwMode = mode;
+    const label =
+      mode === 'orbit'
+        ? 'Orbital Halo — 360° Sweeping Orbit'
+        : mode === 'lob'
+          ? 'Projectile Lob — High Parabolic Arc'
+          : 'Wide Arc — Sweeping Teardrop Curve';
+    this.showBanner(label, 1.3);
+    this.emitHud();
+  }
+
+  public cycleThrowMode(step: 1 | -1 = 1, clamp = false): void {
+    const order: PlatformerThrowMode[] = ['arc', 'orbit', 'lob'];
+    const idx = order.indexOf(this.throwMode);
+    const nextIdx = clamp
+      ? Math.max(0, Math.min(order.length - 1, idx + step))
+      : (idx + step + order.length) % order.length;
+    this.setThrowMode(order[nextIdx]);
+  }
+
   public triggerThrowOrRecall(): void {
     if (this.phase !== 'PLAYING') return;
     soundEngine.unlock();
     if (this.rang.state === 'READY') {
-      const aimAngle = this.facing === 1 ? -0.08 : Math.PI + 0.08;
+      const aimAngle = this.facing === 1 ? -0.06 : Math.PI + 0.06;
       this.throwBoomerang(aimAngle);
     } else if (this.rang.state === 'OUTBOUND' || this.rang.state === 'HOVERING') {
       this.startBoomerangReturn();
@@ -315,8 +364,7 @@ export class RangPlatformerEngine {
     if (this.rang.state === 'READY') {
       // Quick short toss straight ahead & immediately hover for instant Pogo!
       const angle = this.facing === 1 ? -0.18 : Math.PI + 0.18;
-      this.throwBoomerang(angle);
-      this.rang.maxRange = 130;
+      this.throwBoomerang(angle, 165);
     } else if (this.rang.state === 'OUTBOUND' || this.rang.state === 'RETURNING') {
       this.enterBoomerangHover();
     }
@@ -335,6 +383,7 @@ export class RangPlatformerEngine {
     this.canvas.addEventListener('pointerdown', this.handlePointerDown);
     this.canvas.addEventListener('pointermove', this.handlePointerMove);
     this.canvas.addEventListener('contextmenu', this.handleContextMenu);
+    this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
     window.addEventListener('pointerup', this.handlePointerUp);
   }
 
@@ -347,6 +396,7 @@ export class RangPlatformerEngine {
     this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
     this.canvas.removeEventListener('pointermove', this.handlePointerMove);
     this.canvas.removeEventListener('contextmenu', this.handleContextMenu);
+    this.canvas.removeEventListener('wheel', this.handleWheel);
     window.removeEventListener('pointerup', this.handlePointerUp);
   }
 
@@ -414,7 +464,22 @@ export class RangPlatformerEngine {
         this.triggerHoverLock();
       } else if (k === 'shift' || k === 'e') {
         this.performZipRecall();
+      } else if (k === '1') {
+        this.setThrowMode('arc');
+      } else if (k === '2') {
+        this.setThrowMode('orbit');
+      } else if (k === '3') {
+        this.setThrowMode('lob');
+      } else if (k === 'q') {
+        this.cycleThrowMode(1, false);
       }
+    }
+  };
+
+  private handleWheel = (e: WheelEvent) => {
+    if (this.phase === 'PLAYING' && Math.abs(e.deltaY) >= 4) {
+      e.preventDefault();
+      this.cycleThrowMode(e.deltaY > 0 ? 1 : -1, true);
     }
   };
 
@@ -472,7 +537,10 @@ export class RangPlatformerEngine {
       const angle = Math.atan2(pt.wy - (this.py - 4), pt.wx - this.px);
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
       const clickDist = Math.hypot(pt.wx - this.px, pt.wy - (this.py - 4));
-      this.throwBoomerang(angle, Math.max(150, Math.min(BOOMERANG_RANGE, clickDist)));
+      this.throwBoomerang(
+        angle,
+        Math.max(195, Math.min(BOOMERANG_RANGE, clickDist * 1.08))
+      );
       this.throwHoldActive = true;
       this.throwHoldTime = 0;
     } else if (this.rang.state === 'OUTBOUND') {
@@ -515,10 +583,22 @@ export class RangPlatformerEngine {
 
     this.rang = {
       state: 'READY',
+      mode: this.throwMode,
       x: this.px,
       y: this.py,
       vx: 0,
       vy: 0,
+      originX: this.px,
+      originY: this.py - 4,
+      curveSign: 1,
+      flightTime: 0,
+      apexTime: 0.72,
+      baseSpeed: BOOMERANG_SPEED,
+      turnRate: 4.1,
+      orbitAngle: 0,
+      orbitRadiusX: 210,
+      orbitRadiusY: 145,
+      orbitRevsDone: 0,
       distTraveled: 0,
       maxRange: BOOMERANG_RANGE,
       hoverTimer: 0,
@@ -573,19 +653,65 @@ export class RangPlatformerEngine {
   }
 
   private throwBoomerang(angle: number, customRange?: number) {
+    const mode = this.throwMode;
     const spd = this.boostTimer > 0 ? BOOMERANG_SPEED * 1.18 : BOOMERANG_SPEED;
+    const range = Math.max(170, Math.min(BOOMERANG_RANGE, customRange ?? BOOMERANG_RANGE * 0.86));
+    const dirSign: 1 | -1 = Math.cos(angle) >= 0 ? 1 : -1;
+
     this.rang.state = 'OUTBOUND';
-    this.rang.x = this.px + Math.cos(angle) * 18;
-    this.rang.y = this.py - 4 + Math.sin(angle) * 18;
-    this.rang.vx = Math.cos(angle) * spd;
-    this.rang.vy = Math.sin(angle) * spd;
+    this.rang.mode = mode;
+    this.rang.originX = this.px;
+    this.rang.originY = this.py - 4;
+    this.rang.curveSign = dirSign;
+    this.rang.flightTime = 0;
     this.rang.distTraveled = 0;
-    this.rang.maxRange = customRange ?? BOOMERANG_RANGE;
+    this.rang.maxRange = range;
+    this.rang.baseSpeed = spd;
     this.rang.hoverTimer = 0;
-    this.rang.trail = [{ x: this.px, y: this.py - 4 }];
     this.rang.pogoCooldown = 0;
+    this.rang.orbitRevsDone = 0;
+
+    if (mode === 'orbit') {
+      // Wide elliptical orbital halo tracking Milo dynamically
+      const rx = Math.max(170, Math.min(285, range * 0.62));
+      this.rang.orbitRadiusX = rx;
+      this.rang.orbitRadiusY = rx * 0.66;
+      this.rang.orbitAngle = angle;
+      this.rang.apexTime = 1.65;
+      this.rang.turnRate = 5.4;
+      this.rang.x = this.px + Math.cos(angle) * 26;
+      this.rang.y = this.py - 6 + Math.sin(angle) * 26;
+      this.rang.vx = Math.cos(angle) * spd;
+      this.rang.vy = Math.sin(angle) * spd;
+    } else if (mode === 'lob') {
+      // High ballistic parabolic projectile arc that clears tall obstacles & shields
+      const lobSpd = spd * 1.06;
+      this.rang.apexTime = Math.max(0.42, Math.min(1.08, range / (lobSpd * 0.72)));
+      this.rang.turnRate = 3.2;
+      this.rang.x = this.px + Math.cos(angle) * 20;
+      this.rang.y = this.py - 8 + Math.sin(angle) * 20;
+      this.rang.vx = Math.cos(angle) * lobSpd;
+      this.rang.vy = Math.sin(angle) * lobSpd - 265;
+    } else {
+      // Wide sweeping teardrop boomerang arc (arches gracefully over cover, sweeps low on return!)
+      const launchAngle = angle - dirSign * 0.25;
+      const apexTime = Math.max(0.38, Math.min(1.12, range / (spd * 0.68)));
+      this.rang.apexTime = apexTime;
+      this.rang.turnRate = (Math.PI * 0.94) / apexTime;
+      this.rang.x = this.px + Math.cos(launchAngle) * 20;
+      this.rang.y = this.py - 6 + Math.sin(launchAngle) * 20;
+      this.rang.vx = Math.cos(launchAngle) * spd * 1.06;
+      this.rang.vy = Math.sin(launchAngle) * spd * 1.06;
+    }
+
+    this.rang.trail = [{ x: this.px, y: this.py - 4 }];
     soundEngine.playAirRifleShot();
-    this.spawnSparks(this.rang.x, this.rang.y, '#FB923C', 8);
+    this.spawnSparks(
+      this.rang.x,
+      this.rang.y,
+      mode === 'orbit' ? '#C084FC' : '#FB923C',
+      10
+    );
     this.emitHud();
   }
 
@@ -951,54 +1077,144 @@ export class RangPlatformerEngine {
     if (r.state === 'READY') return;
 
     if (r.state === 'OUTBOUND') {
-      const stepX = r.vx * dt;
-      const stepY = r.vy * dt;
-      r.x += stepX;
-      r.y += stepY;
-      r.distTraveled += Math.hypot(stepX, stepY);
+      r.flightTime += dt;
 
-      // Solid walls bounce/trigger return — GRATES let the boomerang fly RIGHT THROUGH!
-      for (const p of this.level.platforms) {
-        const kind = p.kind ?? 'solid';
-        if (kind !== 'solid') continue;
-        if (
-          r.x + 9 > p.x &&
-          r.x - 9 < p.x + p.w &&
-          r.y + 9 > p.y &&
-          r.y - 9 < p.y + p.h
-        ) {
-          this.spawnSparks(r.x, r.y, '#FACC15', 10);
-          soundEngine.playWoodThud();
-          this.startBoomerangReturn();
-          break;
+      if (r.mode === 'orbit') {
+        // Dynamic wide elliptical orbit tracking Milo smoothly as he moves & jumps!
+        const expand = Math.min(1, r.flightTime / 0.16);
+        const easeExpand = 1 - Math.pow(1 - expand, 3);
+        const dAng = r.curveSign * r.turnRate * dt;
+        r.orbitAngle += dAng;
+        r.orbitRevsDone += Math.abs(dAng) / (Math.PI * 2);
+
+        const prevX = r.x;
+        const prevY = r.y;
+        const targetX =
+          this.px + Math.cos(r.orbitAngle) * r.orbitRadiusX * easeExpand;
+        const targetY =
+          this.py - 10 + Math.sin(r.orbitAngle) * r.orbitRadiusY * easeExpand;
+        r.x = targetX;
+        r.y = targetY;
+        r.vx = (r.x - prevX) / Math.max(0.001, dt);
+        r.vy = (r.y - prevY) / Math.max(0.001, dt);
+        r.distTraveled += Math.hypot(r.x - prevX, r.y - prevY);
+
+        if (r.orbitRevsDone >= 1.45) {
+          if (this.throwHoldActive) {
+            this.enterBoomerangHover();
+          } else {
+            this.startBoomerangReturn();
+          }
         }
-      }
+      } else if (r.mode === 'lob') {
+        // Ballistic gravity-curved parabolic projectile trajectory!
+        r.vy += LOB_GRAVITY * dt;
+        const stepX = r.vx * dt;
+        const stepY = r.vy * dt;
+        r.x += stepX;
+        r.y += stepY;
+        r.distTraveled += Math.hypot(stepX, stepY);
 
-      if (r.state === 'OUTBOUND' && r.distTraveled >= r.maxRange) {
-        // Brief automatic apex hover if holding throw, otherwise smooth Golden Return!
-        if (this.throwHoldActive) {
-          this.enterBoomerangHover();
-        } else {
-          this.startBoomerangReturn();
+        // Solid walls bounce/trigger curved return — GRATES let boomerang slice through!
+        for (const p of this.level.platforms) {
+          const kind = p.kind ?? 'solid';
+          if (kind !== 'solid') continue;
+          if (
+            r.x + 11 > p.x &&
+            r.x - 11 < p.x + p.w &&
+            r.y + 11 > p.y &&
+            r.y - 11 < p.y + p.h
+          ) {
+            this.spawnSparks(r.x, r.y, '#FACC15', 12);
+            soundEngine.playWoodThud();
+            this.startBoomerangReturn();
+            break;
+          }
+        }
+
+        if (r.state === 'OUTBOUND' && r.flightTime >= r.apexTime) {
+          if (this.throwHoldActive) {
+            this.enterBoomerangHover();
+          } else {
+            this.startBoomerangReturn();
+          }
+        }
+      } else {
+        // Wide sweeping teardrop boomerang curve (never a straight line!)
+        const apexFrac = Math.min(1, r.flightTime / r.apexTime);
+        const curvePower = 0.78;
+        const curveExp = 2.8;
+        const turnWeight =
+          1 -
+          curvePower +
+          curvePower * (curveExp + 1) * Math.pow(apexFrac, curveExp);
+        let heading = Math.atan2(r.vy, r.vx);
+        heading += r.curveSign * r.turnRate * turnWeight * dt;
+
+        const speedMult = 1.06 - 0.2 * Math.pow(apexFrac, 2.2);
+        const spd = r.baseSpeed * speedMult;
+        r.vx = Math.cos(heading) * spd;
+        r.vy = Math.sin(heading) * spd;
+
+        const stepX = r.vx * dt;
+        const stepY = r.vy * dt;
+        r.x += stepX;
+        r.y += stepY;
+        r.distTraveled += Math.hypot(stepX, stepY);
+
+        // Solid walls trigger curved return — GRATES let the boomerang fly RIGHT THROUGH!
+        for (const p of this.level.platforms) {
+          const kind = p.kind ?? 'solid';
+          if (kind !== 'solid') continue;
+          if (
+            r.x + 11 > p.x &&
+            r.x - 11 < p.x + p.w &&
+            r.y + 11 > p.y &&
+            r.y - 11 < p.y + p.h
+          ) {
+            this.spawnSparks(r.x, r.y, '#FACC15', 12);
+            soundEngine.playWoodThud();
+            this.startBoomerangReturn();
+            break;
+          }
+        }
+
+        if (r.state === 'OUTBOUND' && r.flightTime >= r.apexTime * 0.92) {
+          if (this.throwHoldActive) {
+            this.enterBoomerangHover();
+          } else {
+            this.startBoomerangReturn();
+          }
         }
       }
     } else if (r.state === 'HOVERING') {
       r.hoverTimer = Math.max(0, r.hoverTimer - dt);
-      // Gentle magnetic shimmer while hovering
       if (r.hoverTimer <= 0) {
         this.startBoomerangReturn();
       }
     } else if (r.state === 'RETURNING') {
-      // Curve swiftly right back to Milo's hands, slicing through grates!
+      // Sweeping curved aerodynamic homing return back to Milo's hands!
       const dx = this.px - r.x;
-      const dy = this.py - 4 - r.y;
+      const dy = this.py - 6 - r.y;
       const dist = Math.hypot(dx, dy) || 1;
-      r.vx = (dx / dist) * BOOMERANG_RETURN_SPEED;
-      r.vy = (dy / dist) * BOOMERANG_RETURN_SPEED;
+      const toHome = Math.atan2(dy, dx);
+      let heading =
+        Math.hypot(r.vx, r.vy) > 40 ? Math.atan2(r.vy, r.vx) : toHome;
+      let diff = toHome - heading;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+
+      const swirlFade = Math.min(1, dist / 150);
+      const steer = Math.max(-7.5 * dt, Math.min(7.5 * dt, diff * 7.2 * dt));
+      heading += steer + r.curveSign * 0.72 * swirlFade * dt;
+
+      const retSpeed = BOOMERANG_RETURN_SPEED + Math.min(180, dist * 0.22);
+      r.vx = Math.cos(heading) * retSpeed;
+      r.vy = Math.sin(heading) * retSpeed;
       r.x += r.vx * dt;
       r.y += r.vy * dt;
 
-      if (dist <= 28) {
+      if (dist <= 34) {
         r.state = 'READY';
         r.trail = [];
         this.catchStreak += 1;
@@ -1023,7 +1239,7 @@ export class RangPlatformerEngine {
       }
     }
 
-    // HOVER-POGO BOUNCE CHECK! Jump onto your spinning boomerang anytime!
+    // HOVER-POGO BOUNCE CHECK! Jump onto your wider spinning boomerang anytime!
     if (
       (r.state === 'HOVERING' || r.state === 'OUTBOUND' || r.state === 'RETURNING') &&
       r.pogoCooldown <= 0 &&
@@ -1031,12 +1247,11 @@ export class RangPlatformerEngine {
     ) {
       const dx = Math.abs(this.px - r.x);
       const dy = this.py + PLAYER_HALF_H - r.y;
-      if (dx <= 34 && dy >= -12 && dy <= 24) {
+      if (dx <= 40 && dy >= -14 && dy <= 28) {
         this.pvy = POGO_VEL;
         this.grounded = false;
         this.zipReady = true;
         r.pogoCooldown = 0.24;
-        // Extend hover briefly if bouncing off a hovering boomerang
         if (r.state === 'HOVERING') {
           r.hoverTimer = Math.max(r.hoverTimer, 0.55);
         }
@@ -1055,7 +1270,7 @@ export class RangPlatformerEngine {
     }
 
     r.trail.push({ x: r.x, y: r.y });
-    if (r.trail.length > 20) r.trail.shift();
+    if (r.trail.length > 28) r.trail.shift();
   }
 
   private updateEnemies(dt: number) {
@@ -1093,11 +1308,13 @@ export class RangPlatformerEngine {
         }
       }
 
-      // Boomerang hit check!
+      // Wider Boomerang hit check!
       if (this.rang.state !== 'READY') {
         const d = Math.hypot(this.rang.x - e.x, this.rang.y - e.y);
-        if (d <= 29) {
-          const isReturnPower = this.rang.state === 'RETURNING';
+        if (d <= 36) {
+          const isReturnPower =
+            this.rang.state === 'RETURNING' ||
+            (this.rang.mode === 'orbit' && this.rang.orbitRevsDone >= 0.45);
           const hitFromBehind =
             (e.facing === 1 && this.rang.x < e.x) ||
             (e.facing === -1 && this.rang.x > e.x);
@@ -1166,7 +1383,10 @@ export class RangPlatformerEngine {
 
   private updateCollectibles(dt: number) {
     const r = this.rang;
-    const magnetActive = r.state === 'RETURNING' || r.state === 'HOVERING';
+    const magnetActive =
+      r.state === 'RETURNING' ||
+      r.state === 'HOVERING' ||
+      (r.state === 'OUTBOUND' && r.mode === 'orbit' && r.orbitRevsDone >= 0.35);
 
     for (const c of this.collectibles) {
       if (c.collected) continue;
@@ -1174,12 +1394,12 @@ export class RangPlatformerEngine {
       // Return-Magnet pulls Keys & Cheese/Coins through grates straight to boomerang & Milo!
       if (magnetActive) {
         const dRang = Math.hypot(r.x - c.x, r.y - c.y);
-        if (dRang <= 96) {
+        if (dRang <= 128) {
           c.magnetized = true;
         }
       } else if (r.state === 'OUTBOUND') {
         const dRang = Math.hypot(r.x - c.x, r.y - c.y);
-        if (dRang <= 34) {
+        if (dRang <= 42) {
           c.magnetized = true;
         }
       }
@@ -1397,27 +1617,13 @@ export class RangPlatformerEngine {
       );
     }
 
-    // 7. Subtle dotted aim line when Boomerang is ready & mouse active
+    // 7. Live curved / orbital / parabolic trajectory preview when Boomerang is ready!
     if (
       this.phase === 'PLAYING' &&
       this.rang.state === 'READY' &&
       this.pointerActive
     ) {
-      const wx = this.camX + this.pointerScreenX / this.viewScale;
-      const wy = this.camY + this.pointerScreenY / this.viewScale;
-      const dx = wx - this.px;
-      const dy = wy - (this.py - 4);
-      const dist = Math.min(BOOMERANG_RANGE, Math.hypot(dx, dy));
-      const ang = Math.atan2(dy, dx);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-      ctx.setLineDash([6, 6]);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(this.px, this.py - 4);
-      ctx.lineTo(this.px + Math.cos(ang) * dist, this.py - 4 + Math.sin(ang) * dist);
-      ctx.stroke();
-      ctx.restore();
+      this.renderBoomerangAimPreview(ctx);
     }
 
     // 8. Zip-Recall Electric Afterimages
@@ -1462,7 +1668,7 @@ export class RangPlatformerEngine {
       this.time
     );
 
-    // 11. Active Spinning Boomerang (Hover-Pogo ring + Return Magnet aura)
+    // 11. Active Spinning Boomerang (Hover-Pogo ring + Return Magnet / Orbital aura)
     if (this.rang.state !== 'READY') {
       renderPlatformerBoomerang(
         ctx,
@@ -1472,7 +1678,8 @@ export class RangPlatformerEngine {
         this.rang.hoverMax > 0 ? this.rang.hoverTimer / this.rang.hoverMax : 0,
         this.rang.trail,
         this.castId,
-        this.time
+        this.time,
+        this.rang.mode === 'orbit' && this.rang.state === 'OUTBOUND'
       );
     }
 
@@ -1499,6 +1706,180 @@ export class RangPlatformerEngine {
       ctx.restore();
     }
 
+    ctx.restore();
+  }
+
+  private renderBoomerangAimPreview(ctx: CanvasRenderingContext2D) {
+    const wx = this.camX + this.pointerScreenX / this.viewScale;
+    const wy = this.camY + this.pointerScreenY / this.viewScale;
+    const dx = wx - this.px;
+    const dy = wy - (this.py - 4);
+    const angle = Math.atan2(dy, dx);
+    const clickDist = Math.hypot(dx, dy);
+    const range = Math.max(195, Math.min(BOOMERANG_RANGE, clickDist * 1.08));
+    const dirSign: 1 | -1 = Math.cos(angle) >= 0 ? 1 : -1;
+    const spd = this.boostTimer > 0 ? BOOMERANG_SPEED * 1.18 : BOOMERANG_SPEED;
+
+    ctx.save();
+    ctx.setLineDash([7, 6]);
+    ctx.lineDashOffset = -this.time * 46;
+    ctx.lineCap = 'round';
+
+    if (this.throwMode === 'orbit') {
+      const rx = Math.max(170, Math.min(285, range * 0.62));
+      const ry = rx * 0.66;
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.72)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(this.px, this.py - 10, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Starting orbital marker dot on the ellipse rim
+      const sx = this.px + Math.cos(angle) * rx;
+      const sy = this.py - 10 + Math.sin(angle) * ry;
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#C084FC';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // Simulate WYSIWYG curved outbound + curved golden return for 'arc' or 'lob'
+    const simDt = 0.012;
+    let simX = this.px;
+    let simY = this.py - 6;
+    let simVx = 0;
+    let simVy = 0;
+    let apexTime = 0.7;
+    let turnRate = 4;
+
+    if (this.throwMode === 'lob') {
+      const lobSpd = spd * 1.06;
+      apexTime = Math.max(0.42, Math.min(1.08, range / (lobSpd * 0.72)));
+      simX = this.px + Math.cos(angle) * 20;
+      simY = this.py - 8 + Math.sin(angle) * 20;
+      simVx = Math.cos(angle) * lobSpd;
+      simVy = Math.sin(angle) * lobSpd - 265;
+    } else {
+      const launchAngle = angle - dirSign * 0.25;
+      apexTime = Math.max(0.38, Math.min(1.12, range / (spd * 0.68)));
+      turnRate = (Math.PI * 0.94) / apexTime;
+      simX = this.px + Math.cos(launchAngle) * 20;
+      simY = this.py - 6 + Math.sin(launchAngle) * 20;
+      simVx = Math.cos(launchAngle) * spd * 1.06;
+      simVy = Math.sin(launchAngle) * spd * 1.06;
+    }
+
+    const pts: Array<{ x: number; y: number; returning: boolean }> = [
+      { x: this.px, y: this.py - 6, returning: false },
+      { x: simX, y: simY, returning: false },
+    ];
+    let returning = false;
+    let t = 0;
+    let apexPt: { x: number; y: number } | null = null;
+    let maxDistSq = -1;
+
+    for (let i = 0; i < 160; i++) {
+      t += simDt;
+      if (!returning) {
+        if (this.throwMode === 'lob') {
+          simVy += LOB_GRAVITY * simDt;
+        } else {
+          const apexFrac = Math.min(1, t / apexTime);
+          const turnWeight = 0.22 + 0.78 * 3.8 * Math.pow(apexFrac, 2.8);
+          let heading = Math.atan2(simVy, simVx);
+          heading += dirSign * turnRate * turnWeight * simDt;
+          const curSpd = spd * (1.06 - 0.2 * Math.pow(apexFrac, 2.2));
+          simVx = Math.cos(heading) * curSpd;
+          simVy = Math.sin(heading) * curSpd;
+        }
+        simX += simVx * simDt;
+        simY += simVy * simDt;
+
+        // Check solid wall hit during outbound preview
+        let hitSolid = false;
+        for (const p of this.level.platforms) {
+          if ((p.kind ?? 'solid') !== 'solid') continue;
+          if (
+            simX + 11 > p.x &&
+            simX - 11 < p.x + p.w &&
+            simY + 11 > p.y &&
+            simY - 11 < p.y + p.h
+          ) {
+            hitSolid = true;
+            break;
+          }
+        }
+        if (
+          hitSolid ||
+          t >= (this.throwMode === 'lob' ? apexTime : apexTime * 0.92)
+        ) {
+          returning = true;
+        }
+      } else {
+        const rdx = this.px - simX;
+        const rdy = this.py - 6 - simY;
+        const dist = Math.hypot(rdx, rdy) || 1;
+        if (dist <= 34) {
+          pts.push({ x: this.px, y: this.py - 6, returning: true });
+          break;
+        }
+        const toHome = Math.atan2(rdy, rdx);
+        let heading =
+          Math.hypot(simVx, simVy) > 40 ? Math.atan2(simVy, simVx) : toHome;
+        let diff = toHome - heading;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const swirlFade = Math.min(1, dist / 150);
+        const steer = Math.max(-7.5 * simDt, Math.min(7.5 * simDt, diff * 7.2 * simDt));
+        heading += steer + dirSign * 0.72 * swirlFade * simDt;
+        const retSpeed = BOOMERANG_RETURN_SPEED + Math.min(180, dist * 0.22);
+        simVx = Math.cos(heading) * retSpeed;
+        simVy = Math.sin(heading) * retSpeed;
+        simX += simVx * simDt;
+        simY += simVy * simDt;
+      }
+
+      const dSq = (simX - this.px) ** 2 + (simY - (this.py - 6)) ** 2;
+      if (dSq > maxDistSq) {
+        maxDistSq = dSq;
+        apexPt = { x: simX, y: simY };
+      }
+      if (i % 2 === 0) {
+        pts.push({ x: simX, y: simY, returning });
+      }
+    }
+
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      ctx.strokeStyle = p1.returning
+        ? 'rgba(250, 204, 21, 0.78)'
+        : this.throwMode === 'lob'
+          ? 'rgba(56, 189, 248, 0.74)'
+          : 'rgba(251, 146, 60, 0.76)';
+      ctx.lineWidth = p1.returning ? 2.8 : 2.3;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+    }
+
+    if (apexPt) {
+      ctx.setLineDash([]);
+      ctx.translate(apexPt.x, apexPt.y);
+      ctx.rotate(Math.PI * 0.25);
+      ctx.fillStyle = '#FACC15';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-4, -4, 8, 8);
+      ctx.strokeRect(-4, -4, 8, 8);
+    }
     ctx.restore();
   }
 
@@ -1535,6 +1916,7 @@ export class RangPlatformerEngine {
       catchStreak: this.catchStreak,
       bestCatchStreak: this.bestCatchStreak,
       boomerangState: this.rang.state,
+      throwMode: this.throwMode,
       hoverRatio:
         this.rang.state === 'HOVERING'
           ? Math.max(0, this.rang.hoverTimer / this.rang.hoverMax)

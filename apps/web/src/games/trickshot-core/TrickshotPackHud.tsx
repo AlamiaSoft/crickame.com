@@ -25,6 +25,7 @@ import {
 import type { AudioSettings } from '../arcade-pack/soundEngine';
 import { TRICKSHOT_LEVELS_BY_GAME } from './trickshotLevels';
 import type {
+  BoomerangArcStyle,
   PortalPlacementMode,
   TrickshotGameId,
   TrickshotHudSnapshot,
@@ -49,6 +50,7 @@ interface TrickshotPackHudProps {
   onSelectWorld: (worldId: TrickshotWorldId, pairDefaultCast: boolean) => void;
   onSelectCast: (castId: TrickshotCastId) => void;
   onToggleBoomerangCurve: () => void;
+  onSetBoomerangArcStyle: (style: BoomerangArcStyle) => void;
   onTriggerSonarPing: () => void;
   onSetPortalMode: (mode: PortalPlacementMode) => void;
   onResetPortals: () => void;
@@ -105,8 +107,8 @@ const GAME_META: Record<
   },
   boomerang: {
     title: 'Boomerang',
-    subtitle: 'Sling curved arcs around cover — Golden Return hits shatter Armor & Clean Catches refund +1 Throw',
-    playCue: 'Move further for a wider loop · Flip Curve Left/Right (Space / Right-Click) · Return hits crack Armor',
+    subtitle: 'Sling deep teardrop arcs across the arena — Golden Return hits shatter Armor & Catches refund +1 Throw',
+    playCue: 'Aim further for full-arena reach · Scroll / 1–3 for Narrow–Wide arc · Space / Right-Click flips Left/Right',
     borderAccent: 'border-amber-400/[0.45]',
     textAccent: 'text-amber-300',
     ctaBg: 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950',
@@ -132,8 +134,8 @@ const GAME_META: Record<
   },
   bladeboomerang: {
     title: 'Blade Boomerang',
-    subtitle: 'Shred wooden barricades & tap mid-flight to split into overcharged Twin Razor Blades!',
-    playCue: 'Slices straight through Timber walls · Tap / Space mid-flight for Twin Razor Split (cracks Armor!)',
+    subtitle: 'Shred wooden barricades for +Reach & tap mid-flight to fan into deep Twin Razor Blades!',
+    playCue: 'Move cursor across arena for deep reach · Scroll / 1–3 tunes Narrow–Wide arc · Tap / Space mid-flight to Split!',
     borderAccent: 'border-rose-400/[0.55]',
     textAccent: 'text-rose-300',
     ctaBg: 'bg-gradient-to-r from-rose-500 to-amber-400 text-slate-950',
@@ -152,6 +154,7 @@ export const TrickshotPackHud: React.FC<TrickshotPackHudProps> = ({
   onSelectWorld,
   onSelectCast,
   onToggleBoomerangCurve,
+  onSetBoomerangArcStyle,
   onTriggerSonarPing,
   onSetPortalMode,
   onResetPortals,
@@ -417,21 +420,51 @@ export const TrickshotPackHud: React.FC<TrickshotPackHudProps> = ({
                     {(hud.gameId === 'boomerang' ||
                       (hud.gameId === 'bladeboomerang' &&
                         !hud.bladeSplitAvailable)) && (
-                      <button
-                        type="button"
-                        onClick={onToggleBoomerangCurve}
-                        aria-label="Flip boomerang curve direction"
-                        className="flex h-[42px] items-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-500/[0.18] px-3 text-xs font-extrabold text-amber-200 transition-colors hover:bg-amber-500/[0.28] whitespace-nowrap"
-                      >
-                        {hud.boomerangCurveDir === 1 ? (
-                          <RotateCw className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                        ) : (
-                          <RotateCcw className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                        )}
-                        <span>
-                          {hud.boomerangCurveDir === 1 ? 'Curve Right' : 'Curve Left'}
-                        </span>
-                      </button>
+                      <>
+                        <div
+                          className="flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/[0.92] p-1 shadow-lg"
+                          role="group"
+                          aria-label="Boomerang arc width"
+                        >
+                          {(
+                            [
+                              { id: 'narrow', label: 'Narrow' },
+                              { id: 'normal', label: 'Normal' },
+                              { id: 'wide', label: 'Wide' },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => onSetBoomerangArcStyle(opt.id)}
+                              className={`flex h-[34px] items-center rounded-lg px-2.5 text-xs font-extrabold transition-colors whitespace-nowrap ${
+                                hud.boomerangArcStyle === opt.id
+                                  ? hud.gameId === 'bladeboomerang'
+                                    ? 'bg-rose-400 text-slate-950'
+                                    : 'bg-amber-400 text-slate-950'
+                                  : 'text-slate-300 hover:bg-slate-800'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={onToggleBoomerangCurve}
+                          aria-label="Flip boomerang curve direction"
+                          className="flex h-[42px] items-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-500/[0.18] px-3 text-xs font-extrabold text-amber-200 transition-colors hover:bg-amber-500/[0.28] whitespace-nowrap"
+                        >
+                          {hud.boomerangCurveDir === 1 ? (
+                            <RotateCw className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                          ) : (
+                            <RotateCcw className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                          )}
+                          <span>
+                            {hud.boomerangCurveDir === 1 ? 'Curve Right' : 'Curve Left'}
+                          </span>
+                        </button>
+                      </>
                     )}
                     {hud.gameId === 'whistle' &&
                       (hud.whistleCanTrigger || hud.redirectActive) && (

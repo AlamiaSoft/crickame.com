@@ -1,4 +1,9 @@
-import type { ArenaRect, BeamColor, Vec2 } from './trickshotTypes';
+import type {
+  ArenaRect,
+  BeamColor,
+  BoomerangArcStyle,
+  Vec2,
+} from './trickshotTypes';
 
 export interface LiveWallSegment {
   x1: number;
@@ -421,6 +426,33 @@ export const BEAM_BADGE: Record<BeamColor, string> = {
   gold: 'G',
 };
 
+export interface BoomerangArcProfile {
+  curvePower: number;
+  curveExp: number;
+  forwardEfficiency: number;
+}
+
+export const BOOMERANG_ARC_PROFILES: Record<
+  BoomerangArcStyle,
+  BoomerangArcProfile
+> = {
+  narrow: {
+    curvePower: 0.93,
+    curveExp: 4.5,
+    forwardEfficiency: 0.72,
+  },
+  normal: {
+    curvePower: 0.85,
+    curveExp: 3.3,
+    forwardEfficiency: 0.65,
+  },
+  wide: {
+    curvePower: 0.62,
+    curveExp: 2.1,
+    forwardEfficiency: 0.56,
+  },
+};
+
 export interface BoomerangKinematics {
   x: number;
   y: number;
@@ -429,6 +461,9 @@ export interface BoomerangKinematics {
   originX: number;
   originY: number;
   curveDir: 1 | -1;
+  arcStyle: BoomerangArcStyle;
+  curvePower: number;
+  curveExp: number;
   flightTime: number;
   apexTime: number;
   baseSpeed: number;
@@ -436,6 +471,7 @@ export interface BoomerangKinematics {
   returning: boolean;
   bouncesLeft: number;
   bouncesMade: number;
+  shreddedWallIds: number[];
   alive: boolean;
   caught: boolean;
 }
@@ -444,23 +480,37 @@ export function createBoomerangKinematics(params: {
   originX: number;
   originY: number;
   angle: number;
-  reachFactor: number; // 0.38..0.98
+  reachFactor: number; // 0.24..1.02 (normalized to arenaWidth)
   curveDir: 1 | -1;
+  arcStyle?: BoomerangArcStyle;
   arenaWidth: number;
   maxBounces: number;
 }): BoomerangKinematics {
-  const reach = Math.max(0.38, Math.min(0.98, params.reachFactor));
-  const apexTime = 0.44 + reach * 0.46;
-  const baseSpeed = Math.max(360, params.arenaWidth * (0.64 + reach * 0.34));
+  const arcStyle: BoomerangArcStyle = params.arcStyle ?? 'normal';
+  const profile = BOOMERANG_ARC_PROFILES[arcStyle];
+  const reach = Math.max(0.24, Math.min(1.02, params.reachFactor));
+  const targetReachPx = Math.max(
+    params.arenaWidth * 0.22,
+    Math.min(params.arenaWidth * 0.98, reach * params.arenaWidth)
+  );
+  const baseSpeed = Math.max(460, params.arenaWidth * (0.78 + reach * 0.34));
+  const apexTime = Math.max(
+    0.34,
+    Math.min(1.52, targetReachPx / (baseSpeed * profile.forwardEfficiency))
+  );
   const turnRate = (Math.PI * 0.94) / apexTime;
+
   return {
     x: params.originX + Math.cos(params.angle) * 18,
     y: params.originY + Math.sin(params.angle) * 18,
-    vx: Math.cos(params.angle) * baseSpeed,
-    vy: Math.sin(params.angle) * baseSpeed,
+    vx: Math.cos(params.angle) * baseSpeed * 1.06,
+    vy: Math.sin(params.angle) * baseSpeed * 1.06,
     originX: params.originX,
     originY: params.originY,
     curveDir: params.curveDir,
+    arcStyle,
+    curvePower: profile.curvePower,
+    curveExp: profile.curveExp,
     flightTime: 0,
     apexTime,
     baseSpeed,
@@ -468,20 +518,23 @@ export function createBoomerangKinematics(params: {
     returning: false,
     bouncesLeft: params.maxBounces,
     bouncesMade: 0,
+    shreddedWallIds: [],
     alive: true,
     caught: false,
   };
 }
 
 /**
- * Shared aerodynamic boomerang step used identically by both the live dotted curve
- * preview and the real flying boomerang — guaranteeing 100% WYSIWYG aiming precision!
+ * Shared elongated teardrop boomerang step used identically by both the live dotted
+ * curve preview and the real flying boomerang — guaranteeing 100% WYSIWYG aiming precision
+ * and strict containment inside the playable arena boundaries.
  */
 export function stepBoomerangMotion(
   state: BoomerangKinematics,
   dt: number,
   walls: LiveWallSegment[],
-  shredWood = false
+  shredWood = false,
+  arena?: ArenaRect
 ): {
   bouncedWall: LiveWallSegment | null;
   bouncePoint: Vec2 | null;
@@ -498,86 +551,212 @@ export function stepBoomerangMotion(
   }
 
   state.flightTime += dt;
-  const maxLife = state.apexTime * 2.55;
+  const maxLife = state.apexTime * 2.85 + 0.35;
   if (state.flightTime >= maxLife) {
     state.alive = false;
     return { bouncedWall, bouncePoint, justEnteredReturn, shreddedWallIndices };
   }
 
-  // Trigger golden Return Sweep right as boomerang rounds the apex
-  if (!state.returning && state.flightTime >= state.apexTime * 0.86) {
+  const apexFrac = state.flightTime / state.apexTime;
+
+  // Trigger golden Return Sweep right as boomerang rounds its far apex
+  if (!state.returning && apexFrac >= 0.92) {
     state.returning = true;
     justEnteredReturn = true;
   }
 
-  // Current heading & smooth aerodynamic turning
+  // Current heading & elongated teardrop aerodynamic turning
   let heading = Math.atan2(state.vy, state.vx);
   if (!state.returning) {
-    heading += state.curveDir * state.turnRate * dt;
+    const u = Math.min(1, apexFrac);
+    // Unit-integral weight function: sleek deep outbound leg -> crisp bend at far apex
+    const turnWeight =
+      1 -
+      state.curvePower +
+      state.curvePower * (state.curveExp + 1) * Math.pow(u, state.curveExp);
+    heading += state.curveDir * state.turnRate * turnWeight * dt;
   } else {
-    // Homing aerodynamic sweep gently bends back into hero's hands while still curving!
-    const toHome = Math.atan2(state.originY - state.y, state.originX - state.x);
+    // Homing aerodynamic sweep smoothly curves back into hero's hands
+    const distHome = Math.hypot(
+      state.originX - state.x,
+      state.originY - state.y
+    );
+    const toHome = Math.atan2(
+      state.originY - state.y,
+      state.originX - state.x
+    );
     let diff = toHome - heading;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    const steerCap = (state.turnRate * 1.18) * dt;
-    const steer = Math.max(-steerCap, Math.min(steerCap, diff * 3.1 * dt));
-    heading += steer + state.curveDir * state.turnRate * 0.16 * dt;
+    const steerCap = Math.max(state.turnRate * 1.55, 4.2) * dt;
+    const steer = Math.max(-steerCap, Math.min(steerCap, diff * 4.5 * dt));
+    const curveFade = Math.min(1, distHome / 140);
+    heading += steer + state.curveDir * state.turnRate * 0.08 * curveFade * dt;
   }
 
-  // Classic boomerang speed profile: hangs briefly at apex, whips faster on return!
-  const apexFrac = state.flightTime / state.apexTime;
+  // Boomerang speed profile: fast deep outbound launch, crisp apex hang, whip-fast return!
   const speedMult =
-    apexFrac < 1
-      ? 1 - 0.18 * Math.sin(apexFrac * Math.PI * 0.5)
-      : 0.84 + Math.min(0.32, (apexFrac - 1) * 0.28);
+    apexFrac < 0.92
+      ? 1.06 - 0.21 * Math.pow(apexFrac / 0.92, 2.2)
+      : 0.85 + Math.min(0.38, (apexFrac - 0.92) * 0.42);
   const spd = state.baseSpeed * speedMult;
   state.vx = Math.cos(heading) * spd;
   state.vy = Math.sin(heading) * spd;
 
-  // Advance position
-  state.x += state.vx * dt;
-  state.y += state.vy * dt;
+  const prevX = state.x;
+  const prevY = state.y;
+  const nextX = prevX + state.vx * dt;
+  const nextY = prevY + state.vy * dt;
+  const stepDist = Math.hypot(nextX - prevX, nextY - prevY);
 
-  // Wall reflection (or wood barricade shredding for Blade Boomerang!)
-  for (const w of walls) {
-    const hit = closestPointOnSegment(state.x, state.y, w.x1, w.y1, w.x2, w.y2);
-    if (hit.dist <= 7.5) {
-      if (shredWood && w.kind === 'wood') {
-        if (typeof w.wallIndex === 'number') {
+  // 1. Check wood walls crossed along the step first (shredding gives +reach boost)
+  if (shredWood) {
+    for (const w of walls) {
+      if (w.kind !== 'wood') continue;
+      const hitEnd = closestPointOnSegment(nextX, nextY, w.x1, w.y1, w.x2, w.y2);
+      const hitMid = closestPointOnSegment(
+        (prevX + nextX) * 0.5,
+        (prevY + nextY) * 0.5,
+        w.x1,
+        w.y1,
+        w.x2,
+        w.y2
+      );
+      if (hitEnd.dist <= 8 || hitMid.dist <= 8) {
+        if (
+          typeof w.wallIndex === 'number' &&
+          !state.shreddedWallIds.includes(w.wallIndex)
+        ) {
+          state.shreddedWallIds.push(w.wallIndex);
           shreddedWallIndices.push(w.wallIndex);
+          state.apexTime = Math.min(1.82, state.apexTime + 0.1);
+          state.baseSpeed = Math.min(1380, state.baseSpeed * 1.05);
+          state.turnRate = (Math.PI * 0.94) / state.apexTime;
         }
-        continue;
       }
-      const dot = state.vx * hit.nx + state.vy * hit.ny;
-      if (dot < 0) {
-        if (state.bouncesLeft <= 0) {
-          state.alive = false;
-          return {
-            bouncedWall: w,
-            bouncePoint: { x: hit.cx, y: hit.cy },
-            justEnteredReturn,
-            shreddedWallIndices,
-          };
+    }
+  }
+
+  // 2. Swept raycast against solid walls to make tunneling mathematically impossible
+  const solidWalls = shredWood
+    ? walls.filter((w) => w.kind !== 'wood')
+    : walls;
+
+  let reflected = false;
+  if (stepDist > 1e-4) {
+    const swept = raycastWalls(
+      prevX,
+      prevY,
+      (nextX - prevX) / stepDist,
+      (nextY - prevY) / stepDist,
+      solidWalls,
+      stepDist + 7.5
+    );
+    if (swept) {
+      if (state.bouncesLeft <= 0) {
+        state.x = swept.point.x;
+        state.y = swept.point.y;
+        state.alive = false;
+        return {
+          bouncedWall: swept.wall,
+          bouncePoint: swept.point,
+          justEnteredReturn,
+          shreddedWallIndices,
+        };
+      }
+      const r = reflectVec(state.vx, state.vy, swept.nx, swept.ny);
+      state.vx = r.x;
+      state.vy = r.y;
+      state.x = swept.point.x + swept.nx * 8.2;
+      state.y = swept.point.y + swept.ny * 8.2;
+      state.bouncesLeft -= 1;
+      state.bouncesMade += 1;
+      bouncedWall = swept.wall;
+      bouncePoint = swept.point;
+      reflected = true;
+    }
+  }
+
+  if (!reflected) {
+    state.x = nextX;
+    state.y = nextY;
+
+    // Grazing proximity reflection check for solid walls
+    for (const w of solidWalls) {
+      const hit = closestPointOnSegment(state.x, state.y, w.x1, w.y1, w.x2, w.y2);
+      if (hit.dist <= 7.5) {
+        const dot = state.vx * hit.nx + state.vy * hit.ny;
+        if (dot < 0) {
+          if (state.bouncesLeft <= 0) {
+            state.x = hit.cx;
+            state.y = hit.cy;
+            state.alive = false;
+            return {
+              bouncedWall: w,
+              bouncePoint: { x: hit.cx, y: hit.cy },
+              justEnteredReturn,
+              shreddedWallIndices,
+            };
+          }
+          const r = reflectVec(state.vx, state.vy, hit.nx, hit.ny);
+          state.vx = r.x;
+          state.vy = r.y;
+          state.x = hit.cx + hit.nx * 8.2;
+          state.y = hit.cy + hit.ny * 8.2;
+          state.bouncesLeft -= 1;
+          state.bouncesMade += 1;
+          bouncedWall = w;
+          bouncePoint = { x: hit.cx, y: hit.cy };
+          break;
         }
-        const r = reflectVec(state.vx, state.vy, hit.nx, hit.ny);
-        state.vx = r.x;
-        state.vy = r.y;
-        state.x = hit.cx + hit.nx * 8.2;
-        state.y = hit.cy + hit.ny * 8.2;
+      }
+    }
+  }
+
+  // 3. Hard playable-arena boundary guard (strictly prevents any escape outside the stage)
+  if (arena) {
+    const pad = 8;
+    const minX = arena.x + pad;
+    const maxX = arena.x + arena.w - pad;
+    const minY = arena.y + pad;
+    const maxY = arena.y + arena.h - pad;
+    let clamped = false;
+    if (state.x < minX) {
+      state.x = minX;
+      if (state.vx < 0) state.vx = -state.vx;
+      clamped = true;
+    } else if (state.x > maxX) {
+      state.x = maxX;
+      if (state.vx > 0) state.vx = -state.vx;
+      clamped = true;
+    }
+    if (state.y < minY) {
+      state.y = minY;
+      if (state.vy < 0) state.vy = -state.vy;
+      clamped = true;
+    } else if (state.y > maxY) {
+      state.y = maxY;
+      if (state.vy > 0) state.vy = -state.vy;
+      clamped = true;
+    }
+    if (clamped && !bouncedWall) {
+      if (state.bouncesLeft <= 0) {
+        state.alive = false;
+      } else {
         state.bouncesLeft -= 1;
         state.bouncesMade += 1;
-        bouncedWall = w;
-        bouncePoint = { x: hit.cx, y: hit.cy };
-        break;
+        bouncePoint = { x: state.x, y: state.y };
       }
     }
   }
 
   // Clean catch back at hero!
-  if (state.returning && state.flightTime > state.apexTime * 1.04) {
-    const distHome = Math.hypot(state.x - state.originX, state.y - state.originY);
-    if (distHome <= 26) {
+  if (state.returning && state.flightTime > state.apexTime * 1.06) {
+    const distHome = Math.hypot(
+      state.x - state.originX,
+      state.y - state.originY
+    );
+    if (distHome <= 28) {
       state.caught = true;
       state.alive = false;
     }
@@ -598,25 +777,46 @@ export function traceBoomerangPreview(params: {
   angle: number;
   reachFactor: number;
   curveDir: 1 | -1;
+  arcStyle?: BoomerangArcStyle;
   arenaWidth: number;
+  arena?: ArenaRect;
   maxBounces: number;
   walls: LiveWallSegment[];
   shredWood?: boolean;
-}): { points: BoomerangPreviewPoint[]; willCatch: boolean } {
+}): {
+  points: BoomerangPreviewPoint[];
+  apexPoint: Vec2 | null;
+  willCatch: boolean;
+} {
   const sim = createBoomerangKinematics(params);
   const points: BoomerangPreviewPoint[] = [
     { x: params.originX, y: params.originY, returning: false },
   ];
-  const stepDt = 0.012;
-  const maxSteps = 210;
+  const stepDt = 0.005;
+  const maxSteps = 820;
+  let maxDistSq = -1;
+  let apexPoint: Vec2 | null = null;
 
   for (let i = 0; i < maxSteps && sim.alive; i++) {
-    stepBoomerangMotion(sim, stepDt, params.walls, Boolean(params.shredWood));
-    if (i % 2 === 0 || !sim.alive) {
+    stepBoomerangMotion(
+      sim,
+      stepDt,
+      params.walls,
+      Boolean(params.shredWood),
+      params.arena
+    );
+    const dx = sim.x - params.originX;
+    const dy = sim.y - params.originY;
+    const dSq = dx * dx + dy * dy;
+    if (dSq > maxDistSq) {
+      maxDistSq = dSq;
+      apexPoint = { x: sim.x, y: sim.y };
+    }
+    if (i % 5 === 0 || !sim.alive) {
       points.push({ x: sim.x, y: sim.y, returning: sim.returning });
     }
   }
 
-  return { points, willCatch: sim.caught };
+  return { points, apexPoint, willCatch: sim.caught };
 }
 

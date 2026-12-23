@@ -28,6 +28,7 @@ import { PLATFORMER_LEVELS } from './platformerLevels';
 import type {
   PlatformerHudSnapshot,
   PlatformerProgress,
+  PlatformerThrowMode,
 } from './platformerTypes';
 import {
   getCastDef,
@@ -48,6 +49,7 @@ interface RangPlatformerHudProps {
   onSelectWorld: (worldId: TrickshotWorldId, pairDefaultCast: boolean) => void;
   onSelectCast: (castId: TrickshotCastId) => void;
   onTouchInput: (action: TouchAction, active: boolean) => void;
+  onSetThrowMode: (mode: PlatformerThrowMode) => void;
   onThrowOrRecall: () => void;
   onHoverLock: () => void;
   onZipRecall: () => void;
@@ -69,6 +71,7 @@ export const RangPlatformerHud: React.FC<RangPlatformerHudProps> = ({
   onSelectWorld,
   onSelectCast,
   onTouchInput,
+  onSetThrowMode,
   onThrowOrRecall,
   onHoverLock,
   onZipRecall,
@@ -194,7 +197,38 @@ export const RangPlatformerHud: React.FC<RangPlatformerHudProps> = ({
                 </div>
               </div>
 
-              <div className="pointer-events-auto flex items-center gap-2">
+              <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
+                <div
+                  className="flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/[0.92] p-1 shadow-lg"
+                  role="group"
+                  aria-label="Boomerang trajectory mode"
+                  onPointerDown={(e) => e.stopPropagation()}
+                >
+                  {(
+                    [
+                      { id: 'arc', label: 'Arc' },
+                      { id: 'orbit', label: 'Orbit' },
+                      { id: 'lob', label: 'Lob' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onSetThrowMode(opt.id)}
+                      className={`flex h-[34px] items-center rounded-lg px-2.5 text-xs font-extrabold transition-colors whitespace-nowrap ${
+                        hud.throwMode === opt.id
+                          ? opt.id === 'orbit'
+                            ? 'bg-purple-400 text-slate-950'
+                            : opt.id === 'lob'
+                              ? 'bg-sky-400 text-slate-950'
+                              : 'bg-amber-400 text-slate-950'
+                          : 'text-slate-300 hover:bg-slate-800'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
                 <button
                   type="button"
                   onClick={() => setWorldModalOpen(true)}
@@ -287,7 +321,7 @@ export const RangPlatformerHud: React.FC<RangPlatformerHudProps> = ({
 
               {/* Desktop clean 1-line controls cue */}
               <div className="hidden text-xs font-medium text-slate-300/90 lg:block">
-                Move A/D · Jump W/Space · Click/J Throw · Hold/K Hover-Pogo · Shift/E/Right-Click Zip-Recall
+                Move A/D · Jump W/Space · Click/J Throw · 1–3/Q/Scroll: Arc · Orbit · Lob · K Hover-Pogo · Shift/Right-Click Zip
               </div>
 
               {/* Core Boomerang Action Buttons (Always accessible on touch & desktop) */}
@@ -380,7 +414,7 @@ export const RangPlatformerHud: React.FC<RangPlatformerHudProps> = ({
                     Milo&apos;s Boomerang Run
                   </h1>
                   <p className="text-xs text-slate-300">
-                    2.5D Platformer · Hover-Pogo, Zip-Recall &amp; Return-Magnet Keys across 6 Worlds
+                    2.5D Platformer · Wide Arc, Orbital Halo &amp; Projectile Lob Throws · Hover-Pogo &amp; Zip-Recall
                   </p>
                 </div>
                 <div className="text-right text-xs text-slate-300 tabular-nums">

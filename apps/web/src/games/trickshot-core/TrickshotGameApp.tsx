@@ -46,6 +46,7 @@ function createInitialTrickshotHud(gameId: TrickshotGameId): TrickshotHudSnapsho
     activeBeamsCount: 0,
     portalJumpsMade: 0,
     boomerangCurveDir: first.defaultCurveDir ?? 1,
+    boomerangArcStyle: 'normal',
     boomerangReturning: false,
     catchesMade: 0,
     escalationLevel: 1,
@@ -170,6 +171,7 @@ export function TrickshotGameApp({ gameId, catalogId, ariaLabel }: TrickshotGame
         }
         onSelectCast={(castId) => engineRef.current?.setCast(castId)}
         onToggleBoomerangCurve={() => engineRef.current?.toggleBoomerangCurve()}
+        onSetBoomerangArcStyle={(style) => engineRef.current?.setBoomerangArcStyle(style)}
         onTriggerSonarPing={() => engineRef.current?.triggerSonarPing()}
         onSetPortalMode={(mode) => engineRef.current?.setPortalMode(mode)}
         onResetPortals={() => engineRef.current?.resetCustomPortals()}

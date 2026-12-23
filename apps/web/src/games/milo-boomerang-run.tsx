@@ -45,6 +45,7 @@ function createInitialPlatformerHud(): PlatformerHudSnapshot {
     catchStreak: 0,
     bestCatchStreak: 0,
     boomerangState: 'READY',
+    throwMode: 'arc',
     hoverRatio: 0,
     zipReady: true,
     earnedStars: 0,
@@ -148,6 +149,7 @@ function MiloBoomerangRunApp() {
         }
         onSelectCast={(castId) => engineRef.current?.setCast(castId)}
         onTouchInput={(action, active) => engineRef.current?.setTouchInput(action, active)}
+        onSetThrowMode={(mode) => engineRef.current?.setThrowMode(mode)}
         onThrowOrRecall={() => engineRef.current?.triggerThrowOrRecall()}
         onHoverLock={() => engineRef.current?.triggerHoverLock()}
         onZipRecall={() => engineRef.current?.triggerZipRecall()}

@@ -3,6 +3,7 @@ import { CanvasClipRecorder } from './clipRecorder';
 import {
   BEAM_BADGE,
   BEAM_HEX,
+  BOOMERANG_ARC_PROFILES,
   closestPointOnSegment,
   computeArenaRect,
   createBoomerangKinematics,
@@ -21,12 +22,14 @@ import { TRICKSHOT_LEVELS_BY_GAME } from './trickshotLevels';
 import type {
   ArenaRect,
   BeamColor,
+  BoomerangArcStyle,
   PortalPlacementMode,
   TrickshotClearPayload,
   TrickshotGameId,
   TrickshotHudSnapshot,
   TrickshotLevelDef,
   TrickshotPhase,
+  Vec2,
 } from './trickshotTypes';
 import {
   getCastDef,
@@ -131,6 +134,7 @@ interface ReplayRecord {
   redirects: ReplayRedirectEvent[];
   reachFactor?: number;
   curveDir?: 1 | -1;
+  arcStyle?: BoomerangArcStyle;
   customPortals?: Partial<Record<'A' | 'B', CustomPortalOverride>>;
   bladeSplitTime?: number;
 }
@@ -283,8 +287,9 @@ export class TrickshotPackEngine {
 
   // Aim & smooth bounds-clamped cinematic camera
   private aimAngle = 0;
-  private aimReach = 0.72;
+  private aimReach = 0.78;
   private boomerangCurveDir: 1 | -1 = 1;
+  private boomerangArcStyle: BoomerangArcStyle = 'normal';
   private catchesMade = 0;
   private isAiming = false;
   private slowMoTimer = 0;
@@ -390,6 +395,30 @@ export class TrickshotPackEngine {
     this.emitHud();
   }
 
+  public setBoomerangArcStyle(style: BoomerangArcStyle): void {
+    if (this.gameId !== 'boomerang' && this.gameId !== 'bladeboomerang') return;
+    if (this.boomerangArcStyle === style) return;
+    this.boomerangArcStyle = style;
+    const label =
+      style === 'narrow'
+        ? 'Narrow Arc — Deep Razor Slice'
+        : style === 'wide'
+          ? 'Wide Arc — Broad Cover Hook'
+          : 'Normal Arc — Balanced Sweep';
+    this.showBanner(label, 1.2);
+    this.emitHud();
+  }
+
+  public cycleBoomerangArcStyle(step: 1 | -1 = 1, clamp = false): void {
+    if (this.gameId !== 'boomerang' && this.gameId !== 'bladeboomerang') return;
+    const order: BoomerangArcStyle[] = ['narrow', 'normal', 'wide'];
+    const idx = order.indexOf(this.boomerangArcStyle);
+    const nextIdx = clamp
+      ? Math.max(0, Math.min(order.length - 1, idx + step))
+      : (idx + step + order.length) % order.length;
+    this.setBoomerangArcStyle(order[nextIdx]);
+  }
+
   public setPortalMode(mode: PortalPlacementMode): void {
     if (this.gameId !== 'portal' || this.phase !== 'PLAYING') return;
     this.portalMode = mode;
@@ -492,11 +521,14 @@ export class TrickshotPackEngine {
 
     const baseHeading = Math.atan2(src.vy, src.vx);
     const curSpeed = Math.max(
-      baseKin.baseSpeed * 1.08,
-      Math.hypot(src.vx, src.vy) * 1.06
+      baseKin.baseSpeed * 1.15,
+      Math.hypot(src.vx, src.vy) * 1.14
     );
-    const spreadAngles = [-0.45, 0.45]; // ±26 degrees counter-curving twin blades
+    const spreadAngles = [-0.33, 0.33]; // ±19° deep twin razor fan
     const curveDirs: Array<1 | -1> = [-1, 1];
+    const splitProfile = BOOMERANG_ARC_PROFILES.narrow;
+    const splitApex = Math.max(0.74, baseKin.apexTime * 1.16);
+    const splitTurnRate = (Math.PI * 0.94) / splitApex;
     const targetList = intoArray ?? this.shots;
 
     for (let i = 0; i < 2; i++) {
@@ -509,13 +541,17 @@ export class TrickshotPackEngine {
         originX: baseKin.originX,
         originY: baseKin.originY,
         curveDir: curveDirs[i],
-        flightTime: Math.min(baseKin.flightTime, baseKin.apexTime * 0.48),
-        apexTime: baseKin.apexTime * 1.08,
+        arcStyle: 'narrow',
+        curvePower: splitProfile.curvePower,
+        curveExp: splitProfile.curveExp,
+        flightTime: Math.min(baseKin.flightTime * 0.52, splitApex * 0.32),
+        apexTime: splitApex,
         baseSpeed: curSpeed,
-        turnRate: baseKin.turnRate * 1.04,
+        turnRate: splitTurnRate,
         returning: false,
         bouncesLeft: Math.max(2, baseKin.bouncesLeft),
         bouncesMade: baseKin.bouncesMade,
+        shreddedWallIds: [...baseKin.shreddedWallIds],
         alive: true,
         caught: false,
       };
@@ -617,6 +653,7 @@ export class TrickshotPackEngine {
     this.canvas.addEventListener('pointerdown', this.handlePointerDown);
     this.canvas.addEventListener('pointermove', this.handlePointerMove);
     this.canvas.addEventListener('contextmenu', this.handleContextMenu);
+    this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
     window.addEventListener('pointerup', this.handlePointerUp);
   }
 
@@ -629,6 +666,7 @@ export class TrickshotPackEngine {
     this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
     this.canvas.removeEventListener('pointermove', this.handlePointerMove);
     this.canvas.removeEventListener('contextmenu', this.handleContextMenu);
+    this.canvas.removeEventListener('wheel', this.handleWheel);
     window.removeEventListener('pointerup', this.handlePointerUp);
   }
 
@@ -717,6 +755,33 @@ export class TrickshotPackEngine {
         e.preventDefault();
         this.triggerSonarPing();
       }
+    } else if (
+      this.phase === 'PLAYING' &&
+      (this.gameId === 'boomerang' || this.gameId === 'bladeboomerang')
+    ) {
+      if (e.key === '1') {
+        this.setBoomerangArcStyle('narrow');
+      } else if (e.key === '2') {
+        this.setBoomerangArcStyle('normal');
+      } else if (e.key === '3') {
+        this.setBoomerangArcStyle('wide');
+      } else if (e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        this.cycleBoomerangArcStyle(1, false);
+      }
+    }
+  };
+
+  private handleWheel = (e: WheelEvent) => {
+    if (
+      this.phase === 'PLAYING' &&
+      (this.gameId === 'boomerang' || this.gameId === 'bladeboomerang') &&
+      !this.shots.some((s) => s.alive)
+    ) {
+      e.preventDefault();
+      if (Math.abs(e.deltaY) >= 4) {
+        this.cycleBoomerangArcStyle(e.deltaY > 0 ? 1 : -1, true);
+      }
     }
   };
 
@@ -777,7 +842,7 @@ export class TrickshotPackEngine {
     this.aimAngle = Math.atan2(pt.y - sy, pt.x - sx);
     if (this.gameId === 'boomerang' || this.gameId === 'bladeboomerang') {
       const dist = Math.hypot(pt.x - sx, pt.y - sy);
-      this.aimReach = Math.max(0.4, Math.min(0.96, dist / (this.arena.w * 0.72)));
+      this.aimReach = Math.max(0.24, Math.min(1.02, dist / this.arena.w));
     }
   }
 
@@ -974,6 +1039,9 @@ export class TrickshotPackEngine {
     if (typeof saved.curveDir === 'number') {
       this.boomerangCurveDir = saved.curveDir;
     }
+    if (saved.arcStyle) {
+      this.boomerangArcStyle = saved.arcStyle;
+    }
     if (typeof saved.reachFactor === 'number') {
       this.aimReach = saved.reachFactor;
     }
@@ -1009,7 +1077,8 @@ export class TrickshotPackEngine {
     this.woodWallsShredded = 0;
     this.replaySplitFlightTime = null;
     this.boomerangCurveDir = def.defaultCurveDir ?? 1;
-    this.aimReach = 0.72;
+    this.boomerangArcStyle = 'normal';
+    this.aimReach = 0.78;
     this.earnedStars = 0;
     this.isOneShotClear = false;
     this.slowMoTimer = 0;
@@ -1065,7 +1134,7 @@ export class TrickshotPackEngine {
     const sx = this.arena.x + def.shooter.x * this.arena.w;
     const sy = this.arena.y + def.shooter.y * this.arena.h;
     if (this.gameId === 'boomerang' || this.gameId === 'bladeboomerang') {
-      this.aimAngle = this.boomerangCurveDir === 1 ? -0.46 : 0.46;
+      this.aimAngle = this.boomerangCurveDir === 1 ? -0.26 : 0.26;
     } else if (this.gameId === 'pinball' && this.bumpers.length > 0) {
       const b0 = this.bumpers[0];
       this.aimAngle = Math.atan2(b0.y - sy, b0.x - sx) - 0.06;
@@ -1216,6 +1285,7 @@ export class TrickshotPackEngine {
         redirects: [],
         reachFactor: this.aimReach,
         curveDir: this.boomerangCurveDir,
+        arcStyle: this.boomerangArcStyle,
         customPortals:
           customPortals.A || customPortals.B ? customPortals : undefined,
       };
@@ -1246,6 +1316,7 @@ export class TrickshotPackEngine {
         angle,
         reachFactor: this.aimReach,
         curveDir: this.boomerangCurveDir,
+        arcStyle: this.boomerangArcStyle,
         arenaWidth: this.arena.w,
         maxBounces: this.level.maxBounces,
       });
@@ -1605,7 +1676,8 @@ export class TrickshotPackEngine {
             proj.boomerang,
             subDt,
             walls,
-            this.gameId === 'bladeboomerang'
+            this.gameId === 'bladeboomerang',
+            this.arena
           );
           proj.x = proj.boomerang.x;
           proj.y = proj.boomerang.y;
@@ -1634,10 +1706,10 @@ export class TrickshotPackEngine {
                 this.texts.push({
                   x: mx,
                   y: my - 18,
-                  text: 'TIMBER SHREDDED!',
+                  text: 'TIMBER SHRED! +REACH',
                   color: '#FBBF24',
-                  life: 0.9,
-                  maxLife: 0.9,
+                  life: 0.95,
+                  maxLife: 0.95,
                 });
                 this.emitHud();
               }
@@ -2394,12 +2466,21 @@ export class TrickshotPackEngine {
             angle: this.aimAngle,
             reachFactor: this.aimReach,
             curveDir: this.boomerangCurveDir,
+            arcStyle: this.boomerangArcStyle,
             arenaWidth: a.w,
+            arena: a,
             maxBounces: this.level.maxBounces,
             walls,
             shredWood: this.gameId === 'bladeboomerang',
           });
-          this.drawBoomerangPreview(ctx, preview.points, preview.willCatch, sx, sy);
+          this.drawBoomerangPreview(
+            ctx,
+            preview.points,
+            preview.apexPoint,
+            preview.willCatch,
+            sx,
+            sy
+          );
         } else if (this.gameId === 'sonar') {
           // Subtle short muzzle laser stub in Sonar mode so stealth echo-location shines
           const stubLen = 112;
@@ -2637,12 +2718,22 @@ export class TrickshotPackEngine {
   private drawBoomerangPreview(
     ctx: CanvasRenderingContext2D,
     points: Array<{ x: number; y: number; returning: boolean }>,
+    apexPoint: Vec2 | null,
     willCatch: boolean,
     sx: number,
     sy: number
   ) {
     if (points.length < 2) return;
     ctx.save();
+    // Clip preview strictly inside the playable stage area
+    ctx.beginPath();
+    ctx.rect(
+      this.arena.x + 2,
+      this.arena.y + 2,
+      this.arena.w - 4,
+      this.arena.h - 4
+    );
+    ctx.clip();
     ctx.setLineDash([7, 6]);
     ctx.lineDashOffset = -this.time * 48;
     ctx.lineCap = 'round';
@@ -2661,15 +2752,26 @@ export class TrickshotPackEngine {
       ctx.stroke();
     }
 
-    // Highlight apex transition spark where Golden Return Power ignites!
-    const apexPt = points.find((p) => p.returning);
+    // Highlight exact farthest Apex point with a crisp target diamond + outer ring
+    const apexPt = apexPoint ?? points.find((p) => p.returning);
     if (apexPt) {
+      ctx.save();
       ctx.setLineDash([]);
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = '#FACC15';
+      ctx.translate(apexPt.x, apexPt.y);
+      ctx.globalAlpha = 0.88;
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(apexPt.x, apexPt.y, 4.5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.rotate(Math.PI * 0.25);
+      ctx.fillStyle = '#FACC15';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-3.8, -3.8, 7.6, 7.6);
+      ctx.strokeRect(-3.8, -3.8, 7.6, 7.6);
+      ctx.restore();
     }
 
     // Highlight catch ring around hero when trajectory returns cleanly for +1 throw!
@@ -2856,6 +2958,7 @@ export class TrickshotPackEngine {
       activeBeamsCount: this.shots.filter((s) => s.alive).length,
       portalJumpsMade: this.portalJumpsMade,
       boomerangCurveDir: this.boomerangCurveDir,
+      boomerangArcStyle: this.boomerangArcStyle,
       boomerangReturning: this.shots.some(
         (s) => s.alive && Boolean(s.boomerang?.returning)
       ),

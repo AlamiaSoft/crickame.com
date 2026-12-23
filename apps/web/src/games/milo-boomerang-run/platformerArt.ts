@@ -949,7 +949,8 @@ export function renderPlatformerBoomerang(
   hoverRatio: number,
   trail: Array<{ x: number; y: number }>,
   castId: TrickshotCastId,
-  time: number
+  time: number,
+  isOrbiting = false
 ): void {
   const isReturning = state === 'RETURNING';
   const isHovering = state === 'HOVERING';
@@ -957,11 +958,13 @@ export function renderPlatformerBoomerang(
     ? '#FACC15'
     : isHovering
       ? '#38BDF8'
-      : castId === 'cat_mice'
-        ? '#FB923C'
-        : '#38BDF8';
+      : isOrbiting
+        ? '#C084FC'
+        : castId === 'cat_mice'
+          ? '#FB923C'
+          : '#38BDF8';
 
-  // Sweeping motion ribbon
+  // Wide sweeping motion ribbon
   if (trail.length > 1) {
     ctx.save();
     ctx.lineCap = 'round';
@@ -970,8 +973,8 @@ export function renderPlatformerBoomerang(
       const p1 = trail[i];
       const frac = i / trail.length;
       ctx.strokeStyle = trailColor;
-      ctx.globalAlpha = frac * 0.72;
-      ctx.lineWidth = frac * (isReturning ? 9 : 6);
+      ctx.globalAlpha = frac * 0.78;
+      ctx.lineWidth = frac * (isReturning ? 12 : isOrbiting ? 10.5 : 8.5);
       ctx.beginPath();
       ctx.moveTo(p0.x, p0.y);
       ctx.lineTo(p1.x, p1.y);
@@ -986,18 +989,18 @@ export function renderPlatformerBoomerang(
   // Hover-Pogo Bounce Ring & Countdown Arc!
   if (isHovering) {
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
-    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.arc(0, 0, 32, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.strokeStyle = '#38BDF8';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(
       0,
       0,
-      26,
+      32,
       -Math.PI * 0.5,
       -Math.PI * 0.5 + Math.PI * 2 * Math.max(0, hoverRatio)
     );
@@ -1006,44 +1009,64 @@ export function renderPlatformerBoomerang(
     // Pogo jump label
     ctx.fillStyle = '#020617';
     ctx.beginPath();
-    ctx.roundRect(-20, -40, 40, 14, 4);
+    ctx.roundRect(-22, -46, 44, 15, 4);
     ctx.fill();
     ctx.fillStyle = '#7DD3FC';
-    ctx.font = '800 8.5px "JetBrains Mono", monospace';
+    ctx.font = '800 9px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('POGO!', 0, -33);
+    ctx.fillText('POGO!', 0, -38.5);
   }
 
-  // Golden Return Magnet Field Pulse!
-  if (isReturning) {
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([5, 5]);
+  // Golden Return Magnet / Orbital Sweep Aura!
+  if (isReturning || isOrbiting) {
+    ctx.strokeStyle = isReturning
+      ? 'rgba(250, 204, 21, 0.5)'
+      : 'rgba(192, 132, 252, 0.48)';
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([6, 5]);
     ctx.beginPath();
-    ctx.arc(0, 0, 32 + Math.sin(time * 18) * 3, 0, Math.PI * 2);
+    ctx.arc(0, 0, 36 + Math.sin(time * 18) * 3, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  // Spinning Crescent Boomerang Blade
-  ctx.rotate(time * (isReturning ? 28 : isHovering ? 24 : 18));
+  // Spinning aerodynamic wind-slash crescent ring (gives wider visual span!)
+  const spin = time * (isReturning ? 28 : isHovering ? 24 : 21);
+  ctx.rotate(spin);
+
+  ctx.strokeStyle = isReturning
+    ? 'rgba(254, 240, 138, 0.65)'
+    : isOrbiting
+      ? 'rgba(216, 180, 254, 0.62)'
+      : 'rgba(253, 186, 116, 0.55)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 23, -0.7, 1.35);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, 23, Math.PI - 0.7, Math.PI + 1.35);
+  ctx.stroke();
+
+  // Wider Spinning Crescent Boomerang Blade (~1.38x span)
   ctx.shadowColor = trailColor;
-  ctx.shadowBlur = isReturning ? 18 : 12;
+  ctx.shadowBlur = isReturning ? 20 : 14;
 
   ctx.fillStyle = isReturning
     ? '#FACC15'
     : isHovering
       ? '#38BDF8'
-      : '#FB923C';
+      : isOrbiting
+        ? '#C084FC'
+        : '#FB923C';
   ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(-15, -8);
-  ctx.quadraticCurveTo(-1, -13, 8, 0);
-  ctx.quadraticCurveTo(-1, 13, -15, 8);
-  ctx.quadraticCurveTo(-4, 5, -2, 0);
-  ctx.quadraticCurveTo(-4, -5, -15, -8);
+  ctx.moveTo(-21, -11);
+  ctx.quadraticCurveTo(-2, -18, 12, 0);
+  ctx.quadraticCurveTo(-2, 18, -21, 11);
+  ctx.quadraticCurveTo(-6, 7, -3, 0);
+  ctx.quadraticCurveTo(-6, -7, -21, -11);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();

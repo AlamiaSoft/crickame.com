@@ -10,6 +10,7 @@ export type TrickshotGameId =
   | 'sonar';
 
 export type PortalPlacementMode = 'shoot' | 'placeA' | 'placeB';
+export type BoomerangArcStyle = 'narrow' | 'normal' | 'wide';
 
 export type TrickshotPhase =
   | 'LEVEL_SELECT'
@@ -152,6 +153,7 @@ export interface TrickshotHudSnapshot {
   customPortalsActive: boolean;
   /** Boomerang & Blade Boomerang live controls & telemetry */
   boomerangCurveDir: 1 | -1;
+  boomerangArcStyle: BoomerangArcStyle;
   boomerangReturning: boolean;
   catchesMade: number;
   bladeSplitAvailable: boolean;
