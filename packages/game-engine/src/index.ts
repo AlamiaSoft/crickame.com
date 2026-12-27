@@ -197,3 +197,4 @@ export * from './creator-studio';
 export * from './stage-generator';
 export * from './studio-factory';
 export * from './studio-registries';
+export * from './feed-catalog';

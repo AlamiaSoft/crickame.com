@@ -59,6 +59,7 @@ import { catalogRouter } from './reviews';
 import { ugcRouter } from './ugc';
 import { billingRouter } from './billing';
 import { creatorStudioRouter } from './creator-studio';
+import { feedRouter, socialRouter } from './feed';
 import { mcpRouter } from './mcp';
 import { getPlatformAuthConfig, updatePlatformAuthConfig } from './auth-config';
 import {
@@ -102,13 +103,15 @@ export function getWebAppUrl(env?: Env): string {
 app.use('*', cors({
   origin: (origin, c) => resolveAllowedCorsOrigin(origin, c.env),
   credentials: true,
-  allowHeaders: ['Content-Type', 'X-Player-ID', 'X-Player-Nickname', 'X-Session-Token', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
+  allowHeaders: ['Content-Type', 'X-Player-ID', 'X-Player-Nickname', 'X-Session-Token', 'X-Kids-Safe', 'Accept-Language', 'Authorization', 'X-Admin-Key'],
   allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
 }));
 
 // Edge sliding-window write rate limits (AUD-05)
 app.use('/api/scores/record', rateLimitMiddleware({ bucket: 'scores_write', maxRequests: 30, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/games/:slug/reviews', rateLimitMiddleware({ bucket: 'reviews_write', maxRequests: 10, windowMs: 60_000, methods: ['POST'] }));
+app.use('/api/social/*', rateLimitMiddleware({ bucket: 'social_write', maxRequests: 40, windowMs: 60_000, methods: ['POST'] }));
+app.use('/api/feed/event', rateLimitMiddleware({ bucket: 'feed_telemetry', maxRequests: 120, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/wallet/*', rateLimitMiddleware({ bucket: 'wallet_write', maxRequests: 30, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/auth/google', rateLimitMiddleware({ bucket: 'auth_google', maxRequests: 20, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/analytics/events', rateLimitMiddleware({ bucket: 'analytics_ingest', maxRequests: 120, windowMs: 60_000, methods: ['POST'] }));
@@ -138,6 +141,8 @@ app.route('/api/wallet', walletRouter);
 app.route('/api/rooms', roomsRouter);
 app.route('/api/scores', scoringRouter);
 app.route('/api/catalog', catalogRouter);
+app.route('/api/feed', feedRouter);
+app.route('/api/social', socialRouter);
 app.route('/api/ugc', ugcRouter);
 app.route('/api/studio', creatorStudioRouter);
 app.route('/api/mcp', mcpRouter);
