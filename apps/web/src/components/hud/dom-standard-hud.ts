@@ -4,6 +4,11 @@ import {
   type GameOrientationPolicy,
   type HudOrientation,
 } from '@crickiq/game-engine';
+import {
+  isFeedEmbedMode,
+  mountFeedEmbedBridge,
+  type FeedEmbedBridgeHandle,
+} from '../../services/feed-embed';
 
 export interface DomStandardHudOptions {
   /** Canonical game ID (matches GAME_CATALOG.id) */
@@ -406,6 +411,21 @@ export function mountDomStandardHud(opts: DomStandardHudOptions): () => void {
   ensureStyles();
   document.body.setAttribute('data-hud-v2', 'active');
 
+  const feedBridge: FeedEmbedBridgeHandle | null = isFeedEmbedMode()
+    ? mountFeedEmbedBridge({
+        gameId: opts.gameId,
+        targetElement: document.documentElement,
+        capabilities: ['engage', 'mute', 'insets'],
+        onEngagedChange: (engaged) => {
+          const hudRoot = document.getElementById(ROOT_ID);
+          if (hudRoot) hudRoot.hidden = !engaged;
+          window.dispatchEvent(
+            new CustomEvent('gp:feed-engaged-change', { detail: { engaged } })
+          );
+        },
+      })
+    : null;
+
   const policy = opts.orientationPolicy ?? getGameOrientationPolicy(opts.gameId);
   let orientation: HudOrientation = resolveDefaultOrientation(
     policy,
@@ -423,6 +443,9 @@ export function mountDomStandardHud(opts: DomStandardHudOptions): () => void {
 
   const root = document.createElement('div');
   root.id = ROOT_ID;
+  if (feedBridge) {
+    root.hidden = true;
+  }
 
   // Detect back URL before hiding legacy header
   let backHref = opts.backHref ?? '/';
@@ -506,6 +529,12 @@ export function mountDomStandardHud(opts: DomStandardHudOptions): () => void {
   exitLink.className = 'gp-hud-v2-chip is-exit';
   exitLink.setAttribute('aria-label', 'Exit to hub');
   exitLink.innerHTML = `${EXIT_SVG}<span>Exit</span>`;
+  if (feedBridge) {
+    exitLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      feedBridge.requestExitToFeed();
+    });
+  }
   menuBar.appendChild(exitLink);
 
   let layoutBtn: HTMLButtonElement | null = null;
@@ -706,6 +735,7 @@ export function mountDomStandardHud(opts: DomStandardHudOptions): () => void {
     stageEl?.classList.remove('gp-hud-v2-stage-constrained');
     document.body.removeAttribute('data-hud-v2');
     document.body.removeAttribute('data-hud-orientation');
+    feedBridge?.destroy();
     root.remove();
   };
 }

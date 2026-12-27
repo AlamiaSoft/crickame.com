@@ -456,6 +456,14 @@ export async function reportGameScore(input: ReportGameScoreInput): Promise<Repo
     };
   }
 
+  // Emit live score telemetry to parent TikTok feed player when embedded with ?feed=1
+  if (typeof window !== 'undefined' && window.parent && window.parent !== window && new URLSearchParams(window.location.search).get('feed') === '1') {
+    window.parent.postMessage(
+      { source: 'juicekit', contractVersion: '1.0', gameId: input.gameId, type: 'score', data: { score: input.rawScore, won: Boolean(input.won) } },
+      window.location.origin
+    );
+  }
+
   const shouldShowUi = Boolean(input.mountEl) || input.showToastFallback !== false;
 
   // Record immediate local daily completion marker so Home Hero ring updates right away

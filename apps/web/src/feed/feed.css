@@ -1,0 +1,104 @@
+@import '../index.css';
+
+/* Luminous 3D Studio OS — TikTok-Style Instant-Play Feed Tokens */
+:root {
+  --gp-feed-bg: var(--gp-bg, #070B1E);
+  --gp-feed-surface: var(--gp-surface, #101733);
+  --gp-feed-surface-2: var(--gp-surface-2, #18224A);
+  --gp-feed-border: var(--gp-border, #28376B);
+  --gp-feed-text: var(--gp-text, #F8FAFF);
+  --gp-feed-muted: var(--gp-muted, #9FB0D9);
+  --gp-feed-accent: var(--gp-accent, #08BCEB);
+  --gp-feed-accent-lip: var(--gp-accent-lip, #0E7490);
+  --gp-feed-gold: var(--gp-gold, #FFC21C);
+  --gp-feed-scrim: linear-gradient(
+    180deg,
+    rgba(7, 11, 30, 0.56) 0%,
+    rgba(7, 11, 30, 0.08) 28%,
+    rgba(7, 11, 30, 0.16) 56%,
+    rgba(7, 11, 30, 0.88) 100%
+  );
+  --gp-feed-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --gp-feed-font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --gp-feed-font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html[data-gamepad-mode="light"] {
+  --gp-feed-bg: var(--gp-bg, #F4F2EC);
+  --gp-feed-surface: var(--gp-surface, #FFFFFF);
+  --gp-feed-surface-2: var(--gp-surface-2, #ECE9E0);
+  --gp-feed-border: var(--gp-border, #D5CFC0);
+  --gp-feed-text: var(--gp-text, #14161F);
+  --gp-feed-muted: var(--gp-muted, #575E73);
+  --gp-feed-accent: var(--gp-accent, #2563EB);
+  --gp-feed-accent-lip: var(--gp-accent-lip, #1E40AF);
+  --gp-feed-gold: var(--gp-gold, #F5B51C);
+}
+
+html,
+body,
+#feed-root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--gp-feed-bg);
+  color: var(--gp-feed-text);
+  font-family: var(--gp-feed-font-ui);
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+.gp-feed-display {
+  font-family: var(--gp-feed-font-display);
+}
+
+.gp-feed-mono {
+  font-family: var(--gp-feed-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.gp-snap-feed {
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gp-snap-feed::-webkit-scrollbar {
+  display: none;
+}
+
+.gp-feed-poster-ring {
+  box-shadow:
+    0 24px 64px -12px rgba(7, 11, 30, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.gp-feed-cta-shadow {
+  box-shadow:
+    0 4px 0 var(--gp-feed-accent-lip),
+    0 12px 30px -6px rgba(8, 188, 235, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-feed-float {
+    animation: none !important;
+  }
+}
+
+@keyframes gpFeedFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.gp-feed-float {
+  animation: gpFeedFloat 4.2s ease-in-out infinite;
+}

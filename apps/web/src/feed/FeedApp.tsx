@@ -1,0 +1,1237 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Bookmark,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  ExternalLink,
+  Flag,
+  Flame,
+  Gamepad2,
+  GitFork,
+  Heart,
+  Home,
+  LayoutGrid,
+  MessageCircle,
+  Moon,
+  Play,
+  Send,
+  Share2,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Trophy,
+  UserCheck,
+  UserPlus,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import { adultSound } from '@crickiq/game-engine';
+import type { FeedGameCardDTO, FeedTab, GameCommentDTO } from '@crickiq/shared';
+import {
+  bootPlatformBrandSkin,
+  getPreferredThemeMode,
+  togglePlayerThemeMode,
+} from '../services/brand-skin';
+import {
+  fetchFeed,
+  fetchGameComments,
+  fetchGameLeaderboard,
+  postGameComment,
+  recordFeedEvent,
+  reportGame,
+  toggleCreatorFollow,
+  toggleGameBookmark,
+  toggleGameLike,
+  type FeedLeaderboardEntry,
+} from './feed-api';
+import { resolveFeedSlotRole } from './feed-bridge';
+import { UniversalFeedPlayer } from './UniversalFeedPlayer';
+
+type DrawerMode = 'none' | 'comments' | 'leaderboard' | 'report';
+
+interface SessionSummary {
+  nickname: string;
+  streak: number;
+  credits: number;
+}
+
+const REPORT_REASONS: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'broken', label: 'Broken / won’t load' },
+  { id: 'inappropriate', label: 'Inappropriate content' },
+  { id: 'spam', label: 'Spam or misleading' },
+  { id: 'copyright', label: 'Copyright issue' },
+];
+
+function formatCompact(n: number): string {
+  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  return String(Math.max(0, n));
+}
+
+function readInitialSessionSummary(): SessionSummary | null {
+  if (typeof window === 'undefined') return null;
+  const s = (window as any).__SESSION_STATE__;
+  if (!s?.player) return null;
+  return {
+    nickname: String(s.player.nickname || 'Player'),
+    streak: Number(s.player.streak?.current ?? 0),
+    credits: Number(s.player.wallet?.balance ?? 0),
+  };
+}
+
+export function FeedApp() {
+  const initialPinnedSlug = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const raw = new URLSearchParams(window.location.search).get('game');
+    return raw ? raw.trim().toLowerCase() : null;
+  }, []);
+
+  const [tab, setTab] = useState<FeedTab>('for-you');
+  const [items, setItems] = useState<FeedGameCardDTO[]>([]);
+  const [nextCursor, setNextCursor] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [offline, setOffline] = useState(false);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [engaged, setEngaged] = useState(false);
+  const [muted, setMuted] = useState<boolean>(() => {
+    try {
+      return adultSound.isMuted();
+    } catch {
+      return false;
+    }
+  });
+  const [themeMode, setThemeMode] = useState<'dark' | 'light'>(() => getPreferredThemeMode());
+
+  const [drawerMode, setDrawerMode] = useState<DrawerMode>('none');
+  const [commentsByGame, setCommentsByGame] = useState<Record<string, GameCommentDTO[]>>({});
+  const [leaderboardByGame, setLeaderboardByGame] = useState<Record<string, FeedLeaderboardEntry[]>>({});
+  const [commentText, setCommentText] = useState('');
+  const [commentSubmitting, setCommentSubmitting] = useState(false);
+  const [reportReason, setReportReason] = useState('broken');
+  const [reportDetails, setReportDetails] = useState('');
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [sessionSummary, setSessionSummary] = useState<SessionSummary | null>(() =>
+    readInitialSessionSummary()
+  );
+
+  const feedRef = useRef<HTMLDivElement | null>(null);
+  const impressionSetRef = useRef<Set<string>>(new Set());
+  const pinnedConsumedRef = useRef(false);
+  const engagedAtRef = useRef<number>(0);
+
+  const clampedIndex = items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
+  const currentGame = items[clampedIndex] ?? null;
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const t = window.setTimeout(() => setToastMsg(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [toastMsg]);
+
+  useEffect(() => {
+    bootPlatformBrandSkin();
+    const onSession = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      if (!detail?.player) return;
+      setSessionSummary({
+        nickname: String(detail.player.nickname || 'Player'),
+        streak: Number(detail.player.streak?.current ?? 0),
+        credits: Number(detail.player.wallet?.balance ?? 0),
+      });
+    };
+    window.addEventListener('gamepad-session-updated', onSession);
+    return () => window.removeEventListener('gamepad-session-updated', onSession);
+  }, []);
+
+  const loadFeed = useCallback(
+    async (targetTab: FeedTab, pinSlug?: string | null) => {
+      setLoading(true);
+      const res = await fetchFeed({
+        tab: targetTab,
+        cursor: 0,
+        limit: 15,
+        game: pinSlug ?? null,
+      });
+      setItems(res.data.items);
+      setNextCursor(res.data.nextCursor);
+      setOffline(res.offline);
+      setActiveIndex(0);
+      setEngaged(false);
+      setDrawerMode('none');
+      if (feedRef.current) {
+        feedRef.current.scrollTo({ top: 0, behavior: 'auto' });
+      }
+      setLoading(false);
+    },
+    []
+  );
+
+  useEffect(() => {
+    const pin = !pinnedConsumedRef.current ? initialPinnedSlug : null;
+    if (pin) pinnedConsumedRef.current = true;
+    void loadFeed(tab, pin);
+  }, [tab, initialPinnedSlug, loadFeed]);
+
+  // Infinite scroll prefetch when approaching the end of loaded feed items
+  useEffect(() => {
+    if (loading || loadingMore || nextCursor === null) return;
+    if (clampedIndex < Math.max(0, items.length - 4)) return;
+
+    let cancelled = false;
+    setLoadingMore(true);
+    void fetchFeed({ tab, cursor: nextCursor, limit: 15 }).then((res) => {
+      if (cancelled) return;
+      setItems((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const extra = res.data.items.filter((item) => !seen.has(item.id));
+        return extra.length > 0 ? [...prev, ...extra] : prev;
+      });
+      setNextCursor(res.data.nextCursor);
+      setLoadingMore(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [clampedIndex, items.length, loading, loadingMore, nextCursor, tab]);
+
+  // Fire impression telemetry once per game per session
+  useEffect(() => {
+    if (!currentGame) return;
+    if (impressionSetRef.current.has(currentGame.id)) return;
+    impressionSetRef.current.add(currentGame.id);
+    void recordFeedEvent(currentGame.id, 'impression');
+  }, [currentGame]);
+
+  // Hydrate comments & leaderboard when context drawer or desktop companion rail displays active game
+  useEffect(() => {
+    if (!currentGame || engaged) return;
+    const gid = currentGame.id;
+    const shouldFetchDesktop =
+      typeof window !== 'undefined' && window.innerWidth >= 1280;
+
+    if (drawerMode === 'comments' || shouldFetchDesktop) {
+      if (commentsByGame[gid] === undefined) {
+        void fetchGameComments(gid).then((list) => {
+          setCommentsByGame((prev) => ({ ...prev, [gid]: list }));
+        });
+      }
+    }
+    if (drawerMode === 'leaderboard' || shouldFetchDesktop) {
+      if (leaderboardByGame[gid] === undefined) {
+        void fetchGameLeaderboard(gid, currentGame.category).then((rows) => {
+          setLeaderboardByGame((prev) => ({ ...prev, [gid]: rows }));
+        });
+      }
+    }
+  }, [currentGame, engaged, drawerMode, commentsByGame, leaderboardByGame]);
+
+  const scrollToIndex = useCallback(
+    (nextIdx: number) => {
+      if (engaged || items.length === 0) return;
+      const clamped = Math.max(0, Math.min(items.length - 1, nextIdx));
+      setActiveIndex(clamped);
+      const el = feedRef.current;
+      if (el) {
+        el.scrollTo({ top: clamped * el.clientHeight, behavior: 'smooth' });
+      }
+    },
+    [engaged, items.length]
+  );
+
+  // Keyboard navigation while browsing feed
+  useEffect(() => {
+    if (engaged) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && drawerMode !== 'none') {
+        setDrawerMode('none');
+        return;
+      }
+      if (drawerMode !== 'none') return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault();
+        scrollToIndex(clampedIndex + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        scrollToIndex(clampedIndex - 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [engaged, drawerMode, clampedIndex, scrollToIndex]);
+
+  const handleScroll = () => {
+    if (engaged) return;
+    const el = feedRef.current;
+    if (!el || el.clientHeight <= 0) return;
+    const idx = Math.round(el.scrollTop / el.clientHeight);
+    if (idx !== activeIndex && idx >= 0 && idx < items.length) {
+      setActiveIndex(idx);
+      setDrawerMode('none');
+    }
+  };
+
+  const handleEngage = useCallback(
+    (game: FeedGameCardDTO) => {
+      setDrawerMode('none');
+      setEngaged(true);
+      engagedAtRef.current = Date.now();
+      void recordFeedEvent(game.id, 'play_start');
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === game.id
+            ? { ...item, stats: { ...item.stats, plays: item.stats.plays + 1 } }
+            : item
+        )
+      );
+    },
+    []
+  );
+
+  const handleExitToFeed = useCallback(() => {
+    const dur = engagedAtRef.current > 0 ? Math.round((Date.now() - engagedAtRef.current) / 1000) : 0;
+    engagedAtRef.current = 0;
+    if (currentGame && dur > 0) {
+      void recordFeedEvent(currentGame.id, 'complete', dur);
+    }
+    setEngaged(false);
+  }, [currentGame]);
+
+  const handleRunComplete = useCallback(
+    (_score: number, _stage?: number) => {
+      if (!currentGame) return;
+      const dur = engagedAtRef.current > 0 ? Math.round((Date.now() - engagedAtRef.current) / 1000) : 0;
+      void recordFeedEvent(currentGame.id, 'complete', dur);
+    },
+    [currentGame]
+  );
+
+  const handleToggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      try {
+        adultSound.setMuted(next);
+      } catch {
+        // Ignore audio bus error
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    const next = togglePlayerThemeMode();
+    setThemeMode(next);
+  }, []);
+
+  const handleLike = useCallback(async (game: FeedGameCardDTO) => {
+    const optimisticLiked = !game.viewer.liked;
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === game.id
+          ? {
+              ...item,
+              viewer: { ...item.viewer, liked: optimisticLiked },
+              stats: {
+                ...item.stats,
+                likes: Math.max(0, item.stats.likes + (optimisticLiked ? 1 : -1)),
+              },
+            }
+          : item
+      )
+    );
+    const res = await toggleGameLike(game.id);
+    if (!res.ok) {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === game.id
+            ? { ...item, viewer: game.viewer, stats: game.stats }
+            : item
+        )
+      );
+      showToast('Could not update like right now');
+      return;
+    }
+    if (typeof res.liked === 'boolean' && typeof res.likesCount === 'number') {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === game.id
+            ? {
+                ...item,
+                viewer: { ...item.viewer, liked: res.liked! },
+                stats: { ...item.stats, likes: res.likesCount! },
+              }
+            : item
+        )
+      );
+    }
+  }, [showToast]);
+
+  const handleBookmark = useCallback(async (game: FeedGameCardDTO) => {
+    const optimisticSaved = !game.viewer.bookmarked;
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === game.id
+          ? {
+              ...item,
+              viewer: { ...item.viewer, bookmarked: optimisticSaved },
+              stats: {
+                ...item.stats,
+                bookmarks: Math.max(0, item.stats.bookmarks + (optimisticSaved ? 1 : -1)),
+              },
+            }
+          : item
+      )
+    );
+    const res = await toggleGameBookmark(game.id);
+    if (!res.ok) {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === game.id
+            ? { ...item, viewer: game.viewer, stats: game.stats }
+            : item
+        )
+      );
+      showToast('Could not save bookmark');
+      return;
+    }
+    if (typeof res.bookmarked === 'boolean' && typeof res.bookmarksCount === 'number') {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === game.id
+            ? {
+                ...item,
+                viewer: { ...item.viewer, bookmarked: res.bookmarked! },
+                stats: { ...item.stats, bookmarks: res.bookmarksCount! },
+              }
+            : item
+        )
+      );
+      showToast(res.bookmarked ? `Saved ${game.name}` : `Removed ${game.name} from saved`);
+    }
+  }, [showToast]);
+
+  const handleFollow = useCallback(async (game: FeedGameCardDTO) => {
+    const handle = game.creatorHandle;
+    const optimisticFollow = !game.viewer.following;
+    setItems((prev) =>
+      prev.map((item) =>
+        item.creatorHandle === handle
+          ? { ...item, viewer: { ...item.viewer, following: optimisticFollow } }
+          : item
+      )
+    );
+    const res = await toggleCreatorFollow(handle);
+    if (!res.ok) {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.creatorHandle === handle
+            ? { ...item, viewer: { ...item.viewer, following: !optimisticFollow } }
+            : item
+        )
+      );
+      showToast('Could not update follow status');
+      return;
+    }
+    showToast(res.following ? `Following ${handle}` : `Unfollowed ${handle}`);
+  }, [showToast]);
+
+  const handleShare = useCallback(
+    async (game: FeedGameCardDTO) => {
+      const shareUrl = `${window.location.origin}/?game=${encodeURIComponent(game.id)}`;
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({
+            title: `${game.name} on GAMEPAD.win`,
+            text: game.shortDescription,
+            url: shareUrl,
+          });
+          return;
+        } catch {
+          // User cancelled or share unsupported — fall back to clipboard
+        }
+      }
+      try {
+        await navigator.clipboard?.writeText(shareUrl);
+        showToast(`Link copied for ${game.name}`);
+      } catch {
+        showToast(`Direct link: /?game=${game.id}`);
+      }
+    },
+    [showToast]
+  );
+
+  const handlePostComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentGame || commentSubmitting) return;
+    const trimmed = commentText.trim();
+    if (!trimmed) return;
+    setCommentSubmitting(true);
+    const res = await postGameComment(currentGame.id, trimmed);
+    setCommentSubmitting(false);
+    if (!res.ok || !res.comment) {
+      showToast(res.error || 'Could not post comment');
+      return;
+    }
+    setCommentText('');
+    setCommentsByGame((prev) => ({
+      ...prev,
+      [currentGame.id]: [res.comment!, ...(prev[currentGame.id] || [])],
+    }));
+    if (typeof res.commentsCount === 'number') {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === currentGame.id
+            ? { ...item, stats: { ...item.stats, comments: res.commentsCount! } }
+            : item
+        )
+      );
+    }
+  };
+
+  const handleSubmitReport = async () => {
+    if (!currentGame) return;
+    const target = currentGame;
+    const res = await reportGame(target.id, reportReason, reportDetails.trim() || undefined);
+    setDrawerMode('none');
+    setReportDetails('');
+    if (!res.ok) {
+      showToast('Could not submit report right now');
+      return;
+    }
+    setItems((prev) => prev.filter((item) => item.id !== target.id));
+    setActiveIndex((prev) => Math.max(0, Math.min(prev, items.length - 2)));
+    showToast(`Hidden ${target.name} from your feed`);
+  };
+
+  const activeComments = currentGame ? commentsByGame[currentGame.id] ?? [] : [];
+  const activeBoard = currentGame ? leaderboardByGame[currentGame.id] ?? [] : [];
+
+  return (
+    <div className="h-[100dvh] w-screen overflow-hidden flex flex-col md:flex-row bg-[var(--gp-feed-bg)] text-[var(--gp-feed-text)]">
+      {/* Desktop Left Navigation Rail (auto-hides during active fullscreen gameplay) */}
+      {!engaged && (
+        <aside className="hidden md:flex flex-col justify-between w-20 lg:w-56 shrink-0 h-full border-r border-[var(--gp-feed-border)] bg-[var(--gp-feed-surface)] px-3 py-5">
+          <div className="flex flex-col gap-6">
+            <a
+              href="/"
+              className="flex items-center justify-center lg:justify-start gap-2.5 px-2 text-left no-underline"
+            >
+              <span className="w-9 h-9 rounded-xl bg-[#08BCEB] text-[#070B1E] flex items-center justify-center shrink-0 shadow-lg">
+                <Gamepad2 className="w-5 h-5" />
+              </span>
+              <span className="hidden lg:block min-w-0">
+                <span className="gp-feed-display block text-base font-extrabold tracking-tight leading-none text-[var(--gp-feed-text)]">
+                  GAMEPAD.win
+                </span>
+                <span className="block text-[11px] font-semibold text-[var(--gp-feed-muted)] mt-0.5">
+                  Instant-Play Feed
+                </span>
+              </span>
+            </a>
+
+            <nav aria-label="Main navigation" className="flex flex-col gap-1">
+              {[
+                { href: '/', label: 'Feed', Icon: Flame, active: true },
+                { href: '/categories', label: 'Categories', Icon: LayoutGrid, active: false },
+                { href: '/studio', label: 'Studio', Icon: Sparkles, active: false },
+                { href: '/ranks', label: 'Ranks', Icon: Trophy, active: false },
+                { href: '/hub', label: 'Classic Hub', Icon: Home, active: false },
+                { href: '/kids', label: 'Kids Safe', Icon: ShieldCheck, active: false },
+              ].map(({ href, label, Icon, active }) => (
+                <a
+                  key={href}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`min-h-[44px] px-3 rounded-xl flex items-center justify-center lg:justify-start gap-3 text-sm font-bold transition-colors whitespace-nowrap no-underline ${
+                    active
+                      ? 'bg-[#08BCEB] text-[#070B1E] shadow-md'
+                      : 'text-[var(--gp-feed-muted)] hover:text-[var(--gp-feed-text)] hover:bg-[var(--gp-feed-surface-2)]'
+                  }`}
+                >
+                  <Icon className="w-5 h-5 shrink-0" />
+                  <span className="hidden lg:inline">{label}</span>
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <a
+            href="/stats"
+            className="hidden lg:flex flex-col gap-0.5 border-t border-[var(--gp-feed-border)] pt-4 px-2 text-xs no-underline hover:opacity-90"
+          >
+            <span className="font-bold truncate text-[var(--gp-feed-text)]">
+              {sessionSummary?.nickname || 'Profile & Stats'}
+            </span>
+            <span className="gp-feed-mono text-[var(--gp-feed-muted)]">
+              {sessionSummary
+                ? `${sessionSummary.streak}d streak · ${sessionSummary.credits} coins`
+                : 'View career stats'}
+            </span>
+          </a>
+        </aside>
+      )}
+
+      {/* Main Feed Column */}
+      <div className="relative flex-1 min-w-0 h-full overflow-hidden">
+        {/* Top Translucent Feed Switcher (hidden while actively playing) */}
+        {!engaged && (
+          <header className="pointer-events-none absolute top-0 inset-x-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-5 pt-3 pt-safe">
+            <a
+              href="/hub"
+              aria-label="GAMEPAD.win Classic Hub"
+              className="pointer-events-auto inline-flex md:hidden items-center gap-1.5 min-h-[34px] px-2.5 rounded-full bg-[#101733]/70 backdrop-blur-md border border-white/15 text-white text-xs font-extrabold gp-feed-display no-underline shrink-0"
+            >
+              <Gamepad2 className="w-3.5 h-3.5 text-[#08BCEB]" />
+              <span>GP</span>
+            </a>
+
+            <nav
+              aria-label="Feed tabs"
+              className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-[#070B1E]/65 backdrop-blur-md border border-white/15 p-1 mx-auto md:mx-0"
+            >
+              {(
+                [
+                  ['for-you', 'For You'],
+                  ['following', 'Following'],
+                  ['trending', 'Trending'],
+                ] as const
+              ).map(([id, label]) => {
+                const isActive = tab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setTab(id)}
+                    className={`min-h-[32px] px-3 rounded-full text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#08BCEB] text-[#070B1E]'
+                        : 'text-white/80 hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
+              {items.length > 0 && (
+                <span className="hidden sm:inline-flex items-center gp-feed-mono px-2.5 h-8 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white/85">
+                  {clampedIndex + 1} / {items.length}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleToggleMute}
+                aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+                className="w-8 h-8 rounded-full bg-[#070B1E]/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer active:scale-95"
+              >
+                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleTheme}
+                aria-label={themeMode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="w-8 h-8 rounded-full bg-[#070B1E]/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer active:scale-95"
+              >
+                {themeMode === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+            </div>
+          </header>
+        )}
+
+        {/* Offline Banner */}
+        {offline && !engaged && (
+          <div className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-[#FFC21C]/20 border border-[#FFC21C]/50 text-[#FFE074] text-[11px] font-bold backdrop-blur-md">
+            Offline catalog mode · Live stats resume online
+          </div>
+        )}
+
+        {/* Vertical Snap Feed Container */}
+        <div
+          ref={feedRef}
+          onScroll={handleScroll}
+          className={`relative w-full h-full ${
+            engaged ? 'overflow-hidden' : 'overflow-y-scroll snap-y snap-mandatory gp-snap-feed'
+          }`}
+        >
+          {loading ? (
+            <div className="h-full w-full flex flex-col items-center justify-center gap-3 bg-[#070B1E]">
+              <div className="w-10 h-10 rounded-full border-2 border-[#08BCEB]/30 border-t-[#08BCEB] animate-spin" />
+              <p className="text-xs font-semibold text-[#9FB0D9]">Loading instant-play feed…</p>
+            </div>
+          ) : items.length === 0 ? (
+            <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 text-center bg-[var(--gp-feed-bg)]">
+              <Compass className="w-10 h-10 text-[#08BCEB]" />
+              <p className="gp-feed-display text-xl font-extrabold text-[var(--gp-feed-text)]">
+                {tab === 'following' ? 'No creators followed yet' : 'No games available right now'}
+              </p>
+              <p className="text-sm text-[var(--gp-feed-muted)] max-w-sm">
+                {tab === 'following'
+                  ? 'Follow creators from For You to build your personal instant-play feed.'
+                  : 'Try switching back to For You or explore all categories.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setTab('for-you')}
+                className="min-h-[44px] px-6 rounded-2xl bg-[#08BCEB] text-[#070B1E] font-extrabold text-sm cursor-pointer active:scale-95"
+              >
+                Explore For You
+              </button>
+            </div>
+          ) : (
+            items.map((game, idx) => {
+              const slotRole = resolveFeedSlotRole(idx, clampedIndex);
+              const isEngagedHere = engaged && idx === clampedIndex;
+              return (
+                <section
+                  key={game.id}
+                  aria-label={game.name}
+                  className="relative w-full h-full snap-start snap-always overflow-hidden bg-[#070B1E]"
+                >
+                  <UniversalFeedPlayer
+                    game={game}
+                    slotRole={slotRole}
+                    engaged={isEngagedHere}
+                    muted={muted}
+                    onToggleMute={handleToggleMute}
+                    onExitToFeed={handleExitToFeed}
+                    onRunComplete={handleRunComplete}
+                  />
+
+                  {/* Browse Chrome Overlay (hidden while playing) */}
+                  {!engaged && (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-10"
+                        style={{ background: 'var(--gp-feed-scrim)' }}
+                      />
+
+                      {/* Center tap-to-play target (leaves swipe/scroll unobstructed) */}
+                      <button
+                        type="button"
+                        aria-label={`Play ${game.name}`}
+                        onClick={() => handleEngage(game)}
+                        className="absolute inset-x-0 top-16 bottom-48 z-10 bg-transparent cursor-pointer focus-visible:outline-none"
+                      />
+
+                      {/* Desktop Vertical Chevrons */}
+                      <div className="hidden md:flex flex-col gap-2 absolute left-5 top-1/2 -translate-y-1/2 z-20">
+                        <button
+                          type="button"
+                          aria-label="Previous game"
+                          disabled={idx === 0}
+                          onClick={() => scrollToIndex(idx - 1)}
+                          className="w-11 h-11 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/15 text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#101733]/80 cursor-pointer"
+                        >
+                          <ChevronUp className="w-5 h-5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Next game"
+                          disabled={idx === items.length - 1}
+                          onClick={() => scrollToIndex(idx + 1)}
+                          className="w-11 h-11 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/15 text-white flex items-center justify-center disabled:opacity-30 hover:bg-[#101733]/80 cursor-pointer"
+                        >
+                          <ChevronDown className="w-5 h-5" />
+                        </button>
+                      </div>
+
+                      {/* Right-Hand Ergonomic Social Action Rail */}
+                      <aside
+                        aria-label="Game social actions"
+                        className="absolute right-3 sm:right-5 bottom-20 md:bottom-8 z-20 flex flex-col items-center gap-2.5"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => void handleLike(game)}
+                          aria-label={game.viewer.liked ? 'Unlike game' : 'Like game'}
+                          className="min-w-[44px] flex flex-col items-center gap-0.5 text-white cursor-pointer"
+                        >
+                          <span
+                            className={`w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-md border transition-transform active:scale-90 ${
+                              game.viewer.liked
+                                ? 'bg-rose-500/90 border-rose-300/70 text-white'
+                                : 'bg-[#070B1E]/60 border-white/20 hover:bg-[#101733]/80'
+                            }`}
+                          >
+                            <Heart className={`w-5 h-5 ${game.viewer.liked ? 'fill-current' : ''}`} />
+                          </span>
+                          <span className="gp-feed-mono text-[11px] font-bold drop-shadow">
+                            {formatCompact(game.stats.likes)}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDrawerMode((m) => (m === 'comments' ? 'none' : 'comments'))
+                          }
+                          aria-label="Open comments"
+                          className="min-w-[44px] flex flex-col items-center gap-0.5 text-white cursor-pointer"
+                        >
+                          <span className="w-11 h-11 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/20 flex items-center justify-center hover:bg-[#101733]/80 active:scale-90 transition-transform">
+                            <MessageCircle className="w-5 h-5" />
+                          </span>
+                          <span className="gp-feed-mono text-[11px] font-bold drop-shadow">
+                            {formatCompact(game.stats.comments)}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDrawerMode((m) => (m === 'leaderboard' ? 'none' : 'leaderboard'))
+                          }
+                          aria-label="Open leaderboard"
+                          className="min-w-[44px] flex flex-col items-center gap-0.5 text-white cursor-pointer"
+                        >
+                          <span className="w-11 h-11 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/20 flex items-center justify-center hover:bg-[#101733]/80 active:scale-90 transition-transform">
+                            <Trophy className="w-5 h-5 text-[#FFC21C]" />
+                          </span>
+                          <span className="text-[11px] font-bold drop-shadow">Ranks</span>
+                        </button>
+
+                        <a
+                          href={`/studio?remix=${encodeURIComponent(game.id)}`}
+                          aria-label={`Remix ${game.name} in Studio`}
+                          className="min-w-[44px] flex flex-col items-center gap-0.5 text-white no-underline"
+                        >
+                          <span className="w-11 h-11 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/20 flex items-center justify-center hover:bg-[#101733]/80 active:scale-90 transition-transform">
+                            <GitFork className="w-5 h-5 text-[#7CEEFF]" />
+                          </span>
+                          <span className="text-[11px] font-bold drop-shadow">Remix</span>
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleShare(game)}
+                          aria-label={`Share ${game.name}`}
+                          className="min-w-[44px] flex flex-col items-center gap-0.5 text-white cursor-pointer"
+                        >
+                          <span className="w-11 h-11 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/20 flex items-center justify-center hover:bg-[#101733]/80 active:scale-90 transition-transform">
+                            <Share2 className="w-5 h-5" />
+                          </span>
+                          <span className="text-[11px] font-bold drop-shadow">Share</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleBookmark(game)}
+                          aria-label={game.viewer.bookmarked ? 'Remove bookmark' : 'Save game'}
+                          className="min-w-[44px] flex flex-col items-center gap-0.5 text-white cursor-pointer"
+                        >
+                          <span
+                            className={`w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-md border transition-transform active:scale-90 ${
+                              game.viewer.bookmarked
+                                ? 'bg-[#FFC21C] border-[#FFE074] text-[#070B1E]'
+                                : 'bg-[#070B1E]/60 border-white/20 hover:bg-[#101733]/80'
+                            }`}
+                          >
+                            <Bookmark
+                              className={`w-5 h-5 ${game.viewer.bookmarked ? 'fill-current' : ''}`}
+                            />
+                          </span>
+                          <span className="text-[11px] font-bold drop-shadow">Save</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setDrawerMode('report')}
+                          aria-label={`Report ${game.name}`}
+                          className="w-9 h-9 flex items-center justify-center text-white/70 hover:text-white cursor-pointer"
+                        >
+                          <Flag className="w-4 h-4" />
+                        </button>
+                      </aside>
+
+                      {/* Bottom-Left Game Info & Primary CTA */}
+                      <div className="absolute left-4 right-20 sm:left-8 sm:right-24 bottom-20 md:bottom-8 z-20 max-w-lg flex flex-col gap-2.5 text-white">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-sm font-extrabold tracking-tight drop-shadow">
+                            {game.creatorHandle}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void handleFollow(game)}
+                            className={`inline-flex items-center gap-1 min-h-[28px] px-2.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                              game.viewer.following
+                                ? 'bg-white/15 border-white/25 text-white'
+                                : 'bg-white text-[#070B1E] border-white'
+                            }`}
+                          >
+                            {game.viewer.following ? (
+                              <>
+                                <UserCheck className="w-3.5 h-3.5" />
+                                Following
+                              </>
+                            ) : (
+                              <>
+                                <UserPlus className="w-3.5 h-3.5" />
+                                Follow
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        <div>
+                          <h1 className="gp-feed-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight drop-shadow m-0">
+                            {game.name}
+                          </h1>
+                          <p className="mt-1 text-xs sm:text-sm text-white/85 leading-snug line-clamp-2 drop-shadow m-0">
+                            {game.shortDescription}
+                          </p>
+                        </div>
+
+                        <p className="gp-feed-mono text-xs font-medium text-white/75 drop-shadow m-0 capitalize flex items-center flex-wrap gap-x-1.5 gap-y-1">
+                          {game.previewMode === 'live-attract' && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-bold uppercase tracking-wider">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              Live
+                            </span>
+                          )}
+                          <span>
+                            {game.category}
+                            {' · '}
+                            {game.subgenre}
+                            {' · '}
+                            {formatCompact(game.stats.plays)} plays
+                            {game.source === 'ugc' ? ` · v${game.version}` : ''}
+                          </span>
+                        </p>
+
+                        <div className="flex items-center gap-2.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleEngage(game)}
+                            className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-2xl bg-[#08BCEB] hover:bg-[#2BE4FF] text-[#070B1E] gp-feed-display font-extrabold text-sm sm:text-base gp-feed-cta-shadow active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            <Play className="w-4 h-4 fill-current" />
+                            Play Now
+                          </button>
+
+                          <a
+                            href={game.route}
+                            className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 rounded-2xl bg-[#070B1E]/60 backdrop-blur-md text-white border border-white/20 hover:bg-[#101733]/80 font-bold text-xs sm:text-sm no-underline whitespace-nowrap shrink-0"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                            Full Page
+                          </a>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </section>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* Desktop Companion Context Rail (hidden while playing) */}
+      {!engaged && currentGame && (
+        <aside className="hidden xl:flex flex-col w-80 shrink-0 h-full border-l border-[var(--gp-feed-border)] bg-[var(--gp-feed-surface)] text-[var(--gp-feed-text)] p-5 gap-5 overflow-y-auto">
+          <div className="flex flex-col gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#08BCEB]">
+              Now Showing
+            </span>
+            <h2 className="gp-feed-display text-lg font-extrabold tracking-tight m-0">
+              {currentGame.name}
+            </h2>
+            <p className="text-xs text-[var(--gp-feed-muted)] leading-relaxed m-0">
+              {currentGame.shortDescription}
+            </p>
+          </div>
+
+          {/* Live D1 Top Scores */}
+          <div className="flex flex-col gap-2.5 border-t border-[var(--gp-feed-border)] pt-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--gp-feed-muted)] m-0">
+                Top Scores
+              </h3>
+              <a href="/ranks" className="text-[11px] font-bold text-[#08BCEB] no-underline hover:underline">
+                Full Board
+              </a>
+            </div>
+            {activeBoard.length === 0 ? (
+              <p className="text-xs text-[var(--gp-feed-muted)] m-0">
+                No ranked scores recorded yet. Play a run to claim #1.
+              </p>
+            ) : (
+              <ol className="flex flex-col gap-1.5 list-none p-0 m-0">
+                {activeBoard.slice(0, 5).map((entry) => (
+                  <li
+                    key={`${entry.rank}-${entry.nickname}`}
+                    className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-xl bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)]"
+                  >
+                    <span className="font-bold truncate">
+                      {entry.rank}. {entry.nickname}
+                    </span>
+                    <span className="gp-feed-mono font-bold text-[#08BCEB]">
+                      {entry.score.toLocaleString()}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+
+          {/* Live D1 Comments */}
+          <div className="flex flex-col gap-2.5 border-t border-[var(--gp-feed-border)] pt-4 flex-1 min-h-0">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--gp-feed-muted)] m-0">
+              Comments ({currentGame.stats.comments})
+            </h3>
+            <div className="flex-1 overflow-y-auto flex flex-col gap-2 pr-1">
+              {activeComments.length === 0 ? (
+                <p className="text-xs text-[var(--gp-feed-muted)] m-0">
+                  Be the first to share a tip or high score.
+                </p>
+              ) : (
+                activeComments.map((c) => (
+                  <div
+                    key={c.id}
+                    className="rounded-xl bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)] p-2.5 text-xs"
+                  >
+                    <span className="font-bold block text-[var(--gp-feed-text)]">
+                      {c.authorHandle}
+                    </span>
+                    <p className="text-[var(--gp-feed-muted)] mt-0.5 leading-snug m-0">
+                      {c.text}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form onSubmit={handlePostComment} className="flex gap-2 pt-1">
+              <input
+                type="text"
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                placeholder="Add a comment…"
+                maxLength={240}
+                className="flex-1 min-h-[40px] px-3 rounded-xl text-xs bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)] text-[var(--gp-feed-text)] placeholder:text-[var(--gp-feed-muted)] focus:outline-none focus:border-[#08BCEB]"
+              />
+              <button
+                type="submit"
+                disabled={commentSubmitting}
+                aria-label="Post comment"
+                className="min-w-[40px] min-h-[40px] rounded-xl bg-[#08BCEB] text-[#070B1E] flex items-center justify-center cursor-pointer disabled:opacity-50"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        </aside>
+      )}
+
+      {/* Mobile Bottom Navigation (4 canonical tabs; hidden during active play) */}
+      {!engaged && (
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[var(--gp-feed-border)] bg-[var(--gp-feed-surface)]/95 backdrop-blur-xl pb-safe"
+        >
+          <div className="grid grid-cols-4 h-[60px] max-w-md mx-auto">
+            {[
+              { href: '/', label: 'Feed', Icon: Flame, active: true },
+              { href: '/categories', label: 'Categories', Icon: LayoutGrid, active: false },
+              { href: '/studio', label: 'Studio', Icon: Sparkles, active: false },
+              { href: '/ranks', label: 'Ranks', Icon: Trophy, active: false },
+            ].map(({ href, label, Icon, active }) => (
+              <a
+                key={href}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold no-underline ${
+                  active ? 'text-[#08BCEB]' : 'text-[var(--gp-feed-muted)]'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{label}</span>
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
+
+      {/* Mobile & Tablet Slide-Up Drawers (Comments / Leaderboard / Report) */}
+      {drawerMode !== 'none' && currentGame && !engaged && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setDrawerMode('none')}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              drawerMode === 'comments'
+                ? `Comments for ${currentGame.name}`
+                : drawerMode === 'leaderboard'
+                  ? `Leaderboard for ${currentGame.name}`
+                  : `Report ${currentGame.name}`
+            }
+            className="w-full sm:max-w-md max-h-[76vh] rounded-t-3xl sm:rounded-3xl bg-[var(--gp-feed-surface)] text-[var(--gp-feed-text)] border border-[var(--gp-feed-border)] p-5 flex flex-col gap-4 overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--gp-feed-border)] pb-3">
+              <h3 className="gp-feed-display text-base font-extrabold m-0">
+                {drawerMode === 'comments'
+                  ? `Comments · ${currentGame.name}`
+                  : drawerMode === 'leaderboard'
+                    ? `Leaderboard · ${currentGame.name}`
+                    : `Report ${currentGame.name}`}
+              </h3>
+              <button
+                type="button"
+                aria-label="Close drawer"
+                onClick={() => setDrawerMode('none')}
+                className="w-9 h-9 rounded-full bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {drawerMode === 'comments' && (
+              <>
+                <div className="flex-1 overflow-y-auto flex flex-col gap-2.5 pr-1">
+                  {activeComments.length === 0 ? (
+                    <p className="text-sm text-[var(--gp-feed-muted)] py-6 text-center m-0">
+                      No comments yet. Share a strategy or challenge a friend!
+                    </p>
+                  ) : (
+                    activeComments.map((c) => (
+                      <div
+                        key={c.id}
+                        className="rounded-2xl bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)] p-3 text-sm"
+                      >
+                        <span className="font-bold text-xs block">{c.authorHandle}</span>
+                        <p className="mt-1 text-xs text-[var(--gp-feed-muted)] leading-relaxed m-0">
+                          {c.text}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <form onSubmit={handlePostComment} className="flex gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    placeholder="Write a comment…"
+                    maxLength={240}
+                    className="flex-1 min-h-[44px] px-3.5 rounded-xl text-sm bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)] text-[var(--gp-feed-text)] placeholder:text-[var(--gp-feed-muted)] focus:outline-none focus:border-[#08BCEB]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={commentSubmitting}
+                    aria-label="Send comment"
+                    className="min-w-[44px] min-h-[44px] rounded-xl bg-[#08BCEB] text-[#070B1E] flex items-center justify-center cursor-pointer disabled:opacity-50"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+              </>
+            )}
+
+            {drawerMode === 'leaderboard' && (
+              <div className="flex-1 overflow-y-auto flex flex-col gap-2">
+                {activeBoard.length === 0 ? (
+                  <p className="text-sm text-[var(--gp-feed-muted)] py-6 text-center m-0">
+                    No ranked scores yet. Complete a run to claim #1!
+                  </p>
+                ) : (
+                  activeBoard.map((entry) => (
+                    <div
+                      key={`${entry.rank}-${entry.nickname}`}
+                      className="flex items-center justify-between rounded-2xl bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)] px-4 py-3 text-sm"
+                    >
+                      <span className="font-extrabold">
+                        #{entry.rank} {entry.nickname}
+                      </span>
+                      <span className="gp-feed-mono text-base font-bold text-[#08BCEB]">
+                        {entry.score.toLocaleString()}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {drawerMode === 'report' && (
+              <div className="flex flex-col gap-3">
+                <p className="text-xs text-[var(--gp-feed-muted)] leading-relaxed m-0">
+                  Flagging hides this game from your personal feed and queues it for review.
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {REPORT_REASONS.map((r) => {
+                    const selected = reportReason === r.id;
+                    return (
+                      <button
+                        key={r.id}
+                        type="button"
+                        onClick={() => setReportReason(r.id)}
+                        className={`min-h-[40px] px-3 rounded-xl text-xs font-bold border text-left cursor-pointer ${
+                          selected
+                            ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                            : 'bg-[var(--gp-feed-bg)] border-[var(--gp-feed-border)] text-[var(--gp-feed-muted)]'
+                        }`}
+                      >
+                        {r.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <textarea
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder="Optional details…"
+                  maxLength={280}
+                  rows={2}
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)] text-[var(--gp-feed-text)] placeholder:text-[var(--gp-feed-muted)] focus:outline-none focus:border-rose-400"
+                />
+                <div className="flex gap-2 justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setDrawerMode('none')}
+                    className="min-h-[42px] px-4 rounded-xl text-xs font-bold bg-[var(--gp-feed-bg)] border border-[var(--gp-feed-border)] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleSubmitReport()}
+                    className="min-h-[42px] px-4 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-400 text-white cursor-pointer"
+                  >
+                    Report &amp; Hide
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Non-Blocking Toast */}
+      {toastMsg && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-2xl bg-[#101733] text-[#F8FAFF] border border-[#08BCEB]/50 shadow-2xl text-xs font-bold whitespace-nowrap max-w-[90vw] truncate"
+        >
+          {toastMsg}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -240,6 +240,10 @@ export class SplashBusterEngine {
   // Loop & lifecycle
   private frameId = 0;
   private destroyed = false;
+  private attractMode = false;
+  private attractTimer = 0;
+  private attractStageIdx = 0;
+  private attractShotsFired = 0;
   private lastTime = 0;
   private lastHudEmit = 0;
 
@@ -415,6 +419,18 @@ export class SplashBusterEngine {
       this.launchSpeed = 14.0 + this.power * 14.0;
     }
     this.emitHud(true);
+  }
+
+  public setAttractMode(active: boolean) {
+    this.attractMode = active;
+    this.attractTimer = 0;
+    this.attractShotsFired = 0;
+    if (active) {
+      this.attractStageIdx = 0;
+      this.startLevel(1);
+      this.bannerText = null;
+      this.bannerTimer = 0;
+    }
   }
 
   public startLevel(levelId: number) {
@@ -1614,6 +1630,33 @@ export class SplashBusterEngine {
   private stepSimulation(dt: number) {
     this.elapsed += dt;
 
+    if (this.attractMode) {
+      this.attractTimer += dt;
+      if (this.phase === 'PLAYING') {
+        this.yaw = Math.sin(this.attractTimer * 1.4) * 0.16;
+        this.pitch = 0.22 + Math.sin(this.attractTimer * 0.9) * 0.05;
+        if (
+          this.attractShotsFired < 2 &&
+          this.attractTimer >= 0.9 + this.attractShotsFired * 1.7
+        ) {
+          this.attractShotsFired += 1;
+          this.fireCannon();
+        }
+      }
+      if (
+        this.attractTimer >= 4.8 ||
+        this.phase !== 'PLAYING' ||
+        (this.ammoRemaining <= 0 && this.attractTimer >= 3.2)
+      ) {
+        this.attractStageIdx = (this.attractStageIdx + 1) % 3;
+        this.startLevel(this.attractStageIdx + 1);
+        this.bannerText = null;
+        this.bannerTimer = 0;
+        this.attractTimer = 0;
+        this.attractShotsFired = 0;
+      }
+    }
+
     if (this.bannerTimer > 0) {
       this.bannerTimer -= dt;
       if (this.bannerTimer <= 0) {
@@ -1983,11 +2026,13 @@ export class SplashBusterEngine {
     this.spawnDebrisBurst(new THREE.Vector3(0, 3.8, -7.6), 18, 0xf43f5e, 0.16, 9);
     splashAudio.playVictoryFanfare();
 
-    this.onLevelClear({
-      levelId: this.level.id,
-      stars,
-      score: this.score,
-    });
+    if (!this.attractMode) {
+      this.onLevelClear({
+        levelId: this.level.id,
+        stars,
+        score: this.score,
+      });
+    }
     this.emitHud(true);
   }
 

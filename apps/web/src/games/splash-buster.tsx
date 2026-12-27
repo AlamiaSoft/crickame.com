@@ -5,6 +5,12 @@ import {
   maybeShowBetweenRunInterstitial,
   requestRewardedAd,
 } from '../services/ad-network';
+import {
+  isFeedAttractMode,
+  isFeedEmbedMode,
+  mountFeedEmbedBridge,
+  type FeedEmbedBridgeHandle,
+} from '../services/feed-embed';
 import { resolveSmartBackHref } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import { AudioPanel } from './arcade-pack/AudioPanel';
@@ -60,9 +66,13 @@ const INITIAL_SPLASH_HUD: SplashHudSnapshot = {
 function SplashBusterApp() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<SplashBusterEngine | null>(null);
+  const feedBridgeRef = useRef<FeedEmbedBridgeHandle | null>(null);
   const runStartRef = useRef<number>(Date.now());
 
   const [hud, setHud] = useState<SplashHudSnapshot>(INITIAL_SPLASH_HUD);
+  const [feedEngaged, setFeedEngaged] = useState<boolean>(() => !isFeedEmbedMode());
+  const phaseRef = useRef<SplashHudSnapshot['phase']>(hud.phase);
+  phaseRef.current = hud.phase;
   const [progress, setProgress] = useState<SplashProgress>(() => loadSplashProgress());
   const [audio, setAudio] = useState<AudioSettings>(() => ({ ...soundEngine.settings }));
   const [audioOpen, setAudioOpen] = useState(false);
@@ -70,6 +80,7 @@ function SplashBusterApp() {
   const handleVictory = useCallback((payload: SplashVictoryPayload) => {
     setProgress((prev) => recordSplashLevelClear(prev, payload.levelId, payload.stars, payload.score));
     const dur = Math.max(1, Math.round((Date.now() - runStartRef.current) / 1000));
+    feedBridgeRef.current?.postStageClear(payload.levelId, payload.stars, payload.score);
     void reportGameScore({
       gameId: 'splash-buster',
       rawScore: payload.score,
@@ -98,6 +109,8 @@ function SplashBusterApp() {
     );
     if (!Number.isNaN(stageParam) && stageParam >= 1 && stageParam <= TOTAL_SPLASH_STAGES) {
       engine.startLevel(stageParam);
+    } else if (isFeedAttractMode()) {
+      engine.setAttractMode(true);
     }
     return () => {
       unbindLife();
@@ -119,7 +132,51 @@ function SplashBusterApp() {
     engineRef.current?.setAimMode(mode);
   }, []);
 
+  useEffect(() => {
+    if (isFeedEmbedMode()) {
+      soundEngine.setMuted(true, true);
+      setAudio({ ...soundEngine.settings });
+    }
+    const bridge = mountFeedEmbedBridge({
+      gameId: 'splash-buster',
+      targetElement: mountRef.current,
+      capabilities: ['engage', 'mute', 'pause', 'insets', 'stage_clear'],
+      onEngagedChange: (engaged) => {
+        setFeedEngaged(engaged);
+        if (engaged) {
+          engineRef.current?.setAttractMode(false);
+          if (phaseRef.current === 'LEVEL_SELECT' || isFeedAttractMode()) {
+            handleStartLevel(1);
+          }
+        } else if (isFeedAttractMode()) {
+          engineRef.current?.setAttractMode(true);
+        }
+      },
+      onMuteChange: (muted) => {
+        soundEngine.setMuted(muted, true);
+        setAudio({ ...soundEngine.settings });
+      },
+      onPauseChange: (paused) => {
+        if (
+          (paused && phaseRef.current === 'PLAYING') ||
+          (!paused && phaseRef.current === 'PAUSED')
+        ) {
+          engineRef.current?.togglePause();
+        }
+      },
+    });
+    feedBridgeRef.current = bridge;
+    return () => {
+      bridge?.destroy();
+      feedBridgeRef.current = null;
+    };
+  }, [handleStartLevel]);
+
   const handleBackToHub = useCallback(() => {
+    if (isFeedEmbedMode() && feedBridgeRef.current) {
+      feedBridgeRef.current.requestExitToFeed();
+      return;
+    }
     window.location.href = resolveSmartBackHref('/arcade');
   }, []);
 
@@ -131,44 +188,46 @@ function SplashBusterApp() {
         aria-label="Splash Buster 3D physics cannon puzzle arena"
       />
 
-      <SplashBusterHud
-        hud={hud}
-        progress={progress}
-        audio={audio}
-        onStartLevel={handleStartLevel}
-        onNextLevel={() => {
-          void maybeShowBetweenRunInterstitial('splash-buster', hud.levelId).then(() => {
-            handleStartLevel(Math.min(TOTAL_SPLASH_STAGES, hud.levelId + 1));
-          });
-        }}
-        onRestartLevel={() => engineRef.current?.restartLevel()}
-        onPauseToggle={() => engineRef.current?.togglePause()}
-        onReturnLevelSelect={() => engineRef.current?.returnToLevelSelect()}
-        onFire={() => engineRef.current?.fireCannon()}
-        onSelectAmmo={(kind) => engineRef.current?.setSelectedAmmo(kind)}
-        onSetAimMode={handleSetAimMode}
-        onCycleCamera={() => engineRef.current?.cycleCameraPreset()}
-        onWatchExtraAmmo={() => {
-          void requestRewardedAd(
-            'rewarded_revive',
-            'Splash Buster Bonus Ammo',
-            '+2 Cannonballs & 1 Splash Bomb',
-            3
-          ).then((res) => {
-            if (res.completed) engineRef.current?.grantExtraAmmo(2);
-          });
-        }}
-        onOpenAudio={() => {
-          soundEngine.unlock();
-          setAudioOpen(true);
-        }}
-        onToggleMute={() => {
-          soundEngine.unlock();
-          soundEngine.toggleMute();
-          setAudio({ ...soundEngine.settings });
-        }}
-        onBackToHub={handleBackToHub}
-      />
+      {(!isFeedEmbedMode() || feedEngaged) && (
+        <SplashBusterHud
+          hud={hud}
+          progress={progress}
+          audio={audio}
+          onStartLevel={handleStartLevel}
+          onNextLevel={() => {
+            void maybeShowBetweenRunInterstitial('splash-buster', hud.levelId).then(() => {
+              handleStartLevel(Math.min(TOTAL_SPLASH_STAGES, hud.levelId + 1));
+            });
+          }}
+          onRestartLevel={() => engineRef.current?.restartLevel()}
+          onPauseToggle={() => engineRef.current?.togglePause()}
+          onReturnLevelSelect={() => engineRef.current?.returnToLevelSelect()}
+          onFire={() => engineRef.current?.fireCannon()}
+          onSelectAmmo={(kind) => engineRef.current?.setSelectedAmmo(kind)}
+          onSetAimMode={handleSetAimMode}
+          onCycleCamera={() => engineRef.current?.cycleCameraPreset()}
+          onWatchExtraAmmo={() => {
+            void requestRewardedAd(
+              'rewarded_revive',
+              'Splash Buster Bonus Ammo',
+              '+2 Cannonballs & 1 Splash Bomb',
+              3
+            ).then((res) => {
+              if (res.completed) engineRef.current?.grantExtraAmmo(2);
+            });
+          }}
+          onOpenAudio={() => {
+            soundEngine.unlock();
+            setAudioOpen(true);
+          }}
+          onToggleMute={() => {
+            soundEngine.unlock();
+            soundEngine.toggleMute();
+            setAudio({ ...soundEngine.settings });
+          }}
+          onBackToHub={handleBackToHub}
+        />
+      )}
 
       {audioOpen && (
         <AudioPanel

@@ -76,6 +76,8 @@ describe('TikTok-Style Feed Contract, /api/feed & /api/social/*', () => {
       comments: 0,
       remixes: 0,
     });
+    expect(data.items.slice(0, 11).every((g: any) => g.previewMode === 'live-attract')).toBe(true);
+    expect(data.items.slice(11).every((g: any) => g.previewMode === 'poster')).toBe(true);
   });
 
   it('AT-03: pins ?game=<slug> deep-link cleanly at index 0', async () => {

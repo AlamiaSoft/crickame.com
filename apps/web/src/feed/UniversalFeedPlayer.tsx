@@ -1,0 +1,369 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ExternalLink,
+  Maximize2,
+  Minimize2,
+  Monitor,
+  Smartphone,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import type { FeedGameCardDTO } from '@crickiq/shared';
+import { resolveCatalogIconUri } from '../components/hub/hub-renderer';
+import {
+  buildFeedIframeUrl,
+  FeedHostBridge,
+  resolveIframeSandboxPolicy,
+  type FeedSlotRole,
+} from './feed-bridge';
+
+const prefetchedRoutes = new Set<string>();
+
+function prefetchRoute(route: string): void {
+  if (typeof document === 'undefined' || !route || prefetchedRoutes.has(route)) return;
+  if (!route.startsWith('/') || route.startsWith('//')) return;
+  prefetchedRoutes.add(route);
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.href = route;
+  link.as = 'document';
+  document.head.appendChild(link);
+}
+
+export interface UniversalFeedPlayerProps {
+  game: FeedGameCardDTO;
+  slotRole: FeedSlotRole;
+  engaged: boolean;
+  muted: boolean;
+  onToggleMute: () => void;
+  onExitToFeed: () => void;
+  onRunComplete?: (score: number, stage?: number) => void;
+}
+
+function FeedPosterStage({
+  game,
+  slotRole,
+}: {
+  game: FeedGameCardDTO;
+  slotRole: FeedSlotRole;
+}) {
+  const iconUri = useMemo(() => resolveCatalogIconUri(game.iconKey), [game.iconKey]);
+  const [g1, g2] = game.gradient;
+
+  useEffect(() => {
+    if (slotRole === 'adjacent') {
+      prefetchRoute(game.route);
+    }
+  }, [slotRole, game.route]);
+
+  const orientationLabel =
+    game.orientationPolicy === 'landscape'
+      ? 'Landscape'
+      : game.orientationPolicy === 'portrait'
+        ? 'Portrait'
+        : 'Adaptive';
+
+  return (
+    <div
+      data-luminous-stage="true"
+      className="relative w-full h-full overflow-hidden flex items-center justify-center"
+      style={{
+        background: `radial-gradient(circle at 50% 34%, ${g1}55 0%, ${g2}38 38%, #070B1E 78%)`,
+      }}
+    >
+      {/* Subtle luminous radial rings */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute w-[min(90vw,540px)] h-[min(90vw,540px)] rounded-full opacity-25 blur-3xl"
+        style={{ background: `linear-gradient(135deg, ${g1}, ${g2})` }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute w-[min(78vw,420px)] h-[min(78vw,420px)] rounded-full border border-white/10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute w-[min(56vw,290px)] h-[min(56vw,290px)] rounded-full border border-white/10"
+      />
+
+      {/* Official 3D Studio SVG Icon Stage Centerpiece */}
+      <div className="relative z-10 -mt-20 sm:-mt-16 flex flex-col items-center gap-4 px-6">
+        <div
+          className="w-36 h-36 sm:w-44 sm:h-44 rounded-[36px] flex items-center justify-center gp-feed-poster-ring gp-feed-float"
+          style={{ background: `linear-gradient(145deg, ${g1}, ${g2})` }}
+        >
+          <img
+            src={iconUri}
+            alt={game.name}
+            className="w-28 h-28 sm:w-36 sm:h-36 object-contain drop-shadow-2xl select-none"
+            draggable={false}
+          />
+        </div>
+
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-white/75 gp-feed-mono">
+          {game.orientationPolicy === 'landscape' ? (
+            <Monitor className="w-3.5 h-3.5" />
+          ) : (
+            <Smartphone className="w-3.5 h-3.5" />
+          )}
+          <span>{orientationLabel}</span>
+          <span className="opacity-50">·</span>
+          <span>{game.metaLabel || game.category}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function UniversalFeedPlayer({
+  game,
+  slotRole,
+  engaged,
+  muted,
+  onToggleMute,
+  onExitToFeed,
+  onRunComplete,
+}: UniversalFeedPlayerProps) {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const bridgeRef = useRef<FeedHostBridge | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [liveScore, setLiveScore] = useState<number | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  const engagedRef = useRef(engaged);
+  engagedRef.current = engaged;
+  const exitRef = useRef(onExitToFeed);
+  exitRef.current = onExitToFeed;
+  const runCompleteRef = useRef(onRunComplete);
+  runCompleteRef.current = onRunComplete;
+
+  const isLiveAttract = game.previewMode === 'live-attract';
+  const iframeUrl = useMemo(
+    () => buildFeedIframeUrl(game.route, { autoplay: true, attract: isLiveAttract }),
+    [game.route, isLiveAttract]
+  );
+  const sandboxPolicy = useMemo(() => resolveIframeSandboxPolicy(game.source), [game.source]);
+  const shouldMountIframe = slotRole === 'active' && (isLiveAttract || engaged) && Boolean(iframeUrl);
+
+  const isPortraitViewport =
+    typeof window !== 'undefined' ? window.innerWidth < window.innerHeight : true;
+  const showRotateHint = game.orientationPolicy === 'landscape' && isPortraitViewport;
+
+  useEffect(() => {
+    if (!shouldMountIframe) return;
+
+    setLoading(true);
+    setLiveScore(null);
+
+    const bridge = new FeedHostBridge({
+      gameId: game.id,
+      getTargetWindow: () => iframeRef.current?.contentWindow ?? null,
+      targetOrigin: typeof window !== 'undefined' ? window.location.origin : '*',
+      onReady: () => {
+        setLoading(false);
+        const activeEngaged = engagedRef.current;
+        bridge.setMuted(activeEngaged ? mutedRef.current : true);
+        bridge.setKidsSafe(false);
+        bridge.setInsets({ topPx: activeEngaged ? 44 : 0, bottomPx: 0, adBottomPx: 0 });
+        if (activeEngaged) {
+          bridge.engage();
+        } else {
+          bridge.disengage();
+        }
+      },
+      onEngagedAck: (ackEngaged) => {
+        if (!ackEngaged && engagedRef.current) {
+          exitRef.current();
+        }
+      },
+      onScore: (score) => {
+        setLiveScore(score);
+      },
+      onStageClear: (stage, _stars, score) => {
+        if (typeof score === 'number') setLiveScore(score);
+        runCompleteRef.current?.(score ?? 0, stage);
+      },
+      onGameOver: (score, stage) => {
+        setLiveScore(score);
+        runCompleteRef.current?.(score, stage);
+      },
+    });
+
+    bridge.attach();
+    bridgeRef.current = bridge;
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        bridge.pause();
+      } else {
+        bridge.resume();
+      }
+    };
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('fullscreenchange', onFsChange);
+
+    // Failsafe clear of loading veil for legacy games that don't emit `ready`
+    const fallbackTimer = window.setTimeout(() => setLoading(false), 3200);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('fullscreenchange', onFsChange);
+      bridge.disengage();
+      bridge.destroy();
+      bridgeRef.current = null;
+    };
+  }, [game.id, shouldMountIframe]);
+
+  useEffect(() => {
+    const bridge = bridgeRef.current;
+    if (!bridge) return;
+    if (engaged) {
+      bridge.setMuted(muted);
+      bridge.setInsets({ topPx: 44, bottomPx: 0, adBottomPx: 0 });
+      bridge.engage();
+    } else {
+      bridge.setMuted(true);
+      bridge.setInsets({ topPx: 0, bottomPx: 0, adBottomPx: 0 });
+      bridge.disengage();
+    }
+  }, [engaged, muted]);
+
+  const handleToggleFullscreen = () => {
+    if (typeof document === 'undefined') return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      shellRef.current?.requestFullscreen?.().catch(() => {});
+    }
+  };
+
+  // Distant slots stay completely unmounted (strict mobile RAM budget, AT-11)
+  if (slotRole === 'unmounted') {
+    const [, g2] = game.gradient;
+    return (
+      <div
+        aria-hidden="true"
+        className="w-full h-full"
+        style={{ background: `linear-gradient(160deg, ${g2}33 0%, #070B1E 100%)` }}
+      />
+    );
+  }
+
+  // Adjacent slots or static-poster browse slots show ONLY the 3D SVG poster (no iframe, AT-11)
+  if (!shouldMountIframe || !iframeUrl) {
+    return <FeedPosterStage game={game} slotRole={slotRole} />;
+  }
+
+  return (
+    <div
+      ref={shellRef}
+      data-luminous-stage="true"
+      className="relative w-full h-full flex flex-col bg-[#070B1E]"
+    >
+      {/* Slim 44px Host Player Bar — shown only when engaged so browsing stays full-bleed */}
+      {engaged && (
+        <header className="h-[44px] shrink-0 px-2.5 sm:px-3 flex items-center justify-between gap-2 bg-[#101733]/95 border-b border-[#28376B] backdrop-blur-md z-20">
+          <button
+            type="button"
+            onClick={onExitToFeed}
+            aria-label="Back to feed"
+            className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full bg-[#18224A] hover:bg-[#223066] border border-[#28376B] text-[#F8FAFF] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Feed</span>
+          </button>
+
+          <div className="min-w-0 flex items-center justify-center gap-2">
+            <span className="gp-feed-display text-xs sm:text-sm font-bold text-[#F8FAFF] truncate">
+              {game.name}
+            </span>
+            {liveScore !== null && (
+              <span className="gp-feed-mono px-2 py-0.5 rounded-full bg-[#08BCEB]/20 border border-[#08BCEB]/40 text-[#7CEEFF] text-[11px] font-bold shrink-0">
+                {liveScore.toLocaleString()}
+              </span>
+            )}
+            {showRotateHint && (
+              <span className="hidden xs:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FFC21C]/15 text-[#FFC21C] text-[10px] font-bold shrink-0">
+                Rotate for wide view
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleMute}
+              aria-label={muted ? 'Unmute game' : 'Mute game'}
+              className="w-8 h-8 rounded-full bg-[#18224A] hover:bg-[#223066] border border-[#28376B] text-[#F8FAFF] flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+            >
+              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleFullscreen}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              className="hidden sm:flex w-8 h-8 rounded-full bg-[#18224A] hover:bg-[#223066] border border-[#28376B] text-[#F8FAFF] items-center justify-center cursor-pointer active:scale-95 transition-transform"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-3.5 h-3.5" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5" />
+              )}
+            </button>
+            <a
+              href={game.route}
+              title={`Open ${game.name} full page`}
+              aria-label={`Open ${game.name} full page`}
+              className="w-8 h-8 rounded-full bg-[#18224A] hover:bg-[#223066] border border-[#28376B] text-[#9FB0D9] hover:text-[#F8FAFF] flex items-center justify-center"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </header>
+      )}
+
+      {/* Sandboxed Live Game Runtime Container (same iframe stays mounted across browse ↔ engage!) */}
+      <div className="relative flex-1 min-h-0 w-full bg-[#070B1E]">
+        {loading && (
+          <div className="absolute inset-0 z-0">
+            <FeedPosterStage game={game} slotRole="active" />
+          </div>
+        )}
+
+        <iframe
+          ref={iframeRef}
+          src={iframeUrl}
+          title={game.name}
+          sandbox={sandboxPolicy}
+          allow="fullscreen; autoplay; gamepad"
+          onLoad={() => {
+            window.setTimeout(() => setLoading(false), 260);
+            const bridge = bridgeRef.current;
+            if (bridge) {
+              const activeEngaged = engagedRef.current;
+              bridge.setMuted(activeEngaged ? mutedRef.current : true);
+              bridge.setKidsSafe(false);
+              bridge.setInsets({ topPx: activeEngaged ? 44 : 0, bottomPx: 0, adBottomPx: 0 });
+              if (activeEngaged) {
+                bridge.engage();
+              } else {
+                bridge.disengage();
+              }
+            }
+          }}
+          className={`relative z-10 w-full h-full border-0 block bg-[#070B1E] transition-opacity duration-300 ${
+            engaged ? 'pointer-events-auto' : 'pointer-events-none'
+          } ${loading ? 'opacity-0' : 'opacity-100'}`}
+        />
+      </div>
+    </div>
+  );
+}

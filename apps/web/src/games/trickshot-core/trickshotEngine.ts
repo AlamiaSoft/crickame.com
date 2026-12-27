@@ -292,6 +292,11 @@ export class TrickshotPackEngine {
   private boomerangArcStyle: BoomerangArcStyle = 'normal';
   private catchesMade = 0;
   private isAiming = false;
+  private attractMode = false;
+  private attractTimer = 0;
+  private attractStageIdx = 0;
+  private attractFired = false;
+  private attractMidActionDone = false;
   private slowMoTimer = 0;
   private camZoom = 1;
   private camFocusX = 480;
@@ -947,6 +952,24 @@ export class TrickshotPackEngine {
     this.emitHud();
   }
 
+  public setAttractMode(active: boolean): void {
+    this.attractMode = active;
+    this.attractTimer = 0;
+    this.attractFired = false;
+    this.attractMidActionDone = false;
+    this.isAiming = false;
+    if (active) {
+      this.attractStageIdx = 0;
+      const def = this.levels[0];
+      this.loadLevelData(def);
+      this.phase = 'PLAYING';
+      this.shots = [];
+      this.bannerText = null;
+      this.bannerTimer = 0;
+      this.emitHud();
+    }
+  }
+
   public startLevel(levelId: number): void {
     soundEngine.unlock();
     this.clipRecorder.stop();
@@ -1497,6 +1520,61 @@ export class TrickshotPackEngine {
 
   private update(rawDt: number) {
     if (this.phase === 'PAUSED') return;
+
+    if (this.attractMode) {
+      this.attractTimer += rawDt;
+      const cycleLimit = Math.min(3, this.levels.length);
+      if (this.phase === 'PLAYING') {
+        if (!this.attractFired) {
+          const sx = this.arena.x + this.level.shooter.x * this.arena.w;
+          const sy = this.arena.y + this.level.shooter.y * this.arena.h;
+          const target = this.targets.find((t) => t.alive) ?? this.targets[0];
+          const baseAngle = target ? Math.atan2(target.y - sy, target.x - sx) : 0;
+          this.aimAngle = baseAngle + Math.sin(this.attractTimer * 2.4) * 0.14;
+          this.isAiming = true;
+          if (this.attractTimer >= 0.85) {
+            if (this.gameId === 'sonar') {
+              this.triggerSonarPing();
+            }
+            this.isAiming = false;
+            this.attractFired = true;
+            this.fireShot(this.aimAngle, false);
+          }
+        } else if (!this.attractMidActionDone && this.shots.length > 0 && this.attractTimer >= 1.35) {
+          if (this.gameId === 'bladeboomerang') {
+            this.triggerBladeSplit();
+            this.attractMidActionDone = true;
+          } else if (this.gameId === 'whistle') {
+            const target = this.targets.find((t) => t.alive);
+            const proj = this.shots[0];
+            if (target && proj) {
+              const ang = Math.atan2(target.y - proj.y, target.x - proj.x);
+              const spd = Math.hypot(proj.vx, proj.vy) || GAME_VISUAL_THEMES[this.gameId].shotSpeed;
+              proj.vx = Math.cos(ang) * spd;
+              proj.vy = Math.sin(ang) * spd;
+              this.attractMidActionDone = true;
+            }
+          }
+        }
+      }
+      if (
+        this.attractTimer >= 3.8 ||
+        (this.attractFired && this.shots.length === 0 && this.attractTimer >= 2.2) ||
+        this.phase === 'STAGE_CLEAR' ||
+        this.phase === 'STAGE_FAILED'
+      ) {
+        this.attractStageIdx = (this.attractStageIdx + 1) % Math.max(1, cycleLimit);
+        this.loadLevelData(this.levels[this.attractStageIdx] ?? this.levels[0]);
+        this.phase = 'PLAYING';
+        this.shots = [];
+        this.bannerText = null;
+        this.bannerTimer = 0;
+        this.attractTimer = 0;
+        this.attractFired = false;
+        this.attractMidActionDone = false;
+        this.emitHud();
+      }
+    }
 
     if (this.bannerTimer > 0) {
       this.bannerTimer = Math.max(0, this.bannerTimer - rawDt);
@@ -2291,12 +2369,14 @@ export class TrickshotPackEngine {
     this.earnedStars = this.isOneShotClear ? 3 : usedShots === 2 ? 2 : 1;
     this.phase = 'STAGE_CLEAR';
     this.shots = [];
-    this.onStageClear({
-      gameId: this.gameId,
-      levelId: this.level.id,
-      stars: this.earnedStars,
-      isOneShot: this.isOneShotClear,
-    });
+    if (!this.attractMode) {
+      this.onStageClear({
+        gameId: this.gameId,
+        levelId: this.level.id,
+        stars: this.earnedStars,
+        isOneShot: this.isOneShotClear,
+      });
+    }
     this.emitHud();
   }
 

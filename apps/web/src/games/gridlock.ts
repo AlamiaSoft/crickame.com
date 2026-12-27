@@ -22,6 +22,7 @@ import {
 } from './gridlock-hit-test';
 import { getGameIconSvg } from '../assets/game-icons';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { isFeedAttractMode } from '../services/feed-embed';
 import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 import { getHudSafeInsets } from '../components/hud/responsive-stage';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
@@ -60,6 +61,7 @@ let activeStudioProject = hydrateActiveStudioProject('gridlock', (hydrated) => {
   mountStudioRemixBanner(hydrated, '/puzzles/gridlock');
 });
 let studioWorldOverride = resolveWorldSpecOverride(activeStudioProject);
+let attractMode = isFeedAttractMode();
 if (activeStudioProject) {
   applyDomThemeOverride(activeStudioProject);
   mountStudioRemixBanner(activeStudioProject, '/puzzles/gridlock');
@@ -621,6 +623,9 @@ function checkWinCondition(): void {
 
     const elapsedSeconds = Math.max(1, Math.round((Date.now() - state.runStartedAtMs) / 1000));
     const score = computeGridlockIsoScore(state.moves, state.par, elapsedSeconds);
+    if (attractMode) {
+      return;
+    }
     const mountEl = document.getElementById('winScoreReport');
     void reportGameScore({
       gameId: 'gridlock',
@@ -1717,9 +1722,41 @@ function bootGame(): void {
   }
 
   initAmbientStars();
-  loadLevel(dailyLevelIndex, 'daily');
+  if (attractMode) {
+    loadLevel(0, 'practice');
+  } else {
+    loadLevel(dailyLevelIndex, 'daily');
+  }
   resizeCanvas();
   requestAnimationFrame(renderLoop);
+
+  if (isFeedAttractMode()) {
+    window.setInterval(() => {
+      if (!attractMode) return;
+      if (state.won) {
+        const nextIdx = (state.levelIndex + 1) % Math.min(3, GRIDLOCK_ISO_LEVELS.length);
+        loadLevel(nextIdx, 'practice');
+        return;
+      }
+      const lvl = GRIDLOCK_ISO_LEVELS[state.levelIndex];
+      if (!lvl) return;
+      const baked = getGridlockIsoBakedHint(lvl, state.blocks, state.history);
+      if (baked?.move) {
+        executeMove(baked.move.blockId, baked.move.toR, baked.move.toC);
+      }
+    }, 750);
+  }
+
+  window.addEventListener('gp:feed-engaged-change', (ev: Event) => {
+    const engaged = Boolean((ev as CustomEvent<{ engaged?: boolean }>).detail?.engaged);
+    if (engaged) {
+      attractMode = false;
+      loadLevel(0, 'practice');
+    } else if (isFeedAttractMode()) {
+      attractMode = true;
+      loadLevel(0, 'practice');
+    }
+  });
 }
 
 if (document.readyState === 'loading') {

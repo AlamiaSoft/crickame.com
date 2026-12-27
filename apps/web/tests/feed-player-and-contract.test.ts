@@ -1,0 +1,322 @@
+import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  FEED_CONTRACT_VERSION,
+  GAMEPAD_HOST_SOURCE,
+  JUICEKIT_FEED_SOURCE,
+  isGameFeedEventMessage,
+  isHostFeedMessage,
+} from '@crickiq/shared';
+import { FeedEmbedController } from '../src/services/feed-embed';
+import {
+  buildFeedIframeUrl,
+  createHostFeedMessage,
+  FeedHostBridge,
+  resolveFeedSlotRole,
+  resolveIframeSandboxPolicy,
+} from '../src/feed/feed-bridge';
+import { buildOfflineFallbackFeed } from '../src/feed/feed-api';
+
+const WEB_ROOT = resolve(__dirname, '..');
+
+function makeMockElement() {
+  const attrs = new Map<string, string>();
+  return {
+    style: { touchAction: '' },
+    setAttribute(k: string, v: string) {
+      attrs.set(k, v);
+    },
+    getAttribute(k: string) {
+      return attrs.get(k);
+    },
+  } as unknown as HTMLElement;
+}
+
+describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contracts', () => {
+  it('enforces gesture & scroll isolation in FeedEmbedController (AT-10)', () => {
+    const el = makeMockElement();
+    const sent: unknown[] = [];
+    const onEngagedChange = vi.fn();
+    const onMuteChange = vi.fn();
+    const onKidsSafeChange = vi.fn();
+    const onInsetsChange = vi.fn();
+    const onPauseChange = vi.fn();
+
+    const ctrl = new FeedEmbedController({
+      gameId: 'whistle-arrow',
+      feedMode: true,
+      allowedHostOrigins: ['https://play.gamepad.win'],
+      targetElement: el,
+      onEngagedChange,
+      onMuteChange,
+      onKidsSafeChange,
+      onInsetsChange,
+      onPauseChange,
+      postMessageFn: (msg) => sent.push(msg),
+    });
+
+    // Starts disengaged in feed mode: vertical swipes pass through
+    expect(ctrl.isEngaged()).toBe(false);
+    expect(el.getAttribute('data-feed-engaged')).toBe('false');
+    expect(el.style.touchAction).toBe('pan-y');
+
+    // Rejects wrong origin or wrong source
+    expect(
+      ctrl.handleHostMessage({
+        origin: 'https://evil.example',
+        data: createHostFeedMessage('feed:engage', {}),
+      })
+    ).toBe(false);
+    expect(
+      ctrl.handleHostMessage({
+        origin: 'https://play.gamepad.win',
+        data: { source: 'unknown', type: 'feed:engage' },
+      })
+    ).toBe(false);
+    expect(ctrl.isEngaged()).toBe(false);
+
+    // Accepts genuine feed:engage
+    expect(
+      ctrl.handleHostMessage({
+        origin: 'https://play.gamepad.win',
+        data: createHostFeedMessage('feed:engage', {}),
+      })
+    ).toBe(true);
+    expect(ctrl.isEngaged()).toBe(true);
+    expect(el.getAttribute('data-feed-engaged')).toBe('true');
+    expect(el.style.touchAction).toBe('none');
+    expect(onEngagedChange).toHaveBeenCalledWith(true);
+
+    // Emits feed:engaged_ack aligned with contract v1.0
+    const ack = sent[0] as any;
+    expect(isGameFeedEventMessage(ack)).toBe(true);
+    expect(ack.source).toBe(JUICEKIT_FEED_SOURCE);
+    expect(ack.contractVersion).toBe(FEED_CONTRACT_VERSION);
+    expect(ack.type).toBe('feed:engaged_ack');
+    expect(ack.data).toEqual({ engaged: true, contractVersion: '1.0' });
+
+    // Forwards mute, kids_mode, insets, pause, resume, disengage
+    ctrl.handleHostMessage({
+      origin: 'https://play.gamepad.win',
+      data: createHostFeedMessage('feed:mute', { muted: true }),
+    });
+    expect(onMuteChange).toHaveBeenCalledWith(true);
+
+    ctrl.handleHostMessage({
+      origin: 'https://play.gamepad.win',
+      data: createHostFeedMessage('feed:kids_mode', { kidsSafe: true }),
+    });
+    expect(onKidsSafeChange).toHaveBeenCalledWith(true);
+
+    ctrl.handleHostMessage({
+      origin: 'https://play.gamepad.win',
+      data: createHostFeedMessage('feed:insets', { insets: { topPx: 44, adBottomPx: 0 } }),
+    });
+    expect(onInsetsChange).toHaveBeenCalledWith({ topPx: 44, adBottomPx: 0 });
+
+    ctrl.handleHostMessage({
+      origin: 'https://play.gamepad.win',
+      data: createHostFeedMessage('feed:pause', {}),
+    });
+    expect(onPauseChange).toHaveBeenCalledWith(true);
+
+    ctrl.handleHostMessage({
+      origin: 'https://play.gamepad.win',
+      data: createHostFeedMessage('feed:resume', {}),
+    });
+    expect(onPauseChange).toHaveBeenCalledWith(false);
+
+    ctrl.handleHostMessage({
+      origin: 'https://play.gamepad.win',
+      data: createHostFeedMessage('feed:disengage', {}),
+    });
+    expect(ctrl.isEngaged()).toBe(false);
+    expect(el.getAttribute('data-feed-engaged')).toBe('false');
+    expect(el.style.touchAction).toBe('pan-y');
+  });
+
+  it('validates bidirectional messages in FeedHostBridge', () => {
+    const mockWin = { postMessage: vi.fn() };
+    const onReady = vi.fn();
+    const onEngagedAck = vi.fn();
+    const onScore = vi.fn();
+    const onStageClear = vi.fn();
+    const onGameOver = vi.fn();
+    const onComplianceBlocked = vi.fn();
+
+    const bridge = new FeedHostBridge({
+      gameId: 'splash-buster',
+      getTargetWindow: () => mockWin,
+      targetOrigin: 'https://play.gamepad.win',
+      onReady,
+      onEngagedAck,
+      onScore,
+      onStageClear,
+      onGameOver,
+      onComplianceBlocked,
+    });
+
+    expect(bridge.engage()).toBe(true);
+    const posted = mockWin.postMessage.mock.calls[0]?.[0];
+    expect(isHostFeedMessage(posted)).toBe(true);
+    expect(posted.source).toBe(GAMEPAD_HOST_SOURCE);
+    expect(posted.type).toBe('feed:engage');
+
+    // Ignores events from a different gameId
+    expect(
+      bridge.handleMessageEvent({
+        source: mockWin,
+        data: {
+          source: 'juicekit',
+          contractVersion: '1.0',
+          gameId: 'other-game',
+          type: 'score',
+          data: { score: 999 },
+        },
+      })
+    ).toBe(false);
+    expect(onScore).not.toHaveBeenCalled();
+
+    // Dispatches genuine events for this gameId
+    expect(
+      bridge.handleMessageEvent({
+        source: mockWin,
+        data: {
+          source: 'juicekit',
+          contractVersion: '1.0',
+          gameId: 'splash-buster',
+          type: 'ready',
+          data: { capabilities: ['engage', 'mute'] },
+        },
+      })
+    ).toBe(true);
+    expect(onReady).toHaveBeenCalledWith(['engage', 'mute']);
+
+    bridge.handleMessageEvent({
+      source: mockWin,
+      data: {
+        source: 'juicekit',
+        contractVersion: '1.0',
+        gameId: 'splash-buster',
+        type: 'feed:engaged_ack',
+        data: { engaged: false },
+      },
+    });
+    expect(onEngagedAck).toHaveBeenCalledWith(false, '1.0');
+
+    bridge.handleMessageEvent({
+      source: mockWin,
+      data: {
+        source: 'juicekit',
+        contractVersion: '1.0',
+        gameId: 'splash-buster',
+        type: 'score',
+        data: { score: 1250, stage: 2 },
+      },
+    });
+    expect(onScore).toHaveBeenCalledWith(1250, 2);
+
+    bridge.handleMessageEvent({
+      source: mockWin,
+      data: {
+        source: 'juicekit',
+        contractVersion: '1.0',
+        gameId: 'splash-buster',
+        type: 'stage_clear',
+        data: { stage: 2, stars: 3, score: 1800 },
+      },
+    });
+    expect(onStageClear).toHaveBeenCalledWith(2, 3, 1800);
+
+    bridge.handleMessageEvent({
+      source: mockWin,
+      data: {
+        source: 'juicekit',
+        contractVersion: '1.0',
+        gameId: 'splash-buster',
+        type: 'game_over',
+        data: { score: 420, stage: 3 },
+      },
+    });
+    expect(onGameOver).toHaveBeenCalledWith(420, 3);
+
+    bridge.handleMessageEvent({
+      source: mockWin,
+      data: {
+        source: 'juicekit',
+        contractVersion: '1.0',
+        gameId: 'splash-buster',
+        type: 'compliance:blocked',
+        data: { reason: 'kids_safe' },
+      },
+    });
+    expect(onComplianceBlocked).toHaveBeenCalledWith('kids_safe');
+  });
+
+  it('enforces adjacent preload / distant unmount memory budget (AT-11)', () => {
+    expect(resolveFeedSlotRole(2, 2)).toBe('active');
+    expect(resolveFeedSlotRole(1, 2)).toBe('adjacent');
+    expect(resolveFeedSlotRole(3, 2)).toBe('adjacent');
+    expect(resolveFeedSlotRole(0, 2)).toBe('unmounted');
+    expect(resolveFeedSlotRole(4, 2)).toBe('unmounted');
+  });
+
+  it('sanitizes iframe URLs and applies sandbox policies', () => {
+    expect(buildFeedIframeUrl('/arcade/whistle-arrow')).toBe('/arcade/whistle-arrow?feed=1&embed=1');
+    expect(buildFeedIframeUrl('/arcade/whistle-arrow', { autoplay: true, attract: true })).toBe(
+      '/arcade/whistle-arrow?feed=1&embed=1&autoplay=1&attract=1'
+    );
+    expect(buildFeedIframeUrl('/arcade/play/my-game?stage=2', { autoplay: true })).toBe(
+      '/arcade/play/my-game?stage=2&feed=1&embed=1&autoplay=1'
+    );
+    expect(buildFeedIframeUrl('https://evil.com/x')).toBeNull();
+    expect(buildFeedIframeUrl('//evil.com/x')).toBeNull();
+    expect(buildFeedIframeUrl('javascript:alert(1)')).toBeNull();
+
+    const officialSandbox = resolveIframeSandboxPolicy('official');
+    const ugcSandbox = resolveIframeSandboxPolicy('ugc');
+    expect(officialSandbox).toContain('allow-scripts');
+    expect(officialSandbox).toContain('allow-same-origin');
+    expect(ugcSandbox).toContain('allow-scripts');
+    expect(ugcSandbox).toContain('allow-same-origin');
+    expect(ugcSandbox).not.toContain('allow-popups');
+  });
+
+  it('keeps offline fallback COPPA-isolated with zero synthetic counts and supports deep-link pinning', () => {
+    const feed = buildOfflineFallbackFeed('for-you', 'milo-boomerang-run');
+    expect(feed.items.length).toBeGreaterThanOrEqual(25);
+    expect(feed.items[0]?.id).toBe('milo-boomerang-run');
+
+    const ids = new Set(feed.items.map((i) => i.id));
+    expect(ids.has('piano')).toBe(false);
+    expect(ids.has('bubbles')).toBe(false);
+    expect(feed.items.every((i) => i.category !== 'kids')).toBe(true);
+    expect(feed.items.every((i) => i.stats.likes === 0 && i.stats.plays === 0)).toBe(true);
+
+    // Live-attract titles appear strictly ahead of static poster titles
+    const unpinned = buildOfflineFallbackFeed('for-you');
+    expect(unpinned.items.slice(0, 11).every((i) => i.previewMode === 'live-attract')).toBe(true);
+    const skyburst = unpinned.items.find((i) => i.id === 'skyburst');
+    expect(skyburst?.previewMode).toBe('poster');
+    expect(unpinned.items.slice(11).every((i) => i.previewMode === 'poster')).toBe(true);
+
+    expect(buildOfflineFallbackFeed('following').items).toEqual([]);
+  });
+
+  it('complies with Luminous 3D Design System tokens in feed.css and index.html', () => {
+    const css = readFileSync(resolve(WEB_ROOT, 'src/feed/feed.css'), 'utf8');
+    const html = readFileSync(resolve(WEB_ROOT, 'index.html'), 'utf8');
+
+    const banned = [/#0B1020/i, /#c3f400/i, /Space[ _+]Grotesk/i, /['"]Inter['"]|family=Inter/i, /#090E22/i];
+    for (const pattern of banned) {
+      expect(css).not.toMatch(pattern);
+      expect(html).not.toMatch(pattern);
+    }
+    expect(css).toContain('html[data-gamepad-mode="light"]');
+    expect(css).toContain('scroll-snap-type: y mandatory');
+    expect(html).toContain('Bricolage+Grotesque');
+    expect(html).toContain('Plus+Jakarta+Sans');
+    expect(html).toContain('DM+Mono');
+  });
+});

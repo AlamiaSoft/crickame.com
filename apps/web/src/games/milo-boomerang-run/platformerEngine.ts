@@ -149,6 +149,11 @@ export class RangPlatformerEngine {
   private lastTs = 0;
   private time = 0;
   private destroyed = false;
+  private attractMode = false;
+  private attractTimer = 0;
+  private attractJumpTimer = 0;
+  private attractJumpHold = 0;
+  private attractThrowTimer = 0;
 
   private phase: PlatformerPhase = 'LEVEL_SELECT';
   private level: PlatformerLevelDef = PLATFORMER_LEVELS[0];
@@ -285,6 +290,23 @@ export class RangPlatformerEngine {
     this.loadLevelData(def);
     this.phase = 'LEVEL_SELECT';
     this.emitHud();
+  }
+
+  public setAttractMode(active: boolean): void {
+    this.attractMode = active;
+    this.attractTimer = 0;
+    this.attractJumpTimer = 0;
+    this.attractJumpHold = 0;
+    this.attractThrowTimer = 0;
+    if (active) {
+      this.startLevel(1);
+      this.bannerText = null;
+      this.bannerTimer = 0;
+      this.setTouchInput('right', true);
+    } else {
+      this.setTouchInput('right', false);
+      this.setTouchInput('jump', false);
+    }
   }
 
   public startLevel(levelId: number): void {
@@ -839,6 +861,39 @@ export class RangPlatformerEngine {
   private update(dt: number) {
     if (this.phase === 'PAUSED') return;
     this.time += dt;
+
+    if (this.attractMode) {
+      this.attractTimer += dt;
+      this.attractJumpTimer += dt;
+      this.attractThrowTimer += dt;
+      if (this.phase === 'PLAYING') {
+        this.setTouchInput('right', true);
+        if (this.attractJumpTimer >= 1.4) {
+          this.attractJumpTimer = 0;
+          this.attractJumpHold = 0.18;
+          this.setTouchInput('jump', true);
+        } else if (this.attractJumpHold > 0) {
+          this.attractJumpHold = Math.max(0, this.attractJumpHold - dt);
+          if (this.attractJumpHold === 0) {
+            this.setTouchInput('jump', false);
+          }
+        }
+        if (this.attractThrowTimer >= 1.6) {
+          this.attractThrowTimer = 0;
+          this.triggerThrowOrRecall();
+        }
+      }
+      if (this.phase !== 'PLAYING' || this.attractTimer >= 7.5) {
+        this.startLevel(1);
+        this.bannerText = null;
+        this.bannerTimer = 0;
+        this.attractTimer = 0;
+        this.attractJumpTimer = 0;
+        this.attractJumpHold = 0;
+        this.attractThrowTimer = 0;
+        this.setTouchInput('right', true);
+      }
+    }
 
     if (this.bannerTimer > 0) {
       this.bannerTimer = Math.max(0, this.bannerTimer - dt);
@@ -1498,12 +1553,14 @@ export class RangPlatformerEngine {
           ? 2
           : 1;
     soundEngine.playMelaBell();
-    this.onStageClear({
-      levelId: this.level.id,
-      stars: this.earnedStars,
-      elapsedSec: Math.round(this.elapsedSec * 10) / 10,
-      gotGoldTime: this.gotGoldTime,
-    });
+    if (!this.attractMode) {
+      this.onStageClear({
+        levelId: this.level.id,
+        stars: this.earnedStars,
+        elapsedSec: Math.round(this.elapsedSec * 10) / 10,
+        gotGoldTime: this.gotGoldTime,
+      });
+    }
     this.emitHud();
   }
 

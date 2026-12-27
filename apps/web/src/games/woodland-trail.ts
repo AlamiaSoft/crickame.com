@@ -31,6 +31,7 @@ import { getGameIconSvg } from '../assets/game-icons';
 import { mountDomStandardHud } from '../components/hud/dom-standard-hud';
 import { maybeShowBetweenRunInterstitial } from '../services/ad-network';
 import { bindFullscreenButton } from '../services/fullscreen';
+import { isFeedAttractMode } from '../services/feed-embed';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 
 interface SlicedSheet {
@@ -533,6 +534,11 @@ let introCam = {
 let shakeTimer = 0;
 let shakeMag = 0;
 let lastFrameMs = performance.now(), accumulator = 0;
+let attractMode = isFeedAttractMode();
+let attractElapsed = 0;
+let attractJumpCooldown = 0;
+let attractJumpHoldTimer = 0;
+let attractHopTimer = 0;
 let beatTimer = 0, winTimer: number | null = null;
 let runStartedAtMs = Date.now();
 let touchPref: 'off' | 'on' = 'off';
@@ -854,17 +860,19 @@ function handleEvents(events: SideScrollerEvent[]): void {
       updateHud();
       const ratio = stage.collectibles.length > 0 ? sim.collectedIds.length / stage.collectibles.length : 1;
       const stars = ratio >= 0.7 && sim.deaths === 0 ? 3 : ratio >= 0.7 ? 2 : 1;
-      saveStageProgress(stage.id, stars, sim.score);
-      const utcDateKey = new Date().toISOString().slice(0, 10);
-      void reportGameScore({
-        gameId: 'woodland-trail',
-        rawScore: sim.score,
-        won: true,
-        mode,
-        durationSeconds: Math.max(1, Math.round((Date.now() - runStartedAtMs) / 1000)),
-        idempotencyKey: `woodland-trail-${mode}-${utcDateKey}-s${stage.id}-${runStartedAtMs}`,
-      });
-      winTimer = window.setTimeout(() => showWinModal(stars), 850);
+      if (!attractMode) {
+        saveStageProgress(stage.id, stars, sim.score);
+        const utcDateKey = new Date().toISOString().slice(0, 10);
+        void reportGameScore({
+          gameId: 'woodland-trail',
+          rawScore: sim.score,
+          won: true,
+          mode,
+          durationSeconds: Math.max(1, Math.round((Date.now() - runStartedAtMs) / 1000)),
+          idempotencyKey: `woodland-trail-${mode}-${utcDateKey}-s${stage.id}-${runStartedAtMs}`,
+        });
+        winTimer = window.setTimeout(() => showWinModal(stars), 850);
+      }
     }
   }
 }
@@ -1798,6 +1806,46 @@ function tick(nowMs: number): void {
     accumulator = 0;
   } else {
     const fixedStep = 1 / 60;
+    if (attractMode) {
+      attractElapsed += dt;
+      attractJumpCooldown = Math.max(0, attractJumpCooldown - dt);
+      attractHopTimer += dt;
+      if (attractJumpHoldTimer > 0) {
+        attractJumpHoldTimer = Math.max(0, attractJumpHoldTimer - dt);
+        if (attractJumpHoldTimer === 0) keys.jumpHeld = false;
+      }
+      keys.right = true;
+      keys.left = false;
+      const lookX = sim.x + sim.w + 48;
+      const footY = sim.y + sim.h;
+      const hasGroundAhead = stage.platforms.some((p) => {
+        const b = getPlatformBoundsAtTime(p, animTime);
+        return lookX >= b.x && lookX <= b.x + b.w && b.y >= footY - 24 && b.y <= footY + 96;
+      });
+      const enemyAhead = stage.enemies.some((en) => {
+        const pose = getEnemyPoseAtTime(en, animTime);
+        return pose.x > sim.x && pose.x - (sim.x + sim.w) < 95 && Math.abs(pose.y - sim.y) < 85;
+      });
+      if (
+        sim.grounded &&
+        attractJumpCooldown <= 0 &&
+        (!hasGroundAhead || enemyAhead || attractHopTimer >= 2.1)
+      ) {
+        keys.jumpQueued = true;
+        keys.jumpHeld = true;
+        attractJumpHoldTimer = 0.26;
+        attractJumpCooldown = 0.65;
+        attractHopTimer = 0;
+      }
+      if (sim.won || attractElapsed >= 9.0) {
+        loadStage(0, 'practice');
+        skipIntroCamera();
+        attractElapsed = 0;
+        attractJumpCooldown = 0;
+        attractJumpHoldTimer = 0;
+        attractHopTimer = 0;
+      }
+    }
     let sub = 0;
     while (accumulator >= fixedStep && sub < 4) {
       const input: SideScrollerPhysicsInput = {
@@ -2152,6 +2200,28 @@ function init(): void {
         : 0;
   syncMuteLabel();
   loadStage(startIdx, urlMode === 'daily' ? 'daily' : 'practice');
+  if (attractMode) {
+    skipIntroCamera();
+  }
+  window.addEventListener('gp:feed-engaged-change', (ev: Event) => {
+    const engaged = Boolean((ev as CustomEvent<{ engaged?: boolean }>).detail?.engaged);
+    if (engaged) {
+      attractMode = false;
+      keys.right = false;
+      keys.left = false;
+      keys.jumpHeld = false;
+      keys.jumpQueued = false;
+      loadStage(0, 'practice');
+    } else if (isFeedAttractMode()) {
+      attractMode = true;
+      attractElapsed = 0;
+      attractJumpCooldown = 0;
+      attractJumpHoldTimer = 0;
+      attractHopTimer = 0;
+      loadStage(0, 'practice');
+      skipIntroCamera();
+    }
+  });
   lastFrameMs = performance.now();
   requestAnimationFrame(tick);
 }

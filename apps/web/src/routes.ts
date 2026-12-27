@@ -17,6 +17,8 @@ export interface RouteEntry {
 export const PLATFORM_ROUTES: RouteEntry[] = [
   // --- Core & Hub Routes ---
   { path: '/', file: 'index.html', category: 'core', isCanonical: true },
+  { path: '/feed', file: 'index.html', category: 'core', isCanonical: false },
+  { path: '/hub', file: 'hub.html', category: 'core', isCanonical: true },
   { path: '/play', file: 'play.html', category: 'core', isCanonical: true },
   { path: '/results', file: 'results.html', category: 'core', isCanonical: true },
   { path: '/ranks', file: 'ranks.html', category: 'core', isCanonical: true },

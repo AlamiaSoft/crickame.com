@@ -309,6 +309,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        hub: resolve(__dirname, 'hub.html'),
         play: resolve(__dirname, 'play.html'),
         results: resolve(__dirname, 'results.html'),
         ranks: resolve(__dirname, 'ranks.html'),

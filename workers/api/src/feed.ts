@@ -345,6 +345,7 @@ async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]
         iconKey: 'studio',
         gradient: ['#1D4ED8', '#0EA5E9'],
         orientationPolicy: 'adaptive',
+        previewMode: 'poster',
         creatorHandle: handle,
         creatorName: author,
         source: 'ugc',
@@ -412,9 +413,10 @@ feedRouter.get('/', async (c) => {
     const curatedBoost = item.isCuratedLaunch
       ? Math.max(4, 32 - item.curatedRank)
       : 2;
+    const liveAttractBoost = item.previewMode === 'live-attract' ? 40 : 0;
     const unplayedBonus = agg.playedIds.has(id) ? 0 : 6;
     const forYouScore =
-      curatedBoost + Math.min(40, engagement * 0.6) + (following ? 25 : 0) + unplayedBonus;
+      curatedBoost + liveAttractBoost + Math.min(40, engagement * 0.6) + (following ? 25 : 0) + unplayedBonus;
 
     cards.push({
       id,
@@ -427,6 +429,7 @@ feedRouter.get('/', async (c) => {
       iconKey: item.entry.iconKey,
       gradient: item.entry.gradient,
       orientationPolicy: item.entry.orientationPolicy ?? getGameOrientationPolicy(id),
+      previewMode: item.previewMode,
       creatorHandle: item.creatorHandle,
       creatorName: item.creatorName,
       source: 'official',

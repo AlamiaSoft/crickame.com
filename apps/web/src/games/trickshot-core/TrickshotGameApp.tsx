@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { maybeShowBetweenRunInterstitial } from '../../services/ad-network';
+import {
+  isFeedAttractMode,
+  isFeedEmbedMode,
+  mountFeedEmbedBridge,
+  type FeedEmbedBridgeHandle,
+} from '../../services/feed-embed';
 import { resolveSmartBackHref } from '../../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../../services/score-reporter';
 import { AudioPanel } from '../arcade-pack/AudioPanel';
@@ -78,10 +84,14 @@ export interface TrickshotGameAppProps {
 export function TrickshotGameApp({ gameId, catalogId, ariaLabel }: TrickshotGameAppProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<TrickshotPackEngine | null>(null);
+  const feedBridgeRef = useRef<FeedEmbedBridgeHandle | null>(null);
   const runStartRef = useRef<number>(Date.now());
   const lastStartedLevelRef = useRef<number>(1);
 
   const [hud, setHud] = useState<TrickshotHudSnapshot>(() => createInitialTrickshotHud(gameId));
+  const [feedEngaged, setFeedEngaged] = useState<boolean>(() => !isFeedEmbedMode());
+  const phaseRef = useRef<TrickshotHudSnapshot['phase']>(hud.phase);
+  phaseRef.current = hud.phase;
   const [progress, setProgress] = useState<TrickshotProgress>(() => loadTrickshotProgress(gameId));
   const [audio, setAudio] = useState<AudioSettings>(() => ({ ...soundEngine.settings }));
   const [audioOpen, setAudioOpen] = useState(false);
@@ -93,6 +103,7 @@ export function TrickshotGameApp({ gameId, catalogId, ariaLabel }: TrickshotGame
       );
       const dur = Math.max(1, Math.round((Date.now() - runStartRef.current) / 1000));
       const rawScore = payload.stars * 500 + (payload.isOneShot ? 750 : 0);
+      feedBridgeRef.current?.postStageClear(payload.levelId, payload.stars, rawScore);
       void reportGameScore({
         gameId: catalogId,
         rawScore,
@@ -118,6 +129,8 @@ export function TrickshotGameApp({ gameId, catalogId, ariaLabel }: TrickshotGame
     if (!Number.isNaN(param) && param >= 1 && param <= maxLen) {
       lastStartedLevelRef.current = param;
       engine.startLevel(param);
+    } else if (isFeedAttractMode()) {
+      engine.setAttractMode(true);
     }
 
     return () => {
@@ -148,7 +161,51 @@ export function TrickshotGameApp({ gameId, catalogId, ariaLabel }: TrickshotGame
     [catalogId]
   );
 
+  useEffect(() => {
+    if (isFeedEmbedMode()) {
+      soundEngine.setMuted(true, true);
+      setAudio({ ...soundEngine.settings });
+    }
+    const bridge = mountFeedEmbedBridge({
+      gameId: catalogId,
+      targetElement: canvasRef.current,
+      capabilities: ['engage', 'mute', 'pause', 'insets', 'stage_clear'],
+      onEngagedChange: (engaged) => {
+        setFeedEngaged(engaged);
+        if (engaged) {
+          engineRef.current?.setAttractMode(false);
+          if (phaseRef.current === 'LEVEL_SELECT' || isFeedAttractMode()) {
+            handleStartLevel(1);
+          }
+        } else if (isFeedAttractMode()) {
+          engineRef.current?.setAttractMode(true);
+        }
+      },
+      onMuteChange: (muted) => {
+        soundEngine.setMuted(muted, true);
+        setAudio({ ...soundEngine.settings });
+      },
+      onPauseChange: (paused) => {
+        if (
+          (paused && phaseRef.current === 'PLAYING') ||
+          (!paused && phaseRef.current === 'PAUSED')
+        ) {
+          engineRef.current?.togglePause();
+        }
+      },
+    });
+    feedBridgeRef.current = bridge;
+    return () => {
+      bridge?.destroy();
+      feedBridgeRef.current = null;
+    };
+  }, [catalogId, handleStartLevel]);
+
   const handleBackToHub = useCallback(() => {
+    if (isFeedEmbedMode() && feedBridgeRef.current) {
+      feedBridgeRef.current.requestExitToFeed();
+      return;
+    }
     window.location.href = resolveSmartBackHref('/arcade');
   }, []);
 
@@ -160,39 +217,41 @@ export function TrickshotGameApp({ gameId, catalogId, ariaLabel }: TrickshotGame
         aria-label={ariaLabel}
       />
 
-      <TrickshotPackHud
-        hud={hud}
-        progress={progress}
-        audio={audio}
-        onPreviewLevel={(id) => engineRef.current?.previewLevel(id)}
-        onStartLevel={handleStartLevel}
-        onSelectWorld={(worldId, pairDefaultCast) =>
-          engineRef.current?.setWorld(worldId, pairDefaultCast)
-        }
-        onSelectCast={(castId) => engineRef.current?.setCast(castId)}
-        onToggleBoomerangCurve={() => engineRef.current?.toggleBoomerangCurve()}
-        onSetBoomerangArcStyle={(style) => engineRef.current?.setBoomerangArcStyle(style)}
-        onTriggerSonarPing={() => engineRef.current?.triggerSonarPing()}
-        onSetPortalMode={(mode) => engineRef.current?.setPortalMode(mode)}
-        onResetPortals={() => engineRef.current?.resetCustomPortals()}
-        onTriggerBladeSplit={() => engineRef.current?.triggerBladeSplit()}
-        onTriggerWhistleBend={() => engineRef.current?.triggerWhistleBend()}
-        onReplayShot={() => engineRef.current?.replayWinningShot()}
-        onRecordClip={(share) => engineRef.current?.recordWinningShotClip(share)}
-        onExportCard={() => engineRef.current?.exportReplayCard() ?? ''}
-        onPauseToggle={() => engineRef.current?.togglePause()}
-        onReturnSelect={() => engineRef.current?.returnLevelSelect()}
-        onOpenAudio={() => {
-          soundEngine.unlock();
-          setAudioOpen(true);
-        }}
-        onToggleMute={() => {
-          soundEngine.unlock();
-          soundEngine.toggleMute();
-          setAudio({ ...soundEngine.settings });
-        }}
-        onBackToHub={handleBackToHub}
-      />
+      {(!isFeedEmbedMode() || feedEngaged) && (
+        <TrickshotPackHud
+          hud={hud}
+          progress={progress}
+          audio={audio}
+          onPreviewLevel={(id) => engineRef.current?.previewLevel(id)}
+          onStartLevel={handleStartLevel}
+          onSelectWorld={(worldId, pairDefaultCast) =>
+            engineRef.current?.setWorld(worldId, pairDefaultCast)
+          }
+          onSelectCast={(castId) => engineRef.current?.setCast(castId)}
+          onToggleBoomerangCurve={() => engineRef.current?.toggleBoomerangCurve()}
+          onSetBoomerangArcStyle={(style) => engineRef.current?.setBoomerangArcStyle(style)}
+          onTriggerSonarPing={() => engineRef.current?.triggerSonarPing()}
+          onSetPortalMode={(mode) => engineRef.current?.setPortalMode(mode)}
+          onResetPortals={() => engineRef.current?.resetCustomPortals()}
+          onTriggerBladeSplit={() => engineRef.current?.triggerBladeSplit()}
+          onTriggerWhistleBend={() => engineRef.current?.triggerWhistleBend()}
+          onReplayShot={() => engineRef.current?.replayWinningShot()}
+          onRecordClip={(share) => engineRef.current?.recordWinningShotClip(share)}
+          onExportCard={() => engineRef.current?.exportReplayCard() ?? ''}
+          onPauseToggle={() => engineRef.current?.togglePause()}
+          onReturnSelect={() => engineRef.current?.returnLevelSelect()}
+          onOpenAudio={() => {
+            soundEngine.unlock();
+            setAudioOpen(true);
+          }}
+          onToggleMute={() => {
+            soundEngine.unlock();
+            soundEngine.toggleMute();
+            setAudio({ ...soundEngine.settings });
+          }}
+          onBackToHub={handleBackToHub}
+        />
+      )}
 
       {audioOpen && (
         <AudioPanel

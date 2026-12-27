@@ -108,7 +108,11 @@ export class GamepadDrawer extends BaseElement {
             <div class="mt-1 space-y-1">
               <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">home</span>
-                <span>Home Hub</span>
+                <span>Instant Feed</span>
+              </a>
+              <a href="/hub" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
+                <span class="material-symbols-outlined text-[#08BCEB] text-[20px]">dashboard</span>
+                <span>Classic Hub</span>
               </a>
               <a href="/categories" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/5 transition-colors">
                 <div class="flex items-center gap-3">

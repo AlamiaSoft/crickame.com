@@ -212,6 +212,7 @@ function initSessionStore(): void {
 
   const isStaging = window.location.hostname.includes('staging') || window.location.hostname.includes('gamepad-staging');
   const API_BASE =
+    (typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_API_URL : null) ||
     window.GAMEPAD_CONFIG?.API_BASE ||
     (typeof localStorage !== 'undefined' ? localStorage.getItem('gamepad_api_base') : null) ||
     (isStaging ? 'https://staging-api.gamepad.win' : 'https://api.gamepad.win');

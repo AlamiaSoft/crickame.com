@@ -2,6 +2,12 @@ import './arcade-pack/arcade-pack.css';
 import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { maybeShowBetweenRunInterstitial } from '../services/ad-network';
+import {
+  isFeedAttractMode,
+  isFeedEmbedMode,
+  mountFeedEmbedBridge,
+  type FeedEmbedBridgeHandle,
+} from '../services/feed-embed';
 import { resolveSmartBackHref } from '../services/fullscreen';
 import { reportGameScore, startTrackedGameRun } from '../services/score-reporter';
 import { AudioPanel } from './arcade-pack/AudioPanel';
@@ -59,10 +65,14 @@ function createInitialPlatformerHud(): PlatformerHudSnapshot {
 function MiloBoomerangRunApp() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<RangPlatformerEngine | null>(null);
+  const feedBridgeRef = useRef<FeedEmbedBridgeHandle | null>(null);
   const runStartRef = useRef<number>(Date.now());
   const lastStartedLevelRef = useRef<number>(1);
 
   const [hud, setHud] = useState<PlatformerHudSnapshot>(() => createInitialPlatformerHud());
+  const [feedEngaged, setFeedEngaged] = useState<boolean>(() => !isFeedEmbedMode());
+  const phaseRef = useRef<PlatformerHudSnapshot['phase']>(hud.phase);
+  phaseRef.current = hud.phase;
   const [progress, setProgress] = useState<PlatformerProgress>(() => loadPlatformerProgress());
   const [audio, setAudio] = useState<AudioSettings>(() => ({ ...soundEngine.settings }));
   const [audioOpen, setAudioOpen] = useState(false);
@@ -78,6 +88,7 @@ function MiloBoomerangRunApp() {
     );
     const dur = Math.max(1, Math.round((Date.now() - runStartRef.current) / 1000));
     const rawScore = payload.stars * 400 + (payload.gotGoldTime ? 500 : 0);
+    feedBridgeRef.current?.postStageClear(payload.levelId, payload.stars, rawScore);
     void reportGameScore({
       gameId: 'milo-boomerang-run',
       rawScore,
@@ -100,6 +111,8 @@ function MiloBoomerangRunApp() {
     if (!Number.isNaN(param) && param >= 1 && param <= PLATFORMER_LEVELS.length) {
       lastStartedLevelRef.current = param;
       engine.startLevel(param);
+    } else if (isFeedAttractMode()) {
+      engine.setAttractMode(true);
     }
 
     return () => {
@@ -126,7 +139,51 @@ function MiloBoomerangRunApp() {
     }
   }, []);
 
+  useEffect(() => {
+    if (isFeedEmbedMode()) {
+      soundEngine.setMuted(true, true);
+      setAudio({ ...soundEngine.settings });
+    }
+    const bridge = mountFeedEmbedBridge({
+      gameId: 'milo-boomerang-run',
+      targetElement: canvasRef.current,
+      capabilities: ['engage', 'mute', 'pause', 'insets', 'stage_clear'],
+      onEngagedChange: (engaged) => {
+        setFeedEngaged(engaged);
+        if (engaged) {
+          engineRef.current?.setAttractMode(false);
+          if (phaseRef.current === 'LEVEL_SELECT' || isFeedAttractMode()) {
+            handleStartLevel(1);
+          }
+        } else if (isFeedAttractMode()) {
+          engineRef.current?.setAttractMode(true);
+        }
+      },
+      onMuteChange: (muted) => {
+        soundEngine.setMuted(muted, true);
+        setAudio({ ...soundEngine.settings });
+      },
+      onPauseChange: (paused) => {
+        if (
+          (paused && phaseRef.current === 'PLAYING') ||
+          (!paused && phaseRef.current === 'PAUSED')
+        ) {
+          engineRef.current?.togglePause();
+        }
+      },
+    });
+    feedBridgeRef.current = bridge;
+    return () => {
+      bridge?.destroy();
+      feedBridgeRef.current = null;
+    };
+  }, [handleStartLevel]);
+
   const handleBackToHub = useCallback(() => {
+    if (isFeedEmbedMode() && feedBridgeRef.current) {
+      feedBridgeRef.current.requestExitToFeed();
+      return;
+    }
     window.location.href = resolveSmartBackHref('/arcade');
   }, []);
 
@@ -138,34 +195,36 @@ function MiloBoomerangRunApp() {
         aria-label="Milo's Boomerang Run 2.5D action platformer"
       />
 
-      <RangPlatformerHud
-        hud={hud}
-        progress={progress}
-        audio={audio}
-        onPreviewLevel={(id) => engineRef.current?.previewLevel(id)}
-        onStartLevel={handleStartLevel}
-        onSelectWorld={(worldId, pairDefaultCast) =>
-          engineRef.current?.setWorld(worldId, pairDefaultCast)
-        }
-        onSelectCast={(castId) => engineRef.current?.setCast(castId)}
-        onTouchInput={(action, active) => engineRef.current?.setTouchInput(action, active)}
-        onSetThrowMode={(mode) => engineRef.current?.setThrowMode(mode)}
-        onThrowOrRecall={() => engineRef.current?.triggerThrowOrRecall()}
-        onHoverLock={() => engineRef.current?.triggerHoverLock()}
-        onZipRecall={() => engineRef.current?.triggerZipRecall()}
-        onPauseToggle={() => engineRef.current?.togglePause()}
-        onReturnSelect={() => engineRef.current?.returnLevelSelect()}
-        onOpenAudio={() => {
-          soundEngine.unlock();
-          setAudioOpen(true);
-        }}
-        onToggleMute={() => {
-          soundEngine.unlock();
-          soundEngine.toggleMute();
-          setAudio({ ...soundEngine.settings });
-        }}
-        onBackToHub={handleBackToHub}
-      />
+      {(!isFeedEmbedMode() || feedEngaged) && (
+        <RangPlatformerHud
+          hud={hud}
+          progress={progress}
+          audio={audio}
+          onPreviewLevel={(id) => engineRef.current?.previewLevel(id)}
+          onStartLevel={handleStartLevel}
+          onSelectWorld={(worldId, pairDefaultCast) =>
+            engineRef.current?.setWorld(worldId, pairDefaultCast)
+          }
+          onSelectCast={(castId) => engineRef.current?.setCast(castId)}
+          onTouchInput={(action, active) => engineRef.current?.setTouchInput(action, active)}
+          onSetThrowMode={(mode) => engineRef.current?.setThrowMode(mode)}
+          onThrowOrRecall={() => engineRef.current?.triggerThrowOrRecall()}
+          onHoverLock={() => engineRef.current?.triggerHoverLock()}
+          onZipRecall={() => engineRef.current?.triggerZipRecall()}
+          onPauseToggle={() => engineRef.current?.togglePause()}
+          onReturnSelect={() => engineRef.current?.returnLevelSelect()}
+          onOpenAudio={() => {
+            soundEngine.unlock();
+            setAudioOpen(true);
+          }}
+          onToggleMute={() => {
+            soundEngine.unlock();
+            soundEngine.toggleMute();
+            setAudio({ ...soundEngine.settings });
+          }}
+          onBackToHub={handleBackToHub}
+        />
+      )}
 
       {audioOpen && (
         <AudioPanel

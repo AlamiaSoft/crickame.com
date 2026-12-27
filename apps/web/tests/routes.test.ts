@@ -5,6 +5,8 @@ import { isLabsPath, checkLabsAccess } from '../src/worker';
 describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
   it('resolves core and category clean routes to correct HTML files', () => {
     expect(resolveHtmlFileForPath('/')).toBe('index.html');
+    expect(resolveHtmlFileForPath('/feed')).toBe('index.html');
+    expect(resolveHtmlFileForPath('/hub')).toBe('hub.html');
     expect(resolveHtmlFileForPath('/puzzles')).toBe('puzzles.html');
     expect(resolveHtmlFileForPath('/cards')).toBe('cards.html');
     expect(resolveHtmlFileForPath('/kids')).toBe('kids.html');

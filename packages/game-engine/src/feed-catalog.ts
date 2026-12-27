@@ -11,31 +11,54 @@ export const OFFICIAL_FEED_CREATOR_HANDLE = '@gamepad';
 export const OFFICIAL_FEED_CREATOR_NAME = 'GAMEPAD Studio';
 
 /**
- * 28 high-variety launch titles ordered to alternate trick-shots, platformers,
- * 3D physics, arcade action, and snappy daily puzzles across opening swipes.
+ * 11 launch titles with deterministic/bot Attract Mode that self-play live on the feed.
  */
-export const CURATED_FEED_LAUNCH_IDS: readonly string[] = [
+export const LIVE_ATTRACT_GAME_IDS: ReadonlySet<string> = new Set([
   'whistle-arrow',
   'woodland-trail',
   'splash-buster',
   'gridlock',
   'milo-boomerang-run',
-  'skyburst',
   'blade-boomerang',
+  'portal-bankshot',
+  'prism-splitter',
+  'boomerang-shot',
+  'pinball-escalator',
+  'sonar-sniper',
+]);
+
+export function getGameFeedPreviewMode(gameId: string): 'live-attract' | 'poster' {
+  return LIVE_ATTRACT_GAME_IDS.has(gameId) ? 'live-attract' : 'poster';
+}
+
+/**
+ * 28 high-variety launch titles: 11 live-attract self-playing games first,
+ * followed by 17 clip-pending poster titles at the end of the curated opener.
+ */
+export const CURATED_FEED_LAUNCH_IDS: readonly string[] = [
+  // Live Attract Mode (11 titles — self-play silently behind browse scrim)
+  'whistle-arrow',
+  'woodland-trail',
+  'splash-buster',
+  'gridlock',
+  'milo-boomerang-run',
+  'blade-boomerang',
+  'portal-bankshot',
+  'prism-splitter',
+  'boomerang-shot',
+  'pinball-escalator',
+  'sonar-sniper',
+  // Static Poster Mode (17 titles — tap to play normally until clips are baked)
+  'skyburst',
   'orbit-snap',
   'tower-toppler',
   'critterlink',
-  'boomerang-shot',
   'melashot',
-  'portal-bankshot',
   'orbital-defense',
   'ricochet-sniper',
-  'pinball-escalator',
   'magnet-slingshot',
   'dual-thumb-crossfire',
   'orbit-blaster',
-  'sonar-sniper',
-  'prism-splitter',
   'prism-break',
   'merge-rush',
   'brickit',
@@ -52,6 +75,7 @@ export interface FeedCatalogSeedItem {
   creatorName: string;
   curatedRank: number;
   isCuratedLaunch: boolean;
+  previewMode: 'live-attract' | 'poster';
   tags: string[];
 }
 
@@ -84,6 +108,7 @@ export function getCuratedFeedCatalog(): FeedCatalogSeedItem[] {
       creatorName: OFFICIAL_FEED_CREATOR_NAME,
       curatedRank: idx,
       isCuratedLaunch: true,
+      previewMode: getGameFeedPreviewMode(entry.id),
       tags: buildTags(entry, true),
     });
   });
@@ -105,6 +130,7 @@ export function getAllFeedEligibleGames(): FeedCatalogSeedItem[] {
       creatorName: OFFICIAL_FEED_CREATOR_NAME,
       curatedRank: rank++,
       isCuratedLaunch: false,
+      previewMode: getGameFeedPreviewMode(entry.id),
       tags: buildTags(entry, false),
     });
   }
