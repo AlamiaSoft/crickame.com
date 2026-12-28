@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 
 // Lightweight DOM mock for Node test runner
 class MockNode {
@@ -200,5 +202,26 @@ describe('GamePad PWA Manager (P7-09 & P7-10)', () => {
   it('detects standalone mode correctly', () => {
     const pwa = PwaManager.getInstance();
     expect(typeof pwa.isStandalone()).toBe('boolean');
+  });
+
+  it('declares Chromium-installable PNG manifest icons (192x192 & 512x512) with zero JPEG icons', () => {
+    const webRoot = path.resolve(__dirname, '..');
+    const manifestJson = JSON.parse(
+      fs.readFileSync(path.join(webRoot, 'public', 'manifest.json'), 'utf8')
+    ) as { id?: string; icons: Array<{ src: string; sizes: string; type: string; purpose: string }> };
+    const viteConfig = fs.readFileSync(path.join(webRoot, 'vite.config.ts'), 'utf8');
+
+    expect(manifestJson.id).toBe('/');
+    expect(manifestJson.icons.every((i) => i.type === 'image/png')).toBe(true);
+    expect(manifestJson.icons.some((i) => i.sizes === '192x192' && i.purpose === 'any')).toBe(true);
+    expect(manifestJson.icons.some((i) => i.sizes === '512x512' && i.purpose === 'any')).toBe(true);
+    expect(manifestJson.icons.some((i) => i.sizes === '512x512' && i.purpose === 'maskable')).toBe(true);
+
+    expect(viteConfig).toContain("src: '/assets/gamepad-icon-192.png'");
+    expect(viteConfig).toContain("src: '/assets/gamepad-icon-512.png'");
+    expect(viteConfig).not.toContain("type: 'image/jpeg'");
+
+    expect(fs.existsSync(path.join(webRoot, 'public', 'assets', 'gamepad-icon-192.png'))).toBe(true);
+    expect(fs.existsSync(path.join(webRoot, 'public', 'assets', 'gamepad-icon-512.png'))).toBe(true);
   });
 });

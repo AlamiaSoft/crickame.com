@@ -120,26 +120,40 @@ export default defineConfig({
       includeAssets: [],
       includeManifestIcons: false,
       manifest: {
+        id: '/',
         name: 'GAMEPAD.win: Daily Games & Quick Play',
         short_name: 'GAMEPAD.win',
         description: 'The ultimate web gaming platform for daily puzzles, logic challenges, and social competition.',
         start_url: '/',
+        scope: '/',
         display: 'standalone',
         background_color: '#01072a',
         theme_color: '#01072a',
         orientation: 'portrait',
         icons: [
           {
-            src: '/assets/gamepad-icon-192.jpeg',
+            src: '/assets/gamepad-icon-192.png',
             sizes: '192x192',
-            type: 'image/jpeg',
-            purpose: 'any maskable'
+            type: 'image/png',
+            purpose: 'any'
           },
           {
-            src: '/assets/gamepad-icon-512.jpeg',
+            src: '/assets/gamepad-icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable'
+          },
+          {
+            src: '/assets/gamepad-icon-512.png',
             sizes: '512x512',
-            type: 'image/jpeg',
-            purpose: 'any maskable'
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: '/assets/gamepad-icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
           }
         ]
       },
@@ -157,7 +171,7 @@ export default defineConfig({
           'drawer-menu.js',
           'analytics.js',
           'assets/gamepad-logo.webp',
-          'assets/gamepad-icon-*.jpeg',
+          'assets/gamepad-icon-*.png',
           'assets/index-*.css',
           'assets/index-*.js',
           'assets/brand-skin-*.js',
