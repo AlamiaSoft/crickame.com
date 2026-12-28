@@ -32,10 +32,12 @@ export interface CoPilotSessionState {
  */
 export function useCoPilotSession(
   adapter: CoPilotAdapter | null,
-  open: boolean
+  open: boolean,
+  options?: { feedAttractMode?: boolean }
 ): CoPilotSessionState {
   const authorized = useCoPilotAuthorized();
-  const effectiveOpen = open && authorized;
+  const feedAttractMode = Boolean(options?.feedAttractMode);
+  const effectiveOpen = feedAttractMode ? open : open && authorized;
   const adapterRef = useRef<CoPilotAdapter | null>(adapter);
   adapterRef.current = adapter;
 
@@ -71,8 +73,10 @@ export function useCoPilotSession(
   useEffect(() => {
     if (!effectiveOpen) {
       stopCleanly();
+    } else if (feedAttractMode) {
+      setRunning(true);
     }
-  }, [effectiveOpen, stopCleanly]);
+  }, [effectiveOpen, feedAttractMode, stopCleanly]);
 
   useEffect(() => {
     return () => {
@@ -128,6 +132,7 @@ export function useCoPilotSession(
 
     let lastTs = performance.now();
     let uiPushAccum = 0;
+    let attractResetAccum = 0;
     let rafId = 0;
 
     const tick = (now: number) => {
@@ -162,6 +167,17 @@ export function useCoPilotSession(
         lastProgressTimeRef.current = elapsedRef.current;
       }
 
+      if (feedAttractMode && (telemetry.status === 'WON' || telemetry.status === 'LOST')) {
+        attractResetAccum += dt;
+        if (attractResetAccum >= 0.9) {
+          attractResetAccum = 0;
+          ad.reset();
+        }
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      attractResetAccum = 0;
+
       const nextDecision = ad.step(dt);
       if (nextDecision.acted) {
         actionsRef.current += 1;
@@ -190,7 +206,7 @@ export function useCoPilotSession(
       adapterRef.current?.releaseInputs?.();
       adapterRef.current?.setTimeScale?.(1);
     };
-  }, [effectiveOpen, running, speedMult]);
+  }, [effectiveOpen, running, speedMult, feedAttractMode]);
 
   const start = useCallback(() => {
     const ad = adapterRef.current;

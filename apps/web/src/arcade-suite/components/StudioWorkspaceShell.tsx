@@ -4,11 +4,13 @@ import {
   Box,
   Clock,
   Crown,
+  GitFork,
   Globe,
   Home,
   Layers,
   Play,
   Plus,
+  Rocket,
   Search,
   Settings,
   Sparkles,
@@ -28,7 +30,13 @@ import {
 import type { CommunityUgcLevelDTO } from '../../services/ugc-cloud';
 import { getApiBaseUrl } from '../../services/storage';
 import type { UgcGameId } from '../game/arcadeUgc';
+import type { GameSpecV1 } from '../game/gameSpec';
+import { resolveRemixTarget } from '../game/remixHelper';
 import type { StudioAiQuotaStatus } from './AnimatedSpriteCastPicker';
+
+const StudioExportPanel = lazy(() =>
+  import('./StudioExportPanel').then((m) => ({ default: m.StudioExportPanel }))
+);
 
 const StudioOverviewPanel = lazy(() =>
   import('./StudioOverviewPanel').then((m) => ({ default: m.StudioOverviewPanel }))
@@ -75,6 +83,7 @@ export type StudioTabId =
   | 'effects'
   | 'ui'
   | 'remix'
+  | 'export'
   | 'ai'
   | 'imports'
   | 'versions'
@@ -86,6 +95,7 @@ export interface StudioWorkspaceShellProps {
   onSelectArcadeStudio: (game: UgcGameId) => void;
   onPlayCommunityLevel?: (level: CommunityUgcLevelDTO) => void;
   onOpenAiBuilder?: () => void;
+  onRemixGameSpec?: (spec: GameSpecV1) => void;
   myAiGamesCount?: number;
 }
 
@@ -97,6 +107,7 @@ const PAGE_LABELS: Record<StudioTabId, string> = {
   effects: 'Effects & Animation',
   ui: 'UI Library',
   remix: 'Remix & Templates',
+  export: 'Publish & Export',
   ai: 'AI Director',
   imports: 'Imports & Migration',
   versions: 'Versions & History',
@@ -108,9 +119,10 @@ function detectInitialStudioRoute(): {
   projectId: string | null;
   assetSubTab: 'all' | 'sheets';
   uiSubView: 'themes' | 'hud';
+  remixSlug: string | null;
 } {
   if (typeof window === 'undefined') {
-    return { tab: 'overview', projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
+    return { tab: 'overview', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: null };
   }
   const search = new URLSearchParams(window.location.search);
   const rawTab = search.get('tab')?.trim().toLowerCase();
@@ -118,20 +130,42 @@ function detectInitialStudioRoute(): {
   const rawView = search.get('view')?.trim().toLowerCase();
   const rawProject = search.get('project')?.trim();
   const rawFactory = search.get('factory')?.trim().toLowerCase();
+  const rawRemix = search.get('remix')?.trim().toLowerCase() || null;
+
+  if (rawRemix && !rawTab && !rawProject) {
+    const matched =
+      getStudioProjectById(rawRemix) ?? getStudioProjectById(`factory:${rawRemix}`);
+    if (matched) {
+      return {
+        tab: 'projects',
+        projectId: matched.projectId,
+        assetSubTab: 'all',
+        uiSubView: 'themes',
+        remixSlug: rawRemix,
+      };
+    }
+    return {
+      tab: 'remix',
+      projectId: null,
+      assetSubTab: 'all',
+      uiSubView: 'themes',
+      remixSlug: rawRemix,
+    };
+  }
 
   if (rawProject) {
     const matched = getStudioProjectById(rawProject);
     if (matched) {
-      return { tab: 'projects', projectId: matched.projectId, assetSubTab: 'all', uiSubView: 'themes' };
+      return { tab: 'projects', projectId: matched.projectId, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
     }
   }
 
   if (rawTab === 'hud' || rawTool === 'hud' || (rawTab === 'ui' && rawView === 'hud')) {
-    return { tab: 'ui', projectId: null, assetSubTab: 'all', uiSubView: 'hud' };
+    return { tab: 'ui', projectId: null, assetSubTab: 'all', uiSubView: 'hud', remixSlug: rawRemix };
   }
 
   if (rawTab === 'worlds' || rawTool === 'worlds' || search.get('worlds') === '1') {
-    return { tab: 'worlds', projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
+    return { tab: 'worlds', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
   }
   if (
     rawTab === 'sprites' ||
@@ -144,6 +178,7 @@ function detectInitialStudioRoute(): {
       projectId: null,
       assetSubTab: rawTab === 'sprites' || rawTool === 'sprites' || search.get('sprites') === '1' ? 'sheets' : 'all',
       uiSubView: 'themes',
+      remixSlug: rawRemix,
     };
   }
   if (rawTab === 'factory' || rawTool === 'factory') {
@@ -152,10 +187,14 @@ function detectInitialStudioRoute(): {
       projectId: rawFactory ? `factory:${rawFactory}` : 'factory:cat-jump',
       assetSubTab: 'all',
       uiSubView: 'themes',
+      remixSlug: rawRemix,
     };
   }
   if (rawTab === 'builder' || rawTab === 'levels' || rawTab === 'community' || rawTab === 'remix') {
-    return { tab: 'remix', projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
+    return { tab: 'remix', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
+  }
+  if (rawTab === 'export' || rawTab === 'publish') {
+    return { tab: 'export', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
   }
   if (
     rawTab === 'overview' ||
@@ -167,9 +206,9 @@ function detectInitialStudioRoute(): {
     rawTab === 'versions' ||
     rawTab === 'settings'
   ) {
-    return { tab: rawTab, projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
+    return { tab: rawTab, projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
   }
-  return { tab: 'overview', projectId: null, assetSubTab: 'all', uiSubView: 'themes' };
+  return { tab: 'overview', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
 }
 
 export function StudioWorkspaceShell({
@@ -178,9 +217,14 @@ export function StudioWorkspaceShell({
   onSelectArcadeStudio,
   onPlayCommunityLevel,
   onOpenAiBuilder,
+  onRemixGameSpec,
   myAiGamesCount = 0,
 }: StudioWorkspaceShellProps) {
   const initialRoute = useMemo(() => detectInitialStudioRoute(), []);
+  const remixContext = useMemo(
+    () => resolveRemixTarget(initialRoute.remixSlug),
+    [initialRoute.remixSlug]
+  );
   const stats = useMemo(() => getStudioWorkspaceStats(), []);
 
   const [activeTab, setActiveTab] = useState<StudioTabId>(initialRoute.tab);
@@ -315,6 +359,7 @@ export function StudioWorkspaceShell({
 
   const createNav: Array<{ id: StudioTabId; label: string; icon: typeof Wand2; badge?: string }> = [
     { id: 'remix', label: 'Remix & Templates', icon: Wrench },
+    { id: 'export', label: 'Publish & Export', icon: Rocket, badge: '5' },
     { id: 'ai', label: 'AI Director', icon: Wand2, badge: 'AI' },
   ];
 
@@ -523,6 +568,58 @@ export function StudioWorkspaceShell({
         {/* Scrollable Workspace Content */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="max-w-7xl mx-auto">
+            {remixContext && (
+              <div className="mb-5 rounded-2xl border border-cyan-400/40 bg-gradient-to-r from-[#0F2447] via-[#131C3A] to-[#1E173B] p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-xl bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 flex items-center justify-center shrink-0">
+                    <GitFork className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-cyan-300">
+                      Remixing {remixContext.creatorHandle} · {remixContext.category}
+                    </div>
+                    <div className="font-display text-base font-extrabold text-white truncate">
+                      {remixContext.name}
+                    </div>
+                    <p className="text-xs text-slate-300 truncate max-w-xl">
+                      {remixContext.shortDescription}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {onRemixGameSpec && (
+                    <button
+                      type="button"
+                      onClick={() => onRemixGameSpec(remixContext.starterSpec)}
+                      className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 text-xs font-extrabold cursor-pointer"
+                    >
+                      Fork in AI Builder
+                    </button>
+                  )}
+                  {remixContext.ugcMakerGameId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (remixContext.ugcMakerGameId === 'golf') onSelectGolfMaker();
+                        else if (remixContext.ugcMakerGameId) {
+                          onSelectArcadeStudio(remixContext.ugcMakerGameId);
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Open Level Maker
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => switchTab('export')}
+                    className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-cyan-200 text-xs font-bold cursor-pointer"
+                  >
+                    Export Multi-Target
+                  </button>
+                </div>
+              </div>
+            )}
             <Suspense
               fallback={
                 <div className="py-16 text-center text-xs text-cyan-200">
@@ -606,6 +703,14 @@ export function StudioWorkspaceShell({
                   onPlayCommunityLevel={onPlayCommunityLevel}
                   onOpenAiBuilder={onOpenAiBuilder}
                   myAiGamesCount={myAiGamesCount}
+                />
+              )}
+
+              {activeTab === 'export' && (
+                <StudioExportPanel
+                  initialGameId={remixContext?.id ?? selectedProjectId ?? 'my-gamepad-game'}
+                  initialTitle={remixContext ? `${remixContext.name} Remix` : 'My GAMEPAD Game'}
+                  initialThemeColor={remixContext?.themeColor ?? '#08BCEB'}
                 />
               )}
 

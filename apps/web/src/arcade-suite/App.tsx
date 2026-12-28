@@ -1363,6 +1363,7 @@ export default function App() {
             onSelectGolfMaker={handleOpenGolfMaker}
             onSelectArcadeStudio={handleOpenArcadeStudio}
             onOpenAiBuilder={creatorStudio.openAiBuilder}
+            onRemixGameSpec={creatorStudio.remixGameSpec}
             myAiGamesCount={creatorStudio.myGameSpecs.length}
             onPlayCommunityLevel={(lvl) => {
               if (lvl.gameId === 'golf') {

@@ -42,3 +42,9 @@ body,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Clean silent canvas preview when embedded inside TikTok feed (?feed=1&attract=1) */
+body.gp-feed-attract-preview header,
+body.gp-feed-attract-preview [data-feed-hide-in-preview="true"] {
+  display: none !important;
+}

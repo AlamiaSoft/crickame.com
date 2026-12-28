@@ -11,7 +11,8 @@ export const OFFICIAL_FEED_CREATOR_HANDLE = '@gamepad';
 export const OFFICIAL_FEED_CREATOR_NAME = 'GAMEPAD Studio';
 
 /**
- * 11 launch titles with deterministic/bot Attract Mode that self-play live on the feed.
+ * 21 official launch titles with deterministic/bot Attract Mode that self-play live on the feed
+ * (11 standalone pilot engines + 10 arcade-suite titles powered by Co-Pilot auto-playtester).
  */
 export const LIVE_ATTRACT_GAME_IDS: ReadonlySet<string> = new Set([
   'whistle-arrow',
@@ -25,6 +26,17 @@ export const LIVE_ATTRACT_GAME_IDS: ReadonlySet<string> = new Set([
   'boomerang-shot',
   'pinball-escalator',
   'sonar-sniper',
+  // arcade-suite titles driven automatically by coPilotTester.ts in ?feed=1&attract=1
+  'slice-balance',
+  'snack-drop',
+  'tiny-horde',
+  'stack-crush',
+  'flip-stick',
+  'pocket-golf',
+  'ricochet-shot',
+  'carrom-strike',
+  'turbo-ludo',
+  'classic-ludo',
 ]);
 
 export function getGameFeedPreviewMode(gameId: string): 'live-attract' | 'poster' {
@@ -32,11 +44,11 @@ export function getGameFeedPreviewMode(gameId: string): 'live-attract' | 'poster
 }
 
 /**
- * 28 high-variety launch titles: 11 live-attract self-playing games first,
- * followed by 17 clip-pending poster titles at the end of the curated opener.
+ * Curated launch titles: all 21 live-attract self-playing games first,
+ * followed by clip-pending poster titles at the end of the curated opener.
  */
 export const CURATED_FEED_LAUNCH_IDS: readonly string[] = [
-  // Live Attract Mode (11 titles — self-play silently behind browse scrim)
+  // Live Attract Mode — 11 flagship pilot engines
   'whistle-arrow',
   'woodland-trail',
   'splash-buster',
@@ -48,7 +60,18 @@ export const CURATED_FEED_LAUNCH_IDS: readonly string[] = [
   'boomerang-shot',
   'pinball-escalator',
   'sonar-sniper',
-  // Static Poster Mode (17 titles — tap to play normally until clips are baked)
+  // Live Attract Mode — 10 arcade-suite titles (coPilotTester auto-play)
+  'slice-balance',
+  'snack-drop',
+  'tiny-horde',
+  'stack-crush',
+  'flip-stick',
+  'pocket-golf',
+  'ricochet-shot',
+  'carrom-strike',
+  'turbo-ludo',
+  'classic-ludo',
+  // Static Poster Mode — tap to play normally until clips are baked
   'skyburst',
   'orbit-snap',
   'tower-toppler',

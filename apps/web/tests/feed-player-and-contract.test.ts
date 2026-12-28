@@ -17,6 +17,7 @@ import {
   resolveIframeSandboxPolicy,
 } from '../src/feed/feed-bridge';
 import { buildOfflineFallbackFeed } from '../src/feed/feed-api';
+import { resolveRemixTarget } from '../src/arcade-suite/game/remixHelper';
 
 const WEB_ROOT = resolve(__dirname, '..');
 
@@ -294,14 +295,28 @@ describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contr
     expect(feed.items.every((i) => i.category !== 'kids')).toBe(true);
     expect(feed.items.every((i) => i.stats.likes === 0 && i.stats.plays === 0)).toBe(true);
 
-    // Live-attract titles appear strictly ahead of static poster titles
+    // Live-attract titles (21 official: 11 flagship + 10 arcade-suite Co-Pilot) appear ahead of static poster titles
     const unpinned = buildOfflineFallbackFeed('for-you');
-    expect(unpinned.items.slice(0, 11).every((i) => i.previewMode === 'live-attract')).toBe(true);
+    expect(unpinned.items.slice(0, 21).every((i) => i.previewMode === 'live-attract')).toBe(true);
     const skyburst = unpinned.items.find((i) => i.id === 'skyburst');
     expect(skyburst?.previewMode).toBe('poster');
-    expect(unpinned.items.slice(11).every((i) => i.previewMode === 'poster')).toBe(true);
+    expect(unpinned.items.slice(21).every((i) => i.previewMode === 'poster')).toBe(true);
 
     expect(buildOfflineFallbackFeed('following').items).toEqual([]);
+  });
+
+  it('resolves /studio?remix=<slug> context for official and arcade-suite games', () => {
+    const whistle = resolveRemixTarget('whistle-arrow');
+    expect(whistle).not.toBeNull();
+    expect(whistle?.name).toBe('Whistle Arrow');
+    expect(whistle?.starterSpec.title).toContain('Remix');
+
+    const golf = resolveRemixTarget('pocket-golf');
+    expect(golf).not.toBeNull();
+    expect(golf?.ugcMakerGameId).toBe('golf');
+
+    expect(resolveRemixTarget('')).toBeNull();
+    expect(resolveRemixTarget('../evil')).toBeNull();
   });
 
   it('complies with Luminous 3D Design System tokens in feed.css and index.html', () => {

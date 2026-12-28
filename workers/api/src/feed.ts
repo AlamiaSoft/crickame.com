@@ -345,7 +345,7 @@ async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]
         iconKey: 'studio',
         gradient: ['#1D4ED8', '#0EA5E9'],
         orientationPolicy: 'adaptive',
-        previewMode: 'poster',
+        previewMode: 'live-attract',
         creatorHandle: handle,
         creatorName: author,
         source: 'ugc',
@@ -464,7 +464,8 @@ feedRouter.get('/', async (c) => {
     const plays = ugc.stats.plays + (agg.playsCount.get(ugc.id) || 0);
     const engagement = likes * 4 + plays * 1.5 + comments * 5 + bookmarks * 3;
     const following = agg.followedHandles.has(ugc.creatorHandle);
-    const forYouScore = 10 + Math.min(40, engagement * 0.6) + (following ? 25 : 0);
+    const liveAttractBoost = ugc.previewMode === 'live-attract' ? 40 : 0;
+    const forYouScore = 10 + liveAttractBoost + Math.min(40, engagement * 0.6) + (following ? 25 : 0);
 
     cards.push({
       ...ugc,

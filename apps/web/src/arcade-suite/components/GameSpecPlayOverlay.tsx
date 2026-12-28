@@ -21,6 +21,12 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildShortGameShareUrl } from '../game/arcadeLibraryClient';
 import { soundEngine } from '../game/audio';
+import {
+  isFeedAttractMode,
+  isFeedEmbedMode,
+  mountFeedEmbedBridge,
+  type FeedEmbedBridgeHandle,
+} from '../../services/feed-embed';
 import { useCoPilotAuthorized } from '../game/coPilotAccess';
 import { createGameSpecCoPilotAdapter } from '../game/coPilotTester';
 import {
@@ -53,16 +59,52 @@ export function GameSpecPlayOverlay({
 }: GameSpecPlayOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const runtimeRef = useRef<GameSpecRuntime | null>(null);
+  const feedBridgeRef = useRef<FeedEmbedBridgeHandle | null>(null);
   const [copied, setCopied] = useState(false);
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
+  const [feedEngaged, setFeedEngaged] = useState<boolean>(() => !isFeedEmbedMode());
   const canUseCoPilot = useCoPilotAuthorized();
   const [coPilotOpen, setCoPilotOpen] = useState(false);
+  const isFeed = isFeedEmbedMode();
+  const feedAttractActive = isFeedAttractMode() && !feedEngaged;
+
+  useEffect(() => {
+    if (!isFeed) return;
+    soundEngine.setMuted(true);
+    setMuted(true);
+    const bridge = mountFeedEmbedBridge({
+      gameId: shareSlug || spec.id,
+      capabilities: ['engage', 'mute', 'pause', 'insets'],
+      onMuteChange: (nextMuted) => {
+        soundEngine.setMuted(nextMuted);
+        setMuted(nextMuted);
+      },
+      onEngagedChange: (engaged) => {
+        setFeedEngaged(engaged);
+        if (engaged) {
+          runtimeRef.current?.reset();
+        } else {
+          soundEngine.setMuted(true);
+          setMuted(true);
+        }
+      },
+    });
+    feedBridgeRef.current = bridge;
+    return () => {
+      bridge?.destroy();
+      feedBridgeRef.current = null;
+    };
+  }, [isFeed, shareSlug, spec.id]);
 
   const coPilotAdapter = useMemo(
     () => createGameSpecCoPilotAdapter(() => runtimeRef.current, spec.title),
     [spec.id, spec.title]
   );
-  const coPilotSession = useCoPilotSession(coPilotAdapter, coPilotOpen && canUseCoPilot);
+  const coPilotSession = useCoPilotSession(
+    coPilotAdapter,
+    (coPilotOpen && canUseCoPilot) || feedAttractActive,
+    { feedAttractMode: feedAttractActive }
+  );
 
   const handleToggleMute = () => {
     const next = !muted;
@@ -159,6 +201,7 @@ export function GameSpecPlayOverlay({
   return (
     <div className="fixed inset-0 z-40 h-[100dvh] w-full flex flex-col overflow-hidden bg-[#060914] select-none">
       {/* Phase 1 Standardized Visual HUD Header */}
+      {(!isFeed || feedEngaged) && (
       <header
         className="relative shrink-0 z-30 w-full bg-[#080D1C]/95 border-b border-white/[0.08] px-2 sm:px-4 pb-1.5"
         style={{ paddingTop: 'max(0.375rem, env(safe-area-inset-top))' }}
@@ -167,7 +210,13 @@ export function GameSpecPlayOverlay({
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                if (isFeed && feedBridgeRef.current) {
+                  feedBridgeRef.current.requestExitToFeed();
+                  return;
+                }
+                onClose();
+              }}
               aria-label="Back to arcade hub"
               className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer shrink-0"
             >
@@ -299,8 +348,9 @@ export function GameSpecPlayOverlay({
           </div>
         )}
       </header>
+      )}
 
-      {canUseCoPilot && coPilotOpen && (
+      {canUseCoPilot && coPilotOpen && (!isFeed || feedEngaged) && (
         <CoPilotTesterBar
           session={coPilotSession}
           gameTitle={spec.title}
@@ -326,7 +376,7 @@ export function GameSpecPlayOverlay({
 
         {canUseCoPilot && coPilotOpen && <CoPilotCursorOverlay session={coPilotSession} />}
 
-        {hud.status === 'PLAYING' && !hud.hasInteracted && (
+        {hud.status === 'PLAYING' && !hud.hasInteracted && (!isFeed || feedEngaged) && (
           <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center px-4">
             <div className="inline-flex items-center gap-2 rounded-2xl bg-slate-950/75 border border-white/10 backdrop-blur-sm px-3.5 py-2 shadow-lg">
               <Sparkles className="w-4 h-4 text-cyan-300" />

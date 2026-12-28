@@ -1,8 +1,15 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { getFactoryPackageBySlug, type GamePackageV2 } from '@crickiq/game-engine';
 import { getApiBaseUrl } from '../../services/storage';
+import {
+  isFeedAttractMode,
+  isFeedEmbedMode,
+  mountFeedEmbedBridge,
+} from '../../services/feed-embed';
 import { fetchGameBySlug, recordGamePlay } from '../game/arcadeLibraryClient';
+import { soundEngine } from '../game/audio';
 import { isCoPilotAuthorized, setRuntimeAdminSessionToken } from '../game/coPilotAccess';
+import { ARCADE_ID_TO_PLATFORM_SLUG } from '../game/hudDefaults';
 import { createBuiltinArcadeCoPilotAdapter, type CoPilotTelemetry } from '../game/coPilotTester';
 import type { ArcadeEngineRefs } from '../game/engineMount';
 import type { GameId, GameState } from '../game/types';
@@ -153,7 +160,8 @@ export function useCreatorStudioState() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const slug = new URLSearchParams(window.location.search).get('game')?.trim().toLowerCase();
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('game')?.trim().toLowerCase();
     if (!slug || !/^[a-z0-9][a-z0-9_-]{2,47}$/.test(slug)) return;
     let cancelled = false;
     void fetchGameBySlug(slug)
@@ -162,6 +170,27 @@ export function useCreatorStudioState() {
         setPlayingGameSpec(record.spec);
         setPlayingGameSlug(record.slug);
         void recordGamePlay(record.slug);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const remixSlug = new URLSearchParams(window.location.search).get('remix')?.trim().toLowerCase();
+    if (!remixSlug || !/^[a-z0-9][a-z0-9_-]{2,47}$/.test(remixSlug)) return;
+    let cancelled = false;
+    void fetchGameBySlug(remixSlug)
+      .then((record) => {
+        if (cancelled || !record) return;
+        setAiBuilderDraft({
+          ...record.spec,
+          id: `${record.spec.id}-remix`,
+          title: `${record.spec.title} Remix`.slice(0, 48),
+        });
+        setAiBuilderOpen(true);
       })
       .catch(() => {});
     return () => {
@@ -369,6 +398,7 @@ export function useBuiltinCoPilotSession(params: {
   getCanvas: () => HTMLCanvasElement | null;
   onReset: () => void;
 }) {
+  const [feedEngaged, setFeedEngaged] = useState<boolean>(() => !isFeedEmbedMode());
   const telemetryRef = useRef<CoPilotTelemetry>({ score: 0, status: 'PLAYING' });
   telemetryRef.current = {
     score: params.score,
@@ -384,6 +414,47 @@ export function useBuiltinCoPilotSession(params: {
   const resetRef = useRef(params.onReset);
   resetRef.current = params.onReset;
 
+  const isFeed = isFeedEmbedMode();
+  const isAttract = isFeedAttractMode();
+  const platformSlug = ARCADE_ID_TO_PLATFORM_SLUG[params.activeGame] ?? params.activeGame;
+
+  useEffect(() => {
+    if (!isFeed) return;
+    soundEngine.setMuted(true);
+    const bridge = mountFeedEmbedBridge({
+      gameId: platformSlug,
+      capabilities: ['engage', 'mute', 'pause', 'insets'],
+      onMuteChange: (muted) => {
+        soundEngine.setMuted(muted);
+      },
+      onEngagedChange: (engaged) => {
+        setFeedEngaged(engaged);
+        if (engaged) {
+          document.body.classList.remove('gp-feed-attract-preview');
+          resetRef.current();
+        } else {
+          soundEngine.setMuted(true);
+          if (isAttract) {
+            document.body.classList.add('gp-feed-attract-preview');
+          }
+        }
+      },
+    });
+    return () => {
+      bridge?.destroy();
+    };
+  }, [isFeed, isAttract, platformSlug]);
+
+  useEffect(() => {
+    if (!isFeed) return;
+    document.body.classList.toggle('gp-feed-attract-preview', !feedEngaged);
+    return () => {
+      document.body.classList.remove('gp-feed-attract-preview');
+    };
+  }, [isFeed, feedEngaged]);
+
+  const feedAttractActive = isAttract && !feedEngaged;
+
   const adapter = useMemo(
     () =>
       createBuiltinArcadeCoPilotAdapter({
@@ -396,5 +467,9 @@ export function useBuiltinCoPilotSession(params: {
     [params.activeGame, params.engineRefs, params.runNonce]
   );
 
-  return useCoPilotSession(adapter, params.enabled && isCoPilotAuthorized());
+  return useCoPilotSession(
+    adapter,
+    (params.enabled && isCoPilotAuthorized()) || feedAttractActive,
+    { feedAttractMode: feedAttractActive }
+  );
 }

@@ -119,7 +119,7 @@ export function FeedApp() {
 
   const feedRef = useRef<HTMLDivElement | null>(null);
   const impressionSetRef = useRef<Set<string>>(new Set());
-  const pinnedConsumedRef = useRef(false);
+  const [pinnedSlug, setPinnedSlug] = useState<string | null>(initialPinnedSlug);
   const engagedAtRef = useRef<number>(0);
 
   const clampedIndex = items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
@@ -150,15 +150,16 @@ export function FeedApp() {
     return () => window.removeEventListener('gamepad-session-updated', onSession);
   }, []);
 
-  const loadFeed = useCallback(
-    async (targetTab: FeedTab, pinSlug?: string | null) => {
-      setLoading(true);
-      const res = await fetchFeed({
-        tab: targetTab,
-        cursor: 0,
-        limit: 15,
-        game: pinSlug ?? null,
-      });
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    void fetchFeed({
+      tab,
+      cursor: 0,
+      limit: 15,
+      game: pinnedSlug,
+    }).then((res) => {
+      if (cancelled) return;
       setItems(res.data.items);
       setNextCursor(res.data.nextCursor);
       setOffline(res.offline);
@@ -169,15 +170,11 @@ export function FeedApp() {
         feedRef.current.scrollTo({ top: 0, behavior: 'auto' });
       }
       setLoading(false);
-    },
-    []
-  );
-
-  useEffect(() => {
-    const pin = !pinnedConsumedRef.current ? initialPinnedSlug : null;
-    if (pin) pinnedConsumedRef.current = true;
-    void loadFeed(tab, pin);
-  }, [tab, initialPinnedSlug, loadFeed]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, pinnedSlug]);
 
   // Infinite scroll prefetch when approaching the end of loaded feed items
   useEffect(() => {
@@ -611,7 +608,10 @@ export function FeedApp() {
                   <button
                     key={id}
                     type="button"
-                    onClick={() => setTab(id)}
+                    onClick={() => {
+                      setPinnedSlug(null);
+                      setTab(id);
+                    }}
                     className={`min-h-[32px] px-3 rounded-full text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-[#08BCEB] text-[#070B1E]'
@@ -683,7 +683,10 @@ export function FeedApp() {
               </p>
               <button
                 type="button"
-                onClick={() => setTab('for-you')}
+                onClick={() => {
+                  setPinnedSlug(null);
+                  setTab('for-you');
+                }}
                 className="min-h-[44px] px-6 rounded-2xl bg-[#08BCEB] text-[#070B1E] font-extrabold text-sm cursor-pointer active:scale-95"
               >
                 Explore For You
