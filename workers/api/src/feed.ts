@@ -518,7 +518,9 @@ feedRouter.get('/', async (c) => {
   ]);
 
   const seedItems = getAllFeedEligibleGames();
-  const cards: Array<FeedGameCardDTO & { _curatedRank: number; _engagement: number }> = [];
+  const cards: Array<
+    FeedGameCardDTO & { _curatedRank: number; _engagement: number; _previewTier: 0 | 1 | 2 }
+  > = [];
   const seenIds = new Set<string>();
 
   for (const item of seedItems) {
@@ -585,6 +587,7 @@ feedRouter.get('/', async (c) => {
       tags: item.tags,
       _curatedRank: item.curatedRank,
       _engagement: engagement,
+      _previewTier: previewMode === 'live-attract' ? 0 : previewMode === 'video-clip' ? 1 : 2,
     });
   }
 
@@ -618,6 +621,7 @@ feedRouter.get('/', async (c) => {
       ),
       _curatedRank: ugcRank++,
       _engagement: engagement,
+      _previewTier: ugc.previewMode === 'live-attract' ? 0 : ugc.previewMode === 'video-clip' ? 1 : 2,
     });
   }
 
@@ -629,7 +633,10 @@ feedRouter.get('/', async (c) => {
     ranked.sort((a, b) => b._engagement - a._engagement || a._curatedRank - b._curatedRank);
   } else {
     ranked.sort(
-      (a, b) => b.feedRankScore - a.feedRankScore || a._curatedRank - b._curatedRank
+      (a, b) =>
+        a._previewTier - b._previewTier ||
+        b.feedRankScore - a.feedRankScore ||
+        a._curatedRank - b._curatedRank
     );
   }
 
@@ -646,7 +653,9 @@ feedRouter.get('/', async (c) => {
   }
 
   const total = ranked.length;
-  const page = ranked.slice(cursor, cursor + limit).map(({ _curatedRank, _engagement, ...dto }) => dto);
+  const page = ranked
+    .slice(cursor, cursor + limit)
+    .map(({ _curatedRank, _engagement, _previewTier, ...dto }) => dto);
   const nextCursor = cursor + page.length < total ? cursor + page.length : null;
 
   const payload: FeedResponseDTO = {

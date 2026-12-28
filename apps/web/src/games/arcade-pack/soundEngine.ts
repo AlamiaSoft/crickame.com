@@ -28,8 +28,8 @@ class SoundEngine {
 
   public settings: AudioSettings = {
     muted: false,
-    musicVolume: 0.68,
-    sfxVolume: 0.78,
+    musicVolume: 0.85,
+    sfxVolume: 0.82,
     trackId: MUSIC_CATALOG[0].id,
     customTrackName: null,
   };

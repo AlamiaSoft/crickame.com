@@ -161,6 +161,10 @@ function MiloBoomerangRunApp() {
       },
       onMuteChange: (muted) => {
         soundEngine.setMuted(muted, true);
+        if (!muted) {
+          soundEngine.unlock();
+          void soundEngine.startMusic();
+        }
         setAudio({ ...soundEngine.settings });
       },
       onPauseChange: (paused) => {

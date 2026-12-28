@@ -145,6 +145,7 @@ function FeedVideoPreviewStage({
     let cancelled = false;
 
     const tryPlay = async () => {
+      video.volume = 1.0;
       video.muted = muted;
       try {
         await video.play();
@@ -186,6 +187,7 @@ function FeedVideoPreviewStage({
     ev.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
+    video.volume = 1.0;
     video.muted = false;
     setAutoplayMutedFallback(false);
     void video.play().catch(() => {});
@@ -262,6 +264,8 @@ export function UniversalFeedPlayer({
   mutedRef.current = muted;
   const engagedRef = useRef(engaged);
   engagedRef.current = engaged;
+  const hasUserInteractedRef = useRef(hasUserInteracted);
+  hasUserInteractedRef.current = hasUserInteracted;
   const exitRef = useRef(onExitToFeed);
   exitRef.current = onExitToFeed;
   const runCompleteRef = useRef(onRunComplete);
@@ -298,7 +302,7 @@ export function UniversalFeedPlayer({
       onReady: () => {
         setLoading(false);
         const activeEngaged = engagedRef.current;
-        bridge.setMuted(activeEngaged ? mutedRef.current : true);
+        bridge.setMuted(mutedRef.current || (!activeEngaged && !hasUserInteractedRef.current));
         bridge.setKidsSafe(false);
         bridge.setInsets({ topPx: activeEngaged ? 44 : 0, bottomPx: 0, adBottomPx: 0 });
         if (activeEngaged) {
@@ -362,11 +366,11 @@ export function UniversalFeedPlayer({
       bridge.setInsets({ topPx: 44, bottomPx: 0, adBottomPx: 0 });
       bridge.engage();
     } else {
-      bridge.setMuted(true);
+      bridge.setMuted(muted || !hasUserInteracted);
       bridge.setInsets({ topPx: 0, bottomPx: 0, adBottomPx: 0 });
       bridge.disengage();
     }
-  }, [engaged, muted]);
+  }, [engaged, muted, hasUserInteracted]);
 
   const handleToggleFullscreen = () => {
     if (typeof document === 'undefined') return;
@@ -493,7 +497,7 @@ export function UniversalFeedPlayer({
             const bridge = bridgeRef.current;
             if (bridge) {
               const activeEngaged = engagedRef.current;
-              bridge.setMuted(activeEngaged ? mutedRef.current : true);
+              bridge.setMuted(mutedRef.current || (!activeEngaged && !hasUserInteractedRef.current));
               bridge.setKidsSafe(false);
               bridge.setInsets({ topPx: activeEngaged ? 44 : 0, bottomPx: 0, adBottomPx: 0 });
               if (activeEngaged) {

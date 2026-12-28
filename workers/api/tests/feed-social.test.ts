@@ -302,6 +302,15 @@ describe('TikTok-Style Feed Contract, /api/feed & /api/social/*', () => {
     expect(putJson.ok).toBe(true);
     expect(putJson.previewVideoUrl).toContain('/api/feed/clips/skyburst.webm?v=');
 
+    // Even if a static poster game has heavy historical play counts, video-clip stays strictly grouped before poster on for-you
+    for (let i = 0; i < 12; i++) {
+      await app.request('/api/feed/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Player-ID': viewerA },
+        body: JSON.stringify({ gameId: 'cat-jump', eventType: 'play_start' }),
+      });
+    }
+
     // Feed promotes skyburst right after 21 live-attract games and ahead of static posters
     const feedRes = await app.request('/api/feed?tab=for-you&limit=50', {
       headers: { 'X-Player-ID': viewerA },
