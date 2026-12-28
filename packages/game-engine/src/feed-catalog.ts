@@ -6,6 +6,7 @@
 
 import { GAME_CATALOG, type GameCatalogEntry } from './game-catalog';
 import { isKidsIsolatedGame } from './scoring-sot';
+import { CARTRIDGE_FEED_LAUNCH_IDS } from './cartridge-catalog.generated';
 
 export const OFFICIAL_FEED_CREATOR_HANDLE = '@gamepad';
 export const OFFICIAL_FEED_CREATOR_NAME = 'GAMEPAD Studio';
@@ -97,6 +98,8 @@ export const CURATED_FEED_LAUNCH_IDS: readonly string[] = [
   'circuit-run',
   'orbitlink',
   'hellfire-rider',
+  // Auto-registered Drop-In Game Cartridges
+  ...CARTRIDGE_FEED_LAUNCH_IDS,
 ];
 
 /**

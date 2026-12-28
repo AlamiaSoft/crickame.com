@@ -1,0 +1,29 @@
+{
+  "manifestVersion": "1.0",
+  "id": "frost-bros",
+  "name": "Frost Bros",
+  "category": "arcade",
+  "subgenre": "KAPLAY Ice Platformer",
+  "metaLabel": "10 Floors",
+  "shortDescription": "Blast frosty foes into rolling snowballs and chain multi-enemy floor clears across 10 icy stages.",
+  "howToPlay": [
+    "Tap Play to launch immediately.",
+    "Use touch or keyboard controls to chase a high score."
+  ],
+  "gradient": [
+    "#38BDF8",
+    "#1D4ED8"
+  ],
+  "orientationPolicy": "adaptive",
+  "engine": "KAPLAY.js + JuiceKit",
+  "creatorHandle": "@gamepad",
+  "creatorName": "GAMEPAD Studio",
+  "iconPath": "/games/frost-bros/icon.svg",
+  "version": 1,
+  "featuredInFeed": true,
+  "tags": [
+    "arcade",
+    "showcase",
+    "juicekit"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "manifestVersion": "1.0",
+  "id": "sunburst-hop",
+  "name": "Sunburst Hop",
+  "category": "arcade",
+  "subgenre": "Vertical Hopper",
+  "metaLabel": "Quick Run",
+  "shortDescription": "Leap skyward across sunlit platforms, catch sunburst boosts, and chase sky-high scores.",
+  "howToPlay": [
+    "Tap Play to launch immediately.",
+    "Use touch or keyboard controls to chase a high score."
+  ],
+  "gradient": [
+    "#FACC15",
+    "#F97316"
+  ],
+  "orientationPolicy": "adaptive",
+  "engine": "JuiceKit Canvas",
+  "creatorHandle": "@gamepad",
+  "creatorName": "GAMEPAD Studio",
+  "iconPath": "/games/sunburst-hop/icon.svg",
+  "version": 1,
+  "featuredInFeed": true,
+  "tags": [
+    "arcade",
+    "showcase",
+    "juicekit"
+  ]
+}

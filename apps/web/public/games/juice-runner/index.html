@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Sprites: Kenney.nl "Shape Characters" (CC0 1.0 Public Domain) imported via `juicekit skin import --format kenney` -->
+  <title>JUICE RUNNER — JuiceKit Pro Showcase Side-Scroller</title>
+  <link rel="stylesheet" href="/kit/tokens.css" />
+  <style>
+    @layer juicekit {
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #050811; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      #game { display: block; width: 100vw; height: 100vh; touch-action: none; }
+      .jr-top { position: absolute; inset-block-start: calc(var(--j-safe-top) + 10px); inset-inline: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+      .jr-hud { display: flex; align-items: center; gap: 12px; padding: 8px 14px; position: relative; }
+      .jr-val { font-size: 1.2rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+      .jr-lbl { font-size: 0.62rem; letter-spacing: 0.1em; color: var(--j-text-muted); font-weight: 800; }
+      .jr-combo-pill { padding: 4px 9px; border-radius: 999px; background: var(--j-accent); color: var(--j-accent-fg); font-weight: 900; font-size: 0.78rem; }
+      .jr-toast { position: absolute; inset-block-start: calc(var(--j-safe-top) + 14px); left: 50%; transform: translateX(-50%); display: none; padding: 6px 14px; font-weight: 800; font-size: 0.8rem; border-color: var(--j-accent); }
+      .jr-bottom { position: absolute; inset-block-end: calc(var(--j-safe-bottom) + 18px); inset-inline: 18px; display: flex; justify-content: space-between; pointer-events: none; }
+      .jr-btn { min-width: 112px; min-height: 54px; pointer-events: auto; position: relative; }
+      .jr-popup { position: fixed; pointer-events: none; font-weight: 900; animation: jr-pop 700ms ease-out forwards; }
+      @keyframes jr-pop { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(1.2); } }
+      .jr-xray-tag { display: none; position: absolute; font-family: ui-monospace, monospace; font-size: 0.58rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8; white-space: nowrap; }
+      .jr-xray-tag.pro { color: #fbbf24; border-color: #fbbf24; }
+      .jr-xray .jr-xray-tag { display: inline-flex; }
+      .jr-greybox .jui-panel, .jr-greybox .jui-btn { background: #2d2d2d !important; color: #ddd !important; border-color: #666 !important; box-shadow: none !important; border-radius: 2px !important; backdrop-filter: none !important; }
+    }
+  </style>
+  <script src="/kit/gamepad-cartridge-bridge.js" data-game-id="juice-runner"></script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="juice-overlay" data-theme="cyber" data-surface="dark" data-material="glass">
+    <div class="jr-top">
+      <div class="jui-panel jr-hud jui-interactive">
+        <div>
+          <div class="jr-lbl">SCORE · <span id="jr-coins">0</span> 🪙</div>
+          <div class="jr-val" id="jr-score">0</div>
+        </div>
+        <span class="jr-combo-pill" id="jr-combo">x1</span>
+        <span class="jr-xray-tag" style="inset-block-end:-18px;inset-inline-start:0;">score-combo-hud · FREE</span>
+      </div>
+      <div class="jui-row" style="pointer-events:auto;">
+        <button id="jr-mute" class="jui-btn jui-touch" type="button" style="min-width:44px;padding-inline:10px;">🔊</button>
+        <button id="jr-restart" class="jui-btn jui-touch" type="button" style="min-width:44px;padding-inline:10px;">↻</button>
+      </div>
+    </div>
+    <div id="jr-toast" class="jui-panel jr-toast">🔥 Dash Smash Combo!</div>
+    <span class="jr-xray-tag" style="inset-block-end:calc(var(--j-safe-bottom) + 80px);left:50%;transform:translateX(-50%);">sprites: kenney shape-characters · CC0 (13.4 KB)</span>
+    <div class="jr-bottom">
+      <button id="jr-jump" class="jui-btn jr-btn jui-touch jui-focusable" type="button">
+        JUMP <span class="jui-gamepad-glyph">A</span>
+        <span class="jr-xray-tag" style="inset-block-start:-18px;inset-inline-start:0;">arcade-button · FREE</span>
+      </button>
+      <button id="jr-dash" class="jui-btn jr-btn jui-touch jui-focusable" type="button" style="background:var(--j-secondary);border-color:var(--j-secondary-dark);color:var(--j-secondary-fg);">
+        DASH <span class="jui-gamepad-glyph">B</span>
+        <span class="jr-xray-tag pro" style="inset-block-start:-18px;inset-inline-end:0;">screen-fx-layer · FREE</span>
+      </button>
+    </div>
+    <div id="jr-modal" class="jui-modal-backdrop" style="display:none;">
+      <div class="jui-modal-card jui-panel">
+        <span class="jr-xray-tag pro" style="display:inline-flex;position:static;">revive-ad-gate · PRO</span>
+        <h2 style="margin:0;color:var(--j-secondary);" id="jr-modal-title">RUN ENDED</h2>
+        <div style="font-size:0.86rem;color:var(--j-text-muted);" id="jr-modal-sub">House-Ad: Try Aegis Drift Space Arena!</div>
+        <div class="jui-row">
+          <button id="jr-revive" class="jui-btn jui-touch" type="button">Continue</button>
+          <button id="jr-play" class="jui-btn jui-touch" type="button">Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { Juice } from '/kit/juicekit.esm.min.js';
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('juice-overlay');
+    const modal = document.getElementById('jr-modal');
+    const toast = document.getElementById('jr-toast');
+
+    Juice.init({ theme: 'cyber', audioPack: 'arcade', enableWebMcp: true, enableGamepad: true });
+    let palette = Juice.theme.getPalette();
+    let greybox = false, running = true, score = 0, coins = 0, combo = 1, speed = 310, shakeT = 0;
+    let W = innerWidth, H = innerHeight;
+    const resize = () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; };
+    addEventListener('resize', resize); resize();
+    const groundY = () => Math.round(H * 0.74);
+
+    let px = 120, py = groundY() - 48, vy = 0, jumps = 0, dashT = 0, spin = 0, squashX = 1, squashY = 1, runCycle = 0, wasGrounded = true;
+    let trail = [], obstacles = [], shards = [], particles = [], buildings = [];
+    for (let i = 0; i < 18; i++) buildings.push({ x: i * 110, w: 68 + Math.random() * 44, h: 70 + Math.random() * 160 });
+    let spawnT = 0.8, shardT = 0.45, last = performance.now();
+
+    // Load CC0 Kenney Shape Character sprites (imported via `juicekit skin import --format kenney`)
+    const spriteNames = [
+      'blue-body-squircle', 'green-body-circle', 'pink-body-squircle', 'purple-body-squircle',
+      'yellow-body-squircle', 'red-body-rhombus', 'purple-body-square',
+      'blue-hand-open', 'green-hand-open', 'pink-hand-open',
+      'face-a', 'face-e', 'face-h', 'face-j',
+    ];
+    const sprites = {};
+    for (const name of spriteNames) {
+      const img = new Image();
+      img.src = `./sprites/${name}.png`;
+      sprites[name] = img;
+    }
+    const ready = (name) => sprites[name] && sprites[name].complete && sprites[name].naturalWidth > 0;
+    function heroPaletteSprites() {
+      const pr = palette.preset;
+      if (pr === 'acid' || pr === 'tabletop') return { body: 'green-body-circle', hand: 'green-hand-open' };
+      if (pr === 'vapor' || pr === 'sunset') return { body: 'pink-body-squircle', hand: 'pink-hand-open' };
+      if (pr === 'clay' || pr === 'scifi') return { body: 'purple-body-squircle', hand: 'pink-hand-open' };
+      return { body: 'blue-body-squircle', hand: 'blue-hand-open' };
+    }
+
+    Juice.theme.onChange((p) => { palette = p; });
+    addEventListener('message', (e) => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'juicekit:theme' && e.data.preset) Juice.theme.setPreset(e.data.preset);
+      if (e.data.type === 'juicekit:greybox') { greybox = Boolean(e.data.enabled); overlay.classList.toggle('jr-greybox', greybox); }
+      if (e.data.type === 'juicekit:xray') overlay.classList.toggle('jr-xray', Boolean(e.data.enabled));
+    });
+
+    function pop(txt, x, y, color) {
+      if (greybox) return;
+      const s = document.createElement('span'); s.className = 'jr-popup'; s.textContent = txt;
+      s.style.left = `${x}px`; s.style.top = `${y}px`; s.style.color = color;
+      document.body.appendChild(s); setTimeout(() => s.remove(), 700);
+    }
+    function burst(x, y, color, n = 12) {
+      if (greybox) return;
+      for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 280, vy: (Math.random() - 0.7) * 240, life: 0.45, color });
+    }
+    function sync() {
+      document.getElementById('jr-score').textContent = score.toLocaleString();
+      document.getElementById('jr-coins').textContent = String(coins);
+      document.getElementById('jr-combo').textContent = `x${combo}`;
+    }
+    function reset() {
+      running = true; score = 0; coins = 0; combo = 1; speed = 310;
+      py = groundY() - 48; vy = 0; jumps = 0; dashT = 0; squashX = 1; squashY = 1; wasGrounded = true;
+      obstacles = []; shards = []; trail = []; particles = [];
+      modal.style.display = 'none'; sync(); Juice.audio.play('unlock');
+    }
+    function doJump() {
+      if (!running) return;
+      if (jumps < 2) {
+        vy = jumps === 0 ? -590 : -520;
+        jumps += 1;
+        squashX = 0.82; squashY = 1.24;
+        if (!greybox) Juice.audio.play(jumps === 1 ? 'jump' : 'doubleJump');
+        burst(px + 24, py + 48, palette.primary, 8);
+      }
+    }
+    function doDash() {
+      if (!running) return;
+      dashT = 0.28; squashX = 1.28; squashY = 0.78;
+      if (!greybox) Juice.audio.play('dash'); burst(px, py + 24, palette.accent, 10);
+    }
+
+    document.getElementById('jr-jump').addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
+    document.getElementById('jr-dash').addEventListener('pointerdown', (e) => { e.preventDefault(); doDash(); });
+    document.getElementById('jr-play').addEventListener('click', reset);
+    document.getElementById('jr-restart').addEventListener('click', reset);
+    document.getElementById('jr-revive').addEventListener('click', () => { running = true; obstacles = []; modal.style.display = 'none'; Juice.audio.play('victory'); });
+    document.getElementById('jr-mute').addEventListener('click', (e) => { e.currentTarget.textContent = Juice.audio.toggleMute() ? '🔇' : '🔊'; });
+    addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); doJump(); } if (e.code === 'ShiftLeft' || e.code === 'KeyD') doDash(); });
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const gy = groundY();
+      if (running) {
+        speed = Math.min(540, speed + dt * 9);
+        runCycle += dt * (speed / 28);
+        vy += 1620 * dt; py += vy * dt;
+        const grounded = py >= gy - 48;
+        if (grounded) {
+          if (!wasGrounded) { squashX = 1.24; squashY = 0.78; }
+          py = gy - 48; vy = 0; jumps = 0; spin = 0;
+        } else if (jumps === 2) {
+          spin += dt * 11;
+        }
+        wasGrounded = grounded;
+        squashX += (1 - squashX) * Math.min(1, dt * 12);
+        squashY += (1 - squashY) * Math.min(1, dt * 12);
+        if (dashT > 0) dashT -= dt;
+        if (shakeT > 0) shakeT -= dt;
+        trail.push({ x: px + 24, y: py + 24, life: 0.22 });
+        if (trail.length > 14) trail.shift();
+
+        for (const b of buildings) { b.x -= speed * 0.22 * dt; if (b.x + b.w < 0) b.x = W + 20; }
+        spawnT -= dt;
+        if (spawnT <= 0) {
+          obstacles.push({
+            x: W + 40,
+            w: 44,
+            h: 44 + Math.random() * 14,
+            variant: Math.random() < 0.5 ? 'red-body-rhombus' : 'purple-body-square',
+            bobPhase: Math.random() * Math.PI * 2,
+          });
+          spawnT = Math.max(0.75, 1.45 - (speed - 310) / 420);
+        }
+        shardT -= dt; if (shardT <= 0) { shards.push({ x: W + 40, y: gy - 84 - Math.random() * 88 }); shardT = 0.62; }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i]; o.x -= speed * dt;
+          if (px + 40 > o.x + 6 && px + 8 < o.x + o.w - 6 && py + 44 > gy - o.h + 6) {
+            if (dashT > 0) {
+              obstacles.splice(i, 1); score += 180 * combo; shakeT = 0.14;
+              burst(o.x + o.w / 2, gy - o.h / 2, palette.secondary, 16); pop('SMASH!', o.x, gy - o.h - 14, palette.accent);
+              if (!greybox) { Juice.audio.play('smash'); toast.style.display = 'block'; setTimeout(() => { toast.style.display = 'none'; }, 1200); }
+              sync();
+            } else {
+              running = false; modal.style.display = 'grid';
+              document.getElementById('jr-modal-sub').textContent = `Score: ${score.toLocaleString()} · House-Ad: Try Aegis Drift!`;
+              Juice.audio.play('defeat'); break;
+            }
+          } else if (o.x + o.w < 0) obstacles.splice(i, 1);
+        }
+        for (let i = shards.length - 1; i >= 0; i--) {
+          const s = shards[i]; s.x -= speed * dt;
+          if (Math.hypot(px + 24 - s.x, py + 24 - s.y) < 36) {
+            shards.splice(i, 1); combo = Math.min(10, combo + 1); coins += 10; score += 60 * combo;
+            burst(s.x, s.y, palette.accent, 10); pop(`+${60 * combo}`, s.x, s.y, palette.accent);
+            if (!greybox) Juice.audio.play('combo', { step: combo });
+            sync();
+          } else if (s.x < -30) shards.splice(i, 1);
+        }
+      }
+
+      ctx.save();
+      if (shakeT > 0 && !greybox) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+      if (greybox) { ctx.fillStyle = '#1f1f1f'; ctx.fillRect(0, 0, W, H); }
+      else if (palette.surface === 'light') {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.75, palette.bg); bg.addColorStop(1, '#CBD5E1');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(15,23,42,0.09)';
+        for (const b of buildings) ctx.fillRect(b.x, gy - b.h, b.w, b.h);
+      } else {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#090e20'); bg.addColorStop(0.75, palette.bg); bg.addColorStop(1, '#04060d');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        for (const b of buildings) ctx.fillRect(b.x, gy - b.h, b.w, b.h);
+      }
+      ctx.fillStyle = greybox ? '#555' : palette.primary; ctx.fillRect(0, gy, W, 4);
+      const heroSet = heroPaletteSprites();
+      if (!greybox) {
+        for (let i = 0; i < trail.length; i++) {
+          const tr = trail[i]; tr.x -= speed * 0.4 * dt;
+          ctx.globalAlpha = (i / trail.length) * 0.28;
+          if (ready(heroSet.body)) {
+            ctx.drawImage(sprites[heroSet.body], tr.x - 19, tr.y - 19, 38, 38);
+          } else {
+            ctx.fillStyle = dashT > 0 ? palette.accent : palette.primary;
+            ctx.fillRect(tr.x - 14, tr.y - 14, 28, 28);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Ground shadow under hero
+      if (!greybox) {
+        const distGround = Math.max(0, gy - (py + 48));
+        const shScale = Math.max(0.35, 1 - distGround / 220);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.ellipse(px + 24, gy + 2, 22 * shScale, 5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Hero Character (CC0 Kenney Shape Characters sprite or Grey-Box rectangle)
+      const runBob = (py >= gy - 48 && running && !greybox) ? Math.sin(runCycle * 1.8) * 3 : 0;
+      ctx.save(); ctx.translate(px + 24, py + 24 + runBob); ctx.rotate(spin); ctx.scale(squashX, squashY);
+      if (greybox || !ready(heroSet.body)) {
+        ctx.fillStyle = greybox ? '#ccc' : (dashT > 0 ? palette.accent : palette.primary);
+        if (!greybox) { ctx.shadowColor = palette.primary; ctx.shadowBlur = 16; }
+        ctx.fillRect(-20, -20, 40, 40); ctx.shadowBlur = 0;
+      } else {
+        if (dashT > 0) { ctx.shadowColor = palette.accent; ctx.shadowBlur = 22; }
+        const swing = Math.sin(runCycle * 1.8) * 6;
+        if (ready(heroSet.hand)) {
+          ctx.drawImage(sprites[heroSet.hand], -32, -2 - swing, 18, 20);
+          ctx.drawImage(sprites[heroSet.hand], 15, -2 + swing, 18, 20);
+        }
+        ctx.drawImage(sprites[heroSet.body], -24, -24, 48, 48);
+        const faceKey = !running ? 'face-j' : (dashT > 0 || py < gy - 50) ? 'face-e' : 'face-a';
+        if (ready(faceKey)) ctx.drawImage(sprites[faceKey], -16, -12, 32, 22);
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+
+      // Enemy / Obstacle Characters (CC0 Kenney Shape Characters or Grey-Box rectangles)
+      for (const o of obstacles) {
+        const obsBob = greybox ? 0 : Math.sin(runCycle + o.bobPhase) * 2.5;
+        if (greybox || !ready(o.variant)) {
+          ctx.fillStyle = greybox ? '#777' : palette.secondary;
+          ctx.fillRect(o.x, gy - o.h, o.w, o.h);
+        } else {
+          ctx.fillStyle = 'rgba(0,0,0,0.24)';
+          ctx.beginPath(); ctx.ellipse(o.x + o.w / 2, gy + 2, o.w * 0.44, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.drawImage(sprites[o.variant], o.x, gy - o.h + obsBob, o.w, o.h);
+          if (ready('face-h')) {
+            ctx.drawImage(sprites['face-h'], o.x + o.w * 0.16, gy - o.h + obsBob + o.h * 0.28, o.w * 0.68, o.h * 0.42);
+          }
+        }
+      }
+      for (const s of shards) {
+        ctx.fillStyle = greybox ? '#ddd' : palette.accent;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 11, 0, Math.PI * 2); ctx.fill();
+        if (!greybox) {
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.beginPath(); ctx.arc(s.x - 3, s.y - 3, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, pt.life * 2); ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, 5, 5);
+      }
+      ctx.globalAlpha = 1; ctx.restore();
+      requestAnimationFrame(frame);
+    }
+    sync(); requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

@@ -1,0 +1,3567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5b83d" />
+  <title>Honeycomb Harvest — Pollen Peeling Puzzle</title>
+  <link rel="stylesheet" href="/kit/tokens.css" />
+  <link rel="stylesheet" href="/kit/juicekit-ui.css" />
+  <style>
+    @layer juicekit {
+      :root {
+        --hh-ink: #2b1a0e;
+        --hh-ink-soft: #5c3d24;
+        --hh-cream: #fff9ee;
+        --hh-parchment: #f4e6cc;
+        --hh-wood: #8b5a2b;
+        --hh-wood-dark: #5c3818;
+        --hh-honey: #e89b1a;
+        --hh-honey-dark: #a66200;
+        --hh-honey-glow: rgba(232, 155, 26, 0.38);
+        --hh-sage: #3d8b40;
+        --hh-sage-dark: #255a28;
+        --hh-coral: #c84b31;
+        --hh-coral-dark: #872b18;
+        --hh-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: linear-gradient(180deg, #fff6da 0%, #f9e6b2 55%, #dcecc4 100%);
+        color: var(--hh-ink);
+        font-family: var(--hh-font);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      #game-root {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #game-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: pointer;
+      }
+
+      /* Warm sunlit overrides scoped strictly inside #juice-overlay */
+      #juice-overlay {
+        color: var(--hh-ink);
+        font-family: var(--hh-font);
+      }
+
+      #juice-overlay .jui-panel {
+        background: #fff9ee;
+        color: var(--hh-ink);
+        border: 2px solid #c9a165;
+        box-shadow: 0 4px 0 rgba(92, 56, 24, 0.24), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      }
+
+      /* Top JuiceKit HUD row compact responsive layout */
+      #juice-overlay > .jui-row {
+        gap: 0.45rem !important;
+        padding-inline: 0;
+        max-width: 680px;
+        margin-inline: auto;
+        inset-inline: calc(var(--j-safe-left, 0px) + 10px) calc(var(--j-safe-right, 0px) + 10px) !important;
+        inset-block-start: calc(var(--j-safe-top, 0px) + 8px) !important;
+      }
+
+      #juice-overlay .jui-score-hud {
+        min-width: 0;
+        padding-block: 0.36rem;
+        padding-inline: 0.65rem;
+        gap: 0.5rem;
+        border-radius: 14px;
+        background: #fff9ee;
+        color: var(--hh-ink);
+      }
+
+      #juice-overlay .jui-score-label,
+      #juice-overlay .jui-bar-head {
+        color: var(--hh-ink-soft);
+        font-weight: 800;
+        font-size: 0.66rem;
+      }
+
+      #juice-overlay .jui-score-val {
+        color: var(--hh-ink);
+        font-size: 1.18rem;
+      }
+
+      #juice-overlay .jui-combo-wrap,
+      #juice-overlay .jui-combo-ring {
+        width: 34px;
+        height: 34px;
+      }
+
+      #juice-overlay .jui-combo-track {
+        stroke: #e5d2b0;
+      }
+
+      #juice-overlay .jui-combo-fill {
+        stroke: #d97706;
+      }
+
+      #juice-overlay .jui-combo-text {
+        color: #9a4b00;
+        font-size: 0.7rem;
+      }
+
+      #juice-overlay .jui-vitals {
+        min-width: 0;
+        max-width: 220px;
+        padding-block: 0.38rem;
+        padding-inline: 0.65rem;
+        gap: 0.28rem;
+        border-radius: 14px;
+        background: #fff9ee;
+        color: var(--hh-ink);
+      }
+
+      #juice-overlay .jui-hp-num {
+        color: var(--hh-ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      #juice-overlay .jui-bar-track {
+        background: #ead9bc;
+        height: 10px;
+      }
+
+      #juice-overlay .jui-stam-track {
+        height: 5px;
+      }
+
+      #juice-overlay .jui-hp-fill {
+        background: linear-gradient(90deg, #e07a2f, #f2b705, #43a047);
+      }
+
+      #juice-overlay .jui-stam-fill {
+        background: linear-gradient(90deg, #f2b705, #e08b1a);
+      }
+
+      /* In-game compact controls bar */
+      .jui-hh-toolbar {
+        position: fixed;
+        inset-block-start: calc(var(--j-safe-top, 0px) + 64px);
+        inset-inline: calc(var(--j-safe-left, 0px) + 10px) calc(var(--j-safe-right, 0px) + 10px);
+        max-width: 680px;
+        margin-inline: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        pointer-events: none;
+        z-index: calc(var(--j-z-hud, 100) + 5);
+      }
+
+      .jui-hh-toolbar[hidden] {
+        display: none;
+      }
+
+      .jui-hh-stage-chip {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 44px;
+        padding-block: 0.3rem;
+        padding-inline: 0.7rem;
+        border-radius: 12px;
+        background: #fff9ee;
+        color: var(--hh-ink);
+        border: 2px solid #c9a165;
+        box-shadow: 0 3px 0 rgba(92, 56, 24, 0.22);
+        font-size: 0.78rem;
+        font-weight: 800;
+        line-height: 1.15;
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+
+      .jui-hh-tool-group {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        pointer-events: none;
+      }
+
+      .jui-hh-icon-btn {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding-block: 0.35rem;
+        padding-inline: 0.65rem;
+        border-radius: 12px;
+        border: 2px solid #9d6820;
+        background: linear-gradient(180deg, #ffe08a 0%, #f5b436 100%);
+        color: var(--hh-ink);
+        font-family: var(--hh-font);
+        font-weight: 900;
+        font-size: 0.85rem;
+        line-height: 1.1;
+        box-shadow: 0 3px 0 #8a5614;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        white-space: normal;
+        text-align: center;
+        overflow-wrap: break-word;
+      }
+
+      .jui-hh-icon-btn:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #8a5614;
+      }
+
+      .jui-hh-icon-btn[data-speed="2"] {
+        background: linear-gradient(180deg, #ffd170 0%, #ea8c1b 100%);
+        border-color: #8f470c;
+        color: var(--hh-ink);
+      }
+
+      .jui-hh-icon-btn[data-speed="3"] {
+        background: linear-gradient(180deg, #ffb673 0%, #dc5f2c 100%);
+        border-color: #7c270e;
+        color: #fff9ee;
+        box-shadow: 0 3px 0 #7c270e;
+      }
+
+      .jui-hh-icon-btn.jui-hh-btn-cream {
+        background: #fff9ee;
+        color: var(--hh-ink);
+        border-color: #b88b4e;
+        box-shadow: 0 3px 0 rgba(92, 56, 24, 0.25);
+      }
+
+      /* Modals: explicit dark ink on warm cream, scrollable, pan-y safe, wrapping buttons */
+      #juice-overlay .jui-modal-backdrop {
+        background: rgba(54, 34, 14, 0.42);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        padding: max(12px, var(--j-safe-top, 0px)) max(12px, var(--j-safe-right, 0px)) max(12px, var(--j-safe-bottom, 0px)) max(12px, var(--j-safe-left, 0px));
+        overflow-y: auto;
+        touch-action: pan-y;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #juice-overlay .jui-modal-card {
+        background: #fff9ee;
+        color: var(--hh-ink);
+        border: 3px solid #c28e46;
+        border-radius: 22px;
+        box-shadow: 0 8px 0 rgba(92, 56, 24, 0.28), 0 18px 40px rgba(64, 38, 12, 0.25);
+        max-height: 82dvh;
+        width: min(410px, 94vw);
+        min-width: 0;
+        overflow-y: auto;
+        touch-action: pan-y;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding-block: 1.2rem;
+        padding-inline: 1.15rem;
+        gap: 0.72rem;
+      }
+
+      #juice-overlay .jui-modal-card h1,
+      #juice-overlay .jui-modal-card h2,
+      #juice-overlay .jui-modal-card h3,
+      #juice-overlay .jui-modal-card p,
+      #juice-overlay .jui-modal-card strong,
+      #juice-overlay .jui-modal-card span,
+      #juice-overlay .jui-modal-card label {
+        color: var(--hh-ink);
+      }
+
+      #juice-overlay .jui-modal-card .jui-hh-muted,
+      #juice-overlay .jui-pre-tip,
+      #juice-overlay .jui-pause-hint {
+        color: var(--hh-ink-soft);
+      }
+
+      #juice-overlay .jui-pre-title {
+        color: #9e5600;
+        font-size: 1.22rem;
+        letter-spacing: 0.04em;
+        margin: 0;
+      }
+
+      #juice-overlay .jui-pre-bar {
+        background: #ead9bc;
+      }
+
+      #juice-overlay .jui-pre-fill {
+        background: linear-gradient(90deg, #f2b705, #4caf50);
+      }
+
+      #juice-overlay .jui-splash-card {
+        background: #fff9ee;
+        color: var(--hh-ink);
+        border: 3px solid #c28e46;
+      }
+
+      #juice-overlay .jui-btn {
+        min-height: 44px;
+        min-width: 44px;
+        background: linear-gradient(180deg, #ffd25a 0%, #e59315 100%);
+        color: var(--hh-ink);
+        border: 2px solid #965b08;
+        border-radius: 14px;
+        box-shadow: 0 4px 0 #8a5105;
+        font-family: var(--hh-font);
+        font-weight: 900;
+        font-size: 0.94rem;
+        text-transform: none;
+        white-space: normal;
+        text-align: center;
+        overflow-wrap: break-word;
+        line-height: 1.2;
+        padding-block: 0.58rem;
+        padding-inline: 1rem;
+        touch-action: pan-y manipulation;
+      }
+
+      #juice-overlay .jui-btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #8a5105;
+      }
+
+      #juice-overlay .jui-btn-sage {
+        background: linear-gradient(180deg, #6cc46f 0%, #3d8b40 100%);
+        color: #fffdf8;
+        border-color: #255a28;
+        box-shadow: 0 4px 0 #255a28;
+      }
+
+      #juice-overlay .jui-btn-sage:active {
+        box-shadow: 0 1px 0 #255a28;
+      }
+
+      #juice-overlay .jui-core-btn-ghost,
+      #juice-overlay .jui-btn-cream {
+        background: #f4e6cc;
+        color: var(--hh-ink);
+        border-color: #b78d56;
+        box-shadow: 0 4px 0 #9f7540;
+      }
+
+      #juice-overlay .jui-btn-cream:active,
+      #juice-overlay .jui-core-btn-ghost:active {
+        box-shadow: 0 1px 0 #9f7540;
+      }
+
+      #juice-overlay .jui-btn-disabled {
+        background: #e2d5be;
+        color: #5b4530;
+        border-color: #b6a285;
+        box-shadow: 0 2px 0 #a39073;
+        cursor: default;
+        opacity: 1;
+      }
+
+      #juice-overlay .jui-new-best {
+        background: #c84b31;
+        color: #fffaf2;
+      }
+
+      #juice-overlay .jui-v-score {
+        color: #9e5600;
+      }
+
+      #juice-overlay .jui-v-stars-big .jui-star {
+        color: #e2a200;
+      }
+
+      #juice-overlay .jui-core-revive-count {
+        color: #b5451b;
+      }
+
+      #juice-overlay .jui-core-popup {
+        color: var(--hh-ink);
+        background: rgba(255, 249, 238, 0.92);
+        border: 1px solid #d4a14d;
+        border-radius: 999px;
+        padding: 1px 7px;
+        text-shadow: none;
+      }
+
+      #juice-overlay .jui-core-popup.jui-crit {
+        color: #9a3412;
+        background: #fff1c2;
+        border-color: #d97706;
+      }
+
+      #juice-overlay .jui-settings {
+        width: 100%;
+        min-width: 0;
+        background: #f8eed9;
+        color: var(--hh-ink);
+        border: 2px solid #d4b078;
+        border-radius: 14px;
+        padding: 0.75rem;
+        box-shadow: none;
+      }
+
+      #juice-overlay .jui-set-row {
+        color: var(--hh-ink);
+        font-weight: 700;
+        min-height: 44px;
+        touch-action: pan-y manipulation;
+      }
+
+      #juice-overlay .jui-set-row input[type="range"] {
+        min-height: 44px;
+        width: 132px;
+        accent-color: #d97706;
+        touch-action: pan-y manipulation;
+      }
+
+      #juice-overlay .jui-set-row input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+        accent-color: #3d8b40;
+        touch-action: pan-y manipulation;
+      }
+
+      /* Home floating card sits transparently over live animated meadow hero */
+      .jui-hh-home-backdrop {
+        background: linear-gradient(180deg, rgba(255, 246, 218, 0.14) 0%, rgba(72, 46, 18, 0.28) 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        align-items: end !important;
+        padding-block-end: max(20px, calc(var(--j-safe-bottom, 0px) + 14px)) !important;
+      }
+
+      .jui-hh-title-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+        text-align: center;
+      }
+
+      .jui-hh-title-badge h1 {
+        margin: 0;
+        font-size: clamp(1.55rem, 6vw, 2.1rem);
+        line-height: 1.05;
+        color: var(--hh-ink);
+        letter-spacing: -0.02em;
+      }
+
+      .jui-hh-pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.45rem;
+        width: 100%;
+      }
+
+      .jui-hh-stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding-block: 0.25rem;
+        padding-inline: 0.65rem;
+        border-radius: 999px;
+        background: #f4e6cc;
+        color: var(--hh-ink);
+        border: 1.5px solid #cba368;
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .jui-hh-action-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+        width: 100%;
+      }
+
+      .jui-hh-full {
+        grid-column: 1 / -1;
+      }
+
+      .jui-hh-level-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        width: 100%;
+      }
+
+      .jui-hh-level-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.7rem 0.85rem;
+        border-radius: 14px;
+        background: #f8eed9;
+        color: var(--hh-ink);
+        border: 2px solid #cfa569;
+        text-align: start;
+        cursor: pointer;
+        touch-action: pan-y manipulation;
+        min-height: 60px;
+      }
+
+      .jui-hh-level-card:hover {
+        background: #fff3d2;
+      }
+
+      .jui-hh-level-card.is-locked {
+        background: #e5dac7;
+        color: #5b4530;
+        border-color: #b7a48a;
+        cursor: default;
+      }
+
+      .jui-hh-level-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+      }
+
+      .jui-hh-level-name {
+        font-weight: 900;
+        font-size: 0.94rem;
+        color: var(--hh-ink);
+        overflow-wrap: break-word;
+      }
+
+      .jui-hh-level-meta {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--hh-ink-soft);
+        overflow-wrap: break-word;
+      }
+
+      .jui-hh-level-stars {
+        font-size: 1rem;
+        font-weight: 900;
+        color: #c28400;
+        flex-shrink: 0;
+      }
+
+      .jui-hh-streak-row {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.25rem;
+        width: 100%;
+      }
+
+      .jui-hh-streak-day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-block: 0.45rem;
+        padding-inline: 0.15rem;
+        border-radius: 10px;
+        background: #f4e6cc;
+        color: var(--hh-ink);
+        border: 1.5px solid #cba368;
+        font-size: 0.68rem;
+        font-weight: 800;
+      }
+
+      .jui-hh-streak-day.is-claimed {
+        background: #d8efd4;
+        border-color: #3d8b40;
+        color: #1c4a1f;
+      }
+
+      .jui-hh-streak-day.is-today {
+        background: #ffe184;
+        border-color: #b86f00;
+        color: var(--hh-ink);
+      }
+
+      /* Toast slot placement */
+      .jui-hh-toast-host {
+        position: fixed;
+        inset-block-end: calc(var(--j-safe-bottom, 0px) + 14px);
+        inset-inline: 0;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+        z-index: var(--j-z-toasts, 400);
+        padding-inline: 12px;
+      }
+
+      #juice-overlay .jui-toast {
+        background: #fff9ee;
+        color: var(--hh-ink);
+        border: 2px solid #d98d18;
+        border-radius: 14px;
+        padding: 0.55rem 0.9rem;
+        box-shadow: 0 5px 0 rgba(92, 56, 24, 0.22);
+      }
+
+      #juice-overlay .jui-toast-title {
+        color: #9e5600;
+      }
+
+      #juice-overlay .jui-toast-sub {
+        color: var(--hh-ink-soft);
+      }
+
+      .jui-hh-canvas-share {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .jui-hh-emblem-mini {
+        width: 52px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+      }
+
+      @media (max-width: 520px) {
+        #juice-overlay > .jui-row {
+          gap: 0.35rem !important;
+        }
+        #juice-overlay .jui-score-hud {
+          flex: 1.05 1 0;
+          padding-inline: 0.5rem;
+          gap: 0.35rem;
+        }
+        #juice-overlay .jui-vitals {
+          flex: 1 1 0;
+          max-width: none;
+          padding-inline: 0.5rem;
+        }
+        #juice-overlay .jui-score-val {
+          font-size: 1.05rem;
+        }
+        .jui-hh-toolbar {
+          inset-block-start: calc(var(--j-safe-top, 0px) + 60px);
+        }
+        .jui-hh-stage-chip {
+          font-size: 0.72rem;
+          padding-inline: 0.55rem;
+        }
+        .jui-hh-icon-btn {
+          font-size: 0.78rem;
+          padding-inline: 0.52rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #juice-overlay .jui-hh-icon-btn,
+        #juice-overlay .jui-btn,
+        #juice-overlay .jui-toast {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+
+      /* Showcase Toolbar Hooks: Grey-Box & Component X-Ray */
+      #game-root.jui-hh-greybox {
+        filter: grayscale(1) contrast(0.86);
+      }
+
+      .jui-hh-xray-strip {
+        position: fixed;
+        inset-block-start: calc(var(--j-safe-top, 0px) + 114px);
+        inset-inline: 8px;
+        z-index: 420;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        pointer-events: none;
+      }
+
+      .jui-hh-xray-strip[hidden] {
+        display: none;
+      }
+
+      .jui-hh-xray-pill {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(6, 12, 24, 0.88);
+        color: #ffd54f;
+        border: 1px solid rgba(255, 213, 79, 0.55);
+      }
+    }
+  </style>
+  <script src="/kit/gamepad-cartridge-bridge.js" data-game-id="honeycomb-harvest"></script>
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="Honeycomb Harvest game board"></canvas>
+  </div>
+
+  <script src="/kit/juicekit.min.js"></script>
+  <script src="/kit/juicekit-ui.min.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. Safe Storage & Reduced Motion Helpers
+      // ============================================================
+      const safeStorage = {
+        get(key, fallback = null) {
+          try {
+            const v = window.localStorage.getItem(key);
+            return v === null ? fallback : v;
+          } catch (_) {
+            return fallback;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, String(val));
+          } catch (_) {
+            // ignore storage errors in restricted webviews
+          }
+        },
+      };
+
+      const prefersReducedQuery = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+
+      function isReducedMotion() {
+        const ov = document.getElementById('juice-overlay');
+        const juiceZero = ov && ov.style.getPropertyValue('--j-juice') === '0';
+        return Boolean(userReducedMotion || juiceZero || (prefersReducedQuery && prefersReducedQuery.matches));
+      }
+
+      // ============================================================
+      // 2. Initialize JuiceKit, Theme, GEC v1.0 & Audio
+      // ============================================================
+      const EMBLEM_SVG = `
+        <svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">
+          <defs>
+            <linearGradient id="hcGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffe27a"/>
+              <stop offset="100%" stop-color="#e39214"/>
+            </linearGradient>
+            <linearGradient id="hcWing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+              <stop offset="100%" stop-color="#cde9ff" stop-opacity="0.72"/>
+            </linearGradient>
+          </defs>
+          <polygon points="40,6 68,22 68,54 40,70 12,54 12,22" fill="url(#hcGold)" stroke="#6e3f08" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="40,14 60,26 60,50 40,62 20,50 20,26" fill="#ffefc2" fill-opacity="0.45"/>
+          <ellipse cx="29" cy="28" rx="11" ry="7" transform="rotate(-28 29 28)" fill="url(#hcWing)" stroke="#4c6b80" stroke-width="2"/>
+          <ellipse cx="51" cy="28" rx="11" ry="7" transform="rotate(28 51 28)" fill="url(#hcWing)" stroke="#4c6b80" stroke-width="2"/>
+          <ellipse cx="40" cy="42" rx="13" ry="15" fill="#f7b71a" stroke="#2b1a0e" stroke-width="2.5"/>
+          <path d="M29,39 Q40,42 51,39 M28,46 Q40,49 52,46" stroke="#2b1a0e" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <circle cx="35.5" cy="33.5" r="2" fill="#2b1a0e"/>
+          <circle cx="44.5" cy="33.5" r="2" fill="#2b1a0e"/>
+          <circle cx="36.2" cy="32.8" r="0.7" fill="#fff"/>
+          <circle cx="45.2" cy="32.8" r="0.7" fill="#fff"/>
+          <path d="M35,27 Q31,20 27,21 M45,27 Q49,20 53,21" stroke="#2b1a0e" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>`;
+
+      Juice.init({
+        theme: 'clay',
+        audioPack: 'casual',
+        fonts: 'system',
+        enableWebMcp: true,
+        enableGamepad: true,
+        autoFx: true,
+      });
+
+      Juice.theme.update({
+        primary: '#e08b1a',
+        secondary: '#c84b31',
+        accent: '#3d8b40',
+        surface: 'light',
+        material: 'clay',
+        radius: 16,
+        depth: 4,
+        caps: false,
+      });
+
+      Juice.audio.setThrottle(65);
+
+      const overlayRoot = document.getElementById('juice-overlay');
+      const hudWire = JuiceUI.wire(Juice, { hpLabel: 'Dock Free', silentHp: true });
+
+      const TOTAL_STAGES = 3;
+      const gec = JuiceUI.createExperienceContract({
+        gameId: 'honeycomb-harvest',
+        title: 'Honeycomb Harvest',
+        profile: 'arcade-meta',
+        totalLevels: TOTAL_STAGES,
+      });
+
+      const { flow, store, music } = JuiceUI.createExperience(gec, {
+        bus: Juice.bus,
+        audio: Juice.audio,
+        music: { style: 'cozy' },
+      });
+
+      // Initialize audio volumes with music louder than SFX (100% / 35%)
+      const initialSettings = store.getState().settings || {};
+      const musicVolInit = Number.isFinite(initialSettings.musicVolume) ? initialSettings.musicVolume : 1.0;
+      const sfxVolInit = Number.isFinite(initialSettings.sfxVolume) ? initialSettings.sfxVolume : 0.35;
+      let userReducedMotion = Boolean(initialSettings.reducedMotion);
+
+      music.setVolume(musicVolInit);
+      Juice.audio.setVolume('music', musicVolInit);
+      Juice.audio.setVolume('sfx', sfxVolInit);
+      if (overlayRoot) {
+        overlayRoot.style.setProperty('--j-juice', userReducedMotion ? '0' : '1');
+      }
+
+      // Persist clean initial defaults so store uses exact keys musicVolume / sfxVolume
+      store.setSettings({
+        musicVolume: musicVolInit,
+        sfxVolume: sfxVolInit,
+        reducedMotion: userReducedMotion,
+      });
+
+      const toastHost = document.createElement('div');
+      toastHost.className = 'jui-hh-toast-host';
+      overlayRoot.appendChild(toastHost);
+      const toaster = new JuiceUI.AchievementToast({ audio: Juice.audio }).mount(toastHost);
+
+      function showToast(icon, title, subtitle) {
+        try {
+          toaster.push({ icon, title, subtitle });
+        } catch (_) {
+          // ignore if toast container detached
+        }
+      }
+
+      let musicStarted = false;
+      function unlockAudio() {
+        try { Juice.audio.resume(); } catch (_) {}
+        try {
+          if (!musicStarted) {
+            musicStarted = true;
+            music.start();
+          }
+          music.resume();
+        } catch (_) {}
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          try { Juice.audio.resume(); } catch (_) {}
+          try { music.resume(); } catch (_) {}
+        }
+      });
+
+      // ============================================================
+      // 3. Toolbar (Stage badge, Speed 1x/2x/3x, Settings, Pause)
+      // ============================================================
+      const toolbarEl = document.createElement('div');
+      toolbarEl.className = 'jui-hh-toolbar';
+      toolbarEl.hidden = true;
+      toolbarEl.innerHTML = `
+        <div class="jui-hh-stage-chip" id="hh-stage-chip">Lv 1 · Daisy</div>
+        <div class="jui-hh-tool-group">
+          <button type="button" class="jui-hh-icon-btn" id="hh-speed-btn" data-speed="1" aria-label="Toggle speed">1x</button>
+          <button type="button" class="jui-hh-icon-btn jui-hh-btn-cream" id="hh-settings-btn" aria-label="Settings">⚙</button>
+          <button type="button" class="jui-hh-icon-btn jui-hh-btn-cream" id="hh-pause-btn" aria-label="Pause">⏸</button>
+        </div>
+      `;
+      overlayRoot.appendChild(toolbarEl);
+
+      const stageChipEl = toolbarEl.querySelector('#hh-stage-chip');
+      const speedBtnEl = toolbarEl.querySelector('#hh-speed-btn');
+      const settingsBtnEl = toolbarEl.querySelector('#hh-settings-btn');
+      const pauseBtnEl = toolbarEl.querySelector('#hh-pause-btn');
+
+      let speedMult = Number(safeStorage.get('hh_speed', '1')) || 1;
+      if (![1, 2, 3].includes(speedMult)) speedMult = 1;
+      function syncSpeedButton() {
+        speedBtnEl.textContent = `${speedMult}x`;
+        speedBtnEl.dataset.speed = String(speedMult);
+      }
+      syncSpeedButton();
+
+      // Hide HUD top row during splash/home so title hero shines cleanly
+      function setHudVisible(visible) {
+        toolbarEl.hidden = !visible;
+        const wireRow = overlayRoot.querySelector(':scope > .jui-row');
+        if (wireRow) {
+          wireRow.style.visibility = visible ? 'visible' : 'hidden';
+          wireRow.style.opacity = visible ? '1' : '0';
+        }
+      }
+      setHudVisible(false);
+
+      // ============================================================
+      // 4. Pollen Color Palette (High Contrast Against Cream Tray)
+      // ============================================================
+      const POLLEN_COLORS = [
+        { id: 'petal',  name: 'Ivory Petal', fill: '#fff8ec', hi: '#ffffff', shade: '#c8d2df', rim: '#7b8a9b', bee: '#d8e6f2', text: '#2b1a0e' },
+        { id: 'honey',  name: 'Honey Gold',  fill: '#f6b81e', hi: '#ffe97d', shade: '#bd7c00', rim: '#784b00', bee: '#f7c52e', text: '#2b1a0e' },
+        { id: 'coral',  name: 'Coral Blush', fill: '#ef6b51', hi: '#ffa891', shade: '#b53822', rim: '#7a2011', bee: '#f06e54', text: '#fffaf2' },
+        { id: 'leaf',   name: 'Meadow Leaf', fill: '#48a84c', hi: '#8be08e', shade: '#286e2b', rim: '#1a491c', bee: '#4caf50', text: '#fffaf2' },
+        { id: 'cocoa',  name: 'Cocoa Seed',  fill: '#7d4a2c', hi: '#b57b56', shade: '#4c2814', rim: '#301709', bee: '#8f5534', text: '#fffaf2' },
+        { id: 'amber',  name: 'Marigold',    fill: '#f5841f', hi: '#ffc470', shade: '#ba5100', rim: '#753100', bee: '#f78e2a', text: '#2b1a0e' },
+        { id: 'rose',   name: 'Rose Tulip',  fill: '#de456a', hi: '#ff8da8', shade: '#9e1d3e', rim: '#690f27', bee: '#e64e73', text: '#fffaf2' },
+        { id: 'violet', name: 'Lavender',    fill: '#8b5ce6', hi: '#c7abff', shade: '#5930a8', rim: '#381b70', bee: '#9466ee', text: '#fffaf2' },
+        { id: 'sky',    name: 'Bluebell',    fill: '#3a94de', hi: '#89caff', shade: '#1e5f99', rim: '#123b61', bee: '#45a0eb', text: '#fffaf2' },
+      ];
+      const COLOR_BY_ID = Object.fromEntries(POLLEN_COLORS.map((c) => [c.id, c]));
+
+      // ============================================================
+      // 5. Progressive Flower Mosaic Stages (16x16, 20x20, 24x24)
+      // ============================================================
+      function buildDaisy16() {
+        const size = 16;
+        const grid = Array.from({ length: size }, () => Array(size).fill(null));
+        const cx = 7.5, cy = 6.9;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const dx = c - cx;
+            const dy = r - cy;
+            const dist = Math.hypot(dx, dy);
+            const ang = Math.atan2(dy, dx);
+            const petalWave = Math.cos(ang * 8) * 1.45;
+            if (dist < 2.15) {
+              grid[r][c] = 'honey';
+            } else if (dist < 3.15) {
+              grid[r][c] = 'coral';
+            } else if (dist < 5.75 + petalWave && r <= 12) {
+              grid[r][c] = 'petal';
+            }
+          }
+        }
+        // Cute stem + two rounded leaves
+        for (let r = 12; r < size; r++) {
+          grid[r][7] = 'leaf';
+          grid[r][8] = 'leaf';
+        }
+        // Left leaf
+        [[12,3],[12,4],[12,5],[13,3],[13,4],[13,5],[13,6],[14,4],[14,5],[14,6]].forEach(([r, c]) => { grid[r][c] = 'leaf'; });
+        // Right leaf
+        [[12,10],[12,11],[12,12],[13,9],[13,10],[13,11],[13,12],[14,9],[14,10],[14,11]].forEach(([r, c]) => { grid[r][c] = 'leaf'; });
+        // Tiny golden dew specks on leaf tips for variety
+        grid[13][2] = 'honey';
+        grid[13][13] = 'honey';
+        // Make coral ring crisp around honey center
+        return grid;
+      }
+
+      function buildSunflower20() {
+        const size = 20;
+        const grid = Array.from({ length: size }, () => Array(size).fill(null));
+        const cx = 9.5, cy = 8.4;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const dx = c - cx;
+            const dy = r - cy;
+            const dist = Math.hypot(dx, dy);
+            const ang = Math.atan2(dy, dx);
+            const outerWave = Math.cos(ang * 12) * 1.35;
+            const innerWave = Math.cos(ang * 12 + Math.PI / 12) * 0.9;
+            if (dist < 3.1) {
+              grid[r][c] = (r + c) % 3 === 0 ? 'amber' : 'cocoa';
+            } else if (dist < 4.5) {
+              grid[r][c] = 'cocoa';
+            } else if (dist < 6.4 + innerWave && r <= 15) {
+              grid[r][c] = 'amber';
+            } else if (dist < 8.15 + outerWave && r <= 16) {
+              grid[r][c] = 'honey';
+            }
+          }
+        }
+        // Stem
+        for (let r = 15; r < size; r++) {
+          grid[r][9] = 'leaf';
+          grid[r][10] = 'leaf';
+        }
+        // Leaves
+        for (let c = 3; c <= 8; c++) {
+          if (c >= 4) grid[16][c] = 'leaf';
+          grid[17][c] = 'leaf';
+          if (c <= 7) grid[18][c] = 'leaf';
+        }
+        for (let c = 11; c <= 16; c++) {
+          if (c <= 15) grid[16][c] = 'leaf';
+          grid[17][c] = 'leaf';
+          if (c >= 12) grid[18][c] = 'leaf';
+        }
+        // Corner bluebell buds for rich palette contrast
+        [[1,1],[1,2],[2,1],[2,2],[1,17],[1,18],[2,17],[2,18]].forEach(([r, c]) => { grid[r][c] = 'sky'; });
+        return grid;
+      }
+
+      function buildTulipGarden24() {
+        const size = 24;
+        const grid = Array.from({ length: size }, () => Array(size).fill(null));
+        // Helper to draw a crisp cup-shaped tulip blossom centered at (cx, topR)
+        function drawTulip(cx, topR, color, rimColor) {
+          for (let dr = 0; dr < 9; dr++) {
+            const r = topR + dr;
+            if (r < 0 || r >= size) continue;
+            const halfW = dr < 2 ? 3 : dr < 6 ? 4 : dr === 6 ? 3 : 2;
+            for (let dc = -halfW; dc <= halfW; dc++) {
+              const c = cx + dc;
+              if (c < 0 || c >= size) continue;
+              // Cut notches at top for classic 3-point tulip crown
+              if (dr === 0 && (Math.abs(dc) === 1 || Math.abs(dc) === 3)) continue;
+              if (dr === 1 && Math.abs(dc) === 2) continue;
+              grid[r][c] = (dr >= 5 && Math.abs(dc) <= 1) ? rimColor : color;
+            }
+          }
+          // Stem down to garden base
+          for (let r = topR + 9; r < size - 2; r++) {
+            if (cx >= 0 && cx < size) grid[r][cx] = 'leaf';
+          }
+        }
+
+        // Three iconic tulips in a sunny garden composition
+        drawTulip(4, 6, 'rose', 'petal');
+        drawTulip(11, 2, 'amber', 'honey');
+        drawTulip(19, 5, 'violet', 'petal');
+
+        // Thicken stems slightly
+        for (let r = 15; r < 22; r++) { grid[r][5] = 'leaf'; }
+        for (let r = 11; r < 22; r++) { grid[r][12] = 'leaf'; }
+        for (let r = 14; r < 22; r++) { grid[r][18] = 'leaf'; }
+
+        // Lush overlapping emerald leaves & grass bed
+        for (let r = 15; r <= 21; r++) {
+          const span = r - 14;
+          for (let dc = 0; dc < Math.min(4, span); dc++) {
+            const c1 = 3 - dc;
+            if (c1 >= 0) grid[r][c1] = 'leaf';
+            const c2 = 13 + dc;
+            if (c2 < 17 && r >= 16) grid[r][c2] = 'leaf';
+            const c3 = 20 + dc;
+            if (c3 < size && r >= 16) grid[r][c3] = 'leaf';
+          }
+        }
+        // Garden soil/meadow base row with blooming sky bluebells
+        for (let c = 1; c < size - 1; c++) {
+          grid[22][c] = 'leaf';
+          if (c % 2 === 0 && c >= 2 && c <= 21) grid[23][c] = 'cocoa';
+          else if (c >= 2 && c <= 21) grid[23][c] = 'leaf';
+        }
+        // Accent sky forget-me-nots between stems
+        [[18,7],[18,8],[19,7],[19,8],[17,15],[17,16],[18,15],[18,16]].forEach(([r, c]) => {
+          grid[r][c] = 'sky';
+        });
+        // Sunburst corner sparkles (honey)
+        [[1,1],[1,2],[2,1],[1,21],[1,22],[2,22]].forEach(([r, c]) => {
+          grid[r][c] = 'honey';
+        });
+        // Small rose accents near center stem
+        [[13,8],[13,9],[14,8]].forEach(([r, c]) => { grid[r][c] = 'rose'; });
+        return grid;
+      }
+
+      const STAGES = [
+        {
+          id: 1,
+          name: 'Sunburst Daisy',
+          shortName: 'Daisy',
+          size: 16,
+          badge: '16×16 · Warmup',
+          hasChains: false,
+          squadSizeRange: [7, 14],
+          targetMoves: 14,
+          buildGrid: buildDaisy16,
+        },
+        {
+          id: 2,
+          name: 'Golden Sunflower',
+          shortName: 'Sunflower',
+          size: 20,
+          badge: '20×20 · 5 Colors',
+          hasChains: false,
+          squadSizeRange: [8, 16],
+          targetMoves: 20,
+          buildGrid: buildSunflower20,
+        },
+        {
+          id: 3,
+          name: 'Tulip Garden',
+          shortName: 'Tulip Garden',
+          size: 24,
+          badge: '24×24 · 2-Box Chains',
+          hasChains: true,
+          squadSizeRange: [9, 18],
+          targetMoves: 26,
+          buildGrid: buildTulipGarden24,
+        },
+      ];
+
+      // ============================================================
+      // 6. Reachability BFS & Strict Orthogonal Pathfinding
+      // ============================================================
+      const DIRS = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ];
+
+      // Returns { emptyReach: Uint8Array, exposed: Set<string>, exposedByColor: Map<string, Array<{r,c}>> }
+      // Coordinate system for emptyReach: padded by 1 on all sides: pr = r + 1, pc = c + 1
+      // Outer corridor is pr===0 || pr===size+1 || pc===0 || pc===size+1
+      function computeReachability(grid, size) {
+        const P = size + 2;
+        const emptyReach = new Uint8Array(P * P);
+        const queue = new Int32Array(P * P);
+        let head = 0, tail = 0;
+
+        // Seed entire outer perimeter corridor
+        for (let i = 0; i < P; i++) {
+          const top = i;
+          const bot = (P - 1) * P + i;
+          const lft = i * P;
+          const rgt = i * P + (P - 1);
+          if (!emptyReach[top]) { emptyReach[top] = 1; queue[tail++] = top; }
+          if (!emptyReach[bot]) { emptyReach[bot] = 1; queue[tail++] = bot; }
+          if (!emptyReach[lft]) { emptyReach[lft] = 1; queue[tail++] = lft; }
+          if (!emptyReach[rgt]) { emptyReach[rgt] = 1; queue[tail++] = rgt; }
+        }
+
+        while (head < tail) {
+          const idx = queue[head++];
+          const pr = (idx / P) | 0;
+          const pc = idx - pr * P;
+          for (let d = 0; d < 4; d++) {
+            const nr = pr + DIRS[d][0];
+            const nc = pc + DIRS[d][1];
+            if (nr < 0 || nr >= P || nc < 0 || nc >= P) continue;
+            const nIdx = nr * P + nc;
+            if (emptyReach[nIdx]) continue;
+            const gr = nr - 1;
+            const gc = nc - 1;
+            if (gr >= 0 && gr < size && gc >= 0 && gc < size && grid[gr][gc] !== null) {
+              continue; // blocked by pollen cell
+            }
+            emptyReach[nIdx] = 1;
+            queue[tail++] = nIdx;
+          }
+        }
+
+        const exposedByColor = new Map();
+        const exposedKeys = new Set();
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const col = grid[r][c];
+            if (!col) continue;
+            let isExp = false;
+            for (let d = 0; d < 4; d++) {
+              const nr = r + DIRS[d][0] + 1;
+              const nc = c + DIRS[d][1] + 1;
+              if (emptyReach[nr * P + nc]) {
+                isExp = true;
+                break;
+              }
+            }
+            if (isExp) {
+              const key = `${r},${c}`;
+              exposedKeys.add(key);
+              if (!exposedByColor.has(col)) exposedByColor.set(col, []);
+              exposedByColor.get(col).push({ r, c });
+            }
+          }
+        }
+
+        return { emptyReach, exposedKeys, exposedByColor, P };
+      }
+
+      // Compute peeling layer order for smart queue ordering so the puzzle is engaging & solvable
+      function computePeelLayers(grid, size) {
+        const sim = grid.map((row) => row.slice());
+        const layers = [];
+        let guard = 0;
+        while (guard++ < 40) {
+          const { exposedByColor } = computeReachability(sim, size);
+          const layerCounts = {};
+          let any = false;
+          for (const [color, cells] of exposedByColor.entries()) {
+            layerCounts[color] = cells.length;
+            any = true;
+            for (const { r, c } of cells) sim[r][c] = null;
+          }
+          if (!any) break;
+          layers.push(layerCounts);
+        }
+        return layers;
+      }
+
+      // BFS strictly orthogonal path in padded grid coords (0..size+1) from start to goal
+      // Avoids occupied pollen cells (except start/goal are guaranteed empty/corridor)
+      function findOrthogonalPath(grid, size, startP, goalP) {
+        const P = size + 2;
+        const startIdx = startP.pr * P + startP.pc;
+        const goalIdx = goalP.pr * P + goalP.pc;
+        if (startIdx === goalIdx) return [{ pr: startP.pr, pc: startP.pc }];
+
+        const visited = new Uint8Array(P * P);
+        const parent = new Int32Array(P * P);
+        parent.fill(-1);
+        const queue = new Int32Array(P * P);
+        let head = 0, tail = 0;
+        visited[startIdx] = 1;
+        queue[tail++] = startIdx;
+
+        let found = false;
+        while (head < tail) {
+          const idx = queue[head++];
+          if (idx === goalIdx) { found = true; break; }
+          const pr = (idx / P) | 0;
+          const pc = idx - pr * P;
+          for (let d = 0; d < 4; d++) {
+            const nr = pr + DIRS[d][0];
+            const nc = pc + DIRS[d][1];
+            if (nr < 0 || nr >= P || nc < 0 || nc >= P) continue;
+            const nIdx = nr * P + nc;
+            if (visited[nIdx]) continue;
+            const gr = nr - 1;
+            const gc = nc - 1;
+            if (gr >= 0 && gr < size && gc >= 0 && gc < size && grid[gr][gc] !== null && nIdx !== goalIdx) {
+              continue;
+            }
+            visited[nIdx] = 1;
+            parent[nIdx] = idx;
+            queue[tail++] = nIdx;
+          }
+        }
+
+        if (!found) return null;
+        const raw = [];
+        let cur = goalIdx;
+        while (cur !== -1) {
+          raw.push({ pr: (cur / P) | 0, pc: cur % P });
+          cur = parent[cur];
+        }
+        raw.reverse();
+        return raw;
+      }
+
+      // Build mathematically EXACT bee squads so sum(squads[c]) === boardCount[c]
+      function buildQueueColumns(stage, grid) {
+        const size = stage.size;
+        const counts = {};
+        let totalCells = 0;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const col = grid[r][c];
+            if (!col) continue;
+            counts[col] = (counts[col] || 0) + 1;
+            totalCells++;
+          }
+        }
+
+        // Compute peel layers so front-row boxes bias strongly to outer-perimeter colors
+        const layers = computePeelLayers(grid, size);
+        const avgLayerByColor = {};
+        for (const col of Object.keys(counts)) {
+          let wSum = 0, cSum = 0;
+          layers.forEach((lay, li) => {
+            if (lay[col]) { wSum += li * lay[col]; cSum += lay[col]; }
+          });
+          avgLayerByColor[col] = cSum > 0 ? wSum / cSum : 0;
+        }
+
+        // Split each color's exact cell count into neat bee squad sizes
+        const [minSz, maxSz] = stage.squadSizeRange;
+        const boxes = [];
+        let nextBoxId = 1;
+        for (const [color, total] of Object.entries(counts)) {
+          let rem = total;
+          const colorBoxes = [];
+          while (rem > 0) {
+            let take;
+            if (rem <= maxSz) {
+              take = rem;
+            } else if (rem < minSz * 2) {
+              take = Math.ceil(rem / 2);
+            } else {
+              // Deterministic-ish pleasant variation
+              const span = maxSz - minSz + 1;
+              take = minSz + ((nextBoxId * 7 + rem) % span);
+              if (rem - take < 4) take = rem - 4;
+            }
+            colorBoxes.push({
+              id: nextBoxId++,
+              color,
+              count: take,
+              initialCount: take,
+              linkedTo: null,   // id of partner box (vertical 2-box chain in same column!)
+              chainRole: null,  // 'lead' (front) | 'tail' (behind)
+            });
+            rem -= take;
+          }
+          // Sort earlier parts slightly earlier for this color
+          colorBoxes.forEach((b, idx) => {
+            const firstLayer = layers.findIndex((l) => (l[color] || 0) > 0);
+            b._order = (idx === 0 ? firstLayer : avgLayerByColor[color] + idx * 1.15);
+            boxes.push(b);
+          });
+        }
+
+        // Sort boxes by peeling wave so outer-perimeter colors sit naturally near the front
+        boxes.sort((a, b) => a._order - b._order || b.count - a.count);
+
+        // Deal across 3 columns round-robin
+        const cols = [[], [], []];
+        boxes.forEach((b, i) => {
+          delete b._order;
+          cols[i % 3].push(b);
+        });
+
+        // Guarantee front row has at least 2 immediately exposed outer-perimeter colors
+        const initialReach = computeReachability(grid, size);
+        for (let ci = 0; ci < 3; ci++) {
+          if (cols[ci].length > 0 && !initialReach.exposedByColor.has(cols[ci][0].color)) {
+            const swapIdx = cols[ci].findIndex((b) => initialReach.exposedByColor.has(b.color));
+            if (swapIdx > 0) {
+              const tmp = cols[ci][0];
+              cols[ci][0] = cols[ci][swapIdx];
+              cols[ci][swapIdx] = tmp;
+            }
+          }
+        }
+
+        // Stage 3: Bind vertical 2-box honey chains in the queue (un-softlockable: always adjacent in same column!)
+        if (stage.hasChains) {
+          let chainSeq = 1;
+          for (let ci = 0; ci < 3; ci++) {
+            // Link 2 clean pairs per column where enough boxes exist (not on very last box alone)
+            const candidateStarts = [1, 4];
+            for (const startIdx of candidateStarts) {
+              const lead = cols[ci][startIdx];
+              const tail = cols[ci][startIdx + 1];
+              if (lead && tail && !lead.linkedTo && !tail.linkedTo) {
+                const chainId = `ch-${chainSeq++}`;
+                lead.linkedTo = tail.id;
+                lead.chainRole = 'lead';
+                lead.chainId = chainId;
+                tail.linkedTo = lead.id;
+                tail.chainRole = 'tail';
+                tail.chainId = chainId;
+              }
+            }
+          }
+        }
+
+        return { cols, totalCells, counts };
+      }
+
+      // ============================================================
+      // 7. Game State & Entities
+      // ============================================================
+      const DOCK_SIZE = 5;
+      const MAX_BEES_PER_SQUAD = 3;
+
+      let state = null;
+      let screenMode = 'splash'; // 'splash' | 'home' | 'playing' | 'paused' | 'result'
+      let activeModalEl = null;
+      let reviverOpen = false;
+      let jamCooldown = 0;
+      let ambientTime = 0;
+
+      // Ambient hero scene (live animated flower + orbiting bees behind Splash/Title)
+      const hero = {
+        grid: buildSunflower20(),
+        size: 20,
+        bees: [
+          { angle: 0.4, speed: 0.55, radius: 0.42, wing: 0, color: 'honey' },
+          { angle: 2.3, speed: -0.45, radius: 0.52, wing: 1.5, color: 'coral' },
+          { angle: 4.1, speed: 0.65, radius: 0.36, wing: 3.1, color: 'sky' },
+          { angle: 5.2, speed: 0.48, radius: 0.58, wing: 2.2, color: 'petal' },
+        ],
+        motes: Array.from({ length: 24 }, (_, i) => ({
+          x: (i * 0.371) % 1,
+          y: (i * 0.619) % 1,
+          r: 1.8 + (i % 4) * 1.1,
+          sp: 0.012 + (i % 5) * 0.004,
+          phase: i * 1.3,
+        })),
+      };
+
+      function createStageState(stageId) {
+        const stage = STAGES.find((s) => s.id === stageId) || STAGES[0];
+        const grid = stage.buildGrid();
+        const { cols, totalCells, counts } = buildQueueColumns(stage, grid);
+        const reach = computeReachability(grid, stage.size);
+
+        return {
+          stage,
+          grid,
+          size: stage.size,
+          totalCells,
+          remainingCells: totalCells,
+          initialColorCounts: counts,
+          queueCols: cols,
+          dock: Array(DOCK_SIZE).fill(null), // each entry: { id, color, remainingToDispatch, inFlight, initialCount, pulse, waiting, popIn, shake }
+          bees: [],
+          reservedCells: new Set(),
+          particles: [],
+          rings: [],
+          popups: [],
+          reach,
+          moves: 0,
+          combo: 0,
+          comboTimer: 0,
+          score: 0,
+          revivesUsed: 0,
+          jamTimer: 0,
+          jamWarning: false,
+          completed: false,
+          failed: false,
+          nextBeeId: 1,
+          deployBounce: [0, 0, 0],
+          hivePulse: 0,
+          invalidFlash: 0,
+          winConfettiTimer: 0,
+          confetti: [],
+        };
+      }
+
+      function countFreeDockSlots() {
+        if (!state) return DOCK_SIZE;
+        let free = 0;
+        for (let i = 0; i < DOCK_SIZE; i++) {
+          if (state.dock[i] === null) free++;
+        }
+        return free;
+      }
+
+      function syncHudHp() {
+        const free = countFreeDockSlots();
+        Juice.hud.hp.set(free, DOCK_SIZE);
+      }
+
+      function updateStageChip() {
+        if (!state) return;
+        const pct = Math.round(((state.totalCells - state.remainingCells) / Math.max(1, state.totalCells)) * 100);
+        stageChipEl.textContent = `Lv ${state.stage.id} · ${state.stage.shortName} · ${pct}%`;
+      }
+
+      // ============================================================
+      // 8. Canvas DPR Scaling & Dynamic Portrait/Desktop Layout
+      // ============================================================
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = 1;
+      let layout = null;
+
+      function resizeCanvas() {
+        viewW = Math.max(300, window.innerWidth);
+        viewH = Math.max(420, window.innerHeight);
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        canvas.style.width = `${viewW}px`;
+        canvas.style.height = `${viewH}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        computeLayout();
+      }
+
+      function computeLayout() {
+        const isNarrow = viewW <= 520;
+        // Reserve top safe area for JuiceKit HUD + toolbar
+        const topMargin = screenMode === 'playing' || screenMode === 'paused' || screenMode === 'result'
+          ? (isNarrow ? 114 : 118)
+          : 28;
+        const bottomMargin = isNarrow ? 10 : 16;
+        const sideMargin = isNarrow ? 10 : 20;
+
+        const availW = Math.max(260, viewW - sideMargin * 2);
+        const availH = Math.max(320, viewH - topMargin - bottomMargin);
+
+        const size = state ? state.size : 20;
+
+        // Proportions tuned so tray + hive + 5-slot dock + 3-column queue ALL fit cleanly on both desktop & mobile portrait!
+        const maxQueueH = Math.min(200, Math.max(132, availH * 0.285));
+        const dockHiveH = Math.min(104, Math.max(80, availH * 0.165));
+        const gapTrayHive = Math.max(6, Math.min(12, availH * 0.015));
+        const gapHiveQueue = Math.max(6, Math.min(12, availH * 0.015));
+
+        const maxTrayH = Math.max(180, availH - maxQueueH - dockHiveH - gapTrayHive - gapHiveQueue);
+        const maxTrayW = Math.min(availW, isNarrow ? 420 : 440);
+        const trayOuter = Math.floor(Math.min(maxTrayW, maxTrayH));
+
+        const framePad = Math.max(10, Math.round(trayOuter * 0.048));
+        const boardTotal = trayOuter - framePad * 2;
+        // Reserve 1-cell outer corridor band around the mosaic so bees visibly walk around perimeter!
+        const cell = boardTotal / (size + 1.15);
+        const gridPx = cell * size;
+        const boardX = (viewW - gridPx) * 0.5;
+        const trayX = (viewW - trayOuter) * 0.5;
+        const trayY = topMargin + Math.max(0, (availH - (trayOuter + gapTrayHive + dockHiveH + gapHiveQueue + maxQueueH)) * 0.35);
+        const boardY = trayY + (trayOuter - gridPx) * 0.5;
+
+        // Hive + 5-slot dock band directly below tray
+        const dockBandY = trayY + trayOuter + gapTrayHive;
+        const dockW = Math.min(availW, Math.max(trayOuter, isNarrow ? 344 : 420));
+        const dockX = (viewW - dockW) * 0.5;
+
+        const hiveH = Math.round(dockHiveH * 0.44);
+        const hiveW = Math.min(92, Math.max(68, dockW * 0.24));
+        const hiveX = viewW * 0.5;
+        const hiveY = dockBandY + hiveH * 0.52;
+
+        const slotGap = Math.max(6, Math.min(10, dockW * 0.022));
+        const slotSize = Math.min(54, Math.floor((dockW - slotGap * 4 - 20) / 5));
+        const slotH = Math.min(Math.max(40, dockHiveH - hiveH - 8), slotSize);
+        const slotsTotalW = slotSize * 5 + slotGap * 4;
+        const slotsStartX = (viewW - slotsTotalW) * 0.5;
+        const slotsY = dockBandY + hiveH + 4;
+
+        const slots = [];
+        for (let i = 0; i < DOCK_SIZE; i++) {
+          slots.push({
+            x: slotsStartX + i * (slotSize + slotGap),
+            y: slotsY,
+            w: slotSize,
+            h: slotH,
+            cx: slotsStartX + i * (slotSize + slotGap) + slotSize * 0.5,
+            cy: slotsY + slotH * 0.5,
+          });
+        }
+
+        // 3-Column bee squad queue directly below dock
+        const queueY = dockBandY + dockHiveH + gapHiveQueue;
+        const queueW = Math.min(availW, Math.max(trayOuter, isNarrow ? 344 : 420));
+        const queueX = (viewW - queueW) * 0.5;
+        const colGap = Math.max(8, Math.min(14, queueW * 0.032));
+        const boxW = (queueW - colGap * 2) / 3;
+        const frontBoxH = Math.max(46, Math.min(60, Math.floor(maxQueueH * 0.39)));
+        const rowStep = Math.max(34, Math.min(48, Math.floor((maxQueueH - frontBoxH - 26) / 2)));
+
+        layout = {
+          isNarrow,
+          topMargin,
+          trayX, trayY, trayOuter, framePad,
+          boardX, boardY, gridPx, cell, size,
+          dockBandY, dockX, dockW, dockHiveH,
+          hiveX, hiveY, hiveW, hiveH,
+          hiveDoorX: hiveX, hiveDoorY: dockBandY + 12,
+          slots, slotsTotalW, slotsStartX, slotsY, slotH,
+          queueX, queueY, queueW, queueH: maxQueueH,
+          colGap, boxW, frontBoxH, rowStep,
+        };
+      }
+
+      // Convert padded grid coordinates (pr, pc) in 0..size+1 to canvas center pixels
+      function paddedToPixel(pr, pc) {
+        const half = layout.cell * 0.5;
+        return {
+          x: layout.boardX + (pc - 1) * layout.cell + half,
+          y: layout.boardY + (pr - 1) * layout.cell + half,
+        };
+      }
+
+      function gridToPixel(r, c) {
+        return {
+          x: layout.boardX + c * layout.cell,
+          y: layout.boardY + r * layout.cell,
+        };
+      }
+
+      // ============================================================
+      // 9. Particles, Rings, Floating Popups & FX
+      // ============================================================
+      function spawnHarvestBurst(x, y, colorObj, isCombo) {
+        if (isReducedMotion()) {
+          state.rings.push({ x, y, r: 2, maxR: layout.cell * 0.9, life: 0.22, maxLife: 0.22, color: colorObj.fill });
+          return;
+        }
+        const count = isCombo ? 10 : 7;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const spd = (48 + Math.random() * 88) * (layout.cell / 18 + 0.5);
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 24,
+            size: 2.2 + Math.random() * 2.8,
+            life: 0.35 + Math.random() * 0.28,
+            maxLife: 0.62,
+            color: i % 2 === 0 ? colorObj.hi : colorObj.fill,
+            rim: colorObj.rim,
+          });
+        }
+        state.rings.push({
+          x, y,
+          r: layout.cell * 0.25,
+          maxR: layout.cell * (isCombo ? 1.55 : 1.15),
+          life: 0.34,
+          maxLife: 0.34,
+          color: colorObj.hi,
+        });
+      }
+
+      function spawnScorePopup(x, y, text, color = '#2b1a0e', big = false) {
+        state.popups.push({
+          x, y,
+          vy: -36,
+          text,
+          color,
+          big,
+          life: 0.72,
+          maxLife: 0.72,
+        });
+      }
+
+      function spawnConfettiBurst() {
+        if (!state || isReducedMotion()) return;
+        const colors = ['#ffd53d', '#ef6b51', '#48a84c', '#3a94de', '#de456a', '#8b5ce6', '#fff8ec'];
+        for (let i = 0; i < 65; i++) {
+          state.confetti.push({
+            x: viewW * 0.5 + (Math.random() - 0.5) * viewW * 0.55,
+            y: layout.trayY + layout.trayOuter * 0.35 + (Math.random() - 0.5) * 60,
+            vx: (Math.random() - 0.5) * 260,
+            vy: -140 - Math.random() * 200,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 9,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            color: colors[i % colors.length],
+            life: 2.2 + Math.random() * 1.1,
+          });
+        }
+      }
+
+      // ============================================================
+      // 10. Queue Tap, Deploy & Linked 2-Box Chains
+      // ============================================================
+      function findBoxRect(colIdx, rowIdx) {
+        const x = layout.queueX + colIdx * (layout.boxW + layout.colGap);
+        if (rowIdx === 0) {
+          return { x, y: layout.queueY, w: layout.boxW, h: layout.frontBoxH };
+        }
+        const y = layout.queueY + layout.frontBoxH + 8 + (rowIdx - 1) * layout.rowStep;
+        return { x, y, w: layout.boxW, h: layout.rowStep - 6 };
+      }
+
+      function handleDeployColumn(colIdx) {
+        if (screenMode !== 'playing' || !state || state.completed || state.failed || reviverOpen) return;
+        const col = state.queueCols[colIdx];
+        if (!col || col.length === 0) return;
+
+        const lead = col[0];
+        const isChain = Boolean(lead.linkedTo && lead.chainRole === 'lead' && col.length > 1 && col[1].id === lead.linkedTo);
+        const needed = isChain ? 2 : 1;
+        const free = countFreeDockSlots();
+
+        if (free < needed) {
+          state.invalidFlash = 0.35;
+          Juice.audio.play('error');
+          if (isChain && free === 1) {
+            showToast('🔗', 'Need 2 Free Slots', 'This linked chain deploys 2 squads together.');
+          } else {
+            showToast('🍯', 'Dock Is Full', 'Wait for a bee squad to finish clearing.');
+          }
+          if (!isReducedMotion()) Juice.fx.shake(0.5);
+          return;
+        }
+
+        // Pull squad(s) from column front into free dock slots
+        const squads = isChain ? [col.shift(), col.shift()] : [col.shift()];
+        const rect = findBoxRect(colIdx, 0);
+
+        squads.forEach((box, idx) => {
+          const slotIdx = state.dock.findIndex((s) => s === null);
+          if (slotIdx === -1) return;
+          const colorObj = COLOR_BY_ID[box.color];
+          state.dock[slotIdx] = {
+            id: box.id,
+            color: box.color,
+            remainingToDispatch: box.count,
+            inFlight: 0,
+            initialCount: box.initialCount,
+            dispatchCooldown: idx * 0.09,
+            waiting: false,
+            popIn: 1.0,
+            pulse: 0,
+            chainBadge: isChain,
+          };
+          const slot = layout.slots[slotIdx];
+          if (slot) {
+            spawnHarvestBurst(slot.cx, slot.cy, colorObj, isChain);
+          }
+        });
+
+        state.moves += 1;
+        state.jamTimer = 0;
+        state.jamWarning = false;
+        state.deployBounce[colIdx] = 1;
+        state.hivePulse = 1;
+        syncHudHp();
+
+        if (isChain) {
+          Juice.audio.play('super');
+          spawnScorePopup(rect.x + rect.w * 0.5, rect.y - 6, 'CHAIN ×2!', '#9a3412', true);
+          showToast('🔗', 'Chain Deployed!', '2 linked squads launched together.');
+          if (!isReducedMotion()) Juice.fx.shake(0.35);
+        } else {
+          Juice.audio.play('click', { step: state.moves % 5 });
+        }
+
+        // Check immediately if this color is unexposed — stay calmly waiting (never fake jam when slots free!)
+        updateDockWaitingStates();
+      }
+
+      function updateDockWaitingStates() {
+        if (!state) return;
+        for (let i = 0; i < DOCK_SIZE; i++) {
+          const sq = state.dock[i];
+          if (!sq) continue;
+          const list = state.reach.exposedByColor.get(sq.color);
+          let hasUnreserved = false;
+          if (list) {
+            for (const cell of list) {
+              if (!state.reservedCells.has(`${cell.r},${cell.c}`)) {
+                hasUnreserved = true;
+                break;
+              }
+            }
+          }
+          sq.waiting = sq.remainingToDispatch > 0 && sq.inFlight === 0 && !hasUnreserved;
+        }
+      }
+
+      // ============================================================
+      // 11. Bee Dispatch, Strict Orthogonal Flight & Harvest Loop
+      // ============================================================
+      // Build strictly orthogonal path from Hive Door -> bottom outer corridor -> target adjacent empty cell
+      function buildBeeToCellPath(targetR, targetC) {
+        const P = state.size + 2;
+        const { emptyReach } = state.reach;
+        // Find best reachable empty cell orthogonally adjacent to (targetR, targetC)
+        const adjCandidates = [];
+        for (let d = 0; d < 4; d++) {
+          const pr = targetR + 1 + DIRS[d][0];
+          const pc = targetC + 1 + DIRS[d][1];
+          if (pr >= 0 && pr < P && pc >= 0 && pc < P && emptyReach[pr * P + pc]) {
+            adjCandidates.push({ pr, pc });
+          }
+        }
+        if (adjCandidates.length === 0) return null;
+
+        // Start point on bottom outer perimeter corridor closest to hive center
+        const midPc = Math.max(1, Math.min(state.size, Math.round(state.size * 0.5)));
+        const startCorridor = { pr: state.size + 1, pc: midPc };
+
+        // Pick closest candidate by Manhattan distance to bottom corridor entry
+        adjCandidates.sort((a, b) =>
+          (Math.abs(a.pr - startCorridor.pr) + Math.abs(a.pc - startCorridor.pc)) -
+          (Math.abs(b.pr - startCorridor.pr) + Math.abs(b.pc - startCorridor.pc))
+        );
+
+        const goal = adjCandidates[0];
+        const gridPath = findOrthogonalPath(state.grid, state.size, startCorridor, goal);
+        if (!gridPath) return null;
+
+        // Build strictly orthogonal pixel waypoints (ZERO diagonal cutting!)
+        const doorPt = { x: layout.hiveDoorX, y: layout.hiveDoorY };
+        const entryPx = paddedToPixel(startCorridor.pr, startCorridor.pc);
+        const pts = [doorPt];
+        // Pure vertical leg up from hive door to bottom corridor y, then pure horizontal to entryPx.x
+        pts.push({ x: doorPt.x, y: entryPx.y });
+        pts.push({ x: entryPx.x, y: entryPx.y });
+        for (let i = 1; i < gridPath.length; i++) {
+          pts.push(paddedToPixel(gridPath[i].pr, gridPath[i].pc));
+        }
+
+        // Clean consecutive duplicate or collinear points
+        return {
+          waypoints: simplifyOrthogonal(pts),
+          adjP: goal,
+          startCorridor,
+        };
+      }
+
+      // Build strictly orthogonal return path from current adjacent cell back to Hive Door
+      function buildBeeReturnPath(fromP) {
+        const midPc = Math.max(1, Math.min(state.size, Math.round(state.size * 0.5)));
+        const exitCorridor = { pr: state.size + 1, pc: midPc };
+        const gridPath = findOrthogonalPath(state.grid, state.size, fromP, exitCorridor);
+        const doorPt = { x: layout.hiveDoorX, y: layout.hiveDoorY };
+        const exitPx = paddedToPixel(exitCorridor.pr, exitCorridor.pc);
+
+        const pts = [];
+        if (gridPath && gridPath.length > 0) {
+          for (let i = 0; i < gridPath.length; i++) {
+            pts.push(paddedToPixel(gridPath[i].pr, gridPath[i].pc));
+          }
+        } else {
+          // Guaranteed orthogonal fallback along nearest perimeter row/col
+          const cur = paddedToPixel(fromP.pr, fromP.pc);
+          pts.push(cur);
+          pts.push({ x: cur.x, y: exitPx.y });
+        }
+        pts.push({ x: exitPx.x, y: exitPx.y });
+        pts.push({ x: doorPt.x, y: exitPx.y });
+        pts.push(doorPt);
+        return simplifyOrthogonal(pts);
+      }
+
+      function simplifyOrthogonal(pts) {
+        const out = [];
+        for (const p of pts) {
+          const prev = out[out.length - 1];
+          if (prev && Math.abs(prev.x - p.x) < 0.25 && Math.abs(prev.y - p.y) < 0.25) continue;
+          if (out.length >= 2) {
+            const a = out[out.length - 2];
+            const b = out[out.length - 1];
+            const sameX = Math.abs(a.x - b.x) < 0.25 && Math.abs(b.x - p.x) < 0.25;
+            const sameY = Math.abs(a.y - b.y) < 0.25 && Math.abs(b.y - p.y) < 0.25;
+            if (sameX || sameY) {
+              out[out.length - 1] = p;
+              continue;
+            }
+          }
+          out.push(p);
+        }
+        return out;
+      }
+
+      function tryDispatchBee(slotIdx) {
+        const sq = state.dock[slotIdx];
+        if (!sq || sq.remainingToDispatch <= 0) return false;
+        if (sq.inFlight >= MAX_BEES_PER_SQUAD) return false;
+
+        const list = state.reach.exposedByColor.get(sq.color);
+        if (!list || list.length === 0) return false;
+
+        // Pick closest/lowest exposed unreserved cell of matching color for snappy peeling feel
+        let best = null;
+        let bestScore = Infinity;
+        for (const cell of list) {
+          const key = `${cell.r},${cell.c}`;
+          if (state.reservedCells.has(key)) continue;
+          // Prefer cells closer to bottom-center first, with slight outer spread
+          const dist = (state.size - cell.r) * 1.0 + Math.abs(cell.c - state.size * 0.5) * 0.55;
+          if (dist < bestScore) {
+            bestScore = dist;
+            best = cell;
+          }
+        }
+        if (!best) return false;
+
+        const built = buildBeeToCellPath(best.r, best.c);
+        if (!built) return false;
+
+        const key = `${best.r},${best.c}`;
+        state.reservedCells.add(key);
+        sq.remainingToDispatch -= 1;
+        sq.inFlight += 1;
+        sq.dispatchCooldown = 0.22;
+        sq.pulse = 1;
+        state.hivePulse = Math.max(state.hivePulse, 0.7);
+
+        const startPt = built.waypoints[0];
+        state.bees.push({
+          id: state.nextBeeId++,
+          slotIdx,
+          squadId: sq.id,
+          color: sq.color,
+          targetR: best.r,
+          targetC: best.c,
+          targetKey: key,
+          adjP: built.adjP,
+          phase: 'toCell', // 'toCell' | 'harvest' | 'return'
+          waypoints: built.waypoints,
+          wpIdx: 1,
+          x: startPt.x,
+          y: startPt.y,
+          dirX: 0,
+          dirY: -1,
+          harvestTimer: 0,
+          wingPhase: Math.random() * Math.PI * 2,
+          legPhase: Math.random() * Math.PI * 2,
+          carrying: false,
+        });
+        return true;
+      }
+
+      function stepGameplay(rawDt) {
+        const dt = rawDt * speedMult;
+        ambientTime += rawDt;
+
+        if (!state) return;
+
+        // Smooth decay timers
+        state.invalidFlash = Math.max(0, state.invalidFlash - rawDt);
+        state.hivePulse = Math.max(0, state.hivePulse - rawDt * 3.5);
+        for (let i = 0; i < 3; i++) {
+          state.deployBounce[i] = Math.max(0, state.deployBounce[i] - rawDt * 4.5);
+        }
+        if (state.comboTimer > 0) {
+          state.comboTimer -= rawDt;
+          if (state.comboTimer <= 0) state.combo = 0;
+        }
+
+        // Update particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life -= dt * 0.85;
+          if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+          p.vy += 180 * dt * 0.85;
+          p.x += p.vx * dt * 0.85;
+          p.y += p.vy * dt * 0.85;
+        }
+        // Update rings
+        for (let i = state.rings.length - 1; i >= 0; i--) {
+          const rg = state.rings[i];
+          rg.life -= rawDt * Math.min(2, 0.9 + speedMult * 0.3);
+          if (rg.life <= 0) state.rings.splice(i, 1);
+          else {
+            const t = 1 - rg.life / rg.maxLife;
+            rg.r = rg.maxR * (1 - Math.pow(1 - t, 3));
+          }
+        }
+        // Update popups
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pp = state.popups[i];
+          pp.life -= rawDt;
+          if (pp.life <= 0) state.popups.splice(i, 1);
+          else pp.y += pp.vy * rawDt;
+        }
+        // Update victory confetti
+        for (let i = state.confetti.length - 1; i >= 0; i--) {
+          const cf = state.confetti[i];
+          cf.life -= rawDt;
+          if (cf.life <= 0 || cf.y > viewH + 30) { state.confetti.splice(i, 1); continue; }
+          cf.vy += 260 * rawDt;
+          cf.x += cf.vx * rawDt;
+          cf.y += cf.vy * rawDt;
+          cf.rot += cf.vr * rawDt;
+        }
+
+        if (screenMode !== 'playing' || state.completed || state.failed || reviverOpen) return;
+
+        // Dispatch bees from active dock squads
+        let dockChanged = false;
+        for (let i = 0; i < DOCK_SIZE; i++) {
+          const sq = state.dock[i];
+          if (!sq) continue;
+          sq.popIn = Math.max(0, sq.popIn - rawDt * 4);
+          sq.pulse = Math.max(0, sq.pulse - rawDt * 3);
+          sq.dispatchCooldown = Math.max(0, sq.dispatchCooldown - dt);
+          if (sq.remainingToDispatch > 0 && sq.dispatchCooldown <= 0) {
+            tryDispatchBee(i);
+          }
+          // Complete squad once all bees returned
+          if (sq.remainingToDispatch <= 0 && sq.inFlight <= 0) {
+            const slot = layout.slots[i];
+            const cObj = COLOR_BY_ID[sq.color];
+            if (slot) spawnHarvestBurst(slot.cx, slot.cy, cObj, true);
+            state.dock[i] = null;
+            dockChanged = true;
+            Juice.audio.play('star', { step: 2 });
+          }
+        }
+        if (dockChanged) {
+          syncHudHp();
+          updateDockWaitingStates();
+        }
+
+        // Bee speed scales cleanly with board cell size and 1x/2x/3x toggle
+        const beeSpeed = Math.max(150, layout.cell * 11.5);
+        const wingRate = 30 * (0.85 + speedMult * 0.48);
+
+        for (let i = state.bees.length - 1; i >= 0; i--) {
+          const b = state.bees[i];
+          b.wingPhase += rawDt * wingRate;
+          b.legPhase += rawDt * wingRate * 0.35;
+
+          if (b.phase === 'toCell' || b.phase === 'return') {
+            let moveLeft = beeSpeed * dt;
+            while (moveLeft > 0 && b.wpIdx < b.waypoints.length) {
+              const tgt = b.waypoints[b.wpIdx];
+              const dx = tgt.x - b.x;
+              const dy = tgt.y - b.y;
+              const d = Math.hypot(dx, dy);
+              if (d <= moveLeft) {
+                b.x = tgt.x;
+                b.y = tgt.y;
+                if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
+                  b.dirX = Math.sign(dx) * (Math.abs(dx) >= Math.abs(dy) ? 1 : 0);
+                  b.dirY = Math.sign(dy) * (Math.abs(dy) > Math.abs(dx) ? 1 : 0);
+                }
+                moveLeft -= d;
+                b.wpIdx++;
+              } else {
+                const ux = dx / d;
+                const uy = dy / d;
+                b.x += ux * moveLeft;
+                b.y += uy * moveLeft;
+                // Keep facing strictly orthogonal
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                  b.dirX = Math.sign(dx); b.dirY = 0;
+                } else {
+                  b.dirX = 0; b.dirY = Math.sign(dy);
+                }
+                moveLeft = 0;
+              }
+            }
+
+            if (b.wpIdx >= b.waypoints.length) {
+              if (b.phase === 'toCell') {
+                b.phase = 'harvest';
+                b.harvestTimer = 0.085;
+                // Face the target pollen cell orthogonally
+                const cellCenter = gridToPixel(b.targetR, b.targetC);
+                const cx = cellCenter.x + layout.cell * 0.5;
+                const cy = cellCenter.y + layout.cell * 0.5;
+                const dx = cx - b.x;
+                const dy = cy - b.y;
+                if (Math.abs(dx) >= Math.abs(dy)) { b.dirX = Math.sign(dx); b.dirY = 0; }
+                else { b.dirX = 0; b.dirY = Math.sign(dy); }
+              } else {
+                // Arrived back at central wooden beehive burrow!
+                const sq = state.dock[b.slotIdx];
+                if (sq && sq.id === b.squadId) {
+                  sq.inFlight = Math.max(0, sq.inFlight - 1);
+                }
+                state.hivePulse = Math.max(state.hivePulse, 0.5);
+                state.bees.splice(i, 1);
+              }
+            }
+          } else if (b.phase === 'harvest') {
+            b.harvestTimer -= dt;
+            if (b.harvestTimer <= 0) {
+              // Harvest the pollen cell!
+              if (state.grid[b.targetR][b.targetC] !== null) {
+                const colorObj = COLOR_BY_ID[state.grid[b.targetR][b.targetC]];
+                state.grid[b.targetR][b.targetC] = null;
+                state.remainingCells -= 1;
+                state.reservedCells.delete(b.targetKey);
+                b.carrying = true;
+
+                // Recompute outer-perimeter reachability immediately so newly exposed inner cells unlock!
+                state.reach = computeReachability(state.grid, state.size);
+                updateDockWaitingStates();
+
+                // Score & Combo juice
+                state.combo = Math.min(16, state.combo + 1);
+                state.comboTimer = 1.6;
+                const pts = 10 + Math.min(15, state.combo);
+                state.score += pts;
+
+                const pt = gridToPixel(b.targetR, b.targetC);
+                const px = pt.x + layout.cell * 0.5;
+                const py = pt.y + layout.cell * 0.5;
+                spawnHarvestBurst(px, py, colorObj, state.combo >= 5);
+                if (state.combo % 3 === 0 || state.remainingCells <= 5) {
+                  spawnScorePopup(px, py - 6, `+${pts}`, '#7a3e00', state.combo >= 8);
+                }
+
+                // Feed JuiceKit ScoreComboHud (throttled visual crispness)
+                Juice.hud.score.add(pts, {
+                  x: state.combo % 6 === 0 ? px : undefined,
+                  y: state.combo % 6 === 0 ? py : undefined,
+                  crit: state.combo >= 10,
+                });
+                Juice.audio.play(state.combo >= 6 ? 'combo' : 'coin', { step: state.combo % 8, volume: 0.65 });
+                updateStageChip();
+
+                // Check victory!
+                if (state.remainingCells <= 0) {
+                  handleVictory();
+                  return;
+                }
+              }
+
+              // Fly strictly orthogonally back to the wooden beehive
+              const retPath = buildBeeReturnPath(b.adjP);
+              b.waypoints = retPath;
+              b.wpIdx = 1;
+              b.phase = 'return';
+            }
+          }
+        }
+
+        // Update dock waiting flags & check genuine Dock-Full Jam!
+        updateDockWaitingStates();
+        const free = countFreeDockSlots();
+        const allFull = free === 0;
+        const noBeesFlying = state.bees.length === 0;
+        const anyDockActionable = state.dock.some((sq) => {
+          if (!sq) return false;
+          if (sq.remainingToDispatch <= 0) return true;
+          const list = state.reach.exposedByColor.get(sq.color);
+          return Boolean(list && list.length > 0);
+        });
+
+        if (allFull && noBeesFlying && !anyDockActionable) {
+          state.jamWarning = true;
+          state.jamTimer += rawDt;
+          if (state.jamTimer >= 0.7) {
+            triggerDockJamRevive();
+          }
+        } else {
+          state.jamWarning = false;
+          state.jamTimer = 0;
+        }
+      }
+
+      // ============================================================
+      // 12. Victory, Revive (Rescue 2 Waiting Squads) & Failure
+      // ============================================================
+      function handleVictory() {
+        state.completed = true;
+        state.score += Math.max(50, countFreeDockSlots() * 40);
+        const stars = state.revivesUsed === 0 ? 3 : state.revivesUsed === 1 ? 2 : 1;
+        const coinsEarned = 30 + stars * 15;
+        flow.completeLevel({ won: true, score: state.score, stars, coinsEarned });
+        spawnConfettiBurst();
+        if (!isReducedMotion()) {
+          Juice.fx.flyCoins(viewW * 0.5, layout.trayY + layout.trayOuter * 0.4, 8);
+        }
+        Juice.emit('stage:clear', { stage: state.stage.id, stars, score: state.score });
+        screenMode = 'result';
+        showVictoryModal(stars, coinsEarned);
+      }
+
+      function triggerDockJamRevive() {
+        if (reviverOpen || !state) return;
+        reviverOpen = true;
+        Juice.audio.play('error');
+        Juice.emit('player:dead', { score: state.score, canRevive: true });
+
+        Juice.revive.show({
+          countdownSec: 5,
+          onRevive: () => {
+            reviverOpen = false;
+            rescueBlockedDockSquads();
+          },
+          onGiveUp: () => {
+            reviverOpen = false;
+            state.failed = true;
+            flow.completeLevel({ won: false, score: state.score, stars: 0 });
+            screenMode = 'result';
+            showFailModal();
+          },
+        });
+      }
+
+      // Preserves exact mathematical solvability (sum(squads) === sum(pollen)):
+      // Returns up to 2 most-stuck waiting squads neatly to the BACK of the queue columns,
+      // freeing 2 dock slots immediately!
+      function rescueBlockedDockSquads() {
+        if (!state) return;
+        state.revivesUsed += 1;
+        const rescued = [];
+        for (let i = DOCK_SIZE - 1; i >= 0 && rescued.length < 2; i--) {
+          const sq = state.dock[i];
+          if (sq && sq.remainingToDispatch > 0 && sq.inFlight === 0) {
+            rescued.push({
+              id: sq.id,
+              color: sq.color,
+              count: sq.remainingToDispatch,
+              initialCount: sq.initialCount,
+              linkedTo: null,
+              chainRole: null,
+            });
+            state.dock[i] = null;
+          }
+        }
+        // Push rescued boxes to the shortest queue columns (back end) so they can be re-deployed cleanly
+        for (const box of rescued) {
+          let bestCol = 0;
+          for (let ci = 1; ci < 3; ci++) {
+            if (state.queueCols[ci].length < state.queueCols[bestCol].length) bestCol = ci;
+          }
+          state.queueCols[bestCol].push(box);
+        }
+        state.jamTimer = 0;
+        state.jamWarning = false;
+        syncHudHp();
+        updateDockWaitingStates();
+        Juice.audio.play('unlock');
+        showToast('🐝', '2 Slots Freed!', 'Stuck squads returned to queue.');
+      }
+
+      // ============================================================
+      // 13. Canvas Rendering (Warm Sunlit Honey-Meadow Craft)
+      // ============================================================
+      function drawRoundedRect(x, y, w, h, r) {
+        const rr = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function drawMeadowBackdrop() {
+        // Warm sunlit sky-to-meadow gradient
+        const g = ctx.createLinearGradient(0, 0, 0, viewH);
+        g.addColorStop(0, '#fff7dc');
+        g.addColorStop(0.52, '#f9e7b8');
+        g.addColorStop(0.84, '#dfebc0');
+        g.addColorStop(1, '#c9dfa0');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Soft warm sun glow behind top-right corner
+        const sun = ctx.createRadialGradient(viewW * 0.85, viewH * 0.08, 10, viewW * 0.85, viewH * 0.08, Math.max(viewW, viewH) * 0.55);
+        sun.addColorStop(0, 'rgba(255, 250, 224, 0.92)');
+        sun.addColorStop(0.35, 'rgba(255, 232, 160, 0.35)');
+        sun.addColorStop(1, 'rgba(255, 232, 160, 0)');
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Rolling sunlit hill silhouettes along lower edge
+        ctx.fillStyle = 'rgba(139, 179, 98, 0.25)';
+        ctx.beginPath();
+        ctx.moveTo(0, viewH);
+        ctx.quadraticCurveTo(viewW * 0.25, viewH * 0.84, viewW * 0.58, viewH * 0.9);
+        ctx.quadraticCurveTo(viewW * 0.82, viewH * 0.94, viewW, viewH * 0.85);
+        ctx.lineTo(viewW, viewH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle honeycomb watermark pattern in upper meadow
+        ctx.save();
+        ctx.strokeStyle = 'rgba(196, 146, 52, 0.09)';
+        ctx.lineWidth = 1.5;
+        const hexR = 26;
+        const dx = hexR * 1.5;
+        const dy = hexR * Math.sqrt(3);
+        const maxRows = Math.ceil(viewH * 0.6 / dy) + 1;
+        const maxCols = Math.ceil(viewW / dx) + 1;
+        for (let c = 0; c < maxCols; c++) {
+          for (let r = 0; r < maxRows; r++) {
+            const cx = c * dx;
+            const cy = r * dy + (c % 2 ? dy * 0.5 : 0);
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (Math.PI / 3) * k;
+              const px = cx + Math.cos(a) * (hexR - 2);
+              const py = cy + Math.sin(a) * (hexR - 2);
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Drifting golden sunlit pollen motes
+        const rm = isReducedMotion();
+        for (const m of hero.motes) {
+          const t = rm ? 0 : ambientTime * m.sp;
+          const mx = ((m.x + t * 0.6) % 1) * viewW + Math.sin(ambientTime * 0.8 + m.phase) * (rm ? 0 : 8);
+          const my = ((m.y - t * 0.35 + 2) % 1) * viewH;
+          ctx.fillStyle = 'rgba(255, 224, 120, 0.55)';
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw a richly shaded/beveled pollen cell
+      function drawPollenCell(x, y, s, colorObj, exposed, pulseVal) {
+        const pad = Math.max(0.6, s * 0.06);
+        const cx = x + pad;
+        const cy = y + pad;
+        const cs = s - pad * 2;
+        const r = Math.max(2, cs * 0.24);
+
+        // Soft drop shadow
+        drawRoundedRect(cx, cy + Math.max(1, s * 0.06), cs, cs, r);
+        ctx.fillStyle = 'rgba(72, 42, 16, 0.22)';
+        ctx.fill();
+
+        // Base beveled gradient
+        const grad = ctx.createLinearGradient(cx, cy, cx, cy + cs);
+        grad.addColorStop(0, colorObj.hi);
+        grad.addColorStop(0.28, colorObj.fill);
+        grad.addColorStop(1, colorObj.shade);
+        drawRoundedRect(cx, cy, cs, cs, r);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Top glossy pillow highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        drawRoundedRect(cx + cs * 0.14, cy + cs * 0.1, cs * 0.72, cs * 0.24, Math.max(1, r * 0.5));
+        ctx.fill();
+
+        // Crisp rim border (glowing warm gold when outer-perimeter exposed!)
+        drawRoundedRect(cx, cy, cs, cs, r);
+        if (exposed) {
+          ctx.lineWidth = Math.max(1.2, s * 0.09);
+          const alpha = 0.6 + 0.35 * pulseVal;
+          ctx.strokeStyle = `rgba(255, 248, 210, ${alpha.toFixed(2)})`;
+          ctx.stroke();
+        } else {
+          ctx.lineWidth = Math.max(0.7, s * 0.045);
+          ctx.strokeStyle = colorObj.rim;
+          ctx.stroke();
+        }
+
+        // Tiny center pollen stipple on larger cells
+        if (s >= 11) {
+          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.beginPath();
+          ctx.arc(x + s * 0.5, y + s * 0.56, Math.max(1, s * 0.11), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw a charming animated bee with wings, legs, stripes & optional carried pollen orb
+      function drawBee(x, y, size, dirX, dirY, wingPhase, legPhase, pollenColor, carrying) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Ground shadow offset
+        ctx.save();
+        ctx.translate(size * 0.18, size * 0.28);
+        ctx.fillStyle = 'rgba(60, 34, 12, 0.24)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, size * 0.52, size * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Rotate strictly toward orthogonal heading
+        const ang = Math.atan2(dirY, dirX) + Math.PI * 0.5;
+        ctx.rotate(ang);
+
+        const bodyW = size * 0.42;
+        const bodyH = size * 0.54;
+        const legKick = isReducedMotion() ? 0 : Math.sin(legPhase) * size * 0.1;
+
+        // Animated legs (3 pairs)
+        ctx.strokeStyle = '#3b2412';
+        ctx.lineWidth = Math.max(1.1, size * 0.08);
+        ctx.lineCap = 'round';
+        for (let k = -1; k <= 1; k++) {
+          const ly = k * bodyH * 0.34;
+          const off = (k === 0 ? -1 : 1) * legKick;
+          ctx.beginPath();
+          ctx.moveTo(-bodyW * 0.72, ly);
+          ctx.lineTo(-bodyW * 1.22, ly + off + bodyH * 0.16);
+          ctx.moveTo(bodyW * 0.72, ly);
+          ctx.lineTo(bodyW * 1.22, ly - off + bodyH * 0.16);
+          ctx.stroke();
+        }
+
+        // Plump carried pollen orb tucked behind bee when returning
+        if (carrying && pollenColor) {
+          const pGrad = ctx.createRadialGradient(-size * 0.08, bodyH * 0.76, 0.5, 0, bodyH * 0.85, size * 0.34);
+          pGrad.addColorStop(0, pollenColor.hi);
+          pGrad.addColorStop(1, pollenColor.fill);
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.arc(0, bodyH * 0.85, size * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = pollenColor.rim;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Abdomen & Thorax with warm honey shading
+        const bGrad = ctx.createLinearGradient(-bodyW, 0, bodyW, 0);
+        bGrad.addColorStop(0, '#c98200');
+        bGrad.addColorStop(0.5, '#ffd747');
+        bGrad.addColorStop(1, '#c98200');
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bodyW, bodyH, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#2b1a0e';
+        ctx.lineWidth = Math.max(1.1, size * 0.085);
+        ctx.stroke();
+
+        // Dark stripes
+        ctx.fillStyle = '#2b1a0e';
+        ctx.fillRect(-bodyW * 0.88, -bodyH * 0.05, bodyW * 1.76, bodyH * 0.22);
+        ctx.fillRect(-bodyW * 0.78, bodyH * 0.36, bodyW * 1.56, bodyH * 0.2);
+
+        // Color-coded pollen backpack collar
+        if (pollenColor) {
+          ctx.fillStyle = pollenColor.fill;
+          ctx.beginPath();
+          ctx.ellipse(0, -bodyH * 0.34, bodyW * 0.72, bodyH * 0.22, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = pollenColor.rim;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        // Tiny animated translucent wings
+        const flap = isReducedMotion() ? 0.85 : (0.55 + Math.abs(Math.sin(wingPhase)) * 0.65);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+        ctx.strokeStyle = 'rgba(92, 130, 160, 0.55)';
+        ctx.lineWidth = 0.9;
+        // Left wing
+        ctx.save();
+        ctx.translate(-bodyW * 0.62, -bodyH * 0.08);
+        ctx.rotate(-0.45 - (1 - flap) * 0.5);
+        ctx.beginPath();
+        ctx.ellipse(-size * 0.34 * flap, 0, size * 0.4 * flap, size * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        // Right wing
+        ctx.save();
+        ctx.translate(bodyW * 0.62, -bodyH * 0.08);
+        ctx.rotate(0.45 + (1 - flap) * 0.5);
+        ctx.beginPath();
+        ctx.ellipse(size * 0.34 * flap, 0, size * 0.4 * flap, size * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Cute head & eyes
+        ctx.fillStyle = '#2b1a0e';
+        ctx.beginPath();
+        ctx.arc(0, -bodyH * 0.78, bodyW * 0.56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff9ee';
+        ctx.beginPath();
+        ctx.arc(-bodyW * 0.22, -bodyH * 0.92, bodyW * 0.13, 0, Math.PI * 2);
+        ctx.arc(bodyW * 0.22, -bodyH * 0.92, bodyW * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Render the framed ceramic & wood flower mosaic hero for Splash / Home
+      function drawHeroScene() {
+        drawMeadowBackdrop();
+
+        const isNarrow = viewW <= 520;
+        const maxHeroTray = Math.min(viewW * 0.82, viewH * (isNarrow ? 0.42 : 0.54), 360);
+        const trayX = (viewW - maxHeroTray) * 0.5;
+        const trayY = Math.max(24, viewH * (isNarrow ? 0.1 : 0.08));
+        const pad = Math.round(maxHeroTray * 0.06);
+        const gridPx = maxHeroTray - pad * 2;
+        const cell = gridPx / hero.size;
+        const gx = trayX + pad;
+        const gy = trayY + pad;
+
+        // Soft floating sway
+        const sway = isReducedMotion() ? 0 : Math.sin(ambientTime * 1.1) * 4;
+        ctx.save();
+        ctx.translate(0, sway);
+
+        // Wooden tray shadow & beveled frame
+        drawRoundedRect(trayX, trayY + 8, maxHeroTray, maxHeroTray, 22);
+        ctx.fillStyle = 'rgba(72, 42, 14, 0.22)';
+        ctx.fill();
+
+        const frameGrad = ctx.createLinearGradient(trayX, trayY, trayX, trayY + maxHeroTray);
+        frameGrad.addColorStop(0, '#c8924d');
+        frameGrad.addColorStop(0.5, '#a26b2f');
+        frameGrad.addColorStop(1, '#7a4b1e');
+        drawRoundedRect(trayX, trayY, maxHeroTray, maxHeroTray, 22);
+        ctx.fillStyle = frameGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#5c3818';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Cream parchment mat
+        drawRoundedRect(trayX + pad * 0.6, trayY + pad * 0.6, maxHeroTray - pad * 1.2, maxHeroTray - pad * 1.2, 16);
+        ctx.fillStyle = '#fff5e0';
+        ctx.fill();
+
+        // Render giant sunflower mosaic
+        const pulse = isReducedMotion() ? 0.5 : 0.5 + 0.5 * Math.sin(ambientTime * 2.5);
+        for (let r = 0; r < hero.size; r++) {
+          for (let c = 0; c < hero.size; c++) {
+            const colId = hero.grid[r][c];
+            if (!colId) continue;
+            drawPollenCell(gx + c * cell, gy + r * cell, cell, COLOR_BY_ID[colId], false, pulse);
+          }
+        }
+
+        // Orbiting cheerful hero bees
+        const hcx = viewW * 0.5;
+        const hcy = trayY + maxHeroTray * 0.5;
+        for (const hb of hero.bees) {
+          const a = hb.angle + (isReducedMotion() ? 0 : ambientTime * hb.speed);
+          const rx = maxHeroTray * hb.radius * 1.15;
+          const ry = maxHeroTray * hb.radius * 0.92;
+          const bx = hcx + Math.cos(a) * rx;
+          const by = hcy + Math.sin(a) * ry;
+          const dx = -Math.sin(a) * hb.speed;
+          const dy = Math.cos(a) * hb.speed;
+          drawBee(bx, by, 18, dx, dy, ambientTime * 34 + hb.wing, ambientTime * 12 + hb.wing, COLOR_BY_ID[hb.color], true);
+        }
+
+        ctx.restore();
+      }
+
+      function drawTrayAndBoard() {
+        const { trayX, trayY, trayOuter, framePad, boardX, boardY, gridPx, cell, size } = layout;
+
+        // Tray drop shadow onto meadow
+        drawRoundedRect(trayX, trayY + 7, trayOuter, trayOuter, 20);
+        ctx.fillStyle = 'rgba(72, 42, 16, 0.24)';
+        ctx.fill();
+
+        // Honey-oak outer wood frame
+        const fGrad = ctx.createLinearGradient(trayX, trayY, trayX, trayY + trayOuter);
+        fGrad.addColorStop(0, '#c8924d');
+        fGrad.addColorStop(0.5, '#9f6930');
+        fGrad.addColorStop(1, '#76491e');
+        drawRoundedRect(trayX, trayY, trayOuter, trayOuter, 20);
+        ctx.fillStyle = fGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#5c3818';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Corner brass rivets
+        const rv = 10;
+        const rivets = [
+          [trayX + rv, trayY + rv],
+          [trayX + trayOuter - rv, trayY + rv],
+          [trayX + rv, trayY + trayOuter - rv],
+          [trayX + trayOuter - rv, trayY + trayOuter - rv],
+        ];
+        for (const [rx, ry] of rivets) {
+          ctx.fillStyle = '#ffe184';
+          ctx.beginPath(); ctx.arc(rx, ry, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#7c4c12'; ctx.lineWidth = 1; ctx.stroke();
+        }
+
+        // Warm cream ceramic parchment inner tray
+        const innerPad = Math.max(6, Math.round(framePad * 0.55));
+        const innerX = trayX + innerPad;
+        const innerY = trayY + innerPad;
+        const innerS = trayOuter - innerPad * 2;
+        const pGrad = ctx.createRadialGradient(viewW * 0.5, innerY + innerS * 0.4, innerS * 0.1, viewW * 0.5, innerY + innerS * 0.5, innerS * 0.72);
+        pGrad.addColorStop(0, '#fffaf0');
+        pGrad.addColorStop(1, '#eddcb8');
+        drawRoundedRect(innerX, innerY, innerS, innerS, 14);
+        ctx.fillStyle = pGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#bfa06d';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Subtle recessed empty-cell parchment dimples
+        ctx.fillStyle = 'rgba(182, 144, 86, 0.16)';
+        const dotR = Math.max(1.2, cell * 0.14);
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (state.grid[r][c] === null) {
+              ctx.beginPath();
+              ctx.arc(boardX + (c + 0.5) * cell, boardY + (r + 0.5) * cell, dotR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Subtle dashed corridor path guide around bottom entry to hive
+        ctx.save();
+        ctx.strokeStyle = 'rgba(186, 128, 34, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(layout.hiveDoorX, innerY + innerS - 2);
+        ctx.lineTo(layout.hiveDoorX, layout.hiveDoorY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Render shaded pollen mosaic cells
+        const pulse = isReducedMotion() ? 0.5 : 0.5 + 0.5 * Math.sin(ambientTime * 4.2);
+        const { exposedKeys } = state.reach;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const colId = state.grid[r][c];
+            if (!colId) continue;
+            const exposed = exposedKeys.has(`${r},${c}`);
+            drawPollenCell(boardX + c * cell, boardY + r * cell, cell, COLOR_BY_ID[colId], exposed, pulse);
+          }
+        }
+      }
+
+      function drawHiveAndDock() {
+        const { hiveX, hiveY, hiveW, hiveH, slots, dockX, dockW, slotsY, slotH } = layout;
+
+        // Dock wooden shelf backing behind the 5 slots
+        const shelfX = dockX + 2;
+        const shelfY = slotsY - 6;
+        const shelfW = dockW - 4;
+        const shelfH = slotH + 14;
+        drawRoundedRect(shelfX, shelfY + 4, shelfW, shelfH, 16);
+        ctx.fillStyle = 'rgba(72, 42, 16, 0.2)';
+        ctx.fill();
+
+        const shelfGrad = ctx.createLinearGradient(shelfX, shelfY, shelfX, shelfY + shelfH);
+        shelfGrad.addColorStop(0, '#c69352');
+        shelfGrad.addColorStop(1, '#8c5a29');
+        drawRoundedRect(shelfX, shelfY, shelfW, shelfH, 16);
+        ctx.fillStyle = shelfGrad;
+        ctx.fill();
+        ctx.strokeStyle = state.jamWarning ? '#dc2626' : '#5c3818';
+        ctx.lineWidth = state.jamWarning ? 3 : 2;
+        ctx.stroke();
+
+        // Central wooden beehive burrow above the dock center
+        const scale = 1 + state.hivePulse * 0.08;
+        ctx.save();
+        ctx.translate(hiveX, hiveY);
+        ctx.scale(scale, scale);
+
+        // Hive shadow
+        ctx.fillStyle = 'rgba(60, 34, 12, 0.26)';
+        ctx.beginPath();
+        ctx.ellipse(0, hiveH * 0.4, hiveW * 0.52, hiveH * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiered skep / wooden dome hive
+        const hGrad = ctx.createLinearGradient(-hiveW * 0.45, -hiveH * 0.45, hiveW * 0.45, hiveH * 0.45);
+        hGrad.addColorStop(0, '#ffd866');
+        hGrad.addColorStop(0.55, '#e89b1a');
+        hGrad.addColorStop(1, '#a96200');
+        ctx.fillStyle = hGrad;
+        ctx.strokeStyle = '#5c3818';
+        ctx.lineWidth = 2.2;
+        drawRoundedRect(-hiveW * 0.46, -hiveH * 0.48, hiveW * 0.92, hiveH * 0.92, hiveH * 0.46);
+        ctx.fill();
+        ctx.stroke();
+
+        // Horizontal wooden hive ribs
+        ctx.strokeStyle = 'rgba(116, 66, 10, 0.35)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-hiveW * 0.4, -hiveH * 0.14);
+        ctx.lineTo(hiveW * 0.4, -hiveH * 0.14);
+        ctx.moveTo(-hiveW * 0.42, hiveH * 0.14);
+        ctx.lineTo(hiveW * 0.42, hiveH * 0.14);
+        ctx.stroke();
+
+        // Glossy top honey highlight
+        ctx.fillStyle = 'rgba(255, 250, 224, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(-hiveW * 0.12, -hiveH * 0.28, hiveW * 0.2, hiveH * 0.1, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dark arched burrow entrance door
+        ctx.fillStyle = '#3b210d';
+        ctx.beginPath();
+        ctx.arc(0, hiveH * 0.1, hiveH * 0.26, Math.PI, 0, false);
+        ctx.lineTo(hiveH * 0.26, hiveH * 0.4);
+        ctx.lineTo(-hiveH * 0.26, hiveH * 0.4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+
+        // Draw 5 dock buffer slots
+        for (let i = 0; i < DOCK_SIZE; i++) {
+          const sl = slots[i];
+          const sq = state.dock[i];
+
+          // Recessed cream/honeycomb slot well
+          drawRoundedRect(sl.x, sl.y, sl.w, sl.h, 12);
+          ctx.fillStyle = '#ead8b8';
+          ctx.fill();
+          ctx.strokeStyle = '#9c6e3b';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          if (!sq) {
+            // Empty slot subtle hex outline
+            ctx.strokeStyle = 'rgba(138, 92, 38, 0.22)';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (Math.PI / 3) * k - Math.PI / 6;
+              const px = sl.cx + Math.cos(a) * Math.min(sl.w, sl.h) * 0.26;
+              const py = sl.cy + Math.sin(a) * Math.min(sl.w, sl.h) * 0.26;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            continue;
+          }
+
+          const cObj = COLOR_BY_ID[sq.color];
+          const popScale = 1 + sq.popIn * 0.16 + sq.pulse * 0.08;
+          const shakeX = state.jamWarning && !isReducedMotion() ? Math.sin(ambientTime * 42 + i) * 2.5 : 0;
+
+          ctx.save();
+          ctx.translate(sl.cx + shakeX, sl.cy);
+          ctx.scale(popScale, popScale);
+
+          const hw = sl.w * 0.45;
+          const hh = sl.h * 0.44;
+          const bGrad = ctx.createLinearGradient(0, -hh, 0, hh);
+          bGrad.addColorStop(0, cObj.hi);
+          bGrad.addColorStop(0.35, cObj.fill);
+          bGrad.addColorStop(1, cObj.shade);
+          drawRoundedRect(-hw, -hh, hw * 2, hh * 2, 10);
+          ctx.fillStyle = bGrad;
+          ctx.fill();
+          ctx.strokeStyle = sq.waiting ? '#c84b31' : cObj.rim;
+          ctx.lineWidth = sq.waiting ? 2.4 : 1.8;
+          ctx.stroke();
+
+          // Remaining bees count (includes in-flight)
+          const totalLeft = sq.remainingToDispatch + sq.inFlight;
+          ctx.fillStyle = cObj.text;
+          ctx.font = `900 ${Math.max(13, Math.round(sl.h * 0.42))}px ${getFont()}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(totalLeft), 0, sq.waiting ? -2 : 1);
+
+          // Tiny waiting indicator badge when color not yet exposed
+          if (sq.waiting) {
+            ctx.fillStyle = '#fff9ee';
+            ctx.font = `900 8px ${getFont()}`;
+            ctx.fillText('WAIT', 0, hh - 5.5);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function getFont() {
+        return "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      }
+
+      function drawQueueColumns() {
+        const { queueX, queueY, queueW, queueH, boxW, frontBoxH, rowStep } = layout;
+
+        // Subtle warm container under queue so players immediately see it's the tap zone
+        drawRoundedRect(queueX - 4, queueY - 4, queueW + 8, queueH + 6, 16);
+        ctx.fillStyle = 'rgba(255, 249, 238, 0.56)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(182, 134, 68, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const maxVisible = 3;
+        const pulse = isReducedMotion() ? 0 : Math.sin(ambientTime * 4.5) * 1.5;
+
+        for (let ci = 0; ci < 3; ci++) {
+          const col = state.queueCols[ci];
+          if (!col || col.length === 0) {
+            const emptyR = findBoxRect(ci, 0);
+            drawRoundedRect(emptyR.x, emptyR.y, emptyR.w, emptyR.h, 13);
+            ctx.fillStyle = 'rgba(232, 214, 180, 0.48)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(160, 120, 68, 0.3)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#7a5c3a';
+            ctx.font = `800 11px ${getFont()}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CLEAR', emptyR.x + emptyR.w * 0.5, emptyR.y + emptyR.h * 0.5);
+            continue;
+          }
+
+          const visCount = Math.min(maxVisible, col.length);
+          // Draw back-to-front so front row box sits crisp on top
+          for (let ri = visCount - 1; ri >= 0; ri--) {
+            const box = col[ri];
+            const rect = findBoxRect(ci, ri);
+            const cObj = COLOR_BY_ID[box.color];
+            const isFront = ri === 0;
+            const bounce = isFront ? state.deployBounce[ci] * 4 : 0;
+            const isChainLead = isFront && Boolean(box.linkedTo && box.chainRole === 'lead' && col[1] && col[1].id === box.linkedTo);
+            const isChainTail = Boolean(box.linkedTo && box.chainRole === 'tail');
+            const free = countFreeDockSlots();
+            const canTap = isFront && free >= (isChainLead ? 2 : 1);
+            const exposedNow = Boolean(state.reach.exposedByColor.get(box.color)?.length);
+
+            const by = rect.y + bounce - (isFront && canTap && exposedNow ? Math.max(0, pulse * 0.7) : 0);
+
+            // Extruded wood-box shadow
+            drawRoundedRect(rect.x, by + (isFront ? 4 : 2), rect.w, rect.h, isFront ? 13 : 10);
+            ctx.fillStyle = isFront ? 'rgba(72, 42, 16, 0.3)' : 'rgba(72, 42, 16, 0.16)';
+            ctx.fill();
+
+            // Box gradient fill
+            const grad = ctx.createLinearGradient(rect.x, by, rect.x, by + rect.h);
+            grad.addColorStop(0, cObj.hi);
+            grad.addColorStop(0.28, cObj.fill);
+            grad.addColorStop(1, cObj.shade);
+            drawRoundedRect(rect.x, by, rect.w, rect.h, isFront ? 13 : 10);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Border highlights front tappable boxes & currently-exposed colors
+            ctx.strokeStyle = isFront
+              ? (exposedNow ? '#fff7d6' : cObj.rim)
+              : 'rgba(60, 34, 12, 0.35)';
+            ctx.lineWidth = isFront ? (exposedNow ? 2.6 : 1.8) : 1.2;
+            ctx.stroke();
+
+            // Slight translucent wash on rear queued boxes for clear depth hierarchy
+            if (!isFront) {
+              drawRoundedRect(rect.x, by, rect.w, rect.h, 10);
+              ctx.fillStyle = 'rgba(255, 248, 232, 0.22)';
+              ctx.fill();
+            }
+
+            // Bee icon + remaining count
+            const iconR = isFront ? 10 : 7;
+            drawBee(
+              rect.x + rect.w * 0.28,
+              by + rect.h * 0.5,
+              iconR,
+              0, -1,
+              isFront ? ambientTime * 22 : 0,
+              0,
+              cObj,
+              false
+            );
+
+            ctx.fillStyle = cObj.text;
+            ctx.font = `900 ${isFront ? 18 : 13}px ${getFont()}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(box.count), rect.x + rect.w * 0.64, by + rect.h * (isFront ? 0.5 : 0.53));
+
+            // Small "READY" dot if color is currently outer-perimeter exposed on front row
+            if (isFront && exposedNow) {
+              ctx.fillStyle = '#fff9ee';
+              ctx.strokeStyle = 'rgba(43, 26, 14, 0.45)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.arc(rect.x + rect.w - 11, by + 11, 5.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#2e7d32';
+              ctx.beginPath();
+              ctx.arc(rect.x + rect.w - 11, by + 11, 3.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Vertical golden honey-chain bridge connecting linked 2-box pairs!
+            if (box.linkedTo && box.chainRole === 'lead' && ri + 1 < visCount && col[ri + 1].id === box.linkedTo) {
+              const nextR = findBoxRect(ci, ri + 1);
+              const linkX = rect.x + rect.w * 0.5;
+              const y1 = by + rect.h - 4;
+              const y2 = nextR.y + 4;
+              // Braided golden strap
+              ctx.strokeStyle = '#5c3818';
+              ctx.lineWidth = 8;
+              ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(linkX, y1); ctx.lineTo(linkX, y2); ctx.stroke();
+              ctx.strokeStyle = '#ffd54f';
+              ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.moveTo(linkX, y1); ctx.lineTo(linkX, y2); ctx.stroke();
+
+              // Badge pill reading "2× LINK"
+              const bw = 48, bh = 16;
+              drawRoundedRect(linkX - bw * 0.5, (y1 + y2) * 0.5 - bh * 0.5, bw, bh, 8);
+              ctx.fillStyle = '#fff9ee';
+              ctx.fill();
+              ctx.strokeStyle = '#8a5105';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.fillStyle = '#7a3e00';
+              ctx.font = `900 9px ${getFont()}`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('2× LINK', linkX, (y1 + y2) * 0.5 + 0.5);
+            } else if (isChainTail && ri === 1) {
+              // Subtle amber tag on tail
+              ctx.fillStyle = 'rgba(255, 249, 238, 0.85)';
+              ctx.beginPath();
+              ctx.arc(rect.x + rect.w - 9, by + 9, 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Remaining stack count badge under column when more than 3 queued
+          if (col.length > maxVisible) {
+            ctx.fillStyle = '#5c3d24';
+            ctx.font = `800 10px ${getFont()}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`+${col.length - maxVisible} more`, layout.queueX + ci * (boxW + layout.colGap) + boxW * 0.5, queueY + queueH - 7);
+          }
+        }
+      }
+
+      function drawParticlesAndBees() {
+        // Expanding rings
+        for (const rg of state.rings) {
+          const a = Math.max(0, rg.life / rg.maxLife);
+          ctx.save();
+          ctx.globalAlpha = a * 0.85;
+          ctx.strokeStyle = rg.color;
+          ctx.lineWidth = 2.5 * a;
+          ctx.beginPath();
+          ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Flying worker bees
+        const beeSize = Math.max(10, Math.min(18, layout.cell * 0.82));
+        for (const b of state.bees) {
+          drawBee(b.x, b.y, beeSize, b.dirX, b.dirY, b.wingPhase, b.legPhase, COLOR_BY_ID[b.color], b.carrying);
+        }
+
+        // Pollen burst particles
+        for (const p of state.particles) {
+          const a = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * (0.6 + 0.4 * a), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = p.rim;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Floating canvas score popups
+        for (const pp of state.popups) {
+          const a = Math.max(0, Math.min(1, pp.life / pp.maxLife * 1.4));
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.font = `900 ${pp.big ? 15 : 12}px ${getFont()}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = 'rgba(255, 249, 238, 0.96)';
+          ctx.strokeText(pp.text, pp.x, pp.y);
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.text, pp.x, pp.y);
+          ctx.restore();
+        }
+
+        // Victory confetti
+        for (const cf of state.confetti) {
+          ctx.save();
+          ctx.translate(cf.x, cf.y);
+          ctx.rotate(cf.rot);
+          ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        if (screenMode === 'splash' || screenMode === 'home' || !state) {
+          drawHeroScene();
+          return;
+        }
+        drawMeadowBackdrop();
+        drawTrayAndBoard();
+        drawHiveAndDock();
+        drawQueueColumns();
+        drawParticlesAndBees();
+      }
+
+      // ============================================================
+      // 14. Pointer & Touch Input (with try/catch setPointerCapture)
+      // ============================================================
+      function handleCanvasTap(clientX, clientY) {
+        unlockAudio();
+        if (screenMode !== 'playing' || !layout || !state || reviverOpen) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        // Check tap against front row of the 3 queue columns (generous hit area!)
+        for (let ci = 0; ci < 3; ci++) {
+          const r = findBoxRect(ci, 0);
+          const pad = 6;
+          if (x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad + 18) {
+            handleDeployColumn(ci);
+            return;
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        try {
+          if (e.pointerId !== undefined && typeof canvas.setPointerCapture === 'function') {
+            canvas.setPointerCapture(e.pointerId);
+          }
+        } catch (_) {
+          // Safe fallback for synthetic / DevTools touch events
+        }
+        handleCanvasTap(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        try {
+          if (e.pointerId !== undefined && typeof canvas.releasePointerCapture === 'function') {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+      });
+
+      // Fallback click for non-pointer browsers
+      let lastPointerTapMs = 0;
+      canvas.addEventListener('pointerdown', () => { lastPointerTapMs = performance.now(); });
+      canvas.addEventListener('click', (e) => {
+        if (performance.now() - lastPointerTapMs < 400) return;
+        handleCanvasTap(e.clientX, e.clientY);
+      });
+
+      // ============================================================
+      // 15. Toolbar Controls & Keyboard Shortcuts
+      // ============================================================
+      speedBtnEl.addEventListener('click', () => {
+        unlockAudio();
+        speedMult = speedMult === 1 ? 2 : speedMult === 2 ? 3 : 1;
+        safeStorage.set('hh_speed', String(speedMult));
+        syncSpeedButton();
+        Juice.audio.play('click', { step: speedMult });
+      });
+
+      settingsBtnEl.addEventListener('click', () => {
+        unlockAudio();
+        Juice.audio.play('click');
+        openSettingsModal(() => {
+          if (flow.getSnapshot().stage === 'paused') screenMode = 'paused';
+        });
+      });
+
+      pauseBtnEl.addEventListener('click', () => {
+        unlockAudio();
+        if (screenMode === 'playing') openPauseModal();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && screenMode === 'playing') {
+          openPauseModal();
+        } else if (e.key === '1' && screenMode === 'playing') {
+          handleDeployColumn(0);
+        } else if (e.key === '2' && screenMode === 'playing') {
+          handleDeployColumn(1);
+        } else if (e.key === '3' && screenMode === 'playing') {
+          handleDeployColumn(2);
+        }
+      });
+
+      // ============================================================
+      // 16. GEC v1.0 Screens & Modals (Warm Cream + Explicit #2b1a0e)
+      // ============================================================
+      function closeActiveModal() {
+        if (activeModalEl) {
+          activeModalEl.remove();
+          activeModalEl = null;
+          Juice.emit('modal:close', { id: 'hh-modal' });
+        }
+      }
+
+      function mountModal(html, backdropClass = '', onMount) {
+        closeActiveModal();
+        const el = document.createElement('div');
+        el.className = `jui-modal-backdrop jui-interactive ${backdropClass}`;
+        el.innerHTML = html;
+        overlayRoot.appendChild(el);
+        activeModalEl = el;
+        Juice.emit('modal:open', { id: 'hh-modal' });
+        if (onMount) onMount(el);
+        return el;
+      }
+
+      function openHome() {
+        screenMode = 'home';
+        setHudVisible(false);
+        const st = store.getState();
+        const ctaLabel = store.getHomeCtaLabel();
+        const canDaily = flow.canClaimDailyReward();
+        const currentLvl = Math.min(TOTAL_STAGES, Math.max(1, st.currentLevel || 1));
+
+        mountModal(`
+          <div class="jui-modal-card jui-panel">
+            <div class="jui-hh-title-badge">
+              <div class="jui-hh-emblem-mini">${EMBLEM_SVG}</div>
+              <h1>Honeycomb Harvest</h1>
+              <p class="jui-hh-muted" style="margin:0;font-size:0.86rem;font-weight:700;">Peel giant flowers · Keep 5 dock slots open</p>
+            </div>
+            <div class="jui-hh-pill-row">
+              <span class="jui-hh-stat-pill">🍯 ${st.totalCoins} Honey</span>
+              <span class="jui-hh-stat-pill">🔓 ${st.highestUnlockedLevel}/${TOTAL_STAGES} Stages</span>
+              <span class="jui-hh-stat-pill">🔥 Day ${st.streakDay || 0}</span>
+            </div>
+            <div class="jui-hh-action-grid">
+              <button type="button" class="jui-btn jui-btn-sage jui-hh-full" data-act="play">${ctaLabel}</button>
+              <button type="button" class="jui-btn ${canDaily ? '' : 'jui-btn-cream'}" data-act="daily">${canDaily ? 'Daily Gift +' : 'Daily Claimed'}</button>
+              <button type="button" class="jui-btn jui-btn-cream" data-act="levels">Stages</button>
+              <button type="button" class="jui-btn jui-btn-cream jui-hh-full" data-act="settings">Audio &amp; Settings</button>
+            </div>
+          </div>
+        `, 'jui-hh-home-backdrop', (el) => {
+          el.querySelector('[data-act="play"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            launchStageWithPreCheck(currentLvl);
+          });
+          el.querySelector('[data-act="daily"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            openDailyRewardModal();
+          });
+          el.querySelector('[data-act="levels"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            openLevelSelectModal();
+          });
+          el.querySelector('[data-act="settings"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            openSettingsModal(() => openHome());
+          });
+        });
+      }
+
+      function openDailyRewardModal() {
+        flow.openDailyReward();
+        const st = store.getState();
+        const canClaim = flow.canClaimDailyReward();
+        const currentDay = st.streakDay || 0;
+        const rewardCoins = 50 + Math.min(6, currentDay) * 10;
+
+        const daysHtml = [1, 2, 3, 4, 5, 6, 7].map((d) => {
+          const claimed = d <= currentDay && !canClaim || d < currentDay + (canClaim ? 1 : 0);
+          const isToday = canClaim && d === Math.min(7, currentDay + 1);
+          const cls = isToday ? 'is-today' : claimed ? 'is-claimed' : '';
+          return `<div class="jui-hh-streak-day ${cls}"><span>D${d}</span><span>${isToday ? '🎁' : claimed ? '✓' : '🍯'}</span></div>`;
+        }).join('');
+
+        mountModal(`
+          <div class="jui-modal-card jui-panel">
+            <h2 style="margin:0;">Daily Honey Reward</h2>
+            <p class="jui-hh-muted" style="margin:0;font-size:0.86rem;">UTC-guarded daily streak bonus</p>
+            <div class="jui-hh-streak-row">${daysHtml}</div>
+            <div class="jui-hh-stat-pill" style="font-size:0.9rem;">🍯 Balance: ${st.totalCoins} Honey</div>
+            <button type="button" class="jui-btn ${canClaim ? 'jui-btn-sage' : 'jui-btn-disabled'}" data-act="claim" style="width:100%;">
+              ${canClaim ? `Claim +${rewardCoins} Honey` : 'Come Back Tomorrow (UTC)'}
+            </button>
+            <button type="button" class="jui-btn jui-btn-cream" data-act="back" style="width:100%;">Back Home</button>
+          </div>
+        `, '', (el) => {
+          const claimBtn = el.querySelector('[data-act="claim"]');
+          claimBtn.addEventListener('click', () => {
+            unlockAudio();
+            const res = flow.claimDailyReward(rewardCoins);
+            if (res.claimed) {
+              if (!isReducedMotion()) Juice.fx.flyCoins(viewW * 0.5, viewH * 0.45, 7);
+              showToast('🎁', `Day ${res.streakDay} Claimed!`, `+${res.coinsAwarded} Honey added`);
+              openDailyRewardModal();
+            } else {
+              Juice.audio.play('locked');
+              showToast('⏳', 'Already Claimed', 'Daily gift resets at 00:00 UTC.');
+            }
+          });
+          el.querySelector('[data-act="back"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            flow.goHome();
+            openHome();
+          });
+        });
+      }
+
+      function openLevelSelectModal() {
+        flow.openLevelSelect();
+        const st = store.getState();
+        const cardsHtml = STAGES.map((stage) => {
+          const unlocked = stage.id <= st.highestUnlockedLevel;
+          const prog = (st.levels && st.levels[String(stage.id)]) || { stars: 0, bestScore: 0, completed: false };
+          const starsTxt = [0, 1, 2].map((i) => (i < prog.stars ? '★' : '☆')).join('');
+          return `
+            <button type="button" class="jui-hh-level-card ${unlocked ? '' : 'is-locked'}" data-stage="${stage.id}" ${unlocked ? '' : 'aria-disabled="true"'}>
+              <div class="jui-hh-level-info">
+                <span class="jui-hh-level-name">${unlocked ? '' : '🔒 '}Stage ${stage.id}: ${stage.name}</span>
+                <span class="jui-hh-level-meta">${stage.badge}${prog.bestScore > 0 ? ` · Best ${prog.bestScore.toLocaleString()}` : ''}</span>
+              </div>
+              <span class="jui-hh-level-stars">${unlocked ? starsTxt : 'LOCKED'}</span>
+            </button>
+          `;
+        }).join('');
+
+        mountModal(`
+          <div class="jui-modal-card jui-panel">
+            <h2 style="margin:0;">Select Flower Stage</h2>
+            <p class="jui-hh-muted" style="margin:0;font-size:0.84rem;">Clear outer-perimeter pollen to unlock the next bloom</p>
+            <div class="jui-hh-level-list">${cardsHtml}</div>
+            <button type="button" class="jui-btn jui-btn-cream" data-act="back" style="width:100%;">Back Home</button>
+          </div>
+        `, '', (el) => {
+          el.querySelectorAll('[data-stage]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              unlockAudio();
+              const sid = Number(btn.getAttribute('data-stage'));
+              if (flow.selectLevel(sid)) {
+                Juice.audio.play('click');
+                launchStageWithPreCheck(sid);
+              } else {
+                Juice.audio.play('locked');
+                showToast('🔒', 'Stage Locked', 'Clear the previous flower stage first.');
+              }
+            });
+          });
+          el.querySelector('[data-act="back"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            flow.goHome();
+            openHome();
+          });
+        });
+      }
+
+      function launchStageWithPreCheck(stageId) {
+        if (!store.hasSeenTutorial('peel')) {
+          mountModal(`
+            <div class="jui-modal-card jui-panel">
+              <div class="jui-hh-emblem-mini">${EMBLEM_SVG}</div>
+              <h2 style="margin:0;">How to Harvest</h2>
+              <p class="jui-hh-muted" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                Tap a <strong>front-row bee squad</strong> to send it to the 5-slot dock.
+                Bees fly strictly along rows &amp; columns to peel glowing <strong>outer-edge pollen</strong>.<br/>
+                Stage 3 adds <strong>2× Linked Chains</strong> that deploy together when 2 dock slots are open!
+              </p>
+              <button type="button" class="jui-btn jui-btn-sage" data-act="go" style="width:100%;">Start Harvesting</button>
+            </div>
+          `, '', (el) => {
+            el.querySelector('[data-act="go"]').addEventListener('click', () => {
+              unlockAudio();
+              store.markTutorialSeen('peel');
+              startStage(stageId);
+            });
+          });
+          return;
+        }
+        startStage(stageId);
+      }
+
+      function startStage(stageId) {
+        closeActiveModal();
+        const doLoad = () => {
+          state = createStageState(stageId);
+          Juice.hud.score.reset();
+          flow.startLevel(stageId);
+          screenMode = 'playing';
+          setHudVisible(true);
+          computeLayout();
+          syncHudHp();
+          updateStageChip();
+          Juice.audio.play('unlock');
+        };
+        if (isReducedMotion()) {
+          doLoad();
+        } else {
+          Juice.transition('iris', doLoad);
+        }
+      }
+
+      function openPauseModal() {
+        screenMode = 'paused';
+        flow.pause();
+        mountModal(`
+          <div class="jui-modal-card jui-panel">
+            <h2 style="margin:0;">Paused</h2>
+            <p class="jui-pause-hint" style="margin:0;">Stage ${state.stage.id}: ${state.stage.name}</p>
+            <button type="button" class="jui-btn jui-btn-sage" data-act="resume" style="width:100%;">Resume</button>
+            <button type="button" class="jui-btn" data-act="restart" style="width:100%;">Restart Stage</button>
+            <button type="button" class="jui-btn jui-btn-cream" data-act="settings" style="width:100%;">Audio &amp; Settings</button>
+            <button type="button" class="jui-btn jui-btn-cream" data-act="home" style="width:100%;">Home</button>
+          </div>
+        `, '', (el) => {
+          el.querySelector('[data-act="resume"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            closeActiveModal();
+            flow.resume();
+            screenMode = 'playing';
+          });
+          el.querySelector('[data-act="restart"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            startStage(state.stage.id);
+          });
+          el.querySelector('[data-act="settings"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            openSettingsModal(() => openPauseModal());
+          });
+          el.querySelector('[data-act="home"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            closeActiveModal();
+            const go = () => { flow.goHome(); openHome(); };
+            if (isReducedMotion()) go(); else Juice.transition('iris', go);
+          });
+        });
+      }
+
+      function openSettingsModal(onClose) {
+        const s = store.getState().settings || {};
+        const curMusic = Number.isFinite(s.musicVolume) ? s.musicVolume : music.getVolume();
+        const curSfx = Number.isFinite(s.sfxVolume) ? s.sfxVolume : 0.35;
+
+        const drawer = new JuiceUI.SettingsDrawer({
+          audio: Juice.audio,
+          music,
+          musicVolume: curMusic,
+          sfxVolume: curSfx,
+          onChange: (p) => {
+            store.setSettings(p);
+            if (p.musicVolume !== undefined) {
+              music.setVolume(p.musicVolume);
+              Juice.audio.setVolume('music', p.musicVolume);
+            }
+            if (p.sfxVolume !== undefined) {
+              Juice.audio.setVolume('sfx', p.sfxVolume);
+            }
+            if (p.reducedMotion !== undefined) {
+              userReducedMotion = Boolean(p.reducedMotion);
+              if (overlayRoot) {
+                overlayRoot.style.setProperty('--j-juice', userReducedMotion ? '0' : '1');
+              }
+            }
+          },
+        });
+
+        mountModal(`
+          <div class="jui-modal-card jui-panel">
+            <h2 style="margin:0;">Audio &amp; Settings</h2>
+            <div class="jui-hh-canvas-share" id="hh-settings-host"></div>
+            <button type="button" class="jui-btn jui-btn-sage" data-act="done" style="width:100%;">Done</button>
+          </div>
+        `, '', (el) => {
+          const host = el.querySelector('#hh-settings-host');
+          drawer.mount(host);
+          // Sync reduced-motion checkbox with saved state
+          const rmBox = host.querySelector('.jui-rm');
+          if (rmBox) rmBox.checked = Boolean(userReducedMotion);
+
+          el.querySelector('[data-act="done"]').addEventListener('click', () => {
+            unlockAudio();
+            Juice.audio.play('click');
+            drawer.destroy();
+            closeActiveModal();
+            if (onClose) onClose();
+          });
+        });
+      }
+
+      function showVictoryModal(stars, coinsEarned) {
+        const hasNext = state.stage.id < TOTAL_STAGES;
+        const starsHtml = [0, 1, 2].map((i) => `<span class="jui-star" data-i="${i}">${i < stars ? '★' : '☆'}</span>`).join('');
+        mountModal(`
+          <div class="jui-modal-card jui-panel">
+            <span class="jui-new-best">STAGE CLEAR!</span>
+            <h2 style="margin:0;">${state.stage.name}</h2>
+            <div class="jui-v-stars-big">${starsHtml}</div>
+            <div class="jui-v-score">${state.score.toLocaleString()}</div>
+            <div class="jui-hh-pill-row">
+              <span class="jui-hh-stat-pill">🍯 +${coinsEarned} Honey</span>
+              <span class="jui-hh-stat-pill">Moves: ${state.moves} · Revives: ${state.revivesUsed}</span>
+            </div>
+            <div class="jui-hh-action-grid">
+              ${hasNext ? `<button type="button" class="jui-btn jui-btn-sage jui-hh-full" data-act="next">Next Flower Stage</button>` : ''}
+              <button type="button" class="jui-btn ${hasNext ? '' : 'jui-btn-sage'}" data-act="replay">Replay</button>
+              <button type="button" class="jui-btn jui-btn-cream" data-act="levels">Stages</button>
+              <button type="button" class="jui-btn jui-btn-cream jui-hh-full" data-act="share">Share Card</button>
+            </div>
+          </div>
+        `, '', (el) => {
+          el.querySelectorAll('.jui-star').forEach((s, idx) => {
+            setTimeout(() => s.classList.add('jui-star-pop'), isReducedMotion() ? 0 : 140 * (idx + 1));
+          });
+          const nextBtn = el.querySelector('[data-act="next"]');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+              unlockAudio();
+              flow.advancePostGame();
+              startStage(state.stage.id + 1);
+            });
+          }
+          el.querySelector('[data-act="replay"]').addEventListener('click', () => {
+            unlockAudio();
+            startStage(state.stage.id);
+          });
+          el.querySelector('[data-act="levels"]').addEventListener('click', () => {
+            unlockAudio();
+            flow.advancePostGame();
+            openLevelSelectModal();
+          });
+          el.querySelector('[data-act="share"]').addEventListener('click', () => {
+            unlockAudio();
+            try {
+              Juice.share.captureCard(canvas, { title: `Honeycomb Harvest — ${state.stage.name}`, score: state.score, stars });
+              showToast('📸', 'Share Card Ready', `Score ${state.score.toLocaleString()} · ${stars}★`);
+            } catch (_) {
+              showToast('🍯', 'Harvest Shared!', `Score ${state.score.toLocaleString()}`);
+            }
+          });
+        });
+      }
+
+      function showFailModal() {
+        mountModal(`
+          <div class="jui-modal-card jui-panel">
+            <h2 style="margin:0;">Dock Jammed!</h2>
+            <p class="jui-hh-muted" style="margin:0;font-size:0.9rem;">
+              Try peeling outer petals before picking deep core colors.
+            </p>
+            <div class="jui-v-score">${state.score.toLocaleString()}</div>
+            <button type="button" class="jui-btn jui-btn-sage" data-act="retry" style="width:100%;">Try Again</button>
+            <button type="button" class="jui-btn jui-btn-cream" data-act="home" style="width:100%;">Home</button>
+          </div>
+        `, '', (el) => {
+          el.querySelector('[data-act="retry"]').addEventListener('click', () => {
+            unlockAudio();
+            startStage(state.stage.id);
+          });
+          el.querySelector('[data-act="home"]').addEventListener('click', () => {
+            unlockAudio();
+            flow.goHome();
+            openHome();
+          });
+        });
+      }
+
+      // ============================================================
+      // 17. WebMCP QA Hooks (window.__JUICEKIT_WEBMCP__)
+      // ============================================================
+      const webMcpAdapter = flow.createWebMcpAdapter({
+        getState: () => ({
+          mode: screenMode,
+          speedMult,
+          stage: state ? { id: state.stage.id, name: state.stage.name, size: state.size } : null,
+          remainingCells: state ? state.remainingCells : 0,
+          totalCells: state ? state.totalCells : 0,
+          dockFree: countFreeDockSlots(),
+          dock: state ? state.dock.map((d) => d ? { color: d.color, remaining: d.remainingToDispatch + d.inFlight, waiting: d.waiting } : null) : [],
+          queueCounts: state ? state.queueCols.map((col) => col.length) : [],
+          activeBees: state ? state.bees.length : 0,
+          score: state ? state.score : 0,
+          moves: state ? state.moves : 0,
+          revivesUsed: state ? state.revivesUsed : 0,
+        }),
+        getHudSnapshot: () => ({
+          score: Juice.hud.score.get(),
+          hp: Juice.hud.hp.get(),
+          speed: `${speedMult}x`,
+        }),
+        getActiveModal: () => activeModalEl ? activeModalEl.querySelector('h1,h2,h3')?.textContent || 'modal' : null,
+        dispatchAction: (action, payload) => {
+          if (action === 'deploy') { handleDeployColumn(Number(payload?.col ?? 0)); return true; }
+          if (action === 'speed') {
+            speedMult = [1, 2, 3].includes(Number(payload?.speed)) ? Number(payload.speed) : (speedMult % 3) + 1;
+            syncSpeedButton();
+            return true;
+          }
+          if (action === 'startStage') { startStage(Number(payload?.stageId ?? 1)); return true; }
+          if (action === 'pause') { openPauseModal(); return true; }
+          return false;
+        },
+      });
+      window.__JUICEKIT_WEBMCP__ = Object.assign({}, window.__JUICEKIT_WEBMCP__, webMcpAdapter, {
+        gameId: 'honeycomb-harvest',
+        verifySolvability: (stageId = 1) => {
+          const st = STAGES.find((s) => s.id === stageId) || STAGES[0];
+          const g = st.buildGrid();
+          const { cols, totalCells, counts } = buildQueueColumns(st, g);
+          const qCounts = {};
+          for (const col of cols) {
+            for (const b of col) qCounts[b.color] = (qCounts[b.color] || 0) + b.count;
+          }
+          const exactMatch = Object.keys(counts).every((k) => counts[k] === qCounts[k]) &&
+            Object.keys(qCounts).every((k) => counts[k] === qCounts[k]);
+          return { stageId: st.id, size: st.size, totalCells, exactMatch, counts, qCounts };
+        },
+      });
+
+      // ============================================================
+      // 18. Main Game Loop (clamped dt via Math.min) & Boot Splash
+      // ============================================================
+      let lastTime = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+        lastTime = now;
+        stepGameplay(dt);
+        render();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      requestAnimationFrame(frame);
+
+      // Showcase Toolbar postMessage hooks (Theme, Grey-Box, Component X-Ray)
+      const xrayStrip = document.createElement('div');
+      xrayStrip.className = 'jui-hh-xray-strip';
+      xrayStrip.hidden = true;
+      xrayStrip.setAttribute('aria-hidden', 'true');
+      xrayStrip.innerHTML = ['SmartPreloader', 'JuiceUI.wire', 'GEC v1.0', 'SettingsDrawer', 'AchievementToast', 'ProceduralMusicLoop']
+        .map((n) => `<span class="jui-hh-xray-pill">${n}</span>`)
+        .join('');
+      overlayRoot.appendChild(xrayStrip);
+      const gameRootEl = document.getElementById('game-root');
+      window.addEventListener('message', (e) => {
+        const msg = e.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'juicekit:theme' && msg.preset) {
+          try { Juice.theme.setPreset(msg.preset); } catch (_) {}
+        } else if (msg.type === 'juicekit:greybox') {
+          gameRootEl?.classList.toggle('jui-hh-greybox', Boolean(msg.enabled));
+        } else if (msg.type === 'juicekit:xray') {
+          xrayStrip.hidden = !msg.enabled;
+        }
+      });
+
+      // Launch with JuiceUI.SmartPreloader splash screen over live animated sunflower hero
+      const preloader = new JuiceUI.SmartPreloader({ audio: Juice.audio });
+      preloader.showSplash({
+        title: 'Honeycomb Harvest',
+        subtitle: 'Pollen Peeling Puzzle',
+        emblem: EMBLEM_SVG,
+        tip: 'Tap to skip · Keep dock slots clear!',
+        durationMs: 900,
+        onDone: () => {
+          flow.finishLaunch();
+          openHome();
+        },
+      });
+    })();
+  </script>
+</body>
+</html>

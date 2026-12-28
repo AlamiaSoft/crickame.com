@@ -9,6 +9,7 @@
 
 import { PLATFORM_SCORING_CONFIG } from './scoring-sot';
 import type { GameOrientationPolicy } from './hud-contract';
+import { CARTRIDGE_GAME_CATALOG } from './cartridge-catalog.generated';
 
 export type GameCategory = 'puzzles' | 'arcade' | 'board' | 'cards' | 'kids';
 export type PuzzleSubcategory = 'logic' | 'math' | 'words';
@@ -1454,6 +1455,8 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     iconKey: 'kids',
     showInHomeAll: true,
   },
+  // Auto-registered Drop-In Game Cartridges (public/games/*/gamepad.manifest.json)
+  ...CARTRIDGE_GAME_CATALOG,
 ];
 
 // =========================================================================
@@ -1670,6 +1673,9 @@ export const GAME_ORIENTATION_POLICIES: Readonly<Record<string, GameOrientationP
   'numbers': 'adaptive',
   'piano': 'adaptive',
   'bubbles': 'adaptive',
+  ...Object.fromEntries(
+    CARTRIDGE_GAME_CATALOG.map((g) => [g.id, g.orientationPolicy ?? 'adaptive'])
+  ),
 };
 
 export function getGameOrientationPolicy(gameId: string): GameOrientationPolicy {

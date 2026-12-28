@@ -1,0 +1,29 @@
+{
+  "manifestVersion": "1.0",
+  "id": "aegis-drift",
+  "name": "Aegis Drift",
+  "category": "arcade",
+  "subgenre": "Space Arena Shooter",
+  "metaLabel": "Boss Waves",
+  "shortDescription": "Pilot an armored drift fighter through escalating space waves, perk drafts, and boss sieges.",
+  "howToPlay": [
+    "Tap Play to launch immediately.",
+    "Use touch or keyboard controls to chase a high score."
+  ],
+  "gradient": [
+    "#0EA5E9",
+    "#6366F1"
+  ],
+  "orientationPolicy": "adaptive",
+  "engine": "JuiceKit Canvas",
+  "creatorHandle": "@gamepad",
+  "creatorName": "GAMEPAD Studio",
+  "iconPath": "/games/aegis-drift/icon.svg",
+  "version": 1,
+  "featuredInFeed": true,
+  "tags": [
+    "arcade",
+    "showcase",
+    "juicekit"
+  ]
+}

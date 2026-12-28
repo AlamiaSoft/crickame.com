@@ -307,6 +307,8 @@ export function isStaticAssetPath(pathname: string): boolean {
     pathname.startsWith('/src/') ||
     pathname.startsWith('/node_modules/') ||
     pathname.startsWith('/assets/') ||
+    pathname.startsWith('/kit/') ||
+    pathname.startsWith('/games/') ||
     pathname.startsWith('/browser_evidence/')
   ) {
     return true;

@@ -1,0 +1,29 @@
+{
+  "manifestVersion": "1.0",
+  "id": "juice-runner",
+  "name": "Juice Runner",
+  "category": "arcade",
+  "subgenre": "Side-Scrolling Runner",
+  "metaLabel": "Endless",
+  "shortDescription": "Sprint, double-jump, and dash through neon obstacles to build unstoppable speed combos.",
+  "howToPlay": [
+    "Tap Play to launch immediately.",
+    "Use touch or keyboard controls to chase a high score."
+  ],
+  "gradient": [
+    "#10B981",
+    "#06B6D4"
+  ],
+  "orientationPolicy": "adaptive",
+  "engine": "JuiceKit Canvas",
+  "creatorHandle": "@gamepad",
+  "creatorName": "GAMEPAD Studio",
+  "iconPath": "/games/juice-runner/icon.svg",
+  "version": 1,
+  "featuredInFeed": true,
+  "tags": [
+    "arcade",
+    "showcase",
+    "juicekit"
+  ]
+}

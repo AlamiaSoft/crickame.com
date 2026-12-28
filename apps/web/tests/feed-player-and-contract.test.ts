@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { GAME_CATALOG } from '@crickiq/game-engine';
 import {
   FEED_CONTRACT_VERSION,
   GAMEPAD_HOST_SOURCE,
@@ -342,6 +343,32 @@ describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contr
         true
       )
     ).toBe(false);
+  });
+
+  it('registers all 6 JuiceKit showcase drop-in cartridges with valid manifests, icons, and bridge', () => {
+    const slugs = [
+      'aegis-drift',
+      'frost-bros',
+      'honeycomb-harvest',
+      'juice-runner',
+      'picnic-march',
+      'sunburst-hop',
+    ];
+    for (const slug of slugs) {
+      const entry = GAME_CATALOG.find((g) => g.id === slug);
+      expect(entry).toBeDefined();
+      expect(entry?.route).toBe(`/games/${slug}/`);
+      expect(entry?.iconKey).toBe(`/games/${slug}/icon.svg`);
+      expect(existsSync(resolve(WEB_ROOT, `public/games/${slug}/gamepad.manifest.json`))).toBe(true);
+      expect(existsSync(resolve(WEB_ROOT, `public/games/${slug}/index.html`))).toBe(true);
+      expect(existsSync(resolve(WEB_ROOT, `public/games/${slug}/icon.svg`))).toBe(true);
+    }
+    const bridge = readFileSync(resolve(WEB_ROOT, 'public/kit/gamepad-cartridge-bridge.js'), 'utf8');
+    expect(bridge).toContain("const FEED_CONTRACT_VERSION = '1.0'");
+    expect(bridge).toContain("source: JUICEKIT_SOURCE");
+    expect(bridge).toContain("'feed:engage'");
+    expect(bridge).toContain("'feed:mute'");
+    expect(bridge).not.toMatch(/function announceReady\(\)\s*\{[^}]*setEngaged\(false\)/s);
   });
 
   it('wires UniversalFeedPlayer with video+music preview, playsInline, onError fallback, and clean tokens', () => {

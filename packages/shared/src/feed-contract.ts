@@ -159,3 +159,25 @@ export interface GameCommentDTO {
   isMine: boolean;
   createdAt: string;
 }
+
+export const CARTRIDGE_MANIFEST_VERSION = '1.0' as const;
+
+export interface GamepadCartridgeManifest {
+  manifestVersion: typeof CARTRIDGE_MANIFEST_VERSION;
+  id: string;
+  name: string;
+  category: 'arcade' | 'puzzles' | 'board' | 'cards';
+  subgenre: string;
+  metaLabel: string;
+  shortDescription: string;
+  howToPlay: string[];
+  gradient: [string, string];
+  orientationPolicy: 'portrait' | 'landscape' | 'adaptive';
+  engine?: string;
+  creatorHandle?: string;
+  creatorName?: string;
+  iconPath?: string;
+  version?: number;
+  featuredInFeed?: boolean;
+  tags?: string[];
+}

@@ -170,6 +170,10 @@ describe('GAMEPAD.win Platform Routing & Route Resolution', () => {
     expect(isStaticAssetPath('/favicon.ico')).toBe(true);
     expect(isStaticAssetPath('/manifest.json')).toBe(true);
     expect(isStaticAssetPath('/style.css')).toBe(true);
+    expect(isStaticAssetPath('/kit/juicekit.min.js')).toBe(true);
+    expect(isStaticAssetPath('/games/frost-bros/')).toBe(true);
+    expect(isStaticAssetPath('/games/frost-bros/index.html')).toBe(true);
+    expect(isStaticAssetPath('/games')).toBe(false);
     expect(isStaticAssetPath('/puzzles')).toBe(false);
     expect(isStaticAssetPath('/puzzles/merge-rush')).toBe(false);
   });

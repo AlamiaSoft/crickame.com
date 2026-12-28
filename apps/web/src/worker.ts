@@ -227,6 +227,32 @@ export default {
       }
     }
 
+    // 2b. Drop-in Game Cartridge host (/games/<slug>/) with auto-injected bridge
+    const bareCartridgeMatch = /^\/games\/([a-z0-9_-]+)$/i.exec(pathname);
+    if (bareCartridgeMatch) {
+      return Response.redirect(new URL(`${pathname}/${url.search}`, request.url).toString(), 302);
+    }
+    const cartridgeHtmlMatch = /^\/games\/([a-z0-9_-]+)\/(?:index\.html)?$/i.exec(pathname);
+    if (cartridgeHtmlMatch) {
+      const slug = cartridgeHtmlMatch[1]!.toLowerCase();
+      const cartridgeUrl = new URL(`/games/${slug}/index.html`, request.url);
+      const res = await env.ASSETS.fetch(cartridgeUrl.toString());
+      if (res.status === 200) {
+        const rawHtml = await res.text();
+        const bridgeTag = `<script src="/kit/gamepad-cartridge-bridge.js" data-game-id="${slug}"></script>`;
+        const html = rawHtml.includes('gamepad-cartridge-bridge.js')
+          ? rawHtml
+          : rawHtml.includes('</head>')
+            ? rawHtml.replace('</head>', `  ${bridgeTag}\n</head>`)
+            : `${rawHtml}\n${bridgeTag}`;
+        const headers = new Headers(res.headers);
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        return new Response(html, { status: 200, headers });
+      }
+      return res;
+    }
+
     // 3. Static Assets pass-through (images, fonts, scripts, stylesheets, manifests)
     if (isStaticAssetPath(pathname)) {
       return env.ASSETS.fetch(request);

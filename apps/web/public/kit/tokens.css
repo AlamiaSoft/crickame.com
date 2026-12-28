@@ -1,0 +1,334 @@
+@layer juicekit {
+  :root {
+    --j-primary: #00f0ff;
+    --j-primary-dark: #00959e;
+    --j-primary-glow: rgba(0, 240, 255, 0.45);
+    --j-primary-fg: #061018;
+    --j-primary-ink: #00f0ff;
+    --j-secondary: #ff2a85;
+    --j-secondary-dark: #9e1a52;
+    --j-secondary-glow: rgba(255, 42, 133, 0.45);
+    --j-secondary-fg: #ffffff;
+    --j-secondary-ink: #ff2a85;
+    --j-accent: #a8ff00;
+    --j-accent-dark: #689e00;
+    --j-accent-glow: rgba(168, 255, 0, 0.45);
+    --j-accent-fg: #061018;
+    --j-accent-ink: #a8ff00;
+    --j-bg: #070a14;
+    --j-surface: #101628;
+    --j-surface-2: #18223d;
+    --j-text: #f4f7ff;
+    --j-text-muted: #93a3c7;
+    --j-border-color: rgba(255, 255, 255, 0.14);
+    --j-shadow-color: rgba(0, 0, 0, 0.45);
+    --j-radius: 14px;
+    --j-depth: 6px;
+    --j-border: 2px;
+    --j-opacity: 0.88;
+    --j-glow: 0.65;
+    --j-juice: 1;
+    --j-speed: 1;
+    --j-scale: 1;
+    --j-font-display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --j-font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --j-font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+    --j-label-transform: uppercase;
+    --j-safe-top: env(safe-area-inset-top, 0px);
+    --j-safe-right: env(safe-area-inset-right, 0px);
+    --j-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --j-safe-left: env(safe-area-inset-left, 0px);
+    --j-z-canvas: 0;
+    --j-z-hud: 100;
+    --j-z-controls: 200;
+    --j-z-fx: 300;
+    --j-z-toasts: 400;
+    --j-z-modals: 500;
+    --j-z-transitions: 700;
+    --j-z-preloader: 800;
+    --j-z-qa: 900;
+    --j-z-orientation: 950;
+  }
+
+  #juice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--j-z-hud);
+    pointer-events: none;
+    overflow: hidden;
+    font-family: var(--j-font-body);
+    color: var(--j-text);
+    padding-block-start: var(--j-safe-top);
+    padding-block-end: var(--j-safe-bottom);
+    padding-inline-start: var(--j-safe-left);
+    padding-inline-end: var(--j-safe-right);
+    box-sizing: border-box;
+    font-size: calc(16px * var(--j-scale));
+  }
+
+  #juice-overlay *,
+  #juice-overlay *::before,
+  #juice-overlay *::after {
+    box-sizing: border-box;
+  }
+
+  #juice-overlay[data-surface='light'] {
+    --j-bg: #eef2f8;
+    --j-surface: #ffffff;
+    --j-surface-2: #e2e8f0;
+    --j-text: #0f172a;
+    --j-text-muted: #475569;
+    --j-border-color: rgba(15, 23, 42, 0.14);
+    --j-shadow-color: rgba(15, 23, 42, 0.18);
+    --j-primary-ink: #0369a1;
+    --j-secondary-ink: #4f46e5;
+    --j-accent-ink: #0f766e;
+  }
+
+  .jui-interactive {
+    pointer-events: auto;
+  }
+
+  .jui-touch {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .jui-panel {
+    background: color-mix(in srgb, var(--j-surface) calc(var(--j-opacity) * 100%), transparent);
+    border: var(--j-border) solid var(--j-border-color);
+    border-radius: var(--j-radius);
+    padding-block: 0.75rem;
+    padding-inline: 1rem;
+    color: var(--j-text);
+    box-shadow: 0 var(--j-depth) 0 var(--j-shadow-color);
+  }
+
+  #juice-overlay[data-material='glass'] .jui-panel {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  #juice-overlay[data-material='wireframe'] .jui-panel {
+    background: transparent;
+    border-color: var(--j-primary);
+    box-shadow: 0 0 calc(16px * var(--j-glow)) var(--j-primary-glow);
+  }
+
+  #juice-overlay[data-material='clay'] .jui-panel {
+    box-shadow:
+      0 var(--j-depth) 0 var(--j-shadow-color),
+      inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .jui-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding-block: 0.6rem;
+    padding-inline: 1.1rem;
+    border: var(--j-border) solid var(--j-primary-dark);
+    border-radius: var(--j-radius);
+    background: var(--j-primary);
+    color: var(--j-primary-fg);
+    font-family: var(--j-font-display);
+    font-weight: 700;
+    text-transform: var(--j-label-transform);
+    box-shadow:
+      0 var(--j-depth) 0 var(--j-primary-dark),
+      0 0 calc(18px * var(--j-glow)) var(--j-primary-glow);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    transition: transform calc(120ms / var(--j-speed)) ease,
+      box-shadow calc(120ms / var(--j-speed)) ease;
+  }
+
+  .jui-btn:active {
+    transform: translateY(var(--j-depth));
+    box-shadow: 0 0 0 var(--j-primary-dark);
+  }
+
+  .jui-focusable:focus-visible,
+  #juice-overlay[data-input-mode='gamepad'] .jui-focusable:focus {
+    outline: 3px solid var(--j-accent);
+    outline-offset: 3px;
+  }
+
+  .jui-gamepad-glyph {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: 0.35rem;
+    padding-inline: 0.35rem;
+    border-radius: 6px;
+    font-size: 0.72em;
+    font-weight: 800;
+    background: var(--j-text);
+    color: var(--j-bg);
+  }
+
+  #juice-overlay[data-input-mode='gamepad'] .jui-gamepad-glyph {
+    display: inline-flex;
+  }
+
+  .jui-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline: auto;
+  }
+
+  .jui-corner-start {
+    position: absolute;
+    inset-block-start: calc(var(--j-safe-top) + 0.75rem);
+    inset-inline-start: calc(var(--j-safe-left) + 0.75rem);
+  }
+
+  .jui-corner-end {
+    position: absolute;
+    inset-block-start: calc(var(--j-safe-top) + 0.75rem);
+    inset-inline-end: calc(var(--j-safe-right) + 0.75rem);
+  }
+
+  .jui-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--j-z-modals, 500);
+    background: rgba(4, 7, 15, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    pointer-events: auto;
+  }
+
+  .jui-modal-card {
+    min-width: 280px;
+    max-width: min(420px, 92vw);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.4rem;
+  }
+
+  .jui-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .jui-frame-9slice {
+    border-style: solid;
+    border-color: transparent;
+    border-width: var(--j-9s-width, 16px);
+    border-image-source: var(--j-9s-src);
+    border-image-slice: var(--j-9s-slice, 24 fill);
+    border-image-width: var(--j-9s-width, 16px);
+    border-image-outset: var(--j-9s-outset, 0px);
+    border-image-repeat: var(--j-9s-repeat, stretch);
+  }
+
+  .jui-core-flash {
+    position: fixed;
+    inset: 0;
+    z-index: var(--j-z-fx, 300);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 140ms ease-out;
+  }
+
+  .jui-core-coin {
+    position: fixed;
+    inset-block-start: -7px;
+    inset-inline-start: -7px;
+    z-index: var(--j-z-fx, 300);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 35% 35%, #fff, var(--j-accent) 62%, #b45309 100%);
+    box-shadow: 0 0 8px var(--j-accent-glow);
+  }
+
+  .jui-core-popup {
+    position: fixed;
+    z-index: var(--j-z-fx, 300);
+    pointer-events: none;
+    font-family: var(--j-font-mono);
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--j-text);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+    transform: translate3d(-50%, 0, 0);
+    opacity: 1;
+    transition:
+      transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 620ms ease-out;
+  }
+
+  .jui-core-popup.jui-crit {
+    color: var(--j-accent);
+    font-size: 1.15rem;
+  }
+
+  .jui-core-popup.jui-fly {
+    transform: translate3d(-50%, -48px, 0);
+    opacity: 0;
+  }
+
+  .jui-core-transition {
+    position: fixed;
+    inset: 0;
+    z-index: var(--j-z-transitions, 700);
+    pointer-events: none;
+    background: var(--j-bg);
+    opacity: 0;
+    clip-path: circle(150% at 50% 50%);
+    transition:
+      clip-path 240ms cubic-bezier(0.7, 0, 0.3, 1),
+      opacity 220ms ease;
+  }
+
+  .jui-core-transition.jui-active {
+    opacity: 1;
+    clip-path: circle(0% at 50% 50%);
+  }
+
+  .jui-core-transition[data-style='fade'] {
+    clip-path: none;
+  }
+
+  .jui-core-revive-count {
+    font-size: 2.25rem;
+    color: var(--j-accent-ink);
+  }
+
+  .jui-core-btn-ghost {
+    background: var(--j-surface-2);
+    color: var(--j-text);
+    border-color: var(--j-border-color);
+    box-shadow: 0 var(--j-depth) 0 var(--j-shadow-color);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #juice-overlay {
+      --j-juice: 0;
+    }
+
+    #juice-overlay .jui-btn,
+    #juice-overlay .jui-core-popup,
+    #juice-overlay .jui-core-transition {
+      transition: none;
+    }
+  }
+}

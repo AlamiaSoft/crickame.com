@@ -49,12 +49,16 @@ const DEFAULT_POSTER_IDS = [
 
 const THREE_D_FAST_PATH_IDS = ['splash-buster'];
 
-// DOM/SVG and Three.js WebGL games that capture cleanly via Playwright viewport `recordVideo` + ffmpeg audio mux
+// DOM/SVG, React, KAPLAY, and Three.js WebGL games that capture cleanly via Playwright viewport `recordVideo` + ffmpeg audio mux
 const VIEWPORT_CAPTURE_IDS = new Set([
   'merge-rush',
   'circuit-run',
   'prism-break',
   'hellfire-rider',
+  'frost-bros',
+  'honeycomb-harvest',
+  'picnic-march',
+  'sunburst-hop',
 ]);
 
 const GAME_PROFILES = {
@@ -76,6 +80,12 @@ const GAME_PROFILES = {
   orbitlink: 'puzzle',
   'prism-break': 'slingshot',
   'splash-buster': 'attract',
+  'aegis-drift': 'turret',
+  'frost-bros': 'stunt',
+  'honeycomb-harvest': 'puzzle',
+  'juice-runner': 'stunt',
+  'picnic-march': 'dom-puzzle',
+  'sunburst-hop': 'stunt',
 };
 
 const FALLBACK_ROUTES = {
@@ -140,6 +150,22 @@ function loadCatalogRoutes() {
     }
   } catch (err) {
     console.warn('[clip-capture] Could not parse game-catalog.ts routes:', err.message);
+  }
+  // Auto-discover drop-in cartridges under apps/web/public/games/*/gamepad.manifest.json
+  try {
+    const gamesDir = resolve(REPO_ROOT, 'apps/web/public/games');
+    if (existsSync(gamesDir)) {
+      for (const entry of readdirSync(gamesDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const manifestPath = join(gamesDir, entry.name, 'gamepad.manifest.json');
+        if (!existsSync(manifestPath)) continue;
+        const raw = JSON.parse(readFileSync(manifestPath, 'utf8'));
+        const id = String(raw.id || entry.name).toLowerCase();
+        map.set(id, `/games/${id}/`);
+      }
+    }
+  } catch (err) {
+    console.warn('[clip-capture] Could not scan cartridge manifests:', err.message);
   }
   return map;
 }

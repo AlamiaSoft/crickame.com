@@ -15,6 +15,19 @@ function gamepadRouterPlugin(): Plugin {
         const url = new URL(req.url, 'http://localhost:3000');
         const pathname = url.pathname;
 
+        // Drop-in Game Cartridge host: redirect /games/<slug> -> /games/<slug>/ and serve index.html
+        if (/^\/games\/[a-z0-9_-]+$/i.test(pathname)) {
+          res.statusCode = 302;
+          res.setHeader('Location', `${pathname}/${url.search}`);
+          res.end();
+          return;
+        }
+        const cartridgeMatch = /^\/games\/([a-z0-9_-]+)\/$/i.exec(pathname);
+        if (cartridgeMatch) {
+          req.url = `/games/${cartridgeMatch[1]}/index.html${url.search}`;
+          return next();
+        }
+
         // Skip static assets, APIs, and Vite internal requests
         if (isStaticAssetPath(pathname)) {
           return next();
@@ -62,6 +75,19 @@ function gamepadRouterPlugin(): Plugin {
 
         const url = new URL(req.url, 'http://localhost:4173');
         const pathname = url.pathname;
+
+        // Drop-in Game Cartridge host in preview server
+        if (/^\/games\/[a-z0-9_-]+$/i.test(pathname)) {
+          res.statusCode = 302;
+          res.setHeader('Location', `${pathname}/${url.search}`);
+          res.end();
+          return;
+        }
+        const cartridgeMatch = /^\/games\/([a-z0-9_-]+)\/$/i.exec(pathname);
+        if (cartridgeMatch) {
+          req.url = `/games/${cartridgeMatch[1]}/index.html${url.search}`;
+          return next();
+        }
 
         // Skip static assets, APIs, and Vite internal requests
         if (isStaticAssetPath(pathname)) {

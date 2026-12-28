@@ -92,6 +92,9 @@ const ICON_KEY_MAP: Record<string, GameIconId> = {
 };
 
 export function resolveCatalogIconUri(iconKey: string): string {
+  if (iconKey && (iconKey.startsWith('/') || iconKey.startsWith('data:image/'))) {
+    return iconKey;
+  }
   const mapped: GameIconId = ICON_KEY_MAP[iconKey] || 'gridlock';
   return getGameIconDataUri(mapped);
 }

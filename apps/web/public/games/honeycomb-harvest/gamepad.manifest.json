@@ -1,0 +1,29 @@
+{
+  "manifestVersion": "1.0",
+  "id": "honeycomb-harvest",
+  "name": "Honeycomb Harvest",
+  "category": "puzzles",
+  "subgenre": "Hex Strategy",
+  "metaLabel": "3 min",
+  "shortDescription": "Harvest glowing golden honeycombs, chain hex combos, and grow a thriving sunlit apiary.",
+  "howToPlay": [
+    "Tap Play to launch immediately.",
+    "Use touch or keyboard controls to chase a high score."
+  ],
+  "gradient": [
+    "#F59E0B",
+    "#EA580C"
+  ],
+  "orientationPolicy": "adaptive",
+  "engine": "JuiceKit UI",
+  "creatorHandle": "@gamepad",
+  "creatorName": "GAMEPAD Studio",
+  "iconPath": "/games/honeycomb-harvest/icon.svg",
+  "version": 1,
+  "featuredInFeed": true,
+  "tags": [
+    "puzzles",
+    "showcase",
+    "juicekit"
+  ]
+}
