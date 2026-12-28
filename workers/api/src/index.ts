@@ -60,6 +60,7 @@ import { ugcRouter } from './ugc';
 import { billingRouter } from './billing';
 import { creatorStudioRouter } from './creator-studio';
 import { feedRouter, socialRouter } from './feed';
+import { cartridgesRouter } from './cartridges';
 import { mcpRouter } from './mcp';
 import { getPlatformAuthConfig, updatePlatformAuthConfig } from './auth-config';
 import {
@@ -112,6 +113,7 @@ app.use('/api/scores/record', rateLimitMiddleware({ bucket: 'scores_write', maxR
 app.use('/api/games/:slug/reviews', rateLimitMiddleware({ bucket: 'reviews_write', maxRequests: 10, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/social/*', rateLimitMiddleware({ bucket: 'social_write', maxRequests: 40, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/feed/event', rateLimitMiddleware({ bucket: 'feed_telemetry', maxRequests: 120, windowMs: 60_000, methods: ['POST'] }));
+app.use('/api/cartridges/*', rateLimitMiddleware({ bucket: 'cartridges_write', maxRequests: 60, windowMs: 60_000, methods: ['PUT', 'POST', 'DELETE'] }));
 app.use('/api/wallet/*', rateLimitMiddleware({ bucket: 'wallet_write', maxRequests: 30, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/auth/google', rateLimitMiddleware({ bucket: 'auth_google', maxRequests: 20, windowMs: 60_000, methods: ['POST'] }));
 app.use('/api/analytics/events', rateLimitMiddleware({ bucket: 'analytics_ingest', maxRequests: 120, windowMs: 60_000, methods: ['POST'] }));
@@ -142,6 +144,7 @@ app.route('/api/rooms', roomsRouter);
 app.route('/api/scores', scoringRouter);
 app.route('/api/catalog', catalogRouter);
 app.route('/api/feed', feedRouter);
+app.route('/api/cartridges', cartridgesRouter);
 app.route('/api/social', socialRouter);
 app.route('/api/ugc', ugcRouter);
 app.route('/api/studio', creatorStudioRouter);

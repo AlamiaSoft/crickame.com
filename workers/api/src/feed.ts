@@ -30,6 +30,7 @@ import type {
 import type { Env } from './db';
 import { isAdminAuthorized } from './security';
 import { resolveVerifiedPlayer } from './session-auth';
+import { loadPublishedCartridges } from './cartridges';
 
 interface MemComment {
   id: string;
@@ -511,10 +512,11 @@ feedRouter.get('/', async (c) => {
 
   const viewerId = await resolveViewerId(c);
   const requestOrigin = new URL(c.req.url).origin;
-  const [agg, ugcCards, clipIndex] = await Promise.all([
+  const [agg, ugcCards, clipIndex, publishedCartridges] = await Promise.all([
     loadFeedAggregation(c.env?.DB, viewerId),
     loadPublicStudioGames(c.env?.DB),
     listAvailableFeedClips(c.env?.FEED_CLIPS),
+    loadPublishedCartridges(c.env?.DB),
   ]);
 
   const seedItems = getAllFeedEligibleGames();
@@ -622,6 +624,78 @@ feedRouter.get('/', async (c) => {
       _curatedRank: ugcRank++,
       _engagement: engagement,
       _previewTier: ugc.previewMode === 'live-attract' ? 0 : ugc.previewMode === 'video-clip' ? 1 : 2,
+    });
+  }
+
+  // Merge zero-deploy R2/D1 published cartridges (Option B)
+  for (const cart of publishedCartridges) {
+    if (isBlockedKidsGame(cart.id)) continue;
+    if (agg.reportedIds.has(cart.id)) continue;
+    if (categoryFilter && cart.category !== categoryFilter) continue;
+
+    const existing = cards.find((item) => item.id === cart.id);
+    if (existing) {
+      // Zero-deploy metadata override for an already-seeded cartridge
+      existing.name = cart.name;
+      existing.shortDescription = cart.shortDescription;
+      existing.subgenre = cart.subgenre;
+      existing.metaLabel = cart.metaLabel;
+      existing.gradient = cart.gradient;
+      existing.iconKey = cart.iconPath;
+      existing.orientationPolicy = cart.orientationPolicy;
+      existing.creatorHandle = cart.creatorHandle;
+      existing.creatorName = cart.creatorName;
+      existing.version = cart.activeVersion;
+      continue;
+    }
+    if (seenIds.has(cart.id)) continue;
+    seenIds.add(cart.id);
+
+    const clip = clipIndex.get(cart.id);
+    const previewMode: FeedPreviewMode = clip ? 'video-clip' : 'poster';
+    const previewVideoUrl = clip
+      ? buildPreviewClipUrl(requestOrigin, cart.id, clip.ext, clip.etag, c.env?.FEED_CLIPS_PUBLIC_URL)
+      : null;
+
+    const likes = agg.likesCount.get(cart.id) || 0;
+    const bookmarks = agg.bookmarksCount.get(cart.id) || 0;
+    const comments = agg.commentsCount.get(cart.id) || 0;
+    const plays = agg.playsCount.get(cart.id) || 0;
+    const engagement = likes * 4 + plays * 1.5 + comments * 5 + bookmarks * 3;
+    const following = agg.followedHandles.has(cart.creatorHandle);
+    const clipBoost = previewMode === 'video-clip' ? 20 : 0;
+    const forYouScore = 18 + clipBoost + Math.min(40, engagement * 0.6) + (following ? 25 : 0);
+
+    cards.push({
+      id: cart.id,
+      name: cart.name,
+      category: cart.category,
+      subgenre: cart.subgenre,
+      metaLabel: cart.metaLabel,
+      shortDescription: cart.shortDescription,
+      route: `/games/${cart.id}/`,
+      iconKey: cart.iconPath,
+      gradient: cart.gradient,
+      orientationPolicy: cart.orientationPolicy,
+      previewMode,
+      previewVideoUrl,
+      previewAudioIncluded: Boolean(clip),
+      creatorHandle: cart.creatorHandle,
+      creatorName: cart.creatorName,
+      source: 'official',
+      remixedFromId: null,
+      version: cart.activeVersion,
+      stats: { plays, likes, bookmarks, comments, remixes: 0 },
+      viewer: {
+        liked: agg.likedIds.has(cart.id),
+        bookmarked: agg.bookmarkedIds.has(cart.id),
+        following,
+      },
+      feedRankScore: Number((tab === 'trending' ? engagement : forYouScore).toFixed(2)),
+      tags: cart.manifest.tags || [cart.category, 'cartridge'],
+      _curatedRank: ugcRank++,
+      _engagement: engagement,
+      _previewTier: previewMode === 'video-clip' ? 1 : 2,
     });
   }
 

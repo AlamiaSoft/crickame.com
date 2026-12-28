@@ -6,6 +6,7 @@ export interface Env {
   STUDIO_ASSETS?: R2Bucket;
   FEED_CLIPS?: R2Bucket;
   FEED_CLIPS_PUBLIC_URL?: string;
+  GAME_CARTRIDGES?: R2Bucket;
   GAMEPAD_ROOM?: DurableObjectNamespace;
   ENVIRONMENT?: string;
   APP_DOMAIN?: string;

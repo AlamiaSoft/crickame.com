@@ -5,6 +5,33 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { resolveHtmlFileForPath, isStaticAssetPath } from './src/routes';
 
+function tryProxyR2Cartridge(
+  pathname: string,
+  res: import('node:http').ServerResponse,
+  apiOrigin: string
+): boolean {
+  const m = /^\/games\/([a-z0-9_-]+)\/(.*)$/i.exec(pathname);
+  if (!m) return false;
+  const slug = m[1]!.toLowerCase();
+  const rest = m[2] || 'index.html';
+  const diskPath = resolve(__dirname, 'public', 'games', slug, rest);
+  if (fs.existsSync(diskPath)) return false;
+
+  void fetch(`${apiOrigin}/api/cartridges/serve/${encodeURIComponent(slug)}/${rest}`)
+    .then(async (upstream) => {
+      res.statusCode = upstream.status;
+      const ct = upstream.headers.get('content-type');
+      if (ct) res.setHeader('Content-Type', ct);
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      res.end(buf);
+    })
+    .catch(() => {
+      res.statusCode = 404;
+      res.end('Cartridge asset not found');
+    });
+  return true;
+}
+
 function gamepadRouterPlugin(): Plugin {
   return {
     name: 'gamepad-router-plugin',
@@ -24,8 +51,17 @@ function gamepadRouterPlugin(): Plugin {
         }
         const cartridgeMatch = /^\/games\/([a-z0-9_-]+)\/$/i.exec(pathname);
         if (cartridgeMatch) {
+          const apiOrigin = (process.env.VITE_API_URL || 'http://127.0.0.1:8787').replace(/\/+$/, '');
+          const localIndex = resolve(__dirname, 'public', 'games', cartridgeMatch[1]!.toLowerCase(), 'index.html');
+          if (!fs.existsSync(localIndex)) {
+            if (tryProxyR2Cartridge(pathname, res, apiOrigin)) return;
+          }
           req.url = `/games/${cartridgeMatch[1]}/index.html${url.search}`;
           return next();
+        }
+        if (pathname.startsWith('/games/')) {
+          const apiOrigin = (process.env.VITE_API_URL || 'http://127.0.0.1:8787').replace(/\/+$/, '');
+          if (tryProxyR2Cartridge(pathname, res, apiOrigin)) return;
         }
 
         // Skip static assets, APIs, and Vite internal requests
@@ -85,8 +121,17 @@ function gamepadRouterPlugin(): Plugin {
         }
         const cartridgeMatch = /^\/games\/([a-z0-9_-]+)\/$/i.exec(pathname);
         if (cartridgeMatch) {
+          const apiOrigin = (process.env.VITE_API_URL || 'http://127.0.0.1:8787').replace(/\/+$/, '');
+          const localIndex = resolve(__dirname, 'public', 'games', cartridgeMatch[1]!.toLowerCase(), 'index.html');
+          if (!fs.existsSync(localIndex)) {
+            if (tryProxyR2Cartridge(pathname, res, apiOrigin)) return;
+          }
           req.url = `/games/${cartridgeMatch[1]}/index.html${url.search}`;
           return next();
+        }
+        if (pathname.startsWith('/games/')) {
+          const apiOrigin = (process.env.VITE_API_URL || 'http://127.0.0.1:8787').replace(/\/+$/, '');
+          if (tryProxyR2Cartridge(pathname, res, apiOrigin)) return;
         }
 
         // Skip static assets, APIs, and Vite internal requests

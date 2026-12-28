@@ -227,7 +227,10 @@ export default {
       }
     }
 
-    // 2b. Drop-in Game Cartridge host (/games/<slug>/) with auto-injected bridge
+    // 2b. Drop-in Game Cartridge host (/games/<slug>/*) with auto-injected bridge & zero-deploy R2 fallback
+    const targetApiOrigin = (host.includes('staging') || host.includes('gamepad-staging'))
+      ? 'https://staging-api.gamepad.win'
+      : 'https://api.gamepad.win';
     const bareCartridgeMatch = /^\/games\/([a-z0-9_-]+)$/i.exec(pathname);
     if (bareCartridgeMatch) {
       return Response.redirect(new URL(`${pathname}/${url.search}`, request.url).toString(), 302);
@@ -250,7 +253,20 @@ export default {
         headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
         return new Response(html, { status: 200, headers });
       }
+      if (res.status === 404) {
+        return fetch(`${targetApiOrigin}/api/cartridges/serve/${encodeURIComponent(slug)}/index.html`, {
+          headers: { Accept: 'text/html' },
+        });
+      }
       return res;
+    }
+    const cartridgeAssetMatch = /^\/games\/([a-z0-9_-]+)\/(.+)$/i.exec(pathname);
+    if (cartridgeAssetMatch) {
+      const staticRes = await env.ASSETS.fetch(request);
+      if (staticRes.status !== 404) return staticRes;
+      const slug = cartridgeAssetMatch[1]!.toLowerCase();
+      const rest = cartridgeAssetMatch[2]!;
+      return fetch(`${targetApiOrigin}/api/cartridges/serve/${encodeURIComponent(slug)}/${rest}`);
     }
 
     // 3. Static Assets pass-through (images, fonts, scripts, stylesheets, manifests)

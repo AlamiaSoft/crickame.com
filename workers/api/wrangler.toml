@@ -31,6 +31,11 @@ binding = "FEED_CLIPS"
 bucket_name = "gamepad-feed-clips"
 preview_bucket_name = "gamepad-feed-clips"
 
+[[r2_buckets]]
+binding = "GAME_CARTRIDGES"
+bucket_name = "gamepad-cartridges"
+preview_bucket_name = "gamepad-cartridges"
+
 # Production Environment
 [env.production]
 name = "gamepad-win-api"
@@ -59,6 +64,11 @@ migrations_dir = "../../database/migrations"
 binding = "FEED_CLIPS"
 bucket_name = "gamepad-feed-clips"
 preview_bucket_name = "gamepad-feed-clips"
+
+[[env.production.r2_buckets]]
+binding = "GAME_CARTRIDGES"
+bucket_name = "gamepad-cartridges"
+preview_bucket_name = "gamepad-cartridges"
 
 [triggers]
 crons = ["0 0 * * *"] # 00:00 UTC daily puzzle release
