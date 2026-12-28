@@ -78,6 +78,8 @@ export function buildOfflineFallbackFeed(
       gradient: item.entry.gradient,
       orientationPolicy: item.entry.orientationPolicy ?? getGameOrientationPolicy(item.id),
       previewMode: item.previewMode,
+      previewVideoUrl: null,
+      previewAudioIncluded: false,
       creatorHandle: item.creatorHandle,
       creatorName: item.creatorName,
       source: 'official',

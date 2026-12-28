@@ -100,7 +100,7 @@ export function isGameFeedEventMessage(msg: unknown): msg is GameFeedEventMessag
 
 export type FeedTab = 'for-you' | 'following' | 'trending';
 export type FeedTelemetryEventType = 'impression' | 'play_start' | 'complete';
-export type FeedPreviewMode = 'live-attract' | 'poster';
+export type FeedPreviewMode = 'live-attract' | 'video-clip' | 'poster';
 
 export interface FeedGameStatsDTO {
   plays: number;
@@ -128,6 +128,8 @@ export interface FeedGameCardDTO {
   gradient: [string, string];
   orientationPolicy: 'portrait' | 'landscape' | 'adaptive';
   previewMode: FeedPreviewMode;
+  previewVideoUrl?: string | null;
+  previewAudioIncluded?: boolean;
   creatorHandle: string;
   creatorName: string;
   source: 'official' | 'ugc';

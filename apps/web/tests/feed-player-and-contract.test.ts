@@ -15,6 +15,7 @@ import {
   FeedHostBridge,
   resolveFeedSlotRole,
   resolveIframeSandboxPolicy,
+  shouldUseVideoClipPreview,
 } from '../src/feed/feed-bridge';
 import { buildOfflineFallbackFeed } from '../src/feed/feed-api';
 import { resolveRemixTarget } from '../src/arcade-suite/game/remixHelper';
@@ -303,6 +304,54 @@ describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contr
     expect(unpinned.items.slice(21).every((i) => i.previewMode === 'poster')).toBe(true);
 
     expect(buildOfflineFallbackFeed('following').items).toEqual([]);
+  });
+
+  it('selects R2 video-clip preview & mobile 3D fast-path accurately', () => {
+    expect(
+      shouldUseVideoClipPreview(
+        { id: 'skyburst', previewMode: 'video-clip', previewVideoUrl: 'https://api.gamepad.win/api/feed/clips/skyburst.webm' },
+        false
+      )
+    ).toBe(true);
+    expect(
+      shouldUseVideoClipPreview(
+        { id: 'skyburst', previewMode: 'video-clip', previewVideoUrl: 'https://api.gamepad.win/api/feed/clips/skyburst.webm' },
+        true
+      )
+    ).toBe(true);
+    expect(
+      shouldUseVideoClipPreview({ id: 'orbit-snap', previewMode: 'poster', previewVideoUrl: null }, true)
+    ).toBe(false);
+    // Heavy 3D title keeps live-attract on desktop, uses clip fast-path on coarse mobile
+    expect(
+      shouldUseVideoClipPreview(
+        { id: 'splash-buster', previewMode: 'live-attract', previewVideoUrl: 'https://api.gamepad.win/api/feed/clips/splash-buster.webm' },
+        false
+      )
+    ).toBe(false);
+    expect(
+      shouldUseVideoClipPreview(
+        { id: 'splash-buster', previewMode: 'live-attract', previewVideoUrl: 'https://api.gamepad.win/api/feed/clips/splash-buster.webm' },
+        true
+      )
+    ).toBe(true);
+    // Standard 2D live-attract stays live on both desktop and mobile even if a clip exists
+    expect(
+      shouldUseVideoClipPreview(
+        { id: 'whistle-arrow', previewMode: 'live-attract', previewVideoUrl: 'https://api.gamepad.win/api/feed/clips/whistle-arrow.webm' },
+        true
+      )
+    ).toBe(false);
+  });
+
+  it('wires UniversalFeedPlayer with video+music preview, playsInline, onError fallback, and clean tokens', () => {
+    const src = readFileSync(resolve(WEB_ROOT, 'src/feed/UniversalFeedPlayer.tsx'), 'utf8');
+    expect(src).toContain('<video');
+    expect(src).toContain('playsInline');
+    expect(src).toContain('onError={onVideoError}');
+    expect(src).toContain('Tap for music');
+    expect(src).not.toContain('#0B1020');
+    expect(src).not.toContain('#c3f400');
   });
 
   it('resolves /studio?remix=<slug> context for official and arcade-suite games', () => {

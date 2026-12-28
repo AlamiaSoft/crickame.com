@@ -4,6 +4,8 @@ import type { PuzzleRecord, TerminalResultDTO } from '@crickiq/shared';
 export interface Env {
   DB?: D1Database;
   STUDIO_ASSETS?: R2Bucket;
+  FEED_CLIPS?: R2Bucket;
+  FEED_CLIPS_PUBLIC_URL?: string;
   GAMEPAD_ROOM?: DurableObjectNamespace;
   ENVIRONMENT?: string;
   APP_DOMAIN?: string;

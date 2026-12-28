@@ -5,9 +5,11 @@
  * `E:\Alamia\Alamia-JuiceKit-Pro\packages\shell\src\feed-contract.ts`.
  */
 
+import { MOBILE_VIDEO_FAST_PATH_GAME_IDS } from '@crickiq/game-engine';
 import {
   GAMEPAD_HOST_SOURCE,
   isGameFeedEventMessage,
+  type FeedGameCardDTO,
   type FeedInsets,
   type GameFeedEventMessage,
   type HostFeedMessage,
@@ -20,6 +22,18 @@ export function resolveFeedSlotRole(index: number, activeIndex: number): FeedSlo
   if (index === activeIndex) return 'active';
   if (Math.abs(index - activeIndex) === 1) return 'adjacent';
   return 'unmounted';
+}
+
+export function shouldUseVideoClipPreview(
+  game: Pick<FeedGameCardDTO, 'id' | 'previewMode' | 'previewVideoUrl'>,
+  isMobileCoarsePointer: boolean
+): boolean {
+  if (!game.previewVideoUrl) return false;
+  if (game.previewMode === 'video-clip') return true;
+  if (isMobileCoarsePointer && MOBILE_VIDEO_FAST_PATH_GAME_IDS.has(game.id)) {
+    return true;
+  }
+  return false;
 }
 
 export function createHostFeedMessage(

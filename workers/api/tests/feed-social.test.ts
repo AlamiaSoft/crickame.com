@@ -258,4 +258,106 @@ describe('TikTok-Style Feed Contract, /api/feed & /api/social/*', () => {
       expect(evRes.status).toBe(403);
     }
   });
+
+  it('AT-12: uploads R2/memory clip, promotes poster to video-clip ahead of posters, supports Range 206, and blocks unauthorized/kids', async () => {
+    const sampleBytes = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06]);
+    const testEnv = { ADMIN_KEY: 'test-admin-secret-123' };
+
+    // Unauthorized upload rejected
+    const unauth = await app.request(
+      '/api/feed/clips/skyburst',
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'video/webm' },
+        body: sampleBytes,
+      },
+      testEnv
+    );
+    expect(unauth.status).toBe(401);
+
+    // Kids-isolated game rejected
+    const kidsPut = await app.request(
+      '/api/feed/clips/piano',
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'video/webm', 'X-Admin-Key': 'test-admin-secret-123' },
+        body: sampleBytes,
+      },
+      testEnv
+    );
+    expect(kidsPut.status).toBe(403);
+
+    // Valid upload succeeds
+    const putRes = await app.request(
+      '/api/feed/clips/skyburst',
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'video/webm', 'X-Admin-Key': 'test-admin-secret-123' },
+        body: sampleBytes,
+      },
+      testEnv
+    );
+    expect(putRes.status).toBe(200);
+    const putJson = (await putRes.json()) as any;
+    expect(putJson.ok).toBe(true);
+    expect(putJson.previewVideoUrl).toContain('/api/feed/clips/skyburst.webm?v=');
+
+    // Feed promotes skyburst right after 21 live-attract games and ahead of static posters
+    const feedRes = await app.request('/api/feed?tab=for-you&limit=50', {
+      headers: { 'X-Player-ID': viewerA },
+    });
+    const feed = (await feedRes.json()) as any;
+    expect(feed.items.slice(0, 21).every((g: any) => g.previewMode === 'live-attract')).toBe(true);
+    expect(feed.items[21].id).toBe('skyburst');
+    expect(feed.items[21].previewMode).toBe('video-clip');
+    expect(feed.items[21].previewVideoUrl).toContain('/api/feed/clips/skyburst.webm?v=');
+    expect(feed.items[21].previewAudioIncluded).toBe(true);
+    expect(feed.items.slice(22).every((g: any) => g.previewMode === 'poster')).toBe(true);
+
+    // Full GET returns 200 with Accept-Ranges: bytes
+    const fullGet = await app.request('/api/feed/clips/skyburst.webm');
+    expect(fullGet.status).toBe(200);
+    expect(fullGet.headers.get('Accept-Ranges')).toBe('bytes');
+    expect(fullGet.headers.get('Content-Type')).toBe('video/webm');
+    const gotBytes = new Uint8Array(await fullGet.arrayBuffer());
+    expect(Array.from(gotBytes)).toEqual(Array.from(sampleBytes));
+
+    // Ranged GET returns 206 Partial Content with exact slice
+    const rangeGet = await app.request('/api/feed/clips/skyburst.webm', {
+      headers: { Range: 'bytes=0-3' },
+    });
+    expect(rangeGet.status).toBe(206);
+    expect(rangeGet.headers.get('Content-Range')).toBe('bytes 0-3/10');
+    const sliceBytes = new Uint8Array(await rangeGet.arrayBuffer());
+    expect(Array.from(sliceBytes)).toEqual([0x1a, 0x45, 0xdf, 0xa3]);
+
+    // Kids clip GET blocked
+    const kidsGet = await app.request('/api/feed/clips/piano.webm');
+    expect(kidsGet.status).toBe(403);
+  });
+
+  it('AT-13: attaches previewVideoUrl to splash-buster while keeping live-attract mode for desktop', async () => {
+    const sampleBytes = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x09, 0x08]);
+    const testEnv = { ADMIN_KEY: 'test-admin-secret-123' };
+
+    const putRes = await app.request(
+      '/api/feed/clips/splash-buster',
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'video/webm', 'X-Admin-Key': 'test-admin-secret-123' },
+        body: sampleBytes,
+      },
+      testEnv
+    );
+    expect(putRes.status).toBe(200);
+
+    const feedRes = await app.request('/api/feed?tab=for-you&game=splash-buster&limit=5', {
+      headers: { 'X-Player-ID': viewerA },
+    });
+    const feed = (await feedRes.json()) as any;
+    expect(feed.items[0].id).toBe('splash-buster');
+    expect(feed.items[0].previewMode).toBe('live-attract');
+    expect(feed.items[0].previewVideoUrl).toContain('/api/feed/clips/splash-buster.webm?v=');
+    expect(feed.items[0].previewAudioIncluded).toBe(true);
+  });
 });

@@ -15,6 +15,7 @@ import {
   buildFeedIframeUrl,
   FeedHostBridge,
   resolveIframeSandboxPolicy,
+  shouldUseVideoClipPreview,
   type FeedSlotRole,
 } from './feed-bridge';
 
@@ -36,6 +37,7 @@ export interface UniversalFeedPlayerProps {
   slotRole: FeedSlotRole;
   engaged: boolean;
   muted: boolean;
+  hasUserInteracted?: boolean;
   onToggleMute: () => void;
   onExitToFeed: () => void;
   onRunComplete?: (score: number, stage?: number) => void;
@@ -116,11 +118,125 @@ function FeedPosterStage({
   );
 }
 
+function FeedVideoPreviewStage({
+  game,
+  muted,
+  hasUserInteracted,
+  onVideoError,
+}: {
+  game: FeedGameCardDTO;
+  muted: boolean;
+  hasUserInteracted: boolean;
+  onVideoError: () => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [autoplayMutedFallback, setAutoplayMutedFallback] = useState(false);
+
+  useEffect(() => {
+    setVideoReady(false);
+    setAutoplayMutedFallback(false);
+  }, [game.previewVideoUrl]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !game.previewVideoUrl) return;
+
+    let cancelled = false;
+
+    const tryPlay = async () => {
+      video.muted = muted;
+      try {
+        await video.play();
+        if (!cancelled) {
+          setAutoplayMutedFallback(false);
+        }
+      } catch {
+        // Browser blocked unmuted autoplay prior to user gesture — start muted & offer pill
+        if (!muted && !cancelled) {
+          video.muted = true;
+          setAutoplayMutedFallback(true);
+          try {
+            await video.play();
+          } catch {
+            // Keep poster visible if video playback itself is blocked
+          }
+        }
+      }
+    };
+
+    void tryPlay();
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        video.pause();
+      } else {
+        void tryPlay();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisibility);
+      video.pause();
+    };
+  }, [game.previewVideoUrl, muted, hasUserInteracted]);
+
+  const handleTapForMusic = (ev: React.MouseEvent<HTMLButtonElement>) => {
+    ev.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = false;
+    setAutoplayMutedFallback(false);
+    void video.play().catch(() => {});
+  };
+
+  return (
+    <div
+      data-luminous-stage="true"
+      className="relative w-full h-full overflow-hidden flex items-center justify-center bg-[#070B1E]"
+    >
+      {!videoReady && (
+        <div className="absolute inset-0 z-0">
+          <FeedPosterStage game={game} slotRole="active" />
+        </div>
+      )}
+
+      <video
+        ref={videoRef}
+        src={game.previewVideoUrl ?? undefined}
+        loop
+        playsInline
+        preload="auto"
+        crossOrigin="anonymous"
+        onLoadedData={() => setVideoReady(true)}
+        onError={onVideoError}
+        className={`relative z-10 w-full h-full object-contain pointer-events-none transition-opacity duration-300 ${
+          videoReady ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {autoplayMutedFallback && !muted && (
+        <button
+          type="button"
+          onClick={handleTapForMusic}
+          aria-label="Enable game music"
+          className="absolute top-16 right-4 z-30 inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full bg-[#101733]/85 hover:bg-[#18224A] border border-[#08BCEB]/50 text-[#7CEEFF] text-xs font-bold backdrop-blur-md shadow-lg cursor-pointer active:scale-95 transition-transform"
+        >
+          <VolumeX className="w-3.5 h-3.5" />
+          <span>Tap for music</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function UniversalFeedPlayer({
   game,
   slotRole,
   engaged,
   muted,
+  hasUserInteracted = false,
   onToggleMute,
   onExitToFeed,
   onRunComplete,
@@ -131,6 +247,16 @@ export function UniversalFeedPlayer({
   const [loading, setLoading] = useState(true);
   const [liveScore, setLiveScore] = useState<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  const isMobileCoarsePointer = useMemo(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(pointer: coarse) and (max-width: 900px)').matches;
+  }, []);
+
+  useEffect(() => {
+    setVideoFailed(false);
+  }, [game.id, game.previewVideoUrl]);
 
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
@@ -142,12 +268,18 @@ export function UniversalFeedPlayer({
   runCompleteRef.current = onRunComplete;
 
   const isLiveAttract = game.previewMode === 'live-attract';
+  const useVideoClip =
+    slotRole === 'active' &&
+    !engaged &&
+    !videoFailed &&
+    shouldUseVideoClipPreview(game, isMobileCoarsePointer);
   const iframeUrl = useMemo(
     () => buildFeedIframeUrl(game.route, { autoplay: true, attract: isLiveAttract }),
     [game.route, isLiveAttract]
   );
   const sandboxPolicy = useMemo(() => resolveIframeSandboxPolicy(game.source), [game.source]);
-  const shouldMountIframe = slotRole === 'active' && (isLiveAttract || engaged) && Boolean(iframeUrl);
+  const shouldMountIframe =
+    slotRole === 'active' && ((isLiveAttract && !useVideoClip) || engaged) && Boolean(iframeUrl);
 
   const isPortraitViewport =
     typeof window !== 'undefined' ? window.innerWidth < window.innerHeight : true;
@@ -253,6 +385,18 @@ export function UniversalFeedPlayer({
         aria-hidden="true"
         className="w-full h-full"
         style={{ background: `linear-gradient(160deg, ${g2}33 0%, #070B1E 100%)` }}
+      />
+    );
+  }
+
+  // Active browse slot with R2 gameplay+music clip (zero iframe until Play Now)
+  if (useVideoClip && game.previewVideoUrl) {
+    return (
+      <FeedVideoPreviewStage
+        game={game}
+        muted={muted}
+        hasUserInteracted={hasUserInteracted}
+        onVideoError={() => setVideoFailed(true)}
       />
     );
   }

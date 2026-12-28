@@ -12,7 +12,7 @@
  */
 
 import { Hono } from 'hono';
-import type { D1Database } from '@cloudflare/workers-types';
+import type { D1Database, R2Bucket } from '@cloudflare/workers-types';
 import {
   canonicalizeGameId,
   getAllFeedEligibleGames,
@@ -21,12 +21,14 @@ import {
 } from '@crickiq/game-engine';
 import type {
   FeedGameCardDTO,
+  FeedPreviewMode,
   FeedResponseDTO,
   FeedTab,
   FeedTelemetryEventType,
   GameCommentDTO,
 } from '@crickiq/shared';
 import type { Env } from './db';
+import { isAdminAuthorized } from './security';
 import { resolveVerifiedPlayer } from './session-auth';
 
 interface MemComment {
@@ -58,6 +60,122 @@ const memReports = new Map<string, MemReport>(); // `${gameId}:${playerId}` -> M
 const memPlays = new Map<string, number>(); // gameId -> play_start count
 const memPlayerPlays = new Map<string, Set<string>>(); // playerId -> Set<gameId>
 
+interface MemClipRecord {
+  ext: 'webm' | 'mp4';
+  contentType: string;
+  bytes: Uint8Array;
+  etag: string;
+}
+
+interface ClipIndexEntry {
+  ext: 'webm' | 'mp4';
+  etag: string;
+}
+
+const CLIP_INDEX_TTL_MS = 60_000;
+const MAX_CLIP_UPLOAD_BYTES = 4 * 1024 * 1024;
+const memClips = new Map<string, MemClipRecord>(); // gameId -> MemClipRecord
+let clipIndexCache: { expiresAt: number; map: Map<string, ClipIndexEntry> } | null = null;
+
+export function invalidateFeedClipIndexCache(): void {
+  clipIndexCache = null;
+}
+
+function makeClipEtag(bytes: Uint8Array): string {
+  let h = 2166136261;
+  const step = Math.max(1, Math.floor(bytes.byteLength / 256));
+  for (let i = 0; i < bytes.byteLength; i += step) {
+    h ^= bytes[i]!;
+    h = Math.imul(h, 16777619);
+  }
+  h ^= bytes.byteLength;
+  return `${(h >>> 0).toString(16).padStart(8, '0')}${bytes.byteLength.toString(16)}`;
+}
+
+function cleanEtag(raw: string | undefined): string {
+  return (raw || 'v1').replace(/^"+|"+$/g, '');
+}
+
+function buildPreviewClipUrl(
+  origin: string,
+  slug: string,
+  ext: 'webm' | 'mp4',
+  etag: string,
+  publicBase?: string
+): string {
+  const ver = encodeURIComponent(cleanEtag(etag).slice(0, 8) || '1');
+  if (publicBase && publicBase.trim().length > 0) {
+    return `${publicBase.trim().replace(/\/+$/, '')}/clips/${encodeURIComponent(slug)}.${ext}?v=${ver}`;
+  }
+  return `${origin}/api/feed/clips/${encodeURIComponent(slug)}.${ext}?v=${ver}`;
+}
+
+async function listAvailableFeedClips(bucket?: R2Bucket): Promise<Map<string, ClipIndexEntry>> {
+  if (!bucket) {
+    const out = new Map<string, ClipIndexEntry>();
+    for (const [slug, rec] of memClips.entries()) {
+      out.set(slug, { ext: rec.ext, etag: rec.etag });
+    }
+    return out;
+  }
+
+  const now = Date.now();
+  if (clipIndexCache && clipIndexCache.expiresAt > now) {
+    return clipIndexCache.map;
+  }
+
+  const out = new Map<string, ClipIndexEntry>();
+  try {
+    let cursor: string | undefined;
+    for (let page = 0; page < 5; page++) {
+      const listed = await bucket.list({ prefix: 'clips/', limit: 500, cursor });
+      for (const obj of listed.objects || []) {
+        const match = /^clips\/([a-z0-9_-]{2,64})\.(webm|mp4)$/i.exec(obj.key);
+        if (!match) continue;
+        const slug = canonicalizeGameId(match[1]!.toLowerCase());
+        const ext = match[2]!.toLowerCase() as 'webm' | 'mp4';
+        if (isKidsIsolatedGame(slug)) continue;
+        // Prefer mp4 over webm only if both happen to exist
+        if (!out.has(slug) || ext === 'mp4') {
+          out.set(slug, { ext, etag: cleanEtag(obj.etag || obj.httpEtag) });
+        }
+      }
+      if (!listed.truncated || !listed.cursor) break;
+      cursor = listed.cursor;
+    }
+    clipIndexCache = { expiresAt: now + CLIP_INDEX_TTL_MS, map: out };
+  } catch (err) {
+    console.error('[Feed] R2 clip list failed:', err);
+  }
+  return out;
+}
+
+function parseByteRange(
+  headerVal: string | undefined,
+  totalSize: number
+): { start: number; end: number } | 'invalid' | null {
+  if (!headerVal) return null;
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(headerVal.trim());
+  if (!match) return 'invalid';
+  const rawStart = match[1];
+  const rawEnd = match[2];
+  if (rawStart === '' && rawEnd === '') return 'invalid';
+
+  if (rawStart === '') {
+    const suffix = Number.parseInt(rawEnd!, 10);
+    if (!Number.isFinite(suffix) || suffix <= 0) return 'invalid';
+    const start = Math.max(0, totalSize - suffix);
+    return { start, end: totalSize - 1 };
+  }
+
+  const start = Number.parseInt(rawStart!, 10);
+  const end = rawEnd === '' ? totalSize - 1 : Math.min(totalSize - 1, Number.parseInt(rawEnd!, 10));
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= totalSize || end < start) {
+    return 'invalid';
+  }
+  return { start, end };
+}
+
 export function resetMemoryFeedSocialStore(): void {
   memLikes.clear();
   memBookmarks.clear();
@@ -66,6 +184,8 @@ export function resetMemoryFeedSocialStore(): void {
   memReports.clear();
   memPlays.clear();
   memPlayerPlays.clear();
+  memClips.clear();
+  invalidateFeedClipIndexCache();
 }
 
 function makeId(prefix: string): string {
@@ -346,6 +466,8 @@ async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]
         gradient: ['#1D4ED8', '#0EA5E9'],
         orientationPolicy: 'adaptive',
         previewMode: 'live-attract',
+        previewVideoUrl: null,
+        previewAudioIncluded: false,
         creatorHandle: handle,
         creatorName: author,
         source: 'ugc',
@@ -388,9 +510,11 @@ feedRouter.get('/', async (c) => {
   const kidsSafe = isKidsSafeRequest(c);
 
   const viewerId = await resolveViewerId(c);
-  const [agg, ugcCards] = await Promise.all([
+  const requestOrigin = new URL(c.req.url).origin;
+  const [agg, ugcCards, clipIndex] = await Promise.all([
     loadFeedAggregation(c.env?.DB, viewerId),
     loadPublicStudioGames(c.env?.DB),
+    listAvailableFeedClips(c.env?.FEED_CLIPS),
   ]);
 
   const seedItems = getAllFeedEligibleGames();
@@ -404,6 +528,17 @@ feedRouter.get('/', async (c) => {
     if (categoryFilter && item.entry.category !== categoryFilter) continue;
     seenIds.add(id);
 
+    const clip = clipIndex.get(id);
+    const previewMode: FeedPreviewMode =
+      item.previewMode === 'live-attract'
+        ? 'live-attract'
+        : clip
+          ? 'video-clip'
+          : 'poster';
+    const previewVideoUrl = clip
+      ? buildPreviewClipUrl(requestOrigin, id, clip.ext, clip.etag, c.env?.FEED_CLIPS_PUBLIC_URL)
+      : null;
+
     const likes = agg.likesCount.get(id) || 0;
     const bookmarks = agg.bookmarksCount.get(id) || 0;
     const comments = agg.commentsCount.get(id) || 0;
@@ -413,7 +548,8 @@ feedRouter.get('/', async (c) => {
     const curatedBoost = item.isCuratedLaunch
       ? Math.max(4, 32 - item.curatedRank)
       : 2;
-    const liveAttractBoost = item.previewMode === 'live-attract' ? 40 : 0;
+    const liveAttractBoost =
+      previewMode === 'live-attract' ? 40 : previewMode === 'video-clip' ? 20 : 0;
     const unplayedBonus = agg.playedIds.has(id) ? 0 : 6;
     const forYouScore =
       curatedBoost + liveAttractBoost + Math.min(40, engagement * 0.6) + (following ? 25 : 0) + unplayedBonus;
@@ -429,7 +565,9 @@ feedRouter.get('/', async (c) => {
       iconKey: item.entry.iconKey,
       gradient: item.entry.gradient,
       orientationPolicy: item.entry.orientationPolicy ?? getGameOrientationPolicy(id),
-      previewMode: item.previewMode,
+      previewMode,
+      previewVideoUrl,
+      previewAudioIncluded: Boolean(clip),
       creatorHandle: item.creatorHandle,
       creatorName: item.creatorName,
       source: 'official',
@@ -576,6 +714,210 @@ feedRouter.post('/event', async (c) => {
     }
   }
   return c.json({ ok: true, gameId, eventType: eventTypeRaw });
+});
+
+// ============================================================================
+// R2 Preview Video+Audio Clips — GET/HEAD/PUT/DELETE /api/feed/clips/*
+// ============================================================================
+async function serveFeedClip(
+  c: {
+    env?: Env;
+    req: { param: (k: string) => string; header: (k: string) => string | undefined; raw: Request };
+  },
+  isHead: boolean
+): Promise<Response> {
+  const filename = (c.req.param('filename') || '').trim();
+  const match = /^([a-z0-9_-]{2,64})\.(webm|mp4)$/i.exec(filename);
+  if (!match) {
+    return new Response(JSON.stringify({ error: 'Invalid clip filename' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  const slug = normalizeGameSlug(match[1]!);
+  const ext = match[2]!.toLowerCase() as 'webm' | 'mp4';
+  if (!slug) {
+    return new Response(JSON.stringify({ error: 'Invalid game slug' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  if (isBlockedKidsGame(slug)) {
+    return new Response(JSON.stringify({ error: 'Kids-isolated games are excluded from feed clips' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const contentType = ext === 'mp4' ? 'video/mp4' : 'video/webm';
+  const key = `clips/${slug}.${ext}`;
+  const rangeHeader = c.req.header('Range');
+
+  if (c.env?.FEED_CLIPS) {
+    if (isHead) {
+      const head = await c.env.FEED_CLIPS.head(key);
+      if (!head) return new Response(null, { status: 404 });
+      return new Response(null, {
+        status: 200,
+        headers: {
+          'Content-Type': head.httpMetadata?.contentType || contentType,
+          'Content-Length': String(head.size),
+          'Accept-Ranges': 'bytes',
+          ETag: `"${cleanEtag(head.etag || head.httpEtag)}"`,
+          'Cache-Control': 'public, max-age=604800',
+          'Cross-Origin-Resource-Policy': 'cross-origin',
+        },
+      });
+    }
+
+    const head = rangeHeader ? await c.env.FEED_CLIPS.head(key) : null;
+    if (rangeHeader && !head) return new Response(null, { status: 404 });
+
+    let obj: any;
+    let status = 200;
+    let contentRange: string | null = null;
+    let contentLength: number | null = null;
+
+    if (rangeHeader && head) {
+      const parsed = parseByteRange(rangeHeader, head.size);
+      if (parsed === 'invalid') {
+        return new Response(null, {
+          status: 416,
+          headers: { 'Content-Range': `bytes */${head.size}` },
+        });
+      }
+      if (parsed) {
+        obj = await c.env.FEED_CLIPS.get(key, {
+          range: { offset: parsed.start, length: parsed.end - parsed.start + 1 },
+        });
+        status = 206;
+        contentLength = parsed.end - parsed.start + 1;
+        contentRange = `bytes ${parsed.start}-${parsed.end}/${head.size}`;
+      }
+    } else {
+      obj = await c.env.FEED_CLIPS.get(key);
+    }
+
+    if (!obj || !obj.body) return new Response(null, { status: 404 });
+    const headers = new Headers({
+      'Content-Type': obj.httpMetadata?.contentType || contentType,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(contentLength ?? obj.size),
+      ETag: `"${cleanEtag(obj.etag || obj.httpEtag)}"`,
+      'Cache-Control': 'public, max-age=604800',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    });
+    if (contentRange) headers.set('Content-Range', contentRange);
+    return new Response(obj.body, { status, headers });
+  }
+
+  // Memory fallback (local tests without R2 binding)
+  const mem = memClips.get(slug);
+  if (!mem || mem.ext !== ext) {
+    return new Response(null, { status: 404 });
+  }
+  const baseHeaders = new Headers({
+    'Content-Type': mem.contentType,
+    'Accept-Ranges': 'bytes',
+    ETag: `"${mem.etag}"`,
+    'Cache-Control': 'public, max-age=604800',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+  });
+  if (isHead) {
+    baseHeaders.set('Content-Length', String(mem.bytes.byteLength));
+    return new Response(null, { status: 200, headers: baseHeaders });
+  }
+  if (rangeHeader) {
+    const parsed = parseByteRange(rangeHeader, mem.bytes.byteLength);
+    if (parsed === 'invalid') {
+      return new Response(null, {
+        status: 416,
+        headers: { 'Content-Range': `bytes */${mem.bytes.byteLength}` },
+      });
+    }
+    if (parsed) {
+      const slice = mem.bytes.slice(parsed.start, parsed.end + 1);
+      baseHeaders.set('Content-Length', String(slice.byteLength));
+      baseHeaders.set('Content-Range', `bytes ${parsed.start}-${parsed.end}/${mem.bytes.byteLength}`);
+      return new Response(slice, { status: 206, headers: baseHeaders });
+    }
+  }
+  baseHeaders.set('Content-Length', String(mem.bytes.byteLength));
+  return new Response(mem.bytes.slice(), { status: 200, headers: baseHeaders });
+}
+
+feedRouter.get('/clips/:filename', (c) => serveFeedClip(c, false));
+feedRouter.on('HEAD', '/clips/:filename', (c) => serveFeedClip(c, true));
+
+feedRouter.put('/clips/:slug', async (c) => {
+  if (!isAdminAuthorized(c)) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  const slug = normalizeGameSlug(c.req.param('slug'));
+  if (!slug) {
+    return c.json({ error: 'Valid game slug required' }, 400);
+  }
+  if (isBlockedKidsGame(slug)) {
+    return c.json({ error: 'Kids-isolated games are excluded from feed clips' }, 403);
+  }
+
+  const rawType = (c.req.header('Content-Type') || '').split(';')[0]!.trim().toLowerCase();
+  if (rawType !== 'video/webm' && rawType !== 'video/mp4') {
+    return c.json({ error: 'Content-Type must be video/webm or video/mp4' }, 415);
+  }
+  const ext: 'webm' | 'mp4' = rawType === 'video/mp4' ? 'mp4' : 'webm';
+  const altExt: 'webm' | 'mp4' = ext === 'mp4' ? 'webm' : 'mp4';
+
+  const buf = await c.req.arrayBuffer();
+  if (buf.byteLength <= 0 || buf.byteLength > MAX_CLIP_UPLOAD_BYTES) {
+    return c.json({ error: `Clip size must be between 1 byte and ${MAX_CLIP_UPLOAD_BYTES} bytes` }, 413);
+  }
+  const bytes = new Uint8Array(buf);
+  const etag = makeClipEtag(bytes);
+  const key = `clips/${slug}.${ext}`;
+
+  if (c.env?.FEED_CLIPS) {
+    await c.env.FEED_CLIPS.put(key, bytes, {
+      httpMetadata: {
+        contentType: rawType,
+        cacheControl: 'public, max-age=604800',
+      },
+    });
+    await c.env.FEED_CLIPS.delete(`clips/${slug}.${altExt}`).catch(() => {});
+  } else {
+    memClips.set(slug, { ext, contentType: rawType, bytes, etag });
+  }
+  invalidateFeedClipIndexCache();
+
+  const requestOrigin = new URL(c.req.url).origin;
+  const previewVideoUrl = buildPreviewClipUrl(
+    requestOrigin,
+    slug,
+    ext,
+    etag,
+    c.env?.FEED_CLIPS_PUBLIC_URL
+  );
+  return c.json({ ok: true, slug, key, size: bytes.byteLength, contentType: rawType, previewVideoUrl });
+});
+
+feedRouter.delete('/clips/:slug', async (c) => {
+  if (!isAdminAuthorized(c)) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  const slug = normalizeGameSlug(c.req.param('slug'));
+  if (!slug) {
+    return c.json({ error: 'Valid game slug required' }, 400);
+  }
+  if (c.env?.FEED_CLIPS) {
+    await Promise.all([
+      c.env.FEED_CLIPS.delete(`clips/${slug}.webm`).catch(() => {}),
+      c.env.FEED_CLIPS.delete(`clips/${slug}.mp4`).catch(() => {}),
+    ]);
+  } else {
+    memClips.delete(slug);
+  }
+  invalidateFeedClipIndexCache();
+  return c.json({ ok: true, slug });
 });
 
 // ============================================================================

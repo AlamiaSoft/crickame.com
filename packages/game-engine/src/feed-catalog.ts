@@ -39,6 +39,14 @@ export const LIVE_ATTRACT_GAME_IDS: ReadonlySet<string> = new Set([
   'classic-ludo',
 ]);
 
+/**
+ * Heavy 3D live-attract titles that can optionally switch to their R2 gameplay+music clip
+ * on mobile coarse-pointer viewports to stay lightweight on RAM/battery.
+ */
+export const MOBILE_VIDEO_FAST_PATH_GAME_IDS: ReadonlySet<string> = new Set([
+  'splash-buster',
+]);
+
 export function getGameFeedPreviewMode(gameId: string): 'live-attract' | 'poster' {
   return LIVE_ATTRACT_GAME_IDS.has(gameId) ? 'live-attract' : 'poster';
 }
@@ -90,6 +98,13 @@ export const CURATED_FEED_LAUNCH_IDS: readonly string[] = [
   'orbitlink',
   'hellfire-rider',
 ];
+
+/**
+ * Curated poster titles targeted for R2 gameplay + music clip recording.
+ */
+export const FEED_POSTER_CLIP_CANDIDATE_IDS: readonly string[] = CURATED_FEED_LAUNCH_IDS.filter(
+  (id) => !LIVE_ATTRACT_GAME_IDS.has(id)
+);
 
 export interface FeedCatalogSeedItem {
   id: string;

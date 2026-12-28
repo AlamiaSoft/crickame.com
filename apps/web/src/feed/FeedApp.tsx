@@ -14,6 +14,7 @@ import {
   LayoutGrid,
   MessageCircle,
   Moon,
+  Music,
   Play,
   Send,
   Share2,
@@ -104,6 +105,19 @@ export function FeedApp() {
     }
   });
   const [themeMode, setThemeMode] = useState<'dark' | 'light'>(() => getPreferredThemeMode());
+  const [hasUserInteracted, setHasUserInteracted] = useState(false);
+
+  useEffect(() => {
+    const markInteracted = () => setHasUserInteracted(true);
+    window.addEventListener('pointerdown', markInteracted, { once: true, capture: true });
+    window.addEventListener('keydown', markInteracted, { once: true, capture: true });
+    window.addEventListener('touchstart', markInteracted, { once: true, capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', markInteracted, true);
+      window.removeEventListener('keydown', markInteracted, true);
+      window.removeEventListener('touchstart', markInteracted, true);
+    };
+  }, []);
 
   const [drawerMode, setDrawerMode] = useState<DrawerMode>('none');
   const [commentsByGame, setCommentsByGame] = useState<Record<string, GameCommentDTO[]>>({});
@@ -314,6 +328,7 @@ export function FeedApp() {
   );
 
   const handleToggleMute = useCallback(() => {
+    setHasUserInteracted(true);
     setMuted((prev) => {
       const next = !prev;
       try {
@@ -707,6 +722,7 @@ export function FeedApp() {
                     slotRole={slotRole}
                     engaged={isEngagedHere}
                     muted={muted}
+                    hasUserInteracted={hasUserInteracted}
                     onToggleMute={handleToggleMute}
                     onExitToFeed={handleExitToFeed}
                     onRunComplete={handleRunComplete}
@@ -902,6 +918,12 @@ export function FeedApp() {
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-bold uppercase tracking-wider">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                               Live
+                            </span>
+                          )}
+                          {game.previewMode === 'video-clip' && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#08BCEB]/25 border border-[#08BCEB]/50 text-[#7CEEFF] text-[10px] font-bold uppercase tracking-wider">
+                              <Music className="w-3 h-3" />
+                              Preview
                             </span>
                           )}
                           <span>
