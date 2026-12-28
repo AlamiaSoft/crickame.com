@@ -16,3 +16,4 @@ This index records all architectural decisions for CrickIQ (`crickame.com`). Eve
 | [ADR-008](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-008-signed-session-auth-and-wallet-security.md) | HMAC-SHA256 Signed Session Authentication & Wallet Security | **Accepted** | 2026-12-09 |
 | [ADR-009](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-009-lazy-game-chunking-and-pwa-cache-budget.md) | Lazy Game Chunking & PWA Cache Budget | **Accepted** | 2026-12-09 |
 | [ADR-010](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-010-creator-studio-v2-sprite-pipeline-and-dual-tier-mcp.md) | Creator Studio V2, Sprite Pipeline & Dual-Tier Security-First MCP | **Accepted** | 2026-12-10 |
+| [ADR-011](file:///e:/Alamia/crickame.com/.ai/permanent/adr/ADR-011-ecosystem-contracts-and-portable-production-agents.md) | Ecosystem Commercial Gating, Engine-Agnostic Contracts & Portable Production Agents | **Accepted** | 2026-12-28 |

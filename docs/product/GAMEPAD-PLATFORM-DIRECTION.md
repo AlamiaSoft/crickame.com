@@ -1,5 +1,14 @@
 # GAMEPAD.win — Current Product Direction
 
+> [!IMPORTANT]
+> **Superseding Ecosystem Direction Note (2026-12-28):** For overall ecosystem positioning (**Discover · Studio · Creators · Network**), revenue-first commercial milestones (`CM-1`..`CM-4`), the 5 engine-agnostic Creator Studio contracts, and the portable AI Production Framework (`AP-1`..`AP-4`), see:
+> - [GAMEPAD-ECOSYSTEM-MASTER-ROADMAP.md](./GAMEPAD-ECOSYSTEM-MASTER-ROADMAP.md)
+> - [GAMEPAD-AI-PRODUCTION-FRAMEWORK-PRD.md](./GAMEPAD-AI-PRODUCTION-FRAMEWORK-PRD.md)
+> - [ADR-011](../../.ai/permanent/adr/ADR-011-ecosystem-contracts-and-portable-production-agents.md)
+> - **Visual/Typography SSOT:** [VISUAL-DIRECTION.md](../design/VISUAL-DIRECTION.md) (Luminous 3D `--gp-*` tokens & `Bricolage Grotesque` / `Plus Jakarta Sans` / `DM Mono`, superseding the earlier `Space Grotesk` + `Nunito Sans` section below).
+>
+> The **archived cricket content rules** and **strict Kids Safe Play COPPA isolation** rules in this document remain active platform invariants.
+
 > **Status:** Owner-approved direction, 16 November 2026  
 > **Audience:** Coding agents, product/design agents, and contributors  
 > **Applies to:** Platform positioning, active game portfolio, typography, and candidate game roadmap  

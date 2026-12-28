@@ -33,7 +33,12 @@ If you are an AI Agent entering a fresh conversation, you **must** read the foll
 
 ## Multi-Game Expansion & Game Authoring Protocol
 
-For product positioning, audience boundaries, and the candidate backlog, follow `docs/product/GAMEPAD-PLATFORM-DIRECTION.md` and `docs/product/CANDIDATE-GAMES-BACKLOG.md`.
+For product positioning, audience boundaries, and the candidate backlog, follow:
+- `docs/product/GAMEPAD-ECOSYSTEM-MASTER-ROADMAP.md` (Ecosystem strategy, `CM-1`..`CM-4` revenue gates, 5 Studio contracts, master DAG)
+- `docs/product/GAMEPAD-AI-PRODUCTION-FRAMEWORK-PRD.md` (Portable 5-agent Game Production Team, hybrid local/cloud routing, `AP-1`..`AP-4`)
+- `docs/product/GAMEPAD-PLATFORM-DIRECTION.md` (COPPA Kids isolation & archived cricket invariants)
+- `docs/product/CANDIDATE-GAMES-BACKLOG.md`
+- `skills/juicekit-cartridge-import/SKILL.md` (Zero-deploy R2/D1 import & preview clip pipeline for JuiceKit/KAPLAY demos)
 
 - **MANDATORY AUTHORING SKILL:** Whenever creating any new game or implementing a candidate from the backlog, agents **MUST ALWAYS** use [GAMEPAD Game Authoring Skill](../skills/gamepad-game-authoring/SKILL.md). Do NOT create one-off or targeted skills.
 - **Reference Implementation:** See [Number Steps](../skills/gamepad-game-authoring/examples/number-steps/) for a validated, end-to-end example with pure rules, BFS solver, PRNG, preview, and 16 passing tests.
