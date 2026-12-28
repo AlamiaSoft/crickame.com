@@ -66,6 +66,7 @@ function parseArgs(argv) {
     orientation: 'adaptive',
     gradient: '#0EA5E9,#6366F1',
     engine: 'HTML5 + JuiceKit',
+    profile: '',
     tags: [],
   };
   for (const raw of argv) {
@@ -91,6 +92,7 @@ function parseArgs(argv) {
     else if (raw.startsWith('--orientation=')) args.orientation = raw.slice(14).trim().toLowerCase();
     else if (raw.startsWith('--gradient=')) args.gradient = raw.slice(11).trim();
     else if (raw.startsWith('--engine=')) args.engine = raw.slice(9).trim();
+    else if (raw.startsWith('--profile=')) args.profile = raw.slice(10).trim().toLowerCase();
     else if (raw.startsWith('--tags=')) {
       args.tags = raw.slice(7).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
     }
@@ -317,6 +319,16 @@ async function main() {
       manifest.id = slug;
       manifest.version = args.version;
 
+      // Auto-generate icon.svg when importing a standalone cartridge without one
+      if (!args.iconPath && !existsSync(join(stageDir, 'icon.svg'))) {
+        const mgIcon = Array.isArray(manifest.gradient) ? manifest.gradient : ['#0EA5E9', '#6366F1'];
+        writeFileSync(
+          join(stageDir, 'icon.svg'),
+          generateIconSvg(manifest.name || name, mgIcon[0] || '#0EA5E9', mgIcon[1] || '#6366F1', args.glyph),
+          'utf8'
+        );
+      }
+
       const files = walkFiles(stageDir);
       fileCount = files.length;
       totalBytes = files.reduce((sum, f) => sum + statSync(f).size, 0);
@@ -404,11 +416,18 @@ ON CONFLICT(id) DO UPDATE SET
     console.log(`[publish-cartridge] ✓ Live zero-deploy URL: https://play.gamepad.win${manifest.route || `/games/${slug}/`} (v${args.version})`);
 
     if (args.captureClip) {
-      const res = spawnSync(
-        process.execPath,
-        [join(REPO_ROOT, 'scripts/capture-feed-clips.mjs'), `--games=${slug}`, '--duration=5.5', '--upload=r2'],
-        { cwd: REPO_ROOT, stdio: 'inherit' }
-      );
+      const clipArgs = [
+        join(REPO_ROOT, 'scripts/capture-feed-clips.mjs'),
+        `--games=${slug}`,
+        '--duration=5.5',
+        '--upload=r2',
+        '--viewport',
+        '--url=https://play.gamepad.win',
+        `--api-url=${args.apiUrl}`,
+      ];
+      if (args.local) clipArgs.push('--local');
+      if (args.profile) clipArgs.push(`--profile=${args.profile}`);
+      const res = spawnSync(process.execPath, clipArgs, { cwd: REPO_ROOT, stdio: 'inherit' });
       if (res.status !== 0) throw new Error(`Clip capture failed (${res.status})`);
     }
   } finally {

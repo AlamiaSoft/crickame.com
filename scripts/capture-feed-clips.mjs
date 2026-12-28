@@ -119,6 +119,9 @@ function parseArgs(argv) {
     games: [],
     allPosters: false,
     include3d: false,
+    viewport: false,
+    local: false,
+    profile: '',
     duration: 5.5,
     out: 'tmp/feed-clips',
     upload: 'none',
@@ -129,6 +132,9 @@ function parseArgs(argv) {
   for (const raw of argv) {
     if (raw === '--all-posters') args.allPosters = true;
     else if (raw === '--include-3d') args.include3d = true;
+    else if (raw === '--viewport') args.viewport = true;
+    else if (raw === '--local') args.local = true;
+    else if (raw.startsWith('--profile=')) args.profile = raw.slice(10).trim().toLowerCase();
     else if (raw.startsWith('--url=')) args.url = raw.slice(6).replace(/\/+$/, '');
     else if (raw.startsWith('--games=')) {
       args.games = raw
@@ -533,11 +539,14 @@ async function dismissStartOverlays(page) {
   const candidates = [
     '#playBtn',
     '#startBtn',
+    '.jui-btn-primary',
     'button:has-text("Play Now")',
     'button:has-text("Start Run")',
     'button:has-text("Start")',
     'button:has-text("Play")',
     'button:has-text("Launch")',
+    'button:has-text("Break")',
+    'button:has-text("Continue")',
     'button:has-text("Stage 1")',
     'button:has-text("Tap to Play")',
     'button:has-text("Enter")',
@@ -694,37 +703,39 @@ async function launchBrowser() {
   }
 }
 
-function uploadToR2(slug, filePath) {
+function uploadToR2(slug, filePath, includeLocal = false) {
   const isWin = process.platform === 'win32';
-  const cmd = isWin
-    ? `pnpm.cmd --filter @crickiq/api exec wrangler r2 object put "gamepad-feed-clips/clips/${slug}.webm" --file "${filePath}" --content-type "video/webm" --cache-control "public, max-age=604800"`
-    : 'pnpm';
-  const res = isWin
-    ? spawnSync(cmd, { cwd: REPO_ROOT, stdio: 'pipe', encoding: 'utf8', shell: true })
-    : spawnSync(
-        cmd,
-        [
-          '--filter',
-          '@crickiq/api',
-          'exec',
-          'wrangler',
-          'r2',
-          'object',
-          'put',
-          `gamepad-feed-clips/clips/${slug}.webm`,
-          '--file',
-          filePath,
-          '--content-type',
-          'video/webm',
-          '--cache-control',
-          'public, max-age=604800',
-        ],
-        { cwd: REPO_ROOT, stdio: 'pipe', encoding: 'utf8' }
+  const targets = includeLocal ? ['remote', 'local'] : ['remote'];
+  for (const target of targets) {
+    const localFlag = target === 'local' ? ' --local' : '';
+    const cmd = isWin
+      ? `pnpm.cmd --filter @crickiq/api exec wrangler r2 object put "gamepad-feed-clips/clips/${slug}.webm" --file "${filePath}" --content-type "video/webm" --cache-control "public, max-age=604800"${localFlag}`
+      : 'pnpm';
+    const posixArgs = [
+      '--filter',
+      '@crickiq/api',
+      'exec',
+      'wrangler',
+      'r2',
+      'object',
+      'put',
+      `gamepad-feed-clips/clips/${slug}.webm`,
+      '--file',
+      filePath,
+      '--content-type',
+      'video/webm',
+      '--cache-control',
+      'public, max-age=604800',
+    ];
+    if (target === 'local') posixArgs.push('--local');
+    const res = isWin
+      ? spawnSync(cmd, { cwd: REPO_ROOT, stdio: 'pipe', encoding: 'utf8', shell: true })
+      : spawnSync(cmd, posixArgs, { cwd: REPO_ROOT, stdio: 'pipe', encoding: 'utf8' });
+    if (res.status !== 0) {
+      throw new Error(
+        `R2 upload failed (${target}, ${res.status}): ${(res.error?.message || res.stderr || res.stdout || '').trim()}`
       );
-  if (res.status !== 0) {
-    throw new Error(
-      `R2 upload failed (${res.status}): ${(res.error?.message || res.stderr || res.stdout || '').trim()}`
-    );
+    }
   }
   return true;
 }
@@ -936,11 +947,11 @@ async function main() {
         results.push({ slug, ok: false, error: 'Route not found in game-catalog.ts' });
         continue;
       }
-      const profile = GAME_PROFILES[slug] || 'turret';
+      const profile = args.profile || GAME_PROFILES[slug] || 'turret';
       const query = profile === 'attract' ? '?feed=1&attract=1' : '';
       const targetUrl = `${args.url}${baseRoute}${query}`;
       const outPath = join(outDir, `${slug}.webm`);
-      const preferViewport = VIEWPORT_CAPTURE_IDS.has(slug) || baseRoute.includes('?game=');
+      const preferViewport = args.viewport || VIEWPORT_CAPTURE_IDS.has(slug) || baseRoute.startsWith('/games/');
 
       console.log(
         `\n[clip-capture] Recording ${slug} (${profile}, ${preferViewport ? 'viewport+mux' : 'canvas'}) from ${targetUrl}...`
@@ -961,8 +972,8 @@ async function main() {
 
         let uploaded = 'no';
         if (args.upload === 'r2') {
-          uploadToR2(slug, outPath);
-          uploaded = 'r2';
+          uploadToR2(slug, outPath, args.local);
+          uploaded = args.local ? 'r2+local' : 'r2';
         } else if (args.upload === 'api') {
           await uploadToApi(slug, outPath, args.apiUrl);
           uploaded = 'api';
