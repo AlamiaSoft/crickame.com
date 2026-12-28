@@ -86,6 +86,20 @@ const GAME_PROFILES = {
   'juice-runner': 'stunt',
   'picnic-march': 'dom-puzzle',
   'sunburst-hop': 'stunt',
+  // R2 zero-deploy arcade-pack showcase entries
+  'blink-katana': 'turret',
+  'void-swallower': 'paddle',
+  'orb-alchemy': 'puzzle',
+  'neon-drift': 'orbit',
+  'slice-orbit': 'orbit',
+  'stack-pulse': 'orbit',
+  'ricochet-vault-jk': 'slingshot',
+  'hexa-surge': 'paddle',
+  'gravity-flip-dash': 'stunt',
+  'sling-knight': 'slingshot',
+  'crumble-climb': 'stunt',
+  'vanguard-ix': 'turret',
+  'sunbeam-drift': 'paddle',
 };
 
 const FALLBACK_ROUTES = {
@@ -873,9 +887,25 @@ async function captureViewportMuxClip(browser, ffmpegExe, slug, targetUrl, profi
   }
 }
 
+async function loadRemoteCartridgeRoutes(apiUrl, routeMap) {
+  try {
+    const res = await fetch(`${apiUrl}/api/cartridges`);
+    if (!res.ok) return;
+    const data = await res.json();
+    for (const c of data.cartridges || []) {
+      if (c && c.id && c.route) {
+        routeMap.set(String(c.id).toLowerCase(), String(c.route));
+      }
+    }
+  } catch {
+    // Ignore when local API offline
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const routeMap = loadCatalogRoutes();
+  await loadRemoteCartridgeRoutes(args.apiUrl, routeMap);
   const ffmpegExe = findFfmpegPath();
 
   const targets = new Set();
@@ -910,7 +940,7 @@ async function main() {
       const query = profile === 'attract' ? '?feed=1&attract=1' : '';
       const targetUrl = `${args.url}${baseRoute}${query}`;
       const outPath = join(outDir, `${slug}.webm`);
-      const preferViewport = VIEWPORT_CAPTURE_IDS.has(slug);
+      const preferViewport = VIEWPORT_CAPTURE_IDS.has(slug) || baseRoute.includes('?game=');
 
       console.log(
         `\n[clip-capture] Recording ${slug} (${profile}, ${preferViewport ? 'viewport+mux' : 'canvas'}) from ${targetUrl}...`

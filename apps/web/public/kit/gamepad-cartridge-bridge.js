@@ -14,6 +14,15 @@
   const HOST_SOURCE = 'gamepad-host';
 
   function resolveGameId() {
+    try {
+      const qs = new URLSearchParams(window.location.search || '');
+      const paramId = (qs.get('feedGameId') || qs.get('game') || '').trim().toLowerCase();
+      if (/^[a-z0-9_-]{2,64}$/.test(paramId)) {
+        return paramId;
+      }
+    } catch {
+      // Ignore query parse error
+    }
     const scriptEl = document.currentScript;
     if (scriptEl && scriptEl.dataset && scriptEl.dataset.gameId) {
       return scriptEl.dataset.gameId.trim().toLowerCase();

@@ -174,6 +174,7 @@ export interface GamepadCartridgeManifest {
   gradient: [string, string];
   orientationPolicy: 'portrait' | 'landscape' | 'adaptive';
   engine?: string;
+  route?: string;
   creatorHandle?: string;
   creatorName?: string;
   iconPath?: string;

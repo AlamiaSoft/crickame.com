@@ -273,7 +273,8 @@ cartridgesRouter.get('/', async (c) => {
       orientationPolicy: r.orientationPolicy,
       gradient: r.gradient,
       iconPath: r.iconPath,
-      route: `/games/${r.id}/`,
+      route: r.manifest.route || `/games/${r.id}/`,
+      featuredInFeed: r.manifest.featuredInFeed !== false,
       creatorHandle: r.creatorHandle,
       creatorName: r.creatorName,
       engine: r.engine,
@@ -441,7 +442,18 @@ cartridgesRouter.post('/:slug/publish', async (c) => {
     return c.json({ error: 'Kids-isolated games are excluded' }, 403);
   }
 
-  const indexKey = `cartridges/${slug}/v${version}/index.html`;
+  const rawRoute = typeof manifestRaw.route === 'string' ? manifestRaw.route.trim() : '';
+  const safeRoute =
+    rawRoute &&
+    rawRoute.startsWith('/games/') &&
+    !rawRoute.includes('..') &&
+    !/\s/.test(rawRoute)
+      ? rawRoute
+      : undefined;
+  const hostMatch = safeRoute ? /^\/games\/([a-z0-9_-]+)\//i.exec(safeRoute) : null;
+  const targetHostSlug = hostMatch ? hostMatch[1]!.toLowerCase() : slug;
+
+  const indexKey = `cartridges/${targetHostSlug}/v${version}/index.html`;
   if (!(await fileExistsInStorage(c.env, indexKey))) {
     return c.json({ error: `Missing ${indexKey} in cartridge storage` }, 400);
   }
@@ -487,6 +499,7 @@ cartridgesRouter.post('/:slug/publish', async (c) => {
     gradient: [g1, g2],
     orientationPolicy,
     engine: engine ?? undefined,
+    route: safeRoute,
     creatorHandle,
     creatorName,
     iconPath,
@@ -572,8 +585,8 @@ cartridgesRouter.post('/:slug/publish', async (c) => {
     ok: true,
     id: slug,
     activeVersion: version,
-    route: `/games/${slug}/`,
-    liveUrl: `https://play.gamepad.win/games/${slug}/`,
+    route: safeRoute || `/games/${slug}/`,
+    liveUrl: `https://play.gamepad.win${safeRoute || `/games/${slug}/`}`,
   });
 });
 

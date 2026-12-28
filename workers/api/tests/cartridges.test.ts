@@ -151,4 +151,56 @@ describe('Option B — Zero-Deploy R2 Cartridge Hosting & D1 Registry', () => {
     expect((await app.request('/api/cartridges/serve/star-drift/')).status).toBe(404);
     expect(((await (await app.request('/api/cartridges')).json()) as any).total).toBe(0);
   });
+
+  it('supports multi-game pack host hidden from feed with child entries routing to ?game=<slug>', async () => {
+    await app.request(
+      '/api/cartridges/arcade-pack/v/1/index.html',
+      {
+        method: 'PUT',
+        headers: { ...adminHeaders, 'Content-Type': 'text/html' },
+        body: '<html><head></head><body>Pack</body></html>',
+      },
+      env
+    );
+    const pubPack = await app.request(
+      '/api/cartridges/arcade-pack/publish',
+      {
+        method: 'POST',
+        headers: { ...adminHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          version: 1,
+          manifest: { id: 'arcade-pack', name: 'Arcade Pack', featuredInFeed: false },
+        }),
+      },
+      env
+    );
+    expect(pubPack.status).toBe(200);
+
+    const pubChild = await app.request(
+      '/api/cartridges/blink-katana/publish',
+      {
+        method: 'POST',
+        headers: { ...adminHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          version: 1,
+          manifest: {
+            id: 'blink-katana',
+            name: 'Blink Katana',
+            category: 'arcade',
+            route: '/games/arcade-pack/?game=blink-katana&feedGameId=blink-katana',
+            featuredInFeed: true,
+          },
+        }),
+      },
+      env
+    );
+    expect(pubChild.status).toBe(200);
+
+    const feedRes = await app.request('/api/feed?tab=for-you&limit=100');
+    const feed = (await feedRes.json()) as any;
+    expect(feed.items.some((i: any) => i.id === 'arcade-pack')).toBe(false);
+    const child = feed.items.find((i: any) => i.id === 'blink-katana');
+    expect(child).toBeDefined();
+    expect(child.route).toBe('/games/arcade-pack/?game=blink-katana&feedGameId=blink-katana');
+  });
 });

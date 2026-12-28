@@ -630,6 +630,7 @@ feedRouter.get('/', async (c) => {
   // Merge zero-deploy R2/D1 published cartridges (Option B)
   for (const cart of publishedCartridges) {
     if (isBlockedKidsGame(cart.id)) continue;
+    if (cart.manifest.featuredInFeed === false) continue;
     if (agg.reportedIds.has(cart.id)) continue;
     if (categoryFilter && cart.category !== categoryFilter) continue;
 
@@ -642,6 +643,7 @@ feedRouter.get('/', async (c) => {
       existing.metaLabel = cart.metaLabel;
       existing.gradient = cart.gradient;
       existing.iconKey = cart.iconPath;
+      existing.route = cart.manifest.route || existing.route;
       existing.orientationPolicy = cart.orientationPolicy;
       existing.creatorHandle = cart.creatorHandle;
       existing.creatorName = cart.creatorName;
@@ -673,7 +675,7 @@ feedRouter.get('/', async (c) => {
       subgenre: cart.subgenre,
       metaLabel: cart.metaLabel,
       shortDescription: cart.shortDescription,
-      route: `/games/${cart.id}/`,
+      route: cart.manifest.route || `/games/${cart.id}/`,
       iconKey: cart.iconPath,
       gradient: cart.gradient,
       orientationPolicy: cart.orientationPolicy,
