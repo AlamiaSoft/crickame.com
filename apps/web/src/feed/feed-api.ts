@@ -10,12 +10,14 @@ import {
   getGameOrientationPolicy,
   isKidsIsolatedGame,
 } from '@crickiq/game-engine';
-import type {
-  FeedGameCardDTO,
-  FeedResponseDTO,
-  FeedTab,
-  FeedTelemetryEventType,
-  GameCommentDTO,
+import {
+  normalizeHashtag,
+  type FeedGameCardDTO,
+  type FeedResponseDTO,
+  type FeedTab,
+  type FeedTagSummaryDTO,
+  type FeedTelemetryEventType,
+  type GameCommentDTO,
 } from '@crickiq/shared';
 import { getApiBaseUrl, getPlayerId } from '../services/storage';
 
@@ -48,25 +50,91 @@ function buildHeaders(includeJson = false): Record<string, string> {
   return headers;
 }
 
+export interface FeedDiscoveryFilters {
+  q?: string | null;
+  tag?: string | null;
+  creator?: string | null;
+  saved?: boolean;
+  mode?: 'live' | 'video' | 'playable' | null;
+}
+
+function buildTagSummaries(items: FeedGameCardDTO[]): FeedTagSummaryDTO[] {
+  const map = new Map<string, { count: number; totalPlays: number }>();
+  for (const item of items) {
+    const seen = new Set<string>();
+    for (const raw of item.tags) {
+      const t = normalizeHashtag(raw);
+      if (!t || t === 'featured' || seen.has(t)) continue;
+      seen.add(t);
+      const prev = map.get(t) || { count: 0, totalPlays: 0 };
+      prev.count += 1;
+      prev.totalPlays += item.stats.plays;
+      map.set(t, prev);
+    }
+  }
+  return Array.from(map.entries())
+    .map(([tag, stat]) => ({ tag, count: stat.count, totalPlays: stat.totalPlays }))
+    .sort((a, b) => b.count - a.count || b.totalPlays - a.totalPlays || a.tag.localeCompare(b.tag))
+    .slice(0, 24);
+}
+
+function scoreFeedSearchMatch(item: FeedGameCardDTO, tokens: string[]): number {
+  const idLower = item.id.toLowerCase();
+  const nameLower = item.name.toLowerCase();
+  const subLower = item.subgenre.toLowerCase();
+  const catLower = item.category.toLowerCase();
+  const metaLower = item.metaLabel.toLowerCase();
+  const creatorLower = `${item.creatorHandle} ${item.creatorName}`.toLowerCase();
+  const descLower = item.shortDescription.toLowerCase();
+  const normTags = item.tags.map((t) => normalizeHashtag(t));
+
+  let totalScore = 0;
+  for (const token of tokens) {
+    let matched = false;
+    if (idLower === token || nameLower === token) {
+      totalScore += 100;
+      matched = true;
+    } else if (nameLower.startsWith(token)) {
+      totalScore += 65;
+      matched = true;
+    } else if (nameLower.includes(token) || idLower.includes(token)) {
+      totalScore += 45;
+      matched = true;
+    }
+    if (normTags.includes(token)) {
+      totalScore += 55;
+      matched = true;
+    } else if (normTags.some((t) => t.includes(token))) {
+      totalScore += 30;
+      matched = true;
+    }
+    if (creatorLower.includes(token)) {
+      totalScore += 35;
+      matched = true;
+    }
+    if (subLower.includes(token) || catLower.includes(token) || metaLower.includes(token)) {
+      totalScore += 28;
+      matched = true;
+    }
+    if (descLower.includes(token)) {
+      totalScore += 15;
+      matched = true;
+    }
+    if (!matched) return -1;
+  }
+  return totalScore;
+}
+
 export function buildOfflineFallbackFeed(
   tab: FeedTab,
-  pinnedGameSlug?: string | null
+  pinnedGameSlug?: string | null,
+  filters?: FeedDiscoveryFilters
 ): FeedResponseDTO {
-  if (tab === 'following') {
-    return {
-      tab,
-      items: [],
-      total: 0,
-      nextCursor: null,
-      kidsSafe: false,
-    };
-  }
-
   const eligible = getAllFeedEligibleGames();
-  const items: FeedGameCardDTO[] = [];
+  const allItems: FeedGameCardDTO[] = [];
   for (const item of eligible) {
     if (item.entry.category === 'kids' || isKidsIsolatedGame(item.id)) continue;
-    items.push({
+    allItems.push({
       id: item.id,
       name: item.entry.name,
       category: item.entry.category,
@@ -102,6 +170,55 @@ export function buildOfflineFallbackFeed(
     });
   }
 
+  const popularTags = buildTagSummaries(allItems);
+
+  if (tab === 'following' || filters?.saved) {
+    return {
+      tab,
+      items: [],
+      total: 0,
+      nextCursor: null,
+      kidsSafe: false,
+      popularTags,
+    };
+  }
+
+  let items = allItems;
+
+  const tagFilter = filters?.tag ? normalizeHashtag(filters.tag) : '';
+  if (tagFilter) {
+    items = items.filter((item) => item.tags.some((t) => normalizeHashtag(t) === tagFilter));
+  }
+
+  const creatorRaw = (filters?.creator || '').trim().toLowerCase();
+  const creatorFilter = creatorRaw ? (creatorRaw.startsWith('@') ? creatorRaw : `@${creatorRaw}`) : '';
+  if (creatorFilter) {
+    items = items.filter((item) => item.creatorHandle.toLowerCase() === creatorFilter);
+  }
+
+  if (filters?.mode === 'live') {
+    items = items.filter((item) => item.previewMode === 'live-attract');
+  } else if (filters?.mode === 'video') {
+    items = items.filter((item) => item.previewMode === 'video-clip');
+  } else if (filters?.mode === 'playable') {
+    items = items.filter((item) => item.previewMode !== 'poster');
+  }
+
+  const qRaw = (filters?.q || '').trim().slice(0, 80);
+  if (qRaw) {
+    const tokens = qRaw
+      .split(/\s+/)
+      .map((t) => t.replace(/^#+/, '').toLowerCase())
+      .filter(Boolean);
+    if (tokens.length > 0) {
+      const scored = items
+        .map((item) => ({ item, score: scoreFeedSearchMatch(item, tokens) }))
+        .filter((entry) => entry.score >= 0)
+        .sort((a, b) => b.score - a.score || b.item.feedRankScore - a.item.feedRankScore);
+      items = scored.map((s) => s.item);
+    }
+  }
+
   const normalizedPin = typeof pinnedGameSlug === 'string' ? pinnedGameSlug.trim().toLowerCase() : '';
   if (normalizedPin && !isKidsIsolatedGame(normalizedPin)) {
     const idx = items.findIndex((item) => item.id === normalizedPin);
@@ -117,6 +234,7 @@ export function buildOfflineFallbackFeed(
     total: items.length,
     nextCursor: null,
     kidsSafe: false,
+    popularTags,
   };
 }
 
@@ -126,6 +244,12 @@ export async function fetchFeed(params: {
   limit?: number;
   game?: string | null;
   category?: string | null;
+  q?: string | null;
+  tag?: string | null;
+  creator?: string | null;
+  saved?: boolean;
+  mode?: 'live' | 'video' | 'playable' | null;
+  includeTags?: boolean;
 }): Promise<{ data: FeedResponseDTO; offline: boolean }> {
   const qs = new URLSearchParams();
   qs.set('tab', params.tab);
@@ -135,6 +259,12 @@ export async function fetchFeed(params: {
   qs.set('limit', String(params.limit ?? 15));
   if (params.game) qs.set('game', params.game);
   if (params.category) qs.set('category', params.category);
+  if (params.q && params.q.trim()) qs.set('q', params.q.trim());
+  if (params.tag && params.tag.trim()) qs.set('tag', normalizeHashtag(params.tag));
+  if (params.creator && params.creator.trim()) qs.set('creator', params.creator.trim());
+  if (params.saved) qs.set('saved', '1');
+  if (params.mode) qs.set('mode', params.mode);
+  if (params.includeTags) qs.set('includeTags', '1');
 
   try {
     const res = await fetch(`${getApiBaseUrl()}/api/feed?${qs.toString()}`, {
@@ -148,7 +278,13 @@ export async function fetchFeed(params: {
     }
     return { data, offline: false };
   } catch {
-    const fallback = buildOfflineFallbackFeed(params.tab, params.game);
+    const fallback = buildOfflineFallbackFeed(params.tab, params.game, {
+      q: params.q,
+      tag: params.tag,
+      creator: params.creator,
+      saved: params.saved,
+      mode: params.mode,
+    });
     return { data: fallback, offline: true };
   }
 }

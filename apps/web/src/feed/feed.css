@@ -84,7 +84,9 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gp-feed-float {
+  .gp-feed-float,
+  .gp-feed-swipe-bounce,
+  .gp-feed-heart-pop {
     animation: none !important;
   }
 }
@@ -101,4 +103,52 @@ body,
 
 .gp-feed-float {
   animation: gpFeedFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes gpFeedHeartPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -62%) scale(1.25);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-50%, -72%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -125%) scale(1.1);
+  }
+}
+
+.gp-feed-heart-pop {
+  animation: gpFeedHeartPop 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes gpFeedSwipeBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.gp-feed-swipe-bounce {
+  animation: gpFeedSwipeBounce 1.8s ease-in-out infinite;
+}
+
+.gp-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gp-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

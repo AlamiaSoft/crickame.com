@@ -9,6 +9,7 @@ import {
   Flame,
   Gamepad2,
   GitFork,
+  Hash,
   Heart,
   Home,
   LayoutGrid,
@@ -16,6 +17,7 @@ import {
   Moon,
   Music,
   Play,
+  Search,
   Send,
   Share2,
   ShieldCheck,
@@ -29,7 +31,13 @@ import {
   X,
 } from 'lucide-react';
 import { adultSound } from '@crickiq/game-engine';
-import type { FeedGameCardDTO, FeedTab, GameCommentDTO } from '@crickiq/shared';
+import {
+  normalizeHashtag,
+  type FeedGameCardDTO,
+  type FeedTab,
+  type FeedTagSummaryDTO,
+  type GameCommentDTO,
+} from '@crickiq/shared';
 import {
   bootPlatformBrandSkin,
   getPreferredThemeMode,
@@ -48,6 +56,11 @@ import {
   type FeedLeaderboardEntry,
 } from './feed-api';
 import { resolveFeedSlotRole } from './feed-bridge';
+import {
+  FeedDiscoverOverlay,
+  type DiscoverMode,
+  type FeedActiveFilter,
+} from './FeedDiscoverOverlay';
 import { UniversalFeedPlayer } from './UniversalFeedPlayer';
 
 type DrawerMode = 'none' | 'comments' | 'leaderboard' | 'report';
@@ -56,6 +69,75 @@ interface SessionSummary {
   nickname: string;
   streak: number;
   credits: number;
+}
+
+interface HeartBurst {
+  id: number;
+  x: number;
+  y: number;
+}
+
+interface DiscoverState {
+  open: boolean;
+  mode: DiscoverMode;
+  q: string;
+  tag: string | null;
+  creator: string | null;
+}
+
+const SWIPE_HINT_KEY = 'gamepad_feed_swipe_hint_seen';
+
+function readInitialUrlContext(): {
+  pinnedSlug: string | null;
+  activeFilter: FeedActiveFilter | null;
+  discover: DiscoverState;
+} {
+  const defaultDiscover: DiscoverState = { open: false, mode: 'search', q: '', tag: null, creator: null };
+  if (typeof window === 'undefined') {
+    return { pinnedSlug: null, activeFilter: null, discover: defaultDiscover };
+  }
+  const sp = new URLSearchParams(window.location.search);
+  const rawGame = sp.get('game');
+  const pinnedSlug = rawGame ? rawGame.trim().toLowerCase() : null;
+  const rawQ = (sp.get('q') || '').trim();
+  const rawTag = normalizeHashtag(sp.get('tag') || '');
+  const rawCreator = (sp.get('creator') || '').trim().toLowerCase();
+  const normCreator = rawCreator ? (rawCreator.startsWith('@') ? rawCreator : `@${rawCreator}`) : '';
+  const saved = sp.get('saved') === '1' || sp.get('saved') === 'true';
+
+  if (rawTag) {
+    const filter: FeedActiveFilter = { tag: rawTag, label: `#${rawTag}` };
+    return {
+      pinnedSlug,
+      activeFilter: pinnedSlug ? filter : null,
+      discover: { open: !pinnedSlug, mode: 'tag', q: '', tag: rawTag, creator: null },
+    };
+  }
+  if (rawQ) {
+    const filter: FeedActiveFilter = { q: rawQ, label: `Search: "${rawQ}"` };
+    return {
+      pinnedSlug,
+      activeFilter: pinnedSlug ? filter : null,
+      discover: { open: !pinnedSlug, mode: 'search', q: rawQ, tag: null, creator: null },
+    };
+  }
+  if (normCreator) {
+    const filter: FeedActiveFilter = { creator: normCreator, label: normCreator };
+    return {
+      pinnedSlug,
+      activeFilter: pinnedSlug ? filter : null,
+      discover: { open: !pinnedSlug, mode: 'creator', q: '', tag: null, creator: normCreator },
+    };
+  }
+  if (saved) {
+    const filter: FeedActiveFilter = { saved: true, label: 'Saved' };
+    return {
+      pinnedSlug,
+      activeFilter: pinnedSlug ? filter : null,
+      discover: { open: !pinnedSlug, mode: 'saved', q: '', tag: null, creator: null },
+    };
+  }
+  return { pinnedSlug, activeFilter: null, discover: defaultDiscover };
 }
 
 const REPORT_REASONS: ReadonlyArray<{ id: string; label: string }> = [
@@ -82,18 +164,28 @@ function readInitialSessionSummary(): SessionSummary | null {
 }
 
 export function FeedApp() {
-  const initialPinnedSlug = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    const raw = new URLSearchParams(window.location.search).get('game');
-    return raw ? raw.trim().toLowerCase() : null;
-  }, []);
+  const initialCtx = useMemo(() => readInitialUrlContext(), []);
 
   const [tab, setTab] = useState<FeedTab>('for-you');
   const [items, setItems] = useState<FeedGameCardDTO[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [popularTags, setPopularTags] = useState<FeedTagSummaryDTO[]>([]);
   const [nextCursor, setNextCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
+
+  const [activeFilter, setActiveFilter] = useState<FeedActiveFilter | null>(initialCtx.activeFilter);
+  const [discover, setDiscover] = useState<DiscoverState>(initialCtx.discover);
+  const [hearts, setHearts] = useState<HeartBurst[]>([]);
+  const [showSwipeHint, setShowSwipeHint] = useState<boolean>(() => {
+    if (typeof sessionStorage === 'undefined') return false;
+    try {
+      return sessionStorage.getItem(SWIPE_HINT_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const [followSeedBusy, setFollowSeedBusy] = useState(false);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [engaged, setEngaged] = useState(false);
@@ -135,11 +227,75 @@ export function FeedApp() {
   const impressionSetRef = useRef<Set<string>>(new Set());
   const loadingMoreRef = useRef(false);
   const feedEpochRef = useRef(0);
-  const [pinnedSlug, setPinnedSlug] = useState<string | null>(initialPinnedSlug);
+  const skipNextFetchRef = useRef(false);
+  const lastTapRef = useRef<{ time: number; gameId: string }>({ time: 0, gameId: '' });
+  const singleTapTimerRef = useRef<number | null>(null);
+  const heartIdRef = useRef(0);
+  const [pinnedSlug, setPinnedSlug] = useState<string | null>(initialCtx.pinnedSlug);
   const engagedAtRef = useRef<number>(0);
 
   const clampedIndex = items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
   const currentGame = items[clampedIndex] ?? null;
+
+  const dismissSwipeHint = useCallback(() => {
+    setShowSwipeHint(false);
+    try {
+      sessionStorage.setItem(SWIPE_HINT_KEY, '1');
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
+
+  const syncUrlParams = useCallback(
+    (next: { filter: FeedActiveFilter | null; discoverState?: DiscoverState; gameSlug?: string | null }) => {
+      if (typeof window === 'undefined' || !window.history?.replaceState) return;
+      const qs = new URLSearchParams();
+      if (next.discoverState?.open) {
+        if (next.discoverState.mode === 'tag' && next.discoverState.tag) {
+          qs.set('tag', next.discoverState.tag);
+        } else if (next.discoverState.mode === 'creator' && next.discoverState.creator) {
+          qs.set('creator', next.discoverState.creator);
+        } else if (next.discoverState.mode === 'saved') {
+          qs.set('saved', '1');
+        } else if (next.discoverState.q.trim()) {
+          qs.set('q', next.discoverState.q.trim());
+        }
+      } else if (next.filter) {
+        if (next.filter.tag) qs.set('tag', next.filter.tag);
+        if (next.filter.q) qs.set('q', next.filter.q);
+        if (next.filter.creator) qs.set('creator', next.filter.creator);
+        if (next.filter.saved) qs.set('saved', '1');
+      }
+      if (next.gameSlug && !next.discoverState?.open) {
+        qs.set('game', next.gameSlug);
+      }
+      const query = qs.toString();
+      const target = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+      window.history.replaceState(null, '', target);
+    },
+    []
+  );
+
+  const openDiscover = useCallback(
+    (next: { mode: DiscoverMode; q?: string; tag?: string; creator?: string }) => {
+      setDrawerMode('none');
+      const state: DiscoverState = {
+        open: true,
+        mode: next.mode,
+        q: next.q ?? '',
+        tag: next.tag ? normalizeHashtag(next.tag) : null,
+        creator: next.creator ?? null,
+      };
+      setDiscover(state);
+      syncUrlParams({ filter: activeFilter, discoverState: state });
+    },
+    [activeFilter, syncUrlParams]
+  );
+
+  const closeDiscover = useCallback(() => {
+    setDiscover((prev) => ({ ...prev, open: false }));
+    syncUrlParams({ filter: activeFilter, gameSlug: pinnedSlug });
+  }, [activeFilter, pinnedSlug, syncUrlParams]);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -167,6 +323,10 @@ export function FeedApp() {
   }, []);
 
   useEffect(() => {
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false;
+      return;
+    }
     let cancelled = false;
     feedEpochRef.current += 1;
     loadingMoreRef.current = false;
@@ -176,10 +336,20 @@ export function FeedApp() {
       cursor: 0,
       limit: 40,
       game: pinnedSlug,
+      q: activeFilter?.q,
+      tag: activeFilter?.tag,
+      creator: activeFilter?.creator,
+      saved: activeFilter?.saved,
+      mode: activeFilter?.mode,
+      category: activeFilter?.category,
+      includeTags: true,
     }).then((res) => {
       if (cancelled) return;
       setItems(res.data.items);
       setTotalCount(res.data.total);
+      if (res.data.popularTags && res.data.popularTags.length > 0) {
+        setPopularTags(res.data.popularTags);
+      }
       setNextCursor(res.data.nextCursor);
       setOffline(res.offline);
       setActiveIndex(0);
@@ -193,7 +363,7 @@ export function FeedApp() {
     return () => {
       cancelled = true;
     };
-  }, [tab, pinnedSlug]);
+  }, [tab, pinnedSlug, activeFilter]);
 
   // Infinite scroll prefetch when approaching the end of loaded feed items
   useEffect(() => {
@@ -202,7 +372,17 @@ export function FeedApp() {
 
     const reqEpoch = feedEpochRef.current;
     loadingMoreRef.current = true;
-    void fetchFeed({ tab, cursor: nextCursor, limit: 40 })
+    void fetchFeed({
+      tab,
+      cursor: nextCursor,
+      limit: 40,
+      q: activeFilter?.q,
+      tag: activeFilter?.tag,
+      creator: activeFilter?.creator,
+      saved: activeFilter?.saved,
+      mode: activeFilter?.mode,
+      category: activeFilter?.category,
+    })
       .then((res) => {
         if (feedEpochRef.current !== reqEpoch) return;
         setItems((prev) => {
@@ -218,7 +398,7 @@ export function FeedApp() {
           loadingMoreRef.current = false;
         }
       });
-  }, [clampedIndex, items.length, loading, nextCursor, tab]);
+  }, [clampedIndex, items.length, loading, nextCursor, tab, activeFilter]);
 
   // Fire impression telemetry once per game per session
   useEffect(() => {
@@ -264,21 +444,44 @@ export function FeedApp() {
     [engaged, items.length]
   );
 
-  // Keyboard navigation while browsing feed
+  // Cleanup pending single-tap engage timer
+  useEffect(() => {
+    return () => {
+      if (singleTapTimerRef.current !== null) {
+        window.clearTimeout(singleTapTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Keyboard navigation while browsing feed + global Search shortcut (/ or Ctrl/Cmd+K)
   useEffect(() => {
     if (engaged) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping = Boolean(
+        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      );
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openDiscover({ mode: 'search', q: '' });
+        return;
+      }
+      if (!discover.open && !isTyping && e.key === '/') {
+        e.preventDefault();
+        openDiscover({ mode: 'search', q: '' });
+        return;
+      }
+      if (discover.open) return;
+
       if (e.key === 'Escape' && drawerMode !== 'none') {
         setDrawerMode('none');
         return;
       }
-      if (drawerMode !== 'none') return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
-        return;
-      }
+      if (drawerMode !== 'none' || isTyping) return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
+        dismissSwipeHint();
         scrollToIndex(clampedIndex + 1);
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault();
@@ -287,7 +490,7 @@ export function FeedApp() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [engaged, drawerMode, clampedIndex, scrollToIndex]);
+  }, [engaged, discover.open, drawerMode, clampedIndex, scrollToIndex, openDiscover, dismissSwipeHint]);
 
   const handleScroll = () => {
     if (engaged) return;
@@ -295,6 +498,7 @@ export function FeedApp() {
     if (!el || el.clientHeight <= 0) return;
     const idx = Math.round(el.scrollTop / el.clientHeight);
     if (idx !== activeIndex && idx >= 0 && idx < items.length) {
+      if (idx > 0) dismissSwipeHint();
       setActiveIndex(idx);
       setDrawerMode('none');
     }
@@ -302,6 +506,7 @@ export function FeedApp() {
 
   const handleEngage = useCallback(
     (game: FeedGameCardDTO) => {
+      dismissSwipeHint();
       setDrawerMode('none');
       setEngaged(true);
       engagedAtRef.current = Date.now();
@@ -314,7 +519,7 @@ export function FeedApp() {
         )
       );
     },
-    []
+    [dismissSwipeHint]
   );
 
   const handleExitToFeed = useCallback(() => {
@@ -440,30 +645,171 @@ export function FeedApp() {
     }
   }, [showToast]);
 
-  const handleFollow = useCallback(async (game: FeedGameCardDTO) => {
-    const handle = game.creatorHandle;
-    const optimisticFollow = !game.viewer.following;
-    setItems((prev) =>
-      prev.map((item) =>
-        item.creatorHandle === handle
-          ? { ...item, viewer: { ...item.viewer, following: optimisticFollow } }
-          : item
-      )
-    );
-    const res = await toggleCreatorFollow(handle);
-    if (!res.ok) {
+  const handleFollowHandle = useCallback(
+    async (handle: string, currentlyFollowing: boolean) => {
+      const optimisticFollow = !currentlyFollowing;
       setItems((prev) =>
         prev.map((item) =>
           item.creatorHandle === handle
-            ? { ...item, viewer: { ...item.viewer, following: !optimisticFollow } }
+            ? { ...item, viewer: { ...item.viewer, following: optimisticFollow } }
             : item
         )
       );
-      showToast('Could not update follow status');
+      const res = await toggleCreatorFollow(handle);
+      if (!res.ok) {
+        setItems((prev) =>
+          prev.map((item) =>
+            item.creatorHandle === handle
+              ? { ...item, viewer: { ...item.viewer, following: currentlyFollowing } }
+              : item
+          )
+        );
+        showToast('Could not update follow status');
+        return;
+      }
+      showToast(res.following ? `Following ${handle}` : `Unfollowed ${handle}`);
+    },
+    [showToast]
+  );
+
+  const handleFollow = useCallback(
+    async (game: FeedGameCardDTO) => {
+      await handleFollowHandle(game.creatorHandle, game.viewer.following);
+    },
+    [handleFollowHandle]
+  );
+
+  const handleNextGameFromPlayer = useCallback(() => {
+    const dur = engagedAtRef.current > 0 ? Math.round((Date.now() - engagedAtRef.current) / 1000) : 0;
+    engagedAtRef.current = 0;
+    if (currentGame && dur > 0) {
+      void recordFeedEvent(currentGame.id, 'complete', dur);
+    }
+    setEngaged(false);
+    const nextIdx = Math.min(items.length - 1, clampedIndex + 1);
+    window.setTimeout(() => {
+      setActiveIndex(nextIdx);
+      const el = feedRef.current;
+      if (el && el.clientHeight > 0) {
+        el.scrollTo({ top: nextIdx * el.clientHeight, behavior: 'smooth' });
+      }
+    }, 60);
+  }, [currentGame, items.length, clampedIndex]);
+
+  const handleStageTap = useCallback(
+    (game: FeedGameCardDTO, ev: React.MouseEvent<HTMLButtonElement>) => {
+      dismissSwipeHint();
+      const now = Date.now();
+      const isDoubleTap = lastTapRef.current.gameId === game.id && now - lastTapRef.current.time < 240;
+
+      if (isDoubleTap) {
+        if (singleTapTimerRef.current !== null) {
+          window.clearTimeout(singleTapTimerRef.current);
+          singleTapTimerRef.current = null;
+        }
+        lastTapRef.current = { time: 0, gameId: '' };
+
+        const burstId = ++heartIdRef.current;
+        const rect = ev.currentTarget.getBoundingClientRect();
+        const x = ev.clientX > 0 ? ev.clientX : rect.left + rect.width / 2;
+        const y = ev.clientY > 0 ? ev.clientY : rect.top + rect.height / 2;
+        setHearts((prev) => [...prev, { id: burstId, x, y }]);
+        window.setTimeout(() => {
+          setHearts((prev) => prev.filter((h) => h.id !== burstId));
+        }, 720);
+
+        try {
+          navigator.vibrate?.(18);
+          if (!muted) adultSound.playPop();
+        } catch {
+          // Ignore haptic/audio error
+        }
+
+        if (!game.viewer.liked) {
+          void handleLike(game);
+        }
+        return;
+      }
+
+      lastTapRef.current = { time: now, gameId: game.id };
+      if (singleTapTimerRef.current !== null) {
+        window.clearTimeout(singleTapTimerRef.current);
+      }
+      singleTapTimerRef.current = window.setTimeout(() => {
+        singleTapTimerRef.current = null;
+        handleEngage(game);
+      }, 240);
+    },
+    [dismissSwipeHint, handleEngage, handleLike, muted]
+  );
+
+  const handleLaunchFilteredFeed = useCallback(
+    (params: {
+      filter: FeedActiveFilter | null;
+      startGameId?: string;
+      items?: FeedGameCardDTO[];
+      total?: number;
+    }) => {
+      setDiscover((prev) => ({ ...prev, open: false }));
+      setDrawerMode('none');
+      setEngaged(false);
+      setTab('for-you');
+      setPinnedSlug(null);
+
+      if (params.items && params.items.length > 0) {
+        skipNextFetchRef.current = true;
+        setActiveFilter(params.filter);
+        setItems(params.items);
+        setTotalCount(params.total ?? params.items.length);
+        setNextCursor(null);
+        setLoading(false);
+        const startIdx = params.startGameId
+          ? Math.max(0, params.items.findIndex((i) => i.id === params.startGameId))
+          : 0;
+        setActiveIndex(startIdx);
+        window.setTimeout(() => {
+          const el = feedRef.current;
+          if (el && el.clientHeight > 0) {
+            el.scrollTo({ top: startIdx * el.clientHeight, behavior: 'auto' });
+          }
+        }, 20);
+        syncUrlParams({ filter: params.filter, gameSlug: params.startGameId ?? null });
+        return;
+      }
+
+      setActiveFilter(params.filter);
+      setPinnedSlug(params.startGameId ?? null);
+      syncUrlParams({ filter: params.filter, gameSlug: params.startGameId ?? null });
+    },
+    [syncUrlParams]
+  );
+
+  const handleClearActiveFilter = useCallback(() => {
+    setActiveFilter(null);
+    setPinnedSlug(null);
+    syncUrlParams({ filter: null });
+  }, [syncUrlParams]);
+
+  const handleFollowSeedCreator = useCallback(async () => {
+    if (followSeedBusy) return;
+    setFollowSeedBusy(true);
+    const res = await toggleCreatorFollow('@gamepad');
+    setFollowSeedBusy(false);
+    if (!res.ok) {
+      showToast('Could not follow @gamepad right now');
       return;
     }
-    showToast(res.following ? `Following ${handle}` : `Unfollowed ${handle}`);
-  }, [showToast]);
+    showToast(res.following ? 'Following @gamepad' : 'Unfollowed @gamepad');
+    // Reload following tab immediately
+    feedEpochRef.current += 1;
+    setLoading(true);
+    void fetchFeed({ tab: 'following', cursor: 0, limit: 40, includeTags: true }).then((feedRes) => {
+      setItems(feedRes.data.items);
+      setTotalCount(feedRes.data.total);
+      setNextCursor(feedRes.data.nextCursor);
+      setLoading(false);
+    });
+  }, [followSeedBusy, showToast]);
 
   const handleShare = useCallback(
     async (game: FeedGameCardDTO) => {
@@ -560,6 +906,22 @@ export function FeedApp() {
             </a>
 
             <nav aria-label="Main navigation" className="flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={() => openDiscover({ mode: 'search', q: '' })}
+                className="min-h-[44px] px-3 rounded-xl flex items-center justify-center lg:justify-start gap-3 text-sm font-bold transition-colors whitespace-nowrap text-[var(--gp-feed-muted)] hover:text-[var(--gp-feed-text)] hover:bg-[var(--gp-feed-surface-2)] cursor-pointer bg-transparent border-0"
+              >
+                <Search className="w-5 h-5 shrink-0" />
+                <span className="hidden lg:inline">Search</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openDiscover({ mode: 'saved' })}
+                className="min-h-[44px] px-3 rounded-xl flex items-center justify-center lg:justify-start gap-3 text-sm font-bold transition-colors whitespace-nowrap text-[var(--gp-feed-muted)] hover:text-[var(--gp-feed-text)] hover:bg-[var(--gp-feed-surface-2)] cursor-pointer bg-transparent border-0"
+              >
+                <Bookmark className="w-5 h-5 shrink-0" />
+                <span className="hidden lg:inline">Saved</span>
+              </button>
               {[
                 { href: '/', label: 'Feed', Icon: Flame, active: true },
                 { href: '/categories', label: 'Categories', Icon: LayoutGrid, active: false },
@@ -633,7 +995,9 @@ export function FeedApp() {
                     type="button"
                     onClick={() => {
                       setPinnedSlug(null);
+                      setActiveFilter(null);
                       setTab(id);
+                      syncUrlParams({ filter: null });
                     }}
                     className={`min-h-[32px] px-3 rounded-full text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
@@ -655,6 +1019,14 @@ export function FeedApp() {
               )}
               <button
                 type="button"
+                onClick={() => openDiscover({ mode: 'search', q: '' })}
+                aria-label="Search games"
+                className="w-8 h-8 rounded-full bg-[#070B1E]/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer active:scale-95 hover:border-[#08BCEB]/60"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
                 onClick={handleToggleMute}
                 aria-label={muted ? 'Unmute audio' : 'Mute audio'}
                 className="w-8 h-8 rounded-full bg-[#070B1E]/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center cursor-pointer active:scale-95"
@@ -673,9 +1045,40 @@ export function FeedApp() {
           </header>
         )}
 
+        {/* Active Search / Hashtag / Creator / Saved Filter Pill */}
+        {activeFilter && !engaged && (
+          <div className="absolute top-14 left-3 sm:left-5 z-30 flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#08BCEB]/25 border border-[#08BCEB]/60 text-[#B4F6FF] text-xs font-extrabold backdrop-blur-md shadow-lg max-w-[85vw]">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeFilter.tag) {
+                  openDiscover({ mode: 'tag', tag: activeFilter.tag });
+                } else if (activeFilter.creator) {
+                  openDiscover({ mode: 'creator', creator: activeFilter.creator });
+                } else if (activeFilter.saved) {
+                  openDiscover({ mode: 'saved' });
+                } else {
+                  openDiscover({ mode: 'search', q: activeFilter.q || '' });
+                }
+              }}
+              className="truncate bg-transparent border-0 p-0 text-[#B4F6FF] font-extrabold cursor-pointer"
+            >
+              {activeFilter.label} · {Math.max(totalCount, items.length)}
+            </button>
+            <button
+              type="button"
+              onClick={handleClearActiveFilter}
+              aria-label="Clear feed filter"
+              className="w-5 h-5 rounded-full bg-[#070B1E]/60 hover:bg-[#070B1E] text-white flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        )}
+
         {/* Offline Banner */}
         {offline && !engaged && (
-          <div className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-[#FFC21C]/20 border border-[#FFC21C]/50 text-[#FFE074] text-[11px] font-bold backdrop-blur-md">
+          <div className={`pointer-events-none absolute ${activeFilter ? 'top-24' : 'top-14'} left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-[#FFC21C]/20 border border-[#FFC21C]/50 text-[#FFE074] text-[11px] font-bold backdrop-blur-md`}>
             Offline catalog mode · Live stats resume online
           </div>
         )}
@@ -696,24 +1099,68 @@ export function FeedApp() {
           ) : items.length === 0 ? (
             <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 text-center bg-[var(--gp-feed-bg)]">
               <Compass className="w-10 h-10 text-[#08BCEB]" />
-              <p className="gp-feed-display text-xl font-extrabold text-[var(--gp-feed-text)]">
-                {tab === 'following' ? 'No creators followed yet' : 'No games available right now'}
-              </p>
-              <p className="text-sm text-[var(--gp-feed-muted)] max-w-sm">
+              <p className="gp-feed-display text-xl font-extrabold text-[var(--gp-feed-text)] m-0">
                 {tab === 'following'
-                  ? 'Follow creators from For You to build your personal instant-play feed.'
-                  : 'Try switching back to For You or explore all categories.'}
+                  ? 'No creators followed yet'
+                  : activeFilter
+                    ? `No games match ${activeFilter.label}`
+                    : 'No games available right now'}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setPinnedSlug(null);
-                  setTab('for-you');
-                }}
-                className="min-h-[44px] px-6 rounded-2xl bg-[#08BCEB] text-[#070B1E] font-extrabold text-sm cursor-pointer active:scale-95"
-              >
-                Explore For You
-              </button>
+              <p className="text-sm text-[var(--gp-feed-muted)] max-w-sm m-0">
+                {tab === 'following'
+                  ? 'Follow @gamepad or pick a trending #hashtag below to jump straight into games.'
+                  : 'Try another search, clear the active filter, or explore trending #hashtags.'}
+              </p>
+
+              <div className="flex items-center justify-center gap-2.5 flex-wrap pt-1">
+                {tab === 'following' && (
+                  <button
+                    type="button"
+                    disabled={followSeedBusy}
+                    onClick={() => void handleFollowSeedCreator()}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-2xl bg-white text-[#070B1E] font-extrabold text-sm cursor-pointer active:scale-95"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Follow @gamepad
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => openDiscover({ mode: 'search', q: '' })}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-2xl bg-[var(--gp-feed-surface)] border border-[var(--gp-feed-border)] text-[var(--gp-feed-text)] font-extrabold text-sm cursor-pointer active:scale-95"
+                >
+                  <Search className="w-4 h-4" />
+                  Search Games
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPinnedSlug(null);
+                    setActiveFilter(null);
+                    setTab('for-you');
+                    syncUrlParams({ filter: null });
+                  }}
+                  className="min-h-[44px] px-5 rounded-2xl bg-[#08BCEB] text-[#070B1E] font-extrabold text-sm cursor-pointer active:scale-95"
+                >
+                  Explore For You
+                </button>
+              </div>
+
+              {popularTags.length > 0 && (
+                <div className="flex items-center justify-center gap-2 flex-wrap max-w-md pt-2">
+                  {popularTags.slice(0, 6).map((t) => (
+                    <button
+                      key={t.tag}
+                      type="button"
+                      onClick={() => openDiscover({ mode: 'tag', tag: t.tag })}
+                      className="inline-flex items-center gap-1 min-h-[32px] px-3 rounded-full bg-[var(--gp-feed-surface)] border border-[var(--gp-feed-border)] hover:border-[#08BCEB]/60 text-xs font-bold text-[#7CEEFF] cursor-pointer"
+                    >
+                      <Hash className="w-3 h-3" />
+                      {t.tag}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             items.map((game, idx) => {
@@ -731,6 +1178,8 @@ export function FeedApp() {
                     engaged={isEngagedHere}
                     muted={muted}
                     hasUserInteracted={hasUserInteracted}
+                    hasNextGame={idx < items.length - 1}
+                    onNextGame={handleNextGameFromPlayer}
                     onToggleMute={handleToggleMute}
                     onExitToFeed={handleExitToFeed}
                     onRunComplete={handleRunComplete}
@@ -745,11 +1194,11 @@ export function FeedApp() {
                         style={{ background: 'var(--gp-feed-scrim)' }}
                       />
 
-                      {/* Center tap-to-play target (leaves swipe/scroll unobstructed) */}
+                      {/* Center tap-to-play / double-tap-to-like target (leaves swipe/scroll unobstructed) */}
                       <button
                         type="button"
-                        aria-label={`Play ${game.name}`}
-                        onClick={() => handleEngage(game)}
+                        aria-label={`Play ${game.name} (double tap to like)`}
+                        onClick={(e) => handleStageTap(game, e)}
                         className="absolute inset-x-0 top-16 bottom-48 z-10 bg-transparent cursor-pointer focus-visible:outline-none"
                       />
 
@@ -886,9 +1335,13 @@ export function FeedApp() {
                       {/* Bottom-Left Game Info & Primary CTA */}
                       <div className="absolute left-4 right-20 sm:left-8 sm:right-24 bottom-20 md:bottom-8 z-20 max-w-lg flex flex-col gap-2.5 text-white">
                         <div className="flex items-center gap-2.5">
-                          <span className="text-sm font-extrabold tracking-tight drop-shadow">
+                          <button
+                            type="button"
+                            onClick={() => openDiscover({ mode: 'creator', creator: game.creatorHandle })}
+                            className="text-sm font-extrabold tracking-tight drop-shadow text-white hover:text-[#7CEEFF] bg-transparent border-0 p-0 cursor-pointer"
+                          >
                             {game.creatorHandle}
-                          </span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => void handleFollow(game)}
@@ -920,6 +1373,29 @@ export function FeedApp() {
                             {game.shortDescription}
                           </p>
                         </div>
+
+                        {/* Clickable #Hashtag Pills */}
+                        {(() => {
+                          const visibleTags = game.tags
+                            .map((t) => normalizeHashtag(t))
+                            .filter((t) => t && t !== 'featured')
+                            .slice(0, 4);
+                          if (visibleTags.length === 0) return null;
+                          return (
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {visibleTags.map((tag) => (
+                                <button
+                                  key={tag}
+                                  type="button"
+                                  onClick={() => openDiscover({ mode: 'tag', tag })}
+                                  className="px-2 py-0.5 rounded-full bg-[#070B1E]/55 hover:bg-[#08BCEB]/30 border border-white/20 hover:border-[#08BCEB]/70 text-[#7CEEFF] text-[11px] font-bold backdrop-blur-sm cursor-pointer transition-colors"
+                                >
+                                  #{tag}
+                                </button>
+                              ))}
+                            </div>
+                          );
+                        })()}
 
                         <p className="gp-feed-mono text-xs font-medium text-white/75 drop-shadow m-0 capitalize flex items-center flex-wrap gap-x-1.5 gap-y-1">
                           {game.previewMode === 'live-attract' && (
@@ -1254,6 +1730,43 @@ export function FeedApp() {
           </div>
         </div>
       )}
+
+      {/* First-Visit Swipe-Up Hint */}
+      {showSwipeHint && !engaged && !discover.open && clampedIndex === 0 && items.length > 1 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#070B1E]/75 border border-white/20 text-white/90 text-[11px] font-bold backdrop-blur-md gp-feed-swipe-bounce"
+        >
+          <ChevronUp className="w-3.5 h-3.5 text-[#08BCEB]" />
+          <span>Swipe up for next game</span>
+        </div>
+      )}
+
+      {/* Double-Tap Floating Heart Bursts */}
+      {hearts.map((h) => (
+        <span
+          key={h.id}
+          aria-hidden="true"
+          style={{ left: h.x, top: h.y }}
+          className="pointer-events-none fixed z-[90] gp-feed-heart-pop"
+        >
+          <Heart className="w-20 h-20 fill-rose-500 text-rose-300 drop-shadow-2xl" />
+        </span>
+      ))}
+
+      {/* Unified Search / Hashtag / Creator / Saved Discovery Overlay */}
+      <FeedDiscoverOverlay
+        open={discover.open}
+        mode={discover.mode}
+        initialQuery={discover.q}
+        activeTag={discover.tag}
+        activeCreator={discover.creator}
+        popularTags={popularTags}
+        onClose={closeDiscover}
+        onChangeMode={(next) => openDiscover(next)}
+        onLaunchFilteredFeed={handleLaunchFilteredFeed}
+        onToggleFollowCreator={handleFollowHandle}
+      />
 
       {/* Non-Blocking Toast */}
       {toastMsg && (

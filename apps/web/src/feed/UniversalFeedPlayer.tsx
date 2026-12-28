@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ChevronDown,
   ExternalLink,
   Maximize2,
   Minimize2,
   Monitor,
+  RotateCcw,
   Smartphone,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import type { FeedGameCardDTO } from '@crickiq/shared';
 import { resolveCatalogIconUri } from '../components/hub/hub-renderer';
@@ -38,6 +41,8 @@ export interface UniversalFeedPlayerProps {
   engaged: boolean;
   muted: boolean;
   hasUserInteracted?: boolean;
+  hasNextGame?: boolean;
+  onNextGame?: () => void;
   onToggleMute: () => void;
   onExitToFeed: () => void;
   onRunComplete?: (score: number, stage?: number) => void;
@@ -239,6 +244,8 @@ export function UniversalFeedPlayer({
   engaged,
   muted,
   hasUserInteracted = false,
+  hasNextGame = false,
+  onNextGame,
   onToggleMute,
   onExitToFeed,
   onRunComplete,
@@ -250,6 +257,8 @@ export function UniversalFeedPlayer({
   const [liveScore, setLiveScore] = useState<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [runNonce, setRunNonce] = useState(0);
+  const [runFinished, setRunFinished] = useState<{ score: number; stage?: number } | null>(null);
 
   const isMobileCoarsePointer = useMemo(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -258,7 +267,14 @@ export function UniversalFeedPlayer({
 
   useEffect(() => {
     setVideoFailed(false);
+    setRunFinished(null);
   }, [game.id, game.previewVideoUrl]);
+
+  useEffect(() => {
+    if (!engaged) {
+      setRunFinished(null);
+    }
+  }, [engaged]);
 
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
@@ -325,6 +341,9 @@ export function UniversalFeedPlayer({
       },
       onGameOver: (score, stage) => {
         setLiveScore(score);
+        if (engagedRef.current) {
+          setRunFinished({ score, stage });
+        }
         runCompleteRef.current?.(score, stage);
       },
     });
@@ -487,6 +506,7 @@ export function UniversalFeedPlayer({
         )}
 
         <iframe
+          key={`${game.id}-${runNonce}`}
           ref={iframeRef}
           src={iframeUrl}
           title={game.name}
@@ -511,6 +531,60 @@ export function UniversalFeedPlayer({
             engaged ? 'pointer-events-auto' : 'pointer-events-none'
           } ${loading ? 'opacity-0' : 'opacity-100'}`}
         />
+
+        {/* Post-run quick overlay (Replay / Next Game) inside engaged mode */}
+        {engaged && runFinished && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="absolute bottom-4 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-30 flex items-center justify-between sm:justify-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-[#101733]/92 border border-[#08BCEB]/45 backdrop-blur-xl shadow-2xl text-[#F8FAFF]"
+          >
+            <div className="flex flex-col min-w-0 pr-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#9FB0D9]">
+                Run Complete
+              </span>
+              <span className="gp-feed-mono text-sm font-extrabold text-[#7CEEFF]">
+                {runFinished.score.toLocaleString()} pts
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setRunFinished(null);
+                setLiveScore(null);
+                setRunNonce((n) => n + 1);
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[#18224A] hover:bg-[#223066] border border-[#28376B] text-xs font-extrabold text-[#F8FAFF] cursor-pointer whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Replay
+            </button>
+
+            {hasNextGame && onNextGame && (
+              <button
+                type="button"
+                onClick={() => {
+                  setRunFinished(null);
+                  onNextGame();
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-xl bg-[#08BCEB] hover:bg-[#2BE4FF] text-[#070B1E] text-xs font-extrabold cursor-pointer whitespace-nowrap"
+              >
+                Next Game
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              aria-label="Dismiss run summary"
+              onClick={() => setRunFinished(null)}
+              className="w-7 h-7 rounded-full hover:bg-white/10 text-[#9FB0D9] flex items-center justify-center cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -19,13 +19,15 @@ import {
   getGameOrientationPolicy,
   isKidsIsolatedGame,
 } from '@crickiq/game-engine';
-import type {
-  FeedGameCardDTO,
-  FeedPreviewMode,
-  FeedResponseDTO,
-  FeedTab,
-  FeedTelemetryEventType,
-  GameCommentDTO,
+import {
+  normalizeHashtag,
+  type FeedGameCardDTO,
+  type FeedPreviewMode,
+  type FeedResponseDTO,
+  type FeedTab,
+  type FeedTagSummaryDTO,
+  type FeedTelemetryEventType,
+  type GameCommentDTO,
 } from '@crickiq/shared';
 import type { Env } from './db';
 import { isAdminAuthorized } from './security';
@@ -455,6 +457,10 @@ async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]
       if (!slug || isKidsIsolatedGame(slug)) continue;
       const author = (row.author_name || 'Creator').trim();
       const handle = normalizeHandle(author) || '@creator';
+      const ugcTags = extractNormalizedTags(
+        ['ugc', 'community', row.genre || ''],
+        row.description || ''
+      );
       out.push({
         id: slug,
         name: row.title || slug,
@@ -483,13 +489,93 @@ async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]
         },
         viewer: { liked: false, bookmarked: false, following: false },
         feedRankScore: 0,
-        tags: ['ugc', 'community'],
+        tags: ugcTags,
       });
     }
     return out;
   } catch {
     return [];
   }
+}
+
+function extractNormalizedTags(rawTags: readonly string[], textForHashtags = ''): string[] {
+  const inlineMatches = textForHashtags ? textForHashtags.match(/#[a-zA-Z0-9][a-zA-Z0-9-]{1,27}/g) || [] : [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of [...rawTags, ...inlineMatches]) {
+    const normalized = normalizeHashtag(raw);
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    out.push(normalized);
+  }
+  return out;
+}
+
+function computePopularTags(items: readonly FeedGameCardDTO[]): FeedTagSummaryDTO[] {
+  const tally = new Map<string, { count: number; totalPlays: number }>();
+  for (const item of items) {
+    const seen = new Set<string>();
+    for (const raw of item.tags) {
+      const t = normalizeHashtag(raw);
+      if (!t || t === 'featured' || seen.has(t)) continue;
+      seen.add(t);
+      const prev = tally.get(t) || { count: 0, totalPlays: 0 };
+      prev.count += 1;
+      prev.totalPlays += item.stats.plays;
+      tally.set(t, prev);
+    }
+  }
+  return Array.from(tally.entries())
+    .map(([tag, stat]) => ({ tag, count: stat.count, totalPlays: stat.totalPlays }))
+    .sort((a, b) => b.count - a.count || b.totalPlays - a.totalPlays || a.tag.localeCompare(b.tag))
+    .slice(0, 24);
+}
+
+function scoreFeedSearchMatch(item: FeedGameCardDTO, tokens: string[]): number {
+  const idLower = item.id.toLowerCase();
+  const nameLower = item.name.toLowerCase();
+  const subLower = item.subgenre.toLowerCase();
+  const catLower = item.category.toLowerCase();
+  const metaLower = item.metaLabel.toLowerCase();
+  const creatorLower = `${item.creatorHandle} ${item.creatorName}`.toLowerCase();
+  const descLower = item.shortDescription.toLowerCase();
+  const normTags = item.tags.map((t) => normalizeHashtag(t));
+
+  let totalScore = 0;
+  for (const token of tokens) {
+    let matched = false;
+    if (idLower === token || nameLower === token) {
+      totalScore += 100;
+      matched = true;
+    } else if (nameLower.startsWith(token)) {
+      totalScore += 65;
+      matched = true;
+    } else if (nameLower.includes(token) || idLower.includes(token)) {
+      totalScore += 45;
+      matched = true;
+    }
+    if (normTags.includes(token)) {
+      totalScore += 55;
+      matched = true;
+    } else if (normTags.some((t) => t.includes(token))) {
+      totalScore += 30;
+      matched = true;
+    }
+    if (creatorLower.includes(token)) {
+      totalScore += 35;
+      matched = true;
+    }
+    if (subLower.includes(token) || catLower.includes(token) || metaLower.includes(token)) {
+      totalScore += 28;
+      matched = true;
+    }
+    if (descLower.includes(token)) {
+      totalScore += 15;
+      matched = true;
+    }
+    if (!matched) return -1;
+  }
+  return totalScore;
 }
 
 export const feedRouter = new Hono<{ Bindings: Env }>();
@@ -508,6 +594,19 @@ feedRouter.get('/', async (c) => {
   const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(100, limitRaw)) : 15;
   const pinnedSlug = normalizeGameSlug(c.req.query('game'));
   const categoryFilter = (c.req.query('category') || '').trim().toLowerCase();
+  const qRaw = (c.req.query('q') || '').trim().slice(0, 80);
+  const tagFilter = normalizeHashtag(c.req.query('tag') || '');
+  const creatorRaw = (c.req.query('creator') || '').trim().toLowerCase();
+  const creatorFilter = creatorRaw
+    ? creatorRaw.startsWith('@')
+      ? creatorRaw
+      : `@${creatorRaw}`
+    : '';
+  const savedOnly = c.req.query('saved') === '1' || c.req.query('saved') === 'true';
+  const modeRaw = (c.req.query('mode') || '').trim().toLowerCase();
+  const modeFilter = modeRaw === 'live' || modeRaw === 'video' || modeRaw === 'playable' ? modeRaw : '';
+  const includeTags =
+    cursor === 0 || c.req.query('includeTags') === '1' || c.req.query('includeTags') === 'true';
   const kidsSafe = isKidsSafeRequest(c);
 
   const viewerId = await resolveViewerId(c);
@@ -703,16 +802,19 @@ feedRouter.get('/', async (c) => {
         following,
       },
       feedRankScore: Number((tab === 'trending' ? engagement : forYouScore).toFixed(2)),
-      tags: cart.manifest.tags || [cart.category, 'cartridge'],
+      tags: extractNormalizedTags(cart.manifest.tags || [cart.category, 'cartridge'], cart.shortDescription),
       _curatedRank: ugcRank++,
       _engagement: engagement,
       _previewTier: previewMode === 'video-clip' ? 1 : 2,
     });
   }
 
+  // Compute trending #hashtags across all COPPA-safe, non-reported games before applying search/tag filters
+  const popularTags = includeTags ? computePopularTags(cards) : undefined;
+
   let ranked = cards;
   if (tab === 'following') {
-    ranked = cards.filter((c) => c.viewer.following);
+    ranked = ranked.filter((c) => c.viewer.following);
     ranked.sort((a, b) => b._engagement - a._engagement || a._curatedRank - b._curatedRank);
   } else if (tab === 'trending') {
     ranked.sort((a, b) => b._engagement - a._engagement || a._curatedRank - b._curatedRank);
@@ -723,6 +825,42 @@ feedRouter.get('/', async (c) => {
         b.feedRankScore - a.feedRankScore ||
         a._curatedRank - b._curatedRank
     );
+  }
+
+  if (savedOnly) {
+    ranked = ranked.filter((item) => item.viewer.bookmarked);
+  }
+  if (creatorFilter) {
+    ranked = ranked.filter((item) => item.creatorHandle.toLowerCase() === creatorFilter);
+  }
+  if (tagFilter) {
+    ranked = ranked.filter((item) => item.tags.some((t) => normalizeHashtag(t) === tagFilter));
+  }
+  if (modeFilter === 'live') {
+    ranked = ranked.filter((item) => item.previewMode === 'live-attract');
+  } else if (modeFilter === 'video') {
+    ranked = ranked.filter((item) => item.previewMode === 'video-clip');
+  } else if (modeFilter === 'playable') {
+    ranked = ranked.filter((item) => item.previewMode !== 'poster');
+  }
+  if (qRaw) {
+    const tokens = qRaw
+      .split(/\s+/)
+      .map((t) => t.replace(/^#+/, '').toLowerCase())
+      .filter(Boolean);
+    if (tokens.length > 0) {
+      const scored = ranked
+        .map((item) => ({ item, score: scoreFeedSearchMatch(item, tokens) }))
+        .filter((entry) => entry.score >= 0)
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            a.item._previewTier - b.item._previewTier ||
+            b.item.feedRankScore - a.item.feedRankScore ||
+            a.item._curatedRank - b.item._curatedRank
+        );
+      ranked = scored.map((entry) => entry.item);
+    }
   }
 
   // Deep-link pinning: place `?game=<slug>` at index 0 when eligible and not hidden
@@ -749,6 +887,7 @@ feedRouter.get('/', async (c) => {
     total,
     nextCursor,
     kidsSafe,
+    ...(popularTags ? { popularTags } : {}),
   };
   return c.json(payload);
 });

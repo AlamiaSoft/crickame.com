@@ -8,6 +8,7 @@ import {
   JUICEKIT_FEED_SOURCE,
   isGameFeedEventMessage,
   isHostFeedMessage,
+  normalizeHashtag,
 } from '@crickiq/shared';
 import { FeedEmbedController } from '../src/services/feed-embed';
 import {
@@ -379,6 +380,53 @@ describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contr
     expect(src).toContain('limit: 40');
     expect(src).toContain('loadingMoreRef.current');
     expect(src).not.toMatch(/loadingMore,\s*nextCursor/);
+  });
+
+  it('normalizes hashtags and filters offline fallback cleanly by search query and tag', () => {
+    expect(normalizeHashtag('#Frost Bros!!')).toBe('frost-bros');
+    expect(normalizeHashtag('  ###Trick_Shot  ')).toBe('trick-shot');
+
+    const base = buildOfflineFallbackFeed('for-you');
+    expect(Array.isArray(base.popularTags)).toBe(true);
+    expect((base.popularTags?.length || 0)).toBeGreaterThan(0);
+    expect(base.popularTags?.some((t) => t.tag === 'kids')).toBe(false);
+
+    const frost = buildOfflineFallbackFeed('for-you', null, { q: 'frost' });
+    expect(frost.items[0]?.id).toBe('frost-bros');
+
+    const piano = buildOfflineFallbackFeed('for-you', null, { q: 'piano' });
+    expect(piano.items.length).toBe(0);
+
+    const tagged = buildOfflineFallbackFeed('for-you', null, { tag: 'trickshot' });
+    expect(tagged.items.length).toBeGreaterThan(0);
+    expect(tagged.items.every((g) => g.tags.includes('trickshot'))).toBe(true);
+  });
+
+  it('wires Phase 1 discovery (Search, Results Grid, Hashtags) and Phase 2 TikTok UX cleanly', () => {
+    const appSrc = readFileSync(resolve(WEB_ROOT, 'src/feed/FeedApp.tsx'), 'utf8');
+    const gridSrc = readFileSync(resolve(WEB_ROOT, 'src/feed/FeedResultsGrid.tsx'), 'utf8');
+    const overlaySrc = readFileSync(resolve(WEB_ROOT, 'src/feed/FeedDiscoverOverlay.tsx'), 'utf8');
+    const playerSrc = readFileSync(resolve(WEB_ROOT, 'src/feed/UniversalFeedPlayer.tsx'), 'utf8');
+
+    expect(appSrc).toContain('aria-label="Search games"');
+    expect(appSrc).toContain('FeedDiscoverOverlay');
+    expect(appSrc).toContain('gp-feed-heart-pop');
+    expect(appSrc).toContain('Swipe up for next game');
+    expect(appSrc).toContain('Follow @gamepad');
+    expect(appSrc).toContain('handleStageTap');
+
+    expect(gridSrc).toContain('aspect-[9/14]');
+    expect(gridSrc).toContain('onSelectTag');
+    expect(overlaySrc).toContain('Trending Hashtags');
+    expect(overlaySrc).toContain('FeedResultsGrid');
+    expect(overlaySrc).toContain('Swipe #');
+    expect(playerSrc).toContain('Next Game');
+    expect(playerSrc).toContain('Replay');
+
+    for (const src of [appSrc, gridSrc, overlaySrc, playerSrc]) {
+      expect(src).not.toContain('#0B1020');
+      expect(src).not.toContain('#c3f400');
+    }
   });
 
   it('wires UniversalFeedPlayer with video+music preview, playsInline, onError fallback, and clean tokens', () => {

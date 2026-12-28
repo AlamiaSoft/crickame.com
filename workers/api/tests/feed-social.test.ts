@@ -369,4 +369,72 @@ describe('TikTok-Style Feed Contract, /api/feed & /api/social/*', () => {
     expect(feed.items[0].previewVideoUrl).toContain('/api/feed/clips/splash-buster.webm?v=');
     expect(feed.items[0].previewAudioIncluded).toBe(true);
   });
+
+  it('AT-14: supports unified search (?q=), hashtags (?tag=), creator (?creator=), saved (?saved=1), and popularTags', async () => {
+    // Base feed hydrates popularTags on cursor=0 without Kids tags
+    const baseRes = await app.request('/api/feed?tab=for-you&cursor=0&limit=10', {
+      headers: { 'X-Player-ID': viewerA },
+    });
+    expect(baseRes.status).toBe(200);
+    const base = (await baseRes.json()) as any;
+    expect(Array.isArray(base.popularTags)).toBe(true);
+    expect(base.popularTags.length).toBeGreaterThan(0);
+    expect(base.popularTags.some((t: any) => t.tag === 'kids')).toBe(false);
+    expect(base.popularTags.some((t: any) => t.tag === 'featured')).toBe(false);
+
+    // Weighted search finds frost-bros first
+    const frostRes = await app.request('/api/feed?tab=for-you&q=frost&limit=20', {
+      headers: { 'X-Player-ID': viewerA },
+    });
+    expect(frostRes.status).toBe(200);
+    const frost = (await frostRes.json()) as any;
+    expect(frost.items.length).toBeGreaterThanOrEqual(1);
+    expect(frost.items[0].id).toBe('frost-bros');
+
+    // COPPA Kids isolation holds under search and hashtag queries
+    const kidsSearch = await app.request('/api/feed?tab=for-you&q=piano', {
+      headers: { 'X-Player-ID': viewerA },
+    });
+    expect(((await kidsSearch.json()) as any).total).toBe(0);
+    const kidsTag = await app.request('/api/feed?tab=for-you&tag=kids', {
+      headers: { 'X-Player-ID': viewerA },
+    });
+    expect(((await kidsTag.json()) as any).total).toBe(0);
+
+    // Hashtag filter returns only matching games
+    const trickRes = await app.request('/api/feed?tab=for-you&tag=trickshot&limit=50', {
+      headers: { 'X-Player-ID': viewerA },
+    });
+    const trick = (await trickRes.json()) as any;
+    expect(trick.items.length).toBeGreaterThan(0);
+    expect(trick.items.every((g: any) => g.tags.includes('trickshot'))).toBe(true);
+
+    // Creator filter returns only matching creator
+    const creatorRes = await app.request('/api/feed?tab=for-you&creator=@gamepad&limit=20', {
+      headers: { 'X-Player-ID': viewerA },
+    });
+    const creator = (await creatorRes.json()) as any;
+    expect(creator.items.length).toBeGreaterThan(0);
+    expect(creator.items.every((g: any) => g.creatorHandle === '@gamepad')).toBe(true);
+
+    // Saved filter returns only viewer's bookmarked games
+    await app.request('/api/social/bookmark', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Player-ID': viewerA },
+      body: JSON.stringify({ gameId: 'frost-bros' }),
+    });
+    const savedA = (await (
+      await app.request('/api/feed?tab=for-you&saved=1', {
+        headers: { 'X-Player-ID': viewerA },
+      })
+    ).json()) as any;
+    expect(savedA.items.map((g: any) => g.id)).toEqual(['frost-bros']);
+
+    const savedB = (await (
+      await app.request('/api/feed?tab=for-you&saved=1', {
+        headers: { 'X-Player-ID': viewerB },
+      })
+    ).json()) as any;
+    expect(savedB.items).toEqual([]);
+  });
 });

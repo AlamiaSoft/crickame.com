@@ -141,12 +141,29 @@ export interface FeedGameCardDTO {
   tags: string[];
 }
 
+export interface FeedTagSummaryDTO {
+  tag: string;
+  count: number;
+  totalPlays: number;
+}
+
+export function normalizeHashtag(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^#+/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 28);
+}
+
 export interface FeedResponseDTO {
   tab: FeedTab;
   items: FeedGameCardDTO[];
   total: number;
   nextCursor: number | null;
   kidsSafe: boolean;
+  popularTags?: FeedTagSummaryDTO[];
 }
 
 export interface GameCommentDTO {

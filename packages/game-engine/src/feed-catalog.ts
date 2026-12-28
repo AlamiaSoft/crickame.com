@@ -4,6 +4,7 @@
  * Strictly excludes external subdomain apps, `comingSoon` entries, and COPPA Kids-isolated titles.
  */
 
+import { normalizeHashtag } from '@crickiq/shared';
 import { GAME_CATALOG, type GameCatalogEntry } from './game-catalog';
 import { isKidsIsolatedGame } from './scoring-sot';
 import { CARTRIDGE_FEED_LAUNCH_IDS } from './cartridge-catalog.generated';
@@ -128,12 +129,49 @@ function isFeedEligible(entry: GameCatalogEntry): boolean {
   return true;
 }
 
-function buildTags(entry: GameCatalogEntry, isCuratedLaunch: boolean): string[] {
-  const tags: string[] = [entry.category];
-  if (entry.dailyEligible) tags.push('daily');
-  if (entry.duelEligible) tags.push('duel');
-  if (isCuratedLaunch) tags.push('featured');
-  return tags;
+function buildTags(
+  entry: GameCatalogEntry,
+  isCuratedLaunch: boolean,
+  previewMode: 'live-attract' | 'poster'
+): string[] {
+  const raw: string[] = [entry.category];
+  const haystack = `${entry.id} ${entry.subgenre} ${entry.metaLabel} ${entry.shortDescription}`.toLowerCase();
+
+  if (/\b(trick|bankshot|ricochet|sniper|arrow|boomerang|sling|pinball)\b/.test(haystack)) {
+    raw.push('trickshot');
+  }
+  if (/\b(physics|gravity|orbit|bounce|stack|domino|pendulum|balance|crush|drop)\b/.test(haystack)) {
+    raw.push('physics');
+  }
+  if (/\b(platform|hop|climb|jump|runner|dash|frost|trail|march|flip)\b/.test(haystack)) {
+    raw.push('platformer');
+  }
+  if (/\b(shoot|blaster|turret|cannon|defense|invader|crossfire|skyburst|katana|vanguard)\b/.test(haystack)) {
+    raw.push('shooter');
+  }
+  if (/\b(puzzle|logic|grid|link|circuit|alchemy|flood|mine|code|ludo|chess|word|harvest|merge)\b/.test(haystack)) {
+    raw.push('strategy');
+  }
+  if (/\b(3d|iso|splash|eight-ball|carrom|golf)\b/.test(haystack)) {
+    raw.push('3d');
+  }
+  if (entry.route.startsWith('/games/')) {
+    raw.push('kaplay', 'juicekit');
+  }
+  if (entry.dailyEligible) raw.push('daily');
+  if (entry.duelEligible) raw.push('duel');
+  if (previewMode === 'live-attract') raw.push('live');
+  if (isCuratedLaunch) raw.push('featured');
+
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const tag of raw) {
+    const normalized = normalizeHashtag(tag);
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    out.push(normalized);
+  }
+  return out;
 }
 
 export function getCuratedFeedCatalog(): FeedCatalogSeedItem[] {
@@ -142,6 +180,7 @@ export function getCuratedFeedCatalog(): FeedCatalogSeedItem[] {
   CURATED_FEED_LAUNCH_IDS.forEach((id, idx) => {
     const entry = byId.get(id);
     if (!entry || !isFeedEligible(entry)) return;
+    const previewMode = getGameFeedPreviewMode(entry.id);
     items.push({
       id: entry.id,
       entry,
@@ -149,8 +188,8 @@ export function getCuratedFeedCatalog(): FeedCatalogSeedItem[] {
       creatorName: OFFICIAL_FEED_CREATOR_NAME,
       curatedRank: idx,
       isCuratedLaunch: true,
-      previewMode: getGameFeedPreviewMode(entry.id),
-      tags: buildTags(entry, true),
+      previewMode,
+      tags: buildTags(entry, true, previewMode),
     });
   });
   return items;
@@ -164,6 +203,7 @@ export function getAllFeedEligibleGames(): FeedCatalogSeedItem[] {
   for (const entry of GAME_CATALOG) {
     if (seen.has(entry.id) || !isFeedEligible(entry)) continue;
     seen.add(entry.id);
+    const previewMode = getGameFeedPreviewMode(entry.id);
     curated.push({
       id: entry.id,
       entry,
@@ -171,8 +211,8 @@ export function getAllFeedEligibleGames(): FeedCatalogSeedItem[] {
       creatorName: OFFICIAL_FEED_CREATOR_NAME,
       curatedRank: rank++,
       isCuratedLaunch: false,
-      previewMode: getGameFeedPreviewMode(entry.id),
-      tags: buildTags(entry, false),
+      previewMode,
+      tags: buildTags(entry, false, previewMode),
     });
   }
 
