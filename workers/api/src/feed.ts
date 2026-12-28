@@ -505,7 +505,7 @@ feedRouter.get('/', async (c) => {
   const cursorRaw = Number.parseInt(c.req.query('cursor') || '0', 10);
   const cursor = Number.isFinite(cursorRaw) && cursorRaw >= 0 ? cursorRaw : 0;
   const limitRaw = Number.parseInt(c.req.query('limit') || '15', 10);
-  const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(50, limitRaw)) : 15;
+  const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(100, limitRaw)) : 15;
   const pinnedSlug = normalizeGameSlug(c.req.query('game'));
   const categoryFilter = (c.req.query('category') || '').trim().toLowerCase();
   const kidsSafe = isKidsSafeRequest(c);
@@ -554,9 +554,15 @@ feedRouter.get('/', async (c) => {
       : 2;
     const liveAttractBoost =
       previewMode === 'live-attract' ? 40 : previewMode === 'video-clip' ? 20 : 0;
+    const showcaseBoost = item.entry.route.startsWith('/games/') ? 12 : 0;
     const unplayedBonus = agg.playedIds.has(id) ? 0 : 6;
     const forYouScore =
-      curatedBoost + liveAttractBoost + Math.min(40, engagement * 0.6) + (following ? 25 : 0) + unplayedBonus;
+      curatedBoost +
+      showcaseBoost +
+      liveAttractBoost +
+      Math.min(40, engagement * 0.6) +
+      (following ? 25 : 0) +
+      unplayedBonus;
 
     cards.push({
       id,
@@ -666,7 +672,10 @@ feedRouter.get('/', async (c) => {
     const engagement = likes * 4 + plays * 1.5 + comments * 5 + bookmarks * 3;
     const following = agg.followedHandles.has(cart.creatorHandle);
     const clipBoost = previewMode === 'video-clip' ? 20 : 0;
-    const forYouScore = 18 + clipBoost + Math.min(40, engagement * 0.6) + (following ? 25 : 0);
+    const cartRoute = cart.manifest.route || `/games/${cart.id}/`;
+    const showcaseBoost = cartRoute.startsWith('/games/') ? 12 : 0;
+    const forYouScore =
+      18 + showcaseBoost + clipBoost + Math.min(40, engagement * 0.6) + (following ? 25 : 0);
 
     cards.push({
       id: cart.id,
@@ -675,7 +684,7 @@ feedRouter.get('/', async (c) => {
       subgenre: cart.subgenre,
       metaLabel: cart.metaLabel,
       shortDescription: cart.shortDescription,
-      route: cart.manifest.route || `/games/${cart.id}/`,
+      route: cartRoute,
       iconKey: cart.iconPath,
       gradient: cart.gradient,
       orientationPolicy: cart.orientationPolicy,

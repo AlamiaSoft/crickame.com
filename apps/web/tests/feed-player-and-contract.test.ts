@@ -371,6 +371,16 @@ describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contr
     expect(bridge).not.toMatch(/function announceReady\(\)\s*\{[^}]*setEngaged\(false\)/s);
   });
 
+  it('wires FeedApp pagination without self-cancelling loadingMore effect and shows total count', () => {
+    const src = readFileSync(resolve(WEB_ROOT, 'src/feed/FeedApp.tsx'), 'utf8');
+    expect(src).toContain('const [totalCount, setTotalCount] = useState(0);');
+    expect(src).toContain('setTotalCount(res.data.total);');
+    expect(src).toContain('Math.max(totalCount, items.length)');
+    expect(src).toContain('limit: 40');
+    expect(src).toContain('loadingMoreRef.current');
+    expect(src).not.toMatch(/loadingMore,\s*nextCursor/);
+  });
+
   it('wires UniversalFeedPlayer with video+music preview, playsInline, onError fallback, and clean tokens', () => {
     const src = readFileSync(resolve(WEB_ROOT, 'src/feed/UniversalFeedPlayer.tsx'), 'utf8');
     expect(src).toContain('<video');

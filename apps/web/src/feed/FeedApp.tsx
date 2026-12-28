@@ -90,9 +90,9 @@ export function FeedApp() {
 
   const [tab, setTab] = useState<FeedTab>('for-you');
   const [items, setItems] = useState<FeedGameCardDTO[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [nextCursor, setNextCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [offline, setOffline] = useState(false);
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -133,6 +133,8 @@ export function FeedApp() {
 
   const feedRef = useRef<HTMLDivElement | null>(null);
   const impressionSetRef = useRef<Set<string>>(new Set());
+  const loadingMoreRef = useRef(false);
+  const feedEpochRef = useRef(0);
   const [pinnedSlug, setPinnedSlug] = useState<string | null>(initialPinnedSlug);
   const engagedAtRef = useRef<number>(0);
 
@@ -166,15 +168,18 @@ export function FeedApp() {
 
   useEffect(() => {
     let cancelled = false;
+    feedEpochRef.current += 1;
+    loadingMoreRef.current = false;
     setLoading(true);
     void fetchFeed({
       tab,
       cursor: 0,
-      limit: 15,
+      limit: 40,
       game: pinnedSlug,
     }).then((res) => {
       if (cancelled) return;
       setItems(res.data.items);
+      setTotalCount(res.data.total);
       setNextCursor(res.data.nextCursor);
       setOffline(res.offline);
       setActiveIndex(0);
@@ -192,25 +197,28 @@ export function FeedApp() {
 
   // Infinite scroll prefetch when approaching the end of loaded feed items
   useEffect(() => {
-    if (loading || loadingMore || nextCursor === null) return;
-    if (clampedIndex < Math.max(0, items.length - 4)) return;
+    if (loading || loadingMoreRef.current || nextCursor === null) return;
+    if (clampedIndex < Math.max(0, items.length - 6)) return;
 
-    let cancelled = false;
-    setLoadingMore(true);
-    void fetchFeed({ tab, cursor: nextCursor, limit: 15 }).then((res) => {
-      if (cancelled) return;
-      setItems((prev) => {
-        const seen = new Set(prev.map((p) => p.id));
-        const extra = res.data.items.filter((item) => !seen.has(item.id));
-        return extra.length > 0 ? [...prev, ...extra] : prev;
+    const reqEpoch = feedEpochRef.current;
+    loadingMoreRef.current = true;
+    void fetchFeed({ tab, cursor: nextCursor, limit: 40 })
+      .then((res) => {
+        if (feedEpochRef.current !== reqEpoch) return;
+        setItems((prev) => {
+          const seen = new Set(prev.map((p) => p.id));
+          const extra = res.data.items.filter((item) => !seen.has(item.id));
+          return extra.length > 0 ? [...prev, ...extra] : prev;
+        });
+        setTotalCount(res.data.total);
+        setNextCursor(res.data.nextCursor);
+      })
+      .finally(() => {
+        if (feedEpochRef.current === reqEpoch) {
+          loadingMoreRef.current = false;
+        }
       });
-      setNextCursor(res.data.nextCursor);
-      setLoadingMore(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [clampedIndex, items.length, loading, loadingMore, nextCursor, tab]);
+  }, [clampedIndex, items.length, loading, nextCursor, tab]);
 
   // Fire impression telemetry once per game per session
   useEffect(() => {
@@ -641,8 +649,8 @@ export function FeedApp() {
 
             <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
               {items.length > 0 && (
-                <span className="hidden sm:inline-flex items-center gp-feed-mono px-2.5 h-8 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white/85">
-                  {clampedIndex + 1} / {items.length}
+                <span className="inline-flex items-center gp-feed-mono px-2.5 h-8 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white/85 whitespace-nowrap">
+                  {clampedIndex + 1} / {Math.max(totalCount, items.length)}
                 </span>
               )}
               <button
