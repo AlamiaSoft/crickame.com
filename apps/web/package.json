@@ -10,6 +10,8 @@
     "deploy:production": "wrangler deploy --env production"
   },
   "dependencies": {
+    "@alamiasoft/juicekit": "^0.1.2",
+    "@alamiasoft/juicekit-schema": "^0.1.2",
     "@crickiq/game-engine": "workspace:*",
     "@crickiq/shared": "workspace:*",
     "cannon-es": "^0.20.0",

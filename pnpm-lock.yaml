@@ -108,6 +108,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@alamiasoft/juicekit':
+        specifier: ^0.1.2
+        version: 0.1.2(@alamiasoft/juicekit-schema@0.1.2)
+      '@alamiasoft/juicekit-schema':
+        specifier: ^0.1.2
+        version: 0.1.2
       '@crickiq/game-engine':
         specifier: workspace:*
         version: link:../../packages/game-engine
@@ -261,6 +267,9 @@ importers:
 
   workers/api:
     dependencies:
+      '@alamiasoft/juicekit-schema':
+        specifier: ^0.1.2
+        version: 0.1.2
       '@crickiq/content':
         specifier: workspace:*
         version: link:../../packages/content
@@ -294,6 +303,19 @@ importers:
         version: 3.114.17(@cloudflare/workers-types@4.20260702.1)
 
 packages:
+
+  '@alamiasoft/juicekit-schema@0.1.2':
+    resolution: {integrity: sha512-TiAGthcGi556OGYziQuYJYLvOgw+sQukWDW/x2Nep0ars/Jr66UrYmx6cBOOQstdXRusMQCoL7eytwKSCAETZg==}
+    engines: {node: '>=18.0.0'}
+
+  '@alamiasoft/juicekit@0.1.2':
+    resolution: {integrity: sha512-n+VX1bKdtdIhQuBsD5niBgy40MqSGg8GEHo/hYN+Rm4KMzovVS+u4y3eSG7Wnpaf2aLoUz6P3QvupkbupfCmrw==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      '@alamiasoft/juicekit-schema': ^0.1.0
+    peerDependenciesMeta:
+      '@alamiasoft/juicekit-schema':
+        optional: true
 
   '@alloc/quick-lru@5.3.0':
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
@@ -3703,6 +3725,14 @@ packages:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
 snapshots:
+
+  '@alamiasoft/juicekit-schema@0.1.2':
+    dependencies:
+      zod: 3.25.76
+
+  '@alamiasoft/juicekit@0.1.2(@alamiasoft/juicekit-schema@0.1.2)':
+    optionalDependencies:
+      '@alamiasoft/juicekit-schema': 0.1.2
 
   '@alloc/quick-lru@5.3.0': {}
 

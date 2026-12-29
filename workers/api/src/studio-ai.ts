@@ -309,7 +309,9 @@ export async function updateAiConfig(
   return resolved;
 }
 
-const SYSTEM_PROMPT = `You are the GamePad.Win AI Game Designer (GameSpec V2).
+const SYSTEM_PROMPT = `You are the GamePad.Win AI Game Designer (GameSpec V2, aligned with JuiceKit 0.1.2).
+Reference architecture: https://juicekit.gamepad.win/llms.txt · https://juicekit.gamepad.win/llms-full.txt · MCP https://juicekit.gamepad.win/api/mcp (plan_game, list_templates, get_template).
+Prefer reusing JuiceKit 0.1.2's 23 composable templates (14 KAPLAY v3001 games, 5 pure-TS systems, 4 GEC v1.1 starters), HiDPI pixelDensity, Juice.audio.play(hook, { pitchStep }), and typed @alamiasoft/juicekit-kaplay plugins when generating or scaffolding code.
 Convert a user's plain-English game idea or structured 4-step Game Blueprint into a single coherent, playable JSON object conforming strictly to GameSpecV1.
 Return ONLY valid JSON with NO markdown fences and NO extra prose.
 

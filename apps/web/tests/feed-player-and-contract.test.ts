@@ -448,6 +448,35 @@ describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contr
     expect(apiSrc).toContain('invalidateGlobalFeedCountsCache');
   });
 
+  it('integrates JuiceKit 0.1.2 Blueprint Studio, Theme sync, dialog a11y, and zero Pro leaks', () => {
+    const bridge = readFileSync(resolve(WEB_ROOT, 'public/kit/gamepad-cartridge-bridge.js'), 'utf8');
+    const uiJs = readFileSync(resolve(WEB_ROOT, 'public/kit/juicekit-ui.min.js'), 'utf8');
+    const panel = readFileSync(
+      resolve(WEB_ROOT, 'src/arcade-suite/components/StudioJuiceKitBlueprintPanel.tsx'),
+      'utf8'
+    );
+    const shell = readFileSync(
+      resolve(WEB_ROOT, 'src/arcade-suite/components/StudioWorkspaceShell.tsx'),
+      'utf8'
+    );
+
+    expect(bridge).toContain("'juicekit:theme'");
+    expect(bridge).toContain("'feed:engage'");
+    expect(uiJs).toContain('role');
+    expect(uiJs).toContain('dialog');
+    expect(uiJs).toContain('aria-modal');
+
+    expect(panel).toContain('@alamiasoft/juicekit-schema/blueprint');
+    expect(panel).toContain("type: 'juicekit:theme'");
+    expect(panel).toContain('pitchStep');
+    expect(panel).not.toContain('jk_live_');
+    expect(panel).not.toContain('#0B1020');
+    expect(panel).not.toContain('#c3f400');
+
+    expect(shell).toContain('StudioJuiceKitBlueprintPanel');
+    expect(shell).toContain("activeTab === 'juicekit'");
+  });
+
   it('wires UniversalFeedPlayer with video+music preview, playsInline, onError fallback, and clean tokens', () => {
     const src = readFileSync(resolve(WEB_ROOT, 'src/feed/UniversalFeedPlayer.tsx'), 'utf8');
     expect(src).toContain('<video');

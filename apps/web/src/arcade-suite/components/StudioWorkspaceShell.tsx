@@ -37,6 +37,9 @@ import type { StudioAiQuotaStatus } from './AnimatedSpriteCastPicker';
 const StudioExportPanel = lazy(() =>
   import('./StudioExportPanel').then((m) => ({ default: m.StudioExportPanel }))
 );
+const StudioJuiceKitBlueprintPanel = lazy(() =>
+  import('./StudioJuiceKitBlueprintPanel').then((m) => ({ default: m.StudioJuiceKitBlueprintPanel }))
+);
 
 const StudioOverviewPanel = lazy(() =>
   import('./StudioOverviewPanel').then((m) => ({ default: m.StudioOverviewPanel }))
@@ -82,6 +85,7 @@ export type StudioTabId =
   | 'assets'
   | 'effects'
   | 'ui'
+  | 'juicekit'
   | 'remix'
   | 'export'
   | 'ai'
@@ -106,6 +110,7 @@ const PAGE_LABELS: Record<StudioTabId, string> = {
   assets: 'Asset Library',
   effects: 'Effects & Animation',
   ui: 'UI Library',
+  juicekit: 'JuiceKit Blueprint Studio',
   remix: 'Remix & Templates',
   export: 'Publish & Export',
   ai: 'AI Director',
@@ -160,6 +165,9 @@ function detectInitialStudioRoute(): {
     }
   }
 
+  if (rawTab === 'juicekit' || rawTab === 'blueprint' || rawTool === 'juicekit' || rawTool === 'blueprint') {
+    return { tab: 'juicekit', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
+  }
   if (rawTab === 'hud' || rawTool === 'hud' || (rawTab === 'ui' && rawView === 'hud')) {
     return { tab: 'ui', projectId: null, assetSubTab: 'all', uiSubView: 'hud', remixSlug: rawRemix };
   }
@@ -358,6 +366,7 @@ export function StudioWorkspaceShell({
   ];
 
   const createNav: Array<{ id: StudioTabId; label: string; icon: typeof Wand2; badge?: string }> = [
+    { id: 'juicekit', label: 'JuiceKit Studio', icon: Sparkles, badge: '0.1.2' },
     { id: 'remix', label: 'Remix & Templates', icon: Wrench },
     { id: 'export', label: 'Publish & Export', icon: Rocket, badge: '5' },
     { id: 'ai', label: 'AI Director', icon: Wand2, badge: 'AI' },
@@ -694,6 +703,8 @@ export function StudioWorkspaceShell({
               {activeTab === 'effects' && <StudioEffectsLibraryPanel />}
 
               {activeTab === 'ui' && <StudioUiLibraryPanel initialView={initialRoute.uiSubView} />}
+
+              {activeTab === 'juicekit' && <StudioJuiceKitBlueprintPanel />}
 
               {activeTab === 'remix' && (
                 <StudioRemixTemplatesPanel

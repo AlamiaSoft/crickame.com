@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@alamiasoft/juicekit-schema": "^0.1.2",
     "@crickiq/content": "workspace:*",
     "@crickiq/game-engine": "workspace:*",
     "@crickiq/puzzle-schema": "workspace:*",

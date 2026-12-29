@@ -64,6 +64,13 @@ import {
 } from './security';
 import { resolveVerifiedPlayer } from './session-auth';
 import {
+  fetchJuiceKitComponentIndex,
+  fetchJuiceKitTemplateIndex,
+  fetchProtectedTemplateManifest,
+  planJuiceKitBlueprintServer,
+  resolveJuiceKitOrigin,
+} from './juicekit';
+import {
   generateGameSpecWithActiveProvider,
   generateSpriteSheetImageWithActiveProvider,
   generateWorldBackdropWithActiveProvider,
@@ -3026,6 +3033,71 @@ creatorStudioRouter.post('/ai/ui-theme', async (c) => {
   } catch (err) {
     return c.json({ error: err instanceof Error ? err.message : 'UI theme design failed.' }, 400);
   }
+});
+
+// ============================================================================
+// JuiceKit Pro 0.1.2 — 23-Template Library, Blueprint Planner & Protected Proxy
+// ============================================================================
+creatorStudioRouter.get('/juicekit/templates', async (c) => {
+  const origin = resolveJuiceKitOrigin(c.env?.JUICEKIT_API_ORIGIN);
+  const [quota, templates, components] = await Promise.all([
+    getFullAiQuotaSnapshot(c),
+    fetchJuiceKitTemplateIndex(origin),
+    fetchJuiceKitComponentIndex(origin),
+  ]);
+  const freeCount = templates.filter((t) => t.tier === 'free').length;
+  const proCount = templates.filter((t) => t.tier === 'pro').length;
+  return c.json({
+    origin,
+    version: '0.1.2',
+    total: templates.length,
+    freeCount,
+    proCount,
+    canUseProTemplates: quota.hasCreatorPass,
+    tier: quota.tier,
+    templates,
+    components,
+  });
+});
+
+creatorStudioRouter.post('/juicekit/plan', async (c) => {
+  try {
+    const body = await readJsonBody(c);
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    if (prompt.length < 3 || prompt.length > 1500) {
+      return c.json({ error: 'Prompt must be between 3 and 1500 characters.' }, 400);
+    }
+    const quota = await getFullAiQuotaSnapshot(c);
+    const origin = resolveJuiceKitOrigin(c.env?.JUICEKIT_API_ORIGIN);
+    const result = planJuiceKitBlueprintServer({
+      prompt,
+      title: typeof body.title === 'string' ? body.title.trim().slice(0, 80) : undefined,
+      gameId: typeof body.gameId === 'string' ? body.gameId.trim().slice(0, 64) : undefined,
+      freeOnly: Boolean(body.freeOnly),
+      answers:
+        body.answers && typeof body.answers === 'object'
+          ? (body.answers as Record<string, string | string[]>)
+          : undefined,
+      canUsePro: quota.hasCreatorPass,
+      origin,
+    });
+    return c.json(result);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Blueprint planning failed.' }, 400);
+  }
+});
+
+creatorStudioRouter.get('/juicekit/templates/:id', async (c) => {
+  const id = c.req.param('id') || '';
+  const quota = await getFullAiQuotaSnapshot(c);
+  const origin = resolveJuiceKitOrigin(c.env?.JUICEKIT_API_ORIGIN);
+  const result = await fetchProtectedTemplateManifest({
+    id,
+    canUsePro: quota.hasCreatorPass,
+    proKey: c.env?.JUICEKIT_PRO_KEY,
+    origin,
+  });
+  return c.json(result.body, result.status as 200 | 400 | 403 | 404 | 502 | 503);
 });
 
 export { encodeBytesToBase64 };

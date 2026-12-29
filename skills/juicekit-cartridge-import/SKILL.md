@@ -79,3 +79,10 @@ Every import passes all four checks before reporting done:
 2. `https://api.gamepad.win/api/feed/clips/<slug>.mp4` (or `.webm` fallback) with `Range: bytes=0-1023` returns HTTP `206` (and capture summary reported `audioDetected: true`).
 3. `https://api.gamepad.win/api/feed?q=<slug>` returns the game with `previewMode: "video-clip"` and `previewAudioIncluded: true`.
 4. Live browser check on `https://play.gamepad.win/feed.html?game=<slug>` verifies the card, hashtag chips, **Play Now** launch, visible canvas/splash, and zero console errors.
+
+## JuiceKit 0.1.2 Runtime & Grade-S Showcase Demos
+
+- Bundled `/kit/` assets (`juicekit.min.js`, `juicekit.esm.min.js`, `juicekit-ui.min.js`, `juicekit-ui.css`, `tokens.css`) track **JuiceKit `0.1.2`** (`pitchStep`, typed KAPLAY v3001 plugin, `role="dialog"` `SettingsDrawer`, compact docked HUD, and live `{ type: 'juicekit:theme' }` canvas sync in `gamepad-cartridge-bridge.js`).
+- Latest Grade-S KAPLAY showcase demos hosted at `https://juicekit.gamepad.win/kit/demos/<slug>/index.html`:
+  `sling-knight`, `crumble-climb`, `sunbeam-drift`, `neon-drift`, `blink-katana`, `pulse-sweep`, `hyper-sprint`, `cobalt-dash`.
+

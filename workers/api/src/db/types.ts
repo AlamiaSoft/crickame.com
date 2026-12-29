@@ -26,6 +26,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
   CUSTOM_LLM_API_KEY?: string;
+  JUICEKIT_PRO_KEY?: string;
+  JUICEKIT_API_ORIGIN?: string;
 }
 
 export interface PlayerRecord {

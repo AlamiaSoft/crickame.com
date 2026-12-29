@@ -123,7 +123,22 @@
 
   window.addEventListener('message', (ev) => {
     const msg = ev && ev.data;
-    if (!msg || typeof msg !== 'object' || msg.source !== HOST_SOURCE) return;
+    if (!msg || typeof msg !== 'object') return;
+    // Live Theme Studio -> Game Canvas sync protocol (JuiceKit 0.1.2)
+    if (msg.type === 'juicekit:theme') {
+      try {
+        if (msg.themeState && window.Juice && window.Juice.theme && typeof window.Juice.theme.update === 'function') {
+          window.Juice.theme.update(msg.themeState);
+        }
+        if (msg.audioPack && window.Juice && window.Juice.audio && typeof window.Juice.audio.setPack === 'function') {
+          window.Juice.audio.setPack(msg.audioPack);
+        }
+      } catch {
+        // Ignore if cartridge does not mount window.Juice
+      }
+      return;
+    }
+    if (msg.source !== HOST_SOURCE) return;
     const data = msg.data || {};
     switch (msg.type) {
       case 'feed:engage':

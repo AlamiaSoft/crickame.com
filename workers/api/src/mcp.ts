@@ -59,6 +59,11 @@ import {
   suggestWizardOptionsWithActiveProvider,
 } from './studio-ai';
 import { saveVerifiedJourneyStory } from './ugc';
+import {
+  fetchJuiceKitTemplateIndex,
+  planJuiceKitBlueprintServer,
+  resolveJuiceKitOrigin,
+} from './juicekit';
 
 interface McpToolDef {
   name: string;
@@ -660,6 +665,34 @@ const MCP_TOOLS: McpToolDef[] = [
     description: 'Admin-only: reads non-secret active AI provider/model configuration and keyConfigured status.',
     scope: 'admin',
     inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'studio_list_juicekit_templates',
+    description: 'Lists JuiceKit 0.1.2 composable templates (14 KAPLAY games, 5 pure-TS systems, 4 GEC v1.1 starters) with optional tier/kind filter.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tier: { type: 'string', description: 'Optional: free | pro' },
+        kind: { type: 'string', description: 'Optional: game | system | starter' },
+      },
+    },
+  },
+  {
+    name: 'studio_plan_juicekit_blueprint',
+    description: 'Plans a JuiceKit 0.1.2 GameBlueprint from a plain-English pitch, returning selected template, systems, components, preview URL, CLI command, and clarifying questions.',
+    scope: 'creator',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string' },
+        title: { type: 'string' },
+        gameId: { type: 'string' },
+        freeOnly: { type: 'boolean' },
+        answers: { type: 'object' },
+      },
+      required: ['prompt'],
+    },
   },
   {
     name: 'studio_promote_to_catalog',
@@ -1691,6 +1724,45 @@ mcpRouter.post('/', async (c) => {
           totalPar: saved.verifiedMetric,
           playUrl: `/puzzles/critterlink?story=${encodeURIComponent(saved.id)}`,
         };
+        break;
+      }
+
+      case 'studio_list_juicekit_templates': {
+        const origin = resolveJuiceKitOrigin(c.env?.JUICEKIT_API_ORIGIN);
+        const all = await fetchJuiceKitTemplateIndex(origin);
+        const tierFilter = typeof args.tier === 'string' ? args.tier.trim().toLowerCase() : '';
+        const kindFilter = typeof args.kind === 'string' ? args.kind.trim().toLowerCase() : '';
+        const templates = all.filter((t) => {
+          if (tierFilter && t.tier !== tierFilter) return false;
+          if (kindFilter && t.kind !== kindFilter) return false;
+          return true;
+        });
+        payload = {
+          origin,
+          version: '0.1.2',
+          total: templates.length,
+          templates,
+        };
+        break;
+      }
+
+      case 'studio_plan_juicekit_blueprint': {
+        const prompt = typeof args.prompt === 'string' ? args.prompt.trim() : '';
+        if (prompt.length < 3 || prompt.length > 1500) {
+          throw new Error('prompt must be between 3 and 1500 characters.');
+        }
+        payload = planJuiceKitBlueprintServer({
+          prompt,
+          title: typeof args.title === 'string' ? args.title : undefined,
+          gameId: typeof args.gameId === 'string' ? args.gameId : undefined,
+          freeOnly: typeof args.freeOnly === 'boolean' ? args.freeOnly : undefined,
+          answers:
+            args.answers && typeof args.answers === 'object'
+              ? (args.answers as Record<string, string | string[]>)
+              : undefined,
+          canUsePro: isAdmin,
+          origin: c.env?.JUICEKIT_API_ORIGIN,
+        });
         break;
       }
 
