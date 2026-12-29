@@ -83,6 +83,7 @@ interface DiscoverState {
   q: string;
   tag: string | null;
   creator: string | null;
+  remixedFrom: string | null;
 }
 
 const SWIPE_HINT_KEY = 'gamepad_feed_swipe_hint_seen';
@@ -137,25 +138,67 @@ function readInitialUrlContext(): {
   activeFilter: FeedActiveFilter | null;
   discover: DiscoverState;
 } {
-  const defaultDiscover: DiscoverState = { open: false, mode: 'search', q: '', tag: null, creator: null };
+  const defaultDiscover: DiscoverState = {
+    open: false,
+    mode: 'search',
+    q: '',
+    tag: null,
+    creator: null,
+    remixedFrom: null,
+  };
   if (typeof window === 'undefined') {
     return { pinnedSlug: null, activeFilter: null, discover: defaultDiscover };
   }
   const sp = new URLSearchParams(window.location.search);
-  const rawGame = sp.get('game');
+  const rawGame = sp.get('game') || sp.get('g');
   const pinnedSlug = rawGame ? rawGame.trim().toLowerCase() : null;
   const rawQ = (sp.get('q') || '').trim();
   const rawTag = normalizeHashtag(sp.get('tag') || '');
   const rawCreator = (sp.get('creator') || '').trim().toLowerCase();
   const normCreator = rawCreator ? (rawCreator.startsWith('@') ? rawCreator : `@${rawCreator}`) : '';
+  const rawRemixedFrom = (sp.get('remixedFrom') || '').trim().toLowerCase();
   const saved = sp.get('saved') === '1' || sp.get('saved') === 'true';
+  const mine = sp.get('mine') === '1' || sp.get('mine') === 'true';
 
+  if (rawRemixedFrom) {
+    const filter: FeedActiveFilter = {
+      remixedFrom: rawRemixedFrom,
+      label: `Remixes of ${rawRemixedFrom}`,
+    };
+    return {
+      pinnedSlug,
+      activeFilter: pinnedSlug ? filter : null,
+      discover: {
+        open: !pinnedSlug,
+        mode: 'remixes',
+        q: '',
+        tag: null,
+        creator: null,
+        remixedFrom: rawRemixedFrom,
+      },
+    };
+  }
+  if (mine) {
+    const filter: FeedActiveFilter = { mine: true, label: 'My Remixes' };
+    return {
+      pinnedSlug,
+      activeFilter: pinnedSlug ? filter : null,
+      discover: {
+        open: !pinnedSlug,
+        mode: 'mine',
+        q: '',
+        tag: null,
+        creator: null,
+        remixedFrom: null,
+      },
+    };
+  }
   if (rawTag) {
     const filter: FeedActiveFilter = { tag: rawTag, label: `#${rawTag}` };
     return {
       pinnedSlug,
       activeFilter: pinnedSlug ? filter : null,
-      discover: { open: !pinnedSlug, mode: 'tag', q: '', tag: rawTag, creator: null },
+      discover: { open: !pinnedSlug, mode: 'tag', q: '', tag: rawTag, creator: null, remixedFrom: null },
     };
   }
   if (rawQ) {
@@ -163,7 +206,7 @@ function readInitialUrlContext(): {
     return {
       pinnedSlug,
       activeFilter: pinnedSlug ? filter : null,
-      discover: { open: !pinnedSlug, mode: 'search', q: rawQ, tag: null, creator: null },
+      discover: { open: !pinnedSlug, mode: 'search', q: rawQ, tag: null, creator: null, remixedFrom: null },
     };
   }
   if (normCreator) {
@@ -171,7 +214,7 @@ function readInitialUrlContext(): {
     return {
       pinnedSlug,
       activeFilter: pinnedSlug ? filter : null,
-      discover: { open: !pinnedSlug, mode: 'creator', q: '', tag: null, creator: normCreator },
+      discover: { open: !pinnedSlug, mode: 'creator', q: '', tag: null, creator: normCreator, remixedFrom: null },
     };
   }
   if (saved) {
@@ -179,7 +222,7 @@ function readInitialUrlContext(): {
     return {
       pinnedSlug,
       activeFilter: pinnedSlug ? filter : null,
-      discover: { open: !pinnedSlug, mode: 'saved', q: '', tag: null, creator: null },
+      discover: { open: !pinnedSlug, mode: 'saved', q: '', tag: null, creator: null, remixedFrom: null },
     };
   }
   return { pinnedSlug, activeFilter: null, discover: defaultDiscover };
@@ -316,6 +359,10 @@ export function FeedApp() {
           qs.set('tag', next.discoverState.tag);
         } else if (next.discoverState.mode === 'creator' && next.discoverState.creator) {
           qs.set('creator', next.discoverState.creator);
+        } else if (next.discoverState.mode === 'remixes' && next.discoverState.remixedFrom) {
+          qs.set('remixedFrom', next.discoverState.remixedFrom);
+        } else if (next.discoverState.mode === 'mine') {
+          qs.set('mine', '1');
         } else if (next.discoverState.mode === 'saved') {
           qs.set('saved', '1');
         } else if (next.discoverState.q.trim()) {
@@ -325,6 +372,8 @@ export function FeedApp() {
         if (next.filter.tag) qs.set('tag', next.filter.tag);
         if (next.filter.q) qs.set('q', next.filter.q);
         if (next.filter.creator) qs.set('creator', next.filter.creator);
+        if (next.filter.remixedFrom) qs.set('remixedFrom', next.filter.remixedFrom);
+        if (next.filter.mine) qs.set('mine', '1');
         if (next.filter.saved) qs.set('saved', '1');
       }
       if (next.gameSlug && !next.discoverState?.open) {
@@ -338,7 +387,7 @@ export function FeedApp() {
   );
 
   const openDiscover = useCallback(
-    (next: { mode: DiscoverMode; q?: string; tag?: string; creator?: string }) => {
+    (next: { mode: DiscoverMode; q?: string; tag?: string; creator?: string; remixedFrom?: string }) => {
       setDrawerMode('none');
       const state: DiscoverState = {
         open: true,
@@ -346,6 +395,7 @@ export function FeedApp() {
         q: next.q ?? '',
         tag: next.tag ? normalizeHashtag(next.tag) : null,
         creator: next.creator ?? null,
+        remixedFrom: next.remixedFrom ? next.remixedFrom.trim().toLowerCase() : null,
       };
       setDiscover(state);
       syncUrlParams({ filter: activeFilter, discoverState: state });
@@ -404,7 +454,9 @@ export function FeedApp() {
       q: activeFilter?.q,
       tag: activeFilter?.tag,
       creator: activeFilter?.creator,
+      remixedFrom: activeFilter?.remixedFrom,
       saved: activeFilter?.saved,
+      mine: activeFilter?.mine,
       mode: activeFilter?.mode,
       category: activeFilter?.category,
       includeTags: true,
@@ -453,7 +505,9 @@ export function FeedApp() {
       q: activeFilter?.q,
       tag: activeFilter?.tag,
       creator: activeFilter?.creator,
+      remixedFrom: activeFilter?.remixedFrom,
       saved: activeFilter?.saved,
+      mine: activeFilter?.mine,
       mode: activeFilter?.mode,
       category: activeFilter?.category,
     })
@@ -996,6 +1050,14 @@ export function FeedApp() {
                 <Bookmark className="w-5 h-5 shrink-0" />
                 <span className="hidden lg:inline">Saved</span>
               </button>
+              <button
+                type="button"
+                onClick={() => openDiscover({ mode: 'mine' })}
+                className="min-h-[44px] px-3 rounded-xl flex items-center justify-center lg:justify-start gap-3 text-sm font-bold transition-colors whitespace-nowrap text-[var(--gp-feed-muted)] hover:text-[var(--gp-feed-text)] hover:bg-[var(--gp-feed-surface-2)] cursor-pointer bg-transparent border-0"
+              >
+                <GitFork className="w-5 h-5 shrink-0 text-[#7CEEFF]" />
+                <span className="hidden lg:inline">My Remixes</span>
+              </button>
               {[
                 { href: '/', label: 'Feed', Icon: Flame, active: true },
                 { href: '/categories', label: 'Categories', Icon: LayoutGrid, active: false },
@@ -1127,6 +1189,10 @@ export function FeedApp() {
               onClick={() => {
                 if (activeFilter.tag) {
                   openDiscover({ mode: 'tag', tag: activeFilter.tag });
+                } else if (activeFilter.remixedFrom) {
+                  openDiscover({ mode: 'remixes', remixedFrom: activeFilter.remixedFrom });
+                } else if (activeFilter.mine) {
+                  openDiscover({ mode: 'mine' });
                 } else if (activeFilter.creator) {
                   openDiscover({ mode: 'creator', creator: activeFilter.creator });
                 } else if (activeFilter.saved) {
@@ -1361,7 +1427,9 @@ export function FeedApp() {
                           <span className="w-11 h-11 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/20 flex items-center justify-center hover:bg-[#101733]/80 active:scale-90 transition-transform">
                             <GitFork className="w-5 h-5 text-[#7CEEFF]" />
                           </span>
-                          <span className="text-[11px] font-bold drop-shadow">Remix</span>
+                          <span className="text-[11px] font-bold drop-shadow">
+                            {game.stats.remixes > 0 ? formatCompact(game.stats.remixes) : 'Remix'}
+                          </span>
                         </a>
 
                         <button
@@ -1408,7 +1476,7 @@ export function FeedApp() {
 
                       {/* Bottom-Left Game Info & Primary CTA */}
                       <div className="absolute left-4 right-20 sm:left-8 sm:right-24 bottom-20 md:bottom-8 z-20 max-w-lg flex flex-col gap-2.5 text-white">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={() => openDiscover({ mode: 'creator', creator: game.creatorHandle })}
@@ -1437,6 +1505,36 @@ export function FeedApp() {
                               </>
                             )}
                           </button>
+                          {game.visibility === 'private' && (
+                            <span className="px-2 py-0.5 rounded-full bg-slate-800/80 border border-white/20 text-[10px] font-extrabold uppercase tracking-wider text-slate-200">
+                              Private
+                            </span>
+                          )}
+                          {(game.visibility === 'friends' || game.visibility === 'unlisted') && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-[10px] font-extrabold uppercase tracking-wider text-amber-100">
+                              Friends
+                            </span>
+                          )}
+                          {game.remixedFromId && (
+                            <button
+                              type="button"
+                              onClick={() => openDiscover({ mode: 'remixes', remixedFrom: game.remixedFromId! })}
+                              className="inline-flex items-center gap-1 min-h-[26px] px-2 rounded-full bg-[#08BCEB]/20 border border-[#08BCEB]/45 text-[#B4F6FF] text-[10px] font-bold cursor-pointer backdrop-blur-sm"
+                            >
+                              <GitFork className="w-2.5 h-2.5" />
+                              From {game.remixedFromId}
+                            </button>
+                          )}
+                          {game.stats.remixes > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => openDiscover({ mode: 'remixes', remixedFrom: game.id })}
+                              className="inline-flex items-center gap-1 min-h-[26px] px-2 rounded-full bg-[#7C3AED]/30 border border-[#A78BFA]/55 text-[#EDE9FE] text-[10px] font-bold cursor-pointer backdrop-blur-sm"
+                            >
+                              <GitFork className="w-2.5 h-2.5" />
+                              {game.stats.remixes} {game.stats.remixes === 1 ? 'Remix' : 'Remixes'}
+                            </button>
+                          )}
                         </div>
 
                         <div>
@@ -1828,13 +1926,14 @@ export function FeedApp() {
         </span>
       ))}
 
-      {/* Unified Search / Hashtag / Creator / Saved Discovery Overlay */}
+      {/* Unified Search / Hashtag / Creator / Saved / My Remixes / Public Remixes Discovery Overlay */}
       <FeedDiscoverOverlay
         open={discover.open}
         mode={discover.mode}
         initialQuery={discover.q}
         activeTag={discover.tag}
         activeCreator={discover.creator}
+        activeRemixedFrom={discover.remixedFrom}
         popularTags={popularTags}
         onClose={closeDiscover}
         onChangeMode={(next) => openDiscover(next)}

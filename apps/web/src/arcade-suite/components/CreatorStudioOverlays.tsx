@@ -1,5 +1,9 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { getFactoryPackageBySlug, type GamePackageV2 } from '@crickiq/game-engine';
+import {
+  getStudioAuthHeaders,
+  type StudioVisibility,
+} from '../../services/studio-creations';
 import { getApiBaseUrl } from '../../services/storage';
 import {
   isFeedAttractMode,
@@ -136,6 +140,16 @@ export function useCreatorStudioState() {
   const [playingFactoryPkg, setPlayingFactoryPkg] = useState<GamePackageV2 | null>(
     initialFactory.pkg
   );
+  const [playingFactoryMeta, setPlayingFactoryMeta] = useState<{
+    visibility?: StudioVisibility;
+    isOwner?: boolean;
+    parentSlug?: string | null;
+    remixCount?: number;
+  } | null>(null);
+  const [factoryRemoteError, setFactoryRemoteError] = useState<{
+    status: number;
+    message: string;
+  } | null>(null);
   const [factoryPlayMode, setFactoryPlayMode] = useState<'player' | 'studio_preview'>(
     initialFactory.mode
   );
@@ -202,14 +216,50 @@ export function useCreatorStudioState() {
     const slug = initialFactory.remoteSlug;
     if (!slug) return;
     let cancelled = false;
-    void fetch(`${getApiBaseUrl()}/api/studio/factory/packages/${encodeURIComponent(slug)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { package?: GamePackageV2 } | null) => {
-        if (!cancelled && data?.package) {
+    setFactoryRemoteError(null);
+    void fetch(`${getApiBaseUrl()}/api/studio/factory/packages/${encodeURIComponent(slug)}`, {
+      credentials: 'include',
+      headers: getStudioAuthHeaders(),
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as {
+          package?: GamePackageV2;
+          visibility?: StudioVisibility;
+          isOwner?: boolean;
+          parentSlug?: string | null;
+          remixCount?: number;
+          error?: string;
+        };
+        if (cancelled) return;
+        if (!res.ok) {
+          setFactoryRemoteError({
+            status: res.status,
+            message:
+              data.error ||
+              (res.status === 403
+                ? 'This remix is private. Only its creator can play it right now.'
+                : 'This game could not be found.'),
+          });
+          return;
+        }
+        if (data?.package) {
           setPlayingFactoryPkg(data.package);
+          setPlayingFactoryMeta({
+            visibility: data.visibility,
+            isOwner: data.isOwner,
+            parentSlug: data.parentSlug ?? null,
+            remixCount: data.remixCount ?? 0,
+          });
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) {
+          setFactoryRemoteError({
+            status: 0,
+            message: 'Unable to load this remix right now. Please check your connection.',
+          });
+        }
+      });
     return () => {
       cancelled = true;
     };
@@ -229,6 +279,9 @@ export function useCreatorStudioState() {
     setPlayingGameSlug,
     playingFactoryPkg,
     setPlayingFactoryPkg,
+    playingFactoryMeta,
+    factoryRemoteError,
+    setFactoryRemoteError,
     factoryPlayMode,
     setFactoryPlayMode,
     factoryRenderMode,
@@ -322,9 +375,41 @@ export function CreatorStudioOverlays({
           }}
         />
       )}
+      {studio.factoryRemoteError && !studio.playingFactoryPkg && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Remix unavailable"
+          className="fixed inset-0 z-[70] bg-[#070B1E] text-white flex items-center justify-center p-4"
+        >
+          <div className="w-full max-w-sm rounded-3xl bg-[#101733] border border-white/15 p-6 text-center space-y-4 shadow-2xl">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+              {studio.factoryRemoteError.status === 403 ? 'Private Remix' : 'Remix Not Found'}
+            </div>
+            <p className="text-sm text-slate-200 leading-relaxed">
+              {studio.factoryRemoteError.message}
+            </p>
+            <div className="flex flex-col gap-2">
+              <a
+                href="/studio?tab=my-remixes"
+                className="w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs no-underline"
+              >
+                Open My Remixes in Studio
+              </a>
+              <a
+                href="/"
+                className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs no-underline"
+              >
+                Back to Feed
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
       {studio.playingFactoryPkg && (
         <StudioPackagePlayOverlay
           pkg={studio.playingFactoryPkg}
+          meta={studio.playingFactoryMeta ?? undefined}
           mode={studio.factoryPlayMode}
           initialRenderMode={studio.factoryRenderMode}
           initialSpritesOpen={studio.factorySpritesOpen}

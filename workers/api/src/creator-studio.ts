@@ -63,6 +63,7 @@ import {
   timingSafeEqual,
 } from './security';
 import { resolveVerifiedPlayer } from './session-auth';
+import { invalidateStudioGamesFeedCache } from './feed';
 import {
   fetchJuiceKitComponentIndex,
   fetchJuiceKitTemplateIndex,
@@ -123,7 +124,7 @@ interface CloudStudioProjectRecord {
   title: string;
   author: string;
   kind: string;
-  visibility: 'public' | 'unlisted';
+  visibility: StudioVisibility;
   revision: number;
   parentProjectId: string | null;
   manifest: StudioProjectManifest;
@@ -156,7 +157,19 @@ interface CloudAssetVersionRecord {
 
 // In-memory store fallback when running tests without D1
 const memoryGames = new Map<string, ArcadeGameRecord>();
+type StudioVisibility = 'private' | 'friends' | 'unlisted' | 'public';
+
+interface MemoryFactoryMeta {
+  visibility: StudioVisibility;
+  authorPlayerId: string | null;
+  playCount: number;
+  remixCount: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
 const memoryFactoryPackages = new Map<string, GamePackageV2>();
+const memoryFactoryMeta = new Map<string, MemoryFactoryMeta>();
 const memoryAssets = new Map<string, ArcadeAssetRecord>();
 const memorySprites = new Map<string, { contentType: string; bytes: Uint8Array }>();
 const memoryAiDailyUsage = new Map<string, number>();
@@ -201,6 +214,7 @@ function ensureMemorySeeded(): void {
 export function resetMemoryStudioStore(): void {
   memoryGames.clear();
   memoryFactoryPackages.clear();
+  memoryFactoryMeta.clear();
   memoryAssets.clear();
   memorySprites.clear();
   memoryAiDailyUsage.clear();
@@ -1836,6 +1850,63 @@ creatorStudioRouter.post('/worlds/:slug/remix', async (c) => {
   }
 });
 
+const CREATOR_PLAYER_ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
+
+function normalizeStudioVisibility(
+  raw: unknown,
+  fallback: StudioVisibility = 'private'
+): StudioVisibility {
+  if (typeof raw !== 'string') return fallback;
+  const v = raw.trim().toLowerCase();
+  if (v === 'private' || v === 'friends' || v === 'unlisted' || v === 'public') {
+    return v;
+  }
+  return fallback;
+}
+
+async function resolveCreatorPlayerId(c: Context<{ Bindings: Env }>): Promise<string | null> {
+  try {
+    const verified = await resolveVerifiedPlayer(c);
+    if (verified.ok && verified.session?.playerId) return verified.session.playerId;
+  } catch {
+    // Fall through to header fallback
+  }
+  const headerId = c.req.header('x-player-id')?.trim();
+  if (headerId && CREATOR_PLAYER_ID_RE.test(headerId)) {
+    return headerId;
+  }
+  return null;
+}
+
+function normalizeHandleKey(raw: string | null | undefined): string {
+  if (!raw) return '';
+  return raw.trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9]+/g, '');
+}
+
+function canManageFactoryRow(
+  c: Context<{ Bindings: Env }>,
+  row: { author_player_id?: string | null; author_name?: string | null; template_kind?: string | null },
+  viewerId: string | null
+): boolean {
+  if (isAdminAuthorized(c)) return true;
+  if (row.template_kind === 'system') return false;
+  if (row.author_player_id) {
+    return Boolean(viewerId && viewerId === row.author_player_id);
+  }
+  const headerNick = normalizeHandleKey(c.req.header('x-player-nickname'));
+  const rowAuthor = normalizeHandleKey(row.author_name);
+  return Boolean(headerNick && rowAuthor && headerNick === rowAuthor);
+}
+
+function extractParentSlugFromPackage(
+  pkg: GamePackageV2 | null | undefined,
+  dbParentGameId?: string | null
+): string | null {
+  const raw = pkg?.provenance?.parentPackageId || dbParentGameId || '';
+  const cleaned = raw.trim().toLowerCase().replace(/^pkg-/, '');
+  return cleaned || null;
+}
+
 async function resolveExistingParentGameId(
   db: D1Database,
   candidateParentId: string | null | undefined
@@ -1848,11 +1919,52 @@ async function resolveExistingParentGameId(
   return row?.id ?? null;
 }
 
+interface FactoryDbRow {
+  id: string;
+  slug: string;
+  title: string;
+  author_name: string;
+  author_player_id?: string | null;
+  template_kind: string;
+  visibility: string;
+  spec_json: string;
+  parent_game_id: string | null;
+  play_count: number;
+  remix_count: number;
+  created_at: number;
+  updated_at: number;
+}
+
+function mapFactoryRowToSummary(
+  row: FactoryDbRow,
+  pkg: GamePackageV2 | null,
+  fallbackParentSlug?: string | null
+) {
+  const visibility = normalizeStudioVisibility(row.visibility, 'private');
+  const parentSlug = fallbackParentSlug ?? extractParentSlugFromPackage(pkg, row.parent_game_id);
+  return {
+    slug: row.slug,
+    title: row.title,
+    authorDisplay: pkg?.provenance?.authorDisplay || row.author_name || 'Creator',
+    visibility,
+    parentSlug,
+    playCount: Number(row.play_count || 0),
+    remixCount: Number(row.remix_count || 0),
+    createdAt: Number(row.created_at || 0),
+    updatedAt: Number(row.updated_at || 0),
+    playUrl: `/arcade/play/${row.slug}`,
+    feedUrl: visibility === 'public' ? `/?g=${row.slug}` : null,
+    ...(pkg ? { package: pkg } : {}),
+  };
+}
+
 async function upsertFactoryPackageRow(
   db: D1Database,
   pkg: GamePackageV2,
   templateKind: 'system' | 'community',
+  visibility: StudioVisibility,
   parentGameId: string | null,
+  authorPlayerId: string | null,
   now: number
 ): Promise<void> {
   const existing = await db
@@ -1867,9 +1979,10 @@ async function upsertFactoryPackageRow(
         `UPDATE arcade_games
          SET title = ?,
              author_name = ?,
+             author_player_id = COALESCE(author_player_id, ?),
              environment = ?,
              template_kind = ?,
-             visibility = 'public',
+             visibility = ?,
              schema_version = 3,
              spec_json = ?,
              updated_at = ?
@@ -1878,8 +1991,10 @@ async function upsertFactoryPackageRow(
       .bind(
         pkg.spec.title,
         pkg.provenance.authorDisplay,
+        authorPlayerId,
         pkg.spec.assets.paletteId,
         templateKind,
+        visibility,
         specJson,
         now,
         existing.id
@@ -1891,16 +2006,18 @@ async function upsertFactoryPackageRow(
   await db
     .prepare(
       `INSERT INTO arcade_games
-       (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'factory_v2', ?, ?, 'public', 3, ?, ?, 0, 0, ?, ?)`
+       (id, slug, title, author_name, author_player_id, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'factory_v2', ?, ?, ?, 3, ?, ?, 0, 0, ?, ?)`
     )
     .bind(
       pkg.packageId,
       pkg.slug,
       pkg.spec.title,
       pkg.provenance.authorDisplay,
+      authorPlayerId,
       pkg.spec.assets.paletteId,
       templateKind,
+      visibility,
       specJson,
       parentGameId,
       pkg.provenance.createdAt || now,
@@ -1952,16 +2069,21 @@ creatorStudioRouter.get('/factory/packages', async (c) => {
   for (const builtIn of FACTORY_CATALOG_PACKAGES) {
     bySlug.set(builtIn.slug, builtIn);
   }
+  const publicRemixCounts: Record<string, number> = {};
 
   if (c.env?.DB) {
     try {
       const { results } = await c.env.DB.prepare(
-        "SELECT spec_json FROM arcade_games WHERE schema_version = 3 AND visibility = 'public' ORDER BY updated_at DESC LIMIT 80"
-      ).all<{ spec_json: string }>();
+        "SELECT spec_json, parent_game_id FROM arcade_games WHERE schema_version = 3 AND visibility = 'public' ORDER BY updated_at DESC LIMIT 80"
+      ).all<{ spec_json: string; parent_game_id: string | null }>();
       for (const row of results) {
         try {
           const parsed = validateAndNormalizeGamePackageV2(JSON.parse(row.spec_json));
           bySlug.set(parsed.pkg.slug, parsed.pkg);
+          const pSlug = extractParentSlugFromPackage(parsed.pkg, row.parent_game_id);
+          if (pSlug) {
+            publicRemixCounts[pSlug] = (publicRemixCounts[pSlug] || 0) + 1;
+          }
         } catch {
           // Ignore malformed legacy rows
         }
@@ -1971,11 +2093,76 @@ creatorStudioRouter.get('/factory/packages', async (c) => {
     }
   } else {
     for (const [slug, pkg] of memoryFactoryPackages.entries()) {
+      const meta = memoryFactoryMeta.get(slug);
+      if (meta && meta.visibility !== 'public') continue;
       bySlug.set(slug, pkg);
+      const pSlug = extractParentSlugFromPackage(pkg);
+      if (pSlug) {
+        publicRemixCounts[pSlug] = (publicRemixCounts[pSlug] || 0) + 1;
+      }
     }
   }
 
-  return c.json({ packages: Array.from(bySlug.values()) });
+  return c.json({ packages: Array.from(bySlug.values()), publicRemixCounts });
+});
+
+creatorStudioRouter.get('/factory/packages/:slug/remixes', async (c) => {
+  const parentSlug = c.req.param('slug').trim().toLowerCase();
+  if (!isValidSlug(parentSlug)) {
+    return c.json({ error: 'Invalid package slug.' }, 400);
+  }
+
+  const remixes: ReturnType<typeof mapFactoryRowToSummary>[] = [];
+  if (c.env?.DB) {
+    try {
+      const { results } = await c.env.DB.prepare(
+        `SELECT id, slug, title, author_name, author_player_id, template_kind, visibility,
+                spec_json, parent_game_id, play_count, remix_count, created_at, updated_at
+         FROM arcade_games
+         WHERE schema_version = 3 AND visibility = 'public' AND template_kind != 'system'
+         ORDER BY updated_at DESC
+         LIMIT 100`
+      ).all<FactoryDbRow>();
+      for (const row of results) {
+        try {
+          const parsed = validateAndNormalizeGamePackageV2(JSON.parse(row.spec_json)).pkg;
+          const pSlug = extractParentSlugFromPackage(parsed, row.parent_game_id);
+          if (pSlug === parentSlug) {
+            remixes.push(mapFactoryRowToSummary(row, parsed, parentSlug));
+          }
+        } catch {
+          // Ignore malformed rows
+        }
+      }
+    } catch (err) {
+      console.error('[Studio] Failed to list public remixes:', err);
+    }
+  } else {
+    for (const [slug, pkg] of memoryFactoryPackages.entries()) {
+      const meta = memoryFactoryMeta.get(slug);
+      const visibility = meta?.visibility ?? 'private';
+      if (visibility !== 'public') continue;
+      const pSlug = extractParentSlugFromPackage(pkg);
+      if (pSlug === parentSlug) {
+        remixes.push({
+          slug,
+          title: pkg.spec.title,
+          authorDisplay: pkg.provenance.authorDisplay,
+          visibility: 'public',
+          parentSlug,
+          playCount: meta?.playCount ?? 0,
+          remixCount: meta?.remixCount ?? 0,
+          createdAt: meta?.createdAt ?? pkg.provenance.createdAt,
+          updatedAt: meta?.updatedAt ?? pkg.provenance.updatedAt,
+          playUrl: `/arcade/play/${slug}`,
+          feedUrl: `/?g=${slug}`,
+          package: pkg,
+        });
+      }
+    }
+  }
+
+  return c.json({ parentSlug, total: remixes.length, remixes });
 });
 
 creatorStudioRouter.get('/factory/packages/:slug', async (c) => {
@@ -1986,27 +2173,408 @@ creatorStudioRouter.get('/factory/packages/:slug', async (c) => {
 
   const builtIn = getFactoryPackageBySlug(slug);
   if (builtIn) {
-    return c.json({ package: builtIn, source: 'builtin' });
+    return c.json({
+      package: builtIn,
+      source: 'builtin',
+      visibility: 'public',
+      isOwner: isAdminAuthorized(c),
+      parentSlug: null,
+      playCount: 0,
+      remixCount: 0,
+    });
   }
+
+  const viewerId = await resolveCreatorPlayerId(c);
 
   if (c.env?.DB) {
     const row = await c.env.DB.prepare(
-      'SELECT spec_json FROM arcade_games WHERE slug = ? AND schema_version = 3'
+      `SELECT id, slug, title, author_name, author_player_id, template_kind, visibility,
+              spec_json, parent_game_id, play_count, remix_count, created_at, updated_at
+       FROM arcade_games
+       WHERE slug = ? AND schema_version = 3`
     )
       .bind(slug)
-      .first<{ spec_json: string }>();
+      .first<FactoryDbRow>();
     if (row) {
+      const visibility = normalizeStudioVisibility(row.visibility, 'public');
+      const isOwner = canManageFactoryRow(c, row, viewerId);
+      if (visibility === 'private' && !isOwner) {
+        return c.json(
+          {
+            error:
+              'This remix is private. Only its creator can play it until they switch visibility to Friends or Public.',
+            visibility: 'private',
+          },
+          403
+        );
+      }
       const normalized = validateAndNormalizeGamePackageV2(JSON.parse(row.spec_json));
-      return c.json({ package: normalized.pkg, source: 'd1' });
+      return c.json({
+        package: normalized.pkg,
+        source: 'd1',
+        visibility,
+        isOwner,
+        parentSlug: extractParentSlugFromPackage(normalized.pkg, row.parent_game_id),
+        playCount: Number(row.play_count || 0),
+        remixCount: Number(row.remix_count || 0),
+      });
     }
   } else {
     const mem = memoryFactoryPackages.get(slug);
     if (mem) {
-      return c.json({ package: mem, source: 'memory' });
+      const meta = memoryFactoryMeta.get(slug);
+      const visibility = meta?.visibility ?? 'private';
+      const isOwner = canManageFactoryRow(
+        c,
+        {
+          author_player_id: meta?.authorPlayerId ?? null,
+          author_name: mem.provenance.authorDisplay,
+          template_kind: 'community',
+        },
+        viewerId
+      );
+      if (visibility === 'private' && !isOwner) {
+        return c.json(
+          {
+            error:
+              'This remix is private. Only its creator can play it until they switch visibility to Friends or Public.',
+            visibility: 'private',
+          },
+          403
+        );
+      }
+      return c.json({
+        package: mem,
+        source: 'memory',
+        visibility,
+        isOwner,
+        parentSlug: extractParentSlugFromPackage(mem),
+        playCount: meta?.playCount ?? 0,
+        remixCount: meta?.remixCount ?? 0,
+      });
     }
   }
 
   return c.json({ error: 'Factory package not found.' }, 404);
+});
+
+creatorStudioRouter.patch('/factory/packages/:slug', async (c) => {
+  const slug = c.req.param('slug').trim().toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid package slug.' }, 400);
+  }
+  if (getFactoryPackageBySlug(slug)) {
+    return c.json({ error: 'Cannot modify official built-in packages.' }, 403);
+  }
+
+  const viewerId = await resolveCreatorPlayerId(c);
+  const body = await readJsonBody(c);
+  const now = Date.now();
+
+  if (c.env?.DB) {
+    const row = await c.env.DB.prepare(
+      `SELECT id, slug, title, author_name, author_player_id, template_kind, visibility,
+              spec_json, parent_game_id, play_count, remix_count, created_at, updated_at
+       FROM arcade_games
+       WHERE slug = ? AND schema_version = 3`
+    )
+      .bind(slug)
+      .first<FactoryDbRow>();
+    if (!row) {
+      return c.json({ error: 'Factory package not found.' }, 404);
+    }
+    if (!canManageFactoryRow(c, row, viewerId)) {
+      return c.json({ error: 'Only the creator can update this remix.' }, 403);
+    }
+
+    const nextVisibility =
+      body.visibility !== undefined
+        ? normalizeStudioVisibility(body.visibility, normalizeStudioVisibility(row.visibility, 'private'))
+        : normalizeStudioVisibility(row.visibility, 'private');
+
+    let nextTitle = row.title;
+    let nextSpecJson = row.spec_json;
+    if (typeof body.title === 'string' && body.title.trim()) {
+      nextTitle = body.title.trim().slice(0, 48);
+      try {
+        const parsed = JSON.parse(row.spec_json) as GamePackageV2;
+        parsed.spec.title = nextTitle;
+        parsed.provenance.updatedAt = now;
+        nextSpecJson = JSON.stringify(parsed);
+      } catch {
+        // Keep existing spec_json if unparseable
+      }
+    }
+
+    await c.env.DB.prepare(
+      `UPDATE arcade_games
+       SET title = ?,
+           visibility = ?,
+           spec_json = ?,
+           author_player_id = COALESCE(author_player_id, ?),
+           updated_at = ?
+       WHERE id = ?`
+    )
+      .bind(nextTitle, nextVisibility, nextSpecJson, viewerId, now, row.id)
+      .run();
+
+    invalidateStudioGamesFeedCache();
+    return c.json({
+      updated: true,
+      slug: row.slug,
+      title: nextTitle,
+      visibility: nextVisibility,
+      playUrl: `/arcade/play/${row.slug}`,
+      feedUrl: nextVisibility === 'public' ? `/?g=${row.slug}` : null,
+      updatedAt: now,
+    });
+  }
+
+  const mem = memoryFactoryPackages.get(slug);
+  const meta = memoryFactoryMeta.get(slug);
+  if (!mem || !meta) {
+    return c.json({ error: 'Factory package not found.' }, 404);
+  }
+  if (
+    !canManageFactoryRow(
+      c,
+      {
+        author_player_id: meta.authorPlayerId,
+        author_name: mem.provenance.authorDisplay,
+        template_kind: 'community',
+      },
+      viewerId
+    )
+  ) {
+    return c.json({ error: 'Only the creator can update this remix.' }, 403);
+  }
+
+  const nextVisibility =
+    body.visibility !== undefined
+      ? normalizeStudioVisibility(body.visibility, meta.visibility)
+      : meta.visibility;
+  const nextTitle =
+    typeof body.title === 'string' && body.title.trim()
+      ? body.title.trim().slice(0, 48)
+      : mem.spec.title;
+  mem.spec.title = nextTitle;
+  mem.provenance.updatedAt = now;
+  meta.visibility = nextVisibility;
+  meta.updatedAt = now;
+  if (!meta.authorPlayerId && viewerId) meta.authorPlayerId = viewerId;
+  invalidateStudioGamesFeedCache();
+
+  return c.json({
+    updated: true,
+    slug,
+    title: nextTitle,
+    visibility: nextVisibility,
+    playUrl: `/arcade/play/${slug}`,
+    feedUrl: nextVisibility === 'public' ? `/?g=${slug}` : null,
+    updatedAt: now,
+  });
+});
+
+creatorStudioRouter.delete('/factory/packages/:slug', async (c) => {
+  const slug = c.req.param('slug').trim().toLowerCase();
+  if (!isValidSlug(slug)) {
+    return c.json({ error: 'Invalid package slug.' }, 400);
+  }
+  if (getFactoryPackageBySlug(slug)) {
+    return c.json({ error: 'Cannot delete official built-in packages.' }, 403);
+  }
+
+  const viewerId = await resolveCreatorPlayerId(c);
+
+  if (c.env?.DB) {
+    const row = await c.env.DB.prepare(
+      `SELECT id, slug, author_name, author_player_id, template_kind
+       FROM arcade_games
+       WHERE slug = ? AND schema_version = 3`
+    )
+      .bind(slug)
+      .first<{
+        id: string;
+        slug: string;
+        author_name: string;
+        author_player_id: string | null;
+        template_kind: string;
+      }>();
+    if (!row) {
+      return c.json({ error: 'Factory package not found.' }, 404);
+    }
+    if (!canManageFactoryRow(c, row, viewerId)) {
+      return c.json({ error: 'Only the creator can delete this remix.' }, 403);
+    }
+    await c.env.DB.prepare('DELETE FROM arcade_games WHERE id = ?').bind(row.id).run();
+    invalidateStudioGamesFeedCache();
+    return c.json({ deleted: true, slug });
+  }
+
+  const mem = memoryFactoryPackages.get(slug);
+  const meta = memoryFactoryMeta.get(slug);
+  if (!mem || !meta) {
+    return c.json({ error: 'Factory package not found.' }, 404);
+  }
+  if (
+    !canManageFactoryRow(
+      c,
+      {
+        author_player_id: meta.authorPlayerId,
+        author_name: mem.provenance.authorDisplay,
+        template_kind: 'community',
+      },
+      viewerId
+    )
+  ) {
+    return c.json({ error: 'Only the creator can delete this remix.' }, 403);
+  }
+  memoryFactoryPackages.delete(slug);
+  memoryFactoryMeta.delete(slug);
+  invalidateStudioGamesFeedCache();
+  return c.json({ deleted: true, slug });
+});
+
+creatorStudioRouter.get('/my-creations', async (c) => {
+  const viewerId = await resolveCreatorPlayerId(c);
+  const fallbackSlugs = (c.req.query('slugs') || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => isValidSlug(s))
+    .slice(0, 40);
+
+  const remixes: ReturnType<typeof mapFactoryRowToSummary>[] = [];
+  const projects: Array<{
+    id: string;
+    slug: string;
+    baseGameId: string;
+    title: string;
+    visibility: string;
+    revision: number;
+    updatedAt: number;
+  }> = [];
+
+  if (c.env?.DB) {
+    if (viewerId || fallbackSlugs.length > 0) {
+      try {
+        let res: D1Result<FactoryDbRow>;
+        if (viewerId && fallbackSlugs.length > 0) {
+          const placeholders = fallbackSlugs.map(() => '?').join(', ');
+          res = await c.env.DB.prepare(
+            `SELECT id, slug, title, author_name, author_player_id, template_kind, visibility,
+                    spec_json, parent_game_id, play_count, remix_count, created_at, updated_at
+             FROM arcade_games
+             WHERE schema_version = 3
+               AND template_kind != 'system'
+               AND (author_player_id = ? OR (author_player_id IS NULL AND slug IN (${placeholders})))
+             ORDER BY updated_at DESC
+             LIMIT 80`
+          )
+            .bind(viewerId, ...fallbackSlugs)
+            .all<FactoryDbRow>();
+        } else if (viewerId) {
+          res = await c.env.DB.prepare(
+            `SELECT id, slug, title, author_name, author_player_id, template_kind, visibility,
+                    spec_json, parent_game_id, play_count, remix_count, created_at, updated_at
+             FROM arcade_games
+             WHERE schema_version = 3 AND template_kind != 'system' AND author_player_id = ?
+             ORDER BY updated_at DESC
+             LIMIT 80`
+          )
+            .bind(viewerId)
+            .all<FactoryDbRow>();
+        } else {
+          const placeholders = fallbackSlugs.map(() => '?').join(', ');
+          res = await c.env.DB.prepare(
+            `SELECT id, slug, title, author_name, author_player_id, template_kind, visibility,
+                    spec_json, parent_game_id, play_count, remix_count, created_at, updated_at
+             FROM arcade_games
+             WHERE schema_version = 3 AND template_kind != 'system' AND author_player_id IS NULL AND slug IN (${placeholders})
+             ORDER BY updated_at DESC
+             LIMIT 80`
+          )
+            .bind(...fallbackSlugs)
+            .all<FactoryDbRow>();
+        }
+
+        for (const row of res.results || []) {
+          let pkg: GamePackageV2 | null = null;
+          try {
+            pkg = validateAndNormalizeGamePackageV2(JSON.parse(row.spec_json)).pkg;
+          } catch {
+            pkg = null;
+          }
+          remixes.push(mapFactoryRowToSummary(row, pkg));
+        }
+      } catch (err) {
+        console.error('[Studio] my-creations arcade_games query failed:', err);
+      }
+    }
+
+    if (viewerId) {
+      try {
+        const projRes = await c.env.DB.prepare(
+          `SELECT id, slug, base_game_id, title, visibility, revision, updated_at
+           FROM studio_projects
+           WHERE author_player_id = ?
+           ORDER BY updated_at DESC
+           LIMIT 50`
+        )
+          .bind(viewerId)
+          .all<{
+            id: string;
+            slug: string;
+            base_game_id: string;
+            title: string;
+            visibility: string;
+            revision: number;
+            updated_at: number;
+          }>();
+        for (const row of projRes.results || []) {
+          projects.push({
+            id: row.id,
+            slug: row.slug,
+            baseGameId: row.base_game_id,
+            title: row.title,
+            visibility: row.visibility,
+            revision: Number(row.revision || 1),
+            updatedAt: Number(row.updated_at || 0),
+          });
+        }
+      } catch {
+        // studio_projects table/column may not exist in older mocks
+      }
+    }
+  } else {
+    for (const [slug, pkg] of memoryFactoryPackages.entries()) {
+      const meta = memoryFactoryMeta.get(slug);
+      const matchesOwner =
+        (viewerId && meta?.authorPlayerId === viewerId) ||
+        (!meta?.authorPlayerId && fallbackSlugs.includes(slug));
+      if (!matchesOwner) continue;
+      remixes.push({
+        slug,
+        title: pkg.spec.title,
+        authorDisplay: pkg.provenance.authorDisplay,
+        visibility: meta?.visibility ?? 'private',
+        parentSlug: extractParentSlugFromPackage(pkg),
+        playCount: meta?.playCount ?? 0,
+        remixCount: meta?.remixCount ?? 0,
+        createdAt: meta?.createdAt ?? pkg.provenance.createdAt,
+        updatedAt: meta?.updatedAt ?? pkg.provenance.updatedAt,
+        playUrl: `/arcade/play/${slug}`,
+        feedUrl: meta?.visibility === 'public' ? `/?g=${slug}` : null,
+        package: pkg,
+      });
+    }
+    remixes.sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  return c.json({
+    playerId: viewerId,
+    remixes,
+    projects,
+  });
 });
 
 creatorStudioRouter.post('/factory/promote', async (c) => {
@@ -2051,10 +2619,19 @@ creatorStudioRouter.post('/factory/promote', async (c) => {
     const playUrl = `/arcade/play/${promotedPkg.slug}`;
 
     if (c.env?.DB) {
-      await upsertFactoryPackageRow(c.env.DB, promotedPkg, 'system', null, now);
+      await upsertFactoryPackageRow(c.env.DB, promotedPkg, 'system', 'public', null, null, now);
     } else {
       memoryFactoryPackages.set(promotedPkg.slug, promotedPkg);
+      memoryFactoryMeta.set(promotedPkg.slug, {
+        visibility: 'public',
+        authorPlayerId: null,
+        playCount: 0,
+        remixCount: 0,
+        createdAt: promotedPkg.provenance.createdAt || now,
+        updatedAt: now,
+      });
     }
+    invalidateStudioGamesFeedCache();
 
     return c.json(
       {
@@ -2100,6 +2677,8 @@ creatorStudioRouter.post('/factory/packages', async (c) => {
 
     const now = Date.now();
     const isAdmin = isAdminAuthorized(c);
+    const visibility = normalizeStudioVisibility(body.visibility, 'private');
+    const authorPlayerId = await resolveCreatorPlayerId(c);
     const clampedTier = isAdmin
       ? pkg.tier
       : pkg.tier === 'creator_remix'
@@ -2127,16 +2706,35 @@ creatorStudioRouter.post('/factory/packages', async (c) => {
         c.env.DB,
         savedPkg.provenance.parentPackageId
       );
-      await upsertFactoryPackageRow(c.env.DB, savedPkg, 'community', dbParentGameId, now);
+      await upsertFactoryPackageRow(
+        c.env.DB,
+        savedPkg,
+        'community',
+        visibility,
+        dbParentGameId,
+        authorPlayerId,
+        now
+      );
     } else {
       memoryFactoryPackages.set(savedPkg.slug, savedPkg);
+      memoryFactoryMeta.set(savedPkg.slug, {
+        visibility,
+        authorPlayerId,
+        playCount: 0,
+        remixCount: 0,
+        createdAt: savedPkg.provenance.createdAt || now,
+        updatedAt: now,
+      });
     }
+    invalidateStudioGamesFeedCache();
 
     return c.json(
       {
         saved: true,
         slug: savedPkg.slug,
+        visibility,
         playUrl: `/arcade/play/${savedPkg.slug}`,
+        feedUrl: visibility === 'public' ? `/?g=${savedPkg.slug}` : null,
         report,
         package: savedPkg,
       },
@@ -2230,6 +2828,8 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
     }
 
     const now = Date.now();
+    const visibility = normalizeStudioVisibility(body.visibility, 'private');
+    const authorPlayerId = await resolveCreatorPlayerId(c);
     const explicitSlug = typeof body.slug === 'string' && body.slug.trim().length > 0;
     const uniqueSlug = await resolveUniqueFactoryRemixSlug(
       candidatePkg.slug,
@@ -2251,7 +2851,15 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
         c.env.DB,
         savedRemix.provenance.parentPackageId
       );
-      await upsertFactoryPackageRow(c.env.DB, savedRemix, 'community', dbParentGameId, now);
+      await upsertFactoryPackageRow(
+        c.env.DB,
+        savedRemix,
+        'community',
+        visibility,
+        dbParentGameId,
+        authorPlayerId,
+        now
+      );
       if (dbParentGameId) {
         await c.env.DB.prepare('UPDATE arcade_games SET remix_count = remix_count + 1 WHERE id = ?')
           .bind(dbParentGameId)
@@ -2259,13 +2867,24 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
       }
     } else {
       memoryFactoryPackages.set(savedRemix.slug, savedRemix);
+      memoryFactoryMeta.set(savedRemix.slug, {
+        visibility,
+        authorPlayerId,
+        playCount: 0,
+        remixCount: 0,
+        createdAt: savedRemix.provenance.createdAt || now,
+        updatedAt: now,
+      });
     }
+    invalidateStudioGamesFeedCache();
 
     return c.json(
       {
         remixed: true,
         slug: savedRemix.slug,
+        visibility,
         playUrl: `/arcade/play/${savedRemix.slug}`,
+        feedUrl: visibility === 'public' ? `/?g=${savedRemix.slug}` : null,
         report,
         package: savedRemix,
       },
@@ -2635,7 +3254,8 @@ creatorStudioRouter.post('/projects', async (c) => {
             .filter((s) => s.activeRef)
             .map((s) => `${s.label} -> ${s.activeRef!.assetId}`)
             .join(' · ') || 'Studio remix snapshot';
-    const visibility = body.visibility === 'unlisted' ? 'unlisted' : 'public';
+    const visibility = normalizeStudioVisibility(body.visibility, 'private');
+    const authorPlayerId = await resolveCreatorPlayerId(c);
     const now = Date.now();
 
     if (c.env?.DB) {
@@ -2657,11 +3277,12 @@ creatorStudioRouter.post('/projects', async (c) => {
       await c.env.DB.batch([
         c.env.DB.prepare(
           `INSERT INTO studio_projects
-           (id, slug, base_game_id, title, author_name, kind, visibility, revision, parent_project_id, manifest_json, changes_summary, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           (id, slug, base_game_id, title, author_name, author_player_id, kind, visibility, revision, parent_project_id, manifest_json, changes_summary, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(slug) DO UPDATE SET
              title = excluded.title,
              author_name = excluded.author_name,
+             author_player_id = COALESCE(studio_projects.author_player_id, excluded.author_player_id),
              visibility = excluded.visibility,
              revision = excluded.revision,
              manifest_json = excluded.manifest_json,
@@ -2673,6 +3294,7 @@ creatorStudioRouter.post('/projects', async (c) => {
           storedManifest.baseGameId,
           storedManifest.title,
           author,
+          authorPlayerId,
           storedManifest.kind,
           visibility,
           nextRevision,

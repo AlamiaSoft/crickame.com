@@ -31,8 +31,16 @@ import type { CommunityUgcLevelDTO } from '../../services/ugc-cloud';
 import { getApiBaseUrl } from '../../services/storage';
 import type { UgcGameId } from '../game/arcadeUgc';
 import type { GameSpecV1 } from '../game/gameSpec';
+import {
+  getStudioAuthHeaders,
+  fetchMyStudioCreations,
+} from '../../services/studio-creations';
 import { resolveRemixTarget } from '../game/remixHelper';
 import type { StudioAiQuotaStatus } from './AnimatedSpriteCastPicker';
+
+const StudioMyCreationsPanel = lazy(() =>
+  import('./StudioMyCreationsPanel').then((m) => ({ default: m.StudioMyCreationsPanel }))
+);
 
 const StudioExportPanel = lazy(() =>
   import('./StudioExportPanel').then((m) => ({ default: m.StudioExportPanel }))
@@ -80,6 +88,7 @@ const StudioPackagePlayOverlay = lazy(() =>
 
 export type StudioTabId =
   | 'overview'
+  | 'my-remixes'
   | 'projects'
   | 'worlds'
   | 'assets'
@@ -105,6 +114,7 @@ export interface StudioWorkspaceShellProps {
 
 const PAGE_LABELS: Record<StudioTabId, string> = {
   overview: 'Overview',
+  'my-remixes': 'My Remixes',
   projects: 'Game Projects',
   worlds: 'World Studio',
   assets: 'Asset Library',
@@ -198,6 +208,9 @@ function detectInitialStudioRoute(): {
       remixSlug: rawRemix,
     };
   }
+  if (rawTab === 'my-remixes' || rawTab === 'mine' || rawTab === 'creations') {
+    return { tab: 'my-remixes', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
+  }
   if (rawTab === 'builder' || rawTab === 'levels' || rawTab === 'community' || rawTab === 'remix') {
     return { tab: 'remix', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
   }
@@ -247,6 +260,7 @@ export function StudioWorkspaceShell({
   const [quota, setQuota] = useState<StudioAiQuotaStatus | null>(null);
   const [cloudWorldCount, setCloudWorldCount] = useState(0);
   const [cloudPackageCount, setCloudPackageCount] = useState(0);
+  const [myRemixCount, setMyRemixCount] = useState(0);
 
   const [selectedHeroSprite, setSelectedHeroSprite] = useState<
     { url: string; name?: string; nonce: number } | undefined
@@ -289,13 +303,22 @@ export function StudioWorkspaceShell({
       })
       .catch(() => {});
 
-    void fetch(`${getApiBaseUrl()}/api/studio/factory/packages`)
+    void fetch(`${getApiBaseUrl()}/api/studio/factory/packages`, {
+      credentials: 'include',
+      headers: getStudioAuthHeaders(),
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { packages?: GamePackageV2[] } | null) => {
         if (!cancelled && Array.isArray(data?.packages)) {
-          const customCount = data.packages.filter((p) => p.tier !== 'system').length;
+          const customCount = data.packages.filter((p) => p.tier !== 'system' && p.tier !== 'factory_official').length;
           setCloudPackageCount(customCount);
         }
+      })
+      .catch(() => {});
+
+    void fetchMyStudioCreations()
+      .then((data) => {
+        if (!cancelled) setMyRemixCount(data.remixes.length);
       })
       .catch(() => {});
 
@@ -353,6 +376,12 @@ export function StudioWorkspaceShell({
 
   const workspaceNav: Array<{ id: StudioTabId; label: string; icon: typeof Home; count?: number }> = [
     { id: 'overview', label: 'Overview', icon: Home },
+    {
+      id: 'my-remixes',
+      label: 'My Remixes',
+      icon: GitFork,
+      count: myRemixCount,
+    },
     {
       id: 'projects',
       label: 'Game Projects',
@@ -646,6 +675,19 @@ export function StudioWorkspaceShell({
                   onRunAiDirection={(prompt) => {
                     setAiInitialPrompt(prompt);
                     switchTab('ai');
+                  }}
+                />
+              )}
+
+              {activeTab === 'my-remixes' && (
+                <StudioMyCreationsPanel
+                  onCountChange={setMyRemixCount}
+                  onOpenRemixTab={(baseSlug) => {
+                    if (baseSlug) {
+                      switchTab('projects', `factory:${baseSlug}`);
+                    } else {
+                      switchTab('remix');
+                    }
                   }}
                 />
               )}

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Bookmark,
   Clock,
+  GitFork,
   Hash,
   Play,
   Search,
@@ -19,13 +20,15 @@ import {
 import { fetchFeed } from './feed-api';
 import { FeedResultsGrid } from './FeedResultsGrid';
 
-export type DiscoverMode = 'search' | 'tag' | 'creator' | 'saved';
+export type DiscoverMode = 'search' | 'tag' | 'creator' | 'saved' | 'mine' | 'remixes';
 
 export interface FeedActiveFilter {
   q?: string;
   tag?: string;
   creator?: string;
+  remixedFrom?: string;
   saved?: boolean;
+  mine?: boolean;
   mode?: 'live' | 'video' | 'playable';
   category?: string;
   label: string;
@@ -37,9 +40,16 @@ export interface FeedDiscoverOverlayProps {
   initialQuery?: string;
   activeTag?: string | null;
   activeCreator?: string | null;
+  activeRemixedFrom?: string | null;
   popularTags: FeedTagSummaryDTO[];
   onClose: () => void;
-  onChangeMode: (next: { mode: DiscoverMode; q?: string; tag?: string; creator?: string }) => void;
+  onChangeMode: (next: {
+    mode: DiscoverMode;
+    q?: string;
+    tag?: string;
+    creator?: string;
+    remixedFrom?: string;
+  }) => void;
   onLaunchFilteredFeed: (params: {
     filter: FeedActiveFilter | null;
     startGameId?: string;
@@ -91,6 +101,7 @@ export function FeedDiscoverOverlay({
   initialQuery = '',
   activeTag = null,
   activeCreator = null,
+  activeRemixedFrom = null,
   popularTags,
   onClose,
   onChangeMode,
@@ -161,6 +172,9 @@ export function FeedDiscoverOverlay({
       ? quickFilter
       : undefined;
   const effectiveSaved = mode === 'saved' || (mode === 'search' && quickFilter === 'saved');
+  const effectiveMine = mode === 'mine';
+  const effectiveRemixedFrom =
+    mode === 'remixes' && activeRemixedFrom ? activeRemixedFrom.trim().toLowerCase() : undefined;
   const effectiveTag = mode === 'tag' && activeTag ? normalizeHashtag(activeTag) : undefined;
   const effectiveCreator = mode === 'creator' && activeCreator ? activeCreator : undefined;
   const effectiveQuery = mode === 'search' && debouncedQuery ? debouncedQuery : undefined;
@@ -176,7 +190,9 @@ export function FeedDiscoverOverlay({
       q: effectiveQuery,
       tag: effectiveTag,
       creator: effectiveCreator,
+      remixedFrom: effectiveRemixedFrom,
       saved: effectiveSaved,
+      mine: effectiveMine,
       mode: effectiveModeFilter,
       category: effectiveCategory,
       includeTags: true,
@@ -197,7 +213,9 @@ export function FeedDiscoverOverlay({
     effectiveQuery,
     effectiveTag,
     effectiveCreator,
+    effectiveRemixedFrom,
     effectiveSaved,
+    effectiveMine,
     effectiveModeFilter,
     effectiveCategory,
   ]);
@@ -218,6 +236,12 @@ export function FeedDiscoverOverlay({
   }, [mode, results, activeCreator]);
 
   const buildCurrentFilter = useCallback((): FeedActiveFilter | null => {
+    if (mode === 'remixes' && effectiveRemixedFrom) {
+      return { remixedFrom: effectiveRemixedFrom, label: `Remixes of ${effectiveRemixedFrom}` };
+    }
+    if (mode === 'mine') {
+      return { mine: true, label: 'My Remixes' };
+    }
     if (mode === 'tag' && effectiveTag) {
       return { tag: effectiveTag, label: `#${effectiveTag}` };
     }
@@ -246,7 +270,7 @@ export function FeedDiscoverOverlay({
       return { category: effectiveCategory, label: cap };
     }
     return null;
-  }, [mode, effectiveTag, effectiveCreator, effectiveSaved, effectiveQuery, effectiveModeFilter, effectiveCategory]);
+  }, [mode, effectiveRemixedFrom, effectiveTag, effectiveCreator, effectiveSaved, effectiveQuery, effectiveModeFilter, effectiveCategory]);
 
   const handleLaunchGame = (game: FeedGameCardDTO) => {
     if (mode === 'search' && queryInput.trim()) {
@@ -365,6 +389,8 @@ export function FeedDiscoverOverlay({
                     <Hash className="w-5 h-5" />
                   ) : mode === 'saved' ? (
                     <Bookmark className="w-5 h-5 text-[#FFC21C]" />
+                  ) : mode === 'mine' || mode === 'remixes' ? (
+                    <GitFork className="w-5 h-5 text-[#7CEEFF]" />
                   ) : (
                     <Sparkles className="w-5 h-5" />
                   )}
@@ -375,7 +401,11 @@ export function FeedDiscoverOverlay({
                       ? `#${effectiveTag}`
                       : mode === 'saved'
                         ? 'Saved Games'
-                        : effectiveCreator}
+                        : mode === 'mine'
+                          ? 'My Remixes'
+                          : mode === 'remixes'
+                            ? `Remixes of ${effectiveRemixedFrom}`
+                            : effectiveCreator}
                   </h2>
                   <p className="text-[11px] text-[var(--gp-feed-muted)] gp-feed-mono m-0">
                     {total} {total === 1 ? 'game' : 'games'} · {formatCompact(combinedPlays)} plays
@@ -390,6 +420,14 @@ export function FeedDiscoverOverlay({
                 className="w-10 h-10 rounded-full bg-[var(--gp-feed-surface-2)] border border-[var(--gp-feed-border)] text-[var(--gp-feed-text)] flex items-center justify-center shrink-0 cursor-pointer hover:border-[#08BCEB]/60"
               >
                 <Search className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeMode({ mode: 'mine' })}
+                className="min-h-[34px] px-3.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors bg-[var(--gp-feed-surface)] border-[#08BCEB]/40 text-[#7CEEFF] hover:bg-[#08BCEB]/15 inline-flex items-center gap-1"
+              >
+                <GitFork className="w-3 h-3" />
+                My Remixes
               </button>
             </div>
           )}
@@ -408,18 +446,46 @@ export function FeedDiscoverOverlay({
                     ? `#${effectiveTag}`
                     : mode === 'saved'
                       ? 'Your Saved Games'
-                      : creatorDisplayName}
+                      : mode === 'mine'
+                        ? 'My Remixes & Creations'
+                        : mode === 'remixes'
+                          ? `Remixes of ${effectiveRemixedFrom}`
+                          : creatorDisplayName}
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--gp-feed-muted)] mt-1 m-0">
                   {mode === 'tag'
                     ? `Swipe through all ${total} instant-play games tagged #${effectiveTag}.`
                     : mode === 'saved'
                       ? 'Bookmarked games stay ready for instant replay across sessions.'
-                      : `${effectiveCreator} · ${total} published ${total === 1 ? 'game' : 'games'} · ${formatCompact(combinedPlays)} total plays`}
+                      : mode === 'mine'
+                        ? 'All your saved Private, Friends, and Public remixes in one place.'
+                        : mode === 'remixes'
+                          ? `All ${total} public community ${total === 1 ? 'remix' : 'remixes'} inspired by ${effectiveRemixedFrom}.`
+                          : `${effectiveCreator} · ${total} published ${total === 1 ? 'game' : 'games'} · ${formatCompact(combinedPlays)} total plays`}
                 </p>
               </div>
 
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                {mode === 'mine' && (
+                  <a
+                    href="/studio?tab=my-remixes"
+                    className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[var(--gp-feed-surface-2)] border border-[var(--gp-feed-border)] text-[var(--gp-feed-text)] text-xs sm:text-sm font-extrabold no-underline hover:border-[#08BCEB]/60"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#08BCEB]" />
+                    Manage in Studio
+                  </a>
+                )}
+
+                {mode === 'remixes' && effectiveRemixedFrom && (
+                  <a
+                    href={`/studio?remix=${encodeURIComponent(effectiveRemixedFrom)}`}
+                    className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[var(--gp-feed-surface-2)] border border-[#08BCEB]/50 text-[#7CEEFF] text-xs sm:text-sm font-extrabold no-underline hover:bg-[#08BCEB]/15"
+                  >
+                    <GitFork className="w-4 h-4" />
+                    Remix This Game
+                  </a>
+                )}
+
                 {mode === 'creator' && effectiveCreator && onToggleFollowCreator && (
                   <button
                     type="button"
@@ -456,7 +522,11 @@ export function FeedDiscoverOverlay({
                       ? `Swipe #${effectiveTag} Feed`
                       : mode === 'saved'
                         ? 'Swipe Saved Feed'
-                        : 'Swipe Creator Feed'}
+                        : mode === 'mine'
+                          ? 'Swipe My Remixes'
+                          : mode === 'remixes'
+                            ? 'Swipe Remixes Feed'
+                            : 'Swipe Creator Feed'}
                   </button>
                 )}
               </div>
@@ -493,6 +563,14 @@ export function FeedDiscoverOverlay({
                   </button>
                 );
               })}
+              <button
+                type="button"
+                onClick={() => onChangeMode({ mode: 'mine' })}
+                className="min-h-[34px] px-3.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors bg-[var(--gp-feed-surface)] border-[#08BCEB]/40 text-[#7CEEFF] hover:bg-[#08BCEB]/15 inline-flex items-center gap-1"
+              >
+                <GitFork className="w-3 h-3" />
+                My Remixes
+              </button>
             </div>
           )}
 
@@ -530,6 +608,14 @@ export function FeedDiscoverOverlay({
                   </div>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => onChangeMode({ mode: 'mine' })}
+                className="min-h-[34px] px-3.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors bg-[var(--gp-feed-surface)] border-[#08BCEB]/40 text-[#7CEEFF] hover:bg-[#08BCEB]/15 inline-flex items-center gap-1"
+              >
+                <GitFork className="w-3 h-3" />
+                My Remixes
+              </button>
             </div>
           )}
 
@@ -566,6 +652,14 @@ export function FeedDiscoverOverlay({
                   );
                 })}
               </div>
+              <button
+                type="button"
+                onClick={() => onChangeMode({ mode: 'mine' })}
+                className="min-h-[34px] px-3.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors bg-[var(--gp-feed-surface)] border-[#08BCEB]/40 text-[#7CEEFF] hover:bg-[#08BCEB]/15 inline-flex items-center gap-1"
+              >
+                <GitFork className="w-3 h-3" />
+                My Remixes
+              </button>
             </div>
           )}
 
@@ -597,18 +691,41 @@ export function FeedDiscoverOverlay({
             emptyTitle={
               mode === 'saved' || effectiveSaved
                 ? 'No saved games yet'
-                : mode === 'tag'
-                  ? `No games tagged #${effectiveTag}`
-                  : 'No matching games found'
+                : mode === 'mine'
+                  ? 'No remixes saved yet'
+                  : mode === 'remixes'
+                    ? `No public remixes of ${effectiveRemixedFrom} yet`
+                    : mode === 'tag'
+                      ? `No games tagged #${effectiveTag}`
+                      : 'No matching games found'
             }
             emptyDescription={
               mode === 'saved' || effectiveSaved
                 ? 'Tap Save on any game in the feed to build your personal quick-play list.'
-                : 'Try another keyword, remove a filter, or jump into a trending #hashtag.'
+                : mode === 'mine'
+                  ? 'Open Creator Studio to remix Cat Jump or any game. Remixes start Private so you can test before sharing.'
+                  : mode === 'remixes'
+                    ? 'Be the first to remix this game and publish it to the Public feed!'
+                    : 'Try another keyword, remove a filter, or jump into a trending #hashtag.'
             }
             emptyAction={{
-              label: mode === 'saved' || effectiveSaved ? 'Browse All Games' : 'Clear Filters',
+              label:
+                mode === 'mine'
+                  ? 'Open Studio'
+                  : mode === 'remixes'
+                    ? 'Remix This Game'
+                    : mode === 'saved' || effectiveSaved
+                      ? 'Browse All Games'
+                      : 'Clear Filters',
               onClick: () => {
+                if (mode === 'mine') {
+                  window.location.href = '/studio?tab=my-remixes';
+                  return;
+                }
+                if (mode === 'remixes' && effectiveRemixedFrom) {
+                  window.location.href = `/studio?remix=${encodeURIComponent(effectiveRemixedFrom)}`;
+                  return;
+                }
                 setQueryInput('');
                 setDebouncedQuery('');
                 setQuickFilter('all');

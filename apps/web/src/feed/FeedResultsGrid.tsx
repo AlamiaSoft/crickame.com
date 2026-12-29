@@ -110,9 +110,17 @@ function FeedResultTile({
         }}
       />
 
-      {/* Top badges: mode + plays */}
+      {/* Top badges: visibility (when non-public) / mode + plays */}
       <div className="absolute top-2 inset-x-2 flex items-center justify-between gap-1 pointer-events-none">
-        {game.previewMode === 'live-attract' ? (
+        {game.visibility === 'private' ? (
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-800/85 border border-white/25 text-slate-100 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-sm">
+            PRIVATE
+          </span>
+        ) : game.visibility === 'friends' || game.visibility === 'unlisted' ? (
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/25 border border-amber-400/55 text-amber-100 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-sm">
+            FRIENDS
+          </span>
+        ) : game.previewMode === 'live-attract' ? (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
             LIVE

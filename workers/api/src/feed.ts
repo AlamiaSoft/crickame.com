@@ -443,6 +443,119 @@ async function loadFeedAggregation(
   return agg;
 }
 
+export function invalidateStudioGamesFeedCache(): void {
+  studioGamesCache = null;
+}
+
+interface FeedArcadeGameRow {
+  id: string;
+  slug: string;
+  title: string;
+  author_name: string | null;
+  author_player_id?: string | null;
+  mechanic: string | null;
+  environment: string | null;
+  template_kind: string | null;
+  visibility: string | null;
+  schema_version: number | null;
+  spec_json: string | null;
+  parent_game_id: string | null;
+  play_count: number | null;
+  remix_count: number | null;
+  created_at: number | null;
+  updated_at: number | null;
+}
+
+function normalizeParentSlug(raw: string | null | undefined): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const cleaned = raw.trim().toLowerCase().replace(/^pkg-/, '');
+  return cleaned || null;
+}
+
+function isHexColor(v: unknown): v is string {
+  return typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v.trim());
+}
+
+function mapArcadeGameRowToFeedCard(row: FeedArcadeGameRow): FeedGameCardDTO | null {
+  const slug = (row.slug || row.id || '').trim().toLowerCase();
+  if (!slug || isKidsIsolatedGame(slug)) return null;
+
+  let parsed: {
+    provenance?: { parentPackageId?: string | null };
+    spec?: {
+      tagline?: string;
+      assets?: { customPalette?: { skyTop?: string; skyBottom?: string } };
+    };
+  } | null = null;
+  if (row.spec_json) {
+    try {
+      parsed = JSON.parse(row.spec_json);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  const author = (row.author_name || 'Creator').trim();
+  const handle = normalizeHandle(author) || '@creator';
+  const parentSlug =
+    normalizeParentSlug(parsed?.provenance?.parentPackageId) ??
+    normalizeParentSlug(row.parent_game_id);
+
+  const tagline = typeof parsed?.spec?.tagline === 'string' ? parsed.spec.tagline.trim() : '';
+  const shortDescription =
+    tagline ||
+    (parentSlug
+      ? `Remixed from ${parentSlug} by ${author}.`
+      : 'Community-built instant game created in Studio.');
+
+  const pal = parsed?.spec?.assets?.customPalette;
+  const gradient: [string, string] =
+    isHexColor(pal?.skyTop) && isHexColor(pal?.skyBottom)
+      ? [pal.skyTop, pal.skyBottom]
+      : ['#1D4ED8', '#0EA5E9'];
+
+  const ugcTags = extractNormalizedTags(
+    ['remix', 'community', 'studio', parentSlug || '', row.environment || ''],
+    shortDescription
+  );
+
+  const visRaw = (row.visibility || 'private').toLowerCase();
+  const visibility: 'private' | 'friends' | 'unlisted' | 'public' =
+    visRaw === 'public' || visRaw === 'friends' || visRaw === 'unlisted' ? visRaw : 'private';
+
+  return {
+    id: slug,
+    name: row.title || slug,
+    category: 'arcade',
+    subgenre: parentSlug ? 'Remix' : 'Creator Studio',
+    metaLabel: parentSlug ? 'REMIX' : 'STUDIO',
+    shortDescription,
+    route: `/arcade/play/${encodeURIComponent(slug)}`,
+    iconKey: 'studio',
+    gradient,
+    orientationPolicy: 'adaptive',
+    previewMode: 'poster',
+    previewVideoUrl: null,
+    previewAudioIncluded: false,
+    creatorHandle: handle,
+    creatorName: author,
+    source: 'ugc',
+    remixedFromId: parentSlug,
+    visibility,
+    version: Number(row.schema_version || 3),
+    stats: {
+      plays: Number(row.play_count || 0),
+      likes: 0,
+      bookmarks: 0,
+      comments: 0,
+      remixes: Number(row.remix_count || 0),
+    },
+    viewer: { liked: false, bookmarked: false, following: false },
+    feedRankScore: 0,
+    tags: ugcTags,
+  };
+}
+
 async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]> {
   if (!db) return [];
   const now = Date.now();
@@ -452,68 +565,96 @@ async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]
   try {
     const res = await db
       .prepare(
-        `SELECT id, slug, title, description, genre, author_name, plays_count, version, remixed_from_id
+        `SELECT id, slug, title, author_name, author_player_id, mechanic, environment,
+                template_kind, visibility, schema_version, spec_json, parent_game_id,
+                play_count, remix_count, created_at, updated_at
          FROM arcade_games
-         WHERE visibility = 'public'
+         WHERE visibility = 'public' AND template_kind != 'system'
          ORDER BY updated_at DESC
-         LIMIT 50`
+         LIMIT 80`
       )
-      .all<{
-        id: string;
-        slug: string;
-        title: string;
-        description: string | null;
-        genre: string | null;
-        author_name: string | null;
-        plays_count: number | null;
-        version: number | null;
-        remixed_from_id: string | null;
-      }>();
+      .all<FeedArcadeGameRow>();
 
     const out: FeedGameCardDTO[] = [];
     for (const row of res.results || []) {
-      const slug = (row.slug || row.id || '').trim().toLowerCase();
-      if (!slug || isKidsIsolatedGame(slug)) continue;
-      const author = (row.author_name || 'Creator').trim();
-      const handle = normalizeHandle(author) || '@creator';
-      const ugcTags = extractNormalizedTags(
-        ['ugc', 'community', row.genre || ''],
-        row.description || ''
-      );
-      out.push({
-        id: slug,
-        name: row.title || slug,
-        category: 'arcade',
-        subgenre: row.genre || 'Creator Studio',
-        metaLabel: 'UGC',
-        shortDescription: row.description || 'Community-built instant game created in Studio.',
-        route: `/arcade/play/${encodeURIComponent(slug)}`,
-        iconKey: 'studio',
-        gradient: ['#1D4ED8', '#0EA5E9'],
-        orientationPolicy: 'adaptive',
-        previewMode: 'live-attract',
-        previewVideoUrl: null,
-        previewAudioIncluded: false,
-        creatorHandle: handle,
-        creatorName: author,
-        source: 'ugc',
-        remixedFromId: row.remixed_from_id ?? null,
-        version: Number(row.version || 1),
-        stats: {
-          plays: Number(row.plays_count || 0),
-          likes: 0,
-          bookmarks: 0,
-          comments: 0,
-          remixes: 0,
-        },
-        viewer: { liked: false, bookmarked: false, following: false },
-        feedRankScore: 0,
-        tags: ugcTags,
-      });
+      const card = mapArcadeGameRowToFeedCard(row);
+      if (card) out.push(card);
     }
     studioGamesCache = { expiresAt: now + STUDIO_GAMES_TTL_MS, items: out };
     return out;
-  } catch {
+  } catch (err) {
+    console.error('[Feed] loadPublicStudioGames failed:', err);
+    return [];
+  }
+}
+
+async function loadMyStudioGames(
+  db: D1Database | undefined,
+  viewerId: string | null,
+  extraSlugs: string[]
+): Promise<FeedGameCardDTO[]> {
+  if (!db) return [];
+  try {
+    const safeSlugs = extraSlugs
+      .map((s) => s.trim().toLowerCase())
+      .filter((s) => /^[a-z0-9][a-z0-9-]{1,47}$/.test(s))
+      .slice(0, 40);
+
+    if (!viewerId && safeSlugs.length === 0) return [];
+
+    let res: D1Result<FeedArcadeGameRow>;
+    if (viewerId && safeSlugs.length > 0) {
+      const placeholders = safeSlugs.map(() => '?').join(', ');
+      res = await db
+        .prepare(
+          `SELECT id, slug, title, author_name, author_player_id, mechanic, environment,
+                  template_kind, visibility, schema_version, spec_json, parent_game_id,
+                  play_count, remix_count, created_at, updated_at
+           FROM arcade_games
+           WHERE template_kind != 'system'
+             AND (author_player_id = ? OR (author_player_id IS NULL AND slug IN (${placeholders})))
+           ORDER BY updated_at DESC
+           LIMIT 80`
+        )
+        .bind(viewerId, ...safeSlugs)
+        .all<FeedArcadeGameRow>();
+    } else if (viewerId) {
+      res = await db
+        .prepare(
+          `SELECT id, slug, title, author_name, author_player_id, mechanic, environment,
+                  template_kind, visibility, schema_version, spec_json, parent_game_id,
+                  play_count, remix_count, created_at, updated_at
+           FROM arcade_games
+           WHERE template_kind != 'system' AND author_player_id = ?
+           ORDER BY updated_at DESC
+           LIMIT 80`
+        )
+        .bind(viewerId)
+        .all<FeedArcadeGameRow>();
+    } else {
+      const placeholders = safeSlugs.map(() => '?').join(', ');
+      res = await db
+        .prepare(
+          `SELECT id, slug, title, author_name, author_player_id, mechanic, environment,
+                  template_kind, visibility, schema_version, spec_json, parent_game_id,
+                  play_count, remix_count, created_at, updated_at
+           FROM arcade_games
+           WHERE template_kind != 'system' AND author_player_id IS NULL AND slug IN (${placeholders})
+           ORDER BY updated_at DESC
+           LIMIT 80`
+        )
+        .bind(...safeSlugs)
+        .all<FeedArcadeGameRow>();
+    }
+
+    const out: FeedGameCardDTO[] = [];
+    for (const row of res.results || []) {
+      const card = mapArcadeGameRowToFeedCard(row);
+      if (card) out.push(card);
+    }
+    return out;
+  } catch (err) {
+    console.error('[Feed] loadMyStudioGames failed:', err);
     return [];
   }
 }
@@ -623,6 +764,13 @@ feedRouter.get('/', async (c) => {
       : `@${creatorRaw}`
     : '';
   const savedOnly = c.req.query('saved') === '1' || c.req.query('saved') === 'true';
+  const mineOnly = c.req.query('mine') === '1' || c.req.query('mine') === 'true';
+  const mineSlugsRaw = (c.req.query('slugs') || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => /^[a-z0-9][a-z0-9-]{1,47}$/.test(s))
+    .slice(0, 40);
+  const remixedFromFilter = normalizeGameSlug(c.req.query('remixedFrom'));
   const modeRaw = (c.req.query('mode') || '').trim().toLowerCase();
   const modeFilter = modeRaw === 'live' || modeRaw === 'video' || modeRaw === 'playable' ? modeRaw : '';
   const includeTags =
@@ -630,6 +778,48 @@ feedRouter.get('/', async (c) => {
   const kidsSafe = isKidsSafeRequest(c);
 
   const viewerId = await resolveViewerId(c);
+
+  if (mineOnly) {
+    const [agg, myCards] = await Promise.all([
+      loadFeedAggregation(c.env?.DB, viewerId),
+      loadMyStudioGames(c.env?.DB, viewerId, mineSlugsRaw),
+    ]);
+    let items: FeedGameCardDTO[] = myCards.map((ugc) => ({
+      ...ugc,
+      stats: {
+        plays: ugc.stats.plays + (agg.playsCount.get(ugc.id) || 0),
+        likes: agg.likesCount.get(ugc.id) || 0,
+        bookmarks: agg.bookmarksCount.get(ugc.id) || 0,
+        comments: agg.commentsCount.get(ugc.id) || 0,
+        remixes: ugc.stats.remixes,
+      },
+      viewer: {
+        liked: agg.likedIds.has(ugc.id),
+        bookmarked: agg.bookmarkedIds.has(ugc.id),
+        following: agg.followedHandles.has(ugc.creatorHandle),
+      },
+    }));
+    if (qRaw) {
+      const tokens = qRaw
+        .split(/\s+/)
+        .map((t) => t.replace(/^#+/, '').toLowerCase())
+        .filter(Boolean);
+      if (tokens.length > 0) {
+        items = items.filter((item) => scoreFeedSearchMatch(item, tokens) >= 0);
+      }
+    }
+    const total = items.length;
+    const page = items.slice(cursor, cursor + limit);
+    const nextCursor = cursor + page.length < total ? cursor + page.length : null;
+    return c.json<FeedResponseDTO>({
+      tab,
+      items: page,
+      total,
+      nextCursor,
+      kidsSafe,
+    });
+  }
+
   const requestOrigin = new URL(c.req.url).origin;
   const [agg, ugcCards, clipIndex, publishedCartridges] = await Promise.all([
     loadFeedAggregation(c.env?.DB, viewerId),
@@ -829,6 +1019,21 @@ feedRouter.get('/', async (c) => {
     });
   }
 
+  // Count public remixes per parent slug so every original game displays its live remix count
+  const publicRemixCounts = new Map<string, number>();
+  for (const ugc of ugcCards) {
+    const pSlug = ugc.remixedFromId?.trim().toLowerCase();
+    if (pSlug) {
+      publicRemixCounts.set(pSlug, (publicRemixCounts.get(pSlug) || 0) + 1);
+    }
+  }
+  for (const card of cards) {
+    const derived = publicRemixCounts.get(card.id) || 0;
+    if (derived > 0) {
+      card.stats.remixes = Math.max(card.stats.remixes || 0, derived);
+    }
+  }
+
   // Compute trending #hashtags across all COPPA-safe, non-reported games before applying search/tag filters
   const popularTags = includeTags ? computePopularTags(cards) : undefined;
 
@@ -849,6 +1054,9 @@ feedRouter.get('/', async (c) => {
 
   if (savedOnly) {
     ranked = ranked.filter((item) => item.viewer.bookmarked);
+  }
+  if (remixedFromFilter) {
+    ranked = ranked.filter((item) => item.remixedFromId?.toLowerCase() === remixedFromFilter);
   }
   if (creatorFilter) {
     ranked = ranked.filter((item) => item.creatorHandle.toLowerCase() === creatorFilter);

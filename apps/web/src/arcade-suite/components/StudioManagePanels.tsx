@@ -20,19 +20,27 @@ import {
   type StudioWorldSpec,
 } from '@crickiq/game-engine';
 import {
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
   ExternalLink,
+  GitFork,
   History,
   Play,
   RefreshCw,
   RotateCcw,
+  Share2,
   ShieldCheck,
   Sparkles,
   Trash2,
   Wand2,
 } from 'lucide-react';
+import {
+  buildAbsolutePlayUrl,
+  shareOrCopyUrl,
+} from '../../services/studio-creations';
 import {
   PLATFORM_STUDIO_PRESETS,
   getPlatformVisualSettings,
@@ -90,6 +98,8 @@ export function StudioRemixTemplatesPanel({
 }: StudioRemixTemplatesPanelProps) {
   const [communityLevels, setCommunityLevels] = useState<CommunityUgcLevelDTO[]>([]);
   const [cloudFactoryPackages, setCloudFactoryPackages] = useState<GamePackageV2[]>([]);
+  const [publicRemixCounts, setPublicRemixCounts] = useState<Record<string, number>>({});
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -98,18 +108,37 @@ export function StudioRemixTemplatesPanel({
       fetchCommunityUgcLevels().catch(() => [] as CommunityUgcLevelDTO[]),
       fetch(`${getApiBaseUrl()}/api/studio/factory/packages`)
         .then((r) => (r.ok ? r.json() : null))
-        .then((d: { packages?: GamePackageV2[] } | null) => d?.packages ?? [])
-        .catch(() => [] as GamePackageV2[]),
-    ]).then(([levels, pkgs]) => {
+        .then((d: { packages?: GamePackageV2[]; publicRemixCounts?: Record<string, number> } | null) => ({
+          packages: d?.packages ?? [],
+          counts: d?.publicRemixCounts ?? {},
+        }))
+        .catch(() => ({ packages: [] as GamePackageV2[], counts: {} as Record<string, number> })),
+    ]).then(([levels, pkgData]) => {
       if (!active) return;
       setCommunityLevels(levels);
-      setCloudFactoryPackages(pkgs);
+      setCloudFactoryPackages(
+        pkgData.packages.filter((p) => p.tier !== 'system' && p.tier !== 'factory_official')
+      );
+      setPublicRemixCounts(pkgData.counts);
       setLoading(false);
     });
     return () => {
       active = false;
     };
   }, []);
+
+  const handleCopySlug = async (slug: string, title: string, preferCopy: boolean) => {
+    const outcome = await shareOrCopyUrl({
+      title,
+      text: `Play ${title} on GamePad`,
+      url: buildAbsolutePlayUrl(slug),
+      preferCopy,
+    });
+    if (outcome === 'copied') {
+      setCopiedSlug(slug);
+      window.setTimeout(() => setCopiedSlug((prev) => (prev === slug ? null : prev)), 2000);
+    }
+  };
 
   const factoryProjects = STUDIO_PROJECT_CATALOG.filter((p) => p.kind === 'factory_v2');
 
@@ -162,11 +191,27 @@ export function StudioRemixTemplatesPanel({
                   <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{proj.summary}</div>
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <EditabilityPill editability={proj.editability} />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <EditabilityPill editability={proj.editability} />
+                    {(() => {
+                      const baseSlug = proj.projectId.replace(/^factory:/, '');
+                      const count = publicRemixCounts[baseSlug] || 0;
+                      if (count <= 0) return null;
+                      return (
+                        <a
+                          href={`/?remixedFrom=${encodeURIComponent(baseSlug)}`}
+                          className="text-[11px] font-bold text-cyan-300 hover:underline inline-flex items-center gap-0.5 whitespace-nowrap"
+                        >
+                          <GitFork className="w-3 h-3" />
+                          {count} {count === 1 ? 'Remix' : 'Remixes'}
+                        </a>
+                      );
+                    })()}
+                  </div>
                   <button
                     type="button"
                     onClick={() => onOpenProject(proj)}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0"
                   >
                     Remix →
                   </button>
@@ -229,13 +274,35 @@ export function StudioRemixTemplatesPanel({
                     {pkg.tier} · By {pkg.provenance.authorDisplay}
                   </div>
                 </div>
-                <a
-                  href={`/arcade/play/${pkg.slug}`}
-                  className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1"
-                >
-                  <Play className="w-3 h-3 fill-current" />
-                  Play
-                </a>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopySlug(pkg.slug, pkg.spec.title, true)}
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
+                    aria-label={`Copy URL for ${pkg.spec.title}`}
+                  >
+                    {copiedSlug === pkg.slug ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-300" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopySlug(pkg.slug, pkg.spec.title, false)}
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-300 cursor-pointer"
+                    aria-label={`Share ${pkg.spec.title}`}
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                  </button>
+                  <a
+                    href={`/arcade/play/${pkg.slug}`}
+                    className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1 no-underline"
+                  >
+                    <Play className="w-3 h-3 fill-current" />
+                    Play
+                  </a>
+                </div>
               </div>
             ))}
           </div>

@@ -116,6 +116,8 @@ export interface FeedViewerStateDTO {
   following: boolean;
 }
 
+export type FeedVisibility = 'private' | 'friends' | 'unlisted' | 'public';
+
 export interface FeedGameCardDTO {
   id: string;
   name: string;
@@ -134,6 +136,7 @@ export interface FeedGameCardDTO {
   creatorName: string;
   source: 'official' | 'ugc';
   remixedFromId?: string | null;
+  visibility?: FeedVisibility;
   version: number;
   stats: FeedGameStatsDTO;
   viewer: FeedViewerStateDTO;

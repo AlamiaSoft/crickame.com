@@ -4,19 +4,28 @@ import {
   ArrowRight,
   Bot,
   Box,
+  Check,
   CheckCircle2,
   Eye,
+  GitFork,
   Lightbulb,
   LogOut,
   Play,
   RotateCcw,
   Settings,
+  Share2,
   Star,
   Undo2,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
+import {
+  buildAbsolutePlayUrl,
+  fetchPublicRemixes,
+  shareOrCopyUrl,
+  type StudioVisibility,
+} from '../../services/studio-creations';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FIXED_DT,
@@ -41,6 +50,12 @@ const StudioPackage3DCanvas = lazy(() =>
 
 export interface StudioPackagePlayOverlayProps {
   pkg: GamePackageV2;
+  meta?: {
+    visibility?: StudioVisibility;
+    isOwner?: boolean;
+    parentSlug?: string | null;
+    remixCount?: number;
+  };
   mode?: 'player' | 'studio_preview';
   initialRenderMode?: '2d' | '3d';
   initialSpritesOpen?: boolean;
@@ -49,6 +64,7 @@ export interface StudioPackagePlayOverlayProps {
 
 export function StudioPackagePlayOverlay({
   pkg,
+  meta,
   mode = 'player',
   initialRenderMode = '2d',
   initialSpritesOpen = false,
@@ -73,6 +89,40 @@ export function StudioPackagePlayOverlay({
   const [muted, setMuted] = useState(false);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sharedFeedback, setSharedFeedback] = useState(false);
+  const [publicRemixTotal, setPublicRemixTotal] = useState<number>(meta?.remixCount ?? 0);
+  const parentSlug = useMemo(() => {
+    if (meta?.parentSlug) return meta.parentSlug;
+    const raw = pkg.provenance?.parentPackageId || '';
+    const cleaned = raw.trim().toLowerCase().replace(/^pkg-/, '');
+    return cleaned && cleaned !== pkg.slug ? cleaned : null;
+  }, [meta?.parentSlug, pkg.provenance?.parentPackageId, pkg.slug]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPublicRemixes(pkg.slug)
+      .then((res) => {
+        if (!cancelled) {
+          setPublicRemixTotal(Math.max(meta?.remixCount ?? 0, res.total));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [pkg.slug, meta?.remixCount]);
+
+  const handleShareGame = useCallback(async () => {
+    const res = await shareOrCopyUrl({
+      title: pkg.spec.title,
+      text: `Play ${pkg.spec.title} on GamePad`,
+      url: buildAbsolutePlayUrl(pkg.slug),
+    });
+    if (res === 'copied' || res === 'shared') {
+      setSharedFeedback(true);
+      window.setTimeout(() => setSharedFeedback(false), 2000);
+    }
+  }, [pkg.slug, pkg.spec.title]);
   const [spriteViewerOpen, setSpriteViewerOpen] = useState(
     isStudioPreview && initialSpritesOpen
   );
@@ -518,6 +568,34 @@ export function StudioPackagePlayOverlay({
               <span>Restart</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => void handleShareGame()}
+              className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#28376B] bg-[#18224A]/90 hover:bg-[#1F2D60] text-[11px] font-semibold text-[#7CEEFF] whitespace-nowrap cursor-pointer"
+            >
+              {sharedFeedback ? <Check className="w-3 h-3 text-emerald-300" /> : <Share2 className="w-3 h-3" />}
+              <span>{sharedFeedback ? 'Copied!' : 'Share'}</span>
+            </button>
+
+            <a
+              href={`/studio?remix=${encodeURIComponent(pkg.slug)}`}
+              className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#28376B] bg-[#18224A]/90 hover:bg-[#1F2D60] text-[11px] font-semibold text-amber-200 whitespace-nowrap no-underline"
+            >
+              <GitFork className="w-3 h-3" />
+              <span>Remix</span>
+            </a>
+
+            {publicRemixTotal > 0 && (
+              <a
+                href={`/?remixedFrom=${encodeURIComponent(pkg.slug)}`}
+                className="flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#08BCEB]/45 bg-[#08BCEB]/15 text-[11px] font-bold text-[#7CEEFF] whitespace-nowrap no-underline"
+              >
+                <span>
+                  {publicRemixTotal} {publicRemixTotal === 1 ? 'Remix' : 'Remixes'}
+                </span>
+              </a>
+            )}
+
             {isStudioPreview && (
               <>
                 <button
@@ -608,6 +686,29 @@ export function StudioPackagePlayOverlay({
                   </div>
                 )}
                 <h1 className="font-display text-2xl font-extrabold mb-2">{pkg.spec.title}</h1>
+                {(parentSlug || meta?.visibility === 'private' || meta?.visibility === 'friends') && (
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 mb-2.5">
+                    {meta?.visibility === 'private' && (
+                      <span className="px-2 py-0.5 rounded-full bg-slate-700/70 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-slate-200">
+                        Private
+                      </span>
+                    )}
+                    {meta?.visibility === 'friends' && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                        Friends / Link
+                      </span>
+                    )}
+                    {parentSlug && (
+                      <a
+                        href={`/?remixedFrom=${encodeURIComponent(parentSlug)}`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold text-cyan-200 no-underline"
+                      >
+                        <GitFork className="w-2.5 h-2.5" />
+                        From {parentSlug}
+                      </a>
+                    )}
+                  </div>
+                )}
                 <p className="text-xs text-slate-300 mb-4 leading-relaxed">
                   {driver.readyCopy.description}
                 </p>
@@ -620,6 +721,31 @@ export function StudioPackagePlayOverlay({
                     <Play className="w-4 h-4 fill-current" />
                     {driver.readyCopy.ctaLabel}
                   </button>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void handleShareGame()}
+                      className="py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      {sharedFeedback ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Share2 className="w-3.5 h-3.5 text-cyan-300" />}
+                      {sharedFeedback ? 'Copied!' : 'Share'}
+                    </button>
+                    <a
+                      href={`/studio?remix=${encodeURIComponent(pkg.slug)}`}
+                      className="py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center justify-center gap-1 text-white no-underline"
+                    >
+                      <GitFork className="w-3.5 h-3.5 text-amber-300" />
+                      Remix
+                    </a>
+                  </div>
+                  {publicRemixTotal > 0 && (
+                    <a
+                      href={`/?remixedFrom=${encodeURIComponent(pkg.slug)}`}
+                      className="w-full py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-[11px] font-bold no-underline"
+                    >
+                      View {publicRemixTotal} public {publicRemixTotal === 1 ? 'remix' : 'remixes'} →
+                    </a>
+                  )}
                   {isStudioPreview && (
                     <button
                       type="button"
@@ -677,6 +803,23 @@ export function StudioPackagePlayOverlay({
                     <RotateCcw className="w-4 h-4" />
                     Play Stage {stage} Again
                   </button>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void handleShareGame()}
+                      className="py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      {sharedFeedback ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Share2 className="w-3.5 h-3.5 text-cyan-300" />}
+                      {sharedFeedback ? 'Copied!' : 'Share URL'}
+                    </button>
+                    <a
+                      href={`/studio?remix=${encodeURIComponent(pkg.slug)}`}
+                      className="py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold inline-flex items-center justify-center gap-1 text-white no-underline"
+                    >
+                      <GitFork className="w-3.5 h-3.5 text-amber-300" />
+                      Remix This
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

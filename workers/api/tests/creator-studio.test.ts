@@ -251,6 +251,7 @@ describe('Creator Studio V2 API (/api/studio)', () => {
       body: JSON.stringify({
         title: 'Amber Rule Cat',
         slug: 'amber-rule-cat',
+        visibility: 'public',
         behaviorRules: [
           {
             id: 'rule-perfect-100',
@@ -638,12 +639,13 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     expect(uiRes.status).toBe(200);
   });
 
-  it('enforces arcade_games PK, UNIQUE(slug), and FK(parent_game_id) constraints on Factory V2 saves and remixes', async () => {
+  it('enforces arcade_games PK, UNIQUE(slug), FK(parent_game_id), 3-tier visibility, ownership, remixes, and Feed discovery', async () => {
     interface StoredArcadeRow {
       id: string;
       slug: string;
       title: string;
       author_name: string;
+      author_player_id: string | null;
       mechanic: string;
       environment: string;
       template_kind: string;
@@ -661,6 +663,9 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     const rowsBySlug = new Map<string, StoredArcadeRow>();
 
     const strictMockDb = {
+      async batch(stmts: Array<{ all: () => Promise<unknown> }>) {
+        return Promise.all(stmts.map((s) => s.all()));
+      },
       prepare(sql: string) {
         const normalized = sql.replace(/\s+/g, ' ').trim();
         let params: unknown[] = [];
@@ -691,6 +696,12 @@ describe('Creator Studio V2 API (/api/studio)', () => {
               return (row ? { template_kind: row.template_kind } : null) as T | null;
             }
             if (
+              normalized.includes('FROM arcade_games WHERE slug = ? AND schema_version = 3')
+            ) {
+              const row = rowsBySlug.get(String(params[0]));
+              return (row && row.schema_version === 3 ? row : null) as T | null;
+            }
+            if (
               normalized.startsWith(
                 'SELECT spec_json FROM arcade_games WHERE slug = ? AND schema_version = 3'
               )
@@ -703,10 +714,24 @@ describe('Creator Studio V2 API (/api/studio)', () => {
             return null;
           },
           async all<T>() {
-            if (normalized.includes("FROM arcade_games WHERE schema_version = 3")) {
-              const results = [...rowsById.values()]
-                .filter((r) => r.schema_version === 3 && r.visibility === 'public')
-                .map((r) => ({ spec_json: r.spec_json }));
+            if (normalized.includes('FROM arcade_games') && normalized.includes('author_player_id = ?')) {
+              const ownerId = String(params[0]);
+              const results = [...rowsById.values()].filter(
+                (r) => r.template_kind !== 'system' && r.author_player_id === ownerId
+              );
+              return { results: results as T[] };
+            }
+            if (
+              normalized.includes('FROM arcade_games') &&
+              normalized.includes("visibility = 'public'")
+            ) {
+              const results = [...rowsById.values()].filter(
+                (r) =>
+                  r.visibility === 'public' &&
+                  (!normalized.includes("template_kind != 'system'") ||
+                    r.template_kind !== 'system') &&
+                  (!normalized.includes('schema_version = 3') || r.schema_version === 3)
+              );
               return { results: results as T[] };
             }
             return { results: [] as T[] };
@@ -718,8 +743,10 @@ describe('Creator Studio V2 API (/api/studio)', () => {
                 slug,
                 title,
                 author_name,
+                author_player_id,
                 environment,
                 template_kind,
+                visibility,
                 spec_json,
                 parent_game_id,
                 created_at,
@@ -728,6 +755,8 @@ describe('Creator Studio V2 API (/api/studio)', () => {
                 string,
                 string,
                 string,
+                string,
+                string | null,
                 string,
                 string,
                 string,
@@ -750,10 +779,11 @@ describe('Creator Studio V2 API (/api/studio)', () => {
                 slug,
                 title,
                 author_name,
+                author_player_id,
                 mechanic: 'factory_v2',
                 environment,
                 template_kind,
-                visibility: 'public',
+                visibility,
                 schema_version: 3,
                 spec_json,
                 parent_game_id,
@@ -766,16 +796,56 @@ describe('Creator Studio V2 API (/api/studio)', () => {
               rowsBySlug.set(slug, row);
               return { success: true, meta: { changes: 1 } };
             }
-            if (normalized.startsWith('UPDATE arcade_games SET title = ?')) {
-              const [title, author_name, environment, template_kind, spec_json, updated_at, id] =
-                params as [string, string, string, string, string, number, string];
+            if (normalized.startsWith('UPDATE arcade_games SET title = ?, author_name = ?')) {
+              const [
+                title,
+                author_name,
+                author_player_id,
+                environment,
+                template_kind,
+                visibility,
+                spec_json,
+                updated_at,
+                id,
+              ] = params as [
+                string,
+                string,
+                string | null,
+                string,
+                string,
+                string,
+                string,
+                number,
+                string,
+              ];
               const row = rowsById.get(id);
               if (row) {
                 row.title = title;
                 row.author_name = author_name;
+                row.author_player_id = row.author_player_id ?? author_player_id;
                 row.environment = environment;
                 row.template_kind = template_kind;
+                row.visibility = visibility;
                 row.spec_json = spec_json;
+                row.updated_at = updated_at;
+              }
+              return { success: true, meta: { changes: row ? 1 : 0 } };
+            }
+            if (normalized.startsWith('UPDATE arcade_games SET title = ?, visibility = ?')) {
+              const [title, visibility, spec_json, viewerId, updated_at, id] = params as [
+                string,
+                string,
+                string,
+                string | null,
+                number,
+                string,
+              ];
+              const row = rowsById.get(id);
+              if (row) {
+                row.title = title;
+                row.visibility = visibility;
+                row.spec_json = spec_json;
+                row.author_player_id = row.author_player_id ?? viewerId;
                 row.updated_at = updated_at;
               }
               return { success: true, meta: { changes: row ? 1 : 0 } };
@@ -783,6 +853,15 @@ describe('Creator Studio V2 API (/api/studio)', () => {
             if (normalized.startsWith('UPDATE arcade_games SET remix_count = remix_count + 1')) {
               const row = rowsById.get(String(params[0]));
               if (row) row.remix_count += 1;
+              return { success: true, meta: { changes: row ? 1 : 0 } };
+            }
+            if (normalized.startsWith('DELETE FROM arcade_games WHERE id = ?')) {
+              const id = String(params[0]);
+              const row = rowsById.get(id);
+              if (row) {
+                rowsById.delete(id);
+                rowsBySlug.delete(row.slug);
+              }
               return { success: true, meta: { changes: row ? 1 : 0 } };
             }
             return { success: true, meta: { changes: 0 } };
@@ -793,13 +872,23 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     };
 
     const env = { DB: strictMockDb as unknown as D1Database };
+    const ownerHeaders = {
+      'Content-Type': 'application/json',
+      'X-Player-ID': 'creator_owner_001',
+      'CF-Connecting-IP': '198.51.100.10',
+    };
+    const otherHeaders = {
+      'Content-Type': 'application/json',
+      'X-Player-ID': 'other_viewer_999',
+      'CF-Connecting-IP': '198.51.100.11',
+    };
 
-    // 1. Remix code-only built-in catalog package (pkg-cat-jump is NOT in D1)
+    // 1. Remix code-only built-in catalog package (defaults to PRIVATE & stamps owner)
     const firstRes = await app.request(
       '/api/studio/factory/packages/cat-jump/remix',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: ownerHeaders,
         body: JSON.stringify({
           title: 'Cat Jump Remix',
           authorDisplay: 'StrictD1Tester',
@@ -811,46 +900,140 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     const firstData = (await firstRes.json()) as {
       remixed: boolean;
       slug: string;
+      visibility: string;
       package: { packageId: string; provenance: { parentPackageId: string | null } };
     };
     expect(firstData.remixed).toBe(true);
+    expect(firstData.visibility).toBe('private');
     expect(firstData.package.provenance.parentPackageId).toBe('pkg-cat-jump');
     expect(rowsBySlug.get(firstData.slug)?.parent_game_id).toBeNull();
+    expect(rowsBySlug.get(firstData.slug)?.author_player_id).toBe('creator_owner_001');
 
-    // Fetch back from D1
+    // Non-owner blocked from PRIVATE remix (403); owner allowed (200)
+    const blockedGet = await app.request(
+      `/api/studio/factory/packages/${firstData.slug}`,
+      { headers: otherHeaders },
+      env
+    );
+    expect(blockedGet.status).toBe(403);
+
     const getFirstRes = await app.request(
       `/api/studio/factory/packages/${firstData.slug}`,
-      undefined,
+      { headers: ownerHeaders },
       env
     );
     expect(getFirstRes.status).toBe(200);
-    const getFirstData = (await getFirstRes.json()) as { source: string; package: { slug: string } };
+    const getFirstData = (await getFirstRes.json()) as {
+      source: string;
+      visibility: string;
+      isOwner: boolean;
+      package: { slug: string };
+    };
     expect(getFirstData.source).toBe('d1');
-    expect(getFirstData.package.slug).toBe(firstData.slug);
+    expect(getFirstData.visibility).toBe('private');
+    expect(getFirstData.isOwner).toBe(true);
 
-    // 2. Second remix with the exact same title generates a unique slug (no PK/UNIQUE collision)
+    // Non-owner cannot PATCH or DELETE
+    const deniedPatch = await app.request(
+      `/api/studio/factory/packages/${firstData.slug}`,
+      {
+        method: 'PATCH',
+        headers: otherHeaders,
+        body: JSON.stringify({ visibility: 'public' }),
+      },
+      env
+    );
+    expect(deniedPatch.status).toBe(403);
+
+    const deniedDelete = await app.request(
+      `/api/studio/factory/packages/${firstData.slug}`,
+      { method: 'DELETE', headers: otherHeaders },
+      env
+    );
+    expect(deniedDelete.status).toBe(403);
+
+    // Owner flips PRIVATE -> PUBLIC
+    const patchRes = await app.request(
+      `/api/studio/factory/packages/${firstData.slug}`,
+      {
+        method: 'PATCH',
+        headers: ownerHeaders,
+        body: JSON.stringify({ visibility: 'public' }),
+      },
+      env
+    );
+    expect(patchRes.status).toBe(200);
+    expect(rowsBySlug.get(firstData.slug)?.visibility).toBe('public');
+
+    // 2. Second remix with the exact same title generates a unique slug & stays FRIENDS
     const secondRes = await app.request(
       '/api/studio/factory/packages/cat-jump/remix',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: ownerHeaders,
         body: JSON.stringify({
           title: 'Cat Jump Remix',
           authorDisplay: 'StrictD1Tester',
+          visibility: 'friends',
         }),
       },
       env
     );
     expect(secondRes.status).toBe(201);
-    const secondData = (await secondRes.json()) as { slug: string };
+    const secondData = (await secondRes.json()) as { slug: string; visibility: string };
     expect(secondData.slug).not.toBe(firstData.slug);
+    expect(secondData.visibility).toBe('friends');
+
+    // Public remixes list of cat-jump ONLY returns public remix (excludes friends)
+    const publicRemixesRes = await app.request(
+      '/api/studio/factory/packages/cat-jump/remixes',
+      undefined,
+      env
+    );
+    expect(publicRemixesRes.status).toBe(200);
+    const publicRemixesData = (await publicRemixesRes.json()) as {
+      total: number;
+      remixes: Array<{ slug: string }>;
+    };
+    expect(publicRemixesData.total).toBe(1);
+    expect(publicRemixesData.remixes[0]?.slug).toBe(firstData.slug);
+
+    // /api/studio/my-creations returns BOTH public and friends remixes for owner
+    const mineRes = await app.request(
+      '/api/studio/my-creations',
+      { headers: ownerHeaders },
+      env
+    );
+    expect(mineRes.status).toBe(200);
+    const mineData = (await mineRes.json()) as { remixes: Array<{ slug: string }> };
+    expect(mineData.remixes.length).toBe(2);
+
+    // Feed integration: ?remixedFrom=cat-jump returns public remix; ?mine=1 returns both
+    const feedRemixesRes = await app.request(
+      '/api/feed?remixedFrom=cat-jump',
+      { headers: otherHeaders },
+      env
+    );
+    expect(feedRemixesRes.status).toBe(200);
+    const feedRemixesData = (await feedRemixesRes.json()) as {
+      total: number;
+      items: Array<{ id: string; remixedFromId?: string | null }>;
+    };
+    expect(feedRemixesData.total).toBe(1);
+    expect(feedRemixesData.items[0]?.id).toBe(firstData.slug);
+    expect(feedRemixesData.items[0]?.remixedFromId).toBe('cat-jump');
+
+    const feedMineRes = await app.request('/api/feed?mine=1', { headers: ownerHeaders }, env);
+    expect(feedMineRes.status).toBe(200);
+    const feedMineData = (await feedMineRes.json()) as { total: number };
+    expect(feedMineData.total).toBe(2);
 
     // 3. Remixing a D1-stored remix sets parent_game_id and increments parent remix_count
     const childRes = await app.request(
       `/api/studio/factory/packages/${firstData.slug}/remix`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: ownerHeaders,
         body: JSON.stringify({
           title: 'Cat Jump Child Remix',
           authorDisplay: 'StrictD1Tester',
@@ -878,29 +1061,41 @@ describe('Creator Studio V2 API (/api/studio)', () => {
       '/api/studio/factory/packages',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: ownerHeaders,
         body: JSON.stringify({ pkg: pkgToSave }),
       },
       env
     );
     expect(saveRes1.status).toBe(201);
     expect(rowsBySlug.get('cat-jump-direct-save')?.parent_game_id).toBeNull();
+    expect(rowsBySlug.get('cat-jump-direct-save')?.visibility).toBe('private');
 
     const saveRes2 = await app.request(
       '/api/studio/factory/packages',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: ownerHeaders,
         body: JSON.stringify({
           pkg: {
             ...pkgToSave,
             spec: { ...pkgToSave.spec, title: 'Cat Jump Direct Save v2' },
           },
+          visibility: 'public',
         }),
       },
       env
     );
     expect(saveRes2.status).toBe(201);
     expect(rowsBySlug.get('cat-jump-direct-save')?.title).toBe('Cat Jump Direct Save v2');
+    expect(rowsBySlug.get('cat-jump-direct-save')?.visibility).toBe('public');
+
+    // 5. Owner deletes remix cleanly
+    const delRes = await app.request(
+      `/api/studio/factory/packages/${childData.slug}`,
+      { method: 'DELETE', headers: ownerHeaders },
+      env
+    );
+    expect(delRes.status).toBe(200);
+    expect(rowsBySlug.has(childData.slug)).toBe(false);
   });
 });

@@ -20,6 +20,7 @@ import {
   type GameCommentDTO,
 } from '@crickiq/shared';
 import { getApiBaseUrl, getPlayerId } from '../services/storage';
+import { listLocalPublishedRemixSlugs } from '../services/studio-creations';
 
 export interface FeedLeaderboardEntry {
   rank: number;
@@ -54,7 +55,9 @@ export interface FeedDiscoveryFilters {
   q?: string | null;
   tag?: string | null;
   creator?: string | null;
+  remixedFrom?: string | null;
   saved?: boolean;
+  mine?: boolean;
   mode?: 'live' | 'video' | 'playable' | null;
 }
 
@@ -172,7 +175,7 @@ export function buildOfflineFallbackFeed(
 
   const popularTags = buildTagSummaries(allItems);
 
-  if (tab === 'following' || filters?.saved) {
+  if (tab === 'following' || filters?.saved || filters?.mine || filters?.remixedFrom) {
     return {
       tab,
       items: [],
@@ -247,7 +250,9 @@ export async function fetchFeed(params: {
   q?: string | null;
   tag?: string | null;
   creator?: string | null;
+  remixedFrom?: string | null;
   saved?: boolean;
+  mine?: boolean;
   mode?: 'live' | 'video' | 'playable' | null;
   includeTags?: boolean;
 }): Promise<{ data: FeedResponseDTO; offline: boolean }> {
@@ -262,7 +267,17 @@ export async function fetchFeed(params: {
   if (params.q && params.q.trim()) qs.set('q', params.q.trim());
   if (params.tag && params.tag.trim()) qs.set('tag', normalizeHashtag(params.tag));
   if (params.creator && params.creator.trim()) qs.set('creator', params.creator.trim());
+  if (params.remixedFrom && params.remixedFrom.trim()) {
+    qs.set('remixedFrom', params.remixedFrom.trim().toLowerCase());
+  }
   if (params.saved) qs.set('saved', '1');
+  if (params.mine) {
+    qs.set('mine', '1');
+    const localSlugs = listLocalPublishedRemixSlugs();
+    if (localSlugs.length > 0) {
+      qs.set('slugs', localSlugs.join(','));
+    }
+  }
   if (params.mode) qs.set('mode', params.mode);
   if (params.includeTags) qs.set('includeTags', '1');
 
@@ -282,7 +297,9 @@ export async function fetchFeed(params: {
       q: params.q,
       tag: params.tag,
       creator: params.creator,
+      remixedFrom: params.remixedFrom,
       saved: params.saved,
+      mine: params.mine,
       mode: params.mode,
     });
     return { data: fallback, offline: true };
