@@ -637,4 +637,270 @@ describe('Creator Studio V2 API (/api/studio)', () => {
     });
     expect(uiRes.status).toBe(200);
   });
+
+  it('enforces arcade_games PK, UNIQUE(slug), and FK(parent_game_id) constraints on Factory V2 saves and remixes', async () => {
+    interface StoredArcadeRow {
+      id: string;
+      slug: string;
+      title: string;
+      author_name: string;
+      mechanic: string;
+      environment: string;
+      template_kind: string;
+      visibility: string;
+      schema_version: number;
+      spec_json: string;
+      parent_game_id: string | null;
+      play_count: number;
+      remix_count: number;
+      created_at: number;
+      updated_at: number;
+    }
+
+    const rowsById = new Map<string, StoredArcadeRow>();
+    const rowsBySlug = new Map<string, StoredArcadeRow>();
+
+    const strictMockDb = {
+      prepare(sql: string) {
+        const normalized = sql.replace(/\s+/g, ' ').trim();
+        let params: unknown[] = [];
+        const stmt = {
+          bind(...values: unknown[]) {
+            params = values;
+            return stmt;
+          },
+          async first<T>() {
+            if (normalized.startsWith('SELECT id FROM arcade_games WHERE id = ?')) {
+              const row = rowsById.get(String(params[0]));
+              return (row ? { id: row.id } : null) as T | null;
+            }
+            if (normalized.startsWith('SELECT id FROM arcade_games WHERE slug = ? OR id = ?')) {
+              const row = rowsBySlug.get(String(params[0])) ?? rowsById.get(String(params[1]));
+              return (row ? { id: row.id } : null) as T | null;
+            }
+            if (
+              normalized.startsWith(
+                'SELECT id, template_kind FROM arcade_games WHERE slug = ? OR id = ?'
+              )
+            ) {
+              const row = rowsBySlug.get(String(params[0])) ?? rowsById.get(String(params[1]));
+              return (row ? { id: row.id, template_kind: row.template_kind } : null) as T | null;
+            }
+            if (normalized.startsWith('SELECT template_kind FROM arcade_games WHERE slug = ?')) {
+              const row = rowsBySlug.get(String(params[0]));
+              return (row ? { template_kind: row.template_kind } : null) as T | null;
+            }
+            if (
+              normalized.startsWith(
+                'SELECT spec_json FROM arcade_games WHERE slug = ? AND schema_version = 3'
+              )
+            ) {
+              const row = rowsBySlug.get(String(params[0]));
+              return (row && row.schema_version === 3
+                ? { spec_json: row.spec_json }
+                : null) as T | null;
+            }
+            return null;
+          },
+          async all<T>() {
+            if (normalized.includes("FROM arcade_games WHERE schema_version = 3")) {
+              const results = [...rowsById.values()]
+                .filter((r) => r.schema_version === 3 && r.visibility === 'public')
+                .map((r) => ({ spec_json: r.spec_json }));
+              return { results: results as T[] };
+            }
+            return { results: [] as T[] };
+          },
+          async run() {
+            if (normalized.startsWith('INSERT INTO arcade_games')) {
+              const [
+                id,
+                slug,
+                title,
+                author_name,
+                environment,
+                template_kind,
+                spec_json,
+                parent_game_id,
+                created_at,
+                updated_at,
+              ] = params as [
+                string,
+                string,
+                string,
+                string,
+                string,
+                string,
+                string,
+                string | null,
+                number,
+                number,
+              ];
+              if (rowsById.has(id)) {
+                throw new Error('D1_ERROR: UNIQUE constraint failed: arcade_games.id');
+              }
+              if (rowsBySlug.has(slug)) {
+                throw new Error('D1_ERROR: UNIQUE constraint failed: arcade_games.slug');
+              }
+              if (parent_game_id !== null && !rowsById.has(parent_game_id)) {
+                throw new Error('D1_ERROR: FOREIGN KEY constraint failed');
+              }
+              const row: StoredArcadeRow = {
+                id,
+                slug,
+                title,
+                author_name,
+                mechanic: 'factory_v2',
+                environment,
+                template_kind,
+                visibility: 'public',
+                schema_version: 3,
+                spec_json,
+                parent_game_id,
+                play_count: 0,
+                remix_count: 0,
+                created_at,
+                updated_at,
+              };
+              rowsById.set(id, row);
+              rowsBySlug.set(slug, row);
+              return { success: true, meta: { changes: 1 } };
+            }
+            if (normalized.startsWith('UPDATE arcade_games SET title = ?')) {
+              const [title, author_name, environment, template_kind, spec_json, updated_at, id] =
+                params as [string, string, string, string, string, number, string];
+              const row = rowsById.get(id);
+              if (row) {
+                row.title = title;
+                row.author_name = author_name;
+                row.environment = environment;
+                row.template_kind = template_kind;
+                row.spec_json = spec_json;
+                row.updated_at = updated_at;
+              }
+              return { success: true, meta: { changes: row ? 1 : 0 } };
+            }
+            if (normalized.startsWith('UPDATE arcade_games SET remix_count = remix_count + 1')) {
+              const row = rowsById.get(String(params[0]));
+              if (row) row.remix_count += 1;
+              return { success: true, meta: { changes: row ? 1 : 0 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          },
+        };
+        return stmt;
+      },
+    };
+
+    const env = { DB: strictMockDb as unknown as D1Database };
+
+    // 1. Remix code-only built-in catalog package (pkg-cat-jump is NOT in D1)
+    const firstRes = await app.request(
+      '/api/studio/factory/packages/cat-jump/remix',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: 'Cat Jump Remix',
+          authorDisplay: 'StrictD1Tester',
+        }),
+      },
+      env
+    );
+    expect(firstRes.status).toBe(201);
+    const firstData = (await firstRes.json()) as {
+      remixed: boolean;
+      slug: string;
+      package: { packageId: string; provenance: { parentPackageId: string | null } };
+    };
+    expect(firstData.remixed).toBe(true);
+    expect(firstData.package.provenance.parentPackageId).toBe('pkg-cat-jump');
+    expect(rowsBySlug.get(firstData.slug)?.parent_game_id).toBeNull();
+
+    // Fetch back from D1
+    const getFirstRes = await app.request(
+      `/api/studio/factory/packages/${firstData.slug}`,
+      undefined,
+      env
+    );
+    expect(getFirstRes.status).toBe(200);
+    const getFirstData = (await getFirstRes.json()) as { source: string; package: { slug: string } };
+    expect(getFirstData.source).toBe('d1');
+    expect(getFirstData.package.slug).toBe(firstData.slug);
+
+    // 2. Second remix with the exact same title generates a unique slug (no PK/UNIQUE collision)
+    const secondRes = await app.request(
+      '/api/studio/factory/packages/cat-jump/remix',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: 'Cat Jump Remix',
+          authorDisplay: 'StrictD1Tester',
+        }),
+      },
+      env
+    );
+    expect(secondRes.status).toBe(201);
+    const secondData = (await secondRes.json()) as { slug: string };
+    expect(secondData.slug).not.toBe(firstData.slug);
+
+    // 3. Remixing a D1-stored remix sets parent_game_id and increments parent remix_count
+    const childRes = await app.request(
+      `/api/studio/factory/packages/${firstData.slug}/remix`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: 'Cat Jump Child Remix',
+          authorDisplay: 'StrictD1Tester',
+        }),
+      },
+      env
+    );
+    expect(childRes.status).toBe(201);
+    const childData = (await childRes.json()) as { slug: string };
+    expect(rowsBySlug.get(childData.slug)?.parent_game_id).toBe(firstData.package.packageId);
+    expect(rowsBySlug.get(firstData.slug)?.remix_count).toBe(1);
+
+    // 4. Direct POST /factory/packages with non-D1 parentPackageId succeeds and re-save updates in place
+    const pkgToSave = {
+      ...firstData.package,
+      packageId: 'pkg-cat-jump-direct-save',
+      slug: 'cat-jump-direct-save',
+      spec: {
+        ...(firstData.package as { spec: Record<string, unknown> }).spec,
+        id: 'cat-jump-direct-save',
+        title: 'Cat Jump Direct Save',
+      },
+    };
+    const saveRes1 = await app.request(
+      '/api/studio/factory/packages',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pkg: pkgToSave }),
+      },
+      env
+    );
+    expect(saveRes1.status).toBe(201);
+    expect(rowsBySlug.get('cat-jump-direct-save')?.parent_game_id).toBeNull();
+
+    const saveRes2 = await app.request(
+      '/api/studio/factory/packages',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pkg: {
+            ...pkgToSave,
+            spec: { ...pkgToSave.spec, title: 'Cat Jump Direct Save v2' },
+          },
+        }),
+      },
+      env
+    );
+    expect(saveRes2.status).toBe(201);
+    expect(rowsBySlug.get('cat-jump-direct-save')?.title).toBe('Cat Jump Direct Save v2');
+  });
 });

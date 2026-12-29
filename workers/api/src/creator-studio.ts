@@ -1836,6 +1836,117 @@ creatorStudioRouter.post('/worlds/:slug/remix', async (c) => {
   }
 });
 
+async function resolveExistingParentGameId(
+  db: D1Database,
+  candidateParentId: string | null | undefined
+): Promise<string | null> {
+  if (!candidateParentId) return null;
+  const row = await db
+    .prepare('SELECT id FROM arcade_games WHERE id = ?')
+    .bind(candidateParentId)
+    .first<{ id: string }>();
+  return row?.id ?? null;
+}
+
+async function upsertFactoryPackageRow(
+  db: D1Database,
+  pkg: GamePackageV2,
+  templateKind: 'system' | 'community',
+  parentGameId: string | null,
+  now: number
+): Promise<void> {
+  const existing = await db
+    .prepare('SELECT id FROM arcade_games WHERE slug = ? OR id = ?')
+    .bind(pkg.slug, pkg.packageId)
+    .first<{ id: string }>();
+
+  const specJson = JSON.stringify(pkg);
+  if (existing) {
+    await db
+      .prepare(
+        `UPDATE arcade_games
+         SET title = ?,
+             author_name = ?,
+             environment = ?,
+             template_kind = ?,
+             visibility = 'public',
+             schema_version = 3,
+             spec_json = ?,
+             updated_at = ?
+         WHERE id = ?`
+      )
+      .bind(
+        pkg.spec.title,
+        pkg.provenance.authorDisplay,
+        pkg.spec.assets.paletteId,
+        templateKind,
+        specJson,
+        now,
+        existing.id
+      )
+      .run();
+    return;
+  }
+
+  await db
+    .prepare(
+      `INSERT INTO arcade_games
+       (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'factory_v2', ?, ?, 'public', 3, ?, ?, 0, 0, ?, ?)`
+    )
+    .bind(
+      pkg.packageId,
+      pkg.slug,
+      pkg.spec.title,
+      pkg.provenance.authorDisplay,
+      pkg.spec.assets.paletteId,
+      templateKind,
+      specJson,
+      parentGameId,
+      pkg.provenance.createdAt || now,
+      now
+    )
+    .run();
+}
+
+async function resolveUniqueFactoryRemixSlug(
+  baseSlug: string,
+  explicitSlug: boolean,
+  db?: D1Database
+): Promise<string> {
+  const isTaken = async (slug: string): Promise<{ taken: boolean; isSystem: boolean }> => {
+    if (getFactoryPackageBySlug(slug)) {
+      return { taken: true, isSystem: true };
+    }
+    if (db) {
+      const existing = await db
+        .prepare('SELECT id, template_kind FROM arcade_games WHERE slug = ? OR id = ?')
+        .bind(slug, `pkg-${slug}`)
+        .first<{ id: string; template_kind: string }>();
+      if (existing) {
+        return { taken: true, isSystem: existing.template_kind === 'system' };
+      }
+      return { taken: false, isSystem: false };
+    }
+    return { taken: memoryFactoryPackages.has(slug), isSystem: false };
+  };
+
+  const initial = await isTaken(baseSlug);
+  if (!initial.taken || (explicitSlug && !initial.isSystem)) {
+    return baseSlug;
+  }
+
+  const trimmedBase = baseSlug.slice(0, 41).replace(/-+$/g, '') || 'remix';
+  for (let i = 0; i < 8; i++) {
+    const suffix = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+    const candidate = `${trimmedBase}-${suffix}`;
+    if (!isValidSlug(candidate)) continue;
+    const status = await isTaken(candidate);
+    if (!status.taken) return candidate;
+  }
+  return `${trimmedBase.slice(0, 36)}-${Date.now().toString(36).slice(-6)}`;
+}
+
 creatorStudioRouter.get('/factory/packages', async (c) => {
   const bySlug = new Map<string, GamePackageV2>();
   for (const builtIn of FACTORY_CATALOG_PACKAGES) {
@@ -1940,31 +2051,7 @@ creatorStudioRouter.post('/factory/promote', async (c) => {
     const playUrl = `/arcade/play/${promotedPkg.slug}`;
 
     if (c.env?.DB) {
-      await c.env.DB.prepare(
-        `INSERT INTO arcade_games
-         (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 'factory_v2', ?, 'system', 'public', 3, ?, NULL, 0, 0, ?, ?)
-         ON CONFLICT(slug) DO UPDATE SET
-           title = excluded.title,
-           author_name = excluded.author_name,
-           environment = excluded.environment,
-           template_kind = 'system',
-           visibility = 'public',
-           schema_version = 3,
-           spec_json = excluded.spec_json,
-           updated_at = excluded.updated_at`
-      )
-        .bind(
-          promotedPkg.packageId,
-          promotedPkg.slug,
-          promotedPkg.spec.title,
-          promotedPkg.provenance.authorDisplay,
-          promotedPkg.spec.assets.paletteId,
-          JSON.stringify(promotedPkg),
-          promotedPkg.provenance.createdAt || now,
-          now
-        )
-        .run();
+      await upsertFactoryPackageRow(c.env.DB, promotedPkg, 'system', null, now);
     } else {
       memoryFactoryPackages.set(promotedPkg.slug, promotedPkg);
     }
@@ -1987,7 +2074,7 @@ creatorStudioRouter.post('/factory/promote', async (c) => {
 // Safe creator-accessible save & provenance-preserving remix for GamePackageV2
 creatorStudioRouter.post('/factory/packages', async (c) => {
   try {
-    const body = await readJsonBody(c);
+    const body = await readJsonBody(c, MAX_SPRITE_JSON_BYTES);
     const rawPkg = body.pkg ?? body.package ?? body;
     const assetByteSizes =
       body.assetByteSizes && typeof body.assetByteSizes === 'object'
@@ -2036,29 +2123,11 @@ creatorStudioRouter.post('/factory/packages', async (c) => {
         return c.json({ error: 'Cannot overwrite system package.' }, 403);
       }
 
-      await c.env.DB.prepare(
-        `INSERT INTO arcade_games
-         (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 'factory_v2', ?, 'community', 'public', 3, ?, ?, 0, 0, ?, ?)
-         ON CONFLICT(slug) DO UPDATE SET
-           title = excluded.title,
-           author_name = excluded.author_name,
-           environment = excluded.environment,
-           spec_json = excluded.spec_json,
-           updated_at = excluded.updated_at`
-      )
-        .bind(
-          savedPkg.packageId,
-          savedPkg.slug,
-          savedPkg.spec.title,
-          savedPkg.provenance.authorDisplay,
-          savedPkg.spec.assets.paletteId,
-          JSON.stringify(savedPkg),
-          savedPkg.provenance.parentPackageId,
-          savedPkg.provenance.createdAt || now,
-          now
-        )
-        .run();
+      const dbParentGameId = await resolveExistingParentGameId(
+        c.env.DB,
+        savedPkg.provenance.parentPackageId
+      );
+      await upsertFactoryPackageRow(c.env.DB, savedPkg, 'community', dbParentGameId, now);
     } else {
       memoryFactoryPackages.set(savedPkg.slug, savedPkg);
     }
@@ -2105,7 +2174,7 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
   }
 
   try {
-    const body = await readJsonBody(c);
+    const body = await readJsonBody(c, MAX_SPRITE_JSON_BYTES);
     const customSheets =
       body.spriteSheetUrls && typeof body.spriteSheetUrls === 'object'
         ? (body.spriteSheetUrls as Record<string, string>)
@@ -2161,36 +2230,33 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
     }
 
     const now = Date.now();
+    const explicitSlug = typeof body.slug === 'string' && body.slug.trim().length > 0;
+    const uniqueSlug = await resolveUniqueFactoryRemixSlug(
+      candidatePkg.slug,
+      explicitSlug,
+      c.env?.DB
+    );
     const savedRemix: GamePackageV2 = {
       ...candidatePkg,
+      slug: uniqueSlug,
+      packageId: `pkg-${uniqueSlug}`,
+      spec: { ...candidatePkg.spec, id: uniqueSlug },
       tier: 'creator_remix',
       certification: report,
       provenance: { ...candidatePkg.provenance, updatedAt: now },
     };
 
     if (c.env?.DB) {
-      await c.env.DB.prepare(
-        `INSERT INTO arcade_games
-         (id, slug, title, author_name, mechanic, environment, template_kind, visibility, schema_version, spec_json, parent_game_id, play_count, remix_count, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 'factory_v2', ?, 'community', 'public', 3, ?, ?, 0, 0, ?, ?)
-         ON CONFLICT(slug) DO UPDATE SET
-           title = excluded.title,
-           author_name = excluded.author_name,
-           spec_json = excluded.spec_json,
-           updated_at = excluded.updated_at`
-      )
-        .bind(
-          savedRemix.packageId,
-          savedRemix.slug,
-          savedRemix.spec.title,
-          savedRemix.provenance.authorDisplay,
-          savedRemix.spec.assets.paletteId,
-          JSON.stringify(savedRemix),
-          savedRemix.provenance.parentPackageId,
-          savedRemix.provenance.createdAt || now,
-          now
-        )
-        .run();
+      const dbParentGameId = await resolveExistingParentGameId(
+        c.env.DB,
+        savedRemix.provenance.parentPackageId
+      );
+      await upsertFactoryPackageRow(c.env.DB, savedRemix, 'community', dbParentGameId, now);
+      if (dbParentGameId) {
+        await c.env.DB.prepare('UPDATE arcade_games SET remix_count = remix_count + 1 WHERE id = ?')
+          .bind(dbParentGameId)
+          .run();
+      }
     } else {
       memoryFactoryPackages.set(savedRemix.slug, savedRemix);
     }

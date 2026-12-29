@@ -282,6 +282,7 @@ export function StudioFactoryRemixModal({
     try {
       const res = await fetch(`${getApiBaseUrl()}/api/studio/factory/packages/${encodeURIComponent(parentPkg.slug)}/remix`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title,
@@ -290,6 +291,7 @@ export function StudioFactoryRemixModal({
           behaviorRules,
           customPalette: customPalette ?? null,
           backdrop: backdrop ?? null,
+          world: worldSpec ?? null,
           spriteSheetUrls: { hero: heroSpriteUrl },
         }),
       });
