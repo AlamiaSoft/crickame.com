@@ -86,6 +86,51 @@ interface DiscoverState {
 }
 
 const SWIPE_HINT_KEY = 'gamepad_feed_swipe_hint_seen';
+const FEED_SWR_CACHE_KEY = 'gamepad_feed_swr_v1';
+const FEED_SWR_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+interface FeedSwrCache {
+  items: FeedGameCardDTO[];
+  total: number;
+  popularTags: FeedTagSummaryDTO[];
+  savedAt: number;
+}
+
+function readSwrFeedCache(): FeedSwrCache | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(FEED_SWR_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as FeedSwrCache;
+    if (
+      !parsed ||
+      !Array.isArray(parsed.items) ||
+      parsed.items.length === 0 ||
+      typeof parsed.savedAt !== 'number' ||
+      Date.now() - parsed.savedAt > FEED_SWR_MAX_AGE_MS
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeSwrFeedCache(items: FeedGameCardDTO[], total: number, popularTags: FeedTagSummaryDTO[]): void {
+  if (typeof localStorage === 'undefined' || items.length === 0) return;
+  try {
+    const payload: FeedSwrCache = {
+      items: items.slice(0, 24),
+      total,
+      popularTags,
+      savedAt: Date.now(),
+    };
+    localStorage.setItem(FEED_SWR_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 function readInitialUrlContext(): {
   pinnedSlug: string | null;
@@ -165,13 +210,22 @@ function readInitialSessionSummary(): SessionSummary | null {
 
 export function FeedApp() {
   const initialCtx = useMemo(() => readInitialUrlContext(), []);
+  const initialSwr = useMemo(
+    () =>
+      !initialCtx.pinnedSlug && !initialCtx.activeFilter && !initialCtx.discover.open
+        ? readSwrFeedCache()
+        : null,
+    [initialCtx.pinnedSlug, initialCtx.activeFilter, initialCtx.discover.open]
+  );
 
   const [tab, setTab] = useState<FeedTab>('for-you');
-  const [items, setItems] = useState<FeedGameCardDTO[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [popularTags, setPopularTags] = useState<FeedTagSummaryDTO[]>([]);
+  const [items, setItems] = useState<FeedGameCardDTO[]>(() => initialSwr?.items ?? []);
+  const [totalCount, setTotalCount] = useState(() => initialSwr?.total ?? 0);
+  const [popularTags, setPopularTags] = useState<FeedTagSummaryDTO[]>(
+    () => initialSwr?.popularTags ?? []
+  );
   const [nextCursor, setNextCursor] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => initialSwr === null);
   const [offline, setOffline] = useState(false);
 
   const [activeFilter, setActiveFilter] = useState<FeedActiveFilter | null>(initialCtx.activeFilter);
@@ -236,6 +290,13 @@ export function FeedApp() {
 
   const clampedIndex = items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
   const currentGame = items[clampedIndex] ?? null;
+  const lookaheadGame = !engaged ? items[clampedIndex + 2] ?? null : null;
+  const lookaheadVideoUrl =
+    lookaheadGame &&
+    lookaheadGame.previewMode === 'video-clip' &&
+    lookaheadGame.previewVideoUrl
+      ? lookaheadGame.previewVideoUrl
+      : null;
 
   const dismissSwipeHint = useCallback(() => {
     setShowSwipeHint(false);
@@ -330,7 +391,11 @@ export function FeedApp() {
     let cancelled = false;
     feedEpochRef.current += 1;
     loadingMoreRef.current = false;
-    setLoading(true);
+    const isDefaultForYou = tab === 'for-you' && !pinnedSlug && !activeFilter;
+    const hasWarmItems = isDefaultForYou && initialSwr !== null && items.length > 0;
+    if (!hasWarmItems) {
+      setLoading(true);
+    }
     void fetchFeed({
       tab,
       cursor: 0,
@@ -347,16 +412,25 @@ export function FeedApp() {
       if (cancelled) return;
       setItems(res.data.items);
       setTotalCount(res.data.total);
+      const nextTags =
+        res.data.popularTags && res.data.popularTags.length > 0
+          ? res.data.popularTags
+          : popularTags;
       if (res.data.popularTags && res.data.popularTags.length > 0) {
         setPopularTags(res.data.popularTags);
       }
+      if (isDefaultForYou && !res.offline) {
+        writeSwrFeedCache(res.data.items, res.data.total, nextTags);
+      }
       setNextCursor(res.data.nextCursor);
       setOffline(res.offline);
-      setActiveIndex(0);
-      setEngaged(false);
-      setDrawerMode('none');
-      if (feedRef.current) {
-        feedRef.current.scrollTo({ top: 0, behavior: 'auto' });
+      if (!hasWarmItems) {
+        setActiveIndex(0);
+        setEngaged(false);
+        setDrawerMode('none');
+        if (feedRef.current) {
+          feedRef.current.scrollTo({ top: 0, behavior: 'auto' });
+        }
       }
       setLoading(false);
     });
@@ -1767,6 +1841,20 @@ export function FeedApp() {
         onLaunchFilteredFeed={handleLaunchFilteredFeed}
         onToggleFollowCreator={handleFollowHandle}
       />
+
+      {/* Lookahead idx+2 video preloader (warms HTTP cache before entering adjacent slot) */}
+      {lookaheadVideoUrl && (
+        <video
+          key={lookaheadVideoUrl}
+          src={lookaheadVideoUrl}
+          preload="auto"
+          muted
+          playsInline
+          crossOrigin="anonymous"
+          aria-hidden="true"
+          className="hidden"
+        />
+      )}
 
       {/* Non-Blocking Toast */}
       {toastMsg && (

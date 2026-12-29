@@ -374,7 +374,7 @@ describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contr
 
   it('wires FeedApp pagination without self-cancelling loadingMore effect and shows total count', () => {
     const src = readFileSync(resolve(WEB_ROOT, 'src/feed/FeedApp.tsx'), 'utf8');
-    expect(src).toContain('const [totalCount, setTotalCount] = useState(0);');
+    expect(src).toContain('const [totalCount, setTotalCount] = useState(');
     expect(src).toContain('setTotalCount(res.data.total);');
     expect(src).toContain('Math.max(totalCount, items.length)');
     expect(src).toContain('limit: 40');
@@ -427,6 +427,25 @@ describe('Milestone 2 — FeedEmbedController, Host Bridge & Vertical Feed Contr
       expect(src).not.toContain('#0B1020');
       expect(src).not.toContain('#c3f400');
     }
+  });
+
+  it('wires TikTok Speed Engine: preload pool, dwell guard, SWR cache, lookahead, and edge caching', () => {
+    const playerSrc = readFileSync(resolve(WEB_ROOT, 'src/feed/UniversalFeedPlayer.tsx'), 'utf8');
+    const appSrc = readFileSync(resolve(WEB_ROOT, 'src/feed/FeedApp.tsx'), 'utf8');
+    const apiSrc = readFileSync(resolve(WEB_ROOT, '../../workers/api/src/feed.ts'), 'utf8');
+
+    expect(playerSrc).toContain("slotRole === 'adjacent'");
+    expect(playerSrc).toContain("active={slotRole === 'active'}");
+    expect(playerSrc).toContain('dwellReady');
+    expect(playerSrc).toContain('350');
+
+    expect(appSrc).toContain('gamepad_feed_swr_v1');
+    expect(appSrc).toContain('clampedIndex + 2');
+    expect(appSrc).toContain('lookaheadVideoUrl');
+
+    expect(apiSrc).toContain('caches');
+    expect(apiSrc).toContain('db.batch');
+    expect(apiSrc).toContain('invalidateGlobalFeedCountsCache');
   });
 
   it('wires UniversalFeedPlayer with video+music preview, playsInline, onError fallback, and clean tokens', () => {

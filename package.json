@@ -18,6 +18,8 @@
     "dev:studio": "node tools/gamepad-studio/server/index.mjs",
     "build:studio": "pnpm --filter @gamepad/studio run build",
     "generate:levels": "npx tsx scripts/generate-year-levels.ts",
+    "clips:capture": "node scripts/capture-feed-clips.mjs",
+    "clips:optimize": "node scripts/optimize-feed-clips.mjs --upload",
     "dev": "pnpm --parallel --filter @crickiq/web --filter @crickiq/api dev",
     "db:migrate:local": "pnpm --filter @crickiq/api exec wrangler d1 migrations apply crickiq-db --local"
   },

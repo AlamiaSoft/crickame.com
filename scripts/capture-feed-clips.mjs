@@ -19,6 +19,11 @@ import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
+import {
+  resolveFullFfmpegPath,
+  transcodeToFastStartMp4,
+  uploadClipToR2,
+} from './optimize-feed-clips.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -122,6 +127,8 @@ function parseArgs(argv) {
     viewport: false,
     local: false,
     profile: '',
+    format: 'mp4',
+    ffmpeg: process.env.FFMPEG_PATH || '',
     duration: 5.5,
     out: 'tmp/feed-clips',
     upload: 'none',
@@ -135,6 +142,8 @@ function parseArgs(argv) {
     else if (raw === '--viewport') args.viewport = true;
     else if (raw === '--local') args.local = true;
     else if (raw.startsWith('--profile=')) args.profile = raw.slice(10).trim().toLowerCase();
+    else if (raw.startsWith('--format=')) args.format = raw.slice(9).trim().toLowerCase();
+    else if (raw.startsWith('--ffmpeg=')) args.ffmpeg = raw.slice(9).replace(/^["']|["']$/g, '');
     else if (raw.startsWith('--url=')) args.url = raw.slice(6).replace(/\/+$/, '');
     else if (raw.startsWith('--games=')) {
       args.games = raw
@@ -918,6 +927,13 @@ async function main() {
   const routeMap = loadCatalogRoutes();
   await loadRemoteCartridgeRoutes(args.apiUrl, routeMap);
   const ffmpegExe = findFfmpegPath();
+  const fullFfmpegExe =
+    args.format === 'mp4' ? resolveFullFfmpegPath(args.ffmpeg, { autoInstall: true }) : null;
+  if (args.format === 'mp4' && fullFfmpegExe) {
+    console.log(`[clip-capture] Fast-start H.264 MP4 enabled via ${fullFfmpegExe}`);
+  } else if (args.format === 'mp4') {
+    console.warn('[clip-capture] Full ffmpeg unavailable; uploading .webm fallback.');
+  }
 
   const targets = new Set();
   if (args.allPosters) {
@@ -970,16 +986,37 @@ async function main() {
           }
         }
 
-        let uploaded = 'no';
-        if (args.upload === 'r2') {
-          uploadToR2(slug, outPath, args.local);
-          uploaded = args.local ? 'r2+local' : 'r2';
-        } else if (args.upload === 'api') {
-          await uploadToApi(slug, outPath, args.apiUrl);
-          uploaded = 'api';
+        let uploadPath = outPath;
+        let uploadExt = 'webm';
+        if (args.format === 'mp4' && fullFfmpegExe) {
+          const mp4Path = join(outDir, `${slug}.mp4`);
+          try {
+            const mp4Bytes = transcodeToFastStartMp4(fullFfmpegExe, outPath, mp4Path);
+            uploadPath = mp4Path;
+            uploadExt = 'mp4';
+            info.sizeKB = Number((mp4Bytes / 1024).toFixed(1));
+            info.codec = 'h264+aac (faststart)';
+          } catch (mp4Err) {
+            console.warn(
+              `[clip-capture] MP4 transcode skipped for ${slug}: ${mp4Err instanceof Error ? mp4Err.message : String(mp4Err)}`
+            );
+          }
         }
 
-        const row = { slug, ok: true, ...info, uploaded, path: outPath };
+        let uploaded = 'no';
+        if (args.upload === 'r2') {
+          if (uploadExt === 'mp4') {
+            uploadClipToR2(slug, uploadPath, { ext: 'mp4', includeLocal: args.local });
+          } else {
+            uploadToR2(slug, uploadPath, args.local);
+          }
+          uploaded = args.local ? `r2+local (${uploadExt})` : `r2 (${uploadExt})`;
+        } else if (args.upload === 'api') {
+          await uploadToApi(slug, uploadPath, args.apiUrl);
+          uploaded = `api (${uploadExt})`;
+        }
+
+        const row = { slug, ok: true, ...info, uploaded, path: uploadPath };
         results.push(row);
         console.log(
           `[clip-capture] ✓ ${slug}: ${row.sizeKB} KB | ${row.mode} | audioPeak=${row.audioPeak} | fallbackGroove=${row.fallbackGroove} | uploaded=${row.uploaded}`

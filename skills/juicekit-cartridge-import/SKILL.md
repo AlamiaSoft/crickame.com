@@ -41,7 +41,7 @@ node scripts/publish-cartridge.mjs `
 - Injects `/kit/gamepad-cartridge-bridge.js` (`feedContractVersion: "1.0"`).
 - Generates `icon.svg` when absent.
 - Uploads cartridge files to R2 (`gamepad-cartridges/cartridges/<slug>/v<N>/*`) and upserts D1 (`game_cartridges`).
-- Captures a 5.5s broadcast-loud `viewport+mux` `.webm` preview clip against `https://play.gamepad.win/games/<slug>/` and uploads it to R2 (`gamepad-feed-clips/clips/<slug>.webm`, plus `--local` when requested).
+- Captures a 5.5s broadcast-loud `viewport+mux` clip against `https://play.gamepad.win/games/<slug>/`, automatically transcodes it to fast-start H.264 `.mp4` (`480px`, `crf 28`, `maxrate 360k`, `+faststart`, AAC `64k` stereo) via `scripts/optimize-feed-clips.mjs`, and uploads it to R2 (`gamepad-feed-clips/clips/<slug>.mp4`, plus `--local` when requested). Falls back to `.webm` only if `--format=webm` is passed or `libx264` ffmpeg is unavailable.
 
 ## Branch B — Multi-Game Pack Host & Child Games
 
@@ -67,12 +67,15 @@ node scripts/publish-cartridge.mjs `
 ## Branch C — Refreshing an Existing Cartridge or Clip
 
 - Bump `--version=<N+1>` (non-HTML R2 assets use `immutable` caching).
-- Re-run `--capture-clip` (or `scripts/capture-feed-clips.mjs --games=<slug> --upload=r2 --viewport --url=https://play.gamepad.win --local`) when gameplay or audio changes.
+- Re-run `--capture-clip` (or `pnpm clips:capture -- --games=<slug> --upload=r2 --viewport --url=https://play.gamepad.win --local`) when gameplay or audio changes.
+- To re-encode and upload existing `.webm` clips in `tmp/feed-clips/` to fast-start H.264 `.mp4`:
+  - Single/subset: `node scripts/optimize-feed-clips.mjs --games=<slug1,slug2> --upload --local`
+  - All clips: `pnpm clips:optimize` (auto-bootstraps `ffmpeg-static` into `tmp/.ffmpeg-bin/` if `libx264` is not on `PATH`).
 
 ## Completion Gate
 
 Every import passes all four checks before reporting done:
 1. `https://play.gamepad.win/games/<slug>/` returns HTTP `200` and includes `/kit/gamepad-cartridge-bridge.js`; `/games/<slug>/icon.svg` returns HTTP `200`.
-2. `https://api.gamepad.win/api/feed/clips/<slug>.webm` with `Range: bytes=0-1023` returns HTTP `206` (and capture summary reported `audioDetected: true`).
+2. `https://api.gamepad.win/api/feed/clips/<slug>.mp4` (or `.webm` fallback) with `Range: bytes=0-1023` returns HTTP `206` (and capture summary reported `audioDetected: true`).
 3. `https://api.gamepad.win/api/feed?q=<slug>` returns the game with `previewMode: "video-clip"` and `previewAudioIncluded: true`.
 4. Live browser check on `https://play.gamepad.win/feed.html?game=<slug>` verifies the card, hashtag chips, **Play Now** launch, visible canvas/splash, and zero console errors.

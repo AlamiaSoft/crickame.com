@@ -125,11 +125,13 @@ function FeedPosterStage({
 
 function FeedVideoPreviewStage({
   game,
+  active,
   muted,
   hasUserInteracted,
   onVideoError,
 }: {
   game: FeedGameCardDTO;
+  active: boolean;
   muted: boolean;
   hasUserInteracted: boolean;
   onVideoError: () => void;
@@ -146,6 +148,21 @@ function FeedVideoPreviewStage({
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !game.previewVideoUrl) return;
+
+    // Preload pool: keep adjacent videos buffered & decoded at frame 0, paused & muted
+    if (!active) {
+      video.muted = true;
+      video.pause();
+      if (video.currentTime > 0.2) {
+        try {
+          video.currentTime = 0;
+        } catch {
+          // Ignore seek error before metadata ready
+        }
+      }
+      setAutoplayMutedFallback(false);
+      return;
+    }
 
     let cancelled = false;
 
@@ -174,7 +191,7 @@ function FeedVideoPreviewStage({
     void tryPlay();
 
     const onVisibility = () => {
-      if (document.hidden) {
+      if (document.hidden || !active) {
         video.pause();
       } else {
         void tryPlay();
@@ -186,7 +203,7 @@ function FeedVideoPreviewStage({
       document.removeEventListener('visibilitychange', onVisibility);
       video.pause();
     };
-  }, [game.previewVideoUrl, muted, hasUserInteracted]);
+  }, [game.previewVideoUrl, active, muted, hasUserInteracted]);
 
   const handleTapForMusic = (ev: React.MouseEvent<HTMLButtonElement>) => {
     ev.stopPropagation();
@@ -205,7 +222,7 @@ function FeedVideoPreviewStage({
     >
       {!videoReady && (
         <div className="absolute inset-0 z-0">
-          <FeedPosterStage game={game} slotRole="active" />
+          <FeedPosterStage game={game} slotRole={active ? 'active' : 'adjacent'} />
         </div>
       )}
 
@@ -214,16 +231,17 @@ function FeedVideoPreviewStage({
         src={game.previewVideoUrl ?? undefined}
         loop
         playsInline
+        muted={!active || muted}
         preload="auto"
         crossOrigin="anonymous"
         onLoadedData={() => setVideoReady(true)}
         onError={onVideoError}
-        className={`relative z-10 w-full h-full object-contain pointer-events-none transition-opacity duration-300 ${
+        className={`relative z-10 w-full h-full object-contain pointer-events-none transition-opacity duration-200 ${
           videoReady ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
-      {autoplayMutedFallback && !muted && (
+      {active && autoplayMutedFallback && !muted && (
         <button
           type="button"
           onClick={handleTapForMusic}
@@ -259,6 +277,7 @@ export function UniversalFeedPlayer({
   const [videoFailed, setVideoFailed] = useState(false);
   const [runNonce, setRunNonce] = useState(0);
   const [runFinished, setRunFinished] = useState<{ score: number; stage?: number } | null>(null);
+  const [dwellReady, setDwellReady] = useState(false);
 
   const isMobileCoarsePointer = useMemo(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -276,6 +295,18 @@ export function UniversalFeedPlayer({
     }
   }, [engaged]);
 
+  const isLiveAttract = game.previewMode === 'live-attract';
+
+  // 350ms swipe-dwell guard so fast swiping across live-attract games never cold-boots iframes
+  useEffect(() => {
+    if (slotRole !== 'active' || !isLiveAttract || engaged) {
+      setDwellReady(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setDwellReady(true), 350);
+    return () => window.clearTimeout(timer);
+  }, [slotRole, isLiveAttract, engaged, game.id]);
+
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
   const engagedRef = useRef(engaged);
@@ -287,9 +318,8 @@ export function UniversalFeedPlayer({
   const runCompleteRef = useRef(onRunComplete);
   runCompleteRef.current = onRunComplete;
 
-  const isLiveAttract = game.previewMode === 'live-attract';
   const useVideoClip =
-    slotRole === 'active' &&
+    (slotRole === 'active' || slotRole === 'adjacent') &&
     !engaged &&
     !videoFailed &&
     shouldUseVideoClipPreview(game, isMobileCoarsePointer);
@@ -299,7 +329,9 @@ export function UniversalFeedPlayer({
   );
   const sandboxPolicy = useMemo(() => resolveIframeSandboxPolicy(game.source), [game.source]);
   const shouldMountIframe =
-    slotRole === 'active' && ((isLiveAttract && !useVideoClip) || engaged) && Boolean(iframeUrl);
+    slotRole === 'active' &&
+    ((isLiveAttract && !useVideoClip && dwellReady) || engaged) &&
+    Boolean(iframeUrl);
 
   const isPortraitViewport =
     typeof window !== 'undefined' ? window.innerWidth < window.innerHeight : true;
@@ -412,11 +444,12 @@ export function UniversalFeedPlayer({
     );
   }
 
-  // Active browse slot with R2 gameplay+music clip (zero iframe until Play Now)
+  // Active or adjacent browse slot with R2 gameplay+music clip (preloaded at frame 0 for instant swipe!)
   if (useVideoClip && game.previewVideoUrl) {
     return (
       <FeedVideoPreviewStage
         game={game}
+        active={slotRole === 'active'}
         muted={muted}
         hasUserInteracted={hasUserInteracted}
         onVideoError={() => setVideoFailed(true)}

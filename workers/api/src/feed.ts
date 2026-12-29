@@ -76,12 +76,26 @@ interface ClipIndexEntry {
 }
 
 const CLIP_INDEX_TTL_MS = 60_000;
+const GLOBAL_COUNTS_TTL_MS = 30_000;
+const STUDIO_GAMES_TTL_MS = 30_000;
 const MAX_CLIP_UPLOAD_BYTES = 4 * 1024 * 1024;
 const memClips = new Map<string, MemClipRecord>(); // gameId -> MemClipRecord
 let clipIndexCache: { expiresAt: number; map: Map<string, ClipIndexEntry> } | null = null;
+let globalCountsCache: {
+  expiresAt: number;
+  likesCount: Map<string, number>;
+  bookmarksCount: Map<string, number>;
+  commentsCount: Map<string, number>;
+  playsCount: Map<string, number>;
+} | null = null;
+let studioGamesCache: { expiresAt: number; items: FeedGameCardDTO[] } | null = null;
 
 export function invalidateFeedClipIndexCache(): void {
   clipIndexCache = null;
+}
+
+export function invalidateGlobalFeedCountsCache(): void {
+  globalCountsCache = null;
 }
 
 function makeClipEtag(bytes: Uint8Array): string {
@@ -189,6 +203,8 @@ export function resetMemoryFeedSocialStore(): void {
   memPlayerPlays.clear();
   memClips.clear();
   invalidateFeedClipIndexCache();
+  invalidateGlobalFeedCountsCache();
+  studioGamesCache = null;
 }
 
 function makeId(prefix: string): string {
@@ -307,86 +323,85 @@ async function loadFeedAggregation(
 
   if (db) {
     try {
-      const queries: Array<Promise<any>> = [
-        db
-          .prepare(`SELECT game_id, COUNT(*) AS cnt FROM game_likes GROUP BY game_id`)
-          .all<{ game_id: string; cnt: number }>(),
-        db
-          .prepare(`SELECT game_id, COUNT(*) AS cnt FROM game_bookmarks GROUP BY game_id`)
-          .all<{ game_id: string; cnt: number }>(),
-        db
-          .prepare(
+      const now = Date.now();
+      let globals = globalCountsCache && globalCountsCache.expiresAt > now ? globalCountsCache : null;
+
+      if (!globals) {
+        const batchResults = await db.batch([
+          db.prepare(`SELECT game_id, COUNT(*) AS cnt FROM game_likes GROUP BY game_id`),
+          db.prepare(`SELECT game_id, COUNT(*) AS cnt FROM game_bookmarks GROUP BY game_id`),
+          db.prepare(
             `SELECT game_id, COUNT(*) AS cnt FROM game_comments WHERE status = 'published' GROUP BY game_id`
-          )
-          .all<{ game_id: string; cnt: number }>(),
-        db
-          .prepare(
+          ),
+          db.prepare(
             `SELECT game_id, COUNT(*) AS cnt FROM game_feed_events WHERE event_type = 'play_start' GROUP BY game_id`
-          )
-          .all<{ game_id: string; cnt: number }>(),
-        db
-          .prepare(`SELECT game_id, COUNT(*) AS cnt FROM player_score_records GROUP BY game_id`)
-          .all<{ game_id: string; cnt: number }>(),
-      ];
+          ),
+          db.prepare(`SELECT game_id, COUNT(*) AS cnt FROM player_score_records GROUP BY game_id`),
+        ]);
+
+        const likesCount = new Map<string, number>();
+        const bookmarksCount = new Map<string, number>();
+        const commentsCount = new Map<string, number>();
+        const playsCount = new Map<string, number>();
+
+        for (const r of ((batchResults[0]?.results as any[]) || [])) {
+          const gid = canonicalizeGameId(r.game_id);
+          likesCount.set(gid, (likesCount.get(gid) || 0) + Number(r.cnt || 0));
+        }
+        for (const r of ((batchResults[1]?.results as any[]) || [])) {
+          const gid = canonicalizeGameId(r.game_id);
+          bookmarksCount.set(gid, (bookmarksCount.get(gid) || 0) + Number(r.cnt || 0));
+        }
+        for (const r of ((batchResults[2]?.results as any[]) || [])) {
+          const gid = canonicalizeGameId(r.game_id);
+          commentsCount.set(gid, (commentsCount.get(gid) || 0) + Number(r.cnt || 0));
+        }
+        for (const r of ((batchResults[3]?.results as any[]) || [])) {
+          const gid = canonicalizeGameId(r.game_id);
+          playsCount.set(gid, (playsCount.get(gid) || 0) + Number(r.cnt || 0));
+        }
+        for (const r of ((batchResults[4]?.results as any[]) || [])) {
+          const gid = canonicalizeGameId(r.game_id);
+          playsCount.set(gid, (playsCount.get(gid) || 0) + Number(r.cnt || 0));
+        }
+
+        globals = {
+          expiresAt: now + GLOBAL_COUNTS_TTL_MS,
+          likesCount,
+          bookmarksCount,
+          commentsCount,
+          playsCount,
+        };
+        globalCountsCache = globals;
+      }
+
+      agg.likesCount = globals.likesCount;
+      agg.bookmarksCount = globals.bookmarksCount;
+      agg.commentsCount = globals.commentsCount;
+      agg.playsCount = globals.playsCount;
 
       if (viewerId) {
-        queries.push(
-          db
-            .prepare(`SELECT game_id FROM game_likes WHERE player_id = ?`)
-            .bind(viewerId)
-            .all<{ game_id: string }>(),
-          db
-            .prepare(`SELECT game_id FROM game_bookmarks WHERE player_id = ?`)
-            .bind(viewerId)
-            .all<{ game_id: string }>(),
-          db
-            .prepare(`SELECT creator_handle FROM creator_follows WHERE follower_player_id = ?`)
-            .bind(viewerId)
-            .all<{ creator_handle: string }>(),
-          db
-            .prepare(`SELECT game_id FROM game_reports WHERE reporter_player_id = ?`)
-            .bind(viewerId)
-            .all<{ game_id: string }>(),
+        const viewerResults = await db.batch([
+          db.prepare(`SELECT game_id FROM game_likes WHERE player_id = ?`).bind(viewerId),
+          db.prepare(`SELECT game_id FROM game_bookmarks WHERE player_id = ?`).bind(viewerId),
+          db.prepare(`SELECT creator_handle FROM creator_follows WHERE follower_player_id = ?`).bind(viewerId),
+          db.prepare(`SELECT game_id FROM game_reports WHERE reporter_player_id = ?`).bind(viewerId),
           db
             .prepare(
               `SELECT DISTINCT game_id FROM game_feed_events WHERE player_id = ? AND event_type = 'play_start'`
             )
-            .bind(viewerId)
-            .all<{ game_id: string }>()
-        );
-      }
-
-      const results = await Promise.all(queries);
-
-      for (const r of results[0]?.results || []) {
-        const gid = canonicalizeGameId(r.game_id);
-        agg.likesCount.set(gid, (agg.likesCount.get(gid) || 0) + Number(r.cnt || 0));
-      }
-      for (const r of results[1]?.results || []) {
-        const gid = canonicalizeGameId(r.game_id);
-        agg.bookmarksCount.set(gid, (agg.bookmarksCount.get(gid) || 0) + Number(r.cnt || 0));
-      }
-      for (const r of results[2]?.results || []) {
-        const gid = canonicalizeGameId(r.game_id);
-        agg.commentsCount.set(gid, (agg.commentsCount.get(gid) || 0) + Number(r.cnt || 0));
-      }
-      for (const r of results[3]?.results || []) {
-        const gid = canonicalizeGameId(r.game_id);
-        agg.playsCount.set(gid, (agg.playsCount.get(gid) || 0) + Number(r.cnt || 0));
-      }
-      for (const r of results[4]?.results || []) {
-        const gid = canonicalizeGameId(r.game_id);
-        agg.playsCount.set(gid, (agg.playsCount.get(gid) || 0) + Number(r.cnt || 0));
-      }
-
-      if (viewerId) {
-        for (const r of results[5]?.results || []) agg.likedIds.add(canonicalizeGameId(r.game_id));
-        for (const r of results[6]?.results || [])
+            .bind(viewerId),
+        ]);
+        for (const r of ((viewerResults[0]?.results as any[]) || []))
+          agg.likedIds.add(canonicalizeGameId(r.game_id));
+        for (const r of ((viewerResults[1]?.results as any[]) || []))
           agg.bookmarkedIds.add(canonicalizeGameId(r.game_id));
-        for (const r of results[7]?.results || []) agg.followedHandles.add(r.creator_handle);
-        for (const r of results[8]?.results || [])
+        for (const r of ((viewerResults[2]?.results as any[]) || []))
+          agg.followedHandles.add(r.creator_handle);
+        for (const r of ((viewerResults[3]?.results as any[]) || []))
           agg.reportedIds.add(canonicalizeGameId(r.game_id));
-        for (const r of results[9]?.results || []) agg.playedIds.add(canonicalizeGameId(r.game_id));
+        for (const r of ((viewerResults[4]?.results as any[]) || []))
+          agg.playedIds.add(canonicalizeGameId(r.game_id));
       }
       return agg;
     } catch (err) {
@@ -430,6 +445,10 @@ async function loadFeedAggregation(
 
 async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]> {
   if (!db) return [];
+  const now = Date.now();
+  if (studioGamesCache && studioGamesCache.expiresAt > now) {
+    return studioGamesCache.items;
+  }
   try {
     const res = await db
       .prepare(
@@ -492,6 +511,7 @@ async function loadPublicStudioGames(db?: D1Database): Promise<FeedGameCardDTO[]
         tags: ugcTags,
       });
     }
+    studioGamesCache = { expiresAt: now + STUDIO_GAMES_TTL_MS, items: out };
     return out;
   } catch {
     return [];
@@ -931,6 +951,9 @@ feedRouter.post('/event', async (c) => {
       )
         .bind(makeId('fev'), gameId, viewerId, eventTypeRaw, durationSec)
         .run();
+      if (eventTypeRaw === 'play_start') {
+        invalidateGlobalFeedCountsCache();
+      }
       return c.json({ ok: true, gameId, eventType: eventTypeRaw });
     } catch (err) {
       console.error('[Feed] Failed to record event in D1:', err);
@@ -955,6 +978,7 @@ feedRouter.post('/event', async (c) => {
 async function serveFeedClip(
   c: {
     env?: Env;
+    executionCtx?: { waitUntil: (promise: Promise<unknown>) => void };
     req: { param: (k: string) => string; header: (k: string) => string | undefined; raw: Request };
   },
   isHead: boolean
@@ -985,6 +1009,14 @@ async function serveFeedClip(
   const contentType = ext === 'mp4' ? 'video/mp4' : 'video/webm';
   const key = `clips/${slug}.${ext}`;
   const rangeHeader = c.req.header('Range');
+  const hasVersion = new URL(c.req.raw.url).searchParams.has('v');
+  const cacheControl = hasVersion
+    ? 'public, max-age=31536000, immutable'
+    : 'public, max-age=604800';
+  const edgeCache: Cache | null =
+    typeof caches !== 'undefined' && (caches as any).default
+      ? ((caches as any).default as Cache)
+      : null;
 
   if (c.env?.FEED_CLIPS) {
     if (isHead) {
@@ -997,51 +1029,70 @@ async function serveFeedClip(
           'Content-Length': String(head.size),
           'Accept-Ranges': 'bytes',
           ETag: `"${cleanEtag(head.etag || head.httpEtag)}"`,
-          'Cache-Control': 'public, max-age=604800',
+          'Cache-Control': cacheControl,
           'Cross-Origin-Resource-Policy': 'cross-origin',
         },
       });
     }
 
-    const head = rangeHeader ? await c.env.FEED_CLIPS.head(key) : null;
-    if (rangeHeader && !head) return new Response(null, { status: 404 });
+    // Try Cloudflare Edge Cache first (serves both 200 and 206 Range slices directly from PoP!)
+    if (edgeCache) {
+      try {
+        const cached = await edgeCache.match(c.req.raw);
+        if (cached) return cached;
+      } catch {
+        // Ignore edge cache read failures
+      }
+    }
 
-    let obj: any;
-    let status = 200;
-    let contentRange: string | null = null;
-    let contentLength: number | null = null;
+    // Single-pass R2 GET (eliminates sequential .head() + .get() double round-trip)
+    const obj = await c.env.FEED_CLIPS.get(key);
+    if (!obj || !obj.body) return new Response(null, { status: 404 });
 
-    if (rangeHeader && head) {
-      const parsed = parseByteRange(rangeHeader, head.size);
+    const bytes = new Uint8Array(await obj.arrayBuffer());
+    const fullHeaders = new Headers({
+      'Content-Type': obj.httpMetadata?.contentType || contentType,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(bytes.byteLength),
+      ETag: `"${cleanEtag(obj.etag || obj.httpEtag)}"`,
+      'Cache-Control': cacheControl,
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    });
+
+    // Populate Edge Cache with the canonical 200 OK object (never cache 206 directly)
+    if (edgeCache) {
+      try {
+        const cacheReq = new Request(c.req.raw.url, { method: 'GET' });
+        const cacheRes = new Response(bytes.slice(), { status: 200, headers: fullHeaders });
+        const putPromise = edgeCache.put(cacheReq, cacheRes).catch(() => {});
+        if (c.executionCtx && typeof c.executionCtx.waitUntil === 'function') {
+          c.executionCtx.waitUntil(putPromise);
+        } else {
+          void putPromise;
+        }
+      } catch {
+        // Ignore edge cache write failures
+      }
+    }
+
+    if (rangeHeader) {
+      const parsed = parseByteRange(rangeHeader, bytes.byteLength);
       if (parsed === 'invalid') {
         return new Response(null, {
           status: 416,
-          headers: { 'Content-Range': `bytes */${head.size}` },
+          headers: { 'Content-Range': `bytes */${bytes.byteLength}` },
         });
       }
       if (parsed) {
-        obj = await c.env.FEED_CLIPS.get(key, {
-          range: { offset: parsed.start, length: parsed.end - parsed.start + 1 },
-        });
-        status = 206;
-        contentLength = parsed.end - parsed.start + 1;
-        contentRange = `bytes ${parsed.start}-${parsed.end}/${head.size}`;
+        const slice = bytes.subarray(parsed.start, parsed.end + 1);
+        const rangeHeaders = new Headers(fullHeaders);
+        rangeHeaders.set('Content-Length', String(slice.byteLength));
+        rangeHeaders.set('Content-Range', `bytes ${parsed.start}-${parsed.end}/${bytes.byteLength}`);
+        return new Response(slice, { status: 206, headers: rangeHeaders });
       }
-    } else {
-      obj = await c.env.FEED_CLIPS.get(key);
     }
 
-    if (!obj || !obj.body) return new Response(null, { status: 404 });
-    const headers = new Headers({
-      'Content-Type': obj.httpMetadata?.contentType || contentType,
-      'Accept-Ranges': 'bytes',
-      'Content-Length': String(contentLength ?? obj.size),
-      ETag: `"${cleanEtag(obj.etag || obj.httpEtag)}"`,
-      'Cache-Control': 'public, max-age=604800',
-      'Cross-Origin-Resource-Policy': 'cross-origin',
-    });
-    if (contentRange) headers.set('Content-Range', contentRange);
-    return new Response(obj.body, { status, headers });
+    return new Response(bytes, { status: 200, headers: fullHeaders });
   }
 
   // Memory fallback (local tests without R2 binding)
@@ -1192,6 +1243,7 @@ socialRouter.post('/like', async (c) => {
           .run();
         liked = true;
       }
+      invalidateGlobalFeedCountsCache();
 
       const cntRow = await c.env.DB.prepare(
         `SELECT COUNT(*) AS cnt FROM game_likes WHERE game_id = ?`
@@ -1258,6 +1310,7 @@ socialRouter.post('/bookmark', async (c) => {
           .run();
         bookmarked = true;
       }
+      invalidateGlobalFeedCountsCache();
 
       const cntRow = await c.env.DB.prepare(
         `SELECT COUNT(*) AS cnt FROM game_bookmarks WHERE game_id = ?`
@@ -1454,6 +1507,7 @@ socialRouter.post('/comments/:gameId', async (c) => {
       )
         .bind(id, gameId, viewerId, authorName, authorHandle, text, createdAt)
         .run();
+      invalidateGlobalFeedCountsCache();
 
       const cntRow = await c.env.DB.prepare(
         `SELECT COUNT(*) AS cnt FROM game_comments WHERE game_id = ? AND status = 'published'`
