@@ -142,6 +142,23 @@
     let palette = Juice.theme.getPalette();
     let greybox = false;
 
+    const STUDIO_KEY = 'juicekit_studio_aegis_drift_v1';
+    function readStudioSprites() {
+      try {
+        const raw = localStorage.getItem(STUDIO_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch { return {}; }
+    }
+    let studioSprites = readStudioSprites();
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STUDIO_KEY) studioSprites = readStudioSprites();
+    });
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'juicekit:studio-sync' && ev.data.aegis) {
+        studioSprites = ev.data.aegis;
+      }
+    });
+
     let W = innerWidth, H = innerHeight;
     const resize = () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; };
     addEventListener('resize', resize); resize();
@@ -567,35 +584,76 @@
         ctx.fillStyle = greybox ? '#bbb' : palette.accent;
         ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(now * 0.004); ctx.fillRect(-5, -5, 10, 10); ctx.restore();
       }
-      // Enemies (rotating diamond drones)
+      // Enemies (customizable drones)
+      const enCfg = studioSprites.enemy || {};
+      const enFill = enCfg.hull || palette.secondary;
+      const enTrim = enCfg.trim || '#ffffff';
+      const enCore = enCfg.core || palette.accent;
+      const enScale = Number(enCfg.scale) || 1;
       for (const en of enemies) {
+        const er = en.r * enScale;
         ctx.save(); ctx.translate(en.x, en.y); ctx.rotate(en.rot);
-        ctx.fillStyle = greybox ? '#666' : palette.secondary;
-        ctx.strokeStyle = greybox ? '#999' : '#fff'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(0, -en.r); ctx.lineTo(en.r, 0); ctx.lineTo(0, en.r); ctx.lineTo(-en.r, 0); ctx.closePath();
-        ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = greybox ? '#666' : enFill;
+        ctx.strokeStyle = greybox ? '#999' : enTrim; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        if (enCfg.shape === 'hex') {
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI / 3) * k;
+            if (k === 0) ctx.moveTo(Math.cos(a) * er, Math.sin(a) * er);
+            else ctx.lineTo(Math.cos(a) * er, Math.sin(a) * er);
+          }
+        } else if (enCfg.shape === 'blade') {
+          ctx.moveTo(0, -er * 1.25); ctx.lineTo(er * 0.9, er * 0.8); ctx.lineTo(0, er * 0.25); ctx.lineTo(-er * 0.9, er * 0.8);
+        } else {
+          ctx.moveTo(0, -er); ctx.lineTo(er, 0); ctx.lineTo(0, er); ctx.lineTo(-er, 0);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (!greybox) {
+          ctx.fillStyle = enCore;
+          ctx.beginPath(); ctx.arc(0, 0, er * 0.28, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
       }
-      // Boss Dreadnought
+      // Boss Dreadnought (customizable)
       if (boss) {
+        const bCfg = studioSprites.boss || {};
+        const br = boss.r * (Number(bCfg.scale) || 1);
         ctx.save(); ctx.translate(boss.x, boss.y);
-        ctx.fillStyle = greybox ? '#777' : palette.secondary;
-        ctx.strokeStyle = greybox ? '#bbb' : palette.accent; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(0, -boss.r); ctx.lineTo(boss.r * 1.2, 0); ctx.lineTo(boss.r * 0.6, boss.r); ctx.lineTo(-boss.r * 0.6, boss.r); ctx.lineTo(-boss.r * 1.2, 0); ctx.closePath();
-        ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = greybox ? '#777' : (bCfg.hull || palette.secondary);
+        ctx.strokeStyle = greybox ? '#bbb' : (bCfg.trim || palette.accent); ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, -br); ctx.lineTo(br * 1.2, 0); ctx.lineTo(br * 0.6, br); ctx.lineTo(-br * 0.6, br); ctx.lineTo(-br * 1.2, 0); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        if (!greybox) {
+          ctx.fillStyle = bCfg.core || '#ffffff';
+          ctx.beginPath(); ctx.arc(0, 0, br * 0.28, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
       }
       // Lasers
       for (const b of bullets) {
-        ctx.fillStyle = greybox ? '#eee' : palette.accent;
-        if (!greybox) { ctx.shadowColor = palette.accent; ctx.shadowBlur = 10; }
+        ctx.fillStyle = greybox ? '#eee' : (studioSprites.hero?.glow || palette.accent);
+        if (!greybox) { ctx.shadowColor = studioSprites.hero?.glow || palette.accent; ctx.shadowBlur = 10; }
         ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
       }
-      // Hero Vector Ship
-      ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(ship.ang);
-      if (shieldPulse > 0 && !greybox) { ctx.strokeStyle = palette.primary; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke(); }
-      ctx.fillStyle = greybox ? '#ccc' : palette.primary;
-      if (!greybox) { ctx.shadowColor = palette.primary; ctx.shadowBlur = 16; }
-      ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-14, -12); ctx.lineTo(-8, 0); ctx.lineTo(-14, 12); ctx.closePath();
-      ctx.fill(); ctx.shadowBlur = 0; ctx.restore();
+      // Hero Vector Ship (customizable)
+      const hCfg = studioSprites.hero || {};
+      const hScale = Number(hCfg.scale) || 1;
+      const hWing = Number(hCfg.wingSpan) || 1;
+      const hHull = hCfg.hull || palette.primary;
+      const hGlow = hCfg.glow || palette.primary;
+      const hCockpit = hCfg.cockpit || '#ffffff';
+      ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(ship.ang); ctx.scale(hScale, hScale);
+      if (shieldPulse > 0 && !greybox) { ctx.strokeStyle = hGlow; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = greybox ? '#ccc' : hHull;
+      if (!greybox) { ctx.shadowColor = hGlow; ctx.shadowBlur = 16; }
+      ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-14, -12 * hWing); ctx.lineTo(-8, 0); ctx.lineTo(-14, 12 * hWing); ctx.closePath();
+      ctx.fill();
+      if (!greybox) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = hCockpit;
+        ctx.beginPath(); ctx.ellipse(4, 0, 5.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.shadowBlur = 0; ctx.restore();
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
