@@ -1,13 +1,30 @@
 import type {
+  StudioAnchorSkin,
   StudioBackdropParticleLayer,
   StudioBackdropWashLayer,
+  StudioBoardSkin,
   StudioHeroState,
+  StudioOrbiterSkin,
+  StudioPlatformSkin,
   StudioSceneIR,
   StudioSimulationSnapshot,
+  StudioSlotStyleOverride,
   StudioWorldBackdrop,
   StudioWorldLandmark,
   StudioWorldSpec,
 } from '@crickiq/game-engine';
+
+export interface StudioRendererSkinOptions {
+  platformSkin?: StudioPlatformSkin;
+  platformTextureUrl?: string | null;
+  anchorSkin?: StudioAnchorSkin;
+  anchorTextureUrl?: string | null;
+  orbiterSkin?: StudioOrbiterSkin;
+  orbiterTrailColor?: string | null;
+  boardSkin?: StudioBoardSkin;
+  disableAtmosphere?: boolean;
+  slotStyles?: Record<string, StudioSlotStyleOverride>;
+}
 import {
   getPlatformVisualSettings,
   subscribePlatformVisualSettings,
@@ -44,16 +61,35 @@ export class StudioPackageRenderer {
   private collectibleImg: HTMLImageElement | null = null;
   private collectibleLoaded = false;
   private collectibleUrl = '';
+  private backgroundImg: HTMLImageElement | null = null;
+  private backgroundLoaded = false;
+  private backgroundUrl = '';
+  private platformTexImg: HTMLImageElement | null = null;
+  private platformTexLoaded = false;
+  private platformTexUrl = '';
+  private anchorTexImg: HTMLImageElement | null = null;
+  private anchorTexLoaded = false;
+  private anchorTexUrl = '';
+  private skinOpts: StudioRendererSkinOptions = {};
+  private objectScales: Record<string, number> = {};
   private visualSettings: PlatformVisualSettings = getPlatformVisualSettings();
   private unsubscribeVisual: (() => void) | null = null;
   private popups: FloatingPopup[] = [];
   private particles: SparkParticle[] = [];
   private lastSeenTick = -1;
 
-  constructor(spriteUrl?: string, enemyUrl?: string, collectibleUrl?: string) {
+  constructor(
+    spriteUrl?: string,
+    enemyUrl?: string,
+    collectibleUrl?: string,
+    backgroundUrl?: string,
+    objectScales?: Record<string, number>
+  ) {
     if (spriteUrl) this.setSpriteUrl(spriteUrl);
     if (enemyUrl) this.setEnemySpriteUrl(enemyUrl);
     if (collectibleUrl) this.setCollectibleSpriteUrl(collectibleUrl);
+    if (backgroundUrl) this.setBackgroundImageUrl(backgroundUrl);
+    if (objectScales) this.setObjectScales(objectScales);
     this.unsubscribeVisual = subscribePlatformVisualSettings((next) => {
       this.visualSettings = next;
     });
@@ -95,6 +131,66 @@ export class StudioPackageRenderer {
       this.collectibleImg = img;
       this.collectibleLoaded = true;
     });
+  }
+
+  public setBackgroundImageUrl(url?: string | null): void {
+    const clean = (url || '').trim();
+    if (!clean) {
+      this.backgroundUrl = '';
+      this.backgroundImg = null;
+      this.backgroundLoaded = false;
+      return;
+    }
+    if (clean === this.backgroundUrl) return;
+    this.backgroundUrl = clean;
+    this.backgroundLoaded = false;
+    this.loadSheet(clean, (img) => {
+      if (this.backgroundUrl === clean) {
+        this.backgroundImg = img;
+        this.backgroundLoaded = true;
+      }
+    });
+  }
+
+  public setObjectScales(scales?: Record<string, number>): void {
+    this.objectScales = scales ? { ...scales } : {};
+  }
+
+  public setSkinOptions(opts?: StudioRendererSkinOptions): void {
+    const next = opts ?? {};
+    this.skinOpts = { ...next };
+
+    const platUrl = (next.platformTextureUrl || '').trim();
+    if (!platUrl) {
+      this.platformTexUrl = '';
+      this.platformTexImg = null;
+      this.platformTexLoaded = false;
+    } else if (platUrl !== this.platformTexUrl) {
+      this.platformTexUrl = platUrl;
+      this.platformTexLoaded = false;
+      this.loadSheet(platUrl, (img) => {
+        if (this.platformTexUrl === platUrl) {
+          this.platformTexImg = img;
+          this.platformTexLoaded = true;
+        }
+      });
+    }
+
+    const ancUrl = (next.anchorTextureUrl || '').trim();
+    if (!ancUrl) {
+      this.anchorTexUrl = '';
+      this.anchorTexImg = null;
+      this.anchorTexLoaded = false;
+    } else if (ancUrl !== this.anchorTexUrl) {
+      this.anchorTexUrl = ancUrl;
+      this.anchorTexLoaded = false;
+      this.loadSheet(ancUrl, (img) => {
+        if (this.anchorTexUrl === ancUrl) {
+          this.anchorTexImg = img;
+          this.anchorTexLoaded = true;
+        }
+      });
+    }
   }
 
   public dispose(): void {
@@ -224,6 +320,8 @@ export class StudioPackageRenderer {
     elapsedSec: number
   ): void {
     if (lm.visible === false) return;
+    const vScale = Math.max(0.6, Math.min(1.25, vh / 460));
+    const effectiveScale = lm.scale * vScale;
     const hxOff = ((-scene.camera.x * lm.parallax) % Math.max(1, vw) + vw) % vw;
     ctx.save();
     ctx.globalAlpha = lm.opacity;
@@ -231,7 +329,7 @@ export class StudioPackageRenderer {
     if (lm.kind === 'planet_rings') {
       const px = vw * 0.78;
       const py = vh * 0.22;
-      const pr = Math.min(vw, vh) * 0.14 * lm.scale;
+      const pr = Math.min(vw, vh) * 0.14 * effectiveScale;
       const g = ctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
       g.addColorStop(0, '#FFFFFF');
       g.addColorStop(0.35, lm.color);
@@ -248,9 +346,9 @@ export class StudioPackageRenderer {
       ctx.stroke();
     } else if (lm.kind === 'floating_islands') {
       const anchors = [
-        { rx: 0.2, ry: 0.36, w: 86 * lm.scale },
-        { rx: 0.74, ry: 0.28, w: 108 * lm.scale },
-        { rx: 0.48, ry: 0.5, w: 72 * lm.scale },
+        { rx: 0.2, ry: 0.36, w: 86 * effectiveScale },
+        { rx: 0.74, ry: 0.28, w: 108 * effectiveScale },
+        { rx: 0.48, ry: 0.5, w: 72 * effectiveScale },
       ];
       anchors.forEach((a, idx) => {
         const ix = ((vw * a.rx - hxOff * 0.4 + vw) % (vw + 80)) - 40;
@@ -714,7 +812,7 @@ export class StudioPackageRenderer {
 
     // 1. Background gradient (supports multi-stop StudioWorldSpec sky + lighting tint)
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    if (scene.world) {
+    if (!this.skinOpts.disableAtmosphere && scene.world) {
       bgGrad.addColorStop(0, scene.world.environment.skyTop);
       if (scene.world.environment.skyMid) {
         bgGrad.addColorStop(0.52, scene.world.environment.skyMid);
@@ -727,25 +825,65 @@ export class StudioPackageRenderer {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
+    // Optional creator-uploaded background image (cover-fit + subtle readability scrim)
+    if (
+      this.backgroundLoaded &&
+      this.backgroundImg &&
+      this.backgroundImg.naturalWidth > 0 &&
+      this.backgroundImg.naturalHeight > 0
+    ) {
+      const iw = this.backgroundImg.naturalWidth;
+      const ih = this.backgroundImg.naturalHeight;
+      const cover = Math.max(width / iw, height / ih);
+      const dw = iw * cover;
+      const dh = ih * cover;
+      ctx.save();
+      ctx.drawImage(this.backgroundImg, (width - dw) / 2, (height - dh) / 2, dw, dh);
+      const scrim = ctx.createLinearGradient(0, 0, 0, height);
+      scrim.addColorStop(0, 'rgba(7, 11, 30, 0.25)');
+      scrim.addColorStop(1, 'rgba(7, 11, 30, 0.48)');
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
+
+    // 2. Composable World Backdrop rendered edge-to-edge across the full responsive canvas
+    if (!this.skinOpts.disableAtmosphere) {
+      this.renderBackdrop(
+        ctx,
+        width,
+        height,
+        scene,
+        snapshot.elapsedSec,
+        exposure,
+        glow
+      );
+    }
+
     ctx.save();
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // 2. Composable World Backdrop (washes, horizon silhouettes & multi-layer particles)
-    this.renderBackdrop(
-      ctx,
-      vw,
-      vh,
-      scene,
-      snapshot.elapsedSec,
-      exposure,
-      glow
-    );
-
     if (scene.camera.showTowerRails) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-      ctx.fillRect(0, 0, 12, vh);
-      ctx.fillRect(vw - 12, 0, 12, vh);
+      const railsStyle = this.skinOpts.slotStyles?.tower_rails ?? this.skinOpts.slotStyles?.perfect_zone;
+      if (railsStyle?.visible !== false) {
+        const railTint = railsStyle?.accentColor;
+        ctx.save();
+        if (railTint) {
+          ctx.globalAlpha = 0.14;
+          ctx.fillStyle = railTint;
+        } else {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        }
+        ctx.fillRect(0, 0, 12, vh);
+        ctx.fillRect(vw - 12, 0, 12, vh);
+        if (railTint) {
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(11, 0, 1.5, vh);
+          ctx.fillRect(vw - 12.5, 0, 1.5, vh);
+        }
+        ctx.restore();
+      }
     }
 
     ctx.save();
@@ -754,22 +892,85 @@ export class StudioPackageRenderer {
     // 3. Collect new particle/popup FX
     this.collectEventFx(snapshot, scene);
 
-    // 4. Universal StudioSceneIR node projection
+    // Precompute orbiter heading angle from comet-trail (if present) for directional skins
+    let orbiterAngle = -Math.PI / 2;
+    const trailNode = scene.nodes.find((n) => n.kind === 'polyline' && n.id === 'comet-trail');
+    if (trailNode && trailNode.kind === 'polyline' && trailNode.points.length >= 2) {
+      const p1 = trailNode.points[trailNode.points.length - 2]!;
+      const p2 = trailNode.points[trailNode.points.length - 1]!;
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      if (Math.hypot(dx, dy) > 0.25) {
+        orbiterAngle = Math.atan2(dy, dx);
+      }
+    }
+
+    // 4. Universal StudioSceneIR node projection (driven by slotId + slotStyles)
     for (const node of scene.nodes) {
+      const slotStyles = this.skinOpts.slotStyles;
+      const directStyle = node.slotId ? slotStyles?.[node.slotId] : undefined;
+      const sharedStyle =
+        !directStyle && (node.slotId === 'walls' || node.slotId === 'checkpoints')
+          ? slotStyles?.trace_path
+          : undefined;
+      const slotStyle = directStyle ?? sharedStyle;
+      if (directStyle?.visible === false) continue;
+
       switch (node.kind) {
         case 'box': {
+          const isPlatformBox =
+            (node.id.startsWith('bar-') && !node.id.startsWith('bar-perf-')) ||
+            node.id.startsWith('plat-');
+          const isBoardCell = node.id.startsWith('cell-');
+
+          if (isPlatformBox && (this.platformTexLoaded || (this.skinOpts.platformSkin && this.skinOpts.platformSkin !== 'default'))) {
+            this.drawSkinnedPlatform(
+              ctx,
+              node.x,
+              node.y,
+              node.width,
+              node.height,
+              node.radius ?? 4,
+              this.skinOpts.platformSkin ?? 'default',
+              rim
+            );
+            break;
+          }
+
+          if (isBoardCell && this.skinOpts.boardSkin && this.skinOpts.boardSkin !== 'default') {
+            this.drawSkinnedBoardCell(
+              ctx,
+              node.x,
+              node.y,
+              node.width,
+              node.height,
+              node.radius ?? 6,
+              node.color,
+              Boolean(node.glow && node.glow > 0.4),
+              this.skinOpts.boardSkin
+            );
+            break;
+          }
+
+          const boxFill =
+            node.slotId === 'walls' && (directStyle?.color || sharedStyle?.accentColor)
+              ? (directStyle?.color || sharedStyle?.accentColor)!
+              : node.slotId === 'perfect_zone' && directStyle?.color
+                ? directStyle.color
+                : node.color;
+
           ctx.save();
           if (node.glow && glow > 0.05) {
-            ctx.shadowColor = node.color;
+            ctx.shadowColor = boxFill;
             ctx.shadowBlur = (6 + glow * 14) * node.glow;
           }
-          if (node.colorBottom) {
+          if (node.colorBottom && boxFill === node.color) {
             const g = ctx.createLinearGradient(node.x, node.y, node.x, node.y + node.height);
-            g.addColorStop(0, node.color);
+            g.addColorStop(0, boxFill);
             g.addColorStop(1, node.colorBottom);
             ctx.fillStyle = g;
           } else {
-            ctx.fillStyle = node.color;
+            ctx.fillStyle = boxFill;
           }
           this.roundRect(ctx, node.x, node.y, node.width, node.height, node.radius ?? 4);
           ctx.fill();
@@ -785,13 +986,19 @@ export class StudioPackageRenderer {
 
         case 'polyline': {
           if (node.points.length < 2) break;
+          const strokeColor =
+            node.id === 'comet-trail' && this.skinOpts.orbiterTrailColor
+              ? this.skinOpts.orbiterTrailColor
+              : slotStyle?.color
+                ? slotStyle.color
+                : node.color;
           ctx.save();
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          ctx.strokeStyle = node.color;
+          ctx.strokeStyle = strokeColor;
           ctx.lineWidth = node.width;
           if (node.glow && glow > 0.05) {
-            ctx.shadowColor = node.color;
+            ctx.shadowColor = strokeColor;
             ctx.shadowBlur = (10 + glow * 14) * node.glow;
           }
           ctx.beginPath();
@@ -832,10 +1039,59 @@ export class StudioPackageRenderer {
         }
 
         case 'circle': {
+          if (node.id.startsWith('anchor-core-')) {
+            const anchorScale = Math.max(0.6, Math.min(1.6, this.objectScales.obstacle ?? 1));
+            const r = node.radius * anchorScale;
+            if (this.anchorTexLoaded || (this.skinOpts.anchorSkin && this.skinOpts.anchorSkin !== 'default')) {
+              this.drawSkinnedAnchor(
+                ctx,
+                node.x,
+                node.y,
+                r,
+                node.color,
+                this.skinOpts.anchorSkin ?? 'default',
+                snapshot.elapsedSec,
+                node.id
+              );
+              break;
+            }
+            ctx.save();
+            ctx.fillStyle = node.color;
+            if (node.glow && glow > 0.05) {
+              ctx.shadowColor = node.color;
+              ctx.shadowBlur = (8 + glow * 12) * node.glow;
+            }
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            break;
+          }
+
+          if (node.id === 'comet-orb') {
+            const orbScale = Math.max(0.5, Math.min(1.6, this.objectScales.hero ?? 1));
+            const r = node.radius * orbScale;
+            this.drawSkinnedOrbiter(
+              ctx,
+              node.x,
+              node.y,
+              r,
+              orbiterAngle,
+              this.skinOpts.orbiterSkin ?? 'default',
+              this.skinOpts.orbiterTrailColor ?? pal.primary,
+              snapshot.elapsedSec
+            );
+            break;
+          }
+
+          const circleFill =
+            node.slotId === 'checkpoints' && (directStyle?.accentColor || sharedStyle?.accentColor)
+              ? (directStyle?.accentColor || sharedStyle?.accentColor)!
+              : node.color;
           ctx.save();
-          ctx.fillStyle = node.color;
+          ctx.fillStyle = circleFill;
           if (node.glow && glow > 0.05) {
-            ctx.shadowColor = node.color;
+            ctx.shadowColor = circleFill;
             ctx.shadowBlur = (8 + glow * 12) * node.glow;
           }
           ctx.beginPath();
@@ -854,11 +1110,31 @@ export class StudioPackageRenderer {
         }
 
         case 'ring': {
+          if (node.slotId === 'goal') {
+            const gScale = Math.max(0.6, Math.min(1.5, slotStyle?.scale ?? 1));
+            const gColor = slotStyle?.color ?? node.color;
+            const gSkin = slotStyle?.skin ?? 'glow_ring';
+            this.drawSkinnedGoalBeacon(
+              ctx,
+              node.x,
+              node.y,
+              node.radius * gScale,
+              gColor,
+              gSkin,
+              snapshot.elapsedSec,
+              glow
+            );
+            break;
+          }
+          const ringColor =
+            node.id === 'hero-shield' && slotStyles?.hero?.accentColor
+              ? slotStyles.hero.accentColor
+              : node.color;
           ctx.save();
-          ctx.strokeStyle = node.color;
+          ctx.strokeStyle = ringColor;
           ctx.lineWidth = node.lineWidth ?? 3;
           if (node.glow && glow > 0.05) {
-            ctx.shadowColor = node.color;
+            ctx.shadowColor = ringColor;
             ctx.shadowBlur = (8 + glow * 12) * node.glow;
           }
           ctx.beginPath();
@@ -869,17 +1145,26 @@ export class StudioPackageRenderer {
         }
 
         case 'text': {
+          const textVal = node.slotId === 'goal' && slotStyle?.label ? slotStyle.label : node.text;
+          const textColor = node.slotId === 'goal' && slotStyle?.color ? slotStyle.color : node.color;
           ctx.save();
-          ctx.fillStyle = node.color;
+          ctx.fillStyle = textColor;
           ctx.font = `700 ${node.fontSize ?? 12}px "Plus Jakarta Sans", system-ui, sans-serif`;
           ctx.textAlign = node.align ?? 'center';
           ctx.textBaseline = 'alphabetic';
-          ctx.fillText(node.text, node.x, node.y);
+          ctx.fillText(textVal, node.x, node.y);
           ctx.restore();
           break;
         }
 
         case 'sprite': {
+          const roleKey =
+            node.sheetRole === 'enemy'
+              ? 'enemy'
+              : node.sheetRole === 'collectible'
+                ? 'collectible'
+                : 'hero';
+          const visualScale = Math.max(0.5, Math.min(1.6, this.objectScales[roleKey] ?? 1));
           const img =
             node.sheetRole === 'enemy'
               ? this.enemyLoaded ? this.enemyImg : null
@@ -894,6 +1179,15 @@ export class StudioPackageRenderer {
             ctx.rotate((node.rotationDeg * Math.PI) / 180);
           } else if ((node.facing ?? 1) < 0) {
             ctx.scale(-1, 1);
+          }
+          if (visualScale !== 1) {
+            if (roleKey === 'hero' || roleKey === 'enemy') {
+              ctx.translate(0, node.height / 2);
+              ctx.scale(visualScale, visualScale);
+              ctx.translate(0, -node.height / 2);
+            } else {
+              ctx.scale(visualScale, visualScale);
+            }
           }
 
           if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
@@ -964,6 +1258,630 @@ export class StudioPackageRenderer {
 
     ctx.restore(); // camera
     ctx.restore(); // viewport
+  }
+
+  private drawSkinnedPlatform(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+    skin: StudioPlatformSkin,
+    rim: number
+  ): void {
+    const r = Math.min(radius, h * 0.35, 6);
+    ctx.save();
+    this.roundRect(ctx, x, y, w, h, r);
+    ctx.clip();
+
+    if (this.platformTexLoaded && this.platformTexImg && this.platformTexImg.naturalWidth > 0) {
+      const tileH = Math.max(12, h);
+      const tileW = Math.max(
+        16,
+        (this.platformTexImg.naturalWidth / Math.max(1, this.platformTexImg.naturalHeight)) * tileH
+      );
+      for (let tx = x; tx < x + w; tx += tileW) {
+        ctx.drawImage(this.platformTexImg, tx, y, tileW, tileH);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(x, y, w, 2.5);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(x, y + h - 3, w, 3);
+      ctx.restore();
+      return;
+    }
+
+    if (skin === 'mario_brick') {
+      const grad = ctx.createLinearGradient(x, y, x, y + h);
+      grad.addColorStop(0, '#EA580C');
+      grad.addColorStop(0.5, '#C2410C');
+      grad.addColorStop(1, '#7C2D12');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+
+      // Mortar seams (2 staggered rows)
+      const midY = y + h * 0.5;
+      ctx.fillStyle = '#431407';
+      ctx.fillRect(x, midY - 1, w, 2);
+      const bw = 20;
+      for (let bx = x + bw; bx < x + w; bx += bw) {
+        ctx.fillRect(bx - 1, y, 2, h * 0.5);
+      }
+      for (let bx = x + bw * 0.5; bx < x + w; bx += bw) {
+        ctx.fillRect(bx - 1, midY, 2, h * 0.5);
+      }
+      // Sunlit brick highlights
+      ctx.fillStyle = 'rgba(253, 186, 116, 0.55)';
+      for (let bx = x + 2; bx < x + w - 4; bx += bw) {
+        ctx.fillRect(bx, y + 1.5, Math.min(bw - 4, x + w - bx), 2.5);
+      }
+      ctx.fillStyle = 'rgba(67, 20, 7, 0.55)';
+      ctx.fillRect(x, y + h - 2.5, w, 2.5);
+    } else if (skin === 'meadow_grass') {
+      const dirt = ctx.createLinearGradient(x, y, x, y + h);
+      dirt.addColorStop(0, '#A16207');
+      dirt.addColorStop(1, '#713F12');
+      ctx.fillStyle = dirt;
+      ctx.fillRect(x, y, w, h);
+      // Warm stone pebbles in soil
+      ctx.fillStyle = 'rgba(66, 32, 6, 0.45)';
+      for (let px = x + 8; px < x + w - 6; px += 18) {
+        ctx.beginPath();
+        ctx.arc(px, y + h * 0.72, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Overhanging lush grass turf cap
+      const turfH = Math.max(6, Math.min(10, h * 0.46));
+      const turf = ctx.createLinearGradient(x, y, x, y + turfH);
+      turf.addColorStop(0, '#4ADE80');
+      turf.addColorStop(1, '#15803D');
+      ctx.fillStyle = turf;
+      ctx.fillRect(x, y, w, turfH);
+      // Scalloped turf blades
+      ctx.fillStyle = '#15803D';
+      for (let gx = x + 6; gx < x + w; gx += 12) {
+        ctx.beginPath();
+        ctx.arc(gx, y + turfH, 4, 0, Math.PI);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(220, 252, 231, 0.65)';
+      ctx.fillRect(x, y, w, 2);
+    } else if (skin === 'timber_plank') {
+      const wood = ctx.createLinearGradient(x, y, x, y + h);
+      wood.addColorStop(0, '#B45309');
+      wood.addColorStop(0.55, '#92400E');
+      wood.addColorStop(1, '#78350F');
+      ctx.fillStyle = wood;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(69, 26, 3, 0.48)';
+      ctx.lineWidth = 1;
+      for (let ly = y + 4; ly < y + h - 2; ly += 5) {
+        ctx.beginPath();
+        ctx.moveTo(x, ly);
+        ctx.lineTo(x + w, ly);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#CBD5E1';
+      ctx.beginPath();
+      ctx.arc(x + 6, y + h / 2, 2, 0, Math.PI * 2);
+      ctx.arc(x + w - 6, y + h / 2, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.35)';
+      ctx.fillRect(x, y, w, 2);
+    } else if (skin === 'ice_crystal') {
+      const ice = ctx.createLinearGradient(x, y, x, y + h);
+      ice.addColorStop(0, '#E0F2FE');
+      ice.addColorStop(0.35, '#7DD3FC');
+      ice.addColorStop(1, '#0284C7');
+      ctx.fillStyle = ice;
+      ctx.fillRect(x, y, w, h);
+      // Specular diagonal crystal facets
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      for (let fx = x + 6; fx < x + w; fx += 28) {
+        ctx.beginPath();
+        ctx.moveTo(fx, y);
+        ctx.lineTo(fx + 10, y);
+        ctx.lineTo(fx + 2, y + h);
+        ctx.lineTo(fx - 6, y + h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillRect(x, y, w, 2.5);
+    } else if (skin === 'neon_glass') {
+      ctx.fillStyle = 'rgba(15, 23, 56, 0.78)';
+      ctx.fillRect(x, y, w, h);
+      const bar = ctx.createLinearGradient(x, y, x + w, y);
+      bar.addColorStop(0, '#2BE4FF');
+      bar.addColorStop(0.5, '#9B83FF');
+      bar.addColorStop(1, '#2BE4FF');
+      ctx.fillStyle = bar;
+      ctx.fillRect(x, y, w, 3);
+      ctx.strokeStyle = 'rgba(43, 228, 255, 0.65)';
+      ctx.lineWidth = 1.6;
+      this.roundRect(ctx, x + 0.8, y + 0.8, w - 1.6, h - 1.6, r);
+      ctx.stroke();
+    } else if (skin === 'steel_girder') {
+      const steel = ctx.createLinearGradient(x, y, x, y + h);
+      steel.addColorStop(0, '#94A3B8');
+      steel.addColorStop(0.4, '#475569');
+      steel.addColorStop(1, '#1E293B');
+      ctx.fillStyle = steel;
+      ctx.fillRect(x, y, w, h);
+      // Truss cross-beams
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 1.4;
+      for (let tx = x; tx < x + w; tx += 18) {
+        ctx.beginPath();
+        ctx.moveTo(tx, y + 2);
+        ctx.lineTo(tx + 18, y + h - 2);
+        ctx.moveTo(tx + 18, y + 2);
+        ctx.lineTo(tx, y + h - 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.22 + rim * 0.14})`;
+      ctx.fillRect(x, y, w, 2.5);
+    }
+
+    ctx.restore();
+  }
+
+  private drawSkinnedBoardCell(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+    fallbackColor: string,
+    visited: boolean,
+    skin: StudioBoardSkin
+  ): void {
+    const palMap: Record<Exclude<StudioBoardSkin, 'default'>, { top: string; bot: string; border: string; hi: string }> = {
+      circuit_neon: visited
+        ? { top: '#0E4C6E', bot: '#0A2540', border: '#2BE4FF', hi: 'rgba(43,228,255,0.45)' }
+        : { top: '#132046', bot: '#0B122B', border: 'rgba(43,228,255,0.3)', hi: 'rgba(155,131,255,0.22)' },
+      stone_ruins: visited
+        ? { top: '#78716C', bot: '#44403C', border: '#FDE68A', hi: 'rgba(254,243,199,0.35)' }
+        : { top: '#57534E', bot: '#292524', border: 'rgba(168,162,158,0.35)', hi: 'rgba(255,255,255,0.14)' },
+      meadow_tiles: visited
+        ? { top: '#22C55E', bot: '#15803D', border: '#BEF264', hi: 'rgba(255,255,255,0.38)' }
+        : { top: '#166534', bot: '#14532D', border: 'rgba(134,239,172,0.32)', hi: 'rgba(134,239,172,0.2)' },
+      frost_glass: visited
+        ? { top: '#38BDF8', bot: '#0369A1', border: '#E0F2FE', hi: 'rgba(255,255,255,0.55)' }
+        : { top: '#1E3A5F', bot: '#0F2544', border: 'rgba(186,230,253,0.36)', hi: 'rgba(224,242,254,0.26)' },
+    };
+    const theme = skin === 'default' ? null : palMap[skin];
+    if (!theme) {
+      ctx.fillStyle = fallbackColor;
+      this.roundRect(ctx, x, y, w, h, radius);
+      ctx.fill();
+      return;
+    }
+
+    ctx.save();
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, theme.top);
+    g.addColorStop(1, theme.bot);
+    ctx.fillStyle = g;
+    this.roundRect(ctx, x, y, w, h, radius);
+    ctx.fill();
+    ctx.strokeStyle = theme.border;
+    ctx.lineWidth = visited ? 1.8 : 1.1;
+    ctx.stroke();
+    ctx.fillStyle = theme.hi;
+    this.roundRect(ctx, x + 4, y + 2, Math.max(4, w - 8), 3, 1.5);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  private drawSkinnedAnchor(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    r: number,
+    color: string,
+    skin: StudioAnchorSkin,
+    elapsedSec: number,
+    id: string
+  ): void {
+    const seedNum = id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    ctx.save();
+
+    if (this.anchorTexLoaded && this.anchorTexImg && this.anchorTexImg.naturalWidth > 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.save();
+      ctx.clip();
+      ctx.drawImage(this.anchorTexImg, cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    if (skin === 'gas_giant') {
+      // Back ring arc
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.34);
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+      ctx.lineWidth = Math.max(2.5, r * 0.22);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.65, r * 0.42, 0, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Banded planet sphere
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.save();
+      ctx.clip();
+      const grad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.12, cx, cy, r);
+      grad.addColorStop(0, '#FFFBEB');
+      grad.addColorStop(0.32, color);
+      grad.addColorStop(1, '#1E1B4B');
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(cx - r, cy - r * 0.38, r * 2, r * 0.22);
+      ctx.fillStyle = 'rgba(15,23,42,0.26)';
+      ctx.fillRect(cx - r, cy + r * 0.08, r * 2, r * 0.24);
+      ctx.restore();
+
+      // Front ring arc
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.34);
+      ctx.strokeStyle = 'rgba(254, 243, 199, 0.78)';
+      ctx.lineWidth = Math.max(2.5, r * 0.22);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.65, r * 0.42, 0, 0, Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    } else if (skin === 'crater_moon') {
+      const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r);
+      grad.addColorStop(0, '#F8FAFC');
+      grad.addColorStop(0.45, color);
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.32, cy - r * 0.16, r * 0.24, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.32, cy + r * 0.26, r * 0.2, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.16, cy - r * 0.36, r * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (skin === 'paper_lantern') {
+      const glowG = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.45);
+      glowG.addColorStop(0, '#FEF08A');
+      glowG.addColorStop(0.55, color);
+      glowG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glowG;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 0.92, r * 1.05, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 0.48, r * 1.02, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(cx - r * 0.45, cy - r * 1.12, r * 0.9, r * 0.22);
+      ctx.fillRect(cx - r * 0.42, cy + r * 0.92, r * 0.84, r * 0.2);
+    } else if (skin === 'crystal_star') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(elapsedSec * 0.8 + seedNum * 0.3);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const rr = i % 2 === 0 ? r * 1.15 : r * 0.72;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (skin === 'candy_world') {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = '#F472B6';
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.65);
+      for (let s = -r * 1.5; s <= r * 1.5; s += r * 0.56) {
+        ctx.fillRect(s, -r * 1.5, r * 0.24, r * 3);
+      }
+      ctx.restore();
+      ctx.restore();
+      // Glossy dome highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.32, cy - r * 0.36, r * 0.28, r * 0.16, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (skin === 'magma_core') {
+      const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+      grad.addColorStop(0, '#FDE047');
+      grad.addColorStop(0.42, '#EA580C');
+      grad.addColorStop(0.82, '#450A0A');
+      grad.addColorStop(1, '#1C1917');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.7, cy - r * 0.2);
+      ctx.lineTo(cx - r * 0.1, cy + r * 0.15);
+      ctx.lineTo(cx + r * 0.65, cy - r * 0.3);
+      ctx.moveTo(cx - r * 0.1, cy + r * 0.15);
+      ctx.lineTo(cx + r * 0.22, cy + r * 0.72);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  private drawSkinnedOrbiter(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    r: number,
+    angle: number,
+    skin: StudioOrbiterSkin,
+    accent: string,
+    elapsedSec: number
+  ): void {
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (skin === 'mini_rocket') {
+      ctx.rotate(angle);
+      // Thruster flame
+      const flick = 0.8 + Math.sin(elapsedSec * 42) * 0.25;
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.9, -r * 0.36);
+      ctx.lineTo(-r * (1.75 + flick * 0.45), 0);
+      ctx.lineTo(-r * 0.9, r * 0.36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.9, -r * 0.18);
+      ctx.lineTo(-r * 1.4, 0);
+      ctx.lineTo(-r * 0.9, r * 0.18);
+      ctx.closePath();
+      ctx.fill();
+      // Fins
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.35, -r * 0.48);
+      ctx.lineTo(-r * 1.05, -r * 0.98);
+      ctx.lineTo(-r * 0.85, -r * 0.28);
+      ctx.closePath();
+      ctx.moveTo(-r * 0.35, r * 0.48);
+      ctx.lineTo(-r * 1.05, r * 0.98);
+      ctx.lineTo(-r * 0.85, r * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      // Hull
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath();
+      ctx.moveTo(r * 1.45, 0);
+      ctx.quadraticCurveTo(r * 0.65, -r * 0.68, -r * 0.88, -r * 0.56);
+      ctx.lineTo(-r * 0.88, r * 0.56);
+      ctx.quadraticCurveTo(r * 0.65, r * 0.68, r * 1.45, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Nosecone
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.moveTo(r * 1.45, 0);
+      ctx.quadraticCurveTo(r * 0.95, -r * 0.38, r * 0.55, -r * 0.46);
+      ctx.lineTo(r * 0.55, r * 0.46);
+      ctx.quadraticCurveTo(r * 0.95, r * 0.38, r * 1.45, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Cockpit window
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(r * 0.05, 0, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(r * 0.14, -r * 0.08, r * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (skin === 'star_drone') {
+      ctx.rotate(elapsedSec * 2.6);
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const rr = i % 2 === 0 ? r * 1.38 : r * 0.52;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (skin === 'plasma_orb') {
+      const g = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.5);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.45, accent);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.25, r * 0.48, elapsedSec * 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // comet_glow / default
+    const halo = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.6);
+    halo.addColorStop(0, '#FFFFFF');
+    halo.addColorStop(0.5, accent);
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  private drawSkinnedGoalBeacon(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    r: number,
+    color: string,
+    skin: string,
+    elapsedSec: number,
+    glow: number
+  ): void {
+    ctx.save();
+    if (skin === 'crown_portal') {
+      const grad = ctx.createRadialGradient(cx, cy, r * 0.25, cx, cy, r * 1.15);
+      grad.addColorStop(0, 'rgba(7, 11, 30, 0.12)');
+      grad.addColorStop(0.75, color);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.82, elapsedSec * 1.2, elapsedSec * 1.2 + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Golden crown crest above beacon
+      const cw = r * 0.56;
+      const ch = r * 0.34;
+      const topY = cy - r - 6;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx - cw * 0.5, topY);
+      ctx.lineTo(cx - cw * 0.58, topY - ch);
+      ctx.lineTo(cx - cw * 0.2, topY - ch * 0.45);
+      ctx.lineTo(cx, topY - ch * 1.15);
+      ctx.lineTo(cx + cw * 0.2, topY - ch * 0.45);
+      ctx.lineTo(cx + cw * 0.58, topY - ch);
+      ctx.lineTo(cx + cw * 0.5, topY);
+      ctx.closePath();
+      ctx.fill();
+    } else if (skin === 'castle_arch') {
+      const aw = r * 1.75;
+      const ah = r * 1.45;
+      const left = cx - aw / 2;
+      const top = cy - ah / 2;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      this.roundRect(ctx, left + 12, top + 16, aw - 24, ah - 16, (aw - 24) / 2);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 6;
+      this.roundRect(ctx, left + 10, top + 14, aw - 20, ah - 14, (aw - 20) / 2);
+      ctx.stroke();
+      // Castle battlements along top
+      ctx.fillStyle = color;
+      for (let i = 0; i < 5; i++) {
+        ctx.fillRect(left + 6 + i * ((aw - 18) / 4), top + 2, 12, 10);
+      }
+      // Small side flags
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.moveTo(left + 12, top + 2);
+      ctx.lineTo(left + 12, top - 16);
+      ctx.lineTo(left + 26, top - 10);
+      ctx.lineTo(left + 12, top - 4);
+      ctx.moveTo(left + aw - 12, top + 2);
+      ctx.lineTo(left + aw - 12, top - 16);
+      ctx.lineTo(left + aw - 26, top - 10);
+      ctx.lineTo(left + aw - 12, top - 4);
+      ctx.fill();
+    } else if (skin === 'star_burst') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(elapsedSec * 0.65);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.2;
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8;
+        const rr = i % 2 === 0 ? r * 1.28 : r * 0.72;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      if (glow > 0.05) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10 + glow * 10;
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   private drawFallbackCat(ctx: CanvasRenderingContext2D, size: number, state: StudioHeroState): void {

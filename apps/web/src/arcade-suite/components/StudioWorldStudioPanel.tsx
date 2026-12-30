@@ -63,6 +63,7 @@ import {
   type StudioWorldWeatherKind,
 } from '@crickiq/game-engine';
 import { getApiBaseUrl } from '../../services/storage';
+import { StudioResponsiveStageFrame } from './StudioResponsiveStageFrame';
 import { StudioPackageRenderer } from '../game/studioPackageRenderer';
 
 const StudioPackage3DCanvas = lazy(() =>
@@ -281,9 +282,20 @@ export function StudioWorldStudioPanel({
         snapshotRef.current = snap;
         const canvas = canvasRef.current;
         if (renderModeRef.current === '2d' && canvas) {
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            renderer.render(ctx, snap, canvas.width, canvas.height);
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            const targetW = Math.max(1, Math.round(rect.width * dpr));
+            const targetH = Math.max(1, Math.round(rect.height * dpr));
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+              canvas.width = targetW;
+              canvas.height = targetH;
+            }
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              renderer.render(ctx, snap, rect.width, rect.height);
+            }
           }
         }
       }
@@ -699,26 +711,33 @@ export function StudioWorldStudioPanel({
               </button>
             </div>
 
-            <div className="w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-white/10 bg-[#050814]">
-              {renderMode === '3d' ? (
-                <Suspense
-                  fallback={
-                    <div className="w-full h-full flex items-center justify-center text-xs text-cyan-200">
-                      Loading 3D World Stage...
-                    </div>
-                  }
-                >
-                  <StudioPackage3DCanvas
-                    snapshot={snapshotRef.current}
-                    getSnapshot={() => snapshotRef.current}
-                    spriteUrl={previewPkg.spec.assets.spriteSheetUrls.hero || '/assets/sprites/cat-climber.png'}
-                    onTap={() => {}}
-                  />
-                </Suspense>
-              ) : (
-                <canvas ref={canvasRef} width={380} height={300} className="w-full h-full block" />
-              )}
-            </div>
+            <StudioResponsiveStageFrame
+              fillHeight={320}
+              maxPreviewHeight={460}
+              scaleMode="resize"
+              label="Viewport"
+            >
+              <div className="w-full h-full overflow-hidden bg-[#050814]">
+                {renderMode === '3d' ? (
+                  <Suspense
+                    fallback={
+                      <div className="w-full h-full flex items-center justify-center text-xs text-cyan-200">
+                        Loading 3D World Stage...
+                      </div>
+                    }
+                  >
+                    <StudioPackage3DCanvas
+                      snapshot={snapshotRef.current}
+                      getSnapshot={() => snapshotRef.current}
+                      spriteUrl={previewPkg.spec.assets.spriteSheetUrls.hero || '/assets/sprites/cat-climber.png'}
+                      onTap={() => {}}
+                    />
+                  </Suspense>
+                ) : (
+                  <canvas ref={canvasRef} className="w-full h-full block" />
+                )}
+              </div>
+            </StudioResponsiveStageFrame>
 
             {/* Persistence Bar */}
             <div className="grid grid-cols-2 gap-2 pt-1">

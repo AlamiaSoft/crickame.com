@@ -172,7 +172,13 @@ export function StudioPackagePlayOverlay({
   );
 
   useEffect(() => {
-    const renderer = new StudioPackageRenderer(heroSpriteUrl, enemySpriteUrl, collectibleSpriteUrl);
+    const renderer = new StudioPackageRenderer(
+      heroSpriteUrl,
+      enemySpriteUrl,
+      collectibleSpriteUrl,
+      pkg.spec.assets.backgroundImageUrl,
+      pkg.spec.assets.objectScales
+    );
     rendererRef.current = renderer;
     const audio = new StudioPackageAudio();
     audioRef.current = audio;
@@ -186,7 +192,37 @@ export function StudioPackagePlayOverlay({
 
   useEffect(() => {
     rendererRef.current?.setSpriteUrl(heroSpriteUrl);
-  }, [heroSpriteUrl]);
+    rendererRef.current?.setEnemySpriteUrl(enemySpriteUrl);
+    rendererRef.current?.setCollectibleSpriteUrl(collectibleSpriteUrl);
+  }, [heroSpriteUrl, enemySpriteUrl, collectibleSpriteUrl]);
+
+  useEffect(() => {
+    rendererRef.current?.setBackgroundImageUrl(pkg.spec.assets.backgroundImageUrl);
+    rendererRef.current?.setObjectScales(pkg.spec.assets.objectScales);
+    rendererRef.current?.setSkinOptions({
+      platformSkin: pkg.spec.assets.platformSkin,
+      platformTextureUrl: pkg.spec.assets.platformTextureUrl,
+      anchorSkin: pkg.spec.assets.anchorSkin,
+      anchorTextureUrl: pkg.spec.assets.anchorTextureUrl,
+      orbiterSkin: pkg.spec.assets.orbiterSkin,
+      orbiterTrailColor: pkg.spec.assets.orbiterTrailColor,
+      boardSkin: pkg.spec.assets.boardSkin,
+      disableAtmosphere: pkg.spec.assets.disableAtmosphere,
+      slotStyles: pkg.spec.assets.slotStyles,
+    });
+  }, [
+    pkg.spec.assets.backgroundImageUrl,
+    pkg.spec.assets.objectScales,
+    pkg.spec.assets.platformSkin,
+    pkg.spec.assets.platformTextureUrl,
+    pkg.spec.assets.anchorSkin,
+    pkg.spec.assets.anchorTextureUrl,
+    pkg.spec.assets.orbiterSkin,
+    pkg.spec.assets.orbiterTrailColor,
+    pkg.spec.assets.boardSkin,
+    pkg.spec.assets.disableAtmosphere,
+    pkg.spec.assets.slotStyles,
+  ]);
 
   useEffect(() => {
     audioRef.current?.setMuted(muted);

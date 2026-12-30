@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-29T14:28:09.545Z",
+  "biomes": [
+    {
+      "id": "mountain-river-valley",
+      "label": "Mountain River Valley",
+      "url": "/assets/studio-packs/biomes/mountain-river-valley.webp",
+      "source": "comfyui",
+      "tags": [
+        "nature",
+        "river",
+        "mountains",
+        "alpine",
+        "comfyui"
+      ],
+      "palette": {
+        "bgTop": "#1E6FA8",
+        "bgBottom": "#134E4A",
+        "surface": "#166534",
+        "primary": "#38BDF8",
+        "accent": "#FACC15",
+        "danger": "#FB7185",
+        "text": "#FFFFFF"
+      }
+    },
+    {
+      "id": "mario-meadow-hills",
+      "label": "Sunny Brick Meadow",
+      "url": "/assets/studio-packs/biomes/mario-meadow-hills.webp",
+      "source": "comfyui",
+      "tags": [
+        "meadow",
+        "classic",
+        "bright",
+        "hills",
+        "comfyui"
+      ],
+      "palette": {
+        "bgTop": "#2563EB",
+        "bgBottom": "#166534",
+        "surface": "#15803D",
+        "primary": "#F59E0B",
+        "accent": "#FDE047",
+        "danger": "#EF4444",
+        "text": "#FFFFFF"
+      }
+    },
+    {
+      "id": "cosmic-ring-nebula",
+      "label": "Cosmic Ring Nebula",
+      "url": "/assets/studio-packs/biomes/cosmic-ring-nebula.webp",
+      "source": "comfyui",
+      "tags": [
+        "space",
+        "planets",
+        "nebula",
+        "cosmic",
+        "comfyui"
+      ],
+      "palette": {
+        "bgTop": "#0B1130",
+        "bgBottom": "#1E1B4B",
+        "surface": "#1E2952",
+        "primary": "#2BE4FF",
+        "accent": "#FFC96B",
+        "danger": "#FB7185",
+        "text": "#FFFFFF"
+      }
+    },
+    {
+      "id": "sunset-bamboo-ridge",
+      "label": "Sunset Bamboo Ridge",
+      "url": "/assets/studio-packs/biomes/sunset-bamboo-ridge.webp",
+      "source": "comfyui",
+      "tags": [
+        "sunset",
+        "bamboo",
+        "river",
+        "warm",
+        "comfyui"
+      ],
+      "palette": {
+        "bgTop": "#7C2D12",
+        "bgBottom": "#1F2937",
+        "surface": "#3F6212",
+        "primary": "#FB923C",
+        "accent": "#FDE047",
+        "danger": "#F43F5E",
+        "text": "#FFFFFF"
+      }
+    },
+    {
+      "id": "frozen-alpine-summit",
+      "label": "Frozen Alpine Summit",
+      "url": "/assets/studio-packs/biomes/frozen-alpine-summit.webp",
+      "source": "comfyui",
+      "tags": [
+        "custom",
+        "comfyui"
+      ]
+    },
+    {
+      "id": "cyber-circuit-foundry",
+      "label": "Cyber Circuit Foundry",
+      "url": "/assets/studio-packs/biomes/cyber-circuit-foundry.webp",
+      "source": "comfyui",
+      "tags": [
+        "custom",
+        "comfyui"
+      ]
+    }
+  ],
+  "platforms": [
+    {
+      "id": "comfy-mario-brick",
+      "label": "Classic Brick",
+      "url": "/assets/studio-packs/platforms/comfy-mario-brick.webp",
+      "source": "comfyui",
+      "tags": [
+        "custom",
+        "comfyui"
+      ]
+    },
+    {
+      "id": "comfy-mossy-turf",
+      "label": "Meadow Turf",
+      "url": "/assets/studio-packs/platforms/comfy-mossy-turf.webp",
+      "source": "comfyui",
+      "tags": [
+        "custom",
+        "comfyui"
+      ]
+    },
+    {
+      "id": "comfy-ice-slab",
+      "label": "Glacier Ice",
+      "url": "/assets/studio-packs/platforms/comfy-ice-slab.webp",
+      "source": "comfyui",
+      "tags": [
+        "custom",
+        "comfyui"
+      ]
+    }
+  ],
+  "planets": [
+    {
+      "id": "comfy-gas-giant",
+      "label": "Amber Gas Giant",
+      "url": "/assets/studio-packs/planets/comfy-gas-giant.webp",
+      "source": "comfyui",
+      "tags": [
+        "custom",
+        "comfyui"
+      ]
+    },
+    {
+      "id": "comfy-ice-moon",
+      "label": "Glacier Moon",
+      "url": "/assets/studio-packs/planets/comfy-ice-moon.webp",
+      "source": "comfyui",
+      "tags": [
+        "custom",
+        "comfyui"
+      ]
+    },
+    {
+      "id": "comfy-magma-world",
+      "label": "Volcanic Core",
+      "url": "/assets/studio-packs/planets/comfy-magma-world.webp",
+      "source": "comfyui",
+      "tags": [
+        "custom",
+        "comfyui"
+      ]
+    }
+  ],
+  "orbiters": []
+}

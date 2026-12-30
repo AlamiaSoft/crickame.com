@@ -15,11 +15,15 @@ import {
 } from './StudioSharedVisuals';
 
 export type StudioOverviewNavTarget =
+  | 'visual-remix'
+  | 'my-remixes'
   | 'projects'
   | 'worlds'
   | 'assets'
   | 'effects'
   | 'ui'
+  | 'audio'
+  | 'juicekit'
   | 'remix'
   | 'ai'
   | 'imports'
@@ -29,7 +33,9 @@ export type StudioOverviewNavTarget =
 export interface StudioOverviewPanelProps {
   cloudPackageCount: number;
   cloudWorldCount: number;
+  myRemixCount?: number;
   onNavigate: (tab: StudioOverviewNavTarget) => void;
+  onOpenVisualRemix?: (baseSlug?: string) => void;
   onOpenProject: (project: StudioProjectManifest) => void;
   onOpenCreate: () => void;
   onRunAiDirection: (prompt: string) => void;
@@ -38,7 +44,9 @@ export interface StudioOverviewPanelProps {
 export function StudioOverviewPanel({
   cloudPackageCount,
   cloudWorldCount,
+  myRemixCount = 0,
   onNavigate,
+  onOpenVisualRemix,
   onOpenProject,
   onOpenCreate,
   onRunAiDirection,
@@ -109,31 +117,32 @@ export function StudioOverviewPanel({
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-cyan-300">
-            Your Unified Creative Workspace
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#2BE4FF]">
+            Your Creative Workspace
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1">
-            Build worlds. Shape games.
+            Make something playable.
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Inspect GamePad projects, reuse harvested worlds, sprites, PBR materials, and FX across games, or generate new playable Factory experiences.
+            Start from a proven JuiceKit template, visually remix any game by clicking objects on the live stage, or build a new world with AI.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => onNavigate('projects')}
-            className="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-100 cursor-pointer"
+            onClick={() => (onOpenVisualRemix ? onOpenVisualRemix('cat-jump') : onNavigate('visual-remix'))}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2BE4FF] via-[#9B83FF] to-[#FFC96B] text-[#070B1E] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-lg cursor-pointer hover:brightness-110"
           >
-            Browse projects
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Visual Remix a Game</span>
           </button>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 shadow-lg cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-100 inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>New project</span>
+            <span>New game</span>
           </button>
         </div>
       </div>
@@ -193,18 +202,18 @@ export function StudioOverviewPanel({
 
         <button
           type="button"
-          onClick={() => onNavigate('imports')}
+          onClick={() => onNavigate('my-remixes')}
           className="p-4 rounded-2xl bg-[#101728] border border-white/10 hover:border-amber-400/40 text-left cursor-pointer transition-colors"
         >
           <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
-            <span>Adapter roadmap</span>
+            <span>My remixes</span>
             <Wrench className="w-3.5 h-3.5 text-amber-300" />
           </div>
           <div className="font-mono text-2xl sm:text-3xl font-extrabold text-white mt-1.5">
-            {stats.needsMigrationCount}
+            {myRemixCount}
           </div>
           <div className="text-[11px] text-amber-300 mt-0.5">
-            Review pilot &amp; wave queue
+            Private, Friends &amp; Public
           </div>
         </button>
       </div>
@@ -305,19 +314,19 @@ export function StudioOverviewPanel({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('remix')}
+                onClick={() => onNavigate('juicekit')}
                 className="p-3 rounded-xl bg-[#0B1222] border border-white/10 hover:border-cyan-400/40 text-left cursor-pointer"
               >
-                <div className="text-xs font-extrabold text-white">Remix &amp; Makers</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">AI Builder &amp; Level Makers</div>
+                <div className="text-xs font-extrabold text-white">Templates</div>
+                <div className="text-[10px] text-slate-400 mt-0.5">23 JuiceKit starters &amp; makers</div>
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('imports')}
+                onClick={() => onNavigate('audio')}
                 className="p-3 rounded-xl bg-[#0B1222] border border-white/10 hover:border-amber-400/40 text-left cursor-pointer"
               >
-                <div className="text-xs font-extrabold text-white">Migration audit</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">Review Phase 2–5 plan</div>
+                <div className="text-xs font-extrabold text-white">Audio Library</div>
+                <div className="text-[10px] text-slate-400 mt-0.5">Soundtracks, SFX &amp; uploads</div>
               </button>
             </div>
           </div>

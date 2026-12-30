@@ -8,6 +8,7 @@ import {
   Globe,
   Home,
   Layers,
+  Music,
   Play,
   Plus,
   Rocket,
@@ -40,6 +41,12 @@ import type { StudioAiQuotaStatus } from './AnimatedSpriteCastPicker';
 
 const StudioMyCreationsPanel = lazy(() =>
   import('./StudioMyCreationsPanel').then((m) => ({ default: m.StudioMyCreationsPanel }))
+);
+const StudioVisualRemixEditor = lazy(() =>
+  import('./StudioVisualRemixEditor').then((m) => ({ default: m.StudioVisualRemixEditor }))
+);
+const StudioAudioLibraryPanel = lazy(() =>
+  import('./StudioAudioLibraryPanel').then((m) => ({ default: m.StudioAudioLibraryPanel }))
 );
 
 const StudioExportPanel = lazy(() =>
@@ -88,12 +95,14 @@ const StudioPackagePlayOverlay = lazy(() =>
 
 export type StudioTabId =
   | 'overview'
+  | 'visual-remix'
   | 'my-remixes'
   | 'projects'
   | 'worlds'
   | 'assets'
   | 'effects'
   | 'ui'
+  | 'audio'
   | 'juicekit'
   | 'remix'
   | 'export'
@@ -114,19 +123,21 @@ export interface StudioWorkspaceShellProps {
 
 const PAGE_LABELS: Record<StudioTabId, string> = {
   overview: 'Overview',
+  'visual-remix': 'Visual Remix',
   'my-remixes': 'My Remixes',
   projects: 'Game Projects',
-  worlds: 'World Studio',
+  worlds: 'Worlds & Stages',
   assets: 'Asset Library',
   effects: 'Effects & Animation',
   ui: 'UI Library',
-  juicekit: 'JuiceKit Blueprint Studio',
-  remix: 'Remix & Templates',
+  audio: 'Audio',
+  juicekit: 'Templates & Blueprints',
+  remix: 'Factory & Level Makers',
   export: 'Publish & Export',
-  ai: 'AI Director',
+  ai: 'AI Creator',
   imports: 'Imports & Migration',
   versions: 'Versions & History',
-  settings: 'Studio Settings',
+  settings: 'Settings',
 };
 
 function detectInitialStudioRoute(): {
@@ -148,20 +159,29 @@ function detectInitialStudioRoute(): {
   const rawRemix = search.get('remix')?.trim().toLowerCase() || null;
 
   if (rawRemix && !rawTab && !rawProject) {
+    if (getFactoryPackageBySlug(rawRemix)) {
+      return {
+        tab: 'visual-remix',
+        projectId: rawRemix,
+        assetSubTab: 'all',
+        uiSubView: 'themes',
+        remixSlug: rawRemix,
+      };
+    }
     const matched =
       getStudioProjectById(rawRemix) ?? getStudioProjectById(`factory:${rawRemix}`);
     if (matched) {
       return {
-        tab: 'projects',
-        projectId: matched.projectId,
+        tab: 'visual-remix',
+        projectId: rawRemix,
         assetSubTab: 'all',
         uiSubView: 'themes',
         remixSlug: rawRemix,
       };
     }
     return {
-      tab: 'remix',
-      projectId: null,
+      tab: 'visual-remix',
+      projectId: rawRemix,
       assetSubTab: 'all',
       uiSubView: 'themes',
       remixSlug: rawRemix,
@@ -207,6 +227,12 @@ function detectInitialStudioRoute(): {
       uiSubView: 'themes',
       remixSlug: rawRemix,
     };
+  }
+  if (rawTab === 'visual-remix' || rawTab === 'visual' || rawTab === 'editor') {
+    return { tab: 'visual-remix', projectId: rawFactory || rawRemix, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
+  }
+  if (rawTab === 'audio' || rawTab === 'sound' || rawTab === 'music') {
+    return { tab: 'audio', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
   }
   if (rawTab === 'my-remixes' || rawTab === 'mine' || rawTab === 'creations') {
     return { tab: 'my-remixes', projectId: null, assetSubTab: 'all', uiSubView: 'themes', remixSlug: rawRemix };
@@ -261,6 +287,11 @@ export function StudioWorkspaceShell({
   const [cloudWorldCount, setCloudWorldCount] = useState(0);
   const [cloudPackageCount, setCloudPackageCount] = useState(0);
   const [myRemixCount, setMyRemixCount] = useState(0);
+  const [visualRemixSlug, setVisualRemixSlug] = useState<string | undefined>(() =>
+    initialRoute.tab === 'visual-remix'
+      ? initialRoute.projectId?.replace(/^factory:/, '') || initialRoute.remixSlug || 'cat-jump'
+      : initialRoute.remixSlug || undefined
+  );
 
   const [selectedHeroSprite, setSelectedHeroSprite] = useState<
     { url: string; name?: string; nonce: number } | undefined
@@ -374,37 +405,28 @@ export function StudioWorkspaceShell({
     openProject(base);
   };
 
-  const workspaceNav: Array<{ id: StudioTabId; label: string; icon: typeof Home; count?: number }> = [
+  const workspaceNav: Array<{ id: StudioTabId; label: string; icon: typeof Home; count?: number; badge?: string }> = [
     { id: 'overview', label: 'Overview', icon: Home },
+    { id: 'visual-remix', label: 'Visual Remix', icon: Sparkles, badge: 'NEW' },
     {
       id: 'my-remixes',
       label: 'My Remixes',
       icon: GitFork,
       count: myRemixCount,
     },
-    {
-      id: 'projects',
-      label: 'Game Projects',
-      icon: Layers,
-      count: stats.totalProjects + cloudPackageCount,
-    },
-    { id: 'worlds', label: 'World Studio', icon: Globe },
-    { id: 'assets', label: 'Asset Library', icon: Sparkles },
-    { id: 'effects', label: 'Effects & Animation', icon: Box },
-    { id: 'ui', label: 'UI Library', icon: Blocks },
   ];
 
   const createNav: Array<{ id: StudioTabId; label: string; icon: typeof Wand2; badge?: string }> = [
-    { id: 'juicekit', label: 'JuiceKit Studio', icon: Sparkles, badge: '0.1.2' },
-    { id: 'remix', label: 'Remix & Templates', icon: Wrench },
-    { id: 'export', label: 'Publish & Export', icon: Rocket, badge: '5' },
-    { id: 'ai', label: 'AI Director', icon: Wand2, badge: 'AI' },
+    { id: 'juicekit', label: 'Templates', icon: Layers, badge: '23' },
+    { id: 'worlds', label: 'Worlds & Stages', icon: Globe },
+    { id: 'assets', label: 'Asset Library', icon: Box },
+    { id: 'audio', label: 'Audio', icon: Music },
+    { id: 'ai', label: 'AI Creator', icon: Wand2, badge: 'AI' },
   ];
 
   const manageNav: Array<{ id: StudioTabId; label: string; icon: typeof Clock }> = [
-    { id: 'imports', label: 'Imports & Migration', icon: Wrench },
     { id: 'versions', label: 'Versions & History', icon: Clock },
-    { id: 'settings', label: 'Studio Settings', icon: Settings },
+    { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   const quotaPct = quota?.sprites.limit
@@ -412,7 +434,15 @@ export function StudioWorkspaceShell({
     : 100;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#07090F] text-[#EDF3FF] flex flex-col lg:flex-row overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 bg-[#07090F] text-[#EDF3FF] flex flex-col lg:flex-row overflow-hidden"
+      style={{
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        ['--font-display' as string]: "'Bricolage Grotesque', system-ui, sans-serif",
+        ['--font-ui' as string]: "'Plus Jakarta Sans', system-ui, sans-serif",
+        ['--font-mono' as string]: "'DM Mono', ui-monospace, monospace",
+      }}
+    >
       {/* Left Sidebar (Desktop) + Scrollable Bar (Mobile) */}
       <aside className="lg:w-60 bg-[#0B101C] border-b lg:border-b-0 lg:border-r border-[#26334C] flex flex-col shrink-0">
         <div className="px-4 py-3.5 flex items-center justify-between lg:justify-start gap-2.5 border-b border-[#26334C]/70">
@@ -421,11 +451,14 @@ export function StudioWorkspaceShell({
               G
             </div>
             <div className="min-w-0">
-              <div className="font-display text-sm font-extrabold text-white truncate">
+              <div
+                className="text-base font-extrabold tracking-tight leading-none text-white truncate"
+                style={{ fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}
+              >
                 GamePad Studio
               </div>
-              <div className="text-[10px] uppercase tracking-[0.16em] text-slate-400">
-                Creator workspace
+              <div className="text-[11px] font-semibold text-slate-400 mt-0.5 truncate">
+                Creator Studio
               </div>
             </div>
           </div>
@@ -443,7 +476,7 @@ export function StudioWorkspaceShell({
           aria-label="Studio Workspace Navigation"
           className="flex lg:flex-col gap-1 p-2.5 lg:p-3 overflow-x-auto lg:overflow-y-auto lg:flex-1"
         >
-          <div className="hidden lg:block px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+          <div className="hidden lg:block px-3 pt-1 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
             Workspace
           </div>
           {workspaceNav.map(({ id, label, icon: Icon, count }) => {
@@ -453,13 +486,13 @@ export function StudioWorkspaceShell({
                 key={id}
                 type="button"
                 onClick={() => switchTab(id)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2.5 whitespace-nowrap cursor-pointer transition-colors border ${
+                className={`min-h-[40px] px-3 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-3 whitespace-nowrap cursor-pointer transition-colors border ${
                   active
                     ? 'bg-gradient-to-r from-[#253956] to-[#242444] border-[#42547A] text-white shadow-[inset_2px_0_0_#2BE4FF]'
                     : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0 text-cyan-300" />
+                <Icon className="w-[18px] h-[18px] shrink-0 text-cyan-300" />
                 <span className="truncate">{label}</span>
                 {typeof count === 'number' && (
                   <span className="hidden lg:inline-flex ml-auto px-1.5 py-0.5 rounded-full bg-[#26344B] text-[10px] font-mono text-slate-200">
@@ -470,7 +503,7 @@ export function StudioWorkspaceShell({
             );
           })}
 
-          <div className="hidden lg:block px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+          <div className="hidden lg:block px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
             Create &amp; discover
           </div>
           {createNav.map(({ id, label, icon: Icon, badge }) => {
@@ -480,13 +513,13 @@ export function StudioWorkspaceShell({
                 key={id}
                 type="button"
                 onClick={() => switchTab(id)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2.5 whitespace-nowrap cursor-pointer transition-colors border ${
+                className={`min-h-[40px] px-3 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-3 whitespace-nowrap cursor-pointer transition-colors border ${
                   active
                     ? 'bg-gradient-to-r from-[#253956] to-[#242444] border-[#42547A] text-white shadow-[inset_2px_0_0_#2BE4FF]'
                     : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0 text-violet-300" />
+                <Icon className="w-[18px] h-[18px] shrink-0 text-violet-300" />
                 <span className="truncate">{label}</span>
                 {badge && (
                   <span className="hidden lg:inline-flex ml-auto px-2 py-0.5 rounded-full bg-[#30284C] text-[10px] text-[#C7B9FF]">
@@ -497,7 +530,7 @@ export function StudioWorkspaceShell({
             );
           })}
 
-          <div className="hidden lg:block px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+          <div className="hidden lg:block px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
             Manage
           </div>
           {manageNav.map(({ id, label, icon: Icon }) => {
@@ -507,13 +540,13 @@ export function StudioWorkspaceShell({
                 key={id}
                 type="button"
                 onClick={() => switchTab(id)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2.5 whitespace-nowrap cursor-pointer transition-colors border ${
+                className={`min-h-[40px] px-3 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-3 whitespace-nowrap cursor-pointer transition-colors border ${
                   active
                     ? 'bg-gradient-to-r from-[#253956] to-[#242444] border-[#42547A] text-white shadow-[inset_2px_0_0_#2BE4FF]'
                     : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0 text-slate-400" />
+                <Icon className="w-[18px] h-[18px] shrink-0 text-slate-400" />
                 <span className="truncate">{label}</span>
               </button>
             );
@@ -669,7 +702,12 @@ export function StudioWorkspaceShell({
                 <StudioOverviewPanel
                   cloudPackageCount={cloudPackageCount}
                   cloudWorldCount={cloudWorldCount}
+                  myRemixCount={myRemixCount}
                   onNavigate={(tab) => switchTab(tab)}
+                  onOpenVisualRemix={(slug) => {
+                    if (slug) setVisualRemixSlug(slug);
+                    switchTab('visual-remix');
+                  }}
                   onOpenProject={openProject}
                   onOpenCreate={() => setCreateOpen(true)}
                   onRunAiDirection={(prompt) => {
@@ -679,15 +717,27 @@ export function StudioWorkspaceShell({
                 />
               )}
 
+              {activeTab === 'visual-remix' && (
+                <StudioVisualRemixEditor
+                  initialBaseSlug={visualRemixSlug}
+                  playerName={
+                    typeof localStorage !== 'undefined'
+                      ? localStorage.getItem('gamepad_player_nickname') || 'Creator'
+                      : 'Creator'
+                  }
+                  onOpenMyRemixes={() => switchTab('my-remixes')}
+                  onRemixSaved={() => setMyRemixCount((c) => c + 1)}
+                />
+              )}
+
+              {activeTab === 'audio' && <StudioAudioLibraryPanel />}
+
               {activeTab === 'my-remixes' && (
                 <StudioMyCreationsPanel
                   onCountChange={setMyRemixCount}
                   onOpenRemixTab={(baseSlug) => {
-                    if (baseSlug) {
-                      switchTab('projects', `factory:${baseSlug}`);
-                    } else {
-                      switchTab('remix');
-                    }
+                    setVisualRemixSlug(baseSlug || 'cat-jump');
+                    switchTab('visual-remix');
                   }}
                 />
               )}
@@ -727,82 +777,218 @@ export function StudioWorkspaceShell({
                 />
               )}
 
-              {activeTab === 'assets' && (
-                <StudioAssetLibraryPanel
-                  initialSubTab={assetSubTab}
-                  onUseSpriteInFactory={(entry) => {
-                    setSelectedHeroSprite({
-                      url: entry.atlasUrl,
-                      name: entry.name,
-                      nonce: Date.now(),
-                    });
-                    switchTab('projects', 'factory:cat-jump');
-                  }}
-                  onOpenImports={() => switchTab('imports')}
-                />
+              {(activeTab === 'assets' || activeTab === 'effects') && (
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#101728] border border-[#26334C]">
+                    <button
+                      type="button"
+                      onClick={() => switchTab('assets')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                        activeTab === 'assets'
+                          ? 'bg-[#2BE4FF] text-[#070B1E]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Sprites &amp; Cast
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchTab('effects')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                        activeTab === 'effects'
+                          ? 'bg-[#2BE4FF] text-[#070B1E]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Effects &amp; Animation
+                    </button>
+                  </div>
+                  {activeTab === 'assets' ? (
+                    <StudioAssetLibraryPanel
+                      initialSubTab={assetSubTab}
+                      onUseSpriteInFactory={(entry) => {
+                        setSelectedHeroSprite({
+                          url: entry.atlasUrl,
+                          name: entry.name,
+                          nonce: Date.now(),
+                        });
+                        setVisualRemixSlug('cat-jump');
+                        switchTab('visual-remix');
+                      }}
+                      onOpenImports={() => switchTab('imports')}
+                    />
+                  ) : (
+                    <StudioEffectsLibraryPanel />
+                  )}
+                </div>
               )}
 
-              {activeTab === 'effects' && <StudioEffectsLibraryPanel />}
-
-              {activeTab === 'ui' && <StudioUiLibraryPanel initialView={initialRoute.uiSubView} />}
-
-              {activeTab === 'juicekit' && <StudioJuiceKitBlueprintPanel />}
-
-              {activeTab === 'remix' && (
-                <StudioRemixTemplatesPanel
-                  onOpenProject={openProject}
-                  onSelectGolfMaker={onSelectGolfMaker}
-                  onSelectArcadeStudio={onSelectArcadeStudio}
-                  onPlayCommunityLevel={onPlayCommunityLevel}
-                  onOpenAiBuilder={onOpenAiBuilder}
-                  myAiGamesCount={myAiGamesCount}
-                />
-              )}
-
-              {activeTab === 'export' && (
-                <StudioExportPanel
-                  initialGameId={remixContext?.id ?? selectedProjectId ?? 'my-gamepad-game'}
-                  initialTitle={remixContext ? `${remixContext.name} Remix` : 'My GAMEPAD Game'}
-                  initialThemeColor={remixContext?.themeColor ?? '#08BCEB'}
-                />
+              {(activeTab === 'juicekit' || activeTab === 'remix') && (
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#101728] border border-[#26334C]">
+                    <button
+                      type="button"
+                      onClick={() => switchTab('juicekit')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                        activeTab === 'juicekit'
+                          ? 'bg-[#2BE4FF] text-[#070B1E]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      JuiceKit 23 Templates
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchTab('remix')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                        activeTab === 'remix'
+                          ? 'bg-[#2BE4FF] text-[#070B1E]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Factory &amp; Level Makers
+                    </button>
+                  </div>
+                  {activeTab === 'juicekit' ? (
+                    <StudioJuiceKitBlueprintPanel />
+                  ) : (
+                    <StudioRemixTemplatesPanel
+                      onOpenProject={(proj) => {
+                        if (proj.kind === 'factory_v2') {
+                          setVisualRemixSlug(proj.projectId.replace(/^factory:/, ''));
+                          switchTab('visual-remix');
+                        } else {
+                          openProject(proj);
+                        }
+                      }}
+                      onSelectGolfMaker={onSelectGolfMaker}
+                      onSelectArcadeStudio={onSelectArcadeStudio}
+                      onPlayCommunityLevel={onPlayCommunityLevel}
+                      onOpenAiBuilder={onOpenAiBuilder}
+                      myAiGamesCount={myAiGamesCount}
+                    />
+                  )}
+                </div>
               )}
 
               {activeTab === 'ai' && (
-                <StudioAiDirectorPanel
-                  initialPrompt={aiInitialPrompt}
-                  onApplyWorldProposal={(world) => {
-                    setSelectedWorldState({ world, nonce: Date.now() });
-                    switchTab('worlds');
-                  }}
-                  onApplyProjectProposal={(manifest) => {
-                    const base = getStudioProjectById(manifest.baseGameId) ?? manifest;
-                    openProject(base);
-                  }}
-                  onOpenFxTab={() => switchTab('effects')}
-                  onOpenUiTab={() => switchTab('ui')}
-                />
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {[
+                      ['01', 'Game Director', 'Loop & mechanics'],
+                      ['02', 'World Designer', 'Biomes & stages'],
+                      ['03', 'Asset Artist', 'Sprites & palette'],
+                      ['04', 'Gameplay Eng.', 'Physics & rules'],
+                      ['05', 'Playtest Agent', 'Balance & 8-gate QA'],
+                    ].map(([num, title, desc]) => (
+                      <div
+                        key={num}
+                        className="rounded-xl bg-[#101728] border border-[#26334C] p-3"
+                      >
+                        <div className="text-[10px] font-mono font-bold text-[#2BE4FF]">{num}</div>
+                        <div className="text-xs font-extrabold text-white mt-0.5">{title}</div>
+                        <div className="text-[10px] text-slate-400">{desc}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <StudioAiDirectorPanel
+                    initialPrompt={aiInitialPrompt}
+                    onApplyWorldProposal={(world) => {
+                      setSelectedWorldState({ world, nonce: Date.now() });
+                      switchTab('worlds');
+                    }}
+                    onApplyProjectProposal={(manifest) => {
+                      const base = getStudioProjectById(manifest.baseGameId) ?? manifest;
+                      openProject(base);
+                    }}
+                    onOpenFxTab={() => switchTab('effects')}
+                    onOpenUiTab={() => switchTab('ui')}
+                  />
+                </div>
               )}
 
-              {activeTab === 'imports' && (
-                <StudioImportsMigrationPanel
-                  onOpenProjectById={(pid) => {
-                    const found = getStudioProjectById(pid) ?? null;
-                    openProject(found);
-                  }}
-                  onNavigateTab={(tab) => switchTab(tab)}
-                />
+              {(activeTab === 'versions' || activeTab === 'export' || activeTab === 'imports') && (
+                <div className="space-y-4">
+                  <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#101728] border border-[#26334C]">
+                    {(
+                      [
+                        ['versions', 'History'],
+                        ['export', 'Publish & Export'],
+                        ['imports', 'Imports & Migration'],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => switchTab(id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                          activeTab === id
+                            ? 'bg-[#2BE4FF] text-[#070B1E]'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {activeTab === 'export' ? (
+                    <StudioExportPanel
+                      initialGameId={remixContext?.id ?? selectedProjectId ?? 'my-gamepad-game'}
+                      initialTitle={remixContext ? `${remixContext.name} Remix` : 'My GAMEPAD Game'}
+                      initialThemeColor={remixContext?.themeColor ?? '#08BCEB'}
+                    />
+                  ) : activeTab === 'imports' ? (
+                    <StudioImportsMigrationPanel
+                      onOpenProjectById={(pid) => {
+                        const found = getStudioProjectById(pid) ?? null;
+                        openProject(found);
+                      }}
+                      onNavigateTab={(tab) => switchTab(tab)}
+                    />
+                  ) : (
+                    <StudioVersionsPanel
+                      onOpenProjectById={(pid) => {
+                        const found = getStudioProjectById(pid) ?? null;
+                        openProject(found);
+                      }}
+                    />
+                  )}
+                </div>
               )}
 
-              {activeTab === 'versions' && (
-                <StudioVersionsPanel
-                  onOpenProjectById={(pid) => {
-                    const found = getStudioProjectById(pid) ?? null;
-                    openProject(found);
-                  }}
-                />
+              {(activeTab === 'settings' || activeTab === 'ui') && (
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#101728] border border-[#26334C]">
+                    <button
+                      type="button"
+                      onClick={() => switchTab('settings')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                        activeTab === 'settings'
+                          ? 'bg-[#2BE4FF] text-[#070B1E]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Workspace Settings
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchTab('ui')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                        activeTab === 'ui'
+                          ? 'bg-[#2BE4FF] text-[#070B1E]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      UI &amp; HUD Workbench
+                    </button>
+                  </div>
+                  {activeTab === 'ui' ? (
+                    <StudioUiLibraryPanel initialView={initialRoute.uiSubView} />
+                  ) : (
+                    <StudioSettingsPanel />
+                  )}
+                </div>
               )}
-
-              {activeTab === 'settings' && <StudioSettingsPanel />}
             </Suspense>
           </div>
         </main>

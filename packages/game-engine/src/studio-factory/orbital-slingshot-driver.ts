@@ -527,6 +527,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
     nodes.push({
       kind: 'ring',
       id: 'orbit-summit-ring',
+      slotId: 'goal',
       x: topAnchor.x,
       y: topAnchor.y,
       radius: topAnchor.captureRadius + 10,
@@ -539,6 +540,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
     nodes.push({
       kind: 'text',
       id: 'orbit-summit-label',
+      slotId: 'goal',
       x: topAnchor.x,
       y: topAnchor.y - topAnchor.captureRadius - 14,
       text: '★ SUMMIT ★',
@@ -567,6 +569,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
       nodes.push({
         kind: 'ring',
         id: `anchor-ring-${a.index}`,
+        slotId: 'obstacle',
         x: a.x,
         y: a.y,
         radius: a.captureRadius,
@@ -582,6 +585,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
         nodes.push({
           kind: 'ring',
           id: `anchor-fuse-${a.index}`,
+          slotId: 'obstacle',
           x: a.x,
           y: a.y,
           radius: a.captureRadius * remainRatio,
@@ -596,6 +600,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
       nodes.push({
         kind: 'circle',
         id: `anchor-core-${a.index}`,
+        slotId: 'obstacle',
         x: a.x,
         y: a.y,
         radius: a.coreRadius,
@@ -613,6 +618,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
       nodes.push({
         kind: 'polyline',
         id: 'orbit-aim-ray',
+        slotId: 'aim_ray',
         points: [
           { x: snap.hero.x, y: snap.hero.y },
           { x: snap.hero.x + aim.tx * aim.forwardDist, y: snap.hero.y + aim.ty * aim.forwardDist },
@@ -629,6 +635,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
       nodes.push({
         kind: 'polyline',
         id: 'comet-trail',
+        slotId: 'hero',
         points: this.cometTrail,
         color: this.cometMode === 'FLYING' ? palette.primary : palette.accent,
         innerColor: '#FFFFFF',
@@ -643,6 +650,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
       nodes.push({
         kind: 'sprite',
         id: 'hero',
+        slotId: 'hero',
         sheetRole: 'hero',
         x: snap.hero.x,
         y: snap.hero.y,
@@ -657,6 +665,7 @@ export class OrbitalSlingshotRuntime implements StudioWorldRuntimeInstance {
       nodes.push({
         kind: 'circle',
         id: 'comet-orb',
+        slotId: 'hero',
         x: snap.hero.x,
         y: snap.hero.y,
         radius: 10,

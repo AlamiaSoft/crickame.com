@@ -294,10 +294,21 @@ export interface StudioSceneHitGrid {
   cellSize: number;
 }
 
+export interface StudioSlotStyleOverride {
+  skin?: string;
+  textureUrl?: string;
+  color?: string;
+  accentColor?: string;
+  scale?: number;
+  label?: string;
+  visible?: boolean;
+}
+
 export type StudioSceneNode =
   | {
       kind: 'box';
       id: string;
+      slotId?: string;
       x: number;
       y: number;
       width: number;
@@ -314,6 +325,7 @@ export type StudioSceneNode =
   | {
       kind: 'circle';
       id: string;
+      slotId?: string;
       x: number;
       y: number;
       radius: number;
@@ -328,6 +340,7 @@ export type StudioSceneNode =
   | {
       kind: 'ring';
       id: string;
+      slotId?: string;
       x: number;
       y: number;
       radius: number;
@@ -341,6 +354,7 @@ export type StudioSceneNode =
   | {
       kind: 'polyline';
       id: string;
+      slotId?: string;
       points: readonly { x: number; y: number }[];
       color: string;
       width: number;
@@ -351,6 +365,7 @@ export type StudioSceneNode =
   | {
       kind: 'polygon';
       id: string;
+      slotId?: string;
       x: number;
       y: number;
       points: readonly { x: number; y: number }[];
@@ -362,6 +377,7 @@ export type StudioSceneNode =
   | {
       kind: 'sprite';
       id: string;
+      slotId?: string;
       sheetRole: 'hero' | 'enemy' | 'collectible';
       x: number;
       y: number;
@@ -377,6 +393,7 @@ export type StudioSceneNode =
   | {
       kind: 'text';
       id: string;
+      slotId?: string;
       x: number;
       y: number;
       text: string;
@@ -665,6 +682,39 @@ export interface MechanicPlugin {
 export type CreationTier = 'factory_official' | 'creator_remix' | 'community';
 export type CreationSource = 'ai_mcp' | 'studio_ui' | 'hybrid';
 
+export type StudioPlatformSkin =
+  | 'default'
+  | 'mario_brick'
+  | 'meadow_grass'
+  | 'timber_plank'
+  | 'ice_crystal'
+  | 'neon_glass'
+  | 'steel_girder';
+
+export type StudioAnchorSkin =
+  | 'default'
+  | 'gas_giant'
+  | 'crater_moon'
+  | 'paper_lantern'
+  | 'crystal_star'
+  | 'candy_world'
+  | 'magma_core';
+
+export type StudioOrbiterSkin =
+  | 'default'
+  | 'comet_glow'
+  | 'mini_rocket'
+  | 'star_drone'
+  | 'plasma_orb'
+  | 'hero_sprite';
+
+export type StudioBoardSkin =
+  | 'default'
+  | 'circuit_neon'
+  | 'stone_ruins'
+  | 'meadow_tiles'
+  | 'frost_glass';
+
 export interface GameSpecV2 {
   schemaVersion: 3;
   id: string;
@@ -682,6 +732,20 @@ export interface GameSpecV2 {
     backdrop?: StudioWorldBackdrop;
     world?: StudioWorldSpec;
     worldAssetSlug?: string;
+    backgroundImageUrl?: string;
+    objectScales?: Record<string, number>;
+    objectLabels?: Record<string, string>;
+    audioPack?: string;
+    musicTrackId?: string;
+    platformSkin?: StudioPlatformSkin;
+    platformTextureUrl?: string;
+    anchorSkin?: StudioAnchorSkin;
+    anchorTextureUrl?: string;
+    orbiterSkin?: StudioOrbiterSkin;
+    orbiterTrailColor?: string;
+    boardSkin?: StudioBoardSkin;
+    disableAtmosphere?: boolean;
+    slotStyles?: Record<string, StudioSlotStyleOverride>;
   };
   audio: {
     profileId: string;

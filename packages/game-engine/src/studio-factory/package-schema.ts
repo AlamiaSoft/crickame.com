@@ -12,12 +12,116 @@ import type {
   GamePackageV2,
   GameSpecV2,
   MechanicPluginRef,
+  StudioPlatformSkin,
+  StudioAnchorSkin,
+  StudioOrbiterSkin,
+  StudioBoardSkin,
+  StudioSlotStyleOverride,
   StudioScenePalette,
   StudioWorldBackdrop,
   StudioWorldSpec,
 } from './types';
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
+const PLATFORM_SKIN_SET = new Set<StudioPlatformSkin>([
+  'default',
+  'mario_brick',
+  'meadow_grass',
+  'timber_plank',
+  'ice_crystal',
+  'neon_glass',
+  'steel_girder',
+]);
+const ANCHOR_SKIN_SET = new Set<StudioAnchorSkin>([
+  'default',
+  'gas_giant',
+  'crater_moon',
+  'paper_lantern',
+  'crystal_star',
+  'candy_world',
+  'magma_core',
+]);
+const ORBITER_SKIN_SET = new Set<StudioOrbiterSkin>([
+  'default',
+  'comet_glow',
+  'mini_rocket',
+  'star_drone',
+  'plasma_orb',
+  'hero_sprite',
+]);
+const BOARD_SKIN_SET = new Set<StudioBoardSkin>([
+  'default',
+  'circuit_neon',
+  'stone_ruins',
+  'meadow_tiles',
+  'frost_glass',
+]);
+
+function sanitizeAssetImageUrl(raw: unknown): string | undefined {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  if (
+    s &&
+    s.length <= 360_000 &&
+    (s.startsWith('/assets/') ||
+      s.startsWith('https://') ||
+      s.startsWith('http://') ||
+      s.startsWith('data:image/'))
+  ) {
+    return s;
+  }
+  return undefined;
+}
+
+const SLOT_KEY_RE = /^[a-z0-9_-]{1,32}$/i;
+const SKIN_ID_RE = /^[a-z0-9_-]{1,32}$/i;
+
+function sanitizeSlotStyles(raw: unknown): Record<string, StudioSlotStyleOverride> | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: Record<string, StudioSlotStyleOverride> = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (count >= 24) break;
+    const key = k.trim();
+    if (!SLOT_KEY_RE.test(key) || !v || typeof v !== 'object') continue;
+    const src = v as Record<string, unknown>;
+    const entry: StudioSlotStyleOverride = {};
+    if (typeof src.skin === 'string' && SKIN_ID_RE.test(src.skin.trim())) {
+      entry.skin = src.skin.trim();
+    }
+    const tex = sanitizeAssetImageUrl(src.textureUrl);
+    if (tex) entry.textureUrl = tex;
+    if (typeof src.color === 'string' && HEX_COLOR_RE.test(src.color.trim())) {
+      entry.color = src.color.trim().toUpperCase();
+    }
+    if (typeof src.accentColor === 'string' && HEX_COLOR_RE.test(src.accentColor.trim())) {
+      entry.accentColor = src.accentColor.trim().toUpperCase();
+    }
+    if (src.scale !== undefined) {
+      const n = Number(src.scale);
+      if (Number.isFinite(n)) {
+        entry.scale = Math.max(0.5, Math.min(1.6, Number(n.toFixed(2))));
+      }
+    }
+    if (typeof src.label === 'string') {
+      const lbl = src.label.trim().slice(0, 32);
+      if (lbl) entry.label = lbl;
+    }
+    if (typeof src.visible === 'boolean') {
+      entry.visible = src.visible;
+    }
+    if (Object.keys(entry).length > 0) {
+      out[key] = entry;
+      count += 1;
+    }
+  }
+  return count > 0 ? out : undefined;
+}
+
+function sanitizeSkinEnum<T extends string>(raw: unknown, allowed: Set<T>): T | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim() as T;
+  return allowed.has(trimmed) ? trimmed : undefined;
+}
 const PALETTE_KEYS: ReadonlyArray<keyof StudioScenePalette> = [
   'bgTop',
   'bgBottom',
@@ -175,6 +279,60 @@ export function validateAndNormalizeGameSpecV2(raw: unknown): {
       ? rawAssets.worldAssetSlug.trim().slice(0, 64)
       : undefined;
 
+  const rawBgUrl = typeof rawAssets.backgroundImageUrl === 'string' ? rawAssets.backgroundImageUrl.trim() : '';
+  const backgroundImageUrl =
+    rawBgUrl &&
+    rawBgUrl.length <= 360_000 &&
+    (rawBgUrl.startsWith('/assets/') ||
+      rawBgUrl.startsWith('https://') ||
+      rawBgUrl.startsWith('http://') ||
+      rawBgUrl.startsWith('data:image/'))
+      ? rawBgUrl
+      : undefined;
+
+  const objectScales: Record<string, number> = {};
+  if (rawAssets.objectScales && typeof rawAssets.objectScales === 'object') {
+    for (const [k, v] of Object.entries(rawAssets.objectScales as Record<string, unknown>)) {
+      const n = Number(v);
+      if (Number.isFinite(n)) {
+        objectScales[k.trim().slice(0, 32)] = Math.max(0.5, Math.min(1.6, Number(n.toFixed(2))));
+      }
+    }
+  }
+
+  const objectLabels: Record<string, string> = {};
+  if (rawAssets.objectLabels && typeof rawAssets.objectLabels === 'object') {
+    for (const [k, v] of Object.entries(rawAssets.objectLabels as Record<string, unknown>)) {
+      if (typeof v === 'string' && v.trim()) {
+        objectLabels[k.trim().slice(0, 32)] = v.trim().slice(0, 32);
+      }
+    }
+  }
+
+  const audioPack =
+    typeof rawAssets.audioPack === 'string' && rawAssets.audioPack.trim()
+      ? rawAssets.audioPack.trim().slice(0, 32)
+      : undefined;
+
+  const musicTrackId =
+    typeof rawAssets.musicTrackId === 'string' && rawAssets.musicTrackId.trim()
+      ? rawAssets.musicTrackId.trim().slice(0, 48)
+      : undefined;
+
+  const platformSkin = sanitizeSkinEnum(rawAssets.platformSkin, PLATFORM_SKIN_SET);
+  const platformTextureUrl = sanitizeAssetImageUrl(rawAssets.platformTextureUrl);
+  const anchorSkin = sanitizeSkinEnum(rawAssets.anchorSkin, ANCHOR_SKIN_SET);
+  const anchorTextureUrl = sanitizeAssetImageUrl(rawAssets.anchorTextureUrl);
+  const orbiterSkin = sanitizeSkinEnum(rawAssets.orbiterSkin, ORBITER_SKIN_SET);
+  const rawTrailColor =
+    typeof rawAssets.orbiterTrailColor === 'string' ? rawAssets.orbiterTrailColor.trim() : '';
+  const orbiterTrailColor = HEX_COLOR_RE.test(rawTrailColor)
+    ? rawTrailColor.toUpperCase()
+    : undefined;
+  const boardSkin = sanitizeSkinEnum(rawAssets.boardSkin, BOARD_SKIN_SET);
+  const disableAtmosphere = rawAssets.disableAtmosphere === true ? true : undefined;
+  const slotStyles = sanitizeSlotStyles(rawAssets.slotStyles);
+
   const spec: GameSpecV2 = {
     schemaVersion: 3,
     id,
@@ -197,6 +355,20 @@ export function validateAndNormalizeGameSpecV2(raw: unknown): {
       ...(backdrop ? { backdrop } : {}),
       ...(world ? { world } : {}),
       ...(worldAssetSlug ? { worldAssetSlug } : {}),
+      ...(backgroundImageUrl ? { backgroundImageUrl } : {}),
+      ...(Object.keys(objectScales).length > 0 ? { objectScales } : {}),
+      ...(Object.keys(objectLabels).length > 0 ? { objectLabels } : {}),
+      ...(audioPack ? { audioPack } : {}),
+      ...(musicTrackId ? { musicTrackId } : {}),
+      ...(platformSkin ? { platformSkin } : {}),
+      ...(platformTextureUrl ? { platformTextureUrl } : {}),
+      ...(anchorSkin ? { anchorSkin } : {}),
+      ...(anchorTextureUrl ? { anchorTextureUrl } : {}),
+      ...(orbiterSkin ? { orbiterSkin } : {}),
+      ...(orbiterTrailColor ? { orbiterTrailColor } : {}),
+      ...(boardSkin ? { boardSkin } : {}),
+      ...(disableAtmosphere ? { disableAtmosphere } : {}),
+      ...(slotStyles ? { slotStyles } : {}),
     },
     audio: {
       profileId:
@@ -374,6 +546,20 @@ export function forkGamePackageV2(
     world?: StudioWorldSpec | null;
     worldAssetSlug?: string | null;
     spriteSheetUrls?: Record<string, string>;
+    backgroundImageUrl?: string | null;
+    objectScales?: Record<string, number> | null;
+    objectLabels?: Record<string, string> | null;
+    audioPack?: string | null;
+    musicTrackId?: string | null;
+    platformSkin?: StudioPlatformSkin | null;
+    platformTextureUrl?: string | null;
+    anchorSkin?: StudioAnchorSkin | null;
+    anchorTextureUrl?: string | null;
+    orbiterSkin?: StudioOrbiterSkin | null;
+    orbiterTrailColor?: string | null;
+    boardSkin?: StudioBoardSkin | null;
+    disableAtmosphere?: boolean | null;
+    slotStyles?: Record<string, StudioSlotStyleOverride> | null;
     now?: number;
   }
 ): { pkg: GamePackageV2; errors: string[]; warnings: string[] } {
@@ -426,6 +612,88 @@ export function forkGamePackageV2(
     delete nextAssets.backdrop;
   } else if (overrides.backdrop !== undefined) {
     nextAssets.backdrop = overrides.backdrop;
+  }
+  if (overrides.backgroundImageUrl === null) {
+    delete nextAssets.backgroundImageUrl;
+  } else if (overrides.backgroundImageUrl !== undefined) {
+    nextAssets.backgroundImageUrl = overrides.backgroundImageUrl;
+  }
+  if (overrides.objectScales === null) {
+    delete nextAssets.objectScales;
+  } else if (overrides.objectScales !== undefined) {
+    nextAssets.objectScales = {
+      ...(parent.spec.assets.objectScales ?? {}),
+      ...overrides.objectScales,
+    };
+  }
+  if (overrides.objectLabels === null) {
+    delete nextAssets.objectLabels;
+  } else if (overrides.objectLabels !== undefined) {
+    nextAssets.objectLabels = {
+      ...(parent.spec.assets.objectLabels ?? {}),
+      ...overrides.objectLabels,
+    };
+  }
+  if (overrides.audioPack === null) {
+    delete nextAssets.audioPack;
+  } else if (overrides.audioPack !== undefined) {
+    nextAssets.audioPack = overrides.audioPack;
+  }
+  if (overrides.musicTrackId === null) {
+    delete nextAssets.musicTrackId;
+  } else if (overrides.musicTrackId !== undefined) {
+    nextAssets.musicTrackId = overrides.musicTrackId;
+  }
+  if (overrides.platformSkin === null) {
+    delete nextAssets.platformSkin;
+  } else if (overrides.platformSkin !== undefined) {
+    nextAssets.platformSkin = overrides.platformSkin;
+  }
+  if (overrides.platformTextureUrl === null) {
+    delete nextAssets.platformTextureUrl;
+  } else if (overrides.platformTextureUrl !== undefined) {
+    nextAssets.platformTextureUrl = overrides.platformTextureUrl;
+  }
+  if (overrides.anchorSkin === null) {
+    delete nextAssets.anchorSkin;
+  } else if (overrides.anchorSkin !== undefined) {
+    nextAssets.anchorSkin = overrides.anchorSkin;
+  }
+  if (overrides.anchorTextureUrl === null) {
+    delete nextAssets.anchorTextureUrl;
+  } else if (overrides.anchorTextureUrl !== undefined) {
+    nextAssets.anchorTextureUrl = overrides.anchorTextureUrl;
+  }
+  if (overrides.orbiterSkin === null) {
+    delete nextAssets.orbiterSkin;
+  } else if (overrides.orbiterSkin !== undefined) {
+    nextAssets.orbiterSkin = overrides.orbiterSkin;
+  }
+  if (overrides.orbiterTrailColor === null) {
+    delete nextAssets.orbiterTrailColor;
+  } else if (overrides.orbiterTrailColor !== undefined) {
+    nextAssets.orbiterTrailColor = overrides.orbiterTrailColor;
+  }
+  if (overrides.boardSkin === null) {
+    delete nextAssets.boardSkin;
+  } else if (overrides.boardSkin !== undefined) {
+    nextAssets.boardSkin = overrides.boardSkin;
+  }
+  if (overrides.disableAtmosphere === null || overrides.disableAtmosphere === false) {
+    delete nextAssets.disableAtmosphere;
+  } else if (overrides.disableAtmosphere === true) {
+    nextAssets.disableAtmosphere = true;
+  }
+  if (overrides.slotStyles === null) {
+    delete nextAssets.slotStyles;
+  } else if (overrides.slotStyles !== undefined) {
+    const merged: Record<string, StudioSlotStyleOverride> = {
+      ...(parent.spec.assets.slotStyles ?? {}),
+    };
+    for (const [slotKey, patch] of Object.entries(overrides.slotStyles)) {
+      merged[slotKey] = { ...(merged[slotKey] ?? {}), ...patch };
+    }
+    nextAssets.slotStyles = merged;
   }
 
   return validateAndNormalizeGamePackageV2({

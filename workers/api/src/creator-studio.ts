@@ -2801,6 +2801,72 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
         : typeof body.worldAssetSlug === 'string' && body.worldAssetSlug.trim()
           ? body.worldAssetSlug.trim().slice(0, 64)
           : undefined;
+    const backgroundImageUrl =
+      body.backgroundImageUrl === null
+        ? null
+        : typeof body.backgroundImageUrl === 'string' && body.backgroundImageUrl.trim()
+          ? body.backgroundImageUrl.trim()
+          : undefined;
+    const objectScales =
+      body.objectScales === null
+        ? null
+        : body.objectScales && typeof body.objectScales === 'object'
+          ? (body.objectScales as Record<string, number>)
+          : undefined;
+    const objectLabels =
+      body.objectLabels === null
+        ? null
+        : body.objectLabels && typeof body.objectLabels === 'object'
+          ? (body.objectLabels as Record<string, string>)
+          : undefined;
+    const audioPack =
+      body.audioPack === null
+        ? null
+        : typeof body.audioPack === 'string' && body.audioPack.trim()
+          ? body.audioPack.trim().slice(0, 32)
+          : undefined;
+    const musicTrackId =
+      body.musicTrackId === null
+        ? null
+        : typeof body.musicTrackId === 'string' && body.musicTrackId.trim()
+          ? body.musicTrackId.trim().slice(0, 48)
+          : undefined;
+    const optStrOrNull = (val: unknown, maxLen: number): string | null | undefined => {
+      if (val === null) return null;
+      if (typeof val === 'string' && val.trim()) return val.trim().slice(0, maxLen);
+      return undefined;
+    };
+    const platformSkin = optStrOrNull(body.platformSkin, 32) as
+      | GamePackageV2['spec']['assets']['platformSkin']
+      | null
+      | undefined;
+    const platformTextureUrl = optStrOrNull(body.platformTextureUrl, 360_000);
+    const anchorSkin = optStrOrNull(body.anchorSkin, 32) as
+      | GamePackageV2['spec']['assets']['anchorSkin']
+      | null
+      | undefined;
+    const anchorTextureUrl = optStrOrNull(body.anchorTextureUrl, 360_000);
+    const orbiterSkin = optStrOrNull(body.orbiterSkin, 32) as
+      | GamePackageV2['spec']['assets']['orbiterSkin']
+      | null
+      | undefined;
+    const orbiterTrailColor = optStrOrNull(body.orbiterTrailColor, 16);
+    const boardSkin = optStrOrNull(body.boardSkin, 32) as
+      | GamePackageV2['spec']['assets']['boardSkin']
+      | null
+      | undefined;
+    const disableAtmosphere =
+      body.disableAtmosphere === null
+        ? null
+        : typeof body.disableAtmosphere === 'boolean'
+          ? body.disableAtmosphere
+          : undefined;
+    const slotStyles =
+      body.slotStyles === null
+        ? null
+        : body.slotStyles && typeof body.slotStyles === 'object'
+          ? (body.slotStyles as GamePackageV2['spec']['assets']['slotStyles'])
+          : undefined;
     const forked = forkGamePackageV2(parentPkg, {
       title: typeof body.title === 'string' ? body.title : undefined,
       slug: typeof body.slug === 'string' ? body.slug : undefined,
@@ -2814,6 +2880,20 @@ creatorStudioRouter.post('/factory/packages/:slug/remix', async (c) => {
       world,
       worldAssetSlug,
       spriteSheetUrls: customSheets,
+      backgroundImageUrl,
+      objectScales,
+      objectLabels,
+      audioPack,
+      musicTrackId,
+      platformSkin,
+      platformTextureUrl,
+      anchorSkin,
+      anchorTextureUrl,
+      orbiterSkin,
+      orbiterTrailColor,
+      boardSkin,
+      disableAtmosphere,
+      slotStyles,
     });
 
     if (forked.errors.length > 0) {

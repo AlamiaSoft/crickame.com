@@ -1002,6 +1002,7 @@ export function buildVerticalClimbSceneIR(
   nodes.push({
     kind: 'ring',
     id: 'summit-beacon',
+    slotId: 'goal',
     x: snapshot.viewportWidth / 2,
     y: summitY,
     radius: 70,
@@ -1016,6 +1017,7 @@ export function buildVerticalClimbSceneIR(
   nodes.push({
     kind: 'text',
     id: 'summit-label',
+    slotId: 'goal',
     x: snapshot.viewportWidth / 2,
     y: summitY + 4,
     text: '★ SUMMIT GOAL ★',
@@ -1044,6 +1046,7 @@ export function buildVerticalClimbSceneIR(
     nodes.push({
       kind: 'box',
       id: `bar-${bar.id}`,
+      slotId: 'obstacle',
       x: bar.x,
       y: bar.y,
       width: bar.width,
@@ -1061,6 +1064,7 @@ export function buildVerticalClimbSceneIR(
       nodes.push({
         kind: 'box',
         id: `bar-perf-${bar.id}`,
+        slotId: 'perfect_zone',
         x: bar.x + (bar.width - bar.perfectZoneWidth) / 2,
         y: bar.y + 1,
         width: bar.perfectZoneWidth,
@@ -1080,6 +1084,7 @@ export function buildVerticalClimbSceneIR(
     nodes.push({
       kind: 'ring',
       id: 'hero-shield',
+      slotId: 'hero',
       x: hero.x,
       y: hero.y,
       radius: hero.width * 0.65,
@@ -1093,6 +1098,7 @@ export function buildVerticalClimbSceneIR(
   nodes.push({
     kind: 'sprite',
     id: 'hero',
+    slotId: 'hero',
     sheetRole: 'hero',
     x: hero.x,
     y: hero.y,
@@ -1175,6 +1181,7 @@ export function buildSideScrollerSceneIR(
     nodes.push({
       kind: 'box',
       id: `plat-${plat.id}`,
+      slotId: 'obstacle',
       x: plat.x,
       y: plat.y,
       width: plat.width,
@@ -1193,6 +1200,7 @@ export function buildSideScrollerSceneIR(
     nodes.push({
       kind: 'polygon',
       id: `haz-${haz.id}`,
+      slotId: 'obstacle',
       x: haz.x,
       y: haz.y,
       points: [
@@ -1212,6 +1220,7 @@ export function buildSideScrollerSceneIR(
     nodes.push({
       kind: 'box',
       id: 'checkpoint-post',
+      slotId: 'goal',
       x: cp.x + 8,
       y: cp.y,
       width: 6,
@@ -1223,6 +1232,7 @@ export function buildSideScrollerSceneIR(
     nodes.push({
       kind: 'box',
       id: 'checkpoint-flag',
+      slotId: 'goal',
       x: cp.x + 14,
       y: cp.y + 4,
       width: 18,
@@ -1239,6 +1249,7 @@ export function buildSideScrollerSceneIR(
     nodes.push({
       kind: 'ring',
       id: 'goal-portal',
+      slotId: 'goal',
       x: goal.x + goal.width / 2,
       y: goal.y + goal.height / 2,
       radius: 26,
@@ -1256,6 +1267,7 @@ export function buildSideScrollerSceneIR(
     nodes.push({
       kind: 'circle',
       id: `item-${item.id}`,
+      slotId: 'collectible',
       x: item.x,
       y: bobY,
       radius: item.kind === 'key' ? item.radius * 1.25 : item.radius,
@@ -1274,6 +1286,7 @@ export function buildSideScrollerSceneIR(
     nodes.push({
       kind: 'sprite',
       id: `enemy-${en.id}`,
+      slotId: 'enemy',
       sheetRole: 'enemy',
       x: en.x + en.width / 2,
       y: en.y + en.height / 2,
@@ -1293,6 +1306,7 @@ export function buildSideScrollerSceneIR(
     nodes.push({
       kind: 'ring',
       id: 'hero-shield',
+      slotId: 'hero',
       x: hero.x,
       y: hero.y,
       radius: hero.width * 0.65,
@@ -1306,6 +1320,7 @@ export function buildSideScrollerSceneIR(
   nodes.push({
     kind: 'sprite',
     id: 'hero',
+    slotId: 'hero',
     sheetRole: 'hero',
     x: hero.x,
     y: hero.y,
@@ -1398,6 +1413,7 @@ export function buildGridPuzzleSceneIR(
       nodes.push({
         kind: 'box',
         id: `cell-${cell}`,
+        slotId: 'obstacle',
         x: boardX + c * cellSize + inset,
         y: boardY + r * cellSize + inset,
         width: cellSize - inset * 2,
@@ -1428,6 +1444,7 @@ export function buildGridPuzzleSceneIR(
     nodes.push({
       kind: 'polyline',
       id: 'trace-path',
+      slotId: 'trace_path',
       points: pts,
       color: snapshot.feverActive ? '#E879F9' : palette.primary,
       innerColor: '#FFFFFF',
@@ -1446,6 +1463,7 @@ export function buildGridPuzzleSceneIR(
     nodes.push({
       kind: 'box',
       id: `wall-${idx}`,
+      slotId: 'walls',
       x: horizontalSep ? boardX + Math.max(ac, bc) * cellSize - 3 : boardX + ac * cellSize + 5,
       y: horizontalSep ? boardY + ar * cellSize + 5 : boardY + Math.max(ar, br) * cellSize - 3,
       width: horizontalSep ? 6 : cellSize - 10,
@@ -1468,6 +1486,7 @@ export function buildGridPuzzleSceneIR(
     nodes.push({
       kind: 'circle',
       id: `cp-${num}`,
+      slotId: 'checkpoints',
       x: boardX + (c + 0.5) * cellSize,
       y: boardY + (r + 0.5) * cellSize,
       radius: cellSize * (isNext ? 0.33 : 0.29),
@@ -1486,6 +1505,7 @@ export function buildGridPuzzleSceneIR(
     nodes.push({
       kind: 'sprite',
       id: 'hero',
+      slotId: 'hero',
       sheetRole: 'hero',
       x: hx,
       y: hy - 2,
@@ -1500,6 +1520,7 @@ export function buildGridPuzzleSceneIR(
     nodes.push({
       kind: 'ring',
       id: 'path-head-ring',
+      slotId: 'hero',
       x: hx,
       y: hy,
       radius: cellSize * 0.24 + Math.sin(snapshot.elapsedSec * 6) * 1.5,
