@@ -147,13 +147,13 @@ jobs:
       - name: Build @crickiq/web production bundle
         run: pnpm --filter @crickiq/web build
 
-      - name: Validate main app staging
+      - name: Stage main app web bundle (strip external web tags for APK Gate 1)
         run: node scripts/stage-android-target.mjs --mode main-app
 
       - name: Package offline Capacitor project (Main App)
         run: |
           pnpm exec juicekit-android package \
-            --web-dir apps/web/dist \
+            --web-dir tmp-android-stage/main-app \
             --icon apps/web/public/assets/gamepad-icon-512.png \
             --tier "$BUILD_TIER" \
             --title "$APP_TITLE" \

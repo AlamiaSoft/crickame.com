@@ -136,18 +136,38 @@ async function fetchBinary(url) {
   return Buffer.from(await res.arrayBuffer());
 }
 
-async function stageMainApp() {
+function stripExternalHeadTags(html) {
+  return html
+    .replace(/<script\b[^>]*src=["']https?:\/\/[^"']+["'][^>]*>\s*<\/script>\s*/gi, '')
+    .replace(/<link\b[^>]*href=["']https?:\/\/[^"']+["'][^>]*\/?>\s*/gi, '');
+}
+
+async function stageMainApp(outDir) {
   const webDir = join(REPO_ROOT, 'apps', 'web', 'dist');
   const indexHtml = join(webDir, 'index.html');
   const iconPath = join(REPO_ROOT, 'apps', 'web', 'public', 'assets', 'gamepad-icon-512.png');
   if (!existsSync(indexHtml)) {
     throw new Error(`Missing built main app at ${indexHtml}. Run "pnpm --filter @crickiq/web build" first.`);
   }
-  const stats = getDirStats(webDir);
+  const stageDir = resolve(outDir || join(REPO_ROOT, 'tmp-android-stage', 'main-app'));
+  rmSync(stageDir, { recursive: true, force: true });
+  mkdirSync(stageDir, { recursive: true });
+  cpSync(webDir, stageDir, { recursive: true });
+
+  const stagedIndex = join(stageDir, 'index.html');
+  const cleanedHtml = stripExternalHeadTags(readFileSync(stagedIndex, 'utf8'));
+  const remainingExternal =
+    cleanedHtml.match(/<(?:script|link)\b[^>]*(?:src|href)=["']https?:\/\/[^"']+["']/gi) ?? [];
+  if (remainingExternal.length > 0) {
+    throw new Error(`External tag(s) still remain in ${stagedIndex}: ${remainingExternal.join(' | ')}`);
+  }
+  writeFileSync(stagedIndex, cleanedHtml, 'utf8');
+
+  const stats = getDirStats(stageDir);
   console.log(
     JSON.stringify({
       mode: 'main-app',
-      webDir,
+      stageDir,
       iconPath: existsSync(iconPath) ? iconPath : null,
       ...stats,
     })
@@ -239,7 +259,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const mode = (args.mode || 'game').toLowerCase();
   if (mode === 'main-app') {
-    await stageMainApp();
+    await stageMainApp(args.out);
     return;
   }
   await stageGame(
