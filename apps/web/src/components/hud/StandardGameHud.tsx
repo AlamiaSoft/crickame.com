@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { isBrowserFullscreenAllowed } from '../../services/native-routes';
 import {
   LogOut,
   Maximize,
@@ -369,7 +370,7 @@ export const StandardGameHud: React.FC<StandardGameHudProps> = ({
             )}
 
             {/* Optional Fullscreen Toggle */}
-            {onToggleFullscreen && (
+            {onToggleFullscreen && isBrowserFullscreenAllowed() && (
               <button
                 type="button"
                 onClick={onToggleFullscreen}

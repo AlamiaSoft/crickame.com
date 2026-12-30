@@ -43,6 +43,7 @@ import {
   getPreferredThemeMode,
   togglePlayerThemeMode,
 } from '../services/brand-skin';
+import { resolveAppHref } from '../services/native-routes';
 import {
   fetchFeed,
   fetchGameComments,
@@ -330,6 +331,14 @@ export function FeedApp() {
   const heartIdRef = useRef(0);
   const [pinnedSlug, setPinnedSlug] = useState<string | null>(initialCtx.pinnedSlug);
   const engagedAtRef = useRef<number>(0);
+  const engagedStateRef = useRef(engaged);
+  engagedStateRef.current = engaged;
+  const discoverOpenRef = useRef(discover.open);
+  discoverOpenRef.current = discover.open;
+  const drawerModeRef = useRef(drawerMode);
+  drawerModeRef.current = drawerMode;
+  const exitToFeedFnRef = useRef<() => void>(() => {});
+  const closeDiscoverFnRef = useRef<() => void>(() => {});
 
   const clampedIndex = items.length > 0 ? Math.min(activeIndex, items.length - 1) : 0;
   const currentGame = items[clampedIndex] ?? null;
@@ -658,6 +667,42 @@ export function FeedApp() {
     }
     setEngaged(false);
   }, [currentGame]);
+
+  exitToFeedFnRef.current = handleExitToFeed;
+  closeDiscoverFnRef.current = closeDiscover;
+
+  // Register Android hardware Back handler with JuiceKit native shell bridge
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const w = window as unknown as {
+      __JUICEKIT_SHELL__?: { handleBack: () => boolean };
+    };
+    const prevShell = w.__JUICEKIT_SHELL__;
+    const shell = {
+      handleBack: (): boolean => {
+        if (engagedStateRef.current) {
+          exitToFeedFnRef.current();
+          return true;
+        }
+        if (discoverOpenRef.current) {
+          closeDiscoverFnRef.current();
+          return true;
+        }
+        if (drawerModeRef.current !== 'none') {
+          setDrawerMode('none');
+          return true;
+        }
+        return prevShell?.handleBack?.() ?? false;
+      },
+    };
+    w.__JUICEKIT_SHELL__ = shell;
+    return () => {
+      if (w.__JUICEKIT_SHELL__ === shell) {
+        if (prevShell) w.__JUICEKIT_SHELL__ = prevShell;
+        else delete w.__JUICEKIT_SHELL__;
+      }
+    };
+  }, []);
 
   const handleRunComplete = useCallback(
     (_score: number, _stage?: number) => {
@@ -1017,7 +1062,7 @@ export function FeedApp() {
         <aside className="hidden md:flex flex-col justify-between w-20 lg:w-56 shrink-0 h-full border-r border-[var(--gp-feed-border)] bg-[var(--gp-feed-surface)] px-3 py-5">
           <div className="flex flex-col gap-6">
             <a
-              href="/"
+              href={resolveAppHref('/')}
               className="flex items-center justify-center lg:justify-start gap-2.5 px-2 text-left no-underline"
             >
               <span className="w-9 h-9 rounded-xl bg-[#08BCEB] text-[#070B1E] flex items-center justify-center shrink-0 shadow-lg">
@@ -1068,7 +1113,7 @@ export function FeedApp() {
               ].map(({ href, label, Icon, active }) => (
                 <a
                   key={href}
-                  href={href}
+                  href={resolveAppHref(href)}
                   aria-current={active ? 'page' : undefined}
                   className={`min-h-[44px] px-3 rounded-xl flex items-center justify-center lg:justify-start gap-3 text-sm font-bold transition-colors whitespace-nowrap no-underline ${
                     active
@@ -1084,7 +1129,7 @@ export function FeedApp() {
           </div>
 
           <a
-            href="/stats"
+            href={resolveAppHref('/stats')}
             className="hidden lg:flex flex-col gap-0.5 border-t border-[var(--gp-feed-border)] pt-4 px-2 text-xs no-underline hover:opacity-90"
           >
             <span className="font-bold truncate text-[var(--gp-feed-text)]">
@@ -1103,11 +1148,11 @@ export function FeedApp() {
       <div className="relative flex-1 min-w-0 h-full overflow-hidden">
         {/* Top Translucent Feed Switcher (hidden while actively playing) */}
         {!engaged && (
-          <header className="pointer-events-none absolute top-0 inset-x-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-5 pt-3 pt-safe">
+          <header className="pointer-events-none absolute top-0 inset-x-0 z-30 flex items-center justify-between gap-1 sm:gap-2 px-2 sm:px-5 pt-3 pt-safe max-w-full overflow-hidden">
             <a
-              href="/hub"
+              href={resolveAppHref('/hub')}
               aria-label="GAMEPAD.win Classic Hub"
-              className="pointer-events-auto inline-flex md:hidden items-center gap-1.5 min-h-[34px] px-2.5 rounded-full bg-[#101733]/70 backdrop-blur-md border border-white/15 text-white text-xs font-extrabold gp-feed-display no-underline shrink-0"
+              className="pointer-events-auto hidden min-[430px]:inline-flex md:hidden items-center gap-1.5 min-h-[34px] px-2.5 rounded-full bg-[#101733]/70 backdrop-blur-md border border-white/15 text-white text-xs font-extrabold gp-feed-display no-underline shrink-0"
             >
               <Gamepad2 className="w-3.5 h-3.5 text-[#08BCEB]" />
               <span>GP</span>
@@ -1115,7 +1160,7 @@ export function FeedApp() {
 
             <nav
               aria-label="Feed tabs"
-              className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-[#070B1E]/65 backdrop-blur-md border border-white/15 p-1 mx-auto md:mx-0"
+              className="pointer-events-auto inline-flex items-center gap-0.5 sm:gap-1 rounded-full bg-[#070B1E]/65 backdrop-blur-md border border-white/15 p-0.5 sm:p-1 mx-auto md:mx-0 min-w-0"
             >
               {(
                 [
@@ -1135,7 +1180,7 @@ export function FeedApp() {
                       setTab(id);
                       syncUrlParams({ filter: null });
                     }}
-                    className={`min-h-[32px] px-3 rounded-full text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[32px] px-2 sm:px-3 rounded-full text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-[#08BCEB] text-[#070B1E]'
                         : 'text-white/80 hover:text-white'
@@ -1147,9 +1192,9 @@ export function FeedApp() {
               })}
             </nav>
 
-            <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
+            <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
               {items.length > 0 && (
-                <span className="inline-flex items-center gp-feed-mono px-2.5 h-8 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white/85 whitespace-nowrap">
+                <span className="hidden min-[430px]:inline-flex items-center gp-feed-mono px-2.5 h-8 rounded-full bg-[#070B1E]/60 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white/85 whitespace-nowrap">
                   {clampedIndex + 1} / {Math.max(totalCount, items.length)}
                 </span>
               )}
@@ -1420,7 +1465,7 @@ export function FeedApp() {
                         </button>
 
                         <a
-                          href={`/studio?remix=${encodeURIComponent(game.id)}`}
+                          href={resolveAppHref(`/studio?remix=${encodeURIComponent(game.id)}`)}
                           aria-label={`Remix ${game.name} in Studio`}
                           className="min-w-[44px] flex flex-col items-center gap-0.5 text-white no-underline"
                         >
@@ -1603,7 +1648,7 @@ export function FeedApp() {
                           </button>
 
                           <a
-                            href={game.route}
+                            href={resolveAppHref(game.route)}
                             className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 rounded-2xl bg-[#070B1E]/60 backdrop-blur-md text-white border border-white/20 hover:bg-[#101733]/80 font-bold text-xs sm:text-sm no-underline whitespace-nowrap shrink-0"
                           >
                             <ExternalLink className="w-4 h-4" />
@@ -1641,7 +1686,7 @@ export function FeedApp() {
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--gp-feed-muted)] m-0">
                 Top Scores
               </h3>
-              <a href="/ranks" className="text-[11px] font-bold text-[#08BCEB] no-underline hover:underline">
+              <a href={resolveAppHref('/ranks')} className="text-[11px] font-bold text-[#08BCEB] no-underline hover:underline">
                 Full Board
               </a>
             </div>
@@ -1732,7 +1777,7 @@ export function FeedApp() {
             ].map(({ href, label, Icon, active }) => (
               <a
                 key={href}
-                href={href}
+                href={resolveAppHref(href)}
                 aria-current={active ? 'page' : undefined}
                 className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold no-underline ${
                   active ? 'text-[#08BCEB]' : 'text-[var(--gp-feed-muted)]'

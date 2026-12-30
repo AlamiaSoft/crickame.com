@@ -240,11 +240,30 @@ const ROUTE_GAME_MAP: Record<string, GameId> = {
 export function detectRouteGame(): GameId | null {
   if (typeof window === 'undefined') return null;
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-  return ROUTE_GAME_MAP[path] || null;
+  if (ROUTE_GAME_MAP[path]) return ROUTE_GAME_MAP[path]!;
+  try {
+    const queryRoute = new URLSearchParams(window.location.search)
+      .get('routeGame')
+      ?.toLowerCase()
+      .replace(/\/+$/, '');
+    if (queryRoute && ROUTE_GAME_MAP[queryRoute]) {
+      return ROUTE_GAME_MAP[queryRoute]!;
+    }
+  } catch {
+    // Ignore URLSearchParams errors
+  }
+  return null;
 }
 
 export function isStudioRoute(): boolean {
   if (typeof window === 'undefined') return false;
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-  return path === '/studio' || path === '/workshop' || path === '/creator';
+  if (path === '/studio' || path === '/workshop' || path === '/creator') return true;
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('studio') === '1' && sp.get('play') !== '1') return true;
+  } catch {
+    // Ignore URLSearchParams errors
+  }
+  return false;
 }

@@ -17,6 +17,7 @@ import {
   type FeedGameCardDTO,
   type FeedTagSummaryDTO,
 } from '@crickiq/shared';
+import { resolveAppHref } from '../services/native-routes';
 import { fetchFeed } from './feed-api';
 import { FeedResultsGrid } from './FeedResultsGrid';
 
@@ -468,7 +469,7 @@ export function FeedDiscoverOverlay({
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
                 {mode === 'mine' && (
                   <a
-                    href="/studio?tab=my-remixes"
+                    href={resolveAppHref('/studio?tab=my-remixes')}
                     className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[var(--gp-feed-surface-2)] border border-[var(--gp-feed-border)] text-[var(--gp-feed-text)] text-xs sm:text-sm font-extrabold no-underline hover:border-[#08BCEB]/60"
                   >
                     <Sparkles className="w-4 h-4 text-[#08BCEB]" />
@@ -478,7 +479,7 @@ export function FeedDiscoverOverlay({
 
                 {mode === 'remixes' && effectiveRemixedFrom && (
                   <a
-                    href={`/studio?remix=${encodeURIComponent(effectiveRemixedFrom)}`}
+                    href={resolveAppHref(`/studio?remix=${encodeURIComponent(effectiveRemixedFrom)}`)}
                     className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[var(--gp-feed-surface-2)] border border-[#08BCEB]/50 text-[#7CEEFF] text-xs sm:text-sm font-extrabold no-underline hover:bg-[#08BCEB]/15"
                   >
                     <GitFork className="w-4 h-4" />
@@ -719,11 +720,13 @@ export function FeedDiscoverOverlay({
                       : 'Clear Filters',
               onClick: () => {
                 if (mode === 'mine') {
-                  window.location.href = '/studio?tab=my-remixes';
+                  window.location.href = resolveAppHref('/studio?tab=my-remixes');
                   return;
                 }
                 if (mode === 'remixes' && effectiveRemixedFrom) {
-                  window.location.href = `/studio?remix=${encodeURIComponent(effectiveRemixedFrom)}`;
+                  window.location.href = resolveAppHref(
+                    `/studio?remix=${encodeURIComponent(effectiveRemixedFrom)}`
+                  );
                   return;
                 }
                 setQueryInput('');

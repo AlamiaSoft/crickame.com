@@ -7,6 +7,11 @@
 
 import { MOBILE_VIDEO_FAST_PATH_GAME_IDS } from '@crickiq/game-engine';
 import {
+  isNativeCapacitor,
+  resolveAppHref,
+  resolveIframeTargetOrigin,
+} from '../services/native-routes';
+import {
   GAMEPAD_HOST_SOURCE,
   isGameFeedEventMessage,
   type FeedGameCardDTO,
@@ -45,14 +50,7 @@ export function createHostFeedMessage(
     : { source: GAMEPAD_HOST_SOURCE, type };
 }
 
-export function isCapacitorNativeWebView(): boolean {
-  if (typeof window === 'undefined') return false;
-  const w = window as unknown as Record<string, unknown>;
-  if (Boolean(w.__JUICEKIT_ANDROID__)) return true;
-  if (window.location?.protocol === 'capacitor:') return true;
-  if (window.location?.origin === 'https://localhost') return true;
-  return false;
-}
+export { isNativeCapacitor as isCapacitorNativeWebView };
 
 export function buildFeedIframeUrl(
   route: string,
@@ -64,12 +62,14 @@ export function buildFeedIframeUrl(
   if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return null;
   if (/[\s\\]/.test(trimmed)) return null;
 
-  const hashIdx = trimmed.indexOf('#');
-  const hash = hashIdx >= 0 ? trimmed.slice(hashIdx) : '';
-  const withoutHash = hashIdx >= 0 ? trimmed.slice(0, hashIdx) : trimmed;
+  const resolved = resolveAppHref(trimmed);
+  const isAbsolute = /^https?:\/\//i.test(resolved);
+  const hashIdx = resolved.indexOf('#');
+  const hash = hashIdx >= 0 ? resolved.slice(hashIdx) : '';
+  const withoutHash = hashIdx >= 0 ? resolved.slice(0, hashIdx) : resolved;
 
   const queryIdx = withoutHash.indexOf('?');
-  const pathPart = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash;
+  const basePart = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash;
   const queryPart = queryIdx >= 0 ? withoutHash.slice(queryIdx + 1) : '';
 
   const params = new URLSearchParams(queryPart);
@@ -82,10 +82,10 @@ export function buildFeedIframeUrl(
     params.set('attract', '1');
   }
   const qs = params.toString();
-  if (isCapacitorNativeWebView() && pathPart.startsWith('/games/')) {
-    return `https://play.gamepad.win${pathPart}?${qs}${hash}`;
+  if (isAbsolute) {
+    return `${basePart}?${qs}${hash}`;
   }
-  return `${pathPart}?${qs}${hash}`;
+  return `${basePart}?${qs}${hash}`;
 }
 
 export function resolveIframeSandboxPolicy(source: 'official' | 'ugc'): string {
@@ -125,11 +125,7 @@ export class FeedHostBridge {
 
   private getTargetOrigin(): string {
     if (this.opts.targetOrigin) return this.opts.targetOrigin;
-    if (isCapacitorNativeWebView()) return '*';
-    if (typeof window !== 'undefined' && window.location?.origin) {
-      return window.location.origin;
-    }
-    return '*';
+    return resolveIframeTargetOrigin(this.opts.targetOrigin || '');
   }
 
   sendCommand(type: InboundFeedCommandType, data?: HostFeedMessage['data']): boolean {

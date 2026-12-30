@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/build-android-apk.yml
       - scripts/stage-android-target.mjs
+      - scripts/verify-android-main-app.mjs
   workflow_dispatch:
     inputs:
       target_mode:
@@ -19,6 +20,15 @@ on:
           - main-app
           - game
           - html-file
+      release_profile:
+        description: Release profile (preview | production | dev)
+        required: true
+        type: choice
+        default: preview
+        options:
+          - preview
+          - production
+          - dev
       main_title:
         description: Main app display name
         required: false
@@ -93,7 +103,7 @@ on:
         description: Android versionCode (positive integer)
         required: false
         type: string
-        default: '1'
+        default: '2'
       build_aab:
         description: Also build release Android App Bundle (.aab)
         required: false
@@ -108,12 +118,13 @@ jobs:
     timeout-minutes: 25
     env:
       OUT_DIR: dist-android/main-app
+      RELEASE_PROFILE: ${{ inputs.release_profile || 'preview' }}
       APP_TITLE: ${{ inputs.main_title || 'GamePad' }}
       APP_PACKAGE_ID: ${{ inputs.main_package_id || 'win.gamepad.play' }}
       APP_ORIENTATION: ${{ inputs.main_orientation || 'auto' }}
       BUILD_TIER: ${{ inputs.tier || 'pro' }}
       VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
-      VERSION_CODE: ${{ inputs.version_code || '1' }}
+      VERSION_CODE: ${{ inputs.version_code || '2' }}
       BUILD_AAB: ${{ github.event_name == 'push' && 'true' || inputs.build_aab }}
     steps:
       - uses: actions/checkout@v4
@@ -147,7 +158,7 @@ jobs:
       - name: Build @crickiq/web production bundle
         run: pnpm --filter @crickiq/web build
 
-      - name: Stage main app web bundle (strip external web tags for APK Gate 1)
+      - name: Stage main app web bundle (strip external web tags & PWA SW)
         run: node scripts/stage-android-target.mjs --mode main-app
 
       - name: Package offline Capacitor project (Main App)
@@ -156,6 +167,7 @@ jobs:
             --web-dir tmp-android-stage/main-app \
             --icon apps/web/public/assets/gamepad-icon-512.png \
             --tier "$BUILD_TIER" \
+            --release-profile "$RELEASE_PROFILE" \
             --title "$APP_TITLE" \
             --package-id "$APP_PACKAGE_ID" \
             --orientation "$APP_ORIENTATION" \
@@ -163,6 +175,22 @@ jobs:
             --version-code "$VERSION_CODE" \
             --qa-mode off \
             --out "$OUT_DIR"
+
+      - name: Install isolated Playwright Chromium (Main App Regression QA)
+        run: |
+          mkdir -p dist-android/pw
+          cd dist-android/pw
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: Main App Android WebView Regression QA (Zero Nested Feed / Header Clip / Back)
+        run: |
+          node scripts/verify-android-main-app.mjs \
+            --dir "$OUT_DIR/www" \
+            --playwright-dir dist-android/pw \
+            --screenshots "$OUT_DIR/screenshots" \
+            --out "$OUT_DIR/main-app-qa-report.json"
 
       - name: Initialize Capacitor, snapshot defaults, patch icons/splash & sync
         run: |
@@ -206,6 +234,7 @@ jobs:
             --version-code "$VERSION_CODE" \
             --orientation "$APP_ORIENTATION" \
             --tier "$BUILD_TIER" \
+            --release-profile "$RELEASE_PROFILE" \
             --out "$OUT_DIR/apk-verify-report.json"
 
       - name: Build release AAB (Main App)
@@ -228,6 +257,12 @@ jobs:
           fi
           cp "$OUT_DIR/export-report.json" "$OUT_DIR/artifacts/"
           cp "$OUT_DIR/apk-verify-report.json" "$OUT_DIR/artifacts/"
+          if [ -f "$OUT_DIR/main-app-qa-report.json" ]; then
+            cp "$OUT_DIR/main-app-qa-report.json" "$OUT_DIR/artifacts/"
+          fi
+          if [ -d "$OUT_DIR/screenshots" ]; then
+            cp -r "$OUT_DIR/screenshots" "$OUT_DIR/artifacts/screenshots"
+          fi
           ls -lh "$OUT_DIR/artifacts/"
 
       - name: Upload Main App Android artifacts
@@ -244,6 +279,7 @@ jobs:
     timeout-minutes: 25
     env:
       OUT_DIR: dist-android/game
+      RELEASE_PROFILE: ${{ inputs.release_profile || 'preview' }}
       TARGET_MODE: ${{ github.event_name == 'push' && 'game' || inputs.target_mode }}
       GAME_SLUG: ${{ inputs.game_slug || 'neon-drift' }}
       GAME_TITLE: ${{ inputs.game_title || 'Neon Drift' }}
@@ -253,7 +289,7 @@ jobs:
       HTML_FILE: ${{ inputs.html_file || '' }}
       BUILD_TIER: ${{ inputs.tier || 'pro' }}
       VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
-      VERSION_CODE: ${{ inputs.version_code || '1' }}
+      VERSION_CODE: ${{ inputs.version_code || '2' }}
       BUILD_AAB: ${{ github.event_name == 'push' && 'true' || inputs.build_aab }}
     steps:
       - uses: actions/checkout@v4
@@ -293,6 +329,7 @@ jobs:
           ARGS=(
             package
             --tier "$BUILD_TIER"
+            --release-profile "$RELEASE_PROFILE"
             --title "$GAME_TITLE"
             --package-id "$GAME_PACKAGE_ID"
             --orientation "$GAME_ORIENTATION"
@@ -317,12 +354,14 @@ jobs:
           npm install --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
 
-      - name: Gates 2-5 & 7 — Runtime Browser QA & Screenshots (Game)
+      - name: Gates 2-5 & 7 — Runtime Browser QA & Screenshots (Game, Android Sim)
         if: env.GAME_QA_MODE != 'off'
         run: |
           pnpm exec juicekit-android verify-runtime \
             --game "$GAME_SLUG" \
             --tier "$BUILD_TIER" \
+            --release-profile "$RELEASE_PROFILE" \
+            --android-sim \
             --qa-mode "$GAME_QA_MODE" \
             --dir "$OUT_DIR/www" \
             --screenshots "$OUT_DIR/screenshots" \
@@ -372,6 +411,7 @@ jobs:
             --version-code "$VERSION_CODE" \
             --orientation "$GAME_ORIENTATION" \
             --tier "$BUILD_TIER" \
+            --release-profile "$RELEASE_PROFILE" \
             --out "$OUT_DIR/apk-verify-report.json"
 
       - name: Build release AAB (Game)

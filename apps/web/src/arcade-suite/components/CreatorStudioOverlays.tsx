@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { getFactoryPackageBySlug, type GamePackageV2 } from '@crickiq/game-engine';
+import { resolveAppHref } from '../../services/native-routes';
 import {
   getStudioAuthHeaders,
   type StudioVisibility,
@@ -75,9 +76,10 @@ function detectInitialFactoryPackage(): {
   const querySlug = search.get('factory')?.trim().toLowerCase();
   if (querySlug) {
     const found = getFactoryPackageBySlug(querySlug);
+    const playFlag = search.get('play') === '1' && !studioFlag;
     return {
       pkg: found ?? null,
-      mode: 'studio_preview',
+      mode: playFlag ? 'player' : 'studio_preview',
       renderMode,
       spritesOpen,
       standaloneSpritesOpen: false,
@@ -423,7 +425,7 @@ export function CreatorStudioOverlays({
                 path === '/cat-jump' ||
                 path.startsWith('/arcade/play/')
               ) {
-                window.location.href = '/arcade';
+                window.location.href = resolveAppHref('/arcade');
               }
             }
           }}

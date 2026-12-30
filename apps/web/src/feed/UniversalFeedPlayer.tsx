@@ -15,6 +15,11 @@ import {
 import type { FeedGameCardDTO } from '@crickiq/shared';
 import { resolveCatalogIconUri } from '../components/hub/hub-renderer';
 import {
+  isBrowserFullscreenAllowed,
+  resolveAppHref,
+  resolveIframeTargetOrigin,
+} from '../services/native-routes';
+import {
   buildFeedIframeUrl,
   FeedHostBridge,
   resolveIframeSandboxPolicy,
@@ -346,7 +351,7 @@ export function UniversalFeedPlayer({
     const bridge = new FeedHostBridge({
       gameId: game.id,
       getTargetWindow: () => iframeRef.current?.contentWindow ?? null,
-      targetOrigin: typeof window !== 'undefined' ? window.location.origin : '*',
+      targetOrigin: iframeUrl ? resolveIframeTargetOrigin(iframeUrl) : '*',
       onReady: () => {
         setLoading(false);
         const activeEngaged = engagedRef.current;
@@ -506,20 +511,22 @@ export function UniversalFeedPlayer({
             >
               {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
             </button>
-            <button
-              type="button"
-              onClick={handleToggleFullscreen}
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              className="hidden sm:flex w-8 h-8 rounded-full bg-[#18224A] hover:bg-[#223066] border border-[#28376B] text-[#F8FAFF] items-center justify-center cursor-pointer active:scale-95 transition-transform"
-            >
-              {isFullscreen ? (
-                <Minimize2 className="w-3.5 h-3.5" />
-              ) : (
-                <Maximize2 className="w-3.5 h-3.5" />
-              )}
-            </button>
+            {isBrowserFullscreenAllowed() && (
+              <button
+                type="button"
+                onClick={handleToggleFullscreen}
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                className="hidden sm:flex w-8 h-8 rounded-full bg-[#18224A] hover:bg-[#223066] border border-[#28376B] text-[#F8FAFF] items-center justify-center cursor-pointer active:scale-95 transition-transform"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="w-3.5 h-3.5" />
+                ) : (
+                  <Maximize2 className="w-3.5 h-3.5" />
+                )}
+              </button>
+            )}
             <a
-              href={game.route}
+              href={resolveAppHref(game.route)}
               title={`Open ${game.name} full page`}
               aria-label={`Open ${game.name} full page`}
               className="w-8 h-8 rounded-full bg-[#18224A] hover:bg-[#223066] border border-[#28376B] text-[#9FB0D9] hover:text-[#F8FAFF] flex items-center justify-center"

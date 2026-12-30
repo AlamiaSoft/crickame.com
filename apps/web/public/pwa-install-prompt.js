@@ -4,6 +4,16 @@
  * Handles Android/Desktop (beforeinstallprompt) and iOS Safari (Share -> Add to Home Screen).
  */
 (function initPwaInstallPrompt() {
+  // Never run PWA install prompts inside native Capacitor / Android WebView wrappers
+  if (
+    window.__JUICEKIT_ANDROID__ ||
+    window.location.protocol === 'capacitor:' ||
+    window.location.origin === 'https://localhost' ||
+    (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+  ) {
+    return;
+  }
+
   const STORAGE_KEY = 'crickiq_pwa_prompt_dismissed_time';
   const INSTALLED_KEY = 'crickiq_pwa_installed';
   const DISMISS_COOLDOWN_MS = 2 * 24 * 60 * 60 * 1000; // 48 hours
