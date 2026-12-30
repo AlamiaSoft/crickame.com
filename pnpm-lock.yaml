@@ -311,7 +311,7 @@ importers:
 packages:
 
   '@alamiasoft/juicekit-android@file:vendor/alamiasoft-juicekit-android-0.1.0.tgz':
-    resolution: {integrity: sha512-nlsrfBATwBLn+dw5FjkwEz2AznNLG4+XNJVZNopwdyfjwz9Bupwbp9xGprGfxKjyhOd2DkfpF1G9DAKjnCY+AA==, tarball: file:vendor/alamiasoft-juicekit-android-0.1.0.tgz}
+    resolution: {integrity: sha512-xJUcbW1yuVcVYB46jA/gQLtWvzTuBC1DlZLTDf9WieG7tNmrx7otSVWj/k98fkHMFncQoT2uwB5Zt/cRtZlKfg==, tarball: file:vendor/alamiasoft-juicekit-android-0.1.0.tgz}
     version: 0.1.0
     hasBin: true
 
