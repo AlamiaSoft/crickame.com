@@ -9,6 +9,7 @@ import {
   mountFeedEmbedBridge,
   type FeedEmbedBridgeHandle,
 } from '../../services/feed-embed';
+import { resolveAppHref } from '../../services/native-routes';
 
 export interface DomStandardHudOptions {
   /** Canonical game ID (matches GAME_CATALOG.id) */
@@ -525,7 +526,7 @@ export function mountDomStandardHud(opts: DomStandardHudOptions): () => void {
   menuBar.hidden = true;
 
   const exitLink = document.createElement('a');
-  exitLink.href = backHref;
+  exitLink.href = resolveAppHref(backHref);
   exitLink.className = 'gp-hud-v2-chip is-exit';
   exitLink.setAttribute('aria-label', 'Exit to hub');
   exitLink.innerHTML = `${EXIT_SVG}<span>Exit</span>`;

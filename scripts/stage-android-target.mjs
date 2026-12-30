@@ -143,6 +143,27 @@ function stripExternalHeadTags(html) {
     .replace(/<script\b[^>]*src=["']\/?(?:registerSW\.js|pwa-install-prompt\.js)["'][^>]*>\s*<\/script>\s*/gi, '');
 }
 
+function stripPwaFromAllHtml(dir) {
+  let cleaned = 0;
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      cleaned += stripPwaFromAllHtml(full);
+    } else if (entry.toLowerCase().endsWith('.html')) {
+      const orig = readFileSync(full, 'utf8');
+      const next = orig.replace(
+        /<script\b[^>]*src=["']\/?(?:registerSW\.js|pwa-install-prompt\.js)["'][^>]*>\s*<\/script>\s*/gi,
+        ''
+      );
+      if (next !== orig) {
+        writeFileSync(full, next, 'utf8');
+        cleaned += 1;
+      }
+    }
+  }
+  return cleaned;
+}
+
 async function stageMainApp(outDir) {
   const webDir = join(REPO_ROOT, 'apps', 'web', 'dist');
   const indexHtml = join(webDir, 'index.html');
@@ -155,11 +176,13 @@ async function stageMainApp(outDir) {
   mkdirSync(stageDir, { recursive: true });
   cpSync(webDir, stageDir, { recursive: true });
 
-  // Strip Workbox SW + PWA install prompt files so Capacitor WebView never triggers SPA fallback loops
+  // Strip Workbox SW + PWA install prompt files & script tags across ALL HTML pages
+  // so Capacitor WebView never triggers SPA fallback loops or /registerSW.js 404s.
   for (const pwaFile of ['sw.js', 'registerSW.js', 'pwa-install-prompt.js']) {
     const p = join(stageDir, pwaFile);
     if (existsSync(p)) rmSync(p, { force: true });
   }
+  const strippedHtmlCount = stripPwaFromAllHtml(stageDir);
 
   const stagedIndex = join(stageDir, 'index.html');
   const cleanedHtml = stripExternalHeadTags(readFileSync(stagedIndex, 'utf8'));
@@ -176,6 +199,7 @@ async function stageMainApp(outDir) {
       mode: 'main-app',
       stageDir,
       iconPath: existsSync(iconPath) ? iconPath : null,
+      strippedHtmlCount,
       ...stats,
     })
   );

@@ -30,12 +30,14 @@ import {
 const prefetchedRoutes = new Set<string>();
 
 function prefetchRoute(route: string): void {
-  if (typeof document === 'undefined' || !route || prefetchedRoutes.has(route)) return;
-  if (!route.startsWith('/') || route.startsWith('//')) return;
-  prefetchedRoutes.add(route);
+  if (typeof document === 'undefined' || !route) return;
+  const resolved = resolveAppHref(route);
+  if (!resolved || !resolved.startsWith('/') || resolved.startsWith('//')) return;
+  if (prefetchedRoutes.has(resolved)) return;
+  prefetchedRoutes.add(resolved);
   const link = document.createElement('link');
   link.rel = 'prefetch';
-  link.href = route;
+  link.href = resolved;
   link.as = 'document';
   document.head.appendChild(link);
 }
@@ -316,6 +318,7 @@ export function UniversalFeedPlayer({
   mutedRef.current = muted;
   const engagedRef = useRef(engaged);
   engagedRef.current = engaged;
+  const lastEngageSentAtRef = useRef(0);
   const hasUserInteractedRef = useRef(hasUserInteracted);
   hasUserInteractedRef.current = hasUserInteracted;
   const exitRef = useRef(onExitToFeed);
@@ -359,6 +362,7 @@ export function UniversalFeedPlayer({
         bridge.setKidsSafe(false);
         bridge.setInsets({ topPx: activeEngaged ? 44 : 0, bottomPx: 0, adBottomPx: 0 });
         if (activeEngaged) {
+          lastEngageSentAtRef.current = Date.now();
           bridge.engage();
         } else {
           bridge.disengage();
@@ -366,6 +370,10 @@ export function UniversalFeedPlayer({
       },
       onEngagedAck: (ackEngaged) => {
         if (!ackEngaged && engagedRef.current) {
+          // Ignore stale disengage ack emitted while transitioning to engaged play
+          if (Date.now() - lastEngageSentAtRef.current < 1800) {
+            return;
+          }
           exitRef.current();
         }
       },
@@ -418,6 +426,7 @@ export function UniversalFeedPlayer({
     const bridge = bridgeRef.current;
     if (!bridge) return;
     if (engaged) {
+      lastEngageSentAtRef.current = Date.now();
       bridge.setMuted(muted);
       bridge.setInsets({ topPx: 44, bottomPx: 0, adBottomPx: 0 });
       bridge.engage();

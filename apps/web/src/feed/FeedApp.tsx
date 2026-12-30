@@ -645,6 +645,7 @@ export function FeedApp() {
     (game: FeedGameCardDTO) => {
       dismissSwipeHint();
       setDrawerMode('none');
+      engagedStateRef.current = true;
       setEngaged(true);
       engagedAtRef.current = Date.now();
       void recordFeedEvent(game.id, 'play_start');
@@ -665,6 +666,7 @@ export function FeedApp() {
     if (currentGame && dur > 0) {
       void recordFeedEvent(currentGame.id, 'complete', dur);
     }
+    engagedStateRef.current = false;
     setEngaged(false);
   }, [currentGame]);
 
